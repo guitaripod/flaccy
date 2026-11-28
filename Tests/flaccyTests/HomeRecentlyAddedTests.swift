@@ -32,7 +32,10 @@ nonisolated final class HomeRecentlyAddedTests: XCTestCase {
 
         let built = try homeFeed(in: manager, now: now)
 
-        XCTAssertEqual(built.recentlyAdded.map(\.title), ["Brand New"])
+        XCTAssertEqual(
+            built.recentlyAdded.map(\.title), ["Brand New", "Gone Quiet", "Old Record"],
+            "the newest album to enter the library leads, whichever device holds it"
+        )
         XCTAssertTrue(built.blocks.contains(.single(.recentlyAdded)))
     }
 
