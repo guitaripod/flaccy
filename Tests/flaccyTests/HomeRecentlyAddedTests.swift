@@ -30,10 +30,10 @@ nonisolated final class HomeRecentlyAddedTests: XCTestCase {
         ))
         try manager.insertTracks([localRow("Gone Quiet/1.flac", album: "Gone Quiet", added: now.addingTimeInterval(-40 * 86_400))])
 
-        let feed = feed(in: manager, now: now)
+        let built = try homeFeed(in: manager, now: now)
 
-        XCTAssertEqual(feed.recentlyAdded.map(\.title), ["Brand New"])
-        XCTAssertTrue(feed.blocks.contains(.single(.recentlyAdded)))
+        XCTAssertEqual(built.recentlyAdded.map(\.title), ["Brand New"])
+        XCTAssertTrue(built.blocks.contains(.single(.recentlyAdded)))
     }
 
     func testAnAlbumOnTheServerOutranksThisDevicesOwnNewAlbumWhenItIsNewer() throws {
@@ -46,12 +46,12 @@ nonisolated final class HomeRecentlyAddedTests: XCTestCase {
         ))
         try manager.insertTracks([localRow("Here Already/1.flac", album: "Here Already", added: now.addingTimeInterval(-5 * 86_400))])
 
-        let feed = feed(in: manager, now: now)
+        let built = try homeFeed(in: manager, now: now)
 
-        XCTAssertEqual(feed.recentlyAdded.map(\.title), ["Just Landed", "Here Already"])
+        XCTAssertEqual(built.recentlyAdded.map(\.title), ["Just Landed", "Here Already"])
     }
 
-    private func feed(in manager: DatabaseManager, now: Date) throws -> HomeFeed {
+    private func homeFeed(in manager: DatabaseManager, now: Date) throws -> HomeFeed {
         let records = try manager.fetchAllTracks()
         let tracks = records.map { Track.from(record: $0, artwork: nil) }
         var grouped: [String: [Track]] = [:]
