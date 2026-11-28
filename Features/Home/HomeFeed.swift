@@ -456,14 +456,13 @@ nonisolated enum HomeFeedBuilder {
     }
 
     /// Newest first by the newest track each album holds, through the same
-    /// rule the Recently Added chip uses, capped for Home.
+    /// rule the Recently Added chip uses, capped for Home. A song's path is
+    /// read through `LibraryPaths`, so an album on a server (whose track URL
+    /// is not a file under the library folder) finds its own date added.
     nonisolated private static func recentlyAddedAlbums(_ inputs: HomeFeedInputs, dateAdded added: [String: Date]) -> [Album] {
-        let root = LibraryPaths.root.standardizedFileURL.path
         let entries: [(id: String, dateAdded: Date)] = inputs.albums.map { album in
             let newest = album.tracks.compactMap { track -> Date? in
-                let path = track.fileURL.standardizedFileURL.path
-                let relative = path.hasPrefix(root) ? String(path.dropFirst(root.count + 1)) : path
-                return added[relative]
+                added[LibraryPaths.relativePath(of: track.fileURL)]
             }.max() ?? .distantPast
             return (id: album.id, dateAdded: newest)
         }

@@ -81,6 +81,19 @@ nonisolated final class RemoteClientTests: XCTestCase {
         XCTAssertNil(RemoteCatalogSync.parseDate("yesterday"))
     }
 
+    func testASongCarriesTheDayTheServerAddedIt() throws {
+        let dated = try JSONDecoder().decode(
+            SubsonicResponse.Child.self,
+            from: Data(#"{"id":"a","title":"Song","album":"Album","artist":"Artist","created":"2026-10-25T14:48:14Z"}"#.utf8)
+        )
+        let undated = try JSONDecoder().decode(
+            SubsonicResponse.Child.self, from: Data(#"{"id":"b","title":"Song","album":"Album","artist":"Artist"}"#.utf8)
+        )
+
+        XCTAssertEqual(RemoteCatalogSync.facts(from: dated).created, RemoteCatalogSync.parseDate("2026-10-25T14:48:14Z"))
+        XCTAssertNil(RemoteCatalogSync.facts(from: undated).created)
+    }
+
     func testASyncIsDueAfterSixHours() {
         let now = Date(timeIntervalSince1970: 1_000_000)
 

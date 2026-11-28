@@ -164,6 +164,24 @@ nonisolated final class DatabaseManagerRemoteTests: XCTestCase {
         XCTAssertEqual(LibraryPaths.relativePath(of: track.fileURL), record.fileURL)
     }
 
+    func testASongKeepsTheDayTheServerAddedIt() throws {
+        let manager = try makeManager()
+        let onServer = Date(timeIntervalSince1970: 1_700_000_000)
+        let synced = Date(timeIntervalSince1970: 1_800_000_000)
+        var remembered = facts(title: "Song")
+        remembered.created = onServer
+
+        try manager.applyRemoteCatalog(RemoteCatalogChange(
+            serverID: "srv", inserts: [(songID: "a", facts: remembered), (songID: "b", facts: facts(title: "Other"))],
+            updates: [], newVersions: [], removedSongIDs: [], now: synced
+        ))
+
+        let fromServer = try XCTUnwrap(manager.fetchTrack(byRelativePath: RemoteTrackPath(serverID: "srv", songID: "a").path))
+        let withoutADate = try XCTUnwrap(manager.fetchTrack(byRelativePath: RemoteTrackPath(serverID: "srv", songID: "b").path))
+        XCTAssertEqual(fromServer.dateAdded, onServer, "a server that says when it added a song is believed")
+        XCTAssertEqual(withoutADate.dateAdded, synced, "a server that does not say falls back to the day this device read it")
+    }
+
     func testPinningAnAlbumFlagsItsSongs() throws {
         let manager = try makeManager()
         try manager.applyRemoteCatalog(change(inserts: ["a", "b"]))

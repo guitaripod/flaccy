@@ -103,6 +103,9 @@ public struct RemoteSongFacts: Sendable, Equatable {
     public var sampleRate: Int?
     public var channels: Int?
     public var fingerprint: String?
+    /// The day the server added the song to its own library, when it says so; the day this device
+    /// first read the song is what a row keeps without it.
+    public var created: Date?
 
     public init(
         title: String,
@@ -119,7 +122,8 @@ public struct RemoteSongFacts: Sendable, Equatable {
         bitDepth: Int?,
         sampleRate: Int?,
         channels: Int?,
-        fingerprint: String?
+        fingerprint: String?,
+        created: Date? = nil
     ) {
         self.title = title
         self.artist = artist
@@ -136,6 +140,7 @@ public struct RemoteSongFacts: Sendable, Equatable {
         self.sampleRate = sampleRate
         self.channels = channels
         self.fingerprint = fingerprint
+        self.created = created
     }
 }
 

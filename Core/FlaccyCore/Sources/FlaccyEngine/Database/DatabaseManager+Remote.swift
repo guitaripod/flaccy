@@ -213,7 +213,7 @@ extension DatabaseManager {
             albumArtist: facts.albumArtist,
             trackNumber: facts.trackNumber,
             duration: facts.duration,
-            dateAdded: now,
+            dateAdded: facts.created ?? now,
             playCount: 0,
             aiAnalyzed: true,
             analysisAttemptedAt: now,

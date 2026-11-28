@@ -373,7 +373,8 @@ extension RemoteCatalogSync {
             bitDepth: positive(child.bitDepth),
             sampleRate: positive(child.samplingRate),
             channels: positive(child.channelCount),
-            fingerprint: nonEmpty(child.flaccyFingerprint)
+            fingerprint: nonEmpty(child.flaccyFingerprint),
+            created: child.created.flatMap(parseDate)
         )
     }
 
