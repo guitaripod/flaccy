@@ -159,6 +159,7 @@ final class ListBadgeRow: UIView {
         super.init(frame: .zero)
         parts.forEach(addSubview)
         isAccessibilityElement = false
+        frame.size = intrinsicContentSize
     }
 
     @available(*, unavailable)
