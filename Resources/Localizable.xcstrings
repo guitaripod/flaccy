@@ -233794,106 +233794,6 @@
         }
       }
     },
-    "arch or 100.91.211.44": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch eller 100.91.211.44"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch tai 100.91.211.44"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch eða 100.91.211.44"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch eller 100.91.211.44"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch eller 100.91.211.44"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "arch or 100.91.211.44"
-          }
-        }
-      }
-    },
     "couldn't be sent": {
       "comment": "Wi-Fi Transfer web page: after a file's name",
       "localizations": {
@@ -234267,6 +234167,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "flaccy，你的無損資料庫"
+          }
+        }
+      }
+    },
+    "homeserver or 100.64.0.7": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver eller 100.64.0.7"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver oder 100.64.0.7"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver or 100.64.0.7"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver o 100.64.0.7"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver tai 100.64.0.7"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver ou 100.64.0.7"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver eða 100.64.0.7"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver o 100.64.0.7"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver または 100.64.0.7"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver 또는 100.64.0.7"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver eller 100.64.0.7"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver lub 100.64.0.7"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver ou 100.64.0.7"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver eller 100.64.0.7"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver 或 100.64.0.7"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "homeserver 或 100.64.0.7"
           }
         }
       }

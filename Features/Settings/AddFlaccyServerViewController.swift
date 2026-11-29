@@ -155,7 +155,7 @@ final class AddFlaccyServerViewController: UITableViewController {
         switch row {
         case .address:
             return fieldCell(in: tableView, at: indexPath, title: String(localized: "Address"), value: model.address,
-                             placeholder: String(localized: "arch or 100.91.211.44"), identifier: "addFlaccyServer.address") { cell in
+                             placeholder: String(localized: "homeserver or 100.64.0.7"), identifier: "addFlaccyServer.address") { cell in
                 cell.field.keyboardType = .URL
                 cell.field.autocapitalizationType = .none
                 cell.field.autocorrectionType = .no

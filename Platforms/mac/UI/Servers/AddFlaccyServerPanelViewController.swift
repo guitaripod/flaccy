@@ -56,7 +56,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         let typeLabel = NSTextField(labelWithString: String(localized: "Type it instead").uppercased())
         typeLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         typeLabel.textColor = .secondaryLabelColor
-        configure(addressField, placeholder: String(localized: "arch or 100.91.211.44"), id: "addFlaccyServer.address", label: String(localized: "Address"))
+        configure(addressField, placeholder: String(localized: "homeserver or 100.64.0.7"), id: "addFlaccyServer.address", label: String(localized: "Address"))
         configure(codeField, placeholder: String(localized: "ABCD-EFGH-\u{2026}"), id: "addFlaccyServer.code", label: String(localized: "Code"))
         let grid = NSGridView(views: [
             [label(String(localized: "Address")), addressField],
