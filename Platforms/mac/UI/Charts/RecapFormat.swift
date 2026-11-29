@@ -14,11 +14,10 @@ nonisolated enum RecapFormat {
         decimalFormatter.string(from: NSNumber(value: value)) ?? "\(value)"
     }
 
+    /// A count shortened the way the reader's language shortens it: "1.5K" in English,
+    /// "1,2 Mio." in German.
     static func compact(_ value: Int) -> String {
-        if value >= 1_000_000 { return String(format: String(localized: "%.1fM"), Double(value) / 1_000_000) }
-        if value >= 10_000 { return String(format: String(localized: "%.0fK"), Double(value) / 1_000) }
-        if value >= 1_000 { return String(format: String(localized: "%.1fK"), Double(value) / 1_000) }
-        return "\(value)"
+        value.formatted(.number.notation(.compactName))
     }
 }
 

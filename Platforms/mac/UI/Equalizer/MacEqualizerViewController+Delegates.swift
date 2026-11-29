@@ -205,7 +205,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
 
     static func parseNumber(_ text: String) -> Double? {
         let cleaned = text.lowercased().replacingOccurrences(of: "db", with: "").replacingOccurrences(of: "\u{2212}", with: "-").trimmingCharacters(in: .whitespaces)
-        return Double(cleaned)
+        return Double(decimalPoint(cleaned))
     }
 
     static func parseFrequency(_ text: String) -> Double? {
@@ -215,6 +215,12 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
             factor = 1_000
             cleaned.removeLast()
         }
-        return Double(cleaned.trimmingCharacters(in: .whitespaces)).map { $0 * factor }
+        return Double(decimalPoint(cleaned.trimmingCharacters(in: .whitespaces))).map { $0 * factor }
+    }
+
+    /// The number typed with a decimal point, so "2,5" from a German keyboard reads as 2.5 like
+    /// the "2.5" an English one types.
+    private static func decimalPoint(_ text: String) -> String {
+        text.replacingOccurrences(of: ",", with: ".")
     }
 }

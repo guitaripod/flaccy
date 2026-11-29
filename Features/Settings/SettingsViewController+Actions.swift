@@ -330,12 +330,7 @@ extension SettingsViewController {
             }
         }
 
-        let gigabytes = Double(totalSize) / 1_073_741_824
-        if gigabytes >= 1.0 {
-            return String(format: String(localized: "%.1f GB"), gigabytes)
-        }
-        let megabytes = Double(totalSize) / 1_048_576
-        return String(format: String(localized: "%.0f MB"), megabytes)
+        return totalSize.formatted(.byteCount(style: .file))
     }
 }
 

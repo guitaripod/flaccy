@@ -707,7 +707,7 @@ final class LyricsPanelViewController: NSViewController {
         guard offsetMs != 0 else { return String(localized: "In sync") }
         let seconds = Double(abs(offsetMs)) / 1000
         let sign = offsetMs > 0 ? "+" : "\u{2212}"
-        return "\(sign)\(String(format: "%.1f", seconds)) s"
+        return "\(sign)\(seconds.formatted(.number.precision(.fractionLength(1)))) s"
     }
 
     private func showState(icon: String?, words: LyricsStatusCopy.Words?) {

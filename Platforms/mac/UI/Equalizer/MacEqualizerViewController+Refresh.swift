@@ -118,7 +118,7 @@ extension MacEqualizerViewController {
         let color: NSColor = decibels > -1 ? EqualizerTheme.danger : (decibels > -3 ? EqualizerTheme.caution : EqualizerTheme.lossless)
         meterLeft.set(peakDecibels: decibels, color: color)
         meterRight.set(peakDecibels: decibels - 0.6, color: color)
-        peakLabel.stringValue = meter == nil ? "—" : String(format: "%.1f dB", decibels)
+        peakLabel.stringValue = meter == nil ? "—" : "\(decibels.formatted(.number.precision(.fractionLength(1)))) dB"
         peakLabel.textColor = meter == nil ? .white.withAlphaComponent(0.42) : color
         let reduced = meter?.guardReduced ?? false
         if reduced != guardActive {

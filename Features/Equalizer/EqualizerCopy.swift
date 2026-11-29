@@ -93,15 +93,15 @@ enum EqualizerCopy {
 
     static func decibels(_ value: Double) -> String {
         let rounded = (value * 10).rounded() / 10
-        if rounded == 0 { return "0.0" }
-        return (rounded > 0 ? "+" : "\u{2212}") + String(format: "%.1f", abs(rounded))
+        let digits = abs(rounded).formatted(.number.precision(.fractionLength(1)))
+        if rounded == 0 { return digits }
+        return (rounded > 0 ? "+" : "\u{2212}") + digits
     }
 
     static func hertz(_ value: Double) -> String {
         if value >= 1000 {
             let kilo = value / 1000
-            let text = kilo >= 10 || abs(kilo - kilo.rounded()) < 0.05 ? String(Int(kilo.rounded())) : String(format: "%.1f", kilo)
-            return String(localized: "\(text) kHz")
+            return String(localized: "\(kilohertz(kilo)) kHz")
         }
         return String(localized: "\(Int(value.rounded())) Hz")
     }
@@ -109,13 +109,20 @@ enum EqualizerCopy {
     static func shortHertz(_ value: Double) -> String {
         if value >= 1000 {
             let kilo = value / 1000
-            return (kilo >= 10 || abs(kilo - kilo.rounded()) < 0.05 ? String(Int(kilo.rounded())) : String(format: "%.1f", kilo)) + "k"
+            return kilohertz(kilo) + "k"
         }
         return String(Int(value.rounded()))
     }
 
     static func q(_ value: Double) -> String {
-        String(format: "%.2f", value)
+        value.formatted(.number.precision(.fractionLength(2)).grouping(.never))
+    }
+
+    /// Kilohertz as a whole number from 10 kHz up or when it is one, otherwise with one decimal in
+    /// the reader's own notation ("2.5" in English, "2,5" in German).
+    private static func kilohertz(_ kilo: Double) -> String {
+        if kilo >= 10 || abs(kilo - kilo.rounded()) < 0.05 { return String(Int(kilo.rounded())) }
+        return kilo.formatted(.number.precision(.fractionLength(1)))
     }
 
     /// A profile's name without the "(Simple)" or "(Advanced)" a conversion

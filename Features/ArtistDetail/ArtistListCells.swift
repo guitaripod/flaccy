@@ -83,13 +83,8 @@ final class PopularTrackCell: UICollectionViewCell {
     }
 
     static func abbreviated(_ count: Int) -> String {
-        if count >= 1_000_000 {
-            return String(format: String(localized: "%.1fM plays"), Double(count) / 1_000_000)
-        }
-        if count >= 1_000 {
-            return String(format: String(localized: "%.0fK plays"), Double(count) / 1_000)
-        }
-        return String(localized: "\(count) plays")
+        guard count >= 1_000 else { return String(localized: "\(count) plays") }
+        return String(localized: "\(count.formatted(.number.notation(.compactName))) plays")
     }
 }
 

@@ -92,12 +92,9 @@ public struct Track: Sendable, Hashable, Identifiable {
         return "\(codec) · \(detail)"
     }
 
+    /// The rate in kilohertz in the reader's own notation: "44.1" in English, "44,1" in German.
     private static func formatSampleRate(_ hz: Int) -> String {
-        let khz = Double(hz) / 1000
-        if khz == khz.rounded() {
-            return String(format: "%.0f", khz)
-        }
-        return String(format: "%.1f", khz)
+        (Double(hz) / 1000).formatted(.number.precision(.fractionLength(0...1)).grouping(.never))
     }
 
     /// A length every reader can turn into whole seconds: AVFoundation reports an infinite or

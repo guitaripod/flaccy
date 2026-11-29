@@ -92,7 +92,7 @@ extension EqualizerViewController {
         let decibels: Float = peakLinear > 0.000_03 ? 20 * log10(peakLinear) : -60
         let color: UIColor = decibels > -1 ? EqualizerTheme.danger : (decibels > -3 ? EqualizerTheme.caution : EqualizerTheme.lossless)
         meterBar.set(peakDecibels: decibels, color: color)
-        peakLabel.text = meter == nil ? "—" : String(format: "%.1f", decibels)
+        peakLabel.text = meter == nil ? "—" : decibels.formatted(.number.precision(.fractionLength(1)))
         peakLabel.textColor = meter == nil ? UIColor.white.withAlphaComponent(0.42) : color
         let reduced = meter?.guardReduced ?? false
         if reduced != peakGuardActive {
