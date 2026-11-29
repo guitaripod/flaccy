@@ -1,121 +1,121 @@
 {
   "referenceName": "Flaccy 2.0",
   "badge": "MAJOR_UPDATE",
-  "purpose": "BRING_BACK_LAPSED_USERS",
+  "purpose": "APPROPRIATE_FOR_ALL_USERS",
   "priority": "HIGH",
   "primaryLocale": "en-US",
   "deepLink": "flaccy://home",
   "purchaseRequirement": "NO_COST_ASSOCIATED",
   "schedule": {
-    "publishStart": "2026-12-08T09:00:00Z",
-    "eventStart": "2026-12-15T09:00:00Z",
-    "eventEnd": "2027-01-14T09:00:00Z"
+    "publishStart": "2026-12-01T09:00:00Z",
+    "eventStart": "2026-12-08T09:00:00Z",
+    "eventEnd": "2027-01-07T09:00:00Z"
   },
   "localizations": {
+    "en-US": {
+      "name": "Flaccy 2.0: Six New Themes",
+      "shortDescription": "Six themes, four album views, a cleaner library.",
+      "longDescription": "Themes restyle all of Flaccy and playlists are rebuilt. Trial ended before 2.0? Play your music for 7 more days."
+    },
     "ar-SA": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. من جديد. موسيقاك بأعلى جودة.",
-      "longDescription": "معادل صوت، كلمات متزامنة للمشاركة، وخادمك الخاص. انتهت تجربتك قبل أكثر من شهر؟ شغّل موسيقاك: 7 أيام مجانية أخرى."
+      "name": "Flaccy 2.0: ستة سمات جديدة",
+      "shortDescription": "ستة سمات وأربع طرق لعرض الألبومات ومكتبة أرتب.",
+      "longDescription": "السمات تغيّر مظهر Flaccy كله وقوائم التشغيل أعيد بناؤها. انتهت تجربتك قبل 2.0؟ استمع 7 أيام إضافية."
     },
     "da": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Igen. Din musik i fuld kvalitet.",
-      "longDescription": "Equalizer, sangtekster du kan dele, din egen server. Sluttede prøveperioden for over en måned siden? 7 gratis dage mere."
+      "name": "Flaccy 2.0: seks nye temaer",
+      "shortDescription": "Seks temaer, fire albumvisninger, mere orden.",
+      "longDescription": "Temaer ændrer hele Flaccy, og playlister er bygget om. Udløb prøveperioden før 2.0? Lyt i 7 dage mere."
     },
     "de-DE": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Noch einmal. Musik in voller Qualität.",
-      "longDescription": "Equalizer, teilbare Songtexte, dein eigener Server. Testphase seit über einem Monat vorbei? 7 weitere Tage gratis."
-    },
-    "en-US": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Again. Your music at full quality.",
-      "longDescription": "Equalizer, shareable synced lyrics, your own server. Trial ended over a month ago? Play your music for 7 more free days."
+      "name": "Flaccy 2.0: Sechs neue Themes",
+      "shortDescription": "Sechs Themes, vier Albenansichten, mehr Ordnung.",
+      "longDescription": "Themes gestalten ganz Flaccy neu, Playlists sind neu gebaut. Test vor 2.0 abgelaufen? Hör deine Musik 7 Tage länger."
     },
     "es-ES": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Otra vez. Tu música a máxima calidad.",
-      "longDescription": "Ecualizador, letras para compartir y tu propio servidor. ¿Tu prueba acabó hace más de un mes? 7 días gratis más."
+      "name": "Flaccy 2.0: seis temas nuevos",
+      "shortDescription": "Seis temas, cuatro vistas de álbumes y más orden.",
+      "longDescription": "Los temas cambian todo Flaccy y las playlists se han rehecho. ¿Tu prueba acabó antes de la 2.0? Escucha 7 días más."
     },
     "fi": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Uudestaan. Musiikkisi täydellä laadulla.",
-      "longDescription": "Equalizer, jaettavat sanoitukset, oma palvelin. Päättyikö kokeilusi yli kuukausi sitten? Saat 7 ilmaista päivää lisää."
+      "name": "Flaccy 2.0: kuusi uutta teemaa",
+      "shortDescription": "Kuusi teemaa, neljä albuminäkymää ja järjestys.",
+      "longDescription": "Teemat muuttavat koko Flaccyn ja soittolistat on tehty uusiksi. Päättyikö kokeilu ennen 2.0:aa? Kuuntele 7 päivää lisää."
     },
     "fr-FR": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Encore. Votre musique en pleine qualité.",
-      "longDescription": "Égaliseur, paroles à partager, votre propre serveur. Essai terminé depuis plus d'un mois ? 7 jours gratuits de plus."
+      "name": "Flaccy 2.0 : six thèmes",
+      "shortDescription": "Six thèmes, quatre vues d'albums, tout plus net.",
+      "longDescription": "Les thèmes changent tout Flaccy, les playlists sont refaites. Essai terminé avant la 2.0 ? Écoutez 7 jours de plus."
     },
     "id": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Lagi. Musik Anda dalam kualitas penuh.",
-      "longDescription": "Equalizer, lirik yang bisa dibagikan, server sendiri. Uji coba berakhir lebih dari sebulan lalu? 7 hari gratis lagi."
+      "name": "Flaccy 2.0: Enam Tema Baru",
+      "shortDescription": "Enam tema, empat tampilan album, lebih rapi.",
+      "longDescription": "Tema mengubah seluruh Flaccy dan playlist dibangun ulang. Uji coba berakhir sebelum 2.0? Dengarkan 7 hari lagi."
     },
     "it": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Di nuovo. La tua musica, qualità piena.",
-      "longDescription": "Equalizzatore, testi da condividere, il tuo server. Prova finita da più di un mese? Altri 7 giorni gratis."
+      "name": "Flaccy 2.0: sei nuovi temi",
+      "shortDescription": "Sei temi, quattro viste degli album, più ordine.",
+      "longDescription": "I temi cambiano tutto Flaccy e le playlist sono rifatte. Prova finita prima della 2.0? Ascolta per altri 7 giorni."
     },
     "ja": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy。もう一度。あなたの音楽を最高音質で。",
-      "longDescription": "イコライザ、シェアできる同期歌詞、自分のサーバー。トライアル終了から1か月以上経った方は、音楽を再生するとさらに7日間無料。"
+      "name": "Flaccy 2.0：6つの新テーマ",
+      "shortDescription": "6つのテーマ、4つのアルバム表示、すっきりしたライブラリ。",
+      "longDescription": "テーマがFlaccy全体の見た目を変え、プレイリストも一新。2.0より前にトライアルが終わった方は、さらに7日間お聴きいただけます。"
     },
     "ko": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. 다시. 내 음악을 최고 음질로.",
-      "longDescription": "이퀄라이저, 공유할 수 있는 동기화 가사, 내 서버. 체험이 끝난 지 한 달이 넘었다면 음악을 재생하고 7일 더 무료로 이용하세요."
+      "name": "Flaccy 2.0: 여섯 가지 새 테마",
+      "shortDescription": "여섯 테마, 네 가지 앨범 보기, 더 깔끔한 보관함.",
+      "longDescription": "테마가 Flaccy 전체의 모습을 바꾸고 재생목록도 새로워졌습니다. 2.0 이전에 체험이 끝났다면 7일 더 들어 보세요."
     },
     "no": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Igjen. Musikken din i full kvalitet.",
-      "longDescription": "Equalizer, sangtekster du kan dele, din egen server. Sluttet prøveperioden for over en måned siden? 7 gratis dager til."
+      "name": "Flaccy 2.0: seks nye temaer",
+      "shortDescription": "Seks temaer, fire albumvisninger, mer orden.",
+      "longDescription": "Temaer endrer hele Flaccy, og spillelistene er bygget om. Gikk prøveperioden ut før 2.0? Lytt i 7 dager til."
     },
     "pl": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Jeszcze raz. Muzyka w pełnej jakości.",
-      "longDescription": "Korektor, teksty do udostępniania, własny serwer. Okres próbny skończył się ponad miesiąc temu? Kolejne 7 dni za darmo."
+      "name": "Flaccy 2.0: sześć motywów",
+      "shortDescription": "Sześć motywów, cztery widoki albumów, porządek.",
+      "longDescription": "Motywy zmieniają cały Flaccy, a playlisty są zbudowane od nowa. Okres próbny minął przed 2.0? Słuchaj 7 dni dłużej."
     },
     "pt-BR": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. De novo. Sua música em qualidade máxima.",
-      "longDescription": "Equalizador, letras para compartilhar, seu próprio servidor. Seu teste acabou há mais de um mês? Mais 7 dias grátis."
+      "name": "Flaccy 2.0: seis temas novos",
+      "shortDescription": "Seis temas, quatro visões de álbuns, mais ordem.",
+      "longDescription": "Os temas mudam todo o Flaccy e as playlists foram refeitas. Seu teste acabou antes da 2.0? Ouça por mais 7 dias."
     },
     "ru": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Снова. Ваша музыка в полном качестве.",
-      "longDescription": "Эквалайзер, тексты для публикации, свой сервер. Пробный период закончился больше месяца назад? Ещё 7 дней бесплатно."
+      "name": "Flaccy 2.0: шесть новых тем",
+      "shortDescription": "Шесть тем, четыре вида альбомов, больше порядка.",
+      "longDescription": "Темы меняют весь Flaccy, плейлисты собраны заново. Пробный период закончился до 2.0? Слушайте ещё 7 дней."
     },
     "sv": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Igen. Din musik i full kvalitet.",
-      "longDescription": "Equalizer, låttexter att dela, din egen server. Tog provperioden slut för över en månad sedan? 7 gratisdagar till."
+      "name": "Flaccy 2.0: sex nya teman",
+      "shortDescription": "Sex teman, fyra albumvyer, ett renare bibliotek.",
+      "longDescription": "Teman gör om hela Flaccy och spellistorna är ombyggda. Tog provperioden slut före 2.0? Lyssna i 7 dagar till."
     },
     "th": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy อีกครั้ง เพลงของคุณในคุณภาพเต็ม",
-      "longDescription": "อีควอไลเซอร์ เนื้อเพลงที่แชร์ได้ เซิร์ฟเวอร์ของคุณเอง ช่วงทดลองหมดเกินหนึ่งเดือนแล้วใช่ไหม เล่นเพลงแล้วรับฟรีอีก 7 วัน"
+      "name": "Flaccy 2.0: หกธีมใหม่",
+      "shortDescription": "หกธีม สี่มุมมองอัลบั้ม และคลังเพลงที่เป็นระเบียบ",
+      "longDescription": "ธีมเปลี่ยนโฉม Flaccy ทั้งแอป เพลย์ลิสต์สร้างใหม่ทั้งหมด ช่วงทดลองหมดก่อน 2.0 ใช่ไหม ฟังต่อได้อีก 7 วัน"
     },
     "tr": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Yeniden. Müziğin tam kalitede.",
-      "longDescription": "Ekolayzer, paylaşılabilir sözler, kendi sunucun. Denemen bir aydan uzun süre önce mi bitti? 7 ücretsiz gün daha."
+      "name": "Flaccy 2.0: Altı Yeni Tema",
+      "shortDescription": "Altı tema, dört albüm görünümü, düzenli arşiv.",
+      "longDescription": "Temalar tüm Flaccy'yi değiştiriyor, çalma listeleri yenilendi. Denemeniz 2.0'dan önce mi bitti? 7 gün daha dinleyin."
     },
     "vi": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy. Lần nữa. Nhạc của bạn, trọn chất lượng.",
-      "longDescription": "Equalizer, lời bài hát để chia sẻ, máy chủ riêng. Bản dùng thử hết hạn hơn một tháng trước? Thêm 7 ngày miễn phí."
+      "name": "Flaccy 2.0: sáu chủ đề mới",
+      "shortDescription": "Sáu chủ đề, bốn kiểu xem album, thư viện gọn hơn.",
+      "longDescription": "Chủ đề thay đổi toàn bộ Flaccy, playlist được làm lại. Dùng thử kết thúc trước 2.0? Nghe thêm 7 ngày."
     },
     "zh-Hans": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy。再来一次。以完整音质聆听你的音乐。",
-      "longDescription": "均衡器、可分享的同步歌词、你自己的服务器。试用已结束一个多月？播放你的音乐，再享 7 天免费。"
+      "name": "Flaccy 2.0：六款新主题",
+      "shortDescription": "六款主题、四种专辑视图，资料库更整洁。",
+      "longDescription": "主题改变 Flaccy 的整体外观，播放列表全面重做。试用在 2.0 之前结束？再听 7 天。"
     },
     "zh-Hant": {
-      "name": "Flaccy 2.0",
-      "shortDescription": "Flaccy。再來一次。以完整音質聆聽你的音樂。",
-      "longDescription": "等化器、可分享的同步歌詞、你自己的伺服器。試用已結束一個多月？播放你的音樂，再享 7 天免費。"
+      "name": "Flaccy 2.0：六款新主題",
+      "shortDescription": "六款主題、四種專輯顯示方式，資料庫更整潔。",
+      "longDescription": "主題改變 Flaccy 的整體外觀，播放清單全面重做。試用在 2.0 之前結束？再聽 7 天。"
     }
   }
 }

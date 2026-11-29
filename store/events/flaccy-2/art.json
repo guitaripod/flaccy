@@ -1,0 +1,77 @@
+{
+  "base": [
+    11,
+    9,
+    12
+  ],
+  "glows": [
+    [
+      0.22,
+      0.25,
+      0.26,
+      [
+        200,
+        130,
+        40
+      ],
+      0.4
+    ],
+    [
+      0.8,
+      0.3,
+      0.26,
+      [
+        200,
+        70,
+        80
+      ],
+      0.38
+    ],
+    [
+      0.5,
+      0.95,
+      0.3,
+      [
+        90,
+        60,
+        170
+      ],
+      0.35
+    ]
+  ],
+  "stars": 0,
+  "card": [
+    {
+      "raw": "theme-liner-notes-light",
+      "height": 1220,
+      "centre_x": 372,
+      "top": 210,
+      "angle": 6,
+      "color": "Silver"
+    },
+    {
+      "raw": "theme-phosphor-dark",
+      "height": 1220,
+      "centre_x": 1548,
+      "top": 210,
+      "angle": -6,
+      "color": "Silver"
+    },
+    {
+      "raw": "theme-gallery-dark",
+      "height": 1420,
+      "centre_x": 960,
+      "top": 84,
+      "color": "Silver"
+    }
+  ],
+  "details": [
+    {
+      "raw": "theme-hi-fi-dark",
+      "height": 1940,
+      "centre_x": 540,
+      "top": 170,
+      "color": "Silver"
+    }
+  ]
+}
