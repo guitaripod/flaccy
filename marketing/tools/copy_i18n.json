@@ -17,22 +17,22 @@
     "nowplaying": {
       "kicker": "Gerade läuft",
       "headline": "Hi-Res, bis ins\n*kleinste Detail.*",
-      "sub": "Bit-Tiefe und Samplerate bei jedem Titel."
+      "sub": "Bittiefe und Abtastrate bei jedem Titel."
     },
     "lyrics": {
-      "kicker": "Synchronisierte Songtexte",
+      "kicker": "Synchrone Songtexte",
       "headline": "Songtexte, die jedem\n*Wort folgen.*",
       "sub": "Tippe auf eine Zeile, um dorthin zu springen."
     },
     "share": {
       "kicker": "Songtext teilen",
       "headline": "Deine Lieblingszeile,\n*als Video.*",
-      "sub": "Mit dem Song unterlegt, bereit für Stories."
+      "sub": "Mit dem Titel unterlegt, bereit für Stories."
     },
     "playlists": {
       "kicker": "Smarte Playlists",
       "headline": "Playlists, die sich\n*selbst bauen.*",
-      "sub": "Aus deiner eigenen Bibliothek erstellt."
+      "sub": "Aus deiner eigenen Mediathek erstellt."
     },
     "scrobble": {
       "kicker": "Last.fm-Scrobbling",
@@ -40,7 +40,7 @@
       "sub": "Sendet automatisch nach, sobald du online bist."
     },
     "year": {
-      "kicker": "Dein Jahr in Musik",
+      "kicker": "Rückblick",
       "headline": "Dein Musikjahr,\n*bereit zum Teilen.*",
       "sub": "Story-Karten und ein Poster deines Hörens."
     },
@@ -61,13 +61,13 @@
     },
     "wantlist": {
       "kicker": "Wunschliste",
-      "headline": "Jage deine\n*nächste Platte.*",
+      "headline": "Finde deine\n*nächste Platte.*",
       "sub": "Neuerscheinungen und Lücken in deiner Sammlung."
     },
     "themes": {
-      "kicker": "Themen",
+      "kicker": "Designs",
       "headline": "Dein Look,\n*deine Regeln.*",
-      "sub": "Sechs Themen. Vier Ansichten für deine Alben."
+      "sub": "Sechs Designs. Vier Ansichten für deine Alben."
     },
     "eqpro": {
       "kicker": "Präziser EQ",

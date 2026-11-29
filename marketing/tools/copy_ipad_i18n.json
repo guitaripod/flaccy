@@ -37,12 +37,12 @@
     },
     "year": {
       "headline": "Dein Musikjahr, *zum Teilen bereit.*",
-      "kicker": "Dein Jahr in Musik",
+      "kicker": "Rückblick",
       "maxLines": 1
     },
     "themes": {
       "headline": "Dein Look, *deine Regeln.*",
-      "kicker": "Themen",
+      "kicker": "Designs",
       "maxLines": 1
     }
   },
