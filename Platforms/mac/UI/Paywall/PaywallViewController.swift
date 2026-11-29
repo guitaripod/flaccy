@@ -1,4 +1,5 @@
 import AppKit
+import MidgarCommerce
 import MidgarCore
 import FlaccyCore
 import StoreKit
@@ -60,6 +61,7 @@ final class PaywallViewController: NSViewController {
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
     private let purchaseButton = NSButton(title: String(localized: "Get Lifetime"), target: nil, action: nil)
     private let purchaseSubline = NSTextField(labelWithString: "")
+    private let cheaperPlanLabel = NSTextField(wrappingLabelWithString: "")
     private let restoreButton = NSButton(title: String(localized: "Restore Purchases"), target: nil, action: nil)
     private let spinner = NSProgressIndicator()
 
@@ -136,7 +138,11 @@ final class PaywallViewController: NSViewController {
         )
         updateStatusLine()
         updateOffers()
-        planPicker.onSelectionChange = { [weak self] _ in self?.updatePurchaseButton() }
+        planPicker.onSelectionChange = { [weak self] plan in
+            guard let self else { return }
+            self.updatePurchaseButton()
+            self.cheaperPlanLabel.isHidden = plan != .yearly || self.cheaperPlanLabel.stringValue.isEmpty
+        }
         Task { [weak self] in
             let manager = PurchaseManager.shared
             async let proof = manager.loadProof()
@@ -303,12 +309,18 @@ final class PaywallViewController: NSViewController {
             ),
         ]
         #else
-        let buyViews: [NSView] = [buyRow, purchaseSubline]
+        cheaperPlanLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        cheaperPlanLabel.textColor = MacColors.primaryLabel
+        cheaperPlanLabel.isHidden = true
+        cheaperPlanLabel.setAccessibilityIdentifier("paywall.cheaperPlan")
+        cheaperPlanLabel.preferredMaxLayoutWidth = Metrics.width - 2 * Metrics.inset
+        let buyViews: [NSView] = [cheaperPlanLabel, buyRow, purchaseSubline]
         #endif
         let stack = NSStackView(views: buyViews + [restoreButton])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 4
+        stack.setCustomSpacing(8, after: cheaperPlanLabel)
         if let last = buyViews.last {
             stack.setCustomSpacing(8, after: last)
         }
@@ -456,7 +468,7 @@ final class PaywallViewController: NSViewController {
                         message: String(localized: "Your purchase is awaiting approval. Playback unlocks automatically once it completes.")
                     )
                 case .cancelled:
-                    break
+                    self.offerCheaperPlanIfDue(after: offer)
                 }
             } catch {
                 MidgarLog.error("Purchase failed: \(error.localizedDescription)", category: .purchases)
@@ -467,6 +479,34 @@ final class PaywallViewController: NSViewController {
             }
         }
     }
+
+    /// Someone who backed out of full-price Lifetime at Apple's sheet sees Yearly selected for them once, with a
+    /// line above the button saying what it costs. Nothing opens on its own: the next click is theirs.
+    private func offerCheaperPlanIfDue(after offer: PurchaseOffer) {
+        let manager = PurchaseManager.shared
+        guard let yearly = manager.cheaperPlan(afterCancelling: offer) else { return }
+        manager.noteCheaperPlanOffered()
+        MidgarLog.info("Cheaper plan offered after a cancelled \(offer.storeProduct.id)", category: .purchases)
+        cheaperPlanLabel.stringValue = PaywallCopy.cheaperPlanLine(yearly: yearly)
+        planPicker.choose(.yearly)
+        NSAccessibility.post(
+            element: cheaperPlanLabel,
+            notification: .announcementRequested,
+            userInfo: [.announcement: cheaperPlanLabel.stringValue, .priority: NSAccessibilityPriorityLevel.high.rawValue]
+        )
+    }
+
+    #if DEBUG
+    /// Runs what a cancel of Lifetime at Apple's sheet runs, for `--paywall-cancel-drill` beside `--shot-paywall`.
+    func drillCancelledLifetime() {
+        guard let lifetime = PurchaseManager.shared.lifetimeOfferToPresent else {
+            MidgarLog.error("Paywall cancel drill: no Lifetime offer loaded", category: .purchases)
+            return
+        }
+        MidgarLog.info("Paywall cancel drill on \(lifetime.storeProduct.id)", category: .purchases)
+        offerCheaperPlanIfDue(after: lifetime)
+    }
+    #endif
 
     @objc private func restoreTapped() {
         guard !isTransacting else { return }
@@ -583,8 +623,19 @@ final class MacPlanPickerView: NSView {
         }
     }
 
+    /// Selects a plan for the person, as the paywall's suggestion after a cancel, even while the purchase that was
+    /// just cancelled still holds the controls.
+    func choose(_ plan: PurchasePlan) {
+        guard plan != selectedPlan, offers.contains(where: { $0.plan == plan }) else { return }
+        apply(plan)
+    }
+
     private func select(_ plan: PurchasePlan) {
         guard isEnabled, plan != selectedPlan else { return }
+        apply(plan)
+    }
+
+    private func apply(_ plan: PurchasePlan) {
         selectedPlan = plan
         for (candidate, card) in cards {
             card.isSelectedPlan = candidate == plan

@@ -107,6 +107,11 @@ enum PaywallCopy {
         String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year until cancelled. Manage or cancel in your Apple Account settings.")
     }
 
+    /// Shown once, above the button, after someone backs out of Lifetime at Apple's sheet and Yearly is selected for them.
+    static func cheaperPlanLine(yearly: PurchaseOffer) -> String {
+        String(localized: "Prefer to start smaller? Yearly unlocks everything for \(yearly.displayPrice) a year.")
+    }
+
     static func purchaseTitle(plan: PurchasePlan, offer: PurchaseOffer?) -> String {
         switch plan {
         case .yearly:

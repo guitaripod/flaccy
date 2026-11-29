@@ -153917,6 +153917,101 @@
         }
       }
     },
+    "Prefer to start smaller? Yearly unlocks everything for %@ a year.": {
+      "comment": "Shown once above the paywall's button after someone cancels Lifetime at Apple's sheet and Yearly is selected for them. %@ is Yearly's price.",
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vil du hellere starte i det små? Årsabonnementet låser alt op for %@ om året."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lieber klein anfangen? Das Jahresabo schaltet alles für %@ im Jahr frei."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Prefieres empezar con algo más pequeño? El plan anual lo desbloquea todo por %@ al año."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haluatko aloittaa pienemmin? Vuositilaus avaa kaiken hintaan %@ vuodessa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envie de commencer plus petit ? L’abonnement annuel débloque tout pour %@ par an."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viltu frekar byrja smærra? Árleg áskrift opnar allt fyrir %@ á ári."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferisci iniziare in piccolo? Il piano annuale sblocca tutto per %@ all’anno."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まずは手軽に始めますか？年額プランなら年%@ですべての機能が使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "가볍게 시작하고 싶으신가요? 연간 플랜으로 연 %@에 모든 기능을 이용할 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vil du heller starte i det små? Årsabonnementet låser opp alt for %@ i året."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wolisz zacząć skromniej? Plan roczny odblokowuje wszystko za %@ rocznie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prefere começar com algo menor? O plano anual libera tudo por %@ por ano."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vill du hellre börja i det lilla? Årsabonnemanget låser upp allt för %@ om året."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想先从小处开始？年度订阅每年 %@，即可解锁全部功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "想先從小處開始？年度訂閱每年 %@，即可解鎖全部功能。"
+          }
+        }
+      }
+    },
     "Preparing": {
       "localizations": {
         "da": {

@@ -16,4 +16,20 @@ public enum PaywallPricing {
         let years = NSDecimalNumber(decimal: rounded).intValue
         return years >= 2 ? years : nil
     }
+
+    /// Whether to offer Yearly, once, to someone who just backed out of Lifetime at Apple's sheet. Only the full
+    /// Lifetime price earns it: a welcome-back price is already the lower one, and Yearly on top of it would stack
+    /// a second discount. Never when Yearly would not cost less, after it has been offered once, or to someone who
+    /// already owns Pro.
+    public static func offersYearlyAfterCancel(
+        cancelledLifetime: Bool,
+        isWelcomeBack: Bool,
+        cancelledPrice: Decimal,
+        yearlyPrice: Decimal?,
+        alreadyOffered: Bool,
+        ownsPro: Bool
+    ) -> Bool {
+        guard cancelledLifetime, !isWelcomeBack, !alreadyOffered, !ownsPro, let yearlyPrice else { return false }
+        return yearlyPrice > 0 && yearlyPrice < cancelledPrice
+    }
 }

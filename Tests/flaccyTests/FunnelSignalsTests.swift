@@ -61,6 +61,18 @@ struct FunnelSignalsTests {
         RecorderSpy.Event(name: "paywall.checkout", props: ["outcome": .string(outcome), "product": .string(product)])
     }
 
+    @Test func yearlyOfferedAfterACancelIsAStep() {
+        let h = harness()
+        h.signals.noteCheaperPlanOffered()
+        #expect(h.spy.events == [step("cheaper_plan_offered")])
+    }
+
+    @Test func yearlyOfferedUnderTheDebugClockIsNotRecorded() {
+        let h = harness(suppressed: true)
+        h.signals.noteCheaperPlanOffered()
+        #expect(h.spy.events.isEmpty)
+    }
+
     @Test func theSamplePlayingIsRecordedOnce() {
         let h = harness()
         h.signals.noteSamplePlayed()

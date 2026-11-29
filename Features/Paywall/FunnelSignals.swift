@@ -108,6 +108,11 @@ final class FunnelSignals {
         record(.secondLookStarted)
     }
 
+    /// Someone who backed out of Lifetime at Apple's sheet was shown Yearly, once.
+    func noteCheaperPlanOffered() {
+        record(.cheaperPlanOffered)
+    }
+
     /// The Mac can index a folder in place instead of copying, which is its way of getting music in.
     func noteFolderChosen() {
         record(.importSucceeded)

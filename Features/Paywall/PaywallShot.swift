@@ -12,6 +12,9 @@ import UIKit
 enum PaywallShot {
 
     static let launchArgument = "--shot-paywall"
+    /// Beside `--shot-paywall`: four seconds after the capture, the paywall runs what a cancel of Lifetime at
+    /// Apple's sheet runs, so the suggestion of Yearly can be seen on a device nobody is tapping.
+    static let cancelDrillArgument = "--paywall-cancel-drill"
 
     static func runIfRequested(in window: UIWindow) {
         guard CommandLine.arguments.contains(launchArgument) else { return }
@@ -22,6 +25,11 @@ enum PaywallShot {
             PaywallViewController.presentSheet(from: top)
             try? await Task.sleep(for: .seconds(3))
             capture(window, as: "paywall.png")
+            guard CommandLine.arguments.contains(cancelDrillArgument),
+                  let paywall = top.presentedViewController as? PaywallViewController
+            else { return }
+            try? await Task.sleep(for: .seconds(4))
+            paywall.drillCancelledLifetime()
         }
     }
 

@@ -364,6 +364,12 @@ enum DebugDrive {
             (NSApp.delegate as? MacAppDelegate)?.presentPaywall()
             try? await Task.sleep(for: .seconds(3))
             captureSheet(of: window, name: "flaccy-shot-paywall")
+            guard CommandLine.arguments.contains("--paywall-cancel-drill"),
+                  let paywall = window?.sheets.first?.contentViewController as? PaywallViewController
+            else { return }
+            paywall.drillCancelledLifetime()
+            try? await Task.sleep(for: .seconds(1.5))
+            captureSheet(of: window, name: "flaccy-shot-paywall-cancel")
             return
         case .onboarding, .home, .songVolume:
             return

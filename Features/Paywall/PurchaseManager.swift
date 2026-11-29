@@ -103,6 +103,8 @@ final class PurchaseManager {
     private var storeEventsTask: Task<Void, Never>?
 
     private static let welcomeProductSeenKey = "flaccy.lapsedOfferingSeen"
+    private static let cheaperPlanOfferedKey = "flaccy.paywall.cheaperPlanOffered"
+    private var cheaperPlanOfferedThisSession = false
 
     #if DEBUG
     private var trialDayOverrideActive = false
@@ -204,6 +206,30 @@ final class PurchaseManager {
 
     var offersToPresent: [PurchaseOffer] {
         [lifetimeOfferToPresent, yearlyOffer].compactMap { $0 }
+    }
+
+    /// Yearly, offered once to someone who just backed out of full-price Lifetime at Apple's sheet
+    /// (`PaywallPricing.offersYearlyAfterCancel`), or nil.
+    func cheaperPlan(afterCancelling offer: PurchaseOffer) -> PurchaseOffer? {
+        let alreadyOffered = cheaperPlanOfferedThisSession || UserDefaults.standard.bool(forKey: Self.cheaperPlanOfferedKey)
+        let offers = PaywallPricing.offersYearlyAfterCancel(
+            cancelledLifetime: offer.plan == .lifetime,
+            isWelcomeBack: offer.isWelcomeBack,
+            cancelledPrice: offer.storeProduct.price,
+            yearlyPrice: yearlyOffer?.storeProduct.price,
+            alreadyOffered: alreadyOffered,
+            ownsPro: state.isPurchased
+        )
+        return offers ? yearlyOffer : nil
+    }
+
+    /// Records that Yearly was offered after a cancel, so it never is again on this install. A `--trial-day` run
+    /// keeps it to the session, so walking the paywall on a device spends nothing the real install would need.
+    func noteCheaperPlanOffered() {
+        cheaperPlanOfferedThisSession = true
+        guard !trialClockIsOverridden else { return }
+        UserDefaults.standard.set(true, forKey: Self.cheaperPlanOfferedKey)
+        FunnelSignals.shared.noteCheaperPlanOffered()
     }
 
     /// The phase is checked before the Keychain is, and the add-only stamp is
