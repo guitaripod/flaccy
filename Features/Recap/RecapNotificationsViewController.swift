@@ -16,7 +16,7 @@ final class RecapNotificationsViewController: UITableViewController {
         var header: String? {
             switch self {
             case .permission: return nil
-            case .frequency: return String(localized: "Frequency")
+            case .frequency: return String(localized: "recap.frequency", defaultValue: "Frequency")
             case .schedule: return String(localized: "Delivery")
             case .preview: return String(localized: "Preview")
             case .test: return nil

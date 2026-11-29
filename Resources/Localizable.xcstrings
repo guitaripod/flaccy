@@ -1141,7 +1141,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Album-Cover gefunden"
+            "value": "%@ Albumcover gefunden"
           }
         },
         "es": {
@@ -1423,7 +1423,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ hat einen anderen Sicherheitsschlüssel geantwortet als beim Hinzufügen, daher hat Flaccy angehalten. Wenn es neu installiert oder auf einen anderen Computer verschoben wurde, entferne es und füge es mit einem neuen Code erneut hinzu."
+            "value": "%@ hat mit einem anderen Sicherheitsschlüssel geantwortet als beim Hinzufügen, daher hat Flaccy angehalten. Wenn es neu installiert oder auf einen anderen Computer verschoben wurde, entferne es und füge es mit einem neuen Code erneut hinzu."
           }
         },
         "en": {
@@ -1711,7 +1711,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Interpreten dieses Jahr"
+            "value": "%@ Künstler dieses Jahr"
           }
         },
         "es": {
@@ -2093,7 +2093,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs konnten nicht heruntergeladen bleiben, daher werden sie von %@ gestreamt. Lade sie erneut herunter, um sie offline abzuspielen."
+            "value": "%1$@ Titel ließen sich nicht als Download behalten, daher werden sie von %2$@ gestreamt. Lade sie erneut herunter, um sie offline zu hören."
           }
         },
         "es": {
@@ -3710,7 +3710,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ hat keinen freien Speicherplatz mehr. Sobald Platz frei wird, versucht Flaccy es automatisch erneut."
+            "value": "Auf %@ ist kein Speicherplatz mehr frei. Gib etwas frei, dann versucht Flaccy es selbst erneut."
           }
         },
         "en": {
@@ -4192,7 +4192,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ verlustfreie Tracks"
+            "value": "%@ verlustfreie Titel"
           }
         },
         "es": {
@@ -4862,7 +4862,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ von %@ Songs"
+            "value": "%1$@ von %2$@ Titeln"
           }
         },
         "es": {
@@ -5332,7 +5332,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bisher %@ Wiedergaben…"
+            "value": "Bisher %@ Wiedergaben …"
           }
         },
         "es": {
@@ -5426,7 +5426,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ Wiedergaben · %2$@ Interpreten"
+            "value": "%1$@ Wiedergaben · %2$@ Künstler"
           }
         },
         "en": {
@@ -5902,7 +5902,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs"
+            "value": "%@ Titel"
           }
         },
         "es": {
@@ -5996,7 +5996,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs sind nicht auf %@, daher bleiben sie hier."
+            "value": "%@ Titel sind nicht auf %@, daher bleiben sie hier."
           }
         },
         "es": {
@@ -6090,7 +6090,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs werden jetzt von %@ abgespielt."
+            "value": "%@ Titel werden jetzt von %@ abgespielt."
           }
         },
         "es": {
@@ -6184,7 +6184,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs auf diesem Mac sind auch auf %@."
+            "value": "%@ Titel auf diesem Mac sind auch auf %@."
           }
         },
         "es": {
@@ -6278,7 +6278,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs auf diesem iPad sind auch auf %@."
+            "value": "%@ Titel auf diesem iPad sind auch auf %@."
           }
         },
         "es": {
@@ -6372,7 +6372,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs auf diesem iPhone sind auch auf %@."
+            "value": "%@ Titel auf diesem iPhone sind auch auf %@."
           }
         },
         "es": {
@@ -6466,7 +6466,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs mit synchronisiertem Text"
+            "value": "%@ Titel mit synchronen Songtexten"
           }
         },
         "es": {
@@ -6654,7 +6654,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs, %@"
+            "value": "%@ Titel, %@"
           }
         },
         "es": {
@@ -6842,7 +6842,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ bleiben zum Offline-Hören heruntergeladen."
+            "value": "%@ Titel bleiben zum Offline-Hören heruntergeladen."
           }
         },
         "es": {
@@ -6936,7 +6936,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ synchronisiert nicht mehr mit %@. Playlists und Verlauf bleiben dort, und %@ behält seine Kopie."
+            "value": "%1$@ synchronisiert nicht mehr mit %2$@. Playlists und Verlauf bleiben dort, und %3$@ behält die eigene Kopie."
           }
         },
         "en": {
@@ -7318,7 +7318,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Tracks von KI überprüft"
+            "value": "%@ Titel von KI überprüft"
           }
         },
         "es": {
@@ -8544,7 +8544,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ — %2$#@arg2@"
+            "value": "%1$@ – %2$#@arg2@"
           },
           "substitutions": {
             "arg2": {
@@ -8898,7 +8898,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ %% verlustfrei · %2$@ kbps im Schnitt"
+            "value": "%1$@ %% verlustfrei · %2$@ kbit/s im Schnitt"
           }
         },
         "es": {
@@ -10594,7 +10594,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$dh %2$02dm"
+            "value": "%1$d Std. %2$02d Min."
           }
         },
         "en": {
@@ -20858,7 +20858,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Titel sind hier jetzt favorisiert, aus anderen Geräten."
+            "value": "%lld Titel von deinen anderen Geräten sind jetzt auch hier Favoriten."
           }
         },
         "en": {
@@ -21403,13 +21403,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Song hat eine eigene Lautstärke"
+                      "value": "%arg Titel hat eine eigene Lautstärke"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Songs haben eine eigene Lautstärke"
+                      "value": "%arg Titel haben eine eigene Lautstärke"
                     }
                   }
                 }
@@ -22613,13 +22613,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Song empfangen"
+                  "value": "%lld Titel empfangen"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Songs empfangen"
+                  "value": "%lld Titel empfangen"
                 }
               }
             }
@@ -23348,7 +23348,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Songs · %lld Alben"
+            "value": "%lld Titel · %lld Alben"
           }
         },
         "es": {
@@ -26732,7 +26732,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld%% verlustfrei"
+            "value": "%lld %% verlustfrei"
           }
         },
         "es": {
@@ -27672,7 +27672,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Album-Cover gefunden"
+            "value": "1 Albumcover gefunden"
           }
         },
         "es": {
@@ -27766,7 +27766,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song konnte nicht heruntergeladen bleiben, daher wird er von %@ gestreamt. Lade ihn erneut herunter, um ihn offline abzuspielen."
+            "value": "1 Titel ließ sich nicht als Download behalten, daher wird er von %@ gestreamt. Lade ihn erneut herunter, um ihn offline zu hören."
           }
         },
         "es": {
@@ -28336,7 +28336,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 verlustfreier Track"
+            "value": "1 verlustfreier Titel"
           }
         },
         "es": {
@@ -28618,7 +28618,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song"
+            "value": "1 Titel"
           }
         },
         "es": {
@@ -28712,7 +28712,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Titel ist hier jetzt favorisiert, aus anderen Geräten."
+            "value": "1 Titel von deinen anderen Geräten ist jetzt auch hier ein Favorit."
           }
         },
         "en": {
@@ -28906,7 +28906,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song ist nicht auf %@, daher bleibt er hier."
+            "value": "1 Titel ist nicht auf %@, daher bleibt er hier."
           }
         },
         "es": {
@@ -29000,7 +29000,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song wird jetzt von %@ abgespielt."
+            "value": "1 Titel wird jetzt von %@ abgespielt."
           }
         },
         "es": {
@@ -29094,7 +29094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song auf diesem Mac ist auch auf %@."
+            "value": "1 Titel auf diesem Mac ist auch auf %@."
           }
         },
         "es": {
@@ -29188,7 +29188,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song auf diesem iPad ist auch auf %@."
+            "value": "1 Titel auf diesem iPad ist auch auf %@."
           }
         },
         "es": {
@@ -29282,7 +29282,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song auf diesem iPhone ist auch auf %@."
+            "value": "1 Titel auf diesem iPhone ist auch auf %@."
           }
         },
         "es": {
@@ -29470,7 +29470,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song mit synchronisiertem Text"
+            "value": "1 Titel mit synchronem Songtext"
           }
         },
         "es": {
@@ -29752,7 +29752,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song, %@"
+            "value": "1 Titel, %@"
           }
         },
         "es": {
@@ -29846,7 +29846,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 bleibt zum Offline-Hören heruntergeladen."
+            "value": "1 Titel bleibt zum Offline-Hören heruntergeladen."
           }
         },
         "es": {
@@ -30034,7 +30034,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Track von KI überprüft"
+            "value": "1 Titel von KI überprüft"
           }
         },
         "es": {
@@ -31642,7 +31642,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Gerät braucht einen Namen. Namen eingeben und erneut versuchen."
+            "value": "Ein Gerät braucht einen Namen. Gib einen ein und versuche es erneut."
           }
         },
         "en": {
@@ -31930,7 +31930,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Blick auf deinen Rückblick"
+            "value": "Dein Rückblick auf einen Blick"
           }
         },
         "es": {
@@ -32024,7 +32024,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die gute Mitte: deutlich mehr Musik auf demselben Speicher."
+            "value": "Der goldene Mittelweg: deutlich mehr Musik auf gleichem Platz."
           }
         },
         "es": {
@@ -32118,7 +32118,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Handvoll Interpreten hat dein Herz erobert."
+            "value": "Eine Handvoll Künstler hat dein Herz erobert."
           }
         },
         "es": {
@@ -32588,7 +32588,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Songlautstärke konnte nicht zurückgesetzt werden. Versuch es erneut."
+            "value": "Die Titellautstärke konnte nicht zurückgesetzt werden. Versuche es erneut."
           }
         },
         "es": {
@@ -32682,7 +32682,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die eigene Lautstärke eines Songs stellst du in der aktuellen Wiedergabe oder im Menü „Wiedergabe“ ein. Zurücksetzen bringt ihn wieder auf den Pegel seines Masterings."
+            "value": "Die eigene Lautstärke eines Titels stellst du in „Aktuelle Wiedergabe“ oder im Menü „Wiedergabe“ ein. „Zurücksetzen“ bringt ihn wieder auf den Pegel seines Masterings."
           }
         },
         "es": {
@@ -32776,7 +32776,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tabelle zeigt die Playlist an: Zum Sortieren zur Liste wechseln · mit rechts klicken zum Entfernen"
+            "value": "Die Tabelle ist eine Ansicht der Playlist: Zum Umsortieren zur Liste wechseln · Rechtsklick zum Entfernen"
           }
         },
         "es": {
@@ -32870,7 +32870,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Thema ist ein Ordner mit einer theme.toml-Datei. Lege ihn in den Themes-Ordner, dann erscheint er hier."
+            "value": "Ein Design ist ein Ordner mit einer theme.toml-Datei. Lege ihn in den Themes-Ordner, dann erscheint er hier."
           }
         },
         "es": {
@@ -33058,7 +33058,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Willkommens-zurück-Preis für Lifetime ist bis %@ verfügbar."
+            "value": "Ein Willkommen-zurück-Preis für Lifetime ist bis %@ verfügbar."
           }
         },
         "es": {
@@ -33434,7 +33434,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC %lld kbps"
+            "value": "AAC %lld kbit/s"
           }
         },
         "es": {
@@ -33528,7 +33528,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC 128 kbps"
+            "value": "AAC 128 kbit/s"
           }
         },
         "es": {
@@ -33622,7 +33622,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC 256 kbps"
+            "value": "AAC 256 kbit/s"
           }
         },
         "es": {
@@ -34480,7 +34480,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "INTERPRETEN"
+            "value": "KÜNSTLER"
           }
         },
         "es": {
@@ -34574,7 +34574,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über"
+            "value": "Info"
           }
         },
         "es": {
@@ -35044,7 +35044,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über den Song"
+            "value": "Über den Titel"
           }
         },
         "es": {
@@ -35232,7 +35232,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Account"
+            "value": "Konto"
           }
         },
         "es": {
@@ -36324,7 +36324,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server hinzufügen…"
+            "value": "Flaccy Server hinzufügen …"
           }
         },
         "en": {
@@ -36518,7 +36518,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuell hinzufügen…"
+            "value": "Manuell hinzufügen …"
           }
         },
         "es": {
@@ -36806,7 +36806,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anderen Server hinzufügen…"
+            "value": "Anderen Server hinzufügen …"
           }
         },
         "en": {
@@ -37094,7 +37094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server hinzufügen…"
+            "value": "Server hinzufügen …"
           }
         },
         "es": {
@@ -37288,7 +37288,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel hinzufügen…"
+            "value": "Titel hinzufügen …"
           }
         },
         "en": {
@@ -37588,7 +37588,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerät hinzufügen…"
+            "value": "Gerät hinzufügen …"
           }
         },
         "en": {
@@ -38264,7 +38264,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge Songs und Ordner aus Dateien, iCloud Drive oder von einem USB-Laufwerk hinzu."
+            "value": "Füge Titel und Ordner aus Dateien, iCloud Drive oder von einem USB-Laufwerk hinzu."
           }
         },
         "es": {
@@ -38358,7 +38358,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge Songs aus der Dateien-App, von einem NAS oder deinem Computer hinzu – oder starte mit einem kostenlosen Beispielalbum."
+            "value": "Füge Titel aus der Dateien-App, von einem NAS oder deinem Computer hinzu – oder starte mit einem kostenlosen Beispielalbum."
           }
         },
         "es": {
@@ -39122,7 +39122,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hinzufügen zu…"
+            "value": "Hinzufügen zu …"
           }
         },
         "en": {
@@ -40785,13 +40785,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Song wird zur Mediathek hinzugefügt …"
+                  "value": "%lld Titel wird zur Mediathek hinzugefügt …"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld Songs werden zur Mediathek hinzugefügt …"
+                  "value": "%lld Titel werden zur Mediathek hinzugefügt …"
                 }
               }
             }
@@ -41144,7 +41144,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird zur Mediathek hinzugefügt…"
+            "value": "Wird zur Mediathek hinzugefügt …"
           }
         },
         "es": {
@@ -41866,7 +41866,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach Ton aus anderer App"
+            "value": "Nach Ton aus anderen Apps"
           }
         },
         "es": {
@@ -43470,7 +43470,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alben, Interpreten, Titel"
+            "value": "Alben, Künstler, Titel"
           }
         },
         "es": {
@@ -43752,7 +43752,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld Titel sind bereits in deiner Bibliothek."
+            "value": "Alle %lld Titel sind bereits in deiner Mediathek."
           }
         },
         "es": {
@@ -44666,7 +44666,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bereits in deiner Bibliothek."
+            "value": "Bereits in deiner Mediathek."
           }
         },
         "es": {
@@ -46370,7 +46370,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpret"
+            "value": "Künstler"
           }
         },
         "es": {
@@ -46464,7 +46464,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpret und Album"
+            "value": "Künstler und Album"
           }
         },
         "en": {
@@ -46564,7 +46564,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpretenfoto"
+            "value": "Künstlerfoto"
           }
         },
         "es": {
@@ -46658,7 +46658,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten"
+            "value": "Künstler"
           }
         },
         "es": {
@@ -46752,7 +46752,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten zum Entdecken"
+            "value": "Künstler zum Entdecken"
           }
         },
         "es": {
@@ -48286,7 +48286,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach, verlustfrei, gratis · 130 MB"
+            "value": "Bach, verlustfrei, kostenlos · 130 MB"
           }
         },
         "es": {
@@ -48944,7 +48944,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bass verstärken"
+            "value": "Bassverstärker"
           }
         },
         "es": {
@@ -49038,7 +49038,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bass reduzieren"
+            "value": "Bassreduzierer"
           }
         },
         "es": {
@@ -49420,7 +49420,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bit-perfect"
+            "value": "Bitgenau"
           }
         },
         "es": {
@@ -50266,7 +50266,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verlauf wird übernommen… %@ Wiedergaben"
+            "value": "Verlauf wird übernommen … %@ Wiedergaben"
           }
         },
         "es": {
@@ -50642,7 +50642,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schaltet mit einem einmaligen Kauf lebenslangen Zugriff frei"
+            "value": "Schaltet mit einem einmaligen Kauf dauerhaften Zugriff frei"
           }
         },
         "es": {
@@ -50830,7 +50830,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird berechnet…"
+            "value": "Wird berechnet …"
           }
         },
         "es": {
@@ -51794,7 +51794,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Musikordner ist nicht erreichbar. Laufwerk erneut verbinden oder in den Mediathek-Einstellungen einen Ordner wählen, dann die Freigabe aus- und wieder einschalten."
+            "value": "Der Musikordner ist nicht erreichbar. Schließe sein Laufwerk wieder an oder wähle in den Mediathek-Einstellungen einen Ordner, und schalte dann die Freigabe aus und wieder ein."
           }
         },
         "en": {
@@ -52846,7 +52846,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ändern…"
+            "value": "Ändern …"
           }
         },
         "es": {
@@ -53328,7 +53328,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prüfe %@…"
+            "value": "%@ wird geprüft …"
           }
         },
         "es": {
@@ -53704,7 +53704,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird geprüft…"
+            "value": "Wird geprüft …"
           }
         },
         "es": {
@@ -53798,7 +53798,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anderen Ordner wählen…"
+            "value": "Anderen Ordner wählen …"
           }
         },
         "en": {
@@ -54181,7 +54181,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Datei wählen…"
+            "value": "Datei wählen …"
           }
         },
         "es": {
@@ -54275,7 +54275,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musikordner wählen…"
+            "value": "Musikordner wählen …"
           }
         },
         "es": {
@@ -54369,7 +54369,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen Ordner wählen…"
+            "value": "Neuen Ordner wählen …"
           }
         },
         "es": {
@@ -54558,7 +54558,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schrift auswählen…"
+            "value": "Schrift auswählen …"
           }
         },
         "es": {
@@ -55422,7 +55422,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs werden ausgewählt …"
+            "value": "Titel werden ausgewählt …"
           }
         },
         "es": {
@@ -55986,7 +55986,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediathek aufräumen…"
+            "value": "Mediathek aufräumen …"
           }
         },
         "es": {
@@ -56622,7 +56622,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cache leeren…"
+            "value": "Cache leeren …"
           }
         },
         "es": {
@@ -56810,7 +56810,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ der zwischengespeicherten Songs wurden gelöscht. Downloads blieben unberührt."
+            "value": "%@ der zwischengespeicherten Titel wurden gelöscht. Downloads blieben unberührt."
           }
         },
         "es": {
@@ -58714,7 +58714,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm verbinden…"
+            "value": "Last.fm verbinden …"
           }
         },
         "es": {
@@ -59848,7 +59848,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung zu %@ wird hergestellt…"
+            "value": "Verbindung zu %@ wird hergestellt …"
           }
         },
         "en": {
@@ -60042,7 +60042,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung zu deiner Watch wird hergestellt…"
+            "value": "Verbindung zu deiner Watch wird hergestellt …"
           }
         },
         "es": {
@@ -60230,7 +60230,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server wird kontaktiert…"
+            "value": "Server wird kontaktiert …"
           }
         },
         "es": {
@@ -61358,7 +61358,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopien dieses Songs"
+            "value": "Kopien dieses Titels"
           }
         },
         "en": {
@@ -61646,7 +61646,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpret kopieren"
+            "value": "Künstler kopieren"
           }
         },
         "es": {
@@ -62586,7 +62586,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopiere %1$@ von %2$@ Titeln…"
+            "value": "Kopiere %1$@ von %2$@ Titeln …"
           }
         },
         "es": {
@@ -64196,7 +64196,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Verbindung zu %@ konnte nicht getrennt werden. Gleich erneut versuchen."
+            "value": "Die Verbindung zu %@ konnte nicht getrennt werden. Versuche es gleich noch einmal."
           }
         },
         "en": {
@@ -64778,7 +64778,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erklärung nicht möglich, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
+            "value": "Keine Erklärung möglich, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
           }
         },
         "es": {
@@ -64872,7 +64872,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erklärung nicht möglich, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
+            "value": "Keine Erklärung möglich, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
           }
         },
         "es": {
@@ -64966,7 +64966,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erklärung nicht möglich, weil die Antwort der KI nicht gelesen werden konnte. Versuche es erneut."
+            "value": "Keine Erklärung möglich, weil die Antwort der KI nicht gelesen werden konnte. Versuche es erneut."
           }
         },
         "es": {
@@ -65060,7 +65060,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erklärung nicht möglich, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
+            "value": "Keine Erklärung möglich, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
           }
         },
         "es": {
@@ -65812,7 +65812,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geräte auf %@ konnten nicht aufgelistet werden. Zum erneuten Versuch nach unten ziehen."
+            "value": "Die Geräte auf %@ konnten nicht aufgelistet werden. Zum erneuten Versuch nach unten ziehen."
           }
         },
         "en": {
@@ -66006,7 +66006,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist nicht möglich, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
+            "value": "Die Playlist konnte nicht erstellt werden, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
           }
         },
         "es": {
@@ -66100,7 +66100,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist nicht möglich, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
+            "value": "Die Playlist konnte nicht erstellt werden, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
           }
         },
         "es": {
@@ -66194,7 +66194,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist nicht möglich, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
+            "value": "Die Playlist konnte nicht erstellt werden, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
           }
         },
         "es": {
@@ -66382,7 +66382,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„Songtext teilen“ konnte nicht geöffnet werden, weil dieser Song keine Zeilen zum Teilen hat. Spiele einen Song mit Songtext ab und versuche es erneut."
+            "value": "„Songtext teilen“ konnte nicht geöffnet werden, weil dieser Titel keine Zeilen zum Teilen hat. Spiele einen Titel mit Songtext ab und versuche es erneut."
           }
         },
         "es": {
@@ -68174,7 +68174,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Teilen-Karte konnte nicht erstellt werden."
+            "value": "Die Karte zum Teilen konnte nicht erstellt werden."
           }
         },
         "es": {
@@ -68462,7 +68462,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Original-Artwork konnte nicht wiederhergestellt werden – die Mediathek-Datenbank ließ sich nicht schreiben. Prüfe den freien Speicherplatz und versuche es erneut."
+            "value": "Das Originalcover konnte nicht wiederhergestellt werden – die Mediathek-Datenbank ließ sich nicht schreiben. Prüfe den freien Speicherplatz und versuche es erneut."
           }
         },
         "es": {
@@ -68750,7 +68750,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Artwork konnte nicht gespeichert werden – das eingerahmte Bild ließ sich nicht rendern. Wähle ein anderes Bild."
+            "value": "Das Cover konnte nicht gesichert werden – das zugeschnittene Bild ließ sich nicht erstellen. Wähle ein anderes Bild."
           }
         },
         "es": {
@@ -68844,7 +68844,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Artwork konnte nicht gespeichert werden – die Mediathek-Datenbank ließ sich nicht schreiben. Prüfe den freien Speicherplatz und versuche es erneut."
+            "value": "Das Cover konnte nicht gesichert werden – die Mediathek-Datenbank ließ sich nicht schreiben. Prüfe den freien Speicherplatz und versuche es erneut."
           }
         },
         "es": {
@@ -68938,7 +68938,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Cover konnte nicht gespeichert werden. Versuche es erneut."
+            "value": "Das Cover konnte nicht gesichert werden. Versuche es erneut."
           }
         },
         "en": {
@@ -69038,7 +69038,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speichern nicht möglich, weil die Mediathek-Datenbank nicht geschrieben werden konnte. Prüfe den freien Speicher und versuche es erneut."
+            "value": "Die Playlist konnte nicht gesichert werden, weil die Mediathek-Datenbank nicht geschrieben werden konnte. Prüfe den freien Speicher und versuche es erneut."
           }
         },
         "es": {
@@ -69320,7 +69320,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senden an die Apple Watch fehlgeschlagen. Tippe zum erneuten Versuch."
+            "value": "Senden an die Apple Watch fehlgeschlagen. Zum Wiederholen tippen."
           }
         },
         "es": {
@@ -69414,7 +69414,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurve nicht möglich, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
+            "value": "Die Kurve konnte nicht erstellt werden, weil Flaccys KI nicht erreichbar war. Prüfe deine Verbindung und versuche es erneut."
           }
         },
         "es": {
@@ -69508,7 +69508,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurve nicht möglich, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
+            "value": "Die Kurve konnte nicht erstellt werden, weil Flaccys KI gerade nicht verfügbar ist. Versuche es in ein paar Minuten erneut."
           }
         },
         "es": {
@@ -69602,7 +69602,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurve nicht möglich, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
+            "value": "Die Kurve konnte nicht erstellt werden, weil das heutige KI-Kontingent aufgebraucht ist. Es steht ab %@ wieder zur Verfügung."
           }
         },
         "es": {
@@ -69978,7 +69978,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Lautstärke von „%@“ konnte nicht gesichert werden. Die Mediathek-Datenbank hat die Änderung abgelehnt, daher behält der Song seine bisherige Lautstärke. Versuche es erneut."
+            "value": "Die Lautstärke von „%@“ konnte nicht gesichert werden. Die Mediathek-Datenbank hat die Änderung abgelehnt, daher behält der Titel seine bisherige Lautstärke. Versuche es erneut."
           }
         },
         "es": {
@@ -70931,7 +70931,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktueller Song"
+            "value": "Aktueller Titel"
           }
         },
         "es": {
@@ -71501,7 +71501,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Home anpassen…"
+            "value": "Home anpassen …"
           }
         },
         "es": {
@@ -73415,7 +73415,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist löschen…"
+            "value": "Playlist löschen …"
           }
         },
         "en": {
@@ -74185,7 +74185,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Löschen…"
+            "value": "Löschen …"
           }
         },
         "es": {
@@ -74749,7 +74749,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klang beschreiben…"
+            "value": "Klang beschreiben …"
           }
         },
         "es": {
@@ -74937,7 +74937,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einen Klang zu beschreiben nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
+            "value": "Das Beschreiben eines Klangs nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
           }
         },
         "es": {
@@ -75231,7 +75231,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Details…"
+            "value": "Details …"
           }
         },
         "en": {
@@ -77617,7 +77617,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Download-Qualität gilt für Songs, die du ab jetzt lädst. Ein Server, der nicht umwandeln kann, sendet die Originaldatei."
+            "value": "Die Download-Qualität gilt für Titel, die du ab jetzt lädst. Ein Server, der nicht umwandeln kann, sendet die Originaldatei."
           }
         },
         "es": {
@@ -78463,7 +78463,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld von %2$lld werden geladen…"
+            "value": "%1$lld von %2$lld werden geladen …"
           }
         },
         "en": {
@@ -78563,7 +78563,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beispielalbum wird geladen… %@"
+            "value": "Beispielalbum wird geladen … %@"
           }
         },
         "es": {
@@ -78657,7 +78657,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird geladen…"
+            "value": "Wird geladen …"
           }
         },
         "es": {
@@ -79127,7 +79127,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeilen zum Sortieren ziehen · mit rechts klicken zum Entfernen"
+            "value": "Zeilen zum Umsortieren ziehen · Rechtsklick zum Entfernen"
           }
         },
         "es": {
@@ -79998,7 +79998,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Song erscheint einmal, egal wo seine Kopien liegen: in deiner Mediathek, auf einem Server oder mit einem anderen Künstler auf demselben Album getaggt. Die Editionen eines Albums erscheinen als ein Album. Nichts wird gelöscht."
+            "value": "Jeder Titel erscheint einmal, egal wo seine Kopien liegen: in deiner Mediathek, auf einem Server oder mit einem anderen Künstler auf demselben Album getaggt. Die Editionen eines Albums erscheinen als ein Album. Nichts wird gelöscht."
           }
         },
         "es": {
@@ -80092,7 +80092,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Song erscheint einmal, egal wo seine Kopien liegen: in deiner Mediathek, auf einem Server oder mit einem anderen Künstler auf demselben Album getaggt. Die Editionen eines Albums erscheinen als ein Album. Nichts wird gelöscht; halte einen Song gedrückt, um seine anderen Kopien zu sehen."
+            "value": "Jeder Titel erscheint einmal, egal wo seine Kopien liegen: in deiner Mediathek, auf einem Server oder mit einem anderen Künstler auf demselben Album getaggt. Die Editionen eines Albums erscheinen als ein Album. Nichts wird gelöscht; halte einen Titel gedrückt, um seine anderen Kopien zu sehen."
           }
         },
         "es": {
@@ -80186,7 +80186,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Song bleibt nur einmal in der Playlist, an seiner ersten Position. Deine Dateien werden nicht gelöscht."
+            "value": "Jeder Titel bleibt nur einmal in der Playlist, an seiner ersten Position. Deine Dateien werden nicht gelöscht."
           }
         },
         "en": {
@@ -80574,7 +80574,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover bearbeiten…"
+            "value": "Cover bearbeiten …"
           }
         },
         "en": {
@@ -80774,7 +80774,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover bearbeiten…"
+            "value": "Cover bearbeiten …"
           }
         },
         "en": {
@@ -81538,7 +81538,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "„%@“ wird angereichert…"
+            "value": "„%@“ wird angereichert …"
           }
         },
         "es": {
@@ -82196,7 +82196,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gleich"
+            "value": "Unverändert"
           }
         },
         "es": {
@@ -82478,7 +82478,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Song spielt in seiner eigenen Lautstärke"
+            "value": "Jeder Titel spielt in seiner eigenen Lautstärke"
           }
         },
         "es": {
@@ -82572,7 +82572,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Song wird wieder in dem Pegel abgespielt, mit dem er gemastert wurde."
+            "value": "Jeder Titel spielt wieder mit dem Pegel seines Masterings."
           }
         },
         "es": {
@@ -82854,7 +82854,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alles wird auf diesem Gerät indiziert – beim ersten Mal dauert es kurz."
+            "value": "Alles wird auf diesem Gerät indexiert – beim ersten Mal dauert es kurz."
           }
         },
         "es": {
@@ -83700,7 +83700,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Klappt die Interpretenbiografie auf"
+            "value": "Klappt die Künstlerbiografie auf"
           }
         },
         "es": {
@@ -83982,7 +83982,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erklärt, wie der Songtext dieses Songs getaktet ist"
+            "value": "Erklärt, wie der Songtext dieses Titels getaktet ist"
           }
         },
         "es": {
@@ -84170,7 +84170,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PNG exportieren…"
+            "value": "PNG exportieren …"
           }
         },
         "es": {
@@ -84358,7 +84358,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als Text exportieren…"
+            "value": "Als Text exportieren …"
           }
         },
         "es": {
@@ -86997,7 +86997,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finde Alben, Interpreten, Songs und Playlists."
+            "value": "Finde Alben, Künstler, Titel und Playlists."
           }
         },
         "es": {
@@ -87285,7 +87285,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten werden gesucht"
+            "value": "Künstler werden gesucht"
           }
         },
         "es": {
@@ -87379,7 +87379,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten in deiner Mediathek werden gesucht…"
+            "value": "Künstler in deiner Mediathek werden gesucht …"
           }
         },
         "es": {
@@ -87567,7 +87567,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Links werden gesucht…"
+            "value": "Links werden gesucht …"
           }
         },
         "es": {
@@ -87661,7 +87661,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Passende Künstler werden gesucht …"
+            "value": "Passende Künstler werden gesucht …"
           }
         },
         "es": {
@@ -89271,7 +89271,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPad über dein WLAN ab, mit Playlists, Loves und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
+            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPad über dein WLAN ab, mit Playlists, Favoriten und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
           }
         },
         "en": {
@@ -89371,7 +89371,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPhone über dein WLAN ab, mit Playlists, Loves und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
+            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPhone über dein WLAN ab, mit Playlists, Favoriten und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
           }
         },
         "en": {
@@ -89659,7 +89659,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy kann vier Mitteilungen senden: zwei Tage vor Ende deiner Testphase, am letzten Tag, einmal, falls ein Willkommens-zurück-Preis für Lifetime verfügbar wird, und einmal, falls später weitere kostenlose Tage dazukommen. Sonst nichts. Du kannst sie jederzeit in den Einstellungen deaktivieren."
+            "value": "Flaccy kann vier Mitteilungen senden: zwei Tage vor Ende deiner Testphase, am letzten Tag, einmal, falls ein Willkommen-zurück-Preis für Lifetime verfügbar wird, und einmal, falls später weitere kostenlose Tage dazukommen. Sonst nichts. Du kannst sie jederzeit in den Einstellungen deaktivieren."
           }
         },
         "es": {
@@ -90129,7 +90129,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy hat keinen Kamerazugriff. Zugriff in den Einstellungen erlauben oder die Daten des Servers stattdessen eingeben."
+            "value": "Flaccy hat keinen Zugriff auf die Kamera. Erlaube ihn in den Einstellungen oder gib stattdessen die Daten des Servers ein."
           }
         },
         "en": {
@@ -90511,7 +90511,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy konnte den Song nicht auf diesem Gerät speichern. Gib etwas Speicherplatz frei und versuche es erneut."
+            "value": "Flaccy konnte den Titel nicht auf diesem Gerät speichern. Gib etwas Speicherplatz frei und versuche es erneut."
           }
         },
         "es": {
@@ -90794,7 +90794,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy hat dort keine Songs zum Abspielen gefunden."
+            "value": "Flaccy hat dort keine Titel zum Abspielen gefunden."
           }
         },
         "es": {
@@ -91076,7 +91076,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indiziert den Ordner an seinem Platz; nichts wird kopiert oder verschoben. Musik aus der Music-App liegt unter Music › Music › Media."
+            "value": "Flaccy indexiert den Ordner an Ort und Stelle; nichts wird kopiert oder verschoben. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
           }
         },
         "en": {
@@ -91364,7 +91364,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy listet eine Kopie jedes Songs. Tippe auf eine Kopie, um sie abzuspielen. Wische über eine Kopie auf diesem Gerät, um ihre Datei zu löschen; Kopien auf einem Server bleiben dort."
+            "value": "Flaccy listet eine Kopie jedes Titels. Tippe auf eine Kopie, um sie abzuspielen. Wische über eine Kopie auf diesem Gerät, um ihre Datei zu löschen; Kopien auf einem Server bleiben dort."
           }
         },
         "es": {
@@ -91646,7 +91646,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spielt FLAC-, ALAC-, MP3-, AAC-, WAV- und AIFF-Dateien ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der Music-App liegt unter Music › Music › Media."
+            "value": "Flaccy spielt FLAC-, ALAC-, MP3-, AAC-, WAV- und AIFF-Dateien ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
           }
         },
         "en": {
@@ -92217,7 +92217,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy stoppt am Ende dieses Songs."
+            "value": "Flaccy stoppt am Ende dieses Titels."
           }
         },
         "es": {
@@ -92406,7 +92406,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccys KI macht aus kryptischen Dateinamen echte Titel, Interpreten und Alben."
+            "value": "Flaccys KI macht aus kryptischen Dateinamen echte Titel, Künstler und Alben."
           }
         },
         "es": {
@@ -92688,7 +92688,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flach · bit-perfect"
+            "value": "Flach · bitgenau"
           }
         },
         "es": {
@@ -93816,7 +93816,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Häufigkeit"
+            "value": "Frequenz"
           }
         },
         "es": {
@@ -93852,13 +93852,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "頻度"
+            "value": "周波数"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "빈도"
+            "value": "주파수"
           }
         },
         "nb": {
@@ -94004,7 +94004,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus Dateien, von einem USB-Stick, einem NAS oder per Wi-Fi aus dem Webbrowser deines Computers."
+            "value": "Aus Dateien, von einem USB-Stick, einem NAS oder per WLAN aus dem Webbrowser deines Computers."
           }
         },
         "es": {
@@ -95991,7 +95991,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktuellen Song abrufen"
+            "value": "Aktuellen Titel abrufen"
           }
         },
         "es": {
@@ -96085,7 +96085,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime holen"
+            "value": "Flaccy Lifetime kaufen"
           }
         },
         "es": {
@@ -96179,7 +96179,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime holen"
+            "value": "Lifetime kaufen"
           }
         },
         "es": {
@@ -96273,7 +96273,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime holen · %@"
+            "value": "Lifetime kaufen · %@"
           }
         },
         "es": {
@@ -96367,7 +96367,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime holen…"
+            "value": "Lifetime kaufen …"
           }
         },
         "es": {
@@ -96461,7 +96461,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tailscale holen"
+            "value": "Tailscale laden"
           }
         },
         "en": {
@@ -96561,7 +96561,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neues Flaccy laden"
+            "value": "Das neue Flaccy laden"
           }
         },
         "es": {
@@ -96655,7 +96655,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung zu deiner Apple Watch wird hergestellt…"
+            "value": "Verbindung zu deiner Apple Watch wird hergestellt …"
           }
         },
         "es": {
@@ -96937,7 +96937,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum Interpreten"
+            "value": "Zum Künstler"
           }
         },
         "es": {
@@ -97595,7 +97595,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel werden zu Alben und Interpreten gruppiert"
+            "value": "Titel werden zu Alben und Künstlern gruppiert"
           }
         },
         "es": {
@@ -97689,7 +97689,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel werden zu Alben und Interpreten gruppiert."
+            "value": "Titel werden zu Alben und Künstlern gruppiert."
           }
         },
         "es": {
@@ -97971,7 +97971,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Headroom wird für dich eingestellt, damit Anhebungen nie übersteuern. Ziehen, um selbst zu übernehmen."
+            "value": "Der Headroom wird für dich eingestellt, damit Anhebungen nie übersteuern. Zieh, um selbst zu regeln."
           }
         },
         "es": {
@@ -98353,7 +98353,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original wird gehört"
+            "value": "Du hörst das Original"
           }
         },
         "es": {
@@ -98447,7 +98447,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Original wird gehört · Lautstärke angeglichen"
+            "value": "Du hörst das Original · pegelangeglichen"
           }
         },
         "es": {
@@ -98823,7 +98823,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Doppelte Songs ausblenden"
+            "value": "Doppelte Titel ausblenden"
           }
         },
         "en": {
@@ -99405,7 +99405,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "High shelf"
+            "value": "High-Shelf"
           }
         },
         "es": {
@@ -100909,7 +100909,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beim Überfahren vorhören"
+            "value": "Zum Vorhören darüberfahren"
           }
         },
         "es": {
@@ -101191,7 +101191,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn macOS fragt, ob Flaccy eingehende Verbindungen annehmen darf, „Erlauben“ wählen."
+            "value": "Wenn macOS fragt, ob Flaccy eingehende Verbindungen annehmen darf, wähle „Erlauben“."
           }
         },
         "en": {
@@ -101385,7 +101385,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du jetzt schließt, bleiben die fertigen Songs erhalten und der Rest wird angehalten. Lass diesen Bildschirm offen, bis der Computer fertig ist."
+            "value": "Wenn du jetzt schließt, bleiben die fertigen Titel erhalten und der Rest wird angehalten. Lass diesen Bildschirm offen, bis der Computer fertig ist."
           }
         },
         "en": {
@@ -101673,7 +101673,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dateien importieren…"
+            "value": "Dateien importieren …"
           }
         },
         "es": {
@@ -101861,7 +101861,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import fehlgeschlagen – Kopieren in den Mediathekordner nicht möglich."
+            "value": "Import fehlgeschlagen – Kopieren in den Mediathekordner war nicht möglich."
           }
         },
         "es": {
@@ -102049,7 +102049,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus Text importieren…"
+            "value": "Aus Text importieren …"
           }
         },
         "es": {
@@ -102519,7 +102519,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld importiert, %2$lld bereits in der Bibliothek"
+            "value": "%1$lld importiert, %2$lld bereits in der Mediathek"
           }
         },
         "es": {
@@ -102901,7 +102901,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Importieren…"
+            "value": "Importieren …"
           }
         },
         "es": {
@@ -105087,7 +105087,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Es hat geantwortet, aber nicht als Flaccy Server. Ist es Navidrome oder ein anderer Subsonic-Server, als normalen Server hinzufügen."
+            "value": "Er hat geantwortet, aber nicht als Flaccy Server. Ist es Navidrome oder ein anderer Subsonic-Server, füge ihn als normalen Server hinzu."
           }
         },
         "en": {
@@ -105769,7 +105769,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur mal schauen? Spiel das kostenlose Beispielalbum"
+            "value": "Nur mal reinhören? Spiel das kostenlose Beispielalbum ab"
           }
         },
         "es": {
@@ -106247,7 +106247,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loves-Songs heruntergeladen lassen"
+            "value": "Favoriten heruntergeladen lassen"
           }
         },
         "es": {
@@ -106441,7 +106441,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie heruntergeladen lassen"
+            "value": "Heruntergeladen lassen"
           }
         },
         "es": {
@@ -106923,7 +106923,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Behalten → %1$@ — %2$@ (%3$@)"
+            "value": "Behalten → %1$@ – %2$@ (%3$@)"
           }
         },
         "es": {
@@ -107781,7 +107781,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Last.fm-Account"
+            "value": "Last.fm-Konto"
           }
         },
         "es": {
@@ -109473,7 +109473,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lebenslang"
+            "value": "Lifetime"
           }
         },
         "es": {
@@ -109755,7 +109755,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lebenslang · Willkommen zurück"
+            "value": "Lifetime · Willkommen zurück"
           }
         },
         "es": {
@@ -110713,7 +110713,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf dem iPhone hören …"
+            "value": "Auf dem iPhone hören …"
           }
         },
         "es": {
@@ -111485,7 +111485,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt einen Song nur einmal, wenn er auf mehreren Alben steht."
+            "value": "Zeigt einen Titel nur einmal, wenn er auf mehreren Alben steht."
           }
         },
         "es": {
@@ -111579,7 +111579,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cover von %@ wird geladen…"
+            "value": "Cover von %@ wird geladen …"
           }
         },
         "en": {
@@ -111679,7 +111679,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geräte werden geladen…"
+            "value": "Geräte werden geladen …"
           }
         },
         "en": {
@@ -111779,7 +111779,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beliebte Titel werden geladen…"
+            "value": "Beliebte Titel werden geladen …"
           }
         },
         "es": {
@@ -112095,7 +112095,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songtext wird gesucht…"
+            "value": "Songtext wird gesucht …"
           }
         },
         "es": {
@@ -112283,7 +112283,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suche nach Musik…"
+            "value": "Suche nach Musik …"
           }
         },
         "es": {
@@ -112377,7 +112377,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Song wird auf Wikipedia gesucht …"
+            "value": "Titel wird auf Wikipedia gesucht …"
           }
         },
         "es": {
@@ -113317,7 +113317,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lautstärke"
+            "value": "Loudness"
           }
         },
         "es": {
@@ -113411,7 +113411,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favorit"
+            "value": "Favorisieren"
           }
         },
         "es": {
@@ -113600,7 +113600,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diesen Song als Favorit markieren"
+            "value": "Diesen Titel favorisieren"
           }
         },
         "es": {
@@ -114260,7 +114260,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Markiert den laufenden Song als Favorit, bei angemeldetem Konto auch auf Last.fm."
+            "value": "Markiert den laufenden Titel als Favorit, bei angemeldetem Konto auch auf Last.fm."
           }
         },
         "es": {
@@ -114454,7 +114454,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low shelf"
+            "value": "Low-Shelf"
           }
         },
         "es": {
@@ -115206,7 +115206,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P-Songs sind iTunes-Store-Käufe, die nur die Music-App von Apple abspielen kann."
+            "value": "M4P-Titel sind iTunes-Store-Käufe, die nur Apples App „Musik“ abspielen kann."
           }
         },
         "en": {
@@ -115682,7 +115682,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "MEINE TOP-INTERPRETEN"
+            "value": "MEINE TOP-KÜNSTLER"
           }
         },
         "es": {
@@ -116440,7 +116440,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist erstellen…"
+            "value": "Playlist erstellen …"
           }
         },
         "es": {
@@ -116628,7 +116628,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlists erstellen nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
+            "value": "Das Erstellen von Playlists nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
           }
         },
         "es": {
@@ -116722,7 +116722,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Video wird erstellt…"
+            "value": "Video wird erstellt …"
           }
         },
         "es": {
@@ -116910,7 +116910,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abo verwalten…"
+            "value": "Abo verwalten …"
           }
         },
         "es": {
@@ -117098,7 +117098,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manuelle Vorverstärkung. Zu Auto zurückkehren, dann setzt Flaccy sie anhand der Kurve."
+            "value": "Manuelle Vorverstärkung. Wechsle zurück zu „Auto“, dann setzt Flaccy sie anhand der Kurve."
           }
         },
         "es": {
@@ -118426,7 +118426,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Minuten, Top-Interpreten, Obsessionen – dein ganzes Jahr, bereit zum Teilen."
+            "value": "Minuten, Top-Künstler, Obsessionen – dein ganzes Jahr, bereit zum Teilen."
           }
         },
         "es": {
@@ -121001,7 +121001,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In den Papierkorb…"
+            "value": "In den Papierkorb …"
           }
         },
         "es": {
@@ -121953,7 +121953,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik auf einem anderen Computer? Mit Flaccy Server verbinden …"
+            "value": "Musik auf einem anderen Computer? Mit Flaccy Server verbinden …"
           }
         },
         "es": {
@@ -122047,7 +122047,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik auf einem anderen Computer? Flaccy Server spielt sie hier ab und hält Playlists, Loves und Verlauf synchron. Kostenlos: midgarcorp.cc/flaccy/server"
+            "value": "Musik auf einem anderen Computer? Flaccy Server spielt sie hier ab und hält Playlists, Favoriten und Verlauf synchron. Kostenlos: midgarcorp.cc/flaccy/server"
           }
         },
         "en": {
@@ -122335,7 +122335,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musik zum Holen & Entdecken"
+            "value": "Musik für die Sammlung & Entdeckungen"
           }
         },
         "es": {
@@ -124173,7 +124173,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neue Playlist…"
+            "value": "Neue Playlist …"
           }
         },
         "es": {
@@ -125677,7 +125677,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine doppelten Songs"
+            "value": "Keine doppelten Titel"
           }
         },
         "en": {
@@ -126547,7 +126547,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Interpretenfoto gefunden · %1$@ Versuche · %2$@"
+            "value": "Kein Künstlerfoto gefunden · %1$@ Versuche · %2$@"
           }
         },
         "es": {
@@ -128457,7 +128457,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Verarbeitung, bit-perfect"
+            "value": "Keine Verarbeitung, bitgenau"
           }
         },
         "es": {
@@ -128933,7 +128933,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine ähnlichen Interpreten in deiner Mediathek."
+            "value": "Noch keine ähnlichen Künstler in deiner Mediathek."
           }
         },
         "es": {
@@ -129691,7 +129691,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keiner der Songs auf diesem Mac ist auf %@."
+            "value": "Keiner der Titel auf diesem Mac ist auf %@."
           }
         },
         "es": {
@@ -129785,7 +129785,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keiner der Songs auf diesem iPad ist auf %@."
+            "value": "Keiner der Titel auf diesem iPad ist auf %@."
           }
         },
         "es": {
@@ -129879,7 +129879,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keiner der Songs auf diesem iPhone ist auf %@."
+            "value": "Keiner der Titel auf diesem iPhone ist auf %@."
           }
         },
         "es": {
@@ -132700,7 +132700,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nichts zum erneuten Versuch"
+            "value": "Nichts zu wiederholen"
           }
         },
         "es": {
@@ -134291,7 +134291,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus · bit-perfect"
+            "value": "Aus · bitgenau"
           }
         },
         "es": {
@@ -134983,7 +134983,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Repeat"
+            "value": "In Dauerschleife"
           }
         },
         "es": {
@@ -136305,7 +136305,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einzeltitel"
+            "value": "Ein Titel"
           }
         },
         "es": {
@@ -136875,7 +136875,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Equalizer öffnen…"
+            "value": "Equalizer öffnen …"
           }
         },
         "es": {
@@ -142351,7 +142351,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Text einfügen oder importieren…"
+            "value": "Text einfügen oder importieren …"
           }
         },
         "es": {
@@ -143458,7 +143458,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spitze"
+            "value": "Peak"
           }
         },
         "es": {
@@ -143552,7 +143552,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Peak-Schutz greift ein. Vorverstärkung senken oder zu Auto zurückkehren."
+            "value": "Der Peak-Schutz fängt Übersteuerungen ab. Senke die Vorverstärkung oder wechsle zurück zu „Auto“."
           }
         },
         "es": {
@@ -144034,7 +144034,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle die Zeilen, die du liebst, und erhalte ein kurzes Video davon, unterlegt mit dem Song selbst."
+            "value": "Wähle die Zeilen, die du liebst, und erhalte ein kurzes Video davon, unterlegt mit dem Titel selbst."
           }
         },
         "es": {
@@ -144897,7 +144897,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ Songs von %@ abspielen"
+            "value": "%@ Titel von %@ abspielen"
           }
         },
         "es": {
@@ -145119,7 +145119,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Interpreten abspielen"
+            "value": "%lld Künstler abspielen"
           }
         },
         "es": {
@@ -145247,7 +145247,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Song von %@ abspielen"
+            "value": "1 Titel von %@ abspielen"
           }
         },
         "es": {
@@ -145531,7 +145531,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpret abspielen"
+            "value": "Künstler abspielen"
           }
         },
         "es": {
@@ -145625,7 +145625,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hier abspielen…"
+            "value": "Hier abspielen …"
           }
         },
         "es": {
@@ -146096,7 +146096,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs von %@ abspielen…"
+            "value": "Titel von %@ abspielen …"
           }
         },
         "es": {
@@ -146285,7 +146285,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiele eine Mediathek von deinem eigenen Musikserver ab, etwa von Navidrome oder Flaccy Server. Ihre Songs erscheinen in deiner Mediathek neben denen auf diesem Gerät."
+            "value": "Spiele eine Mediathek von deinem eigenen Musikserver ab, etwa von Navidrome oder Flaccy Server. Ihre Titel erscheinen in deiner Mediathek neben denen auf diesem Gerät."
           }
         },
         "es": {
@@ -146473,7 +146473,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiel einen Song ab, um diese Kurve zu hören, bevor du sie übernimmst."
+            "value": "Spiel einen Titel ab, um diese Kurve zu hören, bevor du sie übernimmst."
           }
         },
         "es": {
@@ -146567,7 +146567,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiele einen Song ab, um zu sehen, wie er bei dir ankommt."
+            "value": "Spiele einen Titel ab, um zu sehen, wie er bei dir ankommt."
           }
         },
         "es": {
@@ -146849,7 +146849,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von Anfang abspielen"
+            "value": "Von Anfang an abspielen"
           }
         },
         "es": {
@@ -147601,7 +147601,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiele die Mediathek auf deinem Mac oder PC zu Hause oder unterwegs ab, mit Playlists, Likes und Verlauf immer synchron."
+            "value": "Spiele die Mediathek auf deinem Mac oder PC zu Hause oder unterwegs ab, mit Playlists, Favoriten und Verlauf immer synchron."
           }
         },
         "es": {
@@ -147695,7 +147695,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiele die Musik dieses Macs auf deinem iPhone und anderen Geräten ab, mit Playlists, Loves und Verlauf synchron. Geräte in diesem WLAN verbinden sich direkt; Tailscale ermöglicht das Hören unterwegs."
+            "value": "Spiele die Musik dieses Macs auf deinem iPhone und anderen Geräten ab, mit Playlists, Favoriten und Verlauf synchron. Geräte in diesem WLAN verbinden sich direkt; Tailscale ermöglicht das Hören unterwegs."
           }
         },
         "en": {
@@ -150628,7 +150628,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiedergaben seit"
+            "value": "Zeitraum der Wiedergaben"
           }
         },
         "es": {
@@ -151384,7 +151384,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt die Songs eines Interpreten ab, die du besitzt."
+            "value": "Spielt die Titel eines Künstlers ab, die du besitzt."
           }
         },
         "es": {
@@ -151478,7 +151478,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt diesen Song auf jedem Flaccy, das du mit deinem Flaccy Server synchronisierst, lauter oder leiser. Ein angehobener Song wird vor dem Übersteuern bewahrt."
+            "value": "Spielt diesen Titel auf jedem Flaccy, das du mit deinem Flaccy Server synchronisierst, lauter oder leiser. Ein angehobener Titel wird vor dem Übersteuern bewahrt."
           }
         },
         "es": {
@@ -151572,7 +151572,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt diesen Titel"
+            "value": "Spielt diesen Titel ab"
           }
         },
         "es": {
@@ -151666,7 +151666,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt diesen Titel erneut"
+            "value": "Spielt diesen Titel erneut ab"
           }
         },
         "es": {
@@ -152706,7 +152706,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Post 4:5"
+            "value": "Beitrag 4:5"
           }
         },
         "es": {
@@ -156255,7 +156255,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bringt die Tasten unter Aktuelle Wiedergabe wieder in ihre ursprüngliche Reihenfolge"
+            "value": "Bringt die Tasten unter „Aktuelle Wiedergabe“ wieder in ihre ursprüngliche Reihenfolge"
           }
         },
         "es": {
@@ -157953,7 +157953,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erneut analysieren bereinigt Titel, Interpreten und Alben anhand der Dateinamen mit KI."
+            "value": "„Neu analysieren“ bereinigt Titel, Künstler und Alben anhand der Dateinamen mit KI."
           }
         },
         "es": {
@@ -158047,7 +158047,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit KI neu analysieren…"
+            "value": "Mit KI neu analysieren …"
           }
         },
         "es": {
@@ -158235,7 +158235,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird mit KI neu analysiert…"
+            "value": "Wird mit KI neu analysiert …"
           }
         },
         "es": {
@@ -158987,7 +158987,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songtext wird gelesen …"
+            "value": "Songtext wird gelesen …"
           }
         },
         "es": {
@@ -159081,7 +159081,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Song wird gelesen…"
+            "value": "Titel wird gelesen …"
           }
         },
         "es": {
@@ -159175,7 +159175,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel, Interpreten und Qualität werden aus jeder Datei gelesen"
+            "value": "Titel, Künstler und Qualität werden aus jeder Datei gelesen"
           }
         },
         "es": {
@@ -159363,7 +159363,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediathek wird gelesen …"
+            "value": "Mediathek wird gelesen …"
           }
         },
         "es": {
@@ -161631,7 +161631,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld doppelte Songs entfernen"
+            "value": "%lld doppelte Titel entfernen"
           }
         },
         "en": {
@@ -161731,7 +161731,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld doppelte Songs entfernen?"
+            "value": "%lld doppelte Titel entfernen?"
           }
         },
         "en": {
@@ -163687,7 +163687,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus Mediathek entfernen…"
+            "value": "Aus Mediathek entfernen …"
           }
         },
         "es": {
@@ -165085,7 +165085,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernt zwischengespeicherte Songs und behält deine Downloads"
+            "value": "Entfernt zwischengespeicherte Titel und behält deine Downloads"
           }
         },
         "es": {
@@ -165179,7 +165179,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernen…"
+            "value": "Entfernen …"
           }
         },
         "es": {
@@ -165273,7 +165273,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Entfernt die gesamte Musik von deiner Watch"
+            "value": "Die gesamte Musik wird von deiner Watch entfernt"
           }
         },
         "es": {
@@ -166237,7 +166237,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Umbenennen…"
+            "value": "Umbenennen …"
           }
         },
         "es": {
@@ -167459,7 +167459,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird neu gescannt…"
+            "value": "Wird neu gescannt …"
           }
         },
         "es": {
@@ -167835,7 +167835,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle Songlautstärken zurücksetzen?"
+            "value": "Alle Titellautstärken zurücksetzen?"
           }
         },
         "es": {
@@ -168211,7 +168211,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Thema zurücksetzen"
+            "value": "Auf Design zurücksetzen"
           }
         },
         "es": {
@@ -170416,7 +170416,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prüfen…"
+            "value": "Prüfen …"
           }
         },
         "es": {
@@ -170886,7 +170886,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "SLIDES"
+            "value": "FOLIEN"
           }
         },
         "es": {
@@ -171462,7 +171462,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aktuelle Kurve speichern…"
+            "value": "Aktuelle Kurve sichern …"
           }
         },
         "es": {
@@ -171556,7 +171556,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bild sichern…"
+            "value": "Bild sichern …"
           }
         },
         "es": {
@@ -171650,7 +171650,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "PNG sichern…"
+            "value": "PNG sichern …"
           }
         },
         "es": {
@@ -171744,7 +171744,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Video sichern…"
+            "value": "Video sichern …"
           }
         },
         "es": {
@@ -171932,7 +171932,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als Playlist sichern…"
+            "value": "Als Playlist sichern …"
           }
         },
         "es": {
@@ -172026,7 +172026,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als Voreinstellung speichern"
+            "value": "Als Voreinstellung sichern"
           }
         },
         "es": {
@@ -172120,7 +172120,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Als Voreinstellung speichern…"
+            "value": "Als Voreinstellung sichern …"
           }
         },
         "es": {
@@ -172214,7 +172214,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeichert"
+            "value": "Gesichert"
           }
         },
         "es": {
@@ -172308,7 +172308,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeichert als %@"
+            "value": "Gesichert als %@"
           }
         },
         "es": {
@@ -172496,7 +172496,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speichern…"
+            "value": "Sichern …"
           }
         },
         "es": {
@@ -172778,7 +172778,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sag, was du hören möchtest, und Flaccy erstellt daraus eine Playlist aus deiner eigenen Musik. Deine Worte sowie die Namen deiner Künstler und Songs gehen an Flaccys KI, die sie auswählt. Sonst verlässt nichts dieses Gerät."
+            "value": "Sag, was du hören möchtest, und Flaccy erstellt daraus eine Playlist aus deiner eigenen Musik. Deine Worte sowie die Namen deiner Künstler und Titel gehen an Flaccys KI, die sie auswählt. Sonst verlässt nichts dieses Gerät."
           }
         },
         "es": {
@@ -173348,7 +173348,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus kryptischen Dateinamen werden echte Titel, Interpreten und Alben."
+            "value": "Aus kryptischen Dateinamen werden echte Titel, Künstler und Alben."
           }
         },
         "es": {
@@ -174318,7 +174318,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suchen …"
+            "value": "Suche läuft …"
           }
         },
         "es": {
@@ -176211,7 +176211,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird gesendet %1$@  ·  %2$@"
+            "value": "%1$@ wird gesendet  ·  %2$@"
           }
         },
         "es": {
@@ -176744,7 +176744,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Sende %arg Titel…"
+                      "value": "Sende %arg Titel …"
                     }
                   }
                 }
@@ -177167,7 +177167,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sende 1 Titel…"
+            "value": "Sende 1 Titel …"
           }
         },
         "es": {
@@ -177262,7 +177262,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sende {count} von {total} …"
+            "value": "Sende {count} von {total} …"
           }
         },
         "es": {
@@ -177450,7 +177450,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sendet die Titel, die erneut gestoppt wurden"
+            "value": "Sendet die gestoppten Titel erneut"
           }
         },
         "es": {
@@ -178393,7 +178393,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lege die Lautstärke eines Songs direkt in der Aktuellen Wiedergabe fest. Wische hier einen Song zur Seite, um seine Lautstärke zurückzusetzen."
+            "value": "Lege die Lautstärke eines Titels in „Aktuelle Wiedergabe“ fest. Wische hier über einen Titel, um seine Lautstärke zurückzusetzen."
           }
         },
         "es": {
@@ -178676,7 +178676,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legt fest, wie laut dieser Song spielt"
+            "value": "Legt fest, wie laut dieser Titel spielt"
           }
         },
         "es": {
@@ -178958,7 +178958,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellungen…"
+            "value": "Einstellungen …"
           }
         },
         "es": {
@@ -179522,7 +179522,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurve wird erstellt…"
+            "value": "Kurve wird erstellt …"
           }
         },
         "es": {
@@ -179992,7 +179992,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songtext teilen…"
+            "value": "Songtext teilen …"
           }
         },
         "es": {
@@ -180180,7 +180180,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songlink teilen…"
+            "value": "Songlink teilen …"
           }
         },
         "es": {
@@ -181132,7 +181132,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Über Songlink teilen…"
+            "value": "Über Songlink teilen …"
           }
         },
         "es": {
@@ -181226,7 +181226,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für deine Familie freigebbar"
+            "value": "Mit der Familienfreigabe teilbar"
           }
         },
         "es": {
@@ -181320,7 +181320,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Teilen…"
+            "value": "Teilen …"
           }
         },
         "es": {
@@ -181614,7 +181614,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Freigabe ist aus. „Mediathek dieses Macs teilen“ einschalten, um ein Gerät hinzuzufügen."
+            "value": "Die Freigabe ist aus. Schalte „Mediathek dieses Macs teilen“ ein, um ein Gerät hinzuzufügen."
           }
         },
         "en": {
@@ -183242,7 +183242,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt die Account-Optionen"
+            "value": "Zeigt die Kontooptionen"
           }
         },
         "es": {
@@ -183336,7 +183336,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt jeden Song einmal und die Editionen eines Albums als ein Album"
+            "value": "Zeigt jeden Titel einmal und die Editionen eines Albums als ein Album"
           }
         },
         "es": {
@@ -183712,7 +183712,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeigt die Alben des Interpreten"
+            "value": "Zeigt die Alben des Künstlers"
           }
         },
         "es": {
@@ -184842,7 +184842,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt alle Songs in deiner Flaccy-Mediathek zufällig ab."
+            "value": "Spielt alle Titel in deiner Flaccy-Mediathek zufällig ab."
           }
         },
         "es": {
@@ -185218,7 +185218,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ähnliche Interpreten in deiner Mediathek"
+            "value": "Ähnliche Künstler in deiner Mediathek"
           }
         },
         "es": {
@@ -185594,7 +185594,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sechs Themen, die Farben, Schrift und Coverform ändern, und vier Ansichten für deine Alben: Raster, Wand, Liste oder Karussell."
+            "value": "Sechs Designs, die Farben, Schrift und Coverform ändern, und vier Ansichten für deine Alben: Raster, Wand, Liste oder Karussell."
           }
         },
         "es": {
@@ -186801,7 +186801,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slide kopiert"
+            "value": "Folie kopiert"
           }
         },
         "es": {
@@ -187365,7 +187365,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etwas Unerwartetes ist schiefgelaufen. Erneut versuchen, und falls es weiter passiert, prüfen, ob auf %@ Flaccy Server läuft."
+            "value": "Etwas Unerwartetes ist schiefgelaufen. Versuche es erneut, und falls es wieder passiert, prüfe, ob auf %@ Flaccy Server läuft."
           }
         },
         "en": {
@@ -187559,7 +187559,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Song lauter"
+            "value": "Titel lauter"
           }
         },
         "es": {
@@ -187653,7 +187653,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Song leiser"
+            "value": "Titel leiser"
           }
         },
         "es": {
@@ -187747,7 +187747,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songlautstärke"
+            "value": "Titellautstärke"
           }
         },
         "es": {
@@ -187841,7 +187841,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songlautstärken"
+            "value": "Titellautstärken"
           }
         },
         "es": {
@@ -187935,7 +187935,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songlautstärke …"
+            "value": "Titellautstärke …"
           }
         },
         "es": {
@@ -188029,7 +188029,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songlautstärke %@"
+            "value": "Titellautstärke %@"
           }
         },
         "es": {
@@ -188405,7 +188405,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs auch auf %@"
+            "value": "Titel auch auf %@"
           }
         },
         "es": {
@@ -188500,7 +188500,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs und ganze Ordner landen direkt auf deinem iPad."
+            "value": "Titel und ganze Ordner landen direkt auf deinem iPad."
           }
         },
         "es": {
@@ -188595,7 +188595,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs und ganze Ordner landen direkt auf deinem iPhone."
+            "value": "Titel und ganze Ordner landen direkt auf deinem iPhone."
           }
         },
         "es": {
@@ -188877,7 +188877,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs von Apple Music, Spotify und anderen Streamingdiensten sind an ihre App gebunden, daher kann kein anderer Player sie hinzufügen. Flaccy spielt Musikdateien ab, die dir gehören."
+            "value": "Titel von Apple Music, Spotify und anderen Streamingdiensten sind an ihre App gebunden, daher kann kein anderer Player sie hinzufügen. Flaccy spielt Musikdateien ab, die dir gehören."
           }
         },
         "es": {
@@ -188971,7 +188971,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs lassen sich weiterhin offline abspielen und kommen jetzt von %@. Nichts wird erneut heruntergeladen."
+            "value": "Titel lassen sich weiterhin offline abspielen und kommen jetzt von %@. Nichts wird erneut heruntergeladen."
           }
         },
         "es": {
@@ -189065,7 +189065,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Songs werden über dein Netzwerk oder Tailscale von %@ gestreamt. Lade einen davon erneut herunter, um ihn offline abzuspielen."
+            "value": "Titel werden über dein Netzwerk oder Tailscale von %@ gestreamt. Lade einen davon erneut herunter, um ihn offline abzuspielen."
           }
         },
         "es": {
@@ -189253,7 +189253,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gestreamte Songs werden beim nächsten Abspielen erneut vom Server geladen. Heruntergeladene Songs bleiben unverändert."
+            "value": "Gestreamte Titel werden beim nächsten Abspielen erneut vom Server geladen. Heruntergeladene Titel bleiben unverändert."
           }
         },
         "es": {
@@ -189729,7 +189729,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten sortieren"
+            "value": "Künstler sortieren"
           }
         },
         "es": {
@@ -191146,7 +191146,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Station von ${artist} starten"
+            "value": "Sender von ${artist} starten"
           }
         },
         "es": {
@@ -191334,7 +191334,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird gestartet…"
+            "value": "Wird gestartet …"
           }
         },
         "en": {
@@ -191435,7 +191435,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet eine endlose Station von einem Interpreten oder vom laufenden Song."
+            "value": "Startet einen endlosen Sender mit einem Künstler oder dem laufenden Titel."
           }
         },
         "es": {
@@ -191999,7 +191999,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender gestartet ab %@"
+            "value": "Sender zu %@ gestartet"
           }
         },
         "es": {
@@ -192093,7 +192093,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender gestartet ab „%@“"
+            "value": "Sender zu „%@“ gestartet"
           }
         },
         "es": {
@@ -193134,7 +193134,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stoppt die Musik nach einer Weile oder am Ende des Songs."
+            "value": "Stoppt die Musik nach einer Weile oder am Ende des Titels."
           }
         },
         "es": {
@@ -193604,7 +193604,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Speicher: …"
+            "value": "Speicher: …"
           }
         },
         "es": {
@@ -194456,7 +194456,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gestreamte Songs bleiben hier zum erneuten Abspielen. Downloads zählen nicht zum Limit."
+            "value": "Gestreamte Titel bleiben hier zum erneuten Abspielen. Downloads zählen nicht zum Limit."
           }
         },
         "es": {
@@ -195120,7 +195120,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zu Einfach wechseln?"
+            "value": "Zum einfachen Modus wechseln?"
           }
         },
         "es": {
@@ -195214,7 +195214,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wechsel zu %@…"
+            "value": "Wechsel zu %@ …"
           }
         },
         "es": {
@@ -196566,7 +196566,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synchronisierte Songtexte"
+            "value": "Synchrone Songtexte"
           }
         },
         "es": {
@@ -197042,7 +197042,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Änderungen werden synchronisiert: %lld…"
+            "value": "Änderungen werden synchronisiert: %lld …"
           }
         },
         "en": {
@@ -197297,13 +197297,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Titel wird synchronisiert…"
+                      "value": "%arg Titel wird synchronisiert …"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Titel werden synchronisiert…"
+                      "value": "%arg Titel werden synchronisiert …"
                     }
                   }
                 }
@@ -197734,7 +197734,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Synchronisiere…"
+            "value": "Synchronisiere …"
           }
         },
         "es": {
@@ -198204,7 +198204,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "TOP-INTERPRET"
+            "value": "TOP-KÜNSTLER"
           }
         },
         "es": {
@@ -198298,7 +198298,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "TOP-INTERPRETEN"
+            "value": "TOP-KÜNSTLER"
           }
         },
         "es": {
@@ -198768,7 +198768,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tag-Bereinigung läuft mit Flaccy AI – in Flaccy Lifetime enthalten."
+            "value": "Die Tag-Bereinigung läuft mit Flaccys KI – in Flaccy Lifetime enthalten."
           }
         },
         "es": {
@@ -199620,7 +199620,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zum erneuten Versuch tippen  ·  %@"
+            "value": "Zum Wiederholen tippen  ·  %@"
           }
         },
         "es": {
@@ -200185,7 +200185,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung wird getestet…"
+            "value": "Verbindung wird getestet …"
           }
         },
         "es": {
@@ -200379,7 +200379,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Code ist kein Flaccy Server-Link. Scanne den QR-Code, den flaccy-server key add --url ausgibt."
+            "value": "Dieser Code ist kein Flaccy-Server-Link. Scanne den QR-Code, den flaccy-server key add --url ausgibt."
           }
         },
         "es": {
@@ -201620,7 +201620,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Audiodatei von \"%@\" wird von diesem Gerät entfernt."
+            "value": "Die Audiodatei von „%@“ wird von diesem Gerät entfernt."
           }
         },
         "en": {
@@ -202096,7 +202096,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tasten unter Aktuelle Wiedergabe kehren zu ihrer ursprünglichen Reihenfolge zurück."
+            "value": "Die Tasten unter „Aktuelle Wiedergabe“ kehren zu ihrer ursprünglichen Reihenfolge zurück."
           }
         },
         "es": {
@@ -202290,7 +202290,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Zwischenablage enthält keinen Flaccy Server-Link. Kopiere den flaccy://server-Link, den der Server ausgegeben hat, und versuche es erneut."
+            "value": "Die Zwischenablage enthält keinen Flaccy-Server-Link. Kopiere den flaccy://server-Link, den der Server ausgegeben hat, und versuche es erneut."
           }
         },
         "es": {
@@ -203060,7 +203060,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Datei von \"%@\" wird von diesem Gerät gelöscht. %@ behält seine Kopie."
+            "value": "Die Datei von „%1$@“ wird von diesem Gerät gelöscht. %2$@ behält die eigene Kopie."
           }
         },
         "es": {
@@ -204094,7 +204094,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Name erscheint im Quellfilter der Mediathek und in Meldungen. Seine Songs bleiben, wo sie sind."
+            "value": "Der Name erscheint im Quellfilter der Mediathek und in Meldungen. Seine Titel bleiben, wo sie sind."
           }
         },
         "es": {
@@ -205411,7 +205411,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die kleinsten Dateien. Passt die meiste Musik für lange Reisen drauf."
+            "value": "Die kleinsten Dateien. So passt am meisten Musik für lange Reisen drauf."
           }
         },
         "es": {
@@ -205505,7 +205505,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Songs wurden nicht verschoben"
+            "value": "Die Titel wurden nicht verschoben"
           }
         },
         "es": {
@@ -205693,7 +205693,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Geschichte hinter einem Song und jeder Zeile davon, nur einen Fingertipp entfernt."
+            "value": "Die Geschichte hinter einem Titel und jeder Zeile davon, nur einen Fingertipp entfernt."
           }
         },
         "es": {
@@ -205787,7 +205787,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Thema konnte nicht kopiert werden. Prüfe, ob in den Themes-Ordner geschrieben werden kann, und versuche es erneut."
+            "value": "Das Design konnte nicht kopiert werden. Prüfe, ob in den Themes-Ordner geschrieben werden kann, und versuche es erneut."
           }
         },
         "es": {
@@ -206163,7 +206163,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thema"
+            "value": "Design"
           }
         },
         "es": {
@@ -206445,7 +206445,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Themen"
+            "value": "Designs"
           }
         },
         "es": {
@@ -206539,7 +206539,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie vom Thema vorgegeben"
+            "value": "Wie vom Design vorgegeben"
           }
         },
         "es": {
@@ -206916,7 +206916,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese gelten unabhängig vom gewählten Thema."
+            "value": "Diese gelten unabhängig vom gewählten Design."
           }
         },
         "es": {
@@ -207104,7 +207104,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sie können stattdessen von %@ abgespielt werden und behalten ihre Playlists, Loves, Wiedergaben und Songlautstärken."
+            "value": "Sie können stattdessen von %@ abgespielt werden und behalten ihre Playlists, Favoriten, Wiedergaben und Titellautstärken."
           }
         },
         "es": {
@@ -207680,7 +207680,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Mac synchronisiert nicht mehr mit %@. Playlists und Verlauf bleiben hier, und %@ behält seine Kopie."
+            "value": "Dieser Mac synchronisiert nicht mehr mit %1$@. Playlists und Verlauf bleiben hier, und %2$@ behält die eigene Kopie."
           }
         },
         "en": {
@@ -208168,7 +208168,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Code ist abgelaufen. Einen neuen erstellen."
+            "value": "Dieser Code ist abgelaufen. Erstelle einen neuen."
           }
         },
         "en": {
@@ -208556,7 +208556,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät hat keine Kamera zum Scannen. Stattdessen die Daten des Servers eingeben."
+            "value": "Dieses Gerät hat keine Kamera zum Scannen. Gib stattdessen die Daten des Servers ein."
           }
         },
         "en": {
@@ -208656,7 +208656,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät wurde von %@ entfernt. Den Server erneut hinzufügen, um die Synchronisierung fortzusetzen."
+            "value": "Dieses Gerät wurde von %@ entfernt. Füge den Server erneut hinzu, um weiter zu synchronisieren."
           }
         },
         "en": {
@@ -209044,7 +209044,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses iPad synchronisiert nicht mehr mit %@. Playlists und Verlauf bleiben hier, und %@ behält seine Kopie."
+            "value": "Dieses iPad synchronisiert nicht mehr mit %1$@. Playlists und Verlauf bleiben hier, und %2$@ behält die eigene Kopie."
           }
         },
         "en": {
@@ -209338,7 +209338,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses iPhone synchronisiert nicht mehr mit %@. Playlists und Verlauf bleiben hier, und %@ behält seine Kopie."
+            "value": "Dieses iPhone synchronisiert nicht mehr mit %1$@. Playlists und Verlauf bleiben hier, und %2$@ behält die eigene Kopie."
           }
         },
         "en": {
@@ -209726,7 +209726,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dabei werden die Metadaten jedes Titels per KI neu analysiert und Titel, Interpreten und Albumzuordnung in der Datenbank überschrieben. Bei großen Mediatheken kann das einige Minuten dauern."
+            "value": "Dabei werden die Metadaten jedes Titels per KI neu analysiert und Titel, Künstler und Albumzuordnung in der Datenbank überschrieben. Bei großen Mediatheken kann das einige Minuten dauern."
           }
         },
         "es": {
@@ -210008,7 +210008,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Song hat einen Songtext, aber kein Timing – er kann der Musik daher nicht folgen. Das Timing kommt von lrclib, wenn jemand es beisteuert, oder aus einer .lrc- oder .elrc-Datei neben dem Song."
+            "value": "Dieser Titel hat einen Songtext, aber kein Timing – er kann der Musik daher nicht folgen. Das Timing kommt von lrclib, wenn jemand es beisteuert, oder aus einer .lrc- oder .elrc-Datei neben dem Titel."
           }
         },
         "es": {
@@ -210102,7 +210102,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Song ist nicht mehr in deiner Mediathek. Aktualisiere die Mediathek, um die Liste zu erneuern."
+            "value": "Dieser Titel ist nicht mehr in deiner Mediathek. Aktualisiere die Mediathek, um die Liste zu erneuern."
           }
         },
         "es": {
@@ -210196,7 +210196,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Songtext dieses Songs ist zeilenweise getaktet. Flaccy hebt daher die gerade gesungene Zeile hervor, kann sie aber nicht Wort für Wort füllen. Wortgenaues Timing ist noch selten: Es stammt von lrclib, wenn jemand es beisteuert, oder aus einer erweiterten .elrc-Datei neben dem Song."
+            "value": "Der Songtext dieses Titels ist zeilenweise getaktet. Flaccy hebt daher die gerade gesungene Zeile hervor, kann sie aber nicht Wort für Wort füllen. Wortgenaues Timing ist noch selten: Es stammt von lrclib, wenn jemand es beisteuert, oder aus einer erweiterten .elrc-Datei neben dem Titel."
           }
         },
         "es": {
@@ -210578,7 +210578,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höchstens drei Erinnerungen: zwei Tage vor Ende deiner Testphase, am letzten Tag und einmal, falls ein Willkommens-zurück-Preis verfügbar wird."
+            "value": "Höchstens drei Erinnerungen: zwei Tage vor Ende deiner Testphase, am letzten Tag und einmal, falls ein Willkommen-zurück-Preis verfügbar wird."
           }
         },
         "es": {
@@ -211330,7 +211330,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel, Interpreten und die genaue Bittiefe und Abtastrate jedes Titels."
+            "value": "Titel, Künstler und die genaue Bittiefe und Abtastrate jedes Titels."
           }
         },
         "es": {
@@ -212277,7 +212277,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Top-Interpreten"
+            "value": "Top-Künstler"
           }
         },
         "es": {
@@ -212465,7 +212465,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte die Tasten unter Aktuelle Wiedergabe gedrückt, um sie neu anzuordnen."
+            "value": "Halte die Tasten unter „Aktuelle Wiedergabe“ gedrückt, um sie neu anzuordnen."
           }
         },
         "es": {
@@ -212753,7 +212753,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verfolge ein gewünschtes Album, einen Titel oder einen Interpreten."
+            "value": "Verfolge ein gewünschtes Album, einen Titel oder einen Künstler."
           }
         },
         "es": {
@@ -212941,7 +212941,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhen verstärken"
+            "value": "Höhenverstärker"
           }
         },
         "es": {
@@ -213035,7 +213035,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhen reduzieren"
+            "value": "Höhenreduzierer"
           }
         },
         "es": {
@@ -213317,7 +213317,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Testphase beendet · Lifetime holen"
+            "value": "Testphase beendet · Lifetime kaufen"
           }
         },
         "es": {
@@ -213715,7 +213715,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Test · %1$#@arg1@"
+            "value": "Testphase · %1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -215109,7 +215109,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib ein Album oder einen Interpreten ein und drücke Return, um Cover zu finden."
+            "value": "Gib ein Album oder einen Künstler ein und drücke Return, um Cover zu finden."
           }
         },
         "en": {
@@ -215873,7 +215873,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weniger als ein Tag · Lifetime holen"
+            "value": "Weniger als ein Tag · Lifetime kaufen"
           }
         },
         "es": {
@@ -216531,7 +216531,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lebenslang freischalten · %@"
+            "value": "Lifetime freischalten · %@"
           }
         },
         "es": {
@@ -216625,7 +216625,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lifetime freischalten…"
+            "value": "Lifetime freischalten …"
           }
         },
         "es": {
@@ -217853,7 +217853,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy aktualisieren, um die Synchronisierung fortzusetzen."
+            "value": "Aktualisiere Flaccy, um weiter zu synchronisieren."
           }
         },
         "en": {
@@ -217953,7 +217953,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server aktualisieren"
+            "value": "Deinen Flaccy Server aktualisieren"
           }
         },
         "en": {
@@ -218053,7 +218053,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server aktualisieren, um die Synchronisierung fortzusetzen."
+            "value": "Aktualisiere deinen Flaccy Server, um weiter zu synchronisieren."
           }
         },
         "en": {
@@ -220263,7 +220263,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpret anzeigen"
+            "value": "Künstler anzeigen"
           }
         },
         "es": {
@@ -221109,7 +221109,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eine Minute warten, dann erneut versuchen."
+            "value": "Warte eine Minute und versuche es dann erneut."
           }
         },
         "en": {
@@ -221491,7 +221491,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warten auf Freigabe. Den Besitzer von %@ bitten, dieses Gerät freizugeben."
+            "value": "Warten auf Freigabe. Bitte den Besitzer von %@, dieses Gerät freizugeben."
           }
         },
         "en": {
@@ -221685,7 +221685,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warte auf deinen Computer …"
+            "value": "Warte auf deinen Computer …"
           }
         },
         "es": {
@@ -221873,7 +221873,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wartet auf Versand  ·  startet, wenn deine Watch in der Nähe ist"
+            "value": "Wartet auf Übertragung  ·  startet, wenn deine Watch in der Nähe ist"
           }
         },
         "es": {
@@ -222919,7 +222919,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommen zurück · %lld Tage gratis"
+            "value": "Willkommen zurück · %lld Tage kostenlos"
           }
         },
         "es": {
@@ -223201,7 +223201,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommens-zurück-Preis, verfügbar bis %@."
+            "value": "Willkommen-zurück-Preis, verfügbar bis %@."
           }
         },
         "es": {
@@ -223389,7 +223389,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Was dieser Song bedeutet"
+            "value": "Was dieser Titel bedeutet"
           }
         },
         "es": {
@@ -224047,7 +224047,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Woher wird abgespielt?"
+            "value": "Woher kommt die Musik?"
           }
         },
         "en": {
@@ -224335,7 +224335,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Warum verlustfrei die AirPods nicht erreicht"
+            "value": "Warum verlustfreies Audio die AirPods nicht erreicht"
           }
         },
         "es": {
@@ -225469,7 +225469,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wort für Wort, wenn der Song Timing hat. Tippe auf eine Zeile, um dorthin zu springen."
+            "value": "Wort für Wort, wenn der Titel Timing hat. Tippe auf eine Zeile, um dorthin zu springen."
           }
         },
         "es": {
@@ -225563,7 +225563,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wort für Wort, mit dem, was dieser Song bedeutet, und Zeilen, die du als Video teilen kannst."
+            "value": "Wort für Wort, mit dem, was dieser Titel bedeutet, und Zeilen, die du als Video teilen kannst."
           }
         },
         "es": {
@@ -226127,7 +226127,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jährlich"
+            "value": "Jahresabo"
           }
         },
         "es": {
@@ -226221,7 +226221,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jährlich verlängert sich automatisch für %@/Jahr, bis es gekündigt wird. Verwalten oder kündigen in den Einstellungen deines Apple Accounts."
+            "value": "Das Jahresabo verlängert sich automatisch für %@/Jahr, bis du es kündigst. Verwalten oder kündigen kannst du es in den Einstellungen deines Apple Accounts."
           }
         },
         "es": {
@@ -226315,7 +226315,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jahresabo · alles in Flaccy ist offen"
+            "value": "Jahresabo · alles in Flaccy ist freigeschaltet"
           }
         },
         "es": {
@@ -226691,7 +226691,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du kannst dies schließen. Flaccy wird im Hintergrund fertiggestellt."
+            "value": "Du kannst das hier schließen. Flaccy macht im Hintergrund weiter."
           }
         },
         "es": {
@@ -228309,7 +228309,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine Apple Watch spielt über Bluetooth ab, das Audio bereits komprimiert. Verlustfreie Dateien brauchen deshalb ein Vielfaches an Platz, ohne hörbaren Gewinn. Eine neue Qualität gilt nur für Musik, die ab jetzt gesendet wird. Songs, die schon auf deiner Watch sind, bleiben unverändert."
+            "value": "Deine Apple Watch spielt über Bluetooth ab, das Audio bereits komprimiert. Verlustfreie Dateien brauchen deshalb ein Vielfaches an Platz, ohne hörbaren Gewinn. Eine neue Qualität gilt nur für Musik, die ab jetzt gesendet wird. Titel, die schon auf deiner Watch sind, bleiben unverändert."
           }
         },
         "es": {
@@ -229063,7 +229063,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eigene Themes"
+            "value": "Eigene Designs"
           }
         },
         "es": {
@@ -230773,7 +230773,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Equalizer oder deine Songlautstärke formen den Klang, bevor er abgespielt wird."
+            "value": "Dein Equalizer oder deine Titellautstärke formen den Klang, bevor er abgespielt wird."
           }
         },
         "es": {
@@ -232671,7 +232671,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Testphase beendet · Willkommens-zurück-Preis %@"
+            "value": "Testphase beendet · Willkommen-zurück-Preis %@"
           }
         },
         "es": {
@@ -232765,7 +232765,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Testphase beendet · Willkommens-zurück-Preis %@, sonst %@"
+            "value": "Testphase beendet · Willkommen-zurück-Preis %@, sonst %@"
           }
         },
         "es": {
@@ -233900,7 +233900,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeit wird geschätzt…"
+            "value": "Zeit wird geschätzt …"
           }
         },
         "es": {
@@ -235412,7 +235412,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "wird gemessen…"
+            "value": "wird gemessen …"
           }
         },
         "es": {
@@ -235875,6 +235875,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "或將圖片拖放到此處"
+          }
+        }
+      }
+    },
+    "recap.frequency": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hyppighed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häufigkeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequency"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frecuencia"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuinka usein"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fréquence"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hversu oft"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequenza"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頻度"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "빈도"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvor ofte"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Częstotliwość"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frequência"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hur ofta"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "频率"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "頻率"
           }
         }
       }
@@ -237026,7 +237126,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "…und %lld weitere Album-Zusammenführungen"
+            "value": "… und %lld weitere Album-Zusammenführungen"
           }
         },
         "es": {
@@ -237154,7 +237254,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "…und %lld weitere Duplikat-Gruppen"
+            "value": "… und %lld weitere Duplikat-Gruppen"
           }
         },
         "es": {
@@ -237282,7 +237382,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → Band wählen · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 zurücksetzen · ⌘Z rückgängig · ⌥⌘E ein- oder ausblenden"
+            "value": "← → Band wählen · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 zurücksetzen · ⌘Z rückgängig · ⌥⌘E ein- oder ausblenden"
           }
         },
         "es": {

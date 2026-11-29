@@ -31,7 +31,7 @@ final class NotificationsSettingsPane: SettingsPane {
         }
         frequencyPopUp.target = self
         frequencyPopUp.action = #selector(frequencyChanged)
-        addRow([label(String(localized: "Frequency")), frequencyPopUp])
+        addRow([label(String(localized: "recap.frequency", defaultValue: "Frequency")), frequencyPopUp])
 
         timePicker.datePickerStyle = .textFieldAndStepper
         timePicker.datePickerElements = .hourMinute

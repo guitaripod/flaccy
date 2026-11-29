@@ -39,7 +39,7 @@ enum EqualizerShots {
         engine.start()
         engine.isDemoSignal = true
         let airPods = EqualizerOutput(id: "bluetooth.demo", name: "AirPods Pro", kind: .bluetooth)
-        let headphones = EqualizerOutput(id: "wired.headphones", name: "Headphones", kind: .headphones)
+        let headphones = EqualizerOutput(id: "wired.headphones", name: String(localized: "Headphones"), kind: .headphones)
         let isSimple = scene == "simple"
         engine.seedDemo(
             activeProfileID: isSimple ? EqualizerPresets.id(forKey: "bassBoost") : "demo.warm",

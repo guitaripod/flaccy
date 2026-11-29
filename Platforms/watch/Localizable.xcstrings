@@ -1519,7 +1519,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ %% verlustfrei · %2$@ kbps im Schnitt"
+            "value": "%1$@ %% verlustfrei · %2$@ kbit/s im Schnitt"
           }
         },
         "es": {
@@ -2657,13 +2657,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Interpret"
+                      "value": "%arg Künstler"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg Interpreten"
+                      "value": "%arg Künstler"
                     }
                   }
                 }
@@ -4328,7 +4328,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Interpret"
+            "value": "1 Künstler"
           }
         },
         "es": {
@@ -5550,7 +5550,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten"
+            "value": "Künstler"
           }
         },
         "es": {
@@ -5832,7 +5832,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nächste löschen"
+            "value": "„Als Nächstes“ leeren"
           }
         },
         "es": {
@@ -6020,7 +6020,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weiter hören"
+            "value": "Weiterhören"
           }
         },
         "es": {
@@ -6490,7 +6490,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interpreten werden gesucht"
+            "value": "Künstler werden gesucht"
           }
         },
         "es": {
@@ -7054,7 +7054,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccys KI macht aus kryptischen Dateinamen echte Titel, Interpreten und Alben."
+            "value": "Flaccys KI macht aus kryptischen Dateinamen echte Titel, Künstler und Alben."
           }
         },
         "es": {
@@ -7524,7 +7524,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel werden zu Alben und Interpreten gruppiert."
+            "value": "Titel werden zu Alben und Künstlern gruppiert."
           }
         },
         "es": {
@@ -8276,7 +8276,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keine Interpreten"
+            "value": "Keine Künstler"
           }
         },
         "es": {
@@ -8464,7 +8464,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Interpretenfoto gefunden · %1$@ Versuche · %2$@"
+            "value": "Kein Künstlerfoto gefunden · %1$@ Versuche · %2$@"
           }
         },
         "es": {
@@ -9498,7 +9498,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eins"
+            "value": "Ein Titel"
           }
         },
         "es": {
@@ -10626,7 +10626,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spielt alles auf dieser Uhr in zufälliger Reihenfolge"
+            "value": "Spielt alles auf dieser Watch in zufälliger Reihenfolge ab"
           }
         },
         "es": {
@@ -11566,7 +11566,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wird vom iPhone empfangen…"
+            "value": "Wird vom iPhone empfangen …"
           }
         },
         "es": {
@@ -12036,7 +12036,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von der Uhr entfernen"
+            "value": "Von der Watch entfernen"
           }
         },
         "es": {
@@ -12506,7 +12506,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suchen …"
+            "value": "Suche läuft …"
           }
         },
         "es": {
@@ -13164,7 +13164,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Tag-Bereinigung läuft mit Flaccy AI – in Flaccy Lifetime enthalten."
+            "value": "Die Tag-Bereinigung läuft mit Flaccys KI – in Flaccy Lifetime enthalten."
           }
         },
         "es": {
@@ -13540,7 +13540,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel, Interpreten und die genaue Bittiefe und Abtastrate jedes Titels."
+            "value": "Titel, Künstler und die genaue Bittiefe und Abtastrate jedes Titels."
           }
         },
         "es": {
@@ -14386,7 +14386,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein iPhone bereitet Titel vor…"
+            "value": "Dein iPhone bereitet Titel vor …"
           }
         },
         "es": {

@@ -541,7 +541,7 @@ enum DemoRouter {
                 engine.isDemoSignal = true
                 engine.seedDemo(
                     activeProfileID: EqualizerPresets.id(forKey: "bassBoost"),
-                    pretendOutput: EqualizerOutput(id: "wired.headphones", name: "Headphones", kind: .headphones)
+                    pretendOutput: EqualizerOutput(id: "wired.headphones", name: String(localized: "Headphones"), kind: .headphones)
                 )
             }
             perform(route, window: window, tabs: tabs, player: player)
@@ -713,7 +713,7 @@ enum DemoRouter {
         engine.seedDemo(
             activeProfileID: isPreview ? EqualizerPresets.id(forKey: "rock") : (isSimple ? EqualizerPresets.id(forKey: "bassBoost") : "demo.warm"),
             pretendOutput: isSimple
-                ? EqualizerOutput(id: "wired.headphones", name: "Headphones", kind: .headphones)
+                ? EqualizerOutput(id: "wired.headphones", name: String(localized: "Headphones"), kind: .headphones)
                 : EqualizerOutput(id: "bluetooth.demo", name: "AirPods Pro", kind: .bluetooth)
         )
         let controller = EqualizerViewController.makePresented()
