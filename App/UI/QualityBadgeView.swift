@@ -11,14 +11,14 @@ final class QualityBadgeView: UIView {
         case compact
     }
 
-    static let losslessTint = UIColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
+    nonisolated static let losslessTint = UIColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
 
-    static let losslessDynamicTint = UIColor { traits in
+    static let losslessDynamicTint = UIColor { @Sendable traits in
         traits.userInterfaceStyle == .dark
             ? losslessTint
             : UIColor(red: 0.0, green: 0.42, blue: 0.5, alpha: 1)
     }
-    private static let lossyDynamicTint = UIColor { traits in
+    private static let lossyDynamicTint = UIColor { @Sendable traits in
         traits.userInterfaceStyle == .dark
             ? UIColor.white.withAlphaComponent(0.6)
             : UIColor.black.withAlphaComponent(0.55)
@@ -196,7 +196,7 @@ final class ListBadgeRow: UIView {
 /// chip and the codec pill, without the constraints a badge view carries.
 private final class BadgePill: UILabel {
 
-    static let lossyTint = UIColor { traits in
+    static let lossyTint = UIColor { @Sendable traits in
         traits.userInterfaceStyle == .dark
             ? UIColor.white.withAlphaComponent(0.6)
             : UIColor.black.withAlphaComponent(0.55)

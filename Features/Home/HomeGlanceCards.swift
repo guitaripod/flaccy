@@ -102,12 +102,12 @@ final class HomeMemoryCardCell: HomeGlanceCardCell {
 final class HomeWeekCardCell: HomeGlanceCardCell {
 
     static let reuseID = "HomeWeekCardCell"
-    static let positiveColor = UIColor { traits in
+    static let positiveColor = UIColor { @Sendable traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.50, green: 0.88, blue: 0.66, alpha: 1)
             : UIColor(red: 0.05, green: 0.50, blue: 0.27, alpha: 1)
     }
-    static let negativeColor = UIColor { traits in
+    static let negativeColor = UIColor { @Sendable traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 1.0, green: 0.62, blue: 0.58, alpha: 1)
             : UIColor(red: 0.74, green: 0.16, blue: 0.14, alpha: 1)

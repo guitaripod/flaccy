@@ -223,7 +223,7 @@ final class ThemeSwatchesCell: UITableViewCell {
         let look = ThemeLook(pack: pack, choice: .init(pack: pack.id, scheme: scheme.id))
         let dark = UIColor(ThemeInk(look.palette(dark: true).accent))
         let light = UIColor(ThemeInk(look.palette(dark: false).accent))
-        return UIColor { $0.userInterfaceStyle == .dark ? dark : light }
+        return UIColor { @Sendable in $0.userInterfaceStyle == .dark ? dark : light }
     }
 }
 

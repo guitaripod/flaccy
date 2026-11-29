@@ -31,7 +31,7 @@ extension AccentChoice {
         if self == .blue { return .systemBlue }
         let onLight = UIColor(rgb: light)
         let onDark = UIColor(rgb: dark)
-        return UIColor { $0.userInterfaceStyle == .dark ? onDark : onLight }
+        return UIColor { @Sendable in $0.userInterfaceStyle == .dark ? onDark : onLight }
     }
 
     /// What a window's `tintColor` is set to: nothing for Blue, which leaves
