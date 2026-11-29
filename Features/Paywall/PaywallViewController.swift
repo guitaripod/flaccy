@@ -55,7 +55,10 @@ final class PaywallViewController: UIViewController {
         ),
     ]
 
+    private static let paletteSeed = "flaccy-lifetime"
+
     private let backdropView = AmbientPaletteBackdropView()
+    private let heroView = PaywallHeroView()
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private let planPicker = PlanPickerView()
@@ -107,6 +110,7 @@ final class PaywallViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(purchaseStateDidChange), name: PurchaseManager.entitlementsDidLoad, object: nil
         )
+        Task { await lightHero() }
         Task {
             let manager = PurchaseManager.shared
             async let proof = manager.loadProof()
@@ -122,6 +126,7 @@ final class PaywallViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateBarPlacement()
+        heroView.sheetHeight = view.bounds.height
     }
 
     @objc private func purchaseStateDidChange() {
@@ -141,7 +146,7 @@ final class PaywallViewController: UIViewController {
             backdropView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
         backdropView.apply(
-            ArtworkPaletteExtractor.fallbackPalette(seed: "flaccy-lifetime"),
+            ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed),
             animated: false
         )
     }
@@ -320,28 +325,6 @@ final class PaywallViewController: UIViewController {
     }
 
     private func makeHeaderView() -> UIView {
-        let tile = UIView()
-        tile.backgroundColor = Self.accent.withAlphaComponent(0.16)
-        tile.layer.themedCornerRadius = 16
-        tile.layer.cornerCurve = .continuous
-        tile.translatesAutoresizingMaskIntoConstraints = false
-
-        let symbolView = UIImageView(
-            image: UIImage(
-                systemName: "waveform",
-                withConfiguration: UIImage.SymbolConfiguration(pointSize: 26, weight: .semibold)
-            )
-        )
-        symbolView.tintColor = Self.accent
-        symbolView.translatesAutoresizingMaskIntoConstraints = false
-        tile.addSubview(symbolView)
-        NSLayoutConstraint.activate([
-            tile.widthAnchor.constraint(equalToConstant: 56),
-            tile.heightAnchor.constraint(equalToConstant: 56),
-            symbolView.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
-            symbolView.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
-        ])
-
         let captionLabel = UILabel()
         captionLabel.attributedText = NSAttributedString(
             string: String(localized: "FLACCY LIFETIME"),
@@ -352,6 +335,7 @@ final class PaywallViewController: UIViewController {
             ]
         )
         captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.textAlignment = .center
 
         let titleLabel = UILabel()
         titleLabel.text = String(localized: "Own your music.\nForever.")
@@ -359,13 +343,32 @@ final class PaywallViewController: UIViewController {
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white
         titleLabel.numberOfLines = 0
+        titleLabel.textAlignment = .center
         titleLabel.accessibilityTraits = .header
 
-        let stack = UIStackView(arrangedSubviews: [tile, captionLabel, titleLabel])
+        let stack = UIStackView(arrangedSubviews: [heroView, captionLabel, titleLabel])
         stack.axis = .vertical
         stack.spacing = 8
-        stack.setCustomSpacing(18, after: tile)
+        stack.setCustomSpacing(10, after: heroView)
         return stack
+    }
+
+    /// Builds the hero from the listener's most played cover and tints the whole sheet with that cover's colours.
+    /// A library with no art gets a cover drawn from the paywall's own palette.
+    private func lightHero() async {
+        if let art = await PaywallCover.load() {
+            heroView.show(art.image)
+            let image = UIImage(cgImage: art.image)
+            ArtworkPaletteExtractor.palette(
+                for: image,
+                cacheKey: "paywall\u{0}\(art.albumTitle)\u{0}\(art.artist)",
+                fallbackSeed: Self.paletteSeed
+            ) { [weak self] palette in
+                self?.backdropView.apply(palette, animated: true)
+            }
+        } else if let placeholder = PaywallHeroView.placeholderCover(palette: ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed)) {
+            heroView.show(placeholder)
+        }
     }
 
     private func makeFeatureCard() -> UIView {

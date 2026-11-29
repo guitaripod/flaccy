@@ -302,6 +302,7 @@ targets:
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
           - Paywall/PaywallViewController.swift
+          - Paywall/PaywallHeroView.swift
           - Paywall/PlanPickerView.swift
           - Playback/InterruptionExercise.swift
           - Playback/InterruptionResumeWatcher.swift

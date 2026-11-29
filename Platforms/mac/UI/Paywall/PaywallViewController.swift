@@ -53,7 +53,10 @@ final class PaywallViewController: NSViewController {
         ),
     ]
 
+    private static let paletteSeed = "flaccy-lifetime"
+
     private let backdrop = AmbientBackdropView()
+    private let heroView = MacPaywallHeroView()
     private let scrollView = NSScrollView()
     private let planPicker = MacPlanPickerView()
     private let proofCard = MacPaywallProofCard()
@@ -129,7 +132,8 @@ final class PaywallViewController: NSViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        backdrop.apply(ArtworkPaletteExtractor.fallbackPalette(seed: "flaccy-lifetime"), animated: false)
+        backdrop.apply(ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed), animated: false)
+        Task { [weak self] in await self?.lightHero() }
         NotificationCenter.default.addObserver(
             self, selector: #selector(purchaseStateDidChange), name: PurchaseManager.stateDidChange, object: nil
         )
@@ -153,6 +157,24 @@ final class PaywallViewController: NSViewController {
             self?.proofCard.render(await proof, state: manager.state)
         }
         MidgarLog.info("Paywall presented (state \(PurchaseManager.shared.state))", category: .purchases)
+    }
+
+    /// Builds the hero from the listener's most played cover and tints the sheet with that cover's colours; a
+    /// library with no art gets a cover drawn from the paywall's own palette.
+    private func lightHero() async {
+        if let art = await PaywallCover.load() {
+            heroView.show(art.image)
+            let image = NSImage(cgImage: art.image, size: NSSize(width: art.image.width, height: art.image.height))
+            ArtworkPaletteExtractor.palette(
+                for: image,
+                cacheKey: "paywall\u{0}\(art.albumTitle)\u{0}\(art.artist)",
+                fallbackSeed: Self.paletteSeed
+            ) { [weak self] palette in
+                self?.backdrop.apply(palette, animated: true)
+            }
+        } else if let placeholder = MacPaywallHeroView.placeholderCover(palette: ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed)) {
+            heroView.show(placeholder)
+        }
     }
 
     deinit {
@@ -192,24 +214,8 @@ final class PaywallViewController: NSViewController {
     }
 
     private func buildContent() -> NSView {
-        let tile = NSView()
-        tile.wantsLayer = true
-        tile.layer?.backgroundColor = Self.accent.withAlphaComponent(0.16).cgColor
-        tile.layer?.themedCornerRadius = 16
-        tile.layer?.cornerCurve = .continuous
-        tile.translatesAutoresizingMaskIntoConstraints = false
-        let symbol = NSImageView(image: NSImage(systemSymbolName: "waveform", accessibilityDescription: nil) ?? NSImage())
-        symbol.symbolConfiguration = .init(pointSize: 26, weight: .semibold)
-        symbol.contentTintColor = Self.accent
-        symbol.translatesAutoresizingMaskIntoConstraints = false
-        tile.addSubview(symbol)
-        NSLayoutConstraint.activate([
-            tile.widthAnchor.constraint(equalToConstant: 56),
-            tile.heightAnchor.constraint(equalToConstant: 56),
-            symbol.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
-            symbol.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
-        ])
-
+        let centered = NSMutableParagraphStyle()
+        centered.alignment = .center
         let kicker = NSTextField(labelWithString: "")
         kicker.attributedStringValue = NSAttributedString(
             string: String(localized: "FLACCY LIFETIME"),
@@ -217,12 +223,14 @@ final class PaywallViewController: NSViewController {
                 .font: NSFont.systemFont(ofSize: 12, weight: .bold),
                 .foregroundColor: MacColors.secondaryLabel,
                 .kern: 2.2,
+                .paragraphStyle: centered,
             ]
         )
 
         let title = NSTextField(wrappingLabelWithString: String(localized: "Own your music.\nForever."))
         title.font = .systemFont(ofSize: 32, weight: .heavy)
         title.textColor = MacColors.primaryLabel
+        title.alignment = .center
 
         let featureCard = buildFeatureCard()
 
@@ -252,12 +260,12 @@ final class PaywallViewController: NSViewController {
         planPicker.isHidden = true
         #endif
         let stack = NSStackView(views: [
-            tile, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel, legalRow,
+            heroView, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel, legalRow,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
-        stack.setCustomSpacing(16, after: tile)
+        stack.setCustomSpacing(10, after: heroView)
         stack.setCustomSpacing(4, after: kicker)
         stack.setCustomSpacing(18, after: title)
         stack.setCustomSpacing(14, after: planPicker)
@@ -265,7 +273,7 @@ final class PaywallViewController: NSViewController {
         stack.setCustomSpacing(12, after: featureCard)
         stack.setCustomSpacing(10, after: yearlyFootnote)
         stack.setCustomSpacing(6, after: statusLabel)
-        for full in [planPicker, proofCard, featureCard, yearlyFootnote, statusLabel] {
+        for full in [heroView, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel] {
             full.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
         return stack

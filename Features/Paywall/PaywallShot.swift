@@ -15,6 +15,8 @@ enum PaywallShot {
     /// Beside `--shot-paywall`: four seconds after the capture, the paywall runs what a cancel of Lifetime at
     /// Apple's sheet runs, so the suggestion of Yearly can be seen on a device nobody is tapping.
     static let cancelDrillArgument = "--paywall-cancel-drill"
+    /// Beside `--shot-paywall`: resumes the restored queue first, so the header can be seen while music plays.
+    static let playArgument = "--paywall-play"
 
     static func runIfRequested(in window: UIWindow) {
         guard CommandLine.arguments.contains(launchArgument) else { return }
@@ -22,6 +24,9 @@ enum PaywallShot {
             try? await Task.sleep(for: .seconds(6))
             guard var top = window.rootViewController else { return }
             while let presented = top.presentedViewController { top = presented }
+            if CommandLine.arguments.contains(playArgument), !AudioPlayer.shared.isPlaying {
+                AudioPlayer.shared.togglePlayPause()
+            }
             PaywallViewController.presentSheet(from: top)
             try? await Task.sleep(for: .seconds(3))
             capture(window, as: "paywall.png")
