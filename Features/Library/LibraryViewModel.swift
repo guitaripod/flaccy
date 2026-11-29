@@ -256,10 +256,10 @@ final class LibraryViewModel {
         return trackMeta[LibraryPaths.relativePath(of: track.fileURL)]?.track ?? track
     }
 
-    /// Faster than `localizedCaseInsensitiveCompare` across thousands of rows;
-    /// library lists are not locale-sensitive catalogue sorts.
+    /// The reader's own alphabetical order, for the short lists sorted pair by pair; long lists
+    /// sort through `LibraryCollation.sorted`, which works out each key once.
     static func titleOrder(_ a: String, _ b: String) -> Bool {
-        a.caseInsensitiveCompare(b) == .orderedAscending
+        LibraryCollation.current.key(a) < LibraryCollation.current.key(b)
     }
 
     func meta(for track: Track) -> TrackMeta? {

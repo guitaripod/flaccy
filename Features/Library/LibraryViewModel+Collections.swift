@@ -137,20 +137,14 @@ extension LibraryViewModel {
         }
         cacheLock.unlock()
         let result: [Album]
+        let collation = LibraryCollation.current
         switch albumSort {
         case .title:
-            result = library.albums.sorted { Self.titleOrder($0.title, $1.title) }
+            result = collation.sorted(library.albums) { [$0.title] }
         case .artist:
-            result = library.albums.sorted {
-                let cmp = $0.artist.caseInsensitiveCompare($1.artist)
-                return cmp == .orderedSame ? Self.titleOrder($0.title, $1.title) : cmp == .orderedAscending
-            }
+            result = collation.sorted(library.albums) { [$0.artist, $0.title] }
         case .year:
-            result = library.albums.sorted {
-                let y0 = $0.year ?? "9999"
-                let y1 = $1.year ?? "9999"
-                return y0 == y1 ? Self.titleOrder($0.title, $1.title) : y0 < y1
-            }
+            result = collation.sorted(library.albums) { [$0.year ?? "9999", $0.title] }
         case .recentlyAdded:
             let added = filterSignals().added
             result = library.albums.sorted {
@@ -160,8 +154,7 @@ extension LibraryViewModel {
             let played = filterSignals().played
             let hasPlay = library.albums.filter { played[Self.albumFilterKey($0)] != nil }
                 .sorted { (played[Self.albumFilterKey($0)] ?? .distantPast) > (played[Self.albumFilterKey($1)] ?? .distantPast) }
-            let noPlay = library.albums.filter { played[Self.albumFilterKey($0)] == nil }
-                .sorted { Self.titleOrder($0.title, $1.title) }
+            let noPlay = collation.sorted(library.albums.filter { played[Self.albumFilterKey($0)] == nil }) { [$0.title] }
             result = hasPlay + noPlay
         }
         cacheLock.lock()
@@ -180,18 +173,16 @@ extension LibraryViewModel {
         let tracks = library.allTracks
         guard !tracks.isEmpty else { return tracks }
         let result: [Track]
+        let collation = LibraryCollation.current
         switch songSort {
         case .title:
-            result = tracks.sorted { Self.titleOrder($0.title, $1.title) }
+            result = collation.sorted(tracks) { [$0.title] }
         case .artist:
-            result = tracks.sorted {
-                let cmp = $0.artist.caseInsensitiveCompare($1.artist)
-                return cmp == .orderedSame ? Self.titleOrder($0.title, $1.title) : cmp == .orderedAscending
-            }
+            result = collation.sorted(tracks) { [$0.artist, $0.title] }
         case .mostScrobbled:
             guard let counts = cachedScrobbleCounts.flatMap({ $0.period == scrobbleRange ? $0.counts : nil }) else {
                 warmScrobbleCountsIfNeeded()
-                return tracks.sorted { Self.titleOrder($0.title, $1.title) }
+                return collation.sorted(tracks) { [$0.title] }
             }
             var scored: [(track: Track, plays: Int)] = []
             var unscrobbled: [Track] = []
@@ -204,16 +195,14 @@ extension LibraryViewModel {
                     unscrobbled.append(track)
                 }
             }
-            let ranked = scored.sorted { lhs, rhs in
-                lhs.plays == rhs.plays ? Self.titleOrder(lhs.track.title, rhs.track.title) : lhs.plays > rhs.plays
-            }.map(\.track)
-            result = ranked + unscrobbled.sorted { Self.titleOrder($0.title, $1.title) }
+            let ranked = Self.rankedByPlays(scored, collation: collation)
+            result = ranked + collation.sorted(unscrobbled) { [$0.title] }
         case .recentlyPlayed:
             let sortKeys: [(fileURL: String, lastPlayed: Date?)]
             do {
                 sortKeys = try DatabaseManager.shared.fetchTrackSortKeys()
             } catch {
-                result = tracks.sorted { Self.titleOrder($0.title, $1.title) }
+                result = collation.sorted(tracks) { [$0.title] }
                 cacheLock.lock()
                 cachedSortedSongs = result
                 cacheLock.unlock()
@@ -237,7 +226,7 @@ extension LibraryViewModel {
                 }
             }
             result = played.sorted { $0.date > $1.date }.map(\.track)
-                + unplayed.sorted { Self.titleOrder($0.title, $1.title) }
+                + collation.sorted(unplayed) { [$0.title] }
         case .dateAdded:
             let metaMap = trackMeta
             var dated: [(track: Track, date: Date)] = []
@@ -251,6 +240,15 @@ extension LibraryViewModel {
         cachedSortedSongs = result
         cacheLock.unlock()
         return result
+    }
+
+    /// Most plays first, equal counts in the reader's own alphabetical order of titles.
+    private static func rankedByPlays(_ scored: [(track: Track, plays: Int)], collation: LibraryCollation) -> [Track] {
+        let keyed: [(plays: Int, key: String, track: Track)] = scored.map { ($0.plays, collation.key($0.track.title), $0.track) }
+        let ordered = keyed.sorted { lhs, rhs in
+            lhs.plays == rhs.plays ? lhs.key < rhs.key : lhs.plays > rhs.plays
+        }
+        return ordered.map(\.track)
     }
 
     var sortedArtists: [ArtistItem] {
@@ -417,6 +415,6 @@ extension LibraryViewModel {
                 touch(credit, artwork: album.artwork, credited: false)
             }
         }
-        return seen.values.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        return LibraryCollation.current.sorted(Array(seen.values)) { [$0.name] }
     }
 }

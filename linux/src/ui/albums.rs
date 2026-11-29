@@ -7,6 +7,7 @@ use crate::ui::album_views::{self, AlbumCard, AlbumView, Shelf};
 use crate::ui::filter_chips::ChipBar;
 use crate::ui::track_page::PageMode;
 use crate::ui::{context, debut, Ui};
+use flaccy_library::keys::sort_key as sort_key_of;
 use adw::prelude::*;
 use gtk::glib::BoxedAnyObject;
 use gtk::{gio, pango};
@@ -72,10 +73,10 @@ type SortKey = (u8, i64, String, String);
 /// ascending with unknown years last, recently added/played newest first with
 /// never-played albums trailing alphabetically. Computed once per album.
 fn sort_key(album: &Album, sort: AlbumSort) -> SortKey {
-    let title = album.title.to_lowercase();
+    let title = sort_key_of(&album.title);
     match sort {
-        AlbumSort::Title => (0, 0, title, album.artist.to_lowercase()),
-        AlbumSort::Artist => (0, 0, album.artist.to_lowercase(), title),
+        AlbumSort::Title => (0, 0, title, sort_key_of(&album.artist)),
+        AlbumSort::Artist => (0, 0, sort_key_of(&album.artist), title),
         AlbumSort::Year => (
             0,
             0,

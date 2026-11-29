@@ -11,6 +11,31 @@ pub fn normalize(value: &str) -> String {
     out
 }
 
+/// The key a library list sorts a name by, the Linux mirror of `LibraryCollation.key` in
+/// FlaccyCore for the languages that file an accent with its base letter: lowercased, accents
+/// folded, every other character kept, so "Über den Wolken" sorts among the U's and "Straße"
+/// beside "Strasse".
+pub fn sort_key(value: &str) -> String {
+    if value.is_ascii() {
+        return value.to_ascii_lowercase();
+    }
+    let mut out = String::with_capacity(value.len());
+    for letter in value.chars().flat_map(char::to_lowercase) {
+        if ('\u{300}'..='\u{36f}').contains(&letter) {
+            continue;
+        }
+        match fold_diacritic(letter) {
+            Some(folded) => out.push_str(folded),
+            None if !letter.is_ascii() && !letter.is_alphanumeric() => {
+                out.push('\u{1}');
+                out.push(letter);
+            }
+            None => out.push(letter),
+        }
+    }
+    out
+}
+
 /// Appends the normalized form of one character: nothing for punctuation and
 /// spaces, the folded lowercase letters for a known diacritic, the lowercase
 /// expansion for any other alphanumeric.
@@ -233,6 +258,29 @@ pub(crate) mod legacy_keys {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sort_key_files_umlauts_with_their_base_letter() {
+        assert_eq!(sort_key("Über den Wolken"), "uber den wolken");
+        assert_eq!(sort_key("Straße"), sort_key("STRASSE"));
+        assert_eq!(sort_key("U\u{308}ber"), "uber");
+        assert_eq!(sort_key("Йорш"), "йорш");
+        let mut names = vec!["Zappa", "東京事変", "🌊 Waves 🌊", "15 Step", "Abba"];
+        names.sort_by_cached_key(|name| sort_key(name));
+        assert_eq!(names, vec!["🌊 Waves 🌊", "15 Step", "Abba", "Zappa", "東京事変"]);
+        let mut shelf = vec![
+            "Zwischen den Welten", "Über den Wolken", "Ärger im Paradies", "Abenteuerland", "Öffentliche Ruhe",
+            "Ohne dich", "Männer", "Mädchen", "Mut", "Straßenkinder", "Strassenfeger", "Sturm", "Ufo", "Übermorgen",
+        ];
+        shelf.sort_by_cached_key(|name| sort_key(name));
+        assert_eq!(
+            shelf,
+            vec![
+                "Abenteuerland", "Ärger im Paradies", "Mädchen", "Männer", "Mut", "Öffentliche Ruhe", "Ohne dich",
+                "Strassenfeger", "Straßenkinder", "Sturm", "Über den Wolken", "Übermorgen", "Ufo", "Zwischen den Welten",
+            ]
+        );
+    }
 
     #[test]
     fn normalize_strips_diacritics_and_punctuation() {

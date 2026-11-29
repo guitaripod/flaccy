@@ -381,7 +381,7 @@ pub(crate) fn artist_counts_label(artist: &ArtistEntry) -> String {
 type ArtistSortKey = (Reverse<i64>, Reverse<Option<i64>>, String);
 
 fn artist_sort_key(artist: &ArtistEntry, mode: ArtistSort) -> ArtistSortKey {
-    let name = artist.name.to_lowercase();
+    let name = flaccy_library::keys::sort_key(&artist.name);
     match mode {
         ArtistSort::Name => (Reverse(0), Reverse(None), name),
         ArtistSort::MostPlayed => (Reverse(artist.play_count), Reverse(None), name),

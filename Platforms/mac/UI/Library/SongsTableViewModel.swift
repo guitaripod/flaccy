@@ -482,7 +482,7 @@ final class SongsTableViewModel {
                     return tier.ascending ? result == .orderedAscending : result == .orderedDescending
                 }
             }
-            let byTitle = lhs.track.title.localizedCaseInsensitiveCompare(rhs.track.title)
+            let byTitle = LibraryCollation.current.compare(lhs.track.title, rhs.track.title)
             if byTitle != .orderedSame { return byTitle == .orderedAscending }
             return lhs.track.fileURL.absoluteString < rhs.track.fileURL.absoluteString
         }
@@ -490,9 +490,9 @@ final class SongsTableViewModel {
 
     nonisolated private static func compare(_ lhs: Row, _ rhs: Row, by column: Column) -> ComparisonResult {
         switch column {
-        case .title: lhs.track.title.localizedCaseInsensitiveCompare(rhs.track.title)
-        case .artist: lhs.track.artist.localizedCaseInsensitiveCompare(rhs.track.artist)
-        case .album: lhs.track.albumTitle.localizedCaseInsensitiveCompare(rhs.track.albumTitle)
+        case .title: LibraryCollation.current.compare(lhs.track.title, rhs.track.title)
+        case .artist: LibraryCollation.current.compare(lhs.track.artist, rhs.track.artist)
+        case .album: LibraryCollation.current.compare(lhs.track.albumTitle, rhs.track.albumTitle)
         case .codec: (lhs.track.codec ?? "").localizedCaseInsensitiveCompare(rhs.track.codec ?? "")
         case .trackNumber: order(lhs.track.trackNumber, rhs.track.trackNumber)
         case .duration: order(lhs.track.duration, rhs.track.duration)

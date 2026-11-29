@@ -374,7 +374,7 @@ impl TrackTable {
             ui,
             true,
             |track| track.title.clone(),
-            |a, b| a.title.to_lowercase().cmp(&b.title.to_lowercase()),
+            |a, b| flaccy_library::keys::sort_key(&a.title).cmp(&flaccy_library::keys::sort_key(&b.title)),
             Some(Rc::clone(&menu)),
         );
         column_view.append_column(&title);
@@ -384,7 +384,7 @@ impl TrackTable {
             "Artist",
             true,
             |track| track.artist.clone(),
-            |a, b| a.artist.to_lowercase().cmp(&b.artist.to_lowercase()),
+            |a, b| flaccy_library::keys::sort_key(&a.artist).cmp(&flaccy_library::keys::sort_key(&b.artist)),
             Some(Rc::clone(&menu)),
         );
         column_view.append_column(&artist);

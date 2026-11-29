@@ -167,9 +167,9 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         let b = model.entries[rhs]
         switch column {
         case .number: return Self.order(a.number, b.number)
-        case .title: return a.track.title.caseInsensitiveCompare(b.track.title)
-        case .artist: return a.track.artist.caseInsensitiveCompare(b.track.artist)
-        case .album: return a.track.albumTitle.caseInsensitiveCompare(b.track.albumTitle)
+        case .title: return LibraryCollation.current.compare(a.track.title, b.track.title)
+        case .artist: return LibraryCollation.current.compare(a.track.artist, b.track.artist)
+        case .album: return LibraryCollation.current.compare(a.track.albumTitle, b.track.albumTitle)
         case .disc: return model.discLabel(forEntry: lhs).compare(model.discLabel(forEntry: rhs), options: .numeric)
         case .plays: return Self.order(a.track.playCount, b.track.playCount)
         case .quality: return Self.order(Self.qualityScore(a.track), Self.qualityScore(b.track))

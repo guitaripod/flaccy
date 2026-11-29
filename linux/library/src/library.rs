@@ -641,7 +641,7 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     if group_album_editions {
         albums = crate::hygiene::consolidate_albums(albums);
     }
-    albums.sort_by_cached_key(|album| (album.artist.to_lowercase(), album.title.to_lowercase()));
+    albums.sort_by_cached_key(|album| (crate::keys::sort_key(&album.artist), crate::keys::sort_key(&album.title)));
 
     // Songs list must match the album surface: when editions are folded, every
     // shared track collapses to one best-quality keeper. When grouping is off,
@@ -761,7 +761,7 @@ fn build_artists(
     }
 
     let mut artists: Vec<ArtistEntry> = map.into_values().collect();
-    artists.sort_by_cached_key(|artist| artist.name.to_lowercase());
+    artists.sort_by_cached_key(|artist| crate::keys::sort_key(&artist.name));
     artists
 }
 

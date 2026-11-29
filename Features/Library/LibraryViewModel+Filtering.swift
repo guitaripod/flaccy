@@ -124,8 +124,7 @@ extension LibraryViewModel {
     }
 
     private static func indexLetter(of name: String) -> String {
-        let first = String(name.prefix(1)).uppercased()
-        return first.first?.isLetter == true ? first : "#"
+        LibraryCollation.current.indexLetter(of: name)
     }
 
     func indexTitles() -> [String] {
