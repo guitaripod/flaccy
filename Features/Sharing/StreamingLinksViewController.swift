@@ -585,12 +585,29 @@ private final class ShareBackdropView: UIView {
 
     override class var layerClass: AnyClass { CALayer.self }
 
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        registerForTraitChanges([UITraitDisplayScale.self]) { (view: ShareBackdropView, _) in
+            view.applyDisplayScale()
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
     func setImage(_ image: UIImage?) {
         guard let image, let contents = image.cgImage else { return }
         layer.contents = contents
         layer.contentsGravity = .resizeAspectFill
-        layer.contentsScale = UIScreen.main.scale
         layer.masksToBounds = true
+        applyDisplayScale()
+    }
+
+    /// Draws the blurred cover at the resolution of the display this view is
+    /// on right now, which moves with the window when the device opens or
+    /// closes rather than being asked of the screen singleton.
+    private func applyDisplayScale() {
+        layer.contentsScale = traitCollection.displayScale
     }
 
     func load(_ url: URL) {

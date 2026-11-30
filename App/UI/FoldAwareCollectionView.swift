@@ -50,18 +50,22 @@ final class FoldAwareCollectionView: UICollectionView {
 extension NSCollectionLayoutGroup {
 
     /// One row of a fold grid: `grid.columnsPerSide` items on each side of the
-    /// fold, `spacing` apart, with the fold between the two halves.
+    /// fold, `spacing` apart, with the fold between the two halves. Each item
+    /// is given its exact width, because a fractional one plus the row's
+    /// spacing runs off the side it was measured for.
     static func foldGridRow(
         _ grid: AdaptiveLayout.FoldGrid, spacing: CGFloat, height: NSCollectionLayoutDimension
     ) -> NSCollectionLayoutGroup {
+        let columns = CGFloat(max(grid.columnsPerSide, 1))
+        let side = max(48, ((grid.sideWidth - spacing * (columns - 1)) / columns).rounded(.down))
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1 / CGFloat(grid.columnsPerSide)), heightDimension: height
+            widthDimension: .absolute(side), heightDimension: height
         ))
         let sideSize = NSCollectionLayoutSize(widthDimension: .absolute(grid.sideWidth), heightDimension: height)
         let halves = (0..<2).map { _ -> NSCollectionLayoutGroup in
-            let side = NSCollectionLayoutGroup.horizontal(layoutSize: sideSize, repeatingSubitem: item, count: grid.columnsPerSide)
-            side.interItemSpacing = .fixed(spacing)
-            return side
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: sideSize, repeatingSubitem: item, count: grid.columnsPerSide)
+            group.interItemSpacing = .fixed(spacing)
+            return group
         }
         let rowSize = NSCollectionLayoutSize(widthDimension: .absolute(grid.sideWidth * 2 + grid.gap), heightDimension: height)
         let row = NSCollectionLayoutGroup.horizontal(layoutSize: rowSize, subitems: halves)

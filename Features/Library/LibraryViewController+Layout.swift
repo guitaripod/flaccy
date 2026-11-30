@@ -23,7 +23,10 @@ nonisolated enum CarouselMetrics {
 extension LibraryViewController {
 
     /// A cover-wall section of square art tiles at the given column count,
-    /// or split evenly about a fold that runs down the window.
+    /// or split evenly about a fold that runs down the window. Each tile is
+    /// given its exact share of the row, because a fractional width plus the
+    /// row's spacing pushed the last column past the section and cut it off at
+    /// the edge of a narrow pane.
     func gridSection(
         environment: NSCollectionLayoutEnvironment, topInset: CGFloat
     ) -> NSCollectionLayoutSection {
@@ -33,19 +36,20 @@ extension LibraryViewController {
                 insets: NSDirectionalEdgeInsets(top: topInset, leading: 20, bottom: 24, trailing: 12)
             )
         }
-        let columns = AdaptiveLayout.gridColumns(forWidth: environment.container.effectiveContentSize.width)
-        let itemSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1.0 / CGFloat(columns)),
-            heightDimension: .estimated(180)
-        )
+        let spacing: CGFloat = 10
+        let insets = NSDirectionalEdgeInsets(top: topInset, leading: 20, bottom: 24, trailing: 12)
+        let available = environment.container.effectiveContentSize.width
+        let columns = AdaptiveLayout.gridColumns(forWidth: available)
+        let side = max(48, ((available - insets.leading - insets.trailing - spacing * CGFloat(columns - 1)) / CGFloat(columns)).rounded(.down))
+        let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(side), heightDimension: .estimated(180))
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
         let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0), heightDimension: .estimated(180))
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: columns)
-        group.interItemSpacing = .fixed(10)
+        group.interItemSpacing = .fixed(spacing)
         let section = NSCollectionLayoutSection(group: group)
         section.interGroupSpacing = 12
         section.contentInsetsReference = .safeArea
-        section.contentInsets = NSDirectionalEdgeInsets(top: topInset, leading: 20, bottom: 24, trailing: 12)
+        section.contentInsets = insets
         return section
     }
 

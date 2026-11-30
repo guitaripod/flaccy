@@ -20,10 +20,15 @@ enum AdaptiveLayout {
     static let gridMinimumColumns = 3
     static let evenColumnsFromWidth: CGFloat = 500
 
-    static let detailSideBySideMinimumWidth: CGFloat = 560
     static let detailBannerWideMinimumWidth: CGFloat = 560
     static let detailBannerMinimumWidth: CGFloat = 340
     static let detailStackedMinimumHeight: CGFloat = 760
+
+    /// The width a detail page needs before its cover column can stand beside
+    /// its songs: the column itself, the page's margins and enough for a title,
+    /// a heart and a length to sit on one row. A window narrower than this puts
+    /// the cover over the list instead, where every song keeps its name.
+    static let detailColumnNeedsWidth: CGFloat = 820
 
     static let playerLandscapeMaximumHeight: CGFloat = 560
     static let playerWideLandscapeMinimumWidth: CGFloat = 1000
@@ -291,7 +296,7 @@ enum AdaptiveLayout {
 
     /// How an album or playlist page arranges its artwork against its rows.
     static func detailHeaderStyle(forSize size: CGSize) -> DetailHeaderStyle {
-        if size.width >= detailSideBySideMinimumWidth, size.width >= size.height * 1.1 { return .sideBySide }
+        if size.width >= detailColumnNeedsWidth, size.width >= size.height * 1.1 { return .sideBySide }
         if size.width >= detailBannerWideMinimumWidth { return .banner }
         if size.width >= detailBannerMinimumWidth, size.height < detailStackedMinimumHeight { return .banner }
         return .stacked

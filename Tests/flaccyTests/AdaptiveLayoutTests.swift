@@ -246,7 +246,9 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 382, height: 644)), .banner)
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 371, height: 669)), .banner)
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 669, height: 951)), .banner)
-        XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 594, height: 466)), .sideBySide)
+        XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 594, height: 466)), .banner)
+        XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 678, height: 466)), .banner)
+        XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 820, height: 600)), .sideBySide)
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 867, height: 669)), .sideBySide)
     }
 
