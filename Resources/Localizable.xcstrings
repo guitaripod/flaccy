@@ -50443,24 +50443,24 @@
         }
       }
     },
-    "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by Songlink/Odesli, and scrobbling via the Last.fm API.": {
+    "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by flaccy.link, and scrobbling via the Last.fm API.": {
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bygget med GRDB (SQLite), sangtekster fra lrclib.net, universelle links fra Songlink/Odesli og scrobbling via Last.fm API."
+            "value": "Bygget med GRDB (SQLite), sangtekster fra lrclib.net, universelle links fra flaccy.link og scrobbling via Last.fm API."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gebaut mit GRDB (SQLite), Songtexten von lrclib.net, universellen Links von Songlink/Odesli und Scrobbling über die Last.fm-API."
+            "value": "Gebaut mit GRDB (SQLite), Songtexten von lrclib.net, universellen Links von flaccy.link und Scrobbling über die Last.fm-API."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hecha con GRDB (SQLite), letras de lrclib.net, enlaces universales de Songlink/Odesli y scrobbling con la API de Last.fm."
+            "value": "Hecha con GRDB (SQLite), letras de lrclib.net, enlaces universales de flaccy.link y scrobbling con la API de Last.fm."
           }
         },
         "fi": {
@@ -50472,67 +50472,67 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conçu avec GRDB (SQLite), paroles de lrclib.net, liens universels par Songlink/Odesli et scrobbling via l'API Last.fm."
+            "value": "Conçu avec GRDB (SQLite), paroles de lrclib.net, liens universels par flaccy.link et scrobbling via l'API Last.fm."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smíðað með GRDB (SQLite), textar frá lrclib.net, alhliða tenglar frá Songlink/Odesli og scrobblun í gegnum Last.fm API."
+            "value": "Smíðað með GRDB (SQLite), textar frá lrclib.net, alhliða tenglar frá flaccy.link og scrobblun í gegnum Last.fm API."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Realizzata con GRDB (SQLite), testi da lrclib.net, link universali di Songlink/Odesli e scrobbling tramite l'API di Last.fm."
+            "value": "Realizzata con GRDB (SQLite), testi da lrclib.net, link universali di flaccy.link e scrobbling tramite l'API di Last.fm."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "GRDB（SQLite）、lrclib.netの歌詞、Songlink/Odesliのユニバーサルリンク、Last.fm APIによるスクロブルで作られています。"
+            "value": "GRDB（SQLite）、lrclib.netの歌詞、flaccy.linkのユニバーサルリンク、Last.fm APIによるスクロブルで作られています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "GRDB(SQLite), lrclib.net 가사, Songlink/Odesli 유니버설 링크, Last.fm API 스크로블로 만들었습니다."
+            "value": "GRDB(SQLite), lrclib.net 가사, flaccy.link 유니버설 링크, Last.fm API 스크로블로 만들었습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bygget med GRDB (SQLite), sangtekster fra lrclib.net, universelle lenker fra Songlink/Odesli og scrobbling via Last.fm-API-et."
+            "value": "Bygget med GRDB (SQLite), sangtekster fra lrclib.net, universelle lenker fra flaccy.link og scrobbling via Last.fm-API-et."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zbudowane na GRDB (SQLite), tekstach z lrclib.net, uniwersalnych linkach Songlink/Odesli oraz scrobblowaniu przez Last.fm API."
+            "value": "Zbudowane na GRDB (SQLite), tekstach z lrclib.net, uniwersalnych linkach flaccy.link oraz scrobblowaniu przez Last.fm API."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feito com GRDB (SQLite), letras do lrclib.net, links universais do Songlink/Odesli e scrobbling pela API do Last.fm."
+            "value": "Feito com GRDB (SQLite), letras do lrclib.net, links universais do flaccy.link e scrobbling pela API do Last.fm."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byggt med GRDB (SQLite), låttexter från lrclib.net, universella länkar från Songlink/Odesli och scrobbling via Last.fm-API:et."
+            "value": "Byggt med GRDB (SQLite), låttexter från lrclib.net, universella länkar från flaccy.link och scrobbling via Last.fm-API:et."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用 GRDB（SQLite）构建，歌词来自 lrclib.net，通用链接由 Songlink/Odesli 提供，Scrobble 通过 Last.fm API 完成。"
+            "value": "使用 GRDB（SQLite）构建，歌词来自 lrclib.net，通用链接由 flaccy.link 提供，Scrobble 通过 Last.fm API 完成。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "使用 GRDB（SQLite）打造，歌詞來自 lrclib.net，通用連結由 Songlink/Odesli 提供，Scrobble 透過 Last.fm API 完成。"
+            "value": "使用 GRDB（SQLite）打造，歌詞來自 lrclib.net，通用連結由 flaccy.link 提供，Scrobble 透過 Last.fm API 完成。"
           }
         }
       }
@@ -62011,194 +62011,6 @@
         }
       }
     },
-    "Copy Songlink": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiér Songlink"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kopieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar Songlink"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopioi Songlink"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier le Songlink"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afrita Songlink"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia Songlink"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkをコピー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 복사"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopier Songlink"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiuj Songlink"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar Songlink"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiera Songlink"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷贝 Songlink"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷貝 Songlink"
-          }
-        }
-      }
-    },
-    "Copy Songlink URL": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiér Songlink-URL"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink-URL kopieren"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar URL de Songlink"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopioi Songlink-URL"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copier l'URL Songlink"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afrita Songlink-vefslóð"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copia URL Songlink"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "SonglinkのURLをコピー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink URL 복사"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopier Songlink-URL"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiuj URL Songlink"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copiar URL do Songlink"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kopiera Songlink-URL"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷贝 Songlink 网址"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "拷貝 Songlink 網址"
-          }
-        }
-      }
-    },
     "Copy Title": {
       "localizations": {
         "da": {
@@ -65237,100 +65049,6 @@
         }
       }
     },
-    "Couldn't find a Songlink for this track": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kan ikke finde et Songlink for denne sang"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Songlink für diesen Titel gefunden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se encontró ningún Songlink para esta pista"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tälle kappaleelle ei löytynyt Songlink-linkkiä"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun Songlink trouvé pour ce morceau"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekki tókst að finna Songlink fyrir þetta lag"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun Songlink trovato per questo brano"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "この曲のSonglinkが見つかりません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 트랙의 Songlink를 찾지 못했습니다"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fant ingen Songlink for denne sangen"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie znaleziono Songlinku dla tego utworu"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhum Songlink encontrado para esta faixa"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Det gick inte att hitta någon Songlink för den här låten"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未找到这首曲目的 Songlink"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "找不到這首曲目的 Songlink"
-          }
-        }
-      }
-    },
     "Couldn't find links for this album.": {
       "localizations": {
         "da": {
@@ -66743,100 +66461,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法連線至 Apple Music。請檢查網路連線後再試一次。"
-          }
-        }
-      }
-    },
-    "Couldn't reach Songlink. Check your connection and try again.": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kan ikke nå Songlink. Kontrollér forbindelsen, og prøv igen."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No se pudo conectar con Songlink. Revisa tu conexión e inténtalo de nuevo."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkiä ei tavoitettu. Tarkista yhteys ja yritä uudelleen."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossible de joindre Songlink. Vérifiez votre connexion et réessayez."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekki náðist samband við Songlink. Athugaðu tenginguna og reyndu aftur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impossibile raggiungere Songlink. Controlla la connessione e riprova."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkに接続できませんでした。接続を確認して、もう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kunne ikke nå Songlink. Sjekk tilkoblingen og prøv igjen."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nie udało się połączyć z Songlink. Sprawdź połączenie i spróbuj ponownie."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Não foi possível acessar o Songlink. Verifique sua conexão e tente novamente."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kunde inte nås. Kontrollera anslutningen och försök igen."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "无法连接 Songlink。请检查网络连接后重试。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "無法連線至 Songlink。請檢查網路連線後再試一次。"
           }
         }
       }
@@ -69869,6 +69493,194 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法將「%@」用作音樂資料夾——macOS 未授予 Flaccy 持續存取權限：%@"
+          }
+        }
+      }
+    },
+    "Couldn’t open this link. Check your connection and try again.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke åbne linket. Tjek din forbindelse, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Link konnte nicht geöffnet werden. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir este enlace. Comprueba tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linkin avaaminen ei onnistunut. Tarkista yhteys ja yritä uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir ce lien. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekki tókst að opna þennan hlekk. Athugaðu nettenginguna og reyndu aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aprire questo link. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このリンクを開けませんでした。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 링크를 열 수 없습니다. 연결을 확인한 후 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke åpne denne lenken. Sjekk tilkoblingen og prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się otworzyć tego linku. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir este link. Verifique sua conexão e tente novamente."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att öppna länken. Kontrollera anslutningen och försök igen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开此链接。请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法開啟此連結。請檢查網路連線後再試一次。"
+          }
+        }
+      }
+    },
+    "Couldn’t reach flaccy.link. Check your connection and try again.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan ikke nå flaccy.link. Kontrollér forbindelsen, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link konnte nicht erreicht werden. Prüfe deine Verbindung und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con flaccy.link. Revisa tu conexión e inténtalo de nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.linkiä ei tavoitettu. Tarkista yhteys ja yritä uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre flaccy.link. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekki náðist samband við flaccy.link. Athugaðu tenginguna og reyndu aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere flaccy.link. Controlla la connessione e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.linkに接続できませんでした。接続を確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke nå flaccy.link. Sjekk tilkoblingen og prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się połączyć z flaccy.link. Sprawdź połączenie i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível acessar o flaccy.link. Verifique sua conexão e tente novamente."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link kunde inte nås. Kontrollera anslutningen och försök igen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接 flaccy.link。请检查网络连接后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線至 flaccy.link。請檢查網路連線後再試一次。"
           }
         }
       }
@@ -136482,6 +136294,100 @@
         }
       }
     },
+    "One link for every service.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ét link til alle tjenester."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Link für alle Dienste."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un enlace para todos los servicios."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yksi linkki kaikkiin palveluihin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un lien pour tous les services."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einn hlekkur fyrir alla þjónustu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un link per tutti i servizi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのサービスへ、ひとつのリンク。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 서비스로 가는 하나의 링크."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Én lenke for alle tjenester."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeden link do wszystkich serwisów."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um link para todos os serviços."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En länk till alla tjänster."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个链接，畅听所有服务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一個連結，暢聽所有服務。"
+          }
+        }
+      }
+    },
     "One-time purchase. No subscription.": {
       "localizations": {
         "da": {
@@ -136760,6 +136666,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開"
+          }
+        }
+      }
+    },
+    "Open %@ link": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn %@-link"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link zu %@ öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir enlace de %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa %@-linkki"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le lien %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opna %@-hlekk"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri link di %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ のリンクを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 링크 열기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne %@-lenke"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz link %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir link do %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna %@-länk"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开 %@ 链接"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟 %@ 連結"
           }
         }
       }
@@ -144976,6 +144976,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放 %@ 首歌曲（來自 %@）"
+          }
+        }
+      }
+    },
+    "Play %@ from your library": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspil %@ fra dit bibliotek"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aus deiner Mediathek abspielen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir %@ desde tu biblioteca"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toista %@ omasta kirjastostasi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire %@ depuis votre bibliothèque"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spila %@ úr safninu þínu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci %@ dalla tua libreria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリから %@ を再生"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "라이브러리에서 %@ 재생"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spill av %@ fra biblioteket ditt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwórz %@ z biblioteki"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduzir %@ da sua biblioteca"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela %@ från ditt bibliotek"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从资料库播放 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "從資料庫播放 %@"
           }
         }
       }
@@ -180169,100 +180263,6 @@
         }
       }
     },
-    "Share Songlink…": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del Songlink…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink teilen …"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir Songlink…"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jaa Songlinkin kautta…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager le Songlink…"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deila með Songlink…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi Songlink…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkを共有…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 공유…"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del Songlink…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Udostępnij przez Songlink…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartilhar Songlink…"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dela Songlink…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享 Songlink…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "分享 Songlink…"
-          }
-        }
-      }
-    },
     "Share Track": {
       "localizations": {
         "da": {
@@ -181121,100 +181121,6 @@
         }
       }
     },
-    "Share via Songlink…": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del via Songlink…"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über Songlink teilen …"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartir con Songlink…"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jaa Songlinkin kautta…"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Partager via Songlink…"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deila með Songlink…"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Condividi con Songlink…"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkで共有…"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink로 공유…"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Del via Songlink…"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Udostępnij przez Songlink…"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Compartilhar via Songlink…"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dela via Songlink…"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通过 Songlink 分享…"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "透過 Songlink 分享…"
-          }
-        }
-      }
-    },
     "Shareable with your family": {
       "localizations": {
         "da": {
@@ -181305,6 +181211,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "可與家人共享"
+          }
+        }
+      }
+    },
+    "Shared from Flaccy": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delt fra Flaccy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von Flaccy geteilt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartido desde Flaccy"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaettu Flaccystä"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagé depuis Flaccy"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deilt frá Flaccy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiviso da Flaccy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy から共有"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy에서 공유됨"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delt fra Flaccy"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udostępnione z Flaccy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhado do Flaccy"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delat från Flaccy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Flaccy 的分享"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自 Flaccy 的分享"
           }
         }
       }
@@ -188108,194 +188108,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "歌曲音量 %@"
-          }
-        }
-      }
-    },
-    "Songlink copied": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kopieret"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kopiert"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink copiado"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kopioitu"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink copié"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink afritað"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink copiato"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkをコピーしました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 복사됨"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink kopiert"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink skopiowany"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink copiado"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink-länk kopierad"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 已拷贝"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已拷貝 Songlink"
-          }
-        }
-      }
-    },
-    "Songlink has no streaming links for “%@”.": {
-      "localizations": {
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink har ingen streaminglinks til »%@«."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für „%@“ gibt es keine Streaming-Links bei Songlink."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink no tiene enlaces de streaming para “%@”."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkillä ei ole suoratoistolinkkejä kohteelle ”%@”."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink n’a aucun lien de streaming pour « %@ »."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink er ekki með streymisveitutengla fyrir „%@“."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink non ha link di streaming per “%@”."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlinkに「%@」のストリーミングリンクがありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink에 “%@”의 스트리밍 링크가 없습니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink har ingen strømmelenker for «%@»."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink nie ma linków do streamingu dla „%@”."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Songlink não tem links de streaming para “%@”."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink har inga streaminglänkar för ”%@”."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 没有“%@”的流媒体链接。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songlink 沒有「%@」的串流連結。"
           }
         }
       }
@@ -234167,6 +233979,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "flaccy，你的無損資料庫"
+          }
+        }
+      }
+    },
+    "flaccy.link has no streaming links for “%@”.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link har ingen streaminglinks til »%@«."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für „%@“ gibt es keine Streaming-Links bei flaccy.link."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link no tiene enlaces de streaming para “%@”."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.linkillä ei ole suoratoistolinkkejä kohteelle ”%@”."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link n’a aucun lien de streaming pour « %@ »."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link er ekki með streymisveitutengla fyrir „%@“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link non ha link di streaming per “%@”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.linkに「%@」のストリーミングリンクがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link에 “%@”의 스트리밍 링크가 없습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link har ingen strømmelenker for «%@»."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link nie ma linków do streamingu dla „%@”."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O flaccy.link não tem links de streaming para “%@”."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link har inga streaminglänkar för ”%@”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link 没有“%@”的流媒体链接。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "flaccy.link 沒有「%@」的串流連結。"
           }
         }
       }

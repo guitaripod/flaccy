@@ -40,10 +40,10 @@ extension NowPlayingViewController {
     func shareCurrentTrack(from button: NSView) {
         guard let track = player.currentTrack else { return }
         let menu = NSMenu()
-        let share = menu.addItem(withTitle: String(localized: "Share via Songlink…"), action: #selector(shareSonglink(_:)), keyEquivalent: "")
+        let share = menu.addItem(withTitle: String(localized: "Share"), action: #selector(shareSonglink(_:)), keyEquivalent: "")
         share.target = self
         share.representedObject = button
-        let copy = menu.addItem(withTitle: String(localized: "Copy Songlink URL"), action: #selector(copySonglink(_:)), keyEquivalent: "")
+        let copy = menu.addItem(withTitle: String(localized: "Copy Link"), action: #selector(copySonglink(_:)), keyEquivalent: "")
         copy.target = self
         if LyricsService.shared.cachedLyrics(track: track.title, artist: track.artist) != nil {
             let lyrics = menu.addItem(withTitle: LyricShareCopy.menuTitle, action: #selector(shareLyrics(_:)), keyEquivalent: "")
@@ -94,7 +94,7 @@ extension NowPlayingViewController {
             }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setString(result.pageURL.absoluteString, forType: .string)
-            MacToast.show(String(localized: "Songlink copied"), style: .success, in: self?.view.window)
+            MacToast.show(String(localized: "Link copied"), style: .success, in: self?.view.window)
         }
     }
 

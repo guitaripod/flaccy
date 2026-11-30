@@ -206,7 +206,7 @@ enum TrackContextMenu {
             UIAction(title: String(localized: "Share"), image: UIImage(systemName: "square.and.arrow.up")) { [weak host] _ in
                 guard let host else { return }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                host.shareTrackViaSonglink(title: track.title, artist: track.artist, from: host.view)
+                host.shareTrackViaSonglink(track, from: host.view)
             },
             UIAction(title: String(localized: "Copy Song Info"), image: UIImage(systemName: "doc.on.doc")) { [weak host] _ in
                 UIPasteboard.general.string = "\(track.title) — \(track.artist)"

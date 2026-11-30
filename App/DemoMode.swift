@@ -494,6 +494,21 @@ enum DemoMode {
         }
     }
 
+    static var fakeShare: FlaccyShareContent {
+        let result = fakeSonglink
+        return FlaccyShareContent(
+            link: FlaccyLink(url: result.pageURL)!,
+            title: "Get Lucky",
+            artist: "Daft Punk, Pharrell Williams & Nile Rodgers",
+            subtitle: "Random Access Memories · 2013",
+            artwork: nil,
+            artworkURL: URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/e8435ffa-b6b9-b171-40ab-4ff3959ab661/886443919266.jpg/600x600bb.jpg"),
+            platformLinks: result.platformLinks,
+            libraryTrack: nil,
+            libraryAlbum: nil
+        )
+    }
+
     static var fakeSonglink: SonglinkResult {
         func link(_ key: String, _ name: String, _ icon: String, _ tint: UInt) -> PlatformLink {
             PlatformLink(
@@ -502,7 +517,7 @@ enum DemoMode {
             )
         }
         return SonglinkResult(
-            pageURL: URL(string: "https://example.com/slow-machine")!,
+            pageURL: URL(string: "https://flaccy.link/s/617154366")!,
             platformLinks: [
                 link("appleMusic", "Apple Music", "music.note", 0xFC3C44),
                 link("youtubeMusic", "YouTube Music", "play.rectangle.fill", 0xFF0000),
@@ -693,7 +708,7 @@ enum DemoRouter {
             player.expand()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { presentEqualizer(route, from: tabs) }
         case "streaming":
-            presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(result: DemoMode.fakeSonglink)), from: tabs)
+            presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(content: DemoMode.fakeShare)), from: tabs)
         case "computer-guide":
             presentSheet(UINavigationController(rootViewController: ComputerTransferGuideViewController()), from: tabs)
         case "import-help", "import-help-formats", "import-help-zip":

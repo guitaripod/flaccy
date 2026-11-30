@@ -41,22 +41,33 @@ private var songlinkLookupHandleKey: UInt8 = 0
 
 extension SonglinkShareable {
 
-    func shareTrackViaSonglink(title: String, artist: String, from sourceView: UIView) {
+    func shareTrackViaSonglink(_ track: Track, from sourceView: UIView) {
         startSonglinkLookup(
-            title: title,
+            artwork: track.artwork,
+            subtitle: track.albumTitle,
+            track: track,
+            album: nil,
             sourceView: sourceView
         ) {
-            await SonglinkService.shared.lookup(title: title, artist: artist)
+            await SonglinkService.shared.lookup(title: track.title, artist: track.artist)
         }
     }
 
-    func shareAlbumViaSonglink(title: String, artist: String, from sourceView: UIView) {
+    func shareAlbumViaSonglink(_ album: Album, from sourceView: UIView) {
         startSonglinkLookup(
-            title: title,
+            artwork: album.artwork,
+            subtitle: albumSubtitle(album),
+            track: nil,
+            album: album,
             sourceView: sourceView
         ) {
-            await SonglinkService.shared.lookupAlbum(title: title, artist: artist)
+            await SonglinkService.shared.lookupAlbum(title: album.title, artist: album.artist)
         }
+    }
+
+    private func albumSubtitle(_ album: Album) -> String {
+        let songs = String(localized: "\(album.tracks.count) songs")
+        return [album.year, songs].compactMap { $0 }.joined(separator: " · ")
     }
 
     private var songlinkLookupHandle: SonglinkLookupHandle? {
@@ -67,7 +78,10 @@ extension SonglinkShareable {
     /// Cancels any in-flight lookup, then runs a new one behind a tap-to-cancel
     /// loading overlay without retaining the presenting view controller.
     private func startSonglinkLookup(
-        title: String,
+        artwork: PlatformImage?,
+        subtitle: String?,
+        track: Track?,
+        album: Album?,
         sourceView: UIView,
         lookup: @escaping () async -> SonglinkOutcome
     ) {
@@ -77,14 +91,26 @@ extension SonglinkShareable {
             let outcome = await lookup()
             overlay.dismiss()
             guard !Task.isCancelled, let self else { return }
-            guard let result = outcome.result else {
-                if let sourceView, let message = outcome.failureMessage(title: title) {
+            guard let result = outcome.result, let link = FlaccyLink(url: result.pageURL) else {
+                if let sourceView, let message = outcome.failureMessage(title: track?.title ?? album?.title ?? "") {
                     ToastView.show(message, in: sourceView, style: .error)
                 }
                 return
             }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
-            self.presentStreamingLinks(result: result)
+            self.presentStreamingLinks(
+                FlaccyShareContent(
+                    link: link,
+                    title: result.title,
+                    artist: result.artist,
+                    subtitle: subtitle,
+                    artwork: artwork,
+                    artworkURL: nil,
+                    platformLinks: result.platformLinks,
+                    libraryTrack: track,
+                    libraryAlbum: album
+                )
+            )
         }
         let handle = SonglinkLookupHandle(task: task)
         overlay.onCancelTap = { [weak overlay] in
@@ -150,12 +176,13 @@ extension SonglinkShareable {
         return overlay
     }
 
-    private func presentStreamingLinks(result: SonglinkResult) {
-        let vc = StreamingLinksViewController(result: result)
+    private func presentStreamingLinks(_ content: FlaccyShareContent) {
+        let vc = StreamingLinksViewController(content: content)
         let nav = UINavigationController(rootViewController: vc)
         nav.modalPresentationStyle = .pageSheet
         if let sheet = nav.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
         }
 
         var presenter: UIViewController = self

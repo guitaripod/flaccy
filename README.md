@@ -38,7 +38,7 @@ Point flaccy at your music. It plays FLAC, ALAC, WAV, AIFF, MP3 and AAC gaplessl
 - **Library.** Albums, songs, artists and playlists with quick filters, Most Played over any range, folder watching on the Mac, and remote libraries from OpenSubsonic servers such as Navidrome.
 - **Last.fm.** Scrobbling with an offline queue, your listening history in Stats, charts, a listening clock, Recap and Year in Music cards.
 - **Synced lyrics** that fill word by word when the lyrics are word-timed, with per-song timing offsets and tap-to-seek. **Share Lyrics** turns chosen lines into a short video over the song itself, or a still card, in four templates and four sizes.
-- **Discovery.** Stations from any song or artist, a wantlist that resolves when you own the album, and Songlink sharing.
+- **Discovery.** Stations from any song or artist, a wantlist that resolves when you own the album, and sharing through Flaccy’s own flaccy.link page.
 - **Linux extras.** Music videos locked to your own audio, and Downloads from YouTube, SoundCloud and Bandcamp via `yt-dlp`.
 - **Adaptive design.** The Mac and Linux apps retint to the cover that is playing; Liquid Glass on the Mac, a theme engine on Linux.
 

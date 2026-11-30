@@ -133,7 +133,7 @@ extension SettingsViewController {
             case .signalPath: String(localized: "Flaccy sees the file, its own processing and the kind of output. What the device does after that is up to the device.")
             case .listeningGuide: String(localized: "How Bluetooth, AAC, and lossless files really affect what you hear.")
             case .playerButtons: String(localized: "Touch and hold the buttons under Now Playing to rearrange them.")
-            case .aboutLegal: String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by Songlink/Odesli, and scrobbling via the Last.fm API.")
+            case .aboutLegal: String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by flaccy.link, and scrobbling via the Last.fm API.")
             case .playback: String(localized: "Gapless is exact on lossless files. MP3 and AAC files can keep tiny encoder gaps.")
             case .interruptions: InterruptionCopy.footer
             case .servers: String(localized: "Stream from Flaccy Server, Navidrome or another Subsonic server.")

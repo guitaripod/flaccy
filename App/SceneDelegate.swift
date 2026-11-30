@@ -91,6 +91,12 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         #if DEBUG && targetEnvironment(simulator)
         DemoRouter.runIfRequested(window: window, tabs: tabs, player: playerContainer)
+        if let id = ProcessInfo.processInfo.environment["FLACCY_LINK_ID"] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                let link = FlaccyLink(kind: .song, id: id)
+                self?.openFlaccyLink(link)
+            }
+        }
         #endif
 
         NotificationCenter.default.addObserver(
@@ -117,9 +123,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.openServerLink(link) }
         }
         #endif
-        let launchLinks = connectionOptions.urlContexts.map(\.url)
+        let launchLinks = connectionOptions.urlContexts.map(\.url) + connectionOptions.userActivities.compactMap(\.webpageURL)
         if !launchLinks.isEmpty {
-            DispatchQueue.main.async { [weak self] in launchLinks.forEach { self?.openServerLink($0) } }
+            DispatchQueue.main.async { [weak self] in launchLinks.forEach { self?.route($0) } }
         } else {
             ShowcaseFlow.presentIfNeeded(over: rootVC) { [weak self, weak rootVC, weak tabs] outcome in
                 guard let rootVC, let tabs else { return }
@@ -133,7 +139,50 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        URLContexts.forEach { openServerLink($0.url) }
+        URLContexts.forEach { route($0.url) }
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+              let url = userActivity.webpageURL
+        else { return }
+        route(url)
+    }
+
+    /// A flaccy.link page opens on its song or album inside the app; every
+    /// other link keeps its own route.
+    private func route(_ url: URL) {
+        if let link = FlaccyLink(url: url) {
+            openFlaccyLink(link)
+        } else {
+            openServerLink(url)
+        }
+    }
+
+    /// Shows the page someone sent: the cover, the services, and a Play row
+    /// when the song or album is already in this library.
+    private func openFlaccyLink(_ link: FlaccyLink) {
+        Task { @MainActor in
+            switch await FlaccyLinkService.shared.load(link) {
+            case .found(let entity):
+                present(link: link, entity: entity)
+            case .missing, .unreachable:
+                guard let top = TrialRunwayPresenter.topmostViewController(in: window) else { return }
+                ToastView.show(String(localized: "Couldn’t open this link. Check your connection and try again."), in: top.view, style: .error)
+            }
+        }
+    }
+
+    private func present(link: FlaccyLink, entity: FlaccyLinkEntity) {
+        guard let top = TrialRunwayPresenter.topmostViewController(in: window) else { return }
+        let content = FlaccyShareContent.opened(link: link, entity: entity)
+        let nav = UINavigationController(rootViewController: StreamingLinksViewController(content: content))
+        nav.modalPresentationStyle = .pageSheet
+        if let sheet = nav.sheetPresentationController {
+            sheet.detents = [.large()]
+            sheet.prefersGrabberVisible = true
+        }
+        top.present(nav, animated: true)
     }
 
     @objc private func handlePlaybackUnavailable(_ notification: Notification) {

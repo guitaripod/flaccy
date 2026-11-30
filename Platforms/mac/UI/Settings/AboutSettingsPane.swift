@@ -38,7 +38,7 @@ final class AboutSettingsPane: SettingsPane {
         header.widthAnchor.constraint(equalTo: formStack.widthAnchor, constant: -Self.fullWidthInset).isActive = true
 
         formStack.addArrangedSubview(separator())
-        addFullWidth(explanation(String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by Songlink/Odesli, and scrobbling via the Last.fm API.")))
+        addFullWidth(explanation(String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by flaccy.link, and scrobbling via the Last.fm API.")))
 
         let privacy = NSButton(title: String(localized: "Privacy Policy"), target: self, action: #selector(openPrivacy))
         privacy.bezelStyle = .rounded

@@ -128,9 +128,9 @@ pub fn copy_link(core: &Rc<AppCore>, title: String, artist: String, album: bool)
 pub fn failure_message(error: &LookupError, title: &str) -> String {
     match error {
         LookupError::Unreachable(_) => {
-            "Couldn't reach Songlink. Check your connection and try again.".to_string()
+            "Couldn't reach flaccy.link. Check your connection and try again.".to_string()
         }
-        LookupError::NoMatch(_) => format!("Songlink has no streaming links for “{title}”."),
+        LookupError::NoMatch(_) => format!("flaccy.link has no streaming links for “{title}”."),
     }
 }
 
@@ -199,9 +199,9 @@ fn page_url(id: u64, album: bool) -> String {
 /// (`services/flaccy-link`), the same one the Apple clients share.
 fn flaccy_link_url(id: u64, album: bool) -> String {
     if album {
-        format!("https://flaccy.link/a/{id}")
+        format!("https://flaccy.midgarcorp.cc/a/{id}")
     } else {
-        format!("https://flaccy.link/s/{id}")
+        format!("https://flaccy.midgarcorp.cc/s/{id}")
     }
 }
 
@@ -402,8 +402,8 @@ mod tests {
 
     #[test]
     fn shared_links_are_flaccy_pages() {
-        assert_eq!(flaccy_link_url(389080531, false), "https://flaccy.link/s/389080531");
-        assert_eq!(flaccy_link_url(389079814, true), "https://flaccy.link/a/389079814");
+        assert_eq!(flaccy_link_url(389080531, false), "https://flaccy.midgarcorp.cc/s/389080531");
+        assert_eq!(flaccy_link_url(389079814, true), "https://flaccy.midgarcorp.cc/a/389079814");
     }
 
     #[test]

@@ -207,10 +207,10 @@ enum MacTrackMenuFactory {
 
     private static func shareSubmenuItem(subject: MacSonglinkSharing.Subject, anchor: NSView?) -> NSMenuItem {
         let share = NSMenu()
-        share.addItem(ClosureMenuItem(title: String(localized: "Share Songlink…"), systemImage: "square.and.arrow.up") { [weak anchor] in
+        share.addItem(ClosureMenuItem(title: String(localized: "Share"), systemImage: "square.and.arrow.up") { [weak anchor] in
             MacSonglinkSharing.share(subject, from: anchor)
         })
-        share.addItem(ClosureMenuItem(title: String(localized: "Copy Songlink"), systemImage: "link") { [weak anchor] in
+        share.addItem(ClosureMenuItem(title: String(localized: "Copy Link"), systemImage: "link") { [weak anchor] in
             MacSonglinkSharing.copyLink(subject, from: anchor)
         })
         let item = NSMenuItem(title: String(localized: "Share"), action: nil, keyEquivalent: "")

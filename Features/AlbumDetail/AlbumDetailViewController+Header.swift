@@ -321,7 +321,7 @@ extension AlbumDetailViewController {
         }
         let share = LiquidGlass.iconCapsule(systemImage: "square.and.arrow.up", accessibilityLabel: String(localized: "Share album"), width: 44) { [weak self] in
             guard let self else { return }
-            self.shareAlbumViaSonglink(title: self.album.title, artist: self.album.artist, from: self.view)
+            self.shareAlbumViaSonglink(self.album, from: self.view)
         }
         let row = UIStackView(arrangedSubviews: [play, shuffle, queue, share])
         row.spacing = 8

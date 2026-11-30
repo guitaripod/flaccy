@@ -224,7 +224,7 @@ extension NowPlayingViewController {
         shareButton.addAction(UIAction { [weak self] _ in
             guard let self, let track = AudioPlayer.shared.currentTrack else { return }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            self.shareTrackViaSonglink(title: track.title, artist: track.artist, from: self.view)
+            self.shareTrackViaSonglink(track, from: self.view)
         }, for: .touchUpInside)
         shareButton.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in
@@ -280,9 +280,9 @@ extension NowPlayingViewController {
         var actions: [UIMenuElement] = [
             UIAction(title: String(localized: "Share Track"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
                 guard let self else { return }
-                self.shareTrackViaSonglink(title: track.title, artist: track.artist, from: self.view)
+                self.shareTrackViaSonglink(track, from: self.view)
             },
-            UIAction(title: String(localized: "Copy Songlink"), image: UIImage(systemName: "link")) { [weak self] _ in
+            UIAction(title: String(localized: "Copy Link"), image: UIImage(systemName: "link")) { [weak self] _ in
                 self?.copySonglink(title: track.title, artist: track.artist)
             },
         ]
@@ -312,7 +312,7 @@ extension NowPlayingViewController {
             UIPasteboard.general.url = result.pageURL
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             if let self {
-                ToastView.show(String(localized: "Songlink copied"), in: self.view, style: .success)
+                ToastView.show(String(localized: "Link copied"), in: self.view, style: .success)
             }
         }
     }

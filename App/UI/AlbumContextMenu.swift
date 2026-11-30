@@ -30,7 +30,7 @@ enum AlbumContextMenu {
         let shareAlbum = UIAction(title: String(localized: "Share"), image: UIImage(systemName: "square.and.arrow.up")) { [weak host] _ in
             guard let host else { return }
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            host.shareAlbumViaSonglink(title: album.title, artist: album.artist, from: host.view)
+            host.shareAlbumViaSonglink(album, from: host.view)
         }
         let editArtwork = UIAction(title: String(localized: "Edit Artwork"), image: UIImage(systemName: "photo.badge.pencil")) { [weak host] _ in
             guard let host else { return }

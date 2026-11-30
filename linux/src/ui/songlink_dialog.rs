@@ -4,7 +4,7 @@ use adw::prelude::*;
 use gtk::glib;
 use std::rc::Rc;
 
-/// The Share sheet iOS opens after a song.link lookup, in libadwaita shape:
+/// The Share sheet iOS opens after a flaccy.link lookup, in libadwaita shape:
 /// the universal link with Copy, then every platform the page resolved, each
 /// opening in the browser with a Copy on the row.
 pub fn share(ui: &Rc<Ui>, title: String, artist: String, album: bool) {
@@ -53,12 +53,12 @@ fn present(ui: &Rc<Ui>, result: &SonglinkResult) {
     page.add(&header);
 
     let universal = adw::PreferencesGroup::builder()
-        .title("Universal Link")
+        .title("Flaccy Link")
         .build();
     universal.add(&link_row(
         ui,
         &dialog,
-        "song.link",
+        "flaccy.link",
         &result.page_url,
         "flaccy-share-link-symbolic",
     ));

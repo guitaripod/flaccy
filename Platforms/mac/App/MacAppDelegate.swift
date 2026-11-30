@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import FlaccyCore
 import MidgarCore
 import Combine
@@ -18,6 +19,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private let syncAccessory = SyncTitlebarAccessoryController()
     private var deferredPaywall: AnyCancellable?
     private var deferredPaywallSheetObserver: NSObjectProtocol?
+    private var flaccyLinkWindow: NSWindow?
 
     static func main() {
         let app = NSApplication.shared
@@ -46,6 +48,16 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         PurchaseManager.shared.start()
         EqualizerEngine.shared.start()
         #if DEBUG
+        if let index = CommandLine.arguments.firstIndex(of: "--shot-flaccy-link"),
+           index + 1 < CommandLine.arguments.count {
+            let id = CommandLine.arguments[index + 1]
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(2))
+                openFlaccyLink(FlaccyLink(kind: .song, id: id))
+                try? await Task.sleep(for: .seconds(3))
+                DebugDrive.capture(window: flaccyLinkWindow, name: "flaccy-link")
+            }
+        }
         EqualizerExercise.runIfRequested()
         SongVolumeExercise.runIfRequested()
         #if !LEGACY_MAC_HANDOFF
@@ -206,14 +218,71 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacToast.show(message, style: .error, in: mainWindowController?.window)
     }
 
-    /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, without connecting; any other link
-    /// is left alone.
+    /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
+    /// its song or album, or the page itself when the lookup cannot answer.
     func application(_ application: NSApplication, open urls: [URL]) {
         for url in urls {
+            if let link = FlaccyLink(url: url) {
+                openFlaccyLink(link)
+                continue
+            }
             guard let link = ParsedServerLink(url: url) else { continue }
             MidgarLog.info("Opened a server link", category: .ui)
             showServersSettings(link: link)
         }
+    }
+
+    private func openFlaccyLink(_ link: FlaccyLink) {
+        Task { @MainActor in
+            switch await FlaccyLinkService.shared.load(link) {
+            case .found(let entity):
+                present(link: link, entity: entity)
+            case .missing, .unreachable:
+                MacToast.show(
+                    String(localized: "Couldn’t open this link. Check your connection and try again."),
+                    style: .error,
+                    in: mainWindowController?.window
+                )
+            }
+        }
+    }
+
+    /// The page someone sent, in its own window: the cover, the services, and
+    /// Play when the song or album is already in this library.
+    private func present(link: FlaccyLink, entity: FlaccyLinkEntity) {
+        flaccyLinkWindow?.close()
+        let content = FlaccyShareContent.opened(link: link, entity: entity)
+        let play: (() -> Void)? = {
+            if let track = content.libraryTrack {
+                return { AudioPlayer.shared.play([track], startingAt: 0) }
+            }
+            if let album = content.libraryAlbum, !album.tracks.isEmpty {
+                return {
+                    let context = PlaybackContext(kind: .album, id: album.id, title: album.title, subtitle: album.artist)
+                    AudioPlayer.shared.play(album.tracks, startingAt: 0, context: context)
+                }
+            }
+            return nil
+        }()
+
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 440, height: 660),
+            styleMask: [.titled, .closable, .fullSizeContentView],
+            backing: .buffered,
+            defer: false
+        )
+        window.title = "Flaccy"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
+        window.isReleasedWhenClosed = false
+        window.contentViewController = NSHostingController(
+            rootView: MacFlaccyLinkSheet(content: content, onPlay: play, onClose: { window.close() })
+        )
+        window.center()
+        flaccyLinkWindow = window
+        window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func showServersSettings(link: ParsedServerLink? = nil) {

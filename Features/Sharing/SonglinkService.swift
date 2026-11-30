@@ -46,9 +46,9 @@ nonisolated enum SonglinkOutcome: Sendable {
         case .found:
             nil
         case .noMatch:
-            String(localized: "Songlink has no streaming links for \u{201C}\(title)\u{201D}.")
+            String(localized: "flaccy.link has no streaming links for \u{201C}\(title)\u{201D}.")
         case .unreachable:
-            String(localized: "Couldn't reach Songlink. Check your connection and try again.")
+            String(localized: "Couldn’t reach flaccy.link. Check your connection and try again.")
         case .needsAppleMusicAccess:
             String(localized: "Allow Apple Music access for Flaccy to find links for \u{201C}\(title)\u{201D}.")
         }
@@ -64,7 +64,7 @@ final class SonglinkService {
     /// `NSCache` does its own locking, so the result cache is safe to use from the nonisolated lookups.
     private nonisolated(unsafe) let cache = NSCache<NSString, CachedResult>()
 
-    private nonisolated static let knownPlatforms: [String: (displayName: String, iconName: String, tintColorHex: UInt, order: Int)] = [
+    nonisolated static let knownPlatforms: [String: (displayName: String, iconName: String, tintColorHex: UInt, order: Int)] = [
         "spotify": ("Spotify", "waveform", 0x1DB954, 0),
         "appleMusic": ("Apple Music", "music.note", 0xFC3C44, 1),
         "youtubeMusic": ("YouTube Music", "play.rectangle.fill", 0xFF0000, 2),
@@ -87,6 +87,22 @@ final class SonglinkService {
 
     private init() {
         cache.countLimit = 100
+    }
+
+    /// The rows a flaccy.link entity names, in the shared order and with the
+    /// shared names and tints, so an opened page looks like a shared one.
+    nonisolated static func platformLinks(from links: [FlaccyLinkEntity.EntityLink]) -> [PlatformLink] {
+        links.compactMap { link in
+            guard let known = knownPlatforms[link.key], let url = URL(string: link.url) else { return nil }
+            return PlatformLink(
+                key: link.key,
+                displayName: known.displayName,
+                url: url,
+                iconName: known.iconName,
+                tintColorHex: known.tintColorHex
+            )
+        }
+        .sorted { (knownPlatforms[$0.key]?.order ?? 100) < (knownPlatforms[$1.key]?.order ?? 100) }
     }
 
     nonisolated func lookup(title: String, artist: String) async -> SonglinkOutcome {
@@ -229,6 +245,7 @@ nonisolated enum SonglinkPage {
         if let track = components?.queryItems?.first(where: { $0.name == "i" })?.value, isNumeric(track) {
             return .song(track)
         }
+        guard url.pathComponents.contains("album") else { return nil }
         let collection = url.lastPathComponent
         return isNumeric(collection) ? .album(collection) : nil
     }
@@ -246,8 +263,8 @@ nonisolated enum SonglinkPage {
     /// services, plays a preview and points people at Flaccy.
     static func flaccyLinkURL(forAppleMusic url: URL) -> URL? {
         switch itunesItem(in: url) {
-        case .song(let id): URL(string: "https://flaccy.link/s/\(id)")
-        case .album(let id): URL(string: "https://flaccy.link/a/\(id)")
+        case .song(let id): FlaccyLink(kind: .song, id: id).pageURL
+        case .album(let id): FlaccyLink(kind: .album, id: id).pageURL
         case nil: nil
         }
     }

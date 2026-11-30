@@ -1,16 +1,18 @@
 import UIKit
+import FlaccyCore
 import MidgarCore
 
 final class StreamingLinksViewController: UIViewController {
 
-    private let result: SonglinkResult
+    private let content: FlaccyShareContent
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private var appearanceRows: [UIView] = []
     private var hasAnimatedAppearance = false
+    private var heroCover: AsyncImageView?
 
-    init(result: SonglinkResult) {
-        self.result = result
+    init(content: FlaccyShareContent) {
+        self.content = content
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -59,7 +61,7 @@ final class StreamingLinksViewController: UIViewController {
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 20),
+            contentStack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             contentStack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor, constant: 20),
             contentStack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor, constant: -20),
             contentStack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -32),
@@ -68,55 +70,32 @@ final class StreamingLinksViewController: UIViewController {
     }
 
     private func buildContent() {
-        contentStack.addArrangedSubview(trackHeader())
-        contentStack.setCustomSpacing(28, after: contentStack.arrangedSubviews.last!)
+        let hero = heroView()
+        contentStack.addArrangedSubview(hero)
+        contentStack.setCustomSpacing(22, after: hero)
 
-        addSectionCaption(String(localized: "Universal Link"))
+        addSectionCaption(String(localized: "Shared from Flaccy"))
+        let card = linkCard()
+        contentStack.addArrangedSubview(card)
+        appearanceRows.append(card)
+        addSectionFooter(String(localized: "One link for every service."))
 
-        let shareRow = GlassRow(
-            icon: UIImage(systemName: "square.and.arrow.up"),
-            iconTint: view.tintColor ?? .systemBlue,
-            title: String(localized: "Share"),
-            subtitle: result.pageURL.absoluteString,
-            accessibilityLabel: String(localized: "Share universal link")
-        )
-        shareRow.onTap = { [weak self, weak shareRow] in
-            guard let self else { return }
-            shareURL(result.pageURL, label: String(localized: "Universal"), from: shareRow)
+        if content.libraryTrack != nil || content.libraryAlbum != nil {
+            contentStack.setCustomSpacing(24, after: contentStack.arrangedSubviews.last!)
+            addSectionCaption(String(localized: "Library"))
+            addLibraryRow()
         }
-        shareRow.menuProvider = { [weak self, weak shareRow] in
-            guard let self else { return nil }
-            return linkMenu(for: result.pageURL, label: String(localized: "Universal"), source: shareRow)
-        }
-        addRow(shareRow)
 
-        let copyRow = GlassRow(
-            icon: UIImage(systemName: "doc.on.doc"),
-            iconTint: view.tintColor ?? .systemBlue,
-            title: String(localized: "Copy Link"),
-            accessibilityLabel: String(localized: "Copy universal link")
-        )
-        copyRow.onTap = { [weak self] in
-            guard let self else { return }
-            copyURL(result.pageURL, label: String(localized: "Universal"))
-        }
-        copyRow.menuProvider = { [weak self, weak copyRow] in
-            guard let self else { return nil }
-            return linkMenu(for: result.pageURL, label: String(localized: "Universal"), source: copyRow)
-        }
-        addRow(copyRow)
-
-        addSectionFooter(String(localized: "Recipients choose their preferred platform"))
-
-        guard !result.platformLinks.isEmpty else { return }
+        guard !content.platformLinks.isEmpty else { return }
         contentStack.setCustomSpacing(24, after: contentStack.arrangedSubviews.last!)
         addSectionCaption(String(localized: "Available On"))
 
-        for link in result.platformLinks {
+        for link in content.platformLinks {
             let row = GlassRow(
                 icon: UIImage(systemName: link.iconName),
                 iconTint: brandColor(fromHex: link.tintColorHex),
                 title: link.displayName,
+                subtitle: link.url.host()?.replacingOccurrences(of: "www.", with: ""),
                 accessory: UIImage(systemName: "arrow.up.forward"),
                 accessibilityLabel: String(localized: "Open in \(link.displayName)")
             )
@@ -126,30 +105,195 @@ final class StreamingLinksViewController: UIViewController {
         }
     }
 
-    private func trackHeader() -> UIView {
-        let titleLabel = UILabel()
-        titleLabel.text = result.title
-        titleLabel.font = .preferredFont(forTextStyle: .title2).withWeight(.bold)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 2
+    private func heroView() -> UIView {
+        let hero = UIView()
+        hero.translatesAutoresizingMaskIntoConstraints = false
+        hero.layer.cornerRadius = 26
+        hero.layer.cornerCurve = .continuous
+        hero.clipsToBounds = true
 
-        let artistLabel = UILabel()
-        artistLabel.text = result.artist
-        artistLabel.font = .preferredFont(forTextStyle: .subheadline)
-        artistLabel.adjustsFontForContentSizeCategory = true
-        artistLabel.textColor = .flaccySecondaryLabel
-        artistLabel.textAlignment = .center
-        artistLabel.numberOfLines = 2
+        let backdrop = ShareBackdropView()
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
+        backdrop.setImage(content.artwork)
+        if content.artwork == nil, let artworkURL = content.artworkURL {
+            backdrop.load(artworkURL)
+        }
+        hero.addSubview(backdrop)
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, artistLabel])
+        let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
+        blur.translatesAutoresizingMaskIntoConstraints = false
+        hero.addSubview(blur)
+
+        let scrim = ShareScrimView()
+        scrim.translatesAutoresizingMaskIntoConstraints = false
+        hero.addSubview(scrim)
+
+        let cover = AsyncImageView()
+        cover.translatesAutoresizingMaskIntoConstraints = false
+        cover.contentMode = .scaleAspectFill
+        cover.clipsToBounds = true
+        cover.layer.cornerRadius = 18
+        cover.layer.cornerCurve = .continuous
+        cover.layer.borderWidth = 1
+        cover.layer.borderColor = UIColor.white.withAlphaComponent(0.18).cgColor
+        cover.layer.shadowColor = UIColor.black.cgColor
+        cover.layer.shadowOpacity = 0.35
+        cover.layer.shadowRadius = 22
+        cover.layer.shadowOffset = CGSize(width: 0, height: 12)
+        if let artwork = content.artwork {
+            cover.image = artwork
+        } else {
+            cover.setAlbum(
+                title: content.title,
+                artist: content.artist,
+                remoteURL: content.artworkURL?.absoluteString,
+                placeholder: UIImage(systemName: "music.note")
+            )
+        }
+        heroCover = cover
+
+        let title = UILabel()
+        title.text = content.title
+        title.font = .preferredFont(forTextStyle: .title2).withWeight(.bold)
+        title.textColor = .white
+        title.textAlignment = .center
+        title.numberOfLines = 2
+        title.adjustsFontForContentSizeCategory = true
+
+        let artist = UILabel()
+        artist.text = content.artist
+        artist.font = .preferredFont(forTextStyle: .subheadline)
+        artist.textColor = UIColor.white.withAlphaComponent(0.82)
+        artist.textAlignment = .center
+        artist.numberOfLines = 2
+        artist.adjustsFontForContentSizeCategory = true
+
+        let labels = UIStackView(arrangedSubviews: [title, artist])
+        labels.axis = .vertical
+        labels.spacing = 4
+        labels.alignment = .fill
+
+        if let subtitle = content.subtitle, !subtitle.isEmpty {
+            let facts = UILabel()
+            facts.text = subtitle
+            facts.font = .preferredFont(forTextStyle: .caption1)
+            facts.textColor = UIColor.white.withAlphaComponent(0.6)
+            facts.textAlignment = .center
+            facts.numberOfLines = 2
+            facts.adjustsFontForContentSizeCategory = true
+            labels.addArrangedSubview(facts)
+            labels.setCustomSpacing(8, after: artist)
+        }
+
+        let stack = UIStackView(arrangedSubviews: [cover, labels])
+        stack.translatesAutoresizingMaskIntoConstraints = false
         stack.axis = .vertical
-        stack.spacing = 4
-        stack.isAccessibilityElement = true
-        stack.accessibilityLabel = String(localized: "\(result.title) by \(result.artist)")
-        stack.accessibilityTraits = .header
-        appearanceRows.append(stack)
-        return stack
+        stack.alignment = .center
+        stack.spacing = 18
+        hero.addSubview(stack)
+
+        NSLayoutConstraint.activate([
+            backdrop.topAnchor.constraint(equalTo: hero.topAnchor),
+            backdrop.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
+            backdrop.trailingAnchor.constraint(equalTo: hero.trailingAnchor),
+            backdrop.bottomAnchor.constraint(equalTo: hero.bottomAnchor),
+            blur.topAnchor.constraint(equalTo: hero.topAnchor),
+            blur.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
+            blur.trailingAnchor.constraint(equalTo: hero.trailingAnchor),
+            blur.bottomAnchor.constraint(equalTo: hero.bottomAnchor),
+            scrim.topAnchor.constraint(equalTo: hero.topAnchor),
+            scrim.leadingAnchor.constraint(equalTo: hero.leadingAnchor),
+            scrim.trailingAnchor.constraint(equalTo: hero.trailingAnchor),
+            scrim.bottomAnchor.constraint(equalTo: hero.bottomAnchor),
+            cover.widthAnchor.constraint(equalToConstant: 176),
+            cover.heightAnchor.constraint(equalTo: cover.widthAnchor),
+            stack.topAnchor.constraint(equalTo: hero.topAnchor, constant: 24),
+            stack.leadingAnchor.constraint(equalTo: hero.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: hero.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: hero.bottomAnchor, constant: -24),
+            labels.widthAnchor.constraint(equalTo: stack.widthAnchor),
+        ])
+
+        let ring = UIView()
+        ring.translatesAutoresizingMaskIntoConstraints = false
+        ring.isUserInteractionEnabled = false
+        ring.layer.cornerRadius = 88
+        ring.layer.borderWidth = 1
+        ring.layer.borderColor = UIColor.white.withAlphaComponent(0.16).cgColor
+        hero.addSubview(ring)
+        NSLayoutConstraint.activate([
+            ring.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+            ring.centerYAnchor.constraint(equalTo: cover.centerYAnchor),
+            ring.widthAnchor.constraint(equalToConstant: 196),
+            ring.heightAnchor.constraint(equalTo: ring.widthAnchor),
+        ])
+
+        hero.isAccessibilityElement = false
+        labels.isAccessibilityElement = true
+        labels.accessibilityLabel = String(localized: "\(content.title) by \(content.artist)")
+        labels.accessibilityTraits = .header
+
+        appearanceRows.append(labels)
+        return hero
+    }
+
+    private func linkCard() -> UIView {
+        let card = LinkCard(
+            host: FlaccyLink.host,
+            path: content.link.displayText,
+            onOpen: { [weak self] in
+                guard let self else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                UIApplication.shared.open(content.link.pageURL)
+            },
+            onCopy: { [weak self] in
+                guard let self else { return }
+                copyPageLink()
+            },
+            onShare: { [weak self] in
+                guard let self else { return }
+                shareURL(content.link.pageURL, label: content.link.displayText, from: nil)
+            }
+        )
+        return card
+    }
+
+    private func addLibraryRow() {
+        if let track = content.libraryTrack {
+            let row = GlassRow(
+                icon: UIImage(systemName: "play.fill"),
+                iconTint: view.tintColor ?? .systemBlue,
+                title: String(localized: "Play"),
+                subtitle: "\(track.title) · \(track.albumTitle)",
+                accessory: UIImage(systemName: "play.circle.fill"),
+                accessibilityLabel: String(localized: "Play \(track.title) from your library")
+            )
+            row.onTap = { [weak self] in self?.play(track) }
+            addRow(row)
+            return
+        }
+        guard let album = content.libraryAlbum, !album.tracks.isEmpty else { return }
+        let row = GlassRow(
+            icon: UIImage(systemName: "play.fill"),
+            iconTint: view.tintColor ?? .systemBlue,
+            title: String(localized: "Play Album"),
+            subtitle: albumSubtitle(album),
+            accessory: UIImage(systemName: "play.circle.fill"),
+            accessibilityLabel: String(localized: "Play \(album.title) from your library")
+        )
+        row.onTap = { [weak self] in self?.play(album) }
+        addRow(row)
+    }
+
+    private func albumSubtitle(_ album: Album) -> String {
+        "\(album.title) · \(String(localized: "\(album.tracks.count) songs"))"
+    }
+
+    private func copyPageLink() {
+        UIPasteboard.general.url = content.link.pageURL
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        MidgarLog.info("Copied flaccy link", category: .ui)
+        ToastView.show(String(localized: "Link copied"), in: view, style: .success)
     }
 
     private func addSectionCaption(_ text: String) {
@@ -193,10 +337,23 @@ final class StreamingLinksViewController: UIViewController {
         UIApplication.shared.open(link.url)
     }
 
+    private func play(_ track: Track) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        AudioPlayer.shared.play([track], startingAt: 0)
+        dismiss(animated: true)
+    }
+
+    private func play(_ album: Album) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        let context = PlaybackContext(kind: .album, id: album.id, title: album.title, subtitle: album.artist)
+        AudioPlayer.shared.play(album.tracks, startingAt: 0, context: context)
+        dismiss(animated: true)
+    }
+
     private func shareURL(_ url: URL, label: String, from source: UIView?) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         MidgarLog.info("Sharing \(label) link", category: .ui)
-        let text = String(localized: "\(result.title) by \(result.artist)")
+        let text = String(localized: "\(content.title) by \(content.artist)")
         let activity = UIActivityViewController(activityItems: [text, url], applicationActivities: nil)
         activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             if completed {
@@ -246,20 +403,226 @@ final class StreamingLinksViewController: UIViewController {
             row.alpha = 0
             row.transform = CGAffineTransform(translationX: 0, y: 14)
         }
+        heroCover?.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
+        heroCover?.alpha = 0
     }
 
     private func runAppearanceAnimationIfNeeded() {
         guard !hasAnimatedAppearance else { return }
         hasAnimatedAppearance = true
         guard !UIAccessibility.isReduceMotionEnabled else { return }
+        if let heroCover {
+            let cover = UIViewPropertyAnimator(duration: 0.55, dampingRatio: 0.78) {
+                heroCover.transform = .identity
+                heroCover.alpha = 1
+            }
+            cover.startAnimation()
+        }
         for (index, row) in appearanceRows.enumerated() {
             let animator = UIViewPropertyAnimator(duration: 0.32, dampingRatio: 0.84) {
                 row.alpha = 1
                 row.transform = .identity
             }
-            animator.startAnimation(afterDelay: min(Double(index) * 0.045, 0.6))
+            animator.startAnimation(afterDelay: min(Double(index) * 0.045 + 0.12, 0.72))
         }
     }
+}
+
+/// The flaccy link card: the host and path, with Copy, Share and a tap that
+/// opens the page, on the same glass as every other row.
+private final class LinkCard: UIControl {
+
+    private let onCopy: () -> Void
+    private let onShare: () -> Void
+
+    init(host: String, path: String, onOpen: @escaping () -> Void, onCopy: @escaping () -> Void, onShare: @escaping () -> Void) {
+        self.onCopy = onCopy
+        self.onShare = onShare
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        onTap = onOpen
+
+        let background: UIView
+        if UIAccessibility.isReduceTransparencyEnabled {
+            let solid = UIView()
+            solid.backgroundColor = .flaccySecondaryGroupedBackground
+            solid.layer.cornerRadius = 20
+            solid.layer.cornerCurve = .continuous
+            solid.clipsToBounds = true
+            background = solid
+        } else {
+            background = LiquidGlass.view(cornerRadius: 20, interactive: true)
+        }
+        background.isUserInteractionEnabled = false
+        background.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(background)
+
+        let icon = UIImageView(image: UIImage(systemName: "waveform.badge.magnifyingglass"))
+        icon.tintColor = .white
+        icon.contentMode = .scaleAspectFit
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+
+        let iconBadge = UIView()
+        iconBadge.translatesAutoresizingMaskIntoConstraints = false
+        iconBadge.backgroundColor = UIColor(red: 0.45, green: 0.78, blue: 1, alpha: 1)
+        iconBadge.layer.cornerRadius = 16
+        iconBadge.layer.cornerCurve = .continuous
+        iconBadge.addSubview(icon)
+        icon.translatesAutoresizingMaskIntoConstraints = false
+
+        let title = UILabel()
+        title.text = host
+        title.font = .preferredFont(forTextStyle: .headline)
+        title.adjustsFontForContentSizeCategory = true
+
+        let subtitle = UILabel()
+        subtitle.text = path
+        subtitle.font = .preferredFont(forTextStyle: .caption1)
+        subtitle.adjustsFontForContentSizeCategory = true
+        subtitle.textColor = .flaccySecondaryLabel
+        subtitle.lineBreakMode = .byTruncatingMiddle
+
+        let labels = UIStackView(arrangedSubviews: [title, subtitle])
+        labels.axis = .vertical
+        labels.spacing = 2
+
+        let copy = LinkCardButton(symbol: "doc.on.doc", accessibilityLabel: String(localized: "Copy Link"), action: onCopy)
+        let share = LinkCardButton(symbol: "square.and.arrow.up", accessibilityLabel: String(localized: "Share"), action: onShare)
+        let buttons = UIStackView(arrangedSubviews: [copy, share])
+        buttons.axis = .horizontal
+        buttons.spacing = 8
+
+        let row = UIStackView(arrangedSubviews: [iconBadge, labels, buttons])
+        row.translatesAutoresizingMaskIntoConstraints = false
+        row.spacing = 12
+        row.alignment = .center
+        addSubview(row)
+
+        NSLayoutConstraint.activate([
+            heightAnchor.constraint(greaterThanOrEqualToConstant: 64),
+            background.topAnchor.constraint(equalTo: topAnchor),
+            background.leadingAnchor.constraint(equalTo: leadingAnchor),
+            background.trailingAnchor.constraint(equalTo: trailingAnchor),
+            background.bottomAnchor.constraint(equalTo: bottomAnchor),
+            iconBadge.widthAnchor.constraint(equalToConstant: 32),
+            iconBadge.heightAnchor.constraint(equalToConstant: 32),
+            icon.centerXAnchor.constraint(equalTo: iconBadge.centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: iconBadge.centerYAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 18),
+            icon.heightAnchor.constraint(equalToConstant: 18),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 12),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+        ])
+
+        isAccessibilityElement = true
+        accessibilityLabel = String(localized: "Open \(host) link")
+        accessibilityTraits = .button
+        accessibilityCustomActions = [
+            UIAccessibilityCustomAction(name: String(localized: "Copy Link")) { [weak self] _ in
+                self?.onCopy()
+                return true
+            },
+            UIAccessibilityCustomAction(name: String(localized: "Share")) { [weak self] _ in
+                self?.onShare()
+                return true
+            },
+        ]
+        addTarget(self, action: #selector(handleTap), for: .touchUpInside)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    private var onTap: (() -> Void)?
+
+    @objc private func handleTap() {
+        onTap?()
+    }
+
+    override var isHighlighted: Bool {
+        didSet {
+            guard !UIAccessibility.isReduceMotionEnabled else { return }
+            let animator = UIViewPropertyAnimator(duration: 0.18, dampingRatio: 0.84) {
+                self.transform = self.isHighlighted ? CGAffineTransform(scaleX: 0.98, y: 0.98) : .identity
+            }
+            animator.startAnimation()
+        }
+    }
+}
+
+private final class LinkCardButton: UIButton {
+
+    init(symbol: String, accessibilityLabel: String, action: @escaping () -> Void) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(systemName: symbol)
+        configuration.baseForegroundColor = .flaccyLabel
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+        self.configuration = configuration
+        self.accessibilityLabel = accessibilityLabel
+        addAction(UIAction { _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            action()
+        }, for: .touchUpInside)
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(greaterThanOrEqualToConstant: 40),
+            heightAnchor.constraint(equalToConstant: 40),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+}
+
+/// The blurred cover behind the hero, drawn as layer contents so its own size
+/// never decides the hero's height.
+private final class ShareBackdropView: UIView {
+
+    private let client = RemoteImageClient()
+
+    override class var layerClass: AnyClass { CALayer.self }
+
+    func setImage(_ image: UIImage?) {
+        guard let image, let contents = image.cgImage else { return }
+        layer.contents = contents
+        layer.contentsGravity = .resizeAspectFill
+        layer.contentsScale = UIScreen.main.scale
+        layer.masksToBounds = true
+    }
+
+    func load(_ url: URL) {
+        let client = client
+        Task { [weak self] in
+            guard let (data, _) = try? await client.data(from: url),
+                  let image = UIImage(data: data)
+            else { return }
+            self?.setImage(image)
+        }
+    }
+}
+
+/// A dark scrim over the blurred cover so white type reads on every artwork.
+private final class ShareScrimView: UIView {
+
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        guard let gradient = layer as? CAGradientLayer else { return }
+        gradient.colors = [
+            UIColor.black.withAlphaComponent(0.18).cgColor,
+            UIColor.black.withAlphaComponent(0.34).cgColor,
+            UIColor.black.withAlphaComponent(0.66).cgColor,
+        ]
+        gradient.locations = [0, 0.5, 1]
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
 }
 
 /// A full-width Liquid Glass row control: brand-tinted glyph, title, optional
