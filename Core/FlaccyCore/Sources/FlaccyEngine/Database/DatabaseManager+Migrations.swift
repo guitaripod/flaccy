@@ -407,6 +407,19 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v25") { db in
+            try db.create(table: "playlistPlayheads", options: [.withoutRowID]) { t in
+                t.column("playlistId", .integer).primaryKey()
+                t.column("entryId", .text)
+                t.column("songKey", .text).notNull()
+                t.column("entryIndex", .integer).notNull()
+                t.column("offsetMs", .integer).notNull()
+                t.column("playing", .boolean).notNull()
+                t.column("device", .text).notNull()
+                t.column("updatedAt", .integer).notNull()
+            }
+        }
+
         return migrator
     }
 }

@@ -63,6 +63,17 @@ enum PlaylistCopy {
     static func selected(_ count: Int) -> String { String(localized: "\(count) selected") }
     static var searchPlaceholder: String { String(localized: "Find in Playlist") }
 
+    static var resume: String { String(localized: "Continue") }
+    static func resumeOn(_ device: String) -> String { String(localized: "Continue on \(device)") }
+    static func playingOn(_ device: String) -> String { String(localized: "Playing on \(device)") }
+    static func resumeDetail(place: Int, songs: Int, remaining: String) -> String {
+        String(localized: "\(place) of \(songs) · \(remaining)")
+    }
+    static func resumeAccessibility(track: String, device: String) -> String {
+        String(localized: "Continue the playlist at \(track), where \(device) left it")
+    }
+    static var startOver: String { String(localized: "Start Over") }
+
     static func writeFailed(_ name: String) -> String {
         String(localized: "Couldn't change \u{201C}\(name)\u{201D} — the library database couldn't be written. Check free disk space and try again.")
     }

@@ -40,6 +40,17 @@ pub enum Command {
         /// Where the answer goes.
         reply: Reply<Result<Connected, ConnectFailure>>,
     },
+    /// Enroll with the key of a Flaccy Server running on this computer.
+    ConnectLocal {
+        /// The server's loopback address.
+        url: String,
+        /// The key in its data folder.
+        key: String,
+        /// This computer's name on the device list.
+        device_name: String,
+        /// Where the answer goes.
+        reply: Reply<Result<Connected, ConnectFailure>>,
+    },
     /// Forget the server.
     Disconnect {
         /// Where the answer goes.
@@ -248,6 +259,14 @@ impl Worker {
             } => {
                 let _ = reply.send_blocking(self.connect(&link, &device_name));
             }
+            Command::ConnectLocal {
+                url,
+                key,
+                device_name,
+                reply,
+            } => {
+                let _ = reply.send_blocking(self.connect_local(&url, &key, &device_name));
+            }
             Command::Disconnect { reply } => {
                 let _ = reply.send_blocking(self.disconnect());
             }
@@ -350,6 +369,36 @@ impl Worker {
         self.start_live();
         let library = self.show_library(&server.name, true).is_ok();
         Ok(Connected { server, library })
+    }
+
+    /// Enrolls this computer with the key in the local server's data folder and
+    /// leaves the server's music out of the library: its files are this
+    /// library's own, so playlists and history sync without listing them twice.
+    fn connect_local(
+        &mut self,
+        url: &str,
+        key: &str,
+        device_name: &str,
+    ) -> Result<Connected, ConnectFailure> {
+        let at = |stage| move |error| ConnectFailure { stage, error };
+        let server = self.driver.probe(url).map_err(at(Stage::Probe))?;
+        let imported = self
+            .driver
+            .enroll_local(&self.db, url, key, device_name)
+            .map_err(at(Stage::Enroll))?;
+        crate::logger::info(
+            LOG,
+            &format!(
+                "connected to the local server {}: {} playlists, {} loves and {} plays queued",
+                server.name, imported.playlists, imported.loves, imported.listens
+            ),
+        );
+        if let Err(message) = self.show_library(&server.name, false) {
+            crate::logger::warn(LOG, &format!("library not hidden: {message}"));
+        }
+        self.scheduler.connect(Instant::now());
+        self.start_live();
+        Ok(Connected { server, library: false })
     }
 
     fn disconnect(&mut self) -> Result<(), SyncError> {

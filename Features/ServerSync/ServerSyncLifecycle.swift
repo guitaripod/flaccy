@@ -121,7 +121,7 @@ final class ServerSyncLifecycle {
 
     private func deliver(_ changes: ServerSyncChanges) {
         MidgarLog.info(
-            "A sync brought changes: playlists \(changes.playlists), loves \(changes.loves), song volumes \(changes.songGains), plays \(changes.listens)",
+            "A sync brought changes: playlists \(changes.playlists), loves \(changes.loves), song volumes \(changes.songGains), playheads \(changes.playheads), plays \(changes.listens)",
             category: .sync
         )
         if changes.loves { LovedTracksService.shared.reloadFromDatabase() }

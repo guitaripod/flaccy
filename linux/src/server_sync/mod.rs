@@ -6,6 +6,7 @@ mod demo;
 pub mod failure;
 mod incoming;
 pub mod link;
+mod local;
 mod manage;
 mod schedule;
 pub mod status_line;
@@ -39,6 +40,7 @@ struct Pending {
     library: bool,
     playlists: bool,
     song_gains: bool,
+    playheads: bool,
     plays: usize,
 }
 
@@ -145,6 +147,10 @@ impl Service {
         match answer.recv().await {
             Ok(Ok(())) => {
                 self.forget();
+                if let Some(core) = self.core.upgrade() {
+                    core.config.borrow_mut().flaccy_server_auto = false;
+                    core.save_config();
+                }
                 Ok(())
             }
             Ok(Err(error)) => {
@@ -203,6 +209,10 @@ impl Service {
             pending.library |= !dirty.loves.is_empty();
             pending.playlists |= !dirty.playlists.is_empty();
             pending.song_gains |= dirty.scalars.iter().any(|key| key.starts_with(SONG_GAIN_PREFIX));
+            pending.playheads |= dirty
+                .scalars
+                .iter()
+                .any(|key| key.starts_with(flaccy_shared::playlist_playhead::SCALAR_PREFIX));
             pending.plays += dirty.listens;
         }
         if self.refresh_queued.replace(true) {
@@ -241,14 +251,17 @@ impl Service {
         crate::logger::info(
             LOG,
             &format!(
-                "views refresh: library={} playlists={} song volumes={} plays={}",
-                pending.library, pending.playlists, pending.song_gains, pending.plays
+                "views refresh: library={} playlists={} song volumes={} playheads={} plays={}",
+                pending.library, pending.playlists, pending.song_gains, pending.playheads, pending.plays
             ),
         );
         if pending.library {
             core.reload_library();
         } else if pending.playlists {
             core.hub.emit(&AppEvent::LibraryReloaded);
+        }
+        if pending.playheads {
+            core.hub.emit(&AppEvent::PlaylistPlayheadChanged);
         }
         if pending.song_gains {
             core.reload_song_gains();
@@ -290,6 +303,7 @@ pub fn start(core: &Rc<AppCore>, window: &adw::ApplicationWindow) {
     });
     drain_reports(&service, inbox);
     service.ensure_library();
+    local::auto_connect(&service);
     wake_on_local_writes(core, &service);
     wake_on_focus(window, &service);
     wake_on_network(&service);

@@ -47,6 +47,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacTheme.shared.start()
         PurchaseManager.shared.start()
         EqualizerEngine.shared.start()
+        PlaylistPlayheadRecorder.shared.start()
         #if DEBUG
         if let index = CommandLine.arguments.firstIndex(of: "--shot-flaccy-link"),
            index + 1 < CommandLine.arguments.count {

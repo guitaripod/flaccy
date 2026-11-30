@@ -10,6 +10,7 @@ use crate::ui::track_page::{
 };
 use crate::ui::{artwork_editor, context, Ui};
 use adw::prelude::*;
+use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::playlist_cover;
 use gtk::glib::BoxedAnyObject;
 use gtk::{gdk, gio, glib, pango};
@@ -1060,6 +1061,7 @@ struct DetailView {
     list: gtk::ListBox,
     title: gtk::Label,
     info: gtk::Label,
+    resume: gtk::Button,
     art: PlaylistArt,
     backdrop: gtk::DrawingArea,
     dominant: Rc<RefCell<Option<(u8, u8, u8)>>>,
@@ -1460,6 +1462,7 @@ impl DetailView {
             .into_iter()
             .map(|(row_id, track)| (row_id, track.clone()))
             .collect();
+        self.refresh_playhead();
 
         let saved = self.scroll.vadjustment().value();
         self.build_generation.set(self.build_generation.get() + 1);
@@ -1487,6 +1490,47 @@ impl DetailView {
             glib::idle_add_local_once(move || adj.set_value(saved));
         }
     }
+
+    /// Updates the Continue pill from the playlist's stored playhead: the
+    /// song, the place and how much of it is left, and which device left it.
+    fn refresh_playhead(self: &Rc<Self>) {
+        let Some(head) = self.ui.core.db.playlist_playhead(self.playlist_id) else {
+            self.resume.set_visible(false);
+            return;
+        };
+        let entries = self.entries.borrow();
+        let keys: Vec<String> = entries
+            .iter()
+            .map(|(_, track)| song_key_of(&track.title, &track.artist))
+            .collect();
+        let Some(index) = head.resume_index(&keys, &[]) else {
+            self.resume.set_visible(false);
+            return;
+        };
+        let track = &entries[index].1;
+        let same = keys.get(index).is_some_and(|key| key == &head.song_key);
+        let offset = head.resume_offset_ms(same, (track.duration * 1000.0).round() as i64);
+        let remaining = (track.duration - offset as f64 / 1000.0).max(0.0);
+        let here = head.device == crate::server_sync::address::device_name();
+        let now = chrono::Utc::now().timestamp_millis();
+        let label = if here && head.is_playing_now(now) {
+            format!("Playing on {}", head.device)
+        } else if here {
+            "Continue".to_string()
+        } else {
+            format!("Continue on {}", head.device)
+        };
+        self.resume.set_label(&label);
+        self.resume.set_tooltip_text(Some(&format!(
+            "{} · {} of {} · {} left",
+            track.title,
+            index + 1,
+            entries.len(),
+            span_text(remaining)
+        )));
+        self.resume.set_visible(true);
+    }
+
 
     /// Makes the list rows match the entries. Rows that are already the right
     /// song in the right place stay as they are, moved songs keep their row,
@@ -1915,6 +1959,13 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
     play.add_css_class("suggested-action");
     play.set_action_name(Some("win.playlist-play"));
     play.set_action_target_value(Some(&playlist_id.to_variant()));
+    let resume = gtk::Button::builder().label("Continue").build();
+    resume.add_css_class("pill");
+    resume.set_visible(false);
+    {
+        let ui = Rc::clone(ui);
+        resume.connect_clicked(move |_| resume_playlist(&ui, playlist_id));
+    }
     let shuffle = gtk::Button::builder().label("Shuffle").build();
     shuffle.add_css_class("pill");
     shuffle.set_action_name(Some("win.playlist-shuffle"));
@@ -1960,6 +2011,7 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
         .spacing(10)
         .margin_top(12)
         .build();
+    buttons.append(&resume);
     buttons.append(&play);
     buttons.append(&shuffle);
     buttons.append(&more);
@@ -2082,6 +2134,7 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
         list: list.clone(),
         title,
         info,
+        resume,
         art,
         backdrop,
         dominant,
@@ -2165,8 +2218,11 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
         ui.core
             .hub
             .subscribe_widget(&frame.scroll, move |_, event| {
-                if let (AppEvent::LibraryReloaded, Some(view)) = (event, view.upgrade()) {
-                    view.refresh();
+                let Some(view) = view.upgrade() else { return };
+                match event {
+                    AppEvent::LibraryReloaded => view.refresh(),
+                    AppEvent::PlaylistPlayheadChanged => view.refresh_playhead(),
+                    _ => {}
                 }
             });
     }
@@ -2444,6 +2500,31 @@ pub fn play_playlist(ui: &Rc<Ui>, playlist_id: i64, shuffle: bool) {
     }
     let context = playlist_context(ui, playlist_id);
     ui.core.play_tracks_in(tracks, 0, Some(context));
+}
+
+/// Picks the playlist up where it was left: the song its playhead names and
+/// the second it names, when this computer still has that song.
+pub fn resume_playlist(ui: &Rc<Ui>, playlist_id: i64) {
+    let tracks = resolve_playlist_tracks(ui, playlist_id);
+    if tracks.is_empty() {
+        ui.core.toast(&unplayable_playlist_message(ui, playlist_id));
+        return;
+    }
+    let head = ui.core.db.playlist_playhead(playlist_id);
+    let keys: Vec<String> = tracks
+        .iter()
+        .map(|track| song_key_of(&track.title, &track.artist))
+        .collect();
+    let index = head
+        .as_ref()
+        .and_then(|head| head.resume_index(&keys, &[]))
+        .unwrap_or(0);
+    let offset = head.as_ref().map_or(0.0, |head| {
+        let same = keys.get(index).is_some_and(|key| key == &head.song_key);
+        head.resume_offset_ms(same, (tracks[index].duration * 1000.0).round() as i64) as f64 / 1000.0
+    });
+    let context = playlist_context(ui, playlist_id);
+    ui.core.play_tracks_in_at(tracks, index, offset, Some(context));
 }
 
 /// What a queue started from this playlist is called on Home.

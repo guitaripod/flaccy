@@ -111,6 +111,7 @@ pub struct AppCore {
     pub last_session: RefCell<Option<SavedSession>>,
     session_save_queued: Cell<bool>,
     session_saved_position: Cell<f64>,
+    playhead_saved_position: Cell<f64>,
     /// Flaccy Server sync, set once the window exists.
     pub server_sync: std::cell::OnceCell<Rc<crate::server_sync::Service>>,
 }
@@ -130,6 +131,7 @@ const SESSION_MAX_TRACKS: usize = 1000;
 const SESSION_TRAILING_TRACKS: usize = 100;
 /// How often playback progress is written while a song plays, in seconds.
 const SESSION_PROGRESS_INTERVAL: f64 = 15.0;
+const PLAYHEAD_PROGRESS_INTERVAL: f64 = 10.0;
 /// How long queue and track changes wait to be written as one session.
 const SESSION_SAVE_DELAY: Duration = Duration::from_millis(300);
 /// How long a settled change waits before it is written to the config file, so
@@ -228,6 +230,7 @@ impl AppCore {
             ),
             session_save_queued: Cell::new(false),
             session_saved_position: Cell::new(0.0),
+            playhead_saved_position: Cell::new(-1.0),
             server_sync: std::cell::OnceCell::new(),
         });
         core.artwork.start(&core);
@@ -849,6 +852,22 @@ impl AppCore {
         self.note_context_started(context);
     }
 
+    /// Starts `tracks` at `index`, then moves `offset` seconds into that song,
+    /// which is how a playlist picks up where another client left it.
+    pub fn play_tracks_in_at(
+        self: &Rc<Self>,
+        tracks: Vec<Track>,
+        start: usize,
+        offset: f64,
+        context: Option<PlaybackContext>,
+    ) {
+        self.play_tracks_in(tracks, start, context);
+        if offset > 0.0 {
+            self.player.seek(offset);
+        }
+        self.note_playlist_playhead(true);
+    }
+
     /// An album when every song belongs to one library album, else whatever the
     /// shared rule makes of their (album, credit) pairs: usually a plain queue.
     fn context_for(&self, tracks: &[Track]) -> PlaybackContext {
@@ -1036,8 +1055,12 @@ impl AppCore {
             match event {
                 AppEvent::TrackChanged(Some(_))
                 | AppEvent::QueueChanged
-                | AppEvent::PlayingChanged(_) => core.save_session_soon(),
+                | AppEvent::PlayingChanged(_) => {
+                    core.note_playlist_playhead(true);
+                    core.save_session_soon();
+                }
                 AppEvent::Tick { position, .. } => {
+                    core.note_playlist_playhead(false);
                     if (position - core.session_saved_position.get()).abs()
                         >= SESSION_PROGRESS_INTERVAL
                     {
@@ -1048,6 +1071,38 @@ impl AppCore {
             }
             true
         });
+    }
+
+    /// Keeps the playing playlist's place, here and on Flaccy Server, so
+    /// another client can pick the playlist up where this one left it.
+    fn note_playlist_playhead(self: &Rc<Self>, force: bool) {
+        let context = self.context.borrow().clone();
+        if context.kind != ContextKind::Playlist {
+            self.playhead_saved_position.set(-1.0);
+            return;
+        }
+        let Ok(playlist_id) = context.id.parse::<i64>() else {
+            self.playhead_saved_position.set(-1.0);
+            return;
+        };
+        let Some(track) = self.player.current_track() else {
+            return;
+        };
+        let position = self.player.position().unwrap_or(0.0);
+        let last = self.playhead_saved_position.get();
+        if !force && last >= 0.0 && (position - last).abs() < PLAYHEAD_PROGRESS_INTERVAL {
+            return;
+        }
+        self.playhead_saved_position.set(position);
+        let device = crate::server_sync::address::device_name();
+        match self
+            .db
+            .record_playlist_playhead(playlist_id, &track.rel_path, position, self.player.is_playing(), &device)
+        {
+            Ok(Some(_)) => self.hub.emit(&AppEvent::PlaylistPlayheadChanged),
+            Ok(None) => {}
+            Err(err) => crate::logger::warn("database", &format!("playhead write failed: {err}")),
+        }
     }
 
     fn save_session_soon(self: &Rc<Self>) {

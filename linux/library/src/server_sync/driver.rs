@@ -269,6 +269,39 @@ impl Driver {
         )
     }
 
+    /// Enrolls this computer with the key in the server's data folder, for a
+    /// Flaccy Server running on the same machine.
+    pub fn enroll_local(
+        &mut self,
+        db: &Db,
+        url: &str,
+        key: &str,
+        device_name: &str,
+    ) -> Result<ImportReport> {
+        let link = ServerLink::new(url, None, None);
+        let (url, transport, hello) = reach_link(&link)?;
+        if !hello.features.iter().any(|feature| feature == "local.enroll") {
+            return Err(SyncError::Incompatible(Incompatibility::ServerTooOld));
+        }
+        identity_of(hello)?;
+        let instance = new_uuid_v7();
+        let reply = transport.enroll_local(key, device_name, &instance)?;
+        let server_pin = transport.seen_pin();
+        self.tokens.save(&reply.token)?;
+        self.engine.attach(
+            db,
+            &Enrollment {
+                server_url: url,
+                server_pin,
+                device: reply.device,
+                user: reply.user.id,
+                incarnation: reply.incarnation,
+                instance,
+                server_time_ms: reply.server_time_ms,
+            },
+        )
+    }
+
     /// Forgets the server: the token, the base and the queue.
     pub fn disconnect(&mut self, db: &Db) -> Result<()> {
         self.engine.detach(db)?;

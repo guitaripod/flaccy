@@ -48,6 +48,14 @@ enum SyncMaterializer {
                 continue
             }
             let value: ServerJSON? = try visible.flatMap { $0.deleted ? nil : try ServerCoreBridge.json($0.value) }
+            if key.hasPrefix(PlaylistPlayhead.scalarPrefix) {
+                let syncID = String(key.dropFirst(PlaylistPlayhead.scalarPrefix.count))
+                if let head = value.flatMap(PlaylistPlayhead.init),
+                   try applyRemotePlayhead(db, syncID: syncID, head: head) {
+                    outcome.changes.playheads = true
+                }
+                continue
+            }
             if let songKey = key.hasPrefix(lyricsPrefix) ? String(key.dropFirst(lyricsPrefix.count)) : nil {
                 if let offset = value?.int, try setLyricsOffset(db, songKey: songKey, offsetMs: offset) {
                     outcome.changes.lyricsOffsets = true

@@ -268,6 +268,12 @@ impl Transport {
         decode(self.request("POST", "/devices", None).send_json(body))
     }
 
+    /// `POST /devices` with the key the server's own data folder holds, for Flaccy on the server's computer.
+    pub fn enroll_local(&self, key: &str, name: &str, instance: &str) -> Result<EnrollReply, ApiError> {
+        let body = json!({ "localKey": key, "name": name, "platform": "linux", "instance": instance });
+        decode(self.request("POST", "/devices", None).send_json(body))
+    }
+
     /// `GET /devices`: the devices of the signed-in user.
     pub fn devices(&self) -> Result<Vec<DeviceInfo>, ApiError> {
         decode::<DeviceList>(self.request("GET", "/devices", None).call()).map(DeviceList::listed)

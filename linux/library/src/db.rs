@@ -44,7 +44,10 @@ const ADOPT_COVERS_FOR_CREDITED_RELEASES_SQL: &str = "
 
 mod listens;
 mod overview;
+mod playlist_playhead;
 mod remote;
+
+pub(crate) use playlist_playhead::apply_remote as apply_remote_playhead;
 mod video_cache;
 
 pub use listens::{ListenTally, PulledListen};
@@ -521,6 +524,16 @@ impl Db {
                 position INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS playlistTracks_on_playlistId ON playlistTracks(playlistId);
+            CREATE TABLE IF NOT EXISTS playlistPlayheads (
+                playlistId INTEGER PRIMARY KEY,
+                entryId TEXT,
+                songKey TEXT NOT NULL,
+                entryIndex INTEGER NOT NULL,
+                offsetMs INTEGER NOT NULL,
+                playing BOOLEAN NOT NULL,
+                device TEXT NOT NULL,
+                updatedAt INTEGER NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS lyrics (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 trackTitle TEXT NOT NULL,
@@ -1641,6 +1654,8 @@ impl Db {
     pub fn delete_playlist(&self, id: i64) -> Result<(), rusqlite::Error> {
         server_sync::record(&self.conn, |recorder| {
             recorder.playlist_deleted(id)?;
+            self.conn
+                .execute("DELETE FROM playlistPlayheads WHERE playlistId = ?1", params![id])?;
             self.conn
                 .execute("DELETE FROM playlists WHERE id = ?1", params![id])?;
             Ok(())

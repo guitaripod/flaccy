@@ -36,6 +36,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
         PurchaseManager.shared.start()
         ShortcutParameterRefresh.shared.start()
+        PlaylistPlayheadRecorder.shared.start()
         ServerSyncBackgroundRefresh.register()
         ServerSyncLifecycle.shared.launched()
 

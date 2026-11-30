@@ -1,4 +1,5 @@
 import FlaccyCore
+import FlaccyEngine
 import GRDB
 import MidgarCore
 import UIKit
@@ -50,12 +51,14 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     var order: PlaylistSongOrder
     var query = ""
     var hasLoadedOnce = false
+    var playhead: PlaylistPlayhead?
 
     let mosaicView = StackedArtworkMosaicView()
     let editCoverButton = UIButton(type: .custom)
     let nameButton = UIButton(type: .system)
     let summaryLabel = UILabel()
     let sortNoteButton = UIButton(type: .system)
+    let resumeButton = UIButton(type: .system)
     let infoStack = UIStackView()
     let buttonStack = UIStackView()
     private let headerColumn = UIScrollView()
@@ -69,6 +72,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     private var mosaicAlbumKeys: [String] = []
     private var entriesToken: AnyDatabaseCancellable?
     private var playlistsToken: AnyDatabaseCancellable?
+    private var playheadToken: AnyDatabaseCancellable?
     let emptyFooter = PlaylistEmptyFooterView()
     let selectionBar = PlaylistSelectionBar()
     let searchController = UISearchController(searchResultsController: nil)
@@ -129,6 +133,11 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
                 return
             }
             self.showRenamed(playlist.name)
+        }
+        playheadToken = db.observePlaylistPlayhead(playlistId: playlistId) { [weak self] head in
+            guard let self else { return }
+            self.playhead = head
+            self.updateResumeButton()
         }
     }
 
@@ -324,7 +333,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
         infoStack.axis = .vertical
         infoStack.spacing = 4
-        for view in [nameButton, summaryLabel, sortNoteButton] { infoStack.addArrangedSubview(view) }
+        buildResumeButton()
+        for view in [nameButton, summaryLabel, resumeButton, sortNoteButton] { infoStack.addArrangedSubview(view) }
 
         let playButton = makeHeaderButton(
             title: String(localized: "Play"), systemImage: "play.fill", accessibilityLabel: String(localized: "Play playlist")
@@ -349,9 +359,55 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         )
         sortNoteButton.isHidden = order == .playlist
         sortNoteButton.configuration?.title = PlaylistCopy.sortedBy(order.title)
+        updateResumeButton()
         for case let capsule as GlassCapsule in buttonStack.arrangedSubviews {
             capsule.alpha = available.isEmpty ? 0.45 : 1
         }
+    }
+
+    /// The way back into the playlist: the song another device left off at,
+    /// how far in, and where that sits among the songs this page shows.
+    private func buildResumeButton() {
+        var configuration = UIButton.Configuration.gray()
+        configuration.cornerStyle = .capsule
+        configuration.image = UIImage(systemName: "play.circle.fill")
+        configuration.imagePadding = 8
+        configuration.titleLineBreakMode = .byTruncatingTail
+        configuration.subtitleLineBreakMode = .byTruncatingTail
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 16)
+        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var updated = attributes
+            updated.font = UIFont.preferredFont(forTextStyle: .subheadline).withWeight(.semibold)
+            return updated
+        }
+        resumeButton.configuration = configuration
+        resumeButton.maximumContentSizeCategory = .accessibilityLarge
+        resumeButton.isHidden = true
+        resumeButton.addAction(UIAction { [weak self] _ in self?.resumeTapped() }, for: .touchUpInside)
+    }
+
+    func updateResumeButton() {
+        let tracks = playableShownTracks
+        guard let head = playhead, head.isValid, let plan = PlaylistResume.plan(head: head, tracks: tracks),
+              let track = tracks[safe: plan.index] else {
+            resumeButton.isHidden = true
+            return
+        }
+        let here = head.device == ServerSyncService.deviceName
+        let playingHere = here && audioPlayer.isPlaying && audioPlayer.playbackContext.id == String(playlistId)
+        let remaining = max(0, track.duration - plan.offset)
+        if playingHere {
+            resumeButton.configuration?.title = PlaylistCopy.playingOn(head.device)
+        } else if here {
+            resumeButton.configuration?.title = PlaylistCopy.resume
+        } else {
+            resumeButton.configuration?.title = PlaylistCopy.resumeOn(head.device)
+        }
+        resumeButton.configuration?.subtitle = PlaylistCopy.resumeDetail(
+            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(seconds: remaining)
+        )
+        resumeButton.accessibilityLabel = PlaylistCopy.resumeAccessibility(track: track.title, device: head.device)
+        resumeButton.isHidden = false
     }
 
     /// A small material disc at the cover's bottom-trailing corner. The button
@@ -685,6 +741,18 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         audioPlayer.play(shuffled ? tracks.shuffled() : tracks, startingAt: 0, context: playbackContext)
     }
 
+    /// Picks the playlist up where it was left: the song the playhead names
+    /// and the second it names, when this page still holds that song.
+    func resumeTapped() {
+        let tracks = playableShownTracks
+        guard let head = playhead, let plan = PlaylistResume.plan(head: head, tracks: tracks) else {
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            return
+        }
+        impactMedium.impactOccurred()
+        audioPlayer.play(tracks, startingAt: plan.index, offset: plan.offset, context: playbackContext)
+    }
+
     func play(from row: Row) {
         let playable = shownRows.filter { $0.track != nil }
         guard let index = playable.firstIndex(where: { $0.entryId == row.entryId }) else { return }
@@ -696,6 +764,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     /// Repaints the visible rows so the playing one lights up.
     @objc private func playbackChanged() {
         reconfigureVisibleRows()
+        updateResumeButton()
     }
 
     /// Repaints the visible rows so a song re-exported or downloaded while

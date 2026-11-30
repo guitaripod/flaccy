@@ -7,6 +7,7 @@ use super::songref::{refresh_index, Resolver};
 use super::store::atomically;
 use crate::db::{string_from_unix, write_song_gain, Db};
 use flaccy_shared::equalizer::song_gain;
+use flaccy_shared::playlist_playhead::PlaylistPlayhead;
 use flaccy_server_core::apply::Caller;
 use flaccy_server_core::model::{Entry, PlaylistDoc, Scalar};
 use flaccy_server_core::rebase::{fold_love, fold_playlist, fold_scalar};
@@ -16,6 +17,7 @@ use std::collections::{HashMap, HashSet};
 
 const LYRICS_PREFIX: &str = "lyr/";
 const SONG_GAIN_PREFIX: &str = "gain/";
+const PLAYHEAD_PREFIX: &str = flaccy_shared::playlist_playhead::SCALAR_PREFIX;
 
 /// A scalar whose visible value was recomputed; `None` means it is deleted.
 pub(crate) struct ScalarChange {
@@ -69,6 +71,12 @@ pub(crate) fn refresh(
         let value = visible
             .filter(|scalar| !scalar.deleted)
             .map(|scalar| scalar.value);
+        if let Some(sync_id) = key.strip_prefix(PLAYHEAD_PREFIX) {
+            if let Some(head) = value.as_ref().and_then(PlaylistPlayhead::from_value) {
+                crate::db::apply_remote_playhead(conn, sync_id, &head)?;
+            }
+            continue;
+        }
         match (key.strip_prefix(LYRICS_PREFIX), &value) {
             (Some(song_key), Some(value)) => set_lyrics_offset(conn, song_key, value)?,
             (Some(_), None) => {}

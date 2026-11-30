@@ -16,6 +16,7 @@ use crate::sync::CURRENT_VERSION;
 
 const PROTOCOL_VERSION: u32 = 1;
 const FEATURES: [&str; 2] = ["sync", "live"];
+const LOCAL_ENROLL_FEATURE: &str = "local.enroll";
 const MODE: &str = "easy";
 const MAX_INSTANCE_CHARS: usize = 64;
 
@@ -40,6 +41,9 @@ fn caller_of(principal: &Principal) -> HelloCaller {
 /// `GET /hello`: what this server is and speaks; the caller only when a valid token came along.
 pub async fn hello(State(state): State<AppState>, MaybeAuthed(principal): MaybeAuthed) -> Json<Hello> {
     let mut features: Vec<String> = FEATURES.iter().map(|feature| (*feature).to_owned()).collect();
+    if state.0.local_key.is_some() {
+        features.push(LOCAL_ENROLL_FEATURE.to_owned());
+    }
     if lastfm::history_feature_for(&state, principal.as_ref()).await {
         features.push(lastfm::HISTORY_FEATURE.to_owned());
     }
@@ -78,12 +82,15 @@ fn device_json(device: &Device, current: Option<&DeviceId>) -> Value {
 /// The body of `POST /devices`.
 #[derive(Deserialize)]
 pub struct EnrollRequest {
+    #[serde(default)]
     enroll: String,
     name: String,
     #[serde(default)]
     platform: String,
     #[serde(default)]
     instance: Option<String>,
+    #[serde(default, rename = "localKey")]
+    local_key: Option<String>,
 }
 
 fn check_enroll_fields(request: &EnrollRequest) -> Result<(), ApiError> {
@@ -105,6 +112,9 @@ pub async fn enroll(
     JsonBody(request): JsonBody<EnrollRequest>,
 ) -> Result<(StatusCode, Json<Value>), ApiError> {
     check_enroll_fields(&request)?;
+    if request.enroll.trim().is_empty() {
+        return enroll_local(&state, source, &request).await;
+    }
     let security = &state.0.security;
     let enrolled = match security.enroll_device(source, &request.enroll, &request.name, &request.platform).await {
         Ok(enrolled) => enrolled,
@@ -118,8 +128,51 @@ pub async fn enroll(
         }
         Err(EnrollError::Storage(error)) => return Err(error.into()),
     };
+    enrollment_body(&state, enrolled).await
+}
+
+/// Enrolls the computer running the server, with the key in the server's data
+/// folder instead of a code. Only a loopback caller may ask, so the key can
+/// never enroll a device from somewhere else.
+async fn enroll_local(
+    state: &AppState,
+    source: std::net::IpAddr,
+    request: &EnrollRequest,
+) -> Result<(StatusCode, Json<Value>), ApiError> {
+    let Some(expected) = state.0.local_key.as_deref() else {
+        return Err(ApiError::forbidden("This server has no local enrollment key."));
+    };
+    if !source.is_loopback() {
+        return Err(ApiError::forbidden(
+            "Local enrollment works only from the computer running this server. Add a device with a code from `flaccy-server enroll`.",
+        ));
+    }
+    let now = std::time::Instant::now();
+    if state.0.bearer_throttle.locked_for(source, now).is_some() {
+        return Err(ApiError::rate_limited("Too many wrong local enrollment keys.", 600));
+    }
+    let presented = request.local_key.as_deref().unwrap_or_default();
+    if !crate::local_key::matches(expected, presented.trim()) {
+        state.0.bearer_throttle.record_failure(source, now);
+        return Err(ApiError::enroll_invalid());
+    }
+    state.0.bearer_throttle.record_success(source, now);
+    let security = &state.0.security;
+    let owner = security
+        .owner()
+        .await?
+        .ok_or_else(|| ApiError::forbidden("This server has no owner account yet. Run `flaccy-server setup` first."))?;
+    let (device, token) = security
+        .create_device(&owner.id, &request.name, if request.platform.is_empty() { "linux" } else { &request.platform })
+        .await?;
+    enrollment_body(&state, Enrolled { user: owner.id, device, token }).await
+}
+
+async fn enrollment_body(state: &AppState, enrolled: Enrolled) -> Result<(StatusCode, Json<Value>), ApiError> {
     let Enrolled { user: user_id, device, token } = enrolled;
-    let user = security
+    let user = state
+        .0
+        .security
         .get_user(&user_id)
         .await?
         .ok_or_else(|| ApiError::internal(&"an enrolled user vanished"))?;
@@ -132,6 +185,7 @@ pub async fn enroll(
     });
     Ok((StatusCode::CREATED, Json(body)))
 }
+
 
 /// `GET /me`: the caller, its role and its devices.
 pub async fn me(State(state): State<AppState>, caller: Authed) -> Result<Json<Value>, ApiError> {

@@ -288,3 +288,45 @@ fn server_sync_real_server_carries_a_song_volume_to_the_other_device() {
     assert_eq!(first.sync().state, SyncState::UpToDate);
     assert_eq!(first.db.song_gain("Song 1", "The Artist").unwrap(), 0);
 }
+
+#[test]
+#[ignore]
+fn server_sync_real_server_enrolls_its_own_computer_and_carries_a_playhead() {
+    let mut server = RealServer::new("local");
+    server.start();
+    let _ = server.link("marcus");
+    let key = std::fs::read_to_string(server.dir.join("data").join("local-key"))
+        .expect("the server made a local key");
+    let library = songs(3);
+    let mut first = Device::new("real-local-a", &library);
+    first
+        .driver
+        .enroll_local(&first.db, &server.url(), key.trim(), "arch")
+        .expect("the computer enrolls without a code");
+    let playlist = first.db.create_playlist("Mix").unwrap();
+    let paths: Vec<String> = library.iter().map(|entry| entry.path.clone()).collect();
+    first.db.add_tracks_to_playlist(playlist, &paths).unwrap();
+    let head = first
+        .db
+        .record_playlist_playhead(playlist, &paths[1], 42.5, true, "arch")
+        .unwrap()
+        .expect("a playhead");
+    assert_eq!(first.sync().state, SyncState::UpToDate);
+    assert_eq!(
+        scalar(&server.state(), "SELECT COUNT(*) FROM scalars WHERE key LIKE 'pref/playlist/%'"),
+        1
+    );
+
+    let mut second = Device::new("real-local-b", &library);
+    second.connect_link(&server.link("marcus"));
+    assert_eq!(second.sync().state, SyncState::UpToDate);
+    let pulled = second
+        .db
+        .playlist_playhead(second.playlist_id("Mix"))
+        .expect("the playhead reached the second device");
+    assert_eq!(pulled.song_key, head.song_key);
+    assert_eq!(pulled.index, 1);
+    assert_eq!(pulled.offset_ms, 42_500);
+    assert_eq!(pulled.device, "arch");
+    assert_eq!(pulled.state, flaccy_shared::playlist_playhead::PlayheadState::Playing);
+}

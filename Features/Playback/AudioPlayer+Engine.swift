@@ -39,6 +39,13 @@ extension AudioPlayer {
         guard engine.queue.count == tracks.count else { return }
         RecentContextStore.shared.record(engine.playbackContext)
     }
+
+    /// Starts `tracks` where a playlist was left: at `index`, `offset` seconds in.
+    func play(_ tracks: [Track], startingAt index: Int, offset: TimeInterval, context: PlaybackContext?) {
+        engine.play(tracks, startingAt: index, offset: offset, context: context)
+        guard engine.queue.count == tracks.count else { return }
+        RecentContextStore.shared.record(engine.playbackContext)
+    }
     func togglePlayPause() { engine.togglePlayPause() }
     func nextTrack() { engine.nextTrack() }
     func previousTrack() { engine.previousTrack() }

@@ -371,3 +371,28 @@ async fn commits_poke_the_scope_they_changed() {
     assert!(tokio::time::timeout(Duration::from_millis(200), pokes.recv()).await.is_err(), "a refused mutation must not poke");
     harness.stop().await;
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_computer_running_the_server_enrolls_without_a_code() {
+    let harness = Harness::start().await;
+    harness.state.0.security.ensure_owner("alice").await.unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let hello = harness.get("/flaccy/v1/hello", None).await.json();
+    assert!(hello["features"].as_array().unwrap().iter().any(|feature| feature == "local.enroll"));
+
+    let key = harness.state.0.local_key.clone().expect("a local key");
+    let body = json!({ "localKey": key, "name": "arch", "platform": "linux", "instance": "local-1" });
+    let reply = harness.post_json("/flaccy/v1/devices", None, &[], &body).await;
+    assert_eq!(reply.status, 201, "{}", String::from_utf8_lossy(&reply.body));
+    let token = reply.json()["token"].as_str().unwrap().to_owned();
+    assert_eq!(harness.get("/flaccy/v1/me", Some(&token)).await.json()["user"]["name"], "alice");
+
+    let wrong = json!({ "localKey": "0".repeat(64), "name": "other", "platform": "linux", "instance": "local-2" });
+    let refused = harness.post_json("/flaccy/v1/devices", None, &[], &wrong).await;
+    assert_eq!(refused.status, 401);
+    assert_eq!(refused.code(), "enroll_invalid");
+
+    let neither = json!({ "name": "other", "platform": "linux", "instance": "local-3" });
+    assert_eq!(harness.post_json("/flaccy/v1/devices", None, &[], &neither).await.status, 401);
+    harness.stop().await;
+}

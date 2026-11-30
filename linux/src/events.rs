@@ -43,6 +43,8 @@ pub enum AppEvent {
     },
     /// A song's own volume changed, here or through Flaccy Server.
     SongGainChanged,
+    /// A playlist's stored playhead changed, here or on another device.
+    PlaylistPlayheadChanged,
     LastFmChanged,
     /// The first connect to a Flaccy Server combined playlists or loves, and the summary sheet has something to say.
     ServerMergeReady,

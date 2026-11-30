@@ -64,6 +64,7 @@ extension DatabaseManager {
     public func deletePlaylist(id: Int64) throws {
         try dbQueue.write { db in
             try ServerSyncRecorder(db, gate: serverSyncGate)?.playlistDeleted(localId: id)
+            try Self.deletePlayhead(db, playlistId: id)
             _ = try PlaylistRecord.deleteOne(db, id: id)
         }
     }

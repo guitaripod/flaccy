@@ -89,6 +89,8 @@ pub struct Shared {
     pub live: LiveHub,
     /// The program that converts audio, `ffmpeg` unless `FLACCY_SERVER_FFMPEG` names another; `None` when this server has none.
     pub ffmpeg: Option<String>,
+    /// The key Flaccy on this computer presents to enroll without a code; `None` when the data folder could not hold it.
+    pub local_key: Option<String>,
     name: Option<String>,
     catalog: RwLock<Catalog>,
     pub(crate) refresh_gate: Mutex<()>,
@@ -160,6 +162,7 @@ impl AppState {
             rest_identities: RestIdentities::default(),
             live: LiveHub::new(),
             ffmpeg: options.ffmpeg,
+            local_key: crate::local_key::ensure(&data_dir),
             name: options.name,
             catalog: RwLock::new(catalog),
             refresh_gate: Mutex::new(()),

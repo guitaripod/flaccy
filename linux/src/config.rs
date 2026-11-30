@@ -125,6 +125,8 @@ pub struct Config {
     pub flaccy_server_nudge_dismissed: bool,
     /// The person turned off showing the connected Flaccy Server's music in the library.
     pub flaccy_server_library_hidden: bool,
+    /// Whether Flaccy may enroll itself with a Flaccy Server running on this computer, without a code. A manual disconnect turns it off.
+    pub flaccy_server_auto: bool,
     /// The color scheme and variant each theme was last worn with, as
     /// `scheme|variant` under the theme's id, so coming back to a theme finds
     /// it as it was left. A table, so it stays the last field: TOML writes
@@ -307,6 +309,7 @@ impl Default for Config {
             flaccy_server_name: String::new(),
             flaccy_server_nudge_dismissed: false,
             flaccy_server_library_hidden: false,
+            flaccy_server_auto: true,
             theme_memory: std::collections::BTreeMap::new(),
         }
     }

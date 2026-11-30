@@ -1,6 +1,7 @@
 import AppKit
 import MidgarCore
 import FlaccyCore
+import FlaccyEngine
 
 /// One playlist: a mosaic hero with play/shuffle capsules over its songs in
 /// the layout the listener chose. The list layout reorders by drag, the table
@@ -21,6 +22,9 @@ final class PlaylistDetailViewController: NSViewController {
     private let coverOverlay = ArtworkEditOverlayView()
     private let nameLabel = NSTextField(wrappingLabelWithString: "")
     private let summaryLabel = NSTextField(labelWithString: "")
+    private let resumeButton = GlassCapsuleButton(title: String(localized: "Continue"), symbolName: "play.circle.fill")
+    private var playhead: PlaylistPlayhead?
+    private var playheadToken: AnyDatabaseCancellable?
     private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "No songs yet. Right-click any song and choose Add to Playlist."))
     private let model = TrackPageModel(kind: .playlist)
     private var pageFrame: TrackPageFrameView?
@@ -71,7 +75,9 @@ final class PlaylistDetailViewController: NSViewController {
         playButton.onClick = { [weak self] in self?.play(shuffled: false) }
         let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
         shuffleButton.onClick = { [weak self] in self?.play(shuffled: true) }
-        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton], spacing: 10)
+        resumeButton.onClick = { [weak self] in self?.resume() }
+        resumeButton.isHidden = true
+        let actions = MacLiquidGlass.buttonGroup([resumeButton, playButton, shuffleButton], spacing: 10)
 
         let meta = NSStackView(views: [nameLabel, summaryLabel, actions])
         meta.orientation = .vertical
@@ -133,6 +139,13 @@ final class PlaylistDetailViewController: NSViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(suggestionsSettingChanged), name: PlaylistSuggestionsSetting.didChange, object: nil
         )
+        if let id = playlist.id {
+            playheadToken = DatabaseManager.shared.observePlaylistPlayhead(playlistId: id) { [weak self] head in
+                guard let self else { return }
+                self.playhead = head
+                self.updateResumeButton()
+            }
+        }
         reload()
     }
 
@@ -170,6 +183,7 @@ final class PlaylistDetailViewController: NSViewController {
     @objc private func playbackChanged() {
         guard view.window != nil else { return }
         songs?.refreshPlaying()
+        updateResumeButton()
     }
 
     @objc private func lovedChanged() {
@@ -222,6 +236,7 @@ final class PlaylistDetailViewController: NSViewController {
         pageFrame?.preservingScroll {
             songs?.update(entries: entries, sections: nil)
         }
+        updateResumeButton()
     }
 
     /// The cover's pencil, picture drop and context menu open the same editor
@@ -253,6 +268,33 @@ final class PlaylistDetailViewController: NSViewController {
         guard !tracks.isEmpty else { return }
         MidgarLog.info("Playing playlist \(playlist.name) (shuffled: \(shuffled))", category: .playback)
         AudioPlayer.shared.play(shuffled ? tracks.shuffled() : tracks, startingAt: 0, context: playlist.playbackContext)
+    }
+
+    /// Picks the playlist up where it was left, at the song and second the
+    /// stored playhead names.
+    private func resume() {
+        let tracks = rows.map(\.track)
+        guard let head = playhead, let plan = PlaylistResume.plan(head: head, tracks: tracks) else { return }
+        MidgarLog.info("Resuming playlist \(playlist.name) at \(plan.index)", category: .playback)
+        AudioPlayer.shared.play(tracks, startingAt: plan.index, offset: plan.offset, context: playlist.playbackContext)
+    }
+
+    private func updateResumeButton() {
+        let tracks = rows.map(\.track)
+        guard let head = playhead, let plan = PlaylistResume.plan(head: head, tracks: tracks),
+              tracks.indices.contains(plan.index) else {
+            resumeButton.isHidden = true
+            return
+        }
+        let here = head.device == ServerSyncService.deviceName
+        let track = tracks[plan.index]
+        let remaining = max(0, track.duration - plan.offset)
+        let whereFrom = here ? PlaylistCopy.resume : PlaylistCopy.resumeOn(head.device)
+        resumeButton.title = "\(whereFrom) · \(track.title)"
+        resumeButton.toolTip = PlaylistCopy.resumeDetail(
+            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(seconds: remaining)
+        )
+        resumeButton.isHidden = false
     }
 
     private func removeEntries(_ entries: [TrackPageEntry]) {

@@ -160,6 +160,14 @@ public final class PlaybackEngine {
         play(tracks, startingAt: index, stationSeed: nil, context: context)
     }
 
+    /// Starts `tracks` at `index`, then moves `offset` seconds into that song,
+    /// which is how a playlist picks up where it was left.
+    public func play(_ tracks: [Track], startingAt index: Int, offset: TimeInterval, context: PlaybackContext?) {
+        play(tracks, startingAt: index, stationSeed: nil, context: context)
+        guard offset > 0, queue.indices.contains(index) else { return }
+        seek(to: offset)
+    }
+
     /// Every queue replacement flows through here so the autoplay-continuation
     /// seed is deterministically set for stations and cleared for ordinary
     /// plays, never leaking a stale station artist into unrelated listening.
