@@ -214,13 +214,11 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             tabs?.pushOnSelected(viewController)
         }
         tabs.onMiniPlayerTap = { [weak playerContainer] in playerContainer?.expand() }
-        guard #available(iOS 26.0, *) else {
-            playerContainer.dockObstruction = { [weak self, weak tabs] in
-                guard let tabs, let space = self?.playerContainer.view else { return .zero }
-                return tabs.barObstruction(in: space, safeArea: space.safeAreaInsets)
-            }
-            return
+        playerContainer.dockObstruction = { [weak self, weak tabs] in
+            guard let tabs, let space = self?.playerContainer.view else { return .zero }
+            return tabs.barObstruction(in: space, safeArea: space.safeAreaInsets)
         }
+        guard #available(iOS 26.0, *) else { return }
         playerContainer.externalDockFrame = { [weak self, weak tabs] in
             guard let space = self?.playerContainer.view else { return nil }
             return tabs?.accessoryFrame(in: space)
@@ -513,10 +511,21 @@ final class RootContainerViewController: UIViewController {
     private var dockedSidebarWidth: CGFloat {
         guard let content = navigation.selectedViewController?.viewIfLoaded,
               navigation.padSidebar?.showsPivots == true else { return 0 }
-        let leading = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
-            ? content.safeAreaInsets.right - navigation.additionalSafeAreaInsets.right - view.safeAreaInsets.right
-            : content.safeAreaInsets.left - view.safeAreaInsets.left
-        return max(leading, 0)
+        return max(sidebarInset(over: content), 0)
+    }
+
+    /// The room a docked sidebar takes from `content` on the physical edge it
+    /// is docked, read as the inset the content has beyond the window's own on
+    /// that side: the leading edge in a left-to-right language, the right one
+    /// in Hebrew or Arabic, where the Now Playing column's own inset is taken
+    /// off as well.
+    private func sidebarInset(over content: UIView) -> CGFloat {
+        let contentInsets = content.safeAreaInsets
+        let windowInsets = view.safeAreaInsets
+        guard view.effectiveUserInterfaceLayoutDirection == .rightToLeft else {
+            return contentInsets.left - windowInsets.left
+        }
+        return contentInsets.right - navigation.additionalSafeAreaInsets.right - windowInsets.right
     }
 
     /// The person asked for the Now Playing column, from the mini player, the
@@ -665,10 +674,10 @@ final class RootContainerViewController: UIViewController {
         refreshColumn(animated: true)
     }
 
-    /// Keeps scroll content clear of the floating dock. On iOS 26 the system's
-    /// tab accessory reserves its own space, so nothing is added there.
+    /// Keeps scroll content clear of the floating dock, wherever the player is
+    /// drawn: the system's tab accessory reserves its own space, and the app's
+    /// own dock takes the room it needs.
     private func updateDockInset() {
-        guard #unavailable(iOS 26.0) else { return }
         navigation.dockClearance = (!isSplit && hasCurrentTrack) ? 68 : 0
     }
 

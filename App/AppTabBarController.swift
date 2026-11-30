@@ -83,6 +83,32 @@ final class AppTabBarController: UITabBarController {
         } else {
             keepBarBackground()
         }
+        VerticalBar.observe(self) { tabs in tabs.verticalBarDidMove() }
+    }
+
+    /// Whether the system's own tab accessory carries the mini player. It can
+    /// only do that while the bar runs across the bottom: with the bar down a
+    /// side edge the accessory floats at the bottom of the window with a
+    /// capsule narrower than its contents, which clipped the artwork and the
+    /// title, so the player keeps its own dock there and the content keeps room
+    /// for it.
+    private var usesSystemMiniPlayerAccessory: Bool {
+        guard #available(iOS 26.0, *) else { return false }
+        return !VerticalBar.isPresent(in: traitCollection)
+    }
+
+    /// The bar moved to another edge, or lost its vertical edge by folding or
+    /// turning: the mini player changes home and the content takes or gives up
+    /// the dock's room.
+    private func verticalBarDidMove() {
+        MidgarLog.debug(
+            "Bars moved: vertical \(VerticalBar.isPresent(in: traitCollection)), "
+                + "system accessory \(usesSystemMiniPlayerAccessory), dock clearance \(dockClearance)",
+            category: .ui
+        )
+        updateMiniPlayer(track: lastMiniPlayerTrack, isPlaying: lastMiniPlayerIsPlaying)
+        applyDockClearance()
+        parent?.view.setNeedsLayout()
     }
 
     /// Gives the bar its material wherever the content is scrolled to. Before
@@ -114,14 +140,15 @@ final class AppTabBarController: UITabBarController {
         applyDockClearance()
     }
 
-    /// Gives the dock's room to each tab's own stack while the tab bar runs
-    /// along the bottom (every iPhone, an iPad in a narrow window): a bottom
-    /// bar grows by whatever this controller's safe area adds, which lifted it
-    /// off the screen's edge and left the dock covering the last rows. With
-    /// the bar at the top or a sidebar, this controller takes it, so the
-    /// sidebar's last rows stay clear of the dock too.
+    /// Gives the dock's room to each tab's own stack while the bar runs along
+    /// the bottom (every iPhone, an iPad in a narrow window): a bottom bar grows
+    /// by whatever this controller's safe area adds, which lifted it off the
+    /// screen's edge and left the dock covering the last rows. With the bar at
+    /// the top or a sidebar, this controller takes it, so the sidebar's last
+    /// rows stay clear of the dock too. Nothing is added while the system's tab
+    /// accessory carries the player, because that reserves its own space.
     private func applyDockClearance() {
-        guard #unavailable(iOS 26.0) else { return }
+        guard !usesSystemMiniPlayerAccessory else { return }
         let barAlongBottom = traitCollection.userInterfaceIdiom == .phone || traitCollection.horizontalSizeClass == .compact // duo-audit:ignore runs only before iOS 26, which no iPhone Duo has
         let own = barAlongBottom ? 0 : dockClearance
         let perTab = dockClearance - own
@@ -217,12 +244,13 @@ final class AppTabBarController: UITabBarController {
     }
 
     /// Shows or removes the mini player in the system's tab accessory. Before
-    /// iOS 26 the player container's own floating dock does this job.
+    /// iOS 26, and wherever the bar runs down a side edge, the player
+    /// container's own floating dock does this job.
     func updateMiniPlayer(track: Track?, isPlaying: Bool) {
         lastMiniPlayerTrack = track
         lastMiniPlayerIsPlaying = isPlaying
         guard #available(iOS 26.0, *) else { return }
-        guard let track, !suppressesMiniPlayer else {
+        guard let track, !suppressesMiniPlayer, usesSystemMiniPlayerAccessory else {
             if bottomAccessory != nil { setBottomAccessory(nil, animated: true) }
             return
         }

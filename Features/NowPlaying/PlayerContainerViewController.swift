@@ -133,7 +133,13 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         statusBarLight ? .lightContent : .default
     }
 
-    private var usesExternalDock: Bool { externalDockFrame != nil }
+    /// Whether the system's tab accessory is on screen to hold the player. The
+    /// frame is asked for every time: the accessory comes and goes as the bars
+    /// move to a side edge, and the dock has to follow it.
+    private var usesExternalDock: Bool {
+        guard let frame = externalDockFrame?() else { return false }
+        return !frame.isEmpty
+    }
 
     private let thresholdGenerator = UIImpactFeedbackGenerator(style: .soft)
     private let lockInGenerator = UIImpactFeedbackGenerator(style: .soft)
@@ -242,6 +248,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         if state == .dock || state == .full {
             recomputeGeometry()
             setProgress(currentT)
+            if state == .dock { refreshCardVisibility() }
         }
         updateOverlayCapture()
     }
@@ -387,6 +394,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private func recomputeGeometry() {
         view.layoutIfNeeded()
         miniPlayer.refreshControlsSide()
+        refreshDockStyle()
         let height = view.bounds.height
         let width = view.bounds.width
         if let accessory = externalDockFrame?(), !accessory.isEmpty {
@@ -397,6 +405,15 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         travelDistance = max(dockTopConstant, 1)
         fullArtRect = npc.artworkMorphFrame()
         fullArtCornerRadius = npc.artworkMorphCornerRadius
+    }
+
+    /// The dock wears the system accessory's bare interior only while that
+    /// accessory is on screen; anywhere else it is the app's own glass card,
+    /// which comes and goes as the bars move to a side edge.
+    private func refreshDockStyle() {
+        let style: MiniPlayerView.Style = usesExternalDock ? .accessory : .floating
+        guard miniPlayer.style != style else { return }
+        miniPlayer.style = style
     }
 
     /// The dock is the card resting where the system put the tab accessory, so
