@@ -33,6 +33,7 @@ pub mod meaning;
 pub mod playlist_cover;
 pub mod playlist_editing;
 pub mod playlist_playhead;
+pub mod playlist_share;
 pub mod playlist_suggestions;
 pub mod precache;
 pub mod remote;

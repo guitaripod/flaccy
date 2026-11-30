@@ -68,6 +68,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         LyricShareExercise.runIfRequested()
         LyricsMeaningExercise.runIfRequested()
         PlaylistMakerExercise.runIfRequested()
+        PlaylistShareExercise.runIfRequested()
         EqualizerDescribeExercise.runIfRequested()
         RemoteExercise.runIfRequested()
         RemoteStreamDrill.runIfRequested()

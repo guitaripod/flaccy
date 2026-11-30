@@ -377,7 +377,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 16)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var updated = attributes
-            updated.font = UIFont.preferredFont(forTextStyle: .subheadline).withWeight(.semibold)
+            updated.font = UIFontMetrics(forTextStyle: .subheadline)
+                .scaledFont(for: .systemFont(ofSize: 15, weight: .semibold))
             return updated
         }
         resumeButton.configuration = configuration
@@ -389,10 +390,11 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     func updateResumeButton() {
         let tracks = playableShownTracks
         guard let head = playhead, head.isValid, let plan = PlaylistResume.plan(head: head, tracks: tracks),
-              let track = tracks[safe: plan.index] else {
+              plan.index >= 0, plan.index < tracks.count else {
             resumeButton.isHidden = true
             return
         }
+        let track = tracks[plan.index]
         let here = head.device == ServerSyncService.deviceName
         let playingHere = here && audioPlayer.isPlaying && audioPlayer.playbackContext.id == String(playlistId)
         let remaining = max(0, track.duration - plan.offset)
@@ -404,7 +406,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
             resumeButton.configuration?.title = PlaylistCopy.resumeOn(head.device)
         }
         resumeButton.configuration?.subtitle = PlaylistCopy.resumeDetail(
-            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(seconds: remaining)
+            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(remaining)
         )
         resumeButton.accessibilityLabel = PlaylistCopy.resumeAccessibility(track: track.title, device: head.device)
         resumeButton.isHidden = false

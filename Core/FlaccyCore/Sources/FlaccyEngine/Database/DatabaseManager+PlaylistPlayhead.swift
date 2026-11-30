@@ -1,6 +1,7 @@
 import Foundation
 import FlaccyCore
 import GRDB
+import MidgarCore
 
 /// Where each playlist was left, on this device and on the ones that sync
 /// with it. Every playhead is written locally at once so a playlist resumes

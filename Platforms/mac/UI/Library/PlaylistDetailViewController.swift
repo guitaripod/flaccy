@@ -2,6 +2,7 @@ import AppKit
 import MidgarCore
 import FlaccyCore
 import FlaccyEngine
+import GRDB
 
 /// One playlist: a mosaic hero with play/shuffle capsules over its songs in
 /// the layout the listener chose. The list layout reorders by drag, the table
@@ -23,6 +24,7 @@ final class PlaylistDetailViewController: NSViewController {
     private let nameLabel = NSTextField(wrappingLabelWithString: "")
     private let summaryLabel = NSTextField(labelWithString: "")
     private let resumeButton = GlassCapsuleButton(title: String(localized: "Continue"), symbolName: "play.circle.fill")
+    private let shareButton = GlassCapsuleButton(title: String(localized: "Share"), symbolName: "square.and.arrow.up")
     private var playhead: PlaylistPlayhead?
     private var playheadToken: AnyDatabaseCancellable?
     private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "No songs yet. Right-click any song and choose Add to Playlist."))
@@ -77,7 +79,8 @@ final class PlaylistDetailViewController: NSViewController {
         shuffleButton.onClick = { [weak self] in self?.play(shuffled: true) }
         resumeButton.onClick = { [weak self] in self?.resume() }
         resumeButton.isHidden = true
-        let actions = MacLiquidGlass.buttonGroup([resumeButton, playButton, shuffleButton], spacing: 10)
+        shareButton.onClick = { [weak self] in self?.share() }
+        let actions = MacLiquidGlass.buttonGroup([resumeButton, playButton, shuffleButton, shareButton], spacing: 10)
 
         let meta = NSStackView(views: [nameLabel, summaryLabel, actions])
         meta.orientation = .vertical
@@ -279,6 +282,10 @@ final class PlaylistDetailViewController: NSViewController {
         AudioPlayer.shared.play(tracks, startingAt: plan.index, offset: plan.offset, context: playlist.playbackContext)
     }
 
+    private func share() {
+        PlaylistSharing.present(name: playlist.name, tracks: rows.map(\.track), from: view, source: shareButton)
+    }
+
     private func updateResumeButton() {
         let tracks = rows.map(\.track)
         guard let head = playhead, let plan = PlaylistResume.plan(head: head, tracks: tracks),
@@ -292,7 +299,7 @@ final class PlaylistDetailViewController: NSViewController {
         let whereFrom = here ? PlaylistCopy.resume : PlaylistCopy.resumeOn(head.device)
         resumeButton.title = "\(whereFrom) · \(track.title)"
         resumeButton.toolTip = PlaylistCopy.resumeDetail(
-            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(seconds: remaining)
+            place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(remaining)
         )
         resumeButton.isHidden = false
     }

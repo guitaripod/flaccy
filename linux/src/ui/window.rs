@@ -1414,6 +1414,12 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     add_int64_action(ui, "playlist-play-next", |ui, id| {
         ui::playlists::queue_playlist(ui, id, true);
     });
+    add_int64_action(ui, "playlist-copy-text", |ui, id| {
+        ui::playlists::copy_playlist_text(ui, id);
+    });
+    add_int64_action(ui, "playlist-save-m3u", |ui, id| {
+        ui::playlists::save_playlist_m3u(ui, id);
+    });
     add_int64_action(ui, "playlist-queue", |ui, id| {
         ui::playlists::queue_playlist(ui, id, false);
     });

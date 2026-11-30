@@ -146,6 +146,10 @@ enum PlaylistCommands {
     ) -> [UIMenuElement] {
         [
             UIMenu(options: .displayInline, children: [
+                UIAction(title: PlaylistCopy.sharePlaylist, image: UIImage(systemName: "square.and.arrow.up")) { [weak host] _ in
+                    guard let host else { return }
+                    PlaylistSharing.present(name: name, tracks: tracks(of: id), from: host)
+                },
                 UIAction(title: PlaylistCopy.renameMenu, image: UIImage(systemName: "pencil")) { [weak host] _ in
                     guard let host else { return }
                     promptRename(id: id, name: name, from: host, then: renamed)

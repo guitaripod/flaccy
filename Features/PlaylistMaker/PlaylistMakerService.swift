@@ -77,11 +77,14 @@ nonisolated final class PlaylistMakerService: Sendable {
             change: String(instruction.prefix(Self.longestChange)), current: draft.songs)
     }
 
-    /// Saves a made playlist as an ordinary one, named after it with a number when the name is taken, and returns it.
-    func save(_ draft: PlaylistDraft, path: (Track) -> String) throws -> PlaylistRecord {
+    /// Saves a made playlist as an ordinary one, named `name` when one was
+    /// chosen, otherwise after it, with a number when the name is taken, and returns it.
+    func save(_ draft: PlaylistDraft, named name: String? = nil, path: (Track) -> String) throws -> PlaylistRecord {
         let database = DatabaseManager.shared
         let taken = Set(try database.fetchAllPlaylists().map(\.name))
-        let playlist = try database.createPlaylist(name: Self.freeName(draft.title, taken: taken))
+        let wanted = name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let title = wanted.flatMap { $0.isEmpty ? nil : $0 } ?? draft.title
+        let playlist = try database.createPlaylist(name: Self.freeName(title, taken: taken))
         if let id = playlist.id {
             try database.addTracksToPlaylist(playlistId: id, trackFileURLs: draft.tracks.map(path))
         }

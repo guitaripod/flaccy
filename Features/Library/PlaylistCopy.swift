@@ -28,6 +28,8 @@ enum PlaylistCopy {
     static var copyWord: String { String(localized: "Copy") }
     static func duplicated(_ name: String) -> String { String(localized: "Made \u{201C}\(name)\u{201D}") }
     static var deleteMenu: String { String(localized: "Delete Playlist…") }
+    static var sharePlaylist: String { String(localized: "Share Playlist…") }
+    static var sharePlaylistImage: String { String(localized: "Share Playlist") }
     static func deleteTitle(_ name: String) -> String { String(localized: "Delete \u{201C}\(name)\u{201D}?") }
     static var deleteMessage: String { String(localized: "Its songs stay in your library.") }
     static var delete: String { String(localized: "Delete") }
@@ -72,7 +74,6 @@ enum PlaylistCopy {
     static func resumeAccessibility(track: String, device: String) -> String {
         String(localized: "Continue the playlist at \(track), where \(device) left it")
     }
-    static var startOver: String { String(localized: "Start Over") }
 
     static func writeFailed(_ name: String) -> String {
         String(localized: "Couldn't change \u{201C}\(name)\u{201D} — the library database couldn't be written. Check free disk space and try again.")

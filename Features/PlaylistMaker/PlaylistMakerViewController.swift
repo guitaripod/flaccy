@@ -29,6 +29,12 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     private lazy var makeButton = button(PlaylistMakerCopy.make, filled: true) { [weak self] in self?.makeTapped() }
     private let explanationLabel = UILabel()
     private let examples = UIStackView()
+    private let examplesScroll = UIScrollView()
+    private let coverStrip = UIStackView()
+    private let coverStripHost = UIView()
+    private var coverViews: [UIImageView] = []
+    private let nameEditButton = UIButton(type: .system)
+    private var customName: String?
     private let statusRow = UIStackView()
     private let spinner = UIActivityIndicatorView(style: .medium)
     private let statusLabel = UILabel()
@@ -41,6 +47,9 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     private lazy var playButton = button(PlaylistMakerCopy.play, filled: true) { [weak self] in self?.playTapped() }
     private lazy var saveButton = button(PlaylistMakerCopy.save, filled: false) { [weak self] in self?.saveTapped() }
     private lazy var changeButton = button(PlaylistMakerCopy.changeIt, filled: false) { [weak self] in self?.changeTapped() }
+    private lazy var shareButton = iconButton("square.and.arrow.up", label: String(localized: "Share Playlist")) { [weak self] in
+        self?.shareTapped()
+    }
     private var failureAction: (() -> Void)?
     private var work: Task<Void, Never>?
     private var isSaved = false
@@ -146,21 +155,69 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         header.addArrangedSubview(failureLabel)
         header.addArrangedSubview(row(failureButton))
 
-        examples.axis = .vertical
+        examples.axis = .horizontal
         examples.spacing = 8
-        examples.alignment = .leading
-        for example in PlaylistMakerCopy.examples {
-            examples.addArrangedSubview(button(example, filled: false) { [weak self] in self?.ask(example) })
+        examples.alignment = .center
+        for recipe in PlaylistMakerCopy.recipes {
+            examples.addArrangedSubview(chip(recipe))
         }
-        header.addArrangedSubview(examples)
+        examplesScroll.showsHorizontalScrollIndicator = false
+        examplesScroll.contentInset = UIEdgeInsets(top: 0, left: Self.padding, bottom: 0, right: Self.padding)
+        examplesScroll.addSubview(examples)
+        examples.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            examples.topAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.topAnchor),
+            examples.bottomAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.bottomAnchor),
+            examples.leadingAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.leadingAnchor),
+            examples.trailingAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.trailingAnchor),
+            examples.heightAnchor.constraint(equalTo: examplesScroll.frameLayoutGuide.heightAnchor),
+        ])
+        header.addArrangedSubview(examplesScroll)
+        examplesScroll.heightAnchor.constraint(equalToConstant: 38).isActive = true
         configure(explanationLabel, style: .footnote, color: .flaccySecondaryLabel)
         explanationLabel.text = PlaylistMakerCopy.explanation
         header.addArrangedSubview(explanationLabel)
 
+        coverStrip.axis = .horizontal
+        coverStrip.spacing = 4
+        coverStrip.alignment = .center
+        coverStrip.isHidden = false
+        coverStripHost.isHidden = true
+        for _ in 0..<6 {
+            let view = UIImageView()
+            view.contentMode = .scaleAspectFill
+            view.clipsToBounds = true
+            view.layer.themedCornerRadius = 7
+            view.layer.cornerCurve = .continuous
+            view.backgroundColor = .flaccySecondaryBackground
+            view.translatesAutoresizingMaskIntoConstraints = false
+            view.widthAnchor.constraint(equalToConstant: 46).isActive = true
+            view.heightAnchor.constraint(equalToConstant: 46).isActive = true
+            coverViews.append(view)
+            coverStrip.addArrangedSubview(view)
+        }
+        coverStrip.translatesAutoresizingMaskIntoConstraints = false
+        coverStripHost.addSubview(coverStrip)
+        NSLayoutConstraint.activate([
+            coverStrip.topAnchor.constraint(equalTo: coverStripHost.topAnchor),
+            coverStrip.bottomAnchor.constraint(equalTo: coverStripHost.bottomAnchor),
+            coverStrip.leadingAnchor.constraint(equalTo: coverStripHost.leadingAnchor),
+            coverStrip.trailingAnchor.constraint(lessThanOrEqualTo: coverStripHost.trailingAnchor),
+            coverStrip.widthAnchor.constraint(equalToConstant: 296),
+        ])
+        header.addArrangedSubview(coverStripHost)
+
         configure(nameLabel, style: .title2, color: .flaccyLabel, weight: .bold)
         nameLabel.accessibilityTraits = .header
-        header.addArrangedSubview(nameLabel)
-        header.setCustomSpacing(2, after: nameLabel)
+        let nameRow = UIStackView(arrangedSubviews: [nameLabel, nameEditButton, UIView()])
+        nameRow.axis = .horizontal
+        nameRow.spacing = 8
+        nameRow.alignment = .firstBaseline
+        nameEditButton.setImage(UIImage(systemName: "pencil"), for: .normal)
+        nameEditButton.accessibilityLabel = String(localized: "Name the playlist")
+        nameEditButton.addAction(UIAction { [weak self] _ in self?.editNameTapped() }, for: .touchUpInside)
+        header.addArrangedSubview(nameRow)
+        header.setCustomSpacing(2, after: nameRow)
         configure(summaryLabel, style: .subheadline, color: .flaccySecondaryLabel)
         header.addArrangedSubview(summaryLabel)
         configure(noteLabel, style: .footnote, color: .flaccySecondaryLabel)
@@ -168,7 +225,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         actions.axis = .horizontal
         actions.spacing = 10
         actions.alignment = .center
-        [playButton, saveButton, changeButton, UIView()].forEach(actions.addArrangedSubview)
+        [playButton, saveButton, changeButton, shareButton, UIView()].forEach(actions.addArrangedSubview)
         header.addArrangedSubview(actions)
     }
 
@@ -252,7 +309,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         case .made(let made): draft = made
         case .failed(let reason): failure = reason
         }
-        examples.isHidden = !(isAsking || failure?.invitesAnotherRequest == true)
+        examplesScroll.isHidden = !(isAsking || failure?.invitesAnotherRequest == true)
         explanationLabel.isHidden = draft != nil
         statusRow.isHidden = step == nil
         statusLabel.text = step.map(PlaylistMakerCopy.step)
@@ -260,8 +317,11 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         failureLabel.isHidden = failure == nil
         failureLabel.text = failure.map(PlaylistMakerCopy.failure)
         showAction(for: failure)
-        [nameLabel, summaryLabel, actions].forEach { $0.isHidden = draft == nil }
-        nameLabel.text = draft?.title
+        [coverStripHost, summaryLabel, actions].forEach { $0.isHidden = draft == nil }
+        nameEditButton.isHidden = draft == nil
+        shareButton.isHidden = draft == nil
+        nameLabel.text = customName ?? draft?.title
+        if let draft { showCovers(of: draft.tracks) }
         summaryLabel.text = draft.map { PlaylistMakerCopy.summary(songs: $0.tracks.count, seconds: $0.seconds) }
         noteLabel.text = draft?.note
         noteLabel.isHidden = draft?.note.isEmpty ?? true
@@ -312,6 +372,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         feedback.impactOccurred()
         field.resignFirstResponder()
         isSaved = false
+        customName = nil
         run { service, progress in await service.make(request, progress: progress) }
     }
 
@@ -325,6 +386,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
             let instruction = (alert?.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard let self, !instruction.isEmpty else { return }
             isSaved = false
+            customName = nil
             run { service, progress in await service.change(draft, to: instruction, progress: progress) }
         })
         present(alert, animated: true)
@@ -367,7 +429,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     private func saveTapped() {
         guard case .made(let draft) = phase, !isSaved else { return }
         do {
-            let playlist = try service.save(draft, path: TrackContextMenu.relativePath(for:))
+            let playlist = try service.save(draft, named: customName, path: TrackContextMenu.relativePath(for:))
             isSaved = true
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             NotificationCenter.default.post(name: Self.didSave, object: nil)
@@ -456,6 +518,79 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         let row = UIStackView(arrangedSubviews: [button, UIView()])
         row.axis = .horizontal
         return row
+    }
+
+    /// A recipe under the sentence field: a picture, a few words, and the
+    /// sentence it asks for.
+    private func chip(_ recipe: (title: String, sentence: String, symbol: String)) -> UIButton {
+        var configuration = UIButton.Configuration.tinted()
+        configuration.title = recipe.title
+        configuration.image = UIImage(systemName: recipe.symbol)
+        configuration.imagePadding = 6
+        configuration.cornerStyle = .capsule
+        configuration.baseForegroundColor = .flaccyLabel
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14)
+        let chip = UIButton(configuration: configuration)
+        chip.maximumContentSizeCategory = .accessibilityMedium
+        chip.accessibilityLabel = recipe.sentence
+        chip.addAction(UIAction { [weak self] _ in self?.ask(recipe.sentence) }, for: .touchUpInside)
+        return chip
+    }
+
+    private func iconButton(_ symbol: String, label: String, action: @escaping () -> Void) -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(systemName: symbol)
+        configuration.baseForegroundColor = .flaccyLabel
+        let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
+        button.accessibilityLabel = label
+        return button
+    }
+
+    /// Shows the made playlist's first album covers as a small stack above
+    /// its name, so the result looks like a record before it is saved.
+    private func showCovers(of tracks: [Track]) {
+        let albums = PlaylistCover.mosaicAlbums(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+        for (index, view) in coverViews.enumerated() {
+            guard index < albums.count else {
+                view.isHidden = true
+                view.image = nil
+                continue
+            }
+            let album = albums[index]
+            view.isHidden = false
+            view.image = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist)
+                ?? UIImage(systemName: "music.note")
+            if view.image?.isSymbolImage == true {
+                view.tintColor = .flaccyTertiaryLabel
+            }
+        }
+    }
+
+    /// Lets the person give the made playlist the name they want before saving.
+    private func editNameTapped() {
+        guard case .made(let draft) = phase else { return }
+        feedback.impactOccurred()
+        let alert = UIAlertController(title: String(localized: "Name the playlist"), message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.text = self.customName ?? draft.title
+            field.placeholder = draft.title
+            field.autocapitalizationType = .words
+            field.clearButtonMode = .whileEditing
+        }
+        alert.addAction(UIAlertAction(title: PlaylistMakerCopy.cancel, style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "Name"), style: .default) { [weak self, weak alert] _ in
+            guard let self else { return }
+            let typed = (alert?.textFields?.first?.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            self.customName = typed.isEmpty || typed == draft.title ? nil : typed
+            self.render()
+        })
+        present(alert, animated: true)
+    }
+
+    private func shareTapped() {
+        guard case .made(let draft) = phase else { return }
+        feedback.impactOccurred()
+        PlaylistSharing.present(name: customName ?? draft.title, tracks: draft.tracks, from: self)
     }
 
     private func button(_ title: String, filled: Bool, action: @escaping () -> Void) -> UIButton {

@@ -51,6 +51,8 @@ Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|macos|linux|w
 Response `201`: `{ "device": "<id>", "token": "<256-bit base64url>", "user": {"id","name","role"}, "serverTimeMs": …, "incarnation": "…" }`.
 The code is 128 random bits, base32 (Crockford) without padding, single use, valid ten minutes, created by `flaccy-server enroll --user <name>`. Wrong, used or expired code: `401 enroll_invalid` (same body for all three). Throttle: five wrong codes in a minute from one source address answer `429` to that address for a minute, and sixty from all addresses together answer `429` to everyone for a minute; a lock on one address never blocks another. A code is spent only by an enrollment that finishes, so a failure after the code was found good (a full disk, say) leaves it usable.
 
+**Local enrollment.** `/hello` lists `local.enroll` when the data folder holds `local-key` (64 lowercase hex characters, mode 0600, made on first start). `POST /devices` with `{"localKey": "<key>", "name", "platform", "instance"}` and no `enroll` creates a device for the owner, but only when the peer is loopback; from any other address it answers `403`. This is how Flaccy on the server's own computer joins without a code: it reads the key as the account that owns the data folder. A wrong key is `401 enroll_invalid` and counts against the same per-address bearer throttle as a wrong token.
+
 Household mode only: a request on the trusted socket with tailnet identity may omit `enroll`.
 
 ### 3.3 Other identity routes
@@ -75,7 +77,7 @@ Every synced thing is an *entity* `(kind, id)` with a JSON `value`. Kinds and id
 
 `visibility` is `private` or `household`. `alive` is a boolean. `createdAt` is Unix seconds. `ts` is Unix seconds. `source` is `flaccy`, `lastfm`, `opensubsonic` or `migrated`. `eventId` is 24 lowercase hex characters (12 bytes): clients derive it as the first 12 bytes of `SHA-256("rec" || deviceId || instance || counter)`; the server derives Last.fm ones as `SHA-256("lfm" || account || ts || songKey)` and migrated ones as `SHA-256("mig" || ts || titleKey || artistKey)`. Parts are concatenated with no separator and integers (`counter`, `ts`) are written in decimal ASCII.
 
-Scalar keys are validated by prefix: `pref/…` (≤ 4 KiB), `eq/…`, `lyr/<songKey>` (integer milliseconds), `gain/<songKey>` (the song's own volume: integer tenths of a decibel from −240 to 240; clients offer ±12 dB and clear the key for 0), `meta/<songKey>` (object), `want/…`, `lastfm/…`, `offline/…`. Unknown prefixes are `invalid`, so a server older than 1.2.0 answers `gain/` with `invalid bad_key`.
+Scalar keys are validated by prefix: `pref/…` (≤ 4 KiB), `eq/…`, `lyr/<songKey>` (integer milliseconds), `gain/<songKey>` (the song's own volume: integer tenths of a decibel from −240 to 240; clients offer ±12 dB and clear the key for 0), `meta/<songKey>` (object), `want/…`, `lastfm/…`, `offline/…`. Unknown prefixes are `invalid`, so a server older than 1.2.0 answers `gain/` with `invalid bad_key`. A playlist's playhead is `pref/playlist/<playlist id>` with `{entry?, songKey, index, offsetMs, state: "playing"|"paused", device, updatedAt}`; clients write it while a playlist plays and read it to continue on another device.
 
 ## 5. Mutations
 

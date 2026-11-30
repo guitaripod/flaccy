@@ -12,6 +12,7 @@ use crate::ui::{artwork_editor, context, Ui};
 use adw::prelude::*;
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::playlist_cover;
+use flaccy_shared::playlist_share;
 use gtk::glib::BoxedAnyObject;
 use gtk::{gdk, gio, glib, pango};
 use std::cell::{Cell, RefCell};
@@ -2002,6 +2003,10 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
                 ));
             }
             menu.append_section(None, &page);
+            let share = gio::Menu::new();
+            share.append_item(&playlist_item("Copy as Text", "win.playlist-copy-text", playlist_id));
+            share.append_item(&playlist_item("Save as M3U…", "win.playlist-save-m3u", playlist_id));
+            menu.append_section(Some("Share Playlist"), &share);
             menu.append_section(None, &playlist_manage_menu(playlist_id, has_cover, downloads));
             button.set_menu_model(Some(&menu));
         });
@@ -2525,6 +2530,67 @@ pub fn resume_playlist(ui: &Rc<Ui>, playlist_id: i64) {
     });
     let context = playlist_context(ui, playlist_id);
     ui.core.play_tracks_in_at(tracks, index, offset, Some(context));
+}
+
+/// The songs of a playlist as the shared list and M3U see them.
+fn share_entries(ui: &Rc<Ui>, playlist_id: i64) -> Vec<playlist_share::Entry> {
+    resolve_playlist_tracks(ui, playlist_id)
+        .into_iter()
+        .map(|track| playlist_share::Entry {
+            title: track.title,
+            artist: track.artist,
+            seconds: track.duration,
+            path: track.rel_path,
+        })
+        .collect()
+}
+
+/// Copies the playlist as a numbered list anyone can read in a message.
+pub fn copy_playlist_text(ui: &Rc<Ui>, playlist_id: i64) {
+    let name = ui
+        .core
+        .db
+        .playlist_name(playlist_id)
+        .unwrap_or_else(|| "Playlist".to_owned());
+    let text = playlist_share::text(&name, &share_entries(ui, playlist_id));
+    ui.window.clipboard().set_text(&text);
+    ui.core.toast("Copied the playlist as text");
+}
+
+/// Saves the playlist as an extended M3U any player can open.
+pub fn save_playlist_m3u(ui: &Rc<Ui>, playlist_id: i64) {
+    let name = ui
+        .core
+        .db
+        .playlist_name(playlist_id)
+        .unwrap_or_else(|| "Playlist".to_owned());
+    let contents = playlist_share::m3u(&share_entries(ui, playlist_id));
+    let dialog = gtk::FileDialog::builder()
+        .title("Save Playlist as M3U")
+        .initial_name(playlist_share::file_name(&name, "m3u"))
+        .build();
+    if let Some(music) = dirs::audio_dir().or_else(dirs::home_dir) {
+        dialog.set_initial_folder(Some(&gio::File::for_path(music)));
+    }
+    let window = ui.window.clone();
+    let ui = Rc::clone(ui);
+    dialog.save(Some(&window), None::<&gio::Cancellable>, move |result| {
+        let Ok(file) = result else { return };
+        let Some(path) = file.path() else { return };
+        match std::fs::write(&path, &contents) {
+            Ok(()) => {
+                crate::logger::info("ui", &format!("playlist saved to {}", path.display()));
+                ui.core.toast(&format!("Saved {}", path.display()));
+            }
+            Err(err) => {
+                crate::logger::error("ui", &format!("playlist save failed: {err}"));
+                ui.core.toast(&format!(
+                    "Couldn't save the playlist to “{}” — {err}.",
+                    path.file_name().and_then(|name| name.to_str()).unwrap_or("that location")
+                ));
+            }
+        }
+    });
 }
 
 /// What a queue started from this playlist is called on Home.

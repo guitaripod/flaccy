@@ -51,7 +51,7 @@ enum SyncMaterializer {
             if key.hasPrefix(PlaylistPlayhead.scalarPrefix) {
                 let syncID = String(key.dropFirst(PlaylistPlayhead.scalarPrefix.count))
                 if let head = value.flatMap(PlaylistPlayhead.init),
-                   try applyRemotePlayhead(db, syncID: syncID, head: head) {
+                   try DatabaseManager.applyRemotePlayhead(db, syncID: syncID, head: head) {
                     outcome.changes.playheads = true
                 }
                 continue

@@ -26,11 +26,23 @@ nonisolated enum PlaylistMakerCopy {
 
     /// Requests a person can tap to see what to ask for.
     static var examples: [String] {
+        recipes.map(\.sentence)
+    }
+
+    /// The chips under the sentence field: a picture, a few words, and the
+    /// sentence the chip asks for.
+    static var recipes: [(title: String, sentence: String, symbol: String)] {
         [
-            String(localized: "Something I haven't played in a while"),
-            String(localized: "Upbeat, for a 30 minute run"),
-            String(localized: "Late night, quiet"),
-            String(localized: "My favourites from the 90s"),
+            (String(localized: "Wake Up"), String(localized: "A bright, easy morning, about 30 minutes"), "sunrise.fill"),
+            (String(localized: "Coffee"), String(localized: "Warm and unhurried, like a slow coffee"), "cup.and.saucer.fill"),
+            (String(localized: "Focus"), String(localized: "Quiet and steady, nothing with words I know too well"), "brain.head.profile"),
+            (String(localized: "Run"), String(localized: "Upbeat, for a 30 minute run"), "figure.run"),
+            (String(localized: "Drive"), String(localized: "Late night on the motorway, headlights, about an hour"), "car.fill"),
+            (String(localized: "After Hours"), String(localized: "Low and slow, for the end of the evening"), "moon.stars.fill"),
+            (String(localized: "Throwback"), String(localized: "What I loved years ago but haven't played in a while"), "clock.arrow.circlepath"),
+            (String(localized: "Sunday"), String(localized: "A rainy Sunday morning, calm, about 40 minutes"), "cloud.rain.fill"),
+            (String(localized: "Loved"), String(localized: "Only songs I have loved, no fillers"), "heart.fill"),
+            (String(localized: "Fresh"), String(localized: "Something I haven't played much yet"), "sparkles"),
         ]
     }
 
