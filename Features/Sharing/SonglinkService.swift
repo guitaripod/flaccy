@@ -151,7 +151,7 @@ final class SonglinkService {
     /// `PUBLIC_API_ACCESS_DEPRECATED`), so the song.link page itself is the
     /// source: `song.link/i/<iTunes id>` and `album.link/i/<collection id>`
     /// resolve directly, and the page embeds its platform links as Next.js
-    /// data. A page that cannot be parsed still yields the universal link.
+    /// data. A page that cannot be parsed still yields the shared flaccy.link page.
     nonisolated private func fetchSonglink(url: URL, title: String, artist: String) async -> SonglinkOutcome {
         guard let pageURL = SonglinkPage.pageURL(forAppleMusic: url) else {
             MidgarLog.notice("Songlink: no iTunes id in \(url.absoluteString)", category: .content)
@@ -176,7 +176,7 @@ final class SonglinkService {
                     (Self.knownPlatforms[a.key]?.order ?? 100) < (Self.knownPlatforms[b.key]?.order ?? 100)
                 }
             return .found(SonglinkResult(
-                pageURL: parsed.pageURL ?? pageURL,
+                pageURL: SonglinkPage.flaccyLinkURL(forAppleMusic: url) ?? pageURL,
                 platformLinks: links,
                 title: parsed.title ?? title,
                 artist: parsed.artist ?? artist
@@ -202,8 +202,9 @@ final class SonglinkService {
 }
 
 /// The song.link page contract, mirrored in Rust as `linux/src/songlink.rs`:
-/// the universal URL is derived from the iTunes id, and the platform links
-/// live in the page's `__NEXT_DATA__` under `pageData.sections[].links[]`.
+/// the platform links live in the page's `__NEXT_DATA__` under
+/// `pageData.sections[].links[]`, and the link Flaccy shares is its own
+/// flaccy.link page, derived from the iTunes id like the song.link page.
 nonisolated enum SonglinkPage {
 
     struct Link: Sendable, Equatable {
@@ -212,26 +213,47 @@ nonisolated enum SonglinkPage {
     }
 
     struct Parsed: Sendable {
-        let pageURL: URL?
         let title: String?
         let artist: String?
         let links: [Link]
     }
 
-    /// A song URL carries the track id as `?i=`; an album URL ends in the
-    /// collection id. Anything else has no song.link shortcut.
-    static func pageURL(forAppleMusic url: URL) -> URL? {
+    /// An Apple Music URL's iTunes id: a song URL carries the track id as `?i=`, an album URL ends in the collection id.
+    enum ItunesItem: Equatable {
+        case song(String)
+        case album(String)
+    }
+
+    static func itunesItem(in url: URL) -> ItunesItem? {
         let components = URLComponents(url: url, resolvingAgainstBaseURL: false)
         if let track = components?.queryItems?.first(where: { $0.name == "i" })?.value, isNumeric(track) {
-            return URL(string: "https://song.link/i/\(track)")
+            return .song(track)
         }
         let collection = url.lastPathComponent
-        guard isNumeric(collection) else { return nil }
-        return URL(string: "https://album.link/i/\(collection)")
+        return isNumeric(collection) ? .album(collection) : nil
+    }
+
+    /// The song.link page the platform links are read from. Anything without an iTunes id has no song.link shortcut.
+    static func pageURL(forAppleMusic url: URL) -> URL? {
+        switch itunesItem(in: url) {
+        case .song(let id): URL(string: "https://song.link/i/\(id)")
+        case .album(let id): URL(string: "https://album.link/i/\(id)")
+        case nil: nil
+        }
+    }
+
+    /// The link Flaccy shares: Flaccy's own page for the song or album (`services/flaccy-link`), which lists the same
+    /// services, plays a preview and points people at Flaccy.
+    static func flaccyLinkURL(forAppleMusic url: URL) -> URL? {
+        switch itunesItem(in: url) {
+        case .song(let id): URL(string: "https://flaccy.link/s/\(id)")
+        case .album(let id): URL(string: "https://flaccy.link/a/\(id)")
+        case nil: nil
+        }
     }
 
     static func parse(html: String) -> Parsed {
-        let empty = Parsed(pageURL: nil, title: nil, artist: nil, links: [])
+        let empty = Parsed(title: nil, artist: nil, links: [])
         guard let open = html.range(of: "<script id=\"__NEXT_DATA__\" type=\"application/json\">"),
               let close = html.range(of: "</script>", range: open.upperBound..<html.endIndex),
               let json = try? JSONSerialization.jsonObject(with: Data(html[open.upperBound..<close.lowerBound].utf8)) as? [String: Any],
@@ -251,7 +273,6 @@ nonisolated enum SonglinkPage {
             }
         }
         return Parsed(
-            pageURL: (pageData["pageUrl"] as? String).flatMap(URL.init(string:)),
             title: entity?["title"] as? String,
             artist: entity?["artistName"] as? String,
             links: links

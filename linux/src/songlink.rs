@@ -180,7 +180,7 @@ fn lookup_blocking(title: &str, artist: &str, album: bool) -> Result<SonglinkRes
         .map_err(|e| LookupError::Unreachable(format!("{e}")))?;
     let parsed = parse_page(&html);
     Ok(SonglinkResult {
-        page_url: parsed.page_url.unwrap_or(page_url),
+        page_url: flaccy_link_url(id, album),
         links: parsed.links,
         title: parsed.title.unwrap_or_else(|| title.to_string()),
         artist: parsed.artist.unwrap_or_else(|| artist.to_string()),
@@ -195,9 +195,18 @@ fn page_url(id: u64, album: bool) -> String {
     }
 }
 
+/// The link Flaccy shares: its own page for the song or album
+/// (`services/flaccy-link`), the same one the Apple clients share.
+fn flaccy_link_url(id: u64, album: bool) -> String {
+    if album {
+        format!("https://flaccy.link/a/{id}")
+    } else {
+        format!("https://flaccy.link/s/{id}")
+    }
+}
+
 #[derive(Default)]
 struct ParsedPage {
-    page_url: Option<String>,
     title: Option<String>,
     artist: Option<String>,
     links: Vec<PlatformLink>,
@@ -236,7 +245,6 @@ fn parse_page(html: &str) -> ParsedPage {
     }
     links.sort_by_key(|link| platform_order(&link.key));
     ParsedPage {
-        page_url: page_data["pageUrl"].as_str().map(String::from),
         title: entity["title"].as_str().map(String::from),
         artist: entity["artistName"].as_str().map(String::from),
         links,
@@ -371,7 +379,6 @@ mod tests {
     #[test]
     fn parses_next_data_links_in_platform_order() {
         let parsed = parse_page(PAGE);
-        assert_eq!(parsed.page_url.as_deref(), Some("https://song.link/i/1"));
         assert_eq!(parsed.title.as_deref(), Some("Song"));
         assert_eq!(parsed.artist.as_deref(), Some("Band"));
         let keys: Vec<&str> = parsed.links.iter().map(|l| l.key.as_str()).collect();
@@ -384,13 +391,19 @@ mod tests {
     fn unparseable_page_is_empty_not_an_error() {
         let parsed = parse_page("<html></html>");
         assert!(parsed.links.is_empty());
-        assert!(parsed.page_url.is_none());
+        assert!(parsed.title.is_none());
     }
 
     #[test]
     fn page_urls_follow_the_itunes_id() {
         assert_eq!(page_url(389080531, false), "https://song.link/i/389080531");
         assert_eq!(page_url(389079814, true), "https://album.link/i/389079814");
+    }
+
+    #[test]
+    fn shared_links_are_flaccy_pages() {
+        assert_eq!(flaccy_link_url(389080531, false), "https://flaccy.link/s/389080531");
+        assert_eq!(flaccy_link_url(389079814, true), "https://flaccy.link/a/389079814");
     }
 
     #[test]
