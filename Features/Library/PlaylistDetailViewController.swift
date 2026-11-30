@@ -32,6 +32,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     }
 
     let playlistId: Int64
+    var barFoot: BarFoot?
     var playlistName: String
     let audioPlayer: AudioPlaying
     let db = DatabaseManager.shared
@@ -87,6 +88,11 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        applyBarFoot()
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()

@@ -40,6 +40,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     var header: CollapsingHeaderView!
     let segmentRow = UIView()
     let emptyStateScrollView = UIScrollView()
+    private var barFoot: BarFoot?
 
     /// The root container's view, handed over by `adoptDebutHost(_:)` once the
     /// window is up.
@@ -219,6 +220,9 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         FlaccyLifestream.opened(.library)
+        if barFoot == nil { barFoot = makeBarFoot() }
+        barFoot?.read(showsVerticalBar)
+        barFoot?.apply(to: navigationController, on: self)
         guard viewModel.currentSegment == .playlists else { return }
         playlistAlbumIndex.invalidate()
         reconfigureVisibleArtwork()

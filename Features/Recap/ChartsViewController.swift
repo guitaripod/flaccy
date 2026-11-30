@@ -7,6 +7,8 @@ import UIKit
 /// clock, a streak heatmap, and a persona card — in flaccy's dark glass language.
 final class ChartsViewController: UIViewController, SonglinkShareable {
 
+    var barFoot: BarFoot?
+
     private let viewModel: ChartsViewModel
     private let audioPlayer: AudioPlaying
 
@@ -53,6 +55,11 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        applyBarFoot()
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -178,7 +185,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         navigationItem.rightBarButtonItems = [share, yearInMusic]
     }
 
-    private func presentYearInMusic() {
+    func presentYearInMusic() {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         present(YearInMusicViewController(), animated: true)
     }
@@ -674,7 +681,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         viewModel.load(period: period)
     }
 
-    private func shareRecap() {
+    func shareRecap() {
         guard let data = viewModel.data, data.hasContent else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         let image = RecapShareCardView.makeImage(data: data, palette: currentPalette)
@@ -775,7 +782,7 @@ extension ChartsViewController: UICollectionViewDelegate {
         }
     }
 
-    private func playList(_ section: RecapSection, shuffled: Bool) {
+    func playList(_ section: RecapSection, shuffled: Bool) {
         guard let queue = playQueues[section], !queue.isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         MidgarLog.info("Recap play list: \(section.headerTitle ?? "") (\(queue.count) tracks, shuffled: \(shuffled))", category: .playback)

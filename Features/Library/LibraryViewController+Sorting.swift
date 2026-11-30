@@ -7,6 +7,10 @@ import UniformTypeIdentifiers
 extension LibraryViewController {
 
     func updateRightBarButton(for segment: LibraryViewModel.Segment) {
+        if showsVerticalBar {
+            navigationItem.rightBarButtonItems = [verticalActionsButton(for: segment)]
+            return
+        }
         switch segment {
         case .albums:
             navigationItem.rightBarButtonItems = [
@@ -46,6 +50,57 @@ extension LibraryViewController {
         let item = UIBarButtonItem(image: UIImage(systemName: "arrow.up.arrow.down"), menu: menu)
         item.accessibilityIdentifier = "library.sort"
         return item
+    }
+
+    /// One button where the bar runs down a side edge: the sort, the look and
+    /// the play-history range as submenus of the one menu the bar has room for
+    /// at its top, so the screen's own action keeps the foot.
+    func verticalActionsButton(for segment: LibraryViewModel.Segment) -> UIBarButtonItem {
+        var children: [UIMenuElement] = []
+        switch segment {
+        case .albums:
+            children = [albumSortMenu(), layoutAction()]
+        case .songs:
+            children = [songSortMenu(), scrobbleRangeMenu(), layoutAction()]
+        case .artists:
+            children = [artistSortMenu()]
+        case .playlists:
+            children = [addPlaylistMenu()]
+        }
+        let item = UIBarButtonItem(
+            image: UIImage(systemName: "slider.horizontal.3"),
+            menu: UIMenu(title: "", children: children)
+        )
+        item.accessibilityLabel = String(localized: "Sort and Layout")
+        item.accessibilityIdentifier = "library.actions"
+        return item
+    }
+
+    /// The look the cover wall switches to next, named as the mode it is now.
+    func layoutAction() -> UIAction {
+        UIAction(
+            title: viewModel.currentLayoutMode.displayName,
+            image: UIImage(systemName: viewModel.currentLayoutMode.icon)
+        ) { [weak self] _ in
+            self?.toggleLayoutMode()
+        }
+    }
+
+    /// The ways to start a playlist, as one menu the vertical bar has room for.
+    func addPlaylistMenu() -> UIMenu {
+        UIMenu(title: "", children: [
+            UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
+                self?.createPlaylistTapped()
+            },
+            UIDeferredMenuElement.uncached { [weak self] completion in
+                guard FlaccyModelRegion.modelsAvailable else { return completion([]) }
+                completion([
+                    UIAction(title: PlaylistMakerCopy.menuTitle, image: UIImage(systemName: "sparkles")) { _ in
+                        self?.makePlaylistTapped()
+                    },
+                ])
+            },
+        ])
     }
 
     func layoutToggleButton() -> UIBarButtonItem {

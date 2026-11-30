@@ -28,6 +28,7 @@ final class HomeViewController: UIViewController {
     private var hasRendered = false
     var isRestoring = false
     private(set) var isWide = false
+    private var barFoot: BarFoot?
     private var cancellables = Set<AnyCancellable>()
 
     init(libraryViewModel: LibraryViewModel, library: LibraryViewController) {
@@ -58,6 +59,9 @@ final class HomeViewController: UIViewController {
         super.viewWillAppear(animated)
         FlaccyLifestream.opened(.home)
         viewModel.reload()
+        if barFoot == nil { barFoot = makeBarFoot() }
+        barFoot?.read(showsVerticalBar)
+        barFoot?.apply(to: navigationController, on: self)
     }
 
     override func viewDidLayoutSubviews() {
@@ -96,6 +100,25 @@ final class HomeViewController: UIViewController {
         item.accessibilityLabel = HomeCopy.settings
         item.accessibilityIdentifier = "home.settings"
         navigationItem.rightBarButtonItem = item
+    }
+
+    /// What Home keeps under the thumb while the bars run down a side edge:
+    /// the two things a thumb reaches for on this page, without a trip to the
+    /// top corner for Settings or a scroll to the hero for a shuffle.
+    private func makeBarFoot() -> BarFoot {
+        let shuffle = BarFoot.item(String(localized: "Shuffle"), "shuffle", rank: .keep) { [weak self] in
+            self?.shuffleLibraryFromHere()
+        }
+        let settings = BarFoot.item(HomeCopy.settings, "gearshape") { [weak self] in
+            self?.presentSettings()
+        }
+        let foot = BarFoot([settings, shuffle])
+        foot.watch(self) { [weak self] in self?.barFootDidChange() }
+        return foot
+    }
+
+    private func barFootDidChange() {
+        view.setNeedsLayout()
     }
 
     private func setupBackdrop() {

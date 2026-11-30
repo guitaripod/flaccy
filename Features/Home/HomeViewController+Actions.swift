@@ -106,6 +106,14 @@ extension HomeViewController {
         player.play(tracks, startingAt: 0)
     }
 
+    /// The bar's own shuffle: the same library shuffle the hero offers, with
+    /// the tap's feedback, so the foot of the bar means one thing wherever it
+    /// is pressed.
+    func shuffleLibraryFromHere() {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        shuffleLibrary()
+    }
+
     func play(mix: SuggestedPlaylist, shuffled: Bool) {
         guard !mix.tracks.isEmpty else { return }
         let context = PlaybackContext(kind: .mix, id: mix.id, title: mix.title, subtitle: mix.subtitle)

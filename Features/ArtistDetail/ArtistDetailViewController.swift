@@ -61,6 +61,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     var hasAnimatedAppearance = false
     let impactLight = UIImpactFeedbackGenerator(style: .light)
     let impactMedium = UIImpactFeedbackGenerator(style: .medium)
+    var barFoot: BarFoot?
 
     init(artistName: String, albums: [Album], appearsOn: [Album] = []) {
         self.artistName = artistName
@@ -177,6 +178,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        applyBarFoot()
         if !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled {
             collectionView.alpha = 0
             collectionView.transform = CGAffineTransform(translationX: 0, y: 16)

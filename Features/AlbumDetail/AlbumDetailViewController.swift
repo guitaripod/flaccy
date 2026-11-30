@@ -34,6 +34,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     var playCountTask: Task<Void, Never>?
     let impactLight = UIImpactFeedbackGenerator(style: .light)
     let impactMedium = UIImpactFeedbackGenerator(style: .medium)
+    var barFoot: BarFoot?
 
     init(album: Album, audioPlayer: AudioPlaying = AudioPlayer.shared) {
         self.album = CleanLibrarySetting.eachSongOnce(in: album)
@@ -70,6 +71,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         prepareAppearanceAnimationIfNeeded()
+        applyBarFoot()
     }
 
     override func viewDidAppear(_ animated: Bool) {
