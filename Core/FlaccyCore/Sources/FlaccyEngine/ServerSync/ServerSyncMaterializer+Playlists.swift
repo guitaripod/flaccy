@@ -29,11 +29,19 @@ extension SyncMaterializer {
             let rename = try db.cachedStatement(sql: "UPDATE playlists SET name = ?1 WHERE id = ?2 AND name <> ?1")
             try rename.execute(arguments: [doc.playlist.name, local])
             if db.changesCount > 0 { outcome.changes.playlists = true }
+            let share = try db.cachedStatement(
+                sql: "UPDATE playlists SET visibility = ?1 WHERE id = ?2 AND visibility <> ?1"
+            )
+            try share.execute(arguments: [doc.playlist.visibility.rawValue, local])
+            if db.changesCount > 0 { outcome.changes.playlists = true }
             localID = local
         } else {
             try db.execute(
-                sql: "INSERT INTO playlists (name, createdAt, syncId) VALUES (?, ?, ?)",
-                arguments: [doc.playlist.name, Date(timeIntervalSince1970: TimeInterval(doc.playlist.createdAt)), id]
+                sql: "INSERT INTO playlists (name, createdAt, syncId, visibility) VALUES (?, ?, ?, ?)",
+                arguments: [
+                    doc.playlist.name, Date(timeIntervalSince1970: TimeInterval(doc.playlist.createdAt)), id,
+                    doc.playlist.visibility.rawValue,
+                ]
             )
             localID = db.lastInsertedRowID
             outcome.changes.playlists = true

@@ -33,10 +33,7 @@ pub(super) struct LocalServer {
 /// the Add Flaccy Server flow is still there.
 pub(super) fn auto_connect(service: &Rc<Service>) {
     let Some(core) = service.core.upgrade() else { return };
-    if !core.config.borrow().flaccy_server_auto
-        || service.connected()
-        || !core.config.borrow().flaccy_server_name.is_empty()
-    {
+    if !core.config.borrow().flaccy_server_auto || service.connected() {
         return;
     }
     let Some(local) = discover() else { return };

@@ -77,6 +77,13 @@ extension PlaylistDetailViewController {
         }
         elements.append(UIMenu(options: .displayInline, children: cover))
         var tidy: [UIMenuElement] = []
+        if FlaccyServerStatusStore.shared.isConnected {
+            let shared = (try? db.playlistVisibility(playlistId: playlistId)) == "household"
+            tidy.append(UIAction(
+                title: shared ? PlaylistCopy.stopSharingWithHousehold : PlaylistCopy.shareWithHousehold,
+                image: UIImage(systemName: shared ? "person.2.slash" : "person.2")
+            ) { [weak self] _ in self?.toggleHouseholdSharing() })
+        }
         if let download = RemoteDownloadActions.action(for: rows.compactMap(\.track), in: self) { tidy.append(download) }
         let duplicates = duplicateEntryIds()
         if !duplicates.isEmpty {
@@ -101,6 +108,20 @@ extension PlaylistDetailViewController {
             deleted: { [weak self] in self?.navigationController?.popViewController(animated: true) }
         )
         return elements
+    }
+
+    /// Shares the playlist with the server's household, or takes it back to
+    /// private, and says which happened.
+    private func toggleHouseholdSharing() {
+        let shared = (try? db.playlistVisibility(playlistId: playlistId)) == "household"
+        do {
+            try db.setPlaylistVisibility(playlistId: playlistId, shared: !shared)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            ToastView.show(shared ? PlaylistCopy.privateAgain : PlaylistCopy.sharedWithHousehold, in: view, style: .success)
+        } catch {
+            MidgarLog.error("A playlist visibility change failed: \(error.localizedDescription)", category: .database)
+            ToastView.show(PlaylistCopy.writeFailed(playlistName), in: view, style: .error)
+        }
     }
 
     private func sortMenu() -> UIMenu {

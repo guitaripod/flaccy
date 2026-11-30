@@ -9,7 +9,7 @@ use crate::db::{string_from_unix, write_song_gain, Db};
 use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::playlist_playhead::PlaylistPlayhead;
 use flaccy_server_core::apply::Caller;
-use flaccy_server_core::model::{Entry, PlaylistDoc, Scalar};
+use flaccy_server_core::model::{Entry, PlaylistDoc, Scalar, Visibility};
 use flaccy_server_core::rebase::{fold_love, fold_playlist, fold_scalar};
 use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::{json, Value};
@@ -119,16 +119,21 @@ fn sync_playlist(
         Some(local) => {
             conn.prepare_cached("UPDATE playlists SET name = ?1 WHERE id = ?2 AND name <> ?1")?
                 .execute(params![doc.playlist.name, local])?;
+            conn.prepare_cached(
+                "UPDATE playlists SET visibility = ?1 WHERE id = ?2 AND visibility <> ?1",
+            )?
+            .execute(params![visibility_text(doc.playlist.visibility), local])?;
             local
         }
         None => {
             conn.prepare_cached(
-                "INSERT INTO playlists (name, createdAt, syncId) VALUES (?1, ?2, ?3)",
+                "INSERT INTO playlists (name, createdAt, syncId, visibility) VALUES (?1, ?2, ?3, ?4)",
             )?
             .execute(params![
                 doc.playlist.name,
                 string_from_unix(doc.playlist.created_at),
-                id
+                id,
+                visibility_text(doc.playlist.visibility)
             ])?;
             conn.last_insert_rowid()
         }
@@ -140,6 +145,14 @@ struct LocalRow {
     row_id: i64,
     file_url: String,
     position: i64,
+}
+
+/// The stored text for a playlist's visibility.
+fn visibility_text(visibility: Visibility) -> &'static str {
+    match visibility {
+        Visibility::Private => "private",
+        Visibility::Household => "household",
+    }
 }
 
 fn local_rows(conn: &Connection, playlist: i64) -> Result<HashMap<String, LocalRow>> {

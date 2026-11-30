@@ -2003,6 +2003,16 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
                 ));
             }
             menu.append_section(None, &page);
+            if ui.core.server_sync.get().is_some_and(|service| service.connected()) {
+                let shared = ui.core.db.playlist_visibility(playlist_id) == "household";
+                let household = gio::Menu::new();
+                household.append_item(&playlist_item(
+                    if shared { "Stop Sharing with Household" } else { "Share with Household" },
+                    "win.playlist-household",
+                    playlist_id,
+                ));
+                menu.append_section(None, &household);
+            }
             let share = gio::Menu::new();
             share.append_item(&playlist_item("Copy as Text", "win.playlist-copy-text", playlist_id));
             share.append_item(&playlist_item("Save as M3U…", "win.playlist-save-m3u", playlist_id));
@@ -2591,6 +2601,22 @@ pub fn save_playlist_m3u(ui: &Rc<Ui>, playlist_id: i64) {
             }
         }
     });
+}
+
+/// Shares the playlist with the server's household, or takes it back to
+/// private, and says which happened.
+pub fn toggle_household(ui: &Rc<Ui>, playlist_id: i64) {
+    let shared = ui.core.db.playlist_visibility(playlist_id) == "household";
+    match ui.core.db.set_playlist_visibility(playlist_id, if shared { "private" } else { "household" }) {
+        Ok(()) => {
+            ui.core.toast(if shared { "Private again" } else { "Shared with your household" });
+            ui.core.hub.emit(&AppEvent::LibraryReloaded);
+        }
+        Err(err) => {
+            crate::logger::error("database", &format!("playlist visibility failed: {err}"));
+            ui.core.toast("Couldn't change who the playlist is shared with — the library database couldn't be written.");
+        }
+    }
 }
 
 /// What a queue started from this playlist is called on Home.

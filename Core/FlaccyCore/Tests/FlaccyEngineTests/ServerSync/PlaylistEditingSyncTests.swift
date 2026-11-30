@@ -96,6 +96,22 @@ final class PlaylistEditingSyncTests: XCTestCase {
         XCTAssertEqual(try second.playlistTitles("Mix Copy"), ["C", "B", "A"])
     }
 
+    func testAPlaylistSharesWithTheHouseholdAndTakesItBack() async throws {
+        let (first, second, _, songs) = try await pair(["A", "B"])
+        let playlist = try XCTUnwrap(first.database.createPlaylist(name: "Mix", trackFileURLs: songs.map(\.fileURL)).id)
+        try first.database.setPlaylistVisibility(playlistId: playlist, shared: true)
+        XCTAssertEqual(try first.database.playlistVisibility(playlistId: playlist), "household")
+        XCTAssertTrue(try first.pendingNames().contains("playlist.setVisibility"))
+        assertUpToDate(await first.settle())
+        assertUpToDate(await second.settle())
+        XCTAssertEqual(try second.database.playlistVisibility(playlistId: second.playlistID("Mix")), "household")
+
+        try first.database.setPlaylistVisibility(playlistId: playlist, shared: false)
+        assertUpToDate(await first.settle())
+        assertUpToDate(await second.settle())
+        XCTAssertEqual(try second.database.playlistVisibility(playlistId: second.playlistID("Mix")), "private")
+    }
+
     func testTheMovesTurnAnyOrderIntoAnother() {
         let current = ["a", "b", "c", "d", "e", "f"]
         for wanted in [["f", "e", "d", "c", "b", "a"], ["b", "a", "c", "d", "f", "e"], current, ["c", "a", "b", "d", "e", "f"]] {

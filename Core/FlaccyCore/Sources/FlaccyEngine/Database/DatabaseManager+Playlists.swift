@@ -85,7 +85,7 @@ extension DatabaseManager {
         ValueObservation
             .tracking { db in
                 try PlaylistRecord
-                    .select(Column("id"), Column("name"), Column("createdAt"))
+                    .select(Column("id"), Column("name"), Column("createdAt"), Column("visibility"))
                     .order(Column("createdAt").desc)
                     .fetchAll(db)
             }

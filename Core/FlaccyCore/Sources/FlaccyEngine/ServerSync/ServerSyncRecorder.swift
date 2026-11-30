@@ -41,6 +41,14 @@ final class ServerSyncRecorder {
         try queue("playlist.delete", ["id": .string(id)], touches: [SyncPending.playlistKey(id)])
     }
 
+    func playlistVisibility(localId: Int64, visibility: String) throws {
+        guard let id = try playlistSyncID(localId) else { return }
+        try queue(
+            "playlist.setVisibility", ["id": .string(id), "visibility": .string(visibility)],
+            touches: [SyncPending.playlistKey(id)]
+        )
+    }
+
     func coverSet(localId: Int64, data: Data) throws {
         guard let id = try playlistSyncID(localId) else { return }
         guard !data.isEmpty, data.count <= Self.maxCoverBytes else {

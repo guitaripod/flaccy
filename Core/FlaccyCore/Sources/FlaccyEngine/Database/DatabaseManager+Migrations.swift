@@ -420,6 +420,12 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v26") { db in
+            try db.alter(table: "playlists") { t in
+                t.add(column: "visibility", .text).notNull().defaults(to: "private")
+            }
+        }
+
         return migrator
     }
 }

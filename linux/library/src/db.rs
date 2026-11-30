@@ -515,7 +515,8 @@ impl Db {
             CREATE TABLE IF NOT EXISTS playlists (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
-                createdAt DATETIME NOT NULL
+                createdAt DATETIME NOT NULL,
+                visibility TEXT NOT NULL DEFAULT 'private'
             );
             CREATE TABLE IF NOT EXISTS playlistTracks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -704,6 +705,10 @@ impl Db {
         let _ = self
             .conn
             .execute("ALTER TABLE playlists ADD COLUMN customCoverData BLOB", []);
+        let _ = self.conn.execute(
+            "ALTER TABLE playlists ADD COLUMN visibility TEXT NOT NULL DEFAULT 'private'",
+            [],
+        );
         for column in [
             "fileSize INTEGER",
             "fileModifiedMs INTEGER",
@@ -1671,6 +1676,35 @@ impl Db {
             )?;
             Ok(())
         })
+    }
+
+    /// Shares a playlist with the server's household, or makes it private again.
+    pub fn set_playlist_visibility(
+        &self,
+        id: i64,
+        visibility: &str,
+    ) -> Result<(), rusqlite::Error> {
+        if !matches!(visibility, "private" | "household") {
+            return Ok(());
+        }
+        server_sync::record(&self.conn, |recorder| {
+            recorder.playlist_visibility(id, visibility)?;
+            self.conn.execute(
+                "UPDATE playlists SET visibility = ?1 WHERE id = ?2",
+                params![visibility, id],
+            )?;
+            Ok(())
+        })
+    }
+
+    pub fn playlist_visibility(&self, id: i64) -> String {
+        self.conn
+            .query_row(
+                "SELECT visibility FROM playlists WHERE id = ?1",
+                params![id],
+                |row| row.get(0),
+            )
+            .unwrap_or_else(|_| "private".to_owned())
     }
 
     pub fn fetch_playlists(&self) -> Vec<PlaylistRow> {

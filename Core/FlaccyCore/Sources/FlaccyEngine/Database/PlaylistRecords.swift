@@ -8,15 +8,19 @@ public struct PlaylistRecord: Codable, FetchableRecord, PersistableRecord, Ident
     public var id: Int64?
     public var name: String
     public var createdAt: Date
+    /// `private`, or `household` for a playlist shared with the server's whole household.
+    public var visibility: String
 
     public init(
         id: Int64? = nil,
         name: String,
-        createdAt: Date
+        createdAt: Date,
+        visibility: String = "private"
     ) {
         self.id = id
         self.name = name
         self.createdAt = createdAt
+        self.visibility = visibility
     }
 }
 

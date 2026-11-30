@@ -30,6 +30,10 @@ enum PlaylistCopy {
     static var deleteMenu: String { String(localized: "Delete Playlist…") }
     static var sharePlaylist: String { String(localized: "Share Playlist…") }
     static var sharePlaylistImage: String { String(localized: "Share Playlist") }
+    static var shareWithHousehold: String { String(localized: "Share with Household") }
+    static var stopSharingWithHousehold: String { String(localized: "Stop Sharing with Household") }
+    static var sharedWithHousehold: String { String(localized: "Shared with your household") }
+    static var privateAgain: String { String(localized: "Private again") }
     static func deleteTitle(_ name: String) -> String { String(localized: "Delete \u{201C}\(name)\u{201D}?") }
     static var deleteMessage: String { String(localized: "Its songs stay in your library.") }
     static var delete: String { String(localized: "Delete") }

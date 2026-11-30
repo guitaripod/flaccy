@@ -330,3 +330,34 @@ fn server_sync_real_server_enrolls_its_own_computer_and_carries_a_playhead() {
     assert_eq!(pulled.device, "arch");
     assert_eq!(pulled.state, flaccy_shared::playlist_playhead::PlayheadState::Playing);
 }
+
+#[test]
+#[ignore]
+fn server_sync_real_server_shares_a_household_playlist_with_another_account() {
+    let mut server = RealServer::new("household");
+    server.start();
+    let library = songs(3);
+    let paths: Vec<String> = library.iter().map(|entry| entry.path.clone()).collect();
+    let mut alice = Device::new("hh-a", &library);
+    alice.connect_link(&server.link("alice"));
+    let playlist = alice.db.create_playlist("Mix").unwrap();
+    alice.db.add_tracks_to_playlist(playlist, &paths).unwrap();
+    assert_eq!(alice.sync().state, SyncState::UpToDate);
+
+    server.cli(&["user", "add", "bob"]);
+    let mut bob = Device::new("hh-b", &library);
+    bob.connect_link(&server.link("bob"));
+    assert_eq!(bob.sync().state, SyncState::UpToDate);
+    assert!(bob.playlists().get("Mix").is_none(), "a private playlist stays with its owner");
+
+    alice.db.set_playlist_visibility(playlist, "household").unwrap();
+    assert_eq!(alice.sync().state, SyncState::UpToDate);
+    assert_eq!(bob.sync().state, SyncState::UpToDate);
+    assert_eq!(bob.playlists()["Mix"], ["Song 1", "Song 2", "Song 3"]);
+    assert_eq!(bob.db.playlist_visibility(bob.playlist_id("Mix")), "household");
+
+    alice.db.set_playlist_visibility(playlist, "private").unwrap();
+    assert_eq!(alice.sync().state, SyncState::UpToDate);
+    assert_eq!(bob.sync().state, SyncState::UpToDate);
+    assert!(!bob.playlists().contains_key("Mix"), "taking it back hides it again");
+}

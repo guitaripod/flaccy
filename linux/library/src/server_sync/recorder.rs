@@ -79,6 +79,21 @@ impl<'c> Recorder<'c> {
         )
     }
 
+    /// A playlist is shared with the household, or taken back to private.
+    pub fn playlist_visibility(&self, local_id: i64, visibility: &str) -> Result<()> {
+        if !matches!(visibility, "private" | "household") {
+            return Ok(());
+        }
+        let Some(id) = self.playlist_sync_id(local_id)? else {
+            return Ok(());
+        };
+        self.queue(
+            "playlist.setVisibility",
+            json!({ "id": id, "visibility": visibility }),
+            vec![playlist_key(&id)],
+        )
+    }
+
     /// Rows were appended to a playlist: gives each its sync id and queues the inserts, 500 to a mutation.
     pub fn tracks_added(&self, playlist_id: i64, rows: &[(i64, String)]) -> Result<()> {
         let Some(playlist) = self.playlist_sync_id(playlist_id)? else {

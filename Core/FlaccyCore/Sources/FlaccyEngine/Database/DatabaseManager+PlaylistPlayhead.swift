@@ -13,6 +13,26 @@ extension DatabaseManager {
         try dbQueue.read { db in try Self.playhead(db, playlistId: playlistId) }
     }
 
+    /// `private`, or `household` once the playlist is shared with the server's household.
+    public func playlistVisibility(playlistId: Int64) throws -> String {
+        try dbQueue.read { db in
+            try String.fetchOne(db, sql: "SELECT visibility FROM playlists WHERE id = ?", arguments: [playlistId]) ?? "private"
+        }
+    }
+
+    /// Shares a playlist with the server's household, or takes it back to
+    /// private. A synced playlist tells the server; one this device has never
+    /// synced keeps it locally until it does.
+    public func setPlaylistVisibility(playlistId: Int64, shared: Bool) throws {
+        let visibility = shared ? "household" : "private"
+        try dbQueue.write { db in
+            try db.execute(
+                sql: "UPDATE playlists SET visibility = ? WHERE id = ?", arguments: [visibility, playlistId]
+            )
+            try ServerSyncRecorder(db, gate: serverSyncGate)?.playlistVisibility(localId: playlistId, visibility: visibility)
+        }
+    }
+
     /// Hands `onChange` the playlist's playhead on the main queue: once now
     /// and again after every local or synced write, until cancelled.
     public func observePlaylistPlayhead(
