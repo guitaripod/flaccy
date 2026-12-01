@@ -1,6 +1,7 @@
 import FlaccyCore
 import UIKit
 import MidgarCore
+import MidgarUI
 
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -279,6 +280,17 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         Task {
             await RecapNotificationScheduler.shared.refreshSchedule()
         }
+    }
+
+    /// A move between the Duo's displays reaches the scene before the window
+    /// takes its new size; the old picture is dissolved out over the new
+    /// layout instead of the phone-shaped one waiting there.
+    @available(iOS 26.0, *)
+    func windowScene(
+        _ windowScene: UIWindowScene, didUpdateEffectiveGeometry previousEffectiveGeometry: UIWindowScene.Geometry
+    ) {
+        guard !windowScene.effectiveGeometry.isInteractivelyResizing else { return }
+        MidgarDisplayMove.perform(in: window)
     }
 
     @objc private func handleQueueTapped() {
