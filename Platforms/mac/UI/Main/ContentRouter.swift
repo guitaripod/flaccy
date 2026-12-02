@@ -122,8 +122,8 @@ final class ContentRouter: NSViewController {
         stack.popToRoot()
         let detail = makeAlbumDetail(album, in: stack)
         stack.push(detail)
-        guard let trackPath, let albumDetail = detail as? AlbumDetailViewController else { return }
-        albumDetail.reveal(trackPath: trackPath)
+        guard let trackPath else { return }
+        detail.reveal(trackPath: trackPath)
     }
 
     func revealArtist(_ name: String) {
