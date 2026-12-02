@@ -212,6 +212,7 @@ extension DatabaseManager {
             albumTitle: facts.albumTitle,
             albumArtist: facts.albumArtist,
             trackNumber: facts.trackNumber,
+            discNumber: facts.discNumber,
             duration: facts.duration,
             dateAdded: facts.created ?? now,
             playCount: 0,
@@ -233,11 +234,11 @@ extension DatabaseManager {
 
     private static func refreshRemoteMetadata(path: String, facts: RemoteSongFacts, in db: Database) throws {
         let values: [(any DatabaseValueConvertible)?] = [
-            facts.title, facts.artist, facts.albumTitle, facts.albumArtist, facts.trackNumber,
+            facts.title, facts.artist, facts.albumTitle, facts.albumArtist, facts.trackNumber, facts.discNumber,
             facts.coverArt, facts.albumId, path,
         ]
         try db.execute(sql: """
-            UPDATE tracks SET title = ?, artist = ?, albumTitle = ?, albumArtist = ?, trackNumber = ?,
+            UPDATE tracks SET title = ?, artist = ?, albumTitle = ?, albumArtist = ?, trackNumber = ?, discNumber = ?,
                 remoteCoverArt = ?, remoteAlbumId = ?
             WHERE fileURL = ? AND remoteServer IS NOT NULL
             """, arguments: StatementArguments(values))

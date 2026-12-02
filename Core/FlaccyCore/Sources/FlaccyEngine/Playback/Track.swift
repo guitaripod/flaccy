@@ -13,6 +13,9 @@ public struct Track: Sendable, Hashable, Identifiable {
     /// `ALBUMARTIST` tag.
     public let albumArtist: String?
     public let trackNumber: Int
+    /// The disc a server reported for this song; nil for a file in the library folder, whose disc
+    /// comes from its path.
+    public let discNumber: Int?
     public let duration: TimeInterval
     public let artwork: PlatformImage?
     public let dbID: Int64?
@@ -44,7 +47,8 @@ public struct Track: Sendable, Hashable, Identifiable {
         playCount: Int = 0,
         revision: Int = 1,
         revisedAt: Date? = nil,
-        fileModifiedMs: Int64? = nil
+        fileModifiedMs: Int64? = nil,
+        discNumber: Int? = nil
     ) {
         self.fileURL = fileURL
         self.title = title
@@ -52,6 +56,7 @@ public struct Track: Sendable, Hashable, Identifiable {
         self.albumTitle = albumTitle
         self.albumArtist = albumArtist
         self.trackNumber = trackNumber
+        self.discNumber = discNumber
         self.duration = Self.playableDuration(duration)
         self.artwork = artwork
         self.dbID = dbID
@@ -131,7 +136,8 @@ public struct Track: Sendable, Hashable, Identifiable {
             playCount: playCount,
             revision: revision,
             revisedAt: revisedAt,
-            fileModifiedMs: fileModifiedMs
+            fileModifiedMs: fileModifiedMs,
+            discNumber: discNumber
         )
     }
 }

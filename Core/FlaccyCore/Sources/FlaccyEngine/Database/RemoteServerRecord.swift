@@ -93,6 +93,7 @@ public struct RemoteSongFacts: Sendable, Equatable {
     public var albumTitle: String
     public var albumArtist: String?
     public var trackNumber: Int
+    public var discNumber: Int?
     public var duration: Double
     public var suffix: String?
     public var size: Int64?
@@ -113,6 +114,7 @@ public struct RemoteSongFacts: Sendable, Equatable {
         albumTitle: String,
         albumArtist: String?,
         trackNumber: Int,
+        discNumber: Int? = nil,
         duration: Double,
         suffix: String?,
         size: Int64?,
@@ -130,6 +132,7 @@ public struct RemoteSongFacts: Sendable, Equatable {
         self.albumTitle = albumTitle
         self.albumArtist = albumArtist
         self.trackNumber = trackNumber
+        self.discNumber = discNumber
         self.duration = duration
         self.suffix = suffix
         self.size = size

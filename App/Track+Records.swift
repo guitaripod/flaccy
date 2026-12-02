@@ -31,7 +31,8 @@ nonisolated extension Track {
             playCount: record.playCount,
             revision: record.revision,
             revisedAt: record.revisedAt,
-            fileModifiedMs: record.fileModifiedMs
+            fileModifiedMs: record.fileModifiedMs,
+            discNumber: record.discNumber
         )
     }
 
@@ -55,7 +56,8 @@ nonisolated extension Track {
             playCount: record.playCount,
             revision: record.revision,
             revisedAt: record.revisedAt,
-            fileModifiedMs: record.fileModifiedMs
+            fileModifiedMs: record.fileModifiedMs,
+            discNumber: record.discNumber
         )
     }
 }

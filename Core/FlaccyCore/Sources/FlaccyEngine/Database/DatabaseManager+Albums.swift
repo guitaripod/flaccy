@@ -78,7 +78,7 @@ extension DatabaseManager {
         let (allTracks, albumInfoByKey) = try dbQueue.read { db in
             let columns: [Column] = [
                 Column("id"), Column("fileURL"), Column("title"), Column("artist"),
-                Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("duration"),
+                Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("discNumber"), Column("duration"),
                 Column("dateAdded"), Column("lastPlayed"), Column("playCount"),
                 Column("loved"), Column("codec"), Column("bitDepth"),
                 Column("sampleRate"), Column("channels"),
@@ -148,7 +148,8 @@ extension DatabaseManager {
                 tracks,
                 number: { $0.trackNumber },
                 path: { $0.fileURL },
-                title: { $0.title }
+                title: { $0.title },
+                disc: { $0.discNumber }
             )
             let albumInfo = Self.albumInfo(
                 title: displayTitle, credit: displayArtist, tracks: tracks, rows: albumInfoByKey

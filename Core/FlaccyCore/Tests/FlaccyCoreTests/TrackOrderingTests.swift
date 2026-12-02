@@ -86,6 +86,50 @@ final class TrackOrderingTests: XCTestCase {
         XCTAssertNil(TrackOrdering.discLabel("03-title.flac"))
     }
 
+    private struct ServerSong {
+        let path: String
+        let number: Int
+        let title: String
+        let disc: Int?
+    }
+
+    private func orderedServerSongs(_ songs: [ServerSong]) -> [ServerSong] {
+        TrackOrdering.ordered(
+            songs, number: { $0.number }, path: { $0.path }, title: { $0.title }, disc: { $0.disc }
+        )
+    }
+
+    private func serverSongSections(_ songs: [ServerSong]) -> [DiscSection<ServerSong>]? {
+        TrackOrdering.sections(songs, path: { $0.path }, disc: { $0.disc })
+    }
+
+    /// A release on a Flaccy Server carries its discs in the song's own field, not in a path:
+    /// its rows read `remote://server/song`, so the server's disc is the only marker there is.
+    func testServerSongsBecomeDiscSectionsFromTheirOwnDisc() {
+        let songs = [
+            ServerSong(path: "remote://home/64", number: 2, title: "The Promise", disc: 4),
+            ServerSong(path: "remote://home/12", number: 1, title: "Worlds Collide", disc: 1),
+            ServerSong(path: "remote://home/51", number: 1, title: "Noel's Theme", disc: 3),
+            ServerSong(path: "remote://home/13", number: 2, title: "Paradox", disc: 1),
+            ServerSong(path: "remote://home/50", number: 9, title: "Eclipse", disc: 2),
+        ]
+        XCTAssertEqual(orderedServerSongs(songs).map(\.path), [
+            "remote://home/12", "remote://home/13", "remote://home/50", "remote://home/51", "remote://home/64",
+        ])
+        XCTAssertEqual(serverSongSections(orderedServerSongs(songs))?.map(\.label), [
+            "Disc 1", "Disc 2", "Disc 3", "Disc 4",
+        ])
+        XCTAssertEqual(serverSongSections(orderedServerSongs(songs))?.first?.items.count, 2)
+    }
+
+    func testServerSongWithoutADiscHasNoSections() {
+        let songs = [
+            ServerSong(path: "remote://home/2", number: 1, title: "One", disc: nil),
+            ServerSong(path: "remote://home/1", number: 1, title: "Two", disc: nil),
+        ]
+        XCTAssertNil(serverSongSections(songs))
+    }
+
     func testOrderingWithKeysFoldedOnceMatchesComparingStringsEachTime() {
         var generator = SeededGenerator(seed: 20_261_120)
         let pieces = ["a", "B", "cd", "Disc 1/", "CD2/", "0", "01", "1", "10", "2", "-", "_", " ", "é", "É", "ß", "track", "Side"]

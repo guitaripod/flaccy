@@ -33,17 +33,51 @@ public enum TrackOrdering {
         _ items: [T],
         number: (T) -> Int,
         path: (T) -> String,
-        title: (T) -> String
+        title: (T) -> String,
+        disc: (T) -> Int? = { _ in nil }
     ) -> [T] {
         if isMultiDisc(items, number: number) {
-            let keys = items.map { Array(path($0).lowercased().unicodeScalars) }
-            return stableSorted(items, keys: keys, by: naturalCompare)
+            return stableSorted(items) { lhs, rhs in
+                multiDiscCompare(lhs, rhs, number: number, path: path, title: title, disc: disc)
+            }
         }
         let keys = items.map { NumberedTitle(number: number($0), title: Array(title($0).lowercased().unicodeScalars)) }
         return stableSorted(items, keys: keys) { lhs, rhs in
             if lhs.number != rhs.number { return lhs.number < rhs.number ? .orderedAscending : .orderedDescending }
             return lexicographicScalarCompare(lhs.title, rhs.title)
         }
+    }
+
+    /// The order of a multi-disc release, mirroring `multi_disc_order` in
+    /// `linux/library/src/library.rs`: files by their natural path order, songs
+    /// from a server by disc, track number and title, so the two kinds never
+    /// mix their rules inside one comparison. A song files or a server reports
+    /// no disc for sorts before the discs it does name.
+    private static func multiDiscCompare<T>(
+        _ a: T, _ b: T,
+        number: (T) -> Int, path: (T) -> String, title: (T) -> String, disc: (T) -> Int?
+    ) -> ComparisonResult {
+        let aPath = path(a)
+        let bPath = path(b)
+        let aRemote = RemoteTrackPath(path: aPath) != nil
+        let bRemote = RemoteTrackPath(path: bPath) != nil
+        if aRemote != bRemote { return aRemote ? .orderedDescending : .orderedAscending }
+        guard aRemote else {
+            return naturalCompare(Array(aPath.lowercased().unicodeScalars), Array(bPath.lowercased().unicodeScalars))
+        }
+        let aDisc = disc(a)
+        let bDisc = disc(b)
+        if aDisc != bDisc {
+            guard let aDisc else { return .orderedAscending }
+            guard let bDisc else { return .orderedDescending }
+            return aDisc < bDisc ? .orderedAscending : .orderedDescending
+        }
+        if number(a) != number(b) { return number(a) < number(b) ? .orderedAscending : .orderedDescending }
+        let aTitle = Array(title(a).lowercased().unicodeScalars)
+        let bTitle = Array(title(b).lowercased().unicodeScalars)
+        let byTitle = lexicographicScalarCompare(aTitle, bTitle)
+        if byTitle != .orderedSame { return byTitle }
+        return aPath < bPath ? .orderedAscending : (aPath == bPath ? .orderedSame : .orderedDescending)
     }
 
     private struct NumberedTitle {
@@ -56,11 +90,13 @@ public enum TrackOrdering {
     /// distinct sections result. Returns `nil` for a single unmarked unit so
     /// the caller renders one plain list — a normal album shouldn't sprout
     /// headers.
-    public static func sections<T>(_ items: [T], path: (T) -> String) -> [DiscSection<T>]? {
+    public static func sections<T>(
+        _ items: [T], path: (T) -> String, disc: (T) -> Int? = { _ in nil }
+    ) -> [DiscSection<T>]? {
         var labels: [String] = []
         labels.reserveCapacity(items.count)
         for item in items {
-            guard let label = discLabel(path(item)) else { return nil }
+            guard let label = discLabel(path(item), discNumber: disc(item)) else { return nil }
             labels.append(label)
         }
         if Set(labels).count < 2 { return nil }
@@ -98,6 +134,18 @@ public enum TrackOrdering {
     /// (`a1` → "Side A"), a `disc-track` numeric prefix (`1-05` → "Disc 1"), or
     /// a `CD2`/`Disc 3` parent folder. Title prefixes like `03-title` do not
     /// match because the character after the dash is not a digit.
+    /// The disc or side an item sits on: the disc a server reported for its song, or what the
+    /// file's path says, which is `track_disc_label` in `linux/library/src/library.rs`.
+    static func discLabel(_ relPath: String, discNumber: Int?) -> String? {
+        if RemoteTrackPath(path: relPath) != nil {
+            guard let discNumber else { return nil }
+            return "Disc \(discNumber)"
+        }
+        return discLabel(relPath)
+    }
+
+    /// Reads the disc/side marker a file path carries: a leading vinyl side letter, a
+    /// `disc-track` numeric prefix, or a `Disc N`/`CD N` parent folder.
     static func discLabel(_ relPath: String) -> String? {
         let file: String
         if let slash = relPath.lastIndex(of: "/") {
@@ -228,6 +276,20 @@ public enum TrackOrdering {
 
     /// `items` ordered by their precomputed `keys`, equal keys keeping the
     /// order they came in.
+    private static func stableSorted<T>(
+        _ items: [T], by compare: (T, T) -> ComparisonResult
+    ) -> [T] {
+        items.indices
+            .sorted { lhs, rhs in
+                switch compare(items[lhs], items[rhs]) {
+                case .orderedAscending: true
+                case .orderedDescending: false
+                case .orderedSame: lhs < rhs
+                }
+            }
+            .map { items[$0] }
+    }
+
     private static func stableSorted<T, Key>(
         _ items: [T], keys: [Key], by compare: (Key, Key) -> ComparisonResult
     ) -> [T] {

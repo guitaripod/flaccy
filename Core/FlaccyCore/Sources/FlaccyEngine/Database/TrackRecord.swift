@@ -12,6 +12,9 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
     public var albumTitle: String
     public var albumArtist: String?
     public var trackNumber: Int
+    /// The disc a server reported for its song; nil for a file in the library folder, whose disc
+    /// comes from its path.
+    public var discNumber: Int?
     public var duration: Double
     public var artworkData: Data?
     public var lastFMArtworkURL: String?
@@ -50,6 +53,7 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
         albumTitle: String,
         albumArtist: String? = nil,
         trackNumber: Int,
+        discNumber: Int? = nil,
         duration: Double,
         artworkData: Data? = nil,
         lastFMArtworkURL: String? = nil,
@@ -85,6 +89,7 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
         self.albumTitle = albumTitle
         self.albumArtist = albumArtist
         self.trackNumber = trackNumber
+        self.discNumber = discNumber
         self.duration = duration
         self.artworkData = artworkData
         self.lastFMArtworkURL = lastFMArtworkURL
@@ -124,6 +129,7 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
     public var albumTitle: String
     public var albumArtist: String?
     public var trackNumber: Int
+    public var discNumber: Int?
     public var duration: Double
     public var dateAdded: Date
     public var lastPlayed: Date?
@@ -145,6 +151,7 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
         albumTitle: String,
         albumArtist: String? = nil,
         trackNumber: Int,
+        discNumber: Int? = nil,
         duration: Double,
         dateAdded: Date,
         lastPlayed: Date? = nil,
@@ -165,6 +172,7 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
         self.albumTitle = albumTitle
         self.albumArtist = albumArtist
         self.trackNumber = trackNumber
+        self.discNumber = discNumber
         self.duration = duration
         self.dateAdded = dateAdded
         self.lastPlayed = lastPlayed

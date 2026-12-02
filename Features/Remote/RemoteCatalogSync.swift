@@ -364,6 +364,7 @@ extension RemoteCatalogSync {
             albumTitle: nonEmpty(child.album) ?? "Unknown Album",
             albumArtist: nonEmpty(child.displayAlbumArtist),
             trackNumber: child.track ?? 0,
+            discNumber: child.discNumber,
             duration: child.duration ?? 0,
             suffix: nonEmpty(child.suffix)?.lowercased(),
             size: child.size,

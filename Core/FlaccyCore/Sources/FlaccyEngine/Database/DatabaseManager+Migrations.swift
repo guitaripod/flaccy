@@ -426,6 +426,12 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v27") { db in
+            try db.alter(table: "tracks") { t in
+                t.add(column: "discNumber", .integer)
+            }
+        }
+
         return migrator
     }
 }
