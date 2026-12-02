@@ -81,6 +81,9 @@ targets:
     entitlements:
       path: App/flaccy-ios.entitlements
       properties:
+        com.apple.developer.associated-domains:
+          - applinks:flaccy.midgarcorp.cc
+          - applinks:flaccy.link
         keychain-access-groups: *midgarKeychainGroups
     scheme:
       testTargets:
@@ -409,6 +412,9 @@ targets:
     entitlements:
       path: Platforms/mac/flaccyMac.entitlements
       properties:
+        com.apple.developer.associated-domains:
+          - applinks:flaccy.midgarcorp.cc
+          - applinks:flaccy.link
         com.apple.security.app-sandbox: true
         com.apple.security.network.client: true
         com.apple.security.network.server: true
