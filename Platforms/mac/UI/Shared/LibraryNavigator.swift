@@ -17,14 +17,15 @@ enum LibraryNavigator {
         static let albumTitle = "albumTitle"
         static let artist = "artist"
         static let query = "query"
+        static let trackPath = "trackPath"
     }
 
-    static func revealAlbum(title: String, artist: String) {
-        NotificationCenter.default.post(
-            name: .flaccyRevealAlbum,
-            object: nil,
-            userInfo: [Key.albumTitle: title, Key.artist: artist]
-        )
+    /// Reveals an album, and the song on it a link named, so the page opens on
+    /// the line that was shared rather than at its first track.
+    static func revealAlbum(title: String, artist: String, trackPath: String? = nil) {
+        var info: [String: Any] = [Key.albumTitle: title, Key.artist: artist]
+        if let trackPath { info[Key.trackPath] = trackPath }
+        NotificationCenter.default.post(name: .flaccyRevealAlbum, object: nil, userInfo: info)
     }
 
     static func revealArtist(_ name: String) {

@@ -249,11 +249,12 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// The page someone sent, in its own window: the cover, the services, and
-    /// Play when the song or album is already in this library.
+    /// The page someone sent: a song or album already in this library opens on its own page with the
+    /// shared song in view; anything else gets the page in a window of its own with the services.
     private func present(link: FlaccyLink, entity: FlaccyLinkEntity) {
         flaccyLinkWindow?.close()
         let content = FlaccyShareContent.opened(link: link, entity: entity)
+        if revealInLibrary(content) { return }
         let play: (() -> Void)? = {
             if let track = content.libraryTrack {
                 return { AudioPlayer.shared.play([track], startingAt: 0) }
@@ -285,6 +286,15 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         flaccyLinkWindow = window
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// Opens what a link names where it already lives: the album page, scrolled to the shared song.
+    private func revealInLibrary(_ content: FlaccyShareContent) -> Bool {
+        guard let album = content.libraryAlbum else { return false }
+        let trackPath = content.libraryTrack.map { LibraryPathResolver.relativePath(for: $0.fileURL) }
+        mainWindowController?.window?.makeKeyAndOrderFront(nil)
+        LibraryNavigator.revealAlbum(title: album.title, artist: album.artist, trackPath: trackPath)
+        return true
     }
 
     func showServersSettings(link: ParsedServerLink? = nil) {

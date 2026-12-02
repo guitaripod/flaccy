@@ -29,6 +29,7 @@ final class AlbumDetailViewController: NSViewController {
     private var songs: TrackPageSongs?
     private var isAwaitingMetadata = false
     private var listenCount: Int?
+    private var pendingRevealPath: String?
 
     init(album: Album) {
         self.album = CleanLibrarySetting.eachSongOnce(in: album)
@@ -215,6 +216,22 @@ final class AlbumDetailViewController: NSViewController {
             )
         }
         songs?.update(entries: entries, sections: discSections(of: sorted))
+        revealPendingTrack()
+    }
+
+    /// Scrolls the page to the song a link named, once the songs are laid out.
+    func reveal(trackPath: String) {
+        pendingRevealPath = trackPath
+        revealPendingTrack()
+    }
+
+    private func revealPendingTrack() {
+        guard let path = pendingRevealPath else { return }
+        guard let index = orderedTracks().firstIndex(where: {
+            LibraryPathResolver.relativePath(for: $0.fileURL) == path
+        }) else { return }
+        pendingRevealPath = nil
+        songs?.reveal(entryIndex: index)
     }
 
     private func orderedTracks() -> [Track] {
@@ -222,13 +239,16 @@ final class AlbumDetailViewController: NSViewController {
             album.tracks,
             number: { $0.trackNumber },
             path: { $0.fileURL.path },
-            title: { $0.title }
+            title: { $0.title },
+            disc: { $0.discNumber }
         )
     }
 
     private func discSections(of sorted: [Track]) -> [TrackPageSection]? {
         guard let sections = TrackOrdering.sections(
-            sorted, path: { LibraryPathResolver.relativePath(for: $0.fileURL) }
+            sorted,
+            path: { LibraryPathResolver.relativePath(for: $0.fileURL) },
+            disc: { $0.discNumber }
         ) else { return nil }
         var start = 0
         return sections.map { section in

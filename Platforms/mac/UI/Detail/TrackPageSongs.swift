@@ -243,6 +243,13 @@ final class TrackPageSongs: NSObject {
             MacToast.show(message, in: window)
             return
         }
+        reveal(entryIndex: index)
+    }
+
+    /// Brings one of the page's songs into view, clearing a filter that would
+    /// hide it, so a link someone opened lands on the line it named.
+    func reveal(entryIndex index: Int) {
+        guard model.entries.indices.contains(index) else { return }
         if !model.query.isEmpty {
             searchField.stringValue = ""
             setQuery("")

@@ -110,7 +110,7 @@ final class ContentRouter: NSViewController {
         MidgarLog.info("Content router showing \(section.title)", category: .ui)
     }
 
-    func revealAlbum(title: String, artist: String) {
+    func revealAlbum(title: String, artist: String, trackPath: String? = nil) {
         guard let album = Library.shared.albums.first(where: {
             $0.title == title && $0.artist == artist
         }) else {
@@ -120,7 +120,10 @@ final class ContentRouter: NSViewController {
         switchTo(.albums)
         guard let stack = sectionControllers[.albums] as? ContentStackController else { return }
         stack.popToRoot()
-        stack.push(makeAlbumDetail(album, in: stack))
+        let detail = makeAlbumDetail(album, in: stack)
+        stack.push(detail)
+        guard let trackPath, let albumDetail = detail as? AlbumDetailViewController else { return }
+        albumDetail.reveal(trackPath: trackPath)
     }
 
     func revealArtist(_ name: String) {
@@ -159,7 +162,7 @@ final class ContentRouter: NSViewController {
     @objc private func handleRevealAlbum(_ notification: Notification) {
         guard let title = notification.userInfo?[LibraryNavigator.Key.albumTitle] as? String,
               let artist = notification.userInfo?[LibraryNavigator.Key.artist] as? String else { return }
-        revealAlbum(title: title, artist: artist)
+        revealAlbum(title: title, artist: artist, trackPath: notification.userInfo?[LibraryNavigator.Key.trackPath] as? String)
     }
 
     @objc private func handleRevealArtist(_ notification: Notification) {
