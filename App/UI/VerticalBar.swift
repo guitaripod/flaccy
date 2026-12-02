@@ -111,6 +111,7 @@ final class BarFoot {
 
     /// Takes in whether the bar is vertical now and says whether that changed,
     /// so the screen knows to hand the toolbar over again.
+    @discardableResult
     func read(_ vertical: Bool) -> Bool {
         guard vertical != isVertical else { return false }
         isVertical = vertical
