@@ -353,6 +353,7 @@ extension RemoteCatalogSync {
             artist: facts.artist,
             album: facts.albumTitle,
             track: facts.trackNumber,
+            disc: facts.discNumber,
             fingerprint: facts.fingerprint
         )
     }

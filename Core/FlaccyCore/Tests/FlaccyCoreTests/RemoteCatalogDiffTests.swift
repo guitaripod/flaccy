@@ -12,11 +12,12 @@ final class RemoteCatalogDiffTests: XCTestCase {
         artist: String? = "Artist",
         album: String? = "Album",
         track: Int? = 1,
+        disc: Int? = nil,
         fingerprint: String? = nil
     ) -> RemoteCatalogDiff.Item {
         RemoteCatalogDiff.Item(
             id: id, size: size, duration: duration, title: title, artist: artist, album: album, track: track,
-            fingerprint: fingerprint
+            disc: disc, fingerprint: fingerprint
         )
     }
 
@@ -38,6 +39,17 @@ final class RemoteCatalogDiffTests: XCTestCase {
     func testMetadataChangeWithSameAudioIsUpdated() {
         let result = RemoteCatalogDiff.diff(
             server: [item("a", title: "Renamed")], local: [item("a")]
+        )
+
+        XCTAssertEqual(result.updated, ["a"])
+        XCTAssertEqual(result.newVersions, [])
+    }
+
+    /// Rows written before the client kept a server song's disc have none, and that alone has to
+    /// refresh them, or a four-disc release stays one flat list for as long as nothing else changes.
+    func testARowWithoutTheDiscTheServerNamesIsUpdated() {
+        let result = RemoteCatalogDiff.diff(
+            server: [item("a", disc: 2)], local: [item("a")]
         )
 
         XCTAssertEqual(result.updated, ["a"])

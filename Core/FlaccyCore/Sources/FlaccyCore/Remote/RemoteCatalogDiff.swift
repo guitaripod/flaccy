@@ -20,6 +20,9 @@ public enum RemoteCatalogDiff {
         public let artist: String?
         public let album: String?
         public let track: Int?
+        /// The disc the server puts the song on; a row written before the client kept it has none,
+        /// and that alone is a metadata change.
+        public let disc: Int?
         public let fingerprint: String?
 
         public init(
@@ -30,6 +33,7 @@ public enum RemoteCatalogDiff {
             artist: String?,
             album: String?,
             track: Int?,
+            disc: Int? = nil,
             fingerprint: String?
         ) {
             self.id = id
@@ -39,6 +43,7 @@ public enum RemoteCatalogDiff {
             self.artist = artist
             self.album = album
             self.track = track
+            self.disc = disc
             self.fingerprint = fingerprint
         }
     }
@@ -95,5 +100,6 @@ public enum RemoteCatalogDiff {
             || server.artist != local.artist
             || server.album != local.album
             || server.track != local.track
+            || server.disc != local.disc
     }
 }
