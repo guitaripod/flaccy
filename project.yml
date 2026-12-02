@@ -183,6 +183,7 @@ targets:
           - UI/ToastView.swift
           - UI/TrackContextMenu.swift
           - UI/TrackGridCell.swift
+          - UI/VerticalBar.swift
           - Network/WiFiAddressMonitor.swift
           - Network/WiFiTransferServer.swift
       - path: Features
@@ -204,6 +205,7 @@ targets:
           - Artwork/ArtworkEditorViewController.swift
           - Artwork/PlaylistCoverExercise.swift
           - Debut/LibraryDebutSheetController.swift
+          - DetailBarFeet.swift
           - Debut/LibraryDebutSummaryCard.swift
           - Debut/LibraryDebutView.swift
           - Enrichment/EnrichmentReportViewController.swift
@@ -248,6 +250,7 @@ targets:
           - Library/LibraryMosaicView.swift
           - Library/LibraryStatusBanner.swift
           - Library/LibraryViewController+Banners.swift
+          - Library/LibraryViewController+BarFoot.swift
           - Library/LibraryViewController+Binding.swift
           - Library/LibraryViewController+ContextMenus.swift
           - Library/LibraryViewController+DataSource.swift
