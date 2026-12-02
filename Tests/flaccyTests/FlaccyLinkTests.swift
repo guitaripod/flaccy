@@ -57,6 +57,58 @@ nonisolated final class FlaccyLinkTests: XCTestCase {
         XCTAssertEqual(SonglinkService.platformLinks(from: entity.links).map(\.key), ["spotify"])
     }
 
+    /// A share names a song, but a cover is filed under the release it came on:
+    /// asking with the song's own title finds nothing and draws the placeholder
+    /// over a library full of art.
+    func testASharedSongAsksTheLibraryForItsAlbumsCover() throws {
+        let track = Track(
+            fileURL: URL(fileURLWithPath: "/tmp/Cirrus.flac"),
+            title: "Cirrus",
+            artist: "Meridian Wolde",
+            albumTitle: "Parallax Hours",
+            albumArtist: "Meridian Wolde",
+            trackNumber: 1,
+            duration: 224,
+            artwork: nil,
+            dbID: 1
+        )
+        let content = try share(track: track, album: nil, title: "Cirrus", artist: "Meridian Wolde")
+        XCTAssertEqual(content.artworkLookup.title, "Parallax Hours")
+        XCTAssertEqual(content.artworkLookup.artist, "Meridian Wolde")
+    }
+
+    /// An album's own card files its cover under the grouped title and the
+    /// release credit, so that is what an album share asks for.
+    func testASharedAlbumAsksForItsCredit() throws {
+        let album = Album(title: "Score", artist: "Various Artists", artwork: nil, tracks: [], year: "1998", genre: nil)
+        let content = try share(track: nil, album: album, title: "Score", artist: "Various Artists")
+        XCTAssertEqual(content.artworkLookup.title, "Score")
+        XCTAssertEqual(content.artworkLookup.artist, "Various Artists")
+    }
+
+    /// A page someone sent that the library does not hold has no cover of its
+    /// own, so the lookup falls back to what the page says and misses cleanly.
+    func testAPageWithNoLibraryRowFallsBackToItsOwnNames() throws {
+        let content = try share(track: nil, album: nil, title: "Get Lucky", artist: "Daft Punk")
+        XCTAssertEqual(content.artworkLookup.title, "Get Lucky")
+        XCTAssertEqual(content.artworkLookup.artist, "Daft Punk")
+    }
+
+    private func share(track: Track?, album: Album?, title: String, artist: String) throws -> FlaccyShareContent {
+        let link = try XCTUnwrap(FlaccyLink(url: URL(string: "https://flaccy.midgarcorp.cc/s/617154366")!))
+        return FlaccyShareContent(
+            link: link,
+            title: title,
+            artist: artist,
+            subtitle: nil,
+            artwork: nil,
+            artworkURL: nil,
+            platformLinks: [],
+            libraryTrack: track,
+            libraryAlbum: album
+        )
+    }
+
     private struct FlaccyLinkPayload: Decodable {
         let entity: FlaccyLinkEntity
     }

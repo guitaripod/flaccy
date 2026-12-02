@@ -10,6 +10,7 @@ struct MacFlaccyLinkSheet: View {
     let onClose: () -> Void
 
     @State private var copied = false
+    @State private var libraryCover: PlatformImage?
 
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -41,6 +42,7 @@ struct MacFlaccyLinkSheet: View {
         }
         .frame(width: 440, height: 660)
         .background(Color(nsColor: .windowBackgroundColor))
+        .task(id: content.link.displayText) { libraryCover = await content.libraryArtwork() }
     }
 
     private var backdrop: some View {
@@ -92,7 +94,7 @@ struct MacFlaccyLinkSheet: View {
     @ViewBuilder
     private func artwork(_ size: CGFloat) -> some View {
         Group {
-            if let local = content.artwork {
+            if let local = content.artwork ?? libraryCover {
                 Image(nsImage: local)
                     .resizable()
                     .scaledToFill()

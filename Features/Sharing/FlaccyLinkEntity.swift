@@ -70,6 +70,30 @@ nonisolated struct FlaccyShareContent: Sendable {
     let libraryTrack: Track?
     let libraryAlbum: Album?
 
+    /// The keys the person's own cover is filed under: `albumInfo` and the
+    /// artwork caches answer a release by its title and its performing artist, so
+    /// a share that names a song asks with that song's album — a song title is
+    /// not a key any cover is stored under.
+    var artworkLookup: (title: String, artist: String) {
+        if let track = libraryTrack { return (track.albumTitle, track.artist) }
+        if let album = libraryAlbum { return (album.title, album.artist) }
+        return (title, artist)
+    }
+
+    /// The cover the person's own library holds for the release this share
+    /// names, nil when it holds none (a page someone sent, say).
+    func libraryArtwork() async -> PlatformImage? {
+        let keys = artworkLookup
+        if let cached = AlbumArtworkCache.shared.artwork(forAlbum: keys.title, artist: keys.artist) {
+            return cached
+        }
+        return await withCheckedContinuation { continuation in
+            AlbumArtworkCache.shared.loadArtwork(forAlbum: keys.title, artist: keys.artist) { image in
+                continuation.resume(returning: image)
+            }
+        }
+    }
+
     /// A page someone sent: the app's own copy wins over the page's artwork, and
     /// a song or album already in the library gets a Play row.
     @MainActor

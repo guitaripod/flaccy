@@ -10,6 +10,7 @@ final class StreamingLinksViewController: UIViewController {
     private var appearanceRows: [UIView] = []
     private var hasAnimatedAppearance = false
     private var heroCover: AsyncImageView?
+    private var heroBackdrop: ShareBackdropView?
 
     init(content: FlaccyShareContent) {
         self.content = content
@@ -114,11 +115,9 @@ final class StreamingLinksViewController: UIViewController {
 
         let backdrop = ShareBackdropView()
         backdrop.translatesAutoresizingMaskIntoConstraints = false
-        backdrop.setImage(content.artwork)
-        if content.artwork == nil, let artworkURL = content.artworkURL {
-            backdrop.load(artworkURL)
-        }
         hero.addSubview(backdrop)
+        heroBackdrop = backdrop
+        loadBackdropArtwork()
 
         let blur = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterialDark))
         blur.translatesAutoresizingMaskIntoConstraints = false
@@ -143,9 +142,10 @@ final class StreamingLinksViewController: UIViewController {
         if let artwork = content.artwork {
             cover.image = artwork
         } else {
+            let keys = content.artworkLookup
             cover.setAlbum(
-                title: content.title,
-                artist: content.artist,
+                title: keys.title,
+                artist: keys.artist,
                 remoteURL: content.artworkURL?.absoluteString,
                 placeholder: UIImage(systemName: "music.note")
             )
@@ -235,6 +235,24 @@ final class StreamingLinksViewController: UIViewController {
 
         appearanceRows.append(labels)
         return hero
+    }
+
+    /// The hero's blurred bed is the same cover the frame draws, so it follows the
+    /// same precedence: what the share carried, then the library's own art for the
+    /// release, then the page's artwork.
+    private func loadBackdropArtwork() {
+        if let artwork = content.artwork {
+            heroBackdrop?.setImage(artwork)
+            return
+        }
+        Task { [weak self] in
+            guard let self else { return }
+            if let artwork = await content.libraryArtwork() {
+                heroBackdrop?.setImage(artwork)
+            } else if let artworkURL = content.artworkURL {
+                heroBackdrop?.load(artworkURL)
+            }
+        }
     }
 
     private func linkCard() -> UIView {
@@ -491,8 +509,14 @@ private final class LinkCard: UIControl {
         let buttons = UIStackView(arrangedSubviews: [copy, share])
         buttons.axis = .horizontal
         buttons.spacing = 8
+        buttons.setContentHuggingPriority(.required, for: .horizontal)
+        buttons.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [iconBadge, labels, buttons])
+        let slack = UIView()
+        slack.setContentHuggingPriority(.init(1), for: .horizontal)
+        slack.setContentCompressionResistancePriority(.init(1), for: .horizontal)
+
+        let row = UIStackView(arrangedSubviews: [iconBadge, labels, slack, buttons])
         row.translatesAutoresizingMaskIntoConstraints = false
         row.spacing = 12
         row.alignment = .center

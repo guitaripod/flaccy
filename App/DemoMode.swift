@@ -494,6 +494,29 @@ enum DemoMode {
         }
     }
 
+    /// The share sheet as a person reaches it from Now Playing: the song's own
+    /// row carries no decoded cover, so the sheet has to find the release in the
+    /// library itself.
+    @MainActor
+    static var libraryShare: FlaccyShareContent {
+        let result = fakeSonglink
+        let album = Library.shared.albums.first {
+            $0.title == ScreenshotSeeder.heroAlbum && $0.artist == ScreenshotSeeder.heroArtist
+        }
+        let track = album?.tracks.first { $0.title == ScreenshotSeeder.heroTrack } ?? album?.tracks.first
+        return FlaccyShareContent(
+            link: FlaccyLink(url: result.pageURL)!,
+            title: track?.title ?? ScreenshotSeeder.heroTrack,
+            artist: album?.artist ?? ScreenshotSeeder.heroArtist,
+            subtitle: album?.title,
+            artwork: nil,
+            artworkURL: nil,
+            platformLinks: result.platformLinks,
+            libraryTrack: track,
+            libraryAlbum: album
+        )
+    }
+
     static var fakeShare: FlaccyShareContent {
         let result = fakeSonglink
         return FlaccyShareContent(
@@ -709,6 +732,8 @@ enum DemoRouter {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { presentEqualizer(route, from: tabs) }
         case "streaming":
             presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(content: DemoMode.fakeShare)), from: tabs)
+        case "streaming-library":
+            presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(content: DemoMode.libraryShare)), from: tabs)
         case "computer-guide":
             presentSheet(UINavigationController(rootViewController: ComputerTransferGuideViewController()), from: tabs)
         case "import-help", "import-help-formats", "import-help-zip":
