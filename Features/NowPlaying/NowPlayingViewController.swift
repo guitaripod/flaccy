@@ -112,6 +112,20 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let compactTitleLabel = UILabel()
     let compactArtistLabel = UILabel()
     let stateContentContainer = UIView()
+    private var reportedArtworkSide: CGFloat = 0
+
+    /// Logs the room the cover actually took the first time a layout gives it
+    /// a size of its own, so a pose whose cover comes out as a thumbnail can be
+    /// told which constraint ran out (the debug log only, for captures).
+    func reportArtworkRoom() {
+        guard artworkContainer.bounds.width > 0, artworkContainer.bounds.width != reportedArtworkSide else { return }
+        reportedArtworkSide = artworkContainer.bounds.width
+        MidgarLog.debug(
+            "Now Playing cover \(Int(artworkContainer.bounds.width))pt in \(layoutMode), "
+                + "group \(artworkGroup.frame), center \(centerContainer.frame), controls \(bottomControls.frame)",
+            category: .ui
+        )
+    }
 
     var artistImageTask: Task<Void, Never>?
     var currentArtistKey: String?
@@ -246,6 +260,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateLayoutModeIfNeeded()
+        reportArtworkRoom()
         applyMediaClearance()
         placeBadgeStrip()
         backdropView.frame = view.bounds

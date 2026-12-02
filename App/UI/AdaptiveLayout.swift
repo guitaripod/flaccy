@@ -500,6 +500,9 @@ extension UIView {
     /// outer display, an iPhone without a hinge, an SDK older than 27.1).
     /// Read on every layout pass: regions arrive after the first one.
     var divisionRegionFrame: CGRect? {
+        #if DEBUG
+        if let forced = SyntheticFold.division(in: self) { return forced }
+        #endif
         #if canImport(UIKit, _version: 9127.0.85)
         if #available(iOS 27.1, *) {
             return reservedRegions(kind: .division, options: [.includeInactive]).first?.frame
@@ -533,6 +536,9 @@ extension UIView {
     /// the fold is absent or runs the other way. Only an active fold counts: a
     /// flat device keeps the layout it already has.
     var activeHorizontalFold: ClosedRange<CGFloat>? {
+        #if DEBUG
+        if let forced = SyntheticFold.activeHorizontalFold(in: self) { return forced }
+        #endif
         #if canImport(UIKit, _version: 9127.0.85)
         if #available(iOS 27.1, *) {
             let regions = reservedRegions(kind: .division, options: [])
@@ -544,3 +550,66 @@ extension UIView {
         return nil
     }
 }
+
+#if DEBUG
+/// The half-open poses the iPhone Duo simulator cannot bend to: on the 27.2
+/// runtime the hinge reports no angle and no division region arrives, so the
+/// book and laptop layouts could only be seen as the flat inner display. With
+/// `FLACCY_FOLD=book` the app reads a vertical fold down the middle of the
+/// window and with `laptop` a horizontal one across it, in the system's own
+/// 40 pt band. The band is reported the way a reserved region is, clipped to
+/// the view that asks, so a pane that ends at the fold sees nothing of it.
+enum SyntheticFold {
+
+    enum Pose: Equatable {
+        case book
+        case laptop
+
+        init?(name: String?) {
+            switch name?.lowercased() {
+            case "book": self = .book
+            case "laptop": self = .laptop
+            default: return nil
+            }
+        }
+    }
+
+    static let bandWidth: CGFloat = 40
+
+    static var pose: Pose? {
+        Pose(name: ProcessInfo.processInfo.environment["FLACCY_FOLD"])
+    }
+
+    /// The band this view would be given in the forced pose, in its own space
+    /// and clipped to its bounds, or nil when it holds none of the fold.
+    static func division(in view: UIView) -> CGRect? {
+        guard let pose, let window = view.window else { return nil }
+        let band = band(in: window.bounds, pose: pose)
+        let region = view.convert(band, from: window)
+        let clipped = region.intersection(view.bounds)
+        guard !clipped.isNull, clipped.width > 0, clipped.height > 0 else { return nil }
+        return clipped
+    }
+
+    /// The vertical extent of a forced fold that runs across this view. Only
+    /// the laptop pose has one, and it is active by definition: the pose is
+    /// the fold.
+    static func activeHorizontalFold(in view: UIView) -> ClosedRange<CGFloat>? {
+        guard let region = division(in: view), region.width > region.height else { return nil }
+        return region.minY...region.maxY
+    }
+
+    private static func band(in bounds: CGRect, pose: Pose) -> CGRect {
+        switch pose {
+        case .book:
+            return CGRect(
+                x: (bounds.midX - bandWidth / 2).rounded(), y: bounds.minY, width: bandWidth, height: bounds.height
+            )
+        case .laptop:
+            return CGRect(
+                x: bounds.minX, y: (bounds.midY - bandWidth / 2).rounded(), width: bounds.width, height: bandWidth
+            )
+        }
+    }
+}
+#endif
