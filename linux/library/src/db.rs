@@ -1033,7 +1033,11 @@ impl Db {
                 (None, Some(folder)) => folder.to_string(),
                 (None, None) => format!("\x01{}", crate::hygiene::artist_key(&artist)),
             };
-            let key = format!("{}\x00{}", crate::keys::normalize(&album), scope);
+            let key = format!(
+                "{}\x00{}",
+                crate::keys::normalize(&crate::keys::release_title(&album)),
+                scope
+            );
             clusters
                 .entry(key)
                 .or_default()
@@ -1111,11 +1115,20 @@ impl Db {
 
     /// The cover to show for a release: the one the person chose, which
     /// outranks every embedded and downloaded cover, else the hoisted or
-    /// enriched one.
+    /// enriched one. A title that carries a disc marker falls back to every
+    /// title of the same release, so a release folded into one album from its
+    /// discs still finds the cover stored under each disc's title.
     pub fn fetch_album_artwork(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
         if let Some(playlist_id) = flaccy_shared::playlist_cover::playlist_id(title, artist) {
             return self.playlist_cover(playlist_id);
         }
+        if let Some(exact) = self.cover_row(title, artist) {
+            return Some(exact);
+        }
+        self.release_cover_row(title, artist)
+    }
+
+    fn cover_row(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
         self.conn
             .query_row(
                 "SELECT COALESCE(customCoverData, coverArtData) FROM albumInfo
@@ -1127,6 +1140,60 @@ impl Db {
             .ok()
             .flatten()
             .flatten()
+    }
+
+    /// The best cover among the titles that name the same release as `title`:
+    /// a chosen cover wins outright, otherwise the largest stored one, matching
+    /// the Apple clients' fallback.
+    fn release_cover_row(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
+        let target = crate::hygiene::consolidation_key(
+            &crate::keys::release_title(title),
+            artist,
+        );
+        let candidates: Vec<String> = self
+            .conn
+            .prepare(
+                "SELECT DISTINCT albumTitle FROM tracks WHERE artist = ?1
+                 UNION
+                 SELECT DISTINCT title FROM albumInfo WHERE artist = ?1",
+            )
+            .ok()?
+            .query_map(params![artist], |row| row.get::<_, String>(0))
+            .ok()?
+            .flatten()
+            .filter(|candidate| {
+                crate::hygiene::consolidation_key(
+                    &crate::keys::release_title(candidate),
+                    artist,
+                ) == target
+            })
+            .collect();
+        let mut best: Option<Vec<u8>> = None;
+        for candidate in candidates {
+            let Ok(row) = self.conn.query_row(
+                "SELECT customCoverData, coverArtData FROM albumInfo
+                 WHERE title = ?1 AND artist = ?2",
+                params![candidate, artist],
+                |row| {
+                    Ok((
+                        row.get::<_, Option<Vec<u8>>>(0)?,
+                        row.get::<_, Option<Vec<u8>>>(1)?,
+                    ))
+                },
+            ) else {
+                continue;
+            };
+            if let Some(custom) = row.0 {
+                return Some(custom);
+            }
+            let Some(cover) = row.1 else {
+                continue;
+            };
+            if best.as_ref().is_none_or(|current| cover.len() > current.len()) {
+                best = Some(cover);
+            }
+        }
+        best
     }
 
     /// Stores a person-chosen cover under every key a surface can ask for the
@@ -3620,6 +3687,53 @@ mod cleanup_tests {
     }
 
     #[test]
+    fn discs_tagged_with_different_spellings_of_the_credit_agree() {
+        let temp = TempDb::open();
+        for disc in 1..=4 {
+            for index in 0..5 {
+                insert_credited(
+                    &temp.db,
+                    &format!("Score/Disc {disc}/{index:02}.flac"),
+                    &format!("Composer {index}"),
+                    &format!("Score (Disc {disc})"),
+                    Some(if disc == 1 { "Various" } else { "Various Artists" }),
+                );
+            }
+        }
+
+        temp.db.resolve_album_credits();
+        let resolved = credits(&temp.db);
+        assert_eq!(resolved.len(), 20);
+        for credit in resolved.values() {
+            assert_eq!(credit.as_deref(), Some(album_credit::VARIOUS_ARTISTS));
+        }
+        assert_eq!(temp.db.resolve_album_credits(), 0);
+    }
+
+    #[test]
+    fn the_discs_of_one_release_load_as_one_album() {
+        let temp = TempDb::open();
+        for disc in 1..=4 {
+            for index in 0..3 {
+                insert_credited(
+                    &temp.db,
+                    &format!("Score/Disc {disc}/{index:02}.flac"),
+                    &format!("Composer {index}"),
+                    &format!("Score (Disc {disc})"),
+                    Some(if disc == 1 { "Various" } else { "Various Artists" }),
+                );
+            }
+        }
+
+        temp.db.resolve_album_credits();
+        let loaded = library::load(&temp.db, false);
+        assert_eq!(loaded.albums.len(), 1);
+        assert_eq!(loaded.albums[0].title, "Score");
+        assert_eq!(loaded.albums[0].artist, album_credit::VARIOUS_ARTISTS);
+        assert_eq!(loaded.albums[0].tracks.len(), 12);
+    }
+
+    #[test]
     fn loose_files_at_the_root_are_scoped_by_artist_not_by_folder() {
         let temp = TempDb::open();
         insert_credited(&temp.db, "a.flac", "Artist A", "Greatest Hits", None);
@@ -4869,6 +4983,24 @@ mod cleanup_tests {
         );
         assert!(temp.db.fetch_album_artwork("Record", "Guest").is_none());
         assert!(!temp.db.has_custom_cover(&both));
+    }
+
+    #[test]
+    fn a_release_folded_from_its_discs_finds_the_cover_stored_under_a_disc_title() {
+        let temp = TempDb::open();
+        temp.db
+            .save_album_cover_if_missing("Score (Disc 2)", album_credit::VARIOUS_ARTISTS, &[5, 5])
+            .expect("disc cover");
+
+        assert_eq!(
+            temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS),
+            Some(vec![5, 5]),
+            "the folded title asks for the release, not one disc's spelling"
+        );
+        assert!(
+            temp.db.fetch_album_artwork("Other", album_credit::VARIOUS_ARTISTS).is_none(),
+            "another release does not borrow it"
+        );
     }
 
     #[test]

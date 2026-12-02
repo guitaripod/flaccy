@@ -26,6 +26,129 @@ public enum LibraryHygiene {
         .subtracting(["single", "ep", "with", "feat", "ft.", "version"])
         .union(["remastered", "remasters", "remix", "remixed", "remixes", "reissued"])
 
+    /// The album title with its disc marker removed, so every disc of one
+    /// release shares a title: "Score (Disc 2)", "Score - CD 2", "Score Disc 2"
+    /// and "Score [Side A]" all read "Score", and so does "Score (Disc 2)
+    /// [SHM-CD, UICR-1094]" — everything after the marker is release decoration.
+    /// A title carrying no marker comes back unchanged, which is what keeps
+    /// "Greatest Hits Vol. 1" and "Vol. 2" apart — a volume is a release of its
+    /// own, a disc is part of one.
+    ///
+    /// Mirrored in Rust as `keys::release_title`; both halves are pinned by the
+    /// same cases.
+    public static func releaseTitle(_ raw: String) -> String {
+        if let known = releaseTitles.withLock({ $0[raw] }) { return known }
+        let stripped = strippingDiscMarker(from: raw)
+        releaseTitles.withLock { known in
+            if known.count >= primaryArtistMemoLimit { known.removeAll(keepingCapacity: true) }
+            known[raw] = stripped
+        }
+        return stripped
+    }
+
+    private static let releaseTitles = Mutex<[String: String]>([:])
+
+    private static func strippingDiscMarker(from raw: String) -> String {
+        let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return raw }
+        var cuts = bracketedDiscCuts(in: title)
+        if let separated = separatedDiscStart(in: title) { cuts.append(separated) }
+        if let trailing = trailingWordDiscStart(in: title) { cuts.append(trailing) }
+        for cut in cuts.sorted() {
+            let stripped = trimmingReleaseTail(String(title[..<cut]))
+            if !stripped.isEmpty { return stripped }
+        }
+        return raw
+    }
+
+    private static func bracketedDiscCuts(in title: String) -> [String.Index] {
+        let brackets: [(open: Character, close: Character)] = [("(", ")"), ("[", "]"), ("{", "}")]
+        var cuts: [String.Index] = []
+        var index = title.startIndex
+        while index < title.endIndex {
+            guard let bracket = brackets.first(where: { $0.open == title[index] }) else {
+                index = title.index(after: index)
+                continue
+            }
+            let innerStart = title.index(after: index)
+            guard let close = title[innerStart...].firstIndex(of: bracket.close) else { break }
+            if isDiscMarker(String(title[innerStart..<close])) { cuts.append(index) }
+            index = title.index(after: close)
+        }
+        return cuts
+    }
+
+    private static func separatedDiscStart(in title: String) -> String.Index? {
+        var start: String.Index?
+        for separator in [" - ", " – ", " — ", ": "] {
+            guard let range = title.range(of: separator, options: .backwards) else { continue }
+            guard isDiscMarker(String(title[range.upperBound...])) else { continue }
+            start = start.map { max($0, range.lowerBound) } ?? range.lowerBound
+        }
+        return start
+    }
+
+    private static func trailingWordDiscStart(in title: String) -> String.Index? {
+        var searchEnd = title.endIndex
+        for _ in 0..<2 {
+            guard let space = title[..<searchEnd].lastIndex(where: { $0.isWhitespace }) else { return nil }
+            if isDiscMarker(String(title[title.index(after: space)...])) { return space }
+            searchEnd = space
+        }
+        return nil
+    }
+
+    private static func trimmingReleaseTail(_ value: String) -> String {
+        var end = value.endIndex
+        trimming: while end > value.startIndex {
+            let character = value[value.index(before: end)]
+            switch character {
+            case " ", "\t", "-", "–", "—", ":", ",": end = value.index(before: end)
+            default: break trimming
+            }
+        }
+        return String(value[..<end]).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func isDiscMarker(_ segment: String) -> Bool {
+        let words = segment.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        guard !words.isEmpty else { return false }
+        if words.count == 1 { return isJoinedDiscWord(words[0]) }
+        if words[0] == "side" { return words.count == 2 && isSideLetter(words[1]) }
+        guard isDiscWord(words[0]) else { return false }
+        if words.count == 2 { return isDiscNumber(words[1]) }
+        return words.count == 4 && isDiscNumber(words[1]) && words[2] == "of" && isDiscNumber(words[3])
+    }
+
+    private static func isDiscWord(_ word: String) -> Bool {
+        word == "disc" || word == "disk" || word == "cd"
+    }
+
+    private static func isSideLetter(_ word: String) -> Bool {
+        word.utf8.count == 1 && word.utf8.allSatisfy { (0x61...0x7A).contains($0) }
+    }
+
+    private static func isDiscNumber(_ word: String) -> Bool {
+        if let value = Int(word), (1...99).contains(value), word.allSatisfy(\.isNumber) { return true }
+        return spelledDiscNumbers.contains(word)
+    }
+
+    private static let spelledDiscNumbers: Set<String> = [
+        "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    ]
+
+    private static func isJoinedDiscWord(_ word: String) -> Bool {
+        for prefix in ["disc", "disk", "cd"] where word.hasPrefix(prefix) {
+            let number = String(word.dropFirst(prefix.count))
+            if !number.isEmpty, number.allSatisfy(\.isNumber), let value = Int(number), (1...99).contains(value) {
+                return true
+            }
+        }
+        return false
+    }
+
     /// The lead artist of a possibly-collaborative credit: the portion before
     /// the first multi-artist separator, with any trailing "feat."/"featuring"
     /// clause stripped. Only splits on separators that unambiguously join

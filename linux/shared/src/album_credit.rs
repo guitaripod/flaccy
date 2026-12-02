@@ -58,14 +58,15 @@ pub fn credit(members: &[Member]) -> String {
         return VARIOUS_ARTISTS.to_string();
     }
 
-    let tags: Vec<&str> = members
+    let tags: Vec<String> = members
         .iter()
         .filter_map(|member| member.album_artist_tag.as_deref())
         .map(str::trim)
         .filter(|tag| !tag.is_empty())
+        .map(settled)
         .collect();
     if !tags.is_empty() {
-        return majority(tags.into_iter());
+        return majority(tags.iter().map(String::as_str));
     }
 
     let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
@@ -101,6 +102,26 @@ pub fn release_scope(relative_path: &str) -> Option<&str> {
     let cut = relative_path.rfind('/')?;
     let parent = &relative_path[..cut];
     (!parent.is_empty()).then_some(parent)
+}
+
+/// The one spelling of the compilation credit the whole library files under,
+/// whatever the tags wrote: "Various", "V.A." and "Various Artist" all settle as
+/// [`VARIOUS_ARTISTS`], so a release whose discs disagree only in that spelling
+/// does not split into one album per spelling. Mirrors `AlbumCredit.settled`.
+pub fn settled(tag: &str) -> String {
+    let folded: String = tag
+        .chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect();
+    if matches!(
+        folded.as_str(),
+        "various" | "variousartist" | "variousartists" | "va"
+    ) {
+        VARIOUS_ARTISTS.to_string()
+    } else {
+        tag.to_string()
+    }
 }
 
 fn majority<'a, I>(values: I) -> String
@@ -196,6 +217,18 @@ mod tests {
     #[test]
     fn no_members_is_various_artists() {
         assert_eq!(credit(&[]), VARIOUS_ARTISTS);
+    }
+
+    #[test]
+    fn every_spelling_of_the_compilation_credit_settles_to_one() {
+        for spelling in ["Various", "various", "V.A.", "VA", "V A", "Various Artist", "Various Artists"] {
+            let members = [
+                Member::new(Some(spelling), "Composer A", "composera"),
+                untagged("Composer B", "composerb"),
+            ];
+            assert_eq!(credit(&members), VARIOUS_ARTISTS, "{spelling:?}");
+        }
+        assert_eq!(settled("Sigur Rós"), "Sigur Rós");
     }
 
     #[test]

@@ -88,6 +88,163 @@ fn fold_diacritic(c: char) -> Option<&'static str> {
     Some(folded)
 }
 
+/// The album title with its disc marker removed, so every disc of one release
+/// shares a title: "Score (Disc 2)", "Score - CD 2", "Score Disc 2" and
+/// "Score [Side A]" all read "Score", and so does "Score (Disc 2) [SHM-CD,
+/// UICR-1094]" — everything after the marker is release decoration. A title
+/// carrying no marker comes back unchanged, which is what keeps "Greatest Hits
+/// Vol. 1" and "Vol. 2" apart — a volume is a release of its own, a disc is part
+/// of one. Mirrors `LibraryHygiene.releaseTitle`.
+pub fn release_title(raw: &str) -> String {
+    let title = raw.trim();
+    if title.is_empty() {
+        return raw.to_string();
+    }
+    let mut cuts = bracketed_disc_cuts(title);
+    if let Some(separated) = separated_disc_start(title) {
+        cuts.push(separated);
+    }
+    if let Some(trailing) = trailing_word_disc_start(title) {
+        cuts.push(trailing);
+    }
+    cuts.sort_unstable();
+    for cut in cuts {
+        let stripped = trim_release_tail(&title[..cut]);
+        if !stripped.is_empty() {
+            return stripped;
+        }
+    }
+    raw.to_string()
+}
+
+fn bracketed_disc_cuts(title: &str) -> Vec<usize> {
+    let brackets = [('(', ')'), ('[', ']'), ('{', '}')];
+    let mut cuts = Vec::new();
+    let mut cursor = 0usize;
+    while cursor < title.len() {
+        let character = title[cursor..].chars().next().expect("cursor is in bounds");
+        let Some((open, close)) = brackets
+            .iter()
+            .copied()
+            .find(|(open, _)| *open == character)
+        else {
+            cursor += character.len_utf8();
+            continue;
+        };
+        let inner_start = cursor + open.len_utf8();
+        let Some(close_offset) = title[inner_start..].find(close) else {
+            break;
+        };
+        let close_index = inner_start + close_offset;
+        if is_disc_marker(&title[inner_start..close_index]) {
+            cuts.push(cursor);
+        }
+        cursor = close_index + close.len_utf8();
+    }
+    cuts
+}
+
+fn separated_disc_start(title: &str) -> Option<usize> {
+    let mut start: Option<usize> = None;
+    for separator in [" - ", " – ", " — ", ": "] {
+        let Some(index) = title.rfind(separator) else {
+            continue;
+        };
+        if is_disc_marker(&title[index + separator.len()..]) {
+            start = Some(start.map_or(index, |current| current.max(index)));
+        }
+    }
+    start
+}
+
+fn trailing_word_disc_start(title: &str) -> Option<usize> {
+    let mut search_end = title.len();
+    for _ in 0..2 {
+        let index = title[..search_end].rfind(char::is_whitespace)?;
+        if is_disc_marker(&title[index..]) {
+            return Some(index);
+        }
+        search_end = index;
+    }
+    None
+}
+
+fn trim_release_tail(value: &str) -> String {
+    value
+        .trim_end_matches(|c: char| c.is_whitespace() || matches!(c, '-' | '–' | '—' | ':' | ','))
+        .trim()
+        .to_string()
+}
+
+fn is_disc_marker(segment: &str) -> bool {
+    let words: Vec<String> = segment
+        .to_lowercase()
+        .split(|c: char| !c.is_alphanumeric())
+        .filter(|word| !word.is_empty())
+        .map(str::to_string)
+        .collect();
+    let Some(first) = words.first() else {
+        return false;
+    };
+    if words.len() == 1 {
+        return is_joined_disc_word(first);
+    }
+    if first == "side" {
+        return words.len() == 2 && is_side_letter(&words[1]);
+    }
+    if !is_disc_word(first) {
+        return false;
+    }
+    if words.len() == 2 {
+        return is_disc_number(&words[1]);
+    }
+    words.len() == 4 && is_disc_number(&words[1]) && words[2] == "of" && is_disc_number(&words[3])
+}
+
+fn is_disc_word(word: &str) -> bool {
+    matches!(word, "disc" | "disk" | "cd")
+}
+
+fn is_side_letter(word: &str) -> bool {
+    word.len() == 1 && word.as_bytes()[0].is_ascii_lowercase()
+}
+
+fn is_disc_number(word: &str) -> bool {
+    if !word.is_empty() && word.bytes().all(|byte| byte.is_ascii_digit()) {
+        return matches!(word.parse::<u32>(), Ok(value) if (1..=99).contains(&value));
+    }
+    matches!(
+        word,
+        "one"
+            | "two"
+            | "three"
+            | "four"
+            | "five"
+            | "six"
+            | "seven"
+            | "eight"
+            | "nine"
+            | "ten"
+            | "eleven"
+            | "twelve"
+    )
+}
+
+fn is_joined_disc_word(word: &str) -> bool {
+    for prefix in ["disc", "disk", "cd"] {
+        let Some(number) = word.strip_prefix(prefix) else {
+            continue;
+        };
+        if !number.is_empty()
+            && number.bytes().all(|byte| byte.is_ascii_digit())
+            && matches!(number.parse::<u32>(), Ok(value) if (1..=99).contains(&value))
+        {
+            return true;
+        }
+    }
+    false
+}
+
 /// Whether a bracketed or suffix segment carries one of the edition keywords.
 pub fn contains_edition_keyword(segment: &str, keywords: &[&str]) -> bool {
     let lowered = segment.to_lowercase();
@@ -258,6 +415,60 @@ pub(crate) mod legacy_keys {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_disc_spelling_folds_to_the_release_title() {
+        for variant in [
+            "Final Fantasy XIII-2 OST (Disc 1)",
+            "Final Fantasy XIII-2 OST (Disc 2)",
+            "Final Fantasy XIII-2 OST [Disc 3]",
+            "Final Fantasy XIII-2 OST {Disc 4}",
+            "Final Fantasy XIII-2 OST - Disc 1",
+            "Final Fantasy XIII-2 OST – CD 2",
+            "Final Fantasy XIII-2 OST — Disc 3",
+            "Final Fantasy XIII-2 OST: Disc 4",
+            "Final Fantasy XIII-2 OST Disc 1",
+            "Final Fantasy XIII-2 OST CD2",
+            "Final Fantasy XIII-2 OST CD 3",
+            "Final Fantasy XIII-2 OST Disk 4",
+            "Final Fantasy XIII-2 OST (Disc 1 of 4)",
+            "Final Fantasy XIII-2 OST (Disc One)",
+            "Final Fantasy XIII-2 OST [Side A]",
+            "Final Fantasy XIII-2 OST Side B",
+            "Lulu (Disc 1) [SHM-CD, UICR-1093]",
+            "Lulu (Disc 2) [SHM-CD, UICR-1094]",
+        ] {
+            let expected = if variant.starts_with("Lulu") {
+                "Lulu"
+            } else {
+                "Final Fantasy XIII-2 OST"
+            };
+            assert_eq!(release_title(variant), expected, "{variant:?}");
+        }
+    }
+
+    #[test]
+    fn titles_without_a_disc_marker_come_back_untouched() {
+        for title in [
+            "Greatest Hits Vol. 1",
+            "Greatest Hits Vol. 2",
+            "Disc",
+            "The CD",
+            "Disc 0",
+            "1979",
+            "Score (Original Soundtrack)",
+            "Score (Remastered 2011)",
+            "",
+        ] {
+            assert_eq!(release_title(title), title, "{title:?}");
+        }
+    }
+
+    #[test]
+    fn a_release_title_keeps_its_own_case_and_words() {
+        assert_eq!(release_title("  Abbey Road (Disc 1) "), "Abbey Road");
+        assert_eq!(release_title("Café del Mar [CD 2]"), "Café del Mar");
+    }
 
     #[test]
     fn sort_key_files_umlauts_with_their_base_letter() {

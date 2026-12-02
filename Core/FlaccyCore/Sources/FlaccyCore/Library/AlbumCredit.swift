@@ -51,16 +51,17 @@ public enum AlbumCredit {
     /// The credit for one release's worth of tracks.
     ///
     /// A tag wins outright wherever one exists: a half-tagged album is best
-    /// served by the answer somebody actually wrote down. Otherwise a single
-    /// dominant performer takes the release and anything less concentrated is
-    /// `variousArtists`.
+    /// served by the answer somebody actually wrote down, settled to the one
+    /// spelling `variousArtists` when it names the compilation credit. Otherwise
+    /// a single dominant performer takes the release and anything less
+    /// concentrated is `variousArtists`.
     public static func credit(for members: [Member]) -> String {
         guard !members.isEmpty else { return variousArtists }
 
         let tags = members.compactMap { member -> String? in
             guard let tag = member.albumArtistTag?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !tag.isEmpty else { return nil }
-            return tag
+            return settled(tag)
         }
         if !tags.isEmpty { return majority(of: tags) }
 
@@ -131,6 +132,18 @@ public enum AlbumCredit {
         }
         return credits
     }
+
+    /// The one spelling of the compilation credit the whole library files under,
+    /// whatever the tags wrote: "Various", "V.A." and "Various Artist" all settle
+    /// as `variousArtists`, so a release whose discs disagree only in that
+    /// spelling does not split into one album per spelling.
+    public static func settled(_ tag: String) -> String {
+        compilationSpellings.contains(LibraryHygiene.normalize(tag)) ? variousArtists : tag
+    }
+
+    private static let compilationSpellings: Set<String> = [
+        "various", "variousartist", "variousartists", "va",
+    ]
 
     private static func majority(of values: [String]) -> String {
         var counts: [String: Int] = [:]

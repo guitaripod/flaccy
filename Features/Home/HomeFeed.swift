@@ -317,7 +317,8 @@ nonisolated enum HomeFeedBuilder {
 
         func album(title: String, artist: String) -> Album? {
             if let exact = byKey[HomeKeys.album(title: title, credit: artist)] { return exact }
-            let candidates = byTitle[HomeKeys.fold(title)] ?? []
+            let foldedTitle = HomeKeys.fold(LibraryHygiene.releaseTitle(title))
+            let candidates = byTitle[foldedTitle] ?? []
             if candidates.count == 1 { return candidates[0] }
             let folded = HomeKeys.fold(artist)
             return candidates.first { album in album.tracks.contains { HomeKeys.fold($0.artist) == folded } }

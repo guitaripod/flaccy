@@ -103,7 +103,7 @@ public enum LibraryScanner {
         let rows = items.map { item in
             AlbumCredit.Row(
                 id: item.relativePath,
-                albumTitleKey: item.albumTitle.lowercased(),
+                albumTitleKey: LibraryHygiene.releaseTitle(item.albumTitle).lowercased(),
                 relativePath: item.relativePath,
                 member: AlbumCredit.Member(
                     albumArtistTag: item.albumArtist,
@@ -132,11 +132,15 @@ public enum LibraryScanner {
     ///
     /// Grouping runs on the release credit, not the performing artist, so a
     /// compilation arrives on the watch as one album rather than one album per
-    /// performer. Items whose credit has not been settled — anything sent
-    /// before the phone resolved them — fall back to their own artist, which is
-    /// the grouping that predates compilations.
+    /// performer, and on the title with its trailing disc marker dropped, so a
+    /// multi-disc release is one album rather than one per disc. Items whose
+    /// credit has not been settled — anything sent before the phone resolved
+    /// them — fall back to their own artist, which is the grouping that predates
+    /// compilations.
     public static func albums(from items: [MediaItem]) -> [MediaAlbum] {
-        let grouped = Dictionary(grouping: items) { "\($0.albumTitle)|\($0.credit)" }
+        let grouped = Dictionary(grouping: items) {
+            "\(LibraryHygiene.releaseTitle($0.albumTitle))|\($0.credit)"
+        }
         let albums: [MediaAlbum] = grouped.values.compactMap { group in
             guard let first = group.first else { return nil }
             let sorted = TrackOrdering.ordered(
@@ -145,7 +149,11 @@ public enum LibraryScanner {
                 path: { $0.relativePath },
                 title: { $0.title }
             )
-            return MediaAlbum(title: first.albumTitle, artist: first.credit, items: sorted)
+            return MediaAlbum(
+                title: LibraryHygiene.releaseTitle(first.albumTitle),
+                artist: first.credit,
+                items: sorted
+            )
         }
         return albums.sorted(by: Self.albumOrder)
     }

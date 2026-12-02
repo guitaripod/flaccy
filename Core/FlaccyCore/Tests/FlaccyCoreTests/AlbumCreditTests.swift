@@ -86,6 +86,17 @@ final class AlbumCreditTests: XCTestCase {
         XCTAssertEqual(AlbumCredit.dominantShare, 0.5)
         XCTAssertEqual(AlbumCredit.variousArtists, "Various Artists")
     }
+
+    func testEverySpellingOfTheCompilationCreditSettlesToOne() {
+        for spelling in ["Various", "various", "V.A.", "VA", "V A", "Various Artist", "Various Artists"] {
+            let members = [
+                AlbumCredit.Member(albumArtistTag: spelling, artistDisplay: "Composer A", artistKey: "composera"),
+                untagged("Composer B", "composerb"),
+            ]
+            XCTAssertEqual(AlbumCredit.credit(for: members), AlbumCredit.variousArtists, spelling)
+        }
+        XCTAssertEqual(AlbumCredit.settled("Sigur Rós"), "Sigur Rós")
+    }
 }
 
 /// The clustering half of the resolver: which tracks are even considered one
@@ -163,5 +174,27 @@ final class AlbumCreditResolveTests: XCTestCase {
         XCTAssertEqual(albums.count, 1)
         XCTAssertEqual(albums.first?.artist, AlbumCredit.variousArtists)
         XCTAssertEqual(albums.first?.items.count, 4)
+    }
+
+    func testTheWatchGroupsTheDiscsOfOneReleaseAsOneAlbum() {
+        let items = (1...4).flatMap { disc in
+            (1...3).map { number in
+                MediaItem(
+                    relativePath: "Score/Disc \(disc)/\(number).flac",
+                    title: "Track \(disc)-\(number)",
+                    artist: "Composer A",
+                    albumTitle: "Score (Disc \(disc))",
+                    albumArtist: disc == 1 ? "Various" : "Various Artists",
+                    trackNumber: number,
+                    duration: 100
+                )
+            }
+        }
+
+        let albums = LibraryScanner.albums(from: LibraryScanner.resolvingCredits(items))
+        XCTAssertEqual(albums.count, 1)
+        XCTAssertEqual(albums.first?.title, "Score")
+        XCTAssertEqual(albums.first?.artist, AlbumCredit.variousArtists)
+        XCTAssertEqual(albums.first?.items.count, 12)
     }
 }

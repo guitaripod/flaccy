@@ -314,6 +314,7 @@ impl ArtistTrackIndex {
 struct KeyMemo {
     artist_keys: HashMap<String, String>,
     normalized: HashMap<String, String>,
+    release_titles: HashMap<String, String>,
 }
 
 impl KeyMemo {
@@ -331,6 +332,14 @@ impl KeyMemo {
                 .insert(text.to_string(), crate::keys::normalize(text));
         }
         &self.normalized[text]
+    }
+
+    fn release_title(&mut self, album: &str) -> &str {
+        if !self.release_titles.contains_key(album) {
+            self.release_titles
+                .insert(album.to_string(), crate::keys::release_title(album));
+        }
+        &self.release_titles[album]
     }
 }
 
@@ -612,7 +621,8 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let mut memo = KeyMemo::default();
     let mut grouped: HashMap<String, Vec<Track>> = HashMap::new();
     for track in &tracks {
-        let mut key = String::from(memo.normalize(&track.album));
+        let release_title = memo.release_title(&track.album).to_string();
+        let mut key = String::from(memo.normalize(&release_title));
         key.push('\u{0}');
         key.push_str(memo.artist_key(track.credit()));
         grouped.entry(key).or_default().push(track.clone());
@@ -621,7 +631,9 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let mut albums: Vec<Album> = grouped
         .into_values()
         .filter_map(|mut group| {
-            let title = majority_value(group.iter().map(|t| t.album.as_str()));
+            let title = crate::keys::release_title(&majority_value(
+                group.iter().map(|t| t.album.as_str()),
+            ));
             let artist = majority_value(
                 group
                     .iter()
@@ -687,6 +699,7 @@ fn album_meta_for(
     let mut year = None;
     let mut genre = None;
     let rows = std::iter::once((title.to_string(), artist.to_string()))
+        .chain(group.iter().map(|t| (t.album.clone(), t.credit().to_string())))
         .chain(group.iter().map(|t| (t.album.clone(), t.artist.clone())));
     for key in rows {
         let Some((row_year, row_genre)) = meta.get(&key) else {

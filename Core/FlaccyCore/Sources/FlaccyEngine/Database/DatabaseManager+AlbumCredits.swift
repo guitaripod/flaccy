@@ -58,7 +58,7 @@ extension DatabaseManager {
             if let tag { stored[fileURL] = tag }
             resolverRows.append(AlbumCredit.Row(
                 id: fileURL,
-                albumTitleKey: LibraryHygiene.normalize(albumTitle),
+                albumTitleKey: LibraryHygiene.normalize(LibraryHygiene.releaseTitle(albumTitle)),
                 relativePath: fileURL,
                 member: AlbumCredit.Member(
                     albumArtistTag: tag,

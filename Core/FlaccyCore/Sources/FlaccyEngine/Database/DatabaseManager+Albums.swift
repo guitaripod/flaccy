@@ -5,14 +5,6 @@ import GRDB
 
 extension DatabaseManager {
 
-    /// Normalizes album+lead-artist into a grouping key so tracks whose titles
-    /// differ only by case/punctuation, or whose ARTIST tags carry per-track
-    /// featuring credits ("50 Cent Feat. Eminem"), still collapse into one album.
-    /// Groups on the release *credit*, not the performing artist, so a
-    /// compilation is one album rather than one per performer. `credit` is the
-    /// settled `albumArtist`; a row `resolveAlbumCredits()` has not reached yet
-    /// falls back to its own artist, which is the grouping that predates
-    /// compilations.
     /// An album's metadata row, resolved field by field rather than row by row.
     ///
     /// A compilation is credited to someone no metadata provider has ever heard
@@ -21,14 +13,17 @@ extension DatabaseManager {
     /// gets a row of its own — it is where the adopted cover lives — and taking
     /// that row whole would hand the album a nil year while the real one sits
     /// one row over, which is exactly how a soundtrack lost its 2007 the moment
-    /// it gained its cover.
+    /// it gained its cover. A release folded from its discs keeps its rows under
+    /// the disc titles, so each track's title is asked about under its own
+    /// settled credit before its performing artist.
     private static func albumInfo(
         title: String,
         credit: String,
         tracks: [LightTrackRecord],
         rows: [String: AlbumInfoRecord]
     ) -> AlbumInfoRecord? {
-        let keys = ["\(title)\0\(credit)"] + tracks.map { "\($0.albumTitle)\0\($0.artist)" }
+        let keys = ["\(title)\0\(credit)"]
+            + tracks.flatMap { ["\($0.albumTitle)\0\($0.credit)", "\($0.albumTitle)\0\($0.artist)"] }
         var resolved: AlbumInfoRecord?
         for key in keys {
             guard let row = rows[key] else { continue }
@@ -46,6 +41,16 @@ extension DatabaseManager {
         return resolved
     }
 
+    /// Normalizes album+lead-artist into a grouping key so tracks whose titles
+    /// differ only by case/punctuation, or whose ARTIST tags carry per-track
+    /// featuring credits ("50 Cent Feat. Eminem"), still collapse into one album.
+    /// A trailing disc marker is dropped first, so the four discs of one release
+    /// are one album rather than four cards.
+    /// Groups on the release *credit*, not the performing artist, so a
+    /// compilation is one album rather than one per performer. `credit` is the
+    /// settled `albumArtist`; a row `resolveAlbumCredits()` has not reached yet
+    /// falls back to its own artist, which is the grouping that predates
+    /// compilations.
     static func albumGroupingKey(albumTitle: String, credit: String) -> String {
         func norm(_ s: String) -> String {
             s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
@@ -53,7 +58,7 @@ extension DatabaseManager {
                 .filter { !$0.isEmpty }
                 .joined(separator: " ")
         }
-        return "\(norm(albumTitle))\u{0}\(LibraryHygiene.artistKey(credit))"
+        return "\(norm(LibraryHygiene.releaseTitle(albumTitle)))\u{0}\(LibraryHygiene.artistKey(credit))"
     }
 
     /// Loads every album as a raw pressings-level group (exact album title +
@@ -137,7 +142,7 @@ extension DatabaseManager {
 
         return order.compactMap { groupKey in
             guard let tracks = map[groupKey], !tracks.isEmpty else { return nil }
-            let displayTitle = Self.majorityValue(tracks.map(\.albumTitle))
+            let displayTitle = LibraryHygiene.releaseTitle(Self.majorityValue(tracks.map(\.albumTitle)))
             let displayArtist = Self.majorityValue(tracks.map { lead($0.credit) })
             let orderedTracks = TrackOrdering.ordered(
                 tracks,
@@ -179,15 +184,23 @@ extension DatabaseManager {
             if let exact = try Self.artworkPair(db: db, title: title, artist: artist) {
                 return exact
             }
-            let targetKey = LibraryHygiene.consolidationKey(title: title, artist: artist)
+            let targetKey = LibraryHygiene.consolidationKey(
+                title: LibraryHygiene.releaseTitle(title), artist: artist
+            )
             let titles = try String.fetchAll(
                 db,
-                sql: "SELECT DISTINCT albumTitle FROM tracks WHERE artist = ?",
-                arguments: [artist]
+                sql: """
+                    SELECT DISTINCT albumTitle FROM tracks WHERE artist = ?
+                    UNION
+                    SELECT DISTINCT title FROM albumInfo WHERE artist = ?
+                    """,
+                arguments: [artist, artist]
             )
             var best: Data?
             for variantTitle in titles {
-                guard LibraryHygiene.consolidationKey(title: variantTitle, artist: artist) == targetKey else {
+                guard LibraryHygiene.consolidationKey(
+                    title: LibraryHygiene.releaseTitle(variantTitle), artist: artist
+                ) == targetKey else {
                     continue
                 }
                 if let chosen = try Self.customCover(db: db, title: variantTitle, artist: artist) {
