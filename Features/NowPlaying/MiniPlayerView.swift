@@ -37,7 +37,7 @@ final class MiniPlayerView: UIView {
     /// as on the iPhone, unless the window shares the screen from its trailing
     /// side, where the thumb that reaches it rests.
     private(set) var controlsSide: AdaptiveLayout.Side = .leading
-    private var isCompact = false
+    private(set) var isCompact = false
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
     private let playPauseButton = UIButton(type: .system)
@@ -273,6 +273,43 @@ final class MiniPlayerView: UIView {
         }
     }
 
+    /// The system may resize the accessory and re-send its environment only
+    /// after the caller has already laid it out, and it does not re-send it at
+    /// all to a view that was handed back while the bar stayed minimized. Its
+    /// width is the ground truth then: anything narrower than a full row is
+    /// inline, and only the environment may open it again so an expanding bar
+    /// never gets the full row before it has the room.
+    var foldsToAccessoryWidth = false {
+        didSet { setNeedsLayout() }
+    }
+
+    private static let inlineWidthLimit: CGFloat = 320
+
+    private func syncCompactToAccessoryWidth() {
+        guard foldsToAccessoryWidth, style == .accessory, bounds.width > 0 else { return }
+        let inline = bounds.width < Self.inlineWidthLimit
+        guard inline != isCompact else { return }
+        if inline {
+            setCompact(true, animated: false)
+        } else if #available(iOS 26.0, *), traitCollection.tabAccessoryEnvironment != .inline {
+            setCompact(false, animated: false)
+        }
+    }
+
+    /// Applies a fold the morph container has already decided for this copy,
+    /// without a spring: the copy is invisible while it changes shape.
+    func setDockCompact(_ compact: Bool) {
+        guard compact != isCompact else { return }
+        setCompact(compact, animated: false)
+    }
+
+    private func syncCompactFromEnvironment() {
+        guard #available(iOS 26.0, *) else { return }
+        let inline = traitCollection.tabAccessoryEnvironment == .inline
+        guard inline != isCompact else { return }
+        setCompact(inline, animated: false)
+    }
+
     #if DEBUG
     var morphProbeParts: [(name: String, view: UIView)] {
         [("self", self), ("art", artworkView), ("play", playPauseButton), ("next", nextButton),
@@ -341,6 +378,7 @@ final class MiniPlayerView: UIView {
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        syncCompactFromEnvironment()
         refreshControlsSide()
     }
 
@@ -415,6 +453,7 @@ final class MiniPlayerView: UIView {
 
     override func layoutSubviews() {
         MorphLayout.run(if: isMorphing, startingAt: morphStartsAt) { super.layoutSubviews() }
+        syncCompactToAccessoryWidth()
         refreshControlsSide()
         expandElement.accessibilityFrameInContainerSpace = bounds
     }

@@ -17,8 +17,8 @@ private enum MorphState {
 private enum MorphTuning {
     static let commitProgress: CGFloat = 0.18
     static let commitVelocity: CGFloat = 900
-    static let springStiffness: CGFloat = 240
-    static let springDamping: CGFloat = 28
+    static let springStiffness: CGFloat = 110
+    static let springDamping: CGFloat = 21
     static let reduceMotionDuration: CFTimeInterval = 0.24
     static let dockCorner: CGFloat = 16
     static let fullCorner: CGFloat = 44
@@ -94,6 +94,8 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private var dockVisible = false
     private(set) var isPaneMode = false
     private var isApplyingLayout = false
+    private var contentVisible = false
+    private var isRevealing = false
     private var onSettleToDock: (() -> Void)?
     private var fullArtCornerRadius: CGFloat = MorphTuning.proxyFullCorner
 
@@ -103,8 +105,16 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// this view's space, or nil while the dock is this controller's own
     /// floating card. When set, the card is only visible during a morph.
     var externalDockFrame: (() -> CGRect?)? {
-        didSet { miniPlayer.style = externalDockFrame == nil ? .floating : .accessory }
+        didSet { refreshDockStyle() }
     }
+
+    /// Whether the tab bar holds a bottom accessory at all, even before the
+    /// system has given it a frame. The card must not show its own dock in that
+    /// gap: the accessory is already on screen and the two would stand together.
+    var externalDockPresent: (() -> Bool)?
+
+    /// Whether that accessory is wearing its inline, scrolled-down shape.
+    var externalDockIsInline: (() -> Bool)?
 
     /// Called with true while the card has taken the accessory's place for a
     /// morph, and false once it has handed it back.
@@ -137,6 +147,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// frame is asked for every time: the accessory comes and goes as the bars
     /// move to a side edge, and the dock has to follow it.
     private var usesExternalDock: Bool {
+        if let externalDockPresent { return externalDockPresent() }
         guard let frame = externalDockFrame?() else { return false }
         return !frame.isEmpty
     }
@@ -218,7 +229,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
             cardBackdrop.bottomAnchor.constraint(equalTo: cardView.bottomAnchor),
             cardBackdrop.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
             cardBackdrop.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
-            miniPlayer.topAnchor.constraint(equalTo: cardView.topAnchor),
+            miniPlayer.bottomAnchor.constraint(equalTo: cardView.bottomAnchor),
             miniPlayer.leadingAnchor.constraint(equalTo: cardView.leadingAnchor),
             miniPlayer.trailingAnchor.constraint(equalTo: cardView.trailingAnchor),
             miniPlayerHeight,
@@ -391,6 +402,16 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         startSpring(to: 0, initialPointVelocity: 0)
     }
 
+    /// Called when the system gives its bottom accessory a new frame: the card
+    /// hides behind it at rest and takes its exact place during a morph.
+    func refreshExternalDock() {
+        guard !isPaneMode, state == .dock || state == .full else { return }
+        recomputeGeometry()
+        guard state == .dock else { return }
+        setProgress(0)
+        refreshCardVisibility()
+    }
+
     private func recomputeGeometry() {
         view.layoutIfNeeded()
         miniPlayer.refreshControlsSide()
@@ -399,9 +420,10 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         let width = view.bounds.width
         if let accessory = externalDockFrame?(), !accessory.isEmpty {
             applyExternalDockGeometry(accessory, in: CGSize(width: width, height: height))
-        } else {
+        } else if !usesExternalDock {
             applyFloatingDockGeometry(in: CGSize(width: width, height: height))
         }
+        miniPlayer.setDockCompact(usesExternalDock && (externalDockIsInline?() ?? false))
         travelDistance = max(dockTopConstant, 1)
         fullArtRect = npc.artworkMorphFrame()
         fullArtCornerRadius = npc.artworkMorphCornerRadius
@@ -459,18 +481,29 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         let t = min(max(raw, 0), 1)
         currentT = t
 
+        let collapsing = sessionStartTerminal == .full
+        let widthT = collapsing ? smoothstep(t, 0, 0.7) : t
         isApplyingLayout = true
         topConstraint.constant = lerp(dockTopConstant, 0, t)
         bottomConstraint.constant = lerp(dockBottomConstant, 0, t)
-        leadingConstraint.constant = lerp(dockLeadingConstant, 0, t)
-        trailingConstraint.constant = lerp(dockTrailingConstant, 0, t)
+        leadingConstraint.constant = lerp(dockLeadingConstant, 0, widthT)
+        trailingConstraint.constant = lerp(dockTrailingConstant, 0, widthT)
         view.layoutIfNeeded()
         isApplyingLayout = false
 
         let dockFade = smoothstep(t, 0, 0.22)
         cardBackdrop.alpha = dockFade
-        miniPlayer.alpha = dockVisible ? (1 - dockFade) : 0
-        npc.view.alpha = smoothstep(t, 0.12, 0.72)
+        let npcAlpha: CGFloat
+        if collapsing {
+            npcAlpha = smoothstep(t, 0.7, 1)
+        } else if contentVisible {
+            npcAlpha = 1
+        } else {
+            npcAlpha = smoothstep(t, 0.65, 0.95) * 0.5
+        }
+        let miniAlpha = collapsing ? 1 - smoothstep(t, 0.55, 0.85) : 1 - smoothstep(t, 0.85, 0.99)
+        miniPlayer.alpha = dockVisible ? miniAlpha : 0
+        if !isRevealing { npc.view.alpha = npcAlpha }
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -512,7 +545,10 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     private func beginMorphSession(from terminal: MorphState) {
+        if isRevealing { npc.view.layer.removeAllAnimations() }
         sessionStartTerminal = terminal
+        isRevealing = false
+        contentVisible = terminal == .full
         pastThreshold = (terminal == .dock ? currentT : (1 - currentT)) >= MorphTuning.commitProgress
         recomputeGeometry()
         cardView.isHidden = false
@@ -552,11 +588,21 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
 
     private func endMorphSession(at terminal: MorphState) {
         let landedFull = terminal == .full
+        recomputeGeometry()
         if landedFull, !reduceMotion {
             refreshFullArtTarget(context: "handoff")
         }
+        contentVisible = landedFull
+        isRevealing = landedFull && sessionStartTerminal == .dock && !reduceMotion
         state = terminal
         setProgress(landedFull ? 1 : 0)
+        if isRevealing {
+            UIView.animate(withDuration: 0.26, delay: 0, options: [.curveEaseOut]) {
+                self.npc.view.alpha = 1
+            } completion: { _ in
+                self.isRevealing = false
+            }
+        }
         refreshCardVisibility()
         statusBarLight = landedFull
         proxyView.isHidden = true
@@ -583,7 +629,10 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     private func applyTerminalState(_ terminal: MorphState) {
+        if isRevealing { npc.view.layer.removeAllAnimations() }
         state = terminal
+        isRevealing = false
+        contentVisible = terminal == .full
         recomputeGeometry()
         setProgress(terminal == .full ? 1 : 0)
         refreshCardVisibility()

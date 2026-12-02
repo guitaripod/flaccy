@@ -54,10 +54,28 @@ final class AppTabBarController: UITabBarController {
     private lazy var accessoryMiniPlayer: MiniPlayerView = {
         let mini = MiniPlayerView()
         mini.style = .accessory
+        mini.foldsToAccessoryWidth = true
         mini.onTap = { [weak self] in self?.onMiniPlayerTap?() }
         if padSidebar != nil { mini.addInteraction(UIContextMenuInteraction(delegate: self)) }
         return mini
     }()
+
+    /// Called whenever the bottom accessory is added, removed or resized, so
+    /// the player overlay can hand its copy to the frame the system just gave
+    /// it instead of keeping a stale one (or its own floating dock on top).
+    var onAccessoryLayoutChange: (() -> Void)?
+
+    /// Whether the accessory is wearing its inline layout right now.
+    var accessoryIsInline: Bool { accessoryMiniPlayer.isCompact }
+
+    /// Whether the system holds a bottom accessory at all, laid out or not.
+    var hasBottomAccessory: Bool {
+        if #available(iOS 26.0, *) { return bottomAccessory != nil }
+        return false
+    }
+
+    private var lastAccessoryContentSize = CGSize.zero
+    private var lastHadAccessory = false
 
     init() {
         home = HomeViewController(libraryViewModel: library.viewModel, library: library)
@@ -138,6 +156,27 @@ final class AppTabBarController: UITabBarController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         applyDockClearance()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        notifyAccessoryLayoutIfNeeded()
+    }
+
+    private func notifyAccessoryLayoutIfNeeded() {
+        guard #available(iOS 26.0, *) else { return }
+        guard let accessory = bottomAccessory else {
+            guard lastHadAccessory else { return }
+            lastHadAccessory = false
+            lastAccessoryContentSize = .zero
+            onAccessoryLayoutChange?()
+            return
+        }
+        lastHadAccessory = true
+        let size = accessory.contentView.bounds.size
+        guard size != lastAccessoryContentSize else { return }
+        lastAccessoryContentSize = size
+        onAccessoryLayoutChange?()
     }
 
     /// Gives the dock's room to each tab's own stack while the bar runs along
@@ -251,12 +290,18 @@ final class AppTabBarController: UITabBarController {
         lastMiniPlayerIsPlaying = isPlaying
         guard #available(iOS 26.0, *) else { return }
         guard let track, !suppressesMiniPlayer, usesSystemMiniPlayerAccessory else {
-            if bottomAccessory != nil { setBottomAccessory(nil, animated: true) }
+            if bottomAccessory != nil {
+                setBottomAccessory(nil, animated: true)
+                lastHadAccessory = false
+                lastAccessoryContentSize = .zero
+                onAccessoryLayoutChange?()
+            }
             return
         }
         accessoryMiniPlayer.configure(with: track, isPlaying: isPlaying)
         if bottomAccessory == nil {
             setBottomAccessory(UITabAccessory(contentView: accessoryMiniPlayer), animated: true)
+            onAccessoryLayoutChange?()
             #if DEBUG
             AccessoryMorphProbe.shared?.watch(accessoryMiniPlayer.morphProbeParts)
             #endif

@@ -224,6 +224,15 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             guard let space = self?.playerContainer.view else { return nil }
             return tabs?.accessoryFrame(in: space)
         }
+        playerContainer.externalDockPresent = { [weak tabs] in
+            tabs?.hasBottomAccessory ?? false
+        }
+        playerContainer.externalDockIsInline = { [weak tabs] in
+            tabs?.accessoryIsInline ?? false
+        }
+        tabs.onAccessoryLayoutChange = { [weak playerContainer] in
+            playerContainer?.refreshExternalDock()
+        }
         playerContainer.onExternalDockHandoff = { [weak tabs] handedOff in
             tabs?.setAccessoryHandedOff(handedOff)
         }
