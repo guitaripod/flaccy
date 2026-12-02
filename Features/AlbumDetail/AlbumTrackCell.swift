@@ -139,3 +139,75 @@ final class AlbumTrackCell: UITableViewCell {
         onToggleLove = nil
     }
 }
+
+/// The line over one disc's or vinyl side's songs on an album page: the disc's
+/// name, tinted with the cover's accent, and how many songs and minutes it
+/// holds, the same rule the Mac and Linux album pages follow.
+final class DiscSectionHeaderView: UITableViewHeaderFooterView {
+
+    private let iconView = UIImageView()
+    private let nameLabel = UILabel()
+    private let metaLabel = UILabel()
+
+    var accent: UIColor = .white {
+        didSet { applyAccent() }
+    }
+
+    override init(reuseIdentifier: String?) {
+        super.init(reuseIdentifier: reuseIdentifier)
+        iconView.image = UIImage(
+            systemName: "opticaldisc",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+        )
+        iconView.contentMode = .scaleAspectFit
+        iconView.setContentHuggingPriority(.required, for: .horizontal)
+        iconView.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        nameLabel.font = .scaled(.caption1, size: 11, weight: .bold)
+        nameLabel.adjustsFontForContentSizeCategory = true
+        nameLabel.lineBreakMode = .byTruncatingTail
+
+        metaLabel.font = .scaled(.caption1, size: 11, weight: .regular)
+        metaLabel.adjustsFontForContentSizeCategory = true
+        metaLabel.textColor = .white.withAlphaComponent(0.45)
+        metaLabel.textAlignment = .right
+        metaLabel.setContentHuggingPriority(.required, for: .horizontal)
+        metaLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let spacer = UIView()
+        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+
+        let stack = UIStackView(arrangedSubviews: [iconView, nameLabel, spacer, metaLabel])
+        stack.axis = .horizontal
+        stack.spacing = 6
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 18),
+            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6),
+        ])
+        applyAccent()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    func configure(label: String, count: Int, duration: TimeInterval) {
+        nameLabel.text = label.uppercased()
+        let minutes = max(Int((duration / 60).rounded()), 1)
+        metaLabel.text = count == 1
+            ? String(localized: "1 song \u{00B7} \(minutes) min")
+            : String(localized: "\(count) songs \u{00B7} \(minutes) min")
+        isAccessibilityElement = true
+        accessibilityLabel = label
+        accessibilityValue = metaLabel.text
+    }
+
+    private func applyAccent() {
+        iconView.tintColor = accent
+        nameLabel.textColor = accent
+    }
+}

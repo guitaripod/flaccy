@@ -5,8 +5,27 @@ extension AlbumDetailViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
+        guard let track = dataSource.itemIdentifier(for: indexPath),
+              let row = album.tracks.firstIndex(of: track) else { return }
         impactLight.impactOccurred()
-        audioPlayer.play(album.tracks, startingAt: indexPath.row)
+        audioPlayer.play(album.tracks, startingAt: row)
+    }
+
+    func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
+        guard discSections.count > 1, discSections.indices.contains(section) else { return nil }
+        let disc = discSections[section]
+        let header = DiscSectionHeaderView(reuseIdentifier: nil)
+        header.accent = accentColor
+        header.configure(
+            label: disc.label,
+            count: disc.items.count,
+            duration: disc.items.reduce(0) { $0 + $1.duration }
+        )
+        return header
+    }
+
+    func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        discSections.count > 1 ? UITableView.automaticDimension : 0
     }
 
     /// Stretchy hero: pulling past the top scales the artwork card up around

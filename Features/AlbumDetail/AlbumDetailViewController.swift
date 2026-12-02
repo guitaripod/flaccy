@@ -10,6 +10,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     let audioPlayer: AudioPlaying
     var tableView: UITableView!
     var dataSource: UITableViewDiffableDataSource<Int, Track>!
+    var discSections: [DiscSection<Track>] = []
     let backdropView = AmbientPaletteBackdropView()
     let artworkCard = UIView()
     let artworkView = UIImageView()
@@ -56,6 +57,9 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         configureDataSource()
         applySnapshot()
         setupOverflowMenu()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.applyHeaderStyle()
+        }
 
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
@@ -183,6 +187,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
             guard let self else { return }
             self.backdropView.apply(palette, animated: animated)
             self.accentColor = Self.readableAccent(from: palette)
+            self.refreshDiscHeaderAccents()
             self.playbackChanged()
         }
     }
@@ -206,6 +211,8 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         tableView.separatorStyle = .none
         tableView.backgroundColor = .clear
         tableView.indicatorStyle = .white
+        tableView.sectionHeaderHeight = UITableView.automaticDimension
+        tableView.estimatedSectionHeaderHeight = 44
         tableView.register(AlbumTrackCell.self, forCellReuseIdentifier: AlbumTrackCell.reuseID)
         buildHeaderComponents()
         tableView.tableFooterView = buildFooterView()
@@ -242,10 +249,21 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     }
 
     func applySnapshot() {
+        discSections = TrackOrdering.sections(
+            album.tracks, path: { LibraryPaths.relativePath(of: $0.fileURL) }, disc: { $0.discNumber }
+        ) ?? [DiscSection(label: "", items: album.tracks)]
         var snapshot = NSDiffableDataSourceSnapshot<Int, Track>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(album.tracks)
+        for (index, section) in discSections.enumerated() {
+            snapshot.appendSections([index])
+            snapshot.appendItems(section.items, toSection: index)
+        }
         dataSource.apply(snapshot, animatingDifferences: false)
+    }
+
+    func refreshDiscHeaderAccents() {
+        for index in discSections.indices {
+            (tableView.headerView(forSection: index) as? DiscSectionHeaderView)?.accent = accentColor
+        }
     }
 
     override func viewDidLayoutSubviews() {

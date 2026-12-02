@@ -84,6 +84,8 @@ extension LiquidGlass {
     static func actionCapsule(
         title: String,
         systemImage: String,
+        accessibilityLabel: String? = nil,
+        maximumPointSize: CGFloat? = nil,
         height: CGFloat = 48,
         action: @escaping () -> Void
     ) -> UIView {
@@ -93,8 +95,15 @@ extension LiquidGlass {
         button.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)
         button.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .scaled(.subheadline, size: 15, weight: .semibold)
+            if let maximumPointSize {
+                outgoing.font = .scaled(.subheadline, size: 15, weight: .semibold, maxSize: maximumPointSize)
+            } else {
+                outgoing.font = .scaled(.subheadline, size: 15, weight: .semibold)
+            }
             return outgoing
+        }
+        if let accessibilityLabel {
+            button.accessibilityLabel = accessibilityLabel
         }
         return capsule(hosting: button, height: height)
     }

@@ -87,7 +87,9 @@ extension AlbumDetailViewController {
     func applyHeaderStyle() {
         let usable = view.safeAreaLayoutGuide.layoutFrame.size
         guard usable.width > 1 else { return }
-        let style = AdaptiveLayout.detailHeaderStyle(forSize: usable)
+        let style = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+            ? .stacked
+            : AdaptiveLayout.detailHeaderStyle(forSize: usable)
         let resized = abs(usable.width - appliedHeaderSize.width) > 1 || abs(usable.height - appliedHeaderSize.height) > 1
         let fold = view.verticalFoldSpan
         guard style != appliedHeaderStyle || (style != .stacked && (resized || fold != appliedHeaderFold)) else { return }
@@ -310,23 +312,34 @@ extension AlbumDetailViewController {
     }
 
     func buildActionRow() -> UIView {
-        let play = LiquidGlass.actionCapsule(title: String(localized: "Play"), systemImage: "play.fill") { [weak self] in
+        let play = LiquidGlass.actionCapsule(
+            title: String(localized: "Play"), systemImage: "play.fill", maximumPointSize: 22
+        ) { [weak self] in
             self?.playTapped()
         }
-        let shuffle = LiquidGlass.actionCapsule(title: String(localized: "Shuffle"), systemImage: "shuffle") { [weak self] in
+        let shuffle = LiquidGlass.actionCapsule(
+            title: String(localized: "Shuffle"), systemImage: "shuffle", maximumPointSize: 22
+        ) { [weak self] in
             self?.shuffleTapped()
         }
-        let queue = LiquidGlass.iconCapsule(systemImage: "text.append", accessibilityLabel: String(localized: "Add album to queue"), width: 44) { [weak self] in
+        let queue = LiquidGlass.actionCapsule(
+            title: String(localized: "Add to Queue"),
+            systemImage: "text.append",
+            accessibilityLabel: String(localized: "Add album to queue"),
+            maximumPointSize: 22
+        ) { [weak self] in
             self?.addAlbumToQueue()
         }
-        let share = LiquidGlass.iconCapsule(systemImage: "square.and.arrow.up", accessibilityLabel: String(localized: "Share album"), width: 44) { [weak self] in
+        let share = LiquidGlass.actionCapsule(
+            title: String(localized: "Share"),
+            systemImage: "square.and.arrow.up",
+            accessibilityLabel: String(localized: "Share album"),
+            maximumPointSize: 22
+        ) { [weak self] in
             guard let self else { return }
             self.shareAlbumViaSonglink(self.album, from: self.view)
         }
-        let row = UIStackView(arrangedSubviews: [play, shuffle, queue, share])
-        row.spacing = 8
-        play.widthAnchor.constraint(equalTo: shuffle.widthAnchor).isActive = true
-        return LiquidGlass.grouping(row)
+        return LiquidGlass.grouping(AlbumActionGrid(play: play, shuffle: shuffle, queue: queue, share: share))
     }
 
     func buildFooterView() -> UIView {
@@ -360,5 +373,80 @@ extension AlbumDetailViewController {
             ? String(localized: "\(hours) hr \(minutes) min")
             : String(localized: "\(minutes) min")
         return String(localized: "\(count) tracks \u{00B7} \(duration)")
+    }
+}
+
+/// The album page's four actions in as many columns as the page has room for:
+/// one row on a wide page, two by two on a phone, and one per row at
+/// accessibility text sizes, so no pill is ever squeezed under its own label.
+/// `LiquidGlass.grouping` keeps the four glass capsules merging as one group.
+final class AlbumActionGrid: UIView {
+
+    private enum Mode {
+        case row
+        case grid
+        case column
+    }
+
+    static let singleRowMinimumWidth: CGFloat = 560
+
+    private let actions: [UIView]
+    private let rows = UIStackView()
+    private var mode: Mode = .grid
+
+    init(play: UIView, shuffle: UIView, queue: UIView, share: UIView) {
+        actions = [play, shuffle, queue, share]
+        super.init(frame: .zero)
+        rows.axis = .vertical
+        rows.spacing = 8
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(rows)
+        NSLayoutConstraint.activate([
+            rows.topAnchor.constraint(equalTo: topAnchor),
+            rows.leadingAnchor.constraint(equalTo: leadingAnchor),
+            rows.trailingAnchor.constraint(equalTo: trailingAnchor),
+            rows.bottomAnchor.constraint(equalTo: bottomAnchor),
+        ])
+        apply(.grid)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        apply(preferredMode)
+    }
+
+    private var preferredMode: Mode {
+        guard !traitCollection.preferredContentSizeCategory.isAccessibilityCategory else { return .column }
+        return bounds.width >= Self.singleRowMinimumWidth ? .row : .grid
+    }
+
+    private func apply(_ newMode: Mode) {
+        guard newMode != mode || rows.arrangedSubviews.isEmpty else { return }
+        mode = newMode
+        for row in rows.arrangedSubviews {
+            row.removeFromSuperview()
+        }
+        for group in groupedActions(newMode) {
+            rows.addArrangedSubview(makeRow(group))
+        }
+    }
+
+    private func groupedActions(_ mode: Mode) -> [[UIView]] {
+        switch mode {
+        case .row: [actions]
+        case .grid: [Array(actions[0...1]), Array(actions[2...3])]
+        case .column: actions.map { [$0] }
+        }
+    }
+
+    private func makeRow(_ views: [UIView]) -> UIStackView {
+        let row = UIStackView(arrangedSubviews: views)
+        row.axis = .horizontal
+        row.spacing = 8
+        row.distribution = .fillEqually
+        return row
     }
 }
