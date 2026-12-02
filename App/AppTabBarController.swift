@@ -160,7 +160,21 @@ final class AppTabBarController: UITabBarController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        keepMiniPlayerInItsHome()
         notifyAccessoryLayoutIfNeeded()
+    }
+
+    /// Re-checks, on every layout pass, that the mini player is in the home the
+    /// bars ask for now. The accessory is created and removed by trait changes
+    /// alone, which can arrive before the bar has resolved its edge: a device
+    /// that opened on the inner display and was handed to the cover kept the
+    /// system's accessory as well as the floating dock, two players drawn one
+    /// over the other.
+    private func keepMiniPlayerInItsHome() {
+        guard #available(iOS 26.0, *) else { return }
+        let wantsAccessory = usesSystemMiniPlayerAccessory && lastMiniPlayerTrack != nil && !suppressesMiniPlayer
+        guard wantsAccessory != (bottomAccessory != nil) else { return }
+        updateMiniPlayer(track: lastMiniPlayerTrack, isPlaying: lastMiniPlayerIsPlaying)
     }
 
     private func notifyAccessoryLayoutIfNeeded() {

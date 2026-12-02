@@ -25,6 +25,7 @@ private enum MorphTuning {
     static let dockHeight: CGFloat = 56
     static let dockInset: CGFloat = 12
     static let dockBottomGap: CGFloat = 4
+    static let dockMaximumWidth: CGFloat = 420
     static let proxyDockCorner: CGFloat = 16
     static let proxyFullCorner: CGFloat = 20
     static let accessoryArtworkInset: CGFloat = 4
@@ -464,6 +465,12 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         dockArtworkCorner = MorphTuning.proxyDockCorner
         dockLeadingConstant = MorphTuning.dockInset + max(safe.left, obstruction.left)
         dockTrailingConstant = -(MorphTuning.dockInset + max(safe.right, obstruction.right))
+        let overflow = Self.dockWidthOverflow(size: size, leading: dockLeadingConstant, trailing: dockTrailingConstant)
+        if miniPlayer.controlsSide == .trailing {
+            dockLeadingConstant += overflow
+        } else {
+            dockTrailingConstant -= overflow
+        }
         miniPlayerHeight.constant = dockHeight
         dockTopConstant = size.height - safeBottom - MorphTuning.dockBottomGap - dockHeight
         dockBottomConstant = -(safeBottom + MorphTuning.dockBottomGap)
@@ -473,6 +480,16 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
             width: dockHeight,
             height: dockHeight
         )
+    }
+
+    /// How much of the dock's width to give back on the far side, so it stays a
+    /// card the width of a phone's wherever the window is wider than one: left
+    /// to span an iPad, a Duo's inner display held upright or the outer display
+    /// on its side, it stretched into a thin strip whose controls and title sat
+    /// a screen apart, over the content rather than on it.
+    private static func dockWidthOverflow(size: CGSize, leading: CGFloat, trailing: CGFloat) -> CGFloat {
+        let width = size.width + trailing - leading
+        return max(0, width - MorphTuning.dockMaximumWidth)
     }
 
     /// The single source of truth: maps `t` onto the card geometry, the chrome
