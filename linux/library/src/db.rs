@@ -22,23 +22,30 @@ use std::path::{Path, PathBuf};
 /// falls back to a member's metadata row, and enrichment deliberately keeps
 /// asking Last.fm under the performing artist, which is the name it can answer.
 /// Releases whose credited row already has a cover are left out before the
-/// `MIN` reads a single BLOB, so an adoption pass costs what it adopts.
+/// `MIN` reads a single BLOB, so an adoption pass costs what it adopts. The
+/// pairs, not the tracks: SQLite's aggregate keeps its input in the temp store,
+/// which this connection puts in RAM, so joining each of a release's tracks to
+/// its cover held one copy of the picture per track — a 1,139-track soundtrack
+/// with a 500 KB cover in every file spent 570 MB here.
 const ADOPT_COVERS_FOR_CREDITED_RELEASES_SQL: &str = "
     INSERT INTO albumInfo (title, artist, coverArtData)
-    SELECT t.albumTitle, t.albumArtist, MIN(ai.coverArtData)
-    FROM tracks t
-    JOIN albumInfo ai ON ai.title = t.albumTitle AND ai.artist = t.artist
-    WHERE t.albumArtist IS NOT NULL
-      AND t.albumArtist <> ''
-      AND t.albumArtist <> t.artist
-      AND ai.coverArtData IS NOT NULL
+    SELECT pair.albumTitle, pair.albumArtist, MIN(ai.coverArtData)
+    FROM (
+        SELECT DISTINCT albumTitle, albumArtist, artist
+        FROM tracks
+        WHERE albumArtist IS NOT NULL
+          AND albumArtist <> ''
+          AND albumArtist <> artist
+    ) AS pair
+    JOIN albumInfo ai ON ai.title = pair.albumTitle AND ai.artist = pair.artist
+    WHERE ai.coverArtData IS NOT NULL
       AND NOT EXISTS (
           SELECT 1 FROM albumInfo credited
-          WHERE credited.title = t.albumTitle
-            AND credited.artist = t.albumArtist
+          WHERE credited.title = pair.albumTitle
+            AND credited.artist = pair.albumArtist
             AND credited.coverArtData IS NOT NULL
       )
-    GROUP BY t.albumTitle, t.albumArtist
+    GROUP BY pair.albumTitle, pair.albumArtist
     ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData
     WHERE albumInfo.coverArtData IS NULL";
 
