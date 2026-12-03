@@ -17,6 +17,16 @@ use std::time::{Duration, Instant};
 /// instead of recognising the same re-export twice.
 static REVISION_PASS: Mutex<()> = Mutex::new(());
 
+/// The releases a scan has already taken a cover from. Every file of an album
+/// repeats the same embedded picture — a soundtrack's 1,139 tracks carried
+/// 570 MB of it — so only the first file of a release that has one is asked
+/// for its bytes; the rest are read for their tags alone.
+type TakenCovers = Arc<Mutex<HashSet<String>>>;
+
+fn cover_key(album: &str, artist: &str) -> String {
+    format!("{album}\u{0}{artist}")
+}
+
 pub const SUPPORTED_EXTENSIONS: [&str; 8] = ["flac", "mp3", "m4a", "ogg", "opus", "wav", "aiff", "aif"];
 
 #[derive(Debug)]
@@ -250,10 +260,11 @@ fn run_scan(
 
     let mut hoisted: Vec<(String, String)> = Vec::new();
     let mut announced: HashSet<String> = HashSet::new();
+    let taken_covers: TakenCovers = Arc::new(Mutex::new(HashSet::new()));
 
     let mut batch = InsertBatch::new(&db);
 
-    read_in_order(root, &to_add, |index, rel, track| {
+    read_in_order(root, &to_add, &taken_covers, |index, rel, track| {
         if index % 25 == 0 || index + 1 == total {
             progress.completed = index + 1;
             progress.tracks_indexed = already_indexed + added;
@@ -295,11 +306,28 @@ fn run_scan(
             disk_paths.len()
         ),
     );
+    release_scan_memory();
     Ok(ScanOutcome {
         added,
         removed,
         files,
     })
+}
+
+/// Hands the buffers a scan churned through back to the system. The tag
+/// readers free a new allocation per file, and glibc keeps those spans in its
+/// arenas for the rest of the session even though the library wants none of
+/// them: a 1,139-file first import sat at 895 MB with only 330 MB in use.
+fn release_scan_memory() {
+    #[cfg(target_env = "gnu")]
+    {
+        extern "C" {
+            fn malloc_trim(pad: usize) -> i32;
+        }
+        unsafe {
+            malloc_trim(0);
+        }
+    }
 }
 
 /// How many files are read at once. A cold file on an SD card, a NAS or a
@@ -325,7 +353,7 @@ impl Drop for ReleaseReaders<'_> {
 /// in the order of `paths`, with its relative path, so rows are inserted exactly
 /// as a one-by-one scan would insert them. A file that panics the reader counts
 /// as unreadable.
-fn read_in_order<F>(root: &Path, paths: &[&PathBuf], mut consume: F)
+fn read_in_order<F>(root: &Path, paths: &[&PathBuf], covers: &TakenCovers, mut consume: F)
 where
     F: FnMut(usize, &str, Option<NewTrack>),
 {
@@ -348,7 +376,7 @@ where
                     std::thread::sleep(Duration::from_millis(2));
                 }
                 let rel = relative_path(root, paths[index]);
-                let track = catch_unwind(AssertUnwindSafe(|| read_track_deferring_audio_hash(paths[index], &rel))).unwrap_or(None);
+                let track = catch_unwind(AssertUnwindSafe(|| read_track_deferring_audio_hash(paths[index], &rel, covers))).unwrap_or(None);
                 if sender.send((index, track)).is_err() {
                     break;
                 }
@@ -479,8 +507,8 @@ fn read_track(path: &Path, rel_path: &str) -> Option<NewTrack> {
 /// [`read_track`] for a scan: a file whose audio would have to be read to the end to fingerprint it is stored
 /// without signature or fingerprint, which the revision pass behind the scan takes for a file never baselined and
 /// fingerprints in the background, so the library lists the music after the tags alone.
-fn read_track_deferring_audio_hash(path: &Path, rel_path: &str) -> Option<NewTrack> {
-    let mut track = read_metadata(path, rel_path)?;
+fn read_track_deferring_audio_hash(path: &Path, rel_path: &str, covers: &TakenCovers) -> Option<NewTrack> {
+    let mut track = read_metadata_with_covers(path, rel_path, Some(covers))?;
     if let Some(fingerprint) = fingerprint::quick_fingerprint(path) {
         track.signature = fingerprint::signature(path);
         track.fingerprint = Some(fingerprint);
@@ -491,6 +519,10 @@ fn read_track_deferring_audio_hash(path: &Path, rel_path: &str) -> Option<NewTra
 /// What a file's tags and stream properties say, without reading the audio
 /// bytes a second time. Also what restoring a previous mix re-reads in place.
 pub fn read_metadata(path: &Path, rel_path: &str) -> Option<NewTrack> {
+    read_metadata_with_covers(path, rel_path, None)
+}
+
+fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenCovers>) -> Option<NewTrack> {
     let tagged = lofty::probe::Probe::open(path).ok()?.read().ok()?;
     let properties = tagged.properties();
     let duration = properties.duration().as_secs_f64();
@@ -528,11 +560,23 @@ pub fn read_metadata(path: &Path, rel_path: &str) -> Option<NewTrack> {
     };
 
     let artwork = tag.and_then(|t| {
-        t.pictures()
+        let key = cover_key(&album, &artist);
+        if let Some(taken) = covers {
+            if taken.lock().ok()?.contains(&key) {
+                return None;
+            }
+        }
+        let picture = t
+            .pictures()
             .iter()
             .find(|p| p.pic_type() == lofty::picture::PictureType::CoverFront)
-            .or_else(|| t.pictures().first())
-            .map(|p| p.data().to_vec())
+            .or_else(|| t.pictures().first())?;
+        if let Some(taken) = covers {
+            if let Ok(mut taken) = taken.lock() {
+                taken.insert(key);
+            }
+        }
+        Some(picture.data().to_vec())
     });
 
     Some(NewTrack {
@@ -849,7 +893,7 @@ mod tests {
         #[test]
         fn nothing_to_read_returns_without_starting_readers() {
             let mut calls = 0;
-            read_in_order(Path::new("/nonexistent"), &[], |_, _, _| calls += 1);
+            read_in_order(Path::new("/nonexistent"), &[], &Arc::new(Mutex::new(HashSet::new())), |_, _, _| calls += 1);
             assert_eq!(calls, 0);
         }
     }
