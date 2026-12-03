@@ -81,6 +81,18 @@ extension SettingsViewController {
             cell.accessibilityHint = String(localized: "Removes cached songs and keeps your downloads")
             cell.accessibilityIdentifier = "settings.row.clearCache"
 
+        case .removeDownloads:
+            content.image = RowIcon.image(systemName: "arrow.down.circle.fill", tint: .systemOrange)
+            content.text = RemoteCopy.removeAllDownloads
+            content.secondaryText = RemoteCopy.downloadsFooter(serversModel.downloadsUsage)
+            content.secondaryTextProperties.font = .preferredFont(forTextStyle: .footnote)
+            content.secondaryTextProperties.color = .secondaryLabel
+            content.secondaryTextProperties.numberOfLines = 0
+            content.textProperties.color = .systemOrange
+            cell.accessibilityLabel = RemoteCopy.removeAllDownloads
+            cell.accessibilityHint = String(localized: "Deletes every downloaded song from this device")
+            cell.accessibilityIdentifier = "settings.row.removeDownloads"
+
         default:
             break
         }
@@ -342,6 +354,31 @@ extension SettingsViewController {
                 let freed = await self.serversModel.clearCache()
                 self.notificationFeedback.notificationOccurred(.success)
                 ToastView.show(RemoteCopy.cacheCleared(bytes: freed), in: self.presenter.view, style: .success)
+            }
+        })
+        presenter.present(alert, animated: true)
+    }
+
+    /// Every download back at once. The sentence names both what went and what it freed, because
+    /// "removed" a thousand songs at a time is only credible with the space beside it.
+    func handleRemoveDownloadsTap() {
+        impactMedium.impactOccurred()
+        let usage = serversModel.downloadsUsage
+        let alert = UIAlertController(
+            title: RemoteCopy.removeAllDownloads,
+            message: RemoteCopy.downloadsFooter(usage),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: RemoteCopy.removeAllDownloads, style: .destructive) { [weak self] _ in
+            Task { [weak self] in
+                guard let self else { return }
+                let outcome = await RemoteDownloads.removeAll()
+                self.serversModel.refreshCacheUsage()
+                self.notificationFeedback.notificationOccurred(.success)
+                ToastView.show(
+                    RemoteCopy.downloadsRemoved(songs: outcome.songs, bytes: outcome.bytes),
+                    in: self.presenter.view, style: .success)
             }
         })
         presenter.present(alert, animated: true)

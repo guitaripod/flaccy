@@ -22,6 +22,7 @@ enum MainMenu {
         menu.addItem(withTitle: String(localized: "About Flaccy"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(MacAppDelegate.showSettings(_:)), keyEquivalent: ",")
+        menu.addItem(withTitle: RemoteCopy.removeAllDownloads, action: #selector(MacAppDelegate.removeAllDownloads(_:)), keyEquivalent: "")
         menu.addItem(.separator())
         let services = NSMenu(title: String(localized: "Services"))
         let servicesItem = menu.addItem(withTitle: String(localized: "Services"), action: nil, keyEquivalent: "")

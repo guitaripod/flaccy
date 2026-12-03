@@ -15,6 +15,9 @@ final class RemoteServersViewModel {
 
     private(set) var rows: [RemoteServerRow] = []
     private(set) var cacheCaption = ""
+    /// What this device holds of downloads: the numbers the refusal and the Remove All row are
+    /// both judged and explained by.
+    private(set) var downloadsUsage = RemoteDownloads.Usage()
     private var observers: [NSObjectProtocol] = []
     private var usageTask: Task<Void, Never>?
 
@@ -80,11 +83,18 @@ final class RemoteServersViewModel {
         usageTask?.cancel()
         usageTask = Task { [weak self] in
             let usage = await Task.detached(priority: .utility) {
-                (RemoteStreamCache.shared.cachedBytes(), RemoteStreamCache.shared.downloadedBytes())
+                (
+                    RemoteStreamCache.shared.cachedBytes(), RemoteStreamCache.shared.downloadedBytes(),
+                    RemoteDownloads.usage()
+                )
             }.value
             guard !Task.isCancelled, let self else { return }
+            self.downloadsUsage = usage.2
             let caption = RemoteCopy.cacheUsage(cached: usage.0, downloaded: usage.1)
-            guard caption != self.cacheCaption else { return }
+            guard caption != self.cacheCaption else {
+                self.onChange?()
+                return
+            }
             self.cacheCaption = caption
             self.onChange?()
         }

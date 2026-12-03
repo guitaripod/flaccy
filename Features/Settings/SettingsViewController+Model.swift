@@ -183,6 +183,7 @@ extension SettingsViewController {
         case cacheLimit
         case cacheUsage(String)
         case clearCache
+        case removeDownloads
         case importFiles
         case rescanLibrary
         case cleanLibrary

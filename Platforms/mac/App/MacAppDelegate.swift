@@ -515,6 +515,30 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         controller.show()
     }
 
+    /// Every download back at once, with the numbers in the alert: a promise about a quarter of a
+    /// terabyte is only taken back with the space it frees named beside it.
+    @objc func removeAllDownloads(_ sender: Any?) {
+        let usage = RemoteDownloads.usage()
+        guard usage.songs > 0, let window = mainWindowController?.window else {
+            MacToast.show(RemoteCopy.downloadsRemoved(songs: 0, bytes: 0), style: .info, in: mainWindowController?.window)
+            return
+        }
+        let alert = NSAlert()
+        alert.messageText = RemoteCopy.removeAllDownloads
+        alert.informativeText = RemoteCopy.downloadsFooter(usage)
+        alert.addButton(withTitle: RemoteCopy.removeAllDownloads)
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn else { return }
+            Task { @MainActor in
+                let outcome = await RemoteDownloads.removeAll()
+                MacToast.show(
+                    RemoteCopy.downloadsRemoved(songs: outcome.songs, bytes: outcome.bytes),
+                    style: .success, in: self?.mainWindowController?.window)
+            }
+        }
+    }
+
     /// Opens Settings already on the Library pane, which is where everything the
     /// enrichment job reports lives.
     @objc func showLibrarySettings(_ sender: Any?) {

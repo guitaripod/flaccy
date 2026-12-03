@@ -304,7 +304,13 @@ final class SettingsViewController: UITableViewController {
         case .library: librarySections()
         case .servers: [
             (.servers, serverRows()),
-            (.serverCache, serversModel.rows.isEmpty ? [] : [.downloadQuality(serversModel.downloadQuality), .cacheLimit, .cacheUsage(serversModel.cacheCaption), .clearCache]),
+            (
+                .serverCache,
+                serversModel.rows.isEmpty
+                    ? []
+                    : [.downloadQuality(serversModel.downloadQuality), .cacheLimit, .cacheUsage(serversModel.cacheCaption), .clearCache]
+                        + (serversModel.downloadsUsage.songs > 0 ? [.removeDownloads] : [])
+            ),
         ]
         case .lastFM: [(.lastFM, lastFMRows())]
         case .about: [
@@ -568,7 +574,7 @@ final class SettingsViewController: UITableViewController {
         switch row {
         case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
-             .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
+             .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled,
             return false
         case .playerButtons(let isCustom): return isCustom
         case .server(let server): return server.flaccy != nil
@@ -613,6 +619,7 @@ final class SettingsViewController: UITableViewController {
         case .addServer: handleAddServerTap()
         case .server(let server): handleServerTap(server)
         case .clearCache: handleClearCacheTap()
+        case .removeDownloads: handleRemoveDownloadsTap()
         case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:

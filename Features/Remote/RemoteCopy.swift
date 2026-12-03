@@ -118,6 +118,38 @@ nonisolated enum RemoteCopy {
         String(localized: "Removed \(songs(count)) from your downloads.")
     }
 
+    /// Why a download was refused before it started: the number that decided it, and the thing the
+    /// person can do about it.
+    static func downloadsRefused(_ verdict: RemoteDownloadBudget.Verdict) -> String {
+        switch verdict {
+        case .fits:
+            return ""
+        case .overCap(let excess):
+            return String(
+                localized:
+                    "That would take this device past its \(byteText(RemoteDownloadBudget.defaultCapBytes)) of downloads by \(byteText(excess)). Remove some downloads, or stream these instead."
+            )
+        case .underFloor(let shortfall):
+            return String(
+                localized:
+                    "That would leave this device \(byteText(shortfall)) short of the free space it needs. Remove some downloads, or stream these instead."
+            )
+        }
+    }
+
+    static func downloadsRemoved(songs count: Int, bytes: Int64) -> String {
+        String(localized: "Removed \(songs(count)) and freed \(byteText(bytes)).")
+    }
+
+    static var removeAllDownloads: String { String(localized: "Remove All Downloads") }
+
+    static func downloadsFooter(_ usage: RemoteDownloads.Usage) -> String {
+        String(
+            localized:
+                "\(songs(usage.songs)) downloaded, \(byteText(usage.bytes)). Downloads stay on this device until you remove them, and are kept outside the cache limit."
+        )
+    }
+
     static func downloadedAccessibility(_ label: String) -> String {
         String(localized: "\(label), Downloaded")
     }
