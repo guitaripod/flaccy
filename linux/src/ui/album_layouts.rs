@@ -19,6 +19,9 @@ struct Block {
     list: gtk::ListBox,
     base: usize,
     len: usize,
+    ui: Rc<Ui>,
+    all: Rc<Vec<Track>>,
+    built: Rc<Cell<usize>>,
 }
 
 impl Block {
@@ -31,7 +34,7 @@ impl Block {
         label: Option<(&str, f64)>,
         query: &Rc<RefCell<String>>,
     ) -> Block {
-        let list = build_track_list(ui, all, base, &all[base..base + len]);
+        let (list, built) = build_track_list(ui, all, base, len);
         {
             let search = Rc::clone(search);
             let query = Rc::clone(query);
@@ -47,6 +50,9 @@ impl Block {
             list,
             base,
             len,
+            ui: Rc::clone(ui),
+            all: Rc::clone(all),
+            built,
         }
     }
 
@@ -69,9 +75,16 @@ impl Block {
     }
 
     fn row_of(&self, index: usize) -> Option<gtk::ListBoxRow> {
-        (index >= self.base && index < self.base + self.len)
-            .then(|| self.list.row_at_index((index - self.base) as i32))
-            .flatten()
+        (index >= self.base && index < self.base + self.len).then(|| {
+            let wanted = index - self.base + 1;
+            while self.built.get() < wanted {
+                let from = self.built.get();
+                let to = (from + TRACK_ROWS_PER_IDLE).min(self.len);
+                append_track_rows(&self.ui, &self.all, self.base, &self.list, from, to);
+                self.built.set(to);
+            }
+            self.list.row_at_index((index - self.base) as i32)
+        })?
     }
 }
 
@@ -517,6 +530,13 @@ fn disc_header(label: &str, count: usize, duration: f64) -> gtk::Box {
     row
 }
 
+/// The first rows an album list builds with the page; the rest arrive in idle
+/// slices. A release of 1,139 cues froze the window for 215 ms when every row
+/// had to exist before the page could show, and only the rows a person scrolls
+/// to are ever looked at.
+const TRACK_ROWS_FIRST: usize = 48;
+const TRACK_ROWS_PER_IDLE: usize = 64;
+
 /// Builds one boxed track list for a slice of an album's tracks. `base` is the
 /// slice's offset within `all_tracks` so activating a row queues the whole
 /// album from the correct position regardless of which disc section it sits in.
@@ -524,13 +544,55 @@ fn build_track_list(
     ui: &Rc<Ui>,
     all_tracks: &Rc<Vec<Track>>,
     base: usize,
-    tracks: &[Track],
-) -> gtk::ListBox {
+    len: usize,
+) -> (gtk::ListBox, Rc<Cell<usize>>) {
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");
-    for track in tracks {
+    let first = TRACK_ROWS_FIRST.min(len);
+    append_track_rows(ui, all_tracks, base, &list, 0, first);
+    let built = Rc::new(Cell::new(first));
+    if len > first {
+        let weak = list.downgrade();
+        let ui = Rc::clone(ui);
+        let all_tracks = Rc::clone(all_tracks);
+        let cursor = Rc::clone(&built);
+        gtk::glib::idle_add_local(move || {
+            let Some(list) = weak.upgrade() else {
+                return gtk::glib::ControlFlow::Break;
+            };
+            let from = cursor.get();
+            let to = (from + TRACK_ROWS_PER_IDLE).min(len);
+            append_track_rows(&ui, &all_tracks, base, &list, from, to);
+            cursor.set(to);
+            if to < len {
+                gtk::glib::ControlFlow::Continue
+            } else {
+                gtk::glib::ControlFlow::Break
+            }
+        });
+    }
+    {
+        let all_tracks = Rc::clone(all_tracks);
+        let ui = Rc::clone(ui);
+        list.connect_row_activated(move |_, row| {
+            let index = base + row.index().max(0) as usize;
+            ui.core.play_tracks((*all_tracks).clone(), index);
+        });
+    }
+    (list, built)
+}
+
+fn append_track_rows(
+    ui: &Rc<Ui>,
+    all_tracks: &Rc<Vec<Track>>,
+    base: usize,
+    list: &gtk::ListBox,
+    from: usize,
+    to: usize,
+) {
+    for track in &all_tracks[base + from..base + to] {
         let row_box = gtk::Box::builder()
             .orientation(gtk::Orientation::Horizontal)
             .spacing(12)
@@ -590,14 +652,5 @@ fn build_track_list(
         }
         list.append(&row);
     }
-    {
-        let all_tracks = Rc::clone(all_tracks);
-        let ui = Rc::clone(ui);
-        list.connect_row_activated(move |_, row| {
-            let index = base + row.index().max(0) as usize;
-            ui.core.play_tracks((*all_tracks).clone(), index);
-        });
-    }
-    list
 }
 
