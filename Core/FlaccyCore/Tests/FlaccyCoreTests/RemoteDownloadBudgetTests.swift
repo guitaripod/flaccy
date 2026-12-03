@@ -43,7 +43,7 @@ final class RemoteDownloadBudgetTests: XCTestCase {
     func testAnAllowanceAndAFloorCanBeSetForADevice() {
         XCTAssertEqual(
             RemoteDownloadBudget.verdict(
-                adding: gb, downloaded: 9 * gb, free: 100 * gb, capBytes: 10 * gb),
+                adding: gb, downloaded: 10 * gb, free: 100 * gb, capBytes: 10 * gb),
             .overCap(excess: gb))
         XCTAssertEqual(
             RemoteDownloadBudget.verdict(
