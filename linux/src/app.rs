@@ -125,8 +125,10 @@ const MUTE_FLOOR: f64 = 0.005;
 /// Where unmuting lands when there is no earlier level to return to.
 const UNMUTE_DEFAULT: f64 = 0.6;
 /// The most songs a saved session keeps, so an endless station's queue never
-/// turns every track change into a megabyte write.
-const SESSION_MAX_TRACKS: usize = 1000;
+/// turns every track change into a megabyte write. Large enough that a whole
+/// album or playlist is kept: a 1,139-track soundtrack that saved only the
+/// first 1,000 came back 139 cues short.
+const SESSION_MAX_TRACKS: usize = 10_000;
 /// How many songs behind the current one a trimmed session keeps.
 const SESSION_TRAILING_TRACKS: usize = 100;
 /// How often playback progress is written while a song plays, in seconds.
