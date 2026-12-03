@@ -355,7 +355,7 @@ extension SettingsViewController {
             cell.accessibilityLabel = String(localized: "Library")
             cell.accessibilityValue = content.secondaryText
 
-        case .server, .addFlaccyServer, .addServer, .downloadQuality, .cacheLimit, .cacheUsage, .clearCache:
+        case .server, .addFlaccyServer, .addServer, .downloadQuality, .cacheLimit, .cacheUsage, .clearCache, .removeDownloads:
             configureServerRow(row, cell: cell, content: &content)
 
         case .storage(let used):
