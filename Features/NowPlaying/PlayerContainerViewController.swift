@@ -96,7 +96,6 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private(set) var isPaneMode = false
     private var isApplyingLayout = false
     private var contentVisible = false
-    private var isRevealing = false
     private var onSettleToDock: (() -> Void)?
     private var fullArtCornerRadius: CGFloat = MorphTuning.proxyFullCorner
 
@@ -516,11 +515,11 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         } else if contentVisible {
             npcAlpha = 1
         } else {
-            npcAlpha = smoothstep(t, 0.65, 0.95) * 0.5
+            npcAlpha = smoothstep(t, 0.6, 1)
         }
-        let miniAlpha = collapsing ? 1 - smoothstep(t, 0.55, 0.85) : 1 - smoothstep(t, 0.85, 0.99)
+        let miniAlpha = collapsing ? 1 - smoothstep(t, 0.55, 0.85) : 1 - smoothstep(t, 0.8, 0.96)
         miniPlayer.alpha = dockVisible ? miniAlpha : 0
-        if !isRevealing { npc.view.alpha = npcAlpha }
+        npc.view.alpha = npcAlpha
 
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -562,9 +561,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     private func beginMorphSession(from terminal: MorphState) {
-        if isRevealing { npc.view.layer.removeAllAnimations() }
         sessionStartTerminal = terminal
-        isRevealing = false
         contentVisible = terminal == .full
         pastThreshold = (terminal == .dock ? currentT : (1 - currentT)) >= MorphTuning.commitProgress
         recomputeGeometry()
@@ -610,16 +607,8 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
             refreshFullArtTarget(context: "handoff")
         }
         contentVisible = landedFull
-        isRevealing = landedFull && sessionStartTerminal == .dock && !reduceMotion
         state = terminal
         setProgress(landedFull ? 1 : 0)
-        if isRevealing {
-            UIView.animate(withDuration: 0.14, delay: 0, options: [.curveEaseOut]) {
-                self.npc.view.alpha = 1
-            } completion: { _ in
-                self.isRevealing = false
-            }
-        }
         refreshCardVisibility()
         statusBarLight = landedFull
         proxyView.isHidden = true
@@ -646,9 +635,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     private func applyTerminalState(_ terminal: MorphState) {
-        if isRevealing { npc.view.layer.removeAllAnimations() }
         state = terminal
-        isRevealing = false
         contentVisible = terminal == .full
         recomputeGeometry()
         setProgress(terminal == .full ? 1 : 0)
@@ -721,6 +708,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private func startSpring(to target: CGFloat, initialPointVelocity: CGFloat) {
         if target == 1 {
             refreshFullArtTarget(context: "settle start")
+            statusBarLight = true
         }
         state = .settling
         springTarget = target
