@@ -574,7 +574,7 @@ final class SettingsViewController: UITableViewController {
         switch row {
         case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
-             .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled,
+             .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             return false
         case .playerButtons(let isCustom): return isCustom
         case .server(let server): return server.flaccy != nil
