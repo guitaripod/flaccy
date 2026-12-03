@@ -662,12 +662,15 @@ impl View {
             .map(|row| row.borrow::<Track>())
             .filter(|track| self.mode.admits(track) && self.mode.matches_query(track, &query))
             .collect();
+        let versions = self.ui.core.library.borrow().song_versions_arc();
+        let mut hidden_paths = versions.hidden_paths(admitted.iter().map(|track| &**track));
         let found = hygiene::collapsing_duplicate_songs(
             admitted.iter().map(|track| &**track),
             &mut self.song_keys.borrow_mut(),
             |track| i32::from(track.loved) * 2 + i32::from(track.last_played.is_some()),
         );
-        *hidden = found.hidden;
+        hidden_paths.extend(found.hidden);
+        *hidden = hidden_paths;
     }
 
     /// The source chips on a row of their own under the filter chips, which

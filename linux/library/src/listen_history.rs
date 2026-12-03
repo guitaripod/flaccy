@@ -44,7 +44,8 @@ pub const PERIODIC_SYNC_SECONDS: i64 = 600;
 /// The title a play is counted under: case, diacritics and punctuation folded,
 /// featured credits and remaster tags dropped.
 pub fn title_key(raw: &str) -> String {
-    let lowered = raw.to_lowercase();
+    let cleaned = crate::keys::without_track_number(raw);
+    let lowered = cleaned.to_lowercase();
     let cut = TITLE_FEATURE_CLAUSES
         .iter()
         .filter_map(|clause| lowered.find(clause))
@@ -52,7 +53,7 @@ pub fn title_key(raw: &str) -> String {
         .unwrap_or(lowered.len());
     let key = base_title_with(&lowered[..cut], &LISTEN_TITLE_KEYWORDS);
     if key.is_empty() {
-        normalize(raw)
+        normalize(cleaned)
     } else {
         key
     }
@@ -405,6 +406,9 @@ mod tests {
             ("Song (Live)", "songlive"),
             ("Song (Acoustic Version)", "songacousticversion"),
             ("Song - Radio Edit", "songradioedit"),
+            ("04 - Jesus Walks", "jesuswalks"),
+            ("01. Dark Fantasy", "darkfantasy"),
+            ("99 Problems", "99problems"),
             ("(feat. Someone)", "featsomeone"),
             ("日本語の歌", "日本語の歌"),
         ];

@@ -186,6 +186,7 @@ impl State {
         };
         let previous = self.fetched.borrow().mixes.clone();
         let hide_duplicates = self.ui.core.config.borrow().clean_library;
+        let versions = self.ui.core.library.borrow().song_versions_arc();
         let db_path = self.ui.core.db_path.clone();
         let now = chrono::Utc::now().timestamp();
         let offset = local_offset();
@@ -193,7 +194,12 @@ impl State {
         std::thread::Builder::new()
             .name("flaccy-home".into())
             .spawn(move || {
-                let pool = crate::station::station_pool(pool, hide_duplicates && with_mixes, &[]);
+                let pool = crate::station::station_pool(
+                    pool,
+                    hide_duplicates && with_mixes,
+                    &[],
+                    &versions,
+                );
                 let _ = tx.send_blocking(home_data::fetch(
                     &db_path, pool, previous, with_mixes, now, offset,
                 ));

@@ -665,6 +665,11 @@ impl Db {
                 songKey TEXT PRIMARY KEY,
                 tenths INTEGER NOT NULL
             ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS preferredSongVersions (
+                workKey TEXT PRIMARY KEY,
+                relPath TEXT NOT NULL,
+                chosenAt DATETIME NOT NULL
+            );
             CREATE TABLE IF NOT EXISTS lyricMeanings (
                 trackTitle TEXT NOT NULL,
                 artist TEXT NOT NULL,
@@ -2279,6 +2284,49 @@ impl Db {
         Ok(level)
     }
 
+    /// Every song work the person gave a preferred copy, by work key. This is
+    /// a local choice; it does not leave the device yet.
+    pub fn preferred_song_versions(&self) -> HashMap<String, String> {
+        let Ok(mut stmt) = self
+            .conn
+            .prepare("SELECT workKey, relPath FROM preferredSongVersions")
+        else {
+            return HashMap::new();
+        };
+        let rows = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)));
+        match rows {
+            Ok(rows) => rows.flatten().collect(),
+            Err(_) => HashMap::new(),
+        }
+    }
+
+    /// Makes `rel_path` the copy that stands for `work_key` everywhere the
+    /// song is shown as one song.
+    pub fn set_preferred_song_version(
+        &self,
+        work_key: &str,
+        rel_path: &str,
+    ) -> Result<(), rusqlite::Error> {
+        self.conn.execute(
+            "INSERT INTO preferredSongVersions (workKey, relPath, chosenAt)
+             VALUES (?1, ?2, ?3)
+             ON CONFLICT(workKey) DO UPDATE SET
+                relPath = excluded.relPath,
+                chosenAt = excluded.chosenAt",
+            params![work_key, rel_path, now_string()],
+        )?;
+        Ok(())
+    }
+
+    /// Forgets the person's choice for a work, so the automatic pick applies.
+    pub fn clear_preferred_song_version(&self, work_key: &str) -> Result<(), rusqlite::Error> {
+        self.conn.execute(
+            "DELETE FROM preferredSongVersions WHERE workKey = ?1",
+            params![work_key],
+        )?;
+        Ok(())
+    }
+
     /// Marks a row as current without changing what it holds, for when the
     /// source was asked again and had nothing better.
     pub fn set_lyrics_revision(
@@ -3503,6 +3551,28 @@ mod cleanup_tests {
         fn drop(&mut self) {
             remove_all(&self.path);
         }
+    }
+
+    #[test]
+    fn preferred_song_versions_round_trip_and_forget() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        assert!(db.preferred_song_versions().is_empty());
+        db.set_preferred_song_version("kanye\0jesuswalks", "a.flac")
+            .unwrap();
+        assert_eq!(
+            db.preferred_song_versions().get("kanye\0jesuswalks"),
+            Some(&"a.flac".to_string())
+        );
+        db.set_preferred_song_version("kanye\0jesuswalks", "b.flac")
+            .unwrap();
+        assert_eq!(
+            db.preferred_song_versions().get("kanye\0jesuswalks"),
+            Some(&"b.flac".to_string())
+        );
+        db.clear_preferred_song_version("kanye\0jesuswalks")
+            .unwrap();
+        assert!(db.preferred_song_versions().is_empty());
     }
 
     fn music_video(video_id: &str) -> crate::music_video::VideoMatch {

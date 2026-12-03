@@ -418,17 +418,18 @@ impl Db {
 
     fn artist_plays(&self, artist_key: &str) -> Vec<ArtistPlay> {
         let Ok(mut stmt) = self.conn.prepare(
-            "SELECT timestamp, titleKey, trackTitle, duration FROM scrobbles
+            "SELECT timestamp, trackTitle, duration FROM scrobbles
              WHERE artistKey = ?1 AND suppressed = 0",
         ) else {
             return Vec::new();
         };
         let rows = stmt.query_map([artist_key], |row| {
+            let title = crate::keys::display_title(&row.get::<_, String>(1)?, 0);
             Ok(ArtistPlay {
                 timestamp_unix: unix_from_string(&row.get::<_, String>(0)?),
-                title_key: row.get(1)?,
-                title: row.get(2)?,
-                duration: row.get(3)?,
+                title_key: crate::listen_history::title_key(&title),
+                title,
+                duration: row.get(2)?,
             })
         });
         match rows {
@@ -580,6 +581,24 @@ mod tests {
         assert_eq!(listening.last_unix, Some(1_700_000_100));
         assert_eq!(db.artist_listening("Sigur Ros").rank, Some(1));
         assert_eq!(db.artist_listening("Nobody"), ArtistListening::default());
+    }
+
+    #[test]
+    fn an_artist_history_folds_a_track_number_tag_prefix() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        db.insert_pulled_listens(&[
+            pulled(1_700_000_000, "04 - Jesus Walks", "Kanye West", "I'm Good"),
+            pulled(1_700_000_100, "07 - Jesus Walks", "Kanye West", "The College Dropout"),
+        ])
+        .unwrap();
+        db.connection()
+            .execute("UPDATE scrobbles SET titleKey = '04jesuswalks'", [])
+            .unwrap();
+        let listening = db.artist_listening("Kanye West");
+        assert_eq!(listening.songs.len(), 1);
+        assert_eq!(listening.songs[0].title_key, "jesuswalks");
+        assert_eq!(listening.songs[0].plays, 2);
     }
 
     #[test]

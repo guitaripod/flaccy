@@ -1171,6 +1171,26 @@ fn library_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     cleanup_row.add_suffix(&cleanup);
     group.add(&cleanup_row);
 
+    let versions_row = adw::ActionRow::builder()
+        .title("Song Versions…")
+        .subtitle("Choose which copy of a song plays from artist pages, the Songs list and stations")
+        .build();
+    let versions = gtk::Button::builder()
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("flaccy-copy-symbolic")
+                .label("Review…")
+                .build(),
+        )
+        .valign(gtk::Align::Center)
+        .build();
+    {
+        let ui = Rc::clone(ui);
+        versions.connect_clicked(move |_| crate::ui::song_versions::present(&ui));
+    }
+    versions_row.add_suffix(&versions);
+    group.add(&versions_row);
+
     group
 }
 

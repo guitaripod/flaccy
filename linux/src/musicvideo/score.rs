@@ -337,7 +337,7 @@ const PRESSING_WORDS: [&str; 27] = [
 /// pressing qualifier removed. "Heart-Shaped Box (Album Version)" is looking
 /// for the video of "Heart-Shaped Box".
 pub fn search_title(title: &str) -> String {
-    let title = without_track_number(title);
+    let title = flaccy_library::keys::without_track_number(title);
     let mut out = String::with_capacity(title.len());
     let mut group = String::new();
     let mut depth = 0usize;
@@ -374,42 +374,6 @@ pub fn search_title(title: &str) -> String {
         title.trim().to_string()
     } else {
         trimmed
-    }
-}
-
-/// A title tagged with its track number in front of it — "03 - Heartless",
-/// "01. Dark Fantasy", "(07) Song", "A2 - Song" — loses the number, which no
-/// video is titled with. A number that is the title or starts it without a
-/// separator ("99 Problems", "1979", "7 Rings") stays.
-fn without_track_number(title: &str) -> &str {
-    let trimmed = title.trim_start();
-    let bracketed = trimmed.starts_with('(') || trimmed.starts_with('[');
-    let body = if bracketed { &trimmed[1..] } else { trimmed };
-    let side = body
-        .chars()
-        .next()
-        .filter(|first| matches!(first, 'A'..='D' | 'a'..='d'))
-        .filter(|_| body.chars().nth(1).is_some_and(|second| second.is_ascii_digit()))
-        .map_or(0, char::len_utf8);
-    let digits = body[side..].chars().take_while(char::is_ascii_digit).count();
-    if digits == 0 || digits > 3 {
-        return title;
-    }
-    let after_number = &body[side + digits..];
-    let rest = if bracketed {
-        after_number.strip_prefix([')', ']'])
-    } else {
-        after_number
-            .trim_start()
-            .strip_prefix(['-', '.', '\u{2013}', '\u{2014}', '_', ')'])
-    };
-    let Some(rest) = rest.map(str::trim_start) else {
-        return title;
-    };
-    if rest.chars().any(char::is_alphabetic) {
-        rest
-    } else {
-        title
     }
 }
 

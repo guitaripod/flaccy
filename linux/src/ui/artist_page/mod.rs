@@ -18,11 +18,13 @@ use crate::library::{format_total_duration, Library, Track};
 use crate::ui::{context, Ui};
 use adw::prelude::*;
 use flaccy_library::artist_listening::ArtistListening;
+use flaccy_library::song_work::SongVersions;
 use flaccy_shared::load_progress::group_digits;
 use gtk::{gdk, gio, glib, pango};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 
 /// Last.fm's generic star placeholder, rejected by URL content hash exactly as
 /// the iOS ArtistImageService does.
@@ -112,7 +114,10 @@ enum Arrival {
 struct Page {
     ui: Rc<Ui>,
     artist: String,
-    owned: Vec<Track>,
+    owned: RefCell<Vec<Track>>,
+    versions: RefCell<Arc<SongVersions>>,
+    last_mine: RefCell<Option<(Vec<String>, HashMap<String, i64>)>>,
+    last_popular: RefCell<Option<Vec<String>>>,
     hero: hero::Hero,
     meta: String,
     songs: Rc<songs::SongsSection>,
@@ -130,6 +135,7 @@ struct Page {
 
 pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
     let library = ui.core.library.borrow().clone();
+    let versions = library.song_versions_arc();
     let (credited, appears_on) = artist_albums(&library, artist);
     let owned = ui.core.artist_tracks(artist);
     let meta = facts_line(&library, &credited, &appears_on, &owned);
@@ -149,7 +155,13 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
     body.append(&action_row(artist, !owned.is_empty()));
 
     let songs = songs::SongsSection::new(ui);
-    songs.set_fallback(owned.iter().take(songs::EXPANDED).cloned().collect());
+    songs.set_fallback(
+        versions
+            .one_per_work(&owned)
+            .into_iter()
+            .take(songs::EXPANDED)
+            .collect(),
+    );
     {
         let songs = Rc::downgrade(&songs);
         glib::timeout_add_local_once(POPULAR_PATIENCE, move || {
@@ -199,7 +211,10 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
     let page = Rc::new(Page {
         ui: Rc::clone(ui),
         artist: artist.to_string(),
-        owned,
+        owned: RefCell::new(owned),
+        versions: RefCell::new(versions),
+        last_mine: RefCell::new(None),
+        last_popular: RefCell::new(None),
         hero,
         meta,
         songs,
@@ -215,6 +230,16 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
         scroll,
     });
 
+    {
+        let weak = Rc::downgrade(&page);
+        ui.core.hub.subscribe_widget(&page.scroll, move |_, event| {
+            if matches!(event, AppEvent::LibraryReloaded) {
+                if let Some(page) = weak.upgrade() {
+                    page.refresh_versions();
+                }
+            }
+        });
+    }
     follow_scroll(&page);
     show_stand_in(&page, &library, &credited, &appears_on, favourite.or(latest));
     gather(&page, &library);
@@ -520,7 +545,12 @@ impl Page {
             }
             Arrival::Bio(bio) => self.about.set_bio(bio.as_deref()),
             Arrival::Popular(names) => {
-                self.songs.set_popular(songs::owned_in_order(&names, &self.owned));
+                *self.last_popular.borrow_mut() = Some(names.clone());
+                self.songs.set_popular(songs::owned_in_order(
+                    &names,
+                    &self.owned.borrow(),
+                    &self.versions.borrow(),
+                ));
             }
             Arrival::Facts {
                 tags,
@@ -543,11 +573,44 @@ impl Page {
             .iter()
             .map(|song| (song.title_key.clone(), song.plays))
             .collect();
-        self.songs
-            .set_mine(songs::owned_in_order(&names, &self.owned), plays);
-        if let Some(card) = listening::card(&self.ui, &self.artist, listening, &self.owned) {
+        *self.last_mine.borrow_mut() = Some((names.clone(), plays.clone()));
+        let versions = self.versions.borrow().clone();
+        self.songs.set_mine(
+            songs::owned_in_order(&names, &self.owned.borrow(), &versions),
+            plays,
+        );
+        if let Some(card) =
+            listening::card(&self.ui, &self.artist, listening, &self.owned.borrow())
+        {
             self.listening_slot.append(&card);
         }
+    }
+
+    fn refresh_versions(&self) {
+        let versions = self.ui.core.library.borrow().song_versions_arc();
+        let owned = self.ui.core.artist_tracks(&self.artist);
+        *self.owned.borrow_mut() = owned;
+        *self.versions.borrow_mut() = Arc::clone(&versions);
+        if let Some((names, plays)) = self.last_mine.borrow().clone() {
+            self.songs.set_mine(
+                songs::owned_in_order(&names, &self.owned.borrow(), &versions),
+                plays,
+            );
+        }
+        if let Some(names) = self.last_popular.borrow().clone() {
+            self.songs.set_popular(songs::owned_in_order(
+                &names,
+                &self.owned.borrow(),
+                &versions,
+            ));
+        }
+        self.songs.set_fallback(
+            versions
+                .one_per_work(&self.owned.borrow())
+                .into_iter()
+                .take(songs::EXPANDED)
+                .collect(),
+        );
     }
 
     fn show_facts(self: &Rc<Self>, tags: Vec<String>, similar: &[String], reach: Option<(u64, u64)>) {

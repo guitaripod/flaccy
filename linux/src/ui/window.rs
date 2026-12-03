@@ -1148,6 +1148,9 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
             ui::song_volume::present(ui, &track);
         }
     });
+    add_string_action(ui, "track-preferred-version", |ui, rel| {
+        ui::song_versions::present_for_track(ui, rel);
+    });
     add_string_action(ui, "playlist-choose", |ui, rel| {
         ui::playlists::present_add_to_playlist(ui, rel);
     });
@@ -2168,6 +2171,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
             ui::prefs::present(&ui);
+        });
+    }
+    if std::env::var_os("FLACCY_DEMO_SONG_VERSIONS").is_some() {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(5000), move || {
+            ui::song_versions::present(&ui);
         });
     }
     if let Some(spec) = std::env::var("FLACCY_DEMO_SHARE").ok() {

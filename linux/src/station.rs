@@ -1,18 +1,28 @@
 use crate::library::Track;
+use flaccy_library::song_work::SongVersions;
 use rand::Rng;
 use std::collections::HashMap;
 
 pub const STATION_SIZE: usize = 60;
 pub const CONTINUATION_BATCH_SIZE: usize = 30;
 
-/// The pool a station draws from: each song once when Hide Duplicate Songs is
-/// on, so a queue built from it never plays one recording twice. Tracks in
-/// `preferring` stay as the copy of their song.
-pub fn station_pool(pool: Vec<Track>, hide_duplicates: bool, preferring: &[Track]) -> Vec<Track> {
-    if hide_duplicates {
+/// The pool a station draws from: one copy per song work when Clean Library is
+/// on, so a queue built from it never plays a snippet or a live take in place
+/// of the song. Tracks in `preferring` stay as the copy of their work when the
+/// person's preferred copy is not in the pool.
+pub fn station_pool(
+    pool: Vec<Track>,
+    hide_duplicates: bool,
+    preferring: &[Track],
+    versions: &SongVersions,
+) -> Vec<Track> {
+    if !hide_duplicates {
+        return pool;
+    }
+    if versions.works().is_empty() {
         crate::hygiene::unique_pool(&pool, preferring)
     } else {
-        pool
+        versions.unique_pool(&pool, preferring)
     }
 }
 

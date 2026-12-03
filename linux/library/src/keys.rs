@@ -11,6 +11,75 @@ pub fn normalize(value: &str) -> String {
     out
 }
 
+/// A title tagged with its track number in front of it — "03 - Heartless",
+/// "01. Dark Fantasy", "(07) Song", "A2 - Song" — loses the number, which no
+/// video is titled with. A number that is the title or starts it without a
+/// separator ("99 Problems", "1979", "7 Rings") stays.
+pub fn without_track_number(title: &str) -> &str {
+    let trimmed = title.trim_start();
+    let bracketed = trimmed.starts_with('(') || trimmed.starts_with('[');
+    let body = if bracketed { &trimmed[1..] } else { trimmed };
+    let side = body
+        .chars()
+        .next()
+        .filter(|first| matches!(first, 'A'..='D' | 'a'..='d'))
+        .filter(|_| body.chars().nth(1).is_some_and(|second| second.is_ascii_digit()))
+        .map_or(0, char::len_utf8);
+    let digits = body[side..].chars().take_while(char::is_ascii_digit).count();
+    if digits == 0 || digits > 3 {
+        return title;
+    }
+    let after_number = &body[side + digits..];
+    let rest = if bracketed {
+        after_number.strip_prefix([')', ']'])
+    } else {
+        after_number
+            .trim_start()
+            .strip_prefix(['-', '.', '\u{2013}', '\u{2014}', '_', ')'])
+    };
+    let Some(rest) = rest.map(str::trim_start) else {
+        return title;
+    };
+    if rest.chars().any(char::is_alphabetic) {
+        rest
+    } else {
+        title
+    }
+}
+
+/// The title a person should see: the track number taken off when it is a tag
+/// prefix, and whitespace runs folded to one space. A space-only prefix is
+/// removed only when it equals the row's own track number, so a real title
+/// such as "99 Problems" or "7 Rings" survives.
+pub fn display_title(raw: &str, track_number: i32) -> String {
+    let stripped = without_track_number(raw);
+    let candidate = if std::ptr::eq(stripped, raw) && track_number > 0 {
+        strip_number_space(raw, track_number).unwrap_or(stripped)
+    } else {
+        stripped
+    };
+    let collapsed = candidate.split_whitespace().collect::<Vec<_>>().join(" ");
+    if collapsed.is_empty() {
+        raw.trim().to_string()
+    } else {
+        collapsed
+    }
+}
+
+fn strip_number_space(raw: &str, track_number: i32) -> Option<&str> {
+    let trimmed = raw.trim_start();
+    let expected = format!("{track_number:02}");
+    if !expected.starts_with('0') || !trimmed.starts_with(&expected) {
+        return None;
+    }
+    let after = trimmed.get(expected.len()..)?;
+    if !after.starts_with(char::is_whitespace) {
+        return None;
+    }
+    let rest = after.trim_start();
+    rest.chars().any(char::is_alphabetic).then_some(rest)
+}
+
 /// The key a library list sorts a name by, the Linux mirror of `LibraryCollation.key` in
 /// FlaccyCore for the languages that file an accent with its base letter: lowercased, accents
 /// folded, every other character kept, so "Über den Wolken" sorts among the U's and "Straße"
@@ -491,6 +560,36 @@ mod tests {
                 "Strassenfeger", "Straßenkinder", "Sturm", "Über den Wolken", "Übermorgen", "Ufo", "Zwischen den Welten",
             ]
         );
+    }
+
+    #[test]
+    fn display_titles_lose_only_a_real_track_number_prefix() {
+        for (raw, number, title) in [
+            ("04 - Jesus Walks", 4, "Jesus Walks"),
+            ("01. Dark Fantasy", 1, "Dark Fantasy"),
+            ("07 - Jesus Walks", 7, "Jesus Walks"),
+            ("(07) Song", 7, "Song"),
+            ("A2 - Song", 1, "Song"),
+            ("01 Rise of the Speedmen - We Don't Care", 1, "Rise of the Speedmen - We Don't Care"),
+            ("Interviews  (Interlude)", 14, "Interviews (Interlude)"),
+            ("99 Problems", 1, "99 Problems"),
+            ("1979", 1, "1979"),
+            ("7 Rings", 1, "7 Rings"),
+            ("2. On", 3, "On"),
+            ("1 Thing", 1, "1 Thing"),
+            ("10 Song", 10, "10 Song"),
+        ] {
+            assert_eq!(display_title(raw, number), title, "{raw:?}");
+        }
+        assert_eq!(display_title("  Song  ", 0), "Song");
+        assert_eq!(display_title("", 0), "");
+    }
+
+    #[test]
+    fn without_track_number_keeps_numbers_that_are_the_title() {
+        for title in ["99 Problems", "1979", "7 Rings", "2001", "Song"] {
+            assert_eq!(without_track_number(title), title, "{title:?}");
+        }
     }
 
     #[test]

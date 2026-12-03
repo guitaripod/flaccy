@@ -6,6 +6,7 @@ use crate::library::{format_time, Track};
 use crate::ui::{artwork, context, controls, Ui};
 use adw::prelude::*;
 use flaccy_library::listen_history::title_key;
+use flaccy_library::song_work::SongVersions;
 use flaccy_shared::load_progress::group_digits;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
@@ -52,8 +53,17 @@ pub struct SongsSection {
     silent: Cell<bool>,
 }
 
-/// The library's songs by `names`, in that order, each once.
-pub fn owned_in_order(names: &[String], owned: &[Track]) -> Vec<Track> {
+/// The library's songs by `names`, in that order, each once, resolving each
+/// name to the copy the person prefers (or the automatic pick) rather than
+/// whichever copy happens to have the most plays.
+pub fn owned_in_order(names: &[String], owned: &[Track], versions: &SongVersions) -> Vec<Track> {
+    if versions.works().is_empty() {
+        return owned_in_order_without_versions(names, owned);
+    }
+    versions.resolve_names(names, owned)
+}
+
+fn owned_in_order_without_versions(names: &[String], owned: &[Track]) -> Vec<Track> {
     let mut by_key: HashMap<String, &Track> = HashMap::new();
     for track in owned {
         by_key
@@ -422,7 +432,7 @@ mod tests {
             "Enter Sandman".to_string(),
             "ONE".to_string(),
         ];
-        let resolved = owned_in_order(&names, &owned);
+        let resolved = owned_in_order(&names, &owned, &SongVersions::default());
         let titles: Vec<&str> = resolved.iter().map(|t| t.title.as_str()).collect();
         assert_eq!(titles, vec!["One", "Enter Sandman (Remastered)"]);
     }

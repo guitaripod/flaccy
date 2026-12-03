@@ -16,6 +16,7 @@ pub mod recap;
 pub mod remote;
 pub mod scanner;
 pub mod server_sync;
+pub mod song_work;
 pub mod versions;
 
 pub(crate) use flaccy_shared::load_progress;

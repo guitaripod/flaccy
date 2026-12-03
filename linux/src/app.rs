@@ -329,6 +329,59 @@ impl AppCore {
         });
     }
 
+    /// Makes `rel_path` the copy that stands for a song across its releases,
+    /// or forgets the choice when it is `None`, then reloads so the artist
+    /// pages, the Songs list and stations all use it.
+    pub fn set_preferred_song_version(
+        self: &Rc<Self>,
+        work_key: String,
+        rel_path: Option<String>,
+    ) {
+        let db_path = self.db_path.clone();
+        let (tx, rx) = async_channel::bounded::<Result<(), String>>(1);
+        std::thread::Builder::new()
+            .name("flaccy-preferred-version".into())
+            .spawn(move || {
+                let result = Db::open(&db_path)
+                    .map_err(|err| err.to_string())
+                    .and_then(|db| match rel_path.as_deref() {
+                        Some(path) => db
+                            .set_preferred_song_version(&work_key, path)
+                            .map_err(|err| err.to_string()),
+                        None => db
+                            .clear_preferred_song_version(&work_key)
+                            .map_err(|err| err.to_string()),
+                    });
+                let _ = tx.send_blocking(result);
+            })
+            .ok();
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let Ok(result) = rx.recv().await else {
+                return;
+            };
+            let Some(core) = weak.upgrade() else {
+                return;
+            };
+            match result {
+                Ok(()) => {
+                    crate::logger::info("library", "preferred song version saved");
+                    core.reload_library();
+                    core.toast("Preferred version saved");
+                }
+                Err(err) => {
+                    crate::logger::error(
+                        "database",
+                        &format!("preferred version write failed: {err}"),
+                    );
+                    core.toast(
+                        "Couldn’t save the preferred version — the library database could not be written.",
+                    );
+                }
+            }
+        });
+    }
+
     /// Reopens the playing song when it is `rel_path`, so the player reads the
     /// file now at that path instead of the one it opened.
     pub fn reopen_if_playing(&self, rel_path: &str, from_start: bool) {
@@ -935,8 +988,16 @@ impl AppCore {
 
     /// Every library track `artist` is on, in album order.
     pub fn artist_tracks(&self, artist: &str) -> Vec<Track> {
-        let tracks = self.library.borrow().artist_tracks(artist);
-        crate::station::station_pool(tracks, self.config.borrow().clean_library, &[])
+        let (tracks, versions) = {
+            let library = self.library.borrow();
+            (library.artist_tracks(artist), library.song_versions_arc())
+        };
+        crate::station::station_pool(
+            tracks,
+            self.config.borrow().clean_library,
+            &[],
+            &versions,
+        )
     }
 
     pub fn play_artist(self: &Rc<Self>, artist: &str, shuffle: bool) {
@@ -974,14 +1035,17 @@ impl AppCore {
     /// Library Radio: an endless mix of everything, weighted by how much each
     /// song is played.
     pub fn start_library_radio(self: &Rc<Self>) {
-        let pool = self.library.borrow().tracks.clone();
+        let (pool, versions) = {
+            let library = self.library.borrow();
+            (library.tracks.clone(), library.song_versions_arc())
+        };
         let hide_duplicates = self.config.borrow().clean_library;
         let db_path = self.db_path.clone();
         let (tx, rx) = async_channel::bounded::<Vec<Track>>(1);
         std::thread::Builder::new()
             .name("flaccy-library-radio".into())
             .spawn(move || {
-                let pool = crate::station::station_pool(pool, hide_duplicates, &[]);
+                let pool = crate::station::station_pool(pool, hide_duplicates, &[], &versions);
                 let counts = crate::db::Db::open(&db_path)
                     .map(|db| db.play_counts_by_track())
                     .unwrap_or_default();
@@ -1720,6 +1784,7 @@ impl AppCore {
     fn start_station(self: &Rc<Self>, seed_artist: String, seed_track: Option<Track>) {
         let library = self.library.borrow().clone();
         let pool = library.tracks.clone();
+        let versions = library.song_versions_arc();
         let library_songs = pool.len();
         let library_artists: Vec<String> = library.artists.iter().map(|a| a.name.clone()).collect();
         let hide_duplicates = self.config.borrow().clean_library;
@@ -1735,6 +1800,7 @@ impl AppCore {
                     pool,
                     hide_duplicates,
                     seed_track.as_slice(),
+                    &versions,
                 );
                 let similar = crate::db::Db::open(&db_path)
                     .map(|db| {
@@ -1840,6 +1906,7 @@ impl AppCore {
 
         let library = self.library.borrow().clone();
         let pool = library.tracks.clone();
+        let versions = library.song_versions_arc();
         let library_artists: Vec<String> = library.artists.iter().map(|a| a.name.clone()).collect();
         let snapshot = self.player.queue_snapshot();
         let excluding: std::collections::HashSet<String> =
@@ -1853,7 +1920,7 @@ impl AppCore {
         std::thread::Builder::new()
             .name("flaccy-autoplay".into())
             .spawn(move || {
-                let pool = crate::station::station_pool(pool, hide_duplicates, &queued);
+                let pool = crate::station::station_pool(pool, hide_duplicates, &queued, &versions);
                 let batch = crate::db::Db::open(&db_path)
                     .map(|db| {
                         let client = crate::lastfm::LastFmClient::new(session_key);

@@ -226,7 +226,11 @@ impl ChartKeys {
 /// The case-, diacritic- and punctuation-insensitive `title ␀ artist` key the
 /// Stats charts match on.
 pub fn chart_key(title: &str, artist: &str) -> String {
-    format!("{}\u{0}{}", crate::keys::normalize(title), crate::keys::normalize(artist))
+    format!(
+        "{}\u{0}{}",
+        crate::keys::normalize(crate::keys::without_track_number(title)),
+        crate::keys::normalize(artist)
+    )
 }
 
 /// Lookup tables over a `Library`'s albums and tracks, built once per loaded
@@ -238,6 +242,7 @@ pub struct LibraryIndex {
     artists: Arc<OnceLock<ArtistTrackIndex>>,
     charts: Arc<OnceLock<ChartKeys>>,
     durations: Arc<OnceLock<Arc<HashMap<String, i64>>>>,
+    song_versions: Arc<OnceLock<Arc<crate::song_work::SongVersions>>>,
 }
 
 impl LibraryIndex {
@@ -253,6 +258,24 @@ impl LibraryIndex {
     pub fn chart_keys<'a>(&'a self, library: &Library) -> &'a ChartKeys {
         self.charts
             .get_or_init(|| ChartKeys::build(library))
+    }
+
+    /// The preferred copy of every song work. Empty for a library assembled
+    /// without one (the tests and the empty placeholder).
+    pub fn song_versions(&self) -> &crate::song_work::SongVersions {
+        self.song_versions
+            .get_or_init(|| Arc::new(crate::song_work::SongVersions::default()))
+    }
+
+    pub fn song_versions_arc(&self) -> Arc<crate::song_work::SongVersions> {
+        Arc::clone(
+            self.song_versions
+                .get_or_init(|| Arc::new(crate::song_work::SongVersions::default())),
+        )
+    }
+
+    pub fn set_song_versions(&self, versions: crate::song_work::SongVersions) {
+        let _ = self.song_versions.set(Arc::new(versions));
     }
 }
 
@@ -375,6 +398,15 @@ impl Library {
             artists: Vec::new(),
             index: LibraryIndex::default(),
         }
+    }
+
+    /// The preferred copy of every song work, shared by the loaded library.
+    pub fn song_versions(&self) -> &crate::song_work::SongVersions {
+        self.index.song_versions()
+    }
+
+    pub fn song_versions_arc(&self) -> Arc<crate::song_work::SongVersions> {
+        self.index.song_versions_arc()
     }
 
     pub fn track_by_rel_path(&self, rel_path: &str) -> Option<&Track> {
@@ -609,7 +641,14 @@ fn collect_digits(iter: &mut std::iter::Peekable<std::str::Chars>) -> String {
 }
 
 pub fn load(db: &Db, group_album_editions: bool) -> Library {
-    let tracks = db.fetch_all_tracks();
+    let tracks: Vec<Track> = db
+        .fetch_all_tracks()
+        .into_iter()
+        .map(|mut track| {
+            track.title = crate::keys::display_title(&track.title, track.track_number);
+            track
+        })
+        .collect();
     let meta = db.album_meta();
 
     // Group by edition-free album title + the release credit, so per-track
@@ -677,6 +716,13 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
         artists,
         index: LibraryIndex::default(),
     };
+    library
+        .index
+        .set_song_versions(crate::song_work::SongVersions::build(
+            &library.tracks,
+            &library.albums,
+            &db.preferred_song_versions(),
+        ));
     let _ = library.index.artists.set(artist_tracks);
     library.index.chart_keys(&library);
     library
