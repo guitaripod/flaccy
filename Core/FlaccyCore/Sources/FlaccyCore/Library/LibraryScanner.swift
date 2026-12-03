@@ -147,7 +147,8 @@ public enum LibraryScanner {
                 group,
                 number: { $0.trackNumber },
                 path: { $0.relativePath },
-                title: { $0.title }
+                title: { $0.title },
+                disc: { LibraryHygiene.discMarker(inAlbumTitle: $0.albumTitle)?.number }
             )
             return MediaAlbum(
                 title: LibraryHygiene.releaseTitle(first.albumTitle),

@@ -1,6 +1,19 @@
 import Foundation
 import Synchronization
 
+/// The disc or side a release title names, and the number it takes in play
+/// order: "Score (Disc 2)" is number 2, "Score [Side B]" is number 2.
+public struct DiscMarker: Sendable, Equatable {
+
+    public let number: Int
+    public let label: String
+
+    public init(number: Int, label: String) {
+        self.number = number
+        self.label = label
+    }
+}
+
 /// Shared library-hygiene primitives: edition-aware title/artist normalization,
 /// duplicate-track grouping, and album-variation consolidation. This is the
 /// single source of truth reused by wantlist ownership matching and the desktop
@@ -98,6 +111,76 @@ public enum LibraryHygiene {
         return nil
     }
 
+    /// The disc or side a release title names, when it names one. Reads the
+    /// same markers `releaseTitle` drops: a bracketed or suffix "Disc 2",
+    /// "CD 2", "Disk 2", "Disc 1 of 4", "Side B" or a joined "CD2".
+    public static func discMarker(inAlbumTitle raw: String) -> DiscMarker? {
+        let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty else { return nil }
+        var candidates: [(index: String.Index, segment: String)] = []
+        for cut in bracketedDiscCuts(in: title) {
+            let open = title[cut]
+            let close: Character = open == "(" ? ")" : (open == "[" ? "]" : "}")
+            let innerStart = title.index(after: cut)
+            guard let closeIndex = title[innerStart...].firstIndex(of: close) else { continue }
+            candidates.append((cut, String(title[innerStart..<closeIndex])))
+        }
+        if let separated = separatedDiscStart(in: title) {
+            candidates.append((separated, String(title[separated...])))
+        }
+        if let trailing = trailingWordDiscStart(in: title) {
+            candidates.append((trailing, String(title[trailing...])))
+        }
+        return candidates
+            .sorted { $0.index < $1.index }
+            .lazy
+            .compactMap { discMarker(inSegment: $0.segment) }
+            .first
+    }
+
+    private static func discMarker(inSegment segment: String) -> DiscMarker? {
+        let words = segment.lowercased()
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+        guard let first = words.first else { return nil }
+        if words.count == 1, let number = joinedDiscNumber(first) {
+            return DiscMarker(number: number, label: "Disc \(number)")
+        }
+        if first == "side", words.count == 2, let number = sideNumber(words[1]) {
+            return DiscMarker(number: number, label: "Side \(words[1].uppercased())")
+        }
+        guard isDiscWord(first) else { return nil }
+        if words.count == 2, let number = discNumberValue(words[1]) {
+            return DiscMarker(number: number, label: "Disc \(number)")
+        }
+        if words.count == 4, words[2] == "of",
+           let number = discNumberValue(words[1]), discNumberValue(words[3]) != nil {
+            return DiscMarker(number: number, label: "Disc \(number)")
+        }
+        return nil
+    }
+
+    private static func discNumberValue(_ word: String) -> Int? {
+        if let value = Int(word), (1...99).contains(value), word.allSatisfy(\.isNumber) { return value }
+        return spelledDiscNumberValues[word]
+    }
+
+    private static func joinedDiscNumber(_ word: String) -> Int? {
+        for prefix in ["disc", "disk", "cd"] where word.hasPrefix(prefix) {
+            let number = String(word.dropFirst(prefix.count))
+            if !number.isEmpty, number.allSatisfy(\.isNumber), let value = Int(number), (1...99).contains(value) {
+                return value
+            }
+        }
+        return nil
+    }
+
+    private static func sideNumber(_ word: String) -> Int? {
+        guard word.utf8.count == 1, let scalar = word.unicodeScalars.first,
+              (0x61...0x7A).contains(scalar.value) else { return nil }
+        return Int(scalar.value - 0x61) + 1
+    }
+
     private static func trimmingReleaseTail(_ value: String) -> String {
         var end = value.endIndex
         trimming: while end > value.startIndex {
@@ -137,6 +220,11 @@ public enum LibraryHygiene {
 
     private static let spelledDiscNumbers: Set<String> = [
         "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+    ]
+
+    private static let spelledDiscNumberValues: [String: Int] = [
+        "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6,
+        "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
     ]
 
     private static func isJoinedDiscWord(_ word: String) -> Bool {

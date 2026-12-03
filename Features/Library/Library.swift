@@ -892,7 +892,7 @@ final class Library: LibraryProviding {
                 Track.from(light: record, artwork: nil)
             }
             guard !tracks.isEmpty else { continue }
-            let title = Self.majorityValue(tracks.map(\.albumTitle))
+            let title = LibraryHygiene.releaseTitle(Self.majorityValue(tracks.map(\.albumTitle)))
             let artist = Self.majorityValue(tracks.map { lead($0.artist) })
             loadedAlbums.append(Album(
                 title: title,

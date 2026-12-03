@@ -15,8 +15,9 @@ enum MacHomeActions {
         TrackOrdering.ordered(
             album.tracks,
             number: { $0.trackNumber },
-            path: { $0.fileURL.path },
-            title: { $0.title }
+            path: { LibraryPathResolver.relativePath(for: $0.fileURL) },
+            title: { $0.title },
+            disc: { $0.discNumber }
         )
     }
 

@@ -11,6 +11,15 @@ nonisolated extension Track {
         return LibraryPaths.root.appendingPathComponent(path, isDirectory: false)
     }
 
+    /// The disc a row sits on: the disc its own album title names (the server
+    /// files a release one disc per album), else the disc the server reported.
+    /// A file in the library folder keeps the reported value; its path already
+    /// carries the disc.
+    private static func discNumber(storedPath: String, albumTitle: String, reported: Int?) -> Int? {
+        guard RemoteTrackPath(path: storedPath) != nil else { return reported }
+        return LibraryHygiene.discMarker(inAlbumTitle: albumTitle)?.number ?? reported
+    }
+
     static func from(record: TrackRecord, artwork: PlatformImage?) -> Track {
         let absoluteURL = fileURL(forStoredPath: record.fileURL)
         return Track(
@@ -32,7 +41,7 @@ nonisolated extension Track {
             revision: record.revision,
             revisedAt: record.revisedAt,
             fileModifiedMs: record.fileModifiedMs,
-            discNumber: record.discNumber
+            discNumber: discNumber(storedPath: record.fileURL, albumTitle: record.albumTitle, reported: record.discNumber)
         )
     }
 
@@ -57,7 +66,7 @@ nonisolated extension Track {
             revision: record.revision,
             revisedAt: record.revisedAt,
             fileModifiedMs: record.fileModifiedMs,
-            discNumber: record.discNumber
+            discNumber: discNumber(storedPath: record.fileURL, albumTitle: record.albumTitle, reported: record.discNumber)
         )
     }
 }

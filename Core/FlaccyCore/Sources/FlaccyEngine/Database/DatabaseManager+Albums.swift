@@ -149,7 +149,13 @@ extension DatabaseManager {
                 number: { $0.trackNumber },
                 path: { $0.fileURL },
                 title: { $0.title },
-                disc: { $0.discNumber }
+                disc: { track in
+                    if RemoteTrackPath(path: track.fileURL) != nil,
+                       let marker = LibraryHygiene.discMarker(inAlbumTitle: track.albumTitle) {
+                        return marker.number
+                    }
+                    return track.discNumber
+                }
             )
             let albumInfo = Self.albumInfo(
                 title: displayTitle, credit: displayArtist, tracks: tracks, rows: albumInfoByKey

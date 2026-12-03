@@ -238,7 +238,7 @@ final class AlbumDetailViewController: NSViewController {
         TrackOrdering.ordered(
             album.tracks,
             number: { $0.trackNumber },
-            path: { $0.fileURL.path },
+            path: { LibraryPathResolver.relativePath(for: $0.fileURL) },
             title: { $0.title },
             disc: { $0.discNumber }
         )

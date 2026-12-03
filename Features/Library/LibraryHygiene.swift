@@ -232,8 +232,9 @@ nonisolated extension LibraryHygiene {
             let tracks = TrackOrdering.ordered(
                 group.flatMap(\.tracks),
                 number: { $0.trackNumber },
-                path: { $0.fileURL.path },
-                title: { $0.title }
+                path: { LibraryPaths.relativePath(of: $0.fileURL) },
+                title: { $0.title },
+                disc: { $0.discNumber }
             )
             return Album(
                 title: first.title,
@@ -286,8 +287,9 @@ nonisolated extension LibraryHygiene {
         let tracks = TrackOrdering.ordered(
             merged,
             number: { $0.trackNumber },
-            path: { $0.fileURL.path },
-            title: { $0.title }
+            path: { LibraryPaths.relativePath(of: $0.fileURL) },
+            title: { $0.title },
+            disc: { $0.discNumber }
         )
         return Album(
             title: title,
