@@ -462,9 +462,50 @@ impl Library {
 pub fn sort_album_tracks(tracks: &mut [Track]) {
     if is_multi_disc(tracks) {
         tracks.sort_by(multi_disc_order);
+    } else if tracks.iter().all(|track| track.track_number <= 0) {
+        tracks.sort_by_cached_key(|track| natural_key(&track.rel_path));
     } else {
         tracks.sort_by_cached_key(|track| (track.track_number, track.title.to_lowercase()));
     }
+}
+
+/// A path folded for natural ordering, so a sort can hold one key per track
+/// instead of folding both sides of every comparison. Numeric runs become one
+/// segment compared by value and the letters between them one compared
+/// lexically, which is the order `natural_cmp` defines on the same path.
+fn natural_key(path: &str) -> Vec<PathSegment> {
+    let mut key = Vec::new();
+    let mut text = String::new();
+    let mut digits = String::new();
+    for ch in path.to_lowercase().chars() {
+        if ch.is_ascii_digit() {
+            if !text.is_empty() {
+                key.push(PathSegment::Text(std::mem::take(&mut text)));
+            }
+            digits.push(ch);
+        } else {
+            if !digits.is_empty() {
+                key.push(PathSegment::Number(digits.parse().unwrap_or(u64::MAX)));
+                digits.clear();
+            }
+            text.push(ch);
+        }
+    }
+    if !digits.is_empty() {
+        key.push(PathSegment::Number(digits.parse().unwrap_or(u64::MAX)));
+    }
+    if !text.is_empty() {
+        key.push(PathSegment::Text(text));
+    }
+    key
+}
+
+/// `Number` first, so a digit sorts before a letter the way it does in
+/// `natural_cmp` (`'0'` is below `'a'`).
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+enum PathSegment {
+    Number(u64),
+    Text(String),
 }
 
 /// The order of a multi-disc release: files by their natural path order, then
@@ -1151,6 +1192,27 @@ mod sort_tests {
     }
 
     #[test]
+    fn an_album_with_no_track_numbers_orders_by_its_paths() {
+        let mut tracks = vec![
+            track("Planet - Tatooine.mp3", 0, "A Song"),
+            track("Cantina - Mad About Me.mp3", 0, "Z Song"),
+            track("Expansion 6 - Echoes (x10).mp3", 0, "M Song"),
+            track("Expansion 6 - Echoes (x2).mp3", 0, "B Song"),
+        ];
+        sort_album_tracks(&mut tracks);
+        let order: Vec<&str> = tracks.iter().map(|t| t.rel_path.as_str()).collect();
+        assert_eq!(
+            order,
+            vec![
+                "Cantina - Mad About Me.mp3",
+                "Expansion 6 - Echoes (x2).mp3",
+                "Expansion 6 - Echoes (x10).mp3",
+                "Planet - Tatooine.mp3"
+            ]
+        );
+    }
+
+    #[test]
     fn natural_cmp_orders_numeric_runs_by_value() {
         assert_eq!(natural_cmp("track2", "track10"), std::cmp::Ordering::Less);
         assert_eq!(natural_cmp("cd1/09", "cd1/10"), std::cmp::Ordering::Less);
@@ -1428,8 +1490,8 @@ mod artist_index_tests {
     }
 
     #[test]
-    fn sorting_album_tracks_stays_stable_among_equal_keys() {
-        let mut tracks: Vec<Track> = ["b", "A", "a", "B", "a", "C"]
+    fn an_album_without_track_numbers_ignores_its_titles() {
+        let mut tracks: Vec<Track> = ["Zulu", "Alpha", "Mike", "Bravo"]
             .iter()
             .enumerate()
             .map(|(at, title)| {
@@ -1439,14 +1501,8 @@ mod artist_index_tests {
                 t
             })
             .collect();
-        let mut expected = tracks.clone();
-        expected.sort_by(|a, b| {
-            a.track_number
-                .cmp(&b.track_number)
-                .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-        });
         sort_album_tracks(&mut tracks);
-        assert_eq!(paths(&tracks), paths(&expected));
+        assert_eq!(paths(&tracks), vec!["p/0", "p/1", "p/2", "p/3"]);
     }
 
     #[test]

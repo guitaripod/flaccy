@@ -39,6 +39,24 @@ final class TrackOrderingTests: XCTestCase {
         XCTAssertEqual(ordered(rows).map(\.number), [1, 2, 10])
     }
 
+    func testAnAlbumWithNoTrackNumbersOrdersByItsPaths() {
+        let rows = [
+            Row(path: "Planet - Tatooine.mp3", number: 0, title: "A Song"),
+            Row(path: "Cantina - Mad About Me.mp3", number: 0, title: "Z Song"),
+            Row(path: "Expansion 6 - Echoes (x10).mp3", number: 0, title: "M Song"),
+            Row(path: "Expansion 6 - Echoes (x2).mp3", number: 0, title: "B Song"),
+        ]
+        XCTAssertEqual(
+            ordered(rows).map(\.path),
+            [
+                "Cantina - Mad About Me.mp3",
+                "Expansion 6 - Echoes (x2).mp3",
+                "Expansion 6 - Echoes (x10).mp3",
+                "Planet - Tatooine.mp3",
+            ]
+        )
+    }
+
     func testNaturalCompareOrdersNumericRunsByValue() {
         XCTAssertEqual(TrackOrdering.naturalCompare("track2", "track10"), .orderedAscending)
         XCTAssertEqual(TrackOrdering.naturalCompare("cd1/09", "cd1/10"), .orderedAscending)
@@ -148,10 +166,12 @@ final class TrackOrderingTests: XCTestCase {
     }
 
     /// The ordering as it was written before its keys were folded once per
-    /// item: every comparison lowercases and compares the strings again.
+    /// item: every comparison lowercases and compares the strings again. A
+    /// release with no track number anywhere — and a multi-disc one — orders
+    /// by its paths instead.
     private func referenceOrdered(_ rows: [Row]) -> [Row] {
         let less: (Row, Row) -> Bool
-        if TrackOrdering.isMultiDisc(rows, number: { $0.number }) {
+        if TrackOrdering.isMultiDisc(rows, number: { $0.number }) || rows.allSatisfy({ $0.number <= 0 }) {
             less = { TrackOrdering.naturalCompare($0.path.lowercased(), $1.path.lowercased()) == .orderedAscending }
         } else {
             less = { lhs, rhs in

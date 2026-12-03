@@ -29,6 +29,11 @@ public enum TrackOrdering {
     /// value rather than lexically. Each item's sort key is folded once, not
     /// once per comparison: restoring a library orders every album this way
     /// while it holds the database.
+    ///
+    /// A release with no track number anywhere — a game soundtrack ripped flat,
+    /// where the file name keeps the grouping the tags dropped — is ordered by
+    /// its paths for the same reason: title order scatters the cues the folder
+    /// laid out in order.
     public static func ordered<T>(
         _ items: [T],
         number: (T) -> Int,
@@ -39,6 +44,12 @@ public enum TrackOrdering {
         if isMultiDisc(items, number: number) {
             return stableSorted(items) { lhs, rhs in
                 multiDiscCompare(lhs, rhs, number: number, path: path, title: title, disc: disc)
+            }
+        }
+        if items.allSatisfy({ number($0) <= 0 }) {
+            let keys = items.map { Array(path($0).lowercased().unicodeScalars) }
+            return stableSorted(items, keys: keys) { lhs, rhs in
+                naturalCompare(lhs, rhs)
             }
         }
         let keys = items.map { NumberedTitle(number: number($0), title: Array(title($0).lowercased().unicodeScalars)) }
