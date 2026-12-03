@@ -17,8 +17,8 @@ private enum MorphState {
 private enum MorphTuning {
     static let commitProgress: CGFloat = 0.18
     static let commitVelocity: CGFloat = 900
-    static let springStiffness: CGFloat = 110
-    static let springDamping: CGFloat = 21
+    static let springStiffness: CGFloat = 240
+    static let springDamping: CGFloat = 28
     static let reduceMotionDuration: CFTimeInterval = 0.24
     static let dockCorner: CGFloat = 16
     static let fullCorner: CGFloat = 44
@@ -614,7 +614,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         state = terminal
         setProgress(landedFull ? 1 : 0)
         if isRevealing {
-            UIView.animate(withDuration: 0.26, delay: 0, options: [.curveEaseOut]) {
+            UIView.animate(withDuration: 0.14, delay: 0, options: [.curveEaseOut]) {
                 self.npc.view.alpha = 1
             } completion: { _ in
                 self.isRevealing = false
