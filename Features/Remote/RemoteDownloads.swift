@@ -26,7 +26,7 @@ enum RemoteDownloads {
         var bytes: Int64 = 0
     }
 
-    static func usage() -> Usage {
+    nonisolated static func usage() -> Usage {
         var usage = Usage()
         let root = RemoteCacheLayout.pinnedRoot()
         guard
