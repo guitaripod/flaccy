@@ -17,7 +17,7 @@ final class NewMixChipView: UIView {
         label.font = .scaled(.caption2, size: 9.5, weight: .heavy)
         label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center
-        label.text = TrackVersionCopy.newMix.uppercased()
+        label.text = TrackVersionCopy.newMix.localizedUppercase
         label.setContentCompressionResistancePriority(.required, for: .horizontal)
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)

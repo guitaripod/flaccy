@@ -145,7 +145,7 @@ extension MacEqualizerViewController {
     }
 
     func makePreampRail() -> NSView {
-        let tag = NSTextField(labelWithString: String(localized: "Preamp").uppercased())
+        let tag = NSTextField(labelWithString: String(localized: "Preamp").localizedUppercase)
         tag.font = .systemFont(ofSize: 10.5, weight: .bold)
         tag.textColor = .white.withAlphaComponent(0.45)
         preampValue.font = .monospacedDigitSystemFont(ofSize: 15, weight: .bold)

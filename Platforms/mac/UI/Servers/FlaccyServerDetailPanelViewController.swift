@@ -110,7 +110,7 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
     }
 
     private func section(_ text: String) -> NSTextField {
-        let label = NSTextField(labelWithString: text.uppercased())
+        let label = NSTextField(labelWithString: text.localizedUppercase)
         label.font = .systemFont(ofSize: 11, weight: .semibold)
         label.textColor = .secondaryLabelColor
         return label

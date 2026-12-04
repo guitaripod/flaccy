@@ -106,7 +106,7 @@ final class AddDevicePanelViewController: NSViewController {
         content.spacing = 12
         content.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
         content.translatesAutoresizingMaskIntoConstraints = false
-        let devicesLabel = NSTextField(labelWithString: String(localized: "Devices").uppercased())
+        let devicesLabel = NSTextField(labelWithString: String(localized: "Devices").localizedUppercase)
         devicesLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         devicesLabel.textColor = .secondaryLabelColor
         for item in [title, explainer, qrCard, linkField, countdown, actions, reach, problem, firewall, devicesLabel, devicesStack, buttons] {

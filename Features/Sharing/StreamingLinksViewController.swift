@@ -316,7 +316,7 @@ final class StreamingLinksViewController: UIViewController {
 
     private func addSectionCaption(_ text: String) {
         let label = UILabel()
-        label.text = text.uppercased()
+        label.text = text.localizedUppercase
         label.font = .preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccySecondaryLabel

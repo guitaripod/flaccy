@@ -165,7 +165,7 @@ struct MacFlaccyLinkSheet: View {
 
     private var services: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Available On").uppercased())
+            Text(String(localized: "Available On").localizedUppercase)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             VStack(spacing: 2) {

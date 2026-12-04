@@ -49,7 +49,7 @@ class HomeGlanceCardCell: UICollectionViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     func setKicker(_ text: String, symbol: String) {
-        kickerLabel.text = text.uppercased()
+        kickerLabel.text = text.localizedUppercase
         kickerIcon.image = UIImage(systemName: symbol)
     }
 }

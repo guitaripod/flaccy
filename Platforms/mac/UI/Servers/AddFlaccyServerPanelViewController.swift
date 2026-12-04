@@ -53,7 +53,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         pasteButton.bezelStyle = .rounded
         pasteButton.setAccessibilityIdentifier("addFlaccyServer.paste")
 
-        let typeLabel = NSTextField(labelWithString: String(localized: "Type it instead").uppercased())
+        let typeLabel = NSTextField(labelWithString: String(localized: "Type it instead").localizedUppercase)
         typeLabel.font = .systemFont(ofSize: 11, weight: .semibold)
         typeLabel.textColor = .secondaryLabelColor
         configure(addressField, placeholder: String(localized: "homeserver or 100.64.0.7"), id: "addFlaccyServer.address", label: String(localized: "Address"))

@@ -457,7 +457,7 @@ final class QueueHeaderCellView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(title: String, summary: String?, showsClear: Bool, target: AnyObject?, action: Selector?) {
-        titleLabel.stringValue = title.uppercased()
+        titleLabel.stringValue = title.localizedUppercase
         summaryLabel.stringValue = summary ?? ""
         summaryLabel.isHidden = (summary ?? "").isEmpty
         clearButton.isHidden = !showsClear

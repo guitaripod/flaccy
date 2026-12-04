@@ -115,7 +115,7 @@ final class ListBadgeRow: UIView {
         var parts: [UIView] = []
         if marks.newMix {
             parts.append(BadgePill(
-                text: TrackVersionCopy.newMix.uppercased(),
+                text: TrackVersionCopy.newMix.localizedUppercase,
                 tint: QualityBadgeView.losslessDynamicTint,
                 traits: traits
             ))

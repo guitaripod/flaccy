@@ -47,7 +47,7 @@ final class MacEqualizerDeck: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     private func build() {
-        let caption = NSTextField(labelWithString: String(localized: "Presets").uppercased())
+        let caption = NSTextField(labelWithString: String(localized: "Presets").localizedUppercase)
         caption.font = .systemFont(ofSize: 10.5, weight: .bold)
         caption.textColor = .white.withAlphaComponent(0.45)
 
@@ -305,7 +305,7 @@ private final class MacDeckSectionHeader: NSView {
     init(title: String) {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        let label = NSTextField(labelWithString: title.uppercased())
+        let label = NSTextField(labelWithString: title.localizedUppercase)
         label.font = .systemFont(ofSize: 10.5, weight: .bold)
         label.textColor = .white.withAlphaComponent(0.4)
         label.translatesAutoresizingMaskIntoConstraints = false

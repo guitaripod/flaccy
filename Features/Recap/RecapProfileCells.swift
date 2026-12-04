@@ -95,8 +95,8 @@ final class ProfileCell: UICollectionViewCell {
         topRow.spacing = 14
         topRow.alignment = .center
 
-        let playsStat = Self.statColumn(value: playsValue, caption: "plays")
-        let minutesStat = Self.statColumn(value: minutesValue, caption: "minutes")
+        let playsStat = Self.statColumn(value: playsValue, caption: String(localized: "PLAYS"))
+        let minutesStat = Self.statColumn(value: minutesValue, caption: String(localized: "MINUTES"))
         let statsRow = UIStackView(arrangedSubviews: [playsStat, minutesStat])
         statsRow.axis = .horizontal
         statsRow.distribution = .fillEqually
@@ -144,7 +144,7 @@ final class ProfileCell: UICollectionViewCell {
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = UIColor.white.withAlphaComponent(0.55)
         captionLabel.textAlignment = .center
-        captionLabel.text = caption.uppercased()
+        captionLabel.text = caption
 
         let stack = UIStackView(arrangedSubviews: [value, captionLabel])
         stack.axis = .vertical

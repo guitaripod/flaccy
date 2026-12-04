@@ -135,7 +135,7 @@ final class ListeningGuideViewController: UIViewController {
     private func makeHeaderView() -> UIView {
         let captionLabel = UILabel()
         captionLabel.attributedText = Self.letterspaced(
-            ListeningGuideContent.caption.uppercased(),
+            ListeningGuideContent.caption.localizedUppercase,
             font: .scaled(.caption1, size: 12, weight: .bold),
             color: UIColor.white.withAlphaComponent(0.65),
             kern: 2.2
@@ -274,7 +274,7 @@ final class ListeningGuideViewController: UIViewController {
         if let caption {
             let captionLabel = UILabel()
             captionLabel.attributedText = Self.letterspaced(
-                caption.uppercased(),
+                caption.localizedUppercase,
                 font: .scaled(.caption1, size: 11, weight: .bold),
                 color: UIColor.white.withAlphaComponent(0.55),
                 kern: 1.5
@@ -328,7 +328,7 @@ final class ListeningGuideViewController: UIViewController {
         if let caption {
             let captionLabel = UILabel()
             captionLabel.attributedText = Self.letterspaced(
-                caption.uppercased(),
+                caption.localizedUppercase,
                 font: .scaled(.caption1, size: 11, weight: .bold),
                 color: Self.accent,
                 kern: 1.5

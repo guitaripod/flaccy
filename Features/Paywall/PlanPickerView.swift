@@ -187,7 +187,7 @@ private final class PlanCardControl: UIControl {
         if plan == .lifetime {
             titleLabel.text = PaywallCopy.lifetimeTitle(for: offer)
             let badgeText = PaywallCopy.lifetimeBadge(for: offer)
-            badge.text = badgeText.map { "  \($0.uppercased())  " }
+            badge.text = badgeText.map { "  \($0.localizedUppercase)  " }
             badge.isHidden = badgeText == nil
         }
         refreshAccessibility()

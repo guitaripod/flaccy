@@ -541,7 +541,7 @@ final class EqualizerPresetsViewController: UIViewController {
 
     private func sectionTag(_ text: String) -> UILabel {
         let label = UILabel()
-        label.text = text.uppercased()
+        label.text = text.localizedUppercase
         label.font = .scaled(.caption2, size: 11, weight: .bold)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = UIColor.white.withAlphaComponent(0.42)
@@ -767,7 +767,7 @@ private final class EqualizerSectionHeaderCell: UITableViewCell {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(title: String) {
-        label.text = title.uppercased()
+        label.text = title.localizedUppercase
         accessibilityLabel = title
     }
 }

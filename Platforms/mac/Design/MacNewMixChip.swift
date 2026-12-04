@@ -14,7 +14,7 @@ final class MacNewMixChip: NSView {
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        label.stringValue = TrackVersionCopy.newMix.uppercased()
+        label.stringValue = TrackVersionCopy.newMix.localizedUppercase
         label.font = .systemFont(ofSize: 9, weight: .heavy)
         label.alignment = .center
         label.lineBreakMode = .byClipping

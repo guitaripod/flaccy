@@ -192,7 +192,7 @@ final class MacSignalPathView: NSView {
 
         func configure(symbol: String, tint: NSColor, caption: String, title: String, detail: String?) {
             icon.image = MacSettingsIcon.image(symbol: symbol, tint: tint)
-            captionLabel.stringValue = caption.uppercased()
+            captionLabel.stringValue = caption.localizedUppercase
             titleLabel.stringValue = title
             detailLabel.stringValue = detail ?? ""
             detailLabel.isHidden = detail == nil
@@ -280,7 +280,7 @@ final class MacLibraryOverviewView: NSView {
         let valueLabel = NSTextField(labelWithString: value)
         valueLabel.font = .systemFont(ofSize: 22, weight: .bold)
         valueLabel.alignment = .center
-        let captionLabel = NSTextField(labelWithString: caption.uppercased())
+        let captionLabel = NSTextField(labelWithString: caption.localizedUppercase)
         captionLabel.font = .systemFont(ofSize: 10, weight: .medium)
         captionLabel.textColor = .secondaryLabelColor
         captionLabel.alignment = .center

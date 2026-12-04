@@ -211,7 +211,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
 
     private func makeSectionHeaderLabel(_ title: String) -> UILabel {
         let label = UILabel()
-        label.text = title.uppercased()
+        label.text = title.localizedUppercase
         label.font = .scaled(.caption1, size: 12, weight: .semibold)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white.withAlphaComponent(0.5)

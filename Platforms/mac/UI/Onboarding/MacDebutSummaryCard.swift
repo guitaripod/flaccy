@@ -151,7 +151,7 @@ final class MacDebutSummaryCard: NSView {
         let valueLabel = NSTextField(labelWithString: value)
         valueLabel.font = .monospacedDigitSystemFont(ofSize: 21, weight: .semibold)
         valueLabel.textColor = MacColors.primaryLabel
-        let captionLabel = NSTextField(labelWithString: caption.uppercased())
+        let captionLabel = NSTextField(labelWithString: caption.localizedUppercase)
         captionLabel.font = .systemFont(ofSize: 9.5, weight: .semibold)
         captionLabel.textColor = MacColors.tertiaryLabel
         let stack = NSStackView(views: [valueLabel, captionLabel])

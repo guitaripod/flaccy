@@ -97,7 +97,7 @@ final class ListeningGuideViewController: NSViewController {
     }
 
     private func buildContent() {
-        let caption = NSTextField(labelWithString: ListeningGuideContent.caption.uppercased())
+        let caption = NSTextField(labelWithString: ListeningGuideContent.caption.localizedUppercase)
         caption.font = .systemFont(ofSize: 11, weight: .bold)
         caption.textColor = MacColors.secondaryLabel
 
@@ -205,7 +205,7 @@ final class ListeningGuideViewController: NSViewController {
     }
 
     private func captionLabel(_ text: String) -> NSTextField {
-        let label = NSTextField(labelWithString: text.uppercased())
+        let label = NSTextField(labelWithString: text.localizedUppercase)
         label.font = .systemFont(ofSize: 10, weight: .bold)
         label.textColor = MacColors.tertiaryLabel
         return label

@@ -114,7 +114,7 @@ final class ListeningClockView: UIView {
         let valueSize = (text as NSString).size(withAttributes: valueAttrs)
         let captionSize = (caption as NSString).size(withAttributes: captionAttrs)
         let totalHeight = valueSize.height + captionSize.height
-        (caption.uppercased() as NSString).draw(
+        (caption.localizedUppercase as NSString).draw(
             at: CGPoint(x: center.x - captionSize.width / 2, y: center.y - totalHeight / 2),
             withAttributes: captionAttrs
         )

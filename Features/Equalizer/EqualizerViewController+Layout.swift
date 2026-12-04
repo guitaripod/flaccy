@@ -140,7 +140,7 @@ extension EqualizerViewController {
 
     func tagLabel(_ text: String) -> UILabel {
         let label = UILabel()
-        label.text = text.uppercased()
+        label.text = text.localizedUppercase
         label.font = .scaled(.caption2, size: 11, weight: .bold)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = UIColor.white.withAlphaComponent(0.42)

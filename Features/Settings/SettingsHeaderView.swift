@@ -317,7 +317,7 @@ private final class StatColumn: UIView {
     func configure(caption: String) {
         self.caption = caption
         captionLabel.attributedText = NSAttributedString(
-            string: caption.uppercased(),
+            string: caption.localizedUppercase,
             attributes: [
                 .font: UIFont.scaled(.caption2, size: 11, weight: .semibold, maxSize: 15),
                 .foregroundColor: UIColor.white.withAlphaComponent(0.55),

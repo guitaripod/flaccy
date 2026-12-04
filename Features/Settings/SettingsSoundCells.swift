@@ -140,7 +140,7 @@ final class SignalPathCell: UITableViewCell {
 
         func configure(symbol: String, tint: UIColor, caption: String, title: String, detail: String?) {
             icon.image = SettingsViewController.RowIcon.image(systemName: symbol, tint: tint)
-            captionLabel.text = caption.uppercased()
+            captionLabel.text = caption.localizedUppercase
             titleLabel.text = title
             detailLabel.text = detail
             detailLabel.isHidden = detail == nil
@@ -238,7 +238,7 @@ final class LibraryOverviewCell: UITableViewCell {
         valueLabel.minimumScaleFactor = 0.6
         valueLabel.textAlignment = .center
         let captionLabel = UILabel()
-        captionLabel.text = caption.uppercased()
+        captionLabel.text = caption.localizedUppercase
         captionLabel.font = .preferredFont(forTextStyle: .caption2)
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = .flaccySecondaryLabel
