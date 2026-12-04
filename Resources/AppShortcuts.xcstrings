@@ -5,6 +5,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استمر في الاستماع في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -39,6 +45,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Continue d'écouter dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terus dengarkan di ${applicationName}"
           }
         },
         "is": {
@@ -83,10 +95,34 @@
             "value": "Continuar ouvindo no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжить слушать в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Fortsätt lyssna i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ฟังต่อใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} ile dinlemeye devam et"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục nghe trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -107,6 +143,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضِف الأغنية قيد التشغيل في ${applicationName} إلى المفضلة"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -141,6 +183,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aime le morceau en cours dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan lagu yang sedang diputar ke Favorit di ${applicationName}"
           }
         },
         "is": {
@@ -185,10 +233,34 @@
             "value": "Curtir a música que está tocando no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавь в избранное песню, которая играет в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Gilla låten som spelas i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มเพลงที่กำลังเล่นใน ${applicationName} ลงในรายการโปรด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde çalan şarkıyı favorilere ekle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu thích bài đang phát trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -209,6 +281,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أضِف هذه الأغنية إلى المفضلة في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -243,6 +321,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aime ce morceau dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan lagu ini ke Favorit di ${applicationName}"
           }
         },
         "is": {
@@ -287,10 +371,34 @@
             "value": "Curtir esta música no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавь эту песню в избранное в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Gilla den här låten i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มเพลงนี้ใน ${applicationName} ลงในรายการโปรด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bu şarkıyı favorilere ekle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu thích bài này trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -311,6 +419,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل ${mix} في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -345,6 +459,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue ${mix} dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar ${mix} di ${applicationName}"
           }
         },
         "is": {
@@ -389,10 +509,34 @@
             "value": "Tocar ${mix} no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи ${mix} в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela ${mix} i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่น ${mix} ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde ${mix} çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát ${mix} trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -413,6 +557,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل مزيجًا في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -447,6 +597,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue un mix dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar mix di ${applicationName}"
           }
         },
         "is": {
@@ -491,10 +647,34 @@
             "value": "Tocar um mix no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи микс в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela en mix i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นมิกซ์ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir karışım çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát một mix trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -515,6 +695,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل قائمة تشغيل في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -549,6 +735,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue une playlist dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar daftar putar di ${applicationName}"
           }
         },
         "is": {
@@ -593,10 +785,34 @@
             "value": "Tocar uma playlist no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи плейлист в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela en spellista i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นเพลย์ลิสต์ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir çalma listesi çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát một playlist trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -617,6 +833,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل ألبومًا في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -651,6 +873,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue un album dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar album di ${applicationName}"
           }
         },
         "is": {
@@ -695,10 +923,34 @@
             "value": "Tocar um álbum no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи альбом в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela ett album i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นอัลบั้มใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir albüm çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát một album trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -719,6 +971,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل فنانًا في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -753,6 +1011,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue un artiste dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar artis di ${applicationName}"
           }
         },
         "is": {
@@ -797,10 +1061,34 @@
             "value": "Tocar um artista no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи исполнителя в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela en artist i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นศิลปินใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir sanatçı çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát một nghệ sĩ trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -821,6 +1109,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل قائمة التشغيل ${playlist} الخاصة بي في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -855,6 +1149,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue ma playlist ${playlist} dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar daftar putar ${playlist} saya di ${applicationName}"
           }
         },
         "is": {
@@ -899,10 +1199,34 @@
             "value": "Tocar minha playlist ${playlist} no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи мой плейлист ${playlist} в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela min spellista ${playlist} i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นเพลย์ลิสต์ ${playlist} ของฉันใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde ${playlist} çalma listemi çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát playlist ${playlist} của tôi trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -923,6 +1247,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل قائمة التشغيل ${playlist} في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -957,6 +1287,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Joue la playlist ${playlist} dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar daftar putar ${playlist} di ${applicationName}"
           }
         },
         "is": {
@@ -1001,10 +1337,34 @@
             "value": "Tocar a playlist ${playlist} no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включи плейлист ${playlist} в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Spela spellistan ${playlist} i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นเพลย์ลิสต์ ${playlist} ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde ${playlist} çalma listesini çal"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát playlist ${playlist} trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1025,6 +1385,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استأنف موسيقاي في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1059,6 +1425,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reprends ma musique dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lanjutkan musik saya di ${applicationName}"
           }
         },
         "is": {
@@ -1103,10 +1475,34 @@
             "value": "Retomar minha música no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Продолжи мою музыку в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Fortsätt min musik i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นเพลงของฉันต่อใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde müziğime devam et"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiếp tục nhạc của tôi trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1127,6 +1523,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضبط مؤقت النوم في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1161,6 +1563,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Règle un minuteur de veille dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur timer tidur di ${applicationName}"
           }
         },
         "is": {
@@ -1205,10 +1613,34 @@
             "value": "Definir um timer de repouso no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установи таймер сна в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Ställ in en insomningstimer i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งเวลาปิดใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir uyku zamanlayıcısı ayarla"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt hẹn giờ ngủ trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1229,6 +1661,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل ${applicationName} بترتيب عشوائي"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1263,6 +1701,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mélange dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acak ${applicationName}"
           }
         },
         "is": {
@@ -1307,10 +1751,34 @@
             "value": "Aleatório no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешай в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Blanda ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สับเปลี่ยนใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} ile karıştır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xáo trộn ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1331,6 +1799,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل مكتبتي بترتيب عشوائي في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1365,6 +1839,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mélange ma bibliothèque dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acak perpustakaan saya di ${applicationName}"
           }
         },
         "is": {
@@ -1409,10 +1889,34 @@
             "value": "Tocar minha biblioteca em aleatório no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешай мою медиатеку в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Blanda mitt bibliotek i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สับเปลี่ยนคลังของฉันใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde arşivimi karıştır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xáo trộn thư viện của tôi trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1433,6 +1937,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل موسيقاي بترتيب عشوائي في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1467,6 +1977,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mélange ma musique dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acak musik saya di ${applicationName}"
           }
         },
         "is": {
@@ -1511,10 +2027,34 @@
             "value": "Tocar minha música em aleatório no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемешай мою музыку в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Blanda min musik i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สับเปลี่ยนเพลงของฉันใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde müziğimi karıştır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xáo trộn nhạc của tôi trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1535,6 +2075,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ ${mix} في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1569,6 +2115,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance ${mix} dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai ${mix} di ${applicationName}"
           }
         },
         "is": {
@@ -1613,10 +2165,34 @@
             "value": "Iniciar ${mix} no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запусти ${mix} в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Starta ${mix} i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่ม ${mix} ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde ${mix} başlat"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu ${mix} trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1637,6 +2213,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ مؤقت النوم في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1671,6 +2253,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance un minuteur de veille dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai timer tidur di ${applicationName}"
           }
         },
         "is": {
@@ -1715,10 +2303,34 @@
             "value": "Iniciar um timer de repouso no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запусти таймер сна в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Starta en insomningstimer i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มตั้งเวลาปิดใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir uyku zamanlayıcısı başlat"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu hẹn giờ ngủ trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1739,6 +2351,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ محطة من هذه الأغنية في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1773,6 +2391,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance une radio à partir de ce morceau dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai stasiun dari lagu ini di ${applicationName}"
           }
         },
         "is": {
@@ -1817,10 +2441,34 @@
             "value": "Iniciar uma estação a partir desta música no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запусти станцию по этой песне в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Starta en station från den här låten i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มสถานีจากเพลงนี้ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bu şarkıdan bir istasyon başlat"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu một đài từ bài này trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1841,6 +2489,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابدأ محطة في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1875,6 +2529,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lance une radio dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mulai stasiun di ${applicationName}"
           }
         },
         "is": {
@@ -1919,10 +2579,34 @@
             "value": "Iniciar uma estação no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запусти станцию в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Starta en station i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เริ่มสถานีใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bir istasyon başlat"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bắt đầu một đài trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -1943,6 +2627,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما هذه الأغنية في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -1977,6 +2667,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quel morceau est-ce dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu apa ini di ${applicationName}"
           }
         },
         "is": {
@@ -2021,10 +2717,34 @@
             "value": "Que música é essa no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какая это песня в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Vilken låt är det här i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงนี้คือเพลงอะไรใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde bu hangi şarkı"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bài này là bài gì trong ${applicationName}"
           }
         },
         "zh-Hans": {
@@ -2045,6 +2765,12 @@
       "comment": "A phrase the person says to Siri to run this action. Keep ${applicationName} exactly once (Siri replaces it with Flaccy) and keep any other ${...} token exactly once. Write it the way people naturally speak to Siri in this language; word order may change.",
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي يُشغَّل في ${applicationName}"
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -2079,6 +2805,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Qu'est-ce qui joue dans ${applicationName}"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apa yang sedang diputar di ${applicationName}"
           }
         },
         "is": {
@@ -2123,10 +2855,34 @@
             "value": "O que está tocando no ${applicationName}"
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что играет в ${applicationName}"
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Vad spelas i ${applicationName}"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีอะไรเล่นอยู่ใน ${applicationName}"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "${applicationName} içinde ne çalıyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang phát gì trong ${applicationName}"
           }
         },
         "zh-Hans": {

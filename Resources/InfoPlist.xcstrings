@@ -3,6 +3,12 @@
   "strings": {
     "NSCameraUsageDescription": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمسح Flaccy رمز QR الذي يطبعه Flaccy Server، فلا تحتاج إلى كتابة عنوانه ومفتاحه."
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -37,6 +43,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy scanne le code QR affiché par ton Flaccy Server, pour que tu n’aies pas à saisir son adresse ni sa clé."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy memindai kode QR yang dicetak oleh Flaccy Server Anda, sehingga Anda tidak perlu mengetik alamat dan kuncinya."
           }
         },
         "is": {
@@ -81,10 +93,34 @@
             "value": "O Flaccy escaneia o código QR que o seu Flaccy Server imprime, para você não precisar digitar o endereço e a chave dele."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy сканирует QR-код, который выводит ваш Flaccy Server, чтобы вам не нужно было вводить его адрес и ключ."
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy skannar QR-koden som din Flaccy Server skriver ut, så att du inte behöver skriva in adressen och nyckeln."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy สแกนคิวอาร์โค้ดที่ Flaccy Server แสดง เพื่อให้คุณไม่ต้องพิมพ์ที่อยู่และคีย์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy, Flaccy Server'ın gösterdiği QR kodu tarar; böylece adresini ve anahtarını yazmanıza gerek kalmaz."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy quét mã QR mà Flaccy Server in ra, để bạn không phải nhập địa chỉ và khóa của máy chủ."
           }
         },
         "zh-Hans": {
@@ -103,6 +139,12 @@
     },
     "NSLocalNetworkUsageDescription": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتصل Flaccy بخادم الموسيقى على شبكتك المنزلية."
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -137,6 +179,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy se connecte au serveur de musique de ton réseau domestique."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy terhubung ke server musik di jaringan rumah Anda."
           }
         },
         "is": {
@@ -181,10 +229,34 @@
             "value": "O Flaccy se conecta ao servidor de música da sua rede doméstica."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy подключается к музыкальному серверу в вашей домашней сети."
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy ansluter till musikservern i ditt hemnätverk."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy เชื่อมต่อกับเซิร์ฟเวอร์เพลงในเครือข่ายภายในบ้านของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy, ev ağınızdaki müzik sunucusuna bağlanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy kết nối với máy chủ nhạc trong mạng gia đình của bạn."
           }
         },
         "zh-Hans": {
@@ -203,6 +275,12 @@
     },
     "NSPhotoLibraryAddUsageDescription": {
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ Flaccy مقاطع الفيديو والبطاقات الخاصة بكلمات الأغاني التي تنشئها في مكتبة الصور عندما تختار “حفظ”."
+          }
+        },
         "da": {
           "stringUnit": {
             "state": "translated",
@@ -237,6 +315,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy enregistre dans votre photothèque les vidéos et cartes de paroles que vous créez lorsque vous choisissez Enregistrer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy menyimpan video dan kartu lirik yang Anda buat ke perpustakaan foto saat Anda memilih Simpan."
           }
         },
         "is": {
@@ -281,10 +365,34 @@
             "value": "O Flaccy salva na sua biblioteca de fotos os vídeos e cartões de letra que você criar quando escolher Salvar."
           }
         },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy сохраняет созданные вами видео и карточки с текстом песен в медиатеку Фото, когда вы выбираете «Сохранить»."
+          }
+        },
         "sv": {
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy sparar de låttextvideor och kort du skapar i ditt fotobibliotek när du väljer Spara."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy บันทึกวิดีโอเนื้อเพลงและการ์ดที่คุณสร้างลงในคลังรูปภาพเมื่อคุณเลือกบันทึก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy, oluşturduğunuz şarkı sözü videolarını ve kartlarını Kaydet'i seçtiğinizde fotoğraf kitaplığınıza kaydeder."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy lưu các video lời bài hát và thẻ bạn tạo vào thư viện ảnh khi bạn chọn Lưu."
           }
         },
         "zh-Hans": {
