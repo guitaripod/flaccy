@@ -80,7 +80,7 @@ private final class PlanCardControl: UIControl {
     private let titleLabel = UILabel()
     private let captionLabel = UILabel()
     private let priceLabel = UILabel()
-    private let badge = UILabel()
+    private let badge = PlanBadgeView(tint: PlanCardControl.accent)
 
     var isSelectedPlan = false {
         didSet { applySelection() }
@@ -119,17 +119,6 @@ private final class PlanCardControl: UIControl {
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = UIColor.white.withAlphaComponent(0.6)
         captionLabel.numberOfLines = 0
-
-        badge.font = .scaled(.caption2, size: 10, weight: .bold)
-        badge.adjustsFontForContentSizeCategory = true
-        badge.textColor = .black
-        badge.backgroundColor = Self.accent
-        badge.layer.themedCornerRadius = 7
-        badge.layer.cornerCurve = .continuous
-        badge.layer.masksToBounds = true
-        badge.textAlignment = .center
-        badge.setContentHuggingPriority(.required, for: .horizontal)
-        badge.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let titleRow = UIStackView(arrangedSubviews: [titleLabel, badge, UIView()])
         titleRow.axis = .horizontal
@@ -187,7 +176,7 @@ private final class PlanCardControl: UIControl {
         if plan == .lifetime {
             titleLabel.text = PaywallCopy.lifetimeTitle(for: offer)
             let badgeText = PaywallCopy.lifetimeBadge(for: offer)
-            badge.text = badgeText.map { "  \($0.localizedUppercase)  " }
+            badge.text = badgeText?.localizedUppercase
             badge.isHidden = badgeText == nil
         }
         refreshAccessibility()
@@ -213,10 +202,60 @@ private final class PlanCardControl: UIControl {
     }
 
     private func refreshAccessibility() {
-        let badgeText = badge.isHidden ? nil : badge.text?.trimmingCharacters(in: .whitespaces)
+        let badgeText = badge.isHidden ? nil : badge.text
         accessibilityLabel = [titleLabel.text, badgeText, priceLabel.text, captionLabel.text]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: ", ")
     }
+}
+
+/// The small filled capsule beside a plan's name. Its words sit inside real padding and its ends are half its own
+/// height, so it stays a capsule at every text size instead of a label squeezed between two spaces.
+private final class PlanBadgeView: UIView {
+
+    private let label = UILabel()
+
+    var text: String? {
+        didSet { label.attributedText = text.map(Self.spaced) }
+    }
+
+    init(tint: UIColor) {
+        super.init(frame: .zero)
+        backgroundColor = tint
+        layer.cornerCurve = .continuous
+        layer.masksToBounds = true
+        label.adjustsFontForContentSizeCategory = true
+        label.textAlignment = .center
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        label.setContentHuggingPriority(.required, for: .vertical)
+        label.setContentCompressionResistancePriority(.required, for: .vertical)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.topAnchor.constraint(equalTo: topAnchor, constant: Self.inset.height),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Self.inset.height),
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset.width),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.themedCornerRadius = bounds.height / 2
+    }
+
+    /// Capital letters this small read as a block without a little air between them.
+    private static func spaced(_ words: String) -> NSAttributedString {
+        NSAttributedString(string: words, attributes: [
+            .font: UIFont.scaled(.caption2, size: 10, weight: .bold),
+            .foregroundColor: UIColor.black,
+            .kern: 0.5,
+        ])
+    }
+
+    private static let inset = CGSize(width: 8, height: 3)
 }
