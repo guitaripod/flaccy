@@ -91,16 +91,17 @@ public enum AudioMetadataReader {
         async let trackTask = trackNumberValue(from: metadata.items)
 
         let format = readFormat(from: url)
-        let albumTitle = await albumTask
-        let artist = await artistTask
+        let texts = tagTexts([await titleTask, await artistTask, await albumTask, await albumArtistTask])
+        let albumTitle = texts[2]
+        let artist = texts[1]
         let trackNumber = await trackTask
         let artwork = wantsArtwork(albumTitle, artist) ? await artworkData(from: metadata.items) : nil
 
         return Result(
-            title: await titleTask.map { TrackTitle.display($0, trackNumber: trackNumber) },
+            title: texts[0].map { TrackTitle.display($0, trackNumber: trackNumber) },
             artist: artist,
             albumTitle: albumTitle,
-            albumArtist: await albumArtistTask,
+            albumArtist: texts[3],
             trackNumber: trackNumber,
             duration: duration.isFinite && duration > 0 ? duration : 0,
             artworkData: artwork,
@@ -182,15 +183,24 @@ public enum AudioMetadataReader {
         return (sampleRate, channels, bitsPerSample)
     }
 
+    /// The title, artist, album and album artist as the tag gave them, put back into the script they were written in
+    /// and then trimmed. The repair comes first because a trim can cut a two-byte character in half: the second
+    /// byte of a Shift-JIS «あ» reads as a no-break space.
+    private static func tagTexts(_ raw: [String?]) -> [String?] {
+        LegacyTagText.repaired(raw).map { text in
+            guard let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+            return trimmed
+        }
+    }
+
+    /// The tag's text as stored, untrimmed, or nil when it is absent or blank.
     private static func stringValue(
         for identifier: AVMetadataIdentifier,
         in metadata: [AVMetadataItem]
     ) async -> String? {
         let items = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: identifier)
-        guard let item = items.first else { return nil }
-        let value = try? await item.load(.stringValue)
-        guard let trimmed = value?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
-        return trimmed
+        guard let item = items.first, let value = try? await item.load(.stringValue) else { return nil }
+        return value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : value
     }
 
     /// The `ALBUMARTIST` tag under every spelling AVFoundation exposes it.
@@ -206,15 +216,14 @@ public enum AudioMetadataReader {
         for item in metadata {
             guard let key = item.key as? String, keys.contains(key.uppercased()) else { continue }
             if let value = try? await item.load(.stringValue),
-               case let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines),
-               !trimmed.isEmpty {
-                return trimmed
+               !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return value
             }
         }
 
         let identifiers: [AVMetadataIdentifier] = [.iTunesMetadataAlbumArtist, .id3MetadataBand]
         for identifier in identifiers {
-            if let value = await stringValue(for: identifier, in: metadata), !value.isEmpty {
+            if let value = await stringValue(for: identifier, in: metadata) {
                 return value
             }
         }

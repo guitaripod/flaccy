@@ -444,6 +444,10 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v30") { db in
+            try MisreadTagReread.run(db)
+        }
+
         return migrator
     }
 }
