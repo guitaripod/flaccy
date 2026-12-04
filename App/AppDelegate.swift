@@ -31,6 +31,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         AppCommands.configureMainMenu()
         EqualizerEngine.shared.start()
         InterruptionResumeWatcher.shared.start()
+        SongVersions.shared.start()
         if !Self.isScanBench {
             WatchSyncService.shared.activate()
         }

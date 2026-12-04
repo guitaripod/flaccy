@@ -37,9 +37,10 @@ enum TrackContextMenu {
             sections.append(UIMenu(options: .displayInline, children: navigation))
         }
         sections.append(UIMenu(options: .displayInline, children: shareActions(for: track, in: host)))
-        if !context.otherCopies.isEmpty {
-            sections.append(UIMenu(options: .displayInline, children: [copiesAction(for: track, others: context.otherCopies, in: host)]))
-        }
+        var copies: [UIMenuElement] = []
+        if !context.otherCopies.isEmpty { copies.append(copiesAction(for: track, others: context.otherCopies, in: host)) }
+        if let versions = preferredVersionMenu(for: track) { copies.append(versions) }
+        if !copies.isEmpty { sections.append(UIMenu(options: .displayInline, children: copies)) }
         if PreviousMix.isAvailable(for: track) {
             sections.append(UIMenu(options: .displayInline, children: [restorePreviousMixAction(for: track, in: host)]))
         }
@@ -49,6 +50,37 @@ enum TrackContextMenu {
         }
 
         return UIMenu(title: track.qualityBadge ?? "", children: sections)
+    }
+
+    /// The copies of this song across its releases, with the one that stands for it on artist pages, the Songs list
+    /// and stations checked, and Automatic to hand the choice back to the ranking. Nil when the song has one copy.
+    private static func preferredVersionMenu(for track: Track) -> UIMenuElement? {
+        let copies = SongVersions.shared.copies(of: track)
+        guard copies.count > 1, let work = SongVersions.shared.work(for: track) else { return nil }
+        let automaticAlbum = copies.first { $0.version.copy.id == work.automatic }?.track.albumTitle
+        let automatic = UIAction(
+            title: String(localized: "Automatic"),
+            subtitle: automaticAlbum,
+            state: work.userChosen ? .off : .on
+        ) { _ in
+            UISelectionFeedbackGenerator().selectionChanged()
+            SongVersions.shared.choose(nil, for: work)
+        }
+        let picks = copies.map { entry in
+            UIAction(
+                title: entry.track.albumTitle,
+                subtitle: Duration.seconds(entry.track.duration).formatted(.time(pattern: .minuteSecond)),
+                state: work.userChosen && work.preferred == entry.version.copy.id ? .on : .off
+            ) { _ in
+                UISelectionFeedbackGenerator().selectionChanged()
+                SongVersions.shared.choose(entry.track, for: work)
+            }
+        }
+        return UIMenu(
+            title: String(localized: "Preferred Version"),
+            image: UIImage(systemName: "star.square.on.square"),
+            children: [UIMenu(options: .displayInline, children: [automatic]), UIMenu(options: .displayInline, children: picks)]
+        )
     }
 
     private static func copiesAction(for track: Track, others: [Track], in host: UIViewController) -> UIMenuElement {

@@ -369,6 +369,9 @@ final class LibraryViewModel {
             self, selector: #selector(libraryDidUpdate), name: Library.didUpdateNotification, object: nil
         )
         NotificationCenter.default.addObserver(
+            self, selector: #selector(libraryDidUpdate), name: SongVersions.didChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
             self, selector: #selector(trackDidChange), name: AudioPlayer.trackDidChange, object: nil
         )
         NotificationCenter.default.addObserver(

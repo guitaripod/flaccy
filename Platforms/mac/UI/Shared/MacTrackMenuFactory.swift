@@ -89,6 +89,9 @@ enum MacTrackMenuFactory {
         if PreviousMix.isAvailable(for: track) {
             menu.addItem(restorePreviousMixItem(for: track, in: window))
         }
+        if let versions = preferredVersionItem(for: track) {
+            menu.addItem(versions)
+        }
 
         if let removeFromPlaylist = options.removeFromPlaylist {
             menu.addItem(.separator())
@@ -137,6 +140,33 @@ enum MacTrackMenuFactory {
                 }
             }
         }
+    }
+
+    /// The copies of this song across its releases, with the one that stands for it on artist pages, the Songs list
+    /// and stations checked, and Automatic to hand the choice back to the ranking. Nil when the song has one copy.
+    private static func preferredVersionItem(for track: Track) -> NSMenuItem? {
+        let copies = SongVersions.shared.copies(of: track)
+        guard copies.count > 1, let work = SongVersions.shared.work(for: track) else { return nil }
+        let submenu = NSMenu()
+        let automatic = ClosureMenuItem(title: String(localized: "Automatic")) {
+            SongVersions.shared.choose(nil, for: work)
+        }
+        automatic.subtitle = copies.first { $0.version.copy.id == work.automatic }?.track.albumTitle
+        automatic.state = work.userChosen ? .off : .on
+        submenu.addItem(automatic)
+        submenu.addItem(.separator())
+        for entry in copies {
+            let item = ClosureMenuItem(title: entry.track.albumTitle) {
+                SongVersions.shared.choose(entry.track, for: work)
+            }
+            item.subtitle = Duration.seconds(entry.track.duration).formatted(.time(pattern: .minuteSecond))
+            item.state = work.userChosen && work.preferred == entry.version.copy.id ? .on : .off
+            submenu.addItem(item)
+        }
+        let item = NSMenuItem(title: String(localized: "Preferred Version"), action: nil, keyEquivalent: "")
+        item.image = NSImage(systemSymbolName: "star.square.on.square", accessibilityDescription: nil)
+        item.submenu = submenu
+        return item
     }
 
     static func menu(for album: Album, anchor: NSView?, includeViewAlbum: Bool = true) -> NSMenu {

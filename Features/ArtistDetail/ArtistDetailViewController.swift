@@ -102,6 +102,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     /// off-main, caching each, then folds them into their sections as they land.
     func loadEnrichment() {
         let artist = artistName
+        let owned = ownedTracks()
         let ownedByTitle = ownedTracksByTitle()
         enrichmentTask = Task { [weak self] in
             async let similarResult = DetailEnrichmentCache.shared.similarInLibrary(artist: artist)
@@ -117,12 +118,15 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
 
             let popular = await popularResult
             if !Task.isCancelled {
+                let preferred = SongVersions.shared.resolve(names: popular.map(\.name), owned: owned)
+                var shown = Set<URL>()
                 self?.popularTracks = popular.map { entry in
-                    PopularTrackItem(
+                    let match = preferred[entry.name] ?? ownedByTitle[entry.name.lowercased()]
+                    return PopularTrackItem(
                         name: entry.name,
                         playCount: entry.playCount,
                         rank: entry.rank,
-                        ownedTrack: ownedByTitle[entry.name.lowercased()]
+                        ownedTrack: match.flatMap { shown.insert($0.fileURL).inserted ? $0 : nil }
                     )
                 }
                 self?.popularLoaded = true

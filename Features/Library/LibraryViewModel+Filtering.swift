@@ -219,18 +219,21 @@ extension LibraryViewModel {
         return map
     }
 
-    /// Keeps one copy of each song in the visible list, preferring the copy the
-    /// person loved and then the one they have played, so a Favorites or
-    /// Recently Played pivot never loses a row to a twin it has no history for.
+    /// Keeps one copy of each song in the visible list: the copy that stands for
+    /// the song across its releases (`SongVersions`), then among copies of one
+    /// recording the one the person loved and then the one they have played, so
+    /// a Favorites or Recently Played pivot never loses a row to a twin it has no
+    /// history for.
     func collapsingDuplicates(in songs: [Track]) -> [Track] {
         guard CleanLibrarySetting.isEnabled else {
             duplicateCopies = [:]
             return songs
         }
-        let result = LibraryHygiene.collapsingDuplicateSongs(songs) { [self] track in
+        let versions = SongVersions.shared.onePerWorkWithCopies(songs)
+        let result = LibraryHygiene.collapsingDuplicateSongs(versions.tracks) { [self] track in
             (LovedTracksService.shared.isLoved(track: track) ? 2 : 0) + (meta(for: track)?.lastPlayed != nil ? 1 : 0)
         }
-        duplicateCopies = result.copies
+        duplicateCopies = result.copies.merging(versions.copies) { $0 + $1 }
         return result.tracks
     }
 }

@@ -36,12 +36,14 @@ nonisolated enum CleanLibrarySetting {
     }
 
     /// A pool for stations and suggestions with each song once, so a queue
-    /// built from it never plays the same recording twice. Tracks in
+    /// built from it never plays the same recording twice, nor a live take or
+    /// snippet beside the studio copy (`SongVersions`). Tracks in
     /// `preferring` always survive as the copy of their song, which lets the
     /// caller then exclude them without a hidden twin slipping back in.
     static func uniquePool(_ pool: [Track], preferring preferred: [Track] = []) -> [Track] {
         guard isEnabled else { return pool }
         let preferredURLs = Set(preferred.map(\.fileURL))
-        return LibraryHygiene.collapsingDuplicateSongs(pool) { preferredURLs.contains($0.fileURL) ? 1 : 0 }.tracks
+        let versions = SongVersions.shared.onePerWork(pool, preferring: preferred)
+        return LibraryHygiene.collapsingDuplicateSongs(versions) { preferredURLs.contains($0.fileURL) ? 1 : 0 }.tracks
     }
 }

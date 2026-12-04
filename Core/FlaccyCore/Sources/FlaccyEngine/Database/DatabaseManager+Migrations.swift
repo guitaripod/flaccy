@@ -436,6 +436,14 @@ extension DatabaseManager {
             try SongTitleCleanup.run(db)
         }
 
+        migrator.registerMigration("v29") { db in
+            try db.create(table: "preferredSongVersions", options: [.withoutRowID]) { t in
+                t.column("workKey", .text).primaryKey()
+                t.column("fileURL", .text).notNull()
+                t.column("chosenAt", .datetime).notNull()
+            }
+        }
+
         return migrator
     }
 }

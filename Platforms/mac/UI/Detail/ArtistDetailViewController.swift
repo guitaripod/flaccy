@@ -242,10 +242,12 @@ final class ArtistDetailViewController: NSViewController {
         popularSection.arrangedSubviews.forEach { $0.removeFromSuperview() }
         popularRows = []
         let libraryTracks = ownedTracks()
+        let preferred = SongVersions.shared.resolve(names: popularNames.map(\.name), owned: libraryTracks)
+        var shown = Set<URL>()
         let matched: [(track: Track, rank: Int)] = popularNames.compactMap { popular in
-            guard let track = libraryTracks.first(where: {
+            guard let track = preferred[popular.name] ?? libraryTracks.first(where: {
                 $0.title.compare(popular.name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
-            }) else { return nil }
+            }), shown.insert(track.fileURL).inserted else { return nil }
             return (track, popular.rank)
         }
         guard !matched.isEmpty else {

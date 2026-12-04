@@ -3,7 +3,8 @@ import GRDB
 import XCTest
 @testable import FlaccyEngine
 
-/// The one-time title cleanup of v28. The fixtures mirror `linux/library/src/scanner.rs`.
+/// The database half of Song Versions: the one-time title cleanup of v28 and the person's own pick of a copy. The
+/// fixtures mirror `linux/library/src/scanner.rs` and `linux/library/src/db.rs`.
 final class SongVersionsDatabaseTests: XCTestCase {
 
     private var directory: URL!
@@ -52,5 +53,15 @@ final class SongVersionsDatabaseTests: XCTestCase {
         XCTAssertEqual(idAfter, idBefore)
         let keys = try manager.dbQueue.read { try String.fetchAll($0, sql: "SELECT titleKey FROM scrobbles ORDER BY timestamp") }
         XCTAssertEqual(keys, ["jesuswalks", "jesuswalks"])
+    }
+
+    func testAPickIsStoredReplacedAndForgotten() throws {
+        let manager = try DatabaseManager(path: databasePath)
+        XCTAssertEqual(try manager.preferredSongVersions(), [:])
+        try manager.setPreferredSongVersion(workKey: "kanyewest\u{0}jesuswalks", fileURL: "Kanye/I'm Good/04 - Jesus Walks.flac")
+        try manager.setPreferredSongVersion(workKey: "kanyewest\u{0}jesuswalks", fileURL: "Kanye/Dropout/07 - Jesus Walks.flac")
+        XCTAssertEqual(try manager.preferredSongVersions(), ["kanyewest\u{0}jesuswalks": "Kanye/Dropout/07 - Jesus Walks.flac"])
+        try manager.setPreferredSongVersion(workKey: "kanyewest\u{0}jesuswalks", fileURL: nil)
+        XCTAssertEqual(try manager.preferredSongVersions(), [:])
     }
 }

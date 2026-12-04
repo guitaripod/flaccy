@@ -147,6 +147,9 @@ final class SongsTableViewModel {
             self, selector: #selector(reload), name: Library.didUpdateNotification, object: nil
         )
         NotificationCenter.default.addObserver(
+            self, selector: #selector(reload), name: SongVersions.didChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
             self, selector: #selector(lovedDidChange(_:)), name: LovedTracksService.didChange, object: nil
         )
         NotificationCenter.default.addObserver(
@@ -459,11 +462,11 @@ final class SongsTableViewModel {
         }
     }
 
-    /// One row per song for Clean Library, keeping the copy the person loved, then the one they played, as the iPhone's
-    /// Songs list does, so a pivot never loses a row to a twin with no history.
+    /// One row per song for Clean Library: the copy that stands for the song across its releases, then among copies of
+    /// one recording the one the person loved, then the one they played, as the iPhone's Songs list does.
     nonisolated private static func eachSongOnce(_ rows: [Row]) -> [Row] {
         let played = Set(rows.filter { $0.plays > 0 || $0.lastPlayed != nil }.map(\.track.fileURL))
-        let kept = LibraryHygiene.collapsingDuplicateSongs(rows.map(\.track)) { track in
+        let kept = LibraryHygiene.collapsingDuplicateSongs(SongVersions.shared.onePerWork(rows.map(\.track))) { track in
             (LovedTracksService.shared.isLoved(track: track) ? 2 : 0) + (played.contains(track.fileURL) ? 1 : 0)
         }
         let urls = Set(kept.tracks.map(\.fileURL))
