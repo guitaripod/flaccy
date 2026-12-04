@@ -36,14 +36,15 @@ public enum ListenHistory {
     public static let periodicSync = 600
 
     /// The title a play is counted under: case, diacritics and punctuation
-    /// folded, featured credits and remaster tags dropped.
+    /// folded, featured credits, remaster tags and a track-number tag prefix dropped.
     public static func titleKey(_ raw: String) -> String {
-        let lowered = raw.lowercased()
+        let cleaned = TrackTitle.withoutTrackNumber(raw)
+        let lowered = cleaned.lowercased()
         let cut = titleFeatureClauses
             .compactMap { lowered.range(of: $0)?.lowerBound }
             .min() ?? lowered.endIndex
         let key = LibraryHygiene.baseTitle(String(lowered[..<cut]), keywords: titleKeywords)
-        return key.isEmpty ? LibraryHygiene.normalize(raw) : key
+        return key.isEmpty ? LibraryHygiene.normalize(cleaned) : key
     }
 
     /// The artist a play is counted under: the lead of the credit, folded the

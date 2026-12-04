@@ -432,6 +432,10 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v28") { db in
+            try SongTitleCleanup.run(db)
+        }
+
         return migrator
     }
 }

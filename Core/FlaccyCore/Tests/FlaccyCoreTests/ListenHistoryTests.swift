@@ -22,6 +22,9 @@ final class ListenHistoryTests: XCTestCase {
             ("Song (Live)", "songlive"),
             ("Song (Acoustic Version)", "songacousticversion"),
             ("Song - Radio Edit", "songradioedit"),
+            ("04 - Jesus Walks", "jesuswalks"),
+            ("01. Dark Fantasy", "darkfantasy"),
+            ("99 Problems", "99problems"),
             ("(feat. Someone)", "featsomeone"),
             ("日本語の歌", "日本語の歌"),
         ]

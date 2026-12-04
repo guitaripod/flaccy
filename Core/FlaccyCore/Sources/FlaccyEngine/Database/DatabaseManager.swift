@@ -100,7 +100,7 @@ public final class DatabaseManager: Sendable {
     /// and the orphan sweep would delete the state on every sync that removes a
     /// file. `pure` maps to SQLITE_DETERMINISTIC, so the index seek on
     /// `enrichmentState(scope, key)` survives.
-    private static let enrichmentKeyNormalizer = DatabaseFunction(
+    static let enrichmentKeyNormalizer = DatabaseFunction(
         EnrichmentKey.sqlFunctionName, argumentCount: 1, pure: true
     ) { arguments in
         guard let value = String.fromDatabaseValue(arguments[0]) else { return nil }

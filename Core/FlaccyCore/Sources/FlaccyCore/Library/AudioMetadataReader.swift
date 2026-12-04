@@ -93,14 +93,15 @@ public enum AudioMetadataReader {
         let format = readFormat(from: url)
         let albumTitle = await albumTask
         let artist = await artistTask
+        let trackNumber = await trackTask
         let artwork = wantsArtwork(albumTitle, artist) ? await artworkData(from: metadata.items) : nil
 
         return Result(
-            title: await titleTask,
+            title: await titleTask.map { TrackTitle.display($0, trackNumber: trackNumber) },
             artist: artist,
             albumTitle: albumTitle,
             albumArtist: await albumArtistTask,
-            trackNumber: await trackTask,
+            trackNumber: trackNumber,
             duration: duration.isFinite && duration > 0 ? duration : 0,
             artworkData: artwork,
             codec: format.codec,
