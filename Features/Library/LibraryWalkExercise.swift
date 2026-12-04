@@ -10,22 +10,50 @@ import UIKit
 ///
 /// Launch with `--exercise-library-walk` after copying a library into Documents. `FLACCY_LANDSCAPE=1`
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
-/// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>`, `search:<query>` or
+/// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given),
+/// `search:<query>`, `recap`, `settings`,
+/// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing) or
 /// `now-playing:<album title>`, which plays that album and opens the full player.
+///
+/// `--show-screen` skips the walk and goes straight to that screen, which is how a screen is put up for a capture
+/// on a real device, where the demo routes do not exist: `FLACCY_ARGS=--show-screen FLACCY_WALK_END=equalizer`.
+/// `FLACCY_TEXT_SIZE=AccessibilityXXXL` (the end of a `UIContentSizeCategory` name) sets the text size for the
+/// launch, which a device offers no other way to script.
 @MainActor
 enum LibraryWalkExercise {
 
     static let launchArgument = "--exercise-library-walk"
+    static let showArgument = "--show-screen"
 
     static func runIfRequested(window: UIWindow, tabs: AppTabBarController, player: PlayerContainerViewController) {
-        guard CommandLine.arguments.contains(launchArgument) else { return }
-        Task { await run(window: window, tabs: tabs, player: player) }
+        if DebugLaunch.arguments.contains(showArgument) {
+            Task { await show(window: window, tabs: tabs, player: player) }
+        } else if DebugLaunch.arguments.contains(launchArgument) {
+            Task { await run(window: window, tabs: tabs, player: player) }
+        }
+    }
+
+    private static func show(window: UIWindow, tabs: AppTabBarController, player: PlayerContainerViewController) async {
+        prepare(window)
+        await waitForLoadedLibrary()
+        let screen = ProcessInfo.processInfo.environment["FLACCY_WALK_END"]
+        await end(on: screen, tabs: tabs, player: player)
+        MidgarLog.info("LibraryWalk: showing \(screen ?? "nothing") over \(Library.shared.albums.count) albums", category: .general)
+    }
+
+    /// Turns the scene and sets the text size the launch asked for.
+    private static func prepare(_ window: UIWindow) {
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FLACCY_LANDSCAPE"] == "1" {
+            window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) // duo-audit:ignore DEBUG-only exercise flag that rotates the scene for captures
+        }
+        if let size = environment["FLACCY_TEXT_SIZE"] {
+            window.traitOverrides.preferredContentSizeCategory = UIContentSizeCategory(rawValue: "UICTContentSizeCategory" + size)
+        }
     }
 
     private static func run(window: UIWindow, tabs: AppTabBarController, player: PlayerContainerViewController) async {
-        if ProcessInfo.processInfo.environment["FLACCY_LANDSCAPE"] == "1" {
-            window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) // duo-audit:ignore DEBUG-only exercise flag that rotates the scene for captures
-        }
+        prepare(window)
         await waitForSettledLibrary()
         let albums = Library.shared.albums
         MidgarLog.info("LibraryWalk: \(albums.count) albums, \(Library.shared.allTracks.count) tracks", category: .general)
@@ -84,17 +112,33 @@ enum LibraryWalkExercise {
             tabs.library.select(segment: kind == "albums" ? .albums : kind == "songs" ? .songs : .artists)
         case "album":
             tabs.show(.library)
-            guard let album = Library.shared.albums.first(where: { $0.title == value }) else { return }
+            guard let album = Library.shared.albums.first(where: { $0.title == value }) ?? Library.shared.albums.first else { return }
             navigation.pushViewController(AlbumDetailViewController(album: album), animated: false)
         case "artist":
             tabs.show(.library)
-            let split = tabs.library.viewModel.albumsForArtist(value)
+            guard let name = value.isEmpty ? tabs.library.viewModel.artists.first?.name : value else { return }
+            let split = tabs.library.viewModel.albumsForArtist(name)
             navigation.pushViewController(
-                ArtistDetailViewController(artistName: value, albums: split.credited, appearsOn: split.appearsOn), animated: false
+                ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn), animated: false
             )
         case "search":
             tabs.show(.search)
             tabs.search.demoSearch(query: value)
+        case "recap":
+            tabs.show(.recap)
+        case "settings":
+            let settings = SettingsViewController.makePresented(library: tabs.library)
+            tabs.present(settings, animated: false)
+            if value == "end" { await scrollToEnd(of: settings) }
+        case "equalizer":
+            EqualizerEngine.shared.start()
+            tabs.present(EqualizerViewController.makePresented(), animated: false)
+        case "paywall":
+            PaywallViewController.presentSheet(from: tabs)
+        case "player":
+            player.expand()
+        case "queue":
+            player.expandShowingQueue()
         case "now-playing":
             guard let album = Library.shared.albums.first(where: { $0.title == value }) ?? Library.shared.albums.first else { return }
             AudioPlayer.shared.play(album.tracks, startingAt: 0)
@@ -103,6 +147,16 @@ enum LibraryWalkExercise {
         default:
             MidgarLog.error("LibraryWalk: unknown FLACCY_WALK_END \(screen)", category: .general)
         }
+    }
+
+    /// Scrolls a presented list to its last row, for a capture of what sits at the foot of it.
+    private static func scrollToEnd(of presented: UIViewController) async {
+        await pause(0.6)
+        let content = (presented as? UINavigationController)?.topViewController ?? presented
+        guard let list = content.view as? UIScrollView ?? content.view.firstDescendant(of: UIScrollView.self) else { return }
+        list.layoutIfNeeded()
+        let end = list.contentSize.height - list.bounds.height + list.adjustedContentInset.bottom
+        list.setContentOffset(CGPoint(x: 0, y: max(end, -list.adjustedContentInset.top)), animated: false)
     }
 
     /// Returns once the library has albums and has stopped loading for two seconds running, or
@@ -118,6 +172,14 @@ enum LibraryWalkExercise {
         MidgarLog.error("LibraryWalk: the library never settled", category: .general)
     }
 
+    /// Returns once the library has stopped loading, or after thirty seconds. A library with nothing in it counts:
+    /// the empty screens are screens too.
+    private static func waitForLoadedLibrary() async {
+        await pause(1.5)
+        for _ in 0..<60 where Library.shared.isLoading { await pause(0.5) }
+        await pause(1)
+    }
+
     private static func pause(_ seconds: Double) async {
         try? await Task.sleep(for: .seconds(seconds))
     }
@@ -125,5 +187,18 @@ enum LibraryWalkExercise {
 
 private extension Array where Element == String {
     var pair: (String, String) { (first ?? "", count > 1 ? self[1] : "") }
+}
+
+private extension UIView {
+    /// The nearest view of a kind below this one.
+    func firstDescendant<View: UIView>(of kind: View.Type) -> View? {
+        for subview in subviews {
+            if let match = subview as? View { return match }
+        }
+        for subview in subviews {
+            if let match = subview.firstDescendant(of: kind) { return match }
+        }
+        return nil
+    }
 }
 #endif
