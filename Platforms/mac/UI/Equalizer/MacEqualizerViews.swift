@@ -33,6 +33,7 @@ final class MacBandCell: NSStackView, NSTextFieldDelegate {
         frequencyButton.setAccessibilityHelp(String(localized: "Resets this band"))
 
         valueField.alignment = .center
+        valueField.keepNumberOrder()
         valueField.font = .monospacedDigitSystemFont(ofSize: 15, weight: .bold)
         valueField.isBordered = true
         valueField.bezelStyle = .roundedBezel

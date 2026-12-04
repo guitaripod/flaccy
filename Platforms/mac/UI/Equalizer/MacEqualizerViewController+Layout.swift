@@ -237,10 +237,18 @@ extension MacEqualizerViewController {
         return glassCard(hosting: holder)
     }
 
+    /// Keeps the bands in the order the curve above draws them, low to high from the left, in a language that
+    /// mirrors the rest of the window, so each value sits under its own point and the arrow keys still step the
+    /// way they point.
+    private func keepBandsUnderTheCurve() {
+        simpleStrip.userInterfaceLayoutDirection = .leftToRight
+    }
+
     func makeLowerCard() -> NSView {
         simpleStrip.orientation = .horizontal
         simpleStrip.spacing = 6
         simpleStrip.distribution = .fillEqually
+        keepBandsUnderTheCurve()
         simpleStrip.translatesAutoresizingMaskIntoConstraints = false
         for index in 0..<GraphicSolver.centres.count {
             let cell = MacBandCell()

@@ -61,6 +61,7 @@ final class MacScrubberView: NSView {
         hoverTimeLabel.backgroundColor = .clear
         hoverTimeLabel.isBordered = false
         hoverTimeLabel.isEditable = false
+        hoverTimeLabel.keepNumberOrder()
         hoverTimeLabel.wantsLayer = true
         hoverTimeLabel.isHidden = true
         addSubview(hoverTimeLabel)

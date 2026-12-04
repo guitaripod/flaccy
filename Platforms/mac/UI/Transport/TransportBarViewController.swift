@@ -240,6 +240,7 @@ final class TransportBarViewController: NSViewController {
         for label in [elapsedLabel, remainingLabel] {
             label.font = .monospacedDigitSystemFont(ofSize: 10, weight: .regular)
             label.textColor = .tertiaryLabelColor
+            label.keepNumberOrder()
         }
 
         scrubber.onScrub = { [weak self] time in

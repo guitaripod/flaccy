@@ -7,3 +7,11 @@ extension NSStackView {
         userInterfaceLayoutDirection = .leftToRight
     }
 }
+
+extension NSTextField {
+    /// Keeps a number reading left to right in a language that mirrors the rest of the window, where a sign would
+    /// otherwise move behind its digits: "-5:10" turning into "5:10-", "+4.0" into "4.0+".
+    func keepNumberOrder() {
+        baseWritingDirection = .leftToRight
+    }
+}

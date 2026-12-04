@@ -37,6 +37,7 @@ extension NowPlayingViewController {
             label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
             label.textColor = MacColors.secondaryLabel
             label.alignment = label === elapsedLabel ? .right : .left
+            label.keepNumberOrder()
             label.setContentHuggingPriority(.required, for: .horizontal)
             label.setContentCompressionResistancePriority(.required, for: .horizontal)
             label.widthAnchor.constraint(equalToConstant: 52).isActive = true
