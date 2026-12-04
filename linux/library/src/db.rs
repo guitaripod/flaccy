@@ -880,6 +880,35 @@ impl Db {
     /// follow the file; the tags do only while no analysis has rewritten them.
     /// Returns whether the track moved to another album, which leaves the old
     /// album's enrichment state orphaned until `sweep_orphaned_enrichment`.
+    /// Rewrites each title `clean` changes, in one transaction, and returns how many rows changed.
+    /// Only the title moves: the row keeps its id, revision and play history.
+    pub fn retitle_tracks(&self, clean: impl Fn(&str, i32) -> String) -> Result<usize, rusqlite::Error> {
+        let changed: Vec<(i64, String)> = {
+            let mut statement = self.conn.prepare("SELECT id, title, trackNumber FROM tracks")?;
+            let rows = statement.query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?, row.get::<_, i32>(2)?))
+            })?;
+            rows.filter_map(Result::ok)
+                .filter_map(|(id, title, number)| {
+                    let cleaned = clean(&title, number);
+                    (cleaned != title).then_some((id, cleaned))
+                })
+                .collect()
+        };
+        if changed.is_empty() {
+            return Ok(0);
+        }
+        let transaction = self.conn.unchecked_transaction()?;
+        {
+            let mut update = transaction.prepare("UPDATE tracks SET title = ?1 WHERE id = ?2")?;
+            for (id, title) in &changed {
+                update.execute(params![title, id])?;
+            }
+        }
+        transaction.commit()?;
+        Ok(changed.len())
+    }
+
     pub fn refresh_track_in_place(&self, track: &NewTrack) -> Result<bool, rusqlite::Error> {
         let before: Option<(String, String)> = self
             .conn

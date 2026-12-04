@@ -128,11 +128,29 @@ fn announce_revisions(
             ),
         );
     }
-    if report.retagged > 0 {
+    let retitled = retitle_numbered_tracks(&db);
+    if report.retagged > 0 || retitled > 0 {
         let _ = tx.send_blocking(ScanEvent::Retagged);
     }
     if !report.new_versions.is_empty() {
         let _ = tx.send_blocking(ScanEvent::Revised(report.new_versions));
+    }
+}
+
+/// Gives every stored title the form a scan now writes, so a library indexed while tag titles still
+/// carried their track number ("04 - Jesus Walks") reads "Jesus Walks" on every client without its
+/// files being touched. Returns how many rows changed, which a server announces as retagged songs.
+fn retitle_numbered_tracks(db: &Db) -> usize {
+    match db.retitle_tracks(crate::keys::display_title) {
+        Ok(0) => 0,
+        Ok(count) => {
+            crate::logger::info("library", &format!("titles cleaned: {count} lost a track-number prefix"));
+            count
+        }
+        Err(err) => {
+            crate::logger::error("library", &format!("title cleanup failed: {err}"));
+            0
+        }
     }
 }
 
@@ -535,10 +553,6 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
     let parsed = parse_filename(&stem);
     let (path_artist, path_album) = path_info(rel_path);
 
-    let title = tag
-        .and_then(|t| t.title().map(|s| s.trim().to_string()))
-        .filter(|s| !s.is_empty())
-        .unwrap_or(parsed.title);
     let artist = tag
         .and_then(|t| t.artist().map(|s| s.trim().to_string()))
         .filter(|s| !s.is_empty())
@@ -558,6 +572,11 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
     } else {
         parsed.track_number
     };
+    let title = tag
+        .and_then(|t| t.title().map(|s| s.trim().to_string()))
+        .filter(|s| !s.is_empty())
+        .map(|raw| crate::keys::display_title(&raw, track_number))
+        .unwrap_or(parsed.title);
 
     let artwork = tag.and_then(|t| {
         let key = cover_key(&album, &artist);
@@ -1064,6 +1083,30 @@ mod tests {
             let row = track(&fixture);
             assert_eq!((row.id, row.title.as_str(), row.revision), (id, "Rough Mix (Final)", 1));
             assert_eq!(row.revised_at, None);
+        }
+
+        #[test]
+        fn a_tag_title_with_its_track_number_is_indexed_without_it() {
+            let fixture = fixture();
+            write(&fixture, "04 - Rough Mix", "Rough Cuts", 4000, 7);
+            index(&fixture);
+            assert_eq!(track(&fixture).title, "Rough Mix");
+        }
+
+        #[test]
+        fn a_title_stored_with_its_track_number_is_cleaned_once_in_place() {
+            let fixture = fixture();
+            write(&fixture, "Rough Mix", "Rough Cuts", 4000, 7);
+            let mut legacy = read_metadata(&fixture.root.join(REL), REL).unwrap();
+            legacy.title = "04 - Rough Mix".to_string();
+            fixture.db.insert_track(&legacy).unwrap();
+            let before = track(&fixture);
+            assert_eq!(before.title, "04 - Rough Mix");
+
+            assert_eq!(retitle_numbered_tracks(&fixture.db), 1);
+            let row = track(&fixture);
+            assert_eq!((row.id, row.title.as_str(), row.revision), (before.id, "Rough Mix", before.revision));
+            assert_eq!(retitle_numbered_tracks(&fixture.db), 0);
         }
 
         #[test]
