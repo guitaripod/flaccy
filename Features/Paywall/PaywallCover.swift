@@ -6,7 +6,7 @@ import ImageIO
 import MidgarCore
 
 /// The covers the paywall's hero is built from: the listener's own most played albums, the most played in front,
-/// so the screen that asks for Lifetime is made of their music. Albums without a play counted yet follow in the
+/// each with the plays counted for it, so the screen that asks for Lifetime is made of their music and says so. Albums without a play counted yet follow in the
 /// library's order, and without any art the hero keeps its plain look. The free sample album never stands in for
 /// their music.
 nonisolated enum PaywallCover {
@@ -17,6 +17,8 @@ nonisolated enum PaywallCover {
         let image: CGImage
         let albumTitle: String
         let artist: String
+        /// How many plays of the album Flaccy has counted. None for an album that is here only for its cover.
+        let playCount: Int
 
         /// What tells this album from another: a palette's cache key and a card's id.
         var key: String { "paywall\u{0}\(albumTitle)\u{0}\(artist)" }
@@ -25,6 +27,7 @@ nonisolated enum PaywallCover {
     private struct Candidate: Sendable {
         let title: String
         let artist: String
+        var playCount = 0
     }
 
     /// The longest edge the cover is decoded at: sharp on a 3x screen at the size the header shows it.
@@ -33,8 +36,8 @@ nonisolated enum PaywallCover {
     /// How many albums are tried for art before giving up, most played first.
     private static let triesForArt = 12
 
-    /// How many covers the hero hangs.
-    static let handSize = 5
+    /// How many covers the hero hangs. Its hand shows five at once and moves through them all.
+    static let handSize = 8
 
     @MainActor
     static func loadHand(from library: LibraryProviding = Library.shared) async -> [Art] {
@@ -64,7 +67,7 @@ nonisolated enum PaywallCover {
                 lhs.playCount != rhs.playCount ? lhs.playCount > rhs.playCount : lhs.lastPlayed > rhs.lastPlayed
             }
             .prefix(triesForArt)
-            .map { Candidate(title: $0.albumTitle, artist: $0.artist) }
+            .map { Candidate(title: $0.albumTitle, artist: $0.artist, playCount: $0.playCount) }
         var hand: [Art] = []
         var seen = Set<String>()
         for candidate in ranked + fallbacks where hand.count < handSize {
@@ -72,7 +75,7 @@ nonisolated enum PaywallCover {
                   let data = try? database.fetchAlbumArtwork(title: candidate.title, artist: candidate.artist),
                   let image = squareImage(from: data)
             else { continue }
-            hand.append(Art(image: image, albumTitle: candidate.title, artist: candidate.artist))
+            hand.append(Art(image: image, albumTitle: candidate.title, artist: candidate.artist, playCount: candidate.playCount))
         }
         return hand
     }

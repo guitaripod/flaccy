@@ -64,6 +64,9 @@ final class PaywallViewController: UIViewController {
     )
     private lazy var heroHeight = heroView.heightAnchor.constraint(equalToConstant: PaywallHeroStage.height(inSheet: view.bounds.height))
     private lazy var heroMeter = PaywallHeroMeter { [weak self] energy in self?.heroView.energy = energy }
+    private let frontAlbumView = PaywallFrontAlbumView()
+    /// The albums whose covers hang on the hero, by card id.
+    private var albumsOnHero: [String: PaywallCover.Art] = [:]
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
     private let planPicker = PlanPickerView()
@@ -365,15 +368,26 @@ final class PaywallViewController: UIViewController {
 
         heroView.surface = .dark
         heroHeight.isActive = true
-        let stack = UIStackView(arrangedSubviews: [heroView, captionLabel, titleLabel])
+        frontAlbumView.addTarget(self, action: #selector(showNextCover), for: .touchUpInside)
+        heroView.onFront = { [weak self] id in
+            guard let self else { return }
+            frontAlbumView.show(albumsOnHero[id])
+        }
+        let stack = UIStackView(arrangedSubviews: [heroView, frontAlbumView, captionLabel, titleLabel])
         stack.axis = .vertical
         stack.spacing = 8
-        stack.setCustomSpacing(10, after: heroView)
+        stack.setCustomSpacing(2, after: heroView)
+        stack.setCustomSpacing(12, after: frontAlbumView)
         return stack
     }
 
-    /// Hangs the listener's most played covers on the hero and tints the whole sheet with the front cover's
-    /// colours. A library with no art gets Flaccy's waveform, lit by the paywall's own palette.
+    @objc private func showNextCover() {
+        heroView.advance()
+    }
+
+    /// Hangs the listener's most played covers on the hero, names the one in front under it and tints the whole
+    /// sheet with the first cover's colours. A library with no art gets Flaccy's waveform, lit by the paywall's
+    /// own palette, and no name.
     private func lightHero() async {
         let hand = await PaywallCover.loadHand()
         guard let front = hand.first else {
@@ -381,6 +395,8 @@ final class PaywallViewController: UIViewController {
             return
         }
         heroView.look = PaywallHeroStage.look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed), followsCovers: true)
+        albumsOnHero = Dictionary(hand.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        frontAlbumView.show(front)
         heroView.show(PaywallHeroStage.cards(from: hand))
         ArtworkPaletteExtractor.palette(
             for: UIImage(cgImage: front.image), cacheKey: front.key, fallbackSeed: Self.paletteSeed
