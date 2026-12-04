@@ -29,7 +29,7 @@ struct BrowseRow: View {
                     .lineLimit(typeSize.isAccessibilitySize ? 6 : 3)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)

@@ -342,7 +342,7 @@ private final class StatusPillControl: UIControl {
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let chevron = UIImageView(
-        image: UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
+        image: UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
     )
 
     override init(frame: CGRect) {

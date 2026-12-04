@@ -54,7 +54,7 @@ final class EqualizerImportViewController: UIViewController {
 
         let back = UIButton(type: .system)
         var backConfiguration = UIButton.Configuration.plain()
-        backConfiguration.image = UIImage(systemName: "chevron.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
+        backConfiguration.image = UIImage(systemName: "chevron.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
         backConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 8)
         back.configuration = backConfiguration
         back.tintColor = accent

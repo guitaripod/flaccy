@@ -682,7 +682,7 @@ private final class GlassRow: UIControl {
         iconTint: UIColor,
         title: String,
         subtitle: String? = nil,
-        accessory: UIImage? = UIImage(systemName: "chevron.right"),
+        accessory: UIImage? = UIImage(systemName: "chevron.forward"),
         accessibilityLabel: String
     ) {
         super.init(frame: .zero)

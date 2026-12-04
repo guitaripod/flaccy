@@ -120,7 +120,7 @@ extension SettingsViewController {
         label.layer.themedCornerRadius = 9
         label.layer.masksToBounds = true
         label.accessibilityIdentifier = "settings.row.flaccyServer.badge"
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
+        let chevron = UIImageView(image: UIImage(systemName: "chevron.forward"))
         chevron.tintColor = .flaccyTertiaryLabel
         chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
         let stack = UIStackView(arrangedSubviews: [label, chevron])

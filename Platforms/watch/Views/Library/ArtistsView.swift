@@ -71,7 +71,7 @@ struct ArtistRow: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.tertiary)
                 .accessibilityHidden(true)

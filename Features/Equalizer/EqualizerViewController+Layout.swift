@@ -210,7 +210,7 @@ extension EqualizerViewController {
         let allButton = UIButton(type: .system)
         var configuration = UIButton.Configuration.plain()
         configuration.title = String(localized: "All presets")
-        configuration.image = UIImage(systemName: "chevron.right", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
+        configuration.image = UIImage(systemName: "chevron.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 4
         configuration.contentInsets = .zero

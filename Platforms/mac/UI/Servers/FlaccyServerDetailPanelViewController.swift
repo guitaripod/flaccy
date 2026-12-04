@@ -178,7 +178,7 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         let button = PanelButton(title: model.proRowTitle) { [weak self] in self?.openPaywall() }
         button.isBordered = false
         button.contentTintColor = .flaccyAccent
-        button.image = MacSymbolImage.image("chevron.right")
+        button.image = MacSymbolImage.image("chevron.forward")
         button.imagePosition = .imageTrailing
         button.setAccessibilityHelp(String(localized: "Opens Flaccy Pro"))
         button.setAccessibilityIdentifier("flaccyServer.proSync")

@@ -84,7 +84,7 @@ final class LibraryStatusBanner: UIView {
         countLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         chevronView.image = UIImage(
-            systemName: "chevron.right",
+            systemName: "chevron.forward",
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
         )
         chevronView.tintColor = .flaccyTertiaryLabel
