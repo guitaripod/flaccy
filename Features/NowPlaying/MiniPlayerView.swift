@@ -167,7 +167,7 @@ final class MiniPlayerView: UIView {
             stage.bottomAnchor.constraint(equalTo: bottomAnchor),
 
             progressFill.topAnchor.constraint(equalTo: stage.topAnchor),
-            progressFill.leadingAnchor.constraint(equalTo: stage.leadingAnchor),
+            progressFill.leftAnchor.constraint(equalTo: stage.leftAnchor),
             progressFill.heightAnchor.constraint(equalToConstant: 2.5),
             progressWidthConstraint!,
 
@@ -364,9 +364,11 @@ final class MiniPlayerView: UIView {
             button.alpha = folded ? 0 : 1
             button.transform = folded ? Self.foldedScale : .identity
         }
-        let controlsFirst = controlsSide == .leading
-        rowStack.setCustomSpacing(folded ? 0 : Self.rowSpacing, after: queueButton)
-        rowStack.setCustomSpacing(folded ? 0 : Self.rowSpacing, after: controlsFirst ? nextButton : playPauseButton)
+        let foldingGap = folded ? 0 : Self.rowSpacing
+        let nextEndsTheRow = rowStack.arrangedSubviews.last === nextButton
+        rowStack.setCustomSpacing(foldingGap, after: queueButton)
+        rowStack.setCustomSpacing(nextEndsTheRow ? Self.rowSpacing : foldingGap, after: nextButton)
+        rowStack.setCustomSpacing(nextEndsTheRow ? foldingGap : Self.rowSpacing, after: playPauseButton)
         foldArtistLine(folded)
         accessibilityElements = folded ? [expandElement, playPauseButton] : [expandElement, playPauseButton, nextButton, queueButton]
     }
@@ -402,12 +404,18 @@ final class MiniPlayerView: UIView {
         (controlsSide == .leading) == (effectiveUserInterfaceLayoutDirection == .leftToRight)
     }
 
+    /// Play and next in the order the row has to hold them for play to sit left of next on screen: playback runs
+    /// left to right in every language, so the pair is turned round where the row itself mirrors.
+    private var transportLeftToRight: [UIView] {
+        effectiveUserInterfaceLayoutDirection == .rightToLeft ? [nextButton, playPauseButton] : [playPauseButton, nextButton]
+    }
+
     private func arrangeRow() {
         let controlsFirst = controlsSide == .leading
         NSLayoutConstraint.deactivate(controlsFirst ? controlsLastConstraints : controlsFirstConstraints)
         NSLayoutConstraint.activate(controlsFirst ? controlsFirstConstraints : controlsLastConstraints)
         for view in rowStack.arrangedSubviews { rowStack.removeArrangedSubview(view) }
-        let controls: [UIView] = [queueButton, playPauseButton, nextButton]
+        let controls: [UIView] = [queueButton] + transportLeftToRight
         for view in controlsFirst ? controls + [textStack] : [textStack] + controls {
             rowStack.addArrangedSubview(view)
         }

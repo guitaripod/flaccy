@@ -30,8 +30,17 @@ final class HomeSegmentedProgressView: UIView {
         setNeedsDisplay()
     }
 
+    /// An album's tracks are a list, and a list starts where reading starts: in Arabic and Hebrew the first segment is
+    /// the rightmost one, under the track name the card prints at that end.
+    private func startAtTheLeadingEdge(_ context: CGContext) {
+        guard effectiveUserInterfaceLayoutDirection == .rightToLeft else { return }
+        context.translateBy(x: bounds.width, y: 0)
+        context.scaleBy(x: -1, y: 1)
+    }
+
     override func draw(_ rect: CGRect) {
         guard !segments.isEmpty, let context = UIGraphicsGetCurrentContext() else { return }
+        startAtTheLeadingEdge(context)
         let count = CGFloat(segments.count)
         let width = (bounds.width - Self.gap * (count - 1)) / count
         let track = UIColor.flaccyLabel.withAlphaComponent(0.18).resolvedColor(with: traitCollection)

@@ -224,7 +224,13 @@ final class WiFiTransferSession {
             .replacingOccurrences(of: "__FLACCY_STRINGS__", with: scriptSafe(strings))
             .replacingOccurrences(of: "__FLACCY_EXTENSIONS__", with: list)
             .replacingOccurrences(of: "__FLACCY_LANG__", with: language)
+            .replacingOccurrences(of: "__FLACCY_DIR__", with: pageDirection(of: language))
         return Data(html.utf8)
+    }
+
+    /// The page's `dir`, so the browser on the computer lays it out the way the phone's language reads.
+    private static func pageDirection(of language: String) -> String {
+        Locale.Language(identifier: language).characterDirection == .rightToLeft ? "rtl" : "ltr"
     }
 
     /// JSON is valid JavaScript, but a `</` inside a string would end the script element.

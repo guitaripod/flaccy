@@ -309,6 +309,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         }
         transportStack.distribution = .equalSpacing
         transportStack.alignment = .center
+        transportStack.semanticContentAttribute = .playback
 
         let volumeRow = makeVolumeRow()
         volumeRowView = volumeRow

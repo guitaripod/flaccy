@@ -161,6 +161,7 @@ extension NowPlayingViewController {
         timeline.spacing = 14
         timeline.alignment = .centerY
         timeline.distribution = .fill
+        timeline.keepPlaybackOrder()
 
         let transportRow = NSStackView(views: [
             shuffleButton, backFifteenButton, previousButton, playPauseButton,
@@ -171,6 +172,7 @@ extension NowPlayingViewController {
         transportRow.alignment = .centerY
         transportRow.setCustomSpacing(28, after: shuffleButton)
         transportRow.setCustomSpacing(28, after: forwardFifteenButton)
+        transportRow.keepPlaybackOrder()
 
         let transportContainer = centeredRow(transportRow)
         let volumeContainer = centeredRow(buildVolumeRow())

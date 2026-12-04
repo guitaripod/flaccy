@@ -114,6 +114,7 @@ private struct NowPlayingScreen: View {
             )
             timeRow
         }
+        .playbackOrder()
     }
 
     private var timeRow: some View {

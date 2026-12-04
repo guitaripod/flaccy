@@ -75,20 +75,28 @@ enum DetailChip {
     /// A horizontally scrolling row of chips built from the given strings, or a
     /// hidden empty view when there are none.
     static func chipsRow(_ chips: [String]) -> UIScrollView {
-        let scroll = UIScrollView()
+        let scroll = ChipsScrollView()
         scroll.showsHorizontalScrollIndicator = false
         scroll.clipsToBounds = true
         let stack = UIStackView(arrangedSubviews: chips.map { genre($0) })
         stack.axis = .horizontal
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
-        scroll.addSubview(stack)
+        let content = UIView()
+        content.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(stack)
+        scroll.addSubview(content)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
-            stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
-            stack.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+            content.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
+            content.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
+            content.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
+            content.heightAnchor.constraint(equalTo: scroll.frameLayoutGuide.heightAnchor),
+            content.widthAnchor.constraint(greaterThanOrEqualTo: scroll.frameLayoutGuide.widthAnchor),
+            stack.topAnchor.constraint(equalTo: content.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: content.trailingAnchor),
         ])
         scroll.heightAnchor.constraint(equalToConstant: 30).isActive = true
         scroll.isHidden = chips.isEmpty
@@ -105,6 +113,23 @@ enum DetailChip {
         return best?.qualityBadge
     }
 }
+
+#if canImport(UIKit)
+/// A row of chips that opens on its first chip in every language. A scroll view opens at its left end, which in
+/// Arabic or Hebrew is the far end of the row, so the first layout that has the chips moves it to the right end.
+private final class ChipsScrollView: UIScrollView {
+
+    private var hasOpened = false
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard !hasOpened, contentSize.width > 0, bounds.width > 0 else { return }
+        hasOpened = true
+        guard effectiveUserInterfaceLayoutDirection == .rightToLeft else { return }
+        contentOffset.x = max(0, contentSize.width - bounds.width)
+    }
+}
+#endif
 
 /// How often an album was played, counted from the local listening history so
 /// it works offline and includes plays from every app and device Last.fm saw.

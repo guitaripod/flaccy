@@ -33,6 +33,7 @@ final class ScrubberView: UISlider {
         setThumbImage(UIImage(), for: .highlighted)
         addTarget(self, action: #selector(valueDidChange), for: .valueChanged)
         accessibilityLabel = String(localized: "Playback position")
+        semanticContentAttribute = .playback
     }
 
     @available(*, unavailable)

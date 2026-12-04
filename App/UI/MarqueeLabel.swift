@@ -76,11 +76,18 @@ final class MarqueeLabel: UIView {
             origin: CGPoint(x: textSize.width + Self.gap, y: 0), size: textSize
         )
         scrollContainer.frame = CGRect(
-            x: 0, y: 0,
+            x: restingX(textWidth: textSize.width), y: 0,
             width: textSize.width * 2 + Self.gap,
             height: bounds.height
         )
         evaluateScrolling()
+    }
+
+    /// Where the text rests: at the left edge, or against the right one when it fits and the interface reads right
+    /// to left. A title too long for the label starts at the left in every language, since that is where it scrolls from.
+    private func restingX(textWidth: CGFloat) -> CGFloat {
+        guard effectiveUserInterfaceLayoutDirection == .rightToLeft, textWidth < bounds.width else { return 0 }
+        return bounds.width - textWidth
     }
 
     @objc private func restartIfNeeded() {

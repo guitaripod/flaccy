@@ -54,6 +54,7 @@ final class TransportBarViewController: NSViewController {
         ])
         transportCluster.orientation = .horizontal
         transportCluster.spacing = 2
+        transportCluster.keepPlaybackOrder()
 
         configureArtwork()
         configureNowPlayingCard()
@@ -61,6 +62,7 @@ final class TransportBarViewController: NSViewController {
         let timeline = NSStackView(views: [elapsedLabel, scrubber, remainingLabel])
         timeline.orientation = .horizontal
         timeline.spacing = 8
+        timeline.keepPlaybackOrder()
 
         let trackText = NSStackView(views: [titleRow(), artistLabel])
         trackText.orientation = .vertical

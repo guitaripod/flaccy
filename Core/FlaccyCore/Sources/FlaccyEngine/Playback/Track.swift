@@ -89,12 +89,18 @@ public struct Track: Sendable, Hashable, Identifiable {
         guard let codec else { return nil }
         var detail: String?
         if let bitDepth, let sampleRate {
-            detail = "\(bitDepth)/\(Self.formatSampleRate(sampleRate))"
+            detail = "\(Self.formatBitDepth(bitDepth))/\(Self.formatSampleRate(sampleRate))"
         } else if let sampleRate {
             detail = Self.formatSampleRate(sampleRate)
         }
         guard let detail else { return codec }
         return "\(codec) · \(detail)"
+    }
+
+    /// The depth in the digits the rate beside it is written in, so a reader of Arabic or Persian numerals never
+    /// meets «24/٩٦».
+    private static func formatBitDepth(_ bits: Int) -> String {
+        bits.formatted(.number.grouping(.never))
     }
 
     /// The rate in kilohertz in the reader's own notation: "44.1" in English, "44,1" in German.

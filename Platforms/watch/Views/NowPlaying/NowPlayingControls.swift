@@ -25,6 +25,14 @@ struct NowPlayingMetrics: Equatable {
     }
 }
 
+extension View {
+    /// Keeps a playback control left to right in a language that mirrors the rest of the screen: time runs the same
+    /// way everywhere, so the scrubber fills from the left and next stays to the right of previous.
+    func playbackOrder() -> some View {
+        environment(\.layoutDirection, .leftToRight)
+    }
+}
+
 struct TransportRow: View {
     @Environment(WatchAudioPlayer.self) private var player
     @Environment(\.isLuminanceReduced) private var isLuminanceReduced
@@ -39,6 +47,7 @@ struct TransportRow: View {
             skipButton("forward.fill", label: "Next", action: player.next)
         }
         .padding(.horizontal, 6)
+        .playbackOrder()
     }
 
     private var playPauseButton: some View {
