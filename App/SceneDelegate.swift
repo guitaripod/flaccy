@@ -559,16 +559,29 @@ final class RootContainerViewController: UIViewController {
 
     /// The room a docked sidebar takes from `content` on the physical edge it
     /// is docked, read as the inset the content has beyond the window's own on
-    /// that side: the leading edge in a left-to-right language, the right one
-    /// in Hebrew or Arabic, where the Now Playing column's own inset is taken
-    /// off as well.
+    /// that side: the left edge in a left-to-right language, the right one in
+    /// Hebrew or Arabic. The Now Playing column insets the other edge.
     private func sidebarInset(over content: UIView) -> CGFloat {
         let contentInsets = content.safeAreaInsets
         let windowInsets = view.safeAreaInsets
-        guard view.effectiveUserInterfaceLayoutDirection == .rightToLeft else {
-            return contentInsets.left - windowInsets.left
-        }
-        return contentInsets.right - navigation.additionalSafeAreaInsets.right - windowInsets.right
+        guard isRightToLeft else { return contentInsets.left - windowInsets.left }
+        return contentInsets.right - windowInsets.right
+    }
+
+    private var isRightToLeft: Bool {
+        view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+    }
+
+    /// Keeps the library clear of the Now Playing column on the edge the
+    /// column stands at, the trailing one: the right in a left-to-right
+    /// language, the left in Hebrew or Arabic, where the sidebar docks on the
+    /// right.
+    private func setColumnInset(_ inset: CGFloat) {
+        var insets = navigation.additionalSafeAreaInsets
+        insets.left = isRightToLeft ? inset : 0
+        insets.right = isRightToLeft ? 0 : inset
+        guard insets != navigation.additionalSafeAreaInsets else { return }
+        navigation.additionalSafeAreaInsets = insets
     }
 
     /// The person asked for the Now Playing column, from the mini player, the
@@ -655,7 +668,7 @@ final class RootContainerViewController: UIViewController {
         } else {
             leaveSpread()
             playerLeading.constant = width
-            navigation.additionalSafeAreaInsets.right = 0
+            setColumnInset(0)
             navigationWidth.constant = width
             animateColumn { [weak self] in
                 guard let self else { return }
@@ -736,7 +749,7 @@ final class RootContainerViewController: UIViewController {
         if splitStyle == .column {
             navigationWidth.isActive = false
             navigationTrailing.isActive = true
-            navigation.additionalSafeAreaInsets.right = view.bounds.width - geometry.secondaryLeading
+            setColumnInset(view.bounds.width - geometry.secondaryLeading)
         } else {
             navigationTrailing.isActive = false
             navigationWidth.constant = geometry.primaryWidth
@@ -761,7 +774,7 @@ final class RootContainerViewController: UIViewController {
         appliedGeometry = nil
         navigationWidth.isActive = false
         navigationTrailing.isActive = true
-        navigation.additionalSafeAreaInsets.right = 0
+        setColumnInset(0)
         playerLeading.constant = 0
         let keepsExpanded = AdaptiveLayout.compactKeepsPlayerExpanded(wasSpread: isPlayerFocused, hasTrack: hasCurrentTrack)
         isPlayerFocused = false
