@@ -145,6 +145,7 @@ targets:
           - AppDelegate.swift
           - AppTabBarController.swift
           - ContinuedWork.swift
+          - OpenedAudioFiles.swift
           - Pad/AppCommandTarget.swift
           - Pad/AppCommands.swift
           - Pad/AudioFileDrop.swift

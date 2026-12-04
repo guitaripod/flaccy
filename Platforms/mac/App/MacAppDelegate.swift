@@ -21,6 +21,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var deferredPaywall: AnyCancellable?
     private var deferredPaywallSheetObserver: NSObjectProtocol?
     private var flaccyLinkWindow: NSWindow?
+    private var musicOpenedBeforeLaunch: [URL] = []
 
     static func main() {
         let app = NSApplication.shared
@@ -102,6 +103,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         }
 
         startLibraryPipeline()
+        openMusic(musicOpenedBeforeLaunch)
+        musicOpenedBeforeLaunch = []
         RemoteLaunch.start()
         MacServerSync.shared.start()
         #if !LEGACY_MAC_HANDOFF
@@ -226,7 +229,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
     /// its song or album, or the page itself when the lookup cannot answer.
     func application(_ application: NSApplication, open urls: [URL]) {
-        for url in urls {
+        openMusic(urls.filter(\.isFileURL))
+        for url in urls where !url.isFileURL {
             if let link = FlaccyLink(url: url) {
                 openFlaccyLink(link)
                 continue
@@ -235,6 +239,19 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             MidgarLog.info("Opened a server link", category: .ui)
             showServersSettings(link: link)
         }
+    }
+
+    /// Songs and folders opened from the Finder, dropped on the Dock icon or sent by another app join the library and
+    /// play. The Finder can hand them over before the window exists on a cold launch; those wait for it.
+    private func openMusic(_ urls: [URL]) {
+        let music = OpenedMusic.ordered(AudioDropView.importable(urls))
+        guard !music.isEmpty else { return }
+        guard let window = mainWindowController else {
+            musicOpenedBeforeLaunch += music
+            return
+        }
+        window.showWindow(nil)
+        window.importOpened(music)
     }
 
     private func openFlaccyLink(_ link: FlaccyLink) {

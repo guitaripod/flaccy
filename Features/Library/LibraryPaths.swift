@@ -54,6 +54,11 @@ nonisolated enum LibraryPaths {
         return relative.hasPrefix("/") ? String(relative.dropFirst()) : relative
     }
 
+    /// A path under the root in the form tracks are stored under, for a caller that already holds the relative path.
+    static func storedPath(_ relative: String) -> String {
+        finish(relative)
+    }
+
     private static func finish(_ relative: String) -> String {
         #if os(macOS)
         return canonicalSyncPath(relative)

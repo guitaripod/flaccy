@@ -202,6 +202,7 @@ final class ImportPlanTests: XCTestCase {
         let placed = ImportPlan.placements(for: plan([first, second, twin]), in: library)
 
         XCTAssertEqual(placed.map(\.placement), [.copy(to: "x.flac"), .copy(to: "x_1.flac"), .alreadyPresent])
+        XCTAssertEqual(placed.map(\.presentAt), [nil, nil, "x.flac"])
     }
 
     func testAFolderReachedTwiceThroughASymlinkIsWalkedOnce() throws {
@@ -231,6 +232,7 @@ final class ImportPlanTests: XCTestCase {
         let placed = ImportPlan.placements(for: plan([outside.appendingPathComponent("Album")]), in: library)
 
         XCTAssertEqual(placed.map(\.placement), [.alreadyPresent])
+        XCTAssertEqual(placed.map(\.presentAt), ["Album/01.flac"])
     }
 
     func testPlaceholderNamesAreRecognisedExactly() {

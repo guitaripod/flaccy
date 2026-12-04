@@ -120,8 +120,9 @@ extension DebugDrive {
         }
         let second = await Library.shared.importFiles(from: [folder]) { _ in }
         let expectations: [(String, Bool)] = [
-            ("first run imported 2, skipped 0, failed 0", first == LibraryImportOutcome(imported: 2, skipped: 0, failed: 0)),
-            ("second run imported 0, skipped 2, failed 0", second == LibraryImportOutcome(imported: 0, skipped: 2, failed: 0)),
+            ("first run imported 2, skipped 0, failed 0", (first.imported, first.skipped, first.failed) == (2, 0, 0)),
+            ("second run imported 0, skipped 2, failed 0", (second.imported, second.skipped, second.failed) == (0, 2, 0)),
+            ("both runs report both songs where they lie", first.landed.map(\.path) == second.landed.map(\.path) && first.landed.count == 2),
             ("CD1/01.flac kept its disc", fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/01.flac").path)),
             ("CD2/01.flac kept its disc", fileManager.fileExists(atPath: imported.appendingPathComponent("CD2/01.flac").path)),
             ("lyrics travelled", fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/01.lrc").path)),

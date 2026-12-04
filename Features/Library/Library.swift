@@ -22,8 +22,19 @@ nonisolated struct LibraryImportOutcome: Sendable, Equatable {
     var stopped: Int = 0
     /// Lyrics sidecars written, which a pick of nothing but lyrics brings in on their own.
     var lyrics: Int = 0
+    /// The picked songs that are in the library now: copied or replaced, already there, or picked from inside the
+    /// library itself. Songs that failed, were stopped or were refused are absent. Picked files that already lay
+    /// inside the library come first, the rest follow in the order the plan walked them.
+    var landed: [LandedSong] = []
 
     static let empty = LibraryImportOutcome(imported: 0, skipped: 0, failed: 0)
+}
+
+/// A picked song that is in the library once an import has run: the file it came from and its path under the
+/// library folder.
+nonisolated struct LandedSong: Sendable, Equatable {
+    let source: URL
+    let path: String
 }
 
 /// An import refused before a byte moved, because what it would copy does not

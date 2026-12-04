@@ -60,6 +60,11 @@ final class MainWindowController: NSWindowController {
         )
     }
 
+    /// Imports and plays music the Finder or another app handed over.
+    func importOpened(_ urls: [URL]) {
+        (contentViewController?.view as? AudioDropView)?.importItems(urls, playing: true)
+    }
+
     @objc private func sectionDidChange() {
         customizeItem?.isHidden = ActiveSection.current != .home
     }
@@ -325,6 +330,8 @@ final class AudioDropView: NSView {
 
     private let highlight = NSView()
     private var isImporting = false
+    /// Music opened while an import was running, which starts when that import ends.
+    private var openedWhileImporting: [URL] = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -364,14 +371,29 @@ final class AudioDropView: NSView {
 
     override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
         highlight.isHidden = true
-        let urls = droppableURLs(from: sender)
-        guard !urls.isEmpty, !isImporting else { return false }
+        return importItems(droppableURLs(from: sender), playing: false)
+    }
+
+    /// Copies files and folders into the library through the shared import and reports how it ended in a toast.
+    /// Music opened from the Finder or handed over by another app also starts playing once it is in, because that is
+    /// what opening a song means; a drop only adds. Music opened while an import runs waits for it to end, where a
+    /// drop is refused and slides back.
+    @discardableResult
+    func importItems(_ urls: [URL], playing: Bool) -> Bool {
+        guard !urls.isEmpty else { return false }
+        guard !isImporting else {
+            if playing {
+                openedWhileImporting += urls
+                MidgarLog.info("\(urls.count) opened item(s) wait for the running import", category: .content)
+            }
+            return false
+        }
         guard !LibraryRoot.shared.isFallbackActive else {
             MacToast.show(String(localized: "Music folder unavailable — reconnect the drive or choose a new folder."), style: .error, in: window)
             return false
         }
         isImporting = true
-        MidgarLog.info("Importing \(urls.count) dropped item(s)", category: .content)
+        MidgarLog.info("Importing \(urls.count) \(playing ? "opened" : "dropped") item(s)", category: .content)
         let toast = MacToast.showImport(in: window)
         Task { [weak self] in
             let outcome = await Library.shared.importFiles(
@@ -381,8 +403,23 @@ final class AudioDropView: NSView {
             )
             self?.isImporting = false
             toast.finish(reporting: outcome)
+            if playing { Self.play(landedBy: outcome) }
+            self?.importOpenedWhileImporting()
         }
         return true
+    }
+
+    private static func play(landedBy outcome: LibraryImportOutcome) {
+        let tracks = OpenedMusic.tracks(landedBy: outcome, among: Library.shared.allTracks)
+        guard !tracks.isEmpty else { return }
+        MidgarLog.info("Playing \(tracks.count) opened song(s)", category: .content)
+        AudioPlayer.shared.play(tracks, startingAt: 0)
+    }
+
+    private func importOpenedWhileImporting() {
+        let waiting = openedWhileImporting
+        openedWhileImporting = []
+        importItems(waiting, playing: true)
     }
 
     /// Music the library plays is taken; a format it does not play, or a zip, is taken too so the import can say why
@@ -398,7 +435,12 @@ final class AudioDropView: NSView {
             forClasses: [NSURL.self],
             options: [.urlReadingFileURLsOnly: true]
         ) as? [URL] ?? []
-        return urls.filter { url in
+        return Self.importable(urls)
+    }
+
+    /// The folders and files among `urls` that an import takes or can at least explain.
+    static func importable(_ urls: [URL]) -> [URL] {
+        urls.filter { url in
             var isDirectory: ObjCBool = false
             guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory) else {
                 return false

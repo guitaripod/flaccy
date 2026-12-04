@@ -14,6 +14,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var movePresenter: ServerMovePresenter?
     private var commandTarget: AppCommandTarget?
     private var audioFileDrop: AudioFileDrop?
+    private var openedAudioFiles: OpenedAudioFiles?
     private let folderPoller = LibraryFolderPoller()
 
     func scene(
@@ -55,6 +56,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let fileDrop = AudioFileDrop(library: tabs.library, host: rootVC.view)
         rootVC.view.addInteraction(UIDropInteraction(delegate: fileDrop))
         audioFileDrop = fileDrop
+        openedAudioFiles = OpenedAudioFiles(library: tabs.library, host: rootVC.view)
         RemoteLaunch.start()
         #if DEBUG
         RemoteExercise.runIfRequested()
@@ -89,6 +91,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SearchMenuExercise.runIfRequested(tabs: tabs)
         EqualizerShots.runIfRequested(in: window)
         ThemeExercise.runIfRequested()
+        openDebugFilesIfRequested()
         #endif
         #if DEBUG && targetEnvironment(simulator)
         DemoRouter.runIfRequested(window: window, tabs: tabs, player: playerContainer)
@@ -126,7 +129,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         let launchLinks = connectionOptions.urlContexts.map(\.url) + connectionOptions.userActivities.compactMap(\.webpageURL)
         if !launchLinks.isEmpty {
-            DispatchQueue.main.async { [weak self] in launchLinks.forEach { self?.route($0) } }
+            DispatchQueue.main.async { [weak self] in self?.open(launchLinks) }
         } else {
             ShowcaseFlow.presentIfNeeded(over: rootVC) { [weak self, weak rootVC, weak tabs] outcome in
                 guard let rootVC, let tabs else { return }
@@ -140,7 +143,26 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        URLContexts.forEach { route($0.url) }
+        open(URLContexts.map(\.url))
+    }
+
+    #if DEBUG
+    /// `FLACCY_OPEN_FILES=a.flac|Inbox/b.flac` hands those files over two seconds after launch, the way another app
+    /// would; a path without a leading slash is read under the library folder, so a file copied into the container's
+    /// `Documents/Inbox` arrives exactly as a share sheet delivers it.
+    private func openDebugFilesIfRequested() {
+        guard let paths = ProcessInfo.processInfo.environment["FLACCY_OPEN_FILES"] else { return }
+        let urls = paths.split(separator: "|").map { path -> URL in
+            path.hasPrefix("/") ? URL(fileURLWithPath: String(path)) : LibraryPaths.root.appendingPathComponent(String(path))
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in self?.open(urls) }
+    }
+    #endif
+
+    /// Songs handed over as files are imported and played together; every link keeps its own route.
+    private func open(_ urls: [URL]) {
+        urls.filter { !$0.isFileURL }.forEach(route)
+        openedAudioFiles?.open(urls.filter(\.isFileURL))
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {

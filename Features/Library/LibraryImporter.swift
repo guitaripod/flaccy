@@ -9,6 +9,8 @@ private nonisolated struct ImportJob: Sendable {
     let item: ImportPlan.Item
     let destination: String
     let replacesExisting: Bool
+    /// The job's place among the plan's placements, which names it when the import reports where songs landed.
+    let order: Int
 }
 
 /// Asked between songs whether an import should stop, because the background
@@ -56,6 +58,7 @@ nonisolated enum LibraryImporter {
             let jobs = await resolvedJobs(placed, in: directory, decideReplacements: decideReplacements)
             let skipped = plan.alreadyInLibrary
                 + placed.filter { $0.item.kind == .audio && $0.placement == .alreadyPresent }.count
+            let inside = pickedInsideLibrary(urls, root: directory)
             if let shortfall = shortfall(for: jobs.map(\.item), at: directory) {
                 MidgarLog.notice(
                     "Import refused: needs \(shortfall.needed) bytes, \(shortfall.available) available",
@@ -63,7 +66,7 @@ nonisolated enum LibraryImporter {
                 )
                 return LibraryImportOutcome(
                     imported: 0, skipped: skipped, failed: 0, shortfall: shortfall,
-                    unplayable: plan.unplayable, archives: plan.archives
+                    unplayable: plan.unplayable, archives: plan.archives, landed: inside + landed(placed, written: [:])
                 )
             }
 
@@ -73,6 +76,7 @@ nonisolated enum LibraryImporter {
             var failed = 0
             var stopped = 0
             var lyrics = 0
+            var written: [Int: String] = [:]
             if total > 0 { reporter.report(.copying(done: 0, total: total), force: true) }
             for (index, job) in jobs.enumerated() {
                 if stop.isRequested {
@@ -87,6 +91,7 @@ nonisolated enum LibraryImporter {
                         lyrics += 1
                         continue
                     }
+                    written[job.order] = job.destination
                     if job.replacesExisting {
                         replaced += 1
                         MidgarLog.info("Replaced with a newer version: \(job.destination)", category: .content)
@@ -112,9 +117,33 @@ nonisolated enum LibraryImporter {
             )
             return LibraryImportOutcome(
                 imported: imported, skipped: skipped, failed: failed, replaced: replaced,
-                unplayable: plan.unplayable, archives: plan.archives, stopped: stopped, lyrics: lyrics
+                unplayable: plan.unplayable, archives: plan.archives, stopped: stopped, lyrics: lyrics,
+                landed: inside + landed(placed, written: written)
             )
         }.value
+    }
+
+    /// Where the plan's songs are once the writes in `written` have run, in the order the plan walked them: the
+    /// destination of each song written, keyed by its place in `placed`, and for the rest the copy already there.
+    private static func landed(_ placed: [ImportPlan.Placed], written: [Int: String]) -> [LandedSong] {
+        placed.enumerated().compactMap { order, entry in
+            guard entry.item.kind == .audio, let path = written[order] ?? entry.presentAt else { return nil }
+            return LandedSong(source: entry.item.source, path: path)
+        }
+    }
+
+    /// The picked song files that already lie inside the library, which the plan counts and never copies.
+    private static func pickedInsideLibrary(_ urls: [URL], root: URL) -> [LandedSong] {
+        let prefix = canonicalPath(root) + "/"
+        return urls.compactMap { url in
+            let path = canonicalPath(url)
+            guard Library.audioExtensions.contains(url.pathExtension.lowercased()), path.hasPrefix(prefix) else { return nil }
+            return LandedSong(source: url, path: String(path.dropFirst(prefix.count)))
+        }
+    }
+
+    private static func canonicalPath(_ url: URL) -> String {
+        url.standardizedFileURL.resolvingSymlinksInPath().path
     }
 
     /// The writes the plan calls for. When it holds newer versions of songs
@@ -141,19 +170,19 @@ nonisolated enum LibraryImporter {
             case .alreadyPresent: nil
             }
         })
-        return placed.compactMap { entry -> ImportJob? in
+        return placed.enumerated().compactMap { order, entry -> ImportJob? in
             switch entry.placement {
             case .alreadyPresent:
                 return nil
             case .copy(let destination):
-                return ImportJob(item: entry.item, destination: destination, replacesExisting: false)
+                return ImportJob(item: entry.item, destination: destination, replacesExisting: false, order: order)
             case .replace(at: let destination):
                 guard choice == .keepBoth else {
-                    return ImportJob(item: entry.item, destination: destination, replacesExisting: true)
+                    return ImportJob(item: entry.item, destination: destination, replacesExisting: true, order: order)
                 }
                 let free = firstFreeDestination(beside: destination, taken: taken, in: directory)
                 taken.insert(free)
-                return ImportJob(item: entry.item, destination: free, replacesExisting: false)
+                return ImportJob(item: entry.item, destination: free, replacesExisting: false, order: order)
             }
         }
     }

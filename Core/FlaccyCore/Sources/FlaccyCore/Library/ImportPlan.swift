@@ -81,10 +81,13 @@ public enum ImportPlan {
     public struct Placed: Equatable, Sendable {
         public let item: Item
         public let placement: Placement
+        /// For `.alreadyPresent`, the slash-separated path under the import root of the copy that is already there.
+        public let presentAt: String?
 
-        public init(item: Item, placement: Placement) {
+        public init(item: Item, placement: Placement, presentAt: String? = nil) {
             self.item = item
             self.placement = placement
+            self.presentAt = presentAt
         }
     }
 
@@ -151,20 +154,20 @@ public enum ImportPlan {
     ) -> [Placed] {
         var claimed: [String: Int64?] = [:]
         return plan.items.map { item in
-            let placement = place(
+            let settled = place(
                 item,
                 in: importRoot,
                 claimed: claimed,
                 fileManager: fileManager,
                 inspector: inspector
             )
-            switch placement {
+            switch settled.placement {
             case .copy(let destination), .replace(at: let destination):
                 claimed.updateValue(item.size, forKey: destination)
+                return Placed(item: item, placement: settled.placement)
             case .alreadyPresent:
-                break
+                return Placed(item: item, placement: .alreadyPresent, presentAt: settled.candidate)
             }
-            return Placed(item: item, placement: placement)
         }
     }
 
@@ -208,7 +211,7 @@ public enum ImportPlan {
         claimed: [String: Int64?],
         fileManager: FileManager,
         inspector: ImportInspector?
-    ) -> Placement {
+    ) -> (placement: Placement, candidate: String) {
         let parent = (item.destination as NSString).deletingLastPathComponent
         let name = (item.destination as NSString).lastPathComponent
         let stem = (name as NSString).deletingPathExtension
@@ -219,7 +222,7 @@ public enum ImportPlan {
         while true {
             let taken = slot(candidate, in: importRoot, claimed: claimed, fileManager: fileManager)
             if case .free = taken {
-                return .copy(to: candidate)
+                return (.copy(to: candidate), candidate)
             }
             if let placement = occupiedPlacement(
                 taken,
@@ -228,7 +231,7 @@ public enum ImportPlan {
                 counter: counter,
                 incoming: &incoming
             ) {
-                return placement
+                return (placement, candidate)
             }
             counter += 1
             let renamed = pathExtension.isEmpty ? "\(stem)_\(counter)" : "\(stem)_\(counter).\(pathExtension)"

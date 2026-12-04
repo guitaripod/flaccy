@@ -45,7 +45,7 @@ final class AudioFileDrop: NSObject, UIDropInteractionDelegate {
                 try? FileManager.default.removeItem(at: staging)
                 return
             }
-            library.importFiles(at: staged, reportingIn: self.host) { [weak self] in
+            library.importFiles(at: staged, reportingIn: self.host) { [weak self] _ in
                 try? FileManager.default.removeItem(at: staging)
                 self?.reportUnreadable(failed)
             }
