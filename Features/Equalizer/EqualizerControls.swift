@@ -402,8 +402,18 @@ final class EqualizerRulerView: UIControl {
 /// A thin level bar: how loud the equalizer's output is right now.
 final class EqualizerMeterBar: UIView {
 
+    private static let narrowestWidth: CGFloat = 24
+
     private let fill = UIView()
     private var fraction: CGFloat = 0
+
+    /// The bar's width when its row has the room. It gives way before any word beside it is cut, down to
+    /// `narrowestWidth`, in a language whose labels run long.
+    private lazy var fullWidth: NSLayoutConstraint = {
+        let constraint = widthAnchor.constraint(equalToConstant: 56)
+        constraint.priority = UILayoutPriority(200)
+        return constraint
+    }()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -414,7 +424,8 @@ final class EqualizerMeterBar: UIView {
         addSubview(fill)
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: 6),
-            widthAnchor.constraint(equalToConstant: 56),
+            widthAnchor.constraint(greaterThanOrEqualToConstant: Self.narrowestWidth),
+            fullWidth,
         ])
         isAccessibilityElement = false
     }
@@ -430,6 +441,68 @@ final class EqualizerMeterBar: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         fill.frame = CGRect(x: 0, y: 0, width: bounds.width * fraction, height: bounds.height)
+    }
+}
+
+/// One line of readouts with a group at each end, for as long as the line holds every word. Where it cannot, in a
+/// language whose words run long or with the text set large, the parts of the leading group stand one under the
+/// other and the trailing group takes the full width of a line of its own below them.
+final class EqualizerReadoutRow: UIStackView {
+
+    private static let partSpacing: CGFloat = 10
+    private static let narrowestGap: CGFloat = 10
+
+    private let leading: UIStackView
+    private let trailing: UIStackView
+    private let gap = UIView()
+    private var trailingFillsItsLine: NSLayoutConstraint?
+    private var isStacked: Bool?
+
+    init(leading: UIStackView, trailing: UIStackView) {
+        self.leading = leading
+        self.trailing = trailing
+        super.init(frame: .zero)
+        gap.setContentHuggingPriority(UILayoutPriority(1), for: .horizontal)
+        gap.setContentCompressionResistancePriority(UILayoutPriority(1), for: .horizontal)
+        gap.widthAnchor.constraint(greaterThanOrEqualToConstant: Self.narrowestGap).isActive = true
+        [leading, gap, trailing].forEach(addArrangedSubview)
+        trailingFillsItsLine = trailing.widthAnchor.constraint(equalTo: widthAnchor)
+        arrange(stacked: false)
+    }
+
+    required init(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func layoutSubviews() {
+        if bounds.width > 0 { arrange(stacked: bounds.width < narrowestLine) }
+        super.layoutSubviews()
+    }
+
+    /// The narrowest the single line gets before a word in it is cut: every part at its natural width, except that
+    /// what gives way easily (a meter) counts at its least and a label that may shrink at its smallest scale.
+    private var narrowestLine: CGFloat {
+        let parts = leading.arrangedSubviews + [trailing]
+        let widths = parts.map { part -> CGFloat in
+            let width = part.systemLayoutSizeFitting(
+                UIView.layoutFittingCompressedSize,
+                withHorizontalFittingPriority: UILayoutPriority(249), verticalFittingPriority: .fittingSizeLevel
+            ).width
+            guard let label = part as? UILabel, label.adjustsFontSizeToFitWidth else { return width }
+            return width * label.minimumScaleFactor
+        }
+        return widths.reduce(0, +) + Self.partSpacing * CGFloat(leading.arrangedSubviews.count - 1) + Self.narrowestGap
+    }
+
+    private func arrange(stacked: Bool) {
+        guard stacked != isStacked else { return }
+        isStacked = stacked
+        for stack in [self, leading] {
+            stack.axis = stacked ? .vertical : .horizontal
+            stack.alignment = stacked ? .leading : .center
+        }
+        leading.spacing = stacked ? 4 : Self.partSpacing
+        spacing = stacked ? 8 : 0
+        gap.isHidden = stacked
+        trailingFillsItsLine?.isActive = stacked
     }
 }
 

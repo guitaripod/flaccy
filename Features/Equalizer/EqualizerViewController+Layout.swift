@@ -147,6 +147,33 @@ extension EqualizerViewController {
         return label
     }
 
+    /// Preamp, its value and Auto at one end, Peak and its meter at the other. In a language whose words run long the
+    /// meter narrows first and then the Preamp word shrinks a little, so no word is cut; where even that is not
+    /// enough, as with the text set large, the row stands in lines instead (``EqualizerReadoutRow``). The value, Auto
+    /// and Peak hold out one step below required, so a row squeezed past that shortens them instead of breaking its
+    /// constraints.
+    private func makePreampReadoutRow() -> UIStackView {
+        let preampTag = tagLabel(String(localized: "Preamp"))
+        preampTag.adjustsFontSizeToFitWidth = true
+        preampTag.minimumScaleFactor = 0.8
+        preampTag.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let peakTag = tagLabel(String(localized: "Peak"))
+        for view in [preampValueLabel, autoChip, peakTag] as [UIView] {
+            view.setContentCompressionResistancePriority(UILayoutPriority(999), for: .horizontal)
+            view.setContentHuggingPriority(.required, for: .horizontal)
+        }
+        preampTag.setContentHuggingPriority(.required, for: .horizontal)
+
+        let valueAndAuto = UIStackView(arrangedSubviews: [preampValueLabel, autoChip])
+        valueAndAuto.spacing = 10
+        valueAndAuto.alignment = .center
+        let left = UIStackView(arrangedSubviews: [preampTag, valueAndAuto])
+        let right = UIStackView(arrangedSubviews: [peakTag, meterBar, peakLabel])
+        right.spacing = 8
+        right.alignment = .center
+        return EqualizerReadoutRow(leading: left, trailing: right)
+    }
+
     func makePreampBlock() -> UIView {
         preampValueLabel.font = .equalizerRounded(.headline, size: 17, weight: .bold)
         preampValueLabel.adjustsFontForContentSizeCategory = true
@@ -158,14 +185,7 @@ extension EqualizerViewController {
         peakLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
         peakLabel.isAccessibilityElement = false
 
-        let left = UIStackView(arrangedSubviews: [tagLabel(String(localized: "Preamp")), preampValueLabel, autoChip])
-        left.spacing = 10
-        left.alignment = .center
-        let right = UIStackView(arrangedSubviews: [tagLabel(String(localized: "Peak")), meterBar, peakLabel])
-        right.spacing = 8
-        right.alignment = .center
-        let top = UIStackView(arrangedSubviews: [left, UIView(), right])
-        top.alignment = .center
+        let top = makePreampReadoutRow()
 
         preampSlider.minimumValue = Float(EqualizerProfile.preampRange.lowerBound)
         preampSlider.maximumValue = Float(EqualizerProfile.preampRange.upperBound)
