@@ -2458,6 +2458,100 @@
         }
       }
     },
+    "%@ downloaded, %@. Downloads stay on this device until you remove them, and are kept outside the cache limit.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hentet, %@. Overførsler bliver på denne enhed, indtil du fjerner dem, og tæller ikke med i cachegrænsen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ heruntergeladen, %@. Downloads bleiben auf diesem Gerät, bis du sie entfernst, und werden nicht auf das Cache-Limit angerechnet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ descargadas, %@. Las descargas se quedan en este dispositivo hasta que las quites, y no cuentan para el límite de caché."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ladattu, %@. Lataukset pysyvät tällä laitteella, kunnes poistat ne, eivätkä ne kuulu välimuistin rajaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ téléchargées, %@. Les téléchargements restent sur cet appareil jusqu’à ce que vous les retiriez, et ne sont pas comptés dans la limite du cache."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sótt, %@. Niðurhal helst á þessu tæki þar til þú fjarlægir það og er haldið utan við takmörk skyndiminnis."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ scaricati, %@. I download restano su questo dispositivo finché non li rimuovi e non vengono conteggiati nel limite della cache."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がダウンロード済み、%@。ダウンロードは削除するまでこのデバイスに残り、キャッシュの上限の対象外です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 다운로드됨, %@. 다운로드한 항목은 삭제하기 전까지 이 기기에 남아 있으며, 캐시 한도에 포함되지 않습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lastet ned, %@. Nedlastinger blir på denne enheten til du fjerner dem, og telles ikke med i cachegrensen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pobrano, %@. Pobrane utwory pozostają na tym urządzeniu, dopóki ich nie usuniesz, i nie są wliczane do limitu pamięci podręcznej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ baixadas, %@. Os downloads ficam neste dispositivo até você removê-los e não contam para o limite de cache."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hämtat, %@. Hämtningar ligger kvar på den här enheten tills du tar bort dem och räknas inte in i cachegränsen."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@已下载，%@。下载内容会一直保留在此设备上，直到你将其移除，且不计入缓存上限。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@已下載，%@。下載內容會保留在此裝置上，直到你將其移除，且不計入快取上限。"
+          }
+        }
+      }
+    },
     "%@ files found": {
       "localizations": {
         "da": {
@@ -74734,6 +74828,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "已刪除 %@"
+          }
+        }
+      }
+    },
+    "Deletes every downloaded song from this device": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sletter alle hentede sange fra denne enhed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löscht jeden heruntergeladenen Titel von diesem Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina todas las canciones descargadas de este dispositivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poistaa kaikki ladatut kappaleet tältä laitteelta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer toutes les chansons téléchargées de cet appareil"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eyðir öllum sóttum lögum af þessu tæki"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina tutti i brani scaricati da questo dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスからダウンロード済みの曲をすべて削除します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 다운로드한 모든 노래를 삭제합니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sletter alle nedlastede sanger fra denne enheten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuwa wszystkie pobrane utwory z tego urządzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exclui todas as músicas baixadas deste dispositivo"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tar bort alla hämtade låtar från den här enheten"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除此设备上所有已下载的歌曲"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除此裝置上所有已下載的歌曲"
           }
         }
       }
@@ -164986,6 +165174,100 @@
         }
       }
     },
+    "Remove All Downloads": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjern alle overførsler"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Downloads entfernen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar todas las descargas"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poista kaikki lataukset"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer tous les téléchargements"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjarlægja allt niðurhal"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimuovi tutti i download"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのダウンロードを削除"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 다운로드 제거"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjern alle nedlastinger"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usuń wszystkie pobrania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remover Todos os Downloads"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta bort alla hämtningar"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除所有下载"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除所有下載"
+          }
+        }
+      }
+    },
     "Remove All from Watch": {
       "localizations": {
         "da": {
@@ -166022,6 +166304,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "移除“%@”？"
+          }
+        }
+      }
+    },
+    "Removed %@ and freed %@.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjernede %@ og frigjorde %@."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ entfernt und %@ freigegeben."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se han quitado %@ y se han liberado %@."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poistettiin %@ ja vapautettiin %@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ retirées et %@ libérés."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjarlægði %@ og losaði %@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimossi %@ e liberati %@."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ を削除し、%@ の空き容量を確保しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 제거되었고 %@의 공간이 확보되었습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjernet %@ og frigjorde %@."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usunięto %@ i zwolniono %@."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ removidas e %@ liberados."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tog bort %@ och frigjorde %@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除 %@，并释放了 %@。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已移除 %@，並釋放了 %@。"
           }
         }
       }
@@ -191880,6 +192256,100 @@
         }
       }
     },
+    "Sort and Layout": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortering og layout"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortierung und Darstellung"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenar y diseño"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lajittelu ja asettelu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tri et disposition"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Röðun og útlit"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordina e layout"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "並べ替えとレイアウト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "정렬 및 레이아웃"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortering og oppsett"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortowanie i układ"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordenação e Layout"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sortering och layout"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排序与布局"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "排序與版面配置"
+          }
+        }
+      }
+    },
     "Sort artists": {
       "localizations": {
         "da": {
@@ -203767,6 +204237,194 @@
           "stringUnit": {
             "state": "translated",
             "value": "無法辨識此伺服器位址。請依 music.example.com 或 http://192.168.1.20:4533 的格式輸入，然後再試一次。"
+          }
+        }
+      }
+    },
+    "That would leave this device %@ short of the free space it needs. Remove some downloads, or stream these instead.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det ville efterlade denne enhed %@ under den ledige plads, den har brug for. Fjern nogle overførsler, eller stream disse i stedet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit würden auf diesem Gerät %@ des benötigten freien Speichers fehlen. Entferne einige Downloads oder streame diese Titel stattdessen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eso dejaría este dispositivo %@ por debajo del espacio libre que necesita. Quita algunas descargas o reproduce estas en streaming."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä jättäisi laitteelle %@ liian vähän vapaata tilaa, jota se tarvitsee. Poista joitakin latauksia tai suoratoista nämä sen sijaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela laisserait à cet appareil %@ de moins que l’espace libre dont il a besoin. Retirez certains téléchargements ou écoutez plutôt ces morceaux en streaming."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þetta myndi skilja þetta tæki eftir %@ undir lausu plássi sem það þarfnast. Fjarlægðu sum niðurhöl eða streymdu þessum lögum í staðinn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Così questo dispositivo resterebbe con %@ in meno dello spazio libero necessario. Rimuovi alcuni download o riproduci invece questi brani in streaming."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスは必要な空き容量が%@足りなくなります。ダウンロードを削除するか、これらの曲をストリーミングで再生してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이렇게 하면 이 기기의 여유 공간이 필요한 양보다 %@ 부족해집니다. 다운로드 일부를 제거하거나 대신 이 곡들을 스트리밍하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da ville denne enheten mangle %@ av den ledige plassen den trenger. Fjern noen nedlastinger, eller strøm disse i stedet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wtedy na tym urządzeniu zabraknie %@ wolnego miejsca, którego potrzebuje. Usuń niektóre pobrania albo odtwórz te utwory strumieniowo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso deixaria este dispositivo %@ abaixo do espaço livre necessário. Remova alguns downloads ou ouça estas músicas em streaming."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det skulle lämna den här enheten %@ kort av det ledigt utrymme den behöver. Ta bort några hämtningar eller strömma dessa i stället."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这样会使此设备的可用空间比所需少 %@。请移除部分下载，或改为流式播放这些歌曲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這樣會使此裝置的可用空間比所需少 %@。請移除部分下載，或改為串流播放這些歌曲。"
+          }
+        }
+      }
+    },
+    "That would take this device past its %@ of downloads by %@. Remove some downloads, or stream these instead.": {
+      "localizations": {
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det ville få denne enhed til at overskride dens grænse på %@ for overførsler med %@. Fjern nogle overførsler, eller stream disse i stedet."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit würde dieses Gerät sein Download-Limit von %@ um %@ überschreiten. Entferne einige Downloads oder streame diese Titel stattdessen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eso superaría el límite de descargas de %@ de este dispositivo en %@. Quita algunas descargas o reproduce estas en streaming."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tämä ylittäisi laitteen %@ latausrajan %@ verran. Poista joitakin latauksia tai suoratoista nämä sen sijaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela dépasserait la limite de téléchargements de %@ de cet appareil de %@. Retirez certains téléchargements ou écoutez plutôt ces morceaux en streaming."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þetta myndi fara yfir %@ niðurhalsmörk tækisins um %@. Fjarlægðu sum niðurhöl eða streymdu þessum lögum í staðinn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Così questo dispositivo supererebbe il limite di download di %@ di %@. Rimuovi alcuni download o riproduci invece questi brani in streaming."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスのダウンロード上限%@を%@超えてしまいます。ダウンロードを削除するか、これらの曲をストリーミングで再生してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이렇게 하면 이 기기의 다운로드 한도 %@를 %@ 초과하게 됩니다. 다운로드 일부를 제거하거나 대신 이 곡들을 스트리밍하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da ville denne enheten gå over grensen på %@ for nedlastinger med %@. Fjern noen nedlastinger, eller strøm disse i stedet."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wtedy to urządzenie przekroczy limit pobrań wynoszący %@ o %@. Usuń niektóre pobrania albo odtwórz te utwory strumieniowo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isso faria este dispositivo ultrapassar o limite de %@ de downloads em %@. Remova alguns downloads ou ouça estas músicas em streaming."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det skulle göra att den här enheten överskrider sin hämtningsgräns på %@ med %@. Ta bort några hämtningar eller strömma dessa i stället."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这样会使此设备的下载量超过其 %@ 的上限，超出 %@。请移除部分下载，或改为流式播放这些歌曲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這樣會使此裝置的下載量超過其 %@ 的上限，超出 %@。請移除部分下載，或改為串流播放這些歌曲。"
           }
         }
       }
