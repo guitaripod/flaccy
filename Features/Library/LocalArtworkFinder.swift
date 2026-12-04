@@ -105,9 +105,17 @@ nonisolated enum LocalArtworkFinder {
     static func relativePaths(of fileURLs: [URL], under root: URL) -> [String] {
         let prefix = root.standardizedFileURL.resolvingSymlinksInPath().path + "/"
         return fileURLs.compactMap { url in
-            let path = url.standardizedFileURL.resolvingSymlinksInPath().path
+            let path = pathResolvedThroughItsFolder(url)
             return path.hasPrefix(prefix) ? String(path.dropFirst(prefix.count)) : nil
         }
+    }
+
+    /// A file's path with the links in its folder resolved. The folder is resolved rather than the file because a
+    /// path resolves only as far as it exists: a song that is gone, or not downloaded yet, would keep a device's
+    /// `/private` spelling of its container and fall outside a root that has lost it.
+    private static func pathResolvedThroughItsFolder(_ url: URL) -> String {
+        let file = url.standardizedFileURL
+        return file.deletingLastPathComponent().resolvingSymlinksInPath().appendingPathComponent(file.lastPathComponent).path
     }
 
     static func contentHash(of data: Data) -> String {
