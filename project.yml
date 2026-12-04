@@ -76,6 +76,8 @@ targets:
         product: MidgarUI
       - package: MidgarKit
         product: MidgarPortal
+      - package: MidgarKit
+        product: MidgarStage
       - target: flaccyWatch Watch App
         embed: true
     entitlements:
@@ -308,7 +310,6 @@ targets:
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
           - Paywall/PaywallViewController.swift
-          - Paywall/PaywallHeroView.swift
           - Paywall/PlanPickerView.swift
           - Playback/InterruptionExercise.swift
           - Playback/InterruptionResumeWatcher.swift
@@ -409,6 +410,8 @@ targets:
         product: MidgarUI
       - package: MidgarKit
         product: MidgarPortal
+      - package: MidgarKit
+        product: MidgarStage
     entitlements:
       path: Platforms/mac/flaccyMac.entitlements
       properties:
@@ -464,6 +467,8 @@ targets:
         product: MidgarUI
       - package: MidgarKit
         product: MidgarPortal
+      - package: MidgarKit
+        product: MidgarStage
     settings:
       groups:
         - MidgarMacApp

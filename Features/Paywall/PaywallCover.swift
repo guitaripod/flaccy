@@ -5,9 +5,10 @@ import Foundation
 import ImageIO
 import MidgarCore
 
-/// The cover the paywall's header is built from: the listener's own most played album, so the screen that asks
-/// for Lifetime is made of their music. Without a play counted yet it is the first album in the library that has
-/// art, and without either the header keeps its plain look. The free sample album never stands in for their music.
+/// The covers the paywall's hero is built from: the listener's own most played albums, the most played in front,
+/// so the screen that asks for Lifetime is made of their music. Albums without a play counted yet follow in the
+/// library's order, and without any art the hero keeps its plain look. The free sample album never stands in for
+/// their music.
 nonisolated enum PaywallCover {
 
     /// A decoded cover and whose it is. `CGImage` is immutable once made, so handing it between the database
@@ -16,6 +17,9 @@ nonisolated enum PaywallCover {
         let image: CGImage
         let albumTitle: String
         let artist: String
+
+        /// What tells this album from another: a palette's cache key and a card's id.
+        var key: String { "paywall\u{0}\(albumTitle)\u{0}\(artist)" }
     }
 
     private struct Candidate: Sendable {
@@ -29,8 +33,11 @@ nonisolated enum PaywallCover {
     /// How many albums are tried for art before giving up, most played first.
     private static let triesForArt = 12
 
+    /// How many covers the hero hangs.
+    static let handSize = 5
+
     @MainActor
-    static func load(from library: LibraryProviding = Library.shared) async -> Art? {
+    static func loadHand(from library: LibraryProviding = Library.shared) async -> [Art] {
         let sampleNames = SampleMusicService.sampleFileNames
         var sampleKeys = Set<String>()
         var fallbacks: [Candidate] = []
@@ -41,13 +48,14 @@ nonisolated enum PaywallCover {
                 fallbacks.append(Candidate(title: album.title, artist: album.artist))
             }
         }
-        let art = await read(excluding: sampleKeys, fallbacks: fallbacks)
-        MidgarLog.info("Paywall header cover: \(art.map { "\($0.albumTitle) by \($0.artist)" } ?? "none")", category: .purchases)
-        return art
+        let hand = await read(excluding: sampleKeys, fallbacks: fallbacks)
+        let front = hand.first.map { "\($0.albumTitle) by \($0.artist)" } ?? "none"
+        MidgarLog.info("Paywall hero covers: \(hand.count), in front \(front)", category: .purchases)
+        return hand
     }
 
     @concurrent
-    private static func read(excluding sampleKeys: Set<String>, fallbacks: [Candidate]) async -> Art? {
+    private static func read(excluding sampleKeys: Set<String>, fallbacks: [Candidate]) async -> [Art] {
         let database = DatabaseManager.shared
         let played = (try? database.lastPlayedByAlbum()) ?? []
         let ranked = played
@@ -57,13 +65,16 @@ nonisolated enum PaywallCover {
             }
             .prefix(triesForArt)
             .map { Candidate(title: $0.albumTitle, artist: $0.artist) }
-        for candidate in ranked + fallbacks {
-            guard let data = try? database.fetchAlbumArtwork(title: candidate.title, artist: candidate.artist),
+        var hand: [Art] = []
+        var seen = Set<String>()
+        for candidate in ranked + fallbacks where hand.count < handSize {
+            guard seen.insert(key(candidate.title, candidate.artist)).inserted,
+                  let data = try? database.fetchAlbumArtwork(title: candidate.title, artist: candidate.artist),
                   let image = squareImage(from: data)
             else { continue }
-            return Art(image: image, albumTitle: candidate.title, artist: candidate.artist)
+            hand.append(Art(image: image, albumTitle: candidate.title, artist: candidate.artist))
         }
-        return nil
+        return hand
     }
 
     private static func key(_ title: String, _ artist: String) -> String {

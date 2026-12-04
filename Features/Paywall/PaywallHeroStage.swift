@@ -1,0 +1,105 @@
+import FlaccyEngine
+import Foundation
+import MidgarStage
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
+/// How Flaccy's paywall hero looks on the stage every Midgar app shares (`MidgarHeroView`), on iPhone, iPad and
+/// the Mac: the listener's most played covers as a hand of cards, sharp, with the front cover's own colours
+/// pouring out from behind it. A library with no art yet gets Flaccy's waveform in the paywall's palette.
+enum PaywallHeroStage {
+
+    static func look(palette: ArtworkPalette, followsCovers: Bool) -> MidgarHeroLook {
+        MidgarHeroLook(
+            atmosphere: .glow,
+            palette: palette.simdColors.prefix(4).map { MidgarHeroColor(red: Double($0.x), green: Double($0.y), blue: Double($0.z)) },
+            motes: .dust,
+            moteCount: 36,
+            arrangement: .fan,
+            lightFollowsCards: followsCovers,
+            cardHeight: 0.76
+        )
+    }
+
+    static func cards(from hand: [PaywallCover.Art]) -> [MidgarHeroCard] {
+        hand.map { MidgarHeroCard(id: $0.key, image: $0.image, corner: coverCorner) }
+    }
+
+    /// The card for a library with no art: the waveform alone, cut out, lit by the palette.
+    static var waveform: [MidgarHeroCard] {
+        MidgarHeroCard.symbol("waveform", color: .white, weight: .semibold).map { [$0] } ?? []
+    }
+
+    /// The hero's height in a sheet `sheetHeight` tall. A short sheet, such as an iPad's form sheet on its side,
+    /// gets a smaller hero so the plans start higher.
+    static func height(inSheet sheetHeight: CGFloat) -> CGFloat {
+        min(244, max(176, sheetHeight * 0.3)).rounded()
+    }
+
+    /// A cover's corner radius as a share of its side.
+    private static let coverCorner = 0.075
+}
+
+/// Tells the hero how lively the music is while the paywall is up: it reads the equalizer's meter while a song
+/// plays and a tap already measures it. It never attaches a tap of its own, which would put the paywall in the
+/// audio path of a song that was bit-perfect; a song nothing measures still moves the light at a steady level.
+@MainActor
+final class PaywallHeroMeter {
+    private let onEnergy: (Double) -> Void
+    private var observer: NSObjectProtocol?
+    private var timer: Timer?
+
+    private static let interval: TimeInterval = 1.0 / 15
+    /// The energy of music whose level nothing measures.
+    private static let unmeasured = 0.35
+
+    init(onEnergy: @escaping (Double) -> Void) {
+        self.onEnergy = onEnergy
+    }
+
+    func start() {
+        guard observer == nil else { return }
+        observer = NotificationCenter.default.addObserver(
+            forName: PlaybackEngine.playbackStateDidChange, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        refresh()
+    }
+
+    func stop() {
+        if let observer { NotificationCenter.default.removeObserver(observer) }
+        observer = nil
+        timer?.invalidate()
+        timer = nil
+    }
+
+    private func refresh() {
+        guard AudioPlayer.shared.isPlaying else {
+            timer?.invalidate()
+            timer = nil
+            onEnergy(0)
+            return
+        }
+        guard timer == nil else { return }
+        let timer = Timer(timeInterval: Self.interval, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.read() }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        self.timer = timer
+        read()
+    }
+
+    private func read() {
+        onEnergy(Self.energy(peak: EqualizerEngine.shared.meter()?.peak))
+    }
+
+    /// The light's energy for a song at `peak`, or for one nothing measures.
+    static func energy(peak: Float?) -> Double {
+        guard let peak else { return unmeasured }
+        return unmeasured + (1 - unmeasured) * Double(min(max(peak, 0), 1))
+    }
+}

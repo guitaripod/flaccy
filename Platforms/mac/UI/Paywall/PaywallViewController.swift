@@ -1,6 +1,7 @@
 import AppKit
 import MidgarCommerce
 import MidgarCore
+import MidgarStage
 import FlaccyCore
 import StoreKit
 
@@ -56,7 +57,16 @@ final class PaywallViewController: NSViewController {
     private static let paletteSeed = "flaccy-lifetime"
 
     private let backdrop = AmbientBackdropView()
-    private let heroView = MacPaywallHeroView()
+    private let heroView = MidgarHeroView(
+        look: PaywallHeroStage.look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: false)
+    )
+    private lazy var heroMeter = PaywallHeroMeter { [weak self] energy in self?.heroView.energy = energy }
+    private var isFinishing = false
+
+    /// The hero's height, and how far its light reaches past it: the sheet's side margins, its top inset, and
+    /// room below to fade before the title.
+    private static let heroHeight: CGFloat = 216
+    private static let heroBleed = NSEdgeInsets(top: 28, left: 30, bottom: 44, right: 30)
     private let scrollView = NSScrollView()
     private let planPicker = MacPlanPickerView()
     private let proofCard = MacPaywallProofCard()
@@ -144,6 +154,7 @@ final class PaywallViewController: NSViewController {
         updateOffers()
         planPicker.onSelectionChange = { [weak self] plan in
             guard let self else { return }
+            self.heroView.pulse()
             self.updatePurchaseButton()
             self.cheaperPlanLabel.isHidden = plan != .yearly || self.cheaperPlanLabel.stringValue.isEmpty
         }
@@ -159,22 +170,30 @@ final class PaywallViewController: NSViewController {
         MidgarLog.info("Paywall presented (state \(PurchaseManager.shared.state))", category: .purchases)
     }
 
-    /// Builds the hero from the listener's most played cover and tints the sheet with that cover's colours; a
-    /// library with no art gets a cover drawn from the paywall's own palette.
+    /// Hangs the listener's most played covers on the hero and tints the sheet with the front cover's colours; a
+    /// library with no art gets Flaccy's waveform, lit by the paywall's own palette.
     private func lightHero() async {
-        if let art = await PaywallCover.load() {
-            heroView.show(art.image)
-            let image = NSImage(cgImage: art.image, size: NSSize(width: art.image.width, height: art.image.height))
-            ArtworkPaletteExtractor.palette(
-                for: image,
-                cacheKey: "paywall\u{0}\(art.albumTitle)\u{0}\(art.artist)",
-                fallbackSeed: Self.paletteSeed
-            ) { [weak self] palette in
-                self?.backdrop.apply(palette, animated: true)
-            }
-        } else if let placeholder = MacPaywallHeroView.placeholderCover(palette: ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed)) {
-            heroView.show(placeholder)
+        let hand = await PaywallCover.loadHand()
+        guard let front = hand.first else {
+            heroView.show(PaywallHeroStage.waveform)
+            return
         }
+        heroView.look = PaywallHeroStage.look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: Self.paletteSeed), followsCovers: true)
+        heroView.show(PaywallHeroStage.cards(from: hand))
+        let image = NSImage(cgImage: front.image, size: NSSize(width: front.image.width, height: front.image.height))
+        ArtworkPaletteExtractor.palette(for: image, cacheKey: front.key, fallbackSeed: Self.paletteSeed) { [weak self] palette in
+            self?.backdrop.apply(palette, animated: true)
+        }
+    }
+
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        heroMeter.start()
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        heroMeter.stop()
     }
 
     deinit {
@@ -259,6 +278,10 @@ final class PaywallViewController: NSViewController {
         #if LEGACY_MAC_HANDOFF
         planPicker.isHidden = true
         #endif
+        heroView.surface = .dark
+        heroView.bleed = Self.heroBleed
+        heroView.translatesAutoresizingMaskIntoConstraints = false
+        heroView.heightAnchor.constraint(equalToConstant: Self.heroHeight).isActive = true
         let stack = NSStackView(views: [
             heroView, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel, legalRow,
         ])
@@ -449,9 +472,19 @@ final class PaywallViewController: NSViewController {
         }
     }
 
-    /// The moment the entitlement lands: the sheet goes away first, then the
-    /// thank-you toast lands on the window underneath it.
+    /// The moment the entitlement lands: the hero celebrates, and the sheet closes once that has been seen.
     private func finishOwned() {
+        guard !isFinishing else { return }
+        isFinishing = true
+        heroView.celebrate()
+        Task { [weak self] in
+            if let watched = MidgarHeroView.celebrationWorthWatching { try? await Task.sleep(for: watched) }
+            self?.closeOwned()
+        }
+    }
+
+    /// The sheet goes away first, then the thank-you toast lands on the window underneath it.
+    private func closeOwned() {
         let parent = view.window?.sheetParent
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
         closeTapped()

@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import FlaccyCore
 import MidgarCore
+import MidgarStage
 import Combine
 import UniformTypeIdentifiers
 import UserNotifications
@@ -34,6 +35,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         UniversalMacHandoff.importIfNeeded()
         #endif
         FlaccyMidgar.shared.start()
+        MidgarHeroRenderer.prepare()
         ReviewPrompt.beginSession()
         MidgarLog.info("Flaccy for Mac launched (root: \(LibraryRoot.current.path))", category: .general)
         #if DEBUG

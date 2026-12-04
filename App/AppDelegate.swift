@@ -1,5 +1,6 @@
 import AVFoundation
 import MidgarCore
+import MidgarStage
 import MidgarUI
 import UIKit
 import UserNotifications
@@ -20,6 +21,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         MidgarFrameWatch.shared.startIfRequested()
         #endif
         FlaccyMidgar.shared.start()
+        MidgarHeroRenderer.prepare()
         ReviewPrompt.beginSession()
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)

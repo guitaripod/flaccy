@@ -19,18 +19,18 @@ enum PaywallShot {
     static let playArgument = "--paywall-play"
 
     static func runIfRequested(in window: UIWindow) {
-        guard CommandLine.arguments.contains(launchArgument) else { return }
+        guard DebugLaunch.arguments.contains(launchArgument) else { return }
         Task {
             try? await Task.sleep(for: .seconds(6))
             guard var top = window.rootViewController else { return }
             while let presented = top.presentedViewController { top = presented }
-            if CommandLine.arguments.contains(playArgument), !AudioPlayer.shared.isPlaying {
+            if DebugLaunch.arguments.contains(playArgument), !AudioPlayer.shared.isPlaying {
                 AudioPlayer.shared.togglePlayPause()
             }
             PaywallViewController.presentSheet(from: top)
             try? await Task.sleep(for: .seconds(3))
             capture(window, as: "paywall.png")
-            guard CommandLine.arguments.contains(cancelDrillArgument),
+            guard DebugLaunch.arguments.contains(cancelDrillArgument),
                   let paywall = top.presentedViewController as? PaywallViewController
             else { return }
             try? await Task.sleep(for: .seconds(4))
