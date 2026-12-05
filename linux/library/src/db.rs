@@ -54,6 +54,7 @@ mod overview;
 mod playlist_playhead;
 mod remote;
 mod smart_playlists;
+mod sound_check;
 mod track_edits;
 
 pub(crate) use playlist_playhead::apply_remote as apply_remote_playhead;
@@ -61,6 +62,7 @@ mod video_cache;
 
 pub use listens::{ListenTally, PulledListen};
 pub use smart_playlists::SmartPlaylist;
+pub use sound_check::SoundCheckMeasurement;
 pub use track_edits::TrackInfoSnapshot;
 pub use overview::LibraryOverviewTotals;
 pub use remote::{ApplyReport, MissingCover, RemoteSongMeta};
@@ -751,6 +753,7 @@ impl Db {
         server_sync::migrate(&self.conn)?;
         track_edits::migrate(&self.conn)?;
         smart_playlists::migrate(&self.conn)?;
+        sound_check::migrate(&self.conn)?;
         Ok(())
     }
 

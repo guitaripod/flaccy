@@ -461,6 +461,16 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v33") { db in
+            try db.create(table: "soundCheck", options: [.withoutRowID]) { t in
+                t.column("fileKey", .text).primaryKey()
+                t.column("sizeBytes", .integer).notNull()
+                t.column("modifiedMs", .integer).notNull()
+                t.column("lufs", .double)
+                t.column("peak", .double).notNull()
+            }
+        }
+
         return migrator
     }
 }

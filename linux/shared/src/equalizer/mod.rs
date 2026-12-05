@@ -11,12 +11,14 @@ pub mod graphic;
 pub mod headroom;
 pub mod interaction;
 pub mod kernel;
+pub mod loudness;
 pub mod plot;
 pub mod plot_model;
 pub mod presets;
 pub mod profile;
 pub mod profile_text;
 pub mod song_gain;
+pub mod sound_check;
 pub mod spectrum;
 pub mod state;
 
