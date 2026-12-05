@@ -96,7 +96,7 @@ impl SignalPathVerdict {
             SignalPathVerdict::Idle => "Play a song to see how it reaches you.",
             SignalPathVerdict::Untouched => "Flaccy passes every sample through untouched.",
             SignalPathVerdict::Shaped => {
-                "Your equalizer or song volume shapes the sound before it plays."
+                "Your equalizer, song volume or Sound Check shapes the sound before it plays."
             }
             SignalPathVerdict::ReencodedForBluetooth => {
                 "Bluetooth re-encodes the sound to AAC on its way to your headphones."

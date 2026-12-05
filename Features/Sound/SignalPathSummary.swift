@@ -86,7 +86,7 @@ nonisolated struct SignalPathSummary: Hashable {
         switch verdict {
         case .idle: String(localized: "Play a song to see how it reaches you.")
         case .untouched: String(localized: "Flaccy passes every sample through untouched.")
-        case .shaped: String(localized: "Your equalizer or song volume shapes the sound before it plays.")
+        case .shaped: String(localized: "Your equalizer, song volume or Sound Check shapes the sound before it plays.")
         case .reencodedForBluetooth: String(localized: "Bluetooth re-encodes the sound to AAC on its way to your headphones.")
         case .lossySource: String(localized: "This file is lossy. Flaccy plays it as it is.")
         }

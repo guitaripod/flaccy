@@ -342190,132 +342190,132 @@
         }
       }
     },
-    "Your equalizer or song volume shapes the sound before it plays.": {
+    "Your equalizer, song volume or Sound Check shapes the sound before it plays.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشكّل المعادل أو مستوى صوت الأغنية الصوت قبل تشغيله."
+            "value": "يشكّل المعادل أو مستوى صوت الأغنية أو فحص الصوت الصوتَ قبل تشغيله."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din equalizer eller sanglydstyrke former lyden, før den afspilles."
+            "value": "Din equalizer, sanglydstyrke eller Lydkontrol former lyden, før den afspilles."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Equalizer oder deine Titellautstärke formen den Klang, bevor er abgespielt wird."
+            "value": "Dein Equalizer, deine Titellautstärke oder „Lautstärke anpassen“ formen den Klang, bevor er abgespielt wird."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu ecualizador o el volumen de la canción moldean el sonido antes de reproducirse."
+            "value": "Tu ecualizador, el volumen de la canción o el Ajuste de volumen moldean el sonido antes de reproducirse."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Equalizer tai kappaleen äänenvoimakkuus muokkaa ääntä ennen toistoa."
+            "value": "Equalizer, kappaleen äänenvoimakkuus tai Äänentasaus muokkaa ääntä ennen toistoa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre égaliseur ou le volume du morceau façonne le son avant la lecture."
+            "value": "Votre égaliseur, le volume du morceau ou l’Égaliseur de volume façonne le son avant la lecture."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekualiser atau volume lagu Anda membentuk suara sebelum diputar."
+            "value": "Ekualiser, volume lagu, atau Pemeriksa Suara Anda membentuk suara sebelum diputar."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tónjafnarinn eða hljóðstyrkur lagsins mótar hljóðið áður en það spilast."
+            "value": "Tónjafnarinn, hljóðstyrkur lagsins eða Hljóðjöfnun mótar hljóðið áður en það spilast."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L'equalizzatore o il volume del brano modellano il suono prima della riproduzione."
+            "value": "L'equalizzatore, il volume del brano o Verifica audio modellano il suono prima della riproduzione."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "イコライザや曲の音量は、再生前に音を加工します。"
+            "value": "イコライザ、曲の音量、または「音量を自動調整」は、再生前に音を加工します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이퀄라이저나 곡 음량은 재생 전에 소리를 보정합니다."
+            "value": "이퀄라이저, 곡 음량 또는 사운드 체크는 재생 전에 소리를 보정합니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Equalizeren eller sangvolumet former lyden før den spilles av."
+            "value": "Equalizeren, sangvolumet eller Lydsjekk former lyden før den spilles av."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korektor dźwięku lub głośność utworu kształtują dźwięk, zanim zostanie odtworzony."
+            "value": "Korektor dźwięku, głośność utworu lub Wyrównywanie głośności kształtują dźwięk, zanim zostanie odtworzony."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu equalizador ou o volume da música modela o som antes de tocar."
+            "value": "Seu equalizador, o volume da música ou a Equalização de Volume modela o som antes de tocar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш эквалайзер или громкость песни формируют звук до воспроизведения."
+            "value": "Ваш эквалайзер, громкость песни или «Проверка звука» формируют звук до воспроизведения."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din equalizer eller låtvolym formar ljudet innan det spelas upp."
+            "value": "Din equalizer, låtvolym eller Ljudkontroll formar ljudet innan det spelas upp."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อีควอไลเซอร์หรือระดับเสียงของเพลงจะปรับเสียงก่อนเล่น"
+            "value": "อีควอไลเซอร์ ระดับเสียงของเพลง หรือตรวจสอบเสียงจะปรับเสียงก่อนเล่น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekolayzeriniz ya da parça sesiniz, sesi çalmadan önce biçimlendirir."
+            "value": "Ekolayzeriniz, parça sesiniz ya da Ses Denetimi, sesi çalmadan önce biçimlendirir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bộ chỉnh âm hoặc âm lượng của bài hát sẽ định hình âm thanh trước khi phát."
+            "value": "Bộ chỉnh âm, âm lượng của bài hát hoặc Kiểm tra âm thanh sẽ định hình âm thanh trước khi phát."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "均衡器或歌曲音量会在播放前调整声音。"
+            "value": "均衡器、歌曲音量或音量平衡会在播放前调整声音。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "等化器或歌曲音量會在播放前調整聲音。"
+            "value": "等化器、歌曲音量或音量平衡會在播放前調整聲音。"
           }
         }
       }
