@@ -113,6 +113,21 @@ final class SoundCheckStore {
         return measured
     }
 
+    /// Takes measurements filed elsewhere, such as a server's, and moves every queued song to its new level.
+    func absorb(_ adopted: [String: SoundCheckMeasurement]) {
+        guard !adopted.isEmpty else { return }
+        if hasLoaded {
+            measurements.merge(adopted) { _, new in new }
+        } else {
+            loadIfNeeded()
+        }
+        if isOn {
+            let levels = levelsBySongKey()
+            EqualizerEngine.shared.setSoundCheck { levels[$0] ?? 0 }
+        }
+        NotificationCenter.default.post(name: Self.didChange, object: self)
+    }
+
     private func queueAroundPlayback() {
         let player = AudioPlayer.shared
         let index = player.currentIndex

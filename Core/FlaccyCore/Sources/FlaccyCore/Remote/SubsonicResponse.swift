@@ -161,6 +161,31 @@ public enum SubsonicResponse {
         public let flaccyFingerprint: String?
         public let flaccyRevision: Int?
         public let flaccyRevisedAt: String?
+        /// OpenSubsonic `replayGain`: Flaccy Server measures every song, other servers pass on tags.
+        public let replayGain: ReplayGain?
+    }
+
+    /// OpenSubsonic `replayGain` of a song, gains in dB against ``referenceLUFS`` and peaks at 1.0 full scale.
+    public struct ReplayGain: Decodable, Equatable, Sendable {
+        /// The loudness ReplayGain 2 gains are measured against.
+        public static let referenceLUFS = -18.0
+
+        public let trackGain: Double?
+        public let albumGain: Double?
+        public let trackPeak: Double?
+        public let albumPeak: Double?
+
+        public init(trackGain: Double?, albumGain: Double? = nil, trackPeak: Double?, albumPeak: Double? = nil) {
+            self.trackGain = trackGain
+            self.albumGain = albumGain
+            self.trackPeak = trackPeak
+            self.albumPeak = albumPeak
+        }
+
+        /// The song's integrated loudness the track gain stands for; nil without one.
+        public var trackLUFS: Double? {
+            trackGain.map { Self.referenceLUFS - $0 }
+        }
     }
 
     public struct SearchResult3: Decodable, Equatable, Sendable {

@@ -296,7 +296,8 @@ one user's devices. See `docs/server/PROTOCOL.md` section 9. It needs a device t
 The server measures every song's loudness once (ITU-R BS.1770, the meter the Flaccy apps use),
 in the background at the lowest priority, and answers it on every song as OpenSubsonic
 `replayGain` (`trackGain` against −18 LUFS, `trackPeak`). Flaccy plays a streamed song at the
-right level from its first second, and any player that reads `replayGain` gets the same. A song is
+right level from its first second, and any player that reads `replayGain` gets the same. A pass that measured
+songs moves `lastScan` in `getScanStatus`, so clients fetch the new levels. A song is
 measured again only when its file changes; measurements live in `library.sqlite`. Without ffmpeg
 songs carry no `replayGain`, and the log says so once.
 

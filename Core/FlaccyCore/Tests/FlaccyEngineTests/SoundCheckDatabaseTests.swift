@@ -39,4 +39,24 @@ final class SoundCheckDatabaseTests: XCTestCase {
         try db.forgetSoundCheck()
         XCTAssertTrue(try db.soundCheckMeasurements().isEmpty)
     }
+
+    func testServerLoudnessFillsGapsAndNeverReplacesThisDevicesOwnMeasurement() throws {
+        let own = SoundCheckMeasurement(sizeBytes: 10, modifiedMs: 5, lufs: -12, peak: 0.9)
+        try db.recordSoundCheck(fileKey: "flaccy-remote://srv/s1", measurement: own)
+        let fromServer = SoundCheckMeasurement.fromServer(sizeBytes: 10, lufs: -13.06, peak: 0.525)
+        XCTAssertTrue(fromServer.isFromServer)
+        XCTAssertFalse(own.isFromServer)
+
+        let adopted = try db.adoptServerSoundChecks([
+            "flaccy-remote://srv/s1": fromServer,
+            "flaccy-remote://srv/s2": fromServer,
+        ])
+        XCTAssertEqual(adopted, ["flaccy-remote://srv/s2": fromServer])
+        XCTAssertEqual(try db.soundCheckMeasurements()["flaccy-remote://srv/s1"], own)
+
+        XCTAssertTrue(try db.adoptServerSoundChecks(["flaccy-remote://srv/s2": fromServer]).isEmpty)
+        let remeasured = SoundCheckMeasurement.fromServer(sizeBytes: 11, lufs: -9, peak: 1)
+        XCTAssertEqual(try db.adoptServerSoundChecks(["flaccy-remote://srv/s2": remeasured]), ["flaccy-remote://srv/s2": remeasured])
+        XCTAssertEqual(try db.soundCheckMeasurements()["flaccy-remote://srv/s2"], remeasured)
+    }
 }

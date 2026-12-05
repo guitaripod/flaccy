@@ -178,6 +178,7 @@ actor RemoteCatalogSync {
             now: started
         )
         try database.applyRemoteCatalog(change)
+        await adoptLoudness(of: songs, serverID: serverID)
         let touched = (diff.updated + diff.newVersions + diff.removed).map { RemoteTrackPath(serverID: serverID, songID: $0).path }
         RemoteSongDirectory.shared.invalidate(paths: touched)
         let dropped = diff.newVersions.map { RemoteTrackPath(serverID: serverID, songID: $0) }
@@ -280,6 +281,21 @@ actor RemoteCatalogSync {
         await publishLibraryChange()
     }
 
+    /// Files the loudness the server measured for its songs, so Sound Check plays a streamed song at its level
+    /// from the first second instead of waiting for a whole cached copy to measure here.
+    private func adoptLoudness(of songs: [SubsonicResponse.Child], serverID: String) async {
+        let measured = Self.serverLoudness(of: songs, serverID: serverID)
+        guard !measured.isEmpty else { return }
+        do {
+            let adopted = try DatabaseManager.shared.adoptServerSoundChecks(measured)
+            guard !adopted.isEmpty else { return }
+            RemoteLog.info("Took the loudness of \(adopted.count) songs from the server for Sound Check")
+            await SoundCheckStore.shared.absorb(adopted)
+        } catch {
+            RemoteLog.error("Could not keep the server's loudness: \(error.localizedDescription)")
+        }
+    }
+
     /// Fetches the cover of every album the library has no cover for, once per album, a few at a time.
     private func fetchMissingCovers(client: SubsonicClient, songs: [RemoteSongFacts]) async -> [(title: String, artist: String)] {
         let database = DatabaseManager.shared
@@ -378,6 +394,18 @@ extension RemoteCatalogSync {
             fingerprint: nonEmpty(child.flaccyFingerprint),
             created: child.created.flatMap(parseDate)
         )
+    }
+
+    /// The Sound Check measurement of every song whose server reports a track gain, keyed the way the Sound Check
+    /// store files a server song.
+    nonisolated static func serverLoudness(of songs: [SubsonicResponse.Child], serverID: String) -> [String: SoundCheckMeasurement] {
+        var measured: [String: SoundCheckMeasurement] = [:]
+        for child in songs {
+            guard let gain = child.replayGain, let lufs = gain.trackLUFS, lufs.isFinite else { continue }
+            let key = RemoteTrackPath(serverID: serverID, songID: child.id).assetURL.absoluteString
+            measured[key] = .fromServer(sizeBytes: child.size ?? 0, lufs: lufs, peak: min(max(gain.trackPeak ?? 1, 0), 4))
+        }
+        return measured
     }
 
     nonisolated static func playState(of child: SubsonicResponse.Child, starWish: Bool? = nil) -> RemoteSongPlayState {

@@ -3,7 +3,9 @@
 //! element. The playing song and the next two always come first, then the rest
 //! of the library. Files are decoded by GStreamer to 32-bit float at their own
 //! rate and measured by `flaccy_shared::equalizer::loudness`, the same meter
-//! the Apple clients run. Mirrors `Features/SoundCheck/SoundCheckStore.swift`.
+//! the Apple clients run. A server song is never decoded here: its level is
+//! the loudness its Flaccy Server measured, which the catalog sync files in
+//! the same table (`remote::sync::server_loudness`). Mirrors `Features/SoundCheck/SoundCheckStore.swift`.
 
 use crate::app::AppCore;
 use crate::events::AppEvent;
@@ -105,6 +107,8 @@ pub fn start(core: &Rc<AppCore>) {
             AppEvent::TrackChanged(_) | AppEvent::QueueChanged | AppEvent::LibraryReloaded | AppEvent::ScanFinished { .. }
         ) {
             if matches!(event, AppEvent::LibraryReloaded) {
+                core.sound_check.loaded.set(false);
+                load(&core);
                 publish_levels(&core);
             }
             plan_soon(&core);

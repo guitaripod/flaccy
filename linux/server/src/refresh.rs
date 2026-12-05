@@ -135,9 +135,14 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
     );
     state.0.store.set_state("lastScanSummary", &line);
     if summary.changed_songs() {
-        state.0.store.set_state(LIBRARY_CHANGED_AT, &now_stamp());
+        mark_library_changed(state);
     }
     summary
+}
+
+/// Moves `lastScan` in `getScanStatus`, so every client that synced before now fetches the songs again.
+pub fn mark_library_changed(state: &AppState) {
+    state.0.store.set_state(LIBRARY_CHANGED_AT, &now_stamp());
 }
 
 fn now_stamp() -> String {

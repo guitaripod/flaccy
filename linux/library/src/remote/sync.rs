@@ -8,8 +8,9 @@
 
 use super::catalog::RemoteSong;
 use super::client::{Client, RemoteError};
-use crate::db::{ApplyReport, Db};
+use crate::db::{ApplyReport, Db, SoundCheckMeasurement};
 use flaccy_shared::remote::catalog_diff::{self, CatalogSong};
+use flaccy_shared::remote::remote_path;
 use flaccy_shared::remote::subsonic_response::Child;
 use std::collections::HashSet;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -143,11 +144,31 @@ pub fn apply(db: &Db, server: &str, children: &[Child]) -> Result<(Vec<RemoteSon
     let applied = db
         .apply_remote_catalog(server, &songs, &diff)
         .map_err(|error| ApplyError::Database(error.to_string()))?;
+    let loudness = server_loudness(server, children);
+    match db.adopt_server_sound_checks(&loudness) {
+        Ok(0) => {}
+        Ok(adopted) => crate::logger::info("remote", &format!("took the loudness of {adopted} songs from {server} for Sound Check")),
+        Err(error) => crate::logger::warn("remote", &format!("could not keep the loudness {server} measured: {error}")),
+    }
     let report = SyncReport {
         songs: songs.len(),
         applied,
     };
     Ok((songs, report))
+}
+
+/// The Sound Check measurement of every song whose server reports a track gain, keyed by the song's library path.
+/// Mirrors `RemoteCatalogSync.serverLoudness` on the Apple clients.
+pub fn server_loudness(server: &str, children: &[Child]) -> std::collections::HashMap<String, SoundCheckMeasurement> {
+    children
+        .iter()
+        .filter_map(|child| {
+            let lufs = child.replay_gain.as_ref()?.track_lufs().filter(|lufs| lufs.is_finite())?;
+            let peak = child.replay_gain.as_ref()?.track_peak.unwrap_or(1.0).clamp(0.0, 4.0);
+            let size = child.size.unwrap_or(0);
+            Some((remote_path::encode(server, &child.id), SoundCheckMeasurement::from_server(size, lufs, peak)))
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -239,6 +260,25 @@ mod tests {
         assert_eq!(rows.len(), 12);
         assert!(rows.iter().any(|row| row.title == "Retitled"));
         assert_eq!(db.remote_revision("s1", "song-0005").map(|(revision, _)| revision), Some(2));
+        cleanup(&path);
+    }
+
+    #[test]
+    fn the_servers_loudness_is_kept_for_sound_check() {
+        let mut loud = child_json("song-loud", "Loud", "Album 0", 1, 1000);
+        loud["replayGain"] = json!({"trackGain": -4.94, "trackPeak": 0.52533});
+        let quiet = child_json("song-plain", "Plain", "Album 0", 2, 1001);
+        let (_fixture, client) = fixture_with_children(vec![loud, quiet]);
+        let (db, path) = scratch_db("loudness");
+        let children = fetch_catalog(&client, &|_| {}).unwrap();
+        apply(&db, "s1", &children).unwrap();
+        let measured = db.sound_check_measurements().unwrap();
+        assert_eq!(measured.len(), 1);
+        let kept = measured[&remote_path::encode("s1", "song-loud")];
+        assert!(kept.is_from_server());
+        assert!((kept.lufs.unwrap() + 13.06).abs() < 1e-9);
+        assert_eq!(kept.peak, 0.52533);
+        assert_eq!(kept.tenths(), -29);
         cleanup(&path);
     }
 

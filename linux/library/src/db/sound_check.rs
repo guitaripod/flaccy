@@ -30,7 +30,20 @@ pub struct SoundCheckMeasurement {
     pub peak: f64,
 }
 
+/// The modification time a measurement taken by a Flaccy Server carries, which no file on this computer has.
+pub const SERVER_STAMP: i64 = -1;
+
 impl SoundCheckMeasurement {
+    /// A song's loudness as its server measured it, filed against the song's size there.
+    pub fn from_server(size_bytes: i64, lufs: f64, peak: f64) -> Self {
+        Self { size_bytes, modified_ms: SERVER_STAMP, lufs: Some(lufs), peak }
+    }
+
+    /// Whether a server measured this, rather than this computer.
+    pub fn is_from_server(&self) -> bool {
+        self.modified_ms == SERVER_STAMP
+    }
+
     /// The Sound Check level this measurement gives its song.
     pub fn tenths(&self) -> i32 {
         sound_check::tenths(self.lufs, self.peak)
@@ -72,6 +85,33 @@ impl Db {
         )?;
         Ok(())
     }
+
+    /// Files the loudness servers measured, in one transaction, where this computer has no measurement of its own;
+    /// a measurement this computer took is never replaced. Answers how many were new or changed.
+    pub fn adopt_server_sound_checks(&self, measured: &HashMap<String, SoundCheckMeasurement>) -> rusqlite::Result<usize> {
+        if measured.is_empty() {
+            return Ok(0);
+        }
+        let known = self.sound_check_measurements()?;
+        let tx = self.conn.unchecked_transaction()?;
+        let mut adopted = 0;
+        {
+            let mut statement = tx.prepare(
+                "INSERT INTO soundCheck (fileKey, sizeBytes, modifiedMs, lufs, peak) VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(fileKey) DO UPDATE SET sizeBytes = excluded.sizeBytes, modifiedMs = excluded.modifiedMs,
+                     lufs = excluded.lufs, peak = excluded.peak",
+            )?;
+            for (key, measurement) in measured {
+                if known.get(key).is_some_and(|existing| !existing.is_from_server() || existing == measurement) {
+                    continue;
+                }
+                statement.execute(params![key, measurement.size_bytes, measurement.modified_ms, measurement.lufs, measurement.peak])?;
+                adopted += 1;
+            }
+        }
+        tx.commit()?;
+        Ok(adopted)
+    }
 }
 
 #[cfg(test)]
@@ -111,6 +151,32 @@ mod tests {
             assert!(stored.matches(120, 2));
             assert!(!stored.matches(120, 3));
         }
+        remove_all(&path);
+    }
+
+    #[test]
+    fn server_loudness_fills_gaps_and_never_replaces_this_computers_own_measurement() {
+        let path = temp_path();
+        let db = Db::open(&path).unwrap();
+        let own = SoundCheckMeasurement { size_bytes: 10, modified_ms: 5, lufs: Some(-12.0), peak: 0.9 };
+        db.record_sound_check("remote://srv/s1", &own).unwrap();
+        let from_server = SoundCheckMeasurement::from_server(10, -13.06, 0.525);
+        assert!(from_server.is_from_server());
+        assert!(!own.is_from_server());
+
+        let both: HashMap<String, SoundCheckMeasurement> =
+            [("remote://srv/s1".to_string(), from_server), ("remote://srv/s2".to_string(), from_server)].into();
+        assert_eq!(db.adopt_server_sound_checks(&both).unwrap(), 1);
+        let stored = db.sound_check_measurements().unwrap();
+        assert_eq!(stored["remote://srv/s1"], own);
+        assert_eq!(stored["remote://srv/s2"], from_server);
+
+        assert_eq!(db.adopt_server_sound_checks(&both).unwrap(), 0);
+        let remeasured = SoundCheckMeasurement::from_server(11, -9.0, 1.0);
+        let changed: HashMap<String, SoundCheckMeasurement> = [("remote://srv/s2".to_string(), remeasured)].into();
+        assert_eq!(db.adopt_server_sound_checks(&changed).unwrap(), 1);
+        assert_eq!(db.sound_check_measurements().unwrap()["remote://srv/s2"], remeasured);
+        drop(db);
         remove_all(&path);
     }
 }

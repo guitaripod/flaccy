@@ -553,6 +553,21 @@ mod tests {
     }
 
     #[test]
+    fn replay_gain_decodes_as_the_songs_loudness() {
+        let envelope = parse(
+            r#"{"subsonic-response":{"status":"ok","song":{"id":"s1","title":"Opening","replayGain":{"trackGain":-4.94,"trackPeak":0.52533}}}}"#,
+        );
+        let gain = envelope.song.unwrap().replay_gain.unwrap();
+        assert!((gain.track_lufs().unwrap() + 13.06).abs() < 1e-9);
+        assert_eq!(gain.track_peak, Some(0.52533));
+        assert_eq!(gain.album_gain, None);
+        let navidrome = parse(include_str!(
+            "../../../../Core/FlaccyCore/Tests/FlaccyCoreTests/Fixtures/Subsonic/song.json"
+        ));
+        assert_eq!(navidrome.song.unwrap().replay_gain.and_then(|gain| gain.track_lufs()), None);
+    }
+
+    #[test]
     fn a_song_decodes_its_love_and_play_state() {
         let envelope = parse(
             r#"{"subsonic-response":{"status":"ok","song":{"id":"x","title":"t","starred":"2026-10-24T09:30:00Z","playCount":7,"played":"2026-10-25T14:00:00Z"}}}"#,

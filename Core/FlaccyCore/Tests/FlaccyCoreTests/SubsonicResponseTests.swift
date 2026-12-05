@@ -122,6 +122,22 @@ final class SubsonicResponseTests: XCTestCase {
         XCTAssertEqual(song.flaccyRevisedAt, "2026-10-20T10:00:00Z")
     }
 
+    func testReplayGainDecodesAsTheSongsLoudness() throws {
+        let json = """
+        {"subsonic-response": {"status": "ok", "version": "1.16.1", "song": {
+            "id": "s1", "title": "Opening", "replayGain": {"trackGain": -4.94, "trackPeak": 0.52533}
+        }}}
+        """
+
+        let song = try XCTUnwrap(SubsonicResponse.decode(Data(json.utf8)).song)
+        let gain = try XCTUnwrap(song.replayGain)
+
+        XCTAssertEqual(try XCTUnwrap(gain.trackLUFS), -13.06, accuracy: 0.0001)
+        XCTAssertEqual(gain.trackPeak, 0.52533)
+        XCTAssertNil(gain.albumGain)
+        XCTAssertNil(try decodeFixture("song").song?.replayGain?.trackLUFS, "Navidrome sends an empty replayGain for an untagged song")
+    }
+
     func testBodyThatIsNotAnEnvelopeThrows() {
         XCTAssertThrowsError(try SubsonicResponse.decode(Data("{\"other\": 1}".utf8)))
     }

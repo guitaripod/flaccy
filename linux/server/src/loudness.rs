@@ -20,6 +20,9 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 /// How long the task rests after a pass before it looks again when no rescan wakes it sooner.
 const IDLE: Duration = Duration::from_secs(600);
 
+/// How many new measurements move `lastScan` mid-pass, so clients pick up a long first pass in steps.
+const ANNOUNCE_EVERY: usize = 2000;
+
 /// The rate and channel count asked of ffmpeg for a song whose scan did not record them.
 const FALLBACK_RATE: u32 = 48_000;
 const FALLBACK_CHANNELS: u32 = 2;
@@ -65,6 +68,9 @@ pub async fn keep_measured(state: AppState) {
                 Ok(result) => {
                     keep(&work_state, &job, &result);
                     measured += 1;
+                    if measured % ANNOUNCE_EVERY == 0 {
+                        crate::refresh::mark_library_changed(&work_state);
+                    }
                 }
                 Err(MeasureError::MissingProgram) => {
                     logger::warn(
@@ -80,6 +86,7 @@ pub async fn keep_measured(state: AppState) {
             }
         }
         if measured > 0 {
+            crate::refresh::mark_library_changed(&state);
             logger::info(
                 "loudness",
                 &format!("measured {measured} songs for Sound Check in {:.0} s", started.elapsed().as_secs_f64()),
