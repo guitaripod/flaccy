@@ -16,6 +16,8 @@ final class SoundSettingsPane: SettingsPane {
     private let resetButton = NSButton(title: String(localized: "Reset"), target: nil, action: nil)
     private let resetAllButton = NSButton(title: String(localized: "Reset All"), target: nil, action: nil)
     private let thisSongButton = NSButton(title: String(localized: "Song Volume…"), target: nil, action: nil)
+    private let soundCheckBox = NSButton(checkboxWithTitle: SoundCheckCopy.title, target: nil, action: nil)
+    private let soundCheckProgress = NSTextField(labelWithString: "")
     private var songs: [(track: Track, tenths: Int)] = []
     private var observers: [NSObjectProtocol] = []
 
@@ -56,6 +58,16 @@ final class SoundSettingsPane: SettingsPane {
         addFullWidth(explanation(String(localized: "A song's own volume is set from Now Playing or the Playback menu. Reset puts it back at the level it was mastered at.")))
         formStack.addArrangedSubview(separator())
 
+        formStack.addArrangedSubview(sectionLabel(SoundCheckCopy.title))
+        soundCheckBox.target = self
+        soundCheckBox.action = #selector(toggleSoundCheck)
+        soundCheckBox.setAccessibilityIdentifier("settings.soundCheck")
+        soundCheckProgress.font = .systemFont(ofSize: 12)
+        soundCheckProgress.textColor = .secondaryLabelColor
+        addRow([soundCheckBox, soundCheckProgress], spacing: 10)
+        addFullWidth(explanation(String(localized: "Flaccy measures how loud each song is and plays every song at the same loudness. A quiet song is raised only as far as it can go without clipping, and a song's own volume still applies on top.")))
+        formStack.addArrangedSubview(separator())
+
         formStack.addArrangedSubview(sectionLabel(String(localized: "Listening Guide")))
         let guideButton = NSButton(title: String(localized: "Open Listening Guide"), target: self, action: #selector(openGuide))
         guideButton.bezelStyle = .rounded
@@ -70,6 +82,7 @@ final class SoundSettingsPane: SettingsPane {
         for name in [
             AudioPlayer.trackDidChange, EqualizerEngine.stateDidChange, EqualizerEngine.outputDidChange,
             SongVolumeStore.didChange, Library.didUpdateNotification, EqualizerOutputWatcher.sampleRateDidChange,
+            SoundCheckStore.didChange,
         ] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.refresh() }
@@ -100,6 +113,21 @@ final class SoundSettingsPane: SettingsPane {
         resetAllButton.isEnabled = !songs.isEmpty
         resetButton.isEnabled = !songVolumesTable.selectedRowIndexes.isEmpty
         thisSongButton.isEnabled = AudioPlayer.shared.currentTrack != nil
+        refreshSoundCheck()
+    }
+
+    private func refreshSoundCheck() {
+        let store = SoundCheckStore.shared
+        let tracks = Library.shared.allTracks
+        soundCheckBox.state = store.isOn ? .on : .off
+        soundCheckProgress.stringValue = store.isOn
+            ? SoundCheckCopy.detail(isOn: true, measured: store.measuredCount(of: tracks), total: tracks.count, waitsForPower: false)
+            : ""
+    }
+
+    @objc private func toggleSoundCheck() {
+        SoundCheckStore.shared.setOn(soundCheckBox.state == .on)
+        refreshSoundCheck()
     }
 
     private func renderGuideCards(for kind: SignalOutputKind?) {

@@ -437,6 +437,7 @@ final class SettingsViewController: UITableViewController {
             Entry(Page.sound.title, in: .sound),
             Entry(String(localized: "Listening Guide"), in: .sound),
             Entry(String(localized: "Song Volumes"), in: .sound),
+            Entry(SoundCheckCopy.title, in: .sound),
             Entry(String(localized: "Home Screen"), in: .appearance),
             Entry(String(localized: "Player Buttons"), in: .playback),
             Entry(String(localized: "Trial reminders"), in: .notifications),
@@ -572,7 +573,7 @@ final class SettingsViewController: UITableViewController {
 
     func isSelectable(_ row: Row) -> Bool {
         switch row {
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .interruptionResume, .cleanLibrary,
+        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             return false
@@ -620,7 +621,7 @@ final class SettingsViewController: UITableViewController {
         case .server(let server): handleServerTap(server)
         case .clearCache: handleClearCacheTap()
         case .removeDownloads: handleRemoveDownloadsTap()
-        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .interruptionResume, .cleanLibrary,
+        case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:
             break

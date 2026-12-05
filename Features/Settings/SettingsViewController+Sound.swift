@@ -21,6 +21,7 @@ extension SettingsViewController {
             (.soundControls, [
                 .equalizer(summary: EqualizerCopy.settingsSummary),
                 .songVolumes(count: songVolumeCount),
+                soundCheckRow(),
             ]),
             (.listeningGuide, [.listeningGuide]),
         ]
@@ -37,6 +38,32 @@ extension SettingsViewController {
         }
     }
 
+    /// The Sound Check switch, with how far the measuring got.
+    func soundCheckRow() -> Row {
+        let store = SoundCheckStore.shared
+        let tracks = Library.shared.allTracks
+        let measured = store.isOn ? store.measuredCount(of: tracks) : 0
+        let charging = UIDevice.current.batteryState == .charging || UIDevice.current.batteryState == .full
+        return .soundCheck(
+            isOn: store.isOn,
+            detail: SoundCheckCopy.detail(isOn: store.isOn, measured: measured, total: tracks.count, waitsForPower: !charging)
+        )
+    }
+
+    func makeSoundCheckSwitch(isOn: Bool) -> UISwitch {
+        let toggle = UISwitch()
+        toggle.isOn = isOn
+        toggle.accessibilityLabel = SoundCheckCopy.title
+        toggle.accessibilityHint = SoundCheckCopy.hint
+        toggle.accessibilityIdentifier = "settings.soundCheck.switch"
+        toggle.addAction(UIAction { [weak self] action in
+            guard let toggle = action.sender as? UISwitch else { return }
+            self?.selectionFeedback.selectionChanged()
+            SoundCheckStore.shared.setOn(toggle.isOn)
+        }, for: .valueChanged)
+        return toggle
+    }
+
     /// Counts the songs in this library with a volume of their own, the list Song Volumes shows.
     /// Levels synced from another device for songs this library lacks are not counted.
     func refreshSongVolumeCount() {
@@ -50,6 +77,7 @@ extension SettingsViewController {
         let names: [Notification.Name] = [
             AudioPlayer.trackDidChange, EqualizerEngine.stateDidChange, EqualizerEngine.outputDidChange,
             SongVolumeStore.didChange, AVAudioSession.routeChangeNotification, Library.didUpdateNotification,
+            SoundCheckStore.didChange, UIDevice.batteryStateDidChangeNotification,
         ]
         for name in names {
             let libraryChanged = name == Library.didUpdateNotification

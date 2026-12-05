@@ -156,6 +156,7 @@ extension SettingsViewController {
         case guideCard(index: Int, title: String, symbolName: String)
         case listeningGuide
         case songVolumes(count: Int)
+        case soundCheck(isOn: Bool, detail: String)
         case libraryOverview(LibraryOverviewSummary)
         case homeScreen(visibleSections: Int)
         case playerButtons(isCustom: Bool)

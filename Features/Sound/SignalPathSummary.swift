@@ -23,18 +23,19 @@ nonisolated struct SignalPathSummary: Hashable {
         let engine = EqualizerEngine.shared
         let running = engine.runningProfile
         let tenths = track.map { SongVolumeStore.shared.level(for: $0) } ?? 0
+        let soundCheck = track.map { SoundCheckStore.shared.tenths(for: $0) } ?? 0
         let output = engine.output
         let outputKind = output.map { SignalOutputKind(rawValue: $0.kind.rawValue) ?? .other }
         let verdict = SignalPathVerdict.of(
             sourceIsLossless: track.map(\.isLossless),
-            processed: running != nil || tenths != 0,
+            processed: running != nil || tenths != 0 || soundCheck != 0,
             output: outputKind
         )
         return SignalPathSummary(
             source: track.map { $0.qualityBadge ?? $0.title } ?? String(localized: "Nothing playing"),
             sourceDetail: track.map(sourceDetail(of:)) ?? String(localized: "Play a song to see how it reaches you."),
-            processing: running == nil && tenths == 0 ? String(localized: "Untouched") : String(localized: "Shaped"),
-            processingDetail: processingDetail(profile: running, tenths: tenths),
+            processing: running == nil && tenths == 0 && soundCheck == 0 ? String(localized: "Untouched") : String(localized: "Shaped"),
+            processingDetail: processingDetail(profile: running, tenths: tenths, soundCheck: soundCheck),
             output: output?.name ?? String(localized: "This device"),
             outputDetail: outputDetail(kind: outputKind, hertz: EqualizerOutputWatcher.outputSampleRate()),
             verdict: verdict,
@@ -50,13 +51,16 @@ nonisolated struct SignalPathSummary: Hashable {
         return "\(track.title) · \(quality)"
     }
 
-    @MainActor static func processingDetail(profile: EqualizerProfile?, tenths: Int) -> String? {
+    @MainActor static func processingDetail(profile: EqualizerProfile?, tenths: Int, soundCheck: Int = 0) -> String? {
         var parts: [String] = []
         if let profile {
             parts.append(String(localized: "Equalizer: \(EqualizerCopy.name(of: profile))"))
         }
         if tenths != 0 {
             parts.append(String(localized: "Song volume \(SongGain.label(tenths))"))
+        }
+        if soundCheck != 0 {
+            parts.append(String(localized: "Sound Check \(SongGain.label(soundCheck))"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

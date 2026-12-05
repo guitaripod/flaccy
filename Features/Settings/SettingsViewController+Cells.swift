@@ -69,6 +69,15 @@ extension SettingsViewController {
             cell.accessibilityValue = content.secondaryText
             cell.accessibilityIdentifier = "settings.row.songVolumes"
 
+        case .soundCheck(let isOn, let detail):
+            content.image = RowIcon.image(systemName: "waveform", tint: .systemTeal)
+            content.text = SoundCheckCopy.title
+            content.secondaryText = detail
+            cell.selectionStyle = .none
+            cell.accessoryView = makeSoundCheckSwitch(isOn: isOn)
+            cell.accessibilityTraits = []
+            cell.accessibilityIdentifier = "settings.row.soundCheck"
+
         case .theme(let name):
             content.image = RowIcon.image(systemName: "paintpalette.fill", tint: .systemIndigo)
             content.text = ThemeCopy.theme
@@ -378,7 +387,7 @@ extension SettingsViewController {
     static func baseContent(for row: Row) -> UIListContentConfiguration {
         var content: UIListContentConfiguration
         switch row {
-        case .metadataReport, .libraryDebutSummary, .server:
+        case .metadataReport, .libraryDebutSummary, .server, .soundCheck:
             content = .subtitleCell()
             content.secondaryTextProperties.font = .preferredFont(forTextStyle: .footnote)
             content.secondaryTextProperties.numberOfLines = 0

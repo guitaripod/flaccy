@@ -32,6 +32,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = self
         AppCommands.configureMainMenu()
         EqualizerEngine.shared.start()
+        SoundCheckStore.shared.start()
         InterruptionResumeWatcher.shared.start()
         SongVersions.shared.start()
         if !Self.isScanBench {

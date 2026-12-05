@@ -50,6 +50,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacTheme.shared.start()
         PurchaseManager.shared.start()
         EqualizerEngine.shared.start()
+        SoundCheckStore.shared.start()
         PlaylistPlayheadRecorder.shared.start()
         SongVersions.shared.start()
         #if DEBUG
@@ -67,6 +68,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SongVolumeExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
+        SoundCheckExercise.runIfRequested()
         #if !LEGACY_MAC_HANDOFF
         IntentsExercise.runIfRequested()
         #endif

@@ -50,11 +50,20 @@ final class EqualizerEngine {
         var hasMix = false
         var isLoading = false
         var songKey: String?
+        var ownTenths: Int
+        var soundCheckTenths: Int
         let songGain: SongGainBox
 
-        init(songKey: String?, tenths: Int) {
+        init(songKey: String?, tenths: Int, soundCheck: Int) {
             self.songKey = songKey
-            songGain = SongGainBox(tenths: tenths)
+            ownTenths = tenths
+            soundCheckTenths = soundCheck
+            songGain = SongGainBox(tenths: SoundCheck.combined(songGain: tenths, soundCheck: soundCheck))
+        }
+
+        /// Hands the tap the song's own volume and its Sound Check level together.
+        func publishLevel() {
+            songGain.write(SoundCheck.combined(songGain: ownTenths, soundCheck: soundCheckTenths))
         }
     }
 
@@ -360,12 +369,15 @@ final class EqualizerEngine {
     }
 
     /// Called by the player for every item it builds, before or just after the
-    /// item starts, with the song's key and its own volume in tenths of a decibel.
-    func attach(to item: AVPlayerItem, songKey: String?, songGain tenths: Int) {
+    /// item starts, with the song's key, its own volume and its Sound Check
+    /// level, both in tenths of a decibel.
+    func attach(to item: AVPlayerItem, songKey: String?, songGain tenths: Int, soundCheck: Int = 0) {
         items.add(item)
-        let attachment = attachment(for: item, songKey: songKey, tenths: tenths)
+        let attachment = attachment(for: item, songKey: songKey, tenths: tenths, soundCheck: soundCheck)
         attachment.songKey = songKey
-        attachment.songGain.write(tenths)
+        attachment.ownTenths = tenths
+        attachment.soundCheckTenths = soundCheck
+        attachment.publishLevel()
         refresh(item)
     }
 
@@ -374,8 +386,38 @@ final class EqualizerEngine {
     func setSongGain(_ tenths: Int, songKey: String) {
         for item in items.allObjects {
             guard let attachment = attachments.object(forKey: item), attachment.songKey == songKey else { continue }
-            attachment.songGain.write(tenths)
+            attachment.ownTenths = tenths
+            attachment.publishLevel()
             refresh(item)
+        }
+    }
+
+    /// A song's Sound Check level changed (it was measured, or Sound Check was
+    /// turned on or off): every item of that song takes it, the playing one gliding.
+    func setSoundCheck(_ tenths: Int, songKey: String) {
+        for item in items.allObjects {
+            guard let attachment = attachments.object(forKey: item), attachment.songKey == songKey else { continue }
+            attachment.soundCheckTenths = tenths
+            attachment.publishLevel()
+            refresh(item)
+        }
+    }
+
+    /// Every item takes the Sound Check level `level(songKey)` answers, after Sound Check was turned on or off.
+    func setSoundCheck(_ level: (String) -> Int) {
+        for item in items.allObjects {
+            guard let attachment = attachments.object(forKey: item), let key = attachment.songKey else { continue }
+            attachment.soundCheckTenths = level(key)
+            attachment.publishLevel()
+            refresh(item)
+        }
+    }
+
+    /// The level the playing items run at, own volume and Sound Check together, for diagnostics and the exercise.
+    func appliedLevels(songKey: String) -> [Int] {
+        items.allObjects.compactMap { item in
+            guard let attachment = attachments.object(forKey: item), attachment.songKey == songKey else { return nil }
+            return attachment.songGain.read()
         }
     }
 
@@ -445,9 +487,9 @@ final class EqualizerEngine {
         }
     }
 
-    private func attachment(for item: AVPlayerItem, songKey: String? = nil, tenths: Int = 0) -> Attachment {
+    private func attachment(for item: AVPlayerItem, songKey: String? = nil, tenths: Int = 0, soundCheck: Int = 0) -> Attachment {
         if let existing = attachments.object(forKey: item) { return existing }
-        let created = Attachment(songKey: songKey, tenths: tenths)
+        let created = Attachment(songKey: songKey, tenths: tenths, soundCheck: soundCheck)
         attachments.setObject(created, forKey: item)
         return created
     }
