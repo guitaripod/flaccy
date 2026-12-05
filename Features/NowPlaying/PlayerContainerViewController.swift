@@ -384,6 +384,9 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// Whether the player has the whole window while it is a pane.
     var isSpread: Bool { npc.isFocused }
 
+    /// Whether the full player covers the window, as a widget tap leaves it.
+    var isExpanded: Bool { state == .full }
+
     func toggleLoveForPlayingSong() {
         npc.toggleLove()
     }
