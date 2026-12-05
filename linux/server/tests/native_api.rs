@@ -30,7 +30,7 @@ async fn hello_answers_without_a_token_and_lists_only_what_exists() {
     assert_eq!(reply.header("flaccy-protocol"), Some("1"));
     let body = reply.json();
     assert_eq!(body["protocol"], json!([1]));
-    assert_eq!(body["features"], json!(["sync", "live"]));
+    assert_eq!(body["features"], json!(["sync", "live", "local.enroll"]));
     assert_eq!(body["mode"], "easy");
     assert_eq!(body["caller"], Value::Null);
     assert_eq!(body["server"]["schema"], flaccy_server::sync::CURRENT_VERSION);
