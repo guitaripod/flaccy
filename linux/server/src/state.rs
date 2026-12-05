@@ -94,6 +94,8 @@ pub struct Shared {
     name: Option<String>,
     catalog: RwLock<Catalog>,
     pub(crate) refresh_gate: Mutex<()>,
+    /// Signalled by every catalog rebuild, so work over the whole library sees new songs without polling.
+    catalog_changed: tokio::sync::Notify,
 }
 
 /// What differs between the servers that share this code.
@@ -166,6 +168,7 @@ impl AppState {
             name: options.name,
             catalog: RwLock::new(catalog),
             refresh_gate: Mutex::new(()),
+            catalog_changed: tokio::sync::Notify::new(),
         }));
         state.0.views.follow(state.0.sync.subscribe());
         migrate_legacy::migrate_if_needed(&state).await;
@@ -220,5 +223,11 @@ impl AppState {
         };
         let fresh = Catalog::build(&db, &self.0.store, self.music_root());
         *self.catalog_mut() = fresh;
+        self.0.catalog_changed.notify_one();
+    }
+
+    /// Returns once the catalog has been rebuilt since the last call, at once if it already was.
+    pub async fn catalog_rebuilt(&self) {
+        self.0.catalog_changed.notified().await;
     }
 }

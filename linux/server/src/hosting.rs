@@ -91,6 +91,7 @@ pub(crate) async fn run(
         tokio::spawn(nightly::keep_backed_up(state.clone())),
         tokio::spawn(lastfm::run(state.clone())),
         tokio::spawn(maintenance::keep_tidy(state.clone())),
+        tokio::spawn(crate::loudness::keep_measured(state.clone())),
         state.0.live.shutdown_on(stop.clone()),
     ];
     let outcome = if state.0.config.address == DEFAULT_ADDRESS {

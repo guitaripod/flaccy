@@ -72,6 +72,7 @@ pub struct Catalog {
     album_by_id: HashMap<String, usize>,
     artists: Vec<Artist>,
     artist_by_id: HashMap<String, usize>,
+    loudness: HashMap<i64, (f64, f64)>,
 }
 
 impl Catalog {
@@ -123,7 +124,28 @@ impl Catalog {
             });
         }
         catalog.group_artists(&library);
+        if let Ok(measured) = db.sound_check_measurements() {
+            for (rel_path, measurement) in measured {
+                if let (Some(&id), Some(lufs)) = (catalog.song_by_path.get(&rel_path), measurement.lufs) {
+                    catalog.loudness.insert(id, (lufs, measurement.peak));
+                }
+            }
+        }
         catalog
+    }
+
+    /// The song's measured integrated loudness and sample peak; `None` until
+    /// it is measured, and for a silent song.
+    pub fn loudness(&self, row_id: i64) -> Option<(f64, f64)> {
+        self.loudness.get(&row_id).copied()
+    }
+
+    /// Keeps a song's loudness after the measuring task measured it.
+    pub fn set_loudness(&mut self, row_id: i64, loudness: Option<(f64, f64)>) {
+        match loudness {
+            Some(value) => self.loudness.insert(row_id, value),
+            None => self.loudness.remove(&row_id),
+        };
     }
 
     fn group_artists(&mut self, library: &library::Library) {

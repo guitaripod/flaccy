@@ -93,8 +93,8 @@ image runs Easy mode and listens only on loopback and the container's Tailscale 
 
 which puts `flaccy-server` in `~/.cargo/bin`, where the bundled user unit expects it.
 
-Converting a song to another format needs `ffmpeg` on the `PATH` of the
-server. Playing the original file does not. Three conversions run at once; a request that
+Converting a song to another format, and measuring loudness for Sound Check, need `ffmpeg` on the
+`PATH` of the server. Playing the original file does not. Three conversions run at once; a request that
 finds them all busy for 20 seconds is answered `503` with `Retry-After`.
 
 ## Configure
@@ -290,6 +290,15 @@ requests in flight finish and closes the databases.
 `GET /flaccy/v1/live` is a WebSocket that tells a device when another device changed something
 (a poke, after which it pulls) and relays what is playing and play, pause or skip commands between
 one user's devices. See `docs/server/PROTOCOL.md` section 9. It needs a device token.
+
+## Sound Check
+
+The server measures every song's loudness once (ITU-R BS.1770, the meter the Flaccy apps use),
+in the background at the lowest priority, and answers it on every song as OpenSubsonic
+`replayGain` (`trackGain` against −18 LUFS, `trackPeak`). Flaccy plays a streamed song at the
+right level from its first second, and any player that reads `replayGain` gets the same. A song is
+measured again only when its file changes; measurements live in `library.sqlite`. Without ffmpeg
+songs carry no `replayGain`, and the log says so once.
 
 ## Versions of a song
 

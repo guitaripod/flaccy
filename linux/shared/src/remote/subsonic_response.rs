@@ -290,6 +290,47 @@ pub struct Child {
     /// When the song was last played, as ISO 8601 text.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub played: Option<String>,
+    /// The song's loudness the OpenSubsonic way, measured by the server.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub replay_gain: Option<ReplayGain>,
+}
+
+/// OpenSubsonic `replayGain`: gains in decibels against the ReplayGain 2.0
+/// reference of -18 LUFS, peaks as linear sample magnitude (1.0 is full scale).
+#[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReplayGain {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub track_gain: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub album_gain: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub track_peak: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub album_peak: Option<f64>,
+}
+
+/// The ReplayGain 2.0 reference loudness a `trackGain` is measured against.
+pub const REPLAY_GAIN_REFERENCE_LUFS: f64 = -18.0;
+
+impl ReplayGain {
+    /// The gain and peak for a measured song, rounded to hundredths of a
+    /// decibel and to six decimals; `None` for a silent song.
+    pub fn of_track(lufs: Option<f64>, peak: f64) -> Option<Self> {
+        let lufs = lufs.filter(|value| value.is_finite())?;
+        Some(Self {
+            track_gain: Some(((REPLAY_GAIN_REFERENCE_LUFS - lufs) * 100.0).round() / 100.0),
+            track_peak: Some((peak * 1_000_000.0).round() / 1_000_000.0),
+            ..Self::default()
+        })
+    }
+
+    /// The integrated loudness a `trackGain` stands for.
+    pub fn track_lufs(&self) -> Option<f64> {
+        self.track_gain
+            .filter(|gain| gain.is_finite())
+            .map(|gain| REPLAY_GAIN_REFERENCE_LUFS - gain)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Deserialize, Serialize)]

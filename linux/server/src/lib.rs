@@ -29,6 +29,7 @@ pub mod ids;
 pub mod lan_identity;
 pub mod lastfm;
 pub mod local_key;
+pub mod loudness;
 pub mod lock;
 pub mod maintenance;
 pub mod native;

@@ -347,7 +347,7 @@ pub fn ffmpeg_check(environment: &DoctorEnvironment<'_>) -> Check {
         _ => Check::fail(
             "ffmpeg",
             "is not installed or does not run",
-            "Install it (`pacman -S ffmpeg`, `apt install ffmpeg` or `brew install ffmpeg`) to convert songs for clients; playing the original files works without it",
+            "Install it (`pacman -S ffmpeg`, `apt install ffmpeg` or `brew install ffmpeg`) to convert songs for clients and measure their loudness for Sound Check; playing the original files works without it",
         ),
     }
 }

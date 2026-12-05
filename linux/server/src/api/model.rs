@@ -2,7 +2,7 @@
 //! clients decode with so the two cannot drift apart.
 
 use chrono::{DateTime, SecondsFormat, Utc};
-use flaccy_shared::remote::subsonic_response::{AlbumId3, Artist as ArtistEntry, Child};
+use flaccy_shared::remote::subsonic_response::{AlbumId3, Artist as ArtistEntry, Child, ReplayGain};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -120,6 +120,9 @@ fn song_child(catalog: &Catalog, song: &Song) -> Child {
         starred: None,
         play_count: None,
         played: None,
+        replay_gain: catalog
+            .loudness(row.id)
+            .and_then(|(lufs, peak)| ReplayGain::of_track(Some(lufs), peak)),
     }
 }
 
