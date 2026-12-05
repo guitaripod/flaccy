@@ -5,7 +5,8 @@ use super::meta;
 use super::pending::{love_key, playlist_key, scalar_key, PendingIndex};
 use super::songref::{refresh_index, Resolver};
 use super::store::atomically;
-use crate::db::{string_from_unix, write_song_gain, Db};
+use crate::db::{string_from_unix, write_song_gain, write_song_times, Db};
+use flaccy_shared::song_times::{SongTimes, SCALAR_PREFIX as SONG_TIMES_PREFIX};
 use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::playlist_playhead::PlaylistPlayhead;
 use flaccy_server_core::apply::Caller;
@@ -18,6 +19,10 @@ use std::collections::{HashMap, HashSet};
 const LYRICS_PREFIX: &str = "lyr/";
 const SONG_GAIN_PREFIX: &str = "gain/";
 const PLAYHEAD_PREFIX: &str = flaccy_shared::playlist_playhead::SCALAR_PREFIX;
+use flaccy_shared::library_edit_sync::{
+    AlbumDetailsDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_DETAILS_PREFIX, SMART_PLAYLIST_PREFIX,
+    SONG_EDIT_PREFIX,
+};
 
 /// A scalar whose visible value was recomputed; `None` means it is deleted.
 pub(crate) struct ScalarChange {
@@ -54,6 +59,8 @@ pub(crate) fn refresh(
         }
     }
     let mut changes = Vec::new();
+    let mut source_keys = crate::db::SourceSongKeyIndex::default();
+    let now = crate::db::now_string();
     for key in &dirty.scalars {
         let stored = base::scalar(conn, key)?;
         let visible = fold_scalar(
@@ -74,6 +81,36 @@ pub(crate) fn refresh(
         if let Some(sync_id) = key.strip_prefix(PLAYHEAD_PREFIX) {
             if let Some(head) = value.as_ref().and_then(PlaylistPlayhead::from_value) {
                 crate::db::apply_remote_playhead(conn, sync_id, &head)?;
+            }
+            continue;
+        }
+        if let Some(song_key) = key.strip_prefix(SONG_TIMES_PREFIX) {
+            let times = match &value {
+                None => Some(SongTimes::default()),
+                Some(value) => SongTimes::from_json(value),
+            };
+            if let Some(times) = times {
+                write_song_times(conn, song_key, times)?;
+            }
+            continue;
+        }
+        if let Some(song_key) = key.strip_prefix(SONG_EDIT_PREFIX) {
+            let document = value.as_ref().and_then(SongEditDocument::from_json);
+            if value.is_none() || document.is_some() {
+                crate::db::apply_synced_song_edit(conn, song_key, document.as_ref(), &mut source_keys, &now)?;
+            }
+            continue;
+        }
+        if key.starts_with(ALBUM_DETAILS_PREFIX) {
+            if let Some(document) = value.as_ref().and_then(AlbumDetailsDocument::from_json) {
+                crate::db::apply_synced_album_details(conn, &document)?;
+            }
+            continue;
+        }
+        if let Some(sync_id) = key.strip_prefix(SMART_PLAYLIST_PREFIX) {
+            let document = value.as_ref().and_then(SmartPlaylistDocument::from_json);
+            if value.is_none() || document.is_some() {
+                crate::db::apply_synced_smart_playlist(conn, sync_id, document.as_ref())?;
             }
             continue;
         }
@@ -290,7 +327,7 @@ fn base_ids(conn: &Connection, kind: &str) -> Result<Vec<String>> {
     Ok(rows.collect::<std::result::Result<_, _>>()?)
 }
 
-/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets to lyrics fetched since. Does nothing while the library is unchanged.
+/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets, Get Info edits and album details to lyrics and songs that arrived since. Does nothing while the library is unchanged.
 pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
     let conn = db.connection();
     let Some(caller) = caller(conn)? else {
@@ -307,7 +344,11 @@ pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
         dirty.scalars.extend(
             base_ids(conn, base::SCALAR)?
                 .into_iter()
-                .filter(|key| key.starts_with(LYRICS_PREFIX)),
+                .filter(|key| {
+                    key.starts_with(LYRICS_PREFIX)
+                        || key.starts_with(SONG_EDIT_PREFIX)
+                        || key.starts_with(ALBUM_DETAILS_PREFIX)
+                }),
         );
         refresh(conn, &dirty, &caller)?;
         meta::set(conn, meta::TRACKS_SIGNATURE, &signature)?;

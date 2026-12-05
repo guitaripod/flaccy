@@ -53,4 +53,11 @@ public protocol PlaybackEngineHost: AnyObject {
     func artworkIsNeeded(for track: Track)
     func restoredTrack(from record: TrackRecord, artworkByAlbum: inout [String: PlatformImage?]) -> Track
     func libraryTracks() -> [Track]
+    /// Where the person set `track` to start and stop playing; nil plays it whole.
+    func songTimes(for track: Track) -> SongTimes?
+}
+
+extension PlaybackEngineHost {
+
+    public func songTimes(for track: Track) -> SongTimes? { nil }
 }

@@ -17,7 +17,7 @@ final class ServerSyncRecorderTests: XCTestCase {
         let playlistColumns = try device.read { try String.fetchAll($0, sql: "SELECT name FROM pragma_table_info('playlistTracks')") }
         XCTAssertTrue(playlistColumns.contains("syncId"))
         let indexes = try device.read { try String.fetchAll($0, sql: "SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE '%syncId' OR name LIKE '%eventId'") }
-        XCTAssertEqual(Set(indexes), ["playlists_on_syncId", "playlistTracks_on_syncId", "scrobbles_on_eventId"])
+        XCTAssertEqual(Set(indexes), ["playlists_on_syncId", "playlistTracks_on_syncId", "scrobbles_on_eventId", "smartPlaylists_on_syncId"])
     }
 
     func testWritesRecordNothingWithoutAServer() throws {

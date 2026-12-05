@@ -8,7 +8,8 @@ import MediaPlayer
 /// Drives Get Info over the device's own library and proves the whole path: a song's new title and number reach
 /// the library, the queue, Now Playing and the system's Now Playing info at once, with the album queued and paused so
 /// nothing sounds; a fresh read of the file's tags leaves them standing; an album's year and genre land on the album;
-/// Revert brings the file's details back. Every change is undone before it finishes. Launch with
+/// Revert brings the file's details back; a start and stop time reach the player, a fresh start of the song lands on
+/// its start, and clearing them plays it whole again. Every change is undone before it finishes. Launch with
 /// `--exercise-track-info` (on a device `FLACCY_ARGS`) and read the app log for `TRACK INFO EXERCISE PASSED`.
 @MainActor
 enum TrackInfoExercise {
@@ -68,7 +69,42 @@ enum TrackInfoExercise {
             reverted?.title == originalTitle && reverted?.trackNumber == originalNumber
         )
         report("the playing song went back too", AudioPlayer.shared.currentTrack?.title == originalTitle)
+        if let current = Library.shared.allTracks.first(where: { $0.fileURL == song.fileURL }), current.duration >= 45 {
+            await exerciseTimes(of: current, queue: Library.shared.albums.first { $0.id == album.id }?.tracks ?? album.tracks)
+        } else {
+            report("a song of 45 seconds or more for start and stop times", false)
+        }
         finish()
+    }
+
+    /// Sets the song to start at 0:10 and stop at 0:30, proves the playing item follows at once and a fresh start
+    /// lands on 0:10 while paused, then clears both.
+    private static func exerciseTimes(of song: Track, queue: [Track]) async {
+        guard let engine = (AudioPlayer.shared as? AudioPlayer)?.engine else { return }
+        do {
+            var session = try await TrackInfoService.open(tracks: [song])
+            session.form.startTime = "0:10"
+            session.form.stopTime = "0:30"
+            report("the sheet takes 0:10 to 0:30 (problem: \(String(describing: session.form.problem)))", session.form.canSave)
+            try await TrackInfoService.save(session)
+            report("the song keeps its times", SongTimesStore.shared.times(for: song) == SongTimes(startMs: 10_000, stopMs: 30_000))
+            report("the playing item stops at \(engine.playingWindow.stop.map { "\($0)" } ?? "the end")", engine.playingWindow.stop == 30)
+
+            AudioPlayer.shared.play(queue, startingAt: queue.firstIndex { $0.fileURL == song.fileURL } ?? 0)
+            if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
+            let landed = await waitUntil(seconds: 5) { AudioPlayer.shared.currentTime >= 9.9 }
+            report(String(format: "a fresh start lands on the start time (%.2f s)", AudioPlayer.shared.currentTime), landed)
+            if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
+
+            var clear = try await TrackInfoService.open(tracks: [song])
+            report("the sheet shows 0:10 and 0:30", clear.form.startTime == "0:10" && clear.form.stopTime == "0:30")
+            clear.form.startTime = ""
+            clear.form.stopTime = ""
+            try await TrackInfoService.save(clear)
+            report("clearing both plays the song whole", SongTimesStore.shared.times(for: song).isEmpty && engine.playingWindow.stop == nil)
+        } catch {
+            report("start and stop: \(error.localizedDescription)", false)
+        }
     }
 
     private static func editSong(_ song: Track, title: String, number: Int) async {

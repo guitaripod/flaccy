@@ -45,7 +45,12 @@ enum TrackInfoService {
         let snapshots = try await Task.detached { try DatabaseManager.shared.trackInfo(trackIDs: ids) }.value
         guard !snapshots.isEmpty else { throw Failure.notInLibrary }
         let release = album ?? tracks.first.flatMap(Self.album(containing:))
-        let form = TrackInfoForm(songs: snapshots.map(\.values), year: release?.year, genre: release?.genre)
+        let single = tracks.count == 1 ? tracks.first : nil
+        let form = TrackInfoForm(
+            songs: snapshots.map(\.values), year: release?.year, genre: release?.genre,
+            times: single.map(SongTimesStore.shared.times(for:)) ?? SongTimes(),
+            durationMs: single.map { Int(($0.duration * 1000).rounded()) } ?? 0
+        )
         return Session(tracks: tracks, snapshots: snapshots, album: release, form: form)
     }
 
@@ -58,9 +63,17 @@ enum TrackInfoService {
         let edit = form.edit
         let year = form.yearChange
         let genre = form.genreChange
+        let times = form.timesChange
+        let song = session.snapshots.first.map { snapshot in
+            (title: edit.fields.contains(.title) ? edit.values.title : snapshot.values.title,
+             artist: edit.fields.contains(.artist) ? edit.values.artist : snapshot.values.artist)
+        }
         let result = try await Task.detached {
             let db = DatabaseManager.shared
-            let saved = try db.editTrackInfo(trackIDs: ids, edit: edit)
+            let saved = edit.isEmpty ? [] : try db.editTrackInfo(trackIDs: ids, edit: edit).paths
+            if let times, let song {
+                try db.setSongTimes(title: song.title, artist: song.artist, times: times)
+            }
             if year != nil || genre != nil {
                 try db.setAlbumDetails(
                     trackIDs: ids,
@@ -73,9 +86,10 @@ enum TrackInfoService {
             return saved
         }.value
         MidgarLog.info(
-            "Get Info saved \(edit.fields.rawValue) on \(result.paths.count) of \(ids.count) songs", category: .content
+            "Get Info saved \(edit.fields.rawValue) on \(result.count) of \(ids.count) songs, times \(times != nil)",
+            category: .content
         )
-        return await publish(paths: result.paths, albumChanged: year != nil || genre != nil, session: session)
+        return await publish(paths: result, albumChanged: year != nil || genre != nil, timesChanged: times != nil, session: session)
     }
 
     /// Forgets every detail set by hand on the sheet's songs.
@@ -84,7 +98,7 @@ enum TrackInfoService {
         let ids = session.trackIDs
         let result = try await Task.detached { try DatabaseManager.shared.revertTrackInfo(trackIDs: ids) }.value
         MidgarLog.info("Get Info reverted \(result.paths.count) songs", category: .content)
-        return await publish(paths: result.paths, albumChanged: false, session: session)
+        return await publish(paths: result.paths, albumChanged: false, timesChanged: false, session: session)
     }
 
     /// The album a song is filed under in the library as it stands.
@@ -103,10 +117,25 @@ enum TrackInfoService {
         return best?.album
     }
 
-    private static func publish(paths: [String], albumChanged: Bool, session: Session) async -> [Track] {
+    /// Puts edits another device made through Flaccy Server in front of the person, as a save here does: the library,
+    /// the queue, Now Playing and every open page that shows the songs.
+    static func adoptSynced(trackIDs: Set<Int64>, albumDetails: Bool) async {
+        await Library.shared.reloadFromDatabase()
+        SongVolumeStore.shared.reload()
+        SongTimesStore.shared.reload()
+        let tracks = Library.shared.allTracks
+        let fresh = tracks.filter { $0.dbID.map(trackIDs.contains) ?? false }
+        AudioPlayer.shared.adoptEditedTracks(Dictionary(fresh.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first }))
+        let urls = Set((albumDetails ? tracks : fresh).map(\.fileURL))
+        NotificationCenter.default.post(name: didChange, object: nil, userInfo: [pathsKey: [String](), urlsKey: urls])
+    }
+
+    private static func publish(paths: [String], albumChanged: Bool, timesChanged: Bool, session: Session) async -> [Track] {
+        if timesChanged { SongTimesStore.shared.reload() }
         guard !paths.isEmpty || albumChanged else { return session.tracks }
         await Library.shared.reloadFromDatabase()
         SongVolumeStore.shared.reload()
+        SongTimesStore.shared.reload()
         let urls = Set(session.tracks.map(\.fileURL))
         let fresh = Library.shared.allTracks.filter { urls.contains($0.fileURL) }
         AudioPlayer.shared.adoptEditedTracks(Dictionary(fresh.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first }))

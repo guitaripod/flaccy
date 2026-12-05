@@ -38,8 +38,11 @@ const SONG_GAIN_PREFIX: &str = "gain/";
 #[derive(Default)]
 struct Pending {
     library: bool,
+    /// Get Info edits or album details from another device, which the queue adopts in place.
+    edits: bool,
     playlists: bool,
     song_gains: bool,
+    song_times: bool,
     playheads: bool,
     plays: usize,
 }
@@ -209,11 +212,23 @@ impl Service {
             pending.library |= !dirty.loves.is_empty();
             pending.playlists |= !dirty.playlists.is_empty();
             pending.song_gains |= dirty.scalars.iter().any(|key| key.starts_with(SONG_GAIN_PREFIX));
+            pending.song_times |= dirty
+                .scalars
+                .iter()
+                .any(|key| key.starts_with(flaccy_shared::song_times::SCALAR_PREFIX));
             pending.playheads |= dirty
                 .scalars
                 .iter()
                 .any(|key| key.starts_with(flaccy_shared::playlist_playhead::SCALAR_PREFIX));
             pending.plays += dirty.listens;
+            pending.edits |= dirty.scalars.iter().any(|key| {
+                key.starts_with(flaccy_shared::library_edit_sync::SONG_EDIT_PREFIX)
+                    || key.starts_with(flaccy_shared::library_edit_sync::ALBUM_DETAILS_PREFIX)
+            });
+            pending.library |= dirty
+                .scalars
+                .iter()
+                .any(|key| key.starts_with(flaccy_shared::library_edit_sync::SMART_PLAYLIST_PREFIX));
         }
         if self.refresh_queued.replace(true) {
             return;
@@ -251,11 +266,20 @@ impl Service {
         crate::logger::info(
             LOG,
             &format!(
-                "views refresh: library={} playlists={} song volumes={} playheads={} plays={}",
-                pending.library, pending.playlists, pending.song_gains, pending.playheads, pending.plays
+                "views refresh: library={} edits={} playlists={} song volumes={} playheads={} plays={}",
+                pending.library, pending.edits, pending.playlists, pending.song_gains, pending.playheads, pending.plays
             ),
         );
-        if pending.library {
+        if pending.edits {
+            let queued = core
+                .player
+                .queue_snapshot()
+                .queue
+                .iter()
+                .map(|track| track.rel_path.clone())
+                .collect();
+            core.apply_track_info(queued, |_| {});
+        } else if pending.library {
             core.reload_library();
         } else if pending.playlists {
             core.hub.emit(&AppEvent::LibraryReloaded);
@@ -265,6 +289,9 @@ impl Service {
         }
         if pending.song_gains {
             core.reload_song_gains();
+        }
+        if pending.song_times || pending.edits {
+            core.reload_song_times();
         }
         if pending.plays > 0 {
             core.hub.emit(&AppEvent::HistorySynced {

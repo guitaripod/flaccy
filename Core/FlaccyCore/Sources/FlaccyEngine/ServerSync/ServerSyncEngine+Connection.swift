@@ -94,6 +94,7 @@ extension ServerSyncEngine {
             if step.done { break }
             await Task.yield()
         }
+        try store.importLibraryEdits()
         return total
     }
 

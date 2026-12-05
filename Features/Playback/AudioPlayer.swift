@@ -44,6 +44,8 @@ protocol AudioPlaying: AnyObject {
     func handleDeletedTracks(_ urls: Set<URL>)
     func replaceMovedTracks(_ replacements: [URL: Track])
     func adoptEditedTracks(_ replacements: [URL: Track])
+    /// Moves the playing and the waiting song to the start and stop times the person just set.
+    func songTimesDidChange()
     var trackURLsInUse: [URL] { get }
     func moveInQueue(from sourceIndex: Int, to destinationIndex: Int)
     func insertNext(_ track: Track)

@@ -8,6 +8,9 @@ final class TrackPlayerItem: AVPlayerItem {
 
     let trackURL: URL
     var statusObservation: NSKeyValueObservation?
+    /// Where the song starts, which the item seeks to once it can play unless something asked for another place first.
+    var startTime: CMTime = .zero
+    var seeksToStartWhenReady = false
 
     init(asset: AVAsset, trackURL: URL) {
         self.trackURL = trackURL
@@ -18,6 +21,14 @@ final class TrackPlayerItem: AVPlayerItem {
 extension AVPlayerItem {
 
     var sourceTrackURL: URL? { (self as? TrackPlayerItem)?.trackURL }
+
+    /// Where the song starts playing: its start time when the person set one, else its beginning.
+    var songStartTime: CMTime { (self as? TrackPlayerItem)?.startTime ?? .zero }
+
+    /// Plays from `position` instead of the song's start time, which a restore or a recovery asks for.
+    func skipStartTime() {
+        (self as? TrackPlayerItem)?.seeksToStartWhenReady = false
+    }
 }
 
 extension PlaybackEngine {
@@ -34,13 +45,48 @@ extension PlaybackEngine {
         }
         let item = TrackPlayerItem(asset: asset, trackURL: track.fileURL)
         host?.attachEqualizer(to: item, for: track)
-        observeFailure(of: item)
+        applySongTimes(host?.songTimes(for: track), of: track, to: item)
+        observeStatus(of: item)
         return item
     }
 
-    /// Tells the engine when an item can no longer play, whether it is the one playing or the one waiting behind it.
-    private func observeFailure(of item: TrackPlayerItem) {
+    /// Makes `item` start and stop where the person set the song to; empty times play it whole.
+    func applySongTimes(_ times: SongTimes?, of track: Track, to item: TrackPlayerItem) {
+        let window = (times ?? SongTimes()).within(durationMs: Int(track.duration * 1000))
+        item.forwardPlaybackEndTime = window.stopMs.map { CMTime(value: CMTimeValue($0), timescale: 1000) } ?? .invalid
+        let start = CMTime(value: CMTimeValue(window.startMs), timescale: 1000)
+        let moved = item.startTime != start
+        item.startTime = start
+        if moved, item.status != .readyToPlay { item.seeksToStartWhenReady = window.startMs > 0 }
+    }
+
+    /// Where the playing item starts and stops, in seconds; nil stop plays it to its end.
+    public var playingWindow: (start: TimeInterval, stop: TimeInterval?) {
+        guard let item = playingItem else { return (0, nil) }
+        let stop = item.forwardPlaybackEndTime
+        return (CMTimeGetSeconds(item.songStartTime), stop.isValid ? CMTimeGetSeconds(stop) : nil)
+    }
+
+    /// Moves the playing and the waiting song to the start and stop times the person just set, so a stop takes
+    /// effect at once; the playing song stays where it is rather than jumping to a new start.
+    public func songTimesDidChange() {
+        let held: [(AVPlayerItem?, Int?)] = [(playingItem, currentIndex), (preloadedItem, preloadedIndex)]
+        for case let (item as TrackPlayerItem, index?) in held where queue.indices.contains(index) && queue[index].fileURL == item.trackURL {
+            applySongTimes(host?.songTimes(for: queue[index]), of: queue[index], to: item)
+        }
+    }
+
+    /// Takes an item to its song's start time once it can play, and tells the engine when it can no longer play,
+    /// whether it is the one playing or the one waiting behind it. The seek happens on the thread that reports the
+    /// status, before the item makes a sound.
+    private func observeStatus(of item: TrackPlayerItem) {
         item.statusObservation = item.observe(\.status, options: [.new]) { [weak self] observed, _ in
+            if observed.status == .readyToPlay, let item = observed as? TrackPlayerItem, item.seeksToStartWhenReady {
+                item.seeksToStartWhenReady = false
+                if CMTimeCompare(item.currentTime(), item.startTime) < 0 {
+                    item.seek(to: item.startTime, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: nil)
+                }
+            }
             guard observed.status == .failed else { return }
             let reason = observed.error?.localizedDescription ?? "unknown"
             DispatchQueue.main.async { self?.handleItemFailed(observed, reason: reason) }
@@ -230,6 +276,7 @@ extension PlaybackEngine {
         userPausedPlayback = true
 
         if position > 0 {
+            item.skipStartTime()
             let cmTime = CMTime(seconds: position, preferredTimescale: 600)
             player?.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
         }

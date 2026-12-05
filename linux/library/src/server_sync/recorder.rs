@@ -230,6 +230,16 @@ impl<'c> Recorder<'c> {
         }
     }
 
+    /// The person set where a song starts and stops; empty times clear it.
+    pub fn song_times(&self, song_key: &str, times: flaccy_shared::song_times::SongTimes) -> Result<()> {
+        let key = flaccy_shared::song_times::SongTimes::scalar_key(song_key);
+        if times.is_empty() {
+            self.scalar_cleared(&key)
+        } else {
+            self.scalar(&key, times.to_json())
+        }
+    }
+
     /// The person changed a synced setting. `key` must satisfy the scalar key schema; others are refused quietly.
     pub fn scalar(&self, key: &str, value: Value) -> Result<()> {
         if !self.enabled || validate_scalar(key, &value).is_err() {

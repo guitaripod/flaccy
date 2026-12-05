@@ -33,21 +33,33 @@ extension DatabaseManager {
     public func editTrackInfo(trackIDs: [Int64], edit: TrackInfoEdit, at now: Date = Date()) throws -> TrackInfoSaveResult {
         guard !edit.isEmpty, !trackIDs.isEmpty else { return TrackInfoSaveResult(paths: []) }
         return try dbQueue.write { db in
-            var paths: [String] = []
-            for id in trackIDs {
-                guard let before = try Self.snapshot(trackID: id, in: db) else { continue }
-                let after = edit.applied(to: before.values)
-                let changed = TrackInfoEdit.between(before.values, after).fields
-                try Self.remember(edit, over: before, at: now, in: db)
-                guard !changed.isEmpty else { continue }
-                try Self.write(after, fields: changed, trackID: id, in: db)
-                try Self.carryAlbumInfo(from: before.values, to: after, in: db)
-                try carrySongGain(from: before.values, to: after, in: db)
-                paths.append(before.fileURL)
-            }
-            try Self.sweepOrphanedAlbumEnrichment(in: db)
+            let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
+            let paths = try Self.applyEdit(edit, trackIDs: trackIDs, at: now, recorder: recorder, in: db)
+            if let recorder { try Self.recordSongEdits(trackIDs: trackIDs, recorder: recorder, in: db) }
             return TrackInfoSaveResult(paths: paths)
         }
+    }
+
+    /// Writes `edit` to `trackIDs` inside the caller's transaction and answers the stored paths of the songs whose
+    /// rows changed. With a recorder, a song volume carried to a new name goes to Flaccy Server too.
+    static func applyEdit(
+        _ edit: TrackInfoEdit, trackIDs: [Int64], at now: Date, recorder: ServerSyncRecorder?, in db: Database
+    ) throws -> [String] {
+        var paths: [String] = []
+        for id in trackIDs {
+            guard let before = try snapshot(trackID: id, in: db) else { continue }
+            let after = edit.applied(to: before.values)
+            let changed = TrackInfoEdit.between(before.values, after).fields
+            try remember(edit, over: before, at: now, in: db)
+            guard !changed.isEmpty else { continue }
+            try write(after, fields: changed, trackID: id, in: db)
+            try carryAlbumInfo(from: before.values, to: after, in: db)
+            try carrySongGain(from: before.values, to: after, recorder: recorder, in: db)
+            try carrySongTimes(from: before.values, to: after, recorder: recorder, in: db)
+            paths.append(before.fileURL)
+        }
+        try sweepOrphanedAlbumEnrichment(in: db)
+        return paths
     }
 
     /// Forgets every hand-set detail of `trackIDs` and puts back what the file's tags, the server or the cleanup
@@ -55,32 +67,45 @@ extension DatabaseManager {
     @discardableResult
     public func revertTrackInfo(trackIDs: [Int64]) throws -> TrackInfoSaveResult {
         try dbQueue.write { db in
-            var paths: [String] = []
-            for id in trackIDs {
-                guard let edits = try Row.fetchOne(db, sql: "SELECT * FROM trackEdits WHERE trackId = ?", arguments: [id]),
-                      let before = try Self.snapshot(trackID: id, in: db)
-                else { continue }
-                try db.execute(sql: "DELETE FROM trackEdits WHERE trackId = ?", arguments: [id])
-                let fields = TrackInfoField(rawValue: edits["fields"])
-                let source = TrackInfoValues(
-                    title: edits["sourceTitle"] ?? before.values.title,
-                    artist: edits["sourceArtist"] ?? before.values.artist,
-                    albumTitle: edits["sourceAlbumTitle"] ?? before.values.albumTitle,
-                    albumArtist: edits["sourceAlbumArtist"],
-                    trackNumber: edits["sourceTrackNumber"] ?? before.values.trackNumber,
-                    discNumber: edits["sourceDiscNumber"]
-                )
-                let after = TrackInfoEdit(fields: fields, values: source).applied(to: before.values)
-                let changed = TrackInfoEdit.between(before.values, after).fields
-                guard !changed.isEmpty else { continue }
-                try Self.write(after, fields: changed, trackID: id, in: db)
-                try Self.carryAlbumInfo(from: before.values, to: after, in: db)
-                try carrySongGain(from: before.values, to: after, in: db)
-                paths.append(before.fileURL)
+            let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
+            let keys = recorder == nil ? [:] : try Self.sourceSongKeys(trackIDs: trackIDs, editedOnly: true, in: db)
+            let paths = try Self.applyRevert(trackIDs: trackIDs, recorder: recorder, in: db)
+            for key in Set(keys.values) {
+                try recorder?.scalarCleared(key: SongEditDocument.scalarKey(songKey: key))
             }
-            try Self.sweepOrphanedAlbumEnrichment(in: db)
             return TrackInfoSaveResult(paths: paths)
         }
+    }
+
+    /// Forgets the hand-set details of `trackIDs` inside the caller's transaction and answers the stored paths of the
+    /// songs whose rows changed.
+    static func applyRevert(trackIDs: [Int64], recorder: ServerSyncRecorder?, in db: Database) throws -> [String] {
+        var paths: [String] = []
+        for id in trackIDs {
+            guard let edits = try Row.fetchOne(db, sql: "SELECT * FROM trackEdits WHERE trackId = ?", arguments: [id]),
+                  let before = try snapshot(trackID: id, in: db)
+            else { continue }
+            try db.execute(sql: "DELETE FROM trackEdits WHERE trackId = ?", arguments: [id])
+            let fields = TrackInfoField(rawValue: edits["fields"])
+            let source = TrackInfoValues(
+                title: edits["sourceTitle"] ?? before.values.title,
+                artist: edits["sourceArtist"] ?? before.values.artist,
+                albumTitle: edits["sourceAlbumTitle"] ?? before.values.albumTitle,
+                albumArtist: edits["sourceAlbumArtist"],
+                trackNumber: edits["sourceTrackNumber"] ?? before.values.trackNumber,
+                discNumber: edits["sourceDiscNumber"]
+            )
+            let after = TrackInfoEdit(fields: fields, values: source).applied(to: before.values)
+            let changed = TrackInfoEdit.between(before.values, after).fields
+            guard !changed.isEmpty else { continue }
+            try write(after, fields: changed, trackID: id, in: db)
+            try carryAlbumInfo(from: before.values, to: after, in: db)
+            try carrySongGain(from: before.values, to: after, recorder: recorder, in: db)
+            try carrySongTimes(from: before.values, to: after, recorder: recorder, in: db)
+            paths.append(before.fileURL)
+        }
+        try sweepOrphanedAlbumEnrichment(in: db)
+        return paths
     }
 
     /// Sets an album's year and genre by hand on every album row its songs are looked up under, so the details
@@ -91,44 +116,56 @@ extension DatabaseManager {
     ) throws {
         guard year != nil || genre != nil, !trackIDs.isEmpty else { return }
         try dbQueue.write { db in
-            var keys: [AlbumKey] = [AlbumKey(title: displayTitle, artist: displayArtist)]
-            for id in trackIDs {
-                guard let row = try Row.fetchOne(
-                    db, sql: "SELECT albumTitle, artist, albumArtist FROM tracks WHERE id = ?", arguments: [id]
-                ) else { continue }
-                let title: String = row["albumTitle"]
-                let artist: String = row["artist"]
-                let credit: String? = row["albumArtist"]
-                keys.append(AlbumKey(title: title, artist: artist))
-                if let credit, !credit.isEmpty { keys.append(AlbumKey(title: title, artist: credit)) }
-            }
-            for key in Set(keys) where !key.title.isEmpty {
-                try db.execute(
-                    sql: "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?, ?)",
-                    arguments: [key.title, key.artist]
-                )
-                if let year {
-                    try db.execute(
-                        sql: "UPDATE albumInfo SET year = ? WHERE title = ? AND artist = ?",
-                        arguments: [year, key.title, key.artist]
-                    )
-                }
-                if let genre {
-                    try db.execute(
-                        sql: "UPDATE albumInfo SET genre = ? WHERE title = ? AND artist = ?",
-                        arguments: [genre, key.title, key.artist]
-                    )
-                }
+            try Self.writeAlbumDetails(
+                trackIDs: trackIDs, displayTitle: displayTitle, displayArtist: displayArtist, year: year, genre: genre, in: db
+            )
+            if let recorder = try ServerSyncRecorder(db, gate: serverSyncGate) {
+                try Self.recordAlbumDetails(title: displayTitle, artist: displayArtist, recorder: recorder, in: db)
             }
         }
     }
 
-    private struct AlbumKey: Hashable {
+    /// `setAlbumDetails` inside the caller's transaction.
+    static func writeAlbumDetails(
+        trackIDs: [Int64], displayTitle: String, displayArtist: String, year: String??, genre: String??, in db: Database
+    ) throws {
+        var keys: [AlbumKey] = [AlbumKey(title: displayTitle, artist: displayArtist)]
+        for id in trackIDs {
+            guard let row = try Row.fetchOne(
+                db, sql: "SELECT albumTitle, artist, albumArtist FROM tracks WHERE id = ?", arguments: [id]
+            ) else { continue }
+            let title: String = row["albumTitle"]
+            let artist: String = row["artist"]
+            let credit: String? = row["albumArtist"]
+            keys.append(AlbumKey(title: title, artist: artist))
+            if let credit, !credit.isEmpty { keys.append(AlbumKey(title: title, artist: credit)) }
+        }
+        for key in Set(keys) where !key.title.isEmpty {
+            try db.execute(
+                sql: "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?, ?)",
+                arguments: [key.title, key.artist]
+            )
+            if let year {
+                try db.execute(
+                    sql: "UPDATE albumInfo SET year = ? WHERE title = ? AND artist = ?",
+                    arguments: [year, key.title, key.artist]
+                )
+            }
+            if let genre {
+                try db.execute(
+                    sql: "UPDATE albumInfo SET genre = ? WHERE title = ? AND artist = ?",
+                    arguments: [genre, key.title, key.artist]
+                )
+            }
+        }
+    }
+
+    struct AlbumKey: Hashable {
         let title: String
         let artist: String
     }
 
-    private static func snapshot(trackID: Int64, in db: Database) throws -> TrackInfoSnapshot? {
+    static func snapshot(trackID: Int64, in db: Database) throws -> TrackInfoSnapshot? {
         guard let row = try Row.fetchOne(
             db,
             sql: """
@@ -253,8 +290,10 @@ extension DatabaseManager {
     }
 
     /// Moves the person's volume for a song to its new name when its title or artist changes, unless the new name
-    /// already has one, and tells Flaccy Server about both keys.
-    private func carrySongGain(from before: TrackInfoValues, to after: TrackInfoValues, in db: Database) throws {
+    /// already has one, and tells Flaccy Server about both keys when a recorder is given.
+    private static func carrySongGain(
+        from before: TrackInfoValues, to after: TrackInfoValues, recorder: ServerSyncRecorder?, in db: Database
+    ) throws {
         guard before.title != after.title || before.artist != after.artist else { return }
         let oldKey = try ServerSongIdentity.songKey(title: before.title, artist: before.artist)
         let newKey = try ServerSongIdentity.songKey(title: after.title, artist: after.artist)
@@ -267,12 +306,35 @@ extension DatabaseManager {
             sql: "SELECT EXISTS (SELECT 1 FROM tracks WHERE title = ? AND artist = ?)",
             arguments: [before.title, before.artist]
         ) ?? false
-        let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
         if try SongGainTable.write(db, songKey: newKey, tenths: tenths) {
             try recorder?.songGain(songKey: newKey, tenths: tenths)
         }
         if !stillUsed, try SongGainTable.write(db, songKey: oldKey, tenths: 0) {
             try recorder?.songGain(songKey: oldKey, tenths: 0)
         }
+    }
+
+    /// Moves a song's start and stop times to its new title and artist, as its volume moves.
+    private static func carrySongTimes(
+        from before: TrackInfoValues, to after: TrackInfoValues, recorder: ServerSyncRecorder?, in db: Database
+    ) throws {
+        guard before.title != after.title || before.artist != after.artist else { return }
+        let oldKey = try ServerSongIdentity.songKey(title: before.title, artist: before.artist)
+        let newKey = try ServerSongIdentity.songKey(title: after.title, artist: after.artist)
+        guard oldKey != newKey, let times = try SongTimesTable.read(db, songKey: oldKey),
+              try SongTimesTable.read(db, songKey: newKey) == nil
+        else { return }
+        if try SongTimesTable.write(db, songKey: newKey, times: times) {
+            try recorder?.songTimes(songKey: newKey, times: times)
+        }
+        if try !stillUsed(before, in: db), try SongTimesTable.write(db, songKey: oldKey, times: SongTimes()) {
+            try recorder?.songTimes(songKey: oldKey, times: SongTimes())
+        }
+    }
+
+    private static func stillUsed(_ values: TrackInfoValues, in db: Database) throws -> Bool {
+        try Bool.fetchOne(
+            db, sql: "SELECT EXISTS (SELECT 1 FROM tracks WHERE title = ? AND artist = ?)", arguments: [values.title, values.artist]
+        ) ?? false
     }
 }

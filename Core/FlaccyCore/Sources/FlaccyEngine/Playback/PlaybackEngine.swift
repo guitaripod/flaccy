@@ -239,9 +239,10 @@ public final class PlaybackEngine {
     }
 
     public func previousTrack() {
-        if currentTime > 3 {
+        let start = playingItem?.songStartTime ?? .zero
+        if currentTime > CMTimeGetSeconds(start) + 3 {
             host?.playFeedback(.selection)
-            player?.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            player?.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
                 Task { @MainActor in
                     self?.host?.playbackStateDidUpdate()
                     self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
@@ -251,7 +252,7 @@ public final class PlaybackEngine {
         }
         host?.trackWillBeSkipped()
         guard currentIndex > 0 else {
-            player?.seek(to: .zero)
+            player?.seek(to: start)
             return
         }
         host?.playFeedback(.selection)

@@ -1,6 +1,9 @@
 use crate::eq::EqShared;
 use crate::events::{AppEvent, EventHub};
 use crate::library::Track;
+use flaccy_library::server_sync::song_key_of;
+use flaccy_shared::song_times::SongTimes;
+use std::collections::HashMap;
 use gst::prelude::*;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
@@ -37,6 +40,9 @@ const REMOTE_STALL_THRESHOLD: Duration = Duration::from_secs(12);
 const STALL_RECOVERIES: u32 = 2;
 /// Position changes smaller than this are clock noise, not progress.
 const STALL_EPSILON: f64 = 0.02;
+/// How close to a song's stop time a tick hands over to a one-shot timer that
+/// ends the song exactly there; a little over one tick.
+const STOP_LOOKAHEAD: Duration = Duration::from_millis(400);
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RepeatMode {
@@ -213,6 +219,10 @@ pub struct Player {
     /// Playback was paused because the audio server asked (a call, another
     /// app taking the device), so its all-clear may resume it.
     server_paused: Cell<bool>,
+    /// Where each song the person set times on starts and stops, by song key.
+    song_times: RefCell<HashMap<String, SongTimes>>,
+    /// The song whose stop time a one-shot timer is already waiting on.
+    stop_armed: RefCell<Option<(String, glib::SourceId)>>,
 }
 
 /// What GStreamer opens for a track: the loopback proxy URL of a song from a
@@ -337,6 +347,8 @@ impl Player {
             progress: Cell::new(None),
             stall_recoveries: Cell::new(0),
             server_paused: Cell::new(false),
+            song_times: RefCell::new(HashMap::new()),
+            stop_armed: RefCell::new(None),
         });
 
         let bus = playbin.bus().expect("playbin has a bus");
@@ -415,6 +427,10 @@ impl Player {
             })
         };
         if let Some((previous, current)) = advanced {
+            self.disarm_stop();
+            if let Some(start) = current.as_ref().map(|track| self.times_of(track).start_ms).filter(|ms| *ms > 0) {
+                self.request_seek(start as f64 / 1000.0, SeekKind::Exact);
+            }
             if let Some(previous) = previous {
                 self.hub.emit(&AppEvent::NaturalEnd(previous));
             }
@@ -585,6 +601,11 @@ impl Player {
             return;
         }
         self.playing.set(true);
+        let elapsed = if elapsed > 0.0 {
+            elapsed
+        } else {
+            self.times_of(&track).start_ms as f64 / 1000.0
+        };
         self.reopen_at(clamp_seek(elapsed, track.duration));
         self.hub.emit(&AppEvent::PlayingChanged(true));
         self.hub.emit(&AppEvent::TrackChanged(Some(track)));
@@ -610,11 +631,28 @@ impl Player {
             guard.scrubbing = false;
         }
         self.clear_seeks();
+        self.disarm_stop();
         let _ = self.playbin.set_state(gst::State::Null);
         self.song_levels.hand_over(&track.title, &track.artist);
         self.playbin.set_property("uri", &uri);
-        let _ = self.playbin.set_state(gst::State::Playing);
-        self.hold_seeks_for_preroll(0.0);
+        let start = self.times_of(track).start_ms;
+        if start > 0 {
+            let _ = self.playbin.set_state(gst::State::Paused);
+            let target = start as f64 / 1000.0;
+            {
+                let mut queue = self.seeks.borrow_mut();
+                queue.waiting = Some(PendingSeek {
+                    target,
+                    kind: SeekKind::Exact,
+                    since: Instant::now(),
+                });
+                queue.resume = Some(true);
+            }
+            self.hold_seeks_for_preroll(target);
+        } else {
+            let _ = self.playbin.set_state(gst::State::Playing);
+            self.hold_seeks_for_preroll(0.0);
+        }
         self.playing.set(true);
         self.eos_reset.set(false);
         self.server_paused.set(false);
@@ -717,8 +755,12 @@ impl Player {
     }
 
     pub fn previous(&self) {
-        if self.position().unwrap_or(0.0) > 3.0 {
-            self.seek(0.0);
+        let start = self
+            .current_track()
+            .map(|track| self.times_of(&track).start_ms as f64 / 1000.0)
+            .unwrap_or(0.0);
+        if self.position().unwrap_or(0.0) > start + 3.0 {
+            self.seek(start);
             return;
         }
         let target = {
@@ -738,8 +780,83 @@ impl Player {
         match target {
             Some(index) => self.jump_to(index),
             None => {
-                self.seek(0.0);
+                self.seek(start);
             }
+        }
+    }
+
+    /// Takes every song's start and stop times, by song key, and applies a
+    /// changed stop to the playing song at once.
+    pub fn set_song_times(&self, times: HashMap<String, SongTimes>) {
+        *self.song_times.borrow_mut() = times;
+        self.disarm_stop();
+    }
+
+    /// Where `track` starts and stops, kept inside its length.
+    pub fn times_of(&self, track: &Track) -> SongTimes {
+        let times = self.song_times.borrow();
+        if times.is_empty() {
+            return SongTimes::default();
+        }
+        let duration_ms = (track.duration * 1000.0).round() as i64;
+        times
+            .get(&song_key_of(&track.title, &track.artist))
+            .map(|times| times.within(duration_ms))
+            .unwrap_or_default()
+    }
+
+    /// Run on every playback tick: once the playing song is within a tick of
+    /// the stop time the person set, a one-shot timer ends it right there, as
+    /// its natural end would.
+    pub fn check_stop_time(&self) {
+        if !self.playing.get() || self.is_scrubbing() || self.seek_in_progress().is_some() {
+            return;
+        }
+        let Some(track) = self.current_track() else {
+            return;
+        };
+        let Some(stop_ms) = self.times_of(&track).stop_ms else {
+            return;
+        };
+        let Some(position) = self.pipeline_position() else {
+            return;
+        };
+        let remaining = stop_ms as f64 / 1000.0 - position;
+        if remaining > STOP_LOOKAHEAD.as_secs_f64() {
+            return;
+        }
+        if self
+            .stop_armed
+            .borrow()
+            .as_ref()
+            .is_some_and(|(rel_path, _)| *rel_path == track.rel_path)
+        {
+            return;
+        }
+        let weak = self.weak_self.clone();
+        let rel_path = track.rel_path.clone();
+        let wait = Duration::from_secs_f64(remaining.max(0.0));
+        let source = glib::timeout_add_local_once(wait, move || {
+            let Some(player) = weak.upgrade() else {
+                return;
+            };
+            let armed = player.stop_armed.borrow_mut().take();
+            let near = player
+                .pipeline_position()
+                .is_some_and(|now| now >= stop_ms as f64 / 1000.0 - STOP_LOOKAHEAD.as_secs_f64());
+            if near && armed.is_some_and(|(path, _)| player.is_current_path(&path)) && player.playing.get() {
+                crate::logger::info("playback", "reached the song's stop time");
+                player.on_eos();
+            }
+        });
+        if let Some((_, previous)) = self.stop_armed.replace(Some((rel_path, source))) {
+            previous.remove();
+        }
+    }
+
+    fn disarm_stop(&self) {
+        if let Some((_, source)) = self.stop_armed.borrow_mut().take() {
+            source.remove();
         }
     }
 
@@ -1004,6 +1121,7 @@ impl Player {
         let Some(target) = self.seek_target(seconds) else {
             return;
         };
+        self.disarm_stop();
         self.request_seek(target, SeekKind::Exact);
         self.hub.emit(&AppEvent::Seeked(target));
     }

@@ -9,13 +9,15 @@ import UIKit
 final class TrackInfoViewController: UITableViewController, UIAdaptivePresentationControllerDelegate {
 
     private enum Section: Int, CaseIterable {
-        case song, numbers, album, file, revert
+        case song, numbers, album, playback, file, revert
     }
 
     private enum Row: Hashable {
         case field(TrackInfoField)
         case year
         case genre
+        case start
+        case stop
         case fact(String)
         case revert
     }
@@ -108,13 +110,15 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
             numbers.append(.field(field))
         }
         sections = [(.song, song), (.numbers, numbers), (.album, [.year, .genre])]
+        let playback: [Row] = session.form.isSingleSong ? [.start, .stop] : []
         if session.form.isSingleSong {
+            sections.append((.playback, playback))
             sections.append((.file, []))
         }
         if !session.editedFields.isEmpty {
             sections.append((.revert, [.revert]))
         }
-        for row in song + numbers + [.year, .genre] {
+        for row in song + numbers + [.year, .genre] + playback {
             fieldCells[row] = makeFieldCell(for: row)
         }
     }
@@ -225,6 +229,25 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
                 self?.session.form.genre = text
                 self?.formChanged()
             }
+        case .start:
+            cell.show(title: TrackInfoCopy.start, value: form.startTime, placeholder: SongTimes.label(ms: 0))
+            cell.field.keyboardType = .numbersAndPunctuation
+            cell.field.autocorrectionType = .no
+            cell.field.accessibilityIdentifier = "trackInfo.start"
+            cell.onChange = { [weak self] text in
+                self?.session.form.startTime = text
+                self?.formChanged()
+            }
+        case .stop:
+            let end = form.durationMs > 0 ? SongTimes.label(ms: form.durationMs) : TrackInfoCopy.end
+            cell.show(title: TrackInfoCopy.stop, value: form.stopTime, placeholder: end)
+            cell.field.keyboardType = .numbersAndPunctuation
+            cell.field.autocorrectionType = .no
+            cell.field.accessibilityIdentifier = "trackInfo.stop"
+            cell.onChange = { [weak self] text in
+                self?.session.form.stopTime = text
+                self?.formChanged()
+            }
         case .fact, .revert:
             break
         }
@@ -331,6 +354,11 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         case .album:
             if form.problem == .badYear { return (TrackInfoCopy.problem(.badYear), true) }
             return (TrackInfoCopy.albumFooter, false)
+        case .playback:
+            if let problem = form.problem, TrackInfoCopy.isTimesProblem(problem) {
+                return (TrackInfoCopy.problem(problem), true)
+            }
+            return (TrackInfoCopy.playbackFooter, false)
         case .file:
             return nil
         case .revert:
@@ -401,6 +429,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         case .song: session.form.isSingleSong ? TrackInfoCopy.songSection : TrackInfoCopy.detailsSection
         case .numbers: TrackInfoCopy.numbersSection
         case .album: TrackInfoCopy.albumSection
+        case .playback: TrackInfoCopy.playbackSection
         case .file: TrackInfoCopy.fileSection
         case .revert: nil
         }

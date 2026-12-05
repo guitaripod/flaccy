@@ -1,0 +1,207 @@
+use crate::double::Double;
+use crate::rig::{songs, Device};
+use flaccy_shared::song_times::SongTimes;
+use flaccy_shared::smart_playlist::{SmartCondition, SmartField, SmartOperator, SmartPlaylistRules};
+use flaccy_shared::track_info::{Edit, Field, Values};
+
+fn id_of(device: &Device, title: &str) -> i64 {
+    device
+        .raw()
+        .query_row("SELECT id FROM tracks WHERE title = ?1 OR id IN (SELECT trackId FROM trackEdits WHERE sourceTitle = ?1)", [title], |row| row.get(0))
+        .unwrap()
+}
+
+fn title_of(device: &Device, id: i64) -> String {
+    device
+        .raw()
+        .query_row("SELECT title FROM tracks WHERE id = ?1", [id], |row| row.get(0))
+        .unwrap()
+}
+
+fn edit(fields: Field, title: &str, track: i64) -> Edit {
+    Edit {
+        fields,
+        values: Values {
+            title: title.into(),
+            artist: "The Artist".into(),
+            album_title: "The Album".into(),
+            album_artist: None,
+            track_number: track,
+            disc_number: None,
+        },
+    }
+}
+
+fn loved() -> SmartPlaylistRules {
+    SmartPlaylistRules {
+        conditions: vec![SmartCondition::new(SmartField::Loved, SmartOperator::IsTrue)],
+        seed: u64::MAX - 7,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_get_info_edit_follows_the_song_to_the_other_device_and_a_revert_there_undoes_it_here() {
+    let double = Double::start();
+    let library = songs(2);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    let mine = id_of(&first, "Song 1");
+    let theirs = id_of(&second, "Song 1");
+
+    first
+        .db
+        .edit_track_info(&[mine], &edit(Field::TITLE.union(Field::TRACK_NUMBER), "Renamed", 7))
+        .unwrap();
+    first.sync();
+    second.sync();
+    assert_eq!(title_of(&second, theirs), "Renamed");
+    let info = second.db.track_info(&[theirs]).unwrap().remove(0);
+    assert_eq!(info.values.track_number, 7);
+    assert_eq!(info.edited, Field::TITLE.union(Field::TRACK_NUMBER));
+    let pending: i64 = second.raw().query_row("SELECT COUNT(*) FROM sync_pending", [], |row| row.get(0)).unwrap();
+    assert_eq!(pending, 0, "a synced edit is not sent back");
+
+    second.db.edit_track_info(&[theirs], &edit(Field::TITLE, "Again", 0)).unwrap();
+    second.sync();
+    first.sync();
+    assert_eq!(title_of(&first, mine), "Again", "the edited song keeps its tags' key");
+    assert_eq!(first.db.track_info(&[mine]).unwrap()[0].values.track_number, 7);
+
+    second.db.revert_track_info(&[theirs]).unwrap();
+    second.sync();
+    first.sync();
+    assert_eq!(title_of(&first, mine), "Song 1");
+    assert_eq!(first.db.track_info(&[mine]).unwrap()[0].edited, Field::NONE);
+}
+
+#[test]
+fn edits_made_before_linking_reach_the_server_and_an_albums_details_follow() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    let mine = id_of(&first, "Song 1");
+    first.db.edit_track_info(&[mine], &edit(Field::TITLE, "Before", 0)).unwrap();
+    first.connect(&double, "marcus");
+    first.sync();
+    second.connect(&double, "marcus");
+    second.sync();
+    assert_eq!(title_of(&second, id_of(&second, "Song 1")), "Before");
+
+    first
+        .db
+        .set_album_details(&[mine], "The Album", "The Artist", Some(Some("1999")), Some(Some("Jazz")))
+        .unwrap();
+    first.sync();
+    second.sync();
+    let (year, genre): (Option<String>, Option<String>) = second
+        .raw()
+        .query_row(
+            "SELECT year, genre FROM albumInfo WHERE title = 'The Album' AND artist = 'The Artist'",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .unwrap();
+    assert_eq!(year.as_deref(), Some("1999"));
+    assert_eq!(genre.as_deref(), Some("Jazz"));
+}
+
+#[test]
+fn smart_playlists_follow_across_devices_and_a_delete_removes_them_everywhere() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.db.create_smart_playlist("Before linking", &loved()).unwrap();
+    first.connect(&double, "marcus");
+    first.sync();
+    let made = first.db.create_smart_playlist("Loved", &loved()).unwrap();
+    first.sync();
+
+    second.connect(&double, "marcus");
+    second.sync();
+    let arrived = second.db.smart_playlists().unwrap();
+    let mut names: Vec<&str> = arrived.iter().map(|playlist| playlist.name.as_str()).collect();
+    names.sort();
+    assert_eq!(names, ["Before linking", "Loved"]);
+    let theirs = arrived.iter().find(|playlist| playlist.name == "Loved").unwrap();
+    assert_eq!(theirs.rules, loved(), "the seed survives the trip");
+    assert_eq!(
+        second.db.smart_playlist_sync_id(theirs.id).unwrap(),
+        first.db.smart_playlist_sync_id(made).unwrap()
+    );
+
+    second.db.update_smart_playlist(theirs.id, "Loved songs", &loved()).unwrap();
+    second.sync();
+    first.sync();
+    assert_eq!(first.db.smart_playlist(made).unwrap().unwrap().name, "Loved songs");
+
+    first.db.delete_smart_playlist(made).unwrap();
+    first.sync();
+    second.sync();
+    let left: Vec<String> = second.db.smart_playlists().unwrap().into_iter().map(|playlist| playlist.name).collect();
+    assert_eq!(left, ["Before linking"]);
+}
+
+#[test]
+fn a_computer_linked_before_edits_synced_sends_them_once() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.connect(&double, "marcus");
+    first.sync();
+    let mine = id_of(&first, "Song 1");
+    first
+        .raw()
+        .execute_batch(&format!(
+            "INSERT INTO trackEdits (trackId, fields, title, sourceTitle, editedAt) VALUES ({mine}, 1, 'Old edit', 'Song 1', '2026-01-01 00:00:00');
+             DELETE FROM sync_meta WHERE key = 'edits_imported';"
+        ))
+        .unwrap();
+    first.sync();
+    first.sync();
+    let pending: i64 = first.raw().query_row("SELECT COUNT(*) FROM sync_pending WHERE acked = 0", [], |row| row.get(0)).unwrap_or(0);
+    assert_eq!(pending, 0);
+
+    second.connect(&double, "marcus");
+    second.sync();
+    assert_eq!(title_of(&second, id_of(&second, "Song 1")), "Old edit");
+}
+
+#[test]
+fn a_songs_start_and_stop_follow_it_across_devices_and_through_a_rename() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    let early = SongTimes::new(5_000, None);
+    first.db.set_song_times("Before", "Linking", early).unwrap();
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    let times = SongTimes::new(12_000, Some(150_000));
+    first.db.set_song_times("Song 1", "The Artist", times).unwrap();
+    first.sync();
+    second.sync();
+    let key = flaccy_library::server_sync::song_key_of("Song 1", "The Artist");
+    let early_key = flaccy_library::server_sync::song_key_of("Before", "Linking");
+    let arrived = second.db.song_times().unwrap();
+    assert_eq!(arrived.get(&key), Some(&times));
+    assert_eq!(arrived.get(&early_key), Some(&early));
+
+    let mine = id_of(&first, "Song 1");
+    first.db.edit_track_info(&[mine], &edit(Field::TITLE, "Renamed", 0)).unwrap();
+    first.sync();
+    second.sync();
+    let renamed = flaccy_library::server_sync::song_key_of("Renamed", "The Artist");
+    assert_eq!(first.db.song_times().unwrap().get(&renamed), Some(&times));
+    assert_eq!(second.db.song_times().unwrap().get(&renamed), Some(&times));
+
+    second.db.set_song_times("Renamed", "The Artist", SongTimes::default()).unwrap();
+    second.sync();
+    first.sync();
+    assert_eq!(first.db.song_times().unwrap().get(&renamed), None);
+}

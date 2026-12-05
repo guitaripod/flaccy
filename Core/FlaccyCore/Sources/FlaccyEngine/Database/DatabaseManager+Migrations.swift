@@ -471,6 +471,18 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v34") { db in
+            try db.alter(table: "smartPlaylists") { t in
+                t.add(column: "syncId", .text)
+            }
+            try db.execute(sql: "UPDATE smartPlaylists SET syncId = lower(hex(randomblob(16)))")
+            try db.create(index: "smartPlaylists_on_syncId", on: "smartPlaylists", columns: ["syncId"], unique: true)
+        }
+
+        migrator.registerMigration("v35") { db in
+            try SongTimesTable.create(db)
+        }
+
         return migrator
     }
 }

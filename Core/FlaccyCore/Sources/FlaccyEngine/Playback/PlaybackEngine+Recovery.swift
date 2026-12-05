@@ -45,6 +45,7 @@ extension PlaybackEngine {
         applyStallPolicy()
         preloadNextItem(after: currentIndex)
         if position > 0 {
+            item.skipStartTime()
             player.seek(to: CMTime(seconds: position, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero)
         }
         if !userPausedPlayback {

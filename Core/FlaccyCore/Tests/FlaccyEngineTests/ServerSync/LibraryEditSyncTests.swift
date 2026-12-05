@@ -1,0 +1,189 @@
+import FlaccyCore
+import Foundation
+import GRDB
+import XCTest
+
+@testable import FlaccyEngine
+
+final class LibraryEditSyncTests: XCTestCase {
+
+    private func values(_ title: String, track: Int = 1) -> TrackInfoValues {
+        TrackInfoValues(title: title, artist: "Artist", albumTitle: "Album", albumArtist: nil, trackNumber: track, discNumber: nil)
+    }
+
+    private func title(_ device: SyncDevice, path: String) throws -> String? {
+        try device.read { try String.fetchOne($0, sql: "SELECT title FROM tracks WHERE fileURL = ?", arguments: [path]) }
+    }
+
+    private func id(_ record: TrackRecord) throws -> Int64 {
+        try XCTUnwrap(record.id)
+    }
+
+    func testAGetInfoEditFollowsTheSongToTheOtherDeviceAndARevertThereUndoesItHere() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        let theirs = try reader.addTrack("Song", path: "elsewhere/song.flac")
+        _ = try await author.connect()
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+
+        try author.database.editTrackInfo(
+            trackIDs: [try id(mine)], edit: TrackInfoEdit(fields: [.title, .trackNumber], values: values("Renamed", track: 7))
+        )
+        XCTAssertTrue(try author.pendingNames().contains("scalar.set"))
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try title(reader, path: theirs.fileURL), "Renamed")
+        let edited = try reader.database.trackInfo(trackIDs: [try id(theirs)]).first
+        XCTAssertEqual(edited?.values.trackNumber, 7)
+        XCTAssertEqual(edited?.edited, [.title, .trackNumber])
+        XCTAssertTrue(try reader.pendingNames().isEmpty, "a synced edit is not sent back")
+
+        try reader.database.editTrackInfo(
+            trackIDs: [try id(theirs)], edit: TrackInfoEdit(fields: [.title], values: values("Again"))
+        )
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try title(author, path: mine.fileURL), "Again", "the edited song keeps its tags' key")
+        XCTAssertEqual(try author.database.trackInfo(trackIDs: [try id(mine)]).first?.values.trackNumber, 7)
+
+        try reader.database.revertTrackInfo(trackIDs: [try id(theirs)])
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try title(author, path: mine.fileURL), "Song")
+        XCTAssertEqual(try author.database.trackInfo(trackIDs: [try id(mine)]).first?.edited, [])
+        XCTAssertEqual(try author.database.trackInfo(trackIDs: [try id(mine)]).first?.values.trackNumber, 1)
+    }
+
+    func testEditsMadeBeforeLinkingReachTheServerAndASongAddedLaterTakesTheEdit() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        try author.database.editTrackInfo(
+            trackIDs: [try id(mine)], edit: TrackInfoEdit(fields: [.albumTitle], values: TrackInfoValues(
+                title: "", artist: "", albumTitle: "Deluxe", albumArtist: nil, trackNumber: 0, discNumber: nil
+            ))
+        )
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        let later = try reader.addTrack("Song", path: "later/song.flac")
+        await reader.engine.resolveGhosts()
+        let album = try reader.read { try String.fetchOne($0, sql: "SELECT albumTitle FROM tracks WHERE fileURL = ?", arguments: [later.fileURL]) }
+        XCTAssertEqual(album, "Deluxe")
+    }
+
+    func testAnAlbumsYearAndGenreReachTheOtherDevice() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        try reader.addTrack("Song", path: "elsewhere/song.flac")
+        _ = try await author.connect()
+        _ = try await reader.connect(code: "SECOND")
+        try author.database.setAlbumDetails(
+            trackIDs: [try id(mine)], displayTitle: "Album", displayArtist: "Artist", year: .some("1999"), genre: .some("Jazz")
+        )
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        let row = try reader.read { try Row.fetchOne($0, sql: "SELECT year, genre FROM albumInfo WHERE title = 'Album' AND artist = 'Artist'") }
+        XCTAssertEqual(row?["year"] as String?, "1999")
+        XCTAssertEqual(row?["genre"] as String?, "Jazz")
+    }
+
+    func testSmartPlaylistsFollowAcrossDevicesAndADeleteRemovesThemEverywhere() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let loved = SmartPlaylistRules(conditions: [SmartCondition(field: .loved, op: .isTrue)])
+        let before = try author.database.createSmartPlaylist(name: "Before linking", rules: loved)
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+        let made = try author.database.createSmartPlaylist(name: "Loved", rules: loved)
+        assertUpToDate(await author.settle())
+
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        let arrived = try reader.database.fetchSmartPlaylists()
+        XCTAssertEqual(Set(arrived.map(\.name)), ["Before linking", "Loved"])
+        XCTAssertEqual(Set(arrived.compactMap(\.syncId)), Set([before.syncId, made.syncId].compactMap { $0 }))
+        XCTAssertEqual(arrived.first { $0.name == "Loved" }?.decodedRules, loved)
+
+        let theirs = try XCTUnwrap(arrived.first { $0.name == "Loved" }?.id)
+        try reader.database.updateSmartPlaylist(id: theirs, name: "Loved songs", rules: loved)
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try author.database.fetchSmartPlaylist(id: try XCTUnwrap(made.id))?.name, "Loved songs")
+
+        try author.database.deleteSmartPlaylist(id: try XCTUnwrap(made.id))
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try reader.database.fetchSmartPlaylists().map(\.name), ["Before linking"])
+    }
+
+    func testASongsStartAndStopFollowItAcrossDevicesAndThroughARename() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        try reader.addTrack("Song", path: "elsewhere/song.flac")
+        let early = SongTimes(startMs: 5_000)
+        try author.database.setSongTimes(title: "Before", artist: "Linking", times: early)
+        _ = try await author.connect()
+        _ = try await reader.connect(code: "SECOND")
+        let times = SongTimes(startMs: 12_000, stopMs: 150_000)
+        try author.database.setSongTimes(title: "Song", artist: "Artist", times: times)
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        let key = try ServerSongIdentity.songKey(title: "Song", artist: "Artist")
+        let earlyKey = try ServerSongIdentity.songKey(title: "Before", artist: "Linking")
+        XCTAssertEqual(try reader.database.songTimes(), [key: times, earlyKey: early])
+
+        try author.database.editTrackInfo(trackIDs: [try id(mine)], edit: TrackInfoEdit(fields: [.title], values: values("Renamed")))
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        let renamed = try ServerSongIdentity.songKey(title: "Renamed", artist: "Artist")
+        XCTAssertEqual(try author.database.songTimes()[renamed], times)
+        XCTAssertEqual(try reader.database.songTimes()[renamed], times)
+
+        try reader.database.setSongTimes(title: "Renamed", artist: "Artist", times: SongTimes())
+        assertUpToDate(await reader.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertNil(try author.database.songTimes()[renamed])
+    }
+
+    func testADeviceLinkedBeforeEditsSyncedSendsItsEditsOnce() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        _ = try await author.connect()
+        assertUpToDate(await author.settle())
+        try author.write { db in
+            _ = try DatabaseManager.applyEdit(
+                TrackInfoEdit(fields: [.title], values: self.values("Old edit")), trackIDs: [try self.id(mine)], at: Date(), recorder: nil, in: db
+            )
+            try db.execute(sql: "DELETE FROM sync_meta WHERE key = ?", arguments: [SyncImport.libraryEditsDone])
+        }
+        assertUpToDate(await author.settle())
+        assertUpToDate(await author.settle())
+        XCTAssertEqual(try author.pendingNames().count, 0)
+
+        try reader.addTrack("Song", path: "elsewhere/song.flac")
+        _ = try await reader.connect(code: "SECOND")
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try title(reader, path: "elsewhere/song.flac"), "Old edit")
+    }
+}

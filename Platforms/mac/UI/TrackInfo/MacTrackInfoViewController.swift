@@ -14,6 +14,8 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
     private var fields: [TrackInfoField: NSTextField] = [:]
     private let yearField = NSTextField()
     private let genreField = NSTextField()
+    private let startField = NSTextField()
+    private let stopField = NSTextField()
     private let problemLabel = NSTextField(wrappingLabelWithString: "")
     private let saveButton = NSButton()
     private let cancelButton = NSButton()
@@ -70,6 +72,9 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         yearField.widthAnchor.constraint(equalToConstant: 80).isActive = true
         form.addRow(with: [caption(TrackInfoCopy.year), yearField])
         form.addRow(with: [caption(TrackInfoCopy.genre), genreField])
+        if session.form.isSingleSong {
+            form.addRow(with: [caption(TrackInfoCopy.start), timesRow()])
+        }
         form.column(at: 0).xPlacement = .trailing
         form.rowAlignment = .firstBaseline
 
@@ -80,7 +85,13 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         problemLabel.textColor = .systemRed
         problemLabel.isHidden = true
 
-        var column: [NSView] = [makeHeader(), form, albumNote, problemLabel]
+        var column: [NSView] = [makeHeader(), form, albumNote]
+        if session.form.isSingleSong {
+            let playbackNote = note(TrackInfoCopy.playbackFooter)
+            column.append(playbackNote)
+            playbackNote.widthAnchor.constraint(equalToConstant: 420).isActive = true
+        }
+        column.append(problemLabel)
         if session.form.isSingleSong {
             factsGrid.rowSpacing = 4
             factsGrid.columnSpacing = 10
@@ -187,6 +198,20 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         return row
     }
 
+    /// The start and stop fields side by side, with the song's length as the stop's placeholder.
+    private func timesRow() -> NSView {
+        let form = session.form
+        configure(startField, value: form.startTime, placeholder: SongTimes.label(ms: 0), identifier: "trackInfo.start")
+        let end = form.durationMs > 0 ? SongTimes.label(ms: form.durationMs) : TrackInfoCopy.end
+        configure(stopField, value: form.stopTime, placeholder: end, identifier: "trackInfo.stop")
+        startField.widthAnchor.constraint(equalToConstant: 80).isActive = true
+        stopField.widthAnchor.constraint(equalToConstant: 80).isActive = true
+        let row = NSStackView(views: [startField, caption(TrackInfoCopy.stop), stopField])
+        row.orientation = .horizontal
+        row.spacing = 8
+        return row
+    }
+
     private func caption(for field: TrackInfoField) -> NSTextField {
         switch field {
         case .title: caption(TrackInfoCopy.title)
@@ -281,6 +306,10 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
             session.form.year = field.stringValue
         } else if field === genreField {
             session.form.genre = field.stringValue
+        } else if field === startField {
+            session.form.startTime = field.stringValue
+        } else if field === stopField {
+            session.form.stopTime = field.stringValue
         } else if let key = fields.first(where: { $0.value === field })?.key {
             switch key {
             case .title: session.form.title = field.stringValue

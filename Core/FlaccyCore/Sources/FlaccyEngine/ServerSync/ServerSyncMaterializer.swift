@@ -35,6 +35,8 @@ enum SyncMaterializer {
                 outcome.changes.loves = true
             }
         }
+        let sourceKeys = SourceSongKeyIndex()
+        let now = Date()
         for key in dirty.scalars.sorted() {
             let base = try SyncBase.scalar(db, key: key)
             let pendingKey = SyncPending.scalarKey(key)
@@ -53,6 +55,39 @@ enum SyncMaterializer {
                 if let head = value.flatMap(PlaylistPlayhead.init),
                    try DatabaseManager.applyRemotePlayhead(db, syncID: syncID, head: head) {
                     outcome.changes.playheads = true
+                }
+                continue
+            }
+            if key.hasPrefix(SongEditDocument.scalarPrefix) {
+                let songKey = String(key.dropFirst(SongEditDocument.scalarPrefix.count))
+                let document = value.flatMap(SongEditDocument.init(json:))
+                if value != nil, document == nil { continue }
+                let changed = try DatabaseManager.applySyncedSongEdit(
+                    songKey: songKey, document: document, index: sourceKeys, at: now, in: db
+                )
+                outcome.changes.editedTrackIDs.formUnion(changed)
+                continue
+            }
+            if key.hasPrefix(AlbumDetailsDocument.scalarPrefix) {
+                if let document = value.flatMap(AlbumDetailsDocument.init(json:)), try DatabaseManager.applySyncedAlbumDetails(document, in: db) {
+                    outcome.changes.albumDetails = true
+                }
+                continue
+            }
+            if key.hasPrefix(SongTimes.scalarPrefix) {
+                let songKey = String(key.dropFirst(SongTimes.scalarPrefix.count))
+                let times = value.map { SongTimes(json: $0) } ?? SongTimes()
+                if let times, try SongTimesTable.write(db, songKey: songKey, times: times) {
+                    outcome.changes.songTimes = true
+                }
+                continue
+            }
+            if key.hasPrefix(SmartPlaylistDocument.scalarPrefix) {
+                let syncID = String(key.dropFirst(SmartPlaylistDocument.scalarPrefix.count))
+                let document = value.flatMap(SmartPlaylistDocument.init(json:))
+                if value != nil, document == nil { continue }
+                if try DatabaseManager.applySyncedSmartPlaylist(syncID: syncID, document: document, in: db) {
+                    outcome.changes.smartPlaylists = true
                 }
                 continue
             }
@@ -109,7 +144,7 @@ enum SyncMaterializer {
     }
 
     /// Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the
-    /// file does, and reapplies synced lyrics offsets to lyrics fetched since. Does nothing while the library is unchanged.
+    /// file does, and reapplies synced lyrics offsets, Get Info edits and album details to songs and lyrics that arrived since. Does nothing while the library is unchanged.
     static func resolveGhosts(_ db: Database) throws -> MaterializeOutcome {
         guard let caller = try caller(db) else { return MaterializeOutcome() }
         let signature = try tracksSignature(db)
@@ -117,7 +152,9 @@ enum SyncMaterializer {
         var dirty = SyncDirty()
         dirty.playlists.formUnion(try SyncBase.ids(db, kind: SyncBase.playlist))
         dirty.playlists.formUnion(try String.fetchAll(db, sql: "SELECT syncId FROM playlists WHERE syncId IS NOT NULL"))
-        dirty.scalars.formUnion(try SyncBase.ids(db, kind: SyncBase.scalar).filter { $0.hasPrefix(lyricsPrefix) })
+        dirty.scalars.formUnion(try SyncBase.ids(db, kind: SyncBase.scalar).filter { key in
+            key.hasPrefix(lyricsPrefix) || key.hasPrefix(SongEditDocument.scalarPrefix) || key.hasPrefix(AlbumDetailsDocument.scalarPrefix)
+        })
         let outcome = try refresh(db, dirty: dirty, caller: caller)
         try SyncMeta.set(db, SyncMeta.tracksSignature, signature)
         return outcome

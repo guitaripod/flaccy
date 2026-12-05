@@ -1,0 +1,178 @@
+import Foundation
+
+/// A song's Get Info edit as Flaccy Server carries it, under `meta/<song key>` where the song key is worked out from
+/// the title and artist in the song's own tags, so every library that holds the song finds it whatever it was renamed
+/// to. Only the fields the person set are in the document; a field missing from it is the tags' own. A cleared
+/// scalar means the person reverted the song. Accepted by every Flaccy Server release (`meta/` takes any object).
+///
+/// Mirrors `linux/shared/src/library_edit_sync.rs`.
+public struct SongEditDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "meta/"
+
+    public var fields: TrackInfoField
+    public var values: TrackInfoValues
+
+    /// Keeps only the values of `fields`, so two documents that set the same fields to the same values are equal.
+    public init(fields: TrackInfoField, values: TrackInfoValues) {
+        let fields = fields.intersection(.all)
+        self.fields = fields
+        self.values = TrackInfoValues(
+            title: fields.contains(.title) ? values.title : "",
+            artist: fields.contains(.artist) ? values.artist : "",
+            albumTitle: fields.contains(.albumTitle) ? values.albumTitle : "",
+            albumArtist: fields.contains(.albumArtist) ? values.albumArtist : nil,
+            trackNumber: fields.contains(.trackNumber) ? values.trackNumber : 0,
+            discNumber: fields.contains(.discNumber) ? values.discNumber : nil
+        )
+    }
+
+    public static func scalarKey(songKey: String) -> String {
+        scalarPrefix + songKey
+    }
+
+    /// The edit this document asks for.
+    public var edit: TrackInfoEdit {
+        TrackInfoEdit(fields: fields, values: values)
+    }
+
+    public var json: ServerJSON {
+        var object: [String: ServerJSON] = ["v": .int(1)]
+        if fields.contains(.title) { object["title"] = .string(values.title) }
+        if fields.contains(.artist) { object["artist"] = .string(values.artist) }
+        if fields.contains(.albumTitle) { object["album"] = .string(values.albumTitle) }
+        if fields.contains(.albumArtist) { object["albumArtist"] = values.albumArtist.map(ServerJSON.string) ?? .null }
+        if fields.contains(.trackNumber) { object["track"] = .int(Int64(values.trackNumber)) }
+        if fields.contains(.discNumber) { object["disc"] = values.discNumber.map { .int(Int64($0)) } ?? .null }
+        return .object(object)
+    }
+
+    /// Reads a document, keeping only values that pass the same rules a typed edit does; nil for anything else, and
+    /// for a document that sets nothing.
+    public init?(json: ServerJSON) {
+        guard case .object(let object) = json else { return nil }
+        var fields: TrackInfoField = []
+        var values = TrackInfoValues(title: "", artist: "", albumTitle: "", albumArtist: nil, trackNumber: 0, discNumber: nil)
+        if let title = Self.text(object["title"]) {
+            fields.insert(.title)
+            values.title = title
+        }
+        if let artist = Self.text(object["artist"]) {
+            fields.insert(.artist)
+            values.artist = artist
+        }
+        if let album = Self.text(object["album"]) {
+            fields.insert(.albumTitle)
+            values.albumTitle = album
+        }
+        if let credit = object["albumArtist"] {
+            if credit == .null {
+                fields.insert(.albumArtist)
+            } else if let text = Self.text(credit) {
+                fields.insert(.albumArtist)
+                values.albumArtist = text
+            }
+        }
+        if let track = Self.number(object["track"]) {
+            fields.insert(.trackNumber)
+            values.trackNumber = track
+        }
+        if let disc = object["disc"] {
+            if disc == .null {
+                fields.insert(.discNumber)
+            } else if let number = Self.number(disc) {
+                fields.insert(.discNumber)
+                values.discNumber = number
+            }
+        }
+        guard !fields.isEmpty else { return nil }
+        self.init(fields: fields, values: values)
+    }
+
+    private static func text(_ value: ServerJSON?) -> String? {
+        guard let raw = value?.string else { return nil }
+        let cleaned = TrackInfoRules.cleanedText(raw)
+        return cleaned.isEmpty ? nil : cleaned
+    }
+
+    private static func number(_ value: ServerJSON?) -> Int? {
+        guard let raw = value?.int, raw >= 1, raw <= Int64(TrackInfoRules.maxNumber) else { return nil }
+        return Int(raw)
+    }
+}
+
+/// An album's year and genre as the person set them, under `pref/album/<key>` where the key is the song key of the
+/// album's title and artist as the album page shows them. The document names the album, because a key cannot be
+/// read back. A nil detail is one the person cleared.
+public struct AlbumDetailsDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "pref/album/"
+
+    public var title: String
+    public var artist: String
+    public var year: String?
+    public var genre: String?
+
+    public init(title: String, artist: String, year: String?, genre: String?) {
+        self.title = title
+        self.artist = artist
+        self.year = year
+        self.genre = genre
+    }
+
+    public static func scalarKey(albumKey: String) -> String {
+        scalarPrefix + albumKey
+    }
+
+    public var json: ServerJSON {
+        .object([
+            "v": .int(1),
+            "title": .string(title),
+            "artist": .string(artist),
+            "year": year.map(ServerJSON.string) ?? .null,
+            "genre": genre.map(ServerJSON.string) ?? .null,
+        ])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let title = json["title"]?.string, !title.isEmpty, let artist = json["artist"]?.string else { return nil }
+        let year = json["year"]?.string.map(TrackInfoRules.cleanedText).flatMap { $0.isEmpty ? nil : $0 }
+        let genre = json["genre"]?.string.map(TrackInfoRules.cleanedText).flatMap { $0.isEmpty ? nil : $0 }
+        self.init(title: title, artist: artist, year: year, genre: genre)
+    }
+}
+
+/// A smart playlist as Flaccy Server carries it, under `pref/smart/<sync id>`: its name, its rules and when it was
+/// made. A cleared scalar means it was deleted. A playlist whose document would pass the 4 KiB preference limit stays
+/// on its device.
+public struct SmartPlaylistDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "pref/smart/"
+
+    public var name: String
+    public var rules: SmartPlaylistRules
+    public var createdAtMs: Int64
+
+    public init(name: String, rules: SmartPlaylistRules, createdAtMs: Int64) {
+        self.name = name
+        self.rules = rules
+        self.createdAtMs = createdAtMs
+    }
+
+    public static func scalarKey(syncID: String) -> String {
+        scalarPrefix + syncID
+    }
+
+    /// The rules travel as their stored JSON text, so a seed above `Int64.max` survives every JSON reader on the way.
+    public var json: ServerJSON {
+        .object(["v": .int(1), "name": .string(name), "rules": .string(rules.encoded()), "createdAt": .int(createdAtMs)])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let name = json["name"]?.string.map(TrackInfoRules.cleanedText), !name.isEmpty,
+              let text = json["rules"]?.string,
+              let rules = SmartPlaylistRules.decoded(text)
+        else { return nil }
+        self.init(name: name, rules: rules, createdAtMs: json["createdAt"]?.int ?? 0)
+    }
+}

@@ -4,6 +4,8 @@
 //! Mirrors `TrackInfoEdit.swift` and `TrackInfoForm.swift` in
 //! `Core/FlaccyCore/Sources/FlaccyCore/Library`; the tests assert the same cases.
 
+use crate::song_times::{self, SongTimes};
+
 /// A set of the details Get Info edits. The bits are stored in the database
 /// (`trackEdits.fields`) and read by its trigger, so they never change meaning.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
@@ -265,13 +267,29 @@ pub enum Problem {
     BadTrackNumber,
     BadDiscNumber,
     BadYear,
+    BadStart,
+    BadStop,
+    StartPastEnd,
+    StopPastEnd,
+    TooShort,
+}
+
+impl Problem {
+    /// Whether the problem belongs to the start and stop fields rather than the song's details.
+    pub fn is_times(self) -> bool {
+        matches!(
+            self,
+            Problem::BadStart | Problem::BadStop | Problem::StartPastEnd | Problem::StopPastEnd | Problem::TooShort
+        )
+    }
 }
 
 /// The Get Info dialog's state: the text in each field, which fields the
 /// person has touched, what stops a save and the edit a save applies. One song
 /// shows every field; several songs (an album, a selection) hide the title and
 /// track number, show a value they share and leave a field they differ in
-/// blank as «Mixed», and change only the fields the person typed in.
+/// blank as «Mixed», and change only the fields the person typed in. One song
+/// also shows where it starts and stops playing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Form {
     songs: Vec<Values>,
@@ -288,6 +306,11 @@ pub struct Form {
     touched: Field,
     year_touched: bool,
     genre_touched: bool,
+    original_times: SongTimes,
+    duration_ms: i64,
+    start_time: String,
+    stop_time: String,
+    times_touched: bool,
 }
 
 impl Form {
@@ -316,7 +339,84 @@ impl Form {
             touched: Field::NONE,
             year_touched: false,
             genre_touched: false,
+            original_times: SongTimes::default(),
+            duration_ms: 0,
+            start_time: String::new(),
+            stop_time: String::new(),
+            times_touched: false,
         }
+    }
+
+    /// The form with a song's start and stop times and its length in
+    /// milliseconds (0 when unknown), which the times must fall inside.
+    pub fn with_times(mut self, times: SongTimes, duration_ms: i64) -> Form {
+        self.original_times = times;
+        self.duration_ms = duration_ms;
+        self.start_time = if times.start_ms > 0 { SongTimes::label(times.start_ms) } else { String::new() };
+        self.stop_time = times.stop_ms.map(SongTimes::label).unwrap_or_default();
+        self
+    }
+
+    pub fn duration_ms(&self) -> i64 {
+        self.duration_ms
+    }
+
+    pub fn start_time(&self) -> &str {
+        &self.start_time
+    }
+
+    pub fn stop_time(&self) -> &str {
+        &self.stop_time
+    }
+
+    pub fn set_start_time(&mut self, text: &str) {
+        self.start_time = text.to_owned();
+        self.times_touched = true;
+    }
+
+    pub fn set_stop_time(&mut self, text: &str) {
+        self.stop_time = text.to_owned();
+        self.times_touched = true;
+    }
+
+    /// The times the two fields hold: an empty start plays from the beginning
+    /// and an empty stop, or one at the song's very end, plays to the end.
+    fn typed_times(&self) -> Result<SongTimes, Problem> {
+        let start = if cleaned_text(&self.start_time).is_empty() {
+            0
+        } else {
+            SongTimes::parse(&self.start_time).ok_or(Problem::BadStart)?
+        };
+        let mut stop = if cleaned_text(&self.stop_time).is_empty() {
+            None
+        } else {
+            Some(SongTimes::parse(&self.stop_time).ok_or(Problem::BadStop)?)
+        };
+        if self.duration_ms > 0 {
+            if stop.is_some_and(|typed| typed > self.duration_ms + 999) {
+                return Err(Problem::StopPastEnd);
+            }
+            if stop.is_some_and(|typed| typed >= self.duration_ms) {
+                stop = None;
+            }
+            if start >= self.duration_ms {
+                return Err(Problem::StartPastEnd);
+            }
+        }
+        let times = SongTimes::new(start, stop);
+        let end = stop.unwrap_or(self.duration_ms);
+        if (end != 0 && end - start < song_times::MINIMUM_LENGTH_MS) || !times.is_valid() {
+            return Err(Problem::TooShort);
+        }
+        Ok(times)
+    }
+
+    /// Where a save makes the song start and stop; `None` when that stays as it was.
+    pub fn times_change(&self) -> Option<SongTimes> {
+        if !self.is_single_song() || !self.times_touched {
+            return None;
+        }
+        self.typed_times().ok().filter(|times| *times != self.original_times)
     }
 
     pub fn songs(&self) -> &[Values] {
@@ -442,6 +542,11 @@ impl Form {
         if self.year_touched && year_from_text(&self.year) == YearEntry::Invalid {
             return Some(Problem::BadYear);
         }
+        if self.is_single_song() && self.times_touched {
+            if let Err(problem) = self.typed_times() {
+                return Some(problem);
+            }
+        }
         None
     }
 
@@ -489,7 +594,10 @@ impl Form {
 
     /// Whether saving would change anything.
     pub fn has_changes(&self) -> bool {
-        !self.edit().is_empty() || self.year_change().is_some() || self.genre_change().is_some()
+        !self.edit().is_empty()
+            || self.year_change().is_some()
+            || self.genre_change().is_some()
+            || self.times_change().is_some()
     }
 
     pub fn can_save(&self) -> bool {
@@ -759,5 +867,67 @@ mod tests {
         assert_eq!(form.problem(), None);
         assert_eq!(form.edit().fields, Field::ALBUM_TITLE);
         assert_eq!(form.edit().values.album_title, "");
+    }
+
+    fn timed_form(times: SongTimes) -> Form {
+        let song = Values {
+            title: "Song".into(),
+            artist: "Artist".into(),
+            album_title: "Album".into(),
+            album_artist: None,
+            track_number: 1,
+            disc_number: None,
+        };
+        Form::new(vec![song], None, None).with_times(times, 200_000)
+    }
+
+    #[test]
+    fn the_form_saves_typed_times_and_only_when_they_change() {
+        let mut form = timed_form(SongTimes::new(30_000, None));
+        assert_eq!(form.start_time(), "0:30");
+        assert_eq!(form.stop_time(), "");
+        form.set_start_time("0:30");
+        assert!(!form.has_changes());
+        form.set_stop_time("3:00");
+        assert_eq!(form.times_change(), Some(SongTimes::new(30_000, Some(180_000))));
+        assert!(form.can_save());
+        assert!(form.edit().is_empty());
+        form.set_start_time("");
+        form.set_stop_time("3:20");
+        assert_eq!(form.times_change(), Some(SongTimes::default()));
+    }
+
+    #[test]
+    fn the_form_names_what_is_wrong_with_a_time() {
+        let mut form = timed_form(SongTimes::default());
+        form.set_start_time("abc");
+        assert_eq!(form.problem(), Some(Problem::BadStart));
+        form.set_start_time("3:30");
+        assert_eq!(form.problem(), Some(Problem::StartPastEnd));
+        form.set_start_time("1:00");
+        form.set_stop_time("4:00");
+        assert_eq!(form.problem(), Some(Problem::StopPastEnd));
+        form.set_stop_time("1:00.5");
+        assert_eq!(form.problem(), Some(Problem::TooShort));
+        form.set_stop_time("x");
+        assert_eq!(form.problem(), Some(Problem::BadStop));
+        form.set_stop_time("2:00");
+        assert_eq!(form.problem(), None);
+    }
+
+    #[test]
+    fn several_songs_never_change_times() {
+        let song = Values {
+            title: "Song".into(),
+            artist: "Artist".into(),
+            album_title: "Album".into(),
+            album_artist: None,
+            track_number: 1,
+            disc_number: None,
+        };
+        let mut form = Form::new(vec![song.clone(), song], None, None);
+        form.set_start_time("0:10");
+        assert_eq!(form.times_change(), None);
+        assert_eq!(form.problem(), None);
     }
 }

@@ -72,6 +72,7 @@ extension AudioPlayer {
         updateNowPlayingInfo()
         NotificationCenter.default.post(name: AudioPlayer.trackDidChange, object: nil)
     }
+    func songTimesDidChange() { engine.songTimesDidChange() }
     var trackURLsInUse: [URL] { engine.trackURLsInUse }
 
     func moveInQueue(from sourceIndex: Int, to destinationIndex: Int) {

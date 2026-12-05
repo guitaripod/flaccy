@@ -28,6 +28,11 @@ extension AudioPlayer: PlaybackEngineHost {
         )
     }
 
+    func songTimes(for track: Track) -> SongTimes? {
+        let times = SongTimesStore.shared.times(for: track)
+        return times.isEmpty ? nil : times
+    }
+
     /// A song on a server plays from its cached file once that is whole, and streams through the
     /// resource loader until then; either way the equalizer attaches to the item like any other.
     func remoteAsset(for track: Track) -> AVURLAsset {

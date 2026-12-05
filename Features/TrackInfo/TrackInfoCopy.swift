@@ -17,6 +17,9 @@ enum TrackInfoCopy {
     static var disc: String { String(localized: "Disc") }
     static var year: String { String(localized: "Year") }
     static var genre: String { String(localized: "Genre") }
+    static var start: String { String(localized: "Start", comment: "Get Info: where a song starts playing") }
+    static var stop: String { String(localized: "Stop", comment: "Get Info: where a song stops playing") }
+    static var end: String { String(localized: "End", comment: "Get Info: a song plays to its end") }
 
     static var required: String { String(localized: "Required") }
     static var mixed: String { String(localized: "Mixed") }
@@ -28,6 +31,7 @@ enum TrackInfoCopy {
     static var numbersSection: String { String(localized: "Numbers") }
     static var albumSection: String { String(localized: "Album") }
     static var fileSection: String { String(localized: "File") }
+    static var playbackSection: String { String(localized: "Playback", comment: "Get Info: the section with a song's start and stop times") }
 
     static var albumFooter: String { String(localized: "Year and genre belong to the whole album.") }
     static var albumArtistFooter: String {
@@ -35,6 +39,9 @@ enum TrackInfoCopy {
     }
     static var mixedFooter: String {
         String(localized: "A field left empty where the songs differ keeps each song's own value.")
+    }
+    static var playbackFooter: String {
+        String(localized: "The song starts and stops here every time it plays, on every device. Leave both empty to play it whole.")
     }
     static var editedFooter: String {
         String(localized: "The details you set here stay when the file changes or the library is scanned again.")
@@ -80,7 +87,17 @@ enum TrackInfoCopy {
         case .badTrackNumber: String(localized: "Track must be a number from 1 to 999.")
         case .badDiscNumber: String(localized: "Disc must be a number from 1 to 999.")
         case .badYear: String(localized: "Year must be four digits, like 1977.")
+        case .badStart: String(localized: "Start must be a time like 0:30 or 1:05.5.")
+        case .badStop: String(localized: "Stop must be a time like 3:20 or 3:20.5.")
+        case .startPastEnd: String(localized: "Start must come before the song ends.")
+        case .stopPastEnd: String(localized: "Stop can't be after the song ends.")
+        case .tooShort: String(localized: "Leave at least a second between Start and Stop.")
         }
+    }
+
+    /// Whether a problem belongs to the start and stop fields rather than the song's details.
+    static func isTimesProblem(_ problem: TrackInfoForm.Problem) -> Bool {
+        [.badStart, .badStop, .startPastEnd, .stopPastEnd, .tooShort].contains(problem)
     }
 
     /// The sheet's title: one song, one album, or a number of songs from several albums.

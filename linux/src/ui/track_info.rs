@@ -8,6 +8,7 @@
 use crate::library::{Album, Track};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::track_info::{Field, Form, Problem, Values};
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -19,6 +20,8 @@ const ALBUM_ARTIST_FOOTER: &str = "Leave Album Artist empty to file each song un
 const MIXED_FOOTER: &str = "A field left empty where the songs differ keeps each song's own value.";
 const EDITED_FOOTER: &str =
     "The details you set here stay when the file changes or the library is scanned again.";
+const PLAYBACK_FOOTER: &str =
+    "The song starts and stops here every time it plays, on every device. Leave both empty to play it whole.";
 const REVERT: &str = "Revert to Original Details";
 const REVERT_FILE_QUESTION: &str = "Go Back to the File's Details?";
 const REVERT_SERVER_QUESTION: &str = "Go Back to the Server's Details?";
@@ -86,11 +89,14 @@ fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool
     };
     let edited = snapshots.iter().any(|snapshot| !snapshot.edited.is_empty());
     let values: Vec<Values> = snapshots.into_iter().map(|snapshot| snapshot.values).collect();
-    let form = Form::new(
+    let mut form = Form::new(
         values,
         album.as_ref().and_then(|album| album.year.as_deref()),
         album.as_ref().and_then(|album| album.genre.as_deref()),
     );
+    if let [track] = tracks.as_slice() {
+        form = form.with_times(ui.core.song_times(track), (track.duration * 1000.0).round() as i64);
+    }
     let title = match (form.is_single_song(), is_album) {
         (true, _) => SONG_TITLE.to_string(),
         (false, true) => ALBUM_TITLE.to_string(),
@@ -282,6 +288,48 @@ impl Sheet {
         album.add(&year);
         album.add(&genre);
         page.add(&album);
+        if single {
+            page.add(&self.playback_group());
+        }
+    }
+
+    /// Where one song starts and stops, with its length as the stop's hint.
+    fn playback_group(self: &Rc<Self>) -> adw::PreferencesGroup {
+        let group = adw::PreferencesGroup::builder()
+            .title("Playback")
+            .description(PLAYBACK_FOOTER)
+            .build();
+        let (start_text, stop_text, duration_ms) = {
+            let form = self.form.borrow();
+            (form.start_time().to_owned(), form.stop_time().to_owned(), form.duration_ms())
+        };
+        let start = adw::EntryRow::builder().title("Start").build();
+        start.set_text(&start_text);
+        start.add_suffix(&hint(&SongTimes::label(0)));
+        let stop = adw::EntryRow::builder().title("Stop").build();
+        stop.set_text(&stop_text);
+        stop.add_suffix(&hint(&if duration_ms > 0 {
+            SongTimes::label(duration_ms)
+        } else {
+            "End".to_string()
+        }));
+        {
+            let sheet = Rc::clone(self);
+            start.connect_changed(move |row| {
+                sheet.form.borrow_mut().set_start_time(&row.text());
+                sheet.refresh();
+            });
+        }
+        {
+            let sheet = Rc::clone(self);
+            stop.connect_changed(move |row| {
+                sheet.form.borrow_mut().set_stop_time(&row.text());
+                sheet.refresh();
+            });
+        }
+        group.add(&start);
+        group.add(&stop);
+        group
     }
 
     /// One field of the form; a field the songs differ in says «Mixed» while it stays empty.
@@ -431,19 +479,34 @@ impl Sheet {
     }
 
     fn save(&self) {
-        let (edit, year, genre) = {
+        let (edit, year, genre, times, song) = {
             let form = self.form.borrow();
             if !form.can_save() {
                 return;
             }
-            (form.edit(), form.year_change(), form.genre_change())
+            let edit = form.edit();
+            let song = form.songs().first().map(|values| {
+                let title = if edit.fields.contains(Field::TITLE) { &edit.values.title } else { &values.title };
+                let artist = if edit.fields.contains(Field::ARTIST) { &edit.values.artist } else { &values.artist };
+                (title.clone(), artist.clone())
+            });
+            (edit, form.year_change(), form.genre_change(), form.times_change(), song)
         };
         let ids = self.ids();
         let db = &self.ui.core.db;
-        let paths = match db.edit_track_info(&ids, &edit) {
-            Ok(paths) => paths,
-            Err(err) => return self.fail(&err.to_string()),
+        let paths = if edit.is_empty() {
+            Vec::new()
+        } else {
+            match db.edit_track_info(&ids, &edit) {
+                Ok(paths) => paths,
+                Err(err) => return self.fail(&err.to_string()),
+            }
         };
+        if let (Some(times), Some((title, artist))) = (times, &song) {
+            if let Err(err) = self.ui.core.set_song_times(title, artist, times) {
+                return self.fail(&err);
+            }
+        }
         if year.is_some() || genre.is_some() {
             let first = &self.tracks[0];
             let (title, artist) = match &self.album {
@@ -463,7 +526,12 @@ impl Sheet {
         }
         crate::logger::info(
             "library",
-            &format!("get info: saved fields {} on {} songs", edit.fields.0, paths.len()),
+            &format!(
+                "get info: saved fields {} on {} songs, times {}",
+                edit.fields.0,
+                paths.len(),
+                times.is_some()
+            ),
         );
         self.apply(paths);
         self.ui.core.toast("Saved");
@@ -484,6 +552,7 @@ impl Sheet {
 
     /// Reloads the library with the change and redraws the album page showing these songs.
     fn apply(&self, mut paths: Vec<String>) {
+        self.ui.core.reload_song_times();
         paths.extend(self.tracks.iter().map(|track| track.rel_path.clone()));
         paths.sort();
         paths.dedup();
@@ -513,7 +582,19 @@ fn problem_text(problem: Problem) -> &'static str {
         Problem::BadTrackNumber => "Track must be a number from 1 to 999.",
         Problem::BadDiscNumber => "Disc must be a number from 1 to 999.",
         Problem::BadYear => "Year must be four digits, like 1977.",
+        Problem::BadStart => "Start must be a time like 0:30 or 1:05.5.",
+        Problem::BadStop => "Stop must be a time like 3:20 or 3:20.5.",
+        Problem::StartPastEnd => "Start must come before the song ends.",
+        Problem::StopPastEnd => "Stop can't be after the song ends.",
+        Problem::TooShort => "Leave at least a second between Start and Stop.",
     }
+}
+
+/// A dimmed hint at the end of a row: the time an empty field stands for.
+fn hint(text: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.add_css_class("dim-label");
+    label
 }
 
 /// `FLACCY_DEMO_TRACK_INFO`: `song` or `album` opens the dialog on the first
@@ -546,7 +627,9 @@ mod drill {
 
     /// Plays the album, renames its first song and moves it to number 99 the
     /// way the dialog saves, then checks the library, the queue's playing song
-    /// and that the playback carried on; reverts and checks again.
+    /// and that the playback carried on; reverts and checks again; then sets
+    /// the song to start at 0:10 and stop at 0:13, plays it and checks that it
+    /// starts there and hands over to the next song at the stop.
     pub fn run(ui: &Rc<Ui>, album: Album) {
         let failures = Rc::new(Cell::new(0));
         let song = album.tracks[0].clone();
@@ -571,8 +654,8 @@ mod drill {
         let next = {
             let ui = Rc::clone(ui);
             let failures = Rc::clone(&failures);
-            let song = song.clone();
-            move || revert_and_check(&ui, &failures, &song)
+            let tracks = album.tracks.clone();
+            move || revert_and_check(&ui, &failures, &tracks)
         };
         let check = {
             let ui = Rc::clone(ui);
@@ -616,7 +699,8 @@ mod drill {
         });
     }
 
-    fn revert_and_check(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, song: &Track) {
+    fn revert_and_check(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, tracks: &[Track]) {
+        let song = &tracks[0];
         let paths = match ui.core.db.revert_track_info(&[song.id]) {
             Ok(paths) => paths,
             Err(err) => {
@@ -626,6 +710,7 @@ mod drill {
         };
         let failures = Rc::clone(failures);
         let song = song.clone();
+        let tracks = tracks.to_vec();
         let ui_in = Rc::clone(ui);
         ui.core.apply_track_info(paths, move |_| {
             let stored = ui_in.core.library.borrow().track_by_rel_path(&song.rel_path).cloned();
@@ -643,7 +728,50 @@ mod drill {
             );
             let failures = Rc::clone(&failures);
             let ui = Rc::clone(&ui_in);
+            let tracks = tracks.clone();
             glib::timeout_add_local_once(std::time::Duration::from_secs(21), move || {
+                times_check(&ui, &failures, tracks);
+            });
+        });
+    }
+
+    /// Start at 0:10, stop at 0:13: the song opens at its start and hands over
+    /// to the next song at its stop; clearing the times puts it back whole.
+    fn times_check(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, tracks: Vec<Track>) {
+        let song = tracks[0].clone();
+        if song.duration < 20.0 {
+            report(failures, "a first song of 20 seconds or more for start and stop", false);
+            ui.core.player.stop();
+            return finish(failures);
+        }
+        let times = SongTimes::new(10_000, Some(13_000));
+        let saved = ui.core.set_song_times(&song.title, &song.artist, times);
+        report(failures, "the song keeps its times", saved.is_ok() && ui.core.song_times(&song) == times);
+        ui.core.player.play_queue(tracks.clone(), 0);
+        let ui_in = Rc::clone(ui);
+        let failures_in = Rc::clone(failures);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(1500), move || {
+            let position = ui_in.core.player.position().unwrap_or(0.0);
+            report(
+                &failures_in,
+                &format!("the song opens at its start ({position:.2} s)"),
+                (10.0..12.0).contains(&position),
+            );
+            let ui = Rc::clone(&ui_in);
+            let failures = Rc::clone(&failures_in);
+            glib::timeout_add_local_once(std::time::Duration::from_millis(3500), move || {
+                let playing = ui.core.player.current_track();
+                report(
+                    &failures,
+                    "the stop handed over to the next song",
+                    playing.as_ref().is_some_and(|track| track.rel_path == tracks[1].rel_path),
+                );
+                let cleared = ui.core.set_song_times(&song.title, &song.artist, SongTimes::default());
+                report(
+                    &failures,
+                    "clearing the times plays the song whole",
+                    cleared.is_ok() && ui.core.player.times_of(&song).is_empty(),
+                );
                 ui.core.player.stop();
                 finish(&failures);
             });

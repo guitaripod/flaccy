@@ -126,6 +126,20 @@ final class ServerSyncLifecycle {
         )
         if changes.loves { LovedTracksService.shared.reloadFromDatabase() }
         if changes.songGains { SongVolumeStore.shared.reload() }
+        if changes.songTimes { SongTimesStore.shared.reload() }
+        if !changes.editedTrackIDs.isEmpty || changes.albumDetails {
+            MidgarLog.info(
+                "A sync brought Get Info edits on \(changes.editedTrackIDs.count) songs, album details \(changes.albumDetails)",
+                category: .sync
+            )
+            let edited = changes.editedTrackIDs
+            let albums = changes.albumDetails
+            Task { await TrackInfoService.adoptSynced(trackIDs: edited, albumDetails: albums) }
+        }
+        if changes.smartPlaylists {
+            MidgarLog.info("A sync brought smart playlist changes", category: .sync)
+            NotificationCenter.default.post(name: SmartPlaylistLibrary.didChange, object: nil)
+        }
         if changes.listens > 0 { NotificationCenter.default.post(name: ListenHistorySync.didChange, object: nil) }
         if changes.playlists || changes.lyricsOffsets || changes.listens > 0 {
             NotificationCenter.default.post(name: Self.changesDidArrive, object: nil)

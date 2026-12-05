@@ -2,10 +2,12 @@
 //! (`flaccy_shared::smart_playlist::SmartPlaylistRules`). Their songs are never
 //! stored; `crate::library::smart_songs` works them out from the loaded
 //! library whenever a page reads them, so a playlist follows every play, love,
-//! edit and import. They stay on this device: Flaccy Server sync does not
-//! carry them. Mirrors `DatabaseManager+SmartPlaylists.swift`.
+//! edit and import. Flaccy Server carries each one under
+//! `pref/smart/<syncId>` (`flaccy_shared::library_edit_sync`). Mirrors
+//! `DatabaseManager+SmartPlaylists.swift`.
 
 use super::{now_string, unix_from_string, Db};
+use crate::server_sync;
 use flaccy_shared::smart_playlist::{
     SmartCondition, SmartField, SmartOperator, SmartPlaylistRules,
 };
@@ -20,8 +22,28 @@ const SCHEMA_SQL: &str = "
     );
 ";
 
+/// Creates the table, and gives every playlist a sync id the first time it
+/// opens with the `syncId` column; safe to run on every open.
 pub(super) fn migrate(conn: &Connection) -> rusqlite::Result<()> {
-    conn.execute_batch(SCHEMA_SQL)
+    conn.execute_batch(SCHEMA_SQL)?;
+    let has_sync_id: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM pragma_table_info('smartPlaylists') WHERE name = 'syncId')",
+        [],
+        |row| row.get(0),
+    )?;
+    if !has_sync_id {
+        conn.execute_batch(
+            "ALTER TABLE smartPlaylists ADD COLUMN syncId TEXT;
+             UPDATE smartPlaylists SET syncId = lower(hex(randomblob(16)));",
+        )?;
+    }
+    conn.execute_batch("CREATE UNIQUE INDEX IF NOT EXISTS smartPlaylists_on_syncId ON smartPlaylists(syncId);")
+}
+
+/// A fresh id for a smart playlist, the form `pref/smart/` keys use.
+fn new_sync_id() -> String {
+    let bytes: [u8; 16] = rand::random();
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -49,11 +71,17 @@ impl Db {
         name: &str,
         rules: &SmartPlaylistRules,
     ) -> rusqlite::Result<i64> {
-        self.conn.execute(
-            "INSERT INTO smartPlaylists (name, rules, createdAt) VALUES (?1, ?2, ?3)",
-            params![name, rules.encoded(), now_string()],
-        )?;
-        Ok(self.conn.last_insert_rowid())
+        let sync_id = new_sync_id();
+        server_sync::record(&self.conn, |recorder| {
+            self.conn.execute(
+                "INSERT INTO smartPlaylists (name, rules, createdAt, syncId) VALUES (?1, ?2, ?3, ?4)",
+                params![name, rules.encoded(), now_string(), sync_id],
+            )?;
+            let id = self.conn.last_insert_rowid();
+            let stored = smart_playlist(&self.conn, id)?;
+            super::library_edit_sync::record_smart_playlist(&sync_id, stored.as_ref(), recorder)?;
+            Ok(id)
+        })
     }
 
     pub fn update_smart_playlist(
@@ -62,17 +90,29 @@ impl Db {
         name: &str,
         rules: &SmartPlaylistRules,
     ) -> rusqlite::Result<()> {
-        self.conn.execute(
-            "UPDATE smartPlaylists SET name = ?1, rules = ?2 WHERE id = ?3",
-            params![name, rules.encoded(), id],
-        )?;
-        Ok(())
+        server_sync::record(&self.conn, |recorder| {
+            self.conn.execute(
+                "UPDATE smartPlaylists SET name = ?1, rules = ?2 WHERE id = ?3",
+                params![name, rules.encoded(), id],
+            )?;
+            if let Some(sync_id) = sync_id_of(&self.conn, id)? {
+                let stored = smart_playlist(&self.conn, id)?;
+                super::library_edit_sync::record_smart_playlist(&sync_id, stored.as_ref(), recorder)?;
+            }
+            Ok(())
+        })
     }
 
     pub fn delete_smart_playlist(&self, id: i64) -> rusqlite::Result<()> {
-        self.conn
-            .execute("DELETE FROM smartPlaylists WHERE id = ?1", params![id])?;
-        Ok(())
+        server_sync::record(&self.conn, |recorder| {
+            let sync_id = sync_id_of(&self.conn, id)?;
+            self.conn
+                .execute("DELETE FROM smartPlaylists WHERE id = ?1", params![id])?;
+            if let Some(sync_id) = sync_id {
+                super::library_edit_sync::record_smart_playlist(&sync_id, None, recorder)?;
+            }
+            Ok(())
+        })
     }
 
     /// Every smart playlist, newest first.
@@ -103,14 +143,28 @@ impl Db {
     }
 
     pub fn smart_playlist(&self, id: i64) -> rusqlite::Result<Option<SmartPlaylist>> {
-        self.conn
-            .query_row(
-                "SELECT id, name, rules, createdAt FROM smartPlaylists WHERE id = ?1",
-                params![id],
-                read,
-            )
-            .optional()
+        smart_playlist(&self.conn, id)
     }
+
+    /// The id a smart playlist has on Flaccy Server and every linked device.
+    pub fn smart_playlist_sync_id(&self, id: i64) -> rusqlite::Result<Option<String>> {
+        sync_id_of(&self.conn, id)
+    }
+}
+
+fn smart_playlist(conn: &Connection, id: i64) -> rusqlite::Result<Option<SmartPlaylist>> {
+    conn.query_row(
+        "SELECT id, name, rules, createdAt FROM smartPlaylists WHERE id = ?1",
+        params![id],
+        read,
+    )
+    .optional()
+}
+
+fn sync_id_of(conn: &Connection, id: i64) -> rusqlite::Result<Option<String>> {
+    conn.query_row("SELECT syncId FROM smartPlaylists WHERE id = ?1", params![id], |row| row.get(0))
+        .optional()
+        .map(Option::flatten)
 }
 
 fn read(row: &rusqlite::Row) -> rusqlite::Result<SmartPlaylist> {

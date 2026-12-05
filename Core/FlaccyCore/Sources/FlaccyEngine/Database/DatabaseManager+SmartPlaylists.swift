@@ -5,7 +5,7 @@ import GRDB
 
 /// A smart playlist as stored: its name and its rules as JSON (`SmartPlaylistRules`). Its songs are never stored; they
 /// are worked out from the library whenever they are read, so the playlist follows every play, love, edit and import.
-/// Smart playlists stay on this device: Flaccy Server sync does not carry them.
+/// Flaccy Server carries each one under `pref/smart/<syncId>` (`SmartPlaylistDocument`).
 public struct SmartPlaylistRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable, Equatable {
 
     public static let databaseTableName = "smartPlaylists"
@@ -14,12 +14,15 @@ public struct SmartPlaylistRecord: Codable, FetchableRecord, PersistableRecord, 
     public var name: String
     public var rules: String
     public var createdAt: Date
+    /// The id the playlist has on Flaccy Server and every linked device.
+    public var syncId: String?
 
-    public init(id: Int64? = nil, name: String, rules: String, createdAt: Date) {
+    public init(id: Int64? = nil, name: String, rules: String, createdAt: Date, syncId: String? = nil) {
         self.id = id
         self.name = name
         self.rules = rules
         self.createdAt = createdAt
+        self.syncId = syncId
     }
 
     /// The stored rules, or rules that match nothing when the JSON cannot be read.
@@ -44,21 +47,37 @@ extension DatabaseManager {
     @discardableResult
     public func createSmartPlaylist(name: String, rules: SmartPlaylistRules) throws -> SmartPlaylistRecord {
         try dbQueue.write { db in
-            try SmartPlaylistRecord(name: name, rules: rules.encoded(), createdAt: Date())
+            let record = try SmartPlaylistRecord(name: name, rules: rules.encoded(), createdAt: Date(), syncId: Self.newSmartSyncID())
                 .insertAndFetch(db, as: SmartPlaylistRecord.self)
+            try recordSmartPlaylistChange(record, syncID: record.syncId, in: db)
+            return record
         }
     }
 
     public func updateSmartPlaylist(id: Int64, name: String, rules: SmartPlaylistRules) throws {
         try dbQueue.write { db in
             try db.execute(sql: "UPDATE smartPlaylists SET name = ?, rules = ? WHERE id = ?", arguments: [name, rules.encoded(), id])
+            let record = try SmartPlaylistRecord.fetchOne(db, id: id)
+            try recordSmartPlaylistChange(record, syncID: record?.syncId, in: db)
         }
     }
 
     public func deleteSmartPlaylist(id: Int64) throws {
         try dbQueue.write { db in
+            let syncID = try SmartPlaylistRecord.fetchOne(db, id: id)?.syncId
             _ = try SmartPlaylistRecord.deleteOne(db, id: id)
+            try recordSmartPlaylistChange(nil, syncID: syncID, in: db)
         }
+    }
+
+    /// A fresh id for a smart playlist, the form `pref/smart/` keys use.
+    static func newSmartSyncID() -> String {
+        UUID().uuidString.lowercased()
+    }
+
+    private func recordSmartPlaylistChange(_ record: SmartPlaylistRecord?, syncID: String?, in db: Database) throws {
+        guard let syncID, let recorder = try ServerSyncRecorder(db, gate: serverSyncGate) else { return }
+        try Self.recordSmartPlaylist(syncID: syncID, record: record, recorder: recorder)
     }
 
     public func fetchSmartPlaylists() throws -> [SmartPlaylistRecord] {

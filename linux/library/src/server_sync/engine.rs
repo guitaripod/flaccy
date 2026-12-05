@@ -203,13 +203,15 @@ impl Engine {
         atomically(conn, || wipe(conn))
     }
 
-    /// The next push: the oldest unacknowledged mutations that fit one request, or `None` when there are none.
+    /// The next push: the oldest unacknowledged mutations that fit one request, or `None` when there are none. A computer linked
+    /// before Get Info edits and smart playlists synced queues them first, once.
     pub fn next_push(&self, db: &Db) -> Result<Option<PushRequest>> {
         let conn = db.connection();
         let Some(link) = meta::link(conn)? else {
             return Ok(None);
         };
         let mutations = atomically(conn, || {
+            import::import_library_edits(conn)?;
             pending::next_batch(conn, PUSH_MAX_MUTATIONS, PUSH_MAX_BYTES)
         })?;
         Ok((!mutations.is_empty()).then_some(PushRequest {

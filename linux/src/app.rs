@@ -12,6 +12,7 @@ use crate::versions;
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{Activity, JobProgress, Scope};
 use flaccy_shared::equalizer::song_gain;
+use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::home::{self, ContextKind, PlaybackContext, RecentContexts};
 use flaccy_shared::home_copy;
 use flaccy_shared::import_plan;
@@ -154,6 +155,7 @@ impl AppCore {
         eq.shared().set_song_levels(db.song_gains().unwrap_or_default());
         let player = Player::new(Rc::clone(&hub), root, eq.element(), Arc::clone(eq.shared()));
         player.set_volume(config.volume);
+        player.set_song_times(db.song_times().unwrap_or_default());
         player.set_shuffle(config.shuffle);
         player.set_repeat(crate::player::RepeatMode::from_id(&config.repeat_mode));
         if config::demo_mode() && std::env::var("FLACCY_DEMO_HOME").as_deref() == Ok("dayone") {
@@ -797,6 +799,7 @@ impl AppCore {
         glib::timeout_add_local(Duration::from_millis(250), move || {
             if core.player.is_playing() {
                 core.player.check_progress();
+                core.player.check_stop_time();
                 let position = core.player.position().unwrap_or(0.0);
                 let duration = core.player.duration().unwrap_or(0.0);
                 core.hub.emit(&AppEvent::Tick { position, duration });
@@ -1352,6 +1355,37 @@ impl AppCore {
             }
             Err(err) => crate::logger::error("database", &format!("song volume reload failed: {err}")),
         }
+    }
+
+    /// Reads every song's start and stop times again, after Flaccy Server
+    /// brought new ones or an edit moved them to a new title.
+    pub fn reload_song_times(&self) {
+        match self.db.song_times() {
+            Ok(times) => self.player.set_song_times(times),
+            Err(err) => crate::logger::error("database", &format!("song times reload failed: {err}")),
+        }
+    }
+
+    /// Where `track` starts and stops as the person set it, unclamped.
+    pub fn song_times(&self, track: &Track) -> SongTimes {
+        self.db
+            .song_times()
+            .ok()
+            .and_then(|times| times.get(&flaccy_library::server_sync::song_key_of(&track.title, &track.artist)).copied())
+            .unwrap_or_default()
+    }
+
+    /// Saves where a song starts and stops: the library keeps it, the player
+    /// follows at once and every Flaccy syncing with the same Flaccy Server
+    /// follows too.
+    pub fn set_song_times(&self, title: &str, artist: &str, times: SongTimes) -> Result<(), String> {
+        self.db.set_song_times(title, artist, times).map_err(|err| err.to_string())?;
+        crate::logger::info(
+            "playback",
+            &format!("song times {}–{:?} ms for {title} — {artist}", times.start_ms, times.stop_ms),
+        );
+        self.reload_song_times();
+        Ok(())
     }
 
     pub fn nudge_volume(self: &Rc<Self>, delta: f64) {

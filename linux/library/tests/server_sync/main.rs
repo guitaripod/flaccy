@@ -2,6 +2,7 @@ mod chaos;
 mod client_surface;
 mod double;
 mod flows;
+mod library_edits;
 mod local;
 mod merge;
 mod performance;

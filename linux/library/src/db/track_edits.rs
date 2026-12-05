@@ -16,6 +16,7 @@
 
 use super::{now_string, write_song_gain, Db};
 use crate::server_sync;
+use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::track_info::{Edit, Field, Values};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::collections::BTreeSet;
@@ -109,23 +110,8 @@ impl Db {
         }
         let now = now_string();
         server_sync::record(&self.conn, |recorder| {
-            let mut paths = Vec::new();
-            for id in track_ids {
-                let Some(before) = snapshot(&self.conn, *id)? else {
-                    continue;
-                };
-                let after = edit.applied_to(&before.values);
-                let changed = Edit::between(&before.values, &after).fields;
-                remember(&self.conn, edit, &before, &now)?;
-                if changed.is_empty() {
-                    continue;
-                }
-                write(&self.conn, &after, changed, *id)?;
-                carry_album_info(&self.conn, &before.values, &after)?;
-                carry_song_gain(&self.conn, recorder, &before.values, &after)?;
-                paths.push(before.rel_path);
-            }
-            self.conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;
+            let paths = apply_edit(&self.conn, track_ids, edit, &now, Some(recorder))?;
+            super::library_edit_sync::record_song_edits(&self.conn, track_ids, recorder)?;
             Ok(paths)
         })
     }
@@ -135,28 +121,16 @@ impl Db {
     /// of the songs it rewrote. Mirrors `DatabaseManager.revertTrackInfo`.
     pub fn revert_track_info(&self, track_ids: &[i64]) -> rusqlite::Result<Vec<String>> {
         server_sync::record(&self.conn, |recorder| {
-            let mut paths = Vec::new();
-            for id in track_ids {
-                let Some(source) = source_of(&self.conn, *id)? else {
-                    continue;
-                };
-                let Some(before) = snapshot(&self.conn, *id)? else {
-                    continue;
-                };
-                self.conn
-                    .execute("DELETE FROM trackEdits WHERE trackId = ?1", params![id])?;
-                let (fields, source) = source.resolved(&before.values);
-                let after = Edit { fields, values: source }.applied_to(&before.values);
-                let changed = Edit::between(&before.values, &after).fields;
-                if changed.is_empty() {
-                    continue;
-                }
-                write(&self.conn, &after, changed, *id)?;
-                carry_album_info(&self.conn, &before.values, &after)?;
-                carry_song_gain(&self.conn, recorder, &before.values, &after)?;
-                paths.push(before.rel_path);
+            let keys = if recorder.is_enabled() {
+                super::library_edit_sync::source_song_keys(&self.conn, track_ids, true)?
+            } else {
+                Default::default()
+            };
+            let paths = apply_revert(&self.conn, track_ids, Some(recorder))?;
+            let cleared: BTreeSet<&String> = keys.values().collect();
+            for key in cleared {
+                recorder.scalar_cleared(&flaccy_shared::library_edit_sync::SongEditDocument::scalar_key(key))?;
             }
-            self.conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;
             Ok(paths)
         })
     }
@@ -177,58 +151,135 @@ impl Db {
         if (year.is_none() && genre.is_none()) || track_ids.is_empty() {
             return Ok(());
         }
-        let mut keys = BTreeSet::new();
-        keys.insert(AlbumKey {
-            title: display_title.to_owned(),
-            artist: display_artist.to_owned(),
-        });
-        for id in track_ids {
-            let row = self
-                .conn
-                .query_row(
-                    "SELECT albumTitle, artist, albumArtist FROM tracks WHERE id = ?1",
-                    params![id],
-                    |row| {
-                        Ok((
-                            row.get::<_, String>(0)?,
-                            row.get::<_, String>(1)?,
-                            row.get::<_, Option<String>>(2)?,
-                        ))
-                    },
-                )
-                .optional()?;
-            let Some((title, artist, credit)) = row else {
-                continue;
-            };
-            if let Some(credit) = credit.filter(|credit| !credit.is_empty()) {
-                keys.insert(AlbumKey {
-                    title: title.clone(),
-                    artist: credit,
-                });
-            }
-            keys.insert(AlbumKey { title, artist });
-        }
-        let tx = self.conn.unchecked_transaction()?;
-        for key in keys.iter().filter(|key| !key.title.is_empty()) {
-            tx.execute(
-                "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?1, ?2)",
-                params![key.title, key.artist],
-            )?;
-            if let Some(year) = year {
-                tx.execute(
-                    "UPDATE albumInfo SET year = ?1 WHERE title = ?2 AND artist = ?3",
-                    params![year, key.title, key.artist],
-                )?;
-            }
-            if let Some(genre) = genre {
-                tx.execute(
-                    "UPDATE albumInfo SET genre = ?1 WHERE title = ?2 AND artist = ?3",
-                    params![genre, key.title, key.artist],
-                )?;
-            }
-        }
-        tx.commit()
+        server_sync::record(&self.conn, |recorder| {
+            write_album_details(&self.conn, track_ids, display_title, display_artist, year, genre)?;
+            super::library_edit_sync::record_album_details(&self.conn, display_title, display_artist, recorder)?;
+            Ok(())
+        })
     }
+}
+
+/// Writes `edit` to `track_ids` inside the caller's transaction and answers
+/// the paths of the songs whose rows changed. With a recorder, a song volume
+/// carried to a new name goes to Flaccy Server too.
+pub(crate) fn apply_edit(
+    conn: &Connection,
+    track_ids: &[i64],
+    edit: &Edit,
+    now: &str,
+    recorder: Option<&server_sync::recorder::Recorder>,
+) -> server_sync::Result<Vec<String>> {
+    let mut paths = Vec::new();
+    for id in track_ids {
+        let Some(before) = snapshot(conn, *id)? else {
+            continue;
+        };
+        let after = edit.applied_to(&before.values);
+        let changed = Edit::between(&before.values, &after).fields;
+        remember(conn, edit, &before, now)?;
+        if changed.is_empty() {
+            continue;
+        }
+        write(conn, &after, changed, *id)?;
+        carry_album_info(conn, &before.values, &after)?;
+        carry_song_gain(conn, recorder, &before.values, &after)?;
+        carry_song_times(conn, recorder, &before.values, &after)?;
+        paths.push(before.rel_path);
+    }
+    conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;
+    Ok(paths)
+}
+
+/// Forgets the hand-set details of `track_ids` inside the caller's
+/// transaction and answers the paths of the songs whose rows changed.
+pub(crate) fn apply_revert(
+    conn: &Connection,
+    track_ids: &[i64],
+    recorder: Option<&server_sync::recorder::Recorder>,
+) -> server_sync::Result<Vec<String>> {
+    let mut paths = Vec::new();
+    for id in track_ids {
+        let Some(source) = source_of(conn, *id)? else {
+            continue;
+        };
+        let Some(before) = snapshot(conn, *id)? else {
+            continue;
+        };
+        conn.execute("DELETE FROM trackEdits WHERE trackId = ?1", params![id])?;
+        let (fields, source) = source.resolved(&before.values);
+        let after = Edit { fields, values: source }.applied_to(&before.values);
+        let changed = Edit::between(&before.values, &after).fields;
+        if changed.is_empty() {
+            continue;
+        }
+        write(conn, &after, changed, *id)?;
+        carry_album_info(conn, &before.values, &after)?;
+        carry_song_gain(conn, recorder, &before.values, &after)?;
+        carry_song_times(conn, recorder, &before.values, &after)?;
+        paths.push(before.rel_path);
+    }
+    conn.execute(flaccy_shared::enrichment_job::ORPHAN_SWEEP_SQL, [])?;
+    Ok(paths)
+}
+
+/// `Db::set_album_details` inside the caller's transaction.
+pub(crate) fn write_album_details(
+    conn: &Connection,
+    track_ids: &[i64],
+    display_title: &str,
+    display_artist: &str,
+    year: Option<Option<&str>>,
+    genre: Option<Option<&str>>,
+) -> rusqlite::Result<()> {
+    let mut keys = BTreeSet::new();
+    keys.insert(AlbumKey {
+        title: display_title.to_owned(),
+        artist: display_artist.to_owned(),
+    });
+    for id in track_ids {
+        let row = conn
+            .query_row(
+                "SELECT albumTitle, artist, albumArtist FROM tracks WHERE id = ?1",
+                params![id],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, Option<String>>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let Some((title, artist, credit)) = row else {
+            continue;
+        };
+        if let Some(credit) = credit.filter(|credit| !credit.is_empty()) {
+            keys.insert(AlbumKey {
+                title: title.clone(),
+                artist: credit,
+            });
+        }
+        keys.insert(AlbumKey { title, artist });
+    }
+    for key in keys.iter().filter(|key| !key.title.is_empty()) {
+        conn.execute(
+            "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?1, ?2)",
+            params![key.title, key.artist],
+        )?;
+        if let Some(year) = year {
+            conn.execute(
+                "UPDATE albumInfo SET year = ?1 WHERE title = ?2 AND artist = ?3",
+                params![year, key.title, key.artist],
+            )?;
+        }
+        if let Some(genre) = genre {
+            conn.execute(
+                "UPDATE albumInfo SET genre = ?1 WHERE title = ?2 AND artist = ?3",
+                params![genre, key.title, key.artist],
+            )?;
+        }
+    }
+    Ok(())
 }
 
 fn snapshot(conn: &Connection, track_id: i64) -> rusqlite::Result<Option<TrackInfoSnapshot>> {
@@ -457,12 +508,51 @@ fn album_info_detail_columns(conn: &Connection) -> rusqlite::Result<Vec<String>>
         .collect())
 }
 
+/// Moves a song's start and stop times to its new name, as its volume moves.
+fn carry_song_times(
+    conn: &Connection,
+    recorder: Option<&server_sync::recorder::Recorder>,
+    before: &Values,
+    after: &Values,
+) -> server_sync::Result<()> {
+    if before.title == after.title && before.artist == after.artist {
+        return Ok(());
+    }
+    let old_key = server_sync::song_key_of(&before.title, &before.artist);
+    let new_key = server_sync::song_key_of(&after.title, &after.artist);
+    if old_key == new_key {
+        return Ok(());
+    }
+    let Some(times) = crate::db::song_times_of(conn, &old_key)? else {
+        return Ok(());
+    };
+    if crate::db::song_times_of(conn, &new_key)?.is_some() {
+        return Ok(());
+    }
+    let still_used: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM tracks WHERE title = ?1 AND artist = ?2)",
+        params![before.title, before.artist],
+        |row| row.get(0),
+    )?;
+    if crate::db::write_song_times(conn, &new_key, times)? {
+        if let Some(recorder) = recorder {
+            recorder.song_times(&new_key, times)?;
+        }
+    }
+    if !still_used && crate::db::write_song_times(conn, &old_key, SongTimes::default())? {
+        if let Some(recorder) = recorder {
+            recorder.song_times(&old_key, SongTimes::default())?;
+        }
+    }
+    Ok(())
+}
+
 /// Moves the person's volume for a song to its new name when its title or
 /// artist changes, unless the new name already has one, and tells Flaccy
-/// Server about both keys.
+/// Server about both keys when a recorder is given.
 fn carry_song_gain(
     conn: &Connection,
-    recorder: &server_sync::recorder::Recorder,
+    recorder: Option<&server_sync::recorder::Recorder>,
     before: &Values,
     after: &Values,
 ) -> server_sync::Result<()> {
@@ -494,10 +584,14 @@ fn carry_song_gain(
         |row| row.get(0),
     )?;
     if write_song_gain(conn, &new_key, tenths)? {
-        recorder.song_gain(&new_key, tenths)?;
+        if let Some(recorder) = recorder {
+            recorder.song_gain(&new_key, tenths)?;
+        }
     }
     if !still_used && write_song_gain(conn, &old_key, 0)? {
-        recorder.song_gain(&old_key, 0)?;
+        if let Some(recorder) = recorder {
+            recorder.song_gain(&old_key, 0)?;
+        }
     }
     Ok(())
 }

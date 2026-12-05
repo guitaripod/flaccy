@@ -4,6 +4,7 @@ use chrono::{DateTime, NaiveDateTime, Utc};
 use flaccy_shared::album_credit;
 use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Fields, Scope, Status};
 use flaccy_shared::equalizer::song_gain;
+use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::library_debut::DebutSummary;
 use flaccy_shared::track_revision::{FileSignature, StoredVersion};
 use rusqlite::functions::FunctionFlags;
@@ -49,6 +50,10 @@ const ADOPT_COVERS_FOR_CREDITED_RELEASES_SQL: &str = "
     ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData
     WHERE albumInfo.coverArtData IS NULL";
 
+mod library_edit_sync;
+pub(crate) use library_edit_sync::{
+    apply_synced_album_details, apply_synced_smart_playlist, apply_synced_song_edit, library_edit_import, SourceSongKeyIndex,
+};
 mod listens;
 mod overview;
 mod playlist_playhead;
@@ -677,6 +682,11 @@ impl Db {
             CREATE TABLE IF NOT EXISTS songGains (
                 songKey TEXT PRIMARY KEY,
                 tenths INTEGER NOT NULL
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS songTimes (
+                songKey TEXT PRIMARY KEY,
+                startMs INTEGER NOT NULL,
+                stopMs INTEGER
             ) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS preferredSongVersions (
                 workKey TEXT PRIMARY KEY,
@@ -2338,6 +2348,27 @@ impl Db {
         Ok(level)
     }
 
+    /// Every song the person gave a start or a stop time, by song key. Mirrors
+    /// `DatabaseManager.songTimes()`.
+    pub fn song_times(&self) -> Result<HashMap<String, SongTimes>, rusqlite::Error> {
+        read_song_times(&self.conn)
+    }
+
+    /// Sets where a song starts and stops and queues it for Flaccy Server;
+    /// empty times forget them. Mirrors `DatabaseManager.setSongTimes`.
+    pub fn set_song_times(&self, title: &str, artist: &str, times: SongTimes) -> Result<(), rusqlite::Error> {
+        if !times.is_valid() {
+            return Ok(());
+        }
+        let key = server_sync::song_key_of(title, artist);
+        server_sync::record(&self.conn, |recorder| {
+            if write_song_times(&self.conn, &key, times)? {
+                recorder.song_times(&key, times)?;
+            }
+            Ok(())
+        })
+    }
+
     /// Every song work the person gave a preferred copy, by work key. This is
     /// a local choice; it does not leave the device yet.
     pub fn preferred_song_versions(&self) -> HashMap<String, String> {
@@ -3300,6 +3331,40 @@ pub(crate) fn write_song_gain(conn: &Connection, song_key: &str, tenths: i32) ->
              WHERE tenths <> excluded.tenths",
         )?
         .execute(params![song_key, tenths])?
+    };
+    Ok(changed > 0)
+}
+
+/// Every song's start and stop times, by song key.
+pub(crate) fn read_song_times(conn: &Connection) -> rusqlite::Result<HashMap<String, SongTimes>> {
+    let mut stmt = conn.prepare_cached("SELECT songKey, startMs, stopMs FROM songTimes")?;
+    let rows = stmt.query_map([], |row| Ok((row.get(0)?, SongTimes::new(row.get(1)?, row.get(2)?))))?;
+    rows.collect()
+}
+
+/// One song's start and stop times, when it has any.
+pub(crate) fn song_times_of(conn: &Connection, song_key: &str) -> rusqlite::Result<Option<SongTimes>> {
+    conn.query_row(
+        "SELECT startMs, stopMs FROM songTimes WHERE songKey = ?1",
+        params![song_key],
+        |row| Ok(SongTimes::new(row.get(0)?, row.get(1)?)),
+    )
+    .optional()
+}
+
+/// Stores a song's start and stop times by song key, forgetting them when
+/// empty. True when what is stored changed.
+pub(crate) fn write_song_times(conn: &Connection, song_key: &str, times: SongTimes) -> rusqlite::Result<bool> {
+    let changed = if times.is_empty() {
+        conn.prepare_cached("DELETE FROM songTimes WHERE songKey = ?1")?
+            .execute(params![song_key])?
+    } else {
+        conn.prepare_cached(
+            "INSERT INTO songTimes (songKey, startMs, stopMs) VALUES (?1, ?2, ?3)
+             ON CONFLICT(songKey) DO UPDATE SET startMs = excluded.startMs, stopMs = excluded.stopMs
+             WHERE startMs IS NOT excluded.startMs OR stopMs IS NOT excluded.stopMs",
+        )?
+        .execute(params![song_key, times.start_ms, times.stop_ms])?
     };
     Ok(changed > 0)
 }

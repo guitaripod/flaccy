@@ -149,6 +149,11 @@ final class ServerSyncStore: Sendable {
         }
     }
 
+    /// Queues this library's Get Info edits and smart playlists once per link.
+    func importLibraryEdits() throws {
+        try database.dbQueue.write { db in _ = try SyncImport.importLibraryEditsIfNeeded(db, nowMs: nowMs) }
+    }
+
     func isStructureImported() throws -> Bool {
         try database.dbQueue.read { try SyncImport.isStructureDone($0) }
     }

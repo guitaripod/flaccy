@@ -61,6 +61,7 @@ enum SyncImport {
     static let entryCursor = "import_entry_cursor"
     static let loveCursor = "import_love_cursor"
     static let songGainCursor = "import_gain_cursor"
+    static let libraryEditsDone = "import_edits_done"
     static let structureDone = "structure_imported"
 
     /// Marks everything the library holds now as waiting to be imported, and imports the first playlists, in the caller's transaction.
@@ -71,6 +72,7 @@ enum SyncImport {
         try SyncMeta.setInt(db, entryCursor, 0)
         try SyncMeta.setInt(db, loveCursor, 0)
         try SyncMeta.set(db, songGainCursor, "")
+        try SyncMeta.remove(db, libraryEditsDone)
         try SyncMeta.remove(db, structureDone)
         return try importPlaylistBatch(db, nowMs: nowMs).report
     }
@@ -91,6 +93,15 @@ enum SyncImport {
         if songGains.consumed { return (songGains.report, false) }
         try SyncMeta.set(db, structureDone, "1")
         return (ServerSyncImportReport(), true)
+    }
+
+    /// Queues the library's Get Info edits and smart playlists once per link, which also reaches a device linked before
+    /// they synced. Answers whether it queued.
+    static func importLibraryEditsIfNeeded(_ db: Database, nowMs: Int64) throws -> Bool {
+        guard try SyncMeta.get(db, libraryEditsDone) == nil else { return false }
+        try SyncPending.appendAll(db, try DatabaseManager.libraryEditImport(db, stamp: floorStamp), nowMs: nowMs)
+        try SyncMeta.set(db, libraryEditsDone, "1")
+        return true
     }
 
     private static func importPlaylistBatch(_ db: Database, nowMs: Int64) throws -> (report: ServerSyncImportReport, consumed: Bool) {

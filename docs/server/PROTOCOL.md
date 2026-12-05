@@ -79,6 +79,16 @@ Every synced thing is an *entity* `(kind, id)` with a JSON `value`. Kinds and id
 
 Scalar keys are validated by prefix: `pref/…` (≤ 4 KiB), `eq/…`, `lyr/<songKey>` (integer milliseconds), `gain/<songKey>` (the song's own volume: integer tenths of a decibel from −240 to 240; clients offer ±12 dB and clear the key for 0), `meta/<songKey>` (object), `want/…`, `lastfm/…`, `offline/…`. Unknown prefixes are `invalid`, so a server older than 1.2.0 answers `gain/` with `invalid bad_key`. A playlist's playhead is `pref/playlist/<playlist id>` with `{entry?, songKey, index, offsetMs, state: "playing"|"paused", device, updatedAt}`; clients write it while a playlist plays and read it to continue on another device.
 
+Library edits ride on the same keys, so every server release carries them:
+
+- `meta/<songKey>` is a song's Get Info edit, keyed by the song key of the title and artist in the song's own tags (so every library holding the song finds it whatever it was renamed to): `{v: 1, title?, artist?, album?, albumArtist?, track?, disc?}`, only the fields the person set; `albumArtist` and `disc` may be null (set to nothing). A cleared key means the song was reverted. Clients apply it to every song whose tags carry that key and never record what they apply.
+- `pref/album/<key>` is an album's year and genre, keyed by the song key of the album's title and artist as the album page shows them: `{v: 1, title, artist, year, genre}`, null for a cleared detail.
+- `pref/smart/<sync id>` is a smart playlist: `{v: 1, name, rules, createdAt}`, `rules` being the rules' JSON as text (so a 64-bit seed survives) and `createdAt` Unix milliseconds. A cleared key means it was deleted. One over the 4 KiB `pref/` limit stays on its device.
+
+- `pref/times/<songKey>` is where a song starts and stops playing, keyed like `gain/` by the song key of the title and artist the song shows (a retitled song carries it to its new key): `{v: 1, start, stop}` in milliseconds, `stop` null to play to the end, the stop at least a second after the start. A cleared key plays the song whole. Clients ignore a time past the end of their copy of the song.
+
+A client queues its existing edits, smart playlists and start and stop times once per link, stamped at the import floor, so a value another device already sent wins.
+
 ## 5. Mutations
 
 A mutation: `{"id": <int>, "name": "<name>", "stamp": <i64>, "args": {…}}`. Names and arguments:

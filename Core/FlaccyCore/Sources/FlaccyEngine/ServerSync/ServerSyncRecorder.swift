@@ -229,6 +229,15 @@ final class ServerSyncRecorder {
         }
     }
 
+    func songTimes(songKey: String, times: SongTimes) throws {
+        let key = SongTimes.scalarKey(songKey: songKey)
+        if times.isEmpty {
+            try scalarCleared(key: key)
+        } else {
+            try scalar(key: key, value: times.json)
+        }
+    }
+
     func scalar(key: String, value: ServerJSON) throws {
         guard ServerScalarRules.isValid(key: key, value: value) else { return }
         try queue("scalar.set", ["key": .string(key), "value": value], touches: [SyncPending.scalarKey(key)])

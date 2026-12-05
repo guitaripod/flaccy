@@ -42,11 +42,19 @@ public struct ServerSyncChanges: Sendable, Equatable {
     public var playheads = false
     public var listens = 0
     public var scalarKeys: Set<String> = []
+    /// Songs whose Get Info edit another device changed.
+    public var editedTrackIDs: Set<Int64> = []
+    /// An album's year or genre that another device set.
+    public var albumDetails = false
+    public var smartPlaylists = false
+    /// A song's start or stop time that another device set.
+    public var songTimes = false
 
     public init() {}
 
     public var isEmpty: Bool {
         !playlists && !loves && !lyricsOffsets && !songGains && !playheads && listens == 0 && scalarKeys.isEmpty
+            && editedTrackIDs.isEmpty && !albumDetails && !smartPlaylists && !songTimes
     }
 
     mutating func merge(_ other: ServerSyncChanges) {
@@ -57,6 +65,10 @@ public struct ServerSyncChanges: Sendable, Equatable {
         playheads = playheads || other.playheads
         listens += other.listens
         scalarKeys.formUnion(other.scalarKeys)
+        editedTrackIDs.formUnion(other.editedTrackIDs)
+        albumDetails = albumDetails || other.albumDetails
+        smartPlaylists = smartPlaylists || other.smartPlaylists
+        songTimes = songTimes || other.songTimes
     }
 }
 

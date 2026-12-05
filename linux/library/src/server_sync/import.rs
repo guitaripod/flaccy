@@ -44,6 +44,7 @@ pub(crate) fn run(conn: &Connection) -> Result<ImportReport> {
     import_playlists(conn, &mut report)?;
     import_loves(conn, &mut report)?;
     import_song_gains(conn, &mut report)?;
+    import_library_edits(conn)?;
     report.listens = assign_event_ids(conn)?;
     append_all(conn, requeue_all(conn)?)?;
     meta::set(conn, meta::IMPORTED, "1")?;
@@ -173,6 +174,25 @@ fn import_song_gains(conn: &Connection, report: &mut ImportReport) -> Result<()>
         report.song_gains += 1;
     }
     Ok(())
+}
+
+/// Queues the library's Get Info edits and smart playlists once per link, which
+/// also reaches a computer linked before they synced (`engine` calls it on
+/// every round). Answers whether it queued.
+pub(crate) fn import_library_edits(conn: &Connection) -> Result<bool> {
+    if meta::get(conn, meta::EDITS_IMPORTED)?.is_some() {
+        return Ok(false);
+    }
+    let floor = Stamp::from_wall_ms(IMPORT_FLOOR_MS);
+    for (key, value) in crate::db::library_edit_import(conn)? {
+        let args = json!({ "key": key, "value": value });
+        pending::append(
+            conn,
+            NewMutation::new("scalar.set", args, vec![scalar_key(&key)]).stamped(floor),
+        )?;
+    }
+    meta::set(conn, meta::EDITS_IMPORTED, "1")?;
+    Ok(true)
 }
 
 /// Gives every stored play without an event id its migrated one. A repeat of the same second, title and artist is hidden locally, as the ledger will hide it on the server.
