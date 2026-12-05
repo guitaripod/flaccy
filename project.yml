@@ -373,6 +373,7 @@ targets:
           - Showcase/ShowcaseRowView.swift
           - Showcase/ShowcaseViewController.swift
           - Wantlist/WantlistViewController.swift
+          - WatchSync/WatchCatalogPublisher.swift
           - WatchSync/WatchPlayIngestor.swift
           - WatchSync/WatchSyncCells.swift
           - WatchSync/WatchSyncCopy.swift

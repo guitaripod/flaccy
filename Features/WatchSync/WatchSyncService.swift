@@ -545,6 +545,7 @@ final class WatchSyncService: NSObject {
 
     func resetForNoWatchApp() {
         cancelAllWork()
+        WatchCatalogPublisher.shared.forgetWatch()
         ledger.reset()
         persistRequested()
         applyHeartbeat(used: 0, total: 0)

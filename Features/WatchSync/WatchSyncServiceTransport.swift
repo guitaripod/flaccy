@@ -62,6 +62,7 @@ extension WatchSyncService {
         guard let wcSession else { return }
         var adopted = 0
         for transfer in wcSession.outstandingFileTransfers where !transfer.progress.isFinished {
+            if WatchCatalogPublisher.carriesCatalog(transfer) { continue }
             guard let metadata = TransferMetadata(dictionary: transfer.file.metadata) else {
                 transfer.cancel()
                 continue
@@ -95,6 +96,7 @@ extension WatchSyncService {
 
         hasHeartbeat = true
         lastConfirmed = confirmed
+        WatchCatalogPublisher.shared.watchReported(digest: context[SyncKeys.catalogDigest] as? String)
         applyHeartbeat(used: used, total: total)
         ledger.ingest(confirmed: confirmed, watchFreeBytes: free, watchIsFull: full, now: Date())
         if let errorPath, errorReason == .diskFull, !confirmed.contains(errorPath) {
@@ -229,6 +231,8 @@ extension WatchSyncService {
         adoptOutstandingTransfers()
         ingest(context: session.receivedApplicationContext)
         flushContext()
+        WatchCatalogPublisher.shared.start()
+        WatchCatalogPublisher.shared.scheduleRebuild()
         requestWatchState()
         pump()
     }
@@ -275,6 +279,14 @@ extension WatchSyncService: WCSessionDelegate {
     }
 
     nonisolated func session(_ session: WCSession, didFinish fileTransfer: WCSessionFileTransfer, error: Error?) {
+        if WatchCatalogPublisher.carriesCatalog(fileTransfer) {
+            let finished = WatchFileTransferBox(fileTransfer)
+            let failure = error?.localizedDescription
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { WatchCatalogPublisher.shared.transferFinished(finished.transfer, failure: failure) }
+            }
+            return
+        }
         let stem = TransferMetadata(dictionary: fileTransfer.file.metadata)
             .map { SyncStem.of($0.relativePath) }
             ?? SyncStem.of(fileTransfer.file.fileURL.lastPathComponent)
