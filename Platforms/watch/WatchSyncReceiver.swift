@@ -106,6 +106,7 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
     private var lastErrorBytesNeeded: Int64 = 0
     private var pendingHeartbeat: DispatchWorkItem?
     private var heartbeatRequestedAt: Date?
+    private var catalogDigest: String? = WatchCatalogStore.stored()?.digest
 
     func activate() {
         guard let wcSession else { return }
@@ -238,6 +239,9 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
             SyncKeys.usedBytes: storage.usedBytes,
             SyncKeys.totalBytes: storage.totalBytes,
         ]
+        if let catalogDigest {
+            context[SyncKeys.catalogDigest] = catalogDigest
+        }
         if let lastErrorPath, let lastErrorReason {
             context[SyncKeys.lastErrorPath] = lastErrorPath
             context[SyncKeys.lastErrorReason] = lastErrorReason.rawValue
@@ -352,6 +356,10 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
     /// The delivery logic behind `store(_:)`, taking the file and its metadata
     /// directly so it can be driven without a live WatchConnectivity transfer.
     func store(fileURL: URL, metadataDictionary: [String: Any]?) {
+        if WatchCatalogTransfer.isCatalog(metadataDictionary) {
+            adoptCatalog(at: fileURL)
+            return
+        }
         guard let metadata = TransferMetadata(dictionary: metadataDictionary) else {
             MidgarLog.error("Received file with no relativePath metadata", category: .connectivity)
             return
@@ -393,6 +401,19 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
         MidgarLog.info("Stored \(path) (\(incomingSize / 1_024) KB)", category: .connectivity)
         scheduleHeartbeat()
         notifyLibraryChanged()
+    }
+
+    /// Keeps the phone's new catalog, tells the phone which one the watch now holds and hands it to the screens.
+    private func adoptCatalog(at fileURL: URL) {
+        guard let filed = WatchCatalogStore.file(fileURL) else { return }
+        catalogDigest = filed.digest
+        MidgarLog.info(
+            "Stored watch catalog \(filed.digest): \(filed.catalog.details.count) songs, \(filed.catalog.levels.count) levels, \(filed.catalog.playlists.count) playlists",
+            category: .connectivity
+        )
+        scheduleHeartbeat()
+        let catalog = filed.catalog
+        DispatchQueue.main.async { MainActor.assumeIsolated { WatchCatalogStore.shared.adopt(catalog) } }
     }
 
     /// A track is held once: when a re-encode lands, the file it replaces under

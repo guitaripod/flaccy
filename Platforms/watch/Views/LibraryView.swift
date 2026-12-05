@@ -116,6 +116,16 @@ struct LibraryView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                if !store.playlists.isEmpty {
+                    Button { onOpen(.playlists) } label: {
+                        BrowseRow(
+                            symbol: "music.note.list",
+                            title: "Playlists",
+                            detail: WatchFormat.playlists(store.playlists.count)
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
             }
 
             Section("Albums") {

@@ -35,6 +35,10 @@ struct FlaccyWatchApp: App {
                     WatchSyncReceiver.shared.onLibraryChanged = { [store] in
                         Task { @MainActor in store.reload() }
                     }
+                    WatchCatalogStore.shared.onChange = { [store, player] in
+                        store.reload()
+                        player.catalogDidChange()
+                    }
                     WatchSyncReceiver.shared.activate()
                     await store.load()
                     restoreLastSession()

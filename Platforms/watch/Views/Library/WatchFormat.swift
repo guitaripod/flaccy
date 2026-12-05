@@ -37,6 +37,10 @@ enum WatchFormat {
         count == 1 ? String(localized: "1 artist") : String(localized: "\(count) artists")
     }
 
+    static func playlists(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 playlist") : String(localized: "\(count) playlists")
+    }
+
     static func runtime(_ interval: TimeInterval) -> String {
         let minutes = max(1, (interval / 60).rounded())
         return runtimeFormatter.string(from: minutes * 60) ?? ""

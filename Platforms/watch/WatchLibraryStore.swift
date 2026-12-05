@@ -10,6 +10,8 @@ final class WatchLibraryStore {
     private(set) var albums: [MediaAlbum] = []
     private(set) var newestAlbum: MediaAlbum?
     private(set) var allTracks: [MediaItem] = []
+    /// The phone's playlists and smart playlists, each with its songs that are on this watch.
+    private(set) var playlists: [WatchPlaylist] = []
     private(set) var isLoading: Bool = false
     private(set) var loadProgress: LibraryLoadProgress = .idle
     private(set) var loadFraction: Double = 0
@@ -70,11 +72,13 @@ final class WatchLibraryStore {
         await delivery.value
 
         guard gen == generation, !Task.isCancelled else { return }
-        let credited = LibraryScanner.resolvingCredits(withSampleCovers(items))
+        let catalog = WatchCatalogStore.shared.catalog
+        let credited = LibraryScanner.resolvingCredits(catalog.applyingDetails(to: withSampleCovers(items)))
         allTracks = credited.sorted { lhs, rhs in
             lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
         }
         albums = LibraryScanner.albums(from: credited)
+        playlists = catalog.resolvedPlaylists(in: credited).map(WatchPlaylist.init)
         newestAlbum = await Self.newestReceivedAlbum(in: albums, directory: documentsDirectory)
         guard gen == generation, !Task.isCancelled else { return }
         isLoading = false
@@ -156,5 +160,24 @@ private nonisolated final class LoadProgressRelay: @unchecked Sendable {
 
     func close() {
         continuation.finish()
+    }
+}
+
+/// A playlist as the watch shows it: the phone's playlist or smart playlist with the songs of it on this watch.
+struct WatchPlaylist: Identifiable, Hashable, Sendable {
+    let id: String
+    let name: String
+    let isSmart: Bool
+    let items: [MediaItem]
+
+    init(_ resolved: (playlist: WatchCatalog.Playlist, items: [MediaItem])) {
+        id = resolved.playlist.id
+        name = resolved.playlist.name
+        isSmart = resolved.playlist.isSmart
+        items = resolved.items
+    }
+
+    var totalDuration: TimeInterval {
+        items.reduce(0) { $0 + $1.duration }
     }
 }

@@ -218,6 +218,7 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         pendingResumePosition = nil
 
         let item = AVPlayerItem(url: track.fileURL(in: documentsDirectory))
+        applyLevel(to: item, of: track)
         observeStatus(of: item)
 
         if let player {
@@ -322,9 +323,42 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         }
         guard let nextTrack = playbackQueue.item(at: nextIndex) else { return }
         let nextItem = AVPlayerItem(url: nextTrack.fileURL(in: documentsDirectory))
+        applyLevel(to: nextItem, of: nextTrack)
         if player?.canInsert(nextItem, after: player?.items().last) == true {
             observeStatus(of: nextItem)
             player?.insert(nextItem, after: player?.items().last)
+        }
+    }
+
+    /// Plays the song at the level the phone gave it (its own volume plus Sound Check while that is on). The watch's
+    /// player can only turn a song down, so a lowered song is lowered exactly and a raised one plays as it is. The
+    /// mix rides on the item, so the level changes exactly at a gapless boundary.
+    private func applyLevel(to item: AVPlayerItem, of track: MediaItem) {
+        let volume = WatchCatalog.attenuation(tenths: WatchCatalogStore.shared.catalog.level(forPath: track.relativePath))
+        guard volume < 1 else {
+            item.audioMix = nil
+            return
+        }
+        let asset = item.asset
+        Task { @MainActor in
+            guard let tracks = try? await asset.loadTracks(withMediaType: .audio), !tracks.isEmpty else { return }
+            let mix = AVMutableAudioMix()
+            mix.inputParameters = tracks.map { audioTrack in
+                let parameters = AVMutableAudioMixInputParameters(track: audioTrack)
+                parameters.setVolume(volume, at: .zero)
+                return parameters
+            }
+            item.audioMix = mix
+        }
+    }
+
+    /// Moves the playing and preloaded songs to the levels of a new catalog from the phone.
+    func catalogDidChange() {
+        guard let player else { return }
+        let byURL = Dictionary(queue.map { ($0.fileURL(in: documentsDirectory).standardizedFileURL, $0) }, uniquingKeysWith: { first, _ in first })
+        for item in player.items() {
+            guard let url = (item.asset as? AVURLAsset)?.url.standardizedFileURL, let track = byURL[url] else { continue }
+            applyLevel(to: item, of: track)
         }
     }
 

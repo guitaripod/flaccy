@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Simulator-only launch flags for the browsing screens; every member is inert
 /// on a device. `--shot-receiving` and `--shot-preparing` stage a transfer,
-/// `--shot-stage` only reports storage, `--shot-storage` and `--shot-artists` open those screens with a believable
+/// `--shot-stage` only reports storage, `--shot-storage`, `--shot-artists`, `--shot-playlists` and `--shot-playlist`
+/// (the first playlist; the phone's catalog must be in place) open those screens with a believable
 /// storage figure, and `--shot-empty` draws the empty library without touching
 /// the data. Marketing frames use only the seeded fictional catalog.
 enum LibraryShots {
@@ -69,13 +70,16 @@ enum LibraryShots {
         stage(status)
         if has("--shot-artists") { path.wrappedValue.append(Route.artists) }
         if has("--shot-storage") { path.wrappedValue.append(Route.storage) }
+        if has("--shot-playlists") || has("--shot-playlist") { path.wrappedValue.append(Route.playlists) }
+        if has("--shot-playlist"), let first = store.playlists.first { path.wrappedValue.append(Route.playlist(first.id)) }
         await keepStaged(status)
         #endif
     }
 
     #if targetEnvironment(simulator)
     private static var stagesAnything: Bool {
-        ["--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-stage"].contains(where: has)
+        ["--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-stage", "--shot-playlists", "--shot-playlist"]
+            .contains(where: has)
     }
 
     /// The receiver reports the host Mac's real disk on every heartbeat, which
