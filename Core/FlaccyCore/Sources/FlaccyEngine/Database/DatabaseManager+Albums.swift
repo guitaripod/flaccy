@@ -75,50 +75,54 @@ extension DatabaseManager {
     /// thousand songs happens after it is released, so a launch's other reads
     /// (Home's covers among them) are not kept waiting behind the sort.
     public func fetchAlbumsWithTracksLightweight() throws -> [(album: AlbumInfoRecord?, tracks: [LightTrackRecord])] {
-        let (allTracks, albumInfoByKey) = try dbQueue.read { db in
-            let columns: [Column] = [
-                Column("id"), Column("fileURL"), Column("title"), Column("artist"),
-                Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("discNumber"), Column("duration"),
-                Column("dateAdded"), Column("lastPlayed"), Column("playCount"),
-                Column("loved"), Column("codec"), Column("bitDepth"),
-                Column("sampleRate"), Column("channels"),
-                Column("fileModifiedMs"), Column("revision"), Column("revisedAt"),
-            ]
-
-            let allTracks = try LightTrackRecord.fetchAll(db,
-                TrackRecord.select(columns)
-                    .order(Column("albumTitle").collating(.localizedCaseInsensitiveCompare).asc,
-                           Column("artist").collating(.localizedCaseInsensitiveCompare).asc,
-                           Column("trackNumber").asc,
-                           Column("title").collating(.localizedCaseInsensitiveCompare).asc)
-            )
-
-            let allAlbumInfos = try Row.fetchAll(db, sql: """
-                SELECT id, title, artist, coverArtURL, musicBrainzID, year, genre, lastFetched
-                FROM albumInfo
-            """)
-            var albumInfoByKey = [String: AlbumInfoRecord]()
-            for row in allAlbumInfos {
-                let info = AlbumInfoRecord(
-                    id: row["id"],
-                    title: row["title"],
-                    artist: row["artist"],
-                    coverArtURL: row["coverArtURL"],
-                    coverArtData: nil,
-                    musicBrainzID: row["musicBrainzID"],
-                    year: row["year"],
-                    genre: row["genre"],
-                    lastFetched: row["lastFetched"]
-                )
-                let key = "\(info.title)\0\(info.artist)"
-                albumInfoByKey[key] = info
-            }
-            return (allTracks, albumInfoByKey)
-        }
+        let (allTracks, albumInfoByKey) = try dbQueue.read { db in try Self.lightweightAlbumRows(db) }
         return Self.groupedAlbums(allTracks, albumInfoByKey: albumInfoByKey)
     }
 
-    private static func groupedAlbums(
+    /// The two reads `fetchAlbumsWithTracksLightweight` groups: every song's light row, and every album's details by
+    /// `title ␀ artist`.
+    static func lightweightAlbumRows(_ db: Database) throws -> ([LightTrackRecord], [String: AlbumInfoRecord]) {
+        let columns: [Column] = [
+            Column("id"), Column("fileURL"), Column("title"), Column("artist"),
+            Column("albumTitle"), Column("albumArtist"), Column("trackNumber"), Column("discNumber"), Column("duration"),
+            Column("dateAdded"), Column("lastPlayed"), Column("playCount"),
+            Column("loved"), Column("codec"), Column("bitDepth"),
+            Column("sampleRate"), Column("channels"),
+            Column("fileModifiedMs"), Column("revision"), Column("revisedAt"),
+        ]
+
+        let allTracks = try LightTrackRecord.fetchAll(db,
+            TrackRecord.select(columns)
+                .order(Column("albumTitle").collating(.localizedCaseInsensitiveCompare).asc,
+                       Column("artist").collating(.localizedCaseInsensitiveCompare).asc,
+                       Column("trackNumber").asc,
+                       Column("title").collating(.localizedCaseInsensitiveCompare).asc)
+        )
+
+        let allAlbumInfos = try Row.fetchAll(db, sql: """
+            SELECT id, title, artist, coverArtURL, musicBrainzID, year, genre, lastFetched
+            FROM albumInfo
+        """)
+        var albumInfoByKey = [String: AlbumInfoRecord]()
+        for row in allAlbumInfos {
+            let info = AlbumInfoRecord(
+                id: row["id"],
+                title: row["title"],
+                artist: row["artist"],
+                coverArtURL: row["coverArtURL"],
+                coverArtData: nil,
+                musicBrainzID: row["musicBrainzID"],
+                year: row["year"],
+                genre: row["genre"],
+                lastFetched: row["lastFetched"]
+            )
+            let key = "\(info.title)\0\(info.artist)"
+            albumInfoByKey[key] = info
+        }
+        return (allTracks, albumInfoByKey)
+    }
+
+    static func groupedAlbums(
         _ allTracks: [LightTrackRecord], albumInfoByKey: [String: AlbumInfoRecord]
     ) -> [(album: AlbumInfoRecord?, tracks: [LightTrackRecord])] {
         var groupKeys: [String: String] = [:]

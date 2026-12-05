@@ -452,6 +452,15 @@ extension DatabaseManager {
             try TrackEditsSchema.create(db)
         }
 
+        migrator.registerMigration("v32") { db in
+            try db.create(table: "smartPlaylists") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("name", .text).notNull()
+                t.column("rules", .text).notNull()
+                t.column("createdAt", .datetime).notNull()
+            }
+        }
+
         return migrator
     }
 }

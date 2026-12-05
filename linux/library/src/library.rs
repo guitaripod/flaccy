@@ -693,6 +693,58 @@ fn collect_digits(iter: &mut std::iter::Peekable<std::str::Chars>) -> String {
     out
 }
 
+/// The library as smart playlist rules read it: each song with the year and
+/// genre of the album it is grouped under, exactly as the album page shows
+/// them. Mirrors `DatabaseManager.smartLibrary`.
+pub fn smart_library(library: &Library) -> Vec<flaccy_shared::smart_playlist::SmartSong> {
+    let mut songs = Vec::with_capacity(library.tracks.len());
+    for album in &library.albums {
+        let year = flaccy_shared::smart_playlist::SmartSong::year_from_text(album.year.as_deref());
+        let genre = album.genre.clone().filter(|genre| !genre.is_empty());
+        for track in &album.tracks {
+            songs.push(flaccy_shared::smart_playlist::SmartSong {
+                key: track.rel_path.clone(),
+                title: track.title.clone(),
+                artist: track.artist.clone(),
+                album: track.album.clone(),
+                album_artist: track.album_artist.clone(),
+                genre: genre.clone(),
+                year,
+                plays: track.play_count,
+                duration: track.duration,
+                date_added: track.date_added,
+                last_played: track.last_played,
+                loved: track.loved,
+                lossless: crate::hygiene::is_lossless(track.codec.as_deref()),
+                disc: track.disc_number.map(i64::from),
+                track: i64::from(track.track_number),
+            });
+        }
+    }
+    songs
+}
+
+/// The songs `rules` pick from `library` now, in the order the playlist plays
+/// them.
+pub fn smart_songs(
+    library: &Library,
+    rules: &flaccy_shared::smart_playlist::SmartPlaylistRules,
+    now: i64,
+) -> Vec<Track> {
+    let songs = smart_library(library);
+    let by_path: HashMap<&str, &Track> = library
+        .albums
+        .iter()
+        .flat_map(|album| album.tracks.iter())
+        .map(|track| (track.rel_path.as_str(), track))
+        .collect();
+    rules
+        .songs(&songs, now)
+        .into_iter()
+        .filter_map(|song| by_path.get(song.key.as_str()).map(|track| (*track).clone()))
+        .collect()
+}
+
 pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let tracks: Vec<Track> = db
         .fetch_all_tracks()
