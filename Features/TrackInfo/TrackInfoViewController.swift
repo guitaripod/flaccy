@@ -367,7 +367,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
     }
 
     private func footerContent(for index: Int) -> UIListContentConfiguration {
-        var content = UIListContentConfiguration.groupedFooter()
+        var content = UIListContentConfiguration.footer()
         if let footer = footerText(for: index) {
             content.text = footer.text
             content.textProperties.color = footer.isProblem ? .systemRed : .flaccySecondaryLabel
