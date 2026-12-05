@@ -46,6 +46,7 @@ mod search;
 mod scrub_drill;
 mod server_sync;
 mod songlink;
+mod sound_check;
 mod station;
 mod suggested;
 mod theme;

@@ -46,6 +46,8 @@ pub enum AppEvent {
     },
     /// A song's own volume changed, here or through Flaccy Server.
     SongGainChanged,
+    /// Sound Check was turned on or off, or measured more songs.
+    SoundCheckChanged,
     /// A playlist's stored playhead changed, here or on another device.
     PlaylistPlayheadChanged,
     LastFmChanged,

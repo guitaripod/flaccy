@@ -45,6 +45,14 @@ pub fn page(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) -> adw::Prefere
     let song_volumes_row = navigation_row("Song Volumes", "flaccy-volume-high-symbolic", "sound-tint-orange");
     controls.add(&equalizer_row);
     controls.add(&song_volumes_row);
+    let sound_check_row = adw::SwitchRow::builder()
+        .title("Sound Check")
+        .subtitle(crate::sound_check::detail(&ui.core))
+        .active(crate::sound_check::is_enabled(&ui.core))
+        .build();
+    sound_check_row.add_prefix(&icon_tile("flaccy-equalizer-symbolic", "sound-tint-teal"));
+    sound_check_row.set_widget_name("sound-check");
+    controls.add(&sound_check_row);
     page.add(&controls);
 
     let guide_group = adw::PreferencesGroup::new();
@@ -62,6 +70,7 @@ pub fn page(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) -> adw::Prefere
         shown_cards: RefCell::new(None),
         equalizer_row: equalizer_row.clone(),
         song_volumes_row: song_volumes_row.clone(),
+        sound_check_row: sound_check_row.clone(),
         sample_rate: RefCell::new(None),
         rate_asked_for: RefCell::new(None),
         rate_stale: Cell::new(false),
@@ -72,6 +81,12 @@ pub fn page(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) -> adw::Prefere
     {
         let ui = Rc::clone(ui);
         equalizer_row.connect_activated(move |_| crate::ui::equalizer::present(&ui));
+    }
+    {
+        let ui = Rc::clone(ui);
+        sound_check_row.connect_active_notify(move |row| {
+            crate::sound_check::set_enabled(&ui.core, row.is_active());
+        });
     }
     {
         let ui = Rc::clone(ui);
@@ -102,6 +117,7 @@ pub fn page(ui: &Rc<Ui>, dialog: &crate::ui::prefs::PrefsDialog) -> adw::Prefere
                     | AppEvent::EqualizerChanged
                     | AppEvent::EqualizerOutputChanged { .. }
                     | AppEvent::SongGainChanged
+                    | AppEvent::SoundCheckChanged
                     | AppEvent::LibraryReloaded
             ) {
                 sound.rate_stale.set(true);
@@ -122,6 +138,7 @@ struct SoundPage {
     shown_cards: RefCell<Option<Vec<usize>>>,
     equalizer_row: adw::ActionRow,
     song_volumes_row: adw::ActionRow,
+    sound_check_row: adw::SwitchRow,
     /// The rate of the sink last read, with that sink's id; `None` inside when
     /// `pactl` could not tell, so a missing `pactl` is asked once per sink.
     sample_rate: RefCell<Option<(String, Option<u32>)>>,
@@ -140,11 +157,15 @@ impl SoundPage {
         let track = self.ui.core.player.current_track();
         let running = self.ui.core.eq.running_profile();
         let tenths = track.as_ref().map(|track| self.ui.core.song_gain(track)).unwrap_or(0);
+        let sound_check = track
+            .as_ref()
+            .map(|track| crate::sound_check::tenths_for(&self.ui.core, track))
+            .unwrap_or(0);
         let output = self.ui.core.eq.output();
         let kind = output.as_ref().map(|output| signal_kind(output.kind));
         let verdict = SignalPathVerdict::of(
             track.as_ref().map(crate::filters::is_lossless),
-            running.is_some() || tenths != 0,
+            running.is_some() || tenths != 0 || sound_check != 0,
             kind,
         );
 
@@ -162,13 +183,16 @@ impl SoundPage {
                 Some("Play a song to see how it reaches you."),
             ),
         }
-        let untouched = running.is_none() && tenths == 0;
+        let untouched = running.is_none() && tenths == 0 && sound_check == 0;
         let mut processing = Vec::new();
         if let Some(profile) = &running {
             processing.push(format!("Equalizer: {}", profile.name));
         }
         if tenths != 0 {
             processing.push(format!("Song volume {}", song_gain::label(tenths)));
+        }
+        if sound_check != 0 {
+            processing.push(format!("Sound Check {}", song_gain::label(sound_check)));
         }
         let processing = (!processing.is_empty()).then(|| processing.join(" · "));
         self.path.flaccy.show(
@@ -192,6 +216,12 @@ impl SoundPage {
                 .map(|profile| profile.name.clone())
                 .unwrap_or_else(|| "Off".to_string()),
         );
+        self.sound_check_row
+            .set_subtitle(&crate::sound_check::detail(&self.ui.core));
+        if self.sound_check_row.is_active() != crate::sound_check::is_enabled(&self.ui.core) {
+            self.sound_check_row
+                .set_active(crate::sound_check::is_enabled(&self.ui.core));
+        }
         let adjusted = self.song_volume_count();
         self.song_volumes_row.set_subtitle(&if adjusted == 0 {
             "None".to_string()

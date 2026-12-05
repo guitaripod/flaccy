@@ -2282,6 +2282,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
             ui::smart_playlists::demo(&ui, &mode);
         });
     }
+    if std::env::var("FLACCY_DEMO_SOUND_CHECK").is_ok_and(|mode| mode == "drill") {
+        let core = Rc::clone(&ui.core);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(3000), move || {
+            crate::sound_check::drill(&core);
+        });
+    }
     if let Ok(mode) = std::env::var("FLACCY_DEMO_TRACK_INFO") {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {

@@ -57,6 +57,7 @@ pub struct AppCore {
     pub downloads: crate::downloads::DownloadHandle,
     pub music_video: crate::musicvideo::MusicVideoHandle,
     pub precache: crate::precache::PrecacheHandle,
+    pub sound_check: crate::sound_check::SoundCheckHandle,
     /// GIO's reachability verdict, shared with the enrichment workers so an
     /// offline stretch suspends the job instead of burning attempts on it.
     pub network_available: Arc<AtomicBool>,
@@ -201,6 +202,7 @@ impl AppCore {
             downloads: crate::downloads::DownloadHandle::new(),
             music_video: crate::musicvideo::MusicVideoHandle::new(),
             precache: crate::precache::PrecacheHandle::new(),
+            sound_check: crate::sound_check::SoundCheckHandle::new(),
             network_available: Arc::new(AtomicBool::new(true)),
             enrich_in_flight: Cell::new(0),
             enrich_rerun: Cell::new(false),
@@ -740,6 +742,7 @@ impl AppCore {
         crate::downloads::start(self);
         crate::musicvideo::start(self);
         crate::precache::start(self);
+        crate::sound_check::start(self);
         self.wire_autoplay();
         self.rescan();
         self.start_remote();

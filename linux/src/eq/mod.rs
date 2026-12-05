@@ -22,6 +22,7 @@ pub use engine::EqEngine;
 
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::equalizer::profile::EqualizerBand;
+use flaccy_shared::equalizer::sound_check;
 use flaccy_shared::equalizer::spectrum::SpectrumAnalyzer;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU32, AtomicU64, Ordering};
@@ -56,6 +57,8 @@ impl EqConfig {
 #[derive(Default)]
 struct SongLevels {
     levels: HashMap<String, i32>,
+    sound_check: HashMap<String, i32>,
+    sound_check_on: bool,
     heard: Option<String>,
     handed_over: Option<String>,
 }
@@ -131,8 +134,7 @@ impl EqShared {
     pub fn set_song_levels(&self, levels: HashMap<String, i32>) {
         if let Ok(mut slot) = self.song_levels.lock() {
             slot.levels = levels;
-            let heard = slot.level_of(slot.heard.as_deref());
-            self.level_heard.store(heard, Ordering::Relaxed);
+            slot.refresh_heard(&self.level_heard);
         }
     }
 
@@ -147,7 +149,28 @@ impl EqShared {
                 slot.levels.insert(key.clone(), tenths);
             }
             if slot.heard.as_deref() == Some(key.as_str()) {
-                self.level_heard.store(tenths, Ordering::Relaxed);
+                slot.refresh_heard(&self.level_heard);
+            }
+        }
+    }
+
+    /// Turns Sound Check on or off with every measured song's level, by song
+    /// key; the song being heard glides to its new level at once.
+    pub fn set_sound_check(&self, on: bool, levels: HashMap<String, i32>) {
+        if let Ok(mut slot) = self.song_levels.lock() {
+            slot.sound_check_on = on;
+            slot.sound_check = levels;
+            slot.refresh_heard(&self.level_heard);
+        }
+    }
+
+    /// One song was measured.
+    pub fn set_sound_check_level(&self, title: &str, artist: &str, tenths: i32) {
+        let key = song_key_of(title, artist);
+        if let Ok(mut slot) = self.song_levels.lock() {
+            slot.sound_check.insert(key.clone(), tenths);
+            if slot.heard.as_deref() == Some(key.as_str()) {
+                slot.refresh_heard(&self.level_heard);
             }
         }
     }
@@ -159,6 +182,15 @@ impl EqShared {
         if let Ok(mut slot) = self.song_levels.lock() {
             slot.handed_over = Some(key);
         }
+    }
+
+    /// The level a song would play at now, own volume and Sound Check together.
+    pub fn level_for(&self, title: &str, artist: &str) -> i32 {
+        let key = song_key_of(title, artist);
+        self.song_levels
+            .lock()
+            .map(|slot| slot.level_of(Some(&key)))
+            .unwrap_or(0)
     }
 
     /// The volume of the song being heard, in tenths of a decibel.
@@ -277,8 +309,22 @@ impl EqShared {
 }
 
 impl SongLevels {
+    /// The level a song plays at: its own volume, plus its Sound Check level while Sound Check is on.
     fn level_of(&self, key: Option<&str>) -> i32 {
-        key.and_then(|key| self.levels.get(key)).copied().unwrap_or(0)
+        let Some(key) = key else {
+            return 0;
+        };
+        let own = self.levels.get(key).copied().unwrap_or(0);
+        let normalized = if self.sound_check_on {
+            self.sound_check.get(key).copied().unwrap_or(0)
+        } else {
+            0
+        };
+        sound_check::combined(own, normalized)
+    }
+
+    fn refresh_heard(&self, heard: &AtomicI32) {
+        heard.store(self.level_of(self.heard.as_deref()), Ordering::Relaxed);
     }
 }
 

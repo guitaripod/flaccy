@@ -100,6 +100,8 @@ pub struct Config {
     /// Fetch lyrics for every song in the library in the background, not only
     /// the queue and what is played. On unless the person turned it off.
     pub lyrics_whole_library: bool,
+    /// Sound Check: every song played at the same loudness. Off until the person turns it on.
+    pub sound_check: bool,
     /// The OpenAI-compatible model server that explains lyrics; empty means
     /// `OLLAMA_HOST`, else Ollama on this computer.
     pub meaning_server: String,
@@ -299,6 +301,7 @@ impl Default for Config {
             music_video_llm_model: String::new(),
             music_video_align: true,
             lyrics_whole_library: true,
+            sound_check: false,
             meaning_server: String::new(),
             meaning_model: String::new(),
             precache_video: true,
