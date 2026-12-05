@@ -69,35 +69,58 @@ enum TrackInfoExercise {
             reverted?.title == originalTitle && reverted?.trackNumber == originalNumber
         )
         report("the playing song went back too", AudioPlayer.shared.currentTrack?.title == originalTitle)
-        if let current = Library.shared.allTracks.first(where: { $0.fileURL == song.fileURL }), current.duration >= 45 {
-            await exerciseTimes(of: current, queue: Library.shared.albums.first { $0.id == album.id }?.tracks ?? album.tracks)
+        let longest = Library.shared.albums
+            .flatMap { album in album.tracks.filter { $0.remoteSong == nil }.map { (song: $0, album: album) } }
+            .max { $0.song.duration < $1.song.duration }
+        if let longest, longest.song.duration >= 8 {
+            await exerciseTimes(of: longest.song, queue: longest.album.tracks)
         } else {
-            report("a song of 45 seconds or more for start and stop times", false)
+            report("a song of 8 seconds or more for start and stop times (longest \(longest?.song.duration ?? 0) s)", false)
         }
         finish()
     }
 
-    /// Sets the song to start at 0:10 and stop at 0:30, proves the playing item follows at once and a fresh start
-    /// lands on 0:10 while paused, then clears both.
+    /// Sets the song to start a fifth of the way in and stop at three fifths, in whole seconds, proves the playing
+    /// item follows at once and a fresh start lands on the start while paused, then clears both.
     private static func exerciseTimes(of song: Track, queue: [Track]) async {
         guard let engine = (AudioPlayer.shared as? AudioPlayer)?.engine else { return }
+        let start = Int(song.duration / 5)
+        let stop = Int(song.duration * 3 / 5)
+        let startLabel = SongTimes.label(ms: start * 1000)
+        let stopLabel = SongTimes.label(ms: stop * 1000)
+        let index = queue.firstIndex { $0.fileURL == song.fileURL } ?? 0
+        AudioPlayer.shared.play(queue, startingAt: index)
+        _ = await waitUntil(seconds: 5) { AudioPlayer.shared.currentTrack?.fileURL == song.fileURL }
+        if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
         do {
             var session = try await TrackInfoService.open(tracks: [song])
-            session.form.startTime = "0:10"
-            session.form.stopTime = "0:30"
-            report("the sheet takes 0:10 to 0:30 (problem: \(String(describing: session.form.problem)))", session.form.canSave)
+            session.form.startTime = startLabel
+            session.form.stopTime = stopLabel
+            report(
+                "the sheet takes \(startLabel) to \(stopLabel) (problem: \(String(describing: session.form.problem)))",
+                session.form.canSave
+            )
             try await TrackInfoService.save(session)
-            report("the song keeps its times", SongTimesStore.shared.times(for: song) == SongTimes(startMs: 10_000, stopMs: 30_000))
-            report("the playing item stops at \(engine.playingWindow.stop.map { "\($0)" } ?? "the end")", engine.playingWindow.stop == 30)
+            report(
+                "the song keeps its times",
+                SongTimesStore.shared.times(for: song) == SongTimes(startMs: start * 1000, stopMs: stop * 1000)
+            )
+            report(
+                "the playing item stops at \(engine.playingWindow.stop.map { "\($0)" } ?? "the end")",
+                engine.playingWindow.stop == TimeInterval(stop)
+            )
 
-            AudioPlayer.shared.play(queue, startingAt: queue.firstIndex { $0.fileURL == song.fileURL } ?? 0)
+            AudioPlayer.shared.play(queue, startingAt: index)
             if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
-            let landed = await waitUntil(seconds: 5) { AudioPlayer.shared.currentTime >= 9.9 }
+            let landed = await waitUntil(seconds: 5) { AudioPlayer.shared.currentTime >= Double(start) - 0.1 }
             report(String(format: "a fresh start lands on the start time (%.2f s)", AudioPlayer.shared.currentTime), landed)
             if AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
 
             var clear = try await TrackInfoService.open(tracks: [song])
-            report("the sheet shows 0:10 and 0:30", clear.form.startTime == "0:10" && clear.form.stopTime == "0:30")
+            report(
+                "the sheet shows \(startLabel) and \(stopLabel)",
+                clear.form.startTime == startLabel && clear.form.stopTime == stopLabel
+            )
             clear.form.startTime = ""
             clear.form.stopTime = ""
             try await TrackInfoService.save(clear)
@@ -150,7 +173,11 @@ enum TrackInfoExercise {
             restore.form.genre = originalGenre ?? ""
             try await TrackInfoService.save(restore)
             let back = TrackInfoService.album(holdingMostOf: album.tracks)
-            report("the album's year and genre went back", back?.year == originalYear && back?.genre == originalGenre)
+            report(
+                "the album's year and genre went back to \(originalYear ?? "none") and \(originalGenre ?? "none")"
+                    + " (now \(back?.year ?? "none") and \(back?.genre ?? "none"))",
+                back?.year == originalYear && back?.genre == originalGenre
+            )
         } catch {
             report("album edit: \(error.localizedDescription)", false)
         }
