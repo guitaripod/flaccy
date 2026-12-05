@@ -4,7 +4,7 @@ import Foundation
 /// at `stopMs`, on every client and every copy of the song. Flaccy Server carries it as `pref/times/<song key>`, a
 /// small object every server release accepts. Mirrored in Rust as `linux/shared/src/song_times.rs`; the tests assert
 /// the same cases.
-public struct SongTimes: Equatable, Hashable, Sendable {
+public struct SongTimes: Codable, Equatable, Hashable, Sendable {
 
     public static let scalarPrefix = "pref/times/"
 

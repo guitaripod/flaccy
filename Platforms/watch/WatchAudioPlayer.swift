@@ -107,12 +107,13 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
     }
 
     func previous() {
-        if currentTime > 3 {
-            seek(to: 0)
+        let start = currentItem.map { songTimes(of: $0).startSeconds } ?? 0
+        if currentTime > start + 3 {
+            seek(to: start)
             return
         }
         guard currentIndex > 0 else {
-            seek(to: 0)
+            seek(to: start)
             return
         }
         playbackQueue.jump(to: currentIndex - 1)
@@ -219,7 +220,9 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
 
         let item = AVPlayerItem(url: track.fileURL(in: documentsDirectory))
         applyLevel(to: item, of: track)
-        observeStatus(of: item)
+        let start = position > 0 ? 0 : songTimes(of: track).startSeconds
+        applyStop(to: item, of: track)
+        observeStatus(of: item, seekingTo: start)
 
         if let player {
             player.removeAllItems()
@@ -230,7 +233,7 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         player?.volume = Float(volume)
 
         preloadNextItem(after: index)
-        currentTime = position
+        currentTime = position > 0 ? position : start
 
         addTimeObserver()
         observeEnd(of: item)
@@ -324,8 +327,9 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         guard let nextTrack = playbackQueue.item(at: nextIndex) else { return }
         let nextItem = AVPlayerItem(url: nextTrack.fileURL(in: documentsDirectory))
         applyLevel(to: nextItem, of: nextTrack)
+        applyStop(to: nextItem, of: nextTrack)
         if player?.canInsert(nextItem, after: player?.items().last) == true {
-            observeStatus(of: nextItem)
+            observeStatus(of: nextItem, seekingTo: songTimes(of: nextTrack).startSeconds)
             player?.insert(nextItem, after: player?.items().last)
         }
     }
@@ -352,17 +356,41 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         }
     }
 
-    /// Moves the playing and preloaded songs to the levels of a new catalog from the phone.
+    /// Where `track` starts and stops on the phone, as far as this copy of it reaches.
+    private func songTimes(of track: MediaItem) -> SongTimes {
+        WatchCatalogStore.shared.catalog.times(forPath: track.relativePath)
+            .within(durationMs: Int((track.duration * 1000).rounded()))
+    }
+
+    /// Ends the song at the stop the phone gave it, as if it reached its end there, so the gapless hand-off to the
+    /// next song happens at the stop.
+    private func applyStop(to item: AVPlayerItem, of track: MediaItem) {
+        item.forwardPlaybackEndTime = songTimes(of: track).stopSeconds
+            .map { CMTime(seconds: $0, preferredTimescale: 600) } ?? .invalid
+    }
+
+    /// Moves the playing and preloaded songs to the levels and times of a new catalog from the phone. The playing
+    /// song takes its new stop; a waiting one also moves to its new start.
     func catalogDidChange() {
         guard let player else { return }
         let byURL = Dictionary(queue.map { ($0.fileURL(in: documentsDirectory).standardizedFileURL, $0) }, uniquingKeysWith: { first, _ in first })
         for item in player.items() {
             guard let url = (item.asset as? AVURLAsset)?.url.standardizedFileURL, let track = byURL[url] else { continue }
             applyLevel(to: item, of: track)
+            applyStop(to: item, of: track)
+            guard item !== player.currentItem else { continue }
+            let start = songTimes(of: track).startSeconds
+            if item.status == .readyToPlay {
+                seek(item, toStart: start)
+            } else {
+                observeStatus(of: item, seekingTo: start)
+            }
         }
     }
 
-    private func observeStatus(of item: AVPlayerItem) {
+    /// Follows `item` until it can play: a failed item is dropped, and a ready one moves to `start` before it sounds,
+    /// which is how a song with a start time opens there, the preloaded one included.
+    private func observeStatus(of item: AVPlayerItem, seekingTo start: TimeInterval = 0) {
         statusObservations[ObjectIdentifier(item)] = item.observe(\.status, options: [.new]) { [weak self] item, _ in
             guard item.status != .unknown else { return }
             Task { @MainActor in
@@ -370,9 +398,16 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
                     self?.handleItemFailed(item)
                 } else {
                     self?.consecutiveFailures = 0
+                    self?.seek(item, toStart: start)
                 }
             }
         }
+    }
+
+    private func seek(_ item: AVPlayerItem, toStart start: TimeInterval) {
+        guard start > 0 else { return }
+        item.seek(to: CMTime(seconds: start, preferredTimescale: 600), toleranceBefore: .zero, toleranceAfter: .zero) { _ in }
+        MidgarLog.info("Watch song opens at its start, \(SongTimes.label(ms: Int(start * 1000)))", category: .playback)
     }
 
     /// A missing or corrupt file must never leave the player stuck in a fake

@@ -3,8 +3,8 @@ import Foundation
 
 /// What the phone knows about the songs it sent to the watch beyond the files themselves: each song's details as the
 /// phone's library has them (so a Get Info edit shows on the wrist, though the file's tags never change), the level
-/// each song plays at (its own volume plus Sound Check while that is on), and the person's playlists and smart
-/// playlists narrowed to the songs sent to the watch.
+/// each song plays at (its own volume plus Sound Check while that is on), where each song starts and stops, and the
+/// person's playlists and smart playlists narrowed to the songs sent to the watch.
 ///
 /// The phone writes it whole after every change and sends it as one file (`SyncKeys.kind` = `catalog`); the watch
 /// keeps the newest one and lays it over what it reads from its files. Every song is keyed by its `SyncStem`, so the
@@ -49,14 +49,32 @@ public struct WatchCatalog: Codable, Equatable, Sendable {
     public var levels: [String: Int]
     /// Playlists first, then smart playlists, each as the phone lists them; none is empty.
     public var playlists: [Playlist]
+    /// Where a song starts and stops, by stem; a song that plays whole has no entry.
+    public var times: [String: SongTimes]
 
-    public init(details: [String: Details] = [:], levels: [String: Int] = [:], playlists: [Playlist] = []) {
+    public init(
+        details: [String: Details] = [:], levels: [String: Int] = [:], playlists: [Playlist] = [],
+        times: [String: SongTimes] = [:]
+    ) {
         self.details = Dictionary(details.map { (canonicalSyncPath($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
         self.levels = Dictionary(
             levels.filter { $0.value != 0 }.map { (canonicalSyncPath($0.key), SongGain.clamped($0.value)) },
             uniquingKeysWith: { first, _ in first }
         )
         self.playlists = playlists.filter { !$0.stems.isEmpty }
+        self.times = Dictionary(
+            times.filter { !$0.value.isEmpty && $0.value.isValid }.map { (canonicalSyncPath($0.key), $0.value) },
+            uniquingKeysWith: { first, _ in first }
+        )
+    }
+
+    /// Reads a catalog, one written before songs had times included.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        details = try container.decode([String: Details].self, forKey: .details)
+        levels = try container.decode([String: Int].self, forKey: .levels)
+        playlists = try container.decode([Playlist].self, forKey: .playlists)
+        times = try container.decodeIfPresent([String: SongTimes].self, forKey: .times) ?? [:]
     }
 
     public static let empty = WatchCatalog()
@@ -97,6 +115,11 @@ public struct WatchCatalog: Codable, Equatable, Sendable {
                 artworkData: item.artworkData
             )
         }
+    }
+
+    /// Where the song at `path` starts and stops; empty when it plays whole.
+    public func times(forPath path: String) -> SongTimes {
+        times[SyncStem.of(path)] ?? SongTimes()
     }
 
     /// The level the song at `path` plays at, in tenths of a decibel.

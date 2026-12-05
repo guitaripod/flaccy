@@ -47,6 +47,7 @@ final class WatchCatalogPublisher {
             Library.didUpdateNotification,
             SoundCheckStore.didChange,
             SongVolumeStore.didChange,
+            SongTimesStore.didChange,
             SmartPlaylistLibrary.didChange,
             PlaylistWriter.didChange,
             AudioPlayer.trackDidChange,
@@ -152,6 +153,7 @@ final class WatchCatalogPublisher {
     private struct Inputs: Sendable {
         var details: [String: WatchCatalog.Details] = [:]
         var levels: [String: Int] = [:]
+        var times: [String: SongTimes] = [:]
         var stemsByPath: [String: String] = [:]
     }
 
@@ -171,6 +173,8 @@ final class WatchCatalogPublisher {
                 soundCheck: SoundCheckStore.shared.tenths(for: track)
             )
             if level != 0 { inputs.levels[stem] = level }
+            let times = SongTimesStore.shared.times(for: track)
+            if !times.isEmpty { inputs.times[stem] = times }
             inputs.stemsByPath[LibraryPaths.relativePath(of: track.fileURL)] = stem
         }
         return inputs
@@ -192,7 +196,7 @@ final class WatchCatalogPublisher {
             guard let id = record.id, let songs = summaries[id] else { continue }
             playlists.append(.init(id: "s\(id)", name: record.name, isSmart: true, stems: stems(of: songs.fileURLs, in: inputs)))
         }
-        return WatchCatalog(details: inputs.details, levels: inputs.levels, playlists: playlists)
+        return WatchCatalog(details: inputs.details, levels: inputs.levels, playlists: playlists, times: inputs.times)
     }
 
     /// The stems of the songs at `paths` that are sent to the watch, each once, in order.

@@ -87,6 +87,28 @@ final class WatchCatalogTests: XCTestCase {
         XCTAssertNotEqual(WatchCatalog.digest(of: catalog.encoded()), WatchCatalog.digest(of: WatchCatalog.empty.encoded()))
     }
 
+    func testASongsTimesReachTheWatchByStemAndAnOlderCatalogStillReads() throws {
+        let catalog = WatchCatalog(
+            details: ["Band/Song": .init(title: "Song", artist: "Band", album: "A", albumArtist: nil, trackNumber: 1)],
+            times: [
+                "Band/Song": SongTimes(startMs: 12_000, stopMs: 36_000),
+                "Band/Whole": SongTimes(),
+                "Band/Broken": SongTimes(startMs: 5_000, stopMs: 5_500),
+            ]
+        )
+
+        XCTAssertEqual(catalog.times(forPath: "Band/Song.m4a"), SongTimes(startMs: 12_000, stopMs: 36_000))
+        XCTAssertTrue(catalog.times(forPath: "Band/Whole.m4a").isEmpty)
+        XCTAssertTrue(catalog.times(forPath: "Band/Broken.m4a").isEmpty)
+        XCTAssertEqual(catalog.times.count, 1)
+        XCTAssertEqual(WatchCatalog.decoded(catalog.encoded()), catalog)
+
+        let older = Data(#"{"details":{"a":{"title":"T","artist":"A","album":"Al","trackNumber":1}},"levels":{"a":-5},"playlists":[]}"#.utf8)
+        let read = try XCTUnwrap(WatchCatalog.decoded(older))
+        XCTAssertEqual(read.level(forPath: "a.flac"), -5)
+        XCTAssertTrue(read.times.isEmpty)
+    }
+
     func testStemsAreCanonicalSoADecomposedNameStillMatches() {
         let decomposed = "Bjo\u{0308}rk/Song"
         let catalog = WatchCatalog(levels: [decomposed: -10])

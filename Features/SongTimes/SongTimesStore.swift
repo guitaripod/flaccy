@@ -11,6 +11,9 @@ final class SongTimesStore {
 
     static let shared = SongTimesStore()
 
+    /// Posted after any song's times change here, so what carries them elsewhere (the watch's catalog) follows.
+    static let didChange = Notification.Name("com.midgarcorp.flaccy.SongTimesDidChange")
+
     private var times: [String: SongTimes] = [:]
     private var hasLoaded = false
 
@@ -34,6 +37,7 @@ final class SongTimesStore {
             "Song times \(new.startMs)–\(new.stopMs.map(String.init) ?? "end") ms for \(track.title) — \(track.artist)", category: .playback
         )
         AudioPlayer.shared.songTimesDidChange()
+        NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
     /// Reads every song's times again, after Flaccy Server brought new ones or an edit moved them to a new title.
@@ -45,6 +49,7 @@ final class SongTimesStore {
             MidgarLog.error("Song times could not be read: \(error.localizedDescription)", category: .database)
         }
         AudioPlayer.shared.songTimesDidChange()
+        NotificationCenter.default.post(name: Self.didChange, object: self)
     }
 
     private func loadIfNeeded() {
