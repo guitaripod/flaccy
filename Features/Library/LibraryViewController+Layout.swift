@@ -173,10 +173,15 @@ extension LibraryViewController {
             config.showsSeparators = true
             config.backgroundColor = .clear
             config.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
-                guard let self,
-                      let item = self.dataSource.itemIdentifier(for: indexPath),
-                      case .playlist(let playlist) = item
-                else { return nil }
+                guard let self, let item = self.dataSource.itemIdentifier(for: indexPath) else { return nil }
+                if case .smartPlaylist(let smart) = item {
+                    let delete = UIContextualAction(style: .destructive, title: String(localized: "Delete")) { _, _, completion in
+                        SmartPlaylistCommands.confirmDelete(id: smart.id, name: smart.name, from: self)
+                        completion(false)
+                    }
+                    return UISwipeActionsConfiguration(actions: [delete])
+                }
+                guard case .playlist(let playlist) = item else { return nil }
                 let deleteAction = UIContextualAction(style: .destructive, title: String(localized: "Delete")) { _, _, completion in
                     PlaylistCommands.confirmDelete(id: playlist.id, name: playlist.name, from: self) {
                         self.viewModel.refreshPlaylists()

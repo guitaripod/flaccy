@@ -170,6 +170,24 @@ extension LibraryViewModel {
         cacheLock.unlock()
         guard currentSegment == .playlists else { return }
         publishSnapshot()
+        reloadSmartPlaylists()
+    }
+
+    /// Works out every smart playlist's songs off the main actor and republishes when a count, a length or a name
+    /// changed. The rows keep their old numbers until then, so a play or a love never blanks the list.
+    func reloadSmartPlaylists() {
+        smartPlaylistsGeneration += 1
+        let generation = smartPlaylistsGeneration
+        Task { @MainActor [weak self] in
+            let items = await SmartPlaylistLibrary.items()
+            guard let self, self.smartPlaylistsGeneration == generation else { return }
+            let before = self.smartPlaylists
+            let changed = items.count != before.count
+                || zip(items, before).contains { $0.id != $1.id || $0.drawsDifferently(from: $1) }
+            guard changed else { return }
+            self.smartPlaylists = items
+            if self.currentSegment == .playlists { self.publishSnapshot() }
+        }
     }
 
     /// Computes play-history-derived suggestions off-main the first time the

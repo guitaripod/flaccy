@@ -32,6 +32,9 @@ extension LibraryViewController {
                 UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
                     self?.createPlaylistTapped()
                 },
+                UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
+                    self?.createSmartPlaylistTapped()
+                },
                 UIDeferredMenuElement.uncached { [weak self] completion in
                     guard FlaccyModelRegion.modelsAvailable else { return completion([]) }
                     completion([
@@ -91,6 +94,9 @@ extension LibraryViewController {
         UIMenu(title: "", children: [
             UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
                 self?.createPlaylistTapped()
+            },
+            UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
+                self?.createSmartPlaylistTapped()
             },
             UIDeferredMenuElement.uncached { [weak self] completion in
                 guard FlaccyModelRegion.modelsAvailable else { return completion([]) }

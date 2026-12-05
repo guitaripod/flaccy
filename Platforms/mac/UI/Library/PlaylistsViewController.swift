@@ -13,14 +13,18 @@ final class PlaylistsViewController: NSViewController {
 
 
     var onOpenPlaylist: ((PlaylistRecord) -> Void)?
+    var onOpenSmartPlaylist: ((SmartPlaylistRecord) -> Void)?
 
+    /// One row: an ordinary playlist (`record`) or a smart one (`smart`), whose songs are the ones its rules pick now.
     private struct Entry {
-        let record: PlaylistRecord
+        let record: PlaylistRecord?
+        let smart: SmartPlaylistRecord?
         let trackCount: Int
         let tracks: [Track]
         let hasCustomCover: Bool
-        var totalDuration: TimeInterval { tracks.reduce(0) { $0 + $1.duration } }
-        var createdAt: Date { record.createdAt }
+        let totalDuration: TimeInterval
+        var name: String { record?.name ?? smart?.name ?? "" }
+        var createdAt: Date { record?.createdAt ?? smart?.createdAt ?? .distantPast }
     }
 
     private enum Column: String {
@@ -95,9 +99,17 @@ final class PlaylistsViewController: NSViewController {
         makeButton.isHidden = !FlaccyModelRegion.modelsAvailable
         makePlaylistButton = makeButton
 
+        let smartButton = GlassCapsuleButton(title: SmartPlaylistCopy.newSmartPlaylist, symbolName: "gearshape")
+        smartButton.onClick = { [weak self] in
+            MacSmartPlaylistEditor.present(in: self?.view.window) { id in
+                guard let record = try? DatabaseManager.shared.fetchSmartPlaylist(id: id) else { return }
+                self?.onOpenSmartPlaylist?(record)
+            }
+        }
+
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let header = NSStackView(views: [title, spacer, makeButton, newButton])
+        let header = NSStackView(views: [title, spacer, makeButton, smartButton, newButton])
         header.orientation = .horizontal
         header.alignment = .centerY
         header.translatesAutoresizingMaskIntoConstraints = false
@@ -126,6 +138,9 @@ final class PlaylistsViewController: NSViewController {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(
             self, selector: #selector(reload), name: .flaccyPlaylistsDidChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(reload), name: SmartPlaylistLibrary.didChange, object: nil
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(reload), name: Library.didUpdateNotification, object: nil
@@ -174,19 +189,36 @@ final class PlaylistsViewController: NSViewController {
             let records = try DatabaseManager.shared.fetchAllPlaylists()
             let withCovers = (try? DatabaseManager.shared.playlistIdsWithCovers()) ?? []
             let query = LibrarySearch.Query(searchQuery)
-            return try records.compactMap { record in
+            let playlists: [Entry] = try records.compactMap { record in
                 guard let id = record.id else { return nil }
                 guard query.matches(fields: [record.name]) else { return nil }
                 let playlistTracks = try DatabaseManager.shared.fetchPlaylistTracks(playlistId: id)
                 let resolved = playlistTracks.compactMap { tracksByPath[canonicalSyncPath($0.trackFileURL)] }
                 return Entry(
-                    record: record, trackCount: playlistTracks.count, tracks: resolved,
-                    hasCustomCover: withCovers.contains(id)
+                    record: record, smart: nil, trackCount: playlistTracks.count, tracks: resolved,
+                    hasCustomCover: withCovers.contains(id), totalDuration: resolved.reduce(0) { $0 + $1.duration }
                 )
             }
+            return try smartEntries(tracksByPath: tracksByPath, query: query) + playlists
         } catch {
             MidgarLog.error("Playlist fetch failed: \(error.localizedDescription)", category: .database)
             return []
+        }
+    }
+
+    /// The smart playlists matching `query`, each with the songs its rules pick now.
+    nonisolated private static func smartEntries(tracksByPath: [String: Track], query: LibrarySearch.Query) throws -> [Entry] {
+        let records = try DatabaseManager.shared.fetchSmartPlaylists().filter { query.matches(fields: [$0.name]) }
+        guard !records.isEmpty else { return [] }
+        let summaries = try DatabaseManager.shared.smartPlaylistSummaries()
+        return records.compactMap { record in
+            guard let id = record.id else { return nil }
+            let songs = summaries[id] ?? SmartPlaylistSongs(fileURLs: [], seconds: 0)
+            let tracks = songs.fileURLs.prefix(200).compactMap { tracksByPath[$0] }
+            return Entry(
+                record: nil, smart: record, trackCount: songs.fileURLs.count, tracks: tracks,
+                hasCustomCover: false, totalDuration: songs.seconds
+            )
         }
     }
 
@@ -205,14 +237,14 @@ final class PlaylistsViewController: NSViewController {
         func by<V: Comparable>(_ key: (Entry) -> V) -> [Entry] {
             entries.sorted {
                 let a = key($0), b = key($1)
-                if a == b { return $0.record.name.localizedCaseInsensitiveCompare($1.record.name) == .orderedAscending }
+                if a == b { return $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
                 return ascending ? a < b : a > b
             }
         }
         switch sortColumn {
         case .playlist:
             return entries.sorted {
-                let cmp = $0.record.name.localizedCaseInsensitiveCompare($1.record.name)
+                let cmp = $0.name.localizedCaseInsensitiveCompare($1.name)
                 return ascending ? cmp == .orderedAscending : cmp == .orderedDescending
             }
         case .count: return by { $0.trackCount }
@@ -224,11 +256,24 @@ final class PlaylistsViewController: NSViewController {
     @objc private func rowDoubleClicked() {
         let row = tableView.clickedRow
         guard row >= 0, row < entries.count else { return }
-        onOpenPlaylist?(entries[row].record)
+        open(entries[row])
+    }
+
+    private func open(_ entry: Entry) {
+        if let record = entry.record {
+            onOpenPlaylist?(record)
+        } else if let smart = entry.smart {
+            onOpenSmartPlaylist?(smart)
+        }
     }
 
     private func confirmDeleteRows(_ indexes: IndexSet) {
-        let records = indexes.compactMap { $0 < entries.count ? entries[$0].record : nil }
+        let chosen = indexes.compactMap { $0 < entries.count ? entries[$0] : nil }
+        if chosen.count == 1, let smart = chosen[0].smart, let id = smart.id {
+            MacSmartPlaylistActions.confirmDelete(id: id, name: smart.name, in: view.window)
+            return
+        }
+        let records = chosen.compactMap(\.record)
         guard !records.isEmpty else { return }
         if records.count == 1 {
             confirmDelete(records[0])
@@ -268,17 +313,24 @@ final class PlaylistsViewController: NSViewController {
         tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
         let entry = entries[row]
         let menu = NSMenu()
+        if let smart = entry.smart, let id = smart.id {
+            MacSmartPlaylistActions.menuItems(id: id, name: smart.name, window: view.window) { [weak self] in
+                self?.onOpenSmartPlaylist?(smart)
+            }.forEach(menu.addItem)
+            return menu
+        }
+        guard let record = entry.record else { return nil }
         menu.addItem(ClosureMenuItem(title: String(localized: "Open"), systemImage: "music.note.list") { [weak self] in
-            self?.onOpenPlaylist?(entry.record)
+            self?.onOpenPlaylist?(record)
         })
         menu.addItem(.separator())
         menu.addItem(ClosureMenuItem(title: String(localized: "Play"), systemImage: "play.fill") {
             guard !entry.tracks.isEmpty else { return }
-            AudioPlayer.shared.play(entry.tracks, startingAt: 0, context: entry.record.playbackContext)
+            AudioPlayer.shared.play(entry.tracks, startingAt: 0, context: record.playbackContext)
         })
         menu.addItem(ClosureMenuItem(title: String(localized: "Shuffle"), systemImage: "shuffle") {
             guard !entry.tracks.isEmpty else { return }
-            AudioPlayer.shared.play(entry.tracks.shuffled(), startingAt: 0, context: entry.record.playbackContext)
+            AudioPlayer.shared.play(entry.tracks.shuffled(), startingAt: 0, context: record.playbackContext)
         })
         menu.addItem(ClosureMenuItem(title: String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") { [weak self] in
             guard !entry.tracks.isEmpty else { return }
@@ -295,16 +347,16 @@ final class PlaylistsViewController: NSViewController {
             menu.addItem(download)
         }
         menu.addItem(.separator())
-        MacArtworkEditor.coverMenuItems(for: entry.record, tracks: entry.tracks, window: view.window)
+        MacArtworkEditor.coverMenuItems(for: record, tracks: entry.tracks, window: view.window)
             .forEach(menu.addItem)
         menu.addItem(ClosureMenuItem(title: String(localized: "Rename…"), systemImage: "pencil") { [weak self] in
-            self?.promptRename(entry.record)
+            self?.promptRename(record)
         })
         menu.addItem(ClosureMenuItem(title: PlaylistCopy.duplicate, systemImage: "plus.square.on.square") { [weak self] in
-            PlaylistActions.duplicate(entry.record, in: self?.view.window)
+            PlaylistActions.duplicate(record, in: self?.view.window)
         })
         menu.addItem(ClosureMenuItem(title: String(localized: "Delete…"), systemImage: "trash") { [weak self] in
-            self?.confirmDelete(entry.record)
+            self?.confirmDelete(record)
         })
         return menu
     }
@@ -409,13 +461,17 @@ extension PlaylistsViewController: NSTableViewDelegate {
             let cell = tableView.makeView(withIdentifier: cellID, owner: self) as? PlaylistCellView
                 ?? PlaylistCellView(identifier: cellID)
             cell.configure(
-                name: entry.record.name, trackCount: entry.trackCount, tracks: entry.tracks,
-                playlistId: entry.record.id, hasCustomCover: entry.hasCustomCover
+                name: entry.name, trackCount: entry.trackCount, tracks: entry.tracks,
+                playlistId: entry.record?.id, hasCustomCover: entry.hasCustomCover, smart: entry.smart != nil
             )
-            cell.onPictureDrop = { [weak self] input in
-                MacArtworkEditor.present(
-                    forPlaylist: entry.record, tracks: entry.tracks, initial: input, from: self?.view.window
-                )
+            if let record = entry.record {
+                cell.onPictureDrop = { [weak self] input in
+                    MacArtworkEditor.present(
+                        forPlaylist: record, tracks: entry.tracks, initial: input, from: self?.view.window
+                    )
+                }
+            } else {
+                cell.onPictureDrop = nil
             }
             return cell
         }
@@ -485,9 +541,10 @@ final class PlaylistCellView: NSTableCellView {
         set { mosaic.onPictureDrop = newValue }
     }
 
-    func configure(name: String, trackCount: Int, tracks: [Track], playlistId: Int64?, hasCustomCover: Bool) {
+    func configure(name: String, trackCount: Int, tracks: [Track], playlistId: Int64?, hasCustomCover: Bool, smart: Bool = false) {
         nameLabel.stringValue = name
-        countLabel.stringValue = String(localized: "\(trackCount) songs")
+        let songs = String(localized: "\(trackCount) songs")
+        countLabel.stringValue = smart ? String(localized: "Smart · \(songs)") : songs
         if let playlistId {
             mosaic.configure(playlistId: playlistId, tracks: tracks, fallbackSeed: name, hasCustomCover: hasCustomCover)
         } else {

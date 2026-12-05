@@ -348,6 +348,8 @@ final class LibraryViewModel {
     var cachedRecentAlbums: [Album]?
     var cachedPlaylists: [PlaylistItem]?
     var cachedSuggestions: [SuggestedPlaylist]?
+    var smartPlaylists: [SmartPlaylistItem] = []
+    var smartPlaylistsGeneration = 0
     var suggestionsLoading = false
     var searchDebounceTask: Task<Void, Never>?
 
@@ -569,6 +571,7 @@ final class LibraryViewModel {
         }
         publishSnapshot()
         loadSuggestionsIfNeeded()
+        if segment == .playlists { reloadSmartPlaylists() }
         warmScrobbleCountsIfNeeded()
     }
 

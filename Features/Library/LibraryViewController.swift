@@ -226,6 +226,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         guard viewModel.currentSegment == .playlists else { return }
         playlistAlbumIndex.invalidate()
         reconfigureVisibleArtwork()
+        viewModel.reloadSmartPlaylists()
     }
 
     override func viewDidLoad() {
@@ -485,6 +486,24 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         }
     }
 
+    /// Opens the smart playlist editor and, once a playlist is made, its page.
+    func createSmartPlaylistTapped(presentingFrom presenter: UIViewController? = nil) {
+        SmartPlaylistEditorViewController.present(from: presenter ?? self) { [weak self] id in
+            guard let self else { return }
+            let name = (try? DatabaseManager.shared.fetchSmartPlaylist(id: id))?.name ?? ""
+            let page = SmartPlaylistViewController(playlistID: id, name: name)
+            if let tabs = self.tabBarController as? AppTabBarController {
+                tabs.pushOnSelected(page)
+            } else {
+                self.navigationController?.pushViewController(page, animated: true)
+            }
+        }
+    }
+
+    @objc func smartPlaylistsDidChange() {
+        viewModel.reloadSmartPlaylists()
+    }
+
     func setupFilterChips() {
         filterChipsView.translatesAutoresizingMaskIntoConstraints = false
         filterChipsView.onSelect = { [weak self] filter in
@@ -524,6 +543,9 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(serverSyncChangesDidArrive), name: PlaylistMakerViewController.didSave, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(smartPlaylistsDidChange), name: SmartPlaylistLibrary.didChange, object: nil
         )
     }
 

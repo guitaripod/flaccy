@@ -207,6 +207,10 @@ final class PadSidebar: NSObject {
             UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
                 self?.createPlaylist()
             },
+            UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
+                guard let tabs = self?.tabs else { return }
+                tabs.library.createSmartPlaylistTapped(presentingFrom: tabs)
+            },
         ]
         if FlaccyModelRegion.modelsAvailable {
             actions.append(UIAction(title: PlaylistMakerCopy.menuTitle, image: UIImage(systemName: "sparkles")) { [weak self] _ in

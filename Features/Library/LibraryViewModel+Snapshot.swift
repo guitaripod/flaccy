@@ -50,10 +50,12 @@ extension LibraryViewModel {
                 playlistItems.append(.wantlist)
                 playlistItems.append(contentsOf: (cachedSuggestions ?? []).map { .suggestedPlaylist($0) })
             }
+            let smart = smartPlaylists.filter { query.matches(fields: [$0.name]) }
+            playlistItems.append(contentsOf: smart.map { .smartPlaylist($0) })
             let filtered = matchingPlaylists(playlists, query: query)
             playlistItems.append(contentsOf: filtered.map { .playlist($0) })
             snapshot.appendItems(playlistItems)
-            repaint(filtered.map { .playlist($0) }, in: &snapshot)
+            repaint(smart.map { .smartPlaylist($0) } + filtered.map { .playlist($0) }, in: &snapshot)
         }
         emptyState = computeEmptyState(itemCount: snapshot.numberOfItems)
         return snapshot
@@ -135,6 +137,7 @@ extension LibraryViewModel {
     @objc func libraryDidUpdate() {
         invalidateSortCaches()
         publishSnapshot(intent: .refreshLibrary)
+        if currentSegment == .playlists { reloadSmartPlaylists() }
     }
 
     func invalidateSortCaches() {

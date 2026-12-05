@@ -619,6 +619,24 @@ enum DemoRouter {
         }
     }
 
+    /// "Late Night Favorites", the smart playlist the captures show, made on first use: the hero artist or anything
+    /// ambient from 2020 on, the 25 most played.
+    private static func demoSmartPlaylist() -> SmartPlaylistRecord? {
+        let name = "Late Night Favorites"
+        let db = DatabaseManager.shared
+        if let existing = ((try? db.fetchSmartPlaylists()) ?? []).first(where: { $0.name == name }) { return existing }
+        let rules = SmartPlaylistRules(
+            match: .any,
+            conditions: [
+                SmartCondition(field: .artist, op: .is, text: ScreenshotSeeder.heroArtist),
+                SmartCondition(field: .genre, op: .contains, text: "Ambient"),
+                SmartCondition(field: .year, op: .between, number: 2020, upper: 2024),
+            ],
+            limit: SmartLimit(count: 25, unit: .songs, by: .mostPlayed)
+        )
+        return try? db.createSmartPlaylist(name: name, rules: rules)
+    }
+
     private static func waitForLibrary() async {
         for _ in 0..<200 {
             let queueReady = DemoMode.environment["FLACCY_NO_QUEUE"] == "1" || AudioPlayer.shared.currentTrack != nil
@@ -654,6 +672,19 @@ enum DemoRouter {
         case "songs": tabs.library.select(segment: .songs)
         case "artists": tabs.library.select(segment: .artists)
         case "playlists": tabs.library.select(segment: .playlists)
+        case "smart-playlists":
+            _ = demoSmartPlaylist()
+            tabs.library.select(segment: .playlists)
+        case "smart-playlist":
+            guard let record = demoSmartPlaylist(), let id = record.id else { return }
+            nav.pushViewController(SmartPlaylistViewController(playlistID: id, name: record.name), animated: false)
+        case "smart-playlist-editor":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard let record = demoSmartPlaylist() else { return }
+                var top: UIViewController = tabs
+                while let presented = top.presentedViewController { top = presented }
+                SmartPlaylistEditorViewController.present(editing: record, from: top)
+            }
         case "album":
             let title = env["FLACCY_ALBUM"] ?? ScreenshotSeeder.heroAlbum
             guard let album = Library.shared.albums.first(where: { $0.title == title }) else { return }

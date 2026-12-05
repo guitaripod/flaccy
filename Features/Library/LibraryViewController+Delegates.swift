@@ -27,6 +27,9 @@ extension LibraryViewController: UICollectionViewDelegate {
         case .playlist(let playlist):
             let vc = PlaylistDetailViewController(playlistId: playlist.id, playlistName: playlist.name)
             navigationController?.pushViewController(vc, animated: true)
+        case .smartPlaylist(let playlist):
+            let page = SmartPlaylistViewController(playlistID: playlist.id, name: playlist.name)
+            navigationController?.pushViewController(page, animated: true)
         case .suggestedPlaylist(let suggestion):
             guard !suggestion.tracks.isEmpty else { return }
             AudioPlayer.shared.play(suggestion.tracks, startingAt: 0)
@@ -62,6 +65,11 @@ extension LibraryViewController: UICollectionViewDelegate {
         case .playlist(let playlist):
             return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
                 self?.buildPlaylistContextMenu(for: playlist)
+            }
+        case .smartPlaylist(let playlist):
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+                guard let self else { return nil }
+                return SmartPlaylistCommands.menu(id: playlist.id, name: playlist.name, from: self)
             }
         default:
             return nil

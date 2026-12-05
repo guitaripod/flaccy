@@ -217,6 +217,15 @@ final class ContentRouter: NSViewController {
             playlists.onOpenPlaylist = { [weak stack] record in
                 stack?.push(PlaylistDetailViewController(playlist: record))
             }
+            playlists.onOpenSmartPlaylist = { [weak stack] record in
+                guard let stack, let id = record.id else { return }
+                let page = MacSmartPlaylistViewController(playlistID: id, name: record.name)
+                page.onVanish = { [weak stack, weak page] in
+                    guard let stack, let page, stack.topViewController === page else { return }
+                    stack.pop()
+                }
+                stack.push(page)
+            }
             return stack
         case .wantlist:
             return WantlistViewController()

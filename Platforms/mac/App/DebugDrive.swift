@@ -19,6 +19,7 @@ enum DebugDrive {
         }
         DebugStatsDrive.runIfRequested()
         DebugArtworkDrive.runIfRequested(window: window)
+        DebugSmartPlaylistDrive.runIfRequested(window: window)
         DebugServerMoveDrive.runIfRequested(window: window)
         ServerMoveExercise.runIfRequested()
         if let target = value(after: "--dump-log") {

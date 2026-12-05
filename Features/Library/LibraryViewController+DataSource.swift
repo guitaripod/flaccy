@@ -179,6 +179,34 @@ extension LibraryViewController {
             }
         }
 
+        let smartRegistration = UICollectionView.CellRegistration<PlaylistListCell, SmartPlaylistItem> { cell, _, playlist in
+            var content = UIListContentConfiguration.subtitleCell()
+            content.text = playlist.name
+            content.secondaryText = SmartPlaylistCopy.rowSummary(songs: playlist.songCount, seconds: playlist.seconds)
+            content.secondaryTextProperties.color = .flaccySecondaryLabel
+            cell.contentConfiguration = content
+            let thumbnail = UICellAccessory.CustomViewConfiguration(
+                customView: cell.thumbnail,
+                placement: .leading(),
+                reservedLayoutWidth: .custom(PlaylistThumbnailView.side.width),
+                maintainsFixedSize: true
+            )
+            let gear = UIImageView(image: UIImage(systemName: "gearshape.fill"))
+            gear.tintColor = .flaccySecondaryLabel
+            gear.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote)
+            gear.accessibilityLabel = SmartPlaylistCopy.smartPlaylist
+            cell.accessories = [
+                .customView(configuration: thumbnail),
+                .customView(configuration: .init(customView: gear, placement: .trailing())),
+                .disclosureIndicator(),
+            ]
+            cell.accessibilityIdentifier = "library.smartPlaylist.\(playlist.id)"
+            cell.thumbnail.generation += 1
+            cell.thumbnail.loadAlbumThumbnails(
+                playlist.covers.map { (title: $0.title, artist: $0.artist) }, generation: cell.thumbnail.generation
+            )
+        }
+
         let suggestedRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SuggestedPlaylist> { cell, _, suggestion in
             var content = UIListContentConfiguration.subtitleCell()
             content.text = suggestion.title
@@ -290,6 +318,10 @@ extension LibraryViewController {
             case .playlist(let playlist):
                 return collectionView.dequeueConfiguredReusableCell(
                     using: playlistRegistration, for: indexPath, item: playlist
+                )
+            case .smartPlaylist(let playlist):
+                return collectionView.dequeueConfiguredReusableCell(
+                    using: smartRegistration, for: indexPath, item: playlist
                 )
             case .suggestedPlaylist(let suggestion):
                 return collectionView.dequeueConfiguredReusableCell(

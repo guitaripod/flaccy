@@ -26,7 +26,7 @@ extension LibraryViewController: UICollectionViewDragDelegate {
             let albums = viewModel.albumsForArtist(artist.name)
             let tracks = ArtistDetailViewController.ownedTracks(of: artist.name, albums: albums.credited, appearsOn: albums.appearsOn)
             return (tracks, artist.name)
-        case .playlist, .suggestedPlaylist, .charts, .wantlist:
+        case .playlist, .smartPlaylist, .suggestedPlaylist, .charts, .wantlist:
             return ([], "")
         }
     }
