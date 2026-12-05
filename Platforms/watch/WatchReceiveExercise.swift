@@ -64,9 +64,13 @@ nonisolated enum WatchReceiveExercise {
     private static func exerciseCatalog(_ receiver: WatchSyncReceiver, staging: URL) {
         let stem = "\(folder)/01 Song"
         let catalog = WatchCatalog(
-            details: [stem: .init(title: "Edited On iPhone", artist: "Exercise Artist", album: "Exercise Album", albumArtist: nil, trackNumber: 4)],
+            details: [stem: .init(
+                title: "Edited On iPhone", artist: "Exercise Artist", album: "Exercise Album", albumArtist: nil, trackNumber: 4,
+                genre: "Hip-Hop; Exercise Funk"
+            )],
             levels: [stem: -60],
-            playlists: [.init(id: "s1", name: "Exercise Smart", isSmart: true, stems: [stem, "\(folder)/Missing"])]
+            playlists: [.init(id: "s1", name: "Exercise Smart", isSmart: true, stems: [stem, "\(folder)/Missing"])],
+            times: [stem: SongTimes(startMs: 2_000, stopMs: 8_000)]
         )
         let data = catalog.encoded()
         let source = staging.appendingPathComponent(UUID().uuidString)
@@ -82,6 +86,13 @@ nonisolated enum WatchReceiveExercise {
         report("an edited title shows over the file's tag", shown.applyingDetails(to: [item]).first?.title == "Edited On iPhone")
         report("the song plays 6 dB down", abs(WatchCatalog.attenuation(tenths: shown.level(forPath: item.relativePath)) - 0.501) < 0.001)
         report("a smart playlist shows only the songs on the watch", shown.resolvedPlaylists(in: [item]).map(\.items.count) == [1])
+        report("the song starts at 0:02 and stops at 0:08", shown.times(forPath: item.relativePath) == SongTimes(startMs: 2_000, stopMs: 8_000))
+        let album = MediaAlbum(title: "Exercise Album", artist: "Exercise Artist", items: [item])
+        let tag = shown.genre(forPath: item.relativePath)
+        let shelves = DispatchQueue.main.sync {
+            MainActor.assumeIsolated { GenreShelf.shelves(from: [album], tags: tag.map { [album.id: $0] } ?? [:]) }
+        }
+        report("the album sits under Exercise Funk and Hip-Hop", shelves.map(\.name) == ["Exercise Funk", "Hip-Hop"])
 
         let junk = staging.appendingPathComponent(UUID().uuidString)
         FileManager.default.createFile(atPath: junk.path, contents: Data("not a catalog".utf8))

@@ -44,6 +44,7 @@ struct FlaccyWatchApp: App {
                     restoreLastSession()
                     #if DEBUG && targetEnvironment(simulator)
                     WatchReceiveExercise.runIfRequested()
+                    WatchSongTimesExercise.runIfRequested(store: store, player: player)
                     #endif
                 }
                 .onChange(of: scenePhase) {

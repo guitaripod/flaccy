@@ -37,6 +37,10 @@ enum WatchFormat {
         count == 1 ? String(localized: "1 artist") : String(localized: "\(count) artists")
     }
 
+    static func genres(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 genre") : String(localized: "\(count) genres")
+    }
+
     static func playlists(_ count: Int) -> String {
         count == 1 ? String(localized: "1 playlist") : String(localized: "\(count) playlists")
     }

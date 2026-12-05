@@ -3,8 +3,8 @@ import Foundation
 
 /// What the phone knows about the songs it sent to the watch beyond the files themselves: each song's details as the
 /// phone's library has them (so a Get Info edit shows on the wrist, though the file's tags never change), the level
-/// each song plays at (its own volume plus Sound Check while that is on), where each song starts and stops, and the
-/// person's playlists and smart playlists narrowed to the songs sent to the watch.
+/// each song plays at (its own volume plus Sound Check while that is on), where each song starts and stops, its
+/// album's genre, and the person's playlists and smart playlists narrowed to the songs sent to the watch.
 ///
 /// The phone writes it whole after every change and sends it as one file (`SyncKeys.kind` = `catalog`); the watch
 /// keeps the newest one and lays it over what it reads from its files. Every song is keyed by its `SyncStem`, so the
@@ -18,13 +18,18 @@ public struct WatchCatalog: Codable, Equatable, Sendable {
         public var album: String
         public var albumArtist: String?
         public var trackNumber: Int
+        /// The album genre tag the phone's album page shows, which the watch's Genres list groups by.
+        public var genre: String?
 
-        public init(title: String, artist: String, album: String, albumArtist: String?, trackNumber: Int) {
+        public init(
+            title: String, artist: String, album: String, albumArtist: String?, trackNumber: Int, genre: String? = nil
+        ) {
             self.title = title
             self.artist = artist
             self.album = album
             self.albumArtist = albumArtist
             self.trackNumber = trackNumber
+            self.genre = genre.flatMap { $0.isEmpty ? nil : $0 }
         }
     }
 
@@ -115,6 +120,11 @@ public struct WatchCatalog: Codable, Equatable, Sendable {
                 artworkData: item.artworkData
             )
         }
+    }
+
+    /// The album genre tag the phone has for the song at `path`.
+    public func genre(forPath path: String) -> String? {
+        details[SyncStem.of(path)]?.genre
     }
 
     /// Where the song at `path` starts and stops; empty when it plays whole.

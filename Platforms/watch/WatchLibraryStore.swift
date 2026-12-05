@@ -12,6 +12,8 @@ final class WatchLibraryStore {
     private(set) var allTracks: [MediaItem] = []
     /// The phone's playlists and smart playlists, each with its songs that are on this watch.
     private(set) var playlists: [WatchPlaylist] = []
+    /// Each album's genre tag as the phone has it, by album id.
+    private(set) var genreTags: [String: String] = [:]
     private(set) var isLoading: Bool = false
     private(set) var loadProgress: LibraryLoadProgress = .idle
     private(set) var loadFraction: Double = 0
@@ -79,6 +81,7 @@ final class WatchLibraryStore {
         }
         albums = LibraryScanner.albums(from: credited)
         playlists = catalog.resolvedPlaylists(in: credited).map(WatchPlaylist.init)
+        genreTags = Self.genreTags(of: albums, catalog: catalog)
         newestAlbum = await Self.newestReceivedAlbum(in: albums, directory: documentsDirectory)
         guard gen == generation, !Task.isCancelled else { return }
         isLoading = false
@@ -110,6 +113,22 @@ final class WatchLibraryStore {
 
     /// The seeded Simulator files carry no tags, so their covers are generated;
     /// on a device the items pass through untouched.
+    /// The genre tag each album is filed under: the one most of its songs carry in the phone's catalog. The
+    /// simulator's fictional albums carry their own.
+    private static func genreTags(of albums: [MediaAlbum], catalog: WatchCatalog) -> [String: String] {
+        var tags: [String: String] = [:]
+        for album in albums {
+            let counted = Dictionary(album.items.compactMap { catalog.genre(forPath: $0.relativePath) }.map { ($0, 1) }, uniquingKeysWith: +)
+            if let tag = counted.max(by: { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value })?.key {
+                tags[album.id] = tag
+            }
+            #if targetEnvironment(simulator)
+            if tags[album.id] == nil, let sample = SampleContent.genre(ofAlbum: album.title) { tags[album.id] = sample }
+            #endif
+        }
+        return tags
+    }
+
     private func withSampleCovers(_ items: [MediaItem]) -> [MediaItem] {
         #if targetEnvironment(simulator)
         SampleArtwork.filling(items)

@@ -107,6 +107,19 @@ final class WatchCatalogTests: XCTestCase {
         let read = try XCTUnwrap(WatchCatalog.decoded(older))
         XCTAssertEqual(read.level(forPath: "a.flac"), -5)
         XCTAssertTrue(read.times.isEmpty)
+        XCTAssertNil(read.genre(forPath: "a.flac"))
+    }
+
+    func testASongsAlbumGenreReachesTheWatchAndABlankOneIsNone() {
+        let catalog = WatchCatalog(details: [
+            "x/1": .init(title: "T", artist: "A", album: "Al", albumArtist: nil, trackNumber: 1, genre: "Hip-Hop; Jazz"),
+            "x/2": .init(title: "T", artist: "A", album: "Al", albumArtist: nil, trackNumber: 2, genre: ""),
+        ])
+
+        XCTAssertEqual(catalog.genre(forPath: "x/1.m4a"), "Hip-Hop; Jazz")
+        XCTAssertNil(catalog.genre(forPath: "x/2.m4a"))
+        XCTAssertEqual(WatchCatalog.decoded(catalog.encoded()), catalog)
+        XCTAssertFalse(String(decoding: WatchCatalog(details: ["y": .init(title: "T", artist: "A", album: "Al", albumArtist: nil, trackNumber: 1)]).encoded(), as: UTF8.self).contains("genre"))
     }
 
     func testStemsAreCanonicalSoADecomposedNameStillMatches() {

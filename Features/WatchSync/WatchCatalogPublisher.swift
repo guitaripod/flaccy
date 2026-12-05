@@ -159,6 +159,7 @@ final class WatchCatalogPublisher {
 
     private static func inputs(service: WatchSyncService) -> Inputs {
         var inputs = Inputs()
+        let genres = albumGenres()
         for stem in service.ledger.requested {
             guard let track = service.track(forStem: stem) else { continue }
             inputs.details[stem] = WatchCatalog.Details(
@@ -166,7 +167,8 @@ final class WatchCatalogPublisher {
                 artist: track.artist,
                 album: track.albumTitle,
                 albumArtist: track.albumArtist,
-                trackNumber: track.trackNumber
+                trackNumber: track.trackNumber,
+                genre: genres[track.fileURL]
             )
             let level = SoundCheck.combined(
                 songGain: SongVolumeStore.shared.level(for: track),
@@ -178,6 +180,16 @@ final class WatchCatalogPublisher {
             inputs.stemsByPath[LibraryPaths.relativePath(of: track.fileURL)] = stem
         }
         return inputs
+    }
+
+    /// Each song's album genre as its album page shows it, by file.
+    private static func albumGenres() -> [URL: String] {
+        var genres: [URL: String] = [:]
+        for album in Library.shared.albums {
+            guard let genre = album.genre, !genre.isEmpty else { continue }
+            for track in album.tracks { genres[track.fileURL] = genre }
+        }
+        return genres
     }
 
     /// The catalog for `inputs`: playlists, then smart playlists as the phone lists them, each narrowed to the songs

@@ -3,7 +3,8 @@ import SwiftUI
 
 /// Simulator-only launch flags for the browsing screens; every member is inert
 /// on a device. `--shot-receiving` and `--shot-preparing` stage a transfer,
-/// `--shot-stage` only reports storage, `--shot-storage`, `--shot-artists`, `--shot-playlists` and `--shot-playlist`
+/// `--shot-stage` only reports storage, `--shot-storage`, `--shot-artists`, `--shot-genres`, `--shot-genre` (the first
+/// genre), `--shot-playlists` and `--shot-playlist`
 /// (the first playlist; the phone's catalog must be in place) open those screens with a believable
 /// storage figure, and `--shot-empty` draws the empty library without touching
 /// the data. Marketing frames use only the seeded fictional catalog.
@@ -69,6 +70,10 @@ enum LibraryShots {
         try? await Task.sleep(for: .seconds(1.5))
         stage(status)
         if has("--shot-artists") { path.wrappedValue.append(Route.artists) }
+        if has("--shot-genres") || has("--shot-genre") { path.wrappedValue.append(Route.genres) }
+        if has("--shot-genre"), let first = GenreShelf.shelves(from: store.albums, tags: store.genreTags).first {
+            path.wrappedValue.append(Route.genre(first.key))
+        }
         if has("--shot-storage") { path.wrappedValue.append(Route.storage) }
         if has("--shot-playlists") || has("--shot-playlist") { path.wrappedValue.append(Route.playlists) }
         if has("--shot-playlist"), let first = store.playlists.first { path.wrappedValue.append(Route.playlist(first.id)) }
@@ -78,7 +83,10 @@ enum LibraryShots {
 
     #if targetEnvironment(simulator)
     private static var stagesAnything: Bool {
-        ["--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-stage", "--shot-playlists", "--shot-playlist"]
+        [
+            "--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-genres", "--shot-genre",
+            "--shot-stage", "--shot-playlists", "--shot-playlist",
+        ]
             .contains(where: has)
     }
 

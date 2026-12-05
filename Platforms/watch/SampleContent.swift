@@ -23,6 +23,21 @@ enum SampleContent {
     static let heroAlbum = "Parallax Hours"
     static let heroTrack = "Slow Machine"
 
+    /// The fictional albums' genre tags, as a phone's catalog would carry them, so the Genres screens have shelves
+    /// on the simulator.
+    static func genre(ofAlbum title: String) -> String? {
+        [
+            heroAlbum: "Ambient; Electronic",
+            "Aurorae": "Ambient",
+            "Paper Cities": "Synth-pop",
+            "Ember & Ash": "Indie Folk",
+            "Signal Bloom": "Electronic",
+            "Cassini": "Ambient; Post-Rock",
+            "Lantern Year": "Folk",
+            "Field Lines": "Electronic",
+        ][title]
+    }
+
     static let catalog: [Album] = [
         Album(artist: heroArtist, title: heroAlbum, tracks: [
             Track(title: "Cirrus", seconds: 224),

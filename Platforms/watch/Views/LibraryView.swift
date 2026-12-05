@@ -116,6 +116,13 @@ struct LibraryView: View {
                     )
                 }
                 .buttonStyle(.plain)
+                let genres = GenreShelf.shelves(from: albums, tags: store.genreTags)
+                if !genres.isEmpty {
+                    Button { onOpen(.genres) } label: {
+                        BrowseRow(symbol: "guitars", title: "Genres", detail: WatchFormat.genres(genres.count))
+                    }
+                    .buttonStyle(.plain)
+                }
                 if !store.playlists.isEmpty {
                     Button { onOpen(.playlists) } label: {
                         BrowseRow(
