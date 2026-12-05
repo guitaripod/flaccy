@@ -1276,6 +1276,7 @@ impl DetailView {
             )
         };
         table.set_tracks(&self.numbered_tracks());
+        table.follow(&self.frame.scroll);
         self.stack.add_named(&table.widget, Some("table"));
         *self.table.borrow_mut() = Some(Rc::new(table));
     }

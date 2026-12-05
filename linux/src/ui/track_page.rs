@@ -314,6 +314,7 @@ pub struct TableOptions {
 pub struct TrackTable {
     pub widget: gtk::ScrolledWindow,
     column_view: gtk::ColumnView,
+    number: gtk::ColumnViewColumn,
     store: gio::ListStore,
     filter: gtk::CustomFilter,
     query: Rc<RefCell<String>>,
@@ -509,6 +510,7 @@ impl TrackTable {
         TrackTable {
             widget,
             column_view,
+            number,
             store,
             filter,
             query,
@@ -527,6 +529,8 @@ impl TrackTable {
             .map(|track| BoxedAnyObject::new(track.clone()))
             .collect();
         self.store.splice(0, self.store.n_items(), &items);
+        self.number
+            .set_visible(tracks.iter().any(|track| track.track_number > 0));
     }
 
     pub fn set_query(&self, query: &str) {
@@ -551,6 +555,80 @@ impl TrackTable {
         let body = (f64::from(self.column_view.height()) - TABLE_HEADER).max(0.0);
         TABLE_HEADER + body * f64::from(position) / rows
     }
+
+    /// Keeps the table's rows drawn wherever `scroll`, the page around it,
+    /// shows it. GTK builds row widgets only for about 200 rows around the
+    /// table's own scroll anchor, and the page does the scrolling here, so
+    /// without this every row past the first 200 or so of a long album is
+    /// blank space.
+    pub fn follow(&self, scroll: &gtk::ScrolledWindow) {
+        let adjustment = scroll.vadjustment();
+        let column_view = self.column_view.downgrade();
+        let selection = self.selection.downgrade();
+        let scroll_weak = scroll.downgrade();
+        let sync = Rc::new(move || {
+            let (Some(column_view), Some(selection), Some(scroll)) =
+                (column_view.upgrade(), selection.upgrade(), scroll_weak.upgrade())
+            else {
+                return;
+            };
+            anchor_to_view(&scroll, &column_view, selection.n_items());
+        });
+        {
+            let sync = Rc::clone(&sync);
+            adjustment.connect_value_changed(move |_| sync());
+        }
+        adjustment.connect_changed(move |_| {
+            let sync = Rc::clone(&sync);
+            gtk::glib::idle_add_local_once(move || sync());
+        });
+    }
+}
+
+/// How many rows GTK keeps a widget for around a list's anchor
+/// (`GTK_LIST_VIEW_MAX_LIST_ITEMS`).
+const LIVE_ROWS: u32 = 200;
+
+/// Moves the table's anchor so its live rows cover what the page shows.
+fn anchor_to_view(scroll: &gtk::ScrolledWindow, column_view: &gtk::ColumnView, rows: u32) {
+    if rows <= LIVE_ROWS || !column_view.is_mapped() {
+        return;
+    }
+    let Some(content) = scroll
+        .child()
+        .and_downcast::<gtk::Viewport>()
+        .and_then(|viewport| viewport.child())
+    else {
+        return;
+    };
+    let Some(origin) = column_view.compute_point(&content, &gtk::graphene::Point::new(0.0, 0.0))
+    else {
+        return;
+    };
+    let row_height = (f64::from(column_view.height()) - TABLE_HEADER) / f64::from(rows);
+    if row_height <= 0.0 {
+        return;
+    }
+    let top = scroll.vadjustment().value() - f64::from(origin.y()) - TABLE_HEADER;
+    let first = (top / row_height).floor().clamp(0.0, f64::from(rows - 1)) as u32;
+    column_view.scroll_to(
+        anchor_row(first, rows),
+        None,
+        gtk::ListScrollFlags::NONE,
+        None,
+    );
+}
+
+/// The row to anchor a table of `rows` on so the first live row is `first`.
+/// A table that never scrolls itself gives its anchor an alignment of its
+/// place in the table, so GTK keeps `LIVE_ROWS × anchor / rows` rows above it
+/// and the rest below; solving for that puts `first` at the top of the run.
+fn anchor_row(first: u32, rows: u32) -> u32 {
+    if rows <= LIVE_ROWS {
+        return first;
+    }
+    let share = 1.0 - f64::from(LIVE_ROWS) / f64::from(rows);
+    ((f64::from(first) / share).floor() as u32).min(rows - 1)
 }
 
 fn tracks_of(selection: &gtk::SingleSelection) -> Vec<Track> {
@@ -613,6 +691,30 @@ mod tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+        }
+    }
+
+    /// The rows GTK keeps alive around an anchor, as `gtk_list_base_set_anchor`
+    /// counts them, with its two extra rows on each side.
+    fn live_run(anchor: u32, rows: u32) -> (i64, i64) {
+        let before = (f64::from(LIVE_ROWS) * f64::from(anchor) / f64::from(rows)).round() as i64;
+        let anchor = i64::from(anchor);
+        (anchor - before - 2, anchor + i64::from(LIVE_ROWS) - before + 2)
+    }
+
+    #[test]
+    fn the_live_rows_cover_every_view_of_a_long_table() {
+        for rows in [201_u32, 250, 640, 1139, 5000, 20_000] {
+            for visible in [12_u32, 40, 90, 150] {
+                for first in 0..rows {
+                    let last = (first + visible).min(rows - 1);
+                    let (from, to) = live_run(anchor_row(first, rows), rows);
+                    assert!(
+                        from <= i64::from(first) && to >= i64::from(last),
+                        "{rows} rows, {first}..={last} shown, {from}..={to} live"
+                    );
+                }
+            }
         }
     }
 

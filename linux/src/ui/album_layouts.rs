@@ -339,6 +339,7 @@ impl AlbumBody {
             )
         };
         table.set_tracks(&self.tracks);
+        table.follow(&self.frame.scroll);
         self.stack.add_named(&table.widget, Some("table"));
         *self.table.borrow_mut() = Some(Rc::new(table));
     }
