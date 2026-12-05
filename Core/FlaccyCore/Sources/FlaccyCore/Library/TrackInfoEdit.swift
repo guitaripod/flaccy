@@ -149,7 +149,7 @@ public enum TrackInfoRules {
 
     /// The number a run of decimal digits spells, in any script, or nil when it is empty, holds anything else or
     /// runs past six digits.
-    private static func decimalValue(_ text: some StringProtocol) -> Int? {
+    static func decimalValue(_ text: some StringProtocol) -> Int? {
         guard !text.isEmpty, text.count <= 6 else { return nil }
         var value = 0
         for character in text {

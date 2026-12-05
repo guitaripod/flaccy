@@ -248,7 +248,7 @@ fn decimal_digit(ch: char) -> Option<i64> {
 
 /// The number a run of decimal digits spells, in any script, or None when it
 /// is empty, holds anything else or runs past six digits.
-fn decimal_value(text: &str) -> Option<i64> {
+pub(crate) fn decimal_value(text: &str) -> Option<i64> {
     if text.is_empty() || text.chars().count() > 6 {
         return None;
     }
