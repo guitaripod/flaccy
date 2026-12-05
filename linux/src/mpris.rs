@@ -128,7 +128,7 @@ pub fn start(core: &Rc<AppCore>) {
                 return true;
             };
             match event {
-                AppEvent::TrackChanged(track) => {
+                AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
                     publish_metadata(&core, &player, &metadata_generation, track.clone());
                 }
                 AppEvent::AlbumArtworkChanged { title, artist } => {

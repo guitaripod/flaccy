@@ -1,0 +1,671 @@
+//! Get Info: the dialog that edits a song's or an album's details. One song
+//! shows every field and its file facts; an album or several songs show what
+//! they share, leave a field they differ in blank as «Mixed», and change only
+//! the fields the person typed in. Mirrors `TrackInfoViewController` (iPhone,
+//! iPad) and `MacTrackInfoViewController`; the rules live in
+//! `flaccy_shared::track_info`, the storage in `Db::edit_track_info`.
+
+use crate::library::{Album, Track};
+use crate::ui::Ui;
+use adw::prelude::*;
+use flaccy_shared::track_info::{Field, Form, Problem, Values};
+use std::cell::RefCell;
+use std::rc::Rc;
+
+const SONG_TITLE: &str = "Song Info";
+const ALBUM_TITLE: &str = "Album Info";
+const ALBUM_FOOTER: &str = "Year and genre belong to the whole album.";
+const ALBUM_ARTIST_FOOTER: &str = "Leave Album Artist empty to file each song under its own artist.";
+const MIXED_FOOTER: &str = "A field left empty where the songs differ keeps each song's own value.";
+const EDITED_FOOTER: &str =
+    "The details you set here stay when the file changes or the library is scanned again.";
+const REVERT: &str = "Revert to Original Details";
+const REVERT_FILE_QUESTION: &str = "Go Back to the File's Details?";
+const REVERT_SERVER_QUESTION: &str = "Go Back to the Server's Details?";
+const REVERT_MESSAGE: &str = "Every detail you set by hand on these songs is undone.";
+
+/// Opens Get Info for one song, from the library or the queue.
+pub fn present_for_track(ui: &Rc<Ui>, rel_path: &str) {
+    let library = ui.core.library.borrow().clone();
+    let track = library
+        .track_by_rel_path(rel_path)
+        .cloned()
+        .or_else(|| ui.core.player.current_track().filter(|track| track.rel_path == rel_path));
+    let Some(track) = track else {
+        return;
+    };
+    let album = library
+        .albums
+        .iter()
+        .find(|album| album.tracks.iter().any(|song| song.rel_path == rel_path))
+        .cloned();
+    present(ui, vec![track], album, false);
+}
+
+/// Opens Get Info for every song of an album.
+pub fn present_for_album(ui: &Rc<Ui>, key: &str) {
+    let library = ui.core.library.borrow().clone();
+    if let Some(album) = library.album_by_key(key).cloned() {
+        present(ui, album.tracks.clone(), Some(album), true);
+    }
+}
+
+/// Opens Get Info for the song playing now.
+pub fn present_for_playing(ui: &Rc<Ui>) {
+    if let Some(track) = ui.core.player.current_track() {
+        present_for_track(ui, &track.rel_path);
+    }
+}
+
+struct Sheet {
+    ui: Rc<Ui>,
+    dialog: adw::Dialog,
+    tracks: Vec<Track>,
+    album: Option<Album>,
+    form: RefCell<Form>,
+    save: gtk::Button,
+    problem: gtk::Label,
+    mixed_marks: RefCell<Vec<(Field, gtk::Label)>>,
+}
+
+fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool) {
+    if tracks.is_empty() {
+        return;
+    }
+    let ids: Vec<i64> = tracks.iter().map(|track| track.id).collect();
+    let snapshots = match ui.core.db.track_info(&ids) {
+        Ok(snapshots) if !snapshots.is_empty() => snapshots,
+        Ok(_) => {
+            ui.core.toast(&open_failed("the songs are no longer in the library"));
+            return;
+        }
+        Err(err) => {
+            ui.core.toast(&open_failed(&err.to_string()));
+            return;
+        }
+    };
+    let edited = snapshots.iter().any(|snapshot| !snapshot.edited.is_empty());
+    let values: Vec<Values> = snapshots.into_iter().map(|snapshot| snapshot.values).collect();
+    let form = Form::new(
+        values,
+        album.as_ref().and_then(|album| album.year.as_deref()),
+        album.as_ref().and_then(|album| album.genre.as_deref()),
+    );
+    let title = match (form.is_single_song(), is_album) {
+        (true, _) => SONG_TITLE.to_string(),
+        (false, true) => ALBUM_TITLE.to_string(),
+        (false, false) => format!("Info for {} Songs", form.songs().len()),
+    };
+
+    let dialog = adw::Dialog::builder()
+        .title(&title)
+        .content_width(480)
+        .content_height(680)
+        .build();
+    let cancel = gtk::Button::with_label("Cancel");
+    let save = gtk::Button::with_label("Save");
+    save.add_css_class("suggested-action");
+    save.set_sensitive(false);
+    let header = adw::HeaderBar::builder()
+        .show_start_title_buttons(false)
+        .show_end_title_buttons(false)
+        .build();
+    header.pack_start(&cancel);
+    header.pack_end(&save);
+    let toolbar = adw::ToolbarView::new();
+    toolbar.add_top_bar(&header);
+
+    let problem = gtk::Label::builder()
+        .wrap(true)
+        .xalign(0.0)
+        .visible(false)
+        .margin_start(12)
+        .margin_end(12)
+        .build();
+    problem.add_css_class("error");
+
+    let sheet = Rc::new(Sheet {
+        ui: Rc::clone(ui),
+        dialog: dialog.clone(),
+        tracks,
+        album,
+        form: RefCell::new(form),
+        save: save.clone(),
+        problem: problem.clone(),
+        mixed_marks: RefCell::new(Vec::new()),
+    });
+
+    let page = adw::PreferencesPage::new();
+    page.add(&sheet.heading());
+    sheet.add_detail_groups(&page);
+    let problem_group = adw::PreferencesGroup::new();
+    problem_group.add(&problem);
+    page.add(&problem_group);
+    if sheet.form.borrow().is_single_song() {
+        page.add(&sheet.facts_group());
+    }
+    if edited {
+        page.add(&sheet.revert_group());
+    }
+    toolbar.set_content(Some(&page));
+    dialog.set_child(Some(&toolbar));
+
+    {
+        let sheet = Rc::clone(&sheet);
+        cancel.connect_clicked(move |_| {
+            sheet.dialog.close();
+        });
+    }
+    {
+        let sheet = Rc::clone(&sheet);
+        save.connect_clicked(move |_| sheet.save());
+    }
+    {
+        let sheet = Rc::clone(&sheet);
+        dialog.connect_close_attempt(move |_| sheet.confirm_discard());
+    }
+    sheet.refresh();
+    dialog.present(Some(&ui.window));
+}
+
+impl Sheet {
+    /// The cover, the song or album name and its artist above the form.
+    fn heading(&self) -> adw::PreferencesGroup {
+        let form = self.form.borrow();
+        let first = &self.tracks[0];
+        let (album_title, album_artist) = match &self.album {
+            Some(album) => (album.title.clone(), album.artist.clone()),
+            None => (first.album.clone(), first.artist.clone()),
+        };
+        let picture = gtk::Picture::builder()
+            .width_request(64)
+            .height_request(64)
+            .content_fit(gtk::ContentFit::Cover)
+            .build();
+        picture.add_css_class("card");
+        picture.set_overflow(gtk::Overflow::Hidden);
+        picture.set_paintable(Some(
+            &self
+                .ui
+                .core
+                .artwork
+                .placeholder(&format!("{album_title}|{album_artist}")),
+        ));
+        let weak = picture.downgrade();
+        self.ui
+            .core
+            .artwork
+            .request(&album_title, &album_artist, 128, move |texture, _| {
+                if let (Some(picture), Some(texture)) = (weak.upgrade(), texture) {
+                    picture.set_paintable(Some(texture));
+                }
+            });
+        let (name, byline) = if form.is_single_song() {
+            (first.title.clone(), first.artist.clone())
+        } else {
+            (album_title, format!("{album_artist} · {} songs", form.songs().len()))
+        };
+        let name = gtk::Label::builder().label(&name).xalign(0.0).wrap(true).build();
+        name.add_css_class("title-3");
+        let byline = gtk::Label::builder().label(&byline).xalign(0.0).wrap(true).build();
+        byline.add_css_class("dim-label");
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.set_valign(gtk::Align::Center);
+        words.append(&name);
+        words.append(&byline);
+        let row = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+        row.set_margin_start(8);
+        row.append(&picture);
+        row.append(&words);
+        let group = adw::PreferencesGroup::new();
+        group.add(&row);
+        group
+    }
+
+    fn add_detail_groups(self: &Rc<Self>, page: &adw::PreferencesPage) {
+        let (single, shown) = {
+            let form = self.form.borrow();
+            (form.is_single_song(), form.shown_fields())
+        };
+        let details = adw::PreferencesGroup::builder()
+            .title(if single { "Song" } else { "Details" })
+            .build();
+        for (field, label) in [
+            (Field::TITLE, "Title"),
+            (Field::ARTIST, "Artist"),
+            (Field::ALBUM_TITLE, "Album"),
+            (Field::ALBUM_ARTIST, "Album Artist"),
+        ] {
+            if shown.contains(field) {
+                details.add(&self.entry(field, label, gtk::InputPurpose::FreeForm));
+            }
+        }
+        let has_mixed = self.form.borrow().has_mixed_field();
+        details.set_description(Some(if has_mixed {
+            MIXED_FOOTER
+        } else {
+            ALBUM_ARTIST_FOOTER
+        }));
+        page.add(&details);
+
+        let numbers = adw::PreferencesGroup::builder().title("Numbers").build();
+        for (field, label) in [(Field::TRACK_NUMBER, "Track"), (Field::DISC_NUMBER, "Disc")] {
+            if shown.contains(field) {
+                numbers.add(&self.entry(field, label, gtk::InputPurpose::Digits));
+            }
+        }
+        page.add(&numbers);
+
+        let album = adw::PreferencesGroup::builder()
+            .title("Album")
+            .description(ALBUM_FOOTER)
+            .build();
+        let year = adw::EntryRow::builder().title("Year").build();
+        year.set_input_purpose(gtk::InputPurpose::Digits);
+        year.set_text(self.form.borrow().year());
+        let genre = adw::EntryRow::builder().title("Genre").build();
+        genre.set_text(self.form.borrow().genre());
+        {
+            let sheet = Rc::clone(self);
+            year.connect_changed(move |row| {
+                sheet.form.borrow_mut().set_year(&row.text());
+                sheet.refresh();
+            });
+        }
+        {
+            let sheet = Rc::clone(self);
+            genre.connect_changed(move |row| {
+                sheet.form.borrow_mut().set_genre(&row.text());
+                sheet.refresh();
+            });
+        }
+        album.add(&year);
+        album.add(&genre);
+        page.add(&album);
+    }
+
+    /// One field of the form; a field the songs differ in says «Mixed» while it stays empty.
+    fn entry(self: &Rc<Self>, field: Field, label: &str, purpose: gtk::InputPurpose) -> adw::EntryRow {
+        let row = adw::EntryRow::builder().title(label).build();
+        row.set_input_purpose(purpose);
+        row.set_text(self.form.borrow().text(field));
+        if self.form.borrow().is_mixed(field) {
+            let mark = gtk::Label::new(Some("Mixed"));
+            mark.add_css_class("dim-label");
+            row.add_suffix(&mark);
+            self.mixed_marks.borrow_mut().push((field, mark));
+        }
+        let sheet = Rc::clone(self);
+        row.connect_changed(move |row| {
+            sheet.form.borrow_mut().set(field, &row.text());
+            sheet.refresh();
+        });
+        row
+    }
+
+    /// Format, length, size, plays and where the song lives, for one song.
+    fn facts_group(&self) -> adw::PreferencesGroup {
+        let track = &self.tracks[0];
+        let group = adw::PreferencesGroup::builder()
+            .title("File")
+            .description(EDITED_FOOTER)
+            .build();
+        let mut facts: Vec<(&str, String)> = Vec::new();
+        if let Some(format) = track.quality_badge() {
+            facts.push(("Format", format));
+        }
+        facts.push(("Length", crate::library::format_time(track.duration)));
+        let remote = crate::remote::server_of(&track.rel_path);
+        if remote.is_none() {
+            let path = track.abs_path(&self.ui.core.music_root());
+            if let Ok(metadata) = std::fs::metadata(&path) {
+                facts.push(("Size", crate::ui::servers::format_bytes(metadata.len())));
+            }
+        }
+        facts.push(("Plays", track.play_count.to_string()));
+        let now = chrono::Utc::now().timestamp();
+        facts.push((
+            "Last Played",
+            track
+                .last_played
+                .map(|played| crate::library::format_last_played(played, now))
+                .unwrap_or_else(|| "Never".to_string()),
+        ));
+        if track.date_added > 0 {
+            facts.push(("Added", crate::library::format_last_played(track.date_added, now)));
+        }
+        match remote {
+            Some(server) => facts.push(("Location", format!("On {}", crate::remote::server_name(&server)))),
+            None => facts.push(("Location", track.rel_path.clone())),
+        }
+        for (title, value) in facts {
+            let row = adw::ActionRow::builder().title(title).build();
+            let label = gtk::Label::builder()
+                .label(&value)
+                .selectable(true)
+                .ellipsize(gtk::pango::EllipsizeMode::Middle)
+                .xalign(1.0)
+                .build();
+            label.add_css_class("dim-label");
+            label.set_tooltip_text(Some(&value));
+            row.add_suffix(&label);
+            group.add(&row);
+        }
+        group
+    }
+
+    fn revert_group(self: &Rc<Self>) -> adw::PreferencesGroup {
+        let group = adw::PreferencesGroup::new();
+        let button = gtk::Button::with_label(REVERT);
+        button.add_css_class("destructive-action");
+        button.add_css_class("pill");
+        button.set_halign(gtk::Align::Center);
+        let sheet = Rc::clone(self);
+        button.connect_clicked(move |_| sheet.confirm_revert());
+        group.add(&button);
+        group
+    }
+
+    /// Keeps Save, the problem line, the «Mixed» marks and closing in step with the form.
+    fn refresh(&self) {
+        let form = self.form.borrow();
+        self.save.set_sensitive(form.can_save());
+        match form.problem() {
+            Some(problem) => {
+                self.problem.set_label(problem_text(problem));
+                self.problem.set_visible(true);
+            }
+            None => self.problem.set_visible(false),
+        }
+        for (field, mark) in self.mixed_marks.borrow().iter() {
+            mark.set_visible(form.text(*field).is_empty());
+        }
+        self.dialog.set_can_close(!form.has_changes());
+    }
+
+    fn confirm_discard(self: &Rc<Self>) {
+        let alert = adw::AlertDialog::builder()
+            .heading("Discard Your Changes?")
+            .build();
+        alert.add_responses(&[("keep", "Keep Editing"), ("discard", "Discard Changes")]);
+        alert.set_response_appearance("discard", adw::ResponseAppearance::Destructive);
+        alert.set_default_response(Some("keep"));
+        alert.set_close_response("keep");
+        let sheet = Rc::clone(self);
+        alert.connect_response(None, move |_, response| {
+            if response == "discard" {
+                sheet.dialog.force_close();
+            }
+        });
+        alert.present(Some(&self.dialog));
+    }
+
+    fn confirm_revert(self: &Rc<Self>) {
+        let remote = self
+            .tracks
+            .iter()
+            .all(|track| crate::remote::is_remote(&track.rel_path));
+        let alert = adw::AlertDialog::builder()
+            .heading(if remote {
+                REVERT_SERVER_QUESTION
+            } else {
+                REVERT_FILE_QUESTION
+            })
+            .body(REVERT_MESSAGE)
+            .build();
+        alert.add_responses(&[("cancel", "Cancel"), ("revert", "Revert")]);
+        alert.set_response_appearance("revert", adw::ResponseAppearance::Destructive);
+        alert.set_default_response(Some("cancel"));
+        alert.set_close_response("cancel");
+        let sheet = Rc::clone(self);
+        alert.connect_response(None, move |_, response| {
+            if response == "revert" {
+                sheet.revert();
+            }
+        });
+        alert.present(Some(&self.dialog));
+    }
+
+    fn ids(&self) -> Vec<i64> {
+        self.tracks.iter().map(|track| track.id).collect()
+    }
+
+    fn save(&self) {
+        let (edit, year, genre) = {
+            let form = self.form.borrow();
+            if !form.can_save() {
+                return;
+            }
+            (form.edit(), form.year_change(), form.genre_change())
+        };
+        let ids = self.ids();
+        let db = &self.ui.core.db;
+        let paths = match db.edit_track_info(&ids, &edit) {
+            Ok(paths) => paths,
+            Err(err) => return self.fail(&err.to_string()),
+        };
+        if year.is_some() || genre.is_some() {
+            let first = &self.tracks[0];
+            let (title, artist) = match &self.album {
+                Some(album) => (album.title.clone(), album.artist.clone()),
+                None => (first.album.clone(), first.credit().to_string()),
+            };
+            let result = db.set_album_details(
+                &ids,
+                &title,
+                &artist,
+                year.as_ref().map(|year| year.as_deref()),
+                genre.as_ref().map(|genre| genre.as_deref()),
+            );
+            if let Err(err) = result {
+                return self.fail(&err.to_string());
+            }
+        }
+        crate::logger::info(
+            "library",
+            &format!("get info: saved fields {} on {} songs", edit.fields.0, paths.len()),
+        );
+        self.apply(paths);
+        self.ui.core.toast("Saved");
+        self.dialog.force_close();
+    }
+
+    fn revert(&self) {
+        match self.ui.core.db.revert_track_info(&self.ids()) {
+            Ok(paths) => {
+                crate::logger::info("library", &format!("get info: reverted {} songs", paths.len()));
+                self.apply(paths);
+                self.ui.core.toast("Original details restored");
+                self.dialog.force_close();
+            }
+            Err(err) => self.fail(&err.to_string()),
+        }
+    }
+
+    /// Reloads the library with the change and redraws the album page showing these songs.
+    fn apply(&self, mut paths: Vec<String>) {
+        paths.extend(self.tracks.iter().map(|track| track.rel_path.clone()));
+        paths.sort();
+        paths.dedup();
+        let ui = Rc::clone(&self.ui);
+        self.ui
+            .core
+            .apply_track_info(paths, move |paths| crate::ui::albums::refresh_album_detail(&ui, paths));
+    }
+
+    fn fail(&self, reason: &str) {
+        crate::logger::error("library", &format!("get info save failed: {reason}"));
+        self.ui.core.toast(&format!(
+            "Couldn't save the details \u{2014} {reason}. Nothing was changed; try again."
+        ));
+    }
+}
+
+fn open_failed(reason: &str) -> String {
+    format!("Couldn't open Get Info \u{2014} {reason}. Rescan the library in Settings, then try again.")
+}
+
+fn problem_text(problem: Problem) -> &'static str {
+    match problem {
+        Problem::MissingTitle => "A song needs a title.",
+        Problem::MissingArtist => "A song needs an artist.",
+        Problem::MissingAlbum => "An album needs a title.",
+        Problem::BadTrackNumber => "Track must be a number from 1 to 999.",
+        Problem::BadDiscNumber => "Disc must be a number from 1 to 999.",
+        Problem::BadYear => "Year must be four digits, like 1977.",
+    }
+}
+
+/// `FLACCY_DEMO_TRACK_INFO`: `song` or `album` opens the dialog on the first
+/// album of two or more songs; `drill` proves the whole path without the
+/// dialog and logs `TRACK INFO DRILL PASSED` or `FAILED`.
+pub fn demo(ui: &Rc<Ui>, mode: &str) {
+    let library = ui.core.library.borrow().clone();
+    let Some(album) = library
+        .albums
+        .iter()
+        .find(|album| album.tracks.len() >= 2 && !album.tracks.iter().any(|track| crate::remote::is_remote(&track.rel_path)))
+        .cloned()
+    else {
+        crate::logger::error("library", "TRACK INFO DRILL FAILED: no album of two or more songs on this computer");
+        return;
+    };
+    match mode {
+        "album" => present_for_album(ui, &album.key()),
+        "drill" => drill::run(ui, album),
+        _ => present_for_track(ui, &album.tracks[0].rel_path),
+    }
+}
+
+mod drill {
+    use super::*;
+    use crate::events::AppEvent;
+    use flaccy_shared::track_info::Edit;
+    use gtk::glib;
+    use std::cell::Cell;
+
+    /// Plays the album, renames its first song and moves it to number 99 the
+    /// way the dialog saves, then checks the library, the queue's playing song
+    /// and that the playback carried on; reverts and checks again.
+    pub fn run(ui: &Rc<Ui>, album: Album) {
+        let failures = Rc::new(Cell::new(0));
+        let song = album.tracks[0].clone();
+        ui.core.player.play_queue(album.tracks.clone(), 0);
+        let renamed = format!("{} (Get Info)", song.title);
+        let edit = Edit {
+            fields: Field::TITLE.union(Field::TRACK_NUMBER),
+            values: Values {
+                title: renamed.clone(),
+                track_number: 99,
+                ..Values::default()
+            },
+        };
+        let paths = match ui.core.db.edit_track_info(&[song.id], &edit) {
+            Ok(paths) => paths,
+            Err(err) => {
+                report(&failures, &format!("save: {err}"), false);
+                return finish(&failures);
+            }
+        };
+        report(&failures, "the save rewrote the song", paths == vec![song.rel_path.clone()]);
+        let next = {
+            let ui = Rc::clone(ui);
+            let failures = Rc::clone(&failures);
+            let song = song.clone();
+            move || revert_and_check(&ui, &failures, &song)
+        };
+        let check = {
+            let ui = Rc::clone(ui);
+            let failures = Rc::clone(&failures);
+            let song = song.clone();
+            move |_: &std::collections::HashSet<String>| {
+                let stored = ui.core.library.borrow().track_by_rel_path(&song.rel_path).cloned();
+                report(
+                    &failures,
+                    "the library shows the new title and number",
+                    stored.as_ref().is_some_and(|track| track.title == renamed && track.track_number == 99),
+                );
+                let playing = ui.core.player.current_track();
+                report(
+                    &failures,
+                    "the queue's playing song took the new title",
+                    playing.as_ref().is_some_and(|track| track.title == renamed),
+                );
+                report(&failures, "the song kept playing", ui.core.player.is_playing());
+                let next = next.clone();
+                glib::timeout_add_local_once(std::time::Duration::from_millis(300), next);
+            }
+        };
+        watch_details(ui, &failures);
+        ui.core.apply_track_info(paths, check);
+    }
+
+    /// Counts `PlayingDetailsChanged` so the drill knows the title surfaces were told.
+    fn watch_details(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>) {
+        let seen = Rc::new(Cell::new(0));
+        let failures = Rc::clone(failures);
+        let seen_in = Rc::clone(&seen);
+        ui.core.hub.subscribe(move |event| {
+            if matches!(event, AppEvent::PlayingDetailsChanged(Some(_))) {
+                seen_in.set(seen_in.get() + 1);
+            }
+            seen_in.get() < 2
+        });
+        glib::timeout_add_local_once(std::time::Duration::from_secs(20), move || {
+            report(&failures, "the title surfaces were told twice", seen.get() == 2);
+        });
+    }
+
+    fn revert_and_check(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, song: &Track) {
+        let paths = match ui.core.db.revert_track_info(&[song.id]) {
+            Ok(paths) => paths,
+            Err(err) => {
+                report(failures, &format!("revert: {err}"), false);
+                return finish(failures);
+            }
+        };
+        let failures = Rc::clone(failures);
+        let song = song.clone();
+        let ui_in = Rc::clone(ui);
+        ui.core.apply_track_info(paths, move |_| {
+            let stored = ui_in.core.library.borrow().track_by_rel_path(&song.rel_path).cloned();
+            report(
+                &failures,
+                &format!("Revert brings back \u{201C}{}\u{201D} {}", song.title, song.track_number),
+                stored
+                    .as_ref()
+                    .is_some_and(|track| track.title == song.title && track.track_number == song.track_number),
+            );
+            report(
+                &failures,
+                "the playing song went back too",
+                ui_in.core.player.current_track().is_some_and(|track| track.title == song.title),
+            );
+            let failures = Rc::clone(&failures);
+            let ui = Rc::clone(&ui_in);
+            glib::timeout_add_local_once(std::time::Duration::from_secs(21), move || {
+                ui.core.player.stop();
+                finish(&failures);
+            });
+        });
+    }
+
+    fn report(failures: &Cell<i32>, expectation: &str, passed: bool) {
+        if !passed {
+            failures.set(failures.get() + 1);
+        }
+        crate::logger::info(
+            "library",
+            &format!("TrackInfoDrill {}: {expectation}", if passed { "PASS" } else { "FAIL" }),
+        );
+    }
+
+    fn finish(failures: &Cell<i32>) {
+        let verdict = if failures.get() == 0 {
+            "TRACK INFO DRILL PASSED".to_string()
+        } else {
+            format!("TRACK INFO DRILL FAILED ({})", failures.get())
+        };
+        crate::logger::info("library", &verdict);
+    }
+}

@@ -902,8 +902,10 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         .title(album.title.clone())
         .child(&overlay)
         .build();
+    let paths: HashSet<String> = album.tracks.iter().map(|track| track.rel_path.clone()).collect();
     unsafe {
         page.set_data("album-body", body);
+        page.set_data(ALBUM_PATHS_KEY, paths);
     }
     ui.nav.push(&page);
 }
@@ -919,6 +921,40 @@ fn album_info_text(album: &Album, year: Option<&String>, genre: Option<&String>)
     });
     parts.push(crate::library::format_total_duration(album.total_duration()));
     parts.join(" · ")
+}
+
+const ALBUM_PATHS_KEY: &str = "album-paths";
+
+/// Rebuilds the album page on top of the stack when it shows any of `paths`,
+/// so a Get Info save reads at once. The page follows its songs: when their
+/// album was renamed it opens the album that now holds most of them.
+pub fn refresh_album_detail(ui: &Rc<Ui>, paths: &HashSet<String>) {
+    let Some(page) = ui.nav.visible_page() else {
+        return;
+    };
+    let shown: Option<HashSet<String>> = unsafe {
+        page.data::<HashSet<String>>(ALBUM_PATHS_KEY)
+            .map(|stored| stored.as_ref().clone())
+    };
+    let Some(shown) = shown.filter(|shown| shown.iter().any(|path| paths.contains(path))) else {
+        return;
+    };
+    let library = ui.core.library.borrow().clone();
+    let holding = |album: &&Album| album.tracks.iter().filter(|track| shown.contains(&track.rel_path)).count();
+    let Some(album) = library
+        .albums
+        .iter()
+        .max_by_key(holding)
+        .filter(|album| holding(album) > 0)
+        .cloned()
+    else {
+        return;
+    };
+    let animate = ui.nav.is_animate_transitions();
+    ui.nav.set_animate_transitions(false);
+    ui.nav.pop();
+    push_album_detail(ui, &album);
+    ui.nav.set_animate_transitions(animate);
 }
 
 /// The album page's cover with the pencil that fades in on hover or focus,

@@ -27,6 +27,9 @@ pub enum AppEvent {
         failure: Option<ScanFailure>,
     },
     TrackChanged(Option<Track>),
+    /// The song playing now has new details from Get Info: the same song and
+    /// the same playback, so title surfaces redraw and nothing restarts.
+    PlayingDetailsChanged(Option<Track>),
     NaturalEnd(Track),
     PlayingChanged(bool),
     Tick {

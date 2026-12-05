@@ -1081,6 +1081,14 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     ui.window.add_action(&focus_search);
 
     app.set_accels_for_action("win.focus-search", &["<Control>f"]);
+
+    let playing_info = gio::SimpleAction::new("playing-info", None);
+    {
+        let ui = Rc::clone(ui);
+        playing_info.connect_activate(move |_, _| ui::track_info::present_for_playing(&ui));
+    }
+    ui.window.add_action(&playing_info);
+    app.set_accels_for_action("win.playing-info", &["<Control>i"]);
     app.set_accels_for_action("app.preferences", &["<Control>comma"]);
 
     let customize_home = gio::SimpleAction::new("customize-home", None);
@@ -1141,6 +1149,9 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     });
     add_string_action(ui, "track-station", |ui, rel| {
         ui.core.start_track_station(rel);
+    });
+    add_string_action(ui, "track-info", |ui, rel| {
+        ui::track_info::present_for_track(ui, rel);
     });
     add_string_action(ui, "track-song-volume", |ui, rel| {
         let track = ui.core.library.borrow().track_by_rel_path(rel).cloned();
@@ -1290,6 +1301,9 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
         }
         crate::enrichment::request_album(&ui.core, &album.title, &album.artist);
         ui.core.toast(&format!("Enriching {}…", album.title));
+    });
+    add_string_action(ui, "album-info", |ui, key| {
+        ui::track_info::present_for_album(ui, key);
     });
     add_string_action(ui, "album-artwork", |ui, key| {
         let library = ui.core.library.borrow().clone();
@@ -2239,6 +2253,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let core = Rc::clone(&ui.core);
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
             crate::remote_drill::run(&core, &spec);
+        });
+    }
+    if let Ok(mode) = std::env::var("FLACCY_DEMO_TRACK_INFO") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
+            ui::track_info::demo(&ui, &mode);
         });
     }
     if let Ok(spec) = std::env::var("FLACCY_DEMO_ARTWORK") {

@@ -59,6 +59,7 @@ pub mod songs;
 pub mod stage_layout;
 pub mod stats;
 pub mod theme_preview;
+pub mod track_info;
 pub mod track_page;
 pub mod transport;
 pub mod ui_scale;

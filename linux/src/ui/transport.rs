@@ -314,7 +314,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         ui.core
             .hub
             .subscribe_widget(&root, move |_, event| match event {
-                AppEvent::TrackChanged(track) => match track {
+                AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => match track {
                     Some(track) => {
                         title.set_label(&track.title);
                         title.set_tooltip_text(Some(&track.title));

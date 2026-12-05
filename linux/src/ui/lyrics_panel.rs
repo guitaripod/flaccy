@@ -703,7 +703,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         ui.core
             .hub
             .subscribe_widget(&panel, move |_, event| match event {
-                AppEvent::TrackChanged(track) => {
+                AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
                     state.borrow_mut().track = track.clone();
                     if visible.get() && panel_map.is_mapped() {
                         if let Some(track) = track {

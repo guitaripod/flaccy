@@ -1300,6 +1300,46 @@ impl AppCore {
         self.toast(&format!("Song volume {} · {}", song_gain::label(level), track.title));
     }
 
+    /// Brings a Get Info save or revert into the running app: the library is
+    /// read again (after any read already under way, which predates the save),
+    /// and once it lands the queue takes the songs' new details in
+    /// place and every song's own volume is read again, since a renamed song
+    /// carries its volume to its new name.
+    pub fn apply_track_info(
+        self: &Rc<Self>,
+        paths: Vec<String>,
+        landed: impl Fn(&std::collections::HashSet<String>) + 'static,
+    ) {
+        let weak = Rc::downgrade(self);
+        let stale_reloads = std::cell::Cell::new(u8::from(self.reload_in_flight.get()));
+        self.hub.subscribe(move |event| {
+            let Some(core) = weak.upgrade() else {
+                return false;
+            };
+            if !matches!(event, AppEvent::LibraryReloaded) {
+                return true;
+            }
+            if stale_reloads.get() > 0 {
+                stale_reloads.set(stale_reloads.get() - 1);
+                return true;
+            }
+            let library = core.library.borrow().clone();
+            let replacements = paths
+                .iter()
+                .filter_map(|path| {
+                    library
+                        .track_by_rel_path(path)
+                        .map(|track| (path.clone(), track.clone()))
+                })
+                .collect();
+            core.player.adopt_edited_tracks(&replacements);
+            core.reload_song_gains();
+            landed(&paths.iter().cloned().collect());
+            false
+        });
+        self.reload_library();
+    }
+
     /// Reads every song's own volume again, after Flaccy Server brought new ones.
     pub fn reload_song_gains(&self) {
         match self.db.song_gains() {

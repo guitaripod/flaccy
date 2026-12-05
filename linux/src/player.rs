@@ -825,6 +825,45 @@ impl Player {
         }
     }
 
+    /// Puts songs given new details in Get Info into the queue in place of
+    /// their old copies, keeping the order, the position and the playback.
+    /// The song playing is announced with `PlayingDetailsChanged`, so title
+    /// surfaces redraw while the scrobble, the seek bar and autoplay carry on.
+    pub fn adopt_edited_tracks(&self, replacements: &std::collections::HashMap<String, Track>) {
+        if replacements.is_empty() {
+            return;
+        }
+        let (changed_any, playing) = {
+            let Ok(mut guard) = self.shared.lock() else {
+                return;
+            };
+            let current_rel = guard.queue.get(guard.current).map(|track| track.rel_path.clone());
+            let shared = &mut *guard;
+            let mut changed_any = false;
+            for track in shared.queue.iter_mut().chain(shared.original.iter_mut()) {
+                if let Some(replacement) = replacements.get(&track.rel_path) {
+                    *track = replacement.clone();
+                    changed_any = true;
+                }
+            }
+            if let Some(pending) = shared.pending_advance.as_mut() {
+                if let Some(replacement) = replacements.get(&pending.rel_path) {
+                    *pending = replacement.clone();
+                }
+            }
+            let playing = current_rel
+                .filter(|rel| replacements.contains_key(rel))
+                .and_then(|_| shared.queue.get(shared.current).cloned());
+            (changed_any, playing)
+        };
+        if let Some(track) = playing {
+            self.hub.emit(&AppEvent::PlayingDetailsChanged(Some(track)));
+        }
+        if changed_any {
+            self.hub.emit(&AppEvent::QueueChanged);
+        }
+    }
+
     pub fn insert_next(&self, track: Track) {
         let Ok(mut guard) = self.shared.lock() else {
             return;

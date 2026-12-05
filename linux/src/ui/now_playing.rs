@@ -626,7 +626,10 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
     };
     fill();
     ui.core.hub.subscribe_widget(&widget, move |_, event| {
-        if matches!(event, AppEvent::TrackChanged(_) | AppEvent::LibraryReloaded) {
+        if matches!(
+            event,
+            AppEvent::TrackChanged(_) | AppEvent::PlayingDetailsChanged(_) | AppEvent::LibraryReloaded
+        ) {
             fill();
         }
     });
@@ -1341,7 +1344,7 @@ fn wire_events(
     let current_rel = Rc::clone(current_rel);
     let queue_label = queue_label.clone();
     hub.subscribe_widget(host, move |_, event| match event {
-        AppEvent::TrackChanged(_) => {
+        AppEvent::TrackChanged(_) | AppEvent::PlayingDetailsChanged(_) => {
             update();
             update_up_next_label(&ui, &queue_label);
         }
