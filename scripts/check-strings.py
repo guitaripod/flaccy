@@ -9,14 +9,16 @@ English for every locale. This compares the two and names the gaps.
 
 Runs on the Mac after `scripts/build-mac.sh` has built into `build/dd-*`; the
 watch app keeps its own catalog, which `--watch` checks against the watch
-target's build (its own sources plus the shared copy files). Only the newest record per
+target's build (its own sources plus the shared copy files), and so does the
+widget extension, which `--widgets` checks against everything under
+`Platforms/widgets`. Only the newest record per
 source file and target counts, because every architecture and SDK an earlier
 build compiled for keeps its stale copy, and a record whose source is gone is
 ignored. Exits non-zero only with
 `--strict`, so a build can report gaps without failing on them; `--unused`
 also lists catalog entries no compiled code asks for any more.
 
-Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch] build/dd-ios build/dd-mac
+Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch | --widgets] build/dd-ios build/dd-mac
 """
 import json
 import pathlib
@@ -29,6 +31,7 @@ SOURCE_DIRS = (
     str(ROOT / "App") + "/",
     str(ROOT / "Features") + "/",
     str(ROOT / "Platforms" / "mac") + "/",
+    str(ROOT / "Platforms" / "widgets" / "Shared") + "/",
 )
 WATCH_CATALOG = ROOT / "Platforms" / "watch" / "Localizable.xcstrings"
 WATCH_SOURCES = (
@@ -38,8 +41,12 @@ WATCH_SOURCES = (
     str(ROOT / "Features" / "Debut" / "LibraryDebutCopy.swift"),
 )
 
+WIDGETS_CATALOG = ROOT / "Platforms" / "widgets" / "Extension" / "Localizable.xcstrings"
+WIDGETS_SOURCES = (str(ROOT / "Platforms" / "widgets") + "/",)
+WIDGETS_TARGET = "flaccyWidgets.build"
 
-def extracted_keys(build_dirs, source_dirs=SOURCE_DIRS):
+
+def extracted_keys(build_dirs, source_dirs=SOURCE_DIRS, target=None):
     newest = {}
     for build_dir in build_dirs:
         for path in pathlib.Path(build_dir).rglob("*.stringsdata"):
@@ -50,6 +57,10 @@ def extracted_keys(build_dirs, source_dirs=SOURCE_DIRS):
                 data = plistlib.loads(raw)
             source = data.get("source", "")
             if not source.startswith(source_dirs) or not pathlib.Path(source).exists():
+                continue
+            if target is not None and target not in path.parts:
+                continue
+            if target is None and WIDGETS_TARGET in path.parts:
                 continue
             slot = (source, path.parents[2].name)
             mtime = path.stat().st_mtime
@@ -81,10 +92,18 @@ def main():
     strict = "--strict" in flags
     if not args:
         sys.exit(__doc__)
-    watch = "--watch" in flags
-    keys = extracted_keys(args, WATCH_SOURCES if watch else SOURCE_DIRS)
-    catalog = json.loads((WATCH_CATALOG if watch else CATALOG).read_text(encoding="utf-8"))["strings"]
-    locales = sorted({l for entry in catalog.values() for l in entry.get("localizations", {})} - {"en"})
+    if "--watch" in flags:
+        keys = extracted_keys(args, WATCH_SOURCES)
+        catalog_path = WATCH_CATALOG
+    elif "--widgets" in flags:
+        keys = extracted_keys(args, WIDGETS_SOURCES, WIDGETS_TARGET)
+        catalog_path = WIDGETS_CATALOG
+    else:
+        keys = extracted_keys(args)
+        catalog_path = CATALOG
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))["strings"]
+    reference = json.loads(CATALOG.read_text(encoding="utf-8"))["strings"] if "--widgets" in flags else catalog
+    locales = sorted({l for entry in reference.values() for l in entry.get("localizations", {})} - {"en"})
 
     missing = sorted(k for k in keys if k not in catalog)
     incomplete = {}
