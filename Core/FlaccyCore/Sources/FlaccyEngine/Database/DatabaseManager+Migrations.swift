@@ -448,6 +448,10 @@ extension DatabaseManager {
             try MisreadTagReread.run(db)
         }
 
+        migrator.registerMigration("v31") { db in
+            try TrackEditsSchema.create(db)
+        }
+
         return migrator
     }
 }

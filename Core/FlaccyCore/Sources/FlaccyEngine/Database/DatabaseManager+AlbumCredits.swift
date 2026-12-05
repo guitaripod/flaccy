@@ -40,14 +40,19 @@ extension DatabaseManager {
     }
 
     /// The credit every track should carry where it differs from the one it
-    /// has, keyed by `fileURL`. Read first on its own, so a launch over a
+    /// has, keyed by `fileURL`, leaving alone a song whose album artist the
+    /// person set in Get Info (the trigger would put it back on every launch). Read first on its own, so a launch over a
     /// settled library resolves the credits without ever taking the write lock
     /// that Home's first reads would queue behind; recomputed inside the write
     /// when there is work, so the rows it changes are the rows it read.
     private static func creditUpdates(in db: Database) throws -> [(String, String)] {
-        let rows = try Row.fetchAll(db, sql: "SELECT fileURL, albumTitle, artist, albumArtist FROM tracks")
+        let rows = try Row.fetchAll(db, sql: """
+            SELECT t.fileURL, t.albumTitle, t.artist, t.albumArtist, COALESCE(e.fields, 0) & 8 AS heldCredit
+            FROM tracks t LEFT JOIN trackEdits e ON e.trackId = t.id
+            """)
 
         var stored: [String: String] = [:]
+        var held: Set<String> = []
         var resolverRows: [AlbumCredit.Row<String>] = []
         resolverRows.reserveCapacity(rows.count)
         for row in rows {
@@ -56,6 +61,7 @@ extension DatabaseManager {
             let artist: String = row["artist"]
             let tag: String? = row["albumArtist"]
             if let tag { stored[fileURL] = tag }
+            if row["heldCredit"] as Int != 0 { held.insert(fileURL) }
             resolverRows.append(AlbumCredit.Row(
                 id: fileURL,
                 albumTitleKey: LibraryHygiene.normalize(LibraryHygiene.releaseTitle(albumTitle)),
@@ -67,7 +73,7 @@ extension DatabaseManager {
                 )
             ))
         }
-        return AlbumCredit.resolve(resolverRows).filter { stored[$0.0] != $0.1 }
+        return AlbumCredit.resolve(resolverRows).filter { stored[$0.0] != $0.1 && !held.contains($0.0) }
     }
 
     /// Whether `adoptCoversForCreditedReleasesSQL` would insert or fill any

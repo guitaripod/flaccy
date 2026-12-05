@@ -60,7 +60,8 @@ public enum TrackOrdering {
     }
 
     /// The order of a multi-disc release, mirroring `multi_disc_order` in
-    /// `linux/library/src/library.rs`: files by their natural path order, songs
+    /// `linux/library/src/library.rs`: files by their natural path order unless
+    /// both name a disc set in Get Info, then by disc and track number; songs
     /// from a server by disc, track number and title, so the two kinds never
     /// mix their rules inside one comparison. A song files or a server reports
     /// no disc for sorts before the discs it does name.
@@ -73,11 +74,15 @@ public enum TrackOrdering {
         let aRemote = RemoteTrackPath(path: aPath) != nil
         let bRemote = RemoteTrackPath(path: bPath) != nil
         if aRemote != bRemote { return aRemote ? .orderedDescending : .orderedAscending }
-        guard aRemote else {
-            return naturalCompare(Array(aPath.lowercased().unicodeScalars), Array(bPath.lowercased().unicodeScalars))
-        }
         let aDisc = disc(a)
         let bDisc = disc(b)
+        guard aRemote else {
+            if let aDisc, let bDisc, aDisc != bDisc { return aDisc < bDisc ? .orderedAscending : .orderedDescending }
+            if aDisc != nil, bDisc != nil, number(a) != number(b) {
+                return number(a) < number(b) ? .orderedAscending : .orderedDescending
+            }
+            return naturalCompare(Array(aPath.lowercased().unicodeScalars), Array(bPath.lowercased().unicodeScalars))
+        }
         if aDisc != bDisc {
             guard let aDisc else { return .orderedAscending }
             guard let bDisc else { return .orderedDescending }
@@ -145,13 +150,11 @@ public enum TrackOrdering {
     /// (`a1` → "Side A"), a `disc-track` numeric prefix (`1-05` → "Disc 1"), or
     /// a `CD2`/`Disc 3` parent folder. Title prefixes like `03-title` do not
     /// match because the character after the dash is not a digit.
-    /// The disc or side an item sits on: the disc a server reported for its song, or what the
-    /// file's path says, which is `track_disc_label` in `linux/library/src/library.rs`.
+    /// The disc or side an item sits on: the disc a server reported for its song or the person set in Get Info,
+    /// else what the file's path says, which is `track_disc_label` in `linux/library/src/library.rs`.
     static func discLabel(_ relPath: String, discNumber: Int?) -> String? {
-        if RemoteTrackPath(path: relPath) != nil {
-            guard let discNumber else { return nil }
-            return "Disc \(discNumber)"
-        }
+        if let discNumber { return "Disc \(discNumber)" }
+        if RemoteTrackPath(path: relPath) != nil { return nil }
         return discLabel(relPath)
     }
 
