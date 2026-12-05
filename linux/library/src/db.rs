@@ -53,11 +53,13 @@ mod listens;
 mod overview;
 mod playlist_playhead;
 mod remote;
+mod track_edits;
 
 pub(crate) use playlist_playhead::apply_remote as apply_remote_playhead;
 mod video_cache;
 
 pub use listens::{ListenTally, PulledListen};
+pub use track_edits::TrackInfoSnapshot;
 pub use overview::LibraryOverviewTotals;
 pub use remote::{ApplyReport, MissingCover, RemoteSongMeta};
 pub use video_cache::{VideoCacheRow, STATE_FAILED, STATE_PART, STATE_READY};
@@ -745,6 +747,7 @@ impl Db {
         self.migrate_remote_columns()?;
         self.migrate_listen_key_columns()?;
         server_sync::migrate(&self.conn)?;
+        track_edits::migrate(&self.conn)?;
         Ok(())
     }
 
@@ -1051,7 +1054,11 @@ impl Db {
     pub fn resolve_album_credits(&self) -> usize {
         let Ok(mut stmt) = self
             .conn
-            .prepare("SELECT fileURL, albumTitle, artist, albumArtist, remoteAlbumId FROM tracks")
+            .prepare(
+                "SELECT t.fileURL, t.albumTitle, t.artist, t.albumArtist, t.remoteAlbumId,
+                        COALESCE(e.fields, 0) & 8 <> 0
+                 FROM tracks t LEFT JOIN trackEdits e ON e.trackId = t.id",
+            )
         else {
             return 0;
         };
@@ -1062,13 +1069,18 @@ impl Db {
                 row.get::<_, String>(2)?,
                 row.get::<_, Option<String>>(3)?,
                 row.get::<_, Option<String>>(4)?,
+                row.get::<_, bool>(5)?,
             ))
         }) else {
             return 0;
         };
 
+        let mut held: HashSet<String> = HashSet::new();
         let mut clusters: HashMap<String, Vec<(String, String, Option<String>)>> = HashMap::new();
-        for (rel_path, album, artist, stored, server_album) in rows.flatten() {
+        for (rel_path, album, artist, stored, server_album, credit_held) in rows.flatten() {
+            if credit_held {
+                held.insert(rel_path.clone());
+            }
             let scope = match (server_album, album_credit::release_scope(&rel_path)) {
                 (Some(release), _) => format!("\x02{release}"),
                 (None, Some(folder)) => folder.to_string(),
@@ -1100,7 +1112,7 @@ impl Db {
                     .collect::<Vec<_>>(),
             );
             for (rel_path, _, stored) in members {
-                if stored.as_deref() != Some(credit.as_str()) {
+                if stored.as_deref() != Some(credit.as_str()) && !held.contains(&rel_path) {
                     updates.push((rel_path, credit.clone()));
                 }
             }

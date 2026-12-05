@@ -39,5 +39,6 @@ pub mod precache;
 pub mod remote;
 pub mod signal_path;
 pub mod theme;
+pub mod track_info;
 pub mod track_page_layout;
 pub mod track_revision;

@@ -33,8 +33,9 @@ pub struct TrackRow {
     pub revised_at: Option<i64>,
     /// When the file was last written, in milliseconds since the epoch.
     pub file_modified_ms: Option<i64>,
-    /// The disc a song from a server sits on. Songs from the music folder have
-    /// none: their disc comes from their path.
+    /// The disc a song sits on: what its server reported, or what the person
+    /// set in Get Info. Other songs from the music folder have none: their disc
+    /// comes from their path.
     pub disc_number: Option<i32>,
 }
 
@@ -509,8 +510,10 @@ enum PathSegment {
 }
 
 /// The order of a multi-disc release: files by their natural path order, then
-/// songs from a server by disc, track number and title. Files and songs from a
-/// server never mix their rules inside one comparison, so the order stays total.
+/// songs from a server by disc, track number and title. Two files that both
+/// carry a disc set by hand in Get Info order by disc and track number first.
+/// Files and songs from a server never mix their rules inside one comparison.
+/// Mirrors `TrackOrdering.multiDiscCompare`.
 fn multi_disc_order(a: &Track, b: &Track) -> std::cmp::Ordering {
     let remote = |track: &Track| flaccy_shared::remote::remote_path::is_remote(&track.rel_path);
     remote(a).cmp(&remote(b)).then_with(|| {
@@ -521,7 +524,13 @@ fn multi_disc_order(a: &Track, b: &Track) -> std::cmp::Ordering {
                 .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
                 .then_with(|| a.rel_path.cmp(&b.rel_path))
         } else {
-            natural_cmp(&a.rel_path.to_lowercase(), &b.rel_path.to_lowercase())
+            let by_hand = match (a.disc_number, b.disc_number) {
+                (Some(left), Some(right)) => left
+                    .cmp(&right)
+                    .then_with(|| a.track_number.cmp(&b.track_number)),
+                _ => std::cmp::Ordering::Equal,
+            };
+            by_hand.then_with(|| natural_cmp(&a.rel_path.to_lowercase(), &b.rel_path.to_lowercase()))
         }
     })
 }
@@ -569,11 +578,14 @@ pub fn disc_sections(tracks: &[Track]) -> Option<Vec<DiscSection>> {
     Some(sections)
 }
 
-/// The disc or side a track sits on: the disc a server reported for its song,
-/// or what the file's path says.
+/// The disc or side a track sits on: the disc set in Get Info or reported by
+/// a server, else what the file's path says.
 fn track_disc_label(track: &Track) -> Option<String> {
+    if let Some(disc) = track.disc_number {
+        return Some(format!("Disc {disc}"));
+    }
     if flaccy_shared::remote::remote_path::is_remote(&track.rel_path) {
-        return track.disc_number.map(|disc| format!("Disc {disc}"));
+        return None;
     }
     disc_label(&track.rel_path)
 }
