@@ -236,8 +236,7 @@ final class YearInMusicViewController: NSViewController {
             let computed = YearInMusicService.shared.compute(year: year, libraryDurations: durations)
             let artwork = computed.hasContent
                 ? StoryArtwork.resolve(for: computed, albums: libraryAlbums, tracks: libraryTracks) : .empty
-            let seed = computed.topArtists.first.map { "\($0.name)\(year)" } ?? "flaccy\(year)"
-            let themes = StoryTheme.all(seedPalette: ArtworkPaletteExtractor.fallbackPalette(seed: seed))
+            let themes = StoryTheme.all(for: computed, artwork: artwork)
             let resolvedIndex = min(themeIndex, themes.count - 1)
 
             let firstRender: (image: NSImage, key: String)? = {

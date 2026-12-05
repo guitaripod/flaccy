@@ -228,8 +228,7 @@ extension MacAppDelegate {
             return
         }
         let artwork = StoryArtwork.resolve(for: data)
-        let seed = data.topArtists.first.map { "\($0.name)\(year)" } ?? "flaccy\(year)"
-        let theme = StoryTheme.all(seedPalette: ArtworkPaletteExtractor.fallbackPalette(seed: seed))[0]
+        let theme = StoryTheme.all(for: data, artwork: artwork)[0]
         for (format, suffix) in [(StoryFormat.story, "story"), (.post, "post")] {
             for slide in StorySlide.allCases {
                 guard let image = StoryCardRenderer.makeImage(

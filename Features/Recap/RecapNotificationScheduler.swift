@@ -236,11 +236,9 @@ final class RecapNotificationScheduler {
         let data = YearInMusicService.shared.compute(year: year)
         guard data.hasContent else { return nil }
         let artwork = StoryArtwork.resolve(for: data)
-        let seed = data.topArtists.first.map { "\($0.name)\(year)" } ?? "flaccy\(year)"
-        let theme = StoryTheme.all(seedPalette: ArtworkPaletteExtractor.fallbackPalette(seed: seed))[0]
-        let image = YearInMusicStoryView.makeImage(slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2)
-
-        guard let pngData = image.pngData() else { return nil }
+        let theme = StoryTheme.all(for: data, artwork: artwork)[0]
+        guard let image = StoryCardRenderer.makeImage(slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2),
+              let pngData = image.pngData() else { return nil }
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("recap-notification-\(UUID().uuidString)")
             .appendingPathExtension("png")

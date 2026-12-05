@@ -338,10 +338,10 @@ targets:
           - Recap/RecapNotificationScheduler.swift
           - Recap/RecapNotificationsViewController.swift
           - Recap/RecapOpenExercise.swift
+          - Recap/YearInMusicExercise.swift
           - Recap/RecapProfileCells.swift
           - Recap/RecapShareCardView.swift
           - Recap/RecapSkeletonView.swift
-          - Recap/YearInMusicStoryView.swift
           - Recap/YearInMusicViewController.swift
           - Remote/RemoteDownloadActions.swift
           - Remote/RemoteShot.swift

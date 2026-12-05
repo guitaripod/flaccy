@@ -101,7 +101,7 @@ enum RecapOpenExercise {
 /// of them is a frame the main thread was too busy to draw, and notes the last refresh before
 /// `watched` first held, so the frame in which it turned true counts.
 @MainActor
-private final class FrameGapRecorder: NSObject {
+final class FrameGapRecorder: NSObject {
 
     private(set) var watchedSince: CFTimeInterval?
     private let watched: () -> Bool

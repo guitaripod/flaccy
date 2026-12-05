@@ -40,6 +40,7 @@ nonisolated final class YearInMusicService: Sendable {
         var trackAlbumPlays: [String: [String: Int]] = [:]
         var dayCounts: [Date: Int] = [:]
         var hourCounts = [Int](repeating: 0, count: 24)
+        var monthCounts = [Int](repeating: 0, count: 12)
 
         for row in rows {
             let keys = keyMemo.keys(title: row.trackTitle, artist: row.artist, album: row.albumTitle)
@@ -61,6 +62,8 @@ nonisolated final class YearInMusicService: Sendable {
             dayCounts[calendar.startOfDay(for: row.timestamp), default: 0] += 1
             let hour = calendar.component(.hour, from: row.timestamp)
             if hour >= 0 && hour < 24 { hourCounts[hour] += 1 }
+            let month = calendar.component(.month, from: row.timestamp) - 1
+            if monthCounts.indices.contains(month) { monthCounts[month] += 1 }
         }
 
         let foldedArtists = artists.folded()
@@ -124,7 +127,8 @@ nonisolated final class YearInMusicService: Sendable {
             longestStreak: longestStreak(days: Set(dayCounts.keys), calendar: calendar),
             persona: persona(plays: rows.count, distinctArtists: artists.distinct, hourCounts: hourCounts),
             artistTopAlbums: artistTopAlbums,
-            trackAlbums: trackAlbums
+            trackAlbums: trackAlbums,
+            monthlyPlays: monthCounts
         )
     }
 

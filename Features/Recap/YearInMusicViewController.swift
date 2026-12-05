@@ -29,6 +29,9 @@ final class YearInMusicViewController: UIViewController {
     private var layoutConstraints: [NSLayoutConstraint] = []
     private var isWideLayout: Bool?
     private weak var shareMenuButton: UIButton?
+    private var hasRevealed = false
+    private var isOnScreen = false
+    private var renderTask: Task<Void, Never>?
 
     private let selectionFeedback = UISelectionFeedbackGenerator()
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
@@ -53,6 +56,37 @@ final class YearInMusicViewController: UIViewController {
         setupPages()
         setupControls()
         reload()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        guard !hasRevealed, !UIAccessibility.isReduceMotionEnabled else { return }
+        pagesStack.alpha = 0
+        pagesStack.transform = CGAffineTransform(translationX: 0, y: 36).scaledBy(x: 0.92, y: 0.92)
+        controlsStack.alpha = 0
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        isOnScreen = true
+        revealCards()
+    }
+
+    /// Lifts the cards into place and fades the controls in after them the first time the screen shows and the first
+    /// card has been drawn, so opening the year feels like a reveal rather than a page load.
+    private func revealCards() {
+        let firstCardReady = data?.hasContent != true || pageViews.first?.image != nil
+        guard !hasRevealed, isOnScreen, firstCardReady else { return }
+        hasRevealed = true
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        impactLight.impactOccurred()
+        UIView.animate(withDuration: 0.7, delay: 0.05, usingSpringWithDamping: 0.78, initialSpringVelocity: 0.4) {
+            self.pagesStack.alpha = 1
+            self.pagesStack.transform = .identity
+        }
+        UIView.animate(withDuration: 0.4, delay: 0.3, options: .curveEaseOut) {
+            self.controlsStack.alpha = 1
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -299,8 +333,7 @@ final class YearInMusicViewController: UIViewController {
         renderCache.removeAll()
         posterCache.removeAll()
 
-        let seed = data.topArtists.first.map { "\($0.name)\(year)" } ?? "flaccy\(year)"
-        themes = StoryTheme.all(seedPalette: ArtworkPaletteExtractor.fallbackPalette(seed: seed))
+        themes = StoryTheme.all(for: data, artwork: artwork)
         selectedThemeIndex = min(selectedThemeIndex, themes.count - 1)
 
         yearButton.configuration?.attributedTitle = AttributedString(
@@ -371,44 +404,65 @@ final class YearInMusicViewController: UIViewController {
         renderSlides(animated: true)
     }
 
+    /// Shows the cards for the chosen theme, drawing any it has not drawn yet off the main thread in page order, the
+    /// one on screen first, each fading in as it lands, so neither opening the year nor switching theme stalls a frame.
     private func renderSlides(animated: Bool) {
         guard let data, data.hasContent else { return }
         let theme = themes[selectedThemeIndex]
-
+        makePageViews()
+        renderTask?.cancel()
         if let cached = renderCache[theme.name] {
             slideImages = cached
-        } else {
-            slideImages = StorySlide.allCases.map {
-                YearInMusicStoryView.makeImage(slide: $0, data: data, artwork: artwork, theme: theme)
-            }
-            renderCache[theme.name] = slideImages
+            for (index, image) in cached.enumerated() { show(image, onPage: index, animated: animated) }
+            updateSlideTitle()
+            return
         }
-
-        if pageViews.count != slideImages.count {
-            pagesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-            pageViews = slideImages.map { _ in
-                let imageView = UIImageView()
-                imageView.contentMode = .scaleAspectFit
-                imageView.layer.themedCornerRadius = 24
-                imageView.layer.cornerCurve = .continuous
-                imageView.clipsToBounds = true
-                pagesStack.addArrangedSubview(imageView)
-                imageView.widthAnchor.constraint(equalTo: pagesScrollView.frameLayoutGuide.widthAnchor).isActive = true
-                return imageView
+        let artwork = artwork
+        let order = StorySlide.allCases.sorted { abs($0.rawValue - currentPage) < abs($1.rawValue - currentPage) }
+        renderTask = Task { [weak self] in
+            var images = [UIImage?](repeating: nil, count: StorySlide.allCases.count)
+            for slide in order {
+                let image = await Task.detached(priority: .userInitiated) {
+                    StoryCardRenderer.makeImage(slide: slide, data: data, artwork: artwork, theme: theme)
+                }.value
+                guard let self, !Task.isCancelled else { return }
+                images[slide.rawValue] = image
+                self.slideImages = images.map { $0 ?? UIImage() }
+                if let image { self.show(image, onPage: slide.rawValue, animated: animated || self.hasRevealed) }
+                self.revealCards()
             }
+            self?.renderCache[theme.name] = images.map { $0 ?? UIImage() }
         }
+        updateSlideTitle()
+    }
 
-        for (imageView, image) in zip(pageViews, slideImages) {
-            if animated && !UIAccessibility.isReduceMotionEnabled {
-                UIView.transition(with: imageView, duration: 0.28, options: .transitionCrossDissolve) {
-                    imageView.image = image
-                }
-            } else {
-                imageView.image = image
-            }
+    private func makePageViews() {
+        guard pageViews.count != StorySlide.allCases.count else { return }
+        pagesStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        pageViews = StorySlide.allCases.map { _ in
+            let imageView = UIImageView()
+            imageView.contentMode = .scaleAspectFit
+            imageView.layer.themedCornerRadius = 24
+            imageView.layer.cornerCurve = .continuous
+            imageView.clipsToBounds = true
+            imageView.backgroundColor = UIColor.white.withAlphaComponent(0.06)
+            pagesStack.addArrangedSubview(imageView)
+            imageView.widthAnchor.constraint(equalTo: pagesScrollView.frameLayoutGuide.widthAnchor).isActive = true
+            return imageView
         }
         applyPageTransforms()
-        updateSlideTitle()
+    }
+
+    private func show(_ image: UIImage, onPage index: Int, animated: Bool) {
+        guard pageViews.indices.contains(index) else { return }
+        let imageView = pageViews[index]
+        guard animated, !UIAccessibility.isReduceMotionEnabled else {
+            imageView.image = image
+            return
+        }
+        UIView.transition(with: imageView, duration: 0.28, options: .transitionCrossDissolve) {
+            imageView.image = image
+        }
     }
 
     private func applyPageTransforms() {
@@ -444,7 +498,7 @@ final class YearInMusicViewController: UIViewController {
     }
 
     private var currentSlideImage: UIImage? {
-        guard slideImages.indices.contains(currentPage) else { return nil }
+        guard slideImages.indices.contains(currentPage), slideImages[currentPage].size != .zero else { return nil }
         return slideImages[currentPage]
     }
 
@@ -478,7 +532,7 @@ final class YearInMusicViewController: UIViewController {
         let coreSlides = StorySlide.allCases.filter { $0 != .poster }
         let images = coreSlides.compactMap { slide in
             slideImages.indices.contains(slide.rawValue) ? slideImages[slide.rawValue] : nil
-        }
+        }.filter { $0.size != .zero }
         guard !images.isEmpty else { return }
         shareImages(images)
     }
@@ -491,7 +545,8 @@ final class YearInMusicViewController: UIViewController {
         if let cached = posterCache[cacheKey] {
             image = cached
         } else {
-            image = YearInMusicStoryView.makeImage(slide: .poster, data: data, artwork: artwork, theme: theme, format: .post)
+            guard let rendered = StoryCardRenderer.makeImage(slide: .poster, data: data, artwork: artwork, theme: theme, format: .post) else { return }
+            image = rendered
             posterCache[cacheKey] = image
         }
         shareImages([image])

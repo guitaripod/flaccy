@@ -95,7 +95,7 @@ nonisolated enum ArtworkPaletteExtractor {
 
     /// Downsamples the artwork to a tiny bitmap and runs a short k-means pass (k = 4)
     /// so extraction stays cheap enough for the utility queue on every track change.
-    private static func extract(from image: PlatformImage) -> ArtworkPalette? {
+    static func extract(from image: PlatformImage) -> ArtworkPalette? {
         guard let pixels = downsampledPixels(from: image, dimension: 24), !pixels.isEmpty else {
             MidgarLog.notice("Palette extraction failed to downsample artwork", category: .ui)
             return nil

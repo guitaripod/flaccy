@@ -206,8 +206,7 @@ final class MacRecapNotificationScheduler {
     private func makeStoryPNG(data: YearInMusicData) -> Data? {
         guard data.hasContent else { return nil }
         let artwork = StoryArtwork.resolve(for: data)
-        let seed = data.topArtists.first.map { "\($0.name)\(data.year)" } ?? "flaccy\(data.year)"
-        let theme = StoryTheme.all(seedPalette: ArtworkPaletteExtractor.fallbackPalette(seed: seed))[0]
+        let theme = StoryTheme.all(for: data, artwork: artwork)[0]
         guard let image = StoryCardRenderer.makeImage(
             slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2
         ) else { return nil }

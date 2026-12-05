@@ -23,6 +23,8 @@ nonisolated struct YearInMusicData: Sendable {
     let persona: String
     let artistTopAlbums: [String: String]
     let trackAlbums: [String: String]
+    /// Plays in each month of the year, January first.
+    let monthlyPlays: [Int]
 
     var hasContent: Bool { totalPlays > 0 }
 }
@@ -60,8 +62,9 @@ nonisolated enum StoryFormat: Sendable {
     }
 }
 
-/// A named gradient + accent the user can pick in the share configurator.
-nonisolated struct StoryTheme: Equatable {
+/// A named gradient + accent the user can pick in the share configurator. Its colours never change after it is made,
+/// so a theme can be handed to the thread that draws the cards.
+nonisolated struct StoryTheme: Equatable, @unchecked Sendable {
     let name: String
     let gradientColors: [PlatformColor]
     let accent: PlatformColor
@@ -128,16 +131,39 @@ nonisolated struct StoryTheme: Equatable {
         ]
     }
 
+    /// The themes for one year, the first coloured by the year's top cover when it has one, so the default card
+    /// wears the listener's own music; without art it falls back to a colour seeded by the top artist.
+    static func all(for data: YearInMusicData, artwork: StoryArtwork) -> [StoryTheme] {
+        let seed = data.topArtists.first.map { "\($0.name)\(data.year)" } ?? "flaccy\(data.year)"
+        let fallback = ArtworkPaletteExtractor.fallbackPalette(seed: seed)
+        guard let cover = artwork.backdrop, let palette = ArtworkPaletteExtractor.extract(from: cover),
+              let vivid = mostVivid(palette.colors) else { return all(seedPalette: fallback) }
+        return all(seedPalette: ArtworkPalette(colors: [vivid]))
+    }
+
+    /// The palette colour with the most saturation, or nothing when the cover is close to grey all over.
+    private static func mostVivid(_ colors: [PlatformColor]) -> PlatformColor? {
+        let rated = colors.map { color -> (PlatformColor, CGFloat) in
+            var hue: CGFloat = 0, saturation: CGFloat = 0, brightness: CGFloat = 0, alpha: CGFloat = 0
+            #if canImport(UIKit)
+            color.getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+            #else
+            (color.usingColorSpace(.deviceRGB) ?? color).getHue(&hue, saturation: &saturation, brightness: &brightness, alpha: &alpha)
+            #endif
+            return (color, saturation * min(1, brightness * 1.6))
+        }
+        guard let best = rated.max(by: { $0.1 < $1.1 }), best.1 > 0.12 else { return nil }
+        return best.0
+    }
 }
 
-/// Cover art resolved up front for a `YearInMusicData`, so the story renderer
-/// itself stays a pure layout function.
 /// Cover art resolved up front for a `YearInMusicData`. Scrobble metadata often
 /// differs in casing/punctuation from the local library, so every lookup falls
 /// through exact DB matches to the fuzzy `RecapLibraryIndex`, and finally to a
 /// representative album by the same artist — maximizing how many tiles get real
-/// art before the renderer reaches for monogram fallbacks.
-nonisolated struct StoryArtwork {
+/// art before the renderer reaches for monogram fallbacks. The pictures are never changed once resolved, so the
+/// artwork can be handed to the thread that draws the cards.
+nonisolated struct StoryArtwork: @unchecked Sendable {
     private static let coverMaxPixelSize: CGFloat = 600
 
     let collage: [PlatformImage?]
@@ -146,6 +172,11 @@ nonisolated struct StoryArtwork {
 
     var artistHero: PlatformImage? { artistRows.first ?? nil }
     var trackHero: PlatformImage? { trackRows.first ?? nil }
+
+    /// The picture every card is washed in: the year's top album cover, else the top artist's.
+    var backdrop: PlatformImage? {
+        collage.lazy.compactMap { $0 }.first ?? artistRows.lazy.compactMap { $0 }.first
+    }
 
     static let empty = StoryArtwork(collage: [], artistRows: [], trackRows: [])
 
