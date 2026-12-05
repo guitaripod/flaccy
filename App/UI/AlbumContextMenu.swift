@@ -39,7 +39,11 @@ enum AlbumContextMenu {
                 ToastView.show(String(localized: "Artwork updated"), in: host.view, style: .success)
             }
         }
-        let shareMenu = UIMenu(options: .displayInline, children: [editArtwork, shareAlbum])
+        let getInfo = UIAction(title: TrackInfoCopy.menuTitle, image: UIImage(systemName: "info.circle")) { [weak host] _ in
+            guard let host else { return }
+            TrackInfoViewController.present(tracks: album.tracks, album: album, from: host)
+        }
+        let shareMenu = UIMenu(options: .displayInline, children: [getInfo, editArtwork, shareAlbum])
         let localTracks = album.tracks.filter { $0.remoteSong == nil }
         let deleteAlbum = UIAction(title: String(localized: "Delete from Library"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak host] _ in
             guard let host else { return }

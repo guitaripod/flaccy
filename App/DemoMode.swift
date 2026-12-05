@@ -698,6 +698,19 @@ enum DemoRouter {
                 while let presented = top.presentedViewController { top = presented }
                 top.present(SongVolumeViewController.makePresented(for: track), animated: false)
             }
+        case "track-info", "album-info":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                guard let album = Library.shared.albums.first(where: { $0.tracks.count > 1 }) ?? Library.shared.albums.first,
+                      let track = album.tracks.first
+                else { return }
+                var top: UIViewController = tabs
+                while let presented = top.presentedViewController { top = presented }
+                if route == "album-info" {
+                    TrackInfoViewController.present(tracks: album.tracks, album: album, from: top)
+                } else {
+                    TrackInfoViewController.present(tracks: [track], from: top)
+                }
+            }
         case "queue": player.expandShowingQueue()
         case "lyrics": player.expandShowingLyrics()
         case "lyric-share":

@@ -29,6 +29,7 @@ enum TrackContextMenu {
         sections.append(UIMenu(options: .displayInline, children: playback))
         var collection = collectionActions(for: track, in: host)
         collection.append(songVolumeAction(for: track, in: host))
+        collection.append(getInfoAction(for: track, in: host))
         if let download = RemoteDownloadActions.action(for: [track], in: host) { collection.append(download) }
         sections.append(UIMenu(options: .displayInline, children: collection))
 
@@ -185,6 +186,13 @@ enum TrackContextMenu {
 
         let playlistMenu = PlaylistWriter.addMenu(for: { [track] }, in: host)
         return [love, playlistMenu]
+    }
+
+    private static func getInfoAction(for track: Track, in host: UIViewController) -> UIMenuElement {
+        UIAction(title: TrackInfoCopy.menuTitle, image: UIImage(systemName: "info.circle")) { [weak host] _ in
+            guard let host else { return }
+            TrackInfoViewController.present(tracks: [track], from: host)
+        }
     }
 
     private static func songVolumeAction(for track: Track, in host: UIViewController) -> UIMenuElement {

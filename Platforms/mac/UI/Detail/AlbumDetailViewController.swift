@@ -451,7 +451,9 @@ final class AlbumDetailViewController: NSViewController {
     }
 
     @objc private func libraryUpdated() {
-        guard let refreshed = Library.shared.albums.first(where: { $0 == self.album }) else { return }
+        guard let refreshed = Library.shared.albums.first(where: { $0 == self.album })
+                ?? TrackInfoService.album(holdingMostOf: album.tracks)
+        else { return }
         album = CleanLibrarySetting.eachSongOnce(in: refreshed)
         pageFrame?.preservingScroll { populate() }
     }

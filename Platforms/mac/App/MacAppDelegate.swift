@@ -65,6 +65,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         }
         EqualizerExercise.runIfRequested()
         SongVolumeExercise.runIfRequested()
+        TrackInfoExercise.runIfRequested()
         #if !LEGACY_MAC_HANDOFF
         IntentsExercise.runIfRequested()
         #endif
@@ -626,6 +627,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         AudioPlayer.shared.volume = max(0, AudioPlayer.shared.volume - 0.0625)
     }
 
+    @objc func getInfo(_ sender: Any?) {
+        MacTrackInfoViewController.presentForPlayingSong()
+    }
+
     @objc func showSongVolume(_ sender: Any?) {
         MacSongVolumePresenter.presentForPlayingSong()
     }
@@ -710,7 +715,8 @@ extension MacAppDelegate: NSMenuItemValidation {
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
-        case #selector(toggleLove(_:)), #selector(showSongVolume(_:)), #selector(songLouder(_:)), #selector(songQuieter(_:)):
+        case #selector(toggleLove(_:)), #selector(showSongVolume(_:)), #selector(songLouder(_:)), #selector(songQuieter(_:)),
+             #selector(getInfo(_:)):
             return AudioPlayer.shared.currentTrack != nil
         case #selector(togglePlayPause(_:)), #selector(nextTrack(_:)), #selector(previousTrack(_:)),
              #selector(toggleShuffle(_:)), #selector(cycleRepeatMode(_:)):

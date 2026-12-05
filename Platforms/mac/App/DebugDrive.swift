@@ -103,6 +103,7 @@ enum DebugDrive {
         case home(String)
         case songVolume
         case guideCard(Int)
+        case trackInfo(album: Bool)
     }
 
     static func plannedShot() -> Shot? {
@@ -111,6 +112,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains("--shot-legacy-move") { return .legacyMove }
         if CommandLine.arguments.contains("--shot-paywall") { return .paywall }
         if CommandLine.arguments.contains("--shot-song-volume") { return .songVolume }
+        if CommandLine.arguments.contains("--shot-track-info") { return .trackInfo(album: value(after: "--shot-track-info") == "album") }
         if CommandLine.arguments.contains("--shot-playlists") { return .section(.playlists) }
         if let name = value(after: "--shot-playlist") { return .playlistDetail(name) }
         if CommandLine.arguments.contains("--shot-lyric-share") { return .lyricShare }
@@ -185,6 +187,10 @@ enum DebugDrive {
         }
         if case .songVolume = shot {
             await DebugSongVolumeShot.run(window: window)
+            return
+        }
+        if case .trackInfo(let wholeAlbum) = shot {
+            await shootTrackInfo(album: wholeAlbum, window: window)
             return
         }
         var attempts = 0
@@ -371,7 +377,7 @@ enum DebugDrive {
             try? await Task.sleep(for: .seconds(1.5))
             captureSheet(of: window, name: "flaccy-shot-paywall-cancel")
             return
-        case .onboarding, .home, .songVolume:
+        case .onboarding, .home, .songVolume, .trackInfo:
             return
         case .legacyMove:
             return
@@ -393,5 +399,27 @@ enum DebugDrive {
         window.setContentSize(NSSize(width: width, height: height))
     }
 
+
+    /// Opens Get Info for the first song (or with `album`, the first album) and saves the sheet as
+    /// `flaccy-shot-track-info.png` in the temp folder.
+    private static func shootTrackInfo(album wholeAlbum: Bool, window: NSWindow?) async {
+        var attempts = 0
+        while Library.shared.albums.isEmpty, attempts < 40 {
+            try? await Task.sleep(for: .milliseconds(500))
+            attempts += 1
+        }
+        guard let album = Library.shared.albums.first(where: { $0.tracks.count > 1 }) ?? Library.shared.albums.first else {
+            MidgarLog.error("DebugDrive: no album for the Get Info shot", category: .general)
+            return
+        }
+        MidgarLog.info("DebugDrive: Get Info shot, album \(wholeAlbum)", category: .general)
+        if wholeAlbum {
+            MacTrackInfoViewController.present(tracks: album.tracks, album: album, in: window)
+        } else if let track = album.tracks.first {
+            MacTrackInfoViewController.present(tracks: [track], in: window)
+        }
+        try? await Task.sleep(for: .seconds(2.5))
+        captureSheet(of: window, name: wholeAlbum ? "flaccy-shot-album-info" : "flaccy-shot-track-info")
+    }
 }
 #endif

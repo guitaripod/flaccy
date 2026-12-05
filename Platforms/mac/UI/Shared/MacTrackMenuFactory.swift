@@ -61,6 +61,9 @@ enum MacTrackMenuFactory {
             menu.addItem(download)
         }
         menu.addItem(songVolumeItem(for: track))
+        menu.addItem(ClosureMenuItem(title: TrackInfoCopy.menuTitle, systemImage: "info.circle") {
+            MacTrackInfoViewController.present(tracks: [track], in: window)
+        })
         menu.addItem(.separator())
 
         if options.includeGoToAlbum {
@@ -219,6 +222,9 @@ enum MacTrackMenuFactory {
         ))
         menu.addItem(ClosureMenuItem(title: String(localized: "Enrich Metadata"), systemImage: "sparkles") {
             enrichAlbum(album, in: window)
+        })
+        menu.addItem(ClosureMenuItem(title: TrackInfoCopy.menuTitle, systemImage: "info.circle") {
+            MacTrackInfoViewController.present(tracks: album.tracks, album: album, in: window)
         })
         menu.addItem(ClosureMenuItem(title: String(localized: "Edit Artwork…"), systemImage: "photo") {
             MacArtworkEditor.present(for: album, from: window)

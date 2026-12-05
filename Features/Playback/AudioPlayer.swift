@@ -43,6 +43,7 @@ protocol AudioPlaying: AnyObject {
     func removeFromQueue(at index: Int)
     func handleDeletedTracks(_ urls: Set<URL>)
     func replaceMovedTracks(_ replacements: [URL: Track])
+    func adoptEditedTracks(_ replacements: [URL: Track])
     var trackURLsInUse: [URL] { get }
     func moveInQueue(from sourceIndex: Int, to destinationIndex: Int)
     func insertNext(_ track: Track)

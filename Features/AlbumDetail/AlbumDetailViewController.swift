@@ -68,6 +68,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         NotificationCenter.default.addObserver(self, selector: #selector(tracksRevised), name: Library.tracksRevised, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(tracksRevised), name: RemoteAvailability.didChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(historyDidChange), name: ListenHistorySync.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(trackInfoChanged(_:)), name: TrackInfoService.didChange, object: nil)
         loadEnrichment()
         repairMetadataIfNeeded()
     }
@@ -110,7 +111,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
                 }
             }
         }
-        var sections: [UIMenuElement] = [editArtworkAction()]
+        var sections: [UIMenuElement] = [UIMenu(options: .displayInline, children: [getInfoAction(), editArtworkAction()])]
         if let download = RemoteDownloadActions.action(for: album.tracks, in: self) {
             sections.append(UIMenu(options: .displayInline, children: [download]))
         }
@@ -119,6 +120,30 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
             image: UIImage(systemName: "ellipsis.circle"),
             menu: UIMenu(children: sections)
         )
+    }
+
+    func getInfoAction() -> UIAction {
+        UIAction(title: TrackInfoCopy.menuTitle, image: UIImage(systemName: "info.circle")) { [weak self] _ in
+            guard let self else { return }
+            TrackInfoViewController.present(tracks: self.fullAlbum.tracks, album: self.album, from: self)
+        }
+    }
+
+    /// Opens the album that holds this page's songs once Get Info has changed any of them, since an album page shows
+    /// one fixed release: a new title, credit, order, year or genre is a different page.
+    @objc func trackInfoChanged(_ notification: Notification) {
+        guard let urls = notification.userInfo?[TrackInfoService.urlsKey] as? Set<URL>,
+              fullAlbum.tracks.contains(where: { urls.contains($0.fileURL) }),
+              let navigation = navigationController,
+              let index = navigation.viewControllers.firstIndex(of: self)
+        else { return }
+        guard let updated = TrackInfoService.album(holdingMostOf: fullAlbum.tracks) else {
+            if navigation.topViewController === self { navigation.popViewController(animated: true) }
+            return
+        }
+        var stack = navigation.viewControllers
+        stack[index] = AlbumDetailViewController(album: updated, audioPlayer: audioPlayer)
+        navigation.setViewControllers(stack, animated: false)
     }
 
     func editArtworkAction() -> UIAction {

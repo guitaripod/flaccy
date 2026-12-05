@@ -40,6 +40,7 @@ final class AppCommandTarget {
              #selector(AppDelegate.flaccySongLouder(_:)), #selector(AppDelegate.flaccySongQuieter(_:)):
             return hasTrack
         case #selector(AppDelegate.flaccyShowSongVolume(_:)), #selector(AppDelegate.flaccyToggleLyrics(_:)),
+             #selector(AppDelegate.flaccyGetInfo(_:)),
              #selector(AppDelegate.flaccyToggleNowPlaying(_:)):
             return hasTrack && !isPresenting
         case #selector(AppDelegate.flaccyTogglePlayerColumn(_:)):
@@ -169,6 +170,11 @@ final class AppCommandTarget {
         guard let presenter else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         presenter.present(EqualizerViewController.makePresented(), animated: true)
+    }
+
+    func showSongInfo() {
+        guard let track = AudioPlayer.shared.currentTrack, let presenter else { return }
+        TrackInfoViewController.present(tracks: [track], from: presenter)
     }
 
     func showSongVolume() {

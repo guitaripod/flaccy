@@ -96,6 +96,31 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         NotificationCenter.default.addObserver(
             self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(trackInfoChanged(_:)), name: TrackInfoService.didChange, object: nil
+        )
+    }
+
+    /// Re-reads the artist's albums from the library after Get Info changed a song on this page or credited a song
+    /// to this artist, the same split the Library builds the page with.
+    @objc func trackInfoChanged(_ notification: Notification) {
+        guard let urls = notification.userInfo?[TrackInfoService.urlsKey] as? Set<URL> else { return }
+        let shown = (albums + appearsOn).flatMap(\.tracks).map(\.fileURL)
+        let named = Library.shared.allTracks.contains { urls.contains($0.fileURL) && ($0.artist == artistName || $0.credit == artistName) }
+        guard named || shown.contains(where: urls.contains) else { return }
+        var credited: [Album] = []
+        var appears: [Album] = []
+        for album in Library.shared.albums {
+            if album.artist == artistName {
+                credited.append(album)
+            } else if album.tracks.contains(where: { $0.artist == artistName }) {
+                appears.append(album)
+            }
+        }
+        albums = credited
+        appearsOn = appears
+        sortAlbums()
+        applySnapshot()
     }
 
     /// Fetches similar-library artists, Last.fm popular tracks, and genre tags

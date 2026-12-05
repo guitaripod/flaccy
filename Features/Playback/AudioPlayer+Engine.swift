@@ -62,6 +62,16 @@ extension AudioPlayer {
     func removeFromQueue(at index: Int) { engine.removeFromQueue(at: index) }
     func handleDeletedTracks(_ urls: Set<URL>) { engine.handleDeletedTracks(urls) }
     func replaceMovedTracks(_ replacements: [URL: Track]) { engine.replaceTracks(replacements) }
+
+    /// Puts the details a Get Info save wrote into the queued copies of those songs, and when the playing song is
+    /// one of them, into Now Playing, the lock screen and every view that shows the playing song.
+    func adoptEditedTracks(_ replacements: [URL: Track]) {
+        let playingWasEdited = currentTrack.map { replacements[$0.fileURL] != nil } ?? false
+        engine.replaceTracks(replacements)
+        guard playingWasEdited else { return }
+        updateNowPlayingInfo()
+        NotificationCenter.default.post(name: AudioPlayer.trackDidChange, object: nil)
+    }
     var trackURLsInUse: [URL] { engine.trackURLsInUse }
 
     func moveInQueue(from sourceIndex: Int, to destinationIndex: Int) {
