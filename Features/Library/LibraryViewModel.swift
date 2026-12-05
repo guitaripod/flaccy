@@ -106,6 +106,7 @@ final class LibraryViewModel {
     private(set) var songSort: SongSort = SongSort(rawValue: UserDefaults.standard.string(forKey: "songSort") ?? "") ?? .title
     private(set) var scrobbleRange: ChartPeriod = ChartPeriod(rawValue: UserDefaults.standard.string(forKey: "songScrobbleRange") ?? "") ?? .allTime
     private(set) var artistSort: ArtistSort = ArtistSort(rawValue: UserDefaults.standard.string(forKey: "artistSort") ?? "") ?? .name
+    private(set) var genreSort: GenreSort = GenreSort(rawValue: UserDefaults.standard.string(forKey: "genreSort") ?? "") ?? .name
     private(set) var layoutMode: LibraryLayoutMode = .persisted
     private(set) var filter: LibraryFilter = .persisted
     private(set) var source: LibrarySource? = LibrarySource.persisted(key: LibrarySource.iosStorageKey)
@@ -345,6 +346,8 @@ final class LibraryViewModel {
     var cachedSortedAlbums: [Album]?
     var cachedSortedSongs: [Track]?
     var cachedSortedArtists: [ArtistItem]?
+    var cachedGenres: [GenreItem]?
+    var renderedGenres: [String: GenreItem] = [:]
     var cachedRecentAlbums: [Album]?
     var cachedPlaylists: [PlaylistItem]?
     var cachedSuggestions: [SuggestedPlaylist]?
@@ -356,6 +359,7 @@ final class LibraryViewModel {
     enum EmptyState {
         case none
         case noLibrary
+        case noGenres
         case noSearchResults(String)
     }
 
@@ -451,6 +455,12 @@ final class LibraryViewModel {
         cachedSortedArtists = nil
         cacheLock.unlock()
         UserDefaults.standard.set(sort.rawValue, forKey: "artistSort")
+        publishSnapshot()
+    }
+
+    func setGenreSort(_ sort: GenreSort) {
+        genreSort = sort
+        UserDefaults.standard.set(sort.rawValue, forKey: "genreSort")
         publishSnapshot()
     }
 

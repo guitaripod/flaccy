@@ -161,6 +161,26 @@ extension LibraryViewController {
             cell.accessories = [.disclosureIndicator()]
         }
 
+        let genreRegistration = UICollectionView.CellRegistration<PlaylistListCell, GenreItem> { cell, _, genre in
+            var content = UIListContentConfiguration.subtitleCell()
+            content.text = genre.name
+            content.secondaryText = GenreCopy.size(albums: genre.albumCount, songs: genre.songCount)
+            content.secondaryTextProperties.color = .flaccySecondaryLabel
+            cell.contentConfiguration = content
+            let thumbnail = UICellAccessory.CustomViewConfiguration(
+                customView: cell.thumbnail,
+                placement: .leading(),
+                reservedLayoutWidth: .custom(PlaylistThumbnailView.side.width),
+                maintainsFixedSize: true
+            )
+            cell.accessories = [.customView(configuration: thumbnail), .disclosureIndicator()]
+            cell.accessibilityIdentifier = "library.genre.\(genre.key)"
+            cell.thumbnail.generation += 1
+            cell.thumbnail.loadAlbumThumbnails(
+                genre.covers.map { (title: $0.title, artist: $0.artist) }, generation: cell.thumbnail.generation
+            )
+        }
+
         let playlistRegistration = UICollectionView.CellRegistration<PlaylistListCell, PlaylistItem> { [weak self] cell, _, playlist in
             var content = UIListContentConfiguration.subtitleCell()
             content.text = playlist.name
@@ -314,6 +334,10 @@ extension LibraryViewController {
             case .artist(let artist):
                 return collectionView.dequeueConfiguredReusableCell(
                     using: artistRegistration, for: indexPath, item: artist
+                )
+            case .genre(let genre):
+                return collectionView.dequeueConfiguredReusableCell(
+                    using: genreRegistration, for: indexPath, item: genre
                 )
             case .playlist(let playlist):
                 return collectionView.dequeueConfiguredReusableCell(

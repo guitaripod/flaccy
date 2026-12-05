@@ -101,6 +101,7 @@ extension LibraryViewModel {
         case .albums: albumSort == .title || albumSort == .artist
         case .songs: songSort == .title || songSort == .artist
         case .artists: artistSort == .name
+        case .genres: genreSort == .name
         case .playlists: false
         }
     }
@@ -118,6 +119,8 @@ extension LibraryViewModel {
             return visibleSongs.map { songSort == .artist ? $0.artist : $0.title }
         case .artists:
             return matchingArtists(sortedArtists, query: query).map(\.name)
+        case .genres:
+            return matchingGenres(sortedGenres, query: query).map(\.name)
         case .playlists:
             return []
         }

@@ -104,7 +104,7 @@ enum MainMenu {
     private static func viewMenuItem() -> NSMenuItem {
         let menu = NSMenu(title: String(localized: "View"))
         let sections: [(SidebarSection, String)] = [
-            (.home, "1"), (.albums, "2"), (.songs, "3"), (.artists, "4"), (.playlists, "5"),
+            (.home, "1"), (.albums, "2"), (.songs, "3"), (.artists, "4"), (.genres, "6"), (.playlists, "5"),
         ]
         for (section, key) in sections {
             let item = menu.addItem(

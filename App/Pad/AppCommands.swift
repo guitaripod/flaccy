@@ -41,6 +41,7 @@ enum AppCommands {
         Item(String(localized: "Albums"), #selector(AppDelegate.flaccyShowAlbums(_:)), input: "2"),
         Item(String(localized: "Songs"), #selector(AppDelegate.flaccyShowSongs(_:)), input: "3"),
         Item(String(localized: "Artists"), #selector(AppDelegate.flaccyShowArtists(_:)), input: "4"),
+        Item(GenreCopy.genres, #selector(AppDelegate.flaccyShowGenres(_:)), input: "7"),
         Item(String(localized: "Playlists"), #selector(AppDelegate.flaccyShowPlaylists(_:)), input: "5"),
         Item(String(localized: "Recap"), #selector(AppDelegate.flaccyShowRecap(_:)), input: "6"),
     ]
@@ -159,6 +160,7 @@ extension AppDelegate {
     @objc func flaccyShowAlbums(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.albums) }
     @objc func flaccyShowSongs(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.songs) }
     @objc func flaccyShowArtists(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.artists) }
+    @objc func flaccyShowGenres(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.genres) }
     @objc func flaccyShowPlaylists(_ sender: Any?) { AppCommandTarget.current?.showLibrary(.playlists) }
     @objc func flaccyToggleQueue(_ sender: Any?) { AppCommandTarget.current?.toggleQueue() }
     @objc func flaccyToggleLyrics(_ sender: Any?) { AppCommandTarget.current?.toggleLyrics() }

@@ -169,7 +169,7 @@ final class ArtistsViewController: NSViewController {
             animatingDifferences: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         )
         switch viewModel.emptyState {
-        case .none:
+        case .none, .noGenres:
             emptyStateView.isHidden = true
         case .noLibrary:
             emptyStateView.isHidden = OnboardingPanelView.visibility != .hide

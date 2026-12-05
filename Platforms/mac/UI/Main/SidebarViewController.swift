@@ -9,7 +9,7 @@ final class SidebarViewController: NSViewController {
     private let outlineView = NSOutlineView()
     private let scrollView = NSScrollView()
     private let groups: [(title: String, sections: [SidebarSection])] = [
-        (String(localized: "Library"), [.albums, .songs, .artists, .playlists]),
+        (String(localized: "Library"), [.albums, .songs, .artists, .genres, .playlists]),
         (String(localized: "Discover"), [.wantlist, .charts, .yearInMusic, .listeningGuide]),
     ]
 

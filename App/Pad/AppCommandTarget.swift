@@ -50,6 +50,7 @@ final class AppCommandTarget {
         case #selector(AppDelegate.flaccyFind(_:)), #selector(AppDelegate.flaccyShowHome(_:)),
              #selector(AppDelegate.flaccyShowRecap(_:)), #selector(AppDelegate.flaccyShowAlbums(_:)),
              #selector(AppDelegate.flaccyShowSongs(_:)), #selector(AppDelegate.flaccyShowArtists(_:)),
+             #selector(AppDelegate.flaccyShowGenres(_:)),
              #selector(AppDelegate.flaccyShowPlaylists(_:)), #selector(AppDelegate.flaccyImportFiles(_:)),
              #selector(AppDelegate.flaccyShowSettings(_:)), #selector(AppDelegate.flaccyNewPlaylist(_:)),
              #selector(AppDelegate.flaccyShowEqualizer(_:)), #selector(AppDelegate.flaccyToggleQueue(_:)):

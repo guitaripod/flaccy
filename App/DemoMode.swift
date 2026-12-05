@@ -671,6 +671,12 @@ enum DemoRouter {
             tabs.search.demoSearch(query: env["FLACCY_QUERY"] ?? "a")
         case "songs": tabs.library.select(segment: .songs)
         case "artists": tabs.library.select(segment: .artists)
+        case "genres": tabs.library.select(segment: .genres)
+        case "genre":
+            let genres = LibraryGenres.items(Library.shared.albums)
+            let wanted = env["FLACCY_GENRE"].map(Genres.key)
+            guard let genre = genres.first(where: { $0.key == wanted }) ?? genres.max(by: { $0.albumCount < $1.albumCount }) else { return }
+            nav.pushViewController(GenreDetailViewController(genreKey: genre.key, name: genre.name), animated: false)
         case "playlists": tabs.library.select(segment: .playlists)
         case "smart-playlists":
             _ = demoSmartPlaylist()

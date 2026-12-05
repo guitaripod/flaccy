@@ -24,6 +24,9 @@ extension LibraryViewController: UICollectionViewDelegate {
                 artistName: artist.name, albums: albums.credited, appearsOn: albums.appearsOn
             )
             navigationController?.pushViewController(vc, animated: true)
+        case .genre(let genre):
+            let page = GenreDetailViewController(genreKey: genre.key, name: genre.name)
+            navigationController?.pushViewController(page, animated: true)
         case .playlist(let playlist):
             let vc = PlaylistDetailViewController(playlistId: playlist.id, playlistName: playlist.name)
             navigationController?.pushViewController(vc, animated: true)
@@ -71,6 +74,12 @@ extension LibraryViewController: UICollectionViewDelegate {
                 guard let self else { return nil }
                 return SmartPlaylistCommands.menu(id: playlist.id, name: playlist.name, from: self)
             }
+        case .genre(let genre):
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+                guard let self else { return nil }
+                let albums = LibraryGenres.genre(key: genre.key, in: self.viewModel.library.albums)?.albums ?? []
+                return GenreContextMenu.build(name: genre.name, tracks: LibraryGenres.tracks(of: albums), in: self)
+            }
         default:
             return nil
         }
@@ -113,6 +122,10 @@ extension LibraryViewController: UICollectionViewDataSourcePrefetching {
             case .artist(let artist):
                 if let album = viewModel.firstAlbum(forArtist: artist.name) {
                     AlbumArtworkCache.shared.preloadThumbnail(forAlbum: album.title, artist: album.artist)
+                }
+            case .genre(let genre):
+                for cover in genre.covers {
+                    AlbumArtworkCache.shared.preloadThumbnail(forAlbum: cover.title, artist: cover.artist)
                 }
             default:
                 break

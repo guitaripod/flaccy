@@ -27,6 +27,8 @@ extension LibraryViewController {
             ]
         case .artists:
             navigationItem.rightBarButtonItem = sortButton(menu: artistSortMenu())
+        case .genres:
+            navigationItem.rightBarButtonItem = sortButton(menu: genreSortMenu())
         case .playlists:
             let add = UIBarButtonItem(systemItem: .add, menu: UIMenu(children: [
                 UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
@@ -67,6 +69,8 @@ extension LibraryViewController {
             children = [songSortMenu(), scrobbleRangeMenu(), layoutAction()]
         case .artists:
             children = [artistSortMenu()]
+        case .genres:
+            children = [genreSortMenu()]
         case .playlists:
             children = [addPlaylistMenu()]
         }
@@ -228,6 +232,25 @@ extension LibraryViewController {
                 self?.scrollToTopForSortChange()
             }
             action.accessibilityIdentifier = "sort.option.\(sort.rawValue)"
+            return action
+        }
+        return UIMenu(title: String(localized: "Sort By"), image: UIImage(systemName: "arrow.up.arrow.down"), children: actions)
+    }
+
+    func genreSortMenu() -> UIMenu {
+        let actions = LibraryViewModel.GenreSort.allCases.map { sort -> UIAction in
+            let action = UIAction(
+                title: sort.displayName,
+                image: UIImage(systemName: sort.icon),
+                state: viewModel.genreSort == sort ? .on : .off
+            ) { [weak self] _ in
+                self?.impactLight.impactOccurred()
+                self?.viewModel.setGenreSort(sort)
+                self?.updateRightBarButton(for: .genres)
+                self?.updateSectionIndex()
+                self?.scrollToTopForSortChange()
+            }
+            action.accessibilityIdentifier = "sort.option.genre.\(sort.rawValue)"
             return action
         }
         return UIMenu(title: String(localized: "Sort By"), image: UIImage(systemName: "arrow.up.arrow.down"), children: actions)

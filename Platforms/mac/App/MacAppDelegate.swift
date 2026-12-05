@@ -68,6 +68,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SongVolumeExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
+        GenresExercise.runIfRequested()
         SoundCheckExercise.runIfRequested()
         #if !LEGACY_MAC_HANDOFF
         IntentsExercise.runIfRequested()

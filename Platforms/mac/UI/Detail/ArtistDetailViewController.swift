@@ -439,7 +439,9 @@ final class AlbumShelfView: NSView {
     }
 }
 
-private final class AlbumShelfCard: NSView {
+/// An album card on a detail page: its cover, its title and a second line,
+/// the year on an artist's page or the artist where albums of many meet.
+final class AlbumShelfCard: NSView {
 
     var onOpen: (() -> Void)?
 
@@ -449,7 +451,7 @@ private final class AlbumShelfCard: NSView {
     private let yearLabel = NSTextField(labelWithString: "")
     private var artworkObserver: ArtworkChangeObserver?
 
-    init(album: Album) {
+    init(album: Album, subtitle: String? = nil) {
         self.album = album
         super.init(frame: .zero)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadCover() }
@@ -464,10 +466,14 @@ private final class AlbumShelfCard: NSView {
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.maximumNumberOfLines = 1
 
-        yearLabel.stringValue = album.year ?? ""
+        let secondLine = subtitle ?? album.year
+        yearLabel.stringValue = secondLine ?? ""
+        yearLabel.toolTip = secondLine
         yearLabel.font = .systemFont(ofSize: 11)
         yearLabel.textColor = MacColors.secondaryLabel
-        yearLabel.isHidden = album.year == nil
+        yearLabel.lineBreakMode = .byTruncatingTail
+        yearLabel.maximumNumberOfLines = 1
+        yearLabel.isHidden = secondLine == nil
 
         let labels = NSStackView(views: [titleLabel, yearLabel])
         labels.orientation = .vertical

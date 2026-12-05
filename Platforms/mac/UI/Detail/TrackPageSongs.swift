@@ -97,9 +97,9 @@ final class TrackPageSongs: NSObject {
     }
 
     private func buildControls() {
-        searchField.placeholderString = model.kind == .album
+        searchField.placeholderString = model.filterPlaceholder ?? (model.kind == .album
             ? String(localized: "Filter this album")
-            : String(localized: "Filter this playlist")
+            : String(localized: "Filter this playlist"))
         searchField.sendsSearchStringImmediately = true
         searchField.target = self
         searchField.action = #selector(filterChanged)

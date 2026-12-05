@@ -40,6 +40,11 @@ extension LibraryViewModel {
             snapshot.appendSections([0])
             let filtered = matchingArtists(sortedArtists, query: query)
             snapshot.appendItems(filtered.map { .artist($0) })
+        case .genres:
+            snapshot.appendSections([0])
+            let filtered = matchingGenres(sortedGenres, query: query)
+            snapshot.appendItems(filtered.map { .genre($0) })
+            repaint(redrawnGenreItems(filtered), in: &snapshot)
         case .playlists:
             snapshot.appendSections([0])
             var playlistItems: [LibraryItem] = []
@@ -100,7 +105,20 @@ extension LibraryViewModel {
 
     func computeEmptyState(itemCount: Int) -> EmptyState {
         guard itemCount == 0 else { return .none }
-        return searchQuery.isEmpty ? .noLibrary : .noSearchResults(searchQuery)
+        guard searchQuery.isEmpty else { return .noSearchResults(searchQuery) }
+        return currentSegment == .genres && !library.albums.isEmpty ? .noGenres : .noLibrary
+    }
+
+    /// The genre rows whose name, counts or covers changed since the last
+    /// snapshot: a genre keeps its identity as albums join it, so the diff
+    /// alone would leave its row showing the old counts.
+    func redrawnGenreItems(_ genres: [GenreItem]) -> [LibraryItem] {
+        cacheLock.lock()
+        defer { cacheLock.unlock() }
+        let previous = renderedGenres
+        renderedGenres = Dictionary(genres.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        return genres.filter { genre in previous[genre.key].map { $0.drawsDifferently(from: genre) } ?? false }
+            .map { .genre($0) }
     }
 
     func publishMiniPlayerState() {
@@ -145,6 +163,7 @@ extension LibraryViewModel {
         cachedSortedAlbums = nil
         cachedSortedSongs = nil
         cachedSortedArtists = nil
+        cachedGenres = nil
         cachedRecentAlbums = nil
         cachedPlaylists = nil
         cachedSuggestions = nil

@@ -166,7 +166,7 @@ extension LibraryViewController {
             case .list, .compact:
                 return listLayout(leadingInset: 20, leadingSwipeLove: true)
             }
-        case .artists:
+        case .artists, .genres:
             return listLayout(leadingInset: 20, leadingSwipeLove: false)
         case .playlists:
             var config = UICollectionLayoutListConfiguration(appearance: .plain)

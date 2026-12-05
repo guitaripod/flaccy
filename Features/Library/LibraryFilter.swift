@@ -48,12 +48,12 @@ nonisolated enum LibraryFilter: String, CaseIterable, Sendable {
     }
 
     /// Whether this chip is offered for the given segment. Rediscover is
-    /// album-driven; the pivots are meaningless for artists and playlists.
+    /// album-driven; the pivots are meaningless for artists, genres and playlists.
     func isAvailable(in segment: LibraryViewModel.Segment) -> Bool {
         switch segment {
         case .albums, .songs:
             return true
-        case .artists, .playlists:
+        case .artists, .genres, .playlists:
             return self == .all
         }
     }

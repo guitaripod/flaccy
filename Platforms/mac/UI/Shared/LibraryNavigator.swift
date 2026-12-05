@@ -4,6 +4,7 @@ import FlaccyCore
 extension Notification.Name {
     static let flaccyRevealAlbum = Notification.Name("flaccy.mac.revealAlbum")
     static let flaccyRevealArtist = Notification.Name("flaccy.mac.revealArtist")
+    static let flaccyRevealGenre = Notification.Name("flaccy.mac.revealGenre")
     static let flaccySearchQueryChanged = Notification.Name("flaccy.mac.searchQueryChanged")
     static let flaccyClearSearch = Notification.Name("flaccy.mac.clearSearch")
 }
@@ -16,6 +17,7 @@ enum LibraryNavigator {
     enum Key {
         static let albumTitle = "albumTitle"
         static let artist = "artist"
+        static let genre = "genre"
         static let query = "query"
         static let trackPath = "trackPath"
     }
@@ -34,6 +36,11 @@ enum LibraryNavigator {
             object: nil,
             userInfo: [Key.artist: name]
         )
+    }
+
+    /// Opens a genre's page, named by its `Genres.key`.
+    static func revealGenre(key: String) {
+        NotificationCenter.default.post(name: .flaccyRevealGenre, object: nil, userInfo: [Key.genre: key])
     }
 }
 

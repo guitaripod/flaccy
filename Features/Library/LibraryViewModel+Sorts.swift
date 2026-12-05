@@ -14,6 +14,7 @@ extension LibraryViewModel {
         case albums
         case songs
         case artists
+        case genres
         case playlists
     }
 
@@ -83,6 +84,24 @@ extension LibraryViewModel {
             case .albumCount: "number"
             case .mostPlayed: "flame"
             case .recentlyPlayed: "clock.arrow.circlepath"
+            }
+        }
+    }
+
+    enum GenreSort: String, CaseIterable {
+        case name, albumCount
+
+        var displayName: String {
+            switch self {
+            case .name: String(localized: "Name")
+            case .albumCount: String(localized: "Album Count")
+            }
+        }
+
+        var icon: String {
+            switch self {
+            case .name: "textformat.abc"
+            case .albumCount: "number"
             }
         }
     }

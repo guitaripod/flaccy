@@ -10,7 +10,7 @@ final class MosaicArtworkView: NSView {
 
     private var tileLayers: [CALayer] = []
     private var currentKey: String?
-    private var lastTracks: [Track] = []
+    private var lastAlbums: [(title: String, artist: String)] = []
     private var lastSeed = ""
     private var artworkObserver: ArtworkChangeObserver?
     private let customLayer = CALayer()
@@ -57,6 +57,15 @@ final class MosaicArtworkView: NSView {
         renderMosaic(with: tracks, fallbackSeed: fallbackSeed)
     }
 
+    /// The mosaic of exactly these albums, for a page that already knows which
+    /// releases stand for it, such as a genre's biggest albums.
+    func configure(albums: [(title: String, artist: String)], fallbackSeed: String) {
+        playlistId = nil
+        customRequest += 1
+        setCustomCover(nil, animated: false)
+        renderMosaic(albums: Array(albums.prefix(4)), fallbackSeed: fallbackSeed)
+    }
+
     /// Shows the playlist's own picture when it has one and the album mosaic
     /// otherwise. `hasCustomCover` is passed by a caller that already knows,
     /// which spares a plain playlist a lookup and a flash; nil asks the cache.
@@ -70,9 +79,9 @@ final class MosaicArtworkView: NSView {
 
     private func artworkDidChange() {
         if playlistId != nil { resolveCustomCover(known: nil, animated: true) }
-        guard !lastTracks.isEmpty else { return }
+        guard !lastAlbums.isEmpty else { return }
         currentKey = nil
-        renderMosaic(with: lastTracks, fallbackSeed: lastSeed)
+        renderMosaic(albums: lastAlbums, fallbackSeed: lastSeed)
     }
 
     /// Asks the artwork cache for the playlist's chosen picture through its
@@ -113,8 +122,6 @@ final class MosaicArtworkView: NSView {
     }
 
     private func renderMosaic(with tracks: [Track], fallbackSeed: String) {
-        lastTracks = tracks
-        lastSeed = fallbackSeed
         var seenAlbums = [String]()
         var albumPairs = [(title: String, artist: String)]()
         for track in tracks {
@@ -124,8 +131,13 @@ final class MosaicArtworkView: NSView {
             albumPairs.append((track.albumTitle, track.artist))
             if albumPairs.count == 4 { break }
         }
+        renderMosaic(albums: albumPairs, fallbackSeed: fallbackSeed)
+    }
 
-        let key = seenAlbums.joined(separator: "\u{0}")
+    private func renderMosaic(albums albumPairs: [(title: String, artist: String)], fallbackSeed: String) {
+        lastAlbums = albumPairs
+        lastSeed = fallbackSeed
+        let key = albumPairs.map { "\($0.title)|\($0.artist)" }.joined(separator: "\u{0}")
         guard key != currentKey else { return }
         currentKey = key
 

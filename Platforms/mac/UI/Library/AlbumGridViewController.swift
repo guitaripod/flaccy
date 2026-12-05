@@ -306,7 +306,7 @@ final class AlbumGridViewController: NSViewController {
 
     private func refreshEmptyState() {
         switch viewModel.emptyState {
-        case .none:
+        case .none, .noGenres:
             emptyStateView.isHidden = true
         case .noLibrary:
             emptyStateView.isHidden = OnboardingPanelView.visibility != .hide
@@ -830,6 +830,13 @@ final class LibraryEmptyStateView: NSView {
         icon.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: nil)
         title.stringValue = String(localized: "No Results")
         subtitle.stringValue = String(localized: "Nothing in your library matches \u{201C}\(query)\u{201D}.")
+        buttons.isHidden = true
+    }
+
+    func showNoGenres() {
+        icon.image = NSImage(systemSymbolName: SidebarSection.genres.symbolName, accessibilityDescription: nil)
+        title.stringValue = GenreCopy.emptyTitle
+        subtitle.stringValue = GenreCopy.emptyMessage
         buttons.isHidden = true
     }
 

@@ -51,6 +51,9 @@ final class ContentRouter: NSViewController {
             self, selector: #selector(handleRevealArtist(_:)), name: .flaccyRevealArtist, object: nil
         )
         NotificationCenter.default.addObserver(
+            self, selector: #selector(handleRevealGenre(_:)), name: .flaccyRevealGenre, object: nil
+        )
+        NotificationCenter.default.addObserver(
             self, selector: #selector(handleRevealPlaylist(_:)), name: .flaccyRevealPlaylist, object: nil
         )
         NotificationCenter.default.addObserver(
@@ -133,6 +136,18 @@ final class ContentRouter: NSViewController {
         stack.push(makeArtistDetail(name, in: stack))
     }
 
+    func revealGenre(key: String) {
+        switchTo(.genres)
+        guard let stack = sectionControllers[.genres] as? ContentStackController else { return }
+        stack.popToRoot()
+        stack.push(makeGenreDetail(key, in: stack))
+    }
+
+    @objc private func handleRevealGenre(_ notification: Notification) {
+        guard let key = notification.userInfo?[LibraryNavigator.Key.genre] as? String else { return }
+        revealGenre(key: key)
+    }
+
     func revealPlaylist(id: Int64) {
         guard let record = (try? DatabaseManager.shared.fetchAllPlaylists())?.first(where: { $0.id == id }) else {
             MacToast.show(String(localized: "That playlist is no longer in your library."), style: .info, in: view.window)
@@ -211,6 +226,14 @@ final class ContentRouter: NSViewController {
                 stack.push(self.makeArtistDetail(name, in: stack))
             }
             return stack
+        case .genres:
+            let genres = GenresViewController()
+            let stack = ContentStackController(root: genres)
+            genres.onOpenGenre = { [weak self, weak stack] key in
+                guard let self, let stack else { return }
+                stack.push(self.makeGenreDetail(key, in: stack))
+            }
+            return stack
         case .playlists:
             let playlists = PlaylistsViewController()
             let stack = ContentStackController(root: playlists)
@@ -242,6 +265,19 @@ final class ContentRouter: NSViewController {
         let detail = AlbumDetailViewController(album: album)
         detail.onSelectArtist = { [weak self] name in
             self?.revealArtist(name)
+        }
+        return detail
+    }
+
+    private func makeGenreDetail(_ key: String, in stack: ContentStackController) -> MacGenreDetailViewController {
+        let detail = MacGenreDetailViewController(genreKey: key)
+        detail.onOpenAlbum = { [weak self, weak stack] album in
+            guard let self, let stack else { return }
+            stack.push(self.makeAlbumDetail(album, in: stack))
+        }
+        detail.onVanish = { [weak stack, weak detail] in
+            guard let stack, let detail, stack.topViewController === detail else { return }
+            stack.pop()
         }
         return detail
     }

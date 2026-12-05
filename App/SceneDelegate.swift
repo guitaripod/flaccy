@@ -82,6 +82,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SongVolumeExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
+        GenresExercise.runIfRequested()
         SoundCheckExercise.runIfRequested()
         IntentsExercise.runIfRequested()
         InterruptionExercise.runIfRequested()

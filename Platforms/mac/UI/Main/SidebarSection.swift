@@ -5,6 +5,7 @@ enum SidebarSection: Int, CaseIterable {
     case albums
     case songs
     case artists
+    case genres
     case playlists
     case wantlist
     case charts
@@ -17,6 +18,7 @@ enum SidebarSection: Int, CaseIterable {
         case .albums: String(localized: "Albums")
         case .songs: String(localized: "Songs")
         case .artists: String(localized: "Artists")
+        case .genres: GenreCopy.genres
         case .playlists: String(localized: "Playlists")
         case .wantlist: String(localized: "Wantlist")
         case .charts: String(localized: "Charts")
@@ -31,6 +33,7 @@ enum SidebarSection: Int, CaseIterable {
         case .albums: "square.grid.2x2"
         case .songs: "music.note.list"
         case .artists: "music.microphone"
+        case .genres: "guitars"
         case .playlists: "list.star"
         case .wantlist: "sparkles.rectangle.stack"
         case .charts: "chart.bar.xaxis"
@@ -42,7 +45,7 @@ enum SidebarSection: Int, CaseIterable {
     var groupTitle: String {
         switch self {
         case .home: HomeCopy.home
-        case .albums, .songs, .artists, .playlists: String(localized: "Library")
+        case .albums, .songs, .artists, .genres, .playlists: String(localized: "Library")
         case .wantlist, .charts, .yearInMusic, .listeningGuide: String(localized: "Discover")
         }
     }
@@ -58,6 +61,7 @@ extension SidebarSection {
         case .albums: "albums"
         case .songs: "songs"
         case .artists: "artists"
+        case .genres: "genres"
         case .playlists: "playlists"
         case .wantlist: "wantlist"
         case .charts: "charts"

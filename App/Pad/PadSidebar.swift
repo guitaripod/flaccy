@@ -315,6 +315,7 @@ extension LibraryViewModel.Segment {
         case .albums: "albums"
         case .songs: "songs"
         case .artists: "artists"
+        case .genres: "genres"
         case .playlists: "playlists"
         }
     }
@@ -324,6 +325,7 @@ extension LibraryViewModel.Segment {
         case .albums: String(localized: "Albums")
         case .songs: String(localized: "Songs")
         case .artists: String(localized: "Artists")
+        case .genres: GenreCopy.genres
         case .playlists: String(localized: "Playlists")
         }
     }
@@ -333,6 +335,7 @@ extension LibraryViewModel.Segment {
         case .albums: "square.grid.2x2"
         case .songs: "music.note"
         case .artists: "music.microphone"
+        case .genres: "guitars"
         case .playlists: "music.note.list"
         }
     }

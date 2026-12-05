@@ -87,6 +87,7 @@ enum DebugDrive {
         case section(SidebarSection)
         case album(String)
         case artist(String)
+        case genre(String)
         case onboarding
         case legacyMove
         case nowPlaying
@@ -135,6 +136,7 @@ enum DebugDrive {
             case "albums": .albums
             case "songs": .songs
             case "artists": .artists
+            case "genres": .genres
             case "playlists": .playlists
             case "wantlist": .wantlist
             case "charts": .charts
@@ -146,6 +148,7 @@ enum DebugDrive {
         }
         if let title = value(after: "--shot-album") { return .album(title) }
         if let artist = value(after: "--shot-artist") { return .artist(artist) }
+        if let genre = value(after: "--shot-genre") { return .genre(genre) }
         return nil
     }
 
@@ -235,6 +238,14 @@ enum DebugDrive {
             try? await Task.sleep(for: .seconds(2))
             LibraryNavigator.revealArtist(artist)
             name = "flaccy-shot-artist"
+        case .genre(let genre):
+            startHeroPlayback()
+            try? await Task.sleep(for: .seconds(2))
+            let genres = LibraryGenres.items(Library.shared.albums)
+            if let match = genres.first(where: { $0.key == Genres.key(genre) }) ?? genres.max(by: { $0.albumCount < $1.albumCount }) {
+                LibraryNavigator.revealGenre(key: match.key)
+            }
+            name = "flaccy-shot-genre"
         case .playlistDetail(let playlistName):
             seedDemoPlaylists()
             if CommandLine.arguments.contains("--custom-cover") {

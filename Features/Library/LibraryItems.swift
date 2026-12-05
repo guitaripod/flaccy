@@ -13,6 +13,7 @@ nonisolated enum LibraryItem: Hashable, Sendable {
     case recentAlbum(Album)
     case song(Track)
     case artist(ArtistItem)
+    case genre(GenreItem)
     case playlist(PlaylistItem)
     case smartPlaylist(SmartPlaylistItem)
     case suggestedPlaylist(SuggestedPlaylist)
@@ -42,6 +43,7 @@ nonisolated enum LibraryItem: Hashable, Sendable {
             return identity(of: a) == identity(of: b)
         case (.song(let a), .song(let b)): return a == b
         case (.artist(let a), .artist(let b)): return a == b
+        case (.genre(let a), .genre(let b)): return a == b
         case (.playlist(let a), .playlist(let b)): return a == b
         case (.smartPlaylist(let a), .smartPlaylist(let b)): return a == b
         case (.suggestedPlaylist(let a), .suggestedPlaylist(let b)): return a == b
@@ -77,6 +79,9 @@ nonisolated enum LibraryItem: Hashable, Sendable {
         case .smartPlaylist(let playlist):
             hasher.combine(8)
             hasher.combine(playlist)
+        case .genre(let genre):
+            hasher.combine(9)
+            hasher.combine(genre)
         }
     }
 }

@@ -27,6 +27,7 @@ final class TrackPageModel {
     var sections: [TrackPageSection]?
     var query = ""
     var pageName: () -> String = { "" }
+    var filterPlaceholder: String?
     var play: ([Track], Int) -> Void = { tracks, index in
         AudioPlayer.shared.play(tracks, startingAt: index)
     }

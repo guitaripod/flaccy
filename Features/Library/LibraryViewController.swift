@@ -11,8 +11,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     var collectionView: UICollectionView!
     var dataSource: UICollectionViewDiffableDataSource<Int, LibraryItem>!
     let segmentedControl = IdentifiedSegmentedControl(
-        items: [String(localized: "Albums"), String(localized: "Songs"), String(localized: "Artists"), String(localized: "Playlists")],
-        identifiers: ["library.tab.albums", "library.tab.songs", "library.tab.artists", "library.tab.playlists"]
+        items: [String(localized: "Albums"), String(localized: "Songs"), String(localized: "Artists"), GenreCopy.genres, String(localized: "Playlists")],
+        identifiers: ["library.tab.albums", "library.tab.songs", "library.tab.artists", "library.tab.genres", "library.tab.playlists"]
     )
     var cancellables = Set<AnyCancellable>()
     let playlistAlbumIndex = PlaylistAlbumIndex()
@@ -366,7 +366,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     }
 
     /// Hosts the segment picker as a full-width control at the top of the header
-    /// rather than as a width-constrained `titleView`, so all four titles render
+    /// rather than as a width-constrained `titleView`, so all five titles render
     /// without truncation across device widths and Dynamic Type sizes.
     func setupSegmentedControl() {
         segmentedControl.selectedSegmentIndex = 0
@@ -655,6 +655,16 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             let waitingLine = PaywallCopy.waitingLine(for: PurchaseManager.shared.state)
             trialStartsLabel.text = waitingLine
             trialStartsLabel.isHidden = waitingLine == nil
+            collectionView.backgroundView = emptyStateView
+        case .noGenres:
+            emptyStateIconView.image = UIImage(systemName: LibraryViewModel.Segment.genres.symbolName)
+            emptyStateLabel.text = GenreCopy.emptyMessage
+            addMusicButton.isHidden = true
+            wifiTransferButton.isHidden = true
+            sampleMusicButton.isHidden = true
+            computerGuideButton.isHidden = true
+            streamButton.isHidden = true
+            trialStartsLabel.isHidden = true
             collectionView.backgroundView = emptyStateView
         case .noSearchResults(let query):
             emptyStateIconView.image = UIImage(systemName: "magnifyingglass")

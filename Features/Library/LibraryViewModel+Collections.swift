@@ -291,6 +291,36 @@ extension LibraryViewModel {
         return result
     }
 
+    /// The library's genres in the order the Genres list shows them.
+    var sortedGenres: [GenreItem] {
+        let genres = libraryGenres
+        switch genreSort {
+        case .name:
+            return genres
+        case .albumCount:
+            return genres.enumerated().sorted { lhs, rhs in
+                lhs.element.albumCount == rhs.element.albumCount
+                    ? lhs.offset < rhs.offset
+                    : lhs.element.albumCount > rhs.element.albumCount
+            }.map(\.element)
+        }
+    }
+
+    /// Every genre in the library alphabetically, worked out once per library change.
+    var libraryGenres: [GenreItem] {
+        cacheLock.lock()
+        if let cached = cachedGenres {
+            cacheLock.unlock()
+            return cached
+        }
+        cacheLock.unlock()
+        let result = LibraryGenres.items(library.albums)
+        cacheLock.lock()
+        cachedGenres = result
+        cacheLock.unlock()
+        return result
+    }
+
     /// Total Last.fm scrobbles per artist for the current scrobble range,
     /// keyed by lowercased artist name.
     func artistPlayCounts() -> [String: Int] {

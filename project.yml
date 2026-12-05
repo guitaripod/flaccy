@@ -226,6 +226,7 @@ targets:
           - Equalizer/EqualizerViewController+Layout.swift
           - Equalizer/EqualizerViewController+Presets.swift
           - Equalizer/EqualizerViewController.swift
+          - Genres/GenreDetailViewController.swift
           - SongVolume/SongVolumeViewController.swift
           - TrackInfo/TrackInfoViewController.swift
           - SmartPlaylists/SmartPlaylistCommands.swift

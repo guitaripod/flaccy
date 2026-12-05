@@ -71,6 +71,11 @@ extension LibraryViewModel {
         return artists.filter { query.matches(fields: [$0.name]) }
     }
 
+    func matchingGenres(_ genres: [GenreItem], query: LibrarySearch.Query) -> [GenreItem] {
+        guard !query.isEmpty else { return genres }
+        return genres.filter { query.matches(fields: [$0.name]) }
+    }
+
     func matchingPlaylists(_ playlists: [PlaylistItem], query: LibrarySearch.Query) -> [PlaylistItem] {
         guard !query.isEmpty else { return playlists }
         return playlists.filter { query.matches(fields: [$0.name]) }
