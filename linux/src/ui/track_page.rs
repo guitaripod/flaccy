@@ -578,11 +578,51 @@ impl TrackTable {
             let sync = Rc::clone(&sync);
             adjustment.connect_value_changed(move |_| sync());
         }
-        adjustment.connect_changed(move |_| {
+        let later = Rc::new(move || {
             let sync = Rc::clone(&sync);
             gtk::glib::idle_add_local_once(move || sync());
         });
+        {
+            let later = Rc::clone(&later);
+            adjustment.connect_changed(move |_| later());
+        }
+        follow_focus(&self.column_view, later);
     }
+}
+
+/// Re-anchors the table after its focus moves. GTK anchors a list on the row
+/// that takes focus, so a click on a song near the top of a long table left
+/// only a handful of live rows above it and blank space where the rest were.
+fn follow_focus(column_view: &gtk::ColumnView, later: Rc<dyn Fn()>) {
+    let watch: Rc<RefCell<Option<(gtk::Window, gtk::glib::SignalHandlerId)>>> =
+        Rc::new(RefCell::new(None));
+    {
+        let watch = Rc::clone(&watch);
+        let table = column_view.downgrade();
+        column_view.connect_map(move |column_view| {
+            let Some(window) = column_view.root().and_downcast::<gtk::Window>() else {
+                return;
+            };
+            let table = table.clone();
+            let later = Rc::clone(&later);
+            let handler = window.connect_focus_widget_notify(move |window| {
+                let inside = table.upgrade().zip(gtk::prelude::GtkWindowExt::focus(window)).is_some_and(
+                    |(table, focus)| focus.is_ancestor(&table),
+                );
+                if inside {
+                    later();
+                }
+            });
+            if let Some((old, id)) = watch.replace(Some((window, handler))) {
+                old.disconnect(id);
+            }
+        });
+    }
+    column_view.connect_unmap(move |_| {
+        if let Some((window, id)) = watch.take() {
+            window.disconnect(id);
+        }
+    });
 }
 
 /// How many rows GTK keeps a widget for around a list's anchor
