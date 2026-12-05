@@ -7,6 +7,10 @@
 		<string>applinks:flaccy.midgarcorp.cc</string>
 		<string>applinks:flaccy.link</string>
 	</array>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.midgarcorp.flaccy</string>
+	</array>
 	<key>keychain-access-groups</key>
 	<array>
 		<string>$(AppIdentifierPrefix)$(PRODUCT_BUNDLE_IDENTIFIER)</string>

@@ -41,6 +41,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         PurchaseManager.shared.start()
         ShortcutParameterRefresh.shared.start()
         PlaylistPlayheadRecorder.shared.start()
+        WidgetShelfPublisher.shared.start()
         ServerSyncBackgroundRefresh.register()
         ServerSyncLifecycle.shared.launched()
 
@@ -52,6 +53,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         return true
+    }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        WidgetShelfPublisher.shared.markStopped()
     }
 
     private static var isScanBench: Bool {

@@ -129,6 +129,7 @@ final class HomeViewModel {
                 self.hasLoaded = true
                 HomePromoOffers.loadIfNeeded(for: built.feed.promo)
                 self.onUpdate?(built)
+                WidgetShelfPublisher.shared.adopt(jumpBackIn: built.feed.jumpBackIn.map { ($0.context, $0.coverAlbums) })
             }
         }
     }

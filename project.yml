@@ -62,6 +62,8 @@ targets:
         type: syncedFolder
       - path: Platforms/ios
         type: syncedFolder
+      - path: Platforms/widgets/Shared
+      - path: Platforms/widgets/Views
     dependencies:
       - package: FlaccyCore
       - package: FlaccyCore
@@ -80,9 +82,13 @@ targets:
         product: MidgarStage
       - target: flaccyWatch Watch App
         embed: true
+      - target: flaccyWidgets
+        embed: true
     entitlements:
       path: App/flaccy-ios.entitlements
       properties:
+        com.apple.security.application-groups:
+          - group.com.midgarcorp.flaccy
         com.apple.developer.associated-domains:
           - applinks:flaccy.midgarcorp.cc
           - applinks:flaccy.link
@@ -403,12 +409,15 @@ targets:
           - WiFiTransfer/WiFiTransferViewController.swift
       - path: Resources
         type: syncedFolder
+      - path: Platforms/widgets/Shared
     dependencies:
       - package: FlaccyCore
       - package: FlaccyCore
         product: FlaccyEngine
       - package: FlaccyServerCore
       - package: FlaccyServerEmbed
+      - target: flaccyWidgetsMac
+        embed: true
       - package: GRDB
       - package: MidgarKit
         product: MidgarCore
@@ -433,6 +442,7 @@ targets:
         com.apple.security.files.bookmarks.app-scope: true
         com.apple.security.application-groups:
           - $(TeamIdentifierPrefix)com.midgarcorp.flaccy.handoff
+          - $(TeamIdentifierPrefix)com.midgarcorp.flaccy.widgets
         keychain-access-groups: *midgarKeychainGroups
     scheme:
       testTargets:
@@ -530,6 +540,111 @@ targets:
           CODE_SIGN_STYLE: Manual
           PROVISIONING_PROFILE_SPECIFIER: flaccy Watch AppStore 2026
           VALIDATE_PRODUCT: YES
+
+  flaccyWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Platforms/widgets
+        excludes:
+          - Info.plist
+          - flaccyWidgets.entitlements
+          - flaccyWidgetsMac.entitlements
+    info:
+      path: Platforms/widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Flaccy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+      - sdk: AppIntents.framework
+    entitlements:
+      path: Platforms/widgets/flaccyWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.midgarcorp.flaccy
+    settings:
+      groups:
+        - MidgarSwift
+        - MidgarAppConcurrency
+        - MidgarSigning
+        - MidgarBuildHygiene
+        - MidgarLocalization
+      base:
+        CURRENT_PROJECT_VERSION: "2"
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"]
+        MARKETING_VERSION: "1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.midgarcorp.flaccy.widgets
+        PRODUCT_NAME: $(TARGET_NAME)
+        SKIP_INSTALL: YES
+        SUPPORTED_PLATFORMS: iphoneos iphonesimulator
+        SUPPORTS_MACCATALYST: NO
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: ["$(inherited)", WIDGET_EXTENSION]
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+      configs:
+        Debug:
+          CODE_SIGN_IDENTITY: "Apple Development: Marcus Ziadé (AUJJ76QHS7)"
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: flaccy Widgets Dev Devices
+        Release:
+          CODE_SIGN_IDENTITY: *distributionIdentity
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: flaccy Widgets AppStore 2026
+
+  flaccyWidgetsMac:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Platforms/widgets
+        excludes:
+          - Info.plist
+          - flaccyWidgets.entitlements
+          - flaccyWidgetsMac.entitlements
+    info:
+      path: Platforms/widgets/Info.plist
+      properties:
+        CFBundleDisplayName: Flaccy
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    dependencies:
+      - sdk: SwiftUI.framework
+      - sdk: WidgetKit.framework
+      - sdk: AppIntents.framework
+    entitlements:
+      path: Platforms/widgets/flaccyWidgetsMac.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)com.midgarcorp.flaccy.widgets
+    settings:
+      groups:
+        - MidgarSwift
+        - MidgarAppConcurrency
+        - MidgarSigning
+        - MidgarBuildHygiene
+        - MidgarLocalization
+      base:
+        CURRENT_PROJECT_VERSION: "1"
+        ENABLE_HARDENED_RUNTIME: NO
+        LD_RUNPATH_SEARCH_PATHS: ["$(inherited)", "@executable_path/../Frameworks", "@executable_path/../../../../Frameworks"]
+        MARKETING_VERSION: "1.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.midgarcorp.flaccy.widgets
+        PRODUCT_NAME: flaccyWidgets
+        SKIP_INSTALL: YES
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: ["$(inherited)", WIDGET_EXTENSION]
+        SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+      configs:
+        Release:
+          CODE_SIGN_IDENTITY: *distributionIdentity
+          CODE_SIGN_STYLE: Manual
+          PROVISIONING_PROFILE_SPECIFIER: flaccy Widgets Mac AppStore 2026
 
   flaccyTests:
     templates:

@@ -176,10 +176,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         route(url)
     }
 
-    /// A flaccy.link page opens on its song or album inside the app; every
-    /// other link keeps its own route.
+    /// A widget tap lands on what the widget showed, a flaccy.link page opens
+    /// on its song or album inside the app; every other link keeps its own
+    /// route.
     private func route(_ url: URL) {
-        if let link = FlaccyLink(url: url) {
+        if let widgetRoute = WidgetRoute(url: url) {
+            guard let tabs = tabController else { return }
+            Task { await WidgetRouteOpener.open(widgetRoute, tabs: tabs, player: playerContainer) }
+        } else if let link = FlaccyLink(url: url) {
             openFlaccyLink(link)
         } else {
             openServerLink(url)

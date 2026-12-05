@@ -282,6 +282,9 @@ final class MacHomeViewController: NSViewController {
 
     private func apply(_ feed: HomeFeed) {
         self.feed = feed
+        #if !LEGACY_MAC_HANDOFF
+        WidgetShelfPublisher.shared.adopt(jumpBackIn: feed.jumpBackIn.map { ($0.context, $0.coverAlbums) })
+        #endif
         leadLog.note(feed)
         let clip = scrollView.contentView
         let restore = clip.bounds.origin.y

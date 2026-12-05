@@ -53,6 +53,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SoundCheckStore.shared.start()
         PlaylistPlayheadRecorder.shared.start()
         SongVersions.shared.start()
+        #if !LEGACY_MAC_HANDOFF
+        WidgetShelfPublisher.shared.start()
+        #endif
         #if DEBUG
         if let index = CommandLine.arguments.firstIndex(of: "--shot-flaccy-link"),
            index + 1 < CommandLine.arguments.count {
@@ -146,6 +149,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         AudioPlayer.shared.saveQueueState()
+        #if !LEGACY_MAC_HANDOFF
+        WidgetShelfPublisher.shared.markStopped()
+        #endif
         folderWatcher.stop()
         MidgarLog.info("Flaccy for Mac terminating", category: .general)
     }
@@ -232,10 +238,17 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
-    /// its song or album, or the page itself when the lookup cannot answer.
+    /// its song or album, or the page itself when the lookup cannot answer, and lands a widget click on what the
+    /// widget showed.
     func application(_ application: NSApplication, open urls: [URL]) {
         openMusic(urls.filter(\.isFileURL))
         for url in urls where !url.isFileURL {
+            #if !LEGACY_MAC_HANDOFF
+            if let route = WidgetRoute(url: url) {
+                Task { await MacWidgetRouteOpener.open(route, window: mainWindowController) }
+                continue
+            }
+            #endif
             if let link = FlaccyLink(url: url) {
                 openFlaccyLink(link)
                 continue
