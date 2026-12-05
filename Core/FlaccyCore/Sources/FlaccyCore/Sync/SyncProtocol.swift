@@ -11,6 +11,11 @@ public enum SyncKeys {
     public static let duration = "duration"
     public static let bytes = "bytes"
 
+    /// File-transfer metadata naming a file that is not a song: `kindCatalog` is the phone's `WatchCatalog`. A song's
+    /// transfer carries no kind.
+    public static let kind = "kind"
+    public static let kindCatalog = "catalog"
+
     /// Heartbeat (watch -> phone, via updateApplicationContext): the watch's
     /// authoritative state. The phone mirrors this exactly — it never infers
     /// "on watch" from its own transfer-finished callbacks.
@@ -21,6 +26,8 @@ public enum SyncKeys {
     public static let lastErrorReason = "lastErrorReason"
     public static let usedBytes = "usedBytes"
     public static let totalBytes = "totalBytes"
+    /// The `WatchCatalog.digest` of the catalog the watch holds; absent before it holds one.
+    public static let catalogDigest = "catalogDigest"
 
     /// The phone's enrichment job (phone -> watch, via updateApplicationContext).
     /// The watch renders what the phone is doing and never fetches metadata
@@ -51,6 +58,18 @@ public enum SyncKeys {
     public static let commandRemoved = "removed"
     public static let commandPlays = "plays"
     public static let plays = "plays"
+}
+
+/// The file-transfer metadata of the phone's `WatchCatalog`, and how a transfer is told to carry one.
+public enum WatchCatalogTransfer {
+
+    public static var metadata: [String: Any] {
+        [SyncKeys.kind: SyncKeys.kindCatalog]
+    }
+
+    public static func isCatalog(_ metadata: [String: Any]?) -> Bool {
+        metadata?[SyncKeys.kind] as? String == SyncKeys.kindCatalog
+    }
 }
 
 /// Reason a track failed to persist on the watch.
