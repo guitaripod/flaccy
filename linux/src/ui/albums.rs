@@ -787,23 +787,8 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
     }
     meta.append(&artist);
 
-    let info_text = |year: Option<&String>, genre: Option<&String>| {
-        let mut info_parts: Vec<String> = Vec::new();
-        if let Some(year) = year.filter(|y| !y.is_empty()) {
-            info_parts.push(year.clone());
-        }
-        if let Some(genre) = genre.filter(|g| !g.is_empty()) {
-            info_parts.push(genre.clone());
-        }
-        info_parts.push(format!(
-            "{} songs · {} min",
-            album.tracks.len(),
-            (album.total_duration() / 60.0).round() as i64
-        ));
-        info_parts.join(" · ")
-    };
     let info = gtk::Label::builder()
-        .label(info_text(album.year.as_ref(), album.genre.as_ref()))
+        .label(album_info_text(album, album.year.as_ref(), album.genre.as_ref()))
         .xalign(0.0)
         .build();
     info.add_css_class("dim");
@@ -824,24 +809,7 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         let picture_weak = picture.downgrade();
         let backdrop_weak = backdrop.downgrade();
         let dominant_ref = Rc::clone(&dominant);
-        let info_for = {
-            let album = album.clone();
-            move |year: Option<&String>, genre: Option<&String>| {
-                let mut info_parts: Vec<String> = Vec::new();
-                if let Some(year) = year.filter(|y| !y.is_empty()) {
-                    info_parts.push(year.clone());
-                }
-                if let Some(genre) = genre.filter(|g| !g.is_empty()) {
-                    info_parts.push(genre.clone());
-                }
-                info_parts.push(format!(
-                    "{} songs · {} min",
-                    album.tracks.len(),
-                    (album.total_duration() / 60.0).round() as i64
-                ));
-                info_parts.join(" · ")
-            }
-        };
+        let album_for_info = album.clone();
         ui.core.hub.subscribe_widget(&info, move |info, event| {
             let (AppEvent::AlbumEnriched { title, artist }
             | AppEvent::AlbumArtworkChanged { title, artist }) = event
@@ -852,7 +820,11 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
                 return;
             }
             if let Some(status) = ui_ref.core.db.album_info_status(title, artist) {
-                info.set_label(&info_for(status.year.as_ref(), status.genre.as_ref()));
+                info.set_label(&album_info_text(
+                    &album_for_info,
+                    status.year.as_ref(),
+                    status.genre.as_ref(),
+                ));
             }
             let picture_weak = picture_weak.clone();
             let backdrop_weak = backdrop_weak.clone();
@@ -934,6 +906,19 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         page.set_data("album-body", body);
     }
     ui.nav.push(&page);
+}
+
+/// "2022 · Soundtrack · 1,139 songs · 1 d 13 hr" under an album's title.
+fn album_info_text(album: &Album, year: Option<&String>, genre: Option<&String>) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    parts.extend(year.filter(|year| !year.is_empty()).cloned());
+    parts.extend(genre.filter(|genre| !genre.is_empty()).cloned());
+    parts.push(match album.tracks.len() {
+        1 => "1 song".to_string(),
+        count => format!("{} songs", flaccy_shared::load_progress::group_digits(count)),
+    });
+    parts.push(crate::library::format_total_duration(album.total_duration()));
+    parts.join(" · ")
 }
 
 /// The album page's cover with the pencil that fades in on hover or focus,
