@@ -19,11 +19,12 @@ pub struct SidebarPage {
     pub label: &'static str,
 }
 
-pub const SIDEBAR_PAGES: [SidebarPage; 9] = [
+pub const SIDEBAR_PAGES: [SidebarPage; 10] = [
     SidebarPage { name: "home", icon: "flaccy-home-symbolic", label: "Home" },
     SidebarPage { name: "albums", icon: "flaccy-album-symbolic", label: "Albums" },
     SidebarPage { name: "songs", icon: "flaccy-song-symbolic", label: "Songs" },
     SidebarPage { name: "artists", icon: "flaccy-artists-symbolic", label: "Artists" },
+    SidebarPage { name: "genres", icon: ui::genres::ICON, label: "Genres" },
     SidebarPage { name: "playlists", icon: "flaccy-playlist-symbolic", label: "Playlists" },
     SidebarPage { name: "stats", icon: "flaccy-stats-symbolic", label: "Stats" },
     SidebarPage { name: "wantlist", icon: "flaccy-wantlist-symbolic", label: "Wantlist" },
@@ -315,6 +316,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     stack.add_named(&ui::albums::build(&ui), Some("albums"));
     stack.add_named(&ui::songs::build(&ui), Some("songs"));
     stack.add_named(&ui::artists::build(&ui), Some("artists"));
+    stack.add_named(&ui::genres::build(&ui), Some("genres"));
     stack.add_named(&ui::playlists::build(&ui), Some("playlists"));
     stack.add_named(&ui::stats::build(&ui), Some("stats"));
     stack.add_named(&ui::wantlist::build(&ui), Some("wantlist"));
@@ -1204,6 +1206,10 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
             ui.core.player.add_to_queue(track);
         }
     });
+    add_string_action(ui, "genre-play", |ui, key| ui::genres::play(ui, key, false));
+    add_string_action(ui, "genre-shuffle", |ui, key| ui::genres::play(ui, key, true));
+    add_string_action(ui, "genre-play-next", |ui, key| ui::genres::queue(ui, key, true));
+    add_string_action(ui, "genre-queue", |ui, key| ui::genres::queue(ui, key, false));
     add_string_action(ui, "track-go-album", |ui, rel| {
         ui::goto_album_of_track(ui, rel);
     });
@@ -2280,6 +2286,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
             ui::smart_playlists::demo(&ui, &mode);
+        });
+    }
+    if let Ok(mode) = std::env::var("FLACCY_DEMO_GENRES") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
+            ui::genres::demo(&ui, &mode);
         });
     }
     if std::env::var("FLACCY_DEMO_SOUND_CHECK").is_ok_and(|mode| mode == "drill") {

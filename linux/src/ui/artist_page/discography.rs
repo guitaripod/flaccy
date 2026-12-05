@@ -185,7 +185,7 @@ fn subtitle(album: &Album, kind: ReleaseKind) -> String {
     }
 }
 
-fn release_tile(ui: &Rc<Ui>, album: &Album, subtitle: &str) -> gtk::FlowBoxChild {
+pub(crate) fn release_tile(ui: &Rc<Ui>, album: &Album, subtitle: &str) -> gtk::FlowBoxChild {
     let badge = hi_res_badge(album);
     let key = album.key();
     let tile = home_parts::tile(
@@ -212,7 +212,7 @@ fn release_tile(ui: &Rc<Ui>, album: &Album, subtitle: &str) -> gtk::FlowBoxChild
     child
 }
 
-fn release_grid() -> gtk::FlowBox {
+pub(crate) fn release_grid() -> gtk::FlowBox {
     gtk::FlowBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .homogeneous(true)

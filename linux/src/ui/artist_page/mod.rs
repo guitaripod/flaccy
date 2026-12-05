@@ -7,7 +7,7 @@
 //! A bar in the artist's colour with the name and a play button slides in
 //! once the hero has scrolled away.
 
-mod discography;
+pub(crate) mod discography;
 mod hero;
 pub mod listening;
 mod people;

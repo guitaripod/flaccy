@@ -32,7 +32,7 @@ const NOTHING: &str = "nothing";
 /// The pages that filter their own list by the search box. Searching from any
 /// other page shows the results page instead.
 pub fn page_filters_itself(name: &str) -> bool {
-    matches!(name, "albums" | "songs" | "artists" | "playlists")
+    matches!(name, "albums" | "songs" | "artists" | "genres" | "playlists")
 }
 
 struct State {
@@ -469,8 +469,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_four_library_lists_filter_themselves() {
-        for page in ["albums", "songs", "artists", "playlists"] {
+    fn only_the_library_lists_filter_themselves() {
+        for page in ["albums", "songs", "artists", "genres", "playlists"] {
             assert!(page_filters_itself(page), "{page}");
         }
         for page in ["home", "stats", "wantlist", "downloads", "guide", PAGE] {

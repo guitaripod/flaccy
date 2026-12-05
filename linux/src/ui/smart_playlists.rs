@@ -445,7 +445,7 @@ impl Page {
 
 /// The songs numbered by their place in the playlist, which is what the
 /// table's first column shows and sorts by.
-fn numbered(tracks: &[Track]) -> Vec<Track> {
+pub(crate) fn numbered(tracks: &[Track]) -> Vec<Track> {
     tracks
         .iter()
         .enumerate()
