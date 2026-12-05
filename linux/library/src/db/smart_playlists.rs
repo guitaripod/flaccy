@@ -84,6 +84,24 @@ impl Db {
         rows.collect()
     }
 
+    /// Every song's play count and last play now, for smart playlist rules.
+    pub fn play_stats(&self) -> crate::library::PlayStats {
+        let Ok(mut stmt) = self.conn.prepare("SELECT fileURL, playCount, lastPlayed FROM tracks") else {
+            return Default::default();
+        };
+        let rows = stmt.query_map([], |row| {
+            let last: Option<String> = row.get(2)?;
+            Ok((
+                row.get::<_, String>(0)?,
+                (row.get::<_, i64>(1)?, last.map(|text| unix_from_string(&text)).filter(|stamp| *stamp > 0)),
+            ))
+        });
+        match rows {
+            Ok(rows) => rows.flatten().collect(),
+            Err(_) => Default::default(),
+        }
+    }
+
     pub fn smart_playlist(&self, id: i64) -> rusqlite::Result<Option<SmartPlaylist>> {
         self.conn
             .query_row(
@@ -235,7 +253,7 @@ mod tests {
 
     fn keys(db: &Db, rules: &SmartPlaylistRules) -> Vec<String> {
         let library = load(db, true);
-        smart_songs(&library, rules, chrono::Utc::now().timestamp())
+        smart_songs(&library, &db.play_stats(), rules, chrono::Utc::now().timestamp())
             .into_iter()
             .map(|track| track.rel_path)
             .collect()
@@ -326,6 +344,27 @@ mod tests {
             .unwrap();
         let stored = db.smart_playlists().unwrap().remove(0);
         assert!(keys(db, &stored.rules).is_empty());
+    }
+
+    #[test]
+    fn a_play_reaches_the_playlist_without_a_reload() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        seed(db);
+        let library = load(db, true);
+        let played = one(SmartCondition { number: Some(9.0), ..SmartCondition::new(SmartField::Plays, SmartOperator::GreaterThan) });
+        let now = chrono::Utc::now().timestamp();
+        assert!(smart_songs(&library, &db.play_stats(), &played, now).is_empty());
+        db.increment_play_count("takk/2.flac").unwrap();
+        let picked: Vec<String> = smart_songs(&library, &db.play_stats(), &played, now).into_iter().map(|t| t.rel_path).collect();
+        assert_eq!(picked, ["takk/2.flac"]);
+        let recent = one(SmartCondition {
+            number: Some(1.0),
+            unit: Some(flaccy_shared::smart_playlist::SmartDateUnit::Days),
+            ..SmartCondition::new(SmartField::LastPlayed, SmartOperator::InTheLast)
+        });
+        let picked: Vec<String> = smart_songs(&library, &db.play_stats(), &recent, now).into_iter().map(|t| t.rel_path).collect();
+        assert_eq!(picked, ["takk/2.flac"]);
     }
 
     #[test]

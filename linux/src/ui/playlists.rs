@@ -80,11 +80,21 @@ pub(crate) struct PlaylistCard {
     pub(crate) tracks: usize,
     duration: f64,
     pub(crate) covers: Vec<AlbumRef>,
+    /// A smart playlist's card: its id is a `smartPlaylists` row, its songs
+    /// are what its rules pick now, and it never has a chosen cover.
+    pub(crate) smart: bool,
 }
 
 impl PlaylistCard {
     pub(crate) fn subtitle(&self) -> String {
-        if self.tracks == 0 {
+        if self.smart {
+            let size = if self.tracks == 0 {
+                "No songs match".to_string()
+            } else {
+                format!("{} · {}", songs_text(self.tracks), span_text(self.duration))
+            };
+            format!("Smart · {size}")
+        } else if self.tracks == 0 {
             "Empty".to_string()
         } else {
             format!("{} · {}", songs_text(self.tracks), span_text(self.duration))
@@ -175,13 +185,20 @@ fn cover_albums<'a>(
 struct PlaylistSnapshot {
     rows: Vec<PlaylistRow>,
     tracks: Vec<(i64, String)>,
+    smart: Vec<crate::db::SmartPlaylist>,
+    /// Every song's plays now, read only when there are smart playlists to
+    /// work out.
+    plays: crate::library::PlayStats,
 }
 
 impl PlaylistSnapshot {
     fn load(db: &Db) -> Self {
+        let smart = db.smart_playlists().unwrap_or_default();
         Self {
             rows: db.fetch_playlists(),
             tracks: db.all_playlist_tracks(),
+            plays: if smart.is_empty() { Default::default() } else { db.play_stats() },
+            smart,
         }
     }
 
@@ -197,6 +214,11 @@ impl PlaylistSnapshot {
         for (playlist_id, rel) in &self.tracks {
             hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(rel);
             hash = hash.rotate_left(5) ^ (*playlist_id as u64);
+        }
+        for playlist in &self.smart {
+            hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&playlist.name);
+            hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&playlist.rules.encoded());
+            hash = hash.rotate_left(5) ^ (playlist.id as u64);
         }
         hash
     }
@@ -226,9 +248,11 @@ impl GridSource {
     }
 }
 
-/// The playlist cards for the live library, read on the spot (Home's shelf).
+/// The ordinary playlist cards for the live library, read on the spot (Home's
+/// shelf and search, which open and edit only ordinary playlists).
 pub(crate) fn load_cards(ui: &Rc<Ui>) -> Vec<PlaylistCard> {
-    let snapshot = PlaylistSnapshot::load(&ui.core.db);
+    let mut snapshot = PlaylistSnapshot::load(&ui.core.db);
+    snapshot.smart.clear();
     load_cards_from(&snapshot, &ui.core.library.borrow())
 }
 
@@ -262,14 +286,40 @@ fn load_cards_from(snapshot: &PlaylistSnapshot, library: &Library) -> Vec<Playli
                     playable.iter().map(|track| track.rel_path.as_str()),
                     &album_of,
                 ),
+                smart: false,
             }
+        })
+        .chain(smart_cards(snapshot, library))
+        .collect()
+}
+
+/// The smart playlists' cards: what each one's rules pick from the library
+/// now.
+fn smart_cards(snapshot: &PlaylistSnapshot, library: &Library) -> Vec<PlaylistCard> {
+    let picked = crate::ui::smart_playlists::evaluate(library, &snapshot.plays, &snapshot.smart);
+    snapshot
+        .smart
+        .iter()
+        .zip(picked)
+        .map(|(playlist, tracks)| PlaylistCard {
+            id: playlist.id,
+            name: playlist.name.clone(),
+            name_key: playlist.name.to_lowercase(),
+            created_at: playlist.created_at,
+            tracks: tracks.len(),
+            duration: tracks.iter().map(|track| track.duration).sum(),
+            covers: crate::ui::smart_playlists::cover_albums(library, &tracks),
+            smart: true,
         })
         .collect()
 }
 
 fn sort_cards(cards: &mut [PlaylistCard], sort: PlaylistSort) {
     let by_name = |a: &PlaylistCard, b: &PlaylistCard| {
-        a.name_key.cmp(&b.name_key).then(a.id.cmp(&b.id))
+        a.name_key
+            .cmp(&b.name_key)
+            .then(a.smart.cmp(&b.smart))
+            .then(a.id.cmp(&b.id))
     };
     match sort {
         PlaylistSort::Name => cards.sort_by(by_name),
@@ -293,8 +343,8 @@ fn cards_fingerprint(cards: &[PlaylistCard]) -> u64 {
     let mut hash = 0xcbf2_9ce4_8422_2325u64;
     for card in cards {
         let row = format!(
-            "{}|{}|{}|{}|{:?}",
-            card.id, card.name, card.tracks, card.duration as i64, card.covers
+            "{}|{}|{}|{}|{}|{:?}",
+            card.smart, card.id, card.name, card.tracks, card.duration as i64, card.covers
         );
         hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&row);
     }
@@ -343,6 +393,10 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                     let Some(card) = item_weak.upgrade().and_then(|item| card_of(&item)) else {
                         return;
                     };
+                    if card.smart {
+                        context::popup_menu_at(&anchor, &crate::ui::smart_playlists::menu(card.id), x, y);
+                        return;
+                    }
                     let has_cover = ui.core.db.has_playlist_cover(card.id);
                     let downloads = context::playlist_downloads(&ui.core, card.id);
                     context::popup_menu_at(
@@ -359,7 +413,11 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 let play_ui = Rc::clone(&ui);
                 parts.fab.connect_clicked(move |_| {
                     if let Some(card) = item_weak.upgrade().and_then(|item| card_of(&item)) {
-                        play_playlist(&play_ui, card.id, false);
+                        if card.smart {
+                            crate::ui::smart_playlists::play(&play_ui, card.id, false);
+                        } else {
+                            play_playlist(&play_ui, card.id, false);
+                        }
                     }
                 });
                 let item_weak = item.downgrade();
@@ -367,6 +425,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                     item_weak
                         .upgrade()
                         .and_then(|item| card_of(&item))
+                        .filter(|card| !card.smart)
                         .map(|card| card.id)
                 });
             }
@@ -386,7 +445,11 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             parts.title.set_tooltip_text(Some(&card.name));
             parts.subtitle.set_label(&card.subtitle());
             parts.fab.set_sensitive(card.tracks > 0);
-            parts.art.bind(card.id, &card.name, card.covers.clone());
+            parts.art.bind(
+                if card.smart { 0 } else { card.id },
+                &card.name,
+                card.covers.clone(),
+            );
         });
     }
 
@@ -412,8 +475,10 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 .and_then(|model| model.item(position))
                 .and_downcast::<BoxedAnyObject>()
                 .map(|boxed| boxed.borrow::<PlaylistCard>().clone());
-            if let Some(card) = card {
-                push_playlist_detail(&ui, card.id);
+            match card {
+                Some(card) if card.smart => crate::ui::smart_playlists::push_detail(&ui, card.id),
+                Some(card) => push_playlist_detail(&ui, card.id),
+                None => {}
             }
         });
     }
@@ -474,6 +539,20 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let ui = Rc::clone(ui);
         new_button.connect_clicked(move |_| prompt_new_playlist(&ui, None));
     }
+    let smart_content = adw::ButtonContent::builder()
+        .icon_name(crate::ui::smart_playlists::SMART_ICON)
+        .label("New Smart Playlist")
+        .build();
+    let smart_button = gtk::Button::builder()
+        .child(&smart_content)
+        .valign(gtk::Align::Center)
+        .tooltip_text("New Smart Playlist")
+        .build();
+    smart_button.add_css_class("pill");
+    {
+        let ui = Rc::clone(ui);
+        smart_button.connect_clicked(move |_| crate::ui::smart_playlists::present_editor(&ui, None));
+    }
 
     let header = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
@@ -484,6 +563,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .build();
     header.append(&titles);
     header.append(&sort_dropdown);
+    header.append(&smart_button);
     header.append(&new_button);
 
     let list_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -497,8 +577,10 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         &page_bin,
         &header,
         &summary,
-        &new_button,
-        &new_content,
+        &[
+            (new_button.clone(), new_content.clone(), "New Playlist"),
+            (smart_button.clone(), smart_content.clone(), "New Smart Playlist"),
+        ],
         &grid,
     );
 
@@ -515,7 +597,20 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let ui = Rc::clone(ui);
         empty_button.connect_clicked(move |_| prompt_new_playlist(&ui, None));
     }
-    empty.set_child(Some(&empty_button));
+    let empty_smart = gtk::Button::with_label("New Smart Playlist");
+    empty_smart.add_css_class("pill");
+    {
+        let ui = Rc::clone(ui);
+        empty_smart.connect_clicked(move |_| crate::ui::smart_playlists::present_editor(&ui, None));
+    }
+    let empty_buttons = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(12)
+        .halign(gtk::Align::Center)
+        .build();
+    empty_buttons.append(&empty_button);
+    empty_buttons.append(&empty_smart);
+    empty.set_child(Some(&empty_buttons));
 
     let stack = gtk::Stack::new();
     stack.set_hhomogeneous(false);
@@ -640,6 +735,13 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             .hub
             .subscribe_widget(&stack, move |_, event| match event {
                 AppEvent::LibraryReloaded => request(false),
+                AppEvent::LovedChanged { .. }
+                | AppEvent::ScrobbleRecorded
+                | AppEvent::HistorySynced { .. }
+                    if cards.borrow().iter().any(|card| card.smart) =>
+                {
+                    request(true)
+                }
                 AppEvent::SearchChanged(query) => {
                     *needle.borrow_mut() = query.clone();
                     filter.changed(gtk::FilterChange::Different);
@@ -749,13 +851,13 @@ fn build_card_cell(ui: &Rc<Ui>) -> gtk::Box {
 }
 
 /// Collapses the list header for narrow windows: the summary line goes, the
-/// New Playlist button shrinks to its icon, and the grid's margins tighten.
+/// New Playlist and New Smart Playlist buttons shrink to their icons, and the
+/// grid's margins tighten.
 fn install_list_breakpoints(
     bin: &adw::BreakpointBin,
     header: &gtk::Box,
     summary: &gtk::Label,
-    new_button: &gtk::Button,
-    new_content: &adw::ButtonContent,
+    buttons: &[(gtk::Button, adw::ButtonContent, &'static str)],
     grid: &gtk::GridView,
 ) {
     let compact = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -766,14 +868,15 @@ fn install_list_breakpoints(
     {
         let header = header.clone();
         let summary = summary.clone();
-        let new_button = new_button.clone();
-        let new_content = new_content.clone();
+        let buttons = buttons.to_vec();
         let grid = grid.clone();
         compact.connect_apply(move |_| {
             summary.set_visible(false);
-            new_content.set_label("");
-            new_button.remove_css_class("pill");
-            new_button.add_css_class("circular");
+            for (button, content, _) in &buttons {
+                content.set_label("");
+                button.remove_css_class("pill");
+                button.add_css_class("circular");
+            }
             header.set_margin_top(16);
             header.set_margin_start(14);
             header.set_margin_end(14);
@@ -784,14 +887,15 @@ fn install_list_breakpoints(
     {
         let header = header.clone();
         let summary = summary.clone();
-        let new_button = new_button.clone();
-        let new_content = new_content.clone();
+        let buttons = buttons.to_vec();
         let grid = grid.clone();
         compact.connect_unapply(move |_| {
             summary.set_visible(true);
-            new_content.set_label("New Playlist");
-            new_button.remove_css_class("circular");
-            new_button.add_css_class("pill");
+            for (button, content, label) in &buttons {
+                content.set_label(label);
+                button.remove_css_class("circular");
+                button.add_css_class("pill");
+            }
             header.set_margin_top(24);
             header.set_margin_start(24);
             header.set_margin_end(24);
@@ -807,7 +911,8 @@ fn install_list_breakpoints(
 /// menus that embed submenu sections. Searchable once the list grows, with each
 /// playlist's cover, and marks the ones that already hold the song.
 pub fn present_add_to_playlist(ui: &Rc<Ui>, rel_path: &str) {
-    let snapshot = PlaylistSnapshot::load(&ui.core.db);
+    let mut snapshot = PlaylistSnapshot::load(&ui.core.db);
+    snapshot.smart.clear();
     let mut cards = load_cards_from(&snapshot, &ui.core.library.borrow());
     sort_cards(&mut cards, PlaylistSort::Name);
     let holding: HashSet<i64> = snapshot
@@ -2745,6 +2850,7 @@ mod tests {
             tracks,
             duration,
             covers: Vec::new(),
+            smart: false,
         }
     }
 
@@ -2953,6 +3059,8 @@ mod tests {
                 (1, "gone".to_string()),
                 (1, "c".to_string()),
             ],
+            smart: Vec::new(),
+            plays: Default::default(),
         };
         let cards = load_cards_from(&snapshot, &library);
         assert_eq!(cards.len(), 2);
@@ -2978,11 +3086,37 @@ mod tests {
                 created_at: 5,
             }],
             tracks: rels.iter().map(|rel| (1, rel.to_string())).collect(),
+            smart: Vec::new(),
+            plays: Default::default(),
         };
         let base = make("Mix", &["a", "b"]).digest();
         assert_eq!(base, make("Mix", &["a", "b"]).digest());
         assert_ne!(base, make("Mix 2", &["a", "b"]).digest());
         assert_ne!(base, make("Mix", &["b", "a"]).digest());
         assert_ne!(base, make("Mix", &["a"]).digest());
+
+        let smart = |name: &str, plays: f64| {
+            let mut snapshot = make("Mix", &["a", "b"]);
+            snapshot.smart.push(crate::db::SmartPlaylist {
+                id: 1,
+                name: name.to_string(),
+                rules: flaccy_shared::smart_playlist::SmartPlaylistRules {
+                    conditions: vec![flaccy_shared::smart_playlist::SmartCondition {
+                        number: Some(plays),
+                        ..flaccy_shared::smart_playlist::SmartCondition::new(
+                            flaccy_shared::smart_playlist::SmartField::Plays,
+                            flaccy_shared::smart_playlist::SmartOperator::GreaterThan,
+                        )
+                    }],
+                    ..Default::default()
+                },
+                created_at: 5,
+            });
+            snapshot.digest()
+        };
+        assert_ne!(base, smart("Top", 3.0));
+        assert_eq!(smart("Top", 3.0), smart("Top", 3.0));
+        assert_ne!(smart("Top", 3.0), smart("Top", 4.0));
+        assert_ne!(smart("Top", 3.0), smart("Most", 3.0));
     }
 }

@@ -693,15 +693,25 @@ fn collect_digits(iter: &mut std::iter::Peekable<std::str::Chars>) -> String {
     out
 }
 
+/// Every song's play count and last play, by path, as the database has them
+/// now: the loaded library keeps the counts it was loaded with, and a smart
+/// playlist reads plays that happened since.
+pub type PlayStats = HashMap<String, (i64, Option<i64>)>;
+
 /// The library as smart playlist rules read it: each song with the year and
 /// genre of the album it is grouped under, exactly as the album page shows
-/// them. Mirrors `DatabaseManager.smartLibrary`.
-pub fn smart_library(library: &Library) -> Vec<flaccy_shared::smart_playlist::SmartSong> {
+/// them, and its plays from `stats` when it is there. Mirrors
+/// `DatabaseManager.smartLibrary`.
+pub fn smart_library(library: &Library, stats: &PlayStats) -> Vec<flaccy_shared::smart_playlist::SmartSong> {
     let mut songs = Vec::with_capacity(library.tracks.len());
     for album in &library.albums {
         let year = flaccy_shared::smart_playlist::SmartSong::year_from_text(album.year.as_deref());
         let genre = album.genre.clone().filter(|genre| !genre.is_empty());
         for track in &album.tracks {
+            let (plays, last_played) = stats
+                .get(&track.rel_path)
+                .copied()
+                .unwrap_or((track.play_count, track.last_played));
             songs.push(flaccy_shared::smart_playlist::SmartSong {
                 key: track.rel_path.clone(),
                 title: track.title.clone(),
@@ -710,10 +720,10 @@ pub fn smart_library(library: &Library) -> Vec<flaccy_shared::smart_playlist::Sm
                 album_artist: track.album_artist.clone(),
                 genre: genre.clone(),
                 year,
-                plays: track.play_count,
+                plays,
                 duration: track.duration,
                 date_added: track.date_added,
-                last_played: track.last_played,
+                last_played,
                 loved: track.loved,
                 lossless: crate::hygiene::is_lossless(track.codec.as_deref()),
                 disc: track.disc_number.map(i64::from),
@@ -728,10 +738,11 @@ pub fn smart_library(library: &Library) -> Vec<flaccy_shared::smart_playlist::Sm
 /// them.
 pub fn smart_songs(
     library: &Library,
+    stats: &PlayStats,
     rules: &flaccy_shared::smart_playlist::SmartPlaylistRules,
     now: i64,
 ) -> Vec<Track> {
-    let songs = smart_library(library);
+    let songs = smart_library(library, stats);
     let by_path: HashMap<&str, &Track> = library
         .albums
         .iter()

@@ -117,8 +117,14 @@ impl State {
         Mosaic::from_root(&self.host.upgrade()?)
     }
 
+    /// A cover with no playlist behind it (id 0, a smart playlist's card)
+    /// never has a chosen picture, so it only ever shows its mosaic.
     fn refresh(self: &Rc<Self>) {
         let Some(mosaic) = self.mosaic() else { return };
+        if self.playlist_id.get() <= 0 {
+            self.token.set(self.token.get() + 1);
+            return;
+        }
         let token = self.token.get() + 1;
         self.token.set(token);
         let weak = Rc::downgrade(self);

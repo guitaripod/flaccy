@@ -1419,6 +1419,27 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     }
     ui.window.add_action(&playlist_remove);
 
+    add_int64_action(ui, "smart-playlist-play", |ui, id| {
+        ui::smart_playlists::play(ui, id, false);
+    });
+    add_int64_action(ui, "smart-playlist-shuffle", |ui, id| {
+        ui::smart_playlists::play(ui, id, true);
+    });
+    add_int64_action(ui, "smart-playlist-play-next", |ui, id| {
+        ui::smart_playlists::queue(ui, id, true);
+    });
+    add_int64_action(ui, "smart-playlist-queue", |ui, id| {
+        ui::smart_playlists::queue(ui, id, false);
+    });
+    add_int64_action(ui, "smart-playlist-edit", |ui, id| {
+        ui::smart_playlists::edit(ui, id);
+    });
+    add_int64_action(ui, "smart-playlist-save", |ui, id| {
+        ui::smart_playlists::save_copy(ui, id);
+    });
+    add_int64_action(ui, "smart-playlist-delete", |ui, id| {
+        ui::smart_playlists::confirm_delete(ui, id);
+    });
     add_int64_action(ui, "playlist-play", |ui, id| {
         ui::playlists::play_playlist(ui, id, false);
     });
@@ -2253,6 +2274,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let core = Rc::clone(&ui.core);
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
             crate::remote_drill::run(&core, &spec);
+        });
+    }
+    if let Ok(mode) = std::env::var("FLACCY_DEMO_SMART") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
+            ui::smart_playlists::demo(&ui, &mode);
         });
     }
     if let Ok(mode) = std::env::var("FLACCY_DEMO_TRACK_INFO") {

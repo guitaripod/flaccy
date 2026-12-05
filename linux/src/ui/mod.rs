@@ -42,6 +42,7 @@ pub mod playlist_cover;
 pub mod playlist_cover_demo;
 pub mod playlist_suggestions;
 pub mod playlists;
+pub mod smart_playlists;
 pub mod prefs;
 pub mod prefs_appearance;
 pub mod prefs_sound;
