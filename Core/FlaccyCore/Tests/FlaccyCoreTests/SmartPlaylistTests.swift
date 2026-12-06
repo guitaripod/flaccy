@@ -189,3 +189,48 @@ struct SmartPlaylistTests {
         #expect(SmartPlaylistForm().rules(newSeed: 3) == nil)
     }
 }
+
+/// A whole library's worth of songs, the size Flaccy holds on a real phone, works out without a wait a person sees: a
+/// smart playlist opens with its songs instead of an empty page. The budget is for an unoptimised test build; folding
+/// text inside every sort comparison took 2.4 s here (1.3 s optimised, over 5 s on an iPhone Air), the fold done once
+/// per text takes about 0.1 s (12 ms optimised).
+struct SmartPlaylistSpeedTests {
+
+    static let library: [SmartSong] = (0..<11_000).map { index in
+        let artists = ["Röyksopp", "Sigur Rós", "Massive Attack", "Beyoncé", "Pearl Jam", "坂本龍一", "Avicii", "  The Weeknd "]
+        return SmartPlaylistTests.song(
+            "song/\(index).flac", title: "Track \(index % 97) Ångström", artist: artists[index % artists.count],
+            album: "Album \(index / 12)", albumArtist: index % 5 == 0 ? "Various Artists" : nil, track: index % 12 + 1
+        )
+    }
+
+    @Test func plainTextFoldsTheSameAsTheFullFoldWould() {
+        var generator = SystemRandomNumberGenerator()
+        let alphabet = Array(" \t\n\r\u{0B}\u{0C}AZaz09!~-'()&/.,ÉéÅøß坂\u{301}\u{A0}\u{85}")
+        for _ in 0..<5_000 {
+            let text = String((0..<Int.random(in: 0...12, using: &generator)).map { _ in alphabet.randomElement(using: &generator)! })
+            #expect(SmartText.fold(text) == Self.slowFold(text), "\(text.debugDescription)")
+        }
+    }
+
+    /// The fold as it reads in prose: trimmed of Unicode white space, combining accents dropped, letters folded and
+    /// lowercased one scalar at a time.
+    private static func slowFold(_ text: String) -> String {
+        var out = ""
+        for scalar in SmartText.trimmed(text).unicodeScalars where !(0x300...0x36F).contains(scalar.value) {
+            let character = Character(scalar)
+            let plain = ["É": "e", "é": "e", "Å": "a", "ø": "o", "ß": "ss"][character]
+            out += plain ?? String(scalar).lowercased()
+        }
+        return out
+    }
+
+    @Test func elevenThousandSongsWorkOutWithoutAVisibleWait() {
+        let rules = SmartPlaylistRules(conditions: [.init(field: .artist, op: .contains, text: "a")])
+        let clock = ContinuousClock()
+        var songs: [SmartSong] = []
+        let elapsed = clock.measure { songs = rules.songs(from: Self.library, now: SmartPlaylistTests.now) }
+        #expect(songs.count == 4_125)
+        #expect(elapsed < .milliseconds(250), "took \(elapsed)")
+    }
+}

@@ -236,7 +236,7 @@ public struct SmartPlaylistRules: Codable, Sendable, Equatable {
     /// limit, the ones the limit keeps in the order it picked them.
     public func songs(from library: [SmartSong], now: Int64) -> [SmartSong] {
         let matching = library.filter { matches($0, now: now) }
-        guard let limit else { return matching.sorted(by: Self.libraryOrder) }
+        guard let limit else { return SmartOrder.sorted(matching, steps: Self.libraryOrder) }
         let picked = SmartOrder.sorted(matching, by: limit.by, seed: seed)
         switch limit.unit {
         case .songs:
@@ -265,42 +265,86 @@ public struct SmartPlaylistRules: Codable, Sendable, Equatable {
         try? JSONDecoder().decode(SmartPlaylistRules.self, from: Data(text.utf8))
     }
 
-    static func libraryOrder(_ a: SmartSong, _ b: SmartSong) -> Bool {
-        SmartOrder.compare(a, b, [
-            SmartOrder.text(\.credit), SmartOrder.text(\.album), { SmartOrder.ascending($0.disc ?? 0, $1.disc ?? 0) },
-            { SmartOrder.ascending($0.track, $1.track) }, SmartOrder.text(\.title),
-        ])
+    static var libraryOrder: [SmartOrder.Step] {
+        [
+            .text(\.credit), .text(\.album), .value { SmartOrder.ascending($0.disc ?? 0, $1.disc ?? 0) },
+            .value { SmartOrder.ascending($0.track, $1.track) }, .text(\.title),
+        ]
     }
 }
 
 /// The orders a limit picks songs in. Every order ends on the song's key, so two clients holding the same songs keep
 /// the same ones.
 enum SmartOrder {
-    typealias Step = (SmartSong, SmartSong) -> ComparisonResult
+    /// One tie-break of an order: a text the songs compare folded (`SmartText.fold`), or a comparison of their values.
+    enum Step {
+        case text(KeyPath<SmartSong, String>)
+        case value((SmartSong, SmartSong) -> ComparisonResult)
+    }
 
     static func sorted(_ songs: [SmartSong], by selection: SmartSelection, seed: UInt64) -> [SmartSong] {
         if selection == .random {
             let ranks = Dictionary(songs.map { ($0.key, SmartRandom.rank($0.key, seed: seed)) }, uniquingKeysWith: { a, _ in a })
-            return songs.sorted { compare($0, $1, [{ ascending(ranks[$0.key] ?? 0, ranks[$1.key] ?? 0) }]) }
+            return sorted(songs, steps: [.value { ascending(ranks[$0.key] ?? 0, ranks[$1.key] ?? 0) }])
         }
-        return songs.sorted { compare($0, $1, steps(selection)) }
+        return sorted(songs, steps: steps(selection))
     }
 
     private static func steps(_ selection: SmartSelection) -> [Step] {
         switch selection {
-        case .random, .title: [text(\.title), text(\.artist)]
-        case .album: [text(\.album), { ascending($0.disc ?? 0, $1.disc ?? 0) }, { ascending($0.track, $1.track) }]
-        case .artist: [text(\.artist), text(\.album), { ascending($0.track, $1.track) }]
-        case .mostPlayed: [{ ascending($1.plays, $0.plays) }]
-        case .leastPlayed: [{ ascending($0.plays, $1.plays) }]
-        case .recentlyAdded: [{ ascending($1.dateAdded, $0.dateAdded) }]
-        case .recentlyPlayed: [{ ascending($1.lastPlayed ?? Int64.min, $0.lastPlayed ?? Int64.min) }]
-        case .leastRecentlyPlayed: [{ ascending($0.lastPlayed ?? Int64.min, $1.lastPlayed ?? Int64.min) }]
+        case .random, .title: [.text(\.title), .text(\.artist)]
+        case .album: [.text(\.album), .value { ascending($0.disc ?? 0, $1.disc ?? 0) }, .value { ascending($0.track, $1.track) }]
+        case .artist: [.text(\.artist), .text(\.album), .value { ascending($0.track, $1.track) }]
+        case .mostPlayed: [.value { ascending($1.plays, $0.plays) }]
+        case .leastPlayed: [.value { ascending($0.plays, $1.plays) }]
+        case .recentlyAdded: [.value { ascending($1.dateAdded, $0.dateAdded) }]
+        case .recentlyPlayed: [.value { ascending($1.lastPlayed ?? Int64.min, $0.lastPlayed ?? Int64.min) }]
+        case .leastRecentlyPlayed: [.value { ascending($0.lastPlayed ?? Int64.min, $1.lastPlayed ?? Int64.min) }]
         }
     }
 
-    static func text(_ path: KeyPath<SmartSong, String>) -> Step {
-        { bytes(Array(SmartText.fold($0[keyPath: path]).utf8), Array(SmartText.fold($1[keyPath: path]).utf8)) }
+    /// Sorts by `steps`, then by key. Each distinct text is folded once up front rather than in every comparison (an
+    /// album's title and credit repeat on every one of its songs), which is what lets a whole library sort in
+    /// milliseconds.
+    static func sorted(_ songs: [SmartSong], steps: [Step]) -> [SmartSong] {
+        let paths = steps.compactMap { step -> KeyPath<SmartSong, String>? in
+            if case .text(let path) = step { path } else { nil }
+        }
+        var folds: [String: [UInt8]] = [:]
+        let keyed = songs.map { song in
+            let texts = paths.map { path in
+                let text = song[keyPath: path]
+                if let known = folds[text] { return known }
+                let folded = Array(SmartText.fold(text).utf8)
+                folds[text] = folded
+                return folded
+            }
+            return Keyed(song: song, texts: texts, key: Array(song.key.utf8))
+        }
+        return keyed.sorted { precedes($0, $1, steps) }.map(\.song)
+    }
+
+    /// A song with the folded texts its order compares, in step order, and its key's bytes.
+    private struct Keyed {
+        let song: SmartSong
+        let texts: [[UInt8]]
+        let key: [UInt8]
+    }
+
+    private static func precedes(_ a: Keyed, _ b: Keyed, _ steps: [Step]) -> Bool {
+        var text = 0
+        for step in steps {
+            let result: ComparisonResult
+            switch step {
+            case .text:
+                result = bytes(a.texts[text], b.texts[text])
+                text += 1
+            case .value(let compare):
+                result = compare(a.song, b.song)
+            }
+            if result != .orderedSame { return result == .orderedAscending }
+        }
+        return a.key.lexicographicallyPrecedes(b.key)
     }
 
     static func bytes(_ a: [UInt8], _ b: [UInt8]) -> ComparisonResult {
@@ -311,13 +355,6 @@ enum SmartOrder {
         a < b ? .orderedAscending : (a > b ? .orderedDescending : .orderedSame)
     }
 
-    static func compare(_ a: SmartSong, _ b: SmartSong, _ steps: [Step]) -> Bool {
-        for step in steps {
-            let result = step(a, b)
-            if result != .orderedSame { return result == .orderedAscending }
-        }
-        return Array(a.key.utf8).lexicographicallyPrecedes(Array(b.key.utf8))
-    }
 }
 
 /// A random order that a seed fixes: each song ranks by SplitMix64 of the seed mixed with the FNV-1a hash of its key.
@@ -341,16 +378,35 @@ public enum SmartText {
     /// Folds scalar by scalar, never by grapheme, and drops combining accents (U+0300 to U+036F), so a song tagged with
     /// decomposed accents folds the same here as on Linux.
     public static func fold(_ text: String) -> String {
-        var out = ""
+        if let ascii = foldedASCII(text) { return ascii }
+        var out = String.UnicodeScalarView()
         for scalar in trimmed(text).unicodeScalars {
             if (0x300...0x36F).contains(scalar.value) { continue }
-            if let folded = folded(Character(scalar)) {
-                out += folded
+            if let folded = foldTable[scalar.value] {
+                out.append(contentsOf: folded.unicodeScalars)
+            } else if scalar.isASCII {
+                out.append((0x41...0x5A).contains(scalar.value) ? Unicode.Scalar(UInt8(scalar.value) + 0x20) : scalar)
             } else {
-                out += String(scalar).lowercased()
+                out.append(contentsOf: String(scalar).lowercased().unicodeScalars)
             }
         }
-        return out
+        return String(out)
+    }
+
+    /// The fold of text that is all ASCII, worked on its bytes: trimmed of white space (in ASCII, tab to carriage
+    /// return and the space) and lowercased, which is all the full fold does to ASCII. Nil for any other text.
+    private static func foldedASCII(_ text: String) -> String? {
+        var bytes: [UInt8] = []
+        bytes.reserveCapacity(text.utf8.count)
+        for byte in text.utf8 {
+            guard byte < 0x80 else { return nil }
+            bytes.append((0x41...0x5A).contains(byte) ? byte + 0x20 : byte)
+        }
+        let isSpace: (UInt8) -> Bool = { $0 == 0x20 || (0x09...0x0D).contains($0) }
+        guard let first = bytes.firstIndex(where: { !isSpace($0) }), let last = bytes.lastIndex(where: { !isSpace($0) }) else {
+            return ""
+        }
+        return String(decoding: bytes[first...last], as: UTF8.self)
     }
 
     /// The text without the Unicode white space (`White_Space`) at either end, as Rust's `str::trim` cuts it.
@@ -373,6 +429,16 @@ public enum SmartText {
         }
         return false
     }
+
+    /// `folded(_:)` for every scalar it folds, so a fold looks a scalar up instead of matching it against each case.
+    private static let foldTable: [UInt32: String] = {
+        var table: [UInt32: String] = [:]
+        for value in UInt32(0x80)...UInt32(0x17F) {
+            guard let scalar = Unicode.Scalar(value), let folded = folded(Character(scalar)) else { continue }
+            table[value] = folded
+        }
+        return table
+    }()
 
     private static func folded(_ character: Character) -> String? {
         switch character {

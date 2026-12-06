@@ -5,7 +5,6 @@
 
 use crate::track_info::{cleaned_text, decimal_value};
 use serde::{Deserialize, Serialize};
-use std::cmp::Ordering;
 use std::collections::HashMap;
 
 /// A song's facts the rules read. `key` identifies the song (its path) and
@@ -385,7 +384,7 @@ impl SmartPlaylistRules {
             .filter(|song| self.matches(song, now))
             .collect();
         let Some(limit) = self.limit else {
-            matching.sort_by(|a, b| library_order(a, b));
+            matching.sort_by_cached_key(|song| library_key(song));
             return matching;
         };
         let picked = sorted(matching, limit.by, self.seed);
@@ -424,19 +423,30 @@ impl SmartPlaylistRules {
     }
 }
 
-fn library_order(a: &SmartSong, b: &SmartSong) -> Ordering {
-    fold(a.credit())
-        .as_bytes()
-        .cmp(fold(b.credit()).as_bytes())
-        .then_with(|| fold(&a.album).as_bytes().cmp(fold(&b.album).as_bytes()))
-        .then_with(|| a.disc.unwrap_or(0).cmp(&b.disc.unwrap_or(0)))
-        .then_with(|| a.track.cmp(&b.track))
-        .then_with(|| fold(&a.title).as_bytes().cmp(fold(&b.title).as_bytes()))
-        .then_with(|| a.key.as_bytes().cmp(b.key.as_bytes()))
+/// A song's place in the library order (artist, album, disc, track, title,
+/// key), its texts folded once per song rather than in every comparison.
+fn library_key(song: &SmartSong) -> (String, String, i64, i64, String, String) {
+    (
+        fold(song.credit()),
+        fold(&song.album),
+        song.disc.unwrap_or(0),
+        song.track,
+        fold(&song.title),
+        song.key.clone(),
+    )
 }
 
-fn by_text(a: &str, b: &str) -> Ordering {
-    fold(a).as_bytes().cmp(fold(b).as_bytes())
+/// The folded texts an order compares, in the order it compares them, worked
+/// out once per song.
+fn order_texts(song: &SmartSong, selection: SmartSelection) -> Vec<String> {
+    match selection {
+        SmartSelection::Random | SmartSelection::Title => {
+            vec![fold(&song.title), fold(&song.artist)]
+        }
+        SmartSelection::Album => vec![fold(&song.album)],
+        SmartSelection::Artist => vec![fold(&song.artist), fold(&song.album)],
+        _ => Vec::new(),
+    }
 }
 
 /// The orders a limit picks songs in. Every order ends on the song's key, so
@@ -455,16 +465,17 @@ fn sorted(mut songs: Vec<&SmartSong>, selection: SmartSelection, seed: u64) -> V
         return songs;
     }
     let never = i64::MIN;
-    songs.sort_by(|a, b| {
+    let mut keyed: Vec<(Vec<String>, &SmartSong)> = songs
+        .into_iter()
+        .map(|song| (order_texts(song, selection), song))
+        .collect();
+    keyed.sort_by(|(a_texts, a), (b_texts, b)| {
         let order = match selection {
-            SmartSelection::Random | SmartSelection::Title => {
-                by_text(&a.title, &b.title).then_with(|| by_text(&a.artist, &b.artist))
-            }
-            SmartSelection::Album => by_text(&a.album, &b.album)
+            SmartSelection::Random | SmartSelection::Title => a_texts.cmp(b_texts),
+            SmartSelection::Artist => a_texts.cmp(b_texts).then_with(|| a.track.cmp(&b.track)),
+            SmartSelection::Album => a_texts
+                .cmp(b_texts)
                 .then_with(|| a.disc.unwrap_or(0).cmp(&b.disc.unwrap_or(0)))
-                .then_with(|| a.track.cmp(&b.track)),
-            SmartSelection::Artist => by_text(&a.artist, &b.artist)
-                .then_with(|| by_text(&a.album, &b.album))
                 .then_with(|| a.track.cmp(&b.track)),
             SmartSelection::MostPlayed => b.plays.cmp(&a.plays),
             SmartSelection::LeastPlayed => a.plays.cmp(&b.plays),
@@ -480,7 +491,7 @@ fn sorted(mut songs: Vec<&SmartSong>, selection: SmartSelection, seed: u64) -> V
         };
         order.then_with(|| a.key.as_bytes().cmp(b.key.as_bytes()))
     });
-    songs
+    keyed.into_iter().map(|(_, song)| song).collect()
 }
 
 /// A random order that a seed fixes: each song ranks by SplitMix64 of the
