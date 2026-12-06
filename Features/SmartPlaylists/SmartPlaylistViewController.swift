@@ -267,7 +267,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         let more = UIBarButtonItem(image: UIImage(systemName: "ellipsis"), menu: UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in
                 guard let self else { return completion([]) }
-                completion([SmartPlaylistCommands.menu(id: self.playlistID, name: self.name, from: self)])
+                completion(SmartPlaylistCommands.menu(id: self.playlistID, name: self.name, from: self).children)
             },
         ]))
         more.accessibilityLabel = String(localized: "More")
