@@ -38,6 +38,36 @@ enum SharingCopy {
         String(localized: "Add a Device\u{2026}")
     }
 
+    static var stepStartTitle: String {
+        String(localized: "Turn on sharing")
+    }
+
+    static var stepStartDetail: String {
+        String(localized: "The switch above lets this Mac's music onto your network. Nothing is copied; every device plays it from here.")
+    }
+
+    static var stepCodeTitle: String {
+        String(localized: "Add a device")
+    }
+
+    static var stepCodeDetail: String {
+        String(localized: "The code lets in one iPhone or iPad. It works once and lasts ten minutes.")
+    }
+
+    static var stepScanTitle: String {
+        String(localized: "Scan it on your iPhone")
+    }
+
+    static var stepScanDetail: String {
+        String(localized: "Flaccy finds this Mac's library and keeps playlists, loves and history in step.")
+    }
+
+    static var fullGuide: String {
+        String(localized: "Open the Full Guide")
+    }
+
+    static let guideURL = URL(string: "https://midgarcorp.cc/flaccy/server")
+
     static var getTailscale: String {
         String(localized: "Get Tailscale")
     }

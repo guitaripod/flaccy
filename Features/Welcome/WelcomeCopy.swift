@@ -19,7 +19,6 @@ nonisolated enum WelcomeCopy {
     static var sample: String { String(localized: "Just looking? Play the free sample album") }
     static var notNow: String { String(localized: "Not Now") }
 
-    static var guideTitle: String { String(localized: "Connect Your Computer") }
     static var guideLead: String {
         (DeviceKind.isPad ? String(localized: "Flaccy Server plays the music on your Mac or PC on this iPad over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network.") : String(localized: "Flaccy Server plays the music on your Mac or PC on this iPhone over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network."))
     }
@@ -29,9 +28,6 @@ nonisolated enum WelcomeCopy {
     }
     static var getTailscale: String { String(localized: "Get Tailscale") }
     static var stepServerTitle: String { String(localized: "Start Flaccy Server") }
-    static var stepServerDetail: String {
-        String(localized: "On a Mac, open Flaccy and turn on Settings › Servers › Share this Mac's library. On Linux or a NAS, install Flaccy Server and run flaccy-server setup.")
-    }
     static var sendGuide: String { String(localized: "Send the Setup Guide to My Computer") }
     static var sendGuideMessage: String { String(localized: "Set up Flaccy Server on this computer") }
     static var stepScanTitle: String { String(localized: "Scan the code") }

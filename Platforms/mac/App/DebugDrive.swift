@@ -98,6 +98,7 @@ enum DebugDrive {
         case makePlaylist(request: String?)
         case queuePanel(deep: Bool)
         case settings(paneIndex: Int)
+        case addFlaccyServerSheet
         case paywall
         case equalizer(String)
         case stats(ChartPeriod)
@@ -130,6 +131,7 @@ enum DebugDrive {
             return .songs(filter, value(after: "--songs-range").flatMap(ChartPeriod.init(rawValue:)))
         }
         if let pane = value(after: "--shot-settings") { return .settings(paneIndex: Int(pane) ?? 0) }
+        if CommandLine.arguments.contains("--shot-add-flaccy-server") { return .addFlaccyServerSheet }
         if let card = value(after: "--shot-guide-card") { return .guideCard(Int(card) ?? 0) }
         if let name = value(after: "--shot-section") {
             let section: SidebarSection? = switch name {
@@ -317,6 +319,18 @@ enum DebugDrive {
             }
             try? await Task.sleep(for: .seconds(3))
             capture(window: settingsWindow, name: "flaccy-shot-settings-\(paneIndex)")
+            return
+        case .addFlaccyServerSheet:
+            (NSApp.delegate as? MacAppDelegate)?.showServersSettings()
+            try? await Task.sleep(for: .seconds(2))
+            let settingsWindow = NSApp.windows.first {
+                $0.contentViewController is SettingsTabViewController
+            }
+            let pane = (settingsWindow?.contentViewController as? SettingsTabViewController)?
+                .tabViewItems.compactMap { $0.viewController as? ServersSettingsPane }.first
+            pane?.presentAddFlaccyServer(link: nil)
+            try? await Task.sleep(for: .seconds(3))
+            captureSheet(of: settingsWindow, name: "flaccy-shot-add-flaccy-server")
             return
         case .equalizer(let scene):
             let engine = EqualizerEngine.shared

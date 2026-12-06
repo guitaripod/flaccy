@@ -3,8 +3,9 @@ import FlaccyEngine
 import FlaccyServerEmbed
 import MidgarCore
 
-/// "Share this Mac's library" in Settings > Servers: the switch, the status line, and while sharing the buttons to add a device or
-/// to get Tailscale. It follows the sharing controller, the sync status and the purchase state while it is on screen.
+/// "Share this Mac's library" in Settings > Servers: the switch, the numbered path from a switch to music on an
+/// iPhone, the status line, and while sharing the buttons to add a device or to get Tailscale. It follows the
+/// sharing controller, the sync status and the purchase state while it is on screen.
 final class ShareLibrarySection {
 
     let view = NSStackView()
@@ -14,12 +15,13 @@ final class ShareLibrarySection {
     private let toggle = NSSwitch()
     private let toggleLabel = NSTextField(labelWithString: SharingCopy.title)
     private lazy var localNetwork = NSButton(checkboxWithTitle: SharingCopy.localNetwork, target: self, action: #selector(localNetworkToggled))
+    private let rail = MacSetupRail()
     private let status = NSTextField(wrappingLabelWithString: "")
     private let syncLine = NSTextField(wrappingLabelWithString: "")
     private let firewall = NSTextField(wrappingLabelWithString: SharingCopy.firewallHint)
     private let buttons = NSStackView()
-    private lazy var addDevice = PanelButton(title: SharingCopy.addDevice) { [weak self] in self?.addDeviceTapped() }
     private lazy var tailscale = PanelButton(title: SharingCopy.getTailscale) { [weak self] in self?.tailscaleTapped() }
+    private lazy var guide = PanelButton(title: SharingCopy.fullGuide) { [weak self] in self?.guideTapped() }
     private lazy var proSync = PanelButton(title: String(localized: "Sync playlists, loves and history \u{00B7} Pro")) { [weak self] in
         self?.proTapped()
     }
@@ -81,10 +83,15 @@ final class ShareLibrarySection {
         firewall.font = .systemFont(ofSize: 12)
         firewall.textColor = .secondaryLabelColor
         firewall.setAccessibilityIdentifier("settings.shareLibrary.firewall")
-        addDevice.bezelStyle = .rounded
-        addDevice.setAccessibilityIdentifier("settings.shareLibrary.addDevice")
+        rail.setAccessibilityIdentifier("settings.shareLibrary.steps")
         tailscale.bezelStyle = .rounded
         tailscale.setAccessibilityIdentifier("settings.shareLibrary.tailscale")
+        guide.image = MacSymbolImage.image("book")
+        guide.imagePosition = .imageLeading
+        guide.isBordered = false
+        guide.contentTintColor = .flaccyAccent
+        guide.setAccessibilityHelp(String(localized: "Opens the setup guide for every platform"))
+        guide.setAccessibilityIdentifier("settings.shareLibrary.guide")
         proSync.isBordered = false
         proSync.contentTintColor = .flaccyAccent
         proSync.setAccessibilityHelp(String(localized: "Opens Flaccy Pro"))
@@ -92,10 +99,10 @@ final class ShareLibrarySection {
         buttons.orientation = .horizontal
         buttons.spacing = 8
         localNetwork.setAccessibilityIdentifier("settings.shareLibrary.localNetwork")
-        for item in [header, localNetwork, status, syncLine, proSync, buttons, firewall] {
+        for item in [header, localNetwork, rail, status, syncLine, proSync, buttons, firewall, guide] {
             view.addArrangedSubview(item)
         }
-        for item in [header, status, syncLine, buttons, firewall] {
+        for item in [header, rail, status, syncLine, buttons, firewall] {
             item.widthAnchor.constraint(equalTo: view.widthAnchor).isActive = true
         }
     }
@@ -111,13 +118,39 @@ final class ShareLibrarySection {
         toggle.state = sharing.isEnabled ? .on : .off
         localNetwork.state = sharing.sharesOnLocalNetwork ? .on : .off
         localNetwork.isHidden = !sharing.isEnabled
-        let line = SharingCopy.statusLine(for: state) ?? SharingCopy.explanation
-        status.stringValue = line
+        rail.show(steps(for: state))
+        let line = SharingCopy.statusLine(for: state)
+        status.stringValue = line ?? ""
+        status.isHidden = line == nil
         status.textColor = isFailure(state) ? .systemRed : .secondaryLabelColor
-        announceIfChanged(line)
+        if let line { announceIfChanged(line) }
         renderButtons(state)
         renderSync(state)
         firewall.isHidden = !sharing.firewallHintIsDue()
+    }
+
+    /// The three steps a person walks once, and the state each one is in now: sharing on is the first done, a
+    /// device that has joined is the rest done, and the step to do next carries the accent and its button.
+    private func steps(for state: LibrarySharing.State) -> [MacSetupRail.Step] {
+        let sharing: LibrarySharing.Sharing?
+        if case .sharing(let value) = state { sharing = value } else { sharing = nil }
+        let joined = (sharing?.deviceCount ?? 0) > 0
+        let first: MacSetupRail.State = sharing == nil ? .active : .done
+        let second: MacSetupRail.State = joined ? .done : (sharing == nil ? .waiting : .active)
+        let addDevice = sharing.map { current in
+            MacSetupRail.Action(
+                title: SharingCopy.addDevice, symbol: "qrcode",
+                identifier: "settings.shareLibrary.addDevice",
+                isEnabled: current.reachesOtherDevices
+            ) { [weak self] in self?.addDeviceTapped() }
+        }
+        return [
+            MacSetupRail.Step(title: SharingCopy.stepStartTitle, detail: SharingCopy.stepStartDetail, state: first),
+            MacSetupRail.Step(title: SharingCopy.stepCodeTitle, detail: SharingCopy.stepCodeDetail, state: second, action: addDevice),
+            MacSetupRail.Step(
+                title: SharingCopy.stepScanTitle, detail: SharingCopy.stepScanDetail, state: joined ? .done : .waiting
+            ),
+        ]
     }
 
     private func isFailure(_ state: LibrarySharing.State) -> Bool {
@@ -127,13 +160,15 @@ final class ShareLibrarySection {
 
     private func renderButtons(_ state: LibrarySharing.State) {
         buttons.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        guard case .sharing(let sharing) = state else { return }
-        addDevice.isEnabled = sharing.reachesOtherDevices
-        buttons.addArrangedSubview(addDevice)
+        guard case .sharing(let sharing) = state else {
+            buttons.isHidden = true
+            return
+        }
         if !sharing.reachesTailnet {
             tailscale.title = Tailscale.isInstalled ? SharingCopy.openTailscale : SharingCopy.getTailscale
             buttons.addArrangedSubview(tailscale)
         }
+        buttons.isHidden = buttons.arrangedSubviews.isEmpty
     }
 
     private func renderSync(_ state: LibrarySharing.State) {
@@ -206,6 +241,12 @@ final class ShareLibrarySection {
     private func tailscaleTapped() {
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         if Tailscale.isInstalled { Tailscale.open() } else { Tailscale.openDownloadPage() }
+    }
+
+    private func guideTapped() {
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        guard let url = SharingCopy.guideURL else { return }
+        NSWorkspace.shared.open(url)
     }
 
     private func proTapped() {

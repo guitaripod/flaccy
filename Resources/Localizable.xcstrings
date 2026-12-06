@@ -60237,6 +60237,136 @@
         }
       }
     },
+    "Add a device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إضافة جهاز"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilføj en enhed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un dispositivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lisää laite"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un appareil"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tambahkan perangkat"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bæta við tæki"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスを追加"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 추가"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legg til en enhet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dodaj urządzenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar um dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить устройство"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lägg till en enhet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มอุปกรณ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihaz ekle"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "加入裝置"
+          }
+        }
+      }
+    },
     "Add album to queue": {
       "localizations": {
         "ar": {
@@ -90425,136 +90555,6 @@
         }
       }
     },
-    "Connect Your Computer": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اربط حاسوبك"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Forbind din computer"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Computer verbinden"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecta tu ordenador"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yhdistä tietokoneeseesi"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connectez votre ordinateur"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hubungkan Komputer Anda"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tengdu tölvuna þína"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collega il tuo computer"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "コンピュータを接続"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "컴퓨터 연결"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Koble til datamaskinen din"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Połącz komputer"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conecte seu computador"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Подключите компьютер"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anslut din dator"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "เชื่อมต่อคอมพิวเตอร์ของคุณ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bilgisayarınıza Bağlanın"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kết nối máy tính của bạn"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "连接你的电脑"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "連接你的電腦"
-          }
-        }
-      }
-    },
     "Connect this iPad to Wi-Fi to send music to it.": {
       "localizations": {
         "ar": {
@@ -94209,6 +94209,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "這首歌的副本"
+          }
+        }
+      }
+    },
+    "Copies the command": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينسخ الأمر"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierer kommandoen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiert den Befehl"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia el comando"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopioi komennon"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie la commande"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menyalin perintah"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afritar skipunina"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia il comando"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コマンドをコピーします"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "명령어를 복사합니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierer kommandoen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiuje polecenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia o comando"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Копирует команду"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopierar kommandot"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คัดลอกคำสั่ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komutu kopyalar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép câu lệnh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷贝命令"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拷貝指令"
           }
         }
       }
@@ -120665,6 +120795,136 @@
         }
       }
     },
+    "Drop the link anywhere in this sheet, or type the address and code below.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أفلت الرابط في أي مكان في هذه النافذة، أو اكتب العنوان والرمز أدناه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slip linket hvor som helst i dette vindue, eller skriv adressen og koden nedenfor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zieh den Link irgendwo in dieses Fenster oder tippe unten Adresse und Code ein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suelta el enlace en cualquier parte de esta ventana o escribe abajo la dirección y el código."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pudota linkki mihin tahansa tähän ikkunaan tai kirjoita osoite ja koodi alle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déposez le lien n'importe où dans cette fenêtre, ou saisissez l'adresse et le code ci-dessous."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jatuhkan tautan di mana saja pada jendela ini, atau ketik alamat dan kode di bawah."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slepptu hlekknum hvar sem er í þessum glugga eða sláðu inn vistfangið og kóðann hér fyrir neðan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trascina il link in un punto qualsiasi di questa finestra oppure digita qui sotto indirizzo e codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リンクをこのウインドウのどこかにドロップするか、下にアドレスとコードを入力してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "링크를 이 윈도우 어디에나 놓거나 아래에 주소와 코드를 입력하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slipp lenken hvor som helst i dette vinduet, eller skriv inn adressen og koden nedenfor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upuść link w dowolnym miejscu tego okna lub wpisz adres i kod poniżej."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arraste o link para qualquer lugar desta janela ou digite o endereço e o código abaixo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащите ссылку в любое место этого окна или введите адрес и код ниже."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Släpp länken var som helst i det här fönstret, eller skriv adressen och koden nedan."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วางลิงก์ที่ใดก็ได้ในหน้าต่างนี้ หรือพิมพ์ที่อยู่และรหัสด้านล่าง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı bu pencerenin herhangi bir yerine bırakın veya aşağıya adresi ve kodu yazın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thả liên kết vào bất kỳ đâu trong cửa sổ này, hoặc nhập địa chỉ và mã bên dưới."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将链接拖到此窗口的任意位置，或在下方输入地址和代码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將連結拖到此視窗的任何位置，或在下方輸入位址和代碼。"
+          }
+        }
+      }
+    },
     "Drop your music folders onto the page. Keep Flaccy open until they arrive.": {
       "localizations": {
         "ar": {
@@ -137013,6 +137273,136 @@
         }
       }
     },
+    "Flaccy finds this Mac's library and keeps playlists, loves and history in step.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعثر Flaccy على مكتبة هذا Mac ويبقي قوائم التشغيل والمفضلات والسجل على الإيقاع نفسه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy finder biblioteket på denne Mac og holder spillelister, favoritter og historik i takt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy findet die Mediathek dieses Macs und hält Playlists, Favoriten und Verlauf im Gleichschritt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy encuentra la biblioteca de este Mac y mantiene listas, favoritos e historial al mismo ritmo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy löytää tämän Macin kirjaston ja pitää soittolistat, tykkäykset ja historian tahdissa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy trouve la bibliothèque de ce Mac et garde listes de lecture, favoris et historique au même rythme."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy menemukan pustaka Mac ini dan menjaga playlist, favorit, serta riwayat tetap selaras."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy finnur safnið á þessari Mac og heldur spilunarlistum, uppáhaldi og ferli í takti."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy trova la libreria di questo Mac e tiene playlist, preferiti e cronologia allo stesso passo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FlaccyがこのMacのライブラリを見つけ、プレイリスト、お気に入り、履歴を同じ状態に保ちます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy가 이 Mac의 보관함을 찾고 재생목록, 좋아하는 곡, 기록을 같은 상태로 유지합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy finner biblioteket på denne Macen og holder spillelister, favoritter og historikk i takt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy znajduje bibliotekę tego Maca i utrzymuje playlisty, ulubione i historię w tym samym rytmie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy encontra a biblioteca deste Mac e mantém playlists, favoritos e histórico no mesmo ritmo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy находит медиатеку этого Mac и держит плейлисты, избранное и историю в одном ритме."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy hittar biblioteket på den här Macen och håller spellistor, favoriter och historik i takt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy ค้นหาคลังเพลงของ Mac เครื่องนี้ และรักษาเพลย์ลิสต์ รายการโปรด และประวัติให้ตรงกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy bu Mac'in kütüphanesini bulur ve çalma listelerini, beğenileri ve geçmişi aynı ritimde tutar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy tìm thấy thư viện của Mac này và giữ danh sách phát, mục yêu thích và lịch sử đồng nhịp."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 会找到这台 Mac 的资料库，并让播放列表、喜爱和记录保持同步。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 會找到這台 Mac 的資料庫，並讓播放清單、喜愛項目和記錄保持同步。"
+          }
+        }
+      }
+    },
     "Flaccy for Mac is now part of Flaccy": {
       "localizations": {
         "ar": {
@@ -145883,6 +146273,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "取得 Tailscale"
+          }
+        }
+      }
+    },
+    "Get a code": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الحصول على رمز"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hent en kode"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code holen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtener un código"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hanki koodi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obtenir un code"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dapatkan kode"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fá kóða"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ottieni un codice"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードを取得"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드 받기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hent en kode"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pobierz kod"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obter um código"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получить код"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hämta en kod"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รับรหัส"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod al"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lấy mã"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "获取代码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取得代碼"
           }
         }
       }
@@ -166869,6 +167389,136 @@
         }
       }
     },
+    "Linux": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Linux"
+          }
+        }
+      }
+    },
     "List": {
       "localizations": {
         "ar": {
@@ -174846,6 +175496,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "我的年度音樂"
+          }
+        }
+      }
+    },
+    "Mac": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac"
           }
         }
       }
@@ -184971,6 +185751,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "我的 flaccy 願望清單："
+          }
+        }
+      }
+    },
+    "NAS": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "NAS"
           }
         }
       }
@@ -204215,132 +205125,132 @@
         }
       }
     },
-    "On a Mac, open Flaccy and turn on Settings › Servers › Share this Mac's library. On Linux or a NAS, install Flaccy Server and run flaccy-server setup.": {
+    "On a NAS, run the Docker Compose file from the Flaccy Server release. It ships with a Tailscale sidecar, so the server is reachable from anywhere.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "على Mac، افتح Flaccy وفعّل الإعدادات › الخوادم › مشاركة مكتبة هذا الـ Mac. على Linux أو NAS، ثبّت Flaccy Server وشغّل flaccy-server setup."
+            "value": "على NAS، شغّل ملف Docker Compose من إصدار Flaccy Server. يأتي مع حاوية Tailscale جانبية، لذا يمكن الوصول إلى الخادم من أي مكان."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "På en Mac åbner du Flaccy og slår Indstillinger › Servere › Del denne Macs bibliotek til. På Linux eller en NAS installerer du Flaccy Server og kører flaccy-server setup."
+            "value": "Kør Docker Compose-filen fra Flaccy Server-udgivelsen på en NAS. Den leveres med en Tailscale-sidevogn, så serveren kan nås overalt fra."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne auf einem Mac Flaccy und aktiviere Einstellungen › Server › Mediathek dieses Macs teilen. Installiere unter Linux oder auf einem NAS Flaccy Server und führe flaccy-server setup aus."
+            "value": "Führe auf einem NAS die Docker-Compose-Datei aus der Flaccy-Server-Version aus. Sie bringt eine Tailscale-Sidecar mit, sodass der Server von überall erreichbar ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En un Mac, abre Flaccy y activa Ajustes › Servidores › Compartir la biblioteca de este Mac. En Linux o un NAS, instala Flaccy Server y ejecuta flaccy-server setup."
+            "value": "En un NAS, ejecuta el archivo Docker Compose de la versión de Flaccy Server. Incluye un contenedor de Tailscale, así que el servidor es accesible desde cualquier lugar."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avaa Macissa Flaccy ja ota käyttöön Asetukset › Palvelimet › Jaa tämän Macin kirjasto. Linuxissa tai NAS-laitteessa asenna Flaccy Server ja suorita flaccy-server setup."
+            "value": "Aja NASissa Flaccy Server -julkaisun Docker Compose -tiedosto. Sen mukana tulee Tailscale-sivukontti, joten palvelin on tavoitettavissa mistä tahansa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur un Mac, ouvrez Flaccy et activez Réglages › Serveurs › Partager la bibliothèque de ce Mac. Sous Linux ou sur un NAS, installez Flaccy Server et lancez flaccy-server setup."
+            "value": "Sur un NAS, exécutez le fichier Docker Compose de la version de Flaccy Server. Il fournit un conteneur Tailscale, donc le serveur est joignable partout."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di Mac, buka Flaccy dan aktifkan Pengaturan › Server › Bagikan perpustakaan Mac ini. Di Linux atau NAS, instal Flaccy Server dan jalankan flaccy-server setup."
+            "value": "Di NAS, jalankan file Docker Compose dari rilis Flaccy Server. Berkas ini menyertakan sidecar Tailscale, jadi server dapat dijangkau dari mana saja."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Á Mac-tölvu skaltu opna Flaccy, fara í Stillingar › Netþjónar og kveikja á „Deila safni þessarar Mac-tölvu“. Á Linux eða NAS skaltu setja upp Flaccy Server og keyra flaccy-server setup."
+            "value": "Keyrðu Docker Compose-skrána úr Flaccy Server-útgáfunni á NAS. Hún kemur með Tailscale-hliðarferð, svo þjónninn næst hvar sem er."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Su un Mac, apri Flaccy e attiva Impostazioni › Server › Condividi la libreria di questo Mac. Su Linux o un NAS, installa Flaccy Server ed esegui flaccy-server setup."
+            "value": "Su un NAS, esegui il file Docker Compose della versione di Flaccy Server. Include un sidecar Tailscale, quindi il server è raggiungibile ovunque."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macでは、Flaccyを開いて「設定」›「サーバー」›「このMacのライブラリを共有」をオンにします。LinuxやNASでは、Flaccy Serverをインストールしてflaccy-server setupを実行します。"
+            "value": "NASでは、Flaccy ServerのリリースにあるDocker Composeファイルを実行します。Tailscaleのサイドカーが付属するので、サーバーはどこからでも利用できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac에서는 Flaccy를 열고 설정 › 서버 › 이 Mac의 보관함 공유를 켜세요. Linux나 NAS에서는 Flaccy Server를 설치하고 flaccy-server setup을 실행하세요."
+            "value": "NAS에서는 Flaccy Server 릴리스의 Docker Compose 파일을 실행하세요. Tailscale 사이드카가 함께 제공되어 서버를 어디서나 사용할 수 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "På en Mac åpner du Flaccy og slår på Innstillinger › Servere › Del biblioteket på denne Macen. På Linux eller en NAS installerer du Flaccy Server og kjører flaccy-server setup."
+            "value": "Kjør Docker Compose-filen fra Flaccy Server-utgivelsen på en NAS. Den leveres med en Tailscale-sidevogn, så serveren nås hvor som helst fra."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na Macu otwórz Flaccy i włącz Ustawienia › Serwery › Udostępnij bibliotekę tego Maca. Na Linuksie lub NAS zainstaluj Flaccy Server i uruchom flaccy-server setup."
+            "value": "Na NAS-ie uruchom plik Docker Compose z wydania Flaccy Server. Zawiera sidecar Tailscale, więc serwer jest dostępny z dowolnego miejsca."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No Mac, abra o Flaccy e ative Ajustes › Servidores › Compartilhar a biblioteca deste Mac. No Linux ou em um NAS, instale o Flaccy Server e rode flaccy-server setup."
+            "value": "Em um NAS, execute o arquivo Docker Compose da versão do Flaccy Server. Ele vem com um sidecar do Tailscale, então o servidor fica acessível de qualquer lugar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На Mac откройте Flaccy и включите «Настройки» › «Серверы» › «Поделиться медиатекой этого Mac». На Linux или NAS установите Flaccy Server и выполните flaccy-server setup."
+            "value": "На NAS запустите файл Docker Compose из выпуска Flaccy Server. В нём есть sidecar Tailscale, поэтому сервер доступен откуда угодно."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "På en Mac öppnar du Flaccy och slår på Inställningar › Servrar › Dela den här datorns bibliotek. På Linux eller en NAS installerar du Flaccy Server och kör flaccy-server setup."
+            "value": "Kör Docker Compose-filen från Flaccy Server-utgåvan på en NAS. Den levereras med en Tailscale-sidovagn, så servern nås varifrån som helst."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บน Mac เปิด Flaccy แล้วเปิดการตั้งค่า › เซิร์ฟเวอร์ › แชร์คลังของ Mac นี้ บน Linux หรือ NAS ให้ติดตั้ง Flaccy Server แล้วรัน flaccy-server setup"
+            "value": "บน NAS ให้รันไฟล์ Docker Compose จากรุ่น Flaccy Server มาพร้อม Tailscale sidecar เซิร์ฟเวอร์จึงเข้าถึงได้จากทุกที่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir Mac’te Flaccy’yi açın ve Ayarlar › Sunucular › Bu Mac’in arşivini paylaş seçeneğini açın. Linux veya NAS’ta Flaccy Server’ı yükleyin ve flaccy-server setup komutunu çalıştırın."
+            "value": "Bir NAS'ta Flaccy Server sürümündeki Docker Compose dosyasını çalıştırın. Tailscale yardımcı kapsayıcısıyla gelir, böylece sunucuya her yerden ulaşılır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trên Mac, mở Flaccy và bật Cài đặt › Máy chủ › Chia sẻ thư viện của Mac này. Trên Linux hoặc NAS, cài Flaccy Server và chạy flaccy-server setup."
+            "value": "Trên NAS, chạy tệp Docker Compose từ bản phát hành Flaccy Server. Bản này đi kèm sidecar Tailscale, nên máy chủ truy cập được từ mọi nơi."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Mac 上，打开 Flaccy 并开启“设置 › 服务器 › 共享此 Mac 的资料库”。在 Linux 或 NAS 上，安装 Flaccy Server 并运行 flaccy-server setup。"
+            "value": "在 NAS 上运行 Flaccy Server 发行版中的 Docker Compose 文件。它自带 Tailscale 边车容器，因此服务器随处可访问。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Mac 上，打開 Flaccy 並開啟「設定 › 伺服器 › 共享此 Mac 的資料庫」。在 Linux 或 NAS 上，安裝 Flaccy Server 並執行 flaccy-server setup。"
+            "value": "在 NAS 上執行 Flaccy Server 發行版中的 Docker Compose 檔案。它內建 Tailscale 側車容器，因此伺服器隨處可存取。"
           }
         }
       }
@@ -204601,6 +205511,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "在我的電腦上"
+          }
+        }
+      }
+    },
+    "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux or a NAS runs flaccy-server setup.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الحاسوب الذي يحتوي موسيقاك: يشغّل Flaccy لـ Mac المشاركة في الإعدادات › الخوادم، ويشغّل Linux أو NAS الأمر flaccy-server setup."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På computeren med din musik: Flaccy til Mac slår deling til i Indstillinger › Servere, og Linux eller en NAS kører flaccy-server setup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Computer mit deiner Musik: Flaccy für Mac schaltet die Freigabe unter Einstellungen › Server ein, Linux und NAS führen flaccy-server setup aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el ordenador que guarda tu música: Flaccy para Mac activa el uso compartido en Ajustes › Servidores, y Linux o un NAS ejecuta flaccy-server setup."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiikkisi tietokoneella: Flaccy Macille kytkee jaon päälle kohdassa Asetukset › Palvelimet, ja Linux tai NAS ajaa komennon flaccy-server setup."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'ordinateur qui contient votre musique : Flaccy pour Mac active le partage dans Réglages › Serveurs, et Linux ou un NAS lance flaccy-server setup."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer yang menyimpan musik Anda: Flaccy untuk Mac menyalakan berbagi di Pengaturan › Server, sedangkan Linux atau NAS menjalankan flaccy-server setup."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Á tölvunni með tónlistina þína: Flaccy fyrir Mac kveikir á deilingu í Stillingar › Netþjónar, og Linux eða NAS keyra flaccy-server setup."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer che contiene la tua musica: Flaccy per Mac attiva la condivisione in Impostazioni › Server, mentre Linux o un NAS esegue flaccy-server setup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽があるコンピュータで:Flaccy for Macは「設定 › サーバ」で共有をオンにし、LinuxやNASでは flaccy-server setup を実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악이 있는 컴퓨터에서: Flaccy for Mac은 설정 › 서버에서 공유를 켜고, Linux나 NAS는 flaccy-server setup을 실행합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På datamaskinen med musikken din: Flaccy for Mac slår på deling i Innstillinger › Servere, og Linux eller en NAS kjører flaccy-server setup."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na komputerze z muzyką: Flaccy dla Maca włącza udostępnianie w Ustawienia › Serwery, a Linux lub NAS uruchamia flaccy-server setup."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No computador que guarda sua música: o Flaccy para Mac ativa o compartilhamento em Ajustes › Servidores, e o Linux ou um NAS executa flaccy-server setup."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере с музыкой: Flaccy для Mac включает общий доступ в «Настройки › Серверы», а Linux или NAS выполняет flaccy-server setup."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På datorn med din musik: Flaccy för Mac slår på delning i Inställningar › Servrar, och Linux eller en NAS kör flaccy-server setup."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บนคอมพิวเตอร์ที่เก็บเพลงของคุณ: Flaccy สำหรับ Mac เปิดการแชร์ในการตั้งค่า › เซิร์ฟเวอร์ ส่วน Linux หรือ NAS รันคำสั่ง flaccy-server setup"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müziğinizin olduğu bilgisayarda: Mac için Flaccy, Ayarlar › Sunucular bölümünde paylaşımı açar; Linux veya NAS ise flaccy-server setup komutunu çalıştırır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên máy tính chứa nhạc của bạn: Flaccy cho Mac bật chia sẻ trong Cài đặt › Máy chủ, còn Linux hoặc NAS chạy flaccy-server setup."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存有音乐的电脑上：Mac 版 Flaccy 在“设置 › 服务器”中开启共享，Linux 或 NAS 运行 flaccy-server setup。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存放音樂的電腦上：Mac 版 Flaccy 在「設定 › 伺服器」中開啟共享，Linux 或 NAS 執行 flaccy-server setup。"
+          }
+        }
+      }
+    },
+    "On the computer that stays on, install Flaccy Server from the full guide, then run setup. It finds your music, scans it and keeps running after you log out.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الحاسوب الذي يبقى قيد التشغيل، ثبّت Flaccy Server وفق الدليل الكامل، ثم شغّل setup. يعثر على موسيقاك ويفهرسها ويستمر بعد تسجيل الخروج."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer Flaccy Server på computeren, der står tændt, efter den fulde guide, og kør derefter setup. Den finder din musik, skanner den og fortsætter efter logud."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiere Flaccy Server auf dem Computer, der eingeschaltet bleibt, über die vollständige Anleitung und führe dann setup aus. Es findet deine Musik, scannt sie und läuft nach dem Abmelden weiter."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el ordenador que permanece encendido, instala Flaccy Server desde la guía completa y ejecuta setup. Encuentra tu música, la analiza y sigue funcionando tras cerrar sesión."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asenna Flaccy Server tietokoneelle, joka pysyy päällä, täyden oppaan ohjeilla ja aja sitten setup. Se löytää musiikkisi, skannaa sen ja jatkaa käyntiä uloskirjautumisen jälkeen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'ordinateur qui reste allumé, installez Flaccy Server depuis le guide complet, puis lancez setup. Il trouve votre musique, l'analyse et continue après la déconnexion."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer yang selalu menyala, pasang Flaccy Server mengikuti panduan lengkap, lalu jalankan setup. Server menemukan musik Anda, memindainya, dan tetap berjalan setelah Anda keluar."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settu Flaccy Server upp á tölvunni sem stendur á, samkvæmt leiðbeiningunum, og keyrðu svo setup. Það finnur tónlistina þína, skannar hana og heldur áfram eftir útskráningu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer che resta acceso, installa Flaccy Server dalla guida completa, poi esegui setup. Trova la tua musica, la analizza e continua dopo la disconnessione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電源を切らないコンピュータで、完全なガイドに従ってFlaccy Serverをインストールし、setupを実行します。音楽を見つけてスキャンし、ログアウト後も動き続けます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계속 켜 두는 컴퓨터에서 전체 안내서를 보고 Flaccy Server를 설치한 다음 setup을 실행하세요. 음악을 찾아 스캔하고 로그아웃 후에도 계속 실행됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer Flaccy Server på datamaskinen som står på, etter den fullstendige veiledningen, og kjør deretter setup. Den finner musikken din, skanner den og fortsetter etter utlogging."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na komputerze, który pozostaje włączony, zainstaluj Flaccy Server według pełnego przewodnika, a następnie uruchom setup. Znajdzie Twoją muzykę, przeskanuje ją i będzie działać po wylogowaniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No computador que fica ligado, instale o Flaccy Server seguindo o guia completo e execute setup. Ele encontra sua música, analisa e continua rodando depois que você sai."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере, который остаётся включённым, установите Flaccy Server по полному руководству, затем запустите setup. Он найдёт вашу музыку, просканирует её и продолжит работу после выхода из системы."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installera Flaccy Server på datorn som står på, enligt den fullständiga guiden, och kör sedan setup. Det hittar din musik, skannar den och fortsätter efter utloggning."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บนคอมพิวเตอร์ที่เปิดทิ้งไว้ ให้ติดตั้ง Flaccy Server ตามคู่มือฉบับเต็ม แล้วรัน setup ระบบจะค้นหาเพลง สแกน และทำงานต่อหลังคุณออกจากระบบ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık kalan bilgisayarda, tam kılavuzu izleyerek Flaccy Server'ı kurun ve setup komutunu çalıştırın. Müziğinizi bulur, tarar ve oturumu kapattıktan sonra da çalışmaya devam eder."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên máy tính luôn bật, hãy cài Flaccy Server theo hướng dẫn đầy đủ, rồi chạy setup. Nó tìm nhạc của bạn, quét và tiếp tục chạy sau khi bạn đăng xuất."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在常开的电脑上，按完整指南安装 Flaccy Server，然后运行 setup。它会找到并扫描你的音乐，并在你退出登录后继续运行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在保持開機的電腦上，依照完整指南安裝 Flaccy Server，然後執行 setup。它會找到並掃描你的音樂，並在你登出後繼續執行。"
           }
         }
       }
@@ -206957,6 +208127,136 @@
         }
       }
     },
+    "Open Flaccy on the Mac, choose Settings › Servers and turn on Share this Mac's library. Nothing to install.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Flaccy على Mac، واختر الإعدادات › الخوادم، وشغّل مشاركة مكتبة هذا Mac. لا شيء لتثبيته."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn Flaccy på Macen, vælg Indstillinger › Servere, og slå Del denne Macs bibliotek til. Intet at installere."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Flaccy auf dem Mac, wähle Einstellungen › Server und schalte Mediathek dieses Macs teilen ein. Nichts zu installieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Flaccy en el Mac, elige Ajustes › Servidores y activa Compartir la biblioteca de este Mac. No hay nada que instalar."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Flaccy Macilla, valitse Asetukset › Palvelimet ja kytke Jaa tämän Macin kirjasto päälle. Mitään ei tarvitse asentaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Flaccy sur le Mac, choisissez Réglages › Serveurs et activez Partager la bibliothèque de ce Mac. Rien à installer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Flaccy di Mac, pilih Pengaturan › Server, lalu nyalakan Bagikan pustaka Mac ini. Tidak ada yang perlu dipasang."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnaðu Flaccy á Macnum, veldu Stillingar › Netþjónar og kveiktu á Deila safninu á þessari Mac. Ekkert þarf að setja upp."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Flaccy sul Mac, scegli Impostazioni › Server e attiva Condividi la libreria di questo Mac. Niente da installare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MacでFlaccyを開き、「設定 › サーバ」を選んで「このMacのライブラリを共有」をオンにします。インストールは不要です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac에서 Flaccy를 열고 설정 › 서버를 선택한 다음 이 Mac의 보관함 공유를 켜세요. 설치할 것은 없습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne Flaccy på Macen, velg Innstillinger › Servere og slå på Del biblioteket på denne Macen. Ingenting å installere."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Flaccy na Macu, wybierz Ustawienia › Serwery i włącz Udostępnij bibliotekę tego Maca. Niczego nie trzeba instalować."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Flaccy no Mac, escolha Ajustes › Servidores e ative Compartilhar a biblioteca deste Mac. Nada para instalar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Flaccy на Mac, выберите «Настройки › Серверы» и включите «Общий доступ к медиатеке этого Mac». Ничего устанавливать не нужно."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Flaccy på Macen, välj Inställningar › Servrar och slå på Dela den här Macens bibliotek. Inget att installera."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Flaccy บน Mac เลือกการตั้งค่า › เซิร์ฟเวอร์ แล้วเปิดแชร์คลังเพลงของ Mac เครื่องนี้ ไม่ต้องติดตั้งอะไร"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac'te Flaccy'yi açın, Ayarlar › Sunucular bölümünü seçin ve Bu Mac'in kütüphanesini paylaş seçeneğini açın. Kurulacak bir şey yok."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Flaccy trên Mac, chọn Cài đặt › Máy chủ và bật Chia sẻ thư viện của Mac này. Không cần cài gì."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 上打开 Flaccy，选择“设置 › 服务器”并开启“共享这台 Mac 的资料库”。无需安装任何东西。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Mac 上開啟 Flaccy，選擇「設定 › 伺服器」並開啟「共享此 Mac 的資料庫」。無需安裝任何東西。"
+          }
+        }
+      }
+    },
     "Open Flaccy to keep everything you've set up.": {
       "localizations": {
         "ar": {
@@ -208523,6 +209823,136 @@
         }
       }
     },
+    "Open the Full Guide": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح الدليل الكامل"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn den fulde guide"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollständige Anleitung öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la guía completa"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa täysi opas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le guide complet"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka panduan lengkap"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opna fullu leiðbeiningarnar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la guida completa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完全なガイドを開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 안내서 열기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne den fullstendige veiledningen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz pełny przewodnik"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o guia completo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть полное руководство"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna den fullständiga guiden"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดคู่มือฉบับเต็ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam kılavuzu aç"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở hướng dẫn đầy đủ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开完整指南"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟完整指南"
+          }
+        }
+      }
+    },
     "Open the Watch app on your iPhone": {
       "localizations": {
         "ar": {
@@ -209705,6 +211135,136 @@
         }
       }
     },
+    "Opens the setup guide for every platform": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح دليل الإعداد لكل المنصات"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbner opsætningsguiden til alle platforme"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet die Einrichtungsanleitung für jede Plattform"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre la guía de instalación para cada plataforma"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa asennusopas kaikille alustoille"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre le guide d'installation pour chaque plateforme"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka panduan penyiapan untuk setiap platform"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnar uppsetningarleiðbeiningar fyrir öll stýrikerfi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre la guida di configurazione per ogni piattaforma"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてのプラットフォームの設定ガイドを開きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 플랫폼의 설정 안내서를 엽니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpner oppsettsveiledningen for alle plattformer"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera przewodnik konfiguracji dla każdej platformy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre o guia de configuração para todas as plataformas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает руководство по настройке для всех платформ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar installationsguiden för alla plattformar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดคู่มือการตั้งค่าสำหรับทุกแพลตฟอร์ม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her platform için kurulum kılavuzunu açar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở hướng dẫn thiết lập cho mọi nền tảng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开适用于所有平台的设置指南"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟所有平台的設定指南"
+          }
+        }
+      }
+    },
     "Opens this card of the Listening Guide": {
       "localizations": {
         "ar": {
@@ -209831,6 +211391,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "打開聆聽指南中的這張卡片"
+          }
+        }
+      }
+    },
+    "Opens three steps from a computer to this device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح ثلاث خطوات من حاسوب إلى هذا الجهاز"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbner tre trin fra en computer til denne enhed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet drei Schritte von einem Computer zu diesem Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre tres pasos de un ordenador a este dispositivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa kolme vaihetta tietokoneelta tähän laitteeseen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre trois étapes d’un ordinateur à cet appareil"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Membuka tiga langkah dari komputer ke perangkat ini"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnar þrjú skref frá tölvu yfir á þetta tæki"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apre tre passaggi da un computer a questo dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コンピュータからこのデバイスまでの3つの手順を開きます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터에서 이 기기까지 세 단계를 엽니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpner tre trinn fra en datamaskin til denne enheten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwiera trzy kroki od komputera do tego urządzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre três passos de um computador até este dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает три шага от компьютера к этому устройству"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppnar tre steg från en dator till den här enheten"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดสามขั้นตอนจากคอมพิวเตอร์มาสู่อุปกรณ์นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir bilgisayardan bu cihaza üç adımı açar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ba bước từ máy tính đến thiết bị này"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开从电脑到此设备的三步设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟從電腦到此裝置的三個步驟"
           }
         }
       }
@@ -214261,6 +215951,136 @@
         }
       }
     },
+    "Paste it here": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لصق هنا"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indsæt her"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier einfügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar aquí"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liitä tähän"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller ici"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempel di sini"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Líma hér"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incolla qui"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ここにペースト"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "여기에 붙여넣기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lim inn her"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wklej tutaj"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colar aqui"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вставить сюда"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klistra in här"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วางที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buraya yapıştır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dán vào đây"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴到此处"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "貼到此處"
+          }
+        }
+      }
+    },
     "Paste or Import Text…": {
       "localizations": {
         "ar": {
@@ -214387,142 +216207,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "貼上或匯入文字…"
-          }
-        }
-      }
-    },
-    "Paste or drop the flaccy://server link your server printed, or type its address and code.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الصق رابط flaccy://server الذي طبعه خادمك أو أفلته هنا، أو اكتب عنوانه ورمزه."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Indsæt eller træk det flaccy://server-link, som din server har udskrevet, hertil, eller skriv dens adresse og kode."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Den flaccy://server-Link, den der Server ausgegeben hat, einfügen oder hierher ziehen, oder Adresse und Code eingeben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paste or drop the flaccy://server link your server printed, or type its address and code."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pega o arrastra el enlace flaccy://server que imprimió tu servidor, o escribe su dirección y su código."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Liitä tai pudota palvelimen tulostama flaccy://server-linkki tai kirjoita sen osoite ja koodi."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Collez ou glissez le lien flaccy://server affiché par votre serveur, ou saisissez son adresse et son code."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempel atau seret tautan flaccy://server yang dicetak server Anda, atau ketik alamat dan kodenya."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Límdu eða dragðu flaccy://server-hlekkinn sem netþjónninn þinn sýndi, eða sláðu inn vistfang hans og kóða."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Incolla o trascina il link flaccy://server stampato dal server, oppure inserisci il suo indirizzo e il codice."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サーバーが表示した flaccy://server リンクを貼り付けるかドロップするか、アドレスとコードを入力してください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버가 출력한 flaccy://server 링크를 붙여넣거나 끌어다 놓거나, 주소와 코드를 입력하세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lim inn eller slipp flaccy://server-lenken serveren din skrev ut, eller skriv inn adressen og koden."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wklej lub upuść link flaccy://server wydrukowany przez serwer albo wpisz jego adres i kod."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cole ou solte o link flaccy://server que seu servidor exibiu, ou digite o endereço e o código dele."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вставьте или перетащите ссылку flaccy://server, которую напечатал ваш сервер, или введите его адрес и код."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Klistra in eller släpp flaccy://server-länken som servern skrev ut, eller skriv in dess adress och kod."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "วางหรือลากลิงก์ flaccy://server ที่เซิร์ฟเวอร์ของคุณแสดง หรือพิมพ์ที่อยู่และรหัส"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sunucunuzun yazdırdığı flaccy://server bağlantısını yapıştırın veya buraya bırakın ya da adresini ve kodunu yazın."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dán hoặc kéo thả liên kết flaccy://server mà máy chủ của bạn đã hiển thị, hoặc nhập địa chỉ và mã của nó."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "粘贴或拖入服务器输出的 flaccy://server 链接，或输入其地址和代码。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "貼上或拖放伺服器列印的 flaccy://server 連結，或輸入其位址和代碼。"
           }
         }
       }
@@ -256840,6 +258524,136 @@
         }
       }
     },
+    "Same Wi-Fi": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفس شبكة Wi-Fi"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samme Wi-Fi"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gleiches WLAN"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misma Wi-Fi"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sama Wi-Fi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Même Wi-Fi"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi yang sama"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sama Wi-Fi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stesso Wi-Fi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同じWi-Fi"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "같은 Wi-Fi"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samme Wi-Fi"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta sama sieć Wi-Fi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mesmo Wi-Fi"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Один Wi-Fi"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Samma Wi-Fi"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi เดียวกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı Wi-Fi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cùng Wi-Fi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一 Wi-Fi"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相同 Wi-Fi"
+          }
+        }
+      }
+    },
     "Sample album added — Open Goldberg Variations (CC0)": {
       "localizations": {
         "ar": {
@@ -259578,6 +261392,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "掃描 QR 碼"
+          }
+        }
+      }
+    },
+    "Scan it on your iPhone": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "امسحه على iPhone"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan den på din iPhone"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne ihn auf deinem iPhone"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escanéalo en tu iPhone"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skannaa se iPhonellasi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scannez-le sur votre iPhone"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pindai di iPhone Anda"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skannaðu á iPhone-num þínum"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scansionalo sul tuo iPhone"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneでスキャン"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에서 스캔하기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skann den på iPhone-en din"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeskanuj go na iPhonie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escaneie no seu iPhone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отсканируйте его на iPhone"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skanna den på din iPhone"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สแกนบน iPhone ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone'unuzda tarayın"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét trên iPhone của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的 iPhone 上扫描"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的 iPhone 上掃描"
           }
         }
       }
@@ -268052,6 +269996,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "設定…"
+          }
+        }
+      }
+    },
+    "Setup prints a QR code and a flaccy:// link. Another device gets in with a new code from:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطبع setup رمز QR ورابط flaccy://. يدخل جهاز آخر برمز جديد من:"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup udskriver en QR-kode og et flaccy://-link. En anden enhed kommer ind med en ny kode fra:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup druckt einen QR-Code und einen flaccy://-Link. Ein weiteres Gerät kommt mit einem neuen Code hierüber hinein:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup imprime un código QR y un enlace flaccy://. Otro dispositivo entra con un código nuevo desde:"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup tulostaa QR-koodin ja flaccy://-linkin. Toinen laite pääsee sisään uudella koodilla komennolla:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup imprime un code QR et un lien flaccy://. Un autre appareil entre avec un nouveau code via :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup mencetak kode QR dan tautan flaccy://. Perangkat lain masuk dengan kode baru dari:"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup prentar QR-kóða og flaccy:// hlekk. Annað tæki kemst inn með nýjum kóða frá:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup stampa un codice QR e un link flaccy://. Un altro dispositivo entra con un nuovo codice da:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setupはQRコードとflaccy://リンクを出力します。別のデバイスは、次のコマンドで新しいコードを取得して参加します:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup은 QR 코드와 flaccy:// 링크를 출력합니다. 다른 기기는 다음 명령으로 새 코드를 받아 들어옵니다:"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup skriver ut en QR-kode og en flaccy://-lenke. En annen enhet kommer inn med en ny kode fra:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup drukuje kod QR i link flaccy://. Inne urządzenie wejdzie z nowym kodem z polecenia:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O setup imprime um código QR e um link flaccy://. Outro dispositivo entra com um código novo a partir de:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup печатает QR-код и ссылку flaccy://. Другое устройство войдёт по новому коду из команды:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup skriver ut en QR-kod och en flaccy://-länk. En annan enhet kommer in med en ny kod från:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup จะพิมพ์คิวอาร์โค้ดและลิงก์ flaccy:// อุปกรณ์อื่นเข้าร่วมด้วยรหัสใหม่จาก:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup bir QR kodu ve flaccy:// bağlantısı yazdırır. Başka bir cihaz şu komutla yeni bir kod alıp katılır:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup in một mã QR và liên kết flaccy://. Thiết bị khác vào bằng mã mới từ:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup 会打印二维码和 flaccy:// 链接。其他设备可通过以下命令获取新代码加入："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup 會列印 QR 碼和 flaccy:// 連結。其他裝置可透過以下指令取得新代碼加入："
           }
         }
       }
@@ -302600,6 +304674,136 @@
         }
       }
     },
+    "The Mac shows a code the moment sharing is on. Press Add a Device… for a fresh one that lets in one iPhone or iPad.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض Mac رمزًا فور تشغيل المشاركة. اضغط إضافة جهاز… للحصول على رمز جديد يُدخل iPhone أو iPad واحدًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macen viser en kode, så snart delingen er slået til. Tryk på Tilføj en enhed… for en ny, der lukker én iPhone eller iPad ind."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Mac zeigt einen Code, sobald die Freigabe läuft. Drücke Gerät hinzufügen … für einen neuen, der ein iPhone oder iPad hineinlässt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El Mac muestra un código en cuanto se activa el uso compartido. Pulsa Añadir un dispositivo… para uno nuevo que deje entrar a un iPhone o iPad."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac näyttää koodin heti, kun jako on päällä. Paina Lisää laite… saadaksesi uuden, joka päästää sisään yhden iPhonen tai iPadin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le Mac affiche un code dès que le partage est actif. Appuyez sur Ajouter un appareil… pour en obtenir un nouveau qui laisse entrer un iPhone ou un iPad."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac menampilkan kode begitu berbagi menyala. Tekan Tambahkan perangkat… untuk kode baru yang memasukkan satu iPhone atau iPad."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macinn sýnir kóða um leið og deiling er á. Ýttu á Bæta við tæki… til að fá nýjan sem hleypir einum iPhone eða iPad inn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il Mac mostra un codice appena la condivisione è attiva. Premi Aggiungi un dispositivo… per uno nuovo che fa entrare un iPhone o iPad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有がオンになるとMacにコードが表示されます。「デバイスを追加…」を押すと、iPhoneまたはiPadを1台追加できる新しいコードが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유가 켜지면 Mac에 코드가 표시됩니다. 기기 추가…를 눌러 iPhone 또는 iPad 한 대를 들일 새 코드를 받으세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macen viser en kode så snart delingen er på. Trykk Legg til en enhet… for en ny som slipper inn én iPhone eller iPad."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac pokazuje kod, gdy tylko udostępnianie jest włączone. Naciśnij Dodaj urządzenie…, aby uzyskać nowy kod wpuszczający jednego iPhone’a lub iPada."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Mac mostra um código assim que o compartilhamento está ativo. Pressione Adicionar um dispositivo… para um novo que deixa entrar um iPhone ou iPad."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac показывает код сразу после включения общего доступа. Нажмите «Добавить устройство…», чтобы получить новый код для одного iPhone или iPad."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Macen visar en kod så snart delningen är på. Tryck på Lägg till en enhet… för en ny som släpper in en iPhone eller iPad."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac จะแสดงรหัสทันทีที่เปิดการแชร์ กดเพิ่มอุปกรณ์… เพื่อรับรหัสใหม่ที่ให้ iPhone หรือ iPad หนึ่งเครื่องเข้าร่วม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşım açılır açılmaz Mac bir kod gösterir. Tek bir iPhone veya iPad'in girmesini sağlayan yeni bir kod için Cihaz ekle… düğmesine basın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mac hiện mã ngay khi bật chia sẻ. Nhấn Thêm thiết bị… để lấy mã mới cho một iPhone hoặc iPad vào."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启共享后，Mac 会立即显示代码。按下“添加设备…”可获得新代码，让一台 iPhone 或 iPad 加入。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟共享後，Mac 會立即顯示代碼。按下「加入裝置…」可取得新代碼，讓一台 iPhone 或 iPad 加入。"
+          }
+        }
+      }
+    },
     "The Numbers": {
       "localizations": {
         "ar": {
@@ -304180,6 +306384,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 的時鐘不正確。同步已暫停。"
+          }
+        }
+      }
+    },
+    "The code lets in one iPhone or iPad. It works once and lasts ten minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُدخل الرمز iPhone أو iPad واحدًا. يعمل مرة واحدة ويستمر عشر دقائق."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koden lukker én iPhone eller iPad ind. Den virker én gang og varer ti minutter."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Code lässt ein iPhone oder iPad hinein. Er gilt einmal und zehn Minuten lang."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El código deja entrar a un iPhone o iPad. Sirve una vez y dura diez minutos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koodi päästää sisään yhden iPhonen tai iPadin. Se toimii kerran ja kestää kymmenen minuuttia."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le code laisse entrer un iPhone ou un iPad. Il ne sert qu'une fois et dure dix minutes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode memasukkan satu iPhone atau iPad. Kode berlaku sekali dan bertahan sepuluh menit."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kóðinn hleypir einum iPhone eða iPad inn. Hann virkar einu sinni og endist í tíu mínútur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il codice fa entrare un iPhone o iPad. Vale una volta e dura dieci minuti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コードはiPhoneまたはiPadを1台追加できます。1回だけ有効で、10分間使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "코드는 iPhone 또는 iPad 한 대를 들입니다. 한 번만 쓸 수 있고 10분 동안 유효합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koden slipper inn én iPhone eller iPad. Den virker én gang og varer i ti minutter."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod wpuszcza jednego iPhone’a lub iPada. Działa raz i trwa dziesięć minut."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O código deixa entrar um iPhone ou iPad. Funciona uma vez e dura dez minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Код впускает один iPhone или iPad. Он действует один раз и живёт десять минут."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koden släpper in en iPhone eller iPad. Den fungerar en gång och varar i tio minuter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รหัสนี้ให้ iPhone หรือ iPad หนึ่งเครื่องเข้าร่วม ใช้ได้ครั้งเดียวและมีอายุสิบนาที"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod tek bir iPhone veya iPad'in girmesini sağlar. Bir kez çalışır ve on dakika sürer."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã cho một iPhone hoặc iPad vào. Mã dùng một lần và kéo dài mười phút."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该代码可让一台 iPhone 或 iPad 加入。只能使用一次，有效期为十分钟。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此代碼可讓一台 iPhone 或 iPad 加入。只能使用一次，有效期為十分鐘。"
           }
         }
       }
@@ -307960,6 +310294,266 @@
         }
       }
     },
+    "The server prints a QR code and a flaccy:// link. On a Mac, Add a Device… in Settings makes a new one.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطبع الخادم رمز QR ورابط flaccy://. على Mac، ينشئ إضافة جهاز… في الإعدادات رمزًا جديدًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveren udskriver en QR-kode og et flaccy://-link. På en Mac laver Tilføj en enhed… i Indstillinger en ny."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server druckt einen QR-Code und einen flaccy://-Link. Auf einem Mac erstellt Gerät hinzufügen … unter Einstellungen einen neuen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor imprime un código QR y un enlace flaccy://. En un Mac, Añadir un dispositivo… en Ajustes crea uno nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelin tulostaa QR-koodin ja flaccy://-linkin. Macilla Lisää laite… asetuksissa tekee uuden."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur imprime un code QR et un lien flaccy://. Sur un Mac, Ajouter un appareil… dans Réglages en crée un nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server mencetak kode QR dan tautan flaccy://. Di Mac, Tambahkan perangkat… di Pengaturan membuat kode baru."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þjónninn prentar QR-kóða og flaccy:// hlekk. Á Mac býr Bæta við tæki… í Stillingum til nýjan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server stampa un codice QR e un link flaccy://. Su un Mac, Aggiungi un dispositivo… in Impostazioni ne crea uno nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーはQRコードとflaccy://リンクを出力します。Macでは「設定」の「デバイスを追加…」で新しいコードを作れます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버는 QR 코드와 flaccy:// 링크를 출력합니다. Mac에서는 설정의 기기 추가…로 새 코드를 만들 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveren skriver ut en QR-kode og en flaccy://-lenke. På en Mac lager Legg til en enhet… i Innstillinger en ny."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer drukuje kod QR i link flaccy://. Na Macu Dodaj urządzenie… w Ustawieniach tworzy nowy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor imprime um código QR e um link flaccy://. No Mac, Adicionar um dispositivo… nos Ajustes cria um novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер печатает QR-код и ссылку flaccy://. На Mac команда «Добавить устройство…» в настройках создаёт новый код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servern skriver ut en QR-kod och en flaccy://-länk. På en Mac skapar Lägg till en enhet… i Inställningar en ny."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เซิร์ฟเวอร์จะพิมพ์คิวอาร์โค้ดและลิงก์ flaccy:// บน Mac การเพิ่มอุปกรณ์… ในการตั้งค่าจะสร้างรหัสใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu bir QR kodu ve flaccy:// bağlantısı yazdırır. Mac'te Ayarlar'daki Cihaz ekle… yeni bir tane oluşturur."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ in một mã QR và liên kết flaccy://. Trên Mac, Thêm thiết bị… trong Cài đặt tạo mã mới."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器会打印二维码和 flaccy:// 链接。在 Mac 上，“设置”中的“添加设备…”可生成新代码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器會列印 QR 碼和 flaccy:// 連結。在 Mac 上，「設定」中的「加入裝置…」可產生新代碼。"
+          }
+        }
+      }
+    },
+    "The server prints a QR code on the address it starts on. Another device gets in with a new code from:": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يطبع الخادم رمز QR على العنوان الذي يبدأ عليه. يدخل جهاز آخر برمز جديد من:"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveren udskriver en QR-kode på den adresse, den starter på. En anden enhed kommer ind med en ny kode fra:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server druckt beim Start einen QR-Code auf der Adresse, auf der er läuft. Ein weiteres Gerät kommt mit einem neuen Code hierüber hinein:"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El servidor imprime un código QR en la dirección donde arranca. Otro dispositivo entra con un código nuevo desde:"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Palvelin tulostaa käynnistyessään QR-koodin osoitteeseen, jolla se käy. Toinen laite pääsee sisään uudella koodilla komennolla:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur imprime un code QR à l'adresse où il démarre. Un autre appareil entre avec un nouveau code via :"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server mencetak kode QR pada alamat tempat ia mulai. Perangkat lain masuk dengan kode baru dari:"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þjónninn prentar QR-kóða á vistfangið sem hann ræsir á. Annað tæki kemst inn með nýjum kóða frá:"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il server stampa un codice QR all'indirizzo su cui parte. Un altro dispositivo entra con un nuovo codice da:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "サーバーは起動したアドレスでQRコードを出力します。別のデバイスは、次のコマンドで新しいコードを取得して参加します:"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "서버는 시작한 주소에서 QR 코드를 출력합니다. 다른 기기는 다음 명령으로 새 코드를 받아 들어옵니다:"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveren skriver ut en QR-kode på adressen den starter på. En annen enhet kommer inn med en ny kode fra:"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serwer drukuje kod QR pod adresem, na którym startuje. Inne urządzenie wejdzie z nowym kodem z polecenia:"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O servidor imprime um código QR no endereço em que inicia. Outro dispositivo entra com um código novo a partir de:"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сервер печатает QR-код на адресе, где он запускается. Другое устройство войдёт по новому коду из команды:"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Servern skriver ut en QR-kod på adressen den startar på. En annan enhet kommer in med en ny kod från:"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เซิร์ฟเวอร์จะพิมพ์คิวอาร์โค้ดที่ที่อยู่ซึ่งเริ่มทำงาน อุปกรณ์อื่นเข้าร่วมด้วยรหัสใหม่จาก:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sunucu başladığı adreste bir QR kodu yazdırır. Başka bir cihaz şu komutla yeni bir kod alıp katılır:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy chủ in mã QR tại địa chỉ nó khởi động. Thiết bị khác vào bằng mã mới từ:"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服务器会在启动的地址上打印二维码。其他设备可通过以下命令获取新代码加入："
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "伺服器會在啟動的位址上列印 QR 碼。其他裝置可透過以下指令取得新代碼加入："
+          }
+        }
+      }
+    },
     "The server reported error %lld: %@. Check its settings and try again.": {
       "localizations": {
         "ar": {
@@ -308997,6 +311591,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "歌曲背後的故事，以及任何一句歌詞的含義，輕觸即可看到。"
+          }
+        }
+      }
+    },
+    "The switch above lets this Mac's music onto your network. Nothing is copied; every device plays it from here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفتاح أعلاه يفتح موسيقى هذا Mac على شبكتك. لا يُنسخ شيء؛ كل جهاز يشغّلها من هنا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontakten ovenfor sender denne Macs musik ud på dit netværk. Intet kopieres; hver enhed afspiller den herfra."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Schalter oben gibt die Musik dieses Macs in dein Netzwerk. Nichts wird kopiert; jedes Gerät spielt sie von hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El interruptor de arriba pone la música de este Mac en tu red. No se copia nada; cada dispositivo la reproduce desde aquí."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yllä oleva kytkin päästää tämän Macin musiikin verkkoosi. Mitään ei kopioida; jokainen laite soittaa sitä täältä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'interrupteur ci-dessus ouvre la musique de ce Mac sur votre réseau. Rien n'est copié ; chaque appareil la lit depuis ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sakelar di atas membuka musik Mac ini ke jaringan Anda. Tidak ada yang disalin; setiap perangkat memutarnya dari sini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rofinn hér fyrir ofan setur tónlistina á þessari Mac á netið þitt. Ekkert er afritað; hvert tæki spilar hana héðan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'interruttore qui sopra porta la musica di questo Mac sulla tua rete. Niente viene copiato; ogni dispositivo la riproduce da qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上のスイッチで、このMacの音楽をネットワークに公開します。何もコピーされず、各デバイスはここから再生します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "위의 스위치는 이 Mac의 음악을 네트워크에 공유합니다. 아무것도 복사되지 않으며 모든 기기가 여기서 재생합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bryteren over slipper musikken til denne Macen ut på nettverket ditt. Ingenting kopieres; hver enhet spiller den herfra."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przełącznik powyżej udostępnia muzykę tego Maca w Twojej sieci. Nic nie jest kopiowane; każde urządzenie odtwarza ją stąd."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O interruptor acima leva a música deste Mac para a sua rede. Nada é copiado; cada dispositivo toca daqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переключатель сверху открывает музыку этого Mac в вашей сети. Ничего не копируется; каждое устройство играет её отсюда."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omkopplaren ovan släpper ut den här Macens musik på ditt nätverk. Inget kopieras; varje enhet spelar den härifrån."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "สวิตช์ด้านบนเปิดเพลงของ Mac เครื่องนี้สู่เครือข่ายของคุณ ไม่มีการคัดลอกใด ๆ ทุกอุปกรณ์เล่นจากที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yukarıdaki anahtar bu Mac'in müziğini ağınıza açar. Hiçbir şey kopyalanmaz; her cihaz buradan çalar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công tắc phía trên đưa nhạc của Mac này lên mạng của bạn. Không có gì bị sao chép; mọi thiết bị phát từ đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上方的开关会让这台 Mac 的音乐出现在你的网络中。不会复制任何内容；每台设备都从这里播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上方的開關會讓這台 Mac 的音樂出現在你的網路上。不會複製任何內容；每台裝置都從這裡播放。"
           }
         }
       }
@@ -322191,6 +324915,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "請在設定中開啟 Flaccy 的通知"
+          }
+        }
+      }
+    },
+    "Turn on sharing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل المشاركة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå deling til"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freigabe einschalten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar el uso compartido"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kytke jako päälle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le partage"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan berbagi"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kveikja á deilingu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva la condivisione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共有をオンにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공유 켜기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på deling"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz udostępnianie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar o compartilhamento"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить общий доступ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slå på delning"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดการแชร์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paylaşımı aç"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật chia sẻ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启共享"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟共享"
           }
         }
       }
@@ -335563,6 +338417,136 @@
         }
       }
     },
+    "Which computer runs it?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي حاسوب يشغّله؟"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvilken computer kører den?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcher Computer betreibt ihn?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Qué ordenador lo ejecuta?"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Millä tietokoneella se pyörii?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel ordinateur l'héberge ?"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer mana yang menjalankannya?"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvaða tölva keyrir hann?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quale computer lo esegue?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "どのコンピュータで動かしますか?"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어떤 컴퓨터에서 실행하나요?"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvilken datamaskin kjører den?"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Który komputer go uruchamia?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qual computador o executa?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какой компьютер его запускает?"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vilken dator kör den?"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์เครื่องไหนรันอยู่?"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi bilgisayar çalıştırıyor?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính nào chạy nó?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由哪台电脑运行？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "由哪台電腦執行？"
+          }
+        }
+      }
+    },
     "Why lossless can't reach AirPods": {
       "localizations": {
         "ar": {
@@ -344529,6 +347513,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "所選圖片將被移除，播放列表將重新顯示其專輯的拼貼圖。"
+          }
+        }
+      }
+    },
+    "Your computer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاسوبك"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din computer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Computer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ordenador"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tietokoneesi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ordinateur"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer Anda"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tölvan þín"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo computer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのコンピュータ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 컴퓨터"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datamaskinen din"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój komputer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu computador"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш компьютер"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din dator"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınız"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的电脑"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的電腦"
+          }
+        }
+      }
+    },
+    "Your computer and %@ over the same Wi-Fi.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حاسوبك و%@ على شبكة Wi-Fi نفسها."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din computer og %@ på samme Wi-Fi."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Computer und %@ über das gleiche WLAN."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu ordenador y %@ en la misma Wi-Fi."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tietokoneesi ja %@ samassa Wi-Fi-verkossa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre ordinateur et %@ sur le même Wi-Fi."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Komputer Anda dan %@ di Wi-Fi yang sama."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tölvan þín og %@ á sama Wi-Fi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo computer e %@ sulla stessa Wi-Fi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたのコンピュータと%@は同じWi-Fiに接続しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 컴퓨터와 %@가 같은 Wi-Fi에 연결되어 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datamaskinen din og %@ på samme Wi-Fi."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój komputer i %@ w tej samej sieci Wi-Fi."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu computador e %@ no mesmo Wi-Fi."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваш компьютер и %@ в одной сети Wi-Fi."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din dator och %@ på samma Wi-Fi."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คอมพิวเตอร์ของคุณและ %@ อยู่ใน Wi-Fi เดียวกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilgisayarınız ve %@ aynı Wi-Fi'de."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy tính của bạn và %@ trên cùng Wi-Fi."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的电脑和 %@ 连接在同一 Wi-Fi。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的電腦和 %@ 連線在同一個 Wi-Fi。"
           }
         }
       }

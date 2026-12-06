@@ -44,9 +44,26 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         let title = NSTextField(labelWithString: String(localized: "Add Flaccy Server"))
         title.font = .systemFont(ofSize: 15, weight: .semibold)
         title.setAccessibilityRole(.staticText)
-        let hint = NSTextField(wrappingLabelWithString: String(localized: "Paste or drop the flaccy://server link your server printed, or type its address and code."))
-        hint.font = .systemFont(ofSize: 11)
-        hint.textColor = .secondaryLabelColor
+
+        let rail = MacSetupRail()
+        rail.show([
+            MacSetupRail.Step(
+                title: String(localized: "Start Flaccy Server"),
+                detail: String(localized: "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux or a NAS runs flaccy-server setup."),
+                state: .waiting
+            ),
+            MacSetupRail.Step(
+                title: String(localized: "Get a code"),
+                detail: String(localized: "The server prints a QR code and a flaccy:// link. On a Mac, Add a Device… in Settings makes a new one."),
+                state: .waiting
+            ),
+            MacSetupRail.Step(
+                title: String(localized: "Paste it here"),
+                detail: String(localized: "Drop the link anywhere in this sheet, or type the address and code below."),
+                state: .active
+            ),
+        ])
+        rail.setAccessibilityIdentifier("addFlaccyServer.steps")
 
         pasteButton.target = self
         pasteButton.action = #selector(pasteLink)
@@ -90,8 +107,8 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         buttonRow.setHuggingPriority(.required, for: .vertical)
         statusRow.setHuggingPriority(.required, for: .vertical)
 
-        formViews = [hint, pasteButton, typeLabel, grid]
-        let stack = NSStackView(views: [title, hint, pasteButton, typeLabel, grid, statusRow, buttonRow])
+        formViews = [rail, pasteButton, typeLabel, grid]
+        let stack = NSStackView(views: [title, rail, pasteButton, typeLabel, grid, statusRow, buttonRow])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 14
@@ -104,7 +121,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             view.widthAnchor.constraint(equalToConstant: 480),
-            hint.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
+            rail.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
             statusRow.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
             buttonRow.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -48),
         ])

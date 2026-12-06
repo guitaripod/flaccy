@@ -235,6 +235,17 @@ extension SettingsViewController {
         return UISwipeActionsConfiguration(actions: [remove, rename, refresh])
     }
 
+    /// Three steps from a computer to this device, from Settings rather than the first run.
+    func openServerGuide() {
+        impactLight.impactOccurred()
+        let guide = ServerSetupGuideViewController()
+        let navigation = presenter.navigationController
+        guide.onConnected = { [weak navigation] in
+            navigation?.popToRootViewController(animated: true)
+        }
+        navigation?.pushViewController(guide, animated: true)
+    }
+
     func handleAddFlaccyServerTap() {
         impactLight.impactOccurred()
         AddFlaccyServerViewController.present(from: presenter)
@@ -254,7 +265,7 @@ extension SettingsViewController {
     /// The Flaccy Server suggestion under the server list until it is closed or a server is added.
     func footerView(for section: Section) -> UIView? {
         guard section == .servers, FlaccyServerNudge.isVisible(serverCount: serversModel.rows.count) else { return nil }
-        return FlaccyServerNudgeView { [weak self] in
+        let close: () -> Void = { [weak self] in
             self?.impactLight.impactOccurred()
             FlaccyServerNudge.dismiss()
             guard let self else { return }
@@ -265,6 +276,7 @@ extension SettingsViewController {
                 source.apply(snapshot, animatingDifferences: true)
             }
         }
+        return FlaccyServerNudgeView(onClose: close) { [weak self] in self?.openServerGuide() }
     }
 
     func refreshServer(_ server: RemoteServerRow) {
