@@ -196,7 +196,7 @@ nonisolated enum StoryCardRenderer {
             cursor = canvas.factRow(symbol: "clock.fill", text: String(localized: "Power hour: \(hourLabel(peakHour))"), topY: cursor) + 9
         }
         if data.longestStreak > 1 {
-            canvas.factRow(symbol: "flame.fill", text: String(localized: "Longest streak: \(data.longestStreak) days"), topY: cursor)
+            cursor = canvas.factRow(symbol: "flame.fill", text: String(localized: "Longest streak: \(data.longestStreak) days"), topY: cursor) + 9
         }
     }
 
