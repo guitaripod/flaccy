@@ -92,8 +92,15 @@ final class PaywallViewController: UIViewController {
         didSet { updateControlsForTransactionState() }
     }
 
-    static func presentSheet(from presenter: UIViewController) {
+    /// Where the paywall was opened from, as the funnel counts it.
+    private var placement: MidgarSignal.Placement = .paywall
+    /// What runs once a purchase made here has closed the paywall: the sidebar goes on to the item that opened it.
+    private var onPurchase: (() -> Void)?
+
+    static func presentSheet(from presenter: UIViewController, placement: MidgarSignal.Placement = .paywall, onPurchase: (() -> Void)? = nil) {
         let paywall = PaywallViewController()
+        paywall.placement = placement
+        paywall.onPurchase = onPurchase
         if let sheet = paywall.sheetPresentationController {
             sheet.detents = [.large()]
             sheet.prefersGrabberVisible = true
@@ -125,7 +132,7 @@ final class PaywallViewController: UIViewController {
             await manager.loadOffersIfNeeded()
             await manager.loadLapsedOfferIfNeeded()
             updateOffers()
-            manager.notePaywallShown()
+            manager.notePaywallShown(placement: placement)
             showProof(await proof)
         }
         MidgarLog.info("Paywall presented (state \(PurchaseManager.shared.state))", category: .purchases)
@@ -690,7 +697,9 @@ final class PaywallViewController: UIViewController {
     private func closeAfterPurchase() {
         let isLifetime = PurchaseManager.shared.state == .purchased(.lifetime)
         let host = presentingViewController?.view
+        let onPurchase = onPurchase
         dismiss(animated: true) {
+            onPurchase?()
             guard isLifetime, let host else { return }
             ToastView.show(String(localized: "You own Flaccy. Thank you."), in: host, style: .success)
         }

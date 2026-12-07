@@ -387,6 +387,9 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// Whether the full player covers the window, as a widget tap leaves it.
     var isExpanded: Bool { state == .full }
 
+    /// Whether the player rests in its dock, neither open nor in a hand or on its way.
+    var isDocked: Bool { state == .dock }
+
     func toggleLoveForPlayingSong() {
         npc.toggleLove()
     }

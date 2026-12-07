@@ -13,6 +13,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var mergePresenter: ServerMergePresenter?
     private var movePresenter: ServerMovePresenter?
     private var commandTarget: AppCommandTarget?
+    private var sidebar: FlaccySidebar?
     private var audioFileDrop: AudioFileDrop?
     private var openedAudioFiles: OpenedAudioFiles?
     private let folderPoller = LibraryFolderPoller()
@@ -48,6 +49,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.makeKeyAndVisible()
         tabs.library.adoptDebutHost(rootVC.view)
         self.window = window
+        installSidebar(root: rootVC, tabs: tabs)
         mergePresenter = ServerMergePresenter(window: window)
         movePresenter = ServerMovePresenter(window: window)
         let commands = AppCommandTarget(window: window, tabs: tabs, player: playerContainer, root: rootVC)
@@ -182,6 +184,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// on its song or album inside the app; every other link keeps its own
     /// route.
     private func route(_ url: URL) {
+        sidebar?.leave()
         if let widgetRoute = WidgetRoute(url: url) {
             guard let tabs = tabController else { return }
             Task { await WidgetRouteOpener.open(widgetRoute, tabs: tabs, player: playerContainer) }
@@ -239,6 +242,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    /// The iPhone's sidebar over the first screen of each tab, built a second after the window shows; an iPad has
+    /// `PadSidebar` instead.
+    private func installSidebar(root: RootContainerViewController, tabs: AppTabBarController) {
+        guard tabs.padSidebar == nil else { return }
+        let sidebar = FlaccySidebar(root: root, tabs: tabs, player: playerContainer)
+        sidebar.install()
+        self.sidebar = sidebar
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak sidebar] in sidebar?.warm() }
+    }
+
     /// Wires the mini player to the tab controller: pushes land on the selected
     /// tab, and the dock either lives in the system's tab accessory (iOS 26) or
     /// floats just above the tab bar.
@@ -273,6 +286,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// The single place the paywall is presented from. A Debut on screen wins:
     /// the request waits for it to leave and is then presented exactly once.
     @objc private func handlePaywallRequired() {
+        sidebar?.leave()
         guard let top = TrialRunwayPresenter.topmostViewController(in: window) else { return }
         guard !(top is PaywallViewController) else { return }
         if let library = TrialRunwayPresenter.library(in: window), library.isShowingDebut {

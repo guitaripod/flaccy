@@ -1,0 +1,197 @@
+import FlaccyCore
+import MidgarUI
+import UIKit
+
+/// What Flaccy's sidebars list. The iPad's (`PadSidebar`) builds its tabs from the places here and the iPhone's
+/// (`FlaccySidebar`) lists the same ones with the same ids, words and symbols, then adds the song in hand, the tools
+/// people otherwise reach through Settings or the Library's menus, the Flaccy Server and the plan.
+enum FlaccySidebarOutline {
+
+    struct Place: Equatable {
+        let id: String
+        let title: String
+        let symbol: String
+    }
+
+    enum Identifier {
+        static let places = "places"
+        static let more = "more"
+        static let cards = "cards"
+        static let nowPlaying = "nowPlaying"
+        static let yearInMusic = "discover.yearInMusic"
+        static let equalizer = "equalizer"
+        static let playlistMaker = "playlistMaker"
+        static let wifiTransfer = "wifiTransfer"
+        static let settings = "settings"
+        static let server = "server"
+        static let serverSetup = "serverSetup"
+        static let pro = "pro"
+    }
+
+    /// Everything the iPhone's sidebar is made from, read at once so the content is a plain function of it.
+    struct Facts {
+        var state: EntitlementState
+        var allowsPlayback = true
+        var lifetime: PurchaseOffer?
+        var song: Song?
+        var playlists: [Place] = []
+        var makesPlaylists = false
+        var server: Server?
+        var offersServerSetup = false
+        var version = ""
+    }
+
+    struct Song {
+        var title: String
+        var artist: String
+        var elapsed: TimeInterval
+        var duration: TimeInterval
+        var isPlaying: Bool
+        var art: MidgarSidebarArt
+    }
+
+    struct Server {
+        var name: String
+        var status: SyncStatus
+        var row: FlaccyServerRowModel
+    }
+
+    static var home: Place { Place(id: AppTabBarController.Destination.home.rawValue, title: HomeCopy.home, symbol: "house.fill") }
+    static var recap: Place { Place(id: AppTabBarController.Destination.recap.rawValue, title: String(localized: "Recap"), symbol: "chart.bar.xaxis") }
+    static var search: Place { Place(id: AppTabBarController.Destination.search.rawValue, title: String(localized: "Search"), symbol: "magnifyingglass") }
+    static var library: Place { Place(id: PadSidebar.Identifier.libraryGroup, title: String(localized: "Library"), symbol: "square.stack.fill") }
+    static var playlists: Place { Place(id: PadSidebar.Identifier.playlistsGroup, title: String(localized: "Playlists"), symbol: "music.note.list") }
+    static var discover: Place { Place(id: PadSidebar.Identifier.discoverGroup, title: String(localized: "Discover"), symbol: "sparkles") }
+    static var wantlist: Place { Place(id: PadSidebar.Identifier.wantlist, title: String(localized: "Wantlist"), symbol: "sparkles.rectangle.stack") }
+    static var listeningGuide: Place { Place(id: PadSidebar.Identifier.listeningGuide, title: String(localized: "Listening Guide"), symbol: "book") }
+    static var yearInMusic: Place { Place(id: Identifier.yearInMusic, title: String(localized: "Year in Music"), symbol: "calendar.badge.clock") }
+
+    static var pivots: [Place] {
+        LibraryViewModel.Segment.allCases.map { Place(id: PadSidebar.Identifier.pivot($0), title: $0.title, symbol: $0.symbolName) }
+    }
+
+    static func playlist(_ id: Int64, named name: String) -> Place {
+        Place(id: PadSidebar.Identifier.playlist(id), title: name, symbol: playlists.symbol)
+    }
+
+    /// The key of a song's cover, which `cover(of:)` reads back.
+    static func coverArt(album: String, artist: String) -> MidgarSidebarArt {
+        MidgarSidebarArt("cover\n\(album)\n\(artist)")
+    }
+
+    static func cover(of art: MidgarSidebarArt) -> (album: String, artist: String)? {
+        let parts = art.key.components(separatedBy: "\n")
+        guard parts.count == 3, parts[0] == "cover" else { return nil }
+        return (parts[1], parts[2])
+    }
+
+    static func content(_ facts: Facts) -> MidgarSidebarContent {
+        var sections = [
+            MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, recap, search].map(row)),
+            MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)),
+        ]
+        if !facts.playlists.isEmpty {
+            sections.append(MidgarSidebarSection(id: playlists.id, title: playlists.title, items: facts.playlists.map(row)))
+        }
+        sections.append(MidgarSidebarSection(id: discover.id, title: discover.title, items: [wantlist, listeningGuide, yearInMusic].map(row)))
+        sections.append(MidgarSidebarSection(id: Identifier.more, title: String(localized: "More"), items: tools(facts)))
+        let cards = cards(facts)
+        if !cards.isEmpty { sections.append(MidgarSidebarSection(id: Identifier.cards, items: cards)) }
+        return MidgarSidebarContent(
+            header: MidgarSidebarHeader(name: "Flaccy", subtitle: planLine(facts.state)),
+            sections: sections,
+            footer: MidgarSidebarFooter(text: "Flaccy \(facts.version)", symbol: "waveform")
+        )
+    }
+
+    /// The plan, never a price: the header opens Settings, not the paywall.
+    static func planLine(_ state: EntitlementState) -> String {
+        switch state {
+        case .purchased(.lifetime): String(localized: "Lifetime member")
+        case .purchased(.yearly): String(localized: "Flaccy Pro")
+        case .trialNotStarted: String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts with your own music")
+        case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining: PaywallCopy.lastDayLine
+        case .trial(let daysRemaining): String(localized: "Trial · \(daysRemaining) days left")
+        case .expired: String(localized: "Your free trial has ended")
+        case .secondLookReady: String(localized: "Welcome back · \(TrialRunway.lengthDays) free days")
+        }
+    }
+
+    private static func row(_ place: Place) -> MidgarSidebarItem {
+        .row(place.id, title: place.title, symbol: place.symbol)
+    }
+
+    /// The song in hand, playing or paused, with how far in it is; locked once the trial has ended, as playing is.
+    private static func lead(_ facts: Facts) -> [MidgarSidebarItem] {
+        guard let song = facts.song else { return [] }
+        let progress = song.duration > 0 ? min(max(song.elapsed / song.duration, 0), 1) : nil
+        let lead = MidgarSidebarLead(
+            action: song.isPlaying ? String(localized: "Now Playing") : String(localized: "Resume"),
+            actionSymbol: song.isPlaying ? "waveform" : "play.fill",
+            title: song.title,
+            detail: song.artist,
+            progress: progress,
+            art: song.art,
+            shape: .square,
+            placeholderSymbol: "music.note"
+        )
+        return [MidgarSidebarItem(id: Identifier.nowPlaying, kind: .lead(lead), access: access(facts, feature: Identifier.nowPlaying))]
+    }
+
+    /// Make a Playlist only where the model features work, locked once the trial has ended, as its own screen is.
+    private static func tools(_ facts: Facts) -> [MidgarSidebarItem] {
+        var items: [MidgarSidebarItem] = [.row(Identifier.equalizer, title: String(localized: "Equalizer"), symbol: "slider.vertical.3")]
+        if facts.makesPlaylists {
+            items.append(.row(Identifier.playlistMaker, title: PlaylistMakerCopy.title, symbol: "wand.and.stars", access: access(facts, feature: Identifier.playlistMaker)))
+        }
+        items.append(.row(Identifier.wifiTransfer, title: WiFiTransferCopy.title, symbol: "wifi"))
+        items.append(.row(Identifier.settings, title: String(localized: "Settings"), symbol: "gearshape"))
+        return items
+    }
+
+    private static func access(_ facts: Facts, feature: String) -> MidgarSidebarItem.Access {
+        facts.allowsPlayback ? .open : .locked(feature: feature)
+    }
+
+    /// The Flaccy Server at a glance once one is connected, or the way to set one up until the person has a server or
+    /// closed the suggestion; then the plan, last, to someone whose trial has started and who has not bought it.
+    private static func cards(_ facts: Facts) -> [MidgarSidebarItem] {
+        var cards: [MidgarSidebarItem] = []
+        if let server = facts.server {
+            let health = health(server.status)
+            var tallies = [server.row.songs]
+            if let devices = server.row.deviceCount { tallies.append(FlaccyServerRowModel.devices(devices)) }
+            let status = MidgarSidebarStatus(
+                symbol: "server.rack", health: health, title: server.name, status: server.row.statusLine,
+                isAlarming: health == .trouble, tallies: tallies
+            )
+            cards.append(MidgarSidebarItem(id: Identifier.server, kind: .status(status)))
+        } else if facts.offersServerSetup {
+            let offer = MidgarSidebarOffer(
+                symbol: "server.rack", title: String(localized: "Flaccy Server"),
+                body: String(localized: "Your own server, streamed or kept offline"), action: String(localized: "Show Me How")
+            )
+            cards.append(MidgarSidebarItem(id: Identifier.serverSetup, kind: .offer(offer)))
+        }
+        if let pro = proOffer(facts) { cards.append(pro) }
+        return cards
+    }
+
+    private static func proOffer(_ facts: Facts) -> MidgarSidebarItem? {
+        switch facts.state {
+        case .purchased, .trialNotStarted: return nil
+        case .trial, .expired, .secondLookReady: break
+        }
+        guard let body = PaywallCopy.settingsSentence(state: facts.state, lifetime: facts.lifetime) else { return nil }
+        let offer = MidgarSidebarOffer(symbol: "infinity", title: HomeCopy.keepListeningTitle, body: body, action: ShowcaseCopy.seePlans)
+        return MidgarSidebarItem(id: Identifier.pro, kind: .offer(offer))
+    }
+
+    static func health(_ status: SyncStatus) -> MidgarSidebarStatus.Health {
+        switch status {
+        case .upToDate, .syncing: .good
+        case .notConnected, .paused, .offline, .notPro, .listenOnly, .awaitingApproval: .asking
+        case .unreachable, .appNeedsUpdate, .serverNeedsUpdate, .serverDiskFull, .serverClockWrong, .deviceRemoved, .keyChanged: .trouble
+        }
+    }
+}

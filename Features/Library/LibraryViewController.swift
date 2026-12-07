@@ -696,13 +696,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     }
 
     private func presentServerGuide() {
-        let guide = ServerSetupGuideViewController()
-        let navigation = UINavigationController(rootViewController: guide)
-        guide.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak navigation] _ in
-            navigation?.dismiss(animated: true)
-        })
-        guide.onConnected = { [weak navigation] in navigation?.dismiss(animated: true) }
-        present(navigation, animated: true)
+        ServerSetupGuideViewController.presentClosable(from: self)
     }
 
     func updateSectionIndex() {

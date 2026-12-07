@@ -412,12 +412,13 @@ final class PurchaseManager {
 
     /// Called by both paywalls once their offers have loaded, and recorded with
     /// the schema's generic `paywall` placement because both are one view
-    /// whichever surface opens them; the review policy hears it too. The
+    /// whichever surface opens them, except the iPhone's sidebar, whose opens
+    /// are counted as `sidebar`; the review policy hears it too. The
     /// `--trial-day` clock is a fiction, so nothing it produces reaches the
     /// counts a pricing decision is made from.
-    func notePaywallShown() {
+    func notePaywallShown(placement: MidgarSignal.Placement = .paywall) {
         guard !trialClockIsOverridden else { return }
-        MidgarPaywallMoments.noteShown(placement: .paywall)
+        MidgarPaywallMoments.noteShown(placement: placement)
     }
 
     /// Re-derives the trial day from the stored start, for a process that has

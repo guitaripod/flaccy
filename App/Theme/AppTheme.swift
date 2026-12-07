@@ -1,5 +1,6 @@
 import FlaccyCore
 import MidgarCore
+import MidgarUI
 import UIKit
 
 /// The theme the app is wearing: which one, with which colors and variant,
@@ -150,8 +151,9 @@ final class AppTheme {
         UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
     }
 
-    /// Hands the look to everything that draws with it. Called once before
-    /// the first window is shown and again on every change.
+    /// Hands the look to everything that draws with it, MidgarUI's sidebar
+    /// included, which takes the window's tint as its accent. Called once
+    /// before the first window is shown and again on every change.
     func prepare() {
         epoch += 1
         if isSystemLook {
@@ -164,6 +166,7 @@ final class AppTheme {
         ThemeShape.wear(look)
         let shaped = look.corners != ThemePack.cornersStandard || look.covers != .rounded || !look.shadows
         ThemeHooks.wear(dressing: !isSystemLook || !faces.isSystem || shaped, faces: faces, epoch: epoch)
+        MidgarTheme.install(MidgarTheme(accent: MidgarColor(windowTint ?? .systemBlue)))
     }
 
     /// Dresses one window: its mode, its tint and the epoch that makes every

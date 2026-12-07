@@ -23,6 +23,17 @@ final class ServerSetupGuideViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// Presents the guide in its own stack with a close button, gone again once the server is connected.
+    static func presentClosable(from presenter: UIViewController) {
+        let guide = ServerSetupGuideViewController()
+        let navigation = UINavigationController(rootViewController: guide)
+        guide.navigationItem.leftBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak navigation] _ in
+            navigation?.dismiss(animated: true)
+        })
+        guide.onConnected = { [weak navigation] in navigation?.dismiss(animated: true) }
+        presenter.present(navigation, animated: true)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyGroupedBackground

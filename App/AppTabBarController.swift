@@ -213,21 +213,17 @@ final class AppTabBarController: UITabBarController {
 
     private func configureTabs() {
         mode = .tabBar
-        let homeTab = UITab(
-            title: HomeCopy.home, image: UIImage(systemName: "house.fill"), identifier: Destination.home.rawValue
-        ) { [homeNavigation] _ in homeNavigation }
-        let libraryTab = UITab(
-            title: String(localized: "Library"), image: UIImage(systemName: "square.stack.fill"),
-            identifier: Destination.library.rawValue
-        ) { [libraryNavigation] _ in libraryNavigation }
-        let recapTab = UITab(
-            title: String(localized: "Recap"), image: UIImage(systemName: "chart.bar.xaxis"),
-            identifier: Destination.recap.rawValue
-        ) { [recapNavigation] _ in recapNavigation }
+        let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
+        let libraryTab = Self.tab(FlaccySidebarOutline.library) { [libraryNavigation] in libraryNavigation }
+        let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
         let searchTab = UISearchTab { [searchNavigation] _ in searchNavigation }
         tabsByDestination = [.home: homeTab, .library: libraryTab, .recap: recapTab, .search: searchTab]
         tabs = [homeTab, libraryTab, recapTab, searchTab]
         selectedTab = homeTab
+    }
+
+    private static func tab(_ place: FlaccySidebarOutline.Place, showing stack: @escaping () -> UIViewController) -> UITab {
+        UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id) { _ in stack() }
     }
 
     /// The iPad's tabs: the iPhone's four with the Library as a group of its
@@ -243,13 +239,8 @@ final class AppTabBarController: UITabBarController {
         mode = .tabSidebar
         delegate = sidebarModel
         sidebar.delegate = sidebarModel
-        let homeTab = UITab(
-            title: HomeCopy.home, image: UIImage(systemName: "house.fill"), identifier: Destination.home.rawValue
-        ) { [homeNavigation] _ in homeNavigation }
-        let recapTab = UITab(
-            title: String(localized: "Recap"), image: UIImage(systemName: "chart.bar.xaxis"),
-            identifier: Destination.recap.rawValue
-        ) { [recapNavigation] _ in recapNavigation }
+        let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
+        let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
         let searchTab = UISearchTab { [searchNavigation] _ in searchNavigation }
         tabsByDestination = [.home: homeTab, .library: sidebarModel.libraryGroup, .recap: recapTab, .search: searchTab]
         let primary = [homeTab, sidebarModel.libraryGroup, recapTab, searchTab]

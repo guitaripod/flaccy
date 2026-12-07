@@ -4,10 +4,11 @@ import MidgarCore
 import UIKit
 
 /// The iPad's sidebar: Home, Recap and Search as on the iPhone, the Library's
-/// four pivots as one group, every playlist as its own destination, and the
-/// Wantlist, Listening Guide and Year in Music under Discover. In a window too
-/// narrow for a sidebar the same tabs collapse to the iPhone's four, and the
-/// Library's segmented picker takes the pivots back.
+/// pivots as one group, every playlist as its own destination, and the
+/// Wantlist, Listening Guide and Year in Music under Discover, each named by
+/// `FlaccySidebarOutline`, which the iPhone's sidebar lists too. In a window
+/// too narrow for a sidebar the same tabs collapse to the iPhone's four, and
+/// the Library's segmented picker takes the pivots back.
 final class PadSidebar: NSObject {
 
     enum Identifier {
@@ -48,38 +49,36 @@ final class PadSidebar: NSObject {
 
     init(tabs: AppTabBarController) {
         self.tabs = tabs
-        let pivots = LibraryViewModel.Segment.allCases.map { segment in
-            UITab(
-                title: segment.title, image: UIImage(systemName: segment.symbolName),
-                identifier: Identifier.pivot(segment), viewControllerProvider: nil
-            )
+        let pivots = FlaccySidebarOutline.pivots.map { place in
+            UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id, viewControllerProvider: nil)
         }
+        let library = FlaccySidebarOutline.library
         libraryGroup = UITabGroup(
-            title: String(localized: "Library"), image: UIImage(systemName: "square.stack.fill"),
-            identifier: Identifier.libraryGroup, children: pivots
+            title: library.title, image: UIImage(systemName: library.symbol), identifier: library.id, children: pivots
         ) { [library = tabs.library] _ in library }
         libraryGroup.managingNavigationController = tabs.libraryNavigation
         libraryGroup.sidebarAppearance = .rootSection
 
+        let playlists = FlaccySidebarOutline.playlists
         playlistsGroup = UITabGroup(
-            title: String(localized: "Playlists"), image: UIImage(systemName: "music.note.list"),
-            identifier: Identifier.playlistsGroup, children: []
+            title: playlists.title, image: UIImage(systemName: playlists.symbol), identifier: playlists.id, children: []
         ) { _ in SidebarSectionPlaceholder() }
         playlistsGroup.preferredPlacement = .sidebarOnly
         playlistsGroup.sidebarAppearance = .rootSection
         playlistsGroup.managingNavigationController = playlistsNavigation
 
-        let wantlist = UITab(
-            title: String(localized: "Wantlist"), image: UIImage(systemName: "sparkles.rectangle.stack"),
-            identifier: Identifier.wantlist
-        ) { _ in WantlistViewController() }
-        let guide = UITab(
-            title: String(localized: "Listening Guide"), image: UIImage(systemName: "book"),
-            identifier: Identifier.listeningGuide
-        ) { _ in ListeningGuideViewController() }
+        let wantlist = FlaccySidebarOutline.wantlist
+        let wantlistTab = UITab(title: wantlist.title, image: UIImage(systemName: wantlist.symbol), identifier: wantlist.id) { _ in
+            WantlistViewController()
+        }
+        let guide = FlaccySidebarOutline.listeningGuide
+        let guideTab = UITab(title: guide.title, image: UIImage(systemName: guide.symbol), identifier: guide.id) { _ in
+            ListeningGuideViewController()
+        }
+        let discover = FlaccySidebarOutline.discover
         discoverGroup = UITabGroup(
-            title: String(localized: "Discover"), image: UIImage(systemName: "sparkles"),
-            identifier: Identifier.discoverGroup, children: [wantlist, guide]
+            title: discover.title, image: UIImage(systemName: discover.symbol), identifier: discover.id,
+            children: [wantlistTab, guideTab]
         ) { _ in SidebarSectionPlaceholder() }
         discoverGroup.preferredPlacement = .sidebarOnly
         discoverGroup.sidebarAppearance = .rootSection
@@ -91,7 +90,7 @@ final class PadSidebar: NSObject {
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
         discoverGroup.sidebarActions = [
-            UIAction(title: String(localized: "Year in Music"), image: UIImage(systemName: "calendar.badge.clock")) { [weak tabs] _ in
+            UIAction(title: FlaccySidebarOutline.yearInMusic.title, image: UIImage(systemName: FlaccySidebarOutline.yearInMusic.symbol)) { [weak tabs] _ in
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 tabs?.present(YearInMusicViewController(), animated: true)
             },
@@ -191,7 +190,8 @@ final class PadSidebar: NSObject {
     }
 
     private func makePlaylistTab(id: Int64, name: String) -> UITab {
-        UITab(title: name, image: UIImage(systemName: "music.note.list"), identifier: Identifier.playlist(id)) { [weak self] _ in
+        let place = FlaccySidebarOutline.playlist(id, named: name)
+        return UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id) { [weak self] _ in
             PlaylistDetailViewController(playlistId: id, playlistName: self?.playlistNames[id] ?? name)
         }
     }
