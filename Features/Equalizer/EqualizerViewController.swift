@@ -137,6 +137,7 @@ final class EqualizerViewController: UIViewController {
         super.viewWillDisappear(animated)
         endHold(keeping: false)
         endAccessibilityPreview()
+        scroll.isScrollEnabled = true
     }
 
     override func viewDidDisappear(_ animated: Bool) {

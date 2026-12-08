@@ -368,8 +368,10 @@ extension EqualizerViewController {
         }
         compareButton.configuration = compare
         yieldWidth(of: compareButton)
-        compareButton.addAction(UIAction { [weak self] _ in self?.beginCompare() }, for: .touchDown)
-        compareButton.addAction(UIAction { [weak self] _ in self?.endCompare() }, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(compareHeld(_:)))
+        hold.minimumPressDuration = 0
+        hold.cancelsTouchesInView = false
+        compareButton.addGestureRecognizer(hold)
         compareButton.accessibilityHint = String(localized: "Hold to hear the original without the equalizer")
         let compareCapsule = LiquidGlass.capsule(hosting: compareButton, height: 48)
 

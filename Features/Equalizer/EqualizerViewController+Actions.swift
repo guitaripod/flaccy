@@ -65,6 +65,23 @@ extension EqualizerViewController {
         refresh(animated: false)
     }
 
+    /// The hold behind the compare capsule: it begins the moment the finger lands
+    /// and lasts until it lifts, so a thumb that drifts across the capsule still
+    /// hears the original, and it holds the sheet still for as long as it is down
+    /// so the page cannot start scrolling out from under the press.
+    @objc func compareHeld(_ gesture: UILongPressGestureRecognizer) {
+        switch gesture.state {
+        case .began:
+            scroll.isScrollEnabled = false
+            beginCompare()
+        case .ended, .cancelled, .failed:
+            scroll.isScrollEnabled = true
+            endCompare()
+        default:
+            break
+        }
+    }
+
     func resetToFlat() {
         impact.impactOccurred()
         engine.select(profileID: EqualizerProfile.flatID)

@@ -24,6 +24,7 @@ enum EqualizerPlotRenderer {
     /// reference and the nodes stepped back.
     static func draw(in context: CGContext, bounds: CGRect, plot: CGRect, model: EqualizerPlotModel, style: Style, preview: [CGPoint]? = nil) {
         drawGrid(in: context, plot: plot, style: style)
+        let behindTheEqualizer = preview != nil || (style.isComparing && style.isEnabled)
 
         context.saveGState()
         context.setAlpha(style.isEnabled || preview != nil ? 1 : 0.45)
@@ -34,10 +35,10 @@ enum EqualizerPlotRenderer {
 
         if model.content.mode == .simple { drawActiveColumn(in: context, plot: plot, model: model, style: style) }
         context.saveGState()
-        context.setAlpha(preview != nil ? 0.22 : (style.isEnabled ? 1 : 0.5))
+        context.setAlpha(behindTheEqualizer ? 0.22 : (style.isEnabled ? 1 : 0.5))
         drawNodes(in: context, plot: plot, model: model, style: style)
         context.restoreGState()
-        if model.isDragging { drawBubble(in: context, bounds: bounds, plot: plot, model: model, style: style) }
+        if model.isDragging, !behindTheEqualizer { drawBubble(in: context, bounds: bounds, plot: plot, model: model, style: style) }
         drawFrequencyLabels(in: context, plot: plot, model: model)
     }
 
@@ -122,13 +123,20 @@ enum EqualizerPlotRenderer {
         context.fillPath()
     }
 
+    /// Draws the curve being heard. Comparing draws the signal as it reaches the
+    /// output — the preamp and no filters — and leaves the equalizer's own curve
+    /// behind as the dashed reference, exactly as an audition does, so the plot
+    /// never shows a curve that is not in the sound.
     private static func drawCurve(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style, preview: [CGPoint]?) {
         let kept = model.curvePoints(style.isEnabled ? model.resolvedBands : [], in: plot)
         if let preview {
             drawReferenceCurve(kept, in: context)
-            drawHeroCurve(preview, in: context, plot: plot, style: style, comparing: false)
+            drawHeroCurve(preview, in: context, plot: plot, style: style)
+        } else if style.isComparing, style.isEnabled {
+            drawReferenceCurve(kept, in: context)
+            drawHeroCurve(model.curvePoints([], in: plot), in: context, plot: plot, style: style)
         } else {
-            drawHeroCurve(kept, in: context, plot: plot, style: style, comparing: style.isComparing && style.isEnabled)
+            drawHeroCurve(kept, in: context, plot: plot, style: style)
         }
     }
 
@@ -148,18 +156,8 @@ enum EqualizerPlotRenderer {
         context.restoreGState()
     }
 
-    private static func drawHeroCurve(_ points: [CGPoint], in context: CGContext, plot: CGRect, style: Style, comparing: Bool) {
+    private static func drawHeroCurve(_ points: [CGPoint], in context: CGContext, plot: CGRect, style: Style) {
         let zero = plot.minY + plot.height / 2
-
-        if comparing {
-            context.setStrokeColor(white(0.5))
-            context.setLineWidth(1.5)
-            context.setLineDash(phase: 0, lengths: [5, 5])
-            context.move(to: CGPoint(x: plot.minX, y: zero))
-            context.addLine(to: CGPoint(x: plot.maxX, y: zero))
-            context.strokePath()
-            context.setLineDash(phase: 0, lengths: [])
-        }
 
         for (above, color) in [(true, style.accent), (false, style.cut)] {
             let path = CGMutablePath()
@@ -169,7 +167,7 @@ enum EqualizerPlotRenderer {
             }
             path.addLine(to: CGPoint(x: plot.maxX, y: zero))
             path.closeSubpath()
-            context.setFillColor(color.copy(alpha: comparing ? 0.05 : (above ? 0.22 : 0.15)) ?? color)
+            context.setFillColor(color.copy(alpha: above ? 0.22 : 0.15) ?? color)
             context.addPath(path)
             context.fillPath()
         }
@@ -181,15 +179,15 @@ enum EqualizerPlotRenderer {
         context.saveGState()
         context.setLineCap(.round)
         context.setLineJoin(.round)
-        context.setShadow(offset: .zero, blur: 12, color: style.accent.copy(alpha: comparing ? 0.1 : 0.7))
-        context.setStrokeColor(style.accent.copy(alpha: comparing ? 0.2 : 0.85) ?? style.accent)
+        context.setShadow(offset: .zero, blur: 12, color: style.accent.copy(alpha: 0.7))
+        context.setStrokeColor(style.accent.copy(alpha: 0.85) ?? style.accent)
         context.setLineWidth(style.highContrast ? 5 : 4)
         context.addPath(line)
         context.strokePath()
         context.restoreGState()
         context.setLineCap(.round)
         context.setLineJoin(.round)
-        context.setStrokeColor(white(comparing ? 0.35 : 1))
+        context.setStrokeColor(white(1))
         context.setLineWidth(style.highContrast ? 3.2 : 2.4)
         context.addPath(line)
         context.strokePath()
