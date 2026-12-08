@@ -119,7 +119,11 @@ final class PlayerActionRowView: UIView {
 final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
 
     private enum Timing {
-        static let press: TimeInterval = 0.45
+        /// Long enough that a deliberate tap on a control at the bottom of a
+        /// tall phone never starts the hold by accident: a started hold eats
+        /// the tap that began it, so a cadence of slow taps used to enter and
+        /// leave the mode without ever reaching a control.
+        static let press: TimeInterval = 0.7
         static let lift: TimeInterval = 0.16
         static let reorder: TimeInterval = 0.2
         static let drop: TimeInterval = 0.3
@@ -425,7 +429,7 @@ final class PlayerActionRowEditor: NSObject, UIGestureRecognizerDelegate {
             return isEditing && grabbedAction == nil
         }
         if gestureRecognizer === press {
-            return !isEditing
+            return !isEditing && capsule(at: press.location(in: container)) != nil
         }
         if gestureRecognizer === pan {
             return isEditing && grabbedAction == nil

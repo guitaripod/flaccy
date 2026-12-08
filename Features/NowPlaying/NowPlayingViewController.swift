@@ -480,7 +480,14 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     }
 
     @objc func pauseBackdrop() {
+        actionRowEditor?.endEditing()
         backdropView.setPaused(true)
+    }
+
+    /// Stops the action row's hold-to-rearrange before the player leaves the
+    /// place it was held in, so no shield of its own outlives the morph.
+    func endActionRowEditing() {
+        actionRowEditor?.endEditing()
     }
 
     @objc func resumeBackdrop() {

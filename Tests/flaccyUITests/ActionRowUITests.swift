@@ -48,6 +48,83 @@ final class ActionRowUITests: XCTestCase {
         )
     }
 
+    /// A plain tap on the bottom row must reach the control under the finger in
+    /// portrait, where the row sits over the home indicator's band and under the
+    /// system's own bottom accessory: the queue opens and closes, and shuffle's
+    /// value flips.
+    @MainActor func testATapOnTheBottomRowReachesItsControl() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--exercise-bottom-row")
+        app.launch()
+        let queue = app.buttons[ID.queue]
+        guard queue.waitForExistence(timeout: 20) else {
+            print("UI BEFORE QUEUE:\n\(app.debugDescription)")
+            XCTFail("The queue control never appeared")
+            return
+        }
+        XCTAssertTrue(queue.isHittable, "The queue control reports itself unreachable")
+        queue.tap()
+        sleep(2)
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Now playing")).firstMatch.exists,
+            "The queue did not open from a tap on the bottom row"
+        )
+        queue.tap()
+        sleep(2)
+
+        let shuffle = app.buttons[ID.shuffle]
+        XCTAssertTrue(shuffle.waitForExistence(timeout: 5), "The shuffle control is missing")
+        let before = shuffle.value as? String
+        shuffle.tap()
+        sleep(1)
+        XCTAssertNotEqual(shuffle.value as? String, before, "Shuffle did not flip from a tap on the bottom row")
+    }
+
+    /// The person's own path into the player: tap the mini player, then a bottom
+    /// control. The tap that opens the player must not leave anything above the
+    /// row, and the row must answer the very first tap after the morph.
+    @MainActor func testABottomControlAnswersAfterTheMiniPlayerOpensThePlayer() throws {
+        let app = XCUIApplication()
+        app.launch()
+        let expand = app.buttons[ID.expand]
+        guard expand.waitForExistence(timeout: 10) else {
+            throw XCTSkip("No song is loaded, so there is no mini player to open")
+        }
+        expand.tap()
+        let queue = app.buttons[ID.queue]
+        guard queue.waitForExistence(timeout: 20) else {
+            print("UI BEFORE QUEUE:\n\(app.debugDescription)")
+            XCTFail("The queue control never appeared")
+            return
+        }
+        XCTAssertTrue(queue.isHittable, "The queue control reports itself unreachable")
+        queue.tap()
+        sleep(2)
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Now playing")).firstMatch.exists,
+            "The queue did not open from the first tap on the bottom row"
+        )
+    }
+
+    /// A deliberate tap can rest on the glass longer than a quick tap and still
+    /// be a tap: half a second on shuffle must flip it, not open the row's
+    /// rearrange mode and swallow the touch.
+    @MainActor func testAHalfSecondPressOnAControlStillActivatesIt() throws {
+        let app = XCUIApplication()
+        app.launchArguments.append("--exercise-bottom-row")
+        app.launch()
+        let shuffle = app.buttons[ID.shuffle]
+        guard shuffle.waitForExistence(timeout: 20) else {
+            print("UI BEFORE SHUFFLE:\n\(app.debugDescription)")
+            XCTFail("The shuffle control never appeared")
+            return
+        }
+        let before = shuffle.value as? String
+        shuffle.press(forDuration: 0.5)
+        sleep(1)
+        XCTAssertNotEqual(shuffle.value as? String, before, "A half-second press was swallowed instead of flipping shuffle")
+    }
+
     @MainActor private func dragToEnd(
         _ control: XCUIElement, in app: XCUIApplication, holdingFor seconds: TimeInterval
     ) {

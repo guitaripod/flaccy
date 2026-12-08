@@ -398,6 +398,12 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         npc.beginActionRowEditing()
     }
 
+    #if DEBUG
+    func bottomRowHitReport() -> [String] { npc.bottomRowHitReport() }
+
+    func bottomRowHitOutcomes() -> [NowPlayingViewController.BottomRowHit] { npc.bottomRowHitOutcomes() }
+    #endif
+
     func collapseAndPush(_ viewController: UIViewController) {
         guard state != .dock, !isPaneMode else {
             onRequestPush?(viewController)
@@ -574,6 +580,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         cardView.isHidden = false
         cardShadowView.isHidden = false
         onExternalDockHandoff?(usesExternalDock)
+        npc.endActionRowEditing()
         thresholdGenerator.prepare()
         lockInGenerator.prepare()
         npc.setBackdropActive(true)

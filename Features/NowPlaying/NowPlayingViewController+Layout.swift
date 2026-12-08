@@ -75,7 +75,7 @@ extension NowPlayingViewController {
                 centerContainer.bottomAnchor.constraint(equalTo: bottomControls.topAnchor, constant: -14),
                 bottomControls.leadingAnchor.constraint(equalTo: portraitColumn.leadingAnchor),
                 bottomControls.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor),
-                bottomControls.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -16),
+                bottomControls.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -Self.portraitControlsBottomInset),
                 artworkContainer.heightAnchor.constraint(
                     lessThanOrEqualTo: view.heightAnchor,
                     multiplier: AdaptiveLayout.portraitArtworkShare(
@@ -181,6 +181,9 @@ extension NowPlayingViewController {
     }
 
     static let portraitMediaInset: CGFloat = 24
+    /// The room under the action row in portrait: enough that the capsules sit
+    /// clear of the home indicator's band instead of reading as part of it.
+    static let portraitControlsBottomInset: CGFloat = 24
     /// A column spread over the window keeps its way back in the top corner, so
     /// the cover and the lyrics' own buttons start below it.
     static let spreadColumnMediaInset: CGFloat = 60

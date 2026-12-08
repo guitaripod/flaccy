@@ -321,6 +321,7 @@ targets:
           - NowPlaying/NowPlayingViewController.swift
           - NowPlaying/PlayerActionOrder.swift
           - NowPlaying/PlayerActionRowEditor.swift
+          - NowPlaying/NowPlayingBottomRowExercise.swift
           - NowPlaying/PlayerContainerViewController.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
