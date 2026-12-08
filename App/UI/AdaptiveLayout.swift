@@ -42,6 +42,10 @@ enum AdaptiveLayout {
     static let playerLandscapeArtworkShare: CGFloat = 0.72
     static let playerPortraitColumnMargins: CGFloat = 56
     static let playerRoomyPortraitMinimumHeight: CGFloat = 700
+    /// Below this width the portrait column cannot draw seven round action
+    /// capsules in one row, so the player must be compact: its cover gives way
+    /// before the row, which otherwise collapses to nothing.
+    static let playerRoomyPortraitMinimumWidth: CGFloat = 384
     static let playerRoomyLandscapeMinimumHeight: CGFloat = 500
     static let paneQueueMinimumHeight: CGFloat = 150
     static let badgesBesideTitleMinimumWidth: CGFloat = 300

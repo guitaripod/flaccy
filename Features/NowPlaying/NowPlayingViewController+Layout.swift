@@ -367,7 +367,9 @@ extension NowPlayingViewController {
         if isLaptop(mode) || isFocusMode(mode) || isColumnPane { return true }
         if traitCollection.preferredContentSizeCategory.isAccessibilityCategory { return true }
         switch mode {
-        case .portrait: return view.bounds.height < AdaptiveLayout.playerRoomyPortraitMinimumHeight
+        case .portrait:
+            return view.bounds.height < AdaptiveLayout.playerRoomyPortraitMinimumHeight
+                || view.bounds.width < AdaptiveLayout.playerRoomyPortraitMinimumWidth
         case .landscape: return view.bounds.height < AdaptiveLayout.playerRoomyLandscapeMinimumHeight
         default: return false
         }
