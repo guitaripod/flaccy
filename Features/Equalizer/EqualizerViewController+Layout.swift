@@ -43,6 +43,49 @@ extension EqualizerViewController {
         stack.addArrangedSubview(makePresetsBlock())
         stack.addArrangedSubview(makeAdvancedBlock())
         stack.addArrangedSubview(makeActionRow())
+        pinStatusHeight()
+        pinCompareWidth()
+    }
+
+    /// Holds the status line at two lines whatever it says, so the words that
+    /// change as the equalizer is switched, flat, comparing or processing never
+    /// move the page under the person's finger.
+    func pinStatusHeight() {
+        let height = ceil(UIFont.scaled(.footnote, size: 13, weight: .semibold).lineHeight * 2)
+        if let statusHeight {
+            if abs(statusHeight.constant - height) >= 0.5 { statusHeight.constant = height }
+        } else {
+            let constraint = statusLabel.heightAnchor.constraint(equalToConstant: height)
+            constraint.isActive = true
+            statusHeight = constraint
+        }
+    }
+
+    /// Holds the compare capsule at the width of its longer title, so holding it
+    /// swaps two words inside the same capsule instead of nudging the row.
+    func pinCompareWidth() {
+        let wanted = ceil(widestCompareWidth())
+        if let compareWidth {
+            if abs(compareWidth.constant - wanted) >= 0.5 { compareWidth.constant = wanted }
+        } else {
+            let constraint = compareButton.widthAnchor.constraint(equalToConstant: wanted)
+            constraint.priority = UILayoutPriority(999)
+            constraint.isActive = true
+            compareWidth = constraint
+        }
+    }
+
+    private func widestCompareWidth() -> CGFloat {
+        let shown = compareButton.configuration?.title
+        defer { compareButton.configuration?.title = shown }
+        return Self.compareTitles.reduce(0) { widest, title in
+            compareButton.configuration?.title = title
+            return max(widest, compareButton.intrinsicContentSize.width)
+        }
+    }
+
+    static var compareTitles: [String] {
+        [String(localized: "Hold to compare"), String(localized: "Hearing original")]
     }
 
     func makeHeader() -> UIView {
@@ -61,12 +104,16 @@ extension EqualizerViewController {
     func makeStatusRow() -> UIView {
         statusIcon.contentMode = .scaleAspectFit
         statusIcon.setContentHuggingPriority(.required, for: .horizontal)
+        statusIcon.setContentCompressionResistancePriority(.required, for: .horizontal)
         statusLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.numberOfLines = 2
+        statusLabel.setContentCompressionResistancePriority(UILayoutPriority(999), for: .horizontal)
         let status = UIStackView(arrangedSubviews: [statusIcon, statusLabel])
         status.spacing = 7
         status.alignment = .center
+        status.setContentHuggingPriority(.required, for: .horizontal)
+        status.setContentCompressionResistancePriority(UILayoutPriority(999), for: .horizontal)
 
         var configuration = UIButton.Configuration.plain()
         configuration.imagePadding = 6
@@ -409,9 +456,6 @@ extension EqualizerViewController {
     static var saveTitle: String { String(localized: "Save") }
     static let actionFont = UIFont.scaled(.body, size: 15, weight: .semibold, maxSize: 19)
     static let smallestCompareScale: CGFloat = 0.75
-    /// How far the compare title may shrink before a pill gives up its word. Kept above the smallest scale the
-    /// label takes, so a title that only just fits on paper is not cut short on screen.
-    static let plannedCompareScale: CGFloat = 0.85
 
     /// Makes the compare button the one that gives way when the row is too wide for the screen: its title
     /// shrinks, then shortens, so the pills beside it keep their words on one line. A configured button resets
@@ -428,15 +472,15 @@ extension EqualizerViewController {
     /// Keeps Reset, the compare button and Save on one row in every language. When the three do not fit with
     /// their words, even with the compare title somewhat smaller, Reset keeps only its arrow, and when that is
     /// not enough Save keeps only its bookmark. Both symbols read on their own, and VoiceOver hears the words
-    /// either way.
+    /// either way. The compare capsule is measured at its pinned width, not at the title showing just then, so a
+    /// hold cannot make the two pills beside it change what they say.
     func fitActionRow() {
         let width = actionRow.bounds.width
         guard width > 0, !resetCapsule.isHidden else { return }
-        let compareTitle = compareButton.configuration?.title ?? ""
-        let smallestCompare = compareButton.intrinsicContentSize.width - Self.width(of: compareTitle) * (1 - Self.plannedCompareScale)
+        let compareSpace = compareWidth?.constant ?? compareButton.intrinsicContentSize.width
         let resetWord = wordWidth(of: resetButton, Self.resetTitle)
         let saveWord = wordWidth(of: saveButton, Self.saveTitle)
-        let room = width - smallestCompare - actionRow.spacing * 2
+        let room = width - compareSpace - actionRow.spacing * 2
             - (resetButton.intrinsicContentSize.width - (resetButton.configuration?.title == nil ? 0 : resetWord))
             - (saveButton.intrinsicContentSize.width - (saveButton.configuration?.title == nil ? 0 : saveWord))
         show(room >= resetWord + saveWord ? Self.resetTitle : nil, on: resetButton)

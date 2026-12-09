@@ -132,7 +132,7 @@ final class EqualizerCurveView: UIView {
             bandColors: EqualizerTheme.bandColors.map(\.cgColor),
             highContrast: traitCollection.accessibilityContrast == .high,
             isEnabled: content.isEnabled,
-            isComparing: content.isComparing
+            compareProgress: model.compareProgress
         )
         EqualizerPlotRenderer.draw(in: context, bounds: bounds, plot: plot, model: model, style: style, preview: model.previewPoints(in: plot))
     }

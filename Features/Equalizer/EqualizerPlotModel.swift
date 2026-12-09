@@ -46,6 +46,10 @@ final class EqualizerPlotModel {
     private(set) var previewBands: [EqualizerBand]?
     private var previewFrom: [EqualizerBand] = []
     private var previewProgress = 1.0
+    /// How far the signal on screen has come to the flat one being heard while
+    /// comparing: 0 is the equalizer's own curve, 1 is what reaches the output.
+    private(set) var compareProgress = 0.0
+    private var compareTarget = 0.0
     var isDragging = false
 
     static let spectrumFloorDecibels: Float = -78
@@ -57,14 +61,31 @@ final class EqualizerPlotModel {
     private static let previewStep = 1.0 / (0.16 * 30)
 
     /// Replaces the content. In Simple mode the drawn targets glide to the new
-    /// ones unless `snap` is set, as it is when the mode itself changed.
+    /// ones unless `snap` is set, as it is when the mode itself changed, and a
+    /// hold that starts or ends comparing glides the line being drawn to the
+    /// signal being heard and back.
     func update(_ new: EqualizerPlotContent, snap: Bool) {
         let modeChanged = new.mode != content.mode
+        if new.isComparing != content.isComparing {
+            compareTarget = new.isComparing ? 1 : 0
+            if snap { compareProgress = compareTarget }
+        }
         content = new
         if new.mode == .simple, snap || modeChanged {
             displayTargets = new.targets
         }
         refreshResolvedBands()
+    }
+
+    /// The line that sounds while comparing: the equalizer's own curve gliding
+    /// to the flat signal reaching the output, eased like an audition's, or nil
+    /// when nothing is being compared.
+    func comparePoints(from kept: [CGPoint], in plot: CGRect) -> [CGPoint]? {
+        guard compareProgress > 0 else { return nil }
+        let flat = curvePoints([], in: plot)
+        guard compareProgress < 1 else { return flat }
+        let eased = CGFloat(compareProgress * compareProgress * (3 - 2 * compareProgress))
+        return zip(kept, flat).map { CGPoint(x: $1.x, y: $0.y + ($1.y - $0.y) * eased) }
     }
 
     var isPreviewing: Bool {
@@ -123,6 +144,12 @@ final class EqualizerPlotModel {
         if moved { refreshResolvedBands() }
         if previewProgress < 1 {
             previewProgress = min(previewProgress + Self.previewStep, 1)
+            moved = true
+        }
+        if compareProgress != compareTarget {
+            compareProgress = compareTarget > compareProgress
+                ? min(compareProgress + Self.previewStep, compareTarget)
+                : max(compareProgress - Self.previewStep, compareTarget)
             moved = true
         }
         if !freezeSpectrum { advanceSpectrum(spectrum) }

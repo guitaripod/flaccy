@@ -105,7 +105,7 @@ final class MacEqualizerCurveView: NSView {
             bandColors: EqualizerTheme.bandColors.map(\.cgColor),
             highContrast: NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast,
             isEnabled: content.isEnabled,
-            isComparing: content.isComparing
+            compareProgress: model.compareProgress
         )
         EqualizerPlotRenderer.draw(in: context, bounds: bounds, plot: plot, model: model, style: style, preview: model.previewPoints(in: plot))
         if window?.firstResponder === self, let ring = focusRingRect() {

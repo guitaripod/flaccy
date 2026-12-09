@@ -15,7 +15,9 @@ enum EqualizerPlotRenderer {
         var bandColors: [CGColor]
         var highContrast = false
         var isEnabled = true
-        var isComparing = false
+        /// 0 is the equalizer's own curve, 1 is the flat signal reaching the
+        /// output during a Hold to compare, gliding between the two.
+        var compareProgress = 0.0
     }
 
     /// `preview` is the curve of a preset being auditioned, already placed on
@@ -24,18 +26,20 @@ enum EqualizerPlotRenderer {
     /// reference and the nodes stepped back.
     static func draw(in context: CGContext, bounds: CGRect, plot: CGRect, model: EqualizerPlotModel, style: Style, preview: [CGPoint]? = nil) {
         drawGrid(in: context, plot: plot, style: style)
-        let behindTheEqualizer = preview != nil || (style.isComparing && style.isEnabled)
+        let hearing = style.isEnabled && style.compareProgress > 0
+        let behindTheEqualizer = preview != nil || hearing
+        let steppedBack = preview != nil ? 1.0 : style.compareProgress
 
         context.saveGState()
         context.setAlpha(style.isEnabled || preview != nil ? 1 : 0.45)
         drawSpectrum(in: context, plot: plot, model: model)
-        if model.content.mode == .advanced { drawSelectedBand(in: context, plot: plot, model: model, style: style) }
+        if model.content.mode == .advanced { drawSelectedBand(in: context, plot: plot, model: model, style: style, steppedBack: steppedBack) }
         drawCurve(in: context, plot: plot, model: model, style: style, preview: preview)
         context.restoreGState()
 
-        if model.content.mode == .simple { drawActiveColumn(in: context, plot: plot, model: model, style: style) }
+        if model.content.mode == .simple { drawActiveColumn(in: context, plot: plot, model: model, style: style, steppedBack: steppedBack) }
         context.saveGState()
-        context.setAlpha(behindTheEqualizer ? 0.22 : (style.isEnabled ? 1 : 0.5))
+        context.setAlpha(behindTheEqualizer ? 1 - 0.78 * steppedBack : (style.isEnabled ? 1 : 0.5))
         drawNodes(in: context, plot: plot, model: model, style: style)
         context.restoreGState()
         if model.isDragging, !behindTheEqualizer { drawBubble(in: context, bounds: bounds, plot: plot, model: model, style: style) }
@@ -108,7 +112,7 @@ enum EqualizerPlotRenderer {
         context.restoreGState()
     }
 
-    private static func drawSelectedBand(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style) {
+    private static func drawSelectedBand(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style, steppedBack: Double) {
         let index = model.content.selectedIndex
         guard model.content.bands.indices.contains(index) else { return }
         let points = model.curvePoints([model.content.bands[index]], in: plot)
@@ -118,23 +122,23 @@ enum EqualizerPlotRenderer {
         points.forEach { path.addLine(to: $0) }
         path.addLine(to: CGPoint(x: plot.maxX, y: zero))
         path.closeSubpath()
-        context.setFillColor(style.bandColors[index % style.bandColors.count].copy(alpha: 0.2) ?? white(0.2))
+        context.setFillColor(style.bandColors[index % style.bandColors.count].copy(alpha: 0.2 * (1 - steppedBack)) ?? white(0.2))
         context.addPath(path)
         context.fillPath()
     }
 
-    /// Draws the curve being heard. Comparing draws the signal as it reaches the
-    /// output — the preamp and no filters — and leaves the equalizer's own curve
-    /// behind as the dashed reference, exactly as an audition does, so the plot
-    /// never shows a curve that is not in the sound.
+    /// Draws the curve being heard. Comparing glides the line to the signal that
+    /// reaches the output — the preamp and no filters — and leaves the
+    /// equalizer's own curve behind as the dashed reference, exactly as an
+    /// audition does, so the plot never shows a curve that is not in the sound.
     private static func drawCurve(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style, preview: [CGPoint]?) {
         let kept = model.curvePoints(style.isEnabled ? model.resolvedBands : [], in: plot)
         if let preview {
             drawReferenceCurve(kept, in: context)
             drawHeroCurve(preview, in: context, plot: plot, style: style)
-        } else if style.isComparing, style.isEnabled {
+        } else if let hearing = model.comparePoints(from: kept, in: plot) {
             drawReferenceCurve(kept, in: context)
-            drawHeroCurve(model.curvePoints([], in: plot), in: context, plot: plot, style: style)
+            drawHeroCurve(hearing, in: context, plot: plot, style: style)
         } else {
             drawHeroCurve(kept, in: context, plot: plot, style: style)
         }
@@ -193,15 +197,16 @@ enum EqualizerPlotRenderer {
         context.strokePath()
     }
 
-    private static func drawActiveColumn(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style) {
+    private static func drawActiveColumn(in context: CGContext, plot: CGRect, model: EqualizerPlotModel, style: Style, steppedBack: Double) {
         let index = model.content.selectedIndex
         guard index < GraphicSolver.centres.count else { return }
         let x = plot.minX + CGFloat(EqualizerPlot.x(forFrequency: GraphicSolver.centres[index], width: Double(plot.width)))
         let width = plot.width * 0.1
         let rect = CGRect(x: x - width / 2, y: plot.minY, width: width, height: plot.height)
+        let weight = model.isDragging ? 0.2 : 0.11
         let colors = [
             style.accent.copy(alpha: 0) ?? style.accent,
-            style.accent.copy(alpha: model.isDragging ? 0.2 : 0.11) ?? style.accent,
+            style.accent.copy(alpha: weight * (1 - steppedBack)) ?? style.accent,
             style.accent.copy(alpha: 0) ?? style.accent,
         ] as CFArray
         guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 0.5, 1]) else { return }

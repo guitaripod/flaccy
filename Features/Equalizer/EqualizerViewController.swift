@@ -92,6 +92,8 @@ final class EqualizerViewController: UIViewController {
     var advancedSignature = ""
     static var builtInThumbnails: [String: [Double]] = [:]
     var peakGuardActive = false
+    var statusHeight: NSLayoutConstraint?
+    var compareWidth: NSLayoutConstraint?
     let impact = UIImpactFeedbackGenerator(style: .light)
     let selection = UISelectionFeedbackGenerator()
 
@@ -123,6 +125,8 @@ final class EqualizerViewController: UIViewController {
         let share: CGFloat = mode == .simple ? 0.38 : 0.34
         let target = min(max(view.bounds.height * share, Self.minimumCurveHeight), Self.maximumCurveHeight).rounded()
         if abs(curveHeight.constant - target) >= 1 { curveHeight.constant = target }
+        pinStatusHeight()
+        pinCompareWidth()
         fitActionRow()
     }
 
@@ -180,16 +184,9 @@ final class EqualizerViewController: UIViewController {
         enableSwitch.setOn(running, animated: animated)
         enableSwitch.onTintColor = accent
         modeControl.selectedSegmentIndex = kind == .graphic ? 0 : 1
+        compareButton.isEnabled = engine.isRunning
 
-        var content = EqualizerCurveView.Content()
-        content.mode = mode
-        content.targets = profile.targets
-        content.bands = profile.bands.map { $0.clamped() }
-        content.selectedIndex = clampedSelection()
-        content.isEnabled = running
-        content.isComparing = engine.isComparing
-        content.accent = accent
-        curveView.update(content, animated: animated)
+        curveView.update(curveContent(profile: profile, running: running), animated: animated)
 
         presetsBlock.isHidden = mode != .simple
         advancedBlock.isHidden = mode != .advanced
@@ -206,6 +203,29 @@ final class EqualizerViewController: UIViewController {
         updateOutputButton()
         if mode == .simple { updatePresets(profile: profile) } else { updateAdvanced(profile: profile) }
         updateCompareTitle()
+    }
+
+    /// A hold that starts or ends comparing changes the line on the plot and the
+    /// two words that say what is being heard, and nothing else: the sheet is
+    /// left exactly where it is, with no layout pass under the finger.
+    func refreshCompare() {
+        guard isViewLoaded else { return }
+        let running = engine.state.isEnabled && !engine.isOutputBoundToOff
+        curveView.update(curveContent(profile: profile, running: running), animated: !UIAccessibility.isReduceMotionEnabled)
+        updateStatus(profile: profile, running: running)
+        updateCompareTitle()
+    }
+
+    func curveContent(profile: EqualizerProfile, running: Bool) -> EqualizerCurveView.Content {
+        var content = EqualizerCurveView.Content()
+        content.mode = mode
+        content.targets = profile.targets
+        content.bands = profile.bands.map { $0.clamped() }
+        content.selectedIndex = clampedSelection()
+        content.isEnabled = running
+        content.isComparing = engine.isComparing
+        content.accent = accent
+        return content
     }
 
     func clampedSelection() -> Int {

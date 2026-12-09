@@ -55,14 +55,14 @@ extension EqualizerViewController {
     func beginCompare() {
         impact.impactOccurred()
         engine.beginCompare()
-        refresh(animated: false)
+        refreshCompare()
     }
 
     func endCompare() {
         guard engine.isComparing else { return }
         impact.impactOccurred()
         engine.endCompare()
-        refresh(animated: false)
+        refreshCompare()
     }
 
     /// The hold behind the compare capsule: it begins the moment the finger lands

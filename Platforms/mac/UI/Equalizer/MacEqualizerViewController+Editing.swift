@@ -150,12 +150,12 @@ extension MacEqualizerViewController {
 
     func beginCompare() {
         engine.beginCompare()
-        refresh(animated: false)
+        refresh(animated: true)
     }
 
     func endCompare() {
         engine.endCompare()
-        refresh(animated: false)
+        refresh(animated: true)
     }
 
     @objc func promptSave() {
