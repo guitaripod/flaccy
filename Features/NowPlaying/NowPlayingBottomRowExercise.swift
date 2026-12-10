@@ -7,8 +7,11 @@ import UIKit
 /// centre, as a touch does: the action row (whose capsules carry a long-press
 /// editor and a glass background above the buttons), the transport, the volume
 /// slider's thumb and the equalizer capsule. A control that loses names the view
-/// that took the touch instead. Launch with `--exercise-bottom-row` (on a device
-/// `FLACCY_ARGS`) and read the app log for `BOTTOM ROW EXERCISE PASSED`.
+/// that took the touch instead. The whole check runs twice: as the player opens,
+/// and again after the phone has been turned on its side and back, where the row
+/// used to be left outside the safe area and below the home indicator. Launch
+/// with `--exercise-bottom-row` (on a device `FLACCY_ARGS`) and read the app log
+/// for `BOTTOM ROW EXERCISE PASSED`.
 @MainActor
 enum NowPlayingBottomRowExercise {
 
@@ -44,13 +47,42 @@ enum NowPlayingBottomRowExercise {
         }
         try? await Task.sleep(for: .milliseconds(300))
 
+        reportRow(in: player, pass: "as it opens")
+
+        await turn(to: .landscapeRight, in: player, pass: "on its side")
+        await turn(to: .portrait, in: player, pass: "back upright")
+        reportRow(in: player, pass: "back upright")
+
+        finish()
+    }
+
+    private static func reportRow(in player: PlayerContainerViewController, pass: String) {
+        MidgarLog.info("Bottom row (\(pass)):", category: .ui)
         for line in player.bottomRowHitReport() {
             MidgarLog.info("Bottom row: \(line)", category: .ui)
         }
         for outcome in player.bottomRowHitOutcomes() {
-            report(outcome.name, outcome.reached)
+            report("\(outcome.name) \(pass)", outcome.reached)
         }
-        finish()
+    }
+
+    private static func turn(
+        to orientation: UIInterfaceOrientationMask, in player: PlayerContainerViewController, pass: String
+    ) async {
+        guard let scene = player.view.window?.windowScene else {
+            report("the window belongs to a scene \(pass)", false)
+            return
+        }
+        let preferences = UIWindowScene.GeometryPreferences.iOS(interfaceOrientations: orientation)
+        scene.requestGeometryUpdate(preferences) { error in
+            MidgarLog.error("Bottom row: turning \(pass) failed: \(error)", category: .ui)
+        }
+        try? await Task.sleep(for: .milliseconds(1200))
+        await MainActor.run {
+            player.view.setNeedsLayout()
+            player.view.layoutIfNeeded()
+        }
+        try? await Task.sleep(for: .milliseconds(300))
     }
 
     private static func waitUntil(seconds: Double, _ condition: @MainActor () -> Bool) async -> Bool {
@@ -96,6 +128,8 @@ extension NowPlayingViewController {
             "controls \(bottomControls.frame) row \(actionRowContainer.frame) "
                 + "rowHidden \(actionRowContainer.isHidden) rowAlpha \(actionRowContainer.alpha) "
                 + "rowEnabled \(actionRowContainer.isUserInteractionEnabled)",
+            "center \(centerContainer.frame) cover \(artworkContainer.frame) "
+                + "group \(artworkGroup.frame) title \(infoBlock.frame)",
         ]
         for capsule in bottomRowHitTargets() {
             let centre = capsule.convert(CGPoint(x: capsule.bounds.midX, y: capsule.bounds.midY), to: window)

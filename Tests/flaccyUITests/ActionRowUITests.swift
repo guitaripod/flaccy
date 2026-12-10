@@ -48,6 +48,28 @@ final class ActionRowUITests: XCTestCase {
         )
     }
 
+    /// Turning the phone sideways and back must give the row its place again:
+    /// after the landscape player and its own return, the queue still sits clear
+    /// of the home indicator and answers the very first tap.
+    @MainActor func testTheBottomRowAnswersAfterLandscapeAndBack() throws {
+        let app = openPlayer()
+        let queue = app.buttons[ID.queue]
+        XCTAssertTrue(queue.waitForExistence(timeout: 20), "The queue control never appeared")
+        let before = queue.frame
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(3)
+        XCUIDevice.shared.orientation = .portrait
+        sleep(3)
+        print("BOTTOM ROW portrait \(before) after turn \(queue.frame) window \(app.frame)")
+        XCTAssertTrue(queue.isHittable, "The queue control reports itself unreachable after the turn")
+        queue.tap()
+        sleep(2)
+        XCTAssertTrue(
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Now playing")).firstMatch.exists,
+            "The queue did not open from a tap on the bottom row after the turn"
+        )
+    }
+
     /// A plain tap on the bottom row must reach the control under the finger in
     /// portrait, where the row sits over the home indicator's band and under the
     /// system's own bottom accessory: the queue opens and closes, and shuffle's

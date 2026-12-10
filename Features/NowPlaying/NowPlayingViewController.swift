@@ -98,6 +98,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     var artworkLeadingRoom: NSLayoutConstraint?
     var artworkTrailingRoom: NSLayoutConstraint?
     var portraitMediaTop: NSLayoutConstraint?
+    /// The most height the cover may take in the single column, measured on
+    /// every pass from the room the title block and the controls leave it.
+    var portraitCoverCap: NSLayoutConstraint?
     var compactControlsApplied: Bool?
     let landscapeControlsRegion = UILayoutGuide()
     let laptopLyricsHost = UIView()
@@ -263,6 +266,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         reportArtworkRoom()
         applyMediaClearance()
         placeBadgeStrip()
+        applyCoverRoom()
         backdropView.frame = view.bounds
         scrimLayer.frame = view.bounds
         artworkContainer.layer.shadowPath = UIBezierPath(

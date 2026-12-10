@@ -68,11 +68,16 @@ extension NowPlayingViewController {
         case .portrait:
             let mediaTop = centerContainer.topAnchor.constraint(equalTo: safe.topAnchor, constant: Self.portraitMediaInset)
             portraitMediaTop = mediaTop
+            let coverCap = artworkContainer.heightAnchor.constraint(lessThanOrEqualToConstant: view.bounds.height)
+            portraitCoverCap = coverCap
             constraints = [
                 mediaTop,
+                coverCap,
                 centerContainer.leadingAnchor.constraint(equalTo: portraitColumn.leadingAnchor),
                 centerContainer.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor),
-                centerContainer.bottomAnchor.constraint(equalTo: bottomControls.topAnchor, constant: -14),
+                centerContainer.bottomAnchor.constraint(
+                    equalTo: bottomControls.topAnchor, constant: -Self.portraitControlsTopGap
+                ),
                 bottomControls.leadingAnchor.constraint(equalTo: portraitColumn.leadingAnchor),
                 bottomControls.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor),
                 bottomControls.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -Self.portraitControlsBottomInset),
@@ -86,11 +91,7 @@ extension NowPlayingViewController {
                 stateContentContainer.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor, constant: columnMargin),
                 stateContentContainer.topAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: 10),
                 stateContentContainer.bottomAnchor.constraint(equalTo: centerContainer.bottomAnchor),
-                laptopQueueHost.leadingAnchor.constraint(equalTo: bottomControls.leadingAnchor),
-                laptopQueueHost.trailingAnchor.constraint(equalTo: bottomControls.trailingAnchor),
-                laptopQueueHost.topAnchor.constraint(equalTo: artworkGroup.bottomAnchor, constant: 18),
-                laptopQueueHost.bottomAnchor.constraint(equalTo: bottomControls.topAnchor, constant: -12),
-            ]
+            ] + columnQueueStrip()
         case .landscape:
             let controlsFillRegion = bottomControls.widthAnchor.constraint(equalTo: landscapeControlsRegion.widthAnchor)
             controlsFillRegion.priority = .init(999)
@@ -184,6 +185,34 @@ extension NowPlayingViewController {
     /// The room under the action row in portrait: enough that the capsules sit
     /// clear of the home indicator's band instead of reading as part of it.
     static let portraitControlsBottomInset: CGFloat = 24
+    /// How hard the single column's cover holds the width of the column. It sits
+    /// under the cap that gives it away to the title block and the controls
+    /// (`applyCoverRoom`), so that cap never has to break the column itself,
+    /// and well above the hugging of the rows around it, so a cover with room
+    /// keeps the column's width.
+    static let portraitArtworkWidthPriority: UILayoutPriority = .init(998)
+    /// The gap between the title block and the controls.
+    static let portraitControlsTopGap: CGFloat = 14
+    /// The room the column's strip of what plays next takes above the
+    /// controls, gaps included.
+    static let columnQueueRoom: CGFloat = 18 + 12
+    /// The tallest a row of the player's own pieces is ever drawn at; a
+    /// control answering more than this is answering with no height it means.
+    static let tallestRow: CGFloat = 200
+
+    /// What plays next, between the title and the controls, only in the Now
+    /// Playing column that can list it: a phone's single column never shows
+    /// that strip, and its gaps used to take the room from the cover anyway.
+    private func columnQueueStrip() -> [NSLayoutConstraint] {
+        guard isColumnPane else { return [] }
+        return [
+            laptopQueueHost.leadingAnchor.constraint(equalTo: bottomControls.leadingAnchor),
+            laptopQueueHost.trailingAnchor.constraint(equalTo: bottomControls.trailingAnchor),
+            laptopQueueHost.topAnchor.constraint(equalTo: artworkGroup.bottomAnchor, constant: 18),
+            laptopQueueHost.bottomAnchor.constraint(equalTo: bottomControls.topAnchor, constant: -12),
+        ]
+    }
+
     /// A column spread over the window keeps its way back in the top corner, so
     /// the cover and the lyrics' own buttons start below it.
     static let spreadColumnMediaInset: CGFloat = 60
@@ -235,6 +264,88 @@ extension NowPlayingViewController {
             landscapeControlsRegion.trailingAnchor.constraint(equalTo: centerContainer.leadingAnchor, constant: -28),
             landscapeControlsRegion.leadingAnchor.constraint(equalTo: safe.leadingAnchor, constant: 28),
         ]
+    }
+
+    /// Gives the cover of the single column the room the title block and the
+    /// controls leave it, so those keep the height their content asks for.
+    /// With the cover at its full column width and all three lines of the
+    /// title block, a tall phone had nothing left for the action row: the
+    /// stack came out shorter than its rows and the action row collapsed to
+    /// nothing, its capsules drawn 44 pt under the controls into the home
+    /// indicator's band where no touch reached them (seen once the track had
+    /// filled the title block in, and again after a turn to the side and
+    /// back). The pieces are measured from their own content, not from the
+    /// frames they came out with, which are the ones being corrected.
+    func applyCoverRoom() {
+        guard let cap = portraitCoverCap, layoutMode == .portrait else { return }
+        let frame = view.safeAreaLayoutGuide.layoutFrame
+        let controls = naturalHeight(of: bottomControls)
+        let title = naturalHeight(of: infoBlock) + playingFromReserve
+        let strip = isColumnPane ? Self.columnQueueRoom : 0
+        let room = frame.height
+            - (portraitMediaTop?.constant ?? mediaInset)
+            - artworkGroup.spacing
+            - title
+            - Self.portraitControlsTopGap
+            - controls
+            - Self.portraitControlsBottomInset
+            - strip
+        let capHeight = max(room, 0)
+        guard abs(cap.constant - capHeight) > 0.5 else { return }
+        MidgarLog.debug(
+            "Now Playing cover may take \(Int(capHeight))pt of \(Int(frame.height)): title block "
+                + "\(Int(title)), controls \(Int(controls)), strip \(Int(strip))",
+            category: .ui
+        )
+        cap.constant = capHeight
+        view.setNeedsLayout()
+    }
+
+    /// The height `view` asks for when nothing is squeezing it: a stack's
+    /// visible rows one above the other with the spacing between them, the
+    /// tallest of them side by side, and a control's own height. UIKit's own
+    /// fitting size cannot be asked instead — it answers with the height the
+    /// view has been squeezed into, which is the very squeeze being undone.
+    func naturalHeight(of view: UIView) -> CGFloat {
+        guard !view.isHidden else { return 0 }
+        guard let stack = view as? UIStackView else { return leafHeight(of: view) }
+        let rows = stack.arrangedSubviews.filter { !$0.isHidden }
+        guard !rows.isEmpty else { return 0 }
+        guard stack.axis == .vertical else {
+            return rows.map { naturalHeight(of: $0) }.max() ?? 0
+        }
+        let heights = rows.map { naturalHeight(of: $0) }
+        let spacings = rows.dropLast().reduce(CGFloat.zero) { $0 + gap(after: $1, in: stack) }
+        return heights.reduce(0, +) + spacings
+    }
+
+    /// The height a control keeps for itself: the touch target its own
+    /// constraints hold it to, or the size its content gives it. A button whose
+    /// image has not been set yet answers an unbounded intrinsic size, so
+    /// anything beyond `tallestRow` is taken as no height at all.
+    private func leafHeight(of view: UIView) -> CGFloat {
+        let own = view.constraints.filter { $0.firstAttribute == .height && $0.secondItem == nil }
+        let fixed = own.filter { $0.relation == .equal && $0.constant > 0 && $0.constant < Self.tallestRow }
+            .map(\.constant).max() ?? 0
+        let minimum = own.filter { $0.relation == .greaterThanOrEqual }.map(\.constant).max() ?? 0
+        let intrinsic = view.intrinsicContentSize.height
+        let content = intrinsic > 0 && intrinsic < Self.tallestRow ? intrinsic : 0
+        return max(minimum, fixed, content)
+    }
+
+    /// The space a stack keeps after one of its rows: a stack answers a row
+    /// with no custom spacing of its own with an unbounded one on iOS 27, so
+    /// anything outside a spacing's range falls back to the stack's own.
+    private func gap(after row: UIView, in stack: UIStackView) -> CGFloat {
+        let custom = stack.customSpacing(after: row)
+        return custom.isFinite && custom >= 0 && custom < 1_000 ? custom : stack.spacing
+    }
+
+    /// The line "Playing from …" takes when the track names an album: kept for
+    /// it before the track says so, so the line is never drawn clipped into a
+    /// sliver while the title block settles.
+    private var playingFromReserve: CGFloat {
+        playingFromLabel.isHidden ? ceil(playingFromLabel.font.lineHeight) : 0
     }
 
     /// Lets the cover of the iPhone Duo's Now Playing half rise beside the
@@ -381,7 +492,9 @@ extension NowPlayingViewController {
     func applyControlFit(for mode: AdaptiveLayout.PlayerLayout) {
         let compact = usesCompactControls(in: mode)
         compactControlsApplied = compact
-        artworkPreferredWidth?.priority = compact ? .init(740) : .init(999)
+        artworkPreferredWidth?.priority = mode == .portrait
+            ? Self.portraitArtworkWidthPriority
+            : (compact ? .init(740) : .init(999))
         applyControlSpacing(compact: compact)
     }
 
