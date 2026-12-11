@@ -300,6 +300,13 @@ fn flaccy_answer(
             }
             json!({"protocol": [1], "features": features})
         }
+        "/library/lookups" => json!({
+            "enabled": flaccy.looks_up,
+            "working": false,
+            "albums": {"total": 12, "found": 11, "waiting": 0},
+            "artists": {"total": 5, "found": 4, "waiting": 0},
+            "lyrics": {"total": 140, "found": 120, "none": 20, "waiting": 0}
+        }),
         "/library/lyrics" => {
             let song = params.get("song").cloned().unwrap_or_default();
             flaccy.lyrics.get(&song).cloned().unwrap_or_else(|| json!({"status": "pending", "instrumental": false}))

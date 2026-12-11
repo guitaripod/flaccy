@@ -39,6 +39,39 @@ pub struct ServerLyrics {
     pub instrumental: bool,
 }
 
+/// One kind of thing a Flaccy Server looks up: how many there are, how many it found and how many are left.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+pub struct LookupTally {
+    #[serde(default)]
+    pub total: usize,
+    #[serde(default)]
+    pub found: usize,
+    #[serde(default)]
+    pub waiting: usize,
+}
+
+/// A Flaccy Server's answer to `GET /flaccy/v1/library/lookups` (PROTOCOL.md section 6.5).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerLookups {
+    pub enabled: bool,
+    #[serde(default)]
+    pub working: bool,
+    #[serde(default)]
+    pub albums: LookupTally,
+    #[serde(default)]
+    pub artists: LookupTally,
+    #[serde(default)]
+    pub lyrics: LookupTally,
+}
+
+impl ServerLookups {
+    /// Albums, artists and songs still to be asked about.
+    pub fn waiting(&self) -> usize {
+        self.albums.waiting + self.artists.waiting + self.lyrics.waiting
+    }
+}
+
 fn query_escape(text: &str) -> String {
     text.bytes()
         .map(|byte| match byte {
@@ -336,6 +369,12 @@ impl Client {
     /// The lyrics this Flaccy Server holds for `song`, looked up by the server when it has not yet.
     pub fn server_lyrics(&self, song: &str) -> Result<ServerLyrics, RemoteError> {
         let body = self.native_get(&format!("/library/lyrics?song={}", query_escape(song)))?;
+        serde_json::from_str(&body).map_err(|_| RemoteError::NotOpenSubsonic { host: self.host.clone() })
+    }
+
+    /// How far this Flaccy Server's lookups have got. `NotOpenSubsonic` for a server too old to look anything up.
+    pub fn lookups(&self) -> Result<ServerLookups, RemoteError> {
+        let body = self.native_get("/library/lookups")?;
         serde_json::from_str(&body).map_err(|_| RemoteError::NotOpenSubsonic { host: self.host.clone() })
     }
 

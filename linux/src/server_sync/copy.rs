@@ -63,6 +63,31 @@ pub const RENAME_TOOLTIP: &str = "Rename this computer";
 pub const REMOVE_BUTTON: &str = "Remove";
 pub const REMOVE_TOOLTIP: &str = "Remove this device";
 
+pub const LOOKUPS_TITLE: &str = "Looked up for you";
+pub const COVERS_TITLE: &str = "Album covers";
+pub const PHOTOS_TITLE: &str = "Artist photos";
+pub const LYRICS_TITLE: &str = "Lyrics";
+
+/// "598 of 612"
+pub fn found_of(found: usize, total: usize) -> String {
+    format!("{} of {}", grouped(found), grouped(total))
+}
+
+/// The line under "Looked up for you": what the server does for every device, or how to have it start.
+pub fn lookups_line(name: &str, lookups: Option<&flaccy_library::remote::client::ServerLookups>) -> String {
+    match lookups {
+        None => format!("Update {name} to have it find covers and lyrics once for all your devices."),
+        Some(lookups) if !lookups.enabled => format!(
+            "{name} doesn't look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices."
+        ),
+        Some(lookups) if lookups.waiting() > 0 => format!(
+            "{name} is finding covers, artist photos and lyrics for {} more…",
+            grouped(lookups.waiting())
+        ),
+        Some(_) => format!("{name} looked these up once for all your devices."),
+    }
+}
+
 pub const STATUS_NOT_SYNCED: &str = "Not synced yet";
 pub const STATUS_JUST_NOW: &str = "Synced just now";
 
@@ -73,6 +98,12 @@ pub fn show_music_title(name: &str) -> String {
 
 /// "7,412 songs"
 pub fn songs_text(count: usize) -> String {
+    let noun = if count == 1 { "song" } else { "songs" };
+    format!("{} {noun}", grouped(count))
+}
+
+/// "7,412"
+pub fn grouped(count: usize) -> String {
     let digits = count.to_string();
     let mut grouped = String::new();
     for (index, digit) in digits.chars().enumerate() {
@@ -81,8 +112,7 @@ pub fn songs_text(count: usize) -> String {
         }
         grouped.push(digit);
     }
-    let noun = if count == 1 { "song" } else { "songs" };
-    format!("{grouped} {noun}")
+    grouped
 }
 
 /// Why the server's music cannot be fetched right now.
@@ -428,6 +458,23 @@ mod tests {
             revoked_line("arch"),
             "arch no longer accepts this device. Disconnect it, then add the server again."
         );
+    }
+
+    #[test]
+    fn the_lookups_line_says_what_the_server_does_and_how_far_it_has_got() {
+        use flaccy_library::remote::client::{LookupTally, ServerLookups};
+        let done = ServerLookups { enabled: true, ..ServerLookups::default() };
+        assert_eq!(lookups_line("arch", Some(&done)), "arch looked these up once for all your devices.");
+        let busy = ServerLookups {
+            enabled: true,
+            working: true,
+            lyrics: LookupTally { total: 7412, found: 6100, waiting: 1312 },
+            ..ServerLookups::default()
+        };
+        assert_eq!(lookups_line("arch", Some(&busy)), "arch is finding covers, artist photos and lyrics for 1,312 more…");
+        assert!(lookups_line("arch", Some(&ServerLookups::default())).contains("online_lookups = true"));
+        assert!(lookups_line("arch", None).starts_with("Update arch"));
+        assert_eq!(found_of(598, 1612), "598 of 1,612");
     }
 
     #[test]

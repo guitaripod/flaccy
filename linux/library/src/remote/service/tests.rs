@@ -113,6 +113,9 @@ fn a_flaccy_server_that_looks_up_takes_its_albums_and_answers_for_its_lyrics() {
     assert!(rig.remote.server_lyrics(&format!("remote://{id}/song-9")).is_none(), "pending is asked elsewhere");
     assert!(rig.fixture.bearers().iter().all(|bearer| bearer == "Bearer device-token"));
 
+    let lookups = rig.remote.client_for(&id).unwrap().lookups().unwrap();
+    assert_eq!((lookups.albums.found, lookups.lyrics.found, lookups.waiting()), (11, 120, 0));
+
     rig.fixture.act_as_flaccy_server(false);
     rig.remote.sync(&id, &|_| {}).unwrap();
     assert!(!db.server_looks_up(&id));

@@ -2,12 +2,14 @@ use crate::events::AppEvent;
 use crate::server_sync::{copy, status_line, Service};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_library::remote::client::{RemoteError, ServerLookups};
 use flaccy_library::server_sync::DeviceInfo;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-/// The connected server's page: its status, its music in the library, the account's devices and Disconnect.
+/// The connected server's page: its status, its music in the library, what it looked up for every device, the account's
+/// devices and Disconnect.
 pub fn present(ui: &Rc<Ui>) {
     let Some(service) = ui.core.server_sync.get().cloned() else {
         return;
@@ -15,6 +17,7 @@ pub fn present(ui: &Rc<Ui>) {
     let (page, dialog) = Page::build(ui, service);
     page.watch();
     page.reload_devices();
+    page.reload_lookups();
     dialog.present(Some(&ui.window));
 }
 
@@ -27,6 +30,10 @@ struct Page {
     synced_row: adw::ActionRow,
     songs_row: adw::ActionRow,
     visible_row: adw::SwitchRow,
+    lookups_group: adw::PreferencesGroup,
+    covers_row: adw::ActionRow,
+    photos_row: adw::ActionRow,
+    lyrics_row: adw::ActionRow,
     devices_group: adw::PreferencesGroup,
     device_rows: RefCell<Vec<adw::ActionRow>>,
     syncing_switch: Cell<bool>,
@@ -42,6 +49,7 @@ impl Page {
         let synced_row = adw::ActionRow::builder()
             .title(copy::DETAIL_LAST_SYNCED)
             .subtitle(last_synced_text(&service))
+            .visible(!service.up_to_date())
             .build();
         let status_group = adw::PreferencesGroup::new();
         status_group.add(&status_row);
@@ -54,6 +62,17 @@ impl Page {
         let library_group = adw::PreferencesGroup::new();
         library_group.add(&songs_row);
         library_group.add(&visible_row);
+
+        let covers_row = lookup_row(copy::COVERS_TITLE, "flaccy-album-symbolic");
+        let photos_row = lookup_row(copy::PHOTOS_TITLE, "flaccy-artists-symbolic");
+        let lyrics_row = lookup_row(copy::LYRICS_TITLE, "flaccy-lyrics-symbolic");
+        let lookups_group = adw::PreferencesGroup::builder()
+            .title(copy::LOOKUPS_TITLE)
+            .visible(false)
+            .build();
+        lookups_group.add(&covers_row);
+        lookups_group.add(&photos_row);
+        lookups_group.add(&lyrics_row);
 
         let devices_group = adw::PreferencesGroup::builder()
             .title(copy::DEVICES_TITLE)
@@ -68,6 +87,7 @@ impl Page {
         let preferences = adw::PreferencesPage::new();
         preferences.add(&status_group);
         preferences.add(&library_group);
+        preferences.add(&lookups_group);
         preferences.add(&devices_group);
         preferences.add(&footer);
         let toolbar = adw::ToolbarView::new();
@@ -89,6 +109,10 @@ impl Page {
             synced_row,
             songs_row,
             visible_row,
+            lookups_group,
+            covers_row,
+            photos_row,
+            lyrics_row,
             devices_group,
             device_rows: RefCell::new(Vec::new()),
             syncing_switch: Cell::new(false),
@@ -147,6 +171,7 @@ impl Page {
         announce_if_changed(&self.status_row, &self.service.status_line());
         self.synced_row
             .set_subtitle(&last_synced_text(&self.service));
+        self.synced_row.set_visible(!self.service.up_to_date());
         self.refresh_library();
     }
 
@@ -176,6 +201,45 @@ impl Page {
                 this.refresh_library();
             }
         });
+    }
+
+    /// Asks the server how far its lookups have got, off the main thread, and fills the group; the group stays hidden
+    /// when the server could not be asked.
+    fn reload_lookups(self: &Rc<Self>) {
+        let Some(client) = flaccy_library_client() else { return };
+        let (tx, rx) = async_channel::bounded(1);
+        std::thread::spawn(move || {
+            let _ = tx.send_blocking(client.lookups());
+        });
+        let this = Rc::clone(self);
+        glib::spawn_future_local(async move {
+            let Ok(answer) = rx.recv().await else { return };
+            this.show_lookups(answer);
+        });
+    }
+
+    fn show_lookups(&self, answer: Result<ServerLookups, RemoteError>) {
+        let name = self.service.name();
+        let lookups = match answer {
+            Ok(lookups) => Some(lookups),
+            Err(RemoteError::NotOpenSubsonic { .. }) => None,
+            Err(_) => return,
+        };
+        self.lookups_group
+            .set_description(Some(&glib::markup_escape_text(&copy::lookups_line(&name, lookups.as_ref()))));
+        let rows = [
+            (&self.covers_row, lookups.map(|lookups| lookups.albums)),
+            (&self.photos_row, lookups.map(|lookups| lookups.artists)),
+            (&self.lyrics_row, lookups.map(|lookups| lookups.lyrics)),
+        ];
+        let shown = lookups.is_some_and(|lookups| lookups.enabled);
+        for (row, tally) in rows {
+            row.set_visible(shown);
+            if let Some(tally) = tally {
+                row.set_subtitle(&copy::found_of(tally.found, tally.total));
+            }
+        }
+        self.lookups_group.set_visible(true);
     }
 
     fn reload_devices(self: &Rc<Self>) {
@@ -376,4 +440,18 @@ fn device_row(device: &DeviceInfo) -> adw::ActionRow {
             &seen,
         )))
         .build()
+}
+
+fn lookup_row(title: &str, icon: &str) -> adw::ActionRow {
+    let row = adw::ActionRow::builder().title(title).build();
+    row.add_prefix(&gtk::Image::from_icon_name(icon));
+    row.add_css_class("property");
+    row
+}
+
+/// The signed client of the Flaccy Server library this computer holds, the one this page belongs to.
+fn flaccy_library_client() -> Option<flaccy_library::remote::client::Client> {
+    let remote = crate::remote::handle()?;
+    let server = remote.servers().into_iter().find(|server| server.flaccy_server)?;
+    remote.client_for(&server.id)
 }

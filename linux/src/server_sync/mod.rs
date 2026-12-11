@@ -88,6 +88,14 @@ impl Service {
         )
     }
 
+    /// Whether the server is up to date, when the status line already says when the last sync was.
+    pub fn up_to_date(&self) -> bool {
+        self.status
+            .borrow()
+            .as_ref()
+            .is_some_and(|status| matches!(status.state, flaccy_library::server_sync::SyncState::UpToDate))
+    }
+
     /// When the last complete pull finished, in Unix milliseconds.
     pub fn last_synced_at(&self) -> Option<i64> {
         self.status
