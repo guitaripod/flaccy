@@ -260,6 +260,14 @@ fn note(breaker: &mut Breaker, failure: Option<Failure>) -> Option<Duration> {
     }
 }
 
+/// Whether a lyrics failure is LRCLIB refusing this server, which rests the
+/// lane at once: asked to slow down, or turned away. Any other answer, a 400
+/// about one song's question included, counts toward a run of failures like
+/// a dropped connection does.
+fn refuses(failure: LyricsFailure) -> bool {
+    matches!(failure, LyricsFailure::Busy | LyricsFailure::Rejected(401 | 403))
+}
+
 async fn keep_lyrics_looked_up(state: AppState) {
     let mut rebuilt = state.catalog_watch();
     let mut breaker = Breaker::default();
@@ -296,8 +304,7 @@ async fn keep_lyrics_looked_up(state: AppState) {
                 }
                 lyrics::Outcome::Failed(failure) => {
                     failed.insert(key, Instant::now());
-                    let refused = matches!(failure, LyricsFailure::Busy | LyricsFailure::Rejected(_));
-                    if let Some(pause) = breaker.failed(refused) {
+                    if let Some(pause) = breaker.failed(refuses(failure)) {
                         rest(&state, "lyrics", pause).await;
                     }
                 }
@@ -332,5 +339,15 @@ mod tests {
             breaker.failed(true);
         }
         assert_eq!(breaker.failed(true), Some(LONGEST_REST));
+    }
+
+    #[test]
+    fn only_a_refusal_rests_the_lyrics_lane_at_once() {
+        assert!(refuses(LyricsFailure::Busy));
+        assert!(refuses(LyricsFailure::Rejected(403)));
+        assert!(refuses(LyricsFailure::Rejected(401)));
+        assert!(!refuses(LyricsFailure::Rejected(400)));
+        assert!(!refuses(LyricsFailure::Server(503)));
+        assert!(!refuses(LyricsFailure::Unreachable));
     }
 }
