@@ -59,7 +59,6 @@ nonisolated final class MetadataEnrichmentService: Sendable {
     static let shared = MetadataEnrichmentService()
 
     private let client = MetadataEnrichmentClient()
-    private let musicBrainzThrottle = MusicBrainzThrottle()
     private let generalThrottle = GeneralThrottle()
 
     private init() {}
@@ -257,7 +256,7 @@ nonisolated final class MetadataEnrichmentService: Sendable {
     private func fetchMusicBrainzRelease(
         artist: String, album: String
     ) async -> EnrichmentSourceOutcome<MusicBrainzRelease> {
-        await musicBrainzThrottle.throttle()
+        await MusicBrainzPacing.shared.turn()
 
         let query = MusicBrainzReleaseGroups.query(artist: artist, album: album)
         guard let url = URL(
@@ -397,18 +396,6 @@ nonisolated final class MetadataEnrichmentService: Sendable {
 
     private static func percentEncode(_ value: String) -> String {
         value.addingPercentEncoding(withAllowedCharacters: queryAllowed) ?? value
-    }
-}
-
-private actor MusicBrainzThrottle {
-    private var lastRequest: Date = .distantPast
-
-    func throttle() async {
-        let elapsed = Date().timeIntervalSince(lastRequest)
-        if elapsed < 1.0 {
-            try? await Task.sleep(for: .milliseconds(Int((1.0 - elapsed) * 1000)))
-        }
-        lastRequest = Date()
     }
 }
 

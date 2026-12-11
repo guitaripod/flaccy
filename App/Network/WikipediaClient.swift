@@ -83,6 +83,63 @@ nonisolated struct WikipediaClient: Sendable {
         return Article(title: page.title, url: url, extract: extract)
     }
 
+    /// Wikidata's links from `item` (such as "Q11649") to its article on every Wikipedia, as the raw answer
+    /// `ArtistProfileLookup.wikipediaArticle` reads.
+    func sitelinks(_ item: String) async throws(Failure) -> Data {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "www.wikidata.org"
+        components.path = "/w/api.php"
+        components.queryItems = [
+            URLQueryItem(name: "action", value: "wbgetentities"),
+            URLQueryItem(name: "ids", value: item),
+            URLQueryItem(name: "props", value: "sitelinks"),
+            URLQueryItem(name: "format", value: "json"),
+        ]
+        guard let url = components.url else { throw .unreachable }
+        return try await fetch(url)
+    }
+
+    /// Wikidata's answer to a SPARQL query, as the raw JSON `ArtistProfileLookup.portraits` reads.
+    func sparql(_ query: String) async throws(Failure) -> Data {
+        var components = URLComponents()
+        components.scheme = "https"
+        components.host = "query.wikidata.org"
+        components.path = "/sparql"
+        components.queryItems = [
+            URLQueryItem(name: "format", value: "json"),
+            URLQueryItem(name: "query", value: query),
+        ]
+        guard let url = components.url else { throw .unreachable }
+        return try await fetch(url)
+    }
+
+    /// A file from Wikimedia Commons, such as a member's portrait. Any other host is refused.
+    func commonsFile(_ url: URL) async throws(Failure) -> Data {
+        guard url.scheme == "https", let host = url.host(), ["commons.wikimedia.org", "upload.wikimedia.org"].contains(host) else {
+            throw .unreachable
+        }
+        return try await fetch(url)
+    }
+
+    private func fetch(_ url: URL) async throws(Failure) -> Data {
+        var request = URLRequest(url: url)
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch let error as URLError where error.code == .timedOut {
+            throw .timedOut
+        } catch {
+            throw .unreachable
+        }
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw .server(http.statusCode)
+        }
+        return data
+    }
+
     private func query<Reply: Decodable>(
         language: String, variant: String?, _ parameters: [(String, String)]
     ) async throws(Failure) -> Reply {
@@ -99,20 +156,7 @@ nonisolated struct WikipediaClient: Sendable {
         items += parameters.map { URLQueryItem(name: $0.0, value: $0.1) }
         components.queryItems = items
         guard let url = components.url else { throw .unreachable }
-        var request = URLRequest(url: url)
-        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.data(for: request)
-        } catch let error as URLError where error.code == .timedOut {
-            throw .timedOut
-        } catch {
-            throw .unreachable
-        }
-        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            throw .server(http.statusCode)
-        }
+        let data = try await fetch(url)
         do {
             return try JSONDecoder().decode(Reply.self, from: data)
         } catch {

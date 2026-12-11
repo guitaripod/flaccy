@@ -124,4 +124,6 @@ nonisolated struct ArtistInfo: Sendable {
     let bio: String?
     let imageURL: String?
     let musicBrainzID: String?
+    var listeners: Int? = nil
+    var playCount: Int? = nil
 }

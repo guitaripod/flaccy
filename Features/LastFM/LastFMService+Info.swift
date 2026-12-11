@@ -75,7 +75,9 @@ nonisolated extension LastFMService {
                 name: artistDict["name"] as? String ?? artist,
                 bio: (artistDict["bio"] as? [String: Any])?["summary"] as? String,
                 imageURL: Self.extractLargestImage(from: artistDict["image"]),
-                musicBrainzID: artistDict["mbid"] as? String
+                musicBrainzID: artistDict["mbid"] as? String,
+                listeners: Self.intValue((artistDict["stats"] as? [String: Any])?["listeners"]),
+                playCount: Self.intValue((artistDict["stats"] as? [String: Any])?["playcount"])
             )
         }
     }
