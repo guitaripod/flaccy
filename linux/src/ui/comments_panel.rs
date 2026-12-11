@@ -482,6 +482,11 @@ impl Panel {
                 ),
                 StatusAction::RetryVideo,
             ),
+            VideoState::Hidden => self.show_status(
+                "Video Turned Off",
+                "Music videos are turned off for this song. Turn it back on from Now Playing\u{2019}s options.",
+                StatusAction::None,
+            ),
             VideoState::Off if !musicvideo::available() => self.show_status(
                 "Music Videos Are Unavailable",
                 "Comments come from music videos, which need GStreamer\u{2019}s playbin3. Install gst-plugins-base and restart Flaccy.",

@@ -636,6 +636,11 @@ impl Db {
                 fetchedAt DATETIME NOT NULL,
                 UNIQUE(trackTitle, artist)
             );
+            CREATE TABLE IF NOT EXISTS musicVideoHidden (
+                trackTitle TEXT NOT NULL,
+                artist TEXT NOT NULL,
+                PRIMARY KEY (trackTitle, artist)
+            ) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS videoCache (
                 videoId TEXT NOT NULL,
                 ceiling INTEGER NOT NULL,
@@ -2608,6 +2613,66 @@ impl Db {
         );
     }
 
+    /// Whether the listener turned this song's video off by hand.
+    pub fn music_video_hidden(&self, title: &str, artist: &str) -> bool {
+        self.conn
+            .query_row(
+                "SELECT 1 FROM musicVideoHidden WHERE trackTitle = ?1 AND artist = ?2",
+                params![title, artist],
+                |_| Ok(()),
+            )
+            .optional()
+            .ok()
+            .flatten()
+            .is_some()
+    }
+
+    /// Every song whose video was turned off by hand, as (title, artist).
+    pub fn hidden_music_videos(&self) -> HashSet<(String, String)> {
+        let Ok(mut stmt) = self
+            .conn
+            .prepare("SELECT trackTitle, artist FROM musicVideoHidden")
+        else {
+            return HashSet::new();
+        };
+        let Ok(rows) = stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?))) else {
+            return HashSet::new();
+        };
+        rows.flatten().collect()
+    }
+
+    /// Turns one song's video off or on. Hiding is the row itself, so showing
+    /// again leaves nothing behind and the remembered match stays as it was.
+    pub fn set_music_video_hidden(&self, title: &str, artist: &str, hidden: bool) {
+        if hidden {
+            let _ = self.conn.execute(
+                "INSERT OR IGNORE INTO musicVideoHidden (trackTitle, artist) VALUES (?1, ?2)",
+                params![title, artist],
+            );
+        } else {
+            let _ = self.conn.execute(
+                "DELETE FROM musicVideoHidden WHERE trackTitle = ?1 AND artist = ?2",
+                params![title, artist],
+            );
+        }
+    }
+
+    /// How many songs have their video turned off by hand.
+    pub fn hidden_music_video_count(&self) -> i64 {
+        self.conn
+            .query_row("SELECT COUNT(*) FROM musicVideoHidden", [], |row| {
+                row.get(0)
+            })
+            .unwrap_or(0)
+    }
+
+    /// Turns every song's video back on.
+    pub fn clear_hidden_music_videos(&self) -> usize {
+        self.conn
+            .execute("DELETE FROM musicVideoHidden", [])
+            .unwrap_or(0)
+    }
+
     pub fn clear_music_videos(&self) -> usize {
         self.conn
             .execute("DELETE FROM musicVideos", [])
@@ -3789,6 +3854,48 @@ mod cleanup_tests {
         let rechecked = db.fetch_music_video("Song", "Band").expect("row");
         assert_eq!(rechecked.match_version, 3);
         assert_eq!(rechecked.video_id.as_deref(), Some("xyz"));
+    }
+
+    #[test]
+    fn a_song_can_turn_its_music_video_off_and_back_on() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        db.save_music_video("Song", "Band", Some(&music_video("abc")), 1.0, 1);
+        assert!(!db.music_video_hidden("Song", "Band"));
+
+        db.set_music_video_hidden("Song", "Band", true);
+        assert!(db.music_video_hidden("Song", "Band"));
+        assert!(db
+            .hidden_music_videos()
+            .contains(&("Song".to_string(), "Band".to_string())));
+
+        db.set_music_video_hidden("Song", "Band", true);
+        assert_eq!(
+            db.hidden_music_videos().len(),
+            1,
+            "hiding twice leaves one row"
+        );
+        assert_eq!(db.hidden_music_video_count(), 1);
+
+        db.set_music_video_hidden("Other", "Band", true);
+        assert_eq!(
+            db.clear_hidden_music_videos(),
+            2,
+            "every song's video comes back"
+        );
+        assert_eq!(db.hidden_music_video_count(), 0);
+
+        db.set_music_video_hidden("Song", "Band", true);
+        db.save_music_video("Song", "Band", Some(&music_video("xyz")), 1.0, 1);
+        assert!(
+            db.music_video_hidden("Song", "Band"),
+            "a new match never turns the song's video back on"
+        );
+
+        db.set_music_video_hidden("Song", "Band", false);
+        assert!(!db.music_video_hidden("Song", "Band"));
+        assert!(db.hidden_music_videos().is_empty());
+        assert_eq!(db.hidden_music_video_count(), 0);
     }
 
     fn remove_all(path: &Path) {

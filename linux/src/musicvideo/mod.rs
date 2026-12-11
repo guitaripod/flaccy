@@ -73,6 +73,8 @@ pub enum Phase {
 #[derive(Clone)]
 pub enum VideoState {
     Off,
+    /// The listener turned this song's video off; it is never searched for.
+    Hidden,
     Searching(Phase),
     Ready(VideoMatch),
     Missing(String),
@@ -395,15 +397,41 @@ pub fn set_auto(core: &Rc<AppCore>, on: bool) {
     }
     core.music_video.enabled.set(false);
     next_seq(core);
+    park(core, VideoState::Off);
+    refresh_sync_loop(core);
+    crate::precache::refresh(core);
+}
+
+/// Turns the playing song's video off or on for good. Off parks the picture
+/// at once, and neither a search nor a stream nor a prepared file follows
+/// until the song's video is shown again.
+pub fn set_song_hidden(core: &Rc<AppCore>, hidden: bool) {
+    let Some(track) = core.player.current_track() else {
+        return;
+    };
+    core.db
+        .set_music_video_hidden(&track.title, &track.artist, hidden);
+    next_seq(core);
+    if hidden {
+        park(core, VideoState::Hidden);
+    } else if core.music_video.enabled.get() {
+        request_resolve(core, false);
+    } else {
+        publish(core, VideoState::Off);
+    }
+    crate::precache::refresh(core);
+}
+
+/// Stops the picture and forgets its stream, then says what the lens should
+/// show now that nothing will play.
+fn park(core: &Rc<AppCore>, state: VideoState) {
     if let Some(stage) = core.music_video.stage.borrow().as_ref() {
         stage.unload();
     }
     *core.music_video.stream.borrow_mut() = None;
     core.music_video.drift.set(None);
     core.music_video.exhausted.set(false);
-    refresh_sync_loop(core);
-    crate::precache::refresh(core);
-    publish(core, VideoState::Off);
+    publish(core, state);
 }
 
 /// Whether the lens is actually on screen. Off screen the pipeline is parked
@@ -625,6 +653,11 @@ fn request_resolve(core: &Rc<AppCore>, force: bool) {
         publish(core, VideoState::Off);
         return;
     };
+    if core.db.music_video_hidden(&track.title, &track.artist) {
+        next_seq(core);
+        park(core, VideoState::Hidden);
+        return;
+    }
     if !available() {
         publish(
             core,
@@ -657,6 +690,9 @@ fn prefetch_next(core: &Rc<AppCore>) {
     }
     let (_, next) = core.player.current_and_next();
     let Some(track) = next else { return };
+    if core.db.music_video_hidden(&track.title, &track.artist) {
+        return;
+    }
     send(
         core,
         Request::Prefetch {

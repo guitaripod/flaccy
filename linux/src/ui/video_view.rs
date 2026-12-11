@@ -150,6 +150,7 @@ struct Tools {
     sync: gtk::Label,
     reset: gtk::Button,
     absent: gtk::Label,
+    hide: gtk::Button,
     search: gtk::Button,
     choose: gtk::Button,
     open: gtk::Button,
@@ -248,6 +249,7 @@ impl Tools {
         sides.set_tooltip_text(Some("Swap the sides the lyrics and Up Next or Comments keep to"));
 
         let search = menu_button("Search Again");
+        let hide = menu_button("Don\u{2019}t Show Video for This Song");
         let choose = menu_button("Choose a Different Video…");
         let open = menu_button("Open on YouTube at This Moment");
 
@@ -268,6 +270,7 @@ impl Tools {
         content.append(&style_hint);
         content.append(&sides);
         content.append(&gtk::Separator::new(gtk::Orientation::Horizontal));
+        content.append(&hide);
         content.append(&search);
         content.append(&choose);
         content.append(&open);
@@ -280,6 +283,17 @@ impl Tools {
             .valign(gtk::Align::Center)
             .build();
         button.add_css_class("flat");
+        {
+            let ui = Rc::clone(ui);
+            let popover = popover.downgrade();
+            hide.connect_clicked(move |_| {
+                if let Some(popover) = popover.upgrade() {
+                    popover.popdown();
+                }
+                let hidden = matches!(ui.core.music_video.state(), VideoState::Hidden);
+                musicvideo::set_song_hidden(&ui.core, !hidden);
+            });
+        }
         {
             let ui = Rc::clone(ui);
             let popover = popover.downgrade();
@@ -321,6 +335,7 @@ impl Tools {
             sync,
             reset,
             absent,
+            hide,
             search,
             choose,
             open,
@@ -328,6 +343,17 @@ impl Tools {
     }
 
     fn render(&self, ui: &Rc<Ui>, state: &VideoState, exhausted: bool) {
+        self.hide.set_visible(
+            ui.core.config.borrow().music_video_auto && ui.core.player.current_track().is_some(),
+        );
+        set_menu_label(
+            &self.hide,
+            if matches!(state, VideoState::Hidden) {
+                "Show Video for This Song"
+            } else {
+                "Don\u{2019}t Show Video for This Song"
+            },
+        );
         let Some(found) = state.matched() else {
             self.matched.set_visible(false);
             self.open.set_sensitive(false);
@@ -338,8 +364,10 @@ impl Tools {
                 state,
                 VideoState::Missing(_) | VideoState::Failed(_)
             ));
-            self.choose
-                .set_visible(!matches!(state, VideoState::Off | VideoState::Searching(_)));
+            self.choose.set_visible(!matches!(
+                state,
+                VideoState::Off | VideoState::Hidden | VideoState::Searching(_)
+            ));
             set_menu_label(&self.choose, "Choose a Video…");
             return;
         };
@@ -369,6 +397,7 @@ impl Tools {
 fn absence_line(state: &VideoState) -> Option<String> {
     match state {
         VideoState::Off => None,
+        VideoState::Hidden => Some("The music video is turned off for this song.".to_string()),
         VideoState::Searching(_) => Some("Finding the music video…".to_string()),
         VideoState::Missing(reason) => Some(format!(
             "No music video for this song. {reason} Pick or paste one below if you know it."
@@ -561,7 +590,7 @@ fn describe(state: &VideoState, stage: &StageState, exhausted: bool) -> Descript
         action: Some(Action::TryAgain),
     };
     match state {
-        VideoState::Off | VideoState::Missing(_) => Description::default(),
+        VideoState::Off | VideoState::Hidden | VideoState::Missing(_) => Description::default(),
         VideoState::Searching(Phase::Searching) => busy("Finding the music video…".to_string()),
         VideoState::Searching(Phase::Judging(model)) => busy(format!("Asking {model} to choose…")),
         VideoState::Searching(Phase::Loading) => busy("Loading the video…".to_string()),
@@ -1131,5 +1160,11 @@ mod tests {
         assert!(absence_line(&missing)
             .is_some_and(|line| line.starts_with("No music video for this song. No results.")));
         assert!(absence_line(&VideoState::Off).is_none());
+        assert_eq!(
+            absence_line(&VideoState::Hidden).as_deref(),
+            Some("The music video is turned off for this song.")
+        );
+        let hidden = describe(&VideoState::Hidden, &StageState::Playing, false);
+        assert!(!hidden.busy && hidden.headline.is_none());
     }
 }

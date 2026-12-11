@@ -799,7 +799,7 @@ impl MeaningPicker {
 fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title("Music Videos")
-        .description("Each song's music video, in sync with your audio")
+        .description("Each song's music video, in sync with your audio; Now Playing's options turn one song's off")
         .build();
 
     let auto = adw::SwitchRow::builder()
@@ -933,6 +933,35 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     }
     remembered.add_suffix(&forget);
     group.add(&remembered);
+
+    let hidden = ui.core.db.hidden_music_video_count();
+    let turned_off = adw::ActionRow::builder()
+        .title("Videos Turned Off")
+        .subtitle(match hidden {
+            0 => "No song's video is turned off".to_string(),
+            1 => "1 song keeps its cover".to_string(),
+            count => format!("{count} songs keep their cover"),
+        })
+        .build();
+    let show_all = gtk::Button::with_label("Show All Videos");
+    show_all.set_valign(gtk::Align::Center);
+    show_all.set_sensitive(hidden > 0);
+    {
+        let ui = Rc::clone(ui);
+        let turned_off = turned_off.clone();
+        show_all.connect_clicked(move |button| {
+            let shown = ui.core.db.clear_hidden_music_videos();
+            turned_off.set_subtitle("No song's video is turned off");
+            button.set_sensitive(false);
+            ui.core.toast(&match shown {
+                1 => "Showing the video again for 1 song".to_string(),
+                count => format!("Showing videos again for {count} songs"),
+            });
+            musicvideo::refresh(&ui.core);
+        });
+    }
+    turned_off.add_suffix(&show_all);
+    group.add(&turned_off);
 
     group
 }

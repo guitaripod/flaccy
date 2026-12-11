@@ -341,7 +341,13 @@ impl Lane {
             self.refresh_status();
             return;
         }
-        let ranked = candidates::build(&self.db, &warm.queue, now_unix());
+        let hidden = self.db.hidden_music_videos();
+        let ranked: Vec<Ranked> = candidates::build(&self.db, &warm.queue, now_unix())
+            .into_iter()
+            .filter(|entry| {
+                !hidden.contains(&(entry.track.title.clone(), entry.track.artist.clone()))
+            })
+            .collect();
         let all: Vec<Candidate> = ranked.iter().map(|entry| entry.candidate.clone()).collect();
         let wanted = wanted_videos(&all);
         let context = Context {
