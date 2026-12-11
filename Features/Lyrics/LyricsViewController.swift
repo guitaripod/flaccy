@@ -15,10 +15,10 @@ final class LyricsViewController: UIViewController {
     /// Frame deltas are clamped before integrating so a stalled frame can't
     /// blow the spring up.
     static let maxFrameDelta: CFTimeInterval = 1.0 / 30
-    /// One step of Earlier or Later, and the most the correction may reach.
     /// How far a tap on a line seeks before the line's own start, so the first
     /// syllable is not clipped.
     static let seekLeadIn: TimeInterval = 0.15
+    /// One step of Earlier or Later, and the most the correction may reach.
     static let offsetStepMs = 100
     static let offsetLimitMs = 10_000
 
@@ -47,7 +47,6 @@ final class LyricsViewController: UIViewController {
     var scrollTarget: CGFloat?
     var scrollVelocity: CGFloat = 0
     lazy var retryButton: UIButton = makeRetryButton()
-    lazy var offsetItem = UIAction(title: "", attributes: .disabled) { _ in }
     lazy var timingButton: UIButton = makeTimingButton()
     lazy var shareButton: UIButton = makeShareButton()
     lazy var meaningButton: UIButton = makeMeaningButton()
@@ -355,7 +354,7 @@ final class LyricsViewController: UIViewController {
         document = found.document
         currentLineIndex = -1
         litLines = []
-        offsetItem.title = Self.offsetText(found.offsetMs)
+        refreshTimingControls(offsetMs: found.offsetMs)
         timingButton.isHidden = false
         tableView.isHidden = false
         tableView.reloadData()

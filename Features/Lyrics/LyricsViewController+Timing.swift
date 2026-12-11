@@ -5,40 +5,72 @@ extension LyricsViewController {
 
     /// A small button over the lines whose menu shifts the lyrics earlier or
     /// later when they run ahead of or behind the singing. The menu stays open
-    /// between presses so a correction can be dialled in by ear.
+    /// between presses so a correction can be dialled in by ear, and the button
+    /// carries the correction beside its clock while one is set.
     func makeTimingButton() -> UIButton {
         var config = UIButton.Configuration.plain()
         config.image = UIImage(systemName: "clock")
+        config.imagePlacement = .leading
+        config.imagePadding = 5
         config.baseForegroundColor = .white.withAlphaComponent(0.7)
         config.background.backgroundColor = .white.withAlphaComponent(0.12)
         config.cornerStyle = .capsule
         config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
+        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = UIFont.monospacedDigitSystemFont(
+                ofSize: UIFontMetrics(forTextStyle: .footnote).scaledValue(for: 13), weight: .semibold)
+            return attributes
+        }
+        let button = UIButton(configuration: config)
+        button.showsMenuAsPrimaryAction = true
+        button.accessibilityLabel = String(localized: "Lyrics timing")
+        button.isHidden = true
+        return button
+    }
+
+    /// The timing menu for the correction now in force: its first row names
+    /// the correction, and the steps that cannot apply are disabled.
+    func makeTimingMenu(offsetMs: Int) -> UIMenu {
+        let status = UIAction(title: Self.offsetText(offsetMs), attributes: .disabled) { _ in }
         let earlier = UIAction(
             title: String(localized: "Show Lyrics Earlier"),
             image: UIImage(systemName: "minus.circle"),
-            attributes: .keepsMenuPresented
+            attributes: offsetMs <= -Self.offsetLimitMs ? [.keepsMenuPresented, .disabled] : .keepsMenuPresented
         ) { [weak self] _ in
             self?.nudgeOffset(by: -Self.offsetStepMs)
         }
         let later = UIAction(
             title: String(localized: "Show Lyrics Later"),
             image: UIImage(systemName: "plus.circle"),
-            attributes: .keepsMenuPresented
+            attributes: offsetMs >= Self.offsetLimitMs ? [.keepsMenuPresented, .disabled] : .keepsMenuPresented
         ) { [weak self] _ in
             self?.nudgeOffset(by: Self.offsetStepMs)
         }
         let reset = UIAction(
             title: String(localized: "Reset Timing"),
-            image: UIImage(systemName: "arrow.counterclockwise")
+            image: UIImage(systemName: "arrow.counterclockwise"),
+            attributes: offsetMs == 0 ? [.keepsMenuPresented, .disabled] : .keepsMenuPresented
         ) { [weak self] _ in
             self?.setOffset(0)
         }
-        let button = UIButton(configuration: config)
-        button.menu = UIMenu(title: String(localized: "Lyrics Timing"), children: [offsetItem, earlier, later, reset])
-        button.showsMenuAsPrimaryAction = true
-        button.accessibilityLabel = String(localized: "Lyrics timing")
-        button.isHidden = true
-        return button
+        return UIMenu(title: String(localized: "Lyrics Timing"), children: [
+            UIMenu(options: .displayInline, children: [status]),
+            UIMenu(options: .displayInline, children: [earlier, later]),
+            UIMenu(options: .displayInline, children: [reset]),
+        ])
+    }
+
+    /// Shows `offsetMs` on the timing button and in its menu, the open menu
+    /// included, since a menu keeps the rows it was built with.
+    func refreshTimingControls(offsetMs: Int) {
+        let menu = makeTimingMenu(offsetMs: offsetMs)
+        timingButton.menu = menu
+        timingButton.contextMenuInteraction?.updateVisibleMenu { _ in menu }
+        timingButton.configuration?.title = offsetMs == 0 ? nil : Self.signedOffsetText(offsetMs)
+        timingButton.configuration?.baseForegroundColor = .white.withAlphaComponent(offsetMs == 0 ? 0.7 : 0.95)
+        timingButton.configuration?.background.backgroundColor = .white.withAlphaComponent(offsetMs == 0 ? 0.12 : 0.22)
+        timingButton.accessibilityValue = Self.offsetText(offsetMs)
     }
 
     /// The row in the top corner holding the timing note chip and, right of it,
@@ -178,18 +210,28 @@ extension LyricsViewController {
         let clamped = min(max(offsetMs, -Self.offsetLimitMs), Self.offsetLimitMs)
         lyrics.offsetMs = clamped
         self.lyrics = lyrics
-        offsetItem.title = Self.offsetText(clamped)
+        refreshTimingControls(offsetMs: clamped)
         LyricsService.shared.saveOffset(track: trackTitle, artist: artistName, offsetMs: clamped)
         lineSelectionFeedback.impactOccurred()
         needsLineRefresh = true
         syncDisplayLink()
     }
 
-    /// "In sync", or the correction as a signed number of seconds.
+    /// "In sync", or how much earlier or later the lines are shown than their file says.
     static func offsetText(_ offsetMs: Int) -> String {
         guard offsetMs != 0 else { return String(localized: "In sync") }
-        let seconds = Double(abs(offsetMs)) / 1000
-        let sign = offsetMs > 0 ? "+" : "\u{2212}"
-        return "\(sign)\(seconds.formatted(.number.precision(.fractionLength(1)))) s"
+        let amount = secondsText(abs(offsetMs), width: .abbreviated)
+        return offsetMs > 0 ? String(localized: "Shown \(amount) later") : String(localized: "Shown \(amount) earlier")
+    }
+
+    /// The correction as a signed number of seconds, short enough for the button.
+    static func signedOffsetText(_ offsetMs: Int) -> String {
+        (offsetMs > 0 ? "+" : "\u{2212}") + secondsText(abs(offsetMs), width: .narrow)
+    }
+
+    /// `ms` as seconds to one decimal with the locale's unit at `width`.
+    private static func secondsText(_ ms: Int, width: Measurement<UnitDuration>.FormatStyle.UnitWidth) -> String {
+        Measurement(value: Double(ms) / 1000, unit: UnitDuration.seconds).formatted(
+            .measurement(width: width, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
     }
 }

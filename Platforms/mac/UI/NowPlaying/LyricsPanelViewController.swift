@@ -702,12 +702,12 @@ final class LyricsPanelViewController: NSViewController {
         syncDisplayLink()
     }
 
-    /// "In sync", or the correction as a signed number of seconds.
+    /// "In sync", or how much earlier or later the lines are shown than their file says.
     private static func offsetText(_ offsetMs: Int) -> String {
         guard offsetMs != 0 else { return String(localized: "In sync") }
-        let seconds = Double(abs(offsetMs)) / 1000
-        let sign = offsetMs > 0 ? "+" : "\u{2212}"
-        return "\(sign)\(seconds.formatted(.number.precision(.fractionLength(1)))) s"
+        let amount = Measurement(value: Double(abs(offsetMs)) / 1000, unit: UnitDuration.seconds).formatted(
+            .measurement(width: .abbreviated, usage: .asProvided, numberFormatStyle: .number.precision(.fractionLength(1))))
+        return offsetMs > 0 ? String(localized: "Shown \(amount) later") : String(localized: "Shown \(amount) earlier")
     }
 
     private func showState(icon: String?, words: LyricsStatusCopy.Words?) {
