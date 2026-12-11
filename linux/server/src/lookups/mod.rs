@@ -207,11 +207,12 @@ async fn keep_albums_looked_up(state: AppState) {
         let mut unpublished = 0usize;
         let mut published_at = Instant::now();
         for album in plan.albums {
+            let counted = album.cover_counted;
             let (db_job, state_job) = (Arc::clone(&db), state.clone());
             let Some(settled) = blocking(move || albums::look_up_album(&locked(&db_job), state_job.0.lookups.sources(), &album)).await else {
                 continue;
             };
-            progress.album_settled(settled.found);
+            progress.album_settled(settled.found && !counted);
             unpublished += usize::from(settled.changed);
             if unpublished >= PUBLISH_EVERY && published_at.elapsed() >= PUBLISH_GAP {
                 publish(&state).await;

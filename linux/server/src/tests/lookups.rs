@@ -123,6 +123,20 @@ async fn a_found_cover_year_and_genre_reach_every_device_and_move_the_last_scan(
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn an_album_that_already_had_a_cover_counts_once_when_its_year_is_looked_up() {
+    let (server, internet) = looked_up().await;
+    server.state.db().save_album_cover_if_missing("Second Light", "The Echo", &png(4)).unwrap();
+    let lanes = run_lanes(&server, &internet).await;
+
+    let snapshot = server.state.0.lookups.snapshot();
+    assert_eq!((snapshot.albums.total, snapshot.albums.found), (3, 2), "Rough Cuts found online, Second Light kept: {snapshot:?}");
+    let state = server.state.clone();
+    let counted = tokio::task::spawn_blocking(move || lookups::counted(&state)).await.unwrap();
+    assert_eq!(counted.albums.found, snapshot.albums.found, "status and the running lane agree");
+    lanes.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn an_artist_photo_is_kept_and_served_as_the_artist_cover() {
     let (server, internet) = looked_up().await;
     let lanes = run_lanes(&server, &internet).await;

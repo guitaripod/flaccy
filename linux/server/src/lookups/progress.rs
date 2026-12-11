@@ -75,7 +75,8 @@ impl Progress {
         self.lock().lyrics = lyrics;
     }
 
-    /// An album was asked about; `found` when it now has a cover.
+    /// An album was asked about; `found` when it has a cover now and had none
+    /// when the pass began.
     pub fn album_settled(&self, found: bool) {
         let mut snapshot = self.lock();
         snapshot.albums.waiting = snapshot.albums.waiting.saturating_sub(1);

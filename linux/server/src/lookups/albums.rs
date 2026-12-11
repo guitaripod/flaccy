@@ -25,6 +25,9 @@ pub struct AlbumJob {
     pub year_known: bool,
     pub genre_known: bool,
     pub first_song: Option<PathBuf>,
+    /// Whether the plan already counted the album's cover as found, so settling
+    /// it does not count the same cover twice.
+    pub cover_counted: bool,
     pub art_keys: Vec<(String, String)>,
 }
 
@@ -69,8 +72,9 @@ pub fn plan(state: &AppState) -> Plan {
     albums.sort_by_key(|album| std::cmp::Reverse(album.created));
     for album in albums {
         plan.album_tally.total += 1;
-        let has_stored_cover = album.art_keys.iter().any(|(title, artist)| db.album_info_status(title, artist).is_some_and(|status| status.has_cover));
-        if has_stored_cover {
+        let first_song = catalog.album_songs(album).next().map(|song| song.row.abs_path(&root));
+        let has_cover = has_cover(&db, &album.art_keys, first_song.as_deref());
+        if has_cover {
             plan.album_tally.found += 1;
         }
         let record = db.fetch_enrichment_record(Scope::Album, &job::key_album(&album.title, &album.artist));
@@ -83,8 +87,9 @@ pub fn plan(state: &AppState) -> Plan {
             artist: album.artist.clone(),
             year_known: album.year.is_some(),
             genre_known: album.genre.is_some(),
-            first_song: catalog.album_songs(album).next().map(|song| song.row.abs_path(&root)),
+            first_song,
             art_keys: album.art_keys.clone(),
+            cover_counted: has_cover,
         });
     }
 
@@ -107,6 +112,16 @@ pub fn plan(state: &AppState) -> Plan {
     plan
 }
 
+/// Whether a device asking for the album's cover gets one: a cover the library
+/// keeps, or one embedded in its first song, the way `getCoverArt` looks. The
+/// file is read only when the library keeps none.
+fn has_cover(db: &Db, art_keys: &[(String, String)], first_song: Option<&std::path::Path>) -> bool {
+    art_keys
+        .iter()
+        .any(|(title, artist)| db.album_info_status(title, artist).is_some_and(|status| status.has_cover))
+        || first_song.is_some_and(|path| cover::embedded_picture(path).is_some())
+}
+
 /// Looks one album up and keeps what was found. An album that already has a
 /// cover (stored, or embedded in its files) and a year is settled without a
 /// single request.
@@ -116,11 +131,7 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
     let mut record = db
         .fetch_enrichment_record(Scope::Album, &key)
         .unwrap_or_else(|| EnrichmentRecord::new(Scope::Album, key));
-    let has_cover = album
-        .art_keys
-        .iter()
-        .any(|(title, artist)| db.album_info_status(title, artist).is_some_and(|status| status.has_cover))
-        || album.first_song.as_deref().is_some_and(|path| cover::embedded_picture(path).is_some());
+    let has_cover = has_cover(db, &album.art_keys, album.first_song.as_deref());
 
     if has_cover && album.year_known {
         let resolved = fields(&[(true, Fields::COVER), (true, Fields::YEAR), (album.genre_known, Fields::GENRE)]);
