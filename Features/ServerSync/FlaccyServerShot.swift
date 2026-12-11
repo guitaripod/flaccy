@@ -7,7 +7,8 @@ import UIKit
 /// Opens the Flaccy Server screens for a picture, or drives the whole Add sheet unattended on a real phone.
 ///
 /// Launch with `--shot-flaccy-server <scenario>` and `FLACCY_SHOT_SERVER=<url>|<code>`, where the scenario is `idle`, `filled`,
-/// `checking`, `wrong-code`, `unreachable`, `connected`, `servers`, `detail`, `love-two`, `merge`, `move-offer` (the offer to play the
+/// `checking`, `wrong-code`, `unreachable`, `connected`, `servers`, `detail`, `open-detail` (the page of the server this device is already
+/// connected to, read only, for a real device), `forget-server` (disconnects and removes the server a test connected), `love-two`, `merge`, `move-offer` (the offer to play the
 /// songs on this device from the server, as it opens after the first sync) or `move-done` (that offer accepted, with loved songs kept). The driver logs `SERVER SHOT READY: <scenario>`
 /// once the screen is on display. Launch with `--drive-flaccy-server` and a `flaccy://server` link (a URL payload, or `FLACCY_DRIVE_LINK` where the system asks before opening one) to have the Add sheet that
 /// the link opens press Connect by itself, then log what the connection did.
@@ -94,6 +95,14 @@ enum FlaccyServerShot {
             await waitForSync()
             await dismissMoveOffer(on: nav)
             await open(scenario, nav: nav)
+        case "open-detail":
+            guard FlaccyServerLibrary.record() != nil else {
+                MidgarLog.error("SERVER SHOT FAILED: no Flaccy Server is connected to open", category: .sync)
+                return
+            }
+            await open("detail", nav: nav)
+        case "forget-server":
+            guard await forgetServer() else { return }
         case "move-offer", "move-done":
             fill(model, code: seed?.code)
             await model.connect()
@@ -111,6 +120,25 @@ enum FlaccyServerShot {
             return
         }
         MidgarLog.info("SERVER SHOT READY: \(scenario)", category: .sync)
+    }
+
+    /// Disconnects the Flaccy Server a test connected and removes it with its songs, so a real device ends the test as it
+    /// began.
+    private static func forgetServer() async -> Bool {
+        guard let record = FlaccyServerLibrary.record() else {
+            MidgarLog.error("SERVER SHOT FAILED: no Flaccy Server is connected to forget", category: .sync)
+            return false
+        }
+        do {
+            try await FlaccyServerDetailViewModel(record: record).disconnect()
+            try await RemoteServers.shared.remove(id: record.id)
+        } catch {
+            MidgarLog.error("SERVER SHOT FAILED: could not forget \(record.name): \(error)", category: .sync)
+            return false
+        }
+        let left = FlaccyServerLibrary.record() == nil ? "none" : "one still"
+        MidgarLog.info("SERVER SHOT: forgot \(record.name); Flaccy Servers left: \(left)", category: .sync)
+        return true
     }
 
     private static func loveTwoSongs() {
