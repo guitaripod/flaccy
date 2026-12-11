@@ -60,6 +60,8 @@ targets:
         type: syncedFolder
       - path: Resources
         type: syncedFolder
+      - path: linux/data/musicbrainz-genres.txt
+        buildPhase: resources
       - path: Platforms/ios
         type: syncedFolder
       - path: Platforms/widgets/Shared
@@ -418,6 +420,8 @@ targets:
           - WiFiTransfer/WiFiTransferViewController.swift
       - path: Resources
         type: syncedFolder
+      - path: linux/data/musicbrainz-genres.txt
+        buildPhase: resources
       - path: Platforms/widgets/Shared
     dependencies:
       - package: FlaccyCore

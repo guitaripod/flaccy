@@ -254,38 +254,19 @@ nonisolated final class MetadataEnrichmentService: Sendable {
         }
     }
 
-    private struct MusicBrainzRelease: Sendable {
-        let id: String
-        let releaseGroupID: String?
-        let year: String?
-        let genre: String?
-    }
-
     private func fetchMusicBrainzRelease(
         artist: String, album: String
     ) async -> EnrichmentSourceOutcome<MusicBrainzRelease> {
         await musicBrainzThrottle.throttle()
 
-        let query = "release:\(album) AND artist:\(artist)"
+        let query = MusicBrainzReleaseGroups.query(artist: artist, album: album)
         guard let url = URL(
-            string: "https://musicbrainz.org/ws/2/release/?query=\(Self.percentEncode(query))&limit=1&fmt=json"
+            string: "https://musicbrainz.org/ws/2/release-group/?query=\(Self.percentEncode(query))"
+                + "&limit=\(MusicBrainzReleaseGroups.searchLimit)&fmt=json"
         ) else { return .empty }
 
         return await fetchJSON(from: url) { json in
-            guard let release = (json["releases"] as? [[String: Any]])?.first,
-                  let id = release["id"] as? String
-            else { return nil }
-
-            let date = release["date"] as? String
-            let tags = release["tags"] as? [[String: Any]]
-            return MusicBrainzRelease(
-                id: id,
-                releaseGroupID: (release["release-group"] as? [String: Any])?["id"] as? String,
-                year: date.flatMap { $0.count >= 4 ? String($0.prefix(4)) : nil },
-                genre: tags?.max(by: {
-                    ($0["count"] as? Int ?? 0) < ($1["count"] as? Int ?? 0)
-                })?["name"] as? String
-            )
+            MusicBrainzReleaseGroups.parse(json, album: album)
         }
     }
 
