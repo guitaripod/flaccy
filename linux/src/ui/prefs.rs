@@ -802,9 +802,17 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .description("Each song's music video, in sync with your audio")
         .build();
 
+    let auto = adw::SwitchRow::builder()
+        .title("Play Music Videos Automatically")
+        .subtitle("Off keeps the cover and the lyrics, and no video is looked up, fetched or shown")
+        .active(ui.core.config.borrow().music_video_auto)
+        .build();
+    group.add(&auto);
+
     let quality = adw::ComboRow::builder()
         .title("Quality")
         .subtitle("The tallest stream Now Playing will ask for")
+        .sensitive(auto.is_active())
         .model(&gtk::StringList::new(
             &musicvideo::QUALITY_HEIGHTS
                 .iter()
@@ -842,6 +850,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .title("Align to Your Audio")
         .subtitle("Listens to both recordings once and works out the video's head start")
         .active(ui.core.config.borrow().music_video_align)
+        .sensitive(auto.is_active())
         .build();
     {
         let ui = Rc::clone(ui);
@@ -870,9 +879,32 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let model = adw::ComboRow::builder()
         .title("Model")
         .visible(false)
+        .sensitive(auto.is_active())
         .build();
     group.add(&model);
-    probe_models(ui, &judge, &model);
+    let ollama = Rc::new(Cell::new(false));
+    probe_models(ui, &judge, &model, &ollama);
+
+    {
+        let ui = Rc::clone(ui);
+        let rows = [
+            quality.clone().upcast::<gtk::Widget>(),
+            align.clone().upcast(),
+            model.clone().upcast(),
+        ];
+        let judge = judge.clone();
+        let ollama = Rc::clone(&ollama);
+        auto.connect_active_notify(move |row| {
+            let active = row.is_active();
+            ui.core.config.borrow_mut().music_video_auto = active;
+            ui.core.save_config();
+            musicvideo::set_auto(&ui.core, active);
+            for widget in &rows {
+                widget.set_sensitive(active);
+            }
+            judge.set_sensitive(active && ollama.get());
+        });
+    }
 
     let matched = ui.core.db.music_video_count();
     let remembered = adw::ActionRow::builder()
@@ -940,6 +972,7 @@ fn prepare_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .title("Prepare Music Videos")
         .subtitle("Downloads the videos of the songs coming up, so each one starts with its song")
         .active(ui.core.config.borrow().precache_video)
+        .sensitive(ui.core.config.borrow().music_video_auto)
         .build();
     {
         let ui = Rc::clone(ui);
@@ -959,6 +992,7 @@ fn prepare_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     limit.set_title("Video Limit (GB)");
     limit.set_subtitle("The least likely to play go first once it is reached");
     limit.set_value(f64::from(ui.core.config.borrow().precache_video_cap_gb));
+    limit.set_sensitive(ui.core.config.borrow().music_video_auto);
     {
         let ui = Rc::clone(ui);
         limit.connect_value_notify(move |row| {
@@ -1003,7 +1037,10 @@ fn render_prepare_status(ui: &Rc<Ui>, lyrics: &adw::ActionRow, videos: &adw::Act
     let status = crate::precache::status::snapshot();
     let now = chrono::Utc::now().timestamp();
     lyrics.set_subtitle(&crate::precache::status::lyrics_line(&status, now));
-    let enabled = ui.core.config.borrow().precache_video;
+    let enabled = {
+        let config = ui.core.config.borrow();
+        config.precache_video && config.music_video_auto
+    };
     let line = crate::precache::status::video_line(&status, enabled, now);
     let held = match status.video_files {
         0 => "nothing prepared yet".to_string(),
@@ -1019,7 +1056,12 @@ fn render_prepare_status(ui: &Rc<Ui>, lyrics: &adw::ActionRow, videos: &adw::Act
 /// Asks Ollama for its models off the main thread — a slow or unreachable
 /// host must not freeze Preferences while it opens — then says which model
 /// will judge, and offers the choice when there is one to make.
-fn probe_models(ui: &Rc<Ui>, judge: &adw::SwitchRow, model: &adw::ComboRow) {
+fn probe_models(
+    ui: &Rc<Ui>,
+    judge: &adw::SwitchRow,
+    model: &adw::ComboRow,
+    ollama: &Rc<Cell<bool>>,
+) {
     let (tx, rx) = async_channel::bounded::<Vec<String>>(1);
     std::thread::Builder::new()
         .name("flaccy-ollama-probe".into())
@@ -1030,6 +1072,7 @@ fn probe_models(ui: &Rc<Ui>, judge: &adw::SwitchRow, model: &adw::ComboRow) {
     let ui = Rc::clone(ui);
     let judge = judge.downgrade();
     let model = model.downgrade();
+    let ollama = Rc::clone(ollama);
     glib::spawn_future_local(async move {
         let Ok(models) = rx.recv().await else { return };
         let (Some(judge), Some(model)) = (judge.upgrade(), model.upgrade()) else {
@@ -1037,14 +1080,17 @@ fn probe_models(ui: &Rc<Ui>, judge: &adw::SwitchRow, model: &adw::ComboRow) {
         };
         let chosen =
             musicvideo::llm::choose_model(&ui.core.config.borrow().music_video_llm_model, &models);
+        let ready = chosen.is_some();
+        ollama.set(ready);
         judge.set_subtitle(&match &chosen {
             Some(model) => format!("Ollama breaks ties between close results using {model}"),
             None => "No Ollama model found — the scorer decides on its own".to_string(),
         });
-        judge.set_sensitive(chosen.is_some());
+        judge.set_sensitive(ready && ui.core.config.borrow().music_video_auto);
         if models.len() > 1 {
             fill_model_row(&ui, &model, &models);
             model.set_visible(true);
+            model.set_sensitive(ui.core.config.borrow().music_video_auto);
         }
     });
 }

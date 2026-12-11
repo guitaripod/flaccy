@@ -92,6 +92,9 @@ pub struct Config {
     pub ui_scale: f64,
     /// How lyrics sit on a music video (`stage_layout::LyricsStyle::id`).
     pub np_video_lyrics: String,
+    /// Fetch and show each song's music video in Now Playing. Off keeps the
+    /// cover and the lyrics, and no video is looked up or downloaded.
+    pub music_video_auto: bool,
     pub music_video_quality: i32,
     pub music_video_llm: bool,
     /// Empty means "whichever installed Ollama model looks most suitable".
@@ -296,6 +299,7 @@ impl Default for Config {
             lyrics_font_size: LYRICS_FONT_DEFAULT,
             ui_scale: UI_SCALE_DEFAULT,
             np_video_lyrics: "auto".to_string(),
+            music_video_auto: true,
             music_video_quality: MUSIC_VIDEO_QUALITY_DEFAULT,
             music_video_llm: true,
             music_video_llm_model: String::new(),
@@ -478,5 +482,13 @@ mod tests {
         assert!(!parse("launch_page = \"last\"").opens_on_home());
         assert!(parse("launch_page = \"home\"").opens_on_home());
         assert!(parse("launch_page = \"nonsense\"").opens_on_home());
+    }
+
+    #[test]
+    fn music_videos_are_automatic_unless_turned_off() {
+        assert!(parse("").music_video_auto);
+        assert!(!parse("music_video_auto = false").music_video_auto);
+        let written = toml::to_string_pretty(&parse("music_video_auto = false")).unwrap();
+        assert!(!parse(&written).music_video_auto);
     }
 }

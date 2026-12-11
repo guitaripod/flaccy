@@ -238,7 +238,7 @@ pub fn start(core: &Rc<AppCore>) {
         .name("flaccy-buffer-sweep".into())
         .spawn(sweep_download_buffers)
         .ok();
-    if available() {
+    if available() && core.config.borrow().music_video_auto {
         enable(core);
     }
 }
@@ -381,6 +381,31 @@ fn enable(core: &Rc<AppCore>) {
     refresh_sync_loop(core);
 }
 
+/// The automatic videos were turned on or off in Preferences. Off parks the
+/// stage, forgets the stream and drops any answer still on its way, so a
+/// video that was playing falls back to the cover at once and nothing more is
+/// fetched, matched or downloaded until it is turned back on.
+pub fn set_auto(core: &Rc<AppCore>, on: bool) {
+    if !available() || core.music_video.enabled.get() == on {
+        return;
+    }
+    if on {
+        enable(core);
+        return;
+    }
+    core.music_video.enabled.set(false);
+    next_seq(core);
+    if let Some(stage) = core.music_video.stage.borrow().as_ref() {
+        stage.unload();
+    }
+    *core.music_video.stream.borrow_mut() = None;
+    core.music_video.drift.set(None);
+    core.music_video.exhausted.set(false);
+    refresh_sync_loop(core);
+    crate::precache::refresh(core);
+    publish(core, VideoState::Off);
+}
+
 /// Whether the lens is actually on screen. Off screen the pipeline is parked
 /// rather than torn down, so returning to the lens is instant.
 pub fn set_visible(core: &Rc<AppCore>, visible: bool) {
@@ -391,6 +416,9 @@ pub fn set_visible(core: &Rc<AppCore>, visible: bool) {
 fn apply_showing(core: &Rc<AppCore>) {
     refresh_sync_loop(core);
     core.hub.emit(&AppEvent::MusicVideoChanged);
+    if !core.music_video.enabled.get() {
+        return;
+    }
     let stage = core.music_video.stage.borrow().clone();
     let Some(stage) = stage else { return };
     if !core.music_video.is_showing() {
@@ -697,7 +725,7 @@ fn publish(core: &Rc<AppCore>, state: VideoState) {
 /// Points the stage at a stream for the match on screen, if anything shows
 /// it.
 fn show_stream(core: &Rc<AppCore>, stage: &VideoStage, stream: &stream::Stream) {
-    if !core.music_video.is_showing() {
+    if !core.music_video.enabled.get() || !core.music_video.is_showing() {
         return;
     }
     let position = core.player.position().unwrap_or(0.0);
