@@ -73,7 +73,8 @@ enum PlaylistSharing {
         guard !tracks.isEmpty else { return }
         let entries = entries(for: tracks)
         let m3u = writeFile(PlaylistShare.m3u(entries: entries), name: name, kind: "m3u")
-        image(for: name, tracks: tracks) { card in
+        image(for: name, tracks: tracks) { [weak host] card in
+            guard let host else { return }
             var items: [Any] = [PlaylistShare.text(name: name, entries: entries)]
             if let card { items.insert(card, at: 0) }
             if let m3u { items.append(m3u) }
