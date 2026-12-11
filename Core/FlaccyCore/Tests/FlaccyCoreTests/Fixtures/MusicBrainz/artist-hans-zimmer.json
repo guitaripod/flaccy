@@ -1,0 +1,1304 @@
+{
+ "area": {
+  "disambiguation": "",
+  "id": "489ce91b-6658-3307-9877-795b68554c98",
+  "iso-3166-1-codes": [
+   "US"
+  ],
+  "name": "United States",
+  "sort-name": "United States",
+  "type": null,
+  "type-id": null
+ },
+ "begin-area": {
+  "disambiguation": "",
+  "id": "16560d3e-358b-4869-8a6d-727db2ee7b69",
+  "name": "Frankfurt am Main",
+  "sort-name": "Frankfurt am Main",
+  "type": null,
+  "type-id": null
+ },
+ "country": "US",
+ "disambiguation": "German score composer",
+ "end-area": null,
+ "gender": "Male",
+ "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+ "genres": [
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "aac07ae0-8acf-4249-b5c0-2762b53947a2",
+   "name": "big beat"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "3b8f3f65-6caa-47c8-b076-fa59dfb69c43",
+   "name": "breakbeat"
+  },
+  {
+   "count": 6,
+   "disambiguation": "",
+   "id": "23b490c7-69f9-418c-8e63-32f1a683dcf1",
+   "name": "cinematic classical"
+  },
+  {
+   "count": 4,
+   "disambiguation": "",
+   "id": "6ed4e4d1-9a97-4e2c-b8df-083754f154f4",
+   "name": "classical"
+  },
+  {
+   "count": 4,
+   "disambiguation": "",
+   "id": "a190bb32-e0a7-4c56-b142-5cf9cfcfa713",
+   "name": "contemporary classical"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+   "name": "electronic"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "4ae63770-68af-4fae-b0f1-5e53f372c743",
+   "name": "instrumental"
+  },
+  {
+   "count": 11,
+   "disambiguation": "",
+   "id": "e328c306-8e35-46d2-93c3-623412ec7c13",
+   "name": "modern classical"
+  },
+  {
+   "count": 11,
+   "disambiguation": "",
+   "id": "f3fe6570-1e79-4ed5-8eb9-9ed64d631871",
+   "name": "orchestral"
+  }
+ ],
+ "id": "e6de1f3b-6484-491c-88dd-6d619f142abc",
+ "ipis": [
+  "00022486300",
+  "00339503461",
+  "00440938453"
+ ],
+ "isnis": [
+  "0000000121023816"
+ ],
+ "life-span": {
+  "begin": "1957-09-12",
+  "end": null,
+  "ended": false
+ },
+ "name": "Hans Zimmer",
+ "relations": [
+  {
+   "artist": {
+    "country": "GB",
+    "disambiguation": "",
+    "id": "ef96a7c5-cfe5-43e0-a65f-0262e7f44630",
+    "name": "1,000 UK Artists",
+    "sort-name": "1,000 UK Artists",
+    "type": "Other",
+    "type-id": "ac897045-5043-3294-969b-187360e45d86"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "collaboration",
+   "type-id": "75c09861-6857-4ec0-9729-84eefde7fc86"
+  },
+  {
+   "artist": {
+    "country": "GB",
+    "disambiguation": "Hans Zimmer & Warren Cann",
+    "id": "08a6235a-f305-4e0f-87ca-fd89ff246935",
+    "name": "Helden",
+    "sort-name": "Helden",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "original"
+   ],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "allmusic",
+   "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+   "url": {
+    "id": "dc4ae231-0d3f-4f01-8c4d-9840ecf24d7d",
+    "resource": "https://www.allmusic.com/artist/mn0000961427"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "bandsintown",
+   "type-id": "ea45ed3d-2d5e-456e-8c32-94b6f51426e2",
+   "url": {
+    "id": "fd906249-2b13-4446-9e08-433f5e5cd5e8",
+    "resource": "https://www.bandsintown.com/a/7221663"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-11-19",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "BBC Music page",
+   "type-id": "d028a975-000c-4525-9333-d3c8425e4b54",
+   "url": {
+    "id": "302b49d3-77a8-4df0-9d62-194dcd2ed39e",
+    "resource": "https://www.bbc.co.uk/music/artists/e6de1f3b-6484-491c-88dd-6d619f142abc"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discogs",
+   "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+   "url": {
+    "id": "c5a1cc1d-f6d8-49ce-8f60-930956fd9a32",
+    "resource": "https://www.discogs.com/artist/59656"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "download for free",
+   "type-id": "34ae77fe-defb-43ea-95d4-63c7540bac78",
+   "url": {
+    "id": "1746bac4-38f1-4ca9-bbb5-4d8a100a5b08",
+    "resource": "https://www.pandora.com/artist/ARd6jcjttc2r4Vg"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "fanpage",
+   "type-id": "f484f897-81cc-406e-96f9-cd799a04ee24",
+   "url": {
+    "id": "5b93b6b0-fa68-402a-8446-17bffe42acca",
+    "resource": "https://fanart.tv/artist/e6de1f3b-6484-491c-88dd-6d619f142abc/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "fanpage",
+   "type-id": "f484f897-81cc-406e-96f9-cd799a04ee24",
+   "url": {
+    "id": "ba72b8e6-5f7d-4274-9b69-1ea0ba19e78f",
+    "resource": "http://www.hans-zimmer.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "153c3abf-9a91-489b-862c-d080b5010053",
+    "resource": "https://audiomack.com/hanszimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "db9b1c8e-3281-486f-8a7b-b75f8c472ef5",
+    "resource": "https://music.yandex.com/artist/11818"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "6167912a-9771-416b-9a23-5322544525c9",
+    "resource": "https://open.spotify.com/artist/0YC192cP3KPCRWx8zr8MfZ"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "118a7ef0-8272-48b7-ad16-f1ce14028683",
+    "resource": "https://play.anghami.com/artist/17976"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "96f6eb9c-1ddc-4650-a05b-9ee85dca5b8c",
+    "resource": "https://play.anghami.com/artist/28842"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "f3a0b859-cd93-42e8-a7d9-f20b7177f216",
+    "resource": "https://www.deezer.com/artist/1935"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "44982d83-536f-470c-8885-a508bad9a0ea",
+    "resource": "https://www.deezer.com/artist/412325291"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "11e6b9e0-3605-493a-b8db-3d289c0996e7",
+    "resource": "https://www.deezer.com/artist/419586152"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "image",
+   "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+   "url": {
+    "id": "4bbb63c1-8cd4-4851-ab03-d9e1f102a6f6",
+    "resource": "https://commons.wikimedia.org/wiki/File:Hans_Zimmer_2010.jpg"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "IMDb",
+   "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+   "url": {
+    "id": "57a8a355-9a01-4e2a-b539-361dc7201933",
+    "resource": "https://www.imdb.com/name/nm0001877/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "interview",
+   "type-id": "1f171391-1f98-4f45-b191-038ec3b12395",
+   "url": {
+    "id": "3913c747-9dd4-4efc-affb-65b369ca560c",
+    "resource": "http://www.muzines.co.uk/articles/hans-zimmer/6083"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "last.fm",
+   "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+   "url": {
+    "id": "75249f62-f709-4bc3-a6f4-3e6d1515c1fc",
+    "resource": "https://www.last.fm/music/Hans+Zimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "2bc0b101-311b-4c38-8324-96ba516d3a29",
+    "resource": "https://genius.com/artists/Hans-zimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "myspace",
+   "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+   "url": {
+    "id": "2459df1c-fdf8-4aee-b134-4a854a053059",
+    "resource": "https://myspace.com/hanszimmermusic"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "official homepage",
+   "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+   "url": {
+    "id": "d8621e02-d1c1-4d2f-8610-4c04e7a036ae",
+    "resource": "http://www.hanszimmer.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "0713dacc-83de-4b58-b270-fca83b7cd33a",
+    "resource": "https://itunes.apple.com/us/artist/id454295032"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "0396ed25-7e71-43c8-8628-63a4fc278f8f",
+    "resource": "https://mora.jp/artist/238213/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "55ee0ff9-6a53-4182-bab7-eedfef23fd38",
+    "resource": "https://music.apple.com/us/artist/454295032"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "d5d77618-ebf5-4f9d-95da-793dc3696ec2",
+    "resource": "https://open.qobuz.com/artist/22522"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "417e9939-4e09-404b-83a6-229b58edc912",
+    "resource": "https://www.beatport.com/artist/hans-zimmer/45070"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "0457435a-5d6b-4fdb-a3e6-c3f53429aed1",
+    "resource": "https://www.melon.com/artist/detail.htm?artistId=4104"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "secondhandsongs",
+   "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+   "url": {
+    "id": "70258d72-b4e4-4b44-8761-5373ed26ce10",
+    "resource": "https://secondhandsongs.com/artist/5413"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "setlistfm",
+   "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+   "url": {
+    "id": "3993d6a6-83cc-4900-ba72-9d2954fe2e51",
+    "resource": "https://www.setlist.fm/setlists/hans-zimmer-73d6b675.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2019-04",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "7fb5e3a8-f07f-4361-8614-ab9e4753811f",
+    "resource": "https://plus.google.com/117042477480730011790"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "bc6e73ae-3566-485b-8f35-31a89a83a6d6",
+    "resource": "https://twitter.com/HansZimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "a1f04a38-a63f-481b-91ad-9f40f54e7979",
+    "resource": "https://www.facebook.com/hanszimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "4371a594-badf-4fe7-bac2-38f3a5962655",
+    "resource": "https://www.facebook.com/hanszimmerlive"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "ad38c991-d7d6-4f19-93f5-6c3300b18453",
+    "resource": "https://www.instagram.com/hanszimmer/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "8ab42214-3e32-4280-b692-216c2b0b5346",
+    "resource": "https://www.tiktok.com/@hanszimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "songkick",
+   "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+   "url": {
+    "id": "1f69c155-56ec-4fa2-b6c1-04a804f53fb6",
+    "resource": "https://www.songkick.com/artists/251898"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "soundcloud",
+   "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+   "url": {
+    "id": "9129a5b1-c19e-445a-8696-671dd22b2335",
+    "resource": "https://soundcloud.com/hanszimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "soundcloud",
+   "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+   "url": {
+    "id": "f90b4c92-81bc-44b4-a579-ca960ba853c4",
+    "resource": "https://soundcloud.com/hans-zimmer-official"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2022-06-08",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "0fe291fd-d735-43c2-a4c1-915bae04573c",
+    "resource": "https://us.napster.com/artist/hans-zimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "8e8cb718-78f9-463e-9901-0a267bc4868b",
+    "resource": "https://gaana.com/artist/hans-zimmer"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "10ff39ce-0a1e-489a-a93f-7684dfec10b3",
+    "resource": "https://music.163.com/#/artist?id=34517"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "87a08d4a-4fc4-4a0a-a95c-7a1cef0fb177",
+    "resource": "https://music.amazon.com/artists/B000QJK5EQ"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "55ee0ff9-6a53-4182-bab7-eedfef23fd38",
+    "resource": "https://music.apple.com/us/artist/454295032"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "f43d21de-429b-42c1-80fc-7c9cf5571911",
+    "resource": "https://music.line.me/webapp/artist/mi0000000000151a51"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "d5d77618-ebf5-4f9d-95da-793dc3696ec2",
+    "resource": "https://open.qobuz.com/artist/22522"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "6d83bcab-a362-4284-90b0-f696ee72da7e",
+    "resource": "https://s.awa.fm/artist/2c566b3710535041be25"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "da77f4a8-ee42-400d-9fae-45bd14b0a5b8",
+    "resource": "https://tidal.com/artist/12979"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "efc9fbe6-e2fd-4413-a3ca-acb2d5466c49",
+    "resource": "https://www.amazon.com/-/e/B000AQU2MU"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "6a421895-f369-461a-8317-f50755787642",
+    "resource": "https://www.jiosaavn.com/artist/x/Xhc-OKiRcRw_"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "c9ae44a9-36fe-4a8a-8d2b-d4dc2dc737f8",
+    "resource": "https://www.kkbox.com/hk/artist/9_6MGzeJGTMFKqWIcZ"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "cbeb7362-2eeb-49e2-a315-bdddfcabeb8f",
+    "resource": "https://www.kugou.com/singer/85064.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "0457435a-5d6b-4fdb-a3e6-c3f53429aed1",
+    "resource": "https://www.melon.com/artist/detail.htm?artistId=4104"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "dbd5b1a2-2b87-494f-b94c-a3611ab028ac",
+    "resource": "https://www.qobuz.com/us-en/interpreter/hans-zimmer/download-streaming-albums"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "a7d704f1-5c5a-4d1b-afd9-c415c0093688",
+    "resource": "https://y.qq.com/n/ryqq/singer/002xwyjy1OtAWo"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "ticketing",
+   "type-id": "34beaf28-cbdd-4bf7-bc41-e7de18135245",
+   "url": {
+    "id": "dfeb29d0-e1f1-4634-9910-438cdc295517",
+    "resource": "https://www.livenation.com/artist/K8vZ917ubK0"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "ticketing",
+   "type-id": "34beaf28-cbdd-4bf7-bc41-e7de18135245",
+   "url": {
+    "id": "4f7f5b36-019a-4849-bca6-409121d0856c",
+    "resource": "https://www.ticketmaster.com/artist/1508961"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "vgmdb",
+   "type-id": "0af15ab3-c615-46d6-b95b-a5fcd2a92ed9",
+   "url": {
+    "id": "4e036737-0264-4a3c-9b71-6e5d0e9463d5",
+    "resource": "https://vgmdb.net/artist/8766"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "VIAF",
+   "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+   "url": {
+    "id": "8b2aab93-17f9-47e7-a5b4-3043d34fcb13",
+    "resource": "http://viaf.org/viaf/74039886"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "video channel",
+   "type-id": "d86c9450-b6d0-4760-a275-e7547495b48b",
+   "url": {
+    "id": "a9553d93-9dcf-498b-969e-fe66d82134d4",
+    "resource": "https://vimeo.com/user21794358"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "wikidata",
+   "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+   "url": {
+    "id": "38106662-4089-4e6b-b1ae-84edaa175ec5",
+    "resource": "https://www.wikidata.org/wiki/Q76364"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "Hans Zimmer - Topic",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube",
+   "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+   "url": {
+    "id": "b2e0c7bf-8c37-4814-a332-2f9ef24b6399",
+    "resource": "https://www.youtube.com/channel/UCfCNL5oajlQBAlyjWv1ChVw"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube",
+   "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+   "url": {
+    "id": "a27dc2a2-182e-4e66-8180-543cf490da5f",
+    "resource": "https://www.youtube.com/channel/UCJeBQabyLa_FvMxb6G67lkw"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube music",
+   "type-id": "631712a0-7525-42ba-b7a3-605aa7a238c4",
+   "url": {
+    "id": "dcfc9301-5a34-4741-a242-50b619a484fa",
+    "resource": "https://music.youtube.com/channel/UCfCNL5oajlQBAlyjWv1ChVw"
+   }
+  }
+ ],
+ "sort-name": "Zimmer, Hans",
+ "type": "Person",
+ "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+}

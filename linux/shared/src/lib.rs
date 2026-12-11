@@ -11,6 +11,7 @@
 //! path live in `audio_payload` and `track_revision`.
 
 pub mod album_credit;
+pub mod artist;
 pub mod artwork_framing;
 pub mod artwork_local;
 pub mod audio_payload;

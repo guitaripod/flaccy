@@ -1,0 +1,602 @@
+{
+ "entities": {
+  "Q11649": {
+   "id": "Q11649",
+   "sitelinks": {
+    "afwiki": {
+     "badges": [],
+     "site": "afwiki",
+     "title": "Nirvana (rock-groep)"
+    },
+    "angwiki": {
+     "badges": [],
+     "site": "angwiki",
+     "title": "Nirvana"
+    },
+    "anwiki": {
+     "badges": [],
+     "site": "anwiki",
+     "title": "Nirvana (grupo)"
+    },
+    "arwiki": {
+     "badges": [],
+     "site": "arwiki",
+     "title": "نيرفانا (فرقة موسيقية)"
+    },
+    "arzwiki": {
+     "badges": [],
+     "site": "arzwiki",
+     "title": "نيرفانا (فرقة موسيقى)"
+    },
+    "astwiki": {
+     "badges": [],
+     "site": "astwiki",
+     "title": "Nirvana (grupu)"
+    },
+    "azbwiki": {
+     "badges": [],
+     "site": "azbwiki",
+     "title": "نیروانا (موزیک قروپو)"
+    },
+    "azwiki": {
+     "badges": [],
+     "site": "azwiki",
+     "title": "Nirvana (qrup)"
+    },
+    "barwiki": {
+     "badges": [],
+     "site": "barwiki",
+     "title": "Nirvana (Band)"
+    },
+    "be_x_oldwiki": {
+     "badges": [],
+     "site": "be_x_oldwiki",
+     "title": "Nirvana"
+    },
+    "bewiki": {
+     "badges": [],
+     "site": "bewiki",
+     "title": "Nirvana"
+    },
+    "bgwiki": {
+     "badges": [],
+     "site": "bgwiki",
+     "title": "Нирвана (група)"
+    },
+    "bnwiki": {
+     "badges": [],
+     "site": "bnwiki",
+     "title": "নির্বাণ (ব্যান্ড)"
+    },
+    "brwiki": {
+     "badges": [],
+     "site": "brwiki",
+     "title": "Nirvana (strollad sonerezh)"
+    },
+    "bswiki": {
+     "badges": [
+      "Q17437798"
+     ],
+     "site": "bswiki",
+     "title": "Nirvana (grupa)"
+    },
+    "cawiki": {
+     "badges": [],
+     "site": "cawiki",
+     "title": "Nirvana (grup de música)"
+    },
+    "ckbwiki": {
+     "badges": [],
+     "site": "ckbwiki",
+     "title": "نیرڤانا (گرووپ)"
+    },
+    "cowiki": {
+     "badges": [],
+     "site": "cowiki",
+     "title": "Nirvana (gruppu)"
+    },
+    "csbwiki": {
+     "badges": [],
+     "site": "csbwiki",
+     "title": "Nirvana"
+    },
+    "cswiki": {
+     "badges": [
+      "Q17437796"
+     ],
+     "site": "cswiki",
+     "title": "Nirvana"
+    },
+    "cswikiquote": {
+     "badges": [],
+     "site": "cswikiquote",
+     "title": "Nirvana"
+    },
+    "cywiki": {
+     "badges": [],
+     "site": "cywiki",
+     "title": "Nirvana"
+    },
+    "dawiki": {
+     "badges": [],
+     "site": "dawiki",
+     "title": "Nirvana (band)"
+    },
+    "dewiki": {
+     "badges": [],
+     "site": "dewiki",
+     "title": "Nirvana (US-amerikanische Band)"
+    },
+    "diqwiki": {
+     "badges": [],
+     "site": "diqwiki",
+     "title": "Nirvana"
+    },
+    "elwiki": {
+     "badges": [],
+     "site": "elwiki",
+     "title": "Nirvana"
+    },
+    "emlwiki": {
+     "badges": [],
+     "site": "emlwiki",
+     "title": "Nirvana"
+    },
+    "enwiki": {
+     "badges": [
+      "Q17437796"
+     ],
+     "site": "enwiki",
+     "title": "Nirvana (band)"
+    },
+    "enwikiquote": {
+     "badges": [],
+     "site": "enwikiquote",
+     "title": "Nirvana (band)"
+    },
+    "eowiki": {
+     "badges": [],
+     "site": "eowiki",
+     "title": "Nirvana"
+    },
+    "eswiki": {
+     "badges": [],
+     "site": "eswiki",
+     "title": "Nirvana (banda)"
+    },
+    "etwiki": {
+     "badges": [],
+     "site": "etwiki",
+     "title": "Nirvana"
+    },
+    "euwiki": {
+     "badges": [],
+     "site": "euwiki",
+     "title": "Nirvana (musika taldea)"
+    },
+    "extwiki": {
+     "badges": [],
+     "site": "extwiki",
+     "title": "Nirvana (banda)"
+    },
+    "fawiki": {
+     "badges": [],
+     "site": "fawiki",
+     "title": "نیروانا (گروه موسیقی)"
+    },
+    "fiwiki": {
+     "badges": [],
+     "site": "fiwiki",
+     "title": "Nirvana (yhtye)"
+    },
+    "frwiki": {
+     "badges": [
+      "Q17437796"
+     ],
+     "site": "frwiki",
+     "title": "Nirvana (groupe)"
+    },
+    "furwiki": {
+     "badges": [],
+     "site": "furwiki",
+     "title": "Nirvana (clape musicâl)"
+    },
+    "fywiki": {
+     "badges": [],
+     "site": "fywiki",
+     "title": "Nirvana (Amerikaanske band)"
+    },
+    "gawiki": {
+     "badges": [],
+     "site": "gawiki",
+     "title": "Nirvana"
+    },
+    "glwiki": {
+     "badges": [],
+     "site": "glwiki",
+     "title": "Nirvana (grupo musical)"
+    },
+    "gotwiki": {
+     "badges": [],
+     "site": "gotwiki",
+     "title": "𐌽𐌹𐍂𐌱𐌰𐌽𐌰"
+    },
+    "hewiki": {
+     "badges": [],
+     "site": "hewiki",
+     "title": "נירוונה (להקה)"
+    },
+    "hewikiquote": {
+     "badges": [],
+     "site": "hewikiquote",
+     "title": "נירוונה (להקה)"
+    },
+    "hrwiki": {
+     "badges": [],
+     "site": "hrwiki",
+     "title": "Nirvana (sastav)"
+    },
+    "hsbwiki": {
+     "badges": [],
+     "site": "hsbwiki",
+     "title": "Nirvana"
+    },
+    "huwiki": {
+     "badges": [],
+     "site": "huwiki",
+     "title": "Nirvana (együttes)"
+    },
+    "hywiki": {
+     "badges": [],
+     "site": "hywiki",
+     "title": "Nirvana"
+    },
+    "idwiki": {
+     "badges": [],
+     "site": "idwiki",
+     "title": "Nirvana (grup musik)"
+    },
+    "iowiki": {
+     "badges": [],
+     "site": "iowiki",
+     "title": "Nirvana"
+    },
+    "iswiki": {
+     "badges": [],
+     "site": "iswiki",
+     "title": "Nirvana (hljómsveit)"
+    },
+    "itwiki": {
+     "badges": [],
+     "site": "itwiki",
+     "title": "Nirvana (gruppo musicale)"
+    },
+    "itwikiquote": {
+     "badges": [],
+     "site": "itwikiquote",
+     "title": "Nirvana (gruppo musicale)"
+    },
+    "jawiki": {
+     "badges": [],
+     "site": "jawiki",
+     "title": "ニルヴァーナ (アメリカ合衆国のバンド)"
+    },
+    "jvwiki": {
+     "badges": [],
+     "site": "jvwiki",
+     "title": "Nirvana"
+    },
+    "kawiki": {
+     "badges": [],
+     "site": "kawiki",
+     "title": "ნირვანა (ჯგუფი)"
+    },
+    "kkwiki": {
+     "badges": [],
+     "site": "kkwiki",
+     "title": "Nirvana"
+    },
+    "kmwiki": {
+     "badges": [],
+     "site": "kmwiki",
+     "title": "នើវ៉ាណា"
+    },
+    "kowiki": {
+     "badges": [],
+     "site": "kowiki",
+     "title": "너바나"
+    },
+    "kwwiki": {
+     "badges": [],
+     "site": "kwwiki",
+     "title": "Nirvana"
+    },
+    "kywiki": {
+     "badges": [],
+     "site": "kywiki",
+     "title": "Nirvana"
+    },
+    "lawiki": {
+     "badges": [],
+     "site": "lawiki",
+     "title": "Nirvana (grex)"
+    },
+    "ltgwiki": {
+     "badges": [],
+     "site": "ltgwiki",
+     "title": "Nirvana"
+    },
+    "ltwiki": {
+     "badges": [],
+     "site": "ltwiki",
+     "title": "Nirvana (amerikiečių grupė)"
+    },
+    "lvwiki": {
+     "badges": [],
+     "site": "lvwiki",
+     "title": "Nirvana"
+    },
+    "mgwiki": {
+     "badges": [],
+     "site": "mgwiki",
+     "title": "Nirvana (tarika)"
+    },
+    "mkwiki": {
+     "badges": [],
+     "site": "mkwiki",
+     "title": "Нирвана (музичка група)"
+    },
+    "mlwiki": {
+     "badges": [],
+     "site": "mlwiki",
+     "title": "നിർവാണ"
+    },
+    "mnwiki": {
+     "badges": [],
+     "site": "mnwiki",
+     "title": "Нирвана (хамтлаг)"
+    },
+    "mswiki": {
+     "badges": [],
+     "site": "mswiki",
+     "title": "Nirvana (kugiran)"
+    },
+    "nahwiki": {
+     "badges": [],
+     "site": "nahwiki",
+     "title": "Nirvana (tlacuīcaliztli)"
+    },
+    "ndswiki": {
+     "badges": [],
+     "site": "ndswiki",
+     "title": "Nirvana (Grupp)"
+    },
+    "newiki": {
+     "badges": [],
+     "site": "newiki",
+     "title": "निर्भाना"
+    },
+    "nlwiki": {
+     "badges": [],
+     "site": "nlwiki",
+     "title": "Nirvana (Amerikaanse band)"
+    },
+    "nnwiki": {
+     "badges": [],
+     "site": "nnwiki",
+     "title": "Musikkgruppa Nirvana"
+    },
+    "nowiki": {
+     "badges": [],
+     "site": "nowiki",
+     "title": "Nirvana (band)"
+    },
+    "ocwiki": {
+     "badges": [],
+     "site": "ocwiki",
+     "title": "Nirvana (grop)"
+    },
+    "pawiki": {
+     "badges": [],
+     "site": "pawiki",
+     "title": "ਨਿਰਵਾਨਾ (ਬੈਂਡ)"
+    },
+    "pcdwiki": {
+     "badges": [],
+     "site": "pcdwiki",
+     "title": "Nirvana (grope)"
+    },
+    "pdcwiki": {
+     "badges": [],
+     "site": "pdcwiki",
+     "title": "Nirvana"
+    },
+    "plwiki": {
+     "badges": [
+      "Q17437798"
+     ],
+     "site": "plwiki",
+     "title": "Nirvana"
+    },
+    "plwikiquote": {
+     "badges": [],
+     "site": "plwikiquote",
+     "title": "Nirvana"
+    },
+    "pmswiki": {
+     "badges": [],
+     "site": "pmswiki",
+     "title": "Nirvana"
+    },
+    "ptwiki": {
+     "badges": [],
+     "site": "ptwiki",
+     "title": "Nirvana (banda)"
+    },
+    "ptwikiquote": {
+     "badges": [],
+     "site": "ptwikiquote",
+     "title": "Nirvana (banda)"
+    },
+    "rowiki": {
+     "badges": [],
+     "site": "rowiki",
+     "title": "Nirvana (formație)"
+    },
+    "ruwiki": {
+     "badges": [
+      "Q17437798"
+     ],
+     "site": "ruwiki",
+     "title": "Nirvana"
+    },
+    "ruwikinews": {
+     "badges": [],
+     "site": "ruwikinews",
+     "title": "Категория:Nirvana"
+    },
+    "ruwikiquote": {
+     "badges": [],
+     "site": "ruwikiquote",
+     "title": "Nirvana"
+    },
+    "scnwiki": {
+     "badges": [],
+     "site": "scnwiki",
+     "title": "Nirvana (gruppu musicali)"
+    },
+    "scowiki": {
+     "badges": [],
+     "site": "scowiki",
+     "title": "Nirvana (baund)"
+    },
+    "scwiki": {
+     "badges": [],
+     "site": "scwiki",
+     "title": "Nirvana (grupu musicale)"
+    },
+    "shwiki": {
+     "badges": [],
+     "site": "shwiki",
+     "title": "Nirvana (bend)"
+    },
+    "simplewiki": {
+     "badges": [],
+     "site": "simplewiki",
+     "title": "Nirvana (band)"
+    },
+    "skwiki": {
+     "badges": [],
+     "site": "skwiki",
+     "title": "Nirvana"
+    },
+    "slwiki": {
+     "badges": [],
+     "site": "slwiki",
+     "title": "Nirvana (glasbena skupina)"
+    },
+    "sqwiki": {
+     "badges": [],
+     "site": "sqwiki",
+     "title": "Nirvana (grup muzikor)"
+    },
+    "srwiki": {
+     "badges": [],
+     "site": "srwiki",
+     "title": "Nirvana (музичка група)"
+    },
+    "suwiki": {
+     "badges": [],
+     "site": "suwiki",
+     "title": "Nirvana (grup musik)"
+    },
+    "svwiki": {
+     "badges": [
+      "Q17437796"
+     ],
+     "site": "svwiki",
+     "title": "Nirvana (musikgrupp)"
+    },
+    "szlwiki": {
+     "badges": [],
+     "site": "szlwiki",
+     "title": "Nirvana"
+    },
+    "thwiki": {
+     "badges": [],
+     "site": "thwiki",
+     "title": "เนอร์วานา"
+    },
+    "tlwiki": {
+     "badges": [],
+     "site": "tlwiki",
+     "title": "Nirvana (banda)"
+    },
+    "trwiki": {
+     "badges": [],
+     "site": "trwiki",
+     "title": "Nirvana (müzik grubu)"
+    },
+    "ttwiki": {
+     "badges": [],
+     "site": "ttwiki",
+     "title": "Nirvana"
+    },
+    "ukwiki": {
+     "badges": [],
+     "site": "ukwiki",
+     "title": "Nirvana"
+    },
+    "urwiki": {
+     "badges": [],
+     "site": "urwiki",
+     "title": "نروانا (بینڈ)"
+    },
+    "uzwiki": {
+     "badges": [
+      "Q17437798"
+     ],
+     "site": "uzwiki",
+     "title": "Nirvana (guruh)"
+    },
+    "viwiki": {
+     "badges": [],
+     "site": "viwiki",
+     "title": "Nirvana (ban nhạc)"
+    },
+    "warwiki": {
+     "badges": [],
+     "site": "warwiki",
+     "title": "Nirvana (banda)"
+    },
+    "wuuwiki": {
+     "badges": [],
+     "site": "wuuwiki",
+     "title": "涅槃乐队"
+    },
+    "xhwiki": {
+     "badges": [],
+     "site": "xhwiki",
+     "title": "Nirvana (band)"
+    },
+    "xmfwiki": {
+     "badges": [],
+     "site": "xmfwiki",
+     "title": "ნირვანა (ბუნა)"
+    },
+    "zh_yuewiki": {
+     "badges": [],
+     "site": "zh_yuewiki",
+     "title": "涅槃樂隊"
+    },
+    "zhwiki": {
+     "badges": [],
+     "site": "zhwiki",
+     "title": "涅槃乐队"
+    }
+   },
+   "type": "item"
+  }
+ },
+ "success": 1
+}

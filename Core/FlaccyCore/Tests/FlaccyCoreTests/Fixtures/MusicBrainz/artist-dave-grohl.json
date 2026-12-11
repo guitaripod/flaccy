@@ -1,0 +1,1164 @@
+{
+ "area": {
+  "disambiguation": "",
+  "id": "505da2f1-075d-4bcc-9f87-5908795ffe1f",
+  "name": "Alexandria",
+  "sort-name": "Alexandria",
+  "type": null,
+  "type-id": null
+ },
+ "begin-area": {
+  "disambiguation": "",
+  "id": "f916137e-63dd-4ab6-a946-ed41417af055",
+  "name": "Warren",
+  "sort-name": "Warren",
+  "type": null,
+  "type-id": null
+ },
+ "country": "US",
+ "disambiguation": "",
+ "end-area": null,
+ "gender": "Male",
+ "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+ "genres": [
+  {
+   "count": 3,
+   "disambiguation": "",
+   "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+   "name": "rock"
+  }
+ ],
+ "id": "4d5f891d-9bce-45ae-ad86-912dd27252fa",
+ "ipis": [
+  "00234720196",
+  "00234720294"
+ ],
+ "isnis": [
+  "0000000122784916"
+ ],
+ "life-span": {
+  "begin": "1969-01-14",
+  "end": null,
+  "ended": false
+ },
+ "name": "Dave Grohl",
+ "relations": [
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "experimental rock band",
+    "id": "e0986fab-7906-4bba-8971-ff0527acb38e",
+    "name": "Witchypoo",
+    "sort-name": "Witchypoo",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "drums (drum set)"
+   ],
+   "begin": "1991",
+   "direction": "forward",
+   "end": "1991",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "instrumental supporting musician",
+   "type-id": "ed6a7891-ce70-4e08-9839-1f2f62270497"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "fb9ea43f-8635-4a57-89b1-a7c026113383",
+    "name": "Louise Post",
+    "sort-name": "Post, Louise",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "involved with",
+   "type-id": "fd3927ba-fd51-4fa9-bcc2-e83637896fe8"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "Dave Grohl project",
+    "id": "2486bb60-2ccd-4792-bdd4-4c760d610616",
+    "name": "Late!",
+    "sort-name": "Late!",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": "1990",
+   "direction": "forward",
+   "end": "1990",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "is person",
+   "type-id": "dd9886f2-1dfe-4270-97db-283f6839a666"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "photographer",
+    "id": "f2e58bc8-a34e-46a4-af6a-bc0a033dbd55",
+    "name": "Jennifer Youngblood",
+    "sort-name": "Youngblood, Jennifer",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": "1994",
+   "direction": "backward",
+   "end": "1997",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "married",
+   "type-id": "b2bf7a5d-2da6-4742-baf4-e38d8a7ad029"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "61de09bc-78ad-45cf-a551-aa1f916a2790",
+    "name": "Dain Bramage",
+    "sort-name": "Dain Bramage",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": "1985",
+   "direction": "forward",
+   "end": "1987",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "USA punk band",
+    "id": "b9f52132-28af-4cea-9558-165cd125f9b7",
+    "name": "Scream",
+    "sort-name": "Scream",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "membranophone": "3bccb7eb-cbca-42cd-b0ac-a5e959df7221",
+    "percussion": "8e9abdf1-0afc-4544-b201-c6fa768d01f4"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "membranophone",
+    "percussion"
+   ],
+   "begin": "1986",
+   "direction": "forward",
+   "end": "1990",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "1980s–1990s US grunge band",
+    "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+    "name": "Nirvana",
+    "sort-name": "Nirvana",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals"
+   ],
+   "begin": "1990-09-24",
+   "direction": "forward",
+   "end": "1994-04-05",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "1980s–1990s US grunge band",
+    "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+    "name": "Nirvana",
+    "sort-name": "Nirvana",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "drums (drum set)"
+   ],
+   "begin": "1990-09-24",
+   "direction": "forward",
+   "end": "1994-04-05",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "67f66c07-6e61-4026-ade5-7e782fad3a5d",
+    "name": "Foo Fighters",
+    "sort-name": "Foo Fighters",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "electric guitar": "7ee8ebf5-3aed-4fc8-8004-49f4a8c45a87",
+    "lead vocals": "8e2a3255-87c2-4809-a174-98cb3704f1a5",
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "electric guitar",
+    "lead vocals",
+    "original"
+   ],
+   "begin": "1994-10",
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "7dc8f5bd-9d0b-4087-9f73-dc164950bbd8",
+    "name": "Queens of the Stone Age",
+    "sort-name": "Queens of the Stone Age",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155",
+    "percussion": "8e9abdf1-0afc-4544-b201-c6fa768d01f4"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "drums (drum set)",
+    "percussion"
+   ],
+   "begin": "2001",
+   "direction": "forward",
+   "end": "2002",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "4bc09c51-5d42-4c93-9ba6-8cc21a0edb8d",
+    "name": "Them Crooked Vultures",
+    "sort-name": "Them Crooked Vultures",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": "2009",
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "7dc8f5bd-9d0b-4087-9f73-dc164950bbd8",
+    "name": "Queens of the Stone Age",
+    "sort-name": "Queens of the Stone Age",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155",
+    "percussion": "8e9abdf1-0afc-4544-b201-c6fa768d01f4"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "drums (drum set)",
+    "percussion"
+   ],
+   "begin": "2012",
+   "direction": "forward",
+   "end": "2013",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "",
+    "id": "4c21807a-a8a1-4e71-a7ad-633120487ad8",
+    "name": "Melvana",
+    "sort-name": "Melvana",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "American comedy rock duo",
+    "id": "148ddea2-6839-4354-8e2c-5dfadf136b7f",
+    "name": "Tenacious D",
+    "sort-name": "Tenacious D",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {
+    "additional": "0a5341f8-3b1d-4f99-a0c6-26b7f4e42c7f"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "additional"
+   ],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "9fc6c5d5-295d-433b-a960-ef7a4469d4de",
+    "name": "The Backbeat Band",
+    "sort-name": "Backbeat Band, The",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "heavy metal",
+    "id": "e61baf26-04fe-4f07-8f2a-c1ecbf7ca4c1",
+    "name": "Probot",
+    "sort-name": "Probot",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "b6aebd2e-6a59-43a6-8252-514ba90cebf3",
+    "name": "Harlingtox A.D.",
+    "sort-name": "Harlingtox A.D.",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "Foo Fighters side-project",
+    "id": "d4bac396-867c-431d-8cec-ef508eee0204",
+    "name": "Dee Gees",
+    "sort-name": "Dee Gees",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "b9a9487b-abf6-4a95-a8fd-238cc093e99b",
+    "name": "Sound City Players",
+    "sort-name": "Sound City Players",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "abe48328-8b0b-43bf-ada9-0603644b2142",
+    "name": "Dream Widow",
+    "sort-name": "Dream Widow",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "",
+    "id": "b2da3820-3d19-4817-b370-0c89042ce870",
+    "name": "Live Lounge Allstars",
+    "sort-name": "Live Lounge Allstars",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "73af3107-e5a4-43bd-9914-951ec15fcfdb",
+    "name": "Crisis of Conformity",
+    "sort-name": "Crisis of Conformity",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "70s dirt rock cover band; founded by Taylor Hawkins",
+    "id": "dcff5ed6-17c3-4dee-8e47-0b0f9ca19d36",
+    "name": "Chevy Metal",
+    "sort-name": "Chevy Metal",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "additional": "0a5341f8-3b1d-4f99-a0c6-26b7f4e42c7f",
+    "electric guitar": "7ee8ebf5-3aed-4fc8-8004-49f4a8c45a87"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "additional",
+    "electric guitar"
+   ],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "Grohl, Bekante, Ian",
+    "id": "86b6338e-55c7-45e5-ad91-61d30073ecab",
+    "name": "G.B.I",
+    "sort-name": "G.B.I",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "",
+    "id": "8fb21048-1442-42b2-84ab-fae18f48a253",
+    "name": "Kids for Cash",
+    "sort-name": "Kids for Cash",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "90s pop/rock band",
+    "id": "63d26065-2133-4385-b87e-167c9bd593d4",
+    "name": "Churn",
+    "sort-name": "Churn",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "Dave Grohl project",
+    "id": "2486bb60-2ccd-4792-bdd4-4c760d610616",
+    "name": "Late!",
+    "sort-name": "Late!",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {
+    "principal": "d3362ce5-ea76-4cb4-854b-9540fc716078"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "principal"
+   ],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "c17f32b5-66fc-4d73-99c9-2085201ff9a6",
+    "name": "Violet Grohl",
+    "sort-name": "Grohl, Violet",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "parent",
+   "type-id": "9421ca84-934f-49fe-9e66-dea242430406"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "daughter of Dave Grohl; drummer",
+    "id": "02e7cf52-17b8-41bc-aa09-4b83ea50981b",
+    "name": "Harper Grohl",
+    "sort-name": "Harper Grohl",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "parent",
+   "type-id": "9421ca84-934f-49fe-9e66-dea242430406"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "fdf67051-dadc-4836-8280-3cb00c839915",
+    "name": "Lisa Grohl",
+    "sort-name": "Grohl, Lisa",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "sibling",
+   "type-id": "b42b7966-b904-449e-b8f9-8c7297b863d0"
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "allmusic",
+   "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+   "url": {
+    "id": "e5837c02-a72f-49cc-b215-f36c6987d7be",
+    "resource": "https://www.allmusic.com/artist/mn0000180516"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-11-19",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "BBC Music page",
+   "type-id": "d028a975-000c-4525-9333-d3c8425e4b54",
+   "url": {
+    "id": "d52373f9-6b1b-4274-b5b5-60919767a915",
+    "resource": "https://www.bbc.co.uk/music/artists/4d5f891d-9bce-45ae-ad86-912dd27252fa"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discogs",
+   "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+   "url": {
+    "id": "04b6bbf3-cdd1-471e-8425-a71b9877d8c9",
+    "resource": "https://www.discogs.com/artist/203017"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "c1fdbba6-e3a4-4d3e-a420-327922054540",
+    "resource": "https://open.spotify.com/artist/7mRVAzlt1fAAR9Cut6Rq8c"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "ce77acd3-f880-4524-a870-42e8d3b830df",
+    "resource": "https://www.deezer.com/artist/1518322"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "image",
+   "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+   "url": {
+    "id": "7090d4b6-a306-45f6-a334-6f6c547225fc",
+    "resource": "https://commons.wikimedia.org/wiki/File:Foo_Fighters_Tenacious_D_concert_in_2011.jpg"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "IMDb",
+   "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+   "url": {
+    "id": "bb84942f-3cc4-43db-98fc-c5f6515a2a7c",
+    "resource": "https://www.imdb.com/name/nm0342970/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "last.fm",
+   "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+   "url": {
+    "id": "cff53313-6b76-49e9-b4ff-3af1756017a4",
+    "resource": "https://www.last.fm/music/Dave+Grohl"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "cfaa3da7-f3fd-49d3-a4cf-208224b3a35b",
+    "resource": "https://genius.com/artists/Dave-grohl"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-10-12",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "03d7ff35-dc93-41a5-8ecc-847ec609fa88",
+    "resource": "https://play.google.com/store/music/artist?id=Ayuqu7attqmwb4ztiy7553oxv7y"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "4ef736ec-79ae-477c-8094-7e6184c51499",
+    "resource": "https://www.7digital.com/artist/dave-grohl"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "718e6e5c-c4a9-4961-9ad5-8bc1930db94f",
+    "resource": "https://itunes.apple.com/us/artist/id526643"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "secondhandsongs",
+   "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+   "url": {
+    "id": "dc80140e-5582-4d3d-9d44-05e477b4baa8",
+    "resource": "https://secondhandsongs.com/artist/7289"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "setlistfm",
+   "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+   "url": {
+    "id": "95280f26-7d9a-46e3-82c2-0698e44a266a",
+    "resource": "https://www.setlist.fm/setlists/dave-grohl-3d689b7.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "2b6a71fd-ffa0-4f2f-bf04-7d585a4030e4",
+    "resource": "https://twitter.com/foofightersdave"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "songkick",
+   "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+   "url": {
+    "id": "56527777-c96c-4e07-bbe3-cef43f539f2d",
+    "resource": "https://www.songkick.com/artists/318156"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "5f9b1ff2-ea0f-48f7-86f8-9a62b73ee352",
+    "resource": "https://tidal.com/artist/5948383"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "vgmdb",
+   "type-id": "0af15ab3-c615-46d6-b95b-a5fcd2a92ed9",
+   "url": {
+    "id": "bd8ad565-c0ed-417b-95f2-f662c1d91ebd",
+    "resource": "https://vgmdb.net/artist/48614"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "VIAF",
+   "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+   "url": {
+    "id": "38a23ca3-1729-470e-927c-d214cb0a2eb7",
+    "resource": "http://viaf.org/viaf/38921323"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "wikidata",
+   "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+   "url": {
+    "id": "42e3158a-8127-4513-aa66-9c05b56567e8",
+    "resource": "https://www.wikidata.org/wiki/Q12006"
+   }
+  }
+ ],
+ "sort-name": "Grohl, Dave",
+ "type": "Person",
+ "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+}

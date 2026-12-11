@@ -1,0 +1,486 @@
+{
+ "artists": [
+  {
+   "aliases": [
+    {
+     "begin-date": null,
+     "end-date": null,
+     "locale": "ja",
+     "name": "ニルヴァーナ",
+     "primary": true,
+     "sort-name": "ニルヴァーナ",
+     "type": "Artist name",
+     "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+    },
+    {
+     "begin-date": null,
+     "end-date": null,
+     "locale": "en",
+     "name": "Nirvana",
+     "primary": true,
+     "sort-name": "Nirvana",
+     "type": "Artist name",
+     "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+    },
+    {
+     "begin-date": null,
+     "end-date": null,
+     "locale": null,
+     "name": "Nirvana US",
+     "primary": null,
+     "sort-name": "Nirvana US",
+     "type": null
+    }
+   ],
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "life-span": {
+     "ended": null
+    },
+    "name": "United States",
+    "sort-name": "United States",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+   },
+   "begin-area": {
+    "id": "a640b45c-c173-49b1-8030-973603e895b5",
+    "life-span": {
+     "ended": null
+    },
+    "name": "Aberdeen",
+    "sort-name": "Aberdeen",
+    "type": "City",
+    "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+   },
+   "country": "US",
+   "disambiguation": "1980s–1990s US grunge band",
+   "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+   "isnis": [
+    "0000000123486830"
+   ],
+   "life-span": {
+    "begin": "1987",
+    "end": "1994-04-05",
+    "ended": true
+   },
+   "name": "Nirvana",
+   "score": 100,
+   "sort-name": "Nirvana",
+   "tags": [
+    {
+     "count": 26,
+     "name": "rock"
+    },
+    {
+     "count": 1,
+     "name": "electronic"
+    },
+    {
+     "count": 1,
+     "name": "pop"
+    },
+    {
+     "count": 31,
+     "name": "alternative rock"
+    },
+    {
+     "count": 1,
+     "name": "ambient"
+    },
+    {
+     "count": 5,
+     "name": "90s"
+    },
+    {
+     "count": 2,
+     "name": "punk"
+    },
+    {
+     "count": 8,
+     "name": "american"
+    },
+    {
+     "count": 1,
+     "name": "punk rock"
+    },
+    {
+     "count": 1,
+     "name": "experimental"
+    },
+    {
+     "count": 7,
+     "name": "seattle"
+    },
+    {
+     "count": 70,
+     "name": "grunge"
+    },
+    {
+     "count": 1,
+     "name": "hip hop"
+    },
+    {
+     "count": 0,
+     "name": "band"
+    },
+    {
+     "count": 1,
+     "name": "hard rock"
+    },
+    {
+     "count": 2,
+     "name": "usa"
+    },
+    {
+     "count": 0,
+     "name": "indie rock"
+    },
+    {
+     "count": 1,
+     "name": "meditative"
+    },
+    {
+     "count": 1,
+     "name": "alternative"
+    },
+    {
+     "count": 1,
+     "name": "new age"
+    },
+    {
+     "count": 1,
+     "name": "diy"
+    },
+    {
+     "count": 1,
+     "name": "psytrance"
+    },
+    {
+     "count": 0,
+     "name": "américain"
+    },
+    {
+     "count": 0,
+     "name": "legendary"
+    },
+    {
+     "count": 1,
+     "name": "psychedelic pop"
+    },
+    {
+     "count": 8,
+     "name": "acoustic rock"
+    },
+    {
+     "count": 1,
+     "name": "alternative metal"
+    },
+    {
+     "count": 1,
+     "name": "post-hardcore"
+    },
+    {
+     "count": -1,
+     "name": "cowpunk"
+    },
+    {
+     "count": 1,
+     "name": "alternative pop"
+    },
+    {
+     "count": 12,
+     "name": "noise rock"
+    },
+    {
+     "count": 3,
+     "name": "sludge metal"
+    },
+    {
+     "count": 1,
+     "name": "ethnic"
+    },
+    {
+     "count": 1,
+     "name": "ethereal"
+    },
+    {
+     "count": 0,
+     "name": "90"
+    },
+    {
+     "count": 0,
+     "name": "northwest"
+    },
+    {
+     "count": 0,
+     "name": "rock and indie"
+    },
+    {
+     "count": 1,
+     "name": "united states"
+    },
+    {
+     "count": 0,
+     "name": "nirvana"
+    },
+    {
+     "count": 0,
+     "name": "kurt cobain"
+    },
+    {
+     "count": 1,
+     "name": "underground hip hop"
+    },
+    {
+     "count": 1,
+     "name": "grunge rock"
+    },
+    {
+     "count": 1,
+     "name": "alternative/indie rock"
+    },
+    {
+     "count": 1,
+     "name": "conscious hip hop"
+    },
+    {
+     "count": 1,
+     "name": "instrumental hip hop"
+    },
+    {
+     "count": 1,
+     "name": "instrumental beats"
+    },
+    {
+     "count": 1,
+     "name": "pigfuck"
+    },
+    {
+     "count": 0,
+     "name": "2008 universal fire victim"
+    },
+    {
+     "count": 1,
+     "name": "estados unidos"
+    }
+   ],
+   "type": "Group",
+   "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+  },
+  {
+   "area": {
+    "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+    "life-span": {
+     "ended": null
+    },
+    "name": "United Kingdom",
+    "sort-name": "United Kingdom",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+   },
+   "begin-area": {
+    "id": "f03d09b3-39dc-4083-afd6-159e3f0d462f",
+    "life-span": {
+     "ended": null
+    },
+    "name": "London",
+    "sort-name": "London",
+    "type": "City",
+    "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+   },
+   "country": "GB",
+   "disambiguation": "60s band from the UK",
+   "id": "9282c8b4-ca0b-4c6b-b7e3-4f7762dfc4d6",
+   "isnis": [
+    "0000000469676279"
+   ],
+   "life-span": {
+    "begin": "1967",
+    "ended": null
+   },
+   "name": "Nirvana",
+   "score": 75,
+   "sort-name": "Nirvana",
+   "tags": [
+    {
+     "count": 3,
+     "name": "rock"
+    },
+    {
+     "count": 1,
+     "name": "pop"
+    },
+    {
+     "count": 1,
+     "name": "alternative rock"
+    },
+    {
+     "count": 3,
+     "name": "progressive rock"
+    },
+    {
+     "count": 1,
+     "name": "90s"
+    },
+    {
+     "count": 0,
+     "name": "orchestral"
+    },
+    {
+     "count": 1,
+     "name": "british"
+    },
+    {
+     "count": 1,
+     "name": "grunge"
+    },
+    {
+     "count": 1,
+     "name": "power pop"
+    },
+    {
+     "count": 1,
+     "name": "alternative"
+    },
+    {
+     "count": 1,
+     "name": "psychedelic rock"
+    },
+    {
+     "count": 1,
+     "name": "baroque pop"
+    },
+    {
+     "count": 1,
+     "name": "soft rock"
+    },
+    {
+     "count": 1,
+     "name": "psychedelic pop"
+    },
+    {
+     "count": 1,
+     "name": "pop rock"
+    },
+    {
+     "count": 1,
+     "name": "symphonic rock"
+    },
+    {
+     "count": 1,
+     "name": "english"
+    }
+   ],
+   "type": "Group",
+   "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+  },
+  {
+   "area": {
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "life-span": {
+     "ended": null
+    },
+    "name": "United States",
+    "sort-name": "United States",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+   },
+   "country": "US",
+   "id": "c3a64a25-251b-4d03-afba-1471440245b8",
+   "life-span": {
+    "begin": "2009",
+    "ended": null
+   },
+   "name": "Approaching Nirvana",
+   "score": 74,
+   "sort-name": "Approaching Nirvana",
+   "tags": [
+    {
+     "count": 1,
+     "name": "electronic"
+    },
+    {
+     "count": 1,
+     "name": "electro"
+    }
+   ],
+   "type": "Group",
+   "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+  },
+  {
+   "area": {
+    "id": "08310658-51eb-3801-80de-5a0739207115",
+    "life-span": {
+     "ended": null
+    },
+    "name": "France",
+    "sort-name": "France",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+   },
+   "country": "FR",
+   "disambiguation": "’70s French band from Martigues",
+   "id": "c49d69dc-e008-47cf-b5ff-160fafb1fe1f",
+   "isnis": [
+    "0000000476274462"
+   ],
+   "life-span": {
+    "ended": null
+   },
+   "name": "Nirvana",
+   "score": 61,
+   "sort-name": "Nirvana",
+   "type": "Group",
+   "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+  },
+  {
+   "area": {
+    "id": "6a264f94-6ff1-30b1-9a81-41f7bfabd616",
+    "life-span": {
+     "ended": null
+    },
+    "name": "Finland",
+    "sort-name": "Finland",
+    "type": "Country",
+    "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+   },
+   "begin-area": {
+    "id": "7350903c-32db-491b-8ad8-9dd4af6caa55",
+    "life-span": {
+     "ended": null
+    },
+    "name": "Ruovesi",
+    "sort-name": "Ruovesi",
+    "type": "Municipality",
+    "type-id": "17246454-5ac4-36a1-b81a-4753eb2dab20"
+   },
+   "country": "FI",
+   "disambiguation": "early 1980s Finnish punk band",
+   "id": "85af0709-95db-4fbc-801a-120e9f4766d0",
+   "isnis": [
+    "0000000469946339"
+   ],
+   "life-span": {
+    "ended": true
+   },
+   "name": "Nirvana",
+   "score": 61,
+   "sort-name": "Nirvana",
+   "tags": [
+    {
+     "count": 1,
+     "name": "punk"
+    },
+    {
+     "count": 1,
+     "name": "finland"
+    }
+   ],
+   "type": "Group",
+   "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+  }
+ ],
+ "count": 43,
+ "created": "2026-12-11T11:29:04.957Z",
+ "offset": 0
+}

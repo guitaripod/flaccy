@@ -1,0 +1,1244 @@
+{
+ "area": {
+  "disambiguation": "",
+  "id": "08310658-51eb-3801-80de-5a0739207115",
+  "iso-3166-1-codes": [
+   "FR"
+  ],
+  "name": "France",
+  "sort-name": "France",
+  "type": null,
+  "type-id": null
+ },
+ "begin-area": {
+  "disambiguation": "",
+  "id": "dc10c22b-e510-4006-8b7f-fecb4f36436e",
+  "iso-3166-2-codes": [
+   "FR-75"
+  ],
+  "name": "Paris",
+  "sort-name": "Paris",
+  "type": null,
+  "type-id": null
+ },
+ "country": "FR",
+ "disambiguation": "French electronic duo",
+ "end-area": null,
+ "gender": null,
+ "gender-id": null,
+ "genres": [
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "bab69b07-8bb9-4415-b666-c37609cef80b",
+   "name": "club"
+  },
+  {
+   "count": 6,
+   "disambiguation": "",
+   "id": "e5bba957-8c91-496a-a675-c6d0c6b51c33",
+   "name": "dance"
+  },
+  {
+   "count": 4,
+   "disambiguation": "",
+   "id": "a04d680b-b5c5-4f6a-87a3-f9f1ff98e3ea",
+   "name": "disco"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "3976e9ba-16d0-461d-b732-99408a0374ba",
+   "name": "edm"
+  },
+  {
+   "count": 3,
+   "disambiguation": "",
+   "id": "60f00d05-df4d-496e-8f5a-c45c03a56ad4",
+   "name": "electro"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "05247982-e44f-4c58-96f8-a5453be69f5f",
+   "name": "electro house"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "cae57e98-c939-4b0e-ae49-8e0cb1bdc91d",
+   "name": "electroclash"
+  },
+  {
+   "count": 42,
+   "disambiguation": "",
+   "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+   "name": "electronic"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "c4a69842-f891-4569-9506-1882aa5db433",
+   "name": "electronic rock"
+  },
+  {
+   "count": 3,
+   "disambiguation": "",
+   "id": "53a3cea3-17af-4421-a07a-5824b540aeb5",
+   "name": "electronica"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "bb55e7aa-ec06-4605-b867-ee66938713e1",
+   "name": "french electro"
+  },
+  {
+   "count": 20,
+   "disambiguation": "",
+   "id": "5acda04e-995d-4f79-9a66-5fe6a977ce15",
+   "name": "french house"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "fe4ba6a1-9873-4fd0-a12b-a70c81818514",
+   "name": "funk"
+  },
+  {
+   "count": 22,
+   "disambiguation": "",
+   "id": "a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3",
+   "name": "house"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "d5c8b95a-fcf6-4c1d-b98c-a7cb4efb494f",
+   "name": "jackin house"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "351424dd-91a3-4cf2-9edb-5df647743ec0",
+   "name": "nu disco"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "640fb6e1-c2b9-40be-bbd0-4da3c4d4832c",
+   "name": "organic house"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+   "name": "pop"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "31be54b2-4d0c-42df-aa44-c496c7b4c3c3",
+   "name": "r&b"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "988e91a3-3341-416d-b7f8-7dbef6848dac",
+   "name": "synth-pop"
+  },
+  {
+   "count": 2,
+   "disambiguation": "",
+   "id": "41fe3260-fcc1-450b-bd5a-803886c56912",
+   "name": "techno"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "9a339aa8-a0e5-450c-95a7-b11517bb508f",
+   "name": "trap"
+  }
+ ],
+ "id": "056e4f3e-d505-4dad-8ec1-d04f521cbb56",
+ "ipis": [
+  "00711797335"
+ ],
+ "isnis": [
+  "0000000123531208"
+ ],
+ "life-span": {
+  "begin": "1993",
+  "end": "2021-02-22",
+  "ended": true
+ },
+ "name": "Daft Punk",
+ "relations": [
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "122a2714-24f8-4046-a532-64064b5076d2",
+    "name": "Thomas Bangalter",
+    "sort-name": "Bangalter, Thomas",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "bass": "6505f98c-f698-4406-8bf4-8ca43d05c36f",
+    "keyboard": "95b0c3d2-9606-4ef5-a019-9b7437f3adda",
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c",
+    "synthesizer": "4a29230c-5ab5-4eff-ac59-4a253f3561a0"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "bass",
+    "keyboard",
+    "original",
+    "synthesizer"
+   ],
+   "begin": "1993",
+   "direction": "backward",
+   "end": "2021-02-22",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "FR",
+    "disambiguation": "",
+    "id": "83886397-adf2-431a-b841-dc4af744a6cc",
+    "name": "Guy‐Manuel de Homem‐Christo",
+    "sort-name": "Homem‐Christo, Guy‐Manuel, de",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155",
+    "guitar": "63021302-86cd-4aee-80df-2270d54f4978",
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c",
+    "synthesizer": "4a29230c-5ab5-4eff-ac59-4a253f3561a0"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "drums (drum set)",
+    "guitar",
+    "original",
+    "synthesizer"
+   ],
+   "begin": "1993",
+   "direction": "backward",
+   "end": "2021-02-22",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "",
+    "id": "80846e42-6bba-4fed-9d08-f095b15f28ec",
+    "name": "Daft Punk NFT",
+    "sort-name": "Daft Punk NFT",
+    "type": null,
+    "type-id": null
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "named after artist",
+   "type-id": "1af24726-5b1f-4b07-826e-5351723f504b"
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "allmusic",
+   "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+   "url": {
+    "id": "95b51286-5245-4830-a437-98e91915926d",
+    "resource": "https://www.allmusic.com/artist/mn0000667669"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "bandsintown",
+   "type-id": "ea45ed3d-2d5e-456e-8c32-94b6f51426e2",
+   "url": {
+    "id": "d984967f-34bc-402f-b6b5-9e3b1f37bd2c",
+    "resource": "https://www.bandsintown.com/a/263"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-11-19",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "BBC Music page",
+   "type-id": "d028a975-000c-4525-9333-d3c8425e4b54",
+   "url": {
+    "id": "e4b6210e-cbcf-4dc9-977d-53cf33b555ac",
+    "resource": "https://www.bbc.co.uk/music/artists/056e4f3e-d505-4dad-8ec1-d04f521cbb56"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2013-10-23",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discography page",
+   "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+   "url": {
+    "id": "12c720d8-04cf-4be1-b17b-fc92b10c73c4",
+    "resource": "http://emimusic.jp/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discography page",
+   "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+   "url": {
+    "id": "124f5970-5283-4d83-9afe-dd33f4859da9",
+    "resource": "https://daft.fm/artists/daft-punk/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discography page",
+   "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+   "url": {
+    "id": "b242845a-b3e5-475c-80ac-33caf1081abf",
+    "resource": "http://sonymusic.co.jp/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discogs",
+   "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+   "url": {
+    "id": "7ec0dfeb-5c20-4639-9f27-ec0cf2399403",
+    "resource": "https://www.discogs.com/artist/1289"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "Indo Silver Club",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discogs",
+   "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+   "url": {
+    "id": "d20f1be8-2d3f-4cf7-984c-d9b9058f1cd7",
+    "resource": "https://www.discogs.com/artist/7618671"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "fanpage",
+   "type-id": "f484f897-81cc-406e-96f9-cd799a04ee24",
+   "url": {
+    "id": "dd4722bd-bc78-46b1-a2c6-0609ebbd4642",
+    "resource": "https://www.theaudiodb.com/artist/111492-Daft-Punk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "0446cf58-21d0-4e92-8227-1af07562e398",
+    "resource": "https://audiomack.com/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "21e8faa6-a475-4437-9860-c58dfdb9520f",
+    "resource": "https://music.yandex.com/artist/13905"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "fa1527d7-0849-437f-8bcc-364fbf56871f",
+    "resource": "https://open.spotify.com/artist/4tZwfgrHOc3mvqYlEYSvVi"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "Daft Punk - Stardust",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "9117fac5-e785-4276-856b-228d82425027",
+    "resource": "https://www.deezer.com/artist/1477045"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "f38c83e3-0745-4397-86e5-6f9e9e65efe4",
+    "resource": "https://www.deezer.com/artist/27"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "image",
+   "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+   "url": {
+    "id": "7221d011-ab2a-4555-ad7f-db9ea00e3155",
+    "resource": "https://commons.wikimedia.org/wiki/File:Daftpunklapremiere2010.jpg"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "IMDb",
+   "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+   "url": {
+    "id": "062e523e-6e8e-4d8e-a955-2c945c65642f",
+    "resource": "https://www.imdb.com/name/nm1386916/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "last.fm",
+   "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+   "url": {
+    "id": "7bf6ad6b-ea62-4e6f-af0c-0da8193d9901",
+    "resource": "https://www.last.fm/music/Daft+Punk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "cfb96d55-ab0f-4149-a2ef-9734562f170e",
+    "resource": "https://genius.com/artists/Daft-punk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "84ac0ec0-e956-494a-9d1b-7c7c05470378",
+    "resource": "https://muzikum.eu/en/daft-punk/lyrics"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "48b68a0e-026d-468c-8730-411c4be6d4a6",
+    "resource": "https://www.musixmatch.com/artist/Daft-Punk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "myspace",
+   "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+   "url": {
+    "id": "b4740227-8d56-4fbb-855a-64072e21dfbd",
+    "resource": "https://myspace.com/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "official homepage",
+   "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+   "url": {
+    "id": "2983c881-0cbe-4b53-9242-c4e5dee7a208",
+    "resource": "https://daftpunk.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "official homepage",
+   "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+   "url": {
+    "id": "39b134e8-1e76-45c4-9ffb-d86a49e85048",
+    "resource": "http://mouskni.com/artists/daft-punk/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "c07d47db-ff08-4eba-8d16-d7798755fdba",
+    "resource": "https://mora.jp/artist/332271/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "478f3f6e-0e74-4e81-a184-4245a1a8975a",
+    "resource": "https://music.apple.com/fr/artist/5468295"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "57707e49-3bf5-4686-92ab-007aedff506b",
+    "resource": "https://open.qobuz.com/artist/36819"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "42d1e6bf-8c91-4222-88b3-23f180c8d407",
+    "resource": "https://ototoy.jp/_/default/a/321671"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "4e51adea-1d9b-44c7-9023-9e30e62d58f4",
+    "resource": "https://ototoy.jp/_/default/a/875226"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "f631ad69-42f3-4e53-9212-2971c17d1927",
+    "resource": "https://www.beatport.com/artist/daft-punk/3547"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "e591544d-2121-4c5a-b3f3-00c570f3f849",
+    "resource": "https://www.junodownload.com/artists/Daft+Punk/releases/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "2c886e53-3838-4e7e-ae5a-30d860f0c652",
+    "resource": "https://www.qobuz.com/fr-fr/interpreter/daft-punk/36819"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "91011e39-598e-4116-b1b3-16c6675ebd97",
+    "resource": "https://itunes.apple.com/fr/artist/id5468295"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for mail-order",
+   "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+   "url": {
+    "id": "5b96757b-4e01-455e-b720-07f39dc345ef",
+    "resource": "https://www.cdjapan.co.jp/person/700202980"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "secondhandsongs",
+   "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+   "url": {
+    "id": "a30e2982-f0dd-4670-92ac-2a5f421c23ef",
+    "resource": "https://secondhandsongs.com/artist/2933"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "setlistfm",
+   "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+   "url": {
+    "id": "708e0caf-567c-4329-8c7c-5701f725d61d",
+    "resource": "https://www.setlist.fm/setlists/daft-punk-bd6d5a2.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "4c5a0a77-9ea7-48f0-a4e1-13406aa315b8",
+    "resource": "https://twitter.com/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "2b4a01d8-30e2-4e6f-a502-e9f4d5cc2bb3",
+    "resource": "https://www.facebook.com/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "b0b2b051-00b9-40a3-94c0-f479c8c43dd9",
+    "resource": "https://www.instagram.com/daftpunk/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "45208a0c-02a8-443b-9bb3-dd644e2d5ac5",
+    "resource": "https://www.tiktok.com/@daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "songkick",
+   "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+   "url": {
+    "id": "ed5dcc18-d26b-476f-8dcc-8b0406e352f8",
+    "resource": "https://www.songkick.com/artists/368193"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "soundcloud",
+   "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+   "url": {
+    "id": "21c8090f-21d1-4937-9c13-e6350cfdf927",
+    "resource": "https://soundcloud.com/daftpunkofficialmusic"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2022-06-08",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "447e0eec-55a3-4bf7-8924-097aa109afcc",
+    "resource": "https://us.napster.com/artist/daft-punk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "bc54aa93-1a44-4f53-b5c5-4ca58824db63",
+    "resource": "https://music.amazon.fr/artists/B001E8WS3O"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "478f3f6e-0e74-4e81-a184-4245a1a8975a",
+    "resource": "https://music.apple.com/fr/artist/5468295"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "57707e49-3bf5-4686-92ab-007aedff506b",
+    "resource": "https://open.qobuz.com/artist/36819"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "9a95785e-0e37-49b4-a99b-ad6dfeba65e1",
+    "resource": "https://tidal.com/artist/8847"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "2c886e53-3838-4e7e-ae5a-30d860f0c652",
+    "resource": "https://www.qobuz.com/fr-fr/interpreter/daft-punk/36819"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "vgmdb",
+   "type-id": "0af15ab3-c615-46d6-b95b-a5fcd2a92ed9",
+   "url": {
+    "id": "e4f09805-84f9-4e43-aebf-3de94d738aee",
+    "resource": "https://vgmdb.net/artist/13389"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "VIAF",
+   "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+   "url": {
+    "id": "246bb519-bfb9-4945-ae9c-5a3ef6b1a9d7",
+    "resource": "http://viaf.org/viaf/131208258"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "video channel",
+   "type-id": "d86c9450-b6d0-4760-a275-e7547495b48b",
+   "url": {
+    "id": "260b7076-7804-4034-aae9-9a0ab5f5de4b",
+    "resource": "https://www.dailymotion.com/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "video channel",
+   "type-id": "d86c9450-b6d0-4760-a275-e7547495b48b",
+   "url": {
+    "id": "f4f04b7a-2155-4fe4-9344-7d97fe0babb1",
+    "resource": "https://www.twitch.tv/daftpunk"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "wikidata",
+   "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+   "url": {
+    "id": "ea4d1683-896f-4bb7-8332-9d71b9564695",
+    "resource": "https://www.wikidata.org/wiki/Q185828"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube",
+   "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+   "url": {
+    "id": "4b707c72-c02f-426b-8cc9-35f5e9209ad5",
+    "resource": "https://www.youtube.com/channel/UC_kRDKYrUlrbtrSiyu5Tflg"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube music",
+   "type-id": "631712a0-7525-42ba-b7a3-605aa7a238c4",
+   "url": {
+    "id": "4b9cc83a-43a5-40c8-9e57-335de2df28e2",
+    "resource": "https://music.youtube.com/channel/UCRr1xG_2WIDs18a6cIiCxeA"
+   }
+  }
+ ],
+ "sort-name": "Daft Punk",
+ "type": "Group",
+ "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+}

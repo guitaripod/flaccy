@@ -1,0 +1,112 @@
+{
+ "head": {
+  "vars": [
+   "mbid",
+   "image"
+  ]
+ },
+ "results": {
+  "bindings": [
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "3c9b356d-d1db-4f4e-a7a3-2d00c1d70255"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Nirvana%20around%201992%20%28cropped%29.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "4d5f891d-9bce-45ae-ad86-912dd27252fa"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/FoosDublin210819-2%20%2848620472807%29%20%28cropped%29.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "e2f28104-72bb-4c8f-b0f9-78d4eaf492fd"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Chad%20Channing%202026.png"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "ac05e29f-0561-4445-bb26-5562d2389531"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Krist%20Novoselic%2015A.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "ac05e29f-0561-4445-bb26-5562d2389531"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/KristNovoselic2011.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "797dc323-fc39-4597-98cc-d10493f67326"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/JasonEvermanArmySpecialForces.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "9b93a71b-1484-4bea-b096-f660c1161f8a"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/HF2023Melvins%201.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "3402566b-20dc-47f1-973b-2af1dedae702"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Dan%20Peters.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "a06e38d2-2510-4729-b731-56e83fb9dfcc"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Beach%20House%20at%20Manchester%20Cathedral.jpg"
+    }
+   },
+   {
+    "mbid": {
+     "type": "literal",
+     "value": "2bc0d70f-d569-4158-ace7-001566b16d9f"
+    },
+    "image": {
+     "type": "uri",
+     "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Alex%20Scally%20Coachella%202010.jpg"
+    }
+   }
+  ]
+ }
+}

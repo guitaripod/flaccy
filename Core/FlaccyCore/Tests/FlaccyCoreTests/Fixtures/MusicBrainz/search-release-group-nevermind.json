@@ -1,0 +1,1020 @@
+{
+ "count": 9,
+ "created": "2026-12-11T11:29:47.266Z",
+ "offset": 0,
+ "release-groups": [
+  {
+   "artist-credit": [
+    {
+     "artist": {
+      "aliases": [
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "ja",
+        "name": "ニルヴァーナ",
+        "primary": true,
+        "sort-name": "ニルヴァーナ",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "en",
+        "name": "Nirvana",
+        "primary": true,
+        "sort-name": "Nirvana",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": null,
+        "name": "Nirvana US",
+        "primary": null,
+        "sort-name": "Nirvana US",
+        "type": null
+       }
+      ],
+      "disambiguation": "1980s–1990s US grunge band",
+      "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "name": "Nirvana",
+      "sort-name": "Nirvana"
+     },
+     "name": "Nirvana"
+    }
+   ],
+   "artist-credit-id": "21861ceb-db10-3e6e-bab7-47a6e8a5492f",
+   "count": 100,
+   "first-release-date": "1991-09-24",
+   "id": "1b022e01-4da6-387b-8658-8678046e4cef",
+   "primary-type": "Album",
+   "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+   "releases": [
+    {
+     "id": "1a86752d-278c-4640-a455-b6a73d349a89",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "347666eb-86f7-488a-a427-895f6f7ac203",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "08283094-dd62-4bd7-8884-0d072d19c8e6",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "d0cf85f9-9db5-4bd6-80d4-c9abb9926fc9",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (super deluxe edition)"
+    },
+    {
+     "id": "45ee6323-6b11-4487-a66c-4e5d3c453eac",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "813b5197-1b76-4241-b3e8-a49db532841e",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "4af1d879-1c33-4977-8e6a-8173b2d6286d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "5388f561-891a-4ed0-bede-829aeeebab55",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (deluxe edition)"
+    },
+    {
+     "id": "a868b3ab-3911-405c-a707-28651a1fe328",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (super deluxe)"
+    },
+    {
+     "id": "0436a889-bd7f-49ce-a899-6df9d61d3ca0",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "9cb6b683-13b2-4931-8a68-1c187e8c5a0a",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "8e061dc4-790e-4587-ba53-011e7852f88d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "baaf212a-6733-448c-b96a-3952d195a466",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (Super Deluxe Edition)"
+    },
+    {
+     "id": "3cec910f-3885-41c4-9c3f-d7918cdf5663",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (super deluxe)"
+    },
+    {
+     "id": "839ffa52-dda8-4cd0-b082-1294037d8717",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "af67f638-b9ff-4b76-9135-f9588ccdd281",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "3bf3b8f8-0b27-4950-8832-70adf39fab6e",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (deluxe edition)"
+    },
+    {
+     "id": "e4379cac-551f-4f9f-9f28-9f42c9ab4e94",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "b35c70b3-15f1-4792-a3d1-31645bde4db8",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "82625e0d-5a5d-4baf-9ab7-09a042663b25",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "9bc03b4b-cbf5-499c-8cfb-b24d3c01098f",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "5da1a276-6d5f-46f2-9975-b11bd34c8135",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "2aec556a-2c17-4d87-a5eb-dcec913ac309",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "588c069f-ac7b-44ad-9b0b-b4f9d9248680",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "6a836116-174e-4b04-b7fe-7a65772fd114",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "0fb1bdd3-1443-4569-943f-fc69c6424f99",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "80d84b5b-62a0-42fb-bc97-10702e166b3b",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "b03ae882-7616-485a-a4c6-2da96cf7932c",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "7fb7f5b1-1b4a-4179-a14a-27af0ad53ca7",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "b3cb9b1c-fe5c-43be-aba8-49609a8df2ac",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "ac15e3b4-676a-4b15-a1fc-cf105671355f",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "7fcef9db-4772-4960-8bd3-cbad0d5432ca",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "a2b9938c-3f99-41dd-ba7b-80e2ef420aba",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c4682a8e-0213-4173-a604-81b882f074e3",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "0c9e9d42-80c1-4d7b-bdb6-aeb70d3501c5",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "df1bd96a-419f-4832-9410-c4a78fbc879a",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "5565020e-80a9-4a45-8869-e4b7338422d4",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "84aed658-3a84-42d0-97f6-1eb3594a2175",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "201d5e28-2de4-4e6f-830a-d55c98e57641",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "50bb97bf-8bb1-4574-8c70-76c86d1daf5b",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "474c4801-3b48-47dd-aee6-3163176b5f64",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "1f7ac867-fd88-4e6f-8a54-6025f779472c",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "876abe23-656e-4d65-8bc2-2e6513030be2",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "188ba8c6-bfbf-42e5-8100-4aac89fb0977",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "fbf808f6-559e-4ff0-80a0-cec74b9d6c54",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "729ea319-c077-4220-9a90-7798d36850e6",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c12262e2-7185-4942-87ee-da27ddd45ddf",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c31c0754-3f52-427f-8708-5a84c485ec32",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "5cd425e8-d449-40d2-8e51-2bd3097d0cd9",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "5421ee03-e017-4393-b721-abc1ad16857b",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "e8228687-12b8-406e-b4f6-b9fbcc9fcf8d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "a146429a-cedc-3ab0-9e41-1aaf5f6cdc2d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "24aff809-5d48-4b6e-8ac5-9bd738c95fb7",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "28379cd4-8ded-4d98-847b-53acdb4dedc8",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "237b8564-c726-4cb0-b804-348c30697325",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "d87a9a3b-a95a-4782-9e01-21fd5b8ef586",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "d0634387-179a-4360-8e94-0810fede6d8d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "380a1953-31fd-4603-b156-31b220f0049e",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "006cb56d-6eff-4b7d-853f-ecd2db97f3b2",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c104d3e1-20dc-4d5a-a484-6f67c94c4d1e",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c771f7fc-9e62-4349-a2e3-ceaf7122bf5b",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "1f94237a-c9aa-43a7-a9e9-e181577e8eec",
+     "status": "Bootleg",
+     "status-id": "1156806e-d06a-38bd-83f0-cf2284a808b9",
+     "title": "Nevermind"
+    },
+    {
+     "id": "b52a8f31-b5ab-34e9-92f4-f5b7110220f0",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "02c001e4-42ad-48b5-8e50-cfd58a15005f",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "3c19711b-b9df-495b-a610-634b1fc48763",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "15d8c591-0967-495e-a05d-2e738dd8e734",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "1530ebe8-3fc9-4b2b-b0e5-2b1448cdbe0a",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "43d27d70-3e4f-46f0-b40e-ef4467145b0c",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "d140b93b-fb5d-4e84-b5bd-9bbe59a9324c",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "3abd7100-c035-4acf-a70b-bc94d69d6ea1",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "350a8190-2c4b-4010-9bd2-437857325ac5",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "818c1369-bc98-49cb-bd85-49958fc1a4ab",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (Deluxe Edition)"
+    },
+    {
+     "id": "0173cdb7-d43c-4497-8a2e-f0b0d27ac474",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "2036410a-4334-47ed-b473-7d9e4caaf14f",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (deluxe edition)"
+    },
+    {
+     "id": "e6e22400-c23a-4303-9b3d-36ffcecd3e54",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "9546f873-a3d1-4d37-8d32-5e6b6623fa26",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "eccae410-7577-4daa-b602-92d305828331",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "1afdb0ff-25d1-4966-90ee-b1133f8243fb",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "78bd9f99-f9db-4cd7-962d-ceeaa946c4c0",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "eea965ac-4a58-4e16-87b4-6a0f5001bbda",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "2feb350a-41c3-4358-addd-5b66ce2c34ba",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "4c12e0aa-ea26-47a1-b853-b1a65bc37281",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind (deluxe edition)"
+    },
+    {
+     "id": "dcb97919-7e3b-4e94-880f-b38ac2e8bec3",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "f7930de3-081a-452a-bafe-f7285a2abb6d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "38df051c-a539-4c5a-877c-f5a8192c4251",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "88b363cb-86b2-431f-84b4-525d4aa7aa62",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "f922ec87-4758-421d-a839-3193455345ff",
+     "status": "Promotion",
+     "status-id": "518ffc83-5cde-34df-8627-81bff5093d92",
+     "title": "Nevermind"
+    },
+    {
+     "id": "f8cf1736-f25b-4fdc-bd6c-96ead7eb2f1d",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "b8ccb9bf-9d3a-4adb-99c3-79ffe9812fb8",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "947348c2-7802-3030-a1ba-85bbac99bfe0",
+     "status": "Bootleg",
+     "status-id": "1156806e-d06a-38bd-83f0-cf2284a808b9",
+     "title": "Nevermind"
+    },
+    {
+     "id": "3723c24b-a5a7-3295-b8ab-409a0650efac",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "4cbf7629-4695-3885-9aca-a639e62ba4ab",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "14da9257-d8aa-374b-9d9a-59435947afb5",
+     "status": "Bootleg",
+     "status-id": "1156806e-d06a-38bd-83f0-cf2284a808b9",
+     "title": "Nevermind"
+    },
+    {
+     "id": "9dce399d-3ec7-34a4-97d0-b4bac54e5f08",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "e4520f1b-80fc-4bb8-9f45-0d98ac3c152f",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "3bec6659-98d7-493c-9c1e-1b4d8b58acdd",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "704a8006-4ec5-424c-afe2-f4561c4dd79c",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "bcc627eb-1fc6-4b4c-a9d7-40161d3da800",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "c172330e-0840-46f6-92c4-5fce8fd54ef2",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    },
+    {
+     "id": "9cf44e55-9e71-4128-9ff8-029cde9843ad",
+     "status": "Official",
+     "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+     "title": "Nevermind"
+    }
+   ],
+   "score": 100,
+   "tags": [
+    {
+     "count": 7,
+     "name": "rock"
+    },
+    {
+     "count": 0,
+     "name": "pop"
+    },
+    {
+     "count": 24,
+     "name": "alternative rock"
+    },
+    {
+     "count": 0,
+     "name": "90s"
+    },
+    {
+     "count": 0,
+     "name": "punk"
+    },
+    {
+     "count": -1,
+     "name": "metal"
+    },
+    {
+     "count": 3,
+     "name": "punk rock"
+    },
+    {
+     "count": 52,
+     "name": "grunge"
+    },
+    {
+     "count": 0,
+     "name": "alternative"
+    },
+    {
+     "count": 0,
+     "name": "heavy"
+    },
+    {
+     "count": 0,
+     "name": "melodic"
+    },
+    {
+     "count": 0,
+     "name": "alternative pop"
+    },
+    {
+     "count": -2,
+     "name": "1991"
+    },
+    {
+     "count": -2,
+     "name": "black"
+    },
+    {
+     "count": -2,
+     "name": "rock and indie"
+    },
+    {
+     "count": -2,
+     "name": "dave 1991"
+    },
+    {
+     "count": 0,
+     "name": "dense"
+    },
+    {
+     "count": 0,
+     "name": "surf punk"
+    },
+    {
+     "count": -2,
+     "name": "hidden track"
+    },
+    {
+     "count": 0,
+     "name": "existential"
+    },
+    {
+     "count": 0,
+     "name": "angry"
+    },
+    {
+     "count": 0,
+     "name": "energetic"
+    },
+    {
+     "count": 0,
+     "name": "depressive"
+    },
+    {
+     "count": 0,
+     "name": "male vocalist"
+    },
+    {
+     "count": 0,
+     "name": "poetic"
+    },
+    {
+     "count": 0,
+     "name": "lonely"
+    },
+    {
+     "count": 0,
+     "name": "aggressive"
+    },
+    {
+     "count": 0,
+     "name": "nihilistic"
+    },
+    {
+     "count": 0,
+     "name": "passionate"
+    },
+    {
+     "count": 0,
+     "name": "anthemic"
+    },
+    {
+     "count": -2,
+     "name": "rerip grunge"
+    },
+    {
+     "count": -2,
+     "name": "hardnheavy"
+    },
+    {
+     "count": -2,
+     "name": "pop/rock"
+    },
+    {
+     "count": 0,
+     "name": "alternative/indie rock"
+    },
+    {
+     "count": 0,
+     "name": "alternative pop/rock"
+    },
+    {
+     "count": 1,
+     "name": "alternative/indie"
+    },
+    {
+     "count": 0,
+     "name": "alienation"
+    },
+    {
+     "count": 0,
+     "name": "anxious"
+    },
+    {
+     "count": 0,
+     "name": "sarcastic"
+    },
+    {
+     "count": 0,
+     "name": "rebellious"
+    },
+    {
+     "count": -1,
+     "name": "offizielle charts"
+    },
+    {
+     "count": 0,
+     "name": "cryptic"
+    },
+    {
+     "count": 1,
+     "name": "seattle sound"
+    },
+    {
+     "count": 0,
+     "name": "misanthropic"
+    },
+    {
+     "count": 0,
+     "name": "pessimistic"
+    },
+    {
+     "count": 0,
+     "name": "self-hatred"
+    },
+    {
+     "count": -1,
+     "name": "jahrescharts 2021"
+    },
+    {
+     "count": -2,
+     "name": "pop/rock/indie/electronic"
+    },
+    {
+     "count": -2,
+     "name": "aktuelle charts"
+    },
+    {
+     "count": -1,
+     "name": "discogs/the most popular album released every year from 1950 to 2020"
+    },
+    {
+     "count": -1,
+     "name": "jahrescharts 2022"
+    },
+    {
+     "count": 0,
+     "name": "nsfw cover art"
+    },
+    {
+     "count": 0,
+     "name": "5+ wochen"
+    },
+    {
+     "count": 0,
+     "name": "apathetic"
+    },
+    {
+     "count": 0,
+     "name": "jahrescharts 2024"
+    },
+    {
+     "count": 1,
+     "name": "punk/hardcore"
+    }
+   ],
+   "title": "Nevermind",
+   "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+  },
+  {
+   "artist-credit": [
+    {
+     "artist": {
+      "aliases": [
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "ja",
+        "name": "ニルヴァーナ",
+        "primary": true,
+        "sort-name": "ニルヴァーナ",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "en",
+        "name": "Nirvana",
+        "primary": true,
+        "sort-name": "Nirvana",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": null,
+        "name": "Nirvana US",
+        "primary": null,
+        "sort-name": "Nirvana US",
+        "type": null
+       }
+      ],
+      "disambiguation": "1980s–1990s US grunge band",
+      "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "name": "Nirvana",
+      "sort-name": "Nirvana"
+     },
+     "name": "Nirvana"
+    }
+   ],
+   "artist-credit-id": "21861ceb-db10-3e6e-bab7-47a6e8a5492f",
+   "count": 1,
+   "id": "21590daa-5b86-327d-b090-05f2546d2d4a",
+   "primary-type": "Album",
+   "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+   "releases": [
+    {
+     "id": "1bddce0f-c0d4-452a-b803-265828293461",
+     "status": "Bootleg",
+     "status-id": "1156806e-d06a-38bd-83f0-cf2284a808b9",
+     "title": "Nevermind Sessions"
+    }
+   ],
+   "score": 92,
+   "secondary-type-ids": [
+    "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+   ],
+   "secondary-types": [
+    "Compilation"
+   ],
+   "title": "Nevermind Sessions",
+   "type-id": "dd2a21e1-0c00-3729-a7a0-de60b84eb5d1"
+  },
+  {
+   "artist-credit": [
+    {
+     "artist": {
+      "aliases": [
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "ja",
+        "name": "ニルヴァーナ",
+        "primary": true,
+        "sort-name": "ニルヴァーナ",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": "en",
+        "name": "Nirvana",
+        "primary": true,
+        "sort-name": "Nirvana",
+        "type": "Artist name",
+        "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+       },
+       {
+        "begin-date": null,
+        "end-date": null,
+        "locale": null,
+        "name": "Nirvana US",
+        "primary": null,
+        "sort-name": "Nirvana US",
+        "type": null
+       }
+      ],
+      "disambiguation": "1980s–1990s US grunge band",
+      "id": "5b11f4ce-a62d-471e-81fc-a69a8278c7da",
+      "name": "Nirvana",
+      "sort-name": "Nirvana"
+     },
+     "name": "Nirvana"
+    }
+   ],
+   "artist-credit-id": "21861ceb-db10-3e6e-bab7-47a6e8a5492f",
+   "count": 1,
+   "id": "7391e561-4218-4b33-aba3-0c575e182db1",
+   "primary-type": "Single",
+   "primary-type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9",
+   "releases": [
+    {
+     "id": "3c6de0bd-c04f-4960-aaa8-7042df600f2e",
+     "status": "Pseudo-Release",
+     "status-id": "41121bb9-3413-3818-8a9a-9742318349aa",
+     "title": "Rape Me - Nevermind way"
+    }
+   ],
+   "score": 92,
+   "secondary-type-ids": [
+    "0c60f497-ff81-3818-befd-abfc84a4858b"
+   ],
+   "secondary-types": [
+    "Remix"
+   ],
+   "title": "Nevermind way",
+   "type-id": "d6038452-8ee0-3f68-affc-2de9a1ede0b9"
+  }
+ ]
+}

@@ -1,0 +1,258 @@
+{
+  "genres": [
+    {
+      "disambiguation": "",
+      "name": "dream pop",
+      "count": 18,
+      "id": "6242615b-5620-465b-b6fb-2e593e90cbad"
+    },
+    {
+      "id": "f390be72-360b-41bb-a310-6a2e638779d2",
+      "name": "indie pop",
+      "count": 9,
+      "disambiguation": ""
+    },
+    {
+      "disambiguation": "",
+      "id": "ccd19ebf-052c-4afe-8ad9-fbb0a73f94a7",
+      "name": "indie rock",
+      "count": 1
+    },
+    {
+      "disambiguation": "",
+      "count": 1,
+      "name": "lo-fi",
+      "id": "65e2f3ad-e0bd-4627-bd83-cba7c8b6d011"
+    },
+    {
+      "disambiguation": "",
+      "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+      "count": 2,
+      "name": "pop"
+    },
+    {
+      "disambiguation": "",
+      "id": "a4012b2e-5c27-4f81-8781-9ae5998d882c",
+      "name": "shoegaze",
+      "count": 6
+    },
+    {
+      "name": "slowcore",
+      "count": 2,
+      "id": "8d3d9402-79df-4d91-946c-ea041acfb3cc",
+      "disambiguation": ""
+    }
+  ],
+  "end-area": null,
+  "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b",
+  "gender": null,
+  "relations": [
+    {
+      "type": "member of band",
+      "attribute-ids": {},
+      "begin": null,
+      "artist": {
+        "disambiguation": "",
+        "type": "Person",
+        "name": "Victoria Legrand",
+        "id": "a06e38d2-2510-4729-b731-56e83fb9dfcc",
+        "sort-name": "Legrand, Victoria",
+        "country": "US",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+      },
+      "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821",
+      "end": null,
+      "target-type": "artist",
+      "direction": "backward",
+      "ended": false,
+      "attribute-values": {},
+      "target-credit": "",
+      "attributes": [],
+      "source-credit": ""
+    },
+    {
+      "attribute-ids": {},
+      "type": "member of band",
+      "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821",
+      "artist": {
+        "sort-name": "Scally, Alex",
+        "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df",
+        "country": "US",
+        "type": "Person",
+        "disambiguation": "",
+        "id": "2bc0d70f-d569-4158-ace7-001566b16d9f",
+        "name": "Alex Scally"
+      },
+      "begin": null,
+      "ended": false,
+      "direction": "backward",
+      "target-type": "artist",
+      "end": null,
+      "attributes": [],
+      "source-credit": "",
+      "target-credit": "",
+      "attribute-values": {}
+    },
+    {
+      "ended": false,
+      "direction": "forward",
+      "target-type": "url",
+      "end": null,
+      "source-credit": "",
+      "attributes": [],
+      "target-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "type": "bandcamp",
+      "type-id": "c550166e-0548-4a18-b1d4-e2ae423a3e88",
+      "url": {
+        "resource": "https://beachhouse.bandcamp.com/",
+        "id": "2f5b4398-9f07-4621-b53e-28a396b7a58e"
+      },
+      "begin": null
+    },
+    {
+      "ended": false,
+      "direction": "forward",
+      "end": null,
+      "target-type": "url",
+      "source-credit": "",
+      "attributes": [],
+      "target-credit": "",
+      "attribute-values": {},
+      "attribute-ids": {},
+      "type": "official homepage",
+      "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+      "url": {
+        "id": "d4b25d00-e10e-4232-b60b-847cc67a3fc6",
+        "resource": "http://www.beachhousebaltimore.com/"
+      },
+      "begin": null
+    },
+    {
+      "ended": false,
+      "target-type": "url",
+      "end": null,
+      "direction": "forward",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-values": {},
+      "target-credit": "",
+      "type": "social network",
+      "attribute-ids": {},
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "begin": null,
+      "url": {
+        "id": "b033dfa9-42b3-4d1b-8ff1-eeea7e75f679",
+        "resource": "https://twitter.com/beaccchhoussse"
+      }
+    },
+    {
+      "target-type": "url",
+      "end": null,
+      "direction": "forward",
+      "ended": false,
+      "attribute-values": {},
+      "target-credit": "",
+      "attributes": [],
+      "source-credit": "",
+      "type": "social network",
+      "attribute-ids": {},
+      "begin": null,
+      "url": {
+        "id": "bce6a34f-5236-4878-911c-a4406a3443fc",
+        "resource": "https://www.facebook.com/beachhouse"
+      },
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770"
+    },
+    {
+      "attribute-ids": {},
+      "type": "social network",
+      "url": {
+        "id": "1fed49c3-56b4-462a-b306-5005d6da26b3",
+        "resource": "https://www.instagram.com/beaccchhoussse/"
+      },
+      "begin": null,
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "direction": "forward",
+      "target-type": "url",
+      "end": null,
+      "ended": false,
+      "target-credit": "",
+      "attribute-values": {},
+      "attributes": [],
+      "source-credit": ""
+    },
+    {
+      "type": "wikidata",
+      "attribute-ids": {},
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "begin": null,
+      "url": {
+        "id": "42a3c9a1-3115-44fd-91b1-c82bea642bd4",
+        "resource": "https://www.wikidata.org/wiki/Q812842"
+      },
+      "ended": false,
+      "target-type": "url",
+      "end": null,
+      "direction": "forward",
+      "source-credit": "",
+      "attributes": [],
+      "attribute-values": {},
+      "target-credit": ""
+    },
+    {
+      "ended": false,
+      "target-type": "url",
+      "end": null,
+      "direction": "forward",
+      "attributes": [],
+      "source-credit": "",
+      "attribute-values": {},
+      "target-credit": "",
+      "type": "youtube",
+      "attribute-ids": {},
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+      "begin": null,
+      "url": {
+        "resource": "https://www.youtube.com/channel/UCN-jxm11fOETNF5JrZsATCg",
+        "id": "bb7e4d7b-28a2-4d2e-ade9-29e6fa691b01"
+      }
+    }
+  ],
+  "sort-name": "Beach House",
+  "name": "Beach House",
+  "gender-id": null,
+  "type": "Group",
+  "isnis": [
+    "0000000107225593"
+  ],
+  "ipis": [],
+  "begin-area": {
+    "name": "Baltimore",
+    "id": "2fb5445d-3987-49fe-957a-f730a7acc4a2",
+    "type-id": null,
+    "sort-name": "Baltimore",
+    "type": null,
+    "disambiguation": ""
+  },
+  "life-span": {
+    "ended": false,
+    "end": null,
+    "begin": "2004"
+  },
+  "country": "US",
+  "area": {
+    "type-id": null,
+    "sort-name": "United States",
+    "iso-3166-1-codes": [
+      "US"
+    ],
+    "id": "489ce91b-6658-3307-9877-795b68554c98",
+    "name": "United States",
+    "type": null,
+    "disambiguation": ""
+  },
+  "id": "d5cc67b8-1cc4-453b-96e8-44487acdebea",
+  "disambiguation": ""
+}

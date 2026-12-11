@@ -1,0 +1,1470 @@
+{
+ "area": {
+  "disambiguation": "",
+  "id": "489ce91b-6658-3307-9877-795b68554c98",
+  "iso-3166-1-codes": [
+   "US"
+  ],
+  "name": "United States",
+  "sort-name": "United States",
+  "type": null,
+  "type-id": null
+ },
+ "begin-area": {
+  "disambiguation": "",
+  "id": "1f40c6e1-47ba-4e35-996f-fe6ee5840e62",
+  "name": "Los Angeles",
+  "sort-name": "Los Angeles",
+  "type": null,
+  "type-id": null
+ },
+ "country": "US",
+ "disambiguation": "",
+ "end-area": null,
+ "gender": null,
+ "gender-id": null,
+ "genres": [
+  {
+   "count": 21,
+   "disambiguation": "",
+   "id": "51cb9f91-e6a2-41bf-891f-e78e3f1e52ab",
+   "name": "hard rock"
+  },
+  {
+   "count": 41,
+   "disambiguation": "",
+   "id": "a6719055-99c4-47eb-beaa-71081f2376f9",
+   "name": "heavy metal"
+  },
+  {
+   "count": 34,
+   "disambiguation": "",
+   "id": "cc28f5aa-5e19-487c-88e1-e56b022f1fdd",
+   "name": "metal"
+  },
+  {
+   "count": 1,
+   "disambiguation": "",
+   "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+   "name": "rock"
+  },
+  {
+   "count": 67,
+   "disambiguation": "",
+   "id": "cc4cf136-5690-4ee3-a62b-b172febfe322",
+   "name": "thrash metal"
+  }
+ ],
+ "id": "65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab",
+ "ipis": [],
+ "isnis": [
+  "0000000122939631"
+ ],
+ "life-span": {
+  "begin": "1981-10-28",
+  "end": null,
+  "ended": false
+ },
+ "name": "Metallica",
+ "relations": [
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "68c34082-c1d5-4399-af9b-3921ca0a6a1f",
+    "name": "James Hetfield",
+    "sort-name": "Hetfield, James",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "founder",
+   "type-id": "6ed4bfc4-0a0d-44c0-b025-b7fc4d900b67"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "e2190b35-1181-44f6-8587-4c04123a6f30",
+    "name": "Lars Ulrich",
+    "sort-name": "Ulrich, Lars",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "founder",
+   "type-id": "6ed4bfc4-0a0d-44c0-b025-b7fc4d900b67"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "2f58d07c-4ed6-4f29-8b10-95266e16fe1b",
+    "name": "Dave Mustaine",
+    "sort-name": "Mustaine, Dave",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "guitar": "63021302-86cd-4aee-80df-2270d54f4978"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "guitar"
+   ],
+   "begin": "1981",
+   "direction": "backward",
+   "end": "1983-04-11",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "68c34082-c1d5-4399-af9b-3921ca0a6a1f",
+    "name": "James Hetfield",
+    "sort-name": "Hetfield, James",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "guitar": "63021302-86cd-4aee-80df-2270d54f4978",
+    "lead vocals": "8e2a3255-87c2-4809-a174-98cb3704f1a5",
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "guitar",
+    "lead vocals",
+    "original"
+   ],
+   "begin": "1981",
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "e2190b35-1181-44f6-8587-4c04123a6f30",
+    "name": "Lars Ulrich",
+    "sort-name": "Ulrich, Lars",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "drums (drum set)": "12092505-6ee1-46af-a15a-b5b468b6b155",
+    "original": "4fd3b255-a7d7-4424-9a63-40fa543b601c",
+    "percussion": "8e9abdf1-0afc-4544-b201-c6fa768d01f4"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "drums (drum set)",
+    "original",
+    "percussion"
+   ],
+   "begin": "1981",
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "7a77627e-78f3-489f-827a-7caea3342bba",
+    "name": "Cliff Burton",
+    "sort-name": "Burton, Cliff",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "bass guitar": "17f9f065-2312-4a24-8309-6f6dd63e2e33"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "bass guitar"
+   ],
+   "begin": "1982-12-28",
+   "direction": "backward",
+   "end": "1986-09-27",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "118ba687-ad7f-4c28-9355-67e14b18baeb",
+    "name": "Ron McGovney",
+    "sort-name": "McGovney, Ron",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "bass guitar": "17f9f065-2312-4a24-8309-6f6dd63e2e33"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "bass guitar"
+   ],
+   "begin": "1982",
+   "direction": "backward",
+   "end": "1982",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "4c45495f-b9f3-4d03-9fac-d44c8a77f5de",
+    "name": "Kirk Hammett",
+    "sort-name": "Hammett, Kirk",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "guitar": "63021302-86cd-4aee-80df-2270d54f4978"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "guitar"
+   ],
+   "begin": "1983-04-01",
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "248ead7d-8058-4e0c-b334-fde70c036f8d",
+    "name": "Jason Newsted",
+    "sort-name": "Newsted, Jason",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "electric bass guitar": "0b9d87fa-93fa-4956-8b6a-a419566cc915"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "electric bass guitar"
+   ],
+   "begin": "1986",
+   "direction": "backward",
+   "end": "2001",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": "US",
+    "disambiguation": "",
+    "id": "777038ba-d2b5-41ab-a6c5-57a7e97abdf1",
+    "name": "Robert Trujillo",
+    "sort-name": "Trujillo, Robert",
+    "type": "Person",
+    "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+   },
+   "attribute-credits": {},
+   "attribute-ids": {
+    "background vocals": "75052401-7340-4e5b-a71d-ea024a128849",
+    "bass guitar": "17f9f065-2312-4a24-8309-6f6dd63e2e33"
+   },
+   "attribute-values": {},
+   "attributes": [
+    "background vocals",
+    "bass guitar"
+   ],
+   "begin": "2003-02-24",
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "member of band",
+   "type-id": "5be4c609-9afa-4ea0-910b-12ffb71e3821"
+  },
+  {
+   "artist": {
+    "country": null,
+    "disambiguation": "parody",
+    "id": "d0b71526-b9cc-47f0-b006-3782a8575a13",
+    "name": "Metalica",
+    "sort-name": "Metalica",
+    "type": null,
+    "type-id": null
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "named after artist",
+   "type-id": "1af24726-5b1f-4b07-826e-5351723f504b"
+  },
+  {
+   "artist": {
+    "country": "CL",
+    "disambiguation": "Chilean tribal ambient/metal",
+    "id": "3cc58f89-767e-4926-9ac4-160b8e280cd4",
+    "name": "Metallica 2",
+    "sort-name": "Metallica 2",
+    "type": "Group",
+    "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+   },
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "backward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "artist",
+   "type": "named after artist",
+   "type-id": "1af24726-5b1f-4b07-826e-5351723f504b"
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "allmusic",
+   "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+   "url": {
+    "id": "979db348-b091-4ddb-bd3a-97a95ef7122a",
+    "resource": "https://www.allmusic.com/artist/mn0000446509"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "bandsintown",
+   "type-id": "ea45ed3d-2d5e-456e-8c32-94b6f51426e2",
+   "url": {
+    "id": "d877c8d3-4cde-4f85-90e7-e43b47f27dca",
+    "resource": "https://www.bandsintown.com/a/128"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-11-19",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "BBC Music page",
+   "type-id": "d028a975-000c-4525-9333-d3c8425e4b54",
+   "url": {
+    "id": "0609ce66-668f-4b10-acc0-bd92dc24202b",
+    "resource": "https://www.bbc.co.uk/music/artists/65f4f0c5-ef9e-490c-aee3-909e7ae6b2ab"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discography page",
+   "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+   "url": {
+    "id": "86af401a-ec3d-4dcf-87cb-9c40a9c9d708",
+    "resource": "https://www.songtexte.com/artist/metallica-3bd680c8.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "discogs",
+   "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+   "url": {
+    "id": "50d18a46-4f07-422c-8274-427a57d403ed",
+    "resource": "https://www.discogs.com/artist/18839"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "download for free",
+   "type-id": "34ae77fe-defb-43ea-95d4-63c7540bac78",
+   "url": {
+    "id": "2f2a5926-a75f-439e-9af8-d614371be06c",
+    "resource": "https://www.livemetallica.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "a6401f9c-e163-4fb2-9125-c15950661d54",
+    "resource": "https://music.migu.cn/v3/music/artist/33037"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "0d413188-c314-420a-81ab-ee8dc10729cd",
+    "resource": "https://open.spotify.com/artist/2ye2Wgw4gimLv2eAKyk1NB"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "819db374-7061-47e6-bda3-528d35626650",
+    "resource": "https://www.boomplay.com/artists/1912827"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "123dc6cc-29b4-41f1-8717-63dc9978ee27",
+    "resource": "https://www.deezer.com/artist/119"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "free streaming",
+   "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+   "url": {
+    "id": "7ae02487-e569-4357-83fd-6c1c4a0707f8",
+    "resource": "http://www.pandora.com/metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "IMDb",
+   "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+   "url": {
+    "id": "44684b73-9015-40a0-bd6b-ae560baa0872",
+    "resource": "https://www.imdb.com/name/nm0582376/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "last.fm",
+   "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+   "url": {
+    "id": "be2ea91a-1be4-4df5-beb6-6ba1c5094adb",
+    "resource": "https://www.last.fm/music/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "dd60b3fa-cc7e-4efc-82e9-8ad16d1bef1e",
+    "resource": "https://genius.com/artists/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "9da42654-8a0d-465e-b7d5-dcae74ba13c0",
+    "resource": "https://muzikum.eu/en/metallica/lyrics"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "lyrics",
+   "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+   "url": {
+    "id": "aca96d37-f677-4aba-a16d-c340cd10426a",
+    "resource": "https://www.musixmatch.com/artist/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "myspace",
+   "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+   "url": {
+    "id": "cbc37a39-588a-488c-a4e3-9a4efdfee06e",
+    "resource": "https://myspace.com/metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "official homepage",
+   "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+   "url": {
+    "id": "39025d45-3232-4c34-896d-b733879aefb5",
+    "resource": "https://www.metallica.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2020-10-12",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "e0ece901-e512-40ef-a72b-a65a04e61ef6",
+    "resource": "https://play.google.com/store/music/artist?id=Asofl5rpj6oa6kxnwsb5oqnpasi"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "21d98ed9-9035-4ea6-85a6-d9ee9aecfbea",
+    "resource": "https://itunes.apple.com/us/artist/id3996865"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "288a0dc3-132b-47e3-832f-2027fb0fea0a",
+    "resource": "https://mora.jp/artist/79/all"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "93e360e6-42fc-4638-8342-c256b74840a8",
+    "resource": "https://music.apple.com/us/artist/3996865"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "6bfe1a71-cb28-40bf-a3c8-7a5241dc1aa8",
+    "resource": "https://open.qobuz.com/artist/62542"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "5d4664fd-d5f5-4b9f-b35b-dc8ef5096d7a",
+    "resource": "https://ototoy.jp/_/default/a/261890"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "メタリカ",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "3d7b3b8d-79ce-43c5-87cc-1b06eb2282be",
+    "resource": "https://ototoy.jp/_/default/a/291211"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "09893d1f-917b-4784-9079-28ed8a102b77",
+    "resource": "https://us.7digital.com/artist/metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "39db3321-dfa7-4837-b582-6a7280422823",
+    "resource": "https://www.hdtracks.com/#/artist/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "88814645-b347-4bc8-b0b7-af9b86df3d4d",
+    "resource": "https://www.junodownload.com/artists/Metallica/releases/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "2f2a5926-a75f-439e-9af8-d614371be06c",
+    "resource": "https://www.livemetallica.com/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "0ea1def1-d3e9-4cf5-948e-21cc847f8401",
+    "resource": "https://www.melon.com/artist/detail.htm?artistId=100288"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for download",
+   "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+   "url": {
+    "id": "661011b2-60cc-4228-a382-e63a71ad9ab5",
+    "resource": "https://www.qobuz.com/us-en/interpreter/metallica/62542"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for mail-order",
+   "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+   "url": {
+    "id": "0ce868b4-1211-431f-9932-fc748c26e6d9",
+    "resource": "https://www.cdjapan.co.jp/person/700289058"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purchase for mail-order",
+   "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+   "url": {
+    "id": "af409944-c8c9-44cf-a4ab-0a6e683655cc",
+    "resource": "https://www.yesasia.com/0-aid438253-0-bpt.47-en/list.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "purevolume",
+   "type-id": "b6f02157-a9d3-4f24-9057-0675b2dbc581",
+   "url": {
+    "id": "12825c4f-2257-4f6b-9dbf-d1ac3bc675c3",
+    "resource": "http://www.purevolume.com/metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "secondhandsongs",
+   "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+   "url": {
+    "id": "1cc4d6b4-4cd3-49c4-9e95-39323aad7b0b",
+    "resource": "https://secondhandsongs.com/artist/211"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "setlistfm",
+   "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+   "url": {
+    "id": "c9fdf808-f401-4f22-9f7b-e8357e852302",
+    "resource": "https://www.setlist.fm/setlists/metallica-3bd680c8.html"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2019-04",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "d01a8a46-452c-45e8-8be4-03d35680e15e",
+    "resource": "https://plus.google.com/116287157852669694516"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "90a16d1e-a07a-4644-94d4-9048377d211b",
+    "resource": "https://bsky.app/profile/metallica.com"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "c5075b54-4638-433e-a6de-1cc1f9a841d2",
+    "resource": "https://twitter.com/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "21ba74d2-0347-4822-8784-3722f3a4f92e",
+    "resource": "https://www.facebook.com/Metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "aeee5e24-1a76-4182-bbb3-1ca1fdceb836",
+    "resource": "https://www.instagram.com/metallica/"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "f1c08ec4-3930-4b98-ad24-877a6c153cda",
+    "resource": "https://www.threads.com/@metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "social network",
+   "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+   "url": {
+    "id": "c9330d29-ffdd-49c3-9881-05cb95c78d77",
+    "resource": "https://www.tiktok.com/@metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "songkick",
+   "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+   "url": {
+    "id": "33de5774-d85e-4bf1-9606-cb314b37fd5a",
+    "resource": "https://www.songkick.com/artists/331163"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "soundcloud",
+   "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+   "url": {
+    "id": "2079ade9-e012-49e3-b75f-effbd66947a1",
+    "resource": "https://soundcloud.com/loureedmetallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "soundcloud",
+   "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+   "url": {
+    "id": "db4974ab-e008-4d0d-9e02-d19f86ab1e92",
+    "resource": "https://soundcloud.com/officialmetallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": "2022-06-08",
+   "ended": true,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "3af4c4f7-3fc8-40c3-ae41-10e67123f4b9",
+    "resource": "https://us.napster.com/artist/metallica"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "cd1ed1de-938d-42aa-95b5-ad002a4700b5",
+    "resource": "https://music.amazon.com/artists/B000QJPIHU"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "93e360e6-42fc-4638-8342-c256b74840a8",
+    "resource": "https://music.apple.com/us/artist/3996865"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "6bfe1a71-cb28-40bf-a3c8-7a5241dc1aa8",
+    "resource": "https://open.qobuz.com/artist/62542"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "504a923d-ea95-41df-9905-fe0265734545",
+    "resource": "https://tidal.com/artist/8405"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "0ea1def1-d3e9-4cf5-948e-21cc847f8401",
+    "resource": "https://www.melon.com/artist/detail.htm?artistId=100288"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "streaming",
+   "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+   "url": {
+    "id": "661011b2-60cc-4228-a382-e63a71ad9ab5",
+    "resource": "https://www.qobuz.com/us-en/interpreter/metallica/62542"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "ticketing",
+   "type-id": "34beaf28-cbdd-4bf7-bc41-e7de18135245",
+   "url": {
+    "id": "b42fd2d0-b2e7-4a31-bf09-08eea7a85d2c",
+    "resource": "https://www.ticketmaster.com/artist/735647"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "VIAF",
+   "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+   "url": {
+    "id": "5c3abed0-5d5e-4cbe-9c57-e9aa7f216be8",
+    "resource": "http://viaf.org/viaf/270856862"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "wikidata",
+   "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+   "url": {
+    "id": "6c6350fb-ceda-4e00-96e3-995f4633c8d5",
+    "resource": "https://www.wikidata.org/wiki/Q15920"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "Metallica",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube",
+   "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+   "url": {
+    "id": "a39d0c21-76d2-4230-a6cc-386a97fd9451",
+    "resource": "https://www.youtube.com/channel/UCbulh9WdLtEXiooRcYK7SWw"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "MetallicaVEVO",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube",
+   "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+   "url": {
+    "id": "e5399db8-288b-46d8-aead-3f83278f8d0b",
+    "resource": "https://www.youtube.com/channel/UCGWbjzTUjQKnIyhelv5PwsQ"
+   }
+  },
+  {
+   "attribute-ids": {},
+   "attribute-values": {},
+   "attributes": [],
+   "begin": null,
+   "direction": "forward",
+   "end": null,
+   "ended": false,
+   "source-credit": "",
+   "target-credit": "",
+   "target-type": "url",
+   "type": "youtube music",
+   "type-id": "631712a0-7525-42ba-b7a3-605aa7a238c4",
+   "url": {
+    "id": "1a04d635-c66f-4328-b38c-9e2620030bb0",
+    "resource": "https://music.youtube.com/channel/UCGexNm_Kw4rdQjLxmpb2EKw"
+   }
+  }
+ ],
+ "sort-name": "Metallica",
+ "type": "Group",
+ "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+}
