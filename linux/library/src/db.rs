@@ -2204,6 +2204,44 @@ impl Db {
             .flatten()
     }
 
+    /// Every stored lyrics row without its text, keyed by title and artist:
+    /// enough to tell which songs still need a lookup without reading every
+    /// lyric in the library.
+    pub fn lyrics_overview(&self) -> HashMap<(String, String), LyricsRow> {
+        let mut overview = HashMap::new();
+        let Ok(mut statement) = self.conn.prepare(
+            "SELECT trackTitle, artist,
+                    length(trim(COALESCE(syncedLyrics, ''))) > 0,
+                    length(trim(COALESCE(plainLyrics, ''))) > 0,
+                    length(trim(COALESCE(lyricsfile, ''))) > 0,
+                    instrumental,
+                    COALESCE(julianday('now') - julianday(fetchedAt), 0.0),
+                    revision
+             FROM lyrics",
+        ) else {
+            return overview;
+        };
+        let marker = |present: bool| present.then(|| "\u{2026}".to_string());
+        let rows = statement.query_map([], |row| {
+            Ok((
+                (row.get::<_, String>(0)?, row.get::<_, String>(1)?),
+                LyricsRow {
+                    synced: marker(row.get(2)?),
+                    plain: marker(row.get(3)?),
+                    lyricsfile: marker(row.get(4)?),
+                    instrumental: row.get(5)?,
+                    offset_ms: 0,
+                    age_days: row.get(6)?,
+                    revision: row.get(7)?,
+                },
+            ))
+        });
+        if let Ok(rows) = rows {
+            overview.extend(rows.flatten());
+        }
+        overview
+    }
+
     /// Stores what a source answered. The listener's offset is left alone: a
     /// refetch must not undo a correction they made by ear.
     pub fn save_lyrics(

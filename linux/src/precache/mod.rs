@@ -6,7 +6,7 @@
 //! servers accept and rest when they are told to.
 
 pub mod candidates;
-pub mod governor;
+pub use flaccy_library::pacing as governor;
 mod lyrics_lane;
 pub mod status;
 

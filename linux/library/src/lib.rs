@@ -3,6 +3,7 @@
 //! text keys they share. It builds with no GTK or GStreamer packages so a
 //! headless server can reuse it.
 
+pub mod album_lookup;
 pub mod artist_listening;
 pub mod db;
 pub mod fingerprint;
@@ -11,7 +12,9 @@ pub mod keys;
 pub mod library;
 pub mod listen_history;
 pub mod logger;
+pub mod lrclib;
 pub mod music_video;
+pub mod pacing;
 pub mod recap;
 pub mod remote;
 pub mod scanner;

@@ -2,6 +2,7 @@ use crate::app::AppCore;
 use crate::db::Db;
 use crate::events::AppEvent;
 use crate::lastfm::LastFmClient;
+use flaccy_library::album_lookup::Sources;
 use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Failure, Fields, Scope};
 use gtk::gio;
 use gtk::glib;
@@ -438,13 +439,6 @@ pub fn schedule_background_pass(core: &Rc<AppCore>) {
     }
 }
 
-fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new()
-        .timeout(Duration::from_secs(15))
-        .user_agent(USER_AGENT)
-        .build()
-}
-
 fn enrich_worker(
     db_path: PathBuf,
     session_key: Option<String>,
@@ -458,6 +452,7 @@ fn enrich_worker(
         return;
     };
     let client = LastFmClient::new(session_key);
+    let sources = Sources::new(USER_AGENT);
 
     while let Ok(request) = rx.recv_blocking() {
         if !wait_for_network(&network, &gates, &rx) {
@@ -465,7 +460,7 @@ fn enrich_worker(
         }
         let outcome = match request {
             EnrichRequest::Album { title, artist } => {
-                let changed = enrich_album(&db, client.as_ref(), &gates, &title, &artist);
+                let changed = enrich_album(&db, client.as_ref(), &sources, &gates, &title, &artist);
                 Outcome {
                     title,
                     artist,
@@ -473,7 +468,7 @@ fn enrich_worker(
                 }
             }
             EnrichRequest::Artist { name } => {
-                let changed = enrich_artist(&db, client.as_ref(), &gates, &name);
+                let changed = enrich_artist(&db, client.as_ref(), &sources, &gates, &name);
                 Outcome {
                     title: String::new(),
                     artist: name,
@@ -511,6 +506,7 @@ fn wait_for_network(
 fn enrich_album(
     db: &Db,
     client: Option<&LastFmClient>,
+    sources: &Sources,
     gates: &Gates,
     title: &str,
     artist: &str,
@@ -561,7 +557,7 @@ fn enrich_album(
 
     if !has_cover {
         if let Some(url) = &cover_url {
-            match download_bytes(url) {
+            match sources.download(url) {
                 Ok(data) => cover_data = Some(data),
                 Err(failure) => failures.note(failure),
             }
@@ -569,18 +565,18 @@ fn enrich_album(
     }
 
     gates.musicbrainz();
-    match fetch_musicbrainz_release(artist, title) {
+    match sources.musicbrainz_release(artist, title) {
         Ok(Some(release)) => {
             if !has_cover && cover_data.is_none() {
                 if let Some(group) = &release.release_group_id {
-                    match fetch_cover_art_archive("release-group", group) {
+                    match sources.cover_art_archive("release-group", group) {
                         Ok(data) => cover_data = Some(data),
                         Err(failure) => failures.note(failure),
                     }
                 }
             }
             if !has_cover && cover_data.is_none() {
-                match fetch_cover_art_archive("release", &release.id) {
+                match sources.cover_art_archive("release", &release.id) {
                     Ok(data) => cover_data = Some(data),
                     Err(failure) => failures.note(failure),
                 }
@@ -596,7 +592,7 @@ fn enrich_album(
     }
 
     if !has_cover && cover_data.is_none() {
-        match fetch_deezer_album_cover(artist, title) {
+        match sources.deezer_album_cover(artist, title) {
             Ok(Some(data)) => cover_data = Some(data),
             Ok(None) => {}
             Err(failure) => failures.note(failure),
@@ -643,7 +639,7 @@ fn enrich_album(
 
 /// An artist is its own durable entity, so a photo and a bio are looked up once
 /// ever rather than once per launch for every artist the library credits.
-fn enrich_artist(db: &Db, client: Option<&LastFmClient>, gates: &Gates, name: &str) -> bool {
+fn enrich_artist(db: &Db, client: Option<&LastFmClient>, sources: &Sources, gates: &Gates, name: &str) -> bool {
     let key = job::key_artist(name);
     let mut record = db
         .fetch_enrichment_record(Scope::Artist, &key)
@@ -684,7 +680,7 @@ fn enrich_artist(db: &Db, client: Option<&LastFmClient>, gates: &Gates, name: &s
     }
 
     gates.general();
-    match fetch_deezer_artist_image(name) {
+    match sources.deezer_artist_image(name) {
         Ok(Some(url)) => image_url = Some(url),
         Ok(None) => {}
         Err(failure) => failures.note(failure),
@@ -793,18 +789,6 @@ fn settle_artist(
     }
 }
 
-/// A source that answered with an HTTP status told us something; a socket that
-/// never opened, or a captive portal handing back HTML, told us nothing. Only
-/// the first kind may ever push an entity toward its terminal state.
-fn classify(error: &ureq::Error) -> Failure {
-    match error {
-        ureq::Error::Status(429, _) => Failure::RateLimited,
-        ureq::Error::Status(400 | 404 | 410, _) => Failure::NotFound,
-        ureq::Error::Status(_, _) => Failure::Transport,
-        ureq::Error::Transport(_) => Failure::Transport,
-    }
-}
-
 /// Last.fm's client collapses every failure into a message string. A parsed,
 /// well-formed negative names itself ("Album not found"); anything else is
 /// treated as transport, because writing an album off on a lie is recoverable
@@ -818,127 +802,6 @@ fn classify_lastfm(message: &str) -> Failure {
         return Failure::NotFound;
     }
     Failure::Transport
-}
-
-fn download_bytes(url: &str) -> Result<Vec<u8>, Failure> {
-    let response = agent().get(url).call().map_err(|err| classify(&err))?;
-    let mut data = Vec::new();
-    use std::io::Read;
-    response
-        .into_reader()
-        .take(20 * 1024 * 1024)
-        .read_to_end(&mut data)
-        .map_err(|_| Failure::Transport)?;
-    if data.is_empty() {
-        Err(Failure::NotFound)
-    } else {
-        Ok(data)
-    }
-}
-
-struct MusicBrainzRelease {
-    id: String,
-    release_group_id: Option<String>,
-    year: Option<String>,
-    genre: Option<String>,
-}
-
-fn fetch_musicbrainz_release(
-    artist: &str,
-    album: &str,
-) -> Result<Option<MusicBrainzRelease>, Failure> {
-    let query = format!("release:{album} AND artist:{artist}");
-    let url = format!(
-        "https://musicbrainz.org/ws/2/release/?query={}&limit=1&fmt=json",
-        url_encode(&query)
-    );
-    let text = agent()
-        .get(&url)
-        .call()
-        .map_err(|err| classify(&err))?
-        .into_string()
-        .map_err(|_| Failure::Transport)?;
-    let json: serde_json::Value = serde_json::from_str(&text).map_err(|_| Failure::Transport)?;
-    let Some(release) = json["releases"].as_array().and_then(|list| list.first()) else {
-        return Ok(None);
-    };
-    let Some(id) = release["id"].as_str().map(String::from) else {
-        return Ok(None);
-    };
-    let release_group_id = release["release-group"]["id"].as_str().map(String::from);
-    let year = release["date"]
-        .as_str()
-        .filter(|date| date.len() >= 4)
-        .map(|date| date[..4].to_string());
-    let genre = release["tags"].as_array().and_then(|tags| {
-        tags.iter()
-            .max_by_key(|tag| tag["count"].as_i64().unwrap_or(0))
-            .and_then(|tag| tag["name"].as_str())
-            .map(String::from)
-    });
-    Ok(Some(MusicBrainzRelease {
-        id,
-        release_group_id,
-        year,
-        genre,
-    }))
-}
-
-/// Cover Art Archive front cover for a MusicBrainz release or release-group,
-/// downsized to 500px. This is the Linux stand-in for the iOS Apple Music
-/// artwork fallback: it covers albums whose files have no embedded art and
-/// which Last.fm has no image for.
-fn fetch_cover_art_archive(entity: &str, mbid: &str) -> Result<Vec<u8>, Failure> {
-    download_bytes(&format!(
-        "https://coverartarchive.org/{entity}/{mbid}/front-500"
-    ))
-}
-
-/// Deezer album cover (no API key) — a broad streaming-catalog fallback that
-/// covers many releases MusicBrainz/Cover Art Archive don't, matching how
-/// Strawberry pulls art from multiple providers.
-fn fetch_deezer_album_cover(artist: &str, album: &str) -> Result<Option<Vec<u8>>, Failure> {
-    let query = format!("artist:\"{artist}\" album:\"{album}\"");
-    let url = format!(
-        "https://api.deezer.com/search/album?q={}&limit=1",
-        url_encode(&query)
-    );
-    let text = agent()
-        .get(&url)
-        .call()
-        .map_err(|err| classify(&err))?
-        .into_string()
-        .map_err(|_| Failure::Transport)?;
-    let json: serde_json::Value = serde_json::from_str(&text).map_err(|_| Failure::Transport)?;
-    let Some(cover) = json["data"][0]["cover_xl"]
-        .as_str()
-        .or_else(|| json["data"][0]["cover_big"].as_str())
-        .filter(|url| !url.is_empty())
-    else {
-        return Ok(None);
-    };
-    download_bytes(cover).map(Some)
-}
-
-/// Deezer artist photo URL (no API key) — a real portrait source, unlike
-/// Last.fm which now serves a placeholder for every artist.
-fn fetch_deezer_artist_image(artist: &str) -> Result<Option<String>, Failure> {
-    let url = format!(
-        "https://api.deezer.com/search/artist?q={}&limit=1",
-        url_encode(artist)
-    );
-    let text = agent()
-        .get(&url)
-        .call()
-        .map_err(|err| classify(&err))?
-        .into_string()
-        .map_err(|_| Failure::Transport)?;
-    let json: serde_json::Value = serde_json::from_str(&text).map_err(|_| Failure::Transport)?;
-    Ok(json["data"][0]["picture_xl"]
-        .as_str()
-        .or_else(|| json["data"][0]["picture_big"].as_str())
-        .filter(|url| !url.is_empty())
-        .map(String::from))
 }
 
 /// Blocking similar-artists lookup with the 30-day similarArtistCache window,
@@ -1006,18 +869,6 @@ pub fn similar_in_library_blocking(
     result
 }
 
-fn url_encode(input: &str) -> String {
-    let mut result = String::new();
-    for byte in input.as_bytes() {
-        match byte {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                result.push(*byte as char)
-            }
-            _ => result.push_str(&format!("%{:02X}", byte)),
-        }
-    }
-    result
-}
 
 #[cfg(test)]
 mod tests {

@@ -106,6 +106,15 @@ pub static LRCLIB: Gate = Gate::new(Duration::from_millis(450));
 /// lane's yt-dlp runs; the jitter is added by the lane.
 pub static YOUTUBE: Gate = Gate::new(Duration::from_secs(6));
 
+/// MusicBrainz serves one request a second to an identified client and
+/// refuses a client that goes faster, so every album lookup waits its turn
+/// here, a little past the second.
+pub static MUSICBRAINZ: Gate = Gate::new(Duration::from_millis(1100));
+
+/// Deezer's search allows about fifty requests in five seconds; a cover and a
+/// photo lookup a quarter of a second apart stays far inside that.
+pub static DEEZER: Gate = Gate::new(Duration::from_millis(250));
+
 /// Rests a lane after consecutive failures, for longer each time.
 #[derive(Default)]
 pub struct Breaker {
