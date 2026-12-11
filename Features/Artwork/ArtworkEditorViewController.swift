@@ -1,3 +1,4 @@
+import MidgarUI
 import PhotosUI
 import MidgarCore
 import UIKit
@@ -859,6 +860,10 @@ private final class ArtworkCandidateCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     func configure(image: UIImage?, label: String, accessibilityLabel: String, isSelected: Bool) {
         imageView.image = image

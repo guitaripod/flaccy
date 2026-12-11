@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// One row of the Search tab: a small cover (round for an artist), a title and
@@ -58,6 +59,10 @@ final class SearchResultCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     private func updateSeparatorHeight() {
         separatorHeight.constant = 1 / max(traitCollection.displayScale, 1)

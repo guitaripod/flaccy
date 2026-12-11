@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// A card in Made for You: a mix, Library Radio, or the dashed placeholder
@@ -95,6 +96,10 @@ final class HomeMixCardCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     override func prepareForReuse() {
         super.prepareForReuse()

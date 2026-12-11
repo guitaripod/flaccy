@@ -1,3 +1,4 @@
+import MidgarUI
 import UIKit
 
 /// A Last.fm popular-track row showing global rank, title, an owned checkmark
@@ -59,6 +60,10 @@ final class PopularTrackCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     func configure(with item: PopularTrackItem) {
         rankLabel.text = item.rank > 0 ? "\(item.rank)" : "\u{2013}"

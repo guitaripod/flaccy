@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// One entry of Jump Back In: a 56 pt cover beside a two-line title.
@@ -42,6 +43,10 @@ final class HomeJumpTileCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     override func prepareForReuse() {
         super.prepareForReuse()

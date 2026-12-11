@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// The gallery row: every theme as a card that slides sideways, each a
@@ -123,6 +124,10 @@ final class ThemeCardCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     private var isWorn = false
 

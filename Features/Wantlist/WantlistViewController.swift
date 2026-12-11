@@ -1,4 +1,5 @@
 import Combine
+import MidgarUI
 import UIKit
 
 /// A wantlist row with artwork, title, artist, and the reason the item is
@@ -53,6 +54,10 @@ final class WantlistRowCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     func configure(title: String, artist: String, reason: String, artworkTitle: String, artworkArtist: String, remoteURL: String?, fallback: RecapArtworkQuery?) {
         titleLabel.text = title

@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// An album in Recently Added: cover, title, artist, and a quality badge only
@@ -50,6 +51,10 @@ final class HomeAlbumCardCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     override func prepareForReuse() {
         super.prepareForReuse()

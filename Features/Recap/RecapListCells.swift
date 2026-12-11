@@ -1,5 +1,6 @@
 import ImageIO
 import MidgarCore
+import MidgarUI
 import UIKit
 
 final class ArtistCardCell: UICollectionViewCell {
@@ -81,6 +82,10 @@ final class ArtistCardCell: UICollectionViewCell {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     func configure(_ item: RecapArtistItem, tint: UIColor) {
         initialLabel.text = String(item.name.prefix(1)).uppercased()
@@ -174,6 +179,10 @@ final class AlbumCoverCell: UICollectionViewCell {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
+
     func configure(_ item: AlbumItem) {
         nameLabel.text = item.name
         rankLabel.text = "\(item.rank)"
@@ -261,6 +270,10 @@ final class TrackRowCell: UICollectionViewCell {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     static func medalColor(for rank: Int) -> UIColor? {
         switch rank {

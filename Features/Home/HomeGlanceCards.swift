@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarUI
 import UIKit
 
 /// The surface shared by the two small cards of the pair row.
@@ -47,6 +48,10 @@ class HomeGlanceCardCell: UICollectionViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    override var isHighlighted: Bool {
+        didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
 
     func setKicker(_ text: String, symbol: String) {
         kickerLabel.text = text.localizedUppercase
