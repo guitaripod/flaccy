@@ -79,6 +79,6 @@ struct ReviewListeningTests {
             center: center)
         policy.beginSession()
         #expect(!policy.noteSuccess())
-        #expect(policy.evaluate() == .hold(.tooSoonAfterInstall))
+        #expect(policy.evaluate() == .hold(.tooFewSessions))
     }
 }
