@@ -1,176 +1,263 @@
 import AppKit
-import MidgarCore
 import FlaccyCore
+import MidgarCore
 
-/// Immersive artist page: circular photo header over a palette backdrop,
-/// genre chips, library stats, Play All / Shuffle All / Start Station glass
-/// capsules, Last.fm popular tracks matched against the library, an albums
-/// shelf and a similar-artists row, following the system appearance.
+/// The artist page on the Mac, the same page as the iPhone's: the photo full-bleed under the name, Top Songs
+/// beside the newest record and the favourite, the person's own history year by year, the discography by kind,
+/// what the artist appears on, the members with their instruments and years, artists fans also like, and their
+/// story with the facts and links around it. Below the hero it follows the system appearance.
 final class ArtistDetailViewController: NSViewController {
 
     var onOpenAlbum: ((Album) -> Void)?
     var onSelectArtist: ((String) -> Void)?
+    /// Opens another artist with the MusicBrainz id that names them, so a member shares no page with a namesake.
+    var onSelectArtistWithID: ((String, String?) -> Void)?
 
-    private let artistName: String
+    static let bodyMaxWidth: CGFloat = 1180
+    static let bodyInset: CGFloat = 40
+
+    let artistName: String
+    private let seedMBID: String?
+    private var library: ArtistPageLibrary
+    private var listening: ArtistListening?
+    private var songs = ArtistSongsState()
+    private var tags: [String] = []
+    private var similar: [String] = []
+    private var lastFMBio: String?
+    private var reach: (listeners: Int, plays: Int)?
+    private var record: ArtistProfileRecord?
+    private var portraits: [String: URL] = [:]
+    private var portraitsAsked = false
+    private var shelf: ReleaseShelf = .all
+    private var storyExpanded = false
+    private var photo: NSImage?
+    private var sleeve: NSImage?
+    private var accent: NSColor = .controlAccentColor
+    private var loading: Task<Void, Never>?
+    private var patience: Task<Void, Never>?
+    private var artworkObserver: ArtworkChangeObserver?
+    private var songRows: [(row: DetailTrackRowView, track: Track)] = []
+    private var playingURL: URL?
+
     private let backdrop = AmbientBackdropView()
     private let scrollView = NSScrollView()
-    private let photoTile = ArtworkTileView()
-    private let nameLabel = NSTextField(wrappingLabelWithString: "")
-    private let statsLabel = NSTextField(labelWithString: "")
-    private let chipsRow = NSStackView()
-    private let popularSection = NSStackView()
-    private let popularTitle = NSTextField(labelWithString: String(localized: "Popular"))
-    private let albumsShelf = AlbumShelfView()
-    private let appearsOnShelf = AlbumShelfView()
-    private let similarRow = SimilarArtistsRowView()
-    private var albums: [Album] = []
-    /// Albums the artist plays on without being their credit, so a composer on
-    /// a Various Artists soundtrack has a page with their work on it.
-    private var appearsOn: [Album] = []
-    private var popularRows: [(row: DetailTrackRowView, track: Track)] = []
-    private var popularPlayingURL: URL?
-    private var usesAlbumCoverAsPhoto = false
-    private var artworkObserver: ArtworkChangeObserver?
+    private let hero = MacArtistHeroView()
+    private let actions = NSStackView()
+    private let moreButton = GlassCapsuleButton(title: String(localized: "More"), symbolName: "ellipsis", iconOnly: true)
+    private let playButton = GlassCapsuleButton(title: String(localized: "Play"), symbolName: "play.fill", prominent: true)
+    private let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
+    private let band = NSStackView()
+    private let songsColumn = NSStackView()
+    private let songsHeading = MacArtistHeading()
+    private let songsList = NSStackView()
+    private let featuresColumn = NSStackView()
+    private var featureWidths: [NSLayoutConstraint] = []
+    private lazy var featuresBeside = featuresColumn.widthAnchor.constraint(equalToConstant: 380)
+    private lazy var featuresAcross = featuresColumn.widthAnchor.constraint(equalTo: band.widthAnchor)
+    private let listeningSlot = NSStackView()
+    private let discographyHeading = MacArtistHeading()
+    private let discographyGrid = MacFlowGridView()
+    private let appearsHeading = MacArtistHeading()
+    private let appearsGrid = MacFlowGridView()
+    private let railsSlot = NSStackView()
+    private let similarHeading = MacArtistHeading()
+    private let similarGrid = MacFlowGridView()
+    private let aboutHeading = MacArtistHeading()
+    private let story = MacArtistStoryView()
+    private let factsGrid = MacFlowGridView()
+    private let linksRow = MacWrapView()
+    private let footer = NSTextField(wrappingLabelWithString: "")
+    private let body = NSStackView()
 
-    init(artist: String) {
-        self.artistName = artist
+    init(artist: String, mbid: String? = nil) {
+        artistName = artist
+        seedMBID = mbid
+        let split = Self.split(artist)
+        library = ArtistPageLibrary(artist: artist, credited: split.credited, appearsOn: split.appearsOn)
+        record = ArtistProfileService.shared.stored(artist: artist, mbid: mbid)
         super.init(nibName: nil, bundle: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    deinit {
+        loading?.cancel()
+        patience?.cancel()
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    /// An artist's albums split into those credited to them and those they play on.
+    static func split(_ name: String) -> (credited: [Album], appearsOn: [Album]) {
+        let key = LibraryHygiene.artistKey(name)
+        var credited: [Album] = []
+        var appearsOn: [Album] = []
+        for album in Library.shared.albums {
+            if LibraryHygiene.artistKey(album.artist) == key {
+                credited.append(album)
+            } else if album.tracks.contains(where: { LibraryHygiene.artistKey($0.artist) == key }) {
+                appearsOn.append(album)
+            }
+        }
+        return (credited, appearsOn)
+    }
+
     override func loadView() {
         view = NSView()
         view.wantsLayer = true
-
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
 
         let document = DetailDocumentView()
         document.translatesAutoresizingMaskIntoConstraints = false
+        hero.translatesAutoresizingMaskIntoConstraints = false
+        hero.onPhotoClick = { [weak self] in self?.showPhoto() }
+        document.addSubview(hero)
 
-        photoTile.followsCoverShape = false
-        photoTile.cornerRadius = 80
-        photoTile.translatesAutoresizingMaskIntoConstraints = false
-
-        nameLabel.stringValue = artistName
-        nameLabel.font = .systemFont(ofSize: 30, weight: .bold)
-        nameLabel.textColor = MacColors.primaryLabel
-        nameLabel.maximumNumberOfLines = 2
-
-        statsLabel.font = .systemFont(ofSize: 12.5)
-        statsLabel.textColor = MacColors.secondaryLabel
-
-        chipsRow.orientation = .horizontal
-        chipsRow.spacing = 8
-
-        let playButton = GlassCapsuleButton(title: String(localized: "Play All"), symbolName: "play.fill", prominent: true)
-        playButton.onClick = { [weak self] in self?.playAll(shuffled: false) }
-        let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle All"), symbolName: "shuffle")
-        shuffleButton.onClick = { [weak self] in self?.playAll(shuffled: true) }
-        let stationButton = GlassCapsuleButton(title: String(localized: "Start Station"), symbolName: "dot.radiowaves.left.and.right")
-        stationButton.onClick = { [weak self] in self?.startStation() }
-        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton, stationButton], spacing: 10)
-
-        let headerText = NSStackView(views: [nameLabel, statsLabel, chipsRow, actions])
-        headerText.orientation = .vertical
-        headerText.alignment = .leading
-        headerText.spacing = 10
-        headerText.setCustomSpacing(4, after: nameLabel)
-        headerText.translatesAutoresizingMaskIntoConstraints = false
-
-        popularTitle.font = .systemFont(ofSize: 15, weight: .bold)
-        popularTitle.textColor = MacColors.primaryLabel
-        popularSection.orientation = .vertical
-        popularSection.alignment = .leading
-        popularSection.spacing = 0
-        popularSection.translatesAutoresizingMaskIntoConstraints = false
-        popularSection.isHidden = true
-
-        albumsShelf.translatesAutoresizingMaskIntoConstraints = false
-        albumsShelf.onOpenAlbum = { [weak self] album in self?.onOpenAlbum?(album) }
-
-        appearsOnShelf.translatesAutoresizingMaskIntoConstraints = false
-        appearsOnShelf.onOpenAlbum = { [weak self] album in self?.onOpenAlbum?(album) }
-
-        similarRow.translatesAutoresizingMaskIntoConstraints = false
-        similarRow.onSelectArtist = { [weak self] name in self?.onSelectArtist?(name) }
-
-        document.addSubview(photoTile)
-        document.addSubview(headerText)
-        document.addSubview(popularSection)
-        document.addSubview(albumsShelf)
-        document.addSubview(appearsOnShelf)
-        document.addSubview(similarRow)
+        buildActions()
+        buildBody()
+        body.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(body)
 
         scrollView.documentView = document
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
-        scrollView.automaticallyAdjustsContentInsets = true
+        scrollView.automaticallyAdjustsContentInsets = false
+        scrollView.contentView.postsBoundsChangedNotifications = true
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
+        let bodyWidth = body.widthAnchor.constraint(equalTo: document.widthAnchor, constant: -Self.bodyInset * 2)
+        bodyWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: view.topAnchor),
             backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-
             document.widthAnchor.constraint(equalTo: scrollView.widthAnchor),
-
-            photoTile.topAnchor.constraint(equalTo: document.topAnchor, constant: 56),
-            photoTile.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 32),
-            photoTile.widthAnchor.constraint(equalToConstant: 160),
-            photoTile.heightAnchor.constraint(equalToConstant: 160),
-
-            headerText.leadingAnchor.constraint(equalTo: photoTile.trailingAnchor, constant: 28),
-            headerText.trailingAnchor.constraint(lessThanOrEqualTo: document.trailingAnchor, constant: -32),
-            headerText.centerYAnchor.constraint(equalTo: photoTile.centerYAnchor),
-
-            popularSection.topAnchor.constraint(equalTo: photoTile.bottomAnchor, constant: 32),
-            popularSection.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 24),
-            popularSection.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -24),
-
-            albumsShelf.topAnchor.constraint(equalTo: popularSection.bottomAnchor, constant: 32),
-            albumsShelf.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 34),
-            albumsShelf.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -24),
-
-            appearsOnShelf.topAnchor.constraint(equalTo: albumsShelf.bottomAnchor, constant: 32),
-            appearsOnShelf.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 34),
-            appearsOnShelf.trailingAnchor.constraint(equalTo: document.trailingAnchor, constant: -24),
-
-            similarRow.topAnchor.constraint(equalTo: appearsOnShelf.bottomAnchor, constant: 32),
-            similarRow.leadingAnchor.constraint(equalTo: document.leadingAnchor, constant: 34),
-            similarRow.trailingAnchor.constraint(lessThanOrEqualTo: document.trailingAnchor, constant: -32),
-            similarRow.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -32),
+            hero.topAnchor.constraint(equalTo: document.topAnchor),
+            hero.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            hero.trailingAnchor.constraint(equalTo: document.trailingAnchor),
+            body.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: 24),
+            body.centerXAnchor.constraint(equalTo: document.centerXAnchor),
+            body.widthAnchor.constraint(lessThanOrEqualToConstant: Self.bodyMaxWidth),
+            bodyWidth,
+            body.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -48),
         ])
+    }
+
+    private func buildActions() {
+        playButton.onClick = { [weak self] in self?.playAll(shuffled: false) }
+        shuffleButton.onClick = { [weak self] in self?.playAll(shuffled: true) }
+        let station = GlassCapsuleButton(title: String(localized: "Start Station"), symbolName: "dot.radiowaves.left.and.right")
+        station.onClick = { [weak self] in self?.startStation() }
+        moreButton.onClick = { [weak self] in self?.showMoreMenu() }
+        let group = MacLiquidGlass.buttonGroup([playButton, shuffleButton, station, moreButton], spacing: 10)
+        actions.addArrangedSubview(group)
+    }
+
+    private func buildBody() {
+        body.orientation = .vertical
+        body.alignment = .leading
+        body.spacing = 40
+
+        songsHeading.onChip = { [weak self] index in self?.choose(index == 1 ? .mine : .popular) }
+        songsHeading.onTrailing = { [weak self] in
+            self?.songs.expanded.toggle()
+            self?.renderSongs()
+        }
+        songsList.orientation = .vertical
+        songsList.alignment = .leading
+        songsList.spacing = 0
+        songsColumn.orientation = .vertical
+        songsColumn.alignment = .leading
+        songsColumn.spacing = 12
+        songsColumn.addArrangedSubview(songsHeading)
+        songsColumn.addArrangedSubview(songsList)
+        songsHeading.widthAnchor.constraint(equalTo: songsColumn.widthAnchor).isActive = true
+        songsList.widthAnchor.constraint(equalTo: songsColumn.widthAnchor).isActive = true
+        featuresColumn.orientation = .vertical
+        featuresColumn.alignment = .leading
+        featuresColumn.spacing = 14
+        featuresBeside.isActive = true
+        band.orientation = .horizontal
+        band.alignment = .top
+        band.spacing = 40
+        band.addArrangedSubview(songsColumn)
+        band.addArrangedSubview(featuresColumn)
+
+        listeningSlot.orientation = .vertical
+        discographyHeading.onChip = { [weak self] index in
+            guard let self else { return }
+            self.shelf = self.library.shelves[index]
+            self.renderDiscography()
+        }
+        discographyGrid.itemWidth = 150
+        appearsGrid.itemWidth = 150
+        railsSlot.orientation = .vertical
+        railsSlot.alignment = .leading
+        railsSlot.spacing = 32
+        similarGrid.itemWidth = MacArtistPortraitView.width
+        similarGrid.rowSpacing = 18
+        story.onToggle = { [weak self] in
+            guard let self else { return }
+            self.storyExpanded.toggle()
+            self.renderAbout()
+        }
+        story.onSource = { [weak self] in
+            guard let url = self?.storySource?.url else { return }
+            NSWorkspace.shared.open(url)
+        }
+        factsGrid.itemWidth = 240
+        factsGrid.rowSpacing = 14
+        footer.font = .systemFont(ofSize: 11.5)
+        footer.textColor = MacColors.tertiaryLabel
+
+        let sections: [NSView] = [
+            actions, band, listeningSlot,
+            Self.section(discographyHeading, discographyGrid), Self.section(appearsHeading, appearsGrid),
+            railsSlot, Self.section(similarHeading, similarGrid),
+            Self.section(aboutHeading, story, factsGrid, linksRow), footer,
+        ]
+        for section in sections {
+            body.addArrangedSubview(section)
+            section.widthAnchor.constraint(equalTo: body.widthAnchor).isActive = true
+        }
+        body.setCustomSpacing(28, after: actions)
+    }
+
+    private static func section(_ views: NSView...) -> NSStackView {
+        let stack = NSStackView(views: views)
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 14
+        for view in views { view.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+        return stack
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(refresh), name: Library.didUpdateNotification, object: nil
-        )
-        refresh()
-        loadPhotoAndPalette()
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadAlbumCoverPhoto() }
-        loadEnrichment()
-        similarRow.load(artist: artistName)
+        NotificationCenter.default.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
+        artworkObserver = ArtworkChangeObserver { [weak self] in
+            self?.loadSleeve()
+            self?.renderAll()
+        }
+        loadSleeve()
+        loadPhoto()
+        renderAll()
+        load()
         MidgarLog.info("Artist detail opened: \(artistName)", category: .ui)
     }
 
     override func viewWillAppear() {
         super.viewWillAppear()
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil
-        )
-        updatePlayingState()
+        NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
+        updatePlaying()
     }
 
     override func viewDidDisappear() {
@@ -178,188 +265,395 @@ final class ArtistDetailViewController: NSViewController {
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
     }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        let wide = body.bounds.width >= 980 && !featuresColumn.arrangedSubviews.isEmpty
+        let orientation: NSUserInterfaceLayoutOrientation = wide ? .horizontal : .vertical
+        if band.orientation != orientation {
+            band.orientation = orientation
+            band.alignment = wide ? .top : .leading
+            arrangeFeatures(beside: wide)
+        }
+    }
+
+    @objc private func scrolled() {
+        hero.follow(offset: scrollView.contentView.bounds.origin.y)
+    }
+
+    @objc private func libraryChanged() {
+        let split = Self.split(artistName)
+        library = ArtistPageLibrary(artist: artistName, credited: split.credited, appearsOn: split.appearsOn)
+        if let listening { songs.receive(mine: library.yourTop(listening)) }
+        renderAll()
     }
 
     @objc private func playbackChanged() {
         guard view.window != nil else { return }
-        updatePlayingState()
+        updatePlaying()
     }
 
-    private func updatePlayingState() {
-        let newURL = AudioPlayer.shared.currentTrack?.fileURL
-        guard newURL != popularPlayingURL else { return }
-        popularPlayingURL = newURL
-        for (row, track) in popularRows {
-            row.setPlaying(track.fileURL == newURL)
-        }
+    private func updatePlaying() {
+        let current = AudioPlayer.shared.currentTrack?.fileURL
+        guard current != playingURL else { return }
+        playingURL = current
+        for (row, track) in songRows { row.setPlaying(track.fileURL == current) }
     }
 
-    @objc private func refresh() {
-        let key = LibraryHygiene.artistKey(artistName)
-        albums = []
-        appearsOn = []
-        for album in Library.shared.albums {
-            if LibraryHygiene.artistKey(album.artist) == key {
-                albums.append(album)
-            } else if album.tracks.contains(where: { LibraryHygiene.artistKey($0.artist) == key }) {
-                appearsOn.append(album)
+    private func load() {
+        let records = library.credited.sorted { $0.tracks.count > $1.tracks.count }.map(\.title)
+        let stream = ArtistPageLoader.arrivals(artist: artistName, mbid: seedMBID ?? record?.profile?.mbid, records: records)
+        loading = Task { [weak self] in
+            for await arrival in stream {
+                guard let self, !Task.isCancelled else { return }
+                self.receive(arrival)
             }
         }
-        let trackCount = ownedTracks().count
-        statsLabel.stringValue =
-            String(localized: "\(albums.count + appearsOn.count) albums · \(trackCount) songs in your library")
-        albumsShelf.configure(title: String(localized: "Albums"), albums: albums)
-        appearsOnShelf.configure(title: String(localized: "Appears On"), albums: appearsOn)
-        rebuildPopular()
+        patience = Task { [weak self] in
+            try? await Task.sleep(for: ArtistSongsState.patience)
+            guard !Task.isCancelled, let self, !self.songs.answered else { return }
+            self.songs.stopWaiting()
+            self.renderSongs()
+        }
     }
 
-    /// Every library track this artist is on: the albums credited to them in
-    /// full, plus the individual tracks they perform on somebody else's record.
-    ///
-    /// Taking only credited albums would hand a composer on a compilation an
-    /// empty queue while the library holds thirty-one of their tracks. Mirrors
-    /// `Core::artist_tracks` in the Linux client.
-    private func ownedTracks() -> [Track] {
-        let key = LibraryHygiene.artistKey(artistName)
-        let ordered = { (tracks: [Track]) in
-            TrackOrdering.ordered(
-                tracks,
-                number: { $0.trackNumber },
-                path: { LibraryPathResolver.relativePath(for: $0.fileURL) },
-                title: { $0.title },
-                disc: { $0.discNumber }
-            )
+    private func receive(_ arrival: ArtistPageArrival) {
+        switch arrival {
+        case .listening(let history):
+            listening = history
+            songs.receive(mine: library.yourTop(history))
+            renderSongs()
+            renderListening()
+            renderHero()
+        case .popular(let names):
+            patience?.cancel()
+            songs.receive(popular: library.popular(names))
+            renderSongs()
+        case .tags(let names):
+            tags = names
+            renderAbout()
+        case .similar(let names):
+            similar = names
+            renderSimilar()
+        case .lastFM(let bio, let listeners, let plays):
+            lastFMBio = bio
+            reach = listeners.map { ($0, plays ?? 0) }
+            renderAbout()
+        case .profile(let answer):
+            record = answer
+            renderHero()
+            renderRails()
+            renderAbout()
+            loadPortraits()
         }
-        return albums.flatMap { ordered($0.tracks) }
-            + appearsOn.flatMap { ordered($0.tracks.filter { LibraryHygiene.artistKey($0.artist) == key }) }
     }
 
-    private var popularNames: [(name: String, playCount: Int, rank: Int)] = []
+    private var profile: ArtistProfile? { record?.profile }
 
-    private func rebuildPopular() {
-        popularSection.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        popularRows = []
-        let libraryTracks = ownedTracks()
-        let preferred = SongVersions.shared.resolve(names: popularNames.map(\.name), owned: libraryTracks)
-        var shown = Set<URL>()
-        let matched: [(track: Track, rank: Int)] = popularNames.compactMap { popular in
-            guard let track = preferred[popular.name] ?? libraryTracks.first(where: {
-                $0.title.compare(popular.name, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
-            }), shown.insert(track.fileURL).inserted else { return nil }
-            return (track, popular.rank)
+    private var rails: [(title: String, members: [ArtistMember])] { ArtistPageCopy.memberRails(profile) }
+
+    private func loadPortraits() {
+        let mbids = rails.flatMap(\.members).map(\.mbid)
+        guard !portraitsAsked, !mbids.isEmpty else { return }
+        portraitsAsked = true
+        Task { [weak self] in
+            let found = await ArtistPortraitService.shared.portraits(for: mbids)
+            guard let self else { return }
+            self.portraits = found
+            self.renderRails()
+            self.renderAbout()
         }
-        guard !matched.isEmpty else {
-            popularSection.isHidden = true
-            return
+    }
+
+    private var signatureAlbum: Album? {
+        library.favourite ?? library.latest ?? library.credited.first ?? library.appearsOn.first
+    }
+
+    private func loadSleeve() {
+        guard let album = signatureAlbum else { return }
+        AlbumArtworkCache.shared.loadArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
+            guard let self, let image else { return }
+            self.sleeve = image
+            if self.photo == nil { self.applyPalette(from: image, key: "artist\u{0}\(self.artistName)") }
+            self.renderHero()
         }
-        popularSection.isHidden = false
-        popularSection.addArrangedSubview(popularTitle)
-        popularSection.setCustomSpacing(8, after: popularTitle)
-        let queue = matched.map(\.track)
-        let currentPath = AudioPlayer.shared.currentTrack?.fileURL
-        popularPlayingURL = currentPath
-        for (index, entry) in matched.prefix(5).enumerated() {
+    }
+
+    private func loadPhoto() {
+        applyPalette(from: nil, key: "artist\u{0}\(artistName)")
+        Task { [weak self] in
+            guard let name = self?.artistName, let image = await MacArtistImageService.shared.image(for: name), let self else { return }
+            self.photo = image
+            self.applyPalette(from: image, key: "artistphoto\u{0}\(name)")
+            self.renderHero()
+        }
+    }
+
+    private func applyPalette(from image: NSImage?, key: String) {
+        ArtworkPaletteExtractor.palette(for: image, cacheKey: key, fallbackSeed: artistName) { [weak self] palette in
+            guard let self else { return }
+            self.backdrop.apply(palette, animated: true)
+            self.accent = Self.readableAccent(palette.dominant)
+            self.renderHero()
+            self.renderSongs()
+            self.renderFeatures()
+            self.renderListening()
+            self.renderDiscography()
+        }
+    }
+
+    /// The palette's main colour, light enough to read on the dark hero and as a selected chip.
+    private static func readableAccent(_ color: NSColor) -> NSColor {
+        let rgb = color.usingColorSpace(.sRGB) ?? color
+        return NSColor(hue: rgb.hueComponent, saturation: min(rgb.saturationComponent, 0.5), brightness: max(rgb.brightnessComponent, 0.9), alpha: 1)
+    }
+
+    private func renderAll() {
+        renderHero()
+        renderSongs()
+        renderFeatures()
+        renderListening()
+        renderDiscography()
+        renderAppearsOn()
+        renderRails()
+        renderSimilar()
+        renderAbout()
+    }
+
+    private func renderHero() {
+        hero.configure(MacArtistHeroContent(
+            name: artistName,
+            eyebrow: ArtistPageCopy.eyebrow(profile),
+            lifeLine: ArtistPageCopy.lifeLine(profile),
+            metaLine: ArtistPageCopy.metaLine(library),
+            standing: ArtistPageCopy.standing(listening),
+            photo: photo,
+            sleeve: sleeve,
+            accent: accent
+        ))
+        playButton.isEnabled = !library.owned.isEmpty
+        shuffleButton.isEnabled = !library.owned.isEmpty
+    }
+
+    private func renderSongs() {
+        songsList.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        songRows = []
+        let entries = songs.answered ? songs.songs(owned: library.owned, listening: listening) : []
+        songsColumn.isHidden = entries.isEmpty
+        songsHeading.configure(
+            title: songs.title,
+            chips: songs.showsChips ? [String(localized: "Popular"), String(localized: "Your Top")] : [],
+            selected: songs.pick == .mine ? 1 : 0,
+            accent: accent,
+            trailing: songs.moreTitle(count: entries.count)
+        )
+        let queue = entries.map(\.track)
+        let current = AudioPlayer.shared.currentTrack?.fileURL
+        playingURL = current
+        for (index, entry) in entries.prefix(songs.expanded ? ArtistSongsState.expandedCount : ArtistSongsState.shown).enumerated() {
             let row = DetailTrackRowView()
+            let plays = entry.plays > 0 ? ArtistPageCopy.plays(entry.plays) : nil
             row.configure(
                 number: index + 1,
                 title: entry.track.title,
                 duration: entry.track.duration,
                 loved: LovedTracksService.shared.isLoved(track: entry.track),
-                isPlaying: currentPath == entry.track.fileURL,
+                isPlaying: current == entry.track.fileURL,
+                subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joined(separator: " \u{00B7} "),
                 newMix: entry.track.showsNewMix,
                 downloaded: entry.track.isDownloadedRemote,
                 unavailable: entry.track.isUnavailableOffline
             )
-            row.onDoubleClick = {
-                MidgarLog.info("Playing popular track \(entry.track.title)", category: .playback)
-                AudioPlayer.shared.play(queue, startingAt: index)
-            }
+            row.onDoubleClick = { AudioPlayer.shared.play(queue, startingAt: index) }
             row.onToggleLove = { [weak self] in
                 Task {
                     _ = await LovedTracksService.shared.toggleLove(track: entry.track)
-                    self?.rebuildPopular()
+                    self?.renderSongs()
                 }
             }
             row.onMenu = { [weak row] in
-                MacTrackMenuFactory.menu(for: entry.track, anchor: row)
+                var options = MacTrackMenuFactory.TrackOptions()
+                options.includeGoToArtist = false
+                return MacTrackMenuFactory.menu(for: entry.track, anchor: row, options: options)
             }
-            popularSection.addArrangedSubview(row)
-            row.widthAnchor.constraint(equalTo: popularSection.widthAnchor).isActive = true
-            popularRows.append((row, entry.track))
+            songsList.addArrangedSubview(row)
+            row.widthAnchor.constraint(equalTo: songsList.widthAnchor).isActive = true
+            songRows.append((row, entry.track))
         }
     }
 
-    private func loadPhotoAndPalette() {
-        photoTile.showPlaceholder(seed: artistName, shimmering: true)
-        applyPalette(from: nil, animated: false)
-        Task { [weak self] in
-            guard let self else { return }
-            if let photo = await MacArtistImageService.shared.image(for: self.artistName) {
-                self.photoTile.showImage(photo)
-                self.applyPalette(from: photo, animated: true)
-            } else if let first = self.albums.first {
-                self.usesAlbumCoverAsPhoto = true
-                AlbumArtworkCache.shared.loadThumbnail(
-                    forAlbum: first.title, artist: first.artist
-                ) { [weak self] image in
-                    guard let self else { return }
-                    if let image {
-                        self.photoTile.showImage(image)
-                        self.applyPalette(from: image, animated: true)
-                    } else {
-                        self.photoTile.stopShimmer()
-                    }
-                }
-            } else {
-                self.photoTile.stopShimmer()
-            }
+    private func renderFeatures() {
+        featuresColumn.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        featureWidths.removeAll()
+        if let album = library.latest {
+            let detail = [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joined(separator: " \u{00B7} ")
+            addFeature(album, eyebrow: String(localized: "Latest Release"), detail: detail)
         }
+        if let album = library.favourite {
+            let plays = ArtistPageCopy.plays(album.tracks.reduce(0) { $0 + max(0, $1.playCount) })
+            let detail = ArtistDiscography.year(of: album.year).map { plays + " \u{00B7} " + String($0) } ?? plays
+            addFeature(album, eyebrow: String(localized: "Your Most Played"), detail: detail)
+        }
+        featuresColumn.isHidden = featuresColumn.arrangedSubviews.isEmpty
+        view.needsLayout = true
     }
 
-    /// An artist with no photo wears their first album's cover, so a changed
-    /// cover has to reach this header too.
-    private func reloadAlbumCoverPhoto() {
-        guard usesAlbumCoverAsPhoto, let first = albums.first else { return }
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: first.title, artist: first.artist) { [weak self] image in
-            guard let self, let image else { return }
-            self.photoTile.showImage(image)
-            self.applyPalette(from: image, animated: true)
-        }
+    private func addFeature(_ album: Album, eyebrow: String, detail: String) {
+        let card = MacArtistFeatureCard(album: album, eyebrow: eyebrow, detail: detail, accent: accent)
+        card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
+        featuresColumn.addArrangedSubview(card)
+        let width = card.widthAnchor.constraint(equalTo: featuresColumn.widthAnchor)
+        width.isActive = band.orientation == .horizontal
+        featureWidths.append(width)
     }
 
-    private func applyPalette(from image: NSImage?, animated: Bool) {
-        ArtworkPaletteExtractor.palette(
-            for: image,
-            cacheKey: "artist\u{0}\(artistName)",
-            fallbackSeed: artistName
-        ) { [weak self] palette in
-            self?.backdrop.apply(palette, animated: animated)
-        }
+    /// Beside Top Songs the feature cards stack in a 380-point column; under it they share the page's width in a row,
+    /// so a narrow window doesn't leave half the band empty.
+    private func arrangeFeatures(beside: Bool) {
+        NSLayoutConstraint.deactivate(beside ? [featuresAcross] : [featuresBeside] + featureWidths)
+        featuresColumn.orientation = beside ? .vertical : .horizontal
+        featuresColumn.distribution = beside ? .fill : .fillEqually
+        featuresColumn.alignment = beside ? .leading : .top
+        NSLayoutConstraint.activate(beside ? [featuresBeside] + featureWidths : [featuresAcross])
     }
 
-    private func loadEnrichment() {
-        let artist = artistName
-        Task { [weak self] in
-            let tags = await DetailEnrichmentCache.shared.topTags(artist: artist)
-            guard let self else { return }
-            self.chipsRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-            for tag in tags.prefix(4) {
-                self.chipsRow.addArrangedSubview(MacDetailChip.pill(text: tag, systemImage: nil))
-            }
-            self.chipsRow.isHidden = tags.isEmpty
+    private func renderListening() {
+        listeningSlot.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        guard let listening, listening.plays > 0 else {
+            listeningSlot.isHidden = true
+            return
         }
-        Task { [weak self] in
-            let popular = await DetailEnrichmentCache.shared.topTracks(artist: artist, limit: 12)
-            guard let self else { return }
-            self.popularNames = popular
-            self.rebuildPopular()
+        listeningSlot.isHidden = false
+        let card = MacArtistListeningCard(
+            artist: artistName,
+            facts: listening.facts(owned: library.ownedLengths),
+            listening: listening,
+            unheard: library.unheard(listening).count,
+            accent: accent
+        )
+        card.onPlayUnheard = { [weak self] in self?.playUnheard() }
+        listeningSlot.addArrangedSubview(card)
+        card.widthAnchor.constraint(equalTo: listeningSlot.widthAnchor).isActive = true
+    }
+
+    private func renderDiscography() {
+        let shelves = library.shelves
+        if !shelves.contains(shelf) { shelf = .all }
+        discographyHeading.configure(
+            title: String(localized: "Discography"),
+            chips: shelves.map(ArtistPageCopy.shelf),
+            selected: shelves.firstIndex(of: shelf) ?? 0,
+            accent: accent
+        )
+        let albums = library.credited.filter { shelf.holds(library.kind(of: $0)) }
+        discographyGrid.set(albums.map { album in
+            let card = AlbumShelfCard(album: album, subtitle: ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)))
+            card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
+            return card
+        })
+        discographyGrid.superview?.isHidden = library.credited.isEmpty
+    }
+
+    private func renderAppearsOn() {
+        appearsHeading.configure(title: String(localized: "Appears On"))
+        appearsGrid.set(library.appearsOn.map { album in
+            let card = AlbumShelfCard(album: album, subtitle: album.artist)
+            card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
+            return card
+        })
+        appearsGrid.superview?.isHidden = library.appearsOn.isEmpty
+    }
+
+    private func renderRails() {
+        railsSlot.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for rail in rails {
+            let heading = MacArtistHeading()
+            heading.configure(title: rail.title)
+            let grid = MacFlowGridView()
+            grid.itemWidth = MacArtistPortraitView.width
+            grid.rowSpacing = 18
+            grid.set(rail.members.map { member in
+                let portrait = MacArtistPortraitView(
+                    name: member.name,
+                    detail: ArtistPageCopy.roles(member),
+                    years: ArtistPageCopy.years(member),
+                    photo: portraits[member.mbid.lowercased()]
+                )
+                portrait.onOpen = { [weak self] in self?.openArtist(member.name, mbid: member.mbid) }
+                return portrait
+            })
+            let section = Self.section(heading, grid)
+            railsSlot.addArrangedSubview(section)
+            section.widthAnchor.constraint(equalTo: railsSlot.widthAnchor).isActive = true
+        }
+        railsSlot.isHidden = rails.isEmpty
+    }
+
+    private func renderSimilar() {
+        similarHeading.configure(title: String(localized: "Fans Also Like"))
+        similarGrid.set(similar.map { name in
+            let key = LibraryHygiene.artistKey(name)
+            let count = Library.shared.albums.lazy.filter { LibraryHygiene.artistKey($0.artist) == key }.count
+            let detail: String? = count == 0 ? nil : (count == 1 ? String(localized: "1 album") : String(localized: "\(count) albums"))
+            let portrait = MacArtistPortraitView(name: name, detail: detail, years: nil, searchesByName: true)
+            portrait.onOpen = { [weak self] in self?.openArtist(name, mbid: nil) }
+            return portrait
+        })
+        similarGrid.superview?.isHidden = similar.isEmpty
+    }
+
+    private var storyText: String? { record?.story?.text ?? lastFMBio }
+
+    private var storySource: (label: String, url: URL)? {
+        if let story = record?.story, let url = URL(string: story.url) { return ("Wikipedia", url) }
+        guard lastFMBio != nil, let name = artistName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let url = URL(string: "https://www.last.fm/music/\(name.replacingOccurrences(of: "%20", with: "+"))") else { return nil }
+        return ("Last.fm", url)
+    }
+
+    private func renderAbout() {
+        aboutHeading.configure(title: String(localized: "About"))
+        if let text = storyText {
+            story.configure(text: text, expanded: storyExpanded, source: storySource?.label)
+        }
+        story.isHidden = storyText == nil
+        let genres = (profile?.genres).flatMap { $0.isEmpty ? nil : $0 } ?? Array(tags.prefix(ArtistProfile.genreLimit))
+        let facts = ArtistPageCopy.facts(profile: profile, genres: genres, reach: reach)
+        factsGrid.set(facts.map { MacArtistFactView($0) })
+        factsGrid.isHidden = facts.isEmpty
+        linksRow.set((profile?.links ?? []).compactMap { link in
+            guard let url = URL(string: link.url) else { return nil }
+            let chip = MacArtistLinkChip(kind: link.kind, url: url)
+            chip.onClick = { NSWorkspace.shared.open(url) }
+            return chip
+        })
+        linksRow.isHidden = linksRow.isEmpty
+        aboutHeading.superview?.isHidden = story.isHidden && factsGrid.isHidden && linksRow.isHidden
+        let sources = ArtistPageCopy.sources(
+            profile: profile != nil,
+            story: record?.story != nil,
+            lastFM: reach != nil || (record?.story == nil && lastFMBio != nil),
+            portraits: !portraits.isEmpty
+        )
+        footer.stringValue = sources ?? ""
+        footer.isHidden = sources == nil
+    }
+
+    private func choose(_ pick: ArtistSongsState.Pick) {
+        guard pick != songs.pick else { return }
+        songs.choose(pick)
+        renderSongs()
+    }
+
+    private func openArtist(_ name: String, mbid: String?) {
+        if let onSelectArtistWithID {
+            onSelectArtistWithID(name, mbid)
+        } else {
+            onSelectArtist?(name)
         }
     }
 
     private func playAll(shuffled: Bool) {
-        let tracks = ownedTracks()
+        let tracks = library.owned
         guard !tracks.isEmpty else { return }
         MidgarLog.info("Playing all by \(artistName) (shuffled: \(shuffled))", category: .playback)
         AudioPlayer.shared.play(shuffled ? tracks.shuffled() : tracks, startingAt: 0)
@@ -369,166 +663,60 @@ final class ArtistDetailViewController: NSViewController {
         AudioPlayer.shared.startStation(seedArtist: artistName)
         MacToast.show(String(localized: "Station started from \(artistName)"), style: .success, in: view.window)
     }
-}
 
-/// Horizontal shelf of album cards used inside the artist detail; opens the
-/// album detail on click and offers the canonical album context menu.
-final class AlbumShelfView: NSView {
-
-    var onOpenAlbum: ((Album) -> Void)?
-
-    private let titleLabel = NSTextField(labelWithString: "")
-    private let scrollView = NSScrollView()
-    private let stack = NSStackView()
-
-    override init(frame frameRect: NSRect) {
-        super.init(frame: frameRect)
-
-        titleLabel.font = .systemFont(ofSize: 15, weight: .bold)
-        titleLabel.textColor = MacColors.primaryLabel
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(titleLabel)
-
-        stack.orientation = .horizontal
-        stack.spacing = 18
-        stack.alignment = .top
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        let document = DetailDocumentView()
-        document.translatesAutoresizingMaskIntoConstraints = false
-        document.addSubview(stack)
-
-        scrollView.documentView = document
-        scrollView.hasHorizontalScroller = false
-        scrollView.hasVerticalScroller = false
-        scrollView.verticalScrollElasticity = .none
-        scrollView.drawsBackground = false
-        scrollView.automaticallyAdjustsContentInsets = false
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(scrollView)
-
-        NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: topAnchor),
-            titleLabel.leadingAnchor.constraint(equalTo: leadingAnchor),
-
-            scrollView.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 12),
-            scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scrollView.heightAnchor.constraint(equalToConstant: 196),
-
-            stack.topAnchor.constraint(equalTo: document.topAnchor),
-            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor),
-            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor),
-            document.trailingAnchor.constraint(equalTo: stack.trailingAnchor),
-            document.heightAnchor.constraint(equalTo: scrollView.heightAnchor),
-        ])
+    private func playUnheard() {
+        guard let listening else { return }
+        let unheard = library.unheard(listening).shuffled()
+        guard !unheard.isEmpty else { return }
+        AudioPlayer.shared.play(unheard, startingAt: 0)
+        MacToast.show(String(localized: "Playing \(unheard.count) unheard songs"), style: .success, in: view.window)
     }
 
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+    private func showPhoto() {
+        guard let photo else { return }
+        presentAsSheet(MacArtistPhotoViewController(image: photo, name: artistName))
+    }
 
-    func configure(title: String, albums: [Album]) {
-        titleLabel.stringValue = title
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        isHidden = albums.isEmpty
-        for album in albums {
-            let card = AlbumShelfCard(album: album)
-            card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
-            stack.addArrangedSubview(card)
+    /// Songs not heard yet, the artist's MusicBrainz entry, the story's source and the artist's own links.
+    private func showMoreMenu() {
+        let menu = NSMenu()
+        if let listening {
+            let count = library.unheard(listening).count
+            if count > 0 { menu.addItem(item(String(localized: "Play \(count) Unheard Songs"), symbol: "sparkles") { [weak self] in self?.playUnheard() }) }
         }
-    }
-}
-
-/// An album card on a detail page: its cover, its title and a second line,
-/// the year on an artist's page or the artist where albums of many meet.
-final class AlbumShelfCard: NSView {
-
-    var onOpen: (() -> Void)?
-
-    private let album: Album
-    private let tile = ArtworkTileView()
-    private let titleLabel = NSTextField(labelWithString: "")
-    private let yearLabel = NSTextField(labelWithString: "")
-    private var artworkObserver: ArtworkChangeObserver?
-
-    init(album: Album, subtitle: String? = nil) {
-        self.album = album
-        super.init(frame: .zero)
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadCover() }
-
-        tile.cornerRadius = 10
-        tile.translatesAutoresizingMaskIntoConstraints = false
-
-        titleLabel.stringValue = album.title
-        titleLabel.toolTip = album.title
-        titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        titleLabel.textColor = MacColors.primaryLabel
-        titleLabel.lineBreakMode = .byTruncatingTail
-        titleLabel.maximumNumberOfLines = 1
-
-        let secondLine = subtitle ?? album.year
-        yearLabel.stringValue = secondLine ?? ""
-        yearLabel.toolTip = secondLine
-        yearLabel.font = .systemFont(ofSize: 11)
-        yearLabel.textColor = MacColors.secondaryLabel
-        yearLabel.lineBreakMode = .byTruncatingTail
-        yearLabel.maximumNumberOfLines = 1
-        yearLabel.isHidden = secondLine == nil
-
-        let labels = NSStackView(views: [titleLabel, yearLabel])
-        labels.orientation = .vertical
-        labels.alignment = .leading
-        labels.spacing = 1
-        labels.translatesAutoresizingMaskIntoConstraints = false
-
-        addSubview(tile)
-        addSubview(labels)
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 140),
-            tile.topAnchor.constraint(equalTo: topAnchor),
-            tile.leadingAnchor.constraint(equalTo: leadingAnchor),
-            tile.trailingAnchor.constraint(equalTo: trailingAnchor),
-            tile.heightAnchor.constraint(equalTo: tile.widthAnchor),
-            labels.topAnchor.constraint(equalTo: tile.bottomAnchor, constant: 6),
-            labels.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
-            labels.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -2),
-            labels.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
-        ])
-
-        tile.showPlaceholder(seed: album.id, shimmering: true)
-        let expected = album.id
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-            guard let self, self.album.id == expected else { return }
-            if let image {
-                self.tile.showImage(image)
-            } else {
-                self.tile.stopShimmer()
-            }
+        if menu.numberOfItems > 0 { menu.addItem(.separator()) }
+        if let mbid = profile?.mbid, let url = ArtistPageCopy.musicBrainzURL(mbid) {
+            menu.addItem(item(String(localized: "Open in MusicBrainz"), symbol: "info.circle") { NSWorkspace.shared.open(url) })
         }
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    private func reloadCover() {
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-            guard let self else { return }
-            if let image {
-                self.tile.showImage(image)
-            } else {
-                self.tile.showPlaceholder(seed: self.album.id, shimmering: false)
-            }
+        if let source = storySource {
+            menu.addItem(item(String(localized: "Open in \(source.label)"), symbol: "book") { NSWorkspace.shared.open(source.url) })
         }
+        for link in profile?.links ?? [] {
+            guard let url = URL(string: link.url) else { continue }
+            menu.addItem(item(ArtistPageCopy.link(link.kind), symbol: ArtistPageCopy.linkSymbol(link.kind)) { NSWorkspace.shared.open(url) })
+        }
+        guard menu.numberOfItems > 0 else { return }
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: moreButton.bounds.height + 4), in: moreButton)
     }
 
-    override func mouseDown(with event: NSEvent) {
-        onOpen?()
+    #if DEBUG
+    /// Scrolls down by most of a window for a capture; false once the foot of the page is showing.
+    func debugScrollOnePage() -> Bool {
+        let clip = scrollView.contentView
+        let bottom = max(0, (scrollView.documentView?.frame.height ?? 0) - clip.bounds.height)
+        guard clip.bounds.origin.y < bottom - 1 else { return false }
+        clip.scroll(to: NSPoint(x: 0, y: min(bottom, clip.bounds.origin.y + clip.bounds.height * 0.85)))
+        scrollView.reflectScrolledClipView(clip)
+        return true
     }
 
-    override func menu(for event: NSEvent) -> NSMenu? {
-        MacTrackMenuFactory.menu(for: album, anchor: self)
+    func debugScrollToTop() {
+        scrollView.contentView.scroll(to: .zero)
+        scrollView.reflectScrolledClipView(scrollView.contentView)
     }
+    #endif
 
-    override func resetCursorRects() {
-        addCursorRect(bounds, cursor: .pointingHand)
+    private func item(_ title: String, symbol: String, action: @escaping @MainActor () -> Void) -> NSMenuItem {
+        ClosureMenuItem(title: title, systemImage: symbol, handler: action)
     }
 }

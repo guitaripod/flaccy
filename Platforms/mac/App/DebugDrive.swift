@@ -238,7 +238,19 @@ enum DebugDrive {
         case .artist(let artist):
             startHeroPlayback()
             try? await Task.sleep(for: .seconds(2))
-            LibraryNavigator.revealArtist(artist)
+            LibraryNavigator.revealArtist(artist, mbid: value(after: "--shot-artist-mbid"))
+            try? await Task.sleep(for: .seconds(8))
+            if let page: ArtistDetailViewController = findController(in: window?.contentViewController) {
+                capture(window: window, name: "flaccy-shot-artist-0")
+                var stop = 1
+                while page.debugScrollOnePage() {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    capture(window: window, name: "flaccy-shot-artist-\(stop)")
+                    stop += 1
+                }
+                page.debugScrollToTop()
+                try? await Task.sleep(for: .seconds(1))
+            }
             name = "flaccy-shot-artist"
         case .genre(let genre):
             startHeroPlayback()

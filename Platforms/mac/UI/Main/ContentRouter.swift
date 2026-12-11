@@ -129,11 +129,11 @@ final class ContentRouter: NSViewController {
         detail.reveal(trackPath: trackPath)
     }
 
-    func revealArtist(_ name: String) {
+    func revealArtist(_ name: String, mbid: String? = nil) {
         switchTo(.artists)
         guard let stack = sectionControllers[.artists] as? ContentStackController else { return }
         stack.popToRoot()
-        stack.push(makeArtistDetail(name, in: stack))
+        stack.push(makeArtistDetail(name, mbid: mbid, in: stack))
     }
 
     func revealGenre(key: String) {
@@ -182,7 +182,7 @@ final class ContentRouter: NSViewController {
 
     @objc private func handleRevealArtist(_ notification: Notification) {
         guard let name = notification.userInfo?[LibraryNavigator.Key.artist] as? String else { return }
-        revealArtist(name)
+        revealArtist(name, mbid: notification.userInfo?[LibraryNavigator.Key.mbid] as? String)
     }
 
     /// Always posts the section notification — even when the target section is
@@ -282,8 +282,8 @@ final class ContentRouter: NSViewController {
         return detail
     }
 
-    private func makeArtistDetail(_ name: String, in stack: ContentStackController) -> ArtistDetailViewController {
-        let detail = ArtistDetailViewController(artist: name)
+    private func makeArtistDetail(_ name: String, mbid: String? = nil, in stack: ContentStackController) -> ArtistDetailViewController {
+        let detail = ArtistDetailViewController(artist: name, mbid: mbid)
         detail.onOpenAlbum = { [weak self, weak stack] album in
             guard let self, let stack else { return }
             stack.push(self.makeAlbumDetail(album, in: stack))
@@ -291,6 +291,10 @@ final class ContentRouter: NSViewController {
         detail.onSelectArtist = { [weak self, weak stack] other in
             guard let self, let stack else { return }
             stack.push(self.makeArtistDetail(other, in: stack))
+        }
+        detail.onSelectArtistWithID = { [weak self, weak stack] other, mbid in
+            guard let self, let stack else { return }
+            stack.push(self.makeArtistDetail(other, mbid: mbid, in: stack))
         }
         return detail
     }

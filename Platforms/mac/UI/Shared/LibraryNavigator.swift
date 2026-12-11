@@ -18,6 +18,7 @@ enum LibraryNavigator {
         static let albumTitle = "albumTitle"
         static let artist = "artist"
         static let genre = "genre"
+        static let mbid = "mbid"
         static let query = "query"
         static let trackPath = "trackPath"
     }
@@ -30,12 +31,11 @@ enum LibraryNavigator {
         NotificationCenter.default.post(name: .flaccyRevealAlbum, object: nil, userInfo: info)
     }
 
-    static func revealArtist(_ name: String) {
-        NotificationCenter.default.post(
-            name: .flaccyRevealArtist,
-            object: nil,
-            userInfo: [Key.artist: name]
-        )
+    /// Opens an artist's page; `mbid` names the MusicBrainz artist when it is known.
+    static func revealArtist(_ name: String, mbid: String? = nil) {
+        var info: [String: Any] = [Key.artist: name]
+        if let mbid { info[Key.mbid] = mbid }
+        NotificationCenter.default.post(name: .flaccyRevealArtist, object: nil, userInfo: info)
     }
 
     /// Opens a genre's page, named by its `Genres.key`.
