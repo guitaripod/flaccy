@@ -163,6 +163,13 @@ extension SettingsViewController {
             cell.accessibilityLabel = String(localized: "Contact Support")
             cell.accessibilityValue = MidgarSupport.address
 
+        case .rate:
+            let rate = MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID)
+            content.image = RowIcon.image(systemName: "star.fill", tint: .systemYellow)
+            content.text = rate.title
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityLabel = rate.title
+
         case .trialReminders(let enabled):
             content.image = RowIcon.image(systemName: "bell.badge.fill", tint: .systemOrange)
             content.text = String(localized: "Trial reminders")

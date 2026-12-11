@@ -10,6 +10,9 @@ nonisolated final class FlaccyMidgar: Sendable {
     /// The registry slug: the `X-App-ID` of every gateway call.
     static let appID = "flaccy"
 
+    /// The App Store id, for the Rate row's Write a Review page.
+    static let appStoreID = "6787493695"
+
     /// The bundle id the identity service checks against the registry when it mints or attaches an ID.
     static let fallbackBundleID = "com.midgarcorp.flaccy"
 

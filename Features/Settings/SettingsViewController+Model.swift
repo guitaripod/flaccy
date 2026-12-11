@@ -200,6 +200,7 @@ extension SettingsViewController {
         case privacyPolicy
         case termsOfUse
         case support
+        case rate
     }
 
     /// Renders an Apple-Settings-style icon: a white SF Symbol glyph centered

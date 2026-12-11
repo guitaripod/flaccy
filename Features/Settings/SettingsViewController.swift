@@ -344,7 +344,7 @@ final class SettingsViewController: UITableViewController {
             ]),
             (.rootLibrary, library),
             (.rootServices, [.page(.lastFM, value: LastFMService.shared.isAuthenticated ? LastFMService.shared.username : nil)]),
-            (.rootSupport, [.support, .page(.about, value: nil)]),
+            (.rootSupport, [.support, .rate, .page(.about, value: nil)]),
             (.midgar, [.midgarEntry]),
         ]
     }
@@ -467,6 +467,7 @@ final class SettingsViewController: UITableViewController {
             Entry(Page.lastFM.title, in: .lastFM),
             Entry(String(localized: "History Sync"), in: .lastFM),
             Entry(String(localized: "Contact Support"), symbolName: "envelope.fill", tint: .systemGreen, row: .support),
+            Entry(MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID).title, symbolName: "star.fill", tint: .systemYellow, row: .rate),
             Entry(Page.about.title, in: .about),
             Entry(String(localized: "Version"), in: .about),
             Entry(MidgarUsageCounts.title, in: .about),
@@ -612,6 +613,7 @@ final class SettingsViewController: UITableViewController {
         case .privacyPolicy: UIApplication.shared.open(LegalLinks.privacyURL)
         case .termsOfUse: UIApplication.shared.open(LegalLinks.termsURL)
         case .support: handleSupportTap()
+        case .rate: UIApplication.shared.open(MidgarSettingsRow.writeReviewURL(appStoreID: FlaccyMidgar.appStoreID))
         case .importFiles: handleImportTap()
         case .rescanLibrary: handleRescanTap()
         case .metadataReport: handleMetadataTap()

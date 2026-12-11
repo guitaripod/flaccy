@@ -52,7 +52,10 @@ final class AboutSettingsPane: SettingsPane {
         let usage = NSButton(title: "\(MidgarUsageCounts.title)…", target: self, action: #selector(openUsageCounts))
         usage.bezelStyle = .rounded
         usage.setAccessibilityIdentifier("settings.usageCounts")
-        addRow([usage], spacing: 10)
+        let rate = NSButton(
+            title: MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID).title, target: self, action: #selector(openRate))
+        rate.bezelStyle = .rounded
+        addRow([usage, rate], spacing: 10)
 
         let copyright = explanation("© 2026 Midgar Oy")
         formStack.addArrangedSubview(copyright)
@@ -64,6 +67,15 @@ final class AboutSettingsPane: SettingsPane {
 
     @objc func openTerms() {
         NSWorkspace.shared.open(LegalLinks.termsURL)
+    }
+
+    /// Opens the Mac App Store on Flaccy's Write a Review sheet, so anyone can rate it whenever they like.
+    @objc func openRate() {
+        var components = URLComponents(
+            url: MidgarSettingsRow.writeReviewURL(appStoreID: FlaccyMidgar.appStoreID), resolvingAgainstBaseURL: false)
+        components?.scheme = "macappstore"
+        guard let url = components?.url else { return }
+        NSWorkspace.shared.open(url)
     }
 
     /// Opens the Usage Counts screen as a sheet: what Flaccy counts and reports, and the one switch that turns it off.
