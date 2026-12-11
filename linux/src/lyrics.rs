@@ -1,8 +1,10 @@
 use crate::db::{Db, LyricsContent, LyricsRow};
 use crate::library::Track;
 use flaccy_library::lrclib::{
-    document_from, has_content, is_current, read_local, Lrclib, Remote, SongQuery, MISS_JITTER_DAYS, REVISION,
+    document_from, has_content, is_current, read_local, Fetched, Lrclib, Remote, SongQuery, MISS_JITTER_DAYS,
+    REVISION,
 };
+use flaccy_library::remote::client::ServerLyrics;
 use flaccy_shared::lyrics::{next_retry, Document, LyricsFailure, Retry};
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -416,9 +418,13 @@ pub fn save_offset(db_path: &Path, track: &Track, offset_ms: i64) {
     }
 }
 
-/// Asks LRCLIB about `track`, through the gate the lyrics panel and the
-/// background lane share.
+/// Asks the Flaccy Server a remote song comes from, which looks lyrics up once
+/// for every device, and LRCLIB otherwise or when the server could not say,
+/// through the gate the lyrics panel and the background lane share.
 fn lookup_remote(track: &Track) -> Remote {
+    if let Some(answer) = crate::remote::handle().and_then(|remote| remote.server_lyrics(&track.rel_path)) {
+        return from_server(answer);
+    }
     Lrclib::new(user_agent(), &crate::precache::LRCLIB).lookup(&SongQuery {
         title: &track.title,
         artist: &track.artist,
@@ -427,11 +433,39 @@ fn lookup_remote(track: &Track) -> Remote {
     })
 }
 
+/// A Flaccy Server's `found` or `missing` answer as an LRCLIB lookup would
+/// have given it, so it is kept and aged the same way.
+fn from_server(answer: ServerLyrics) -> Remote {
+    if answer.status != "found" {
+        return Remote::Missing;
+    }
+    Remote::Found(Fetched {
+        synced: answer.synced,
+        plain: answer.plain,
+        lyricsfile: answer.lyricsfile,
+        instrumental: answer.instrumental,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use flaccy_library::lrclib::MISS_TTL_DAYS;
     use flaccy_shared::lyrics::parse_lrc;
+
+    #[test]
+    fn a_servers_answer_is_kept_like_an_lrclib_one() {
+        let found = from_server(ServerLyrics {
+            status: "found".into(),
+            synced: Some("[00:01.00]Rise".into()),
+            lyricsfile: Some("version: 1.0".into()),
+            ..ServerLyrics::default()
+        });
+        let Remote::Found(fetched) = found else { panic!("a found answer is lyrics") };
+        assert_eq!(fetched.synced.as_deref(), Some("[00:01.00]Rise"));
+        assert_eq!(fetched.lyricsfile.as_deref(), Some("version: 1.0"));
+        assert!(matches!(from_server(ServerLyrics { status: "missing".into(), ..ServerLyrics::default() }), Remote::Missing));
+    }
 
     #[test]
     fn the_offset_moves_the_song_time_opposite_to_the_position() {

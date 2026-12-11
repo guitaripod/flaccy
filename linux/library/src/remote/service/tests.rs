@@ -91,6 +91,72 @@ fn renaming_keeps_the_id_and_therefore_the_songs() {
 }
 
 #[test]
+fn a_flaccy_server_that_looks_up_takes_its_albums_and_answers_for_its_lyrics() {
+    let rig = rig("lookups");
+    seed_songs(&rig, 2);
+    rig.fixture.act_as_flaccy_server(true);
+    rig.fixture.set_server_lyrics("song-0", serde_json::json!({"status": "found", "synced": "[00:01.00]Rise", "instrumental": false}));
+    rig.fixture.set_server_lyrics("song-1", serde_json::json!({"status": "missing", "instrumental": false}));
+    let server = Server::flaccy_library("Home", &rig.fixture.address(), "device-token", None);
+    let id = server.id.clone();
+    rig.remote.add_server(server).unwrap();
+    rig.remote.sync(&id, &|_| {}).unwrap();
+
+    let db = Db::open(&rig.base.join("data/library.sqlite")).unwrap();
+    assert!(db.server_looks_up(&id));
+    let due = db.due_album_keys(flaccy_shared::enrichment_job::Scope::Album.current_version(), chrono::Utc::now(), 10);
+    assert!(due.is_empty(), "the server's albums are its own to look up: {due:?}");
+
+    let found = rig.remote.server_lyrics(&format!("remote://{id}/song-0")).expect("the server has them");
+    assert_eq!(found.synced.as_deref(), Some("[00:01.00]Rise"));
+    assert_eq!(rig.remote.server_lyrics(&format!("remote://{id}/song-1")).unwrap().status, "missing");
+    assert!(rig.remote.server_lyrics(&format!("remote://{id}/song-9")).is_none(), "pending is asked elsewhere");
+    assert!(rig.fixture.bearers().iter().all(|bearer| bearer == "Bearer device-token"));
+
+    rig.fixture.act_as_flaccy_server(false);
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    assert!(!db.server_looks_up(&id));
+    assert_eq!(db.due_album_keys(flaccy_shared::enrichment_job::Scope::Album.current_version(), chrono::Utc::now(), 10).len(), 1);
+}
+
+#[test]
+fn the_year_and_genre_a_server_gives_fill_only_what_the_album_lacks() {
+    let rig = rig("details");
+    seed_songs(&rig, 1);
+    rig.fixture.clear_catalog();
+    let mut child = child_json("song-0", "Title 0", "Album", 1, 1_200_000);
+    child["year"] = serde_json::json!(1999);
+    child["genre"] = serde_json::json!("Shoegaze");
+    rig.fixture.add_child(child);
+    let id = add_fixture_server(&rig);
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    let db = Db::open(&rig.base.join("data/library.sqlite")).unwrap();
+    let artist = db.fetch_all_tracks()[0].artist.clone();
+    let info = db.album_info_status("Album", &artist).expect("the album has details");
+    assert_eq!((info.year.as_deref(), info.genre.as_deref()), (Some("1999"), Some("Shoegaze")));
+
+    rusqlite::Connection::open(rig.base.join("data/library.sqlite"))
+        .unwrap()
+        .execute("UPDATE albumInfo SET genre = 'Dream Pop' WHERE title = 'Album'", [])
+        .unwrap();
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    assert_eq!(db.album_info_status("Album", &artist).unwrap().genre.as_deref(), Some("Dream Pop"));
+}
+
+#[test]
+fn lyrics_are_never_asked_of_a_server_that_is_not_a_flaccy_server() {
+    let rig = rig("lookups-plain");
+    seed_songs(&rig, 1);
+    rig.fixture.act_as_flaccy_server(true);
+    let id = add_fixture_server(&rig);
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    assert!(rig.remote.server_lyrics(&format!("remote://{id}/song-0")).is_none());
+    assert!(rig.fixture.bearers().is_empty());
+    let db = Db::open(&rig.base.join("data/library.sqlite")).unwrap();
+    assert!(!db.server_looks_up(&id));
+}
+
+#[test]
 fn a_sync_stores_the_album_cover_once() {
     let rig = rig("covers");
     seed_songs(&rig, 3);

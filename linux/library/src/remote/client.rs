@@ -21,6 +21,33 @@ const CONVERSION_TIMEOUT: Duration = Duration::from_secs(180);
 const MAX_BODY_BYTES: u64 = 64 * 1024 * 1024;
 const SALT_LENGTH: usize = 16;
 
+/// The `hello` feature of a Flaccy Server that looks up covers, details and lyrics for every device.
+pub const LOOKUPS_FEATURE: &str = "lookups";
+
+/// A Flaccy Server's answer to `GET /flaccy/v1/library/lyrics` (PROTOCOL.md section 6.5).
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ServerLyrics {
+    pub status: String,
+    #[serde(default)]
+    pub synced: Option<String>,
+    #[serde(default)]
+    pub plain: Option<String>,
+    #[serde(default)]
+    pub lyricsfile: Option<String>,
+    #[serde(default)]
+    pub instrumental: bool,
+}
+
+fn query_escape(text: &str) -> String {
+    text.bytes()
+        .map(|byte| match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (byte as char).to_string(),
+            other => format!("%{other:02X}"),
+        })
+        .collect()
+}
+
 /// Why a request to a server failed, in the terms a person can act on.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RemoteError {
@@ -270,6 +297,46 @@ impl Client {
                     .unwrap_or_else(|| format!("{other:?}")),
             }),
         }
+    }
+
+    /// `GET /flaccy/v1<path>` on a Flaccy Server, signed with this device's token; the body as text.
+    fn native_get(&self, path: &str) -> Result<String, RemoteError> {
+        let Credentials::ApiKey(token) = &self.credentials else {
+            return Err(RemoteError::NotOpenSubsonic { host: self.host.clone() });
+        };
+        if !self.flaccy_server {
+            return Err(RemoteError::NotOpenSubsonic { host: self.host.clone() });
+        }
+        let response = self
+            .agent
+            .get(&format!("{}/flaccy/v1{path}", self.base.trim_end_matches('/')))
+            .set("Authorization", &format!("Bearer {token}"))
+            .call()
+            .map_err(|error| self.map_transport(error))?;
+        let mut body = String::new();
+        response
+            .into_reader()
+            .take(MAX_BODY_BYTES)
+            .read_to_string(&mut body)
+            .map_err(|error| RemoteError::Incomplete { host: self.host.clone(), cause: redact(&error.to_string()) })?;
+        Ok(body)
+    }
+
+    /// Whether this Flaccy Server looks up covers, years, genres and lyrics for its songs, so this device leaves
+    /// them to it. `Ok(false)` for a server too old to say.
+    pub fn looks_up(&self) -> Result<bool, RemoteError> {
+        let body = self.native_get("/hello")?;
+        let hello: serde_json::Value = serde_json::from_str(&body)
+            .map_err(|_| RemoteError::NotOpenSubsonic { host: self.host.clone() })?;
+        Ok(hello["features"]
+            .as_array()
+            .is_some_and(|features| features.iter().any(|feature| feature == LOOKUPS_FEATURE)))
+    }
+
+    /// The lyrics this Flaccy Server holds for `song`, looked up by the server when it has not yet.
+    pub fn server_lyrics(&self, song: &str) -> Result<ServerLyrics, RemoteError> {
+        let body = self.native_get(&format!("/library/lyrics?song={}", query_escape(song)))?;
+        serde_json::from_str(&body).map_err(|_| RemoteError::NotOpenSubsonic { host: self.host.clone() })
     }
 
     /// Tests the connection the way the Servers page does: a ping, then the

@@ -6,7 +6,7 @@
 //! from workers. Changes reach the app through the listener, from any thread.
 
 use super::cache::Store;
-use super::client::{Client, RemoteError, ServerInfo};
+use super::client::{Client, RemoteError, ServerInfo, ServerLyrics};
 use super::manager::{CacheEvent, ClientLookup, Manager, MetaLookup};
 use super::proxy::Proxy;
 use super::redact::redact;
@@ -328,9 +328,42 @@ impl Remote {
                     .collect(),
             ));
         }
+        if server.flaccy_server {
+            self.note_lookups(&db, &client, server);
+        }
         self.fetch_missing_covers(&client, &server.id);
         self.remember_marker(&server.id, marker);
         Ok(report)
+    }
+
+    /// Asks a Flaccy Server whether it looks up covers, details and lyrics itself, and records the answer so
+    /// this device leaves its albums to it. An unanswered question keeps what was recorded last.
+    fn note_lookups(&self, db: &Db, client: &Client, server: &Server) {
+        let Ok(looks_up) = client.looks_up() else { return };
+        if db.server_looks_up(&server.id) != looks_up {
+            crate::logger::info(
+                "remote",
+                &format!(
+                    "{} {} covers, details and lyrics for its songs",
+                    server.name,
+                    if looks_up { "looks up" } else { "no longer looks up" }
+                ),
+            );
+        }
+        if let Err(error) = db.set_server_looks_up(&server.id, looks_up) {
+            crate::logger::warn("remote", &format!("could not record whether {} looks things up: {error}", server.name));
+        }
+    }
+
+    /// The lyrics a Flaccy Server holds for the remote song at `rel_path`: `None` for a song from another server,
+    /// or when the server could not say (it is unreachable, too old to know, or does not look lyrics up).
+    pub fn server_lyrics(&self, rel_path: &str) -> Option<ServerLyrics> {
+        let (server, song) = remote_path::decode(rel_path)?;
+        if !self.syncs_itself(&server) {
+            return None;
+        }
+        let answer = self.client(&server)?.server_lyrics(&song).ok()?;
+        matches!(answer.status.as_str(), "found" | "missing").then_some(answer)
     }
 
     fn remember_marker(&self, id: &str, marker: Option<CatalogMarker>) {

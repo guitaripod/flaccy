@@ -31,6 +31,15 @@ struct State {
     plain: AtomicBool,
     empty_search: AtomicBool,
     converts: AtomicBool,
+    flaccy: Mutex<Option<FlaccyFixture>>,
+    bearers: Mutex<Vec<String>>,
+}
+
+/// How the fixture answers the Flaccy Server's own API.
+#[derive(Clone)]
+struct FlaccyFixture {
+    looks_up: bool,
+    lyrics: HashMap<String, Value>,
 }
 
 /// The running fixture.
@@ -116,6 +125,23 @@ impl FixtureServer {
     /// Answers `stream` with `format=aac` as a stand-in AAC body, `aac:<id>`.
     pub fn convert_to_aac(&self) {
         self.state.converts.store(true, Ordering::SeqCst);
+    }
+
+    /// Answers `/flaccy/v1` as a Flaccy Server does, listing the `lookups` feature when `looks_up`.
+    pub fn act_as_flaccy_server(&self, looks_up: bool) {
+        *self.state.flaccy.lock().unwrap() = Some(FlaccyFixture { looks_up, lyrics: HashMap::new() });
+    }
+
+    /// The answer `GET /flaccy/v1/library/lyrics?song=<song>` gives.
+    pub fn set_server_lyrics(&self, song: &str, answer: Value) {
+        if let Some(flaccy) = self.state.flaccy.lock().unwrap().as_mut() {
+            flaccy.lyrics.insert(song.to_string(), answer);
+        }
+    }
+
+    /// The `Authorization` headers the Flaccy Server API was called with.
+    pub fn bearers(&self) -> Vec<String> {
+        self.state.bearers.lock().unwrap().clone()
     }
 
     pub fn empty_search_results(&self) {
@@ -238,6 +264,9 @@ fn answer(state: &Arc<State>, stream: TcpStream) -> std::io::Result<()> {
     if path.starts_with("/not-subsonic") {
         return reply(&mut out, 200, "text/html", b"<html>hello</html>", &[]);
     }
+    if let Some(native) = path.strip_prefix("/flaccy/v1") {
+        return flaccy_answer(state, &mut out, native, &params, &headers);
+    }
     let method_name = path.rsplit('/').next().unwrap_or_default();
     match method_name {
         "stream" => stream_song(state, &mut out, &method, &params, &headers),
@@ -250,6 +279,34 @@ fn answer(state: &Arc<State>, stream: TcpStream) -> std::io::Result<()> {
             reply(&mut out, 200, "application/json", body.to_string().as_bytes(), &[])
         }
     }
+}
+
+fn flaccy_answer(
+    state: &Arc<State>,
+    out: &mut TcpStream,
+    path: &str,
+    params: &HashMap<String, String>,
+    headers: &HashMap<String, String>,
+) -> std::io::Result<()> {
+    let Some(flaccy) = state.flaccy.lock().unwrap().clone() else {
+        return reply(out, 404, "text/plain", b"not found", &[]);
+    };
+    state.bearers.lock().unwrap().push(headers.get("authorization").cloned().unwrap_or_default());
+    let body = match path {
+        "/hello" => {
+            let mut features = vec!["sync", "live"];
+            if flaccy.looks_up {
+                features.push("lookups");
+            }
+            json!({"protocol": [1], "features": features})
+        }
+        "/library/lyrics" => {
+            let song = params.get("song").cloned().unwrap_or_default();
+            flaccy.lyrics.get(&song).cloned().unwrap_or_else(|| json!({"status": "pending", "instrumental": false}))
+        }
+        _ => return reply(out, 404, "text/plain", b"not found", &[]),
+    };
+    reply(out, 200, "application/json", body.to_string().as_bytes(), &[])
 }
 
 fn json_answer(state: &Arc<State>, method: &str, params: &HashMap<String, String>) -> Value {

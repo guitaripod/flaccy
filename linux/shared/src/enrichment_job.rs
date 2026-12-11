@@ -514,12 +514,16 @@ impl Default for JobProgress {
 }
 
 /// The §2.3 queue query, kept here so the shipped text is the tested text.
+/// An album whose every song is on a Flaccy Server that looks things up itself
+/// (`serverLookups`) is the server's to enrich, so it is never queued here.
 /// `:requiredFields` is `Fields::required(Scope::Album).0` (= 3). Ordered so
 /// the visible gap — a coverless tile in the grid — is repaired first.
 pub const DUE_ALBUMS_SQL: &str = "\
 SELECT a.title, a.artist
 FROM (
-    SELECT albumTitle AS title, artist FROM tracks WHERE albumTitle <> '' GROUP BY 1, 2
+    SELECT albumTitle AS title, artist FROM tracks
+    WHERE albumTitle <> '' AND (remoteServer IS NULL OR remoteServer NOT IN (SELECT server FROM serverLookups))
+    GROUP BY 1, 2
 ) a
 LEFT JOIN enrichmentState e
        ON e.scope = 'album'
@@ -542,7 +546,9 @@ LIMIT :limit";
 pub const COUNT_DUE_ALBUMS_SQL: &str = "\
 SELECT count(*)
 FROM (
-    SELECT albumTitle AS title, artist FROM tracks WHERE albumTitle <> '' GROUP BY 1, 2
+    SELECT albumTitle AS title, artist FROM tracks
+    WHERE albumTitle <> '' AND (remoteServer IS NULL OR remoteServer NOT IN (SELECT server FROM serverLookups))
+    GROUP BY 1, 2
 ) a
 LEFT JOIN enrichmentState e
        ON e.scope = 'album'
@@ -1289,8 +1295,10 @@ mod tests {
                      fileURL TEXT PRIMARY KEY,
                      albumTitle TEXT NOT NULL,
                      artist TEXT NOT NULL,
-                     aiAnalyzed INTEGER NOT NULL DEFAULT 0
+                     aiAnalyzed INTEGER NOT NULL DEFAULT 0,
+                     remoteServer TEXT
                  );
+                 CREATE TABLE serverLookups (server TEXT PRIMARY KEY) WITHOUT ROWID;
                  CREATE TABLE albumInfo (
                      title TEXT NOT NULL,
                      artist TEXT NOT NULL,
@@ -1479,6 +1487,51 @@ mod tests {
                 )
                 .expect("count");
             assert_eq!(counted as usize, expected.len());
+        }
+
+        #[test]
+        fn an_album_wholly_on_a_server_that_looks_up_leaves_the_queue() {
+            let conn = Connection::open_in_memory().expect("memory db");
+            schema(&conn);
+            for (file, album, server) in [
+                ("remote://home/s1", "Served", Some("home")),
+                ("remote://home/s2", "Mixed", Some("home")),
+                ("/music/mixed.flac", "Mixed", None),
+                ("remote://navi/s1", "Elsewhere", Some("navi")),
+            ] {
+                conn.execute(
+                    "INSERT INTO tracks (fileURL, albumTitle, artist, remoteServer) VALUES (?1, ?2, 'Band', ?3)",
+                    rusqlite::params![file, album, server],
+                )
+                .expect("track");
+            }
+            conn.execute("INSERT INTO serverLookups (server) VALUES ('home')", []).expect("server");
+            let params = named_params! {
+                ":requiredFields": Fields::required(Scope::Album).0,
+                ":version": Scope::Album.current_version(),
+                ":now": encode_timestamp(now()),
+                ":limit": 100i64,
+            };
+            let due: std::collections::BTreeSet<String> = conn
+                .prepare(DUE_ALBUMS_SQL)
+                .expect("prepare")
+                .query_map(params, |row| row.get::<_, String>(0))
+                .expect("query")
+                .collect::<Result<_, _>>()
+                .expect("rows");
+            assert_eq!(due, ["Elsewhere", "Mixed"].into_iter().map(String::from).collect());
+            let counted: i64 = conn
+                .query_row(
+                    COUNT_DUE_ALBUMS_SQL,
+                    named_params! {
+                        ":requiredFields": Fields::required(Scope::Album).0,
+                        ":version": Scope::Album.current_version(),
+                        ":now": encode_timestamp(now()),
+                    },
+                    |row| row.get(0),
+                )
+                .expect("count");
+            assert_eq!(counted, 2);
         }
 
         #[test]

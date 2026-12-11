@@ -150,11 +150,34 @@ pub fn apply(db: &Db, server: &str, children: &[Child]) -> Result<(Vec<RemoteSon
         Ok(adopted) => crate::logger::info("remote", &format!("took the loudness of {adopted} songs from {server} for Sound Check")),
         Err(error) => crate::logger::warn("remote", &format!("could not keep the loudness {server} measured: {error}")),
     }
+    match db.adopt_server_album_details(&album_details(server, children)) {
+        Ok(0) => {}
+        Ok(changed) => crate::logger::info("remote", &format!("took the year or genre of {changed} albums from {server}")),
+        Err(error) => crate::logger::warn("remote", &format!("could not keep the album details {server} gave: {error}")),
+    }
     let report = SyncReport {
         songs: songs.len(),
         applied,
     };
     Ok((songs, report))
+}
+
+/// One song of each album the server gives a year or genre for, as `(library path, year, genre)`, so the
+/// library shows what the server's files, or its lookups, say about the album.
+pub fn album_details(server: &str, children: &[Child]) -> Vec<(String, Option<String>, Option<String>)> {
+    let mut seen = HashSet::new();
+    children
+        .iter()
+        .filter_map(|child| {
+            let year = child.year.filter(|year| *year > 0).map(|year| year.to_string());
+            let genre = child.genre.as_deref().map(str::trim).filter(|genre| !genre.is_empty()).map(str::to_owned);
+            if year.is_none() && genre.is_none() {
+                return None;
+            }
+            let album = child.album_id.clone().or_else(|| child.album.clone()).unwrap_or_default();
+            seen.insert(album).then(|| (remote_path::encode(server, &child.id), year, genre))
+        })
+        .collect()
 }
 
 /// The Sound Check measurement of every song whose server reports a track gain, keyed by the song's library path.

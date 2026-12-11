@@ -701,6 +701,9 @@ impl Db {
                 body TEXT NOT NULL,
                 fetchedAt DATETIME NOT NULL,
                 PRIMARY KEY (trackTitle, artist, scope, language)
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS serverLookups (
+                server TEXT PRIMARY KEY
             ) WITHOUT ROWID;",
         )?;
         // Added after 1.8.0 so a remembered "no lyrics" answer can expire;

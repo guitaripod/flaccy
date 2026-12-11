@@ -200,10 +200,53 @@ impl Db {
         counts
     }
 
+    /// Fills in the year and genre of each album from what its server says about one of its songs, given as
+    /// `(library path, year, genre)`. Only an empty field is filled, so neither an edit nor a lookup on this
+    /// device is overwritten. Returns how many albums changed.
+    pub fn adopt_server_album_details(&self, details: &[(String, Option<String>, Option<String>)]) -> Result<usize, rusqlite::Error> {
+        let tx = self.conn.unchecked_transaction()?;
+        let mut changed = 0;
+        {
+            let mut statement = tx.prepare(
+                "INSERT INTO albumInfo (title, artist, year, genre)
+                 SELECT albumTitle, artist, ?2, ?3 FROM tracks WHERE fileURL = ?1 AND albumTitle <> ''
+                 ON CONFLICT(title, artist) DO UPDATE SET
+                     year = COALESCE(albumInfo.year, excluded.year),
+                     genre = COALESCE(albumInfo.genre, excluded.genre)
+                 WHERE (albumInfo.year IS NULL AND excluded.year IS NOT NULL)
+                    OR (albumInfo.genre IS NULL AND excluded.genre IS NOT NULL)",
+            )?;
+            for (path, year, genre) in details {
+                changed += statement.execute(params![path, year, genre])?;
+            }
+        }
+        tx.commit()?;
+        Ok(changed)
+    }
+
+    /// Records whether the Flaccy Server `server` looks up covers, years, genres and lyrics itself. Its albums
+    /// then leave this device's enrichment queue (`enrichment_job::DUE_ALBUMS_SQL`).
+    pub fn set_server_looks_up(&self, server: &str, looks_up: bool) -> Result<(), rusqlite::Error> {
+        if looks_up {
+            self.conn.execute("INSERT OR IGNORE INTO serverLookups (server) VALUES (?1)", params![server])?;
+        } else {
+            self.conn.execute("DELETE FROM serverLookups WHERE server = ?1", params![server])?;
+        }
+        Ok(())
+    }
+
+    /// Whether `server` was last seen looking things up itself.
+    pub fn server_looks_up(&self, server: &str) -> bool {
+        self.conn
+            .query_row("SELECT 1 FROM serverLookups WHERE server = ?1", params![server], |_| Ok(()))
+            .is_ok()
+    }
+
     /// Removes every song of `server` from the library, and from the playlists
     /// that held them. Returns how many songs went.
     pub fn remove_remote_server(&self, server: &str) -> Result<usize, rusqlite::Error> {
         let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM serverLookups WHERE server = ?1", params![server])?;
         let removed = tx.execute("DELETE FROM tracks WHERE remoteServer = ?1", params![server])?;
         tx.execute(
             "DELETE FROM playlistTracks WHERE trackFileURL NOT IN (SELECT fileURL FROM tracks)",
