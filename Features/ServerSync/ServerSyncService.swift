@@ -13,6 +13,7 @@ nonisolated enum ServerSyncService {
         configuration: ServerSyncConfiguration(
             transports: FlaccyServerTransports(),
             tokens: RemoteCredentialStore.shared,
+            scalarSink: SyncedSettingsSink(),
             platform: platform,
             isEntitled: { ServerSyncEntitlement.shared.isEntitled }
         )

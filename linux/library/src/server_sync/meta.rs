@@ -16,6 +16,7 @@ pub(crate) const SERVER_ID: &str = "server_id";
 pub(crate) const SERVER_PIN: &str = "server_pin";
 pub(crate) const IMPORTED: &str = "imported";
 pub(crate) const EDITS_IMPORTED: &str = "edits_imported";
+pub(crate) const SETTINGS_OFFERED: &str = "settings_offered";
 pub(crate) const MERGE_PENDING: &str = "merge_pending";
 pub(crate) const LAST_SYNCED: &str = "last_synced_at";
 pub(crate) const TRACKS_SIGNATURE: &str = "tracks_signature";

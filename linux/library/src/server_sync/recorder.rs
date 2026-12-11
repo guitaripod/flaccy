@@ -373,6 +373,17 @@ pub fn record_scalar(db: &Db, key: &str, value: Value) -> Result<()> {
         .map_err(super::error::SyncError::Db)
 }
 
+/// Offers this computer's synced settings (`flaccy_shared::synced_settings`) to the linked server once per link, stamped
+/// at the import floor so a value another device already set wins over them. Does nothing before a server is linked.
+/// Answers whether it queued.
+pub fn offer_settings(db: &Db, settings: &[(String, Value)]) -> Result<bool> {
+    let conn = db.connection();
+    if super::meta::link(conn)?.is_none() {
+        return Ok(false);
+    }
+    super::store::atomically(conn, || super::import::offer_settings(conn, settings))
+}
+
 /// Queues the reset of a synced setting to its default.
 pub fn clear_scalar(db: &Db, key: &str) -> Result<()> {
     record(db.connection(), |recorder| recorder.scalar_cleared(key))

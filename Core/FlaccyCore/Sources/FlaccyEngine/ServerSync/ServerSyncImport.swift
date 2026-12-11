@@ -62,6 +62,7 @@ enum SyncImport {
     static let loveCursor = "import_love_cursor"
     static let songGainCursor = "import_gain_cursor"
     static let libraryEditsDone = "import_edits_done"
+    static let settingsDone = "import_settings_done"
     static let structureDone = "structure_imported"
 
     /// Marks everything the library holds now as waiting to be imported, and imports the first playlists, in the caller's transaction.
@@ -73,6 +74,7 @@ enum SyncImport {
         try SyncMeta.setInt(db, loveCursor, 0)
         try SyncMeta.set(db, songGainCursor, "")
         try SyncMeta.remove(db, libraryEditsDone)
+        try SyncMeta.remove(db, settingsDone)
         try SyncMeta.remove(db, structureDone)
         return try importPlaylistBatch(db, nowMs: nowMs).report
     }
@@ -101,6 +103,18 @@ enum SyncImport {
         guard try SyncMeta.get(db, libraryEditsDone) == nil else { return false }
         try SyncPending.appendAll(db, try DatabaseManager.libraryEditImport(db, stamp: floorStamp), nowMs: nowMs)
         try SyncMeta.set(db, libraryEditsDone, "1")
+        return true
+    }
+
+    /// Queues this device's synced settings once per link, which also reaches a device linked before settings synced.
+    /// Stamped at the floor, so a value another device already set wins. Answers whether it queued.
+    static func importSettingsIfNeeded(_ db: Database, settings: [String: ServerJSON], nowMs: Int64) throws -> Bool {
+        guard try SyncMeta.get(db, settingsDone) == nil else { return false }
+        let batch = settings.sorted { $0.key < $1.key }
+            .filter { ServerScalarRules.isValid(key: $0.key, value: $0.value) }
+            .map { NewMutation("scalar.set", ["key": .string($0.key), "value": $0.value], touches: [SyncPending.scalarKey($0.key)], stamp: floorStamp) }
+        try SyncPending.appendAll(db, batch, nowMs: nowMs)
+        try SyncMeta.set(db, settingsDone, "1")
         return true
     }
 

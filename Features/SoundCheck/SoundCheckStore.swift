@@ -19,7 +19,7 @@ final class SoundCheckStore {
 
     static let didChange = Notification.Name("com.midgarcorp.flaccy.SoundCheckDidChange")
 
-    private static let enabledKey = "soundCheckEnabled"
+    private nonisolated static let enabledKey = "soundCheckEnabled"
 
     private(set) var isOn: Bool
     private var measurements: [String: SoundCheckMeasurement] = [:]
@@ -58,9 +58,34 @@ final class SoundCheckStore {
         queueAroundPlayback()
     }
 
-    /// Turns Sound Check on or off; every queued song moves to its new level at once.
+    /// Whether Sound Check is on, read from where the setting is kept, for code that is not on the main actor.
+    nonisolated static var storedIsOn: Bool {
+        UserDefaults.standard.bool(forKey: enabledKey)
+    }
+
+    /// Turns Sound Check on or off where the person changed it, and queues the change for Flaccy Server so every
+    /// other device follows.
     func setOn(_ on: Bool) {
         guard on != isOn else { return }
+        apply(on)
+        Task.detached(priority: .utility) {
+            do {
+                try DatabaseManager.shared.recordSyncedSetting(key: SyncedSettings.soundCheck, value: .bool(on))
+            } catch {
+                MidgarLog.error("Sound Check could not be queued for Flaccy Server: \(error.localizedDescription)", category: .sync)
+            }
+        }
+    }
+
+    /// Takes the setting another device chose, through Flaccy Server, without sending it back.
+    func adoptSynced(_ on: Bool) {
+        guard on != isOn else { return }
+        MidgarLog.info("Sound Check follows Flaccy Server", category: .sync)
+        apply(on)
+    }
+
+    /// Every queued song moves to its new level at once.
+    private func apply(_ on: Bool) {
         isOn = on
         UserDefaults.standard.set(on, forKey: Self.enabledKey)
         MidgarLog.info("Sound Check \(on ? "on" : "off")", category: .playback)

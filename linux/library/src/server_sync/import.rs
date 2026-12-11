@@ -13,9 +13,10 @@ use super::songref::ref_for_track;
 use crate::db::unix_from_string;
 use crate::listen_history::ListenKeyCache;
 use flaccy_server_core::song::{entry_id, event_id_mig, normalize_playlist_name, playlist_id};
+use flaccy_server_core::scalar::validate_scalar;
 use flaccy_server_core::stamp::Stamp;
 use rusqlite::{params, Connection};
-use serde_json::json;
+use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 
 const IMPORT_FLOOR_MS: i64 = 1_577_836_800_000;
@@ -192,6 +193,27 @@ pub(crate) fn import_library_edits(conn: &Connection) -> Result<bool> {
         )?;
     }
     meta::set(conn, meta::EDITS_IMPORTED, "1")?;
+    Ok(true)
+}
+
+/// Queues this computer's synced settings once per link, stamped at the floor so
+/// a value another device already set wins over them. Answers whether it queued.
+pub(crate) fn offer_settings(conn: &Connection, settings: &[(String, Value)]) -> Result<bool> {
+    if meta::get(conn, meta::SETTINGS_OFFERED)?.is_some() {
+        return Ok(false);
+    }
+    let floor = Stamp::from_wall_ms(IMPORT_FLOOR_MS);
+    for (key, value) in settings {
+        if validate_scalar(key, value).is_err() {
+            continue;
+        }
+        let args = json!({ "key": key, "value": value });
+        pending::append(
+            conn,
+            NewMutation::new("scalar.set", args, vec![scalar_key(key)]).stamped(floor),
+        )?;
+    }
+    meta::set(conn, meta::SETTINGS_OFFERED, "1")?;
     Ok(true)
 }
 

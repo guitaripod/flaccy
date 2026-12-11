@@ -51,7 +51,7 @@ pub use lookup::files_for_loves;
 pub use materialize::resolve_ghosts;
 pub use merge::{MergeReport, MergedPlaylist};
 pub use poke::PokeHandle;
-pub use recorder::{clear_scalar, record_scalar, Recorder};
+pub use recorder::{clear_scalar, offer_settings, record_scalar, Recorder};
 pub use sink::ScalarSink;
 pub use songref::song_key_of;
 pub use transport::{ApiError, DeviceInfo, Transport};

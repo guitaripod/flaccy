@@ -94,7 +94,7 @@ extension ServerSyncEngine {
             if step.done { break }
             await Task.yield()
         }
-        try store.importLibraryEdits()
+        try store.importLibraryEdits(settings: configuration.scalarSink?.importedValues() ?? [:])
         return total
     }
 

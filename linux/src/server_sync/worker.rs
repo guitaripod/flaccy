@@ -6,10 +6,13 @@ use flaccy_library::db::Db;
 use flaccy_library::server_sync::live::{Live, LiveEvent};
 use flaccy_library::server_sync::{
     files_for_loves, library, resolve_ghosts, Blocker, DeviceInfo, Dirty, Driver, MergeReport,
-    ServerIdentity, ServerLink, SyncError, SyncState, SyncStatus, TokenStore,
+    ScalarSink, ServerIdentity, ServerLink, SyncError, SyncState, SyncStatus, TokenStore,
 };
+use flaccy_shared::synced_settings::is_synced_setting;
+use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
+use std::sync::Arc;
 use std::time::Instant;
 
 const LOG: &str = "server-sync";
@@ -132,6 +135,32 @@ pub enum Report {
     Merged(MergeReport),
     /// The server's music joined or left the library.
     Library(LibraryChange),
+    /// Another device changed a synced setting; `None` resets it to its default.
+    Setting {
+        /// One of `flaccy_shared::synced_settings`.
+        key: String,
+        /// The value in force now.
+        value: Option<Value>,
+    },
+}
+
+/// Hands the synced settings a pull changed to the main loop, which applies them.
+struct SettingsSink {
+    reports: Reports,
+}
+
+impl ScalarSink for SettingsSink {
+    fn apply(&self, key: &str, value: Option<&Value>) {
+        if is_synced_setting(key) {
+            tell(
+                &self.reports,
+                Report::Setting {
+                    key: key.to_owned(),
+                    value: value.cloned(),
+                },
+            );
+        }
+    }
 }
 
 /// How the library changed under the worker.
@@ -183,7 +212,10 @@ fn run(
             return;
         }
     };
-    let mut driver = Driver::new(tokens, None);
+    let sink = SettingsSink {
+        reports: reports.clone(),
+    };
+    let mut driver = Driver::new(tokens, Some(Arc::new(sink)));
     let listener = reports.clone();
     driver.on_dirty(move |dirty| tell(&listener, Report::Dirty(dirty.clone())));
     let mut worker = Worker {

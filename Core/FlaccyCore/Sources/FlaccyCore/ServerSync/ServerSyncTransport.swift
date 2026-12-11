@@ -60,4 +60,11 @@ public protocol ServerTokenStore: Sendable {
 /// has committed; `value` is nil when the scalar was cleared. Implementations must be idempotent.
 public protocol ServerScalarSink: Sendable {
     func apply(key: String, value: ServerJSON?)
+    /// This device's synced settings as they stand, offered to the server once per link at the import's floor stamp, so
+    /// a value another device already set wins over them.
+    func importedValues() -> [String: ServerJSON]
+}
+
+extension ServerScalarSink {
+    public func importedValues() -> [String: ServerJSON] { [:] }
 }

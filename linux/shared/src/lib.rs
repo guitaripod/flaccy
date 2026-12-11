@@ -43,6 +43,7 @@ pub mod signal_path;
 pub mod theme;
 pub mod smart_playlist;
 pub mod song_times;
+pub mod synced_settings;
 pub mod track_info;
 pub mod track_page_layout;
 pub mod track_revision;

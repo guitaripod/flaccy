@@ -10,5 +10,6 @@ mod playlist_edits;
 mod real_server;
 mod reseed;
 mod rig;
+mod settings;
 mod steps;
 mod truncation;

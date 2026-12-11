@@ -149,9 +149,12 @@ final class ServerSyncStore: Sendable {
         }
     }
 
-    /// Queues this library's Get Info edits and smart playlists once per link.
-    func importLibraryEdits() throws {
-        try database.dbQueue.write { db in _ = try SyncImport.importLibraryEditsIfNeeded(db, nowMs: nowMs) }
+    /// Queues this library's Get Info edits and smart playlists, and the synced `settings` this device holds, once per link.
+    func importLibraryEdits(settings: [String: ServerJSON]) throws {
+        try database.dbQueue.write { db in
+            _ = try SyncImport.importLibraryEditsIfNeeded(db, nowMs: nowMs)
+            _ = try SyncImport.importSettingsIfNeeded(db, settings: settings, nowMs: nowMs)
+        }
     }
 
     func isStructureImported() throws -> Bool {

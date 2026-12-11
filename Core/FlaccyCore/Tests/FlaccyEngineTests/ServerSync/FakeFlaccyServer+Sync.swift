@@ -327,7 +327,21 @@ final class MemoryTokens: ServerTokenStore, @unchecked Sendable {
 final class RecordingSink: ServerScalarSink, @unchecked Sendable {
     private let lock = NSLock()
     private var applied: [(key: String, value: ServerJSON?)] = []
+    private var held: [String: ServerJSON] = [:]
 
     func apply(key: String, value: ServerJSON?) { lock.withLock { applied.append((key, value)) } }
     var calls: [(key: String, value: ServerJSON?)] { lock.withLock { applied } }
+
+    /// The settings this device offers at a link.
+    var offered: [String: ServerJSON] {
+        get { lock.withLock { held } }
+        set { lock.withLock { held = newValue } }
+    }
+
+    func importedValues() -> [String: ServerJSON] { offered }
+
+    /// The last value the engine handed over for `key`, nil when none came or it was cleared.
+    func last(_ key: String) -> ServerJSON? {
+        calls.last { $0.key == key }?.value
+    }
 }

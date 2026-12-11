@@ -18,6 +18,7 @@ use failure::{failure_for, Failure, Stage};
 use flaccy_library::server_sync::{
     DeviceInfo, Dirty, Engine, MergeReport, ServerIdentity, ServerLink, SyncStatus, TokenStore,
 };
+use flaccy_shared::synced_settings;
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -194,6 +195,7 @@ impl Service {
         core.save_config();
         self.connected.set(true);
         core.hub.emit(&AppEvent::ServerSyncChanged);
+        self.offer_settings();
     }
 
     fn forget(&self) {
@@ -205,6 +207,38 @@ impl Service {
         self.connected.set(false);
         *self.status.borrow_mut() = None;
         core.hub.emit(&AppEvent::ServerSyncChanged);
+    }
+
+    /// Adopts a synced setting another device changed, without sending it back.
+    fn apply_setting(&self, key: &str, value: Option<serde_json::Value>) {
+        let Some(core) = self.core.upgrade() else {
+            return;
+        };
+        if key == synced_settings::SOUND_CHECK {
+            if let Some(serde_json::Value::Bool(on)) = value {
+                crate::sound_check::adopt_synced(&core, on);
+            }
+        }
+    }
+
+    /// Offers this computer's synced settings to the server once per link, at the
+    /// import floor, so a value another device already chose wins over them. Only an
+    /// enabled Sound Check is offered: a computer that never touched it must not turn
+    /// it off on the devices where the person turned it on.
+    fn offer_settings(&self) {
+        let Some(core) = self.core.upgrade() else {
+            return;
+        };
+        let settings: Vec<(String, serde_json::Value)> = if crate::sound_check::is_enabled(&core) {
+            vec![(synced_settings::SOUND_CHECK.to_owned(), serde_json::Value::Bool(true))]
+        } else {
+            Vec::new()
+        };
+        match flaccy_library::server_sync::offer_settings(&core.db, &settings) {
+            Ok(true) if !settings.is_empty() => self.poke(),
+            Ok(_) => {}
+            Err(error) => crate::logger::error(LOG, &format!("offering settings failed: {error}")),
+        }
     }
 
     fn set_status(&self, status: SyncStatus) {
@@ -337,6 +371,9 @@ pub fn start(core: &Rc<AppCore>, window: &adw::ApplicationWindow) {
         counting: Cell::new(false),
     });
     drain_reports(&service, inbox);
+    if service.connected() {
+        service.offer_settings();
+    }
     service.ensure_library();
     local::auto_connect(&service);
     wake_on_local_writes(core, &service);
@@ -357,6 +394,7 @@ fn drain_reports(service: &Rc<Service>, inbox: async_channel::Receiver<Report>) 
                 Report::Loved(files) => service.repaint_hearts(&files),
                 Report::Merged(merge) => service.set_merge(merge),
                 Report::Library(change) => service.library_changed(change),
+                Report::Setting { key, value } => service.apply_setting(&key, value),
             }
         }
     });

@@ -11,11 +11,13 @@ use crate::app::AppCore;
 use crate::events::AppEvent;
 use crate::library::Track;
 use flaccy_library::db::{Db, SoundCheckMeasurement};
-use flaccy_library::server_sync::song_key_of;
+use flaccy_library::server_sync::{record_scalar, song_key_of};
 use flaccy_shared::equalizer::loudness::LoudnessMeter;
 use flaccy_shared::remote::remote_path;
+use flaccy_shared::synced_settings::SOUND_CHECK;
 use gst::prelude::*;
 use gtk::glib;
+use serde_json::Value;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -119,10 +121,32 @@ pub fn start(core: &Rc<AppCore>) {
     plan_soon(core);
 }
 
-/// Turns Sound Check on or off: the setting is kept, every song moves to its new level at once.
+/// Turns Sound Check on or off: the setting is kept, every song moves to its new level at once,
+/// and through Flaccy Server every other Flaccy follows.
 pub fn set_enabled(core: &Rc<AppCore>, on: bool) {
-    if core.config.borrow().sound_check == on {
+    if !store(core, on) {
         return;
+    }
+    if let Err(error) = record_scalar(&core.db, SOUND_CHECK, Value::Bool(on)) {
+        crate::logger::error("server-sync", &format!("Sound Check not queued for Flaccy Server: {error}"));
+        return;
+    }
+    if let Some(sync) = core.server_sync.get() {
+        sync.poke();
+    }
+}
+
+/// Takes the Sound Check setting another device chose, without sending it back.
+pub fn adopt_synced(core: &Rc<AppCore>, on: bool) {
+    if store(core, on) {
+        crate::logger::info("server-sync", "Sound Check follows Flaccy Server");
+    }
+}
+
+/// Keeps the setting and moves every song to its new level. Answers whether anything changed.
+fn store(core: &Rc<AppCore>, on: bool) -> bool {
+    if core.config.borrow().sound_check == on {
+        return false;
     }
     core.config.borrow_mut().sound_check = on;
     core.save_config();
@@ -130,6 +154,7 @@ pub fn set_enabled(core: &Rc<AppCore>, on: bool) {
     publish_levels(core);
     plan_soon(core);
     core.hub.emit(&AppEvent::SoundCheckChanged);
+    true
 }
 
 pub fn is_enabled(core: &AppCore) -> bool {
