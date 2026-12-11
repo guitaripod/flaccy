@@ -355,6 +355,7 @@ targets:
           - Search/SearchViewController.swift
           - ServerSync/FlaccyServerShot.swift
           - ServerSync/ServerSyncBackgroundRefresh.swift
+          - Settings/AddFlaccyServerIntroView.swift
           - Settings/AddFlaccyServerViewController.swift
           - Settings/AddServerViewController.swift
           - Settings/FlaccyServerDetailViewController.swift

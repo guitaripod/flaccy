@@ -90945,6 +90945,136 @@
         }
       }
     },
+    "Connect Your Flaccy Server": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط Flaccy Server الخاص بك"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forbind din Flaccy Server"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde deinen Flaccy Server"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecta tu Flaccy Server"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yhdistä Flaccy-palvelimesi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte ton Flaccy Server"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan Flaccy Server-mu"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengdu Flaccy Server"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega il tuo Flaccy Server"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverに接続"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 연결"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koble til Flaccy Server"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połącz swój Flaccy Server"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conecte seu Flaccy Server"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключите Flaccy Server"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut din Flaccy Server"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เชื่อมต่อ Flaccy Server ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server'ını Bağla"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối Flaccy Server của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接你的 Flaccy Server"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連接你的 Flaccy Server"
+          }
+        }
+      }
+    },
     "Connect this iPad to Wi-Fi to send music to it.": {
       "localizations": {
         "ar": {
@@ -189577,6 +189707,136 @@
         }
       }
     },
+    "New to Flaccy Server? Set It Up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "جديد على Flaccy Server؟ أعِدّه"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny med Flaccy Server? Opsæt den"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu bei Flaccy Server? Einrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Nuevo en Flaccy Server? Configúralo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uusi Flaccy-palvelimen käyttäjä? Määritä se"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau sur Flaccy Server ? Configure-le"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Baru mengenal Flaccy Server? Siapkan"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nýr í Flaccy Server? Settu hann upp"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuovo su Flaccy Server? Configuralo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverは初めてですか？設定する"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server가 처음인가요? 설정하기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny med Flaccy Server? Sett den opp"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie masz jeszcze Flaccy Server? Skonfiguruj go"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo no Flaccy Server? Configure"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Впервые с Flaccy Server? Настройте его"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ny på Flaccy Server? Konfigurera den"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่งเริ่มใช้ Flaccy Server? ตั้งค่าเลย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server'da yeni misin? Kur"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mới dùng Flaccy Server? Thiết lập ngay"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初次使用 Flaccy Server？立即设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "初次使用 Flaccy Server？立即設定"
+          }
+        }
+      }
+    },
     "New to you": {
       "localizations": {
         "ar": {
@@ -206291,6 +206551,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "在保持開機的電腦上，依照完整指南安裝 Flaccy Server，然後執行 setup。它會找到並掃描你的音樂，並在你登出後繼續執行。"
+          }
+        }
+      }
+    },
+    "On the computer with your music, run %@, or choose Add a Device in Flaccy on a Mac. Then scan the code it shows.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الكمبيوتر الذي يحمل موسيقاك، شغّل %@، أو اختر «إضافة جهاز» في Flaccy على جهاز Mac. ثم امسح الرمز الذي يظهر."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kør %@ på computeren med din musik, eller vælg Tilføj en enhed i Flaccy på en Mac. Scan derefter koden, den viser."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Führe auf dem Computer mit deiner Musik %@ aus oder wähle in Flaccy auf einem Mac „Gerät hinzufügen“. Scanne dann den angezeigten Code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el ordenador con tu música, ejecuta %@ o elige Añadir un dispositivo en Flaccy en un Mac. Luego escanea el código que muestre."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aja tietokoneella, jossa musiikkisi on, %@, tai valitse Macin Flaccyssä Lisää laite. Skannaa sitten koodi, jonka se näyttää."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l’ordinateur qui contient ta musique, lance %@, ou choisis Ajouter un appareil dans Flaccy sur un Mac. Puis scanne le code affiché."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer tempat musikmu berada, jalankan %@, atau pilih Tambah Perangkat di Flaccy pada Mac. Lalu pindai kode yang ditampilkan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Á tölvunni með tónlistinni þinni skaltu keyra %@ eða velja Bæta við tæki í Flaccy á Mac. Skannaðu síðan kóðann sem birtist."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer con la tua musica esegui %@, oppure scegli Aggiungi un dispositivo in Flaccy su un Mac. Poi scansiona il codice che mostra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽があるコンピュータで %@ を実行するか、Mac の Flaccy で「デバイスを追加」を選びます。表示されたコードをスキャンしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악이 있는 컴퓨터에서 %@ 명령을 실행하거나 Mac의 Flaccy에서 기기 추가를 선택하세요. 그런 다음 표시된 코드를 스캔하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kjør %@ på datamaskinen med musikken din, eller velg Legg til en enhet i Flaccy på en Mac. Skann deretter koden den viser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na komputerze z muzyką uruchom %@ albo wybierz Dodaj urządzenie we Flaccy na Macu. Następnie zeskanuj wyświetlony kod."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No computador com suas músicas, execute %@ ou escolha Adicionar um dispositivo no Flaccy em um Mac. Depois, escaneie o código exibido."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере с вашей музыкой выполните %@ или выберите «Добавить устройство» во Flaccy на Mac. Затем отсканируйте показанный код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kör %@ på datorn med din musik, eller välj Lägg till en enhet i Flaccy på en Mac. Skanna sedan koden som visas."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บนคอมพิวเตอร์ที่มีเพลงของคุณ ให้รัน %@ หรือเลือก เพิ่มอุปกรณ์ ใน Flaccy บน Mac จากนั้นสแกนรหัสที่แสดง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müziğinin olduğu bilgisayarda %@ komutunu çalıştır ya da bir Mac'teki Flaccy'de Cihaz Ekle'yi seç. Sonra gösterilen kodu tara."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên máy tính chứa nhạc của bạn, chạy %@, hoặc chọn Thêm thiết bị trong Flaccy trên máy Mac. Sau đó quét mã hiển thị."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存放音乐的电脑上运行 %@，或在 Mac 上的 Flaccy 中选择“添加设备”。然后扫描显示的代码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存放音樂的電腦上執行 %@，或在 Mac 上的 Flaccy 中選擇「新增裝置」。然後掃描顯示的代碼。"
           }
         }
       }

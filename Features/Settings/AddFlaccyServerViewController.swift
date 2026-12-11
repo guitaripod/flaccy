@@ -33,6 +33,11 @@ final class AddFlaccyServerViewController: UITableViewController {
     private weak var codeCell: FormFieldCell?
     private var announcedState: AddFlaccyServerViewModel.State = .idle
     private var hasOpenedScanner = false
+    private lazy var intro: AddFlaccyServerIntroView = {
+        let intro = AddFlaccyServerIntroView()
+        intro.onSetUp = { [weak self] in self?.openSetUpGuide() }
+        return intro
+    }()
 
     /// Called by Done once connected, in place of dismissing the sheet.
     var onFinish: (() -> Void)?
@@ -58,7 +63,6 @@ final class AddFlaccyServerViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = String(localized: "Add Flaccy Server")
         tableView.accessibilityIdentifier = "addFlaccyServer.table"
         tableView.keyboardDismissMode = .interactive
         tableView.register(FormFieldCell.self, forCellReuseIdentifier: FormFieldCell.reuseID)
@@ -70,6 +74,53 @@ final class AddFlaccyServerViewController: UITableViewController {
         }
         model.onChange = { [weak self] in self?.modelChanged() }
         applySnapshot(animated: false)
+        updateIntro()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        sizeIntroToFit()
+    }
+
+    /// The intro shows while the sheet stands on its own and nothing is connected yet: pushed from the setup guide the
+    /// person has just read the same steps, and once connected only the result matters.
+    private func updateIntro() {
+        let shows = navigationController?.viewControllers.first === self && !model.isConnected
+        navigationItem.title = shows ? nil : String(localized: "Add Flaccy Server")
+        if shows, tableView.tableHeaderView !== intro {
+            tableView.tableHeaderView = intro
+            sizeIntroToFit()
+        } else if !shows, tableView.tableHeaderView != nil {
+            tableView.tableHeaderView = nil
+        }
+    }
+
+    /// A `tableHeaderView` is frame-driven, so the intro's Auto Layout height is measured for the table's width and the
+    /// header assigned again for the table to adopt it.
+    private func sizeIntroToFit() {
+        guard tableView.tableHeaderView === intro else { return }
+        let width = tableView.bounds.width
+        guard width > 0 else { return }
+        let height = intro.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        guard abs(intro.frame.height - height) > 0.5 || abs(intro.frame.width - width) > 0.5 else { return }
+        intro.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        tableView.tableHeaderView = intro
+    }
+
+    private func openSetUpGuide() {
+        impact.impactOccurred()
+        let guide = ServerSetupGuideViewController()
+        guide.onConnected = { [weak self] in self?.dismiss(animated: true) }
+        navigationController?.pushViewController(guide, animated: true)
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateIntro()
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -126,6 +177,7 @@ final class AddFlaccyServerViewController: UITableViewController {
             applySnapshot(animated: true)
             navigationItem.leftBarButtonItem?.isHidden = model.isConnected
             navigationItem.hidesBackButton = model.isConnected
+            updateIntro()
             reactToNew(state)
         }
         var snapshot = dataSource.snapshot()
