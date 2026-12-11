@@ -366,7 +366,7 @@ impl Rig {
 
 async fn app_state(dir: &TempDir, fake: &Fake) -> AppState {
     let text = format!(
-        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\nlastfm_api_url = \"{}\"\nlastfm_sign_url = \"{}\"\nport = 4999\n",
+        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\nlastfm_api_url = \"{}\"\nlastfm_sign_url = \"{}\"\nport = 4999\nonline_lookups = false\n",
         dir.path().display(),
         dir.file("data").display(),
         fake.api_url(),
@@ -431,7 +431,7 @@ async fn the_running_server_syncs_relays_and_sends_now_playing_on_its_own() {
 async fn doctor_reports_a_paused_relay_a_stuck_history_and_stays_silent_when_nothing_is_set() {
     let rig = Rig::new(Vec::new()).await;
     let config_text = format!(
-        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\n",
+        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\nonline_lookups = false\n",
         rig.dir.path().display(),
         rig.dir.path().display()
     );

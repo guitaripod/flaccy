@@ -29,6 +29,7 @@ fn config_in(dir: &TempDir) -> EmbedConfig {
         log_dir: dir.file("logs"),
         lan: true,
         lan_name: None,
+        online_lookups: false,
     }
 }
 

@@ -4,11 +4,12 @@ use std::net::SocketAddr;
 use std::time::Duration;
 
 use flaccy_server::config::{Config, Mode};
+use flaccy_server::lookups::SourcesHandle;
 use flaccy_server::native;
 use flaccy_server::net::descriptors::raise_soft_limit;
 use flaccy_server::net::{serve, AllowedHosts, ConnectionLimits, Limits, TailnetAddresses};
 use flaccy_server::security::{DeviceId, Role, UserId};
-use flaccy_server::state::AppState;
+use flaccy_server::state::{AppState, OpenOptions};
 use serde_json::{json, Value};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream};
@@ -108,6 +109,20 @@ impl Harness {
     }
 
     pub async fn start_with(prepare: impl FnOnce(&Config)) -> Self {
+        let (dir, config) = Self::configured(false);
+        prepare(&config);
+        Self::start_in(dir, config).await
+    }
+
+    /// A server whose lookups are on and ask `sources` instead of the internet.
+    pub async fn start_looking_up(sources: SourcesHandle) -> Self {
+        let (dir, config) = Self::configured(true);
+        let options = OpenOptions { lookup_sources: Some(sources), ..OpenOptions::default() };
+        let state = AppState::open_with(config, options).await.unwrap();
+        Self::serving(dir, state).await
+    }
+
+    fn configured(online_lookups: bool) -> (TempDir, Config) {
         let dir = TempDir::new("native");
         let music = dir.file("music");
         std::fs::create_dir_all(&music).unwrap();
@@ -123,14 +138,18 @@ impl Harness {
             lastfm: Default::default(),
             hosts: Vec::new(),
             backup_dir: None,
+            online_lookups,
         };
-        prepare(&config);
-        Self::start_in(dir, config).await
+        (dir, config)
     }
 
     pub async fn start_in(dir: TempDir, config: Config) -> Self {
-        raise_soft_limit();
         let state = AppState::open(config).await.unwrap();
+        Self::serving(dir, state).await
+    }
+
+    async fn serving(dir: TempDir, state: AppState) -> Self {
+        raise_soft_limit();
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let address = listener.local_addr().unwrap();
         let hosts = AllowedHosts::new(&[], TailnetAddresses::default());

@@ -10,6 +10,7 @@ mod extract;
 mod guesses;
 mod host;
 mod identity;
+mod library_routes;
 mod live;
 mod live_hub;
 mod sync_routes;
@@ -95,6 +96,8 @@ fn json_routes() -> Router<AppState> {
         .route("/sync/pull", get(sync_routes::pull))
         .route("/sync/entity", get(sync_routes::entity))
         .route("/listens", get(sync_routes::listens))
+        .route("/library/lyrics", get(library_routes::lyrics))
+        .route("/library/lookups", get(library_routes::lookups))
         .route("/live", get(live::upgrade))
         .layer(RequestBodyLimitLayer::new(JSON_BODY_LIMIT))
 }

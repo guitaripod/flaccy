@@ -398,6 +398,8 @@ async fn report(state: &AppState, account: Option<credentials::Credentials>) -> 
         .as_ref()
         .map(|account| account.keys.iter().map(|key| json!({ "name": key.name, "created": key.created })).collect())
         .unwrap_or_default();
+    let worker = state.clone();
+    let lookups = tokio::task::spawn_blocking(move || crate::lookups::counted(&worker)).await.map_err(storage)?;
     let account_block = account
         .as_ref()
         .map(|account| json!({ "username": account.username, "passwordSet": !account.password.is_empty() }));
@@ -411,6 +413,8 @@ async fn report(state: &AppState, account: Option<credentials::Credentials>) -> 
         "apiKeys": keys,
         "backup": { "lastAt": last_backup.last_at, "ok": last_backup.last_ok, "error": last_backup.last_error },
         "lastfm": lastfm::status::report(&lastfm, config.lastfm.api_key().is_some()),
+        "lookups": &lookups,
+        "lookupsLine": lookups.describe(),
         "sync": {
             "users": users.len(),
             "devices": devices.iter().filter(|device| device.revoked_at.is_none()).count(),
@@ -447,6 +451,7 @@ fn print_report(report: &Value) {
         Some(scan) => say(&format!("Last scan:    {} ({})", text(&scan["at"]), text(&scan["summary"]))),
         None => say("Last scan:    never; run `flaccy-server scan` or `flaccy-server serve`"),
     }
+    say(&format!("Lookups:      {}", text(&report["lookupsLine"])));
     match report["account"].as_object() {
         Some(account) if account["passwordSet"] == json!(true) => {
             say(&format!("Account:      {} (password set)", text(&account["username"])))

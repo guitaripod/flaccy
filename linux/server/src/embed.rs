@@ -61,6 +61,13 @@ pub struct EmbedConfig {
     /// The Bonjour name devices on this network use, without `.local`; the Mac's LocalHostName.
     #[serde(default)]
     pub lan_name: Option<String>,
+    /// Look up covers, years, artist photos and lyrics online for every device; on unless set to false.
+    #[serde(default = "looks_up_online")]
+    pub online_lookups: bool,
+}
+
+fn looks_up_online() -> bool {
+    true
 }
 
 /// Why an embedded server could not start or answer.
@@ -242,13 +249,18 @@ fn server_config(config: &EmbedConfig) -> Config {
         hosts: Vec::new(),
         lastfm: Default::default(),
         backup_dir: None,
+        online_lookups: config.online_lookups,
     }
 }
 
 /// Runs the server on the thread it was given until it stops, then releases everything it held.
 fn host(runtime: Runtime, inner: Arc<Inner>, config: EmbedConfig, lock: DataDirLock, claim: SlotClaim) {
     let settings = Settings {
-        open: OpenOptions { ffmpeg: config.ffmpeg.clone(), name: Some(config.name.clone()).filter(|name| !name.is_empty()) },
+        open: OpenOptions {
+            ffmpeg: config.ffmpeg.clone(),
+            name: Some(config.name.clone()).filter(|name| !name.is_empty()),
+            ..OpenOptions::default()
+        },
         warn_without_account: false,
         port_advice: "choose another port, or quit the program using it; if the port is free, this app may not be allowed to accept connections.",
     };

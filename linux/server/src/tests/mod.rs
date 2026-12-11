@@ -2,6 +2,7 @@
 //! against a throwaway music folder and data folder.
 
 mod library;
+mod lookups;
 mod media;
 mod protocol;
 mod rest_migration;
@@ -107,15 +108,24 @@ impl TestServer {
     /// Like [`TestServer::with_ffmpeg`], handing the configuration to `prepare` before the state opens, so a test can
     /// leave files in the data folder the way an older server version did.
     pub async fn prepared(ffmpeg: &str, prepare: impl FnOnce(&Config)) -> Self {
-        Self::prepared_with(Some(ffmpeg), prepare).await
+        Self::prepared_with(Some(ffmpeg), prepare, None).await
+    }
+
+    /// A server whose lookups are on and ask `sources` instead of the internet.
+    pub async fn with_lookups(sources: crate::lookups::SourcesHandle) -> Self {
+        Self::prepared_with(Some("ffmpeg"), |_| {}, Some(sources)).await
     }
 
     /// A server that has no ffmpeg at all, as an embedded one can be.
     pub async fn without_ffmpeg() -> Self {
-        Self::prepared_with(None, |_| {}).await
+        Self::prepared_with(None, |_| {}, None).await
     }
 
-    async fn prepared_with(ffmpeg: Option<&str>, prepare: impl FnOnce(&Config)) -> Self {
+    async fn prepared_with(
+        ffmpeg: Option<&str>,
+        prepare: impl FnOnce(&Config),
+        lookups: Option<crate::lookups::SourcesHandle>,
+    ) -> Self {
         let dir = TestDir::new();
         let music = dir.path().join("music");
         std::fs::create_dir_all(&music).unwrap();
@@ -131,6 +141,7 @@ impl TestServer {
             lastfm: Default::default(),
             hosts: Vec::new(),
             backup_dir: None,
+            online_lookups: lookups.is_some(),
         };
         let mut account = Credentials {
             username: USER.to_string(),
@@ -140,7 +151,7 @@ impl TestServer {
         let api_key = account.add_key("phone", "2026-10-25T12:00:00Z").unwrap();
         credentials::save(&config.credentials_path(), &account).unwrap();
         prepare(&config);
-        let options = OpenOptions { ffmpeg: ffmpeg.map(str::to_owned), name: None };
+        let options = OpenOptions { ffmpeg: ffmpeg.map(str::to_owned), name: None, lookup_sources: lookups };
         let state = AppState::open_with(config, options).await.unwrap();
         let router = crate::api::router(state.clone());
         Self { dir, state, router, api_key }

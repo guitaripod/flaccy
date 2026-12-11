@@ -26,6 +26,7 @@ async fn behind_a_proxy() -> Harness {
         lastfm: Default::default(),
         hosts: Vec::new(),
         backup_dir: None,
+        online_lookups: false,
     };
     Harness::start_in(dir, config).await
 }

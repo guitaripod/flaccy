@@ -28,7 +28,7 @@ impl Layout {
         std::fs::create_dir_all(&music).unwrap();
         let config = dir.file("config.toml");
         let data = dir.file("data");
-        let text = format!("music_folder = \"{}\"\ndata_dir = \"{}\"\nport = {port}\n", music.display(), data.display());
+        let text = format!("music_folder = \"{}\"\ndata_dir = \"{}\"\nport = {port}\nonline_lookups = false\n", music.display(), data.display());
         std::fs::write(&config, text).unwrap();
         Self { config, data, address: SocketAddr::from(([127, 0, 0, 1], port)) }
     }

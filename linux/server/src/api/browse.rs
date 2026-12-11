@@ -112,18 +112,45 @@ pub(super) fn song(call: &Call<'_>) -> Result<Fields, ApiError> {
     Ok(one("song", song_value(&catalog, &call.view, song)))
 }
 
-/// `getLyricsBySongId`: the lyrics the library holds, synced lines when there are any.
-pub(super) fn lyrics(call: &Call<'_>) -> Result<Fields, ApiError> {
+/// `getArtistInfo` and `getArtistInfo2`: the artist's photo, as the URLs it
+/// was found at. Flaccy apps ask `getCoverArt` with the artist id instead,
+/// which serves the photo the server keeps.
+pub(super) fn artist_info(call: &Call<'_>, key: &str) -> Result<Fields, ApiError> {
     let id = call.require("id")?;
-    let (title, artist) = {
+    let name = {
         let catalog = call.state.catalog();
-        let song = match ids::parse(id) {
-            Some(Entity::Song(row_id)) => catalog.song(row_id),
+        catalog.artist(id).ok_or_else(|| ApiError::not_found("Artist", id))?.name.clone()
+    };
+    let mut info = serde_json::Map::new();
+    if let Some(url) = call.state.db().artist_image_url(&name) {
+        for (field, size) in [("smallImageUrl", "250x250"), ("mediumImageUrl", "500x500"), ("largeImageUrl", "1000x1000")] {
+            info.insert(field.into(), Value::String(sized_image_url(&url, size)));
+        }
+    }
+    Ok(one(key, Value::Object(info)))
+}
+
+/// A Deezer picture URL at another size: Deezer names the size in the path,
+/// so `…/1000x1000-…jpg` becomes `…/250x250-…jpg`. Other URLs stay as they are.
+fn sized_image_url(url: &str, size: &str) -> String {
+    url.replacen("/1000x1000-", &format!("/{size}-"), 1)
+}
+
+/// `getLyricsBySongId`: the lyrics of the song, looked up now when the server
+/// has not done so yet; synced lines when there are any.
+pub(super) async fn lyrics(call: &Call<'_>) -> Result<Fields, ApiError> {
+    let id = call.require("id")?;
+    let (row_id, title, artist) = {
+        let catalog = call.state.catalog();
+        let (row_id, song) = match ids::parse(id) {
+            Some(Entity::Song(row_id)) => catalog.song(row_id).map(|song| (row_id, song)),
             _ => None,
         }
         .ok_or_else(|| ApiError::not_found("Song", id))?;
-        (song.row.title.clone(), song.row.artist.clone())
+        (row_id, song.row.title.clone(), song.row.artist.clone())
     };
+    let worker = call.state.clone();
+    let _ = tokio::task::spawn_blocking(move || crate::lookups::lyrics_for(&worker, row_id)).await;
     let stored = call.state.db().fetch_lyrics(&title, &artist);
     let mut structured = Vec::new();
     if let Some(row) = stored.filter(|row| !row.instrumental) {

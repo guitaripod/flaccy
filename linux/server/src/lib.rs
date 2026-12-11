@@ -31,6 +31,7 @@ pub mod lastfm;
 pub mod local_key;
 pub mod loudness;
 pub mod lock;
+pub mod lookups;
 pub mod maintenance;
 pub mod native;
 pub mod net;

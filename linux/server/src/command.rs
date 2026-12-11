@@ -324,7 +324,7 @@ async fn serve(config: Config) -> Result<(), String> {
     logger::init(&config.data_dir());
     let stop = StopSignal::new();
     tokio::spawn(raise_on_stop_request(stop.clone()));
-    let settings = Settings { open: OpenOptions { ffmpeg: Some(ffmpeg_program()), name: None }, warn_without_account: true, port_advice: CONFIG_FILE_PORT_ADVICE };
+    let settings = Settings { open: OpenOptions { ffmpeg: Some(ffmpeg_program()), ..OpenOptions::default() }, warn_without_account: true, port_advice: CONFIG_FILE_PORT_ADVICE };
     hosting::run(config, settings, stop, None).await
 }
 

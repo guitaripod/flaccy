@@ -64,6 +64,11 @@ impl Store {
                 CREATE TABLE IF NOT EXISTS serverState (
                     key TEXT PRIMARY KEY,
                     value TEXT NOT NULL
+                );
+                CREATE TABLE IF NOT EXISTS artistPhotos (
+                    name TEXT PRIMARY KEY,
+                    data BLOB NOT NULL,
+                    fetchedAt TEXT NOT NULL
                 );",
             )
             .map_err(|err| describe("prepare the server tables in", err))?;
@@ -177,6 +182,39 @@ impl Store {
             .optional()
             .ok()
             .flatten()
+    }
+
+    /// The photo the lookups found for the artist named `name`.
+    pub fn artist_photo(&self, name: &str) -> Option<Vec<u8>> {
+        self.connection()
+            .query_row("SELECT data FROM artistPhotos WHERE name = ?1", params![name], |row| row.get(0))
+            .optional()
+            .ok()
+            .flatten()
+    }
+
+    /// Keeps the photo of the artist named `name`, replacing an older one.
+    pub fn save_artist_photo(&self, name: &str, data: &[u8]) -> Result<(), rusqlite::Error> {
+        self.connection()
+            .execute(
+                "INSERT INTO artistPhotos (name, data, fetchedAt) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(name) DO UPDATE SET data = excluded.data, fetchedAt = excluded.fetchedAt",
+                params![name, data, chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)],
+            )
+            .map(|_| ())
+    }
+
+    /// The names of every artist that has a photo.
+    pub fn artists_with_photos(&self) -> std::collections::HashSet<String> {
+        let connection = self.connection();
+        let Ok(mut statement) = connection.prepare("SELECT name FROM artistPhotos") else {
+            return Default::default();
+        };
+        let rows = statement.query_map([], |row| row.get::<_, String>(0));
+        match rows {
+            Ok(rows) => rows.flatten().collect(),
+            Err(_) => Default::default(),
+        }
     }
 
     /// How many playlists exist.

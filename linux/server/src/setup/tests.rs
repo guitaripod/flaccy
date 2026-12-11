@@ -273,6 +273,7 @@ fn a_ready_server_says_where_the_music_shows_up_and_a_mac_adds_the_firewall_hint
         lastfm: Default::default(),
         hosts: Vec::new(),
         backup_dir: None,
+        online_lookups: false,
     };
     let mut mac = ScriptedTerminal::silent();
     report_readiness(&mut mac, &config, Platform::MacOs, true);

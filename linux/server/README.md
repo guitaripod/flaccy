@@ -5,9 +5,12 @@ indexes the folder with the same library code as Flaccy and answers the
 Subsonic REST API, so Flaccy on iPhone, Mac and Linux works with it, and so
 does any Subsonic app. It runs headless: no GTK, no GStreamer.
 
-It never phones home. It makes no outbound network requests and sends no
-telemetry; it listens on this machine's Tailscale addresses and loopback, with `lan = true` also on
-its local network addresses over TLS, or on the address you configure, and reads your folder.
+It sends no telemetry and never contacts Midgar. It listens on this machine's Tailscale addresses
+and loopback, with `lan = true` also on its local network addresses over TLS, or on the address you
+configure, and reads your folder. Once for every device, it looks up what your files do not say:
+covers, years and genres on MusicBrainz, the Cover Art Archive and Deezer, artist photos on Deezer
+and lyrics on LRCLIB, sending only artist, album and song names. `online_lookups = false` turns
+that off (see [Covers, details and lyrics](#covers-details-and-lyrics)).
 
 Licensed GPL-3.0.
 
@@ -112,6 +115,7 @@ The configuration lives at `~/.config/flaccy-server/config.toml` (on a Mac,
     lan = true
     lan_name = "music-box"
     backup_dir = "/mnt/nas/flaccy"
+    online_lookups = true
 
 Only `music_folder` is required. `address` defaults to `127.0.0.1`, `port` to
 `4545` and `data_dir` to `~/.local/share/flaccy-server` (on a Mac,
@@ -307,6 +311,30 @@ A re-export saved over an existing file keeps its song id, so playlists and
 play counts survive it. The server gives each new mix of a song a higher
 `flaccyRevision`; a client that sees the number go up knows a new mix arrived
 and can fetch it. Playlist entries carry the same number.
+
+## Covers, details and lyrics
+
+The server looks up, once for every device, what the music files do not say, and keeps it in the
+library database:
+
+- a cover, year and genre for every album whose files lack them (MusicBrainz, then the Cover Art
+  Archive, then Deezer for the cover), newest albums first;
+- a photo of every artist (Deezer);
+- the lyrics of every song (LRCLIB), unless a `.lrc` or `.elrc` file beside the song or a lyrics
+  tag already has them.
+
+Devices get all of it through the calls they already make (`getCoverArt`, `getAlbum`,
+`getArtistInfo2`, `getLyricsBySongId`) and `GET /flaccy/v1/library/lyrics`, and Flaccy apps
+linked to the server stop asking those sources themselves for its songs. A scan that adds music
+starts the lookups again; a source that fails or asks the server to slow down rests that lane
+for five minutes, longer each time, up to four hours. A song or album nobody knows is asked
+about again after a month. `flaccy-server status` shows how far it has got:
+
+    Lookups:      covers for 598 of 612 albums, photos of 250 of 300 artists, lyrics for 6,100 of 7,412 songs; 426 still to look up
+
+Only names travel: the artist, album and song title, and the song's length for lyrics. Set
+`online_lookups = false` in `config.toml` to turn this off; lyrics kept beside the songs and
+covers inside the files are still served.
 
 ## Last.fm
 

@@ -44,7 +44,7 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
   "serverTimeMs": 1790000000000, "incarnation": "<uuid>",
   "caller": null | {"user": "<id>", "role": "admin|member|guest|pending", "device": "<id or null>"} }
 ```
-`features` lists only what this build implements.
+`features` lists only what this build implements. `lookups` means the server looks up covers, years, genres, artist photos and lyrics for its songs (section 6.5): a client leaves those to the server for that server's songs instead of asking the sources itself.
 
 ### 3.2 `POST /devices` (no token; a code)
 Request: `{ "enroll": "<code>", "name": "iPhone", "platform": "ios|macos|linux|windows|other", "instance": "<uuid>" }`.
@@ -165,6 +165,13 @@ A client retires a pending mutation only from a response with `more = false`, an
 
 ### 6.4 Other
 `GET /sync/entity?kind=&id=` returns one entity. `PUT /blobs/{sha256}` stores an image up to 2 MiB (`image/jpeg`, `image/png`, `image/webp`; the hash is checked) whose header declares at most 16 megapixels and 8192 pixels on a side, and at most 50 MB per user in all (`413 too_large` otherwise); `GET /blobs/{sha256}` returns it. The daily tidy deletes blobs that no playlist names as its cover once their newest upload is a week old.
+
+### 6.5 Library lookups
+`GET /library/lyrics?song=<song id>` (any active device): the lyrics of one song, `{"status": "found|missing|pending|off", "synced"?, "plain"?, "lyricsfile"?, "instrumental": bool}`. `synced` is LRC text, `lyricsfile` LRCLIB's word-timed document, both kept as found. `missing`: looked up, there are none; asked again after about a month. `pending`: not looked up yet or the source did not answer; ask again later. `off`: the server does not look lyrics up and none are kept beside the song. A song the server has not looked up is looked up during the call (one LRCLIB request, a few seconds at most). Unknown song: `404 not_found`. The song id is the OpenSubsonic one (`s<row>`).
+
+`GET /library/lookups` (any active device): `{"enabled", "working", "albums": {"total","found","waiting"}, "artists": {…}, "lyrics": {"total","found","none","waiting"}, "restingUntilMs"?}`. `found` counts albums with a cover, artists with a photo, songs with lyrics; `waiting` what is still to be asked about. The counts are the running server's, made afresh at the start of each pass.
+
+What the lookups find is served by the OpenSubsonic calls: covers by `getCoverArt` (an artist id gives the artist's photo when there is one), years and genres in every album, `getArtistInfo2` with the photo's URLs, `getLyricsBySongId`. When an album lookup changes anything the catalog is rebuilt and `getScanStatus` `lastScan` moves, so clients fetch the albums again.
 
 ## 7. Position keys
 

@@ -44,6 +44,9 @@ pub async fn hello(State(state): State<AppState>, MaybeAuthed(principal): MaybeA
     if state.0.local_key.is_some() {
         features.push(LOCAL_ENROLL_FEATURE.to_owned());
     }
+    if state.0.lookups.enabled() {
+        features.push(crate::lookups::FEATURE.to_owned());
+    }
     if lastfm::history_feature_for(&state, principal.as_ref()).await {
         features.push(lastfm::HISTORY_FEATURE.to_owned());
     }

@@ -50,7 +50,7 @@ impl Running {
         let dir = TempDir::new("shutdown");
         std::fs::create_dir_all(dir.file("music")).unwrap();
         let port = free_port();
-        let text = format!("music_folder = \"{}\"\ndata_dir = \"{}\"\nport = {port}\n", dir.file("music").display(), dir.file("data").display());
+        let text = format!("music_folder = \"{}\"\ndata_dir = \"{}\"\nport = {port}\nonline_lookups = false\n", dir.file("music").display(), dir.file("data").display());
         std::fs::write(dir.file("config.toml"), text).unwrap();
         let mut command = Command::new(BINARY);
         command.arg("--config").arg(dir.file("config.toml")).arg("serve").kill_on_drop(true);

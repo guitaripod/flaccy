@@ -52,7 +52,7 @@ Backups go to `backup_dir` (default: a `backups` folder in the server's data fol
 
 ## Privacy
 
-The server stores your music index, playlists, loves, ratings and listens in files on your computer. It sends nothing anywhere: no telemetry, no accounts, no cloud. Connections arrive only over Tailscale. Last.fm is optional: `flaccy-server lastfm connect` lets the server scrobble plays from other Subsonic apps and import your history.
+The server stores your music index, playlists, loves, ratings and listens in files on your computer. No telemetry, no accounts, no cloud. Connections arrive over Tailscale or, when you turn it on, your own Wi-Fi. To fill in what your files lack, it looks up covers, years and genres on MusicBrainz, the Cover Art Archive and Deezer, artist photos on Deezer and lyrics on LRCLIB, sending only artist, album and song names; `online_lookups = false` in `config.toml` turns that off. Last.fm is optional: `flaccy-server lastfm connect` lets the server scrobble plays from other Subsonic apps and import your history.
 
 ## Troubleshooting
 

@@ -94,8 +94,10 @@ pub struct Shared {
     name: Option<String>,
     catalog: RwLock<Catalog>,
     pub(crate) refresh_gate: Mutex<()>,
-    /// Signalled by every catalog rebuild, so work over the whole library sees new songs without polling.
-    catalog_changed: tokio::sync::Notify,
+    /// Counts catalog rebuilds, so work over the whole library sees new songs without polling.
+    catalog_changed: tokio::sync::watch::Sender<u64>,
+    /// The covers, years, photos and lyrics this server looks up for every device.
+    pub lookups: crate::lookups::Lookups,
 }
 
 /// What differs between the servers that share this code.
@@ -105,6 +107,8 @@ pub struct OpenOptions {
     pub ffmpeg: Option<String>,
     /// The name clients see in `hello` and enrollment links instead of the machine's host name.
     pub name: Option<String>,
+    /// Where the lookups ask; the public sources when `None`.
+    pub lookup_sources: Option<crate::lookups::SourcesHandle>,
 }
 
 /// A cheap handle to the shared pieces, cloned into every request.
@@ -121,7 +125,7 @@ impl AppState {
 
     /// Like `open`, converting audio with the program `ffmpeg` names.
     pub async fn open_with_ffmpeg(config: Config, ffmpeg: String) -> Result<AppState, String> {
-        Self::open_with(config, OpenOptions { ffmpeg: Some(ffmpeg), name: None }).await
+        Self::open_with(config, OpenOptions { ffmpeg: Some(ffmpeg), ..OpenOptions::default() }).await
     }
 
     /// Like `open`, with the choices `options` make.
@@ -149,6 +153,10 @@ impl AppState {
         let store = Store::open(&database_path)?;
         let catalog = Catalog::build(&db, &store, &config.music_folder);
         let credentials = CredentialStore::new(config.credentials_path());
+        let lookups = crate::lookups::Lookups::new(
+            config.online_lookups,
+            options.lookup_sources.unwrap_or_else(crate::lookups::SourcesHandle::public),
+        );
         let (security, sync) = open_identity_and_sync(&config, &credentials).await?;
         let state = AppState(Arc::new(Shared {
             config,
@@ -168,7 +176,8 @@ impl AppState {
             name: options.name,
             catalog: RwLock::new(catalog),
             refresh_gate: Mutex::new(()),
-            catalog_changed: tokio::sync::Notify::new(),
+            catalog_changed: tokio::sync::watch::Sender::new(0),
+            lookups,
         }));
         state.0.views.follow(state.0.sync.subscribe());
         migrate_legacy::migrate_if_needed(&state).await;
@@ -223,11 +232,12 @@ impl AppState {
         };
         let fresh = Catalog::build(&db, &self.0.store, self.music_root());
         *self.catalog_mut() = fresh;
-        self.0.catalog_changed.notify_one();
+        self.0.catalog_changed.send_modify(|rebuilds| *rebuilds += 1);
     }
 
-    /// Returns once the catalog has been rebuilt since the last call, at once if it already was.
-    pub async fn catalog_rebuilt(&self) {
-        self.0.catalog_changed.notified().await;
+    /// A receiver that sees every catalog rebuild after it was made: each task
+    /// that works over the whole library keeps its own and waits on `changed`.
+    pub fn catalog_watch(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.0.catalog_changed.subscribe()
     }
 }

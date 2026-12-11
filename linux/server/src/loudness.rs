@@ -46,7 +46,9 @@ pub async fn keep_measured(state: AppState) {
         return;
     };
     let mut announced = false;
+    let mut rebuilt = state.catalog_watch();
     loop {
+        rebuilt.borrow_and_update();
         let scan_state = state.clone();
         let jobs = tokio::task::spawn_blocking(move || pending(&scan_state)).await.unwrap_or_default();
         if !jobs.is_empty() && !announced {
@@ -94,7 +96,7 @@ pub async fn keep_measured(state: AppState) {
             announced = false;
         }
         tokio::select! {
-            () = state.catalog_rebuilt() => {}
+            _ = rebuilt.changed() => {}
             () = tokio::time::sleep(IDLE) => {}
         }
     }

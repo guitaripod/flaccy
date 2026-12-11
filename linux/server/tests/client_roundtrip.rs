@@ -90,6 +90,7 @@ async fn a_re_export_on_the_server_reaches_the_client_as_revision_two_of_the_sam
         lastfm: Default::default(),
         hosts: Vec::new(),
         backup_dir: None,
+        online_lookups: false,
     };
     let account = Credentials {
         username: USER.to_string(),

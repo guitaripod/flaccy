@@ -21,7 +21,7 @@ impl Cli {
     fn new(harness: &Harness) -> Self {
         let config = harness.dir.file("config.toml");
         let text = format!(
-            "music_folder = \"{}\"\ndata_dir = \"{}\"\nport = 4549\n",
+            "music_folder = \"{}\"\ndata_dir = \"{}\"\nport = 4549\nonline_lookups = false\n",
             harness.dir.file("music").display(),
             harness.dir.file("data").display()
         );

@@ -246,6 +246,9 @@ fn find_cover(call: &Call<'_>, id: &str) -> Result<Vec<u8>, ApiError> {
             }
             Some(Entity::Artist(_)) => {
                 let artist = catalog.artist(id).ok_or_else(|| ApiError::not_found("Artist", id))?;
+                if let Some(photo) = call.state.0.store.artist_photo(&artist.name) {
+                    return Ok(photo);
+                }
                 let album = artist
                     .albums
                     .first()
