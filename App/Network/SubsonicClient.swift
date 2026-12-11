@@ -87,6 +87,26 @@ nonisolated struct FlaccyServerLyrics: Decodable, Sendable, Equatable {
     var isSettled: Bool { status == "found" || status == "missing" }
 }
 
+/// A Flaccy Server's answer to `GET /flaccy/v1/library/lookups`: how many covers, artist photos and lyrics it has found
+/// for every device, and how many it still has to look up.
+nonisolated struct FlaccyServerLookups: Decodable, Sendable, Equatable {
+
+    nonisolated struct Tally: Decodable, Sendable, Equatable {
+        var total = 0
+        var found = 0
+        var waiting = 0
+    }
+
+    var enabled = false
+    var working = false
+    var albums = Tally()
+    var artists = Tally()
+    var lyrics = Tally()
+
+    /// Albums, artists and songs still to be asked about.
+    var waiting: Int { albums.waiting + artists.waiting + lyrics.waiting }
+}
+
 /// One Subsonic or OpenSubsonic server: builds each signed URL, makes the call, and maps what
 /// goes wrong to a `RemoteFailure` that names the host. The secret never leaves this actor in
 /// a log line or an error; the URLs it builds carry it, so they are never logged.
@@ -223,6 +243,15 @@ actor SubsonicClient {
             throw RemoteFailure.notSubsonic(host: host)
         }
         return answer
+    }
+
+    /// How far this Flaccy Server's lookups have got. Throws `httpStatus(404)` for a server too old to look anything up.
+    func lookups() async throws -> FlaccyServerLookups {
+        let data = try await native("/library/lookups", query: [])
+        guard let lookups = try? JSONDecoder().decode(FlaccyServerLookups.self, from: data) else {
+            throw RemoteFailure.notSubsonic(host: host)
+        }
+        return lookups
     }
 
     /// `GET /flaccy/v1<path>` signed with the device token a Flaccy Server library signs in with.

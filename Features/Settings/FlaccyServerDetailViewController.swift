@@ -2,11 +2,11 @@ import FlaccyCore
 import MidgarCore
 import UIKit
 
-/// The screen of one Flaccy Server (docs/server/UX.md section 4): Status, Library, Sync, Devices and Disconnect.
+/// The screen of one Flaccy Server (docs/server/UX.md section 4): a hero with its status and what it looked up for every
+/// device, then Library, Sync, Devices and Disconnect.
 final class FlaccyServerDetailViewController: UITableViewController {
 
     nonisolated enum Section: Int, Hashable, CaseIterable {
-        case status
         case library
         case onThisDevice
         case sync
@@ -15,9 +15,6 @@ final class FlaccyServerDetailViewController: UITableViewController {
     }
 
     nonisolated enum Row: Hashable {
-        case status(String)
-        case lastSynced(String)
-        case songs(String)
         case libraryToggle(title: String, isOn: Bool)
         case move(title: String, value: String, isMoving: Bool)
         case syncToggle(title: String, isOn: Bool)
@@ -36,6 +33,7 @@ final class FlaccyServerDetailViewController: UITableViewController {
     private let heavy = UIImpactFeedbackGenerator(style: .medium)
     private let notification = UINotificationFeedbackGenerator()
     private var lastStatusLine = ""
+    private let hero = FlaccyServerHeroView()
 
     init(record: RemoteServerRecord) {
         model = FlaccyServerDetailViewModel(record: record)
@@ -47,12 +45,14 @@ final class FlaccyServerDetailViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = model.name
+        navigationItem.largeTitleDisplayMode = .never
         tableView.accessibilityIdentifier = "flaccyServer.table"
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "Cell")
         dataSource.titles = { section in Self.header(for: section) }
         refreshControl = UIRefreshControl()
         refreshControl?.addAction(UIAction { [weak self] _ in self?.refreshDevices() }, for: .valueChanged)
+        hero.apply(model)
+        tableView.tableHeaderView = hero
         model.onChange = { [weak self] in self?.modelChanged() }
         model.onProRequested = { [weak self] in self?.presentPaywall() }
         model.start()
@@ -61,6 +61,42 @@ final class FlaccyServerDetailViewController: UITableViewController {
 
     deinit {
         MainActor.assumeIsolated { model.stop() }
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        sizeHeroToFit()
+        followScroll()
+    }
+
+    override func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        followScroll()
+    }
+
+    /// Stretches the hero's gradient up to the top of the screen however far the table is pulled, and puts the server's
+    /// name in the navigation bar only once the hero's own name has scrolled under it, so the name never shows twice.
+    private func followScroll() {
+        let top = tableView.adjustedContentInset.top
+        let scrolled = tableView.contentOffset.y + top
+        hero.topBleed = top + max(0, -scrolled)
+        if tableView.subviews.first !== hero { tableView.sendSubviewToBack(hero) }
+        let title = scrolled > hero.nameBottom ? model.name : nil
+        if navigationItem.title != title { navigationItem.title = title }
+    }
+
+    /// A `tableHeaderView` is frame-driven, so the hero's Auto Layout height is measured whenever the width or content
+    /// changes and the header assigned again for the table to adopt it.
+    private func sizeHeroToFit() {
+        let width = tableView.bounds.width
+        guard width > 0 else { return }
+        let height = hero.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        guard abs(hero.frame.height - height) > 0.5 || abs(hero.frame.width - width) > 0.5 else { return }
+        hero.frame = CGRect(x: 0, y: 0, width: width, height: height)
+        tableView.tableHeaderView = hero
     }
 
     private final class DataSource: UITableViewDiffableDataSource<Section, Row> {
@@ -73,7 +109,6 @@ final class FlaccyServerDetailViewController: UITableViewController {
 
     private static func header(for section: Section) -> String? {
         switch section {
-        case .status: String(localized: "Status")
         case .library: String(localized: "Library")
         case .onThisDevice: ServerMoveCopy.sectionHeader
         case .sync: String(localized: "Sync")
@@ -84,12 +119,8 @@ final class FlaccyServerDetailViewController: UITableViewController {
 
     private func rows(in section: Section) -> [Row] {
         switch section {
-        case .status:
-            var rows: [Row] = [.status(model.statusLine)]
-            if let last = model.lastSyncedLine { rows.append(.lastSynced(last)) }
-            return rows
         case .library:
-            return [.songs(model.songs), .libraryToggle(title: model.libraryToggleTitle, isOn: model.isLibraryShown)]
+            return [.libraryToggle(title: model.libraryToggleTitle, isOn: model.isLibraryShown)]
         case .onThisDevice:
             switch model.moveRow {
             case .hidden: return []
@@ -122,8 +153,9 @@ final class FlaccyServerDetailViewController: UITableViewController {
 
     private func modelChanged() {
         guard isViewLoaded else { return }
-        title = model.name
         refreshControl?.endRefreshing()
+        hero.apply(model)
+        sizeHeroToFit()
         applySnapshot(animated: false)
         let line = model.statusLine
         if line != lastStatusLine {
@@ -144,22 +176,6 @@ final class FlaccyServerDetailViewController: UITableViewController {
         cell.accessibilityValue = nil
         cell.accessibilityLabel = nil
         switch row {
-        case .status(let line):
-            content = .cell()
-            content.text = line
-            content.textProperties.numberOfLines = 0
-            cell.accessibilityTraits = [.staticText, .updatesFrequently]
-            cell.accessibilityIdentifier = "flaccyServer.status"
-        case .lastSynced(let line):
-            content = .cell()
-            content.text = line
-            content.textProperties.color = .flaccySecondaryLabel
-            content.textProperties.font = .preferredFont(forTextStyle: .subheadline)
-            cell.accessibilityIdentifier = "flaccyServer.lastSynced"
-        case .songs(let songs):
-            content.text = String(localized: "Songs")
-            content.secondaryText = songs
-            cell.accessibilityIdentifier = "flaccyServer.songs"
         case .libraryToggle(let title, let isOn):
             content = .cell()
             content.text = title
@@ -297,6 +313,7 @@ final class FlaccyServerDetailViewController: UITableViewController {
     private func refreshDevices() {
         impact.impactOccurred()
         Task { await model.loadDevices() }
+        Task { await model.loadLookups() }
     }
 
     private func libraryChanged(_ shown: Bool) {

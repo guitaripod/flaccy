@@ -28,6 +28,16 @@ final class FlaccyServerDetailViewModel {
         case moving(done: Int, total: Int)
     }
 
+    /// What the server has looked up for every device, as far as this device could learn it.
+    enum LookupsState: Equatable {
+        case loading
+        /// The server is too old to look anything up.
+        case unsupported
+        /// The server did not answer.
+        case unavailable
+        case loaded(FlaccyServerLookups)
+    }
+
     var onChange: (() -> Void)?
     var onProRequested: (() -> Void)?
 
@@ -36,7 +46,9 @@ final class FlaccyServerDetailViewModel {
     private(set) var address: String
     private(set) var devices: DevicesState = .loading
     private(set) var moveRow: MoveRow = .hidden
+    private(set) var lookups: LookupsState = .loading
     private var moveRefresh: Task<Void, Never>?
+    private var lookupsRefresh: Task<Void, Never>?
     private var observers: [NSObjectProtocol] = []
     private let engine = ServerSyncService.engine
 
@@ -50,7 +62,9 @@ final class FlaccyServerDetailViewModel {
         FlaccyServerStatusStore.shared.status.statusLine
     }
 
+    /// When the last sync finished, for every state but up to date, whose status line already says it.
     var lastSyncedLine: String? {
+        if case .upToDate = FlaccyServerStatusStore.shared.status { return nil }
         guard let date = FlaccyServerStatusStore.shared.lastSyncedAt else { return nil }
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
@@ -60,7 +74,70 @@ final class FlaccyServerDetailViewModel {
     }
 
     var songs: String {
-        RemoteCopy.songs((try? DatabaseManager.shared.fetchRemoteSongCounts()[serverID]) ?? 0)
+        RemoteCopy.songs(songCount)
+    }
+
+    var songCount: Int {
+        (try? DatabaseManager.shared.fetchRemoteSongCounts()[serverID]) ?? 0
+    }
+
+    /// The albums with a cover, or a dash while the server has not said.
+    var coversValue: String {
+        guard case .loaded(let lookups) = lookups, lookups.enabled else { return "\u{2014}" }
+        return Self.grouped(lookups.albums.found)
+    }
+
+    /// The songs with lyrics, or a dash while the server has not said.
+    var lyricsValue: String {
+        guard case .loaded(let lookups) = lookups, lookups.enabled else { return "\u{2014}" }
+        return Self.grouped(lookups.lyrics.found)
+    }
+
+    /// One sentence under the numbers on what the server does for every device; nil while it is unknown.
+    var lookupsLine: String? {
+        switch lookups {
+        case .loading, .unavailable:
+            return nil
+        case .unsupported:
+            return String(localized: "Update \(name) to have it find covers and lyrics once for all your devices.")
+        case .loaded(let lookups) where !lookups.enabled:
+            return String(localized: "\(name) doesn\u{2019}t look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices.")
+        case .loaded(let lookups) where lookups.waiting > 0:
+            return String(localized: "\(name) is finding covers, artist photos and lyrics for \(Self.grouped(lookups.waiting)) more\u{2026}")
+        case .loaded:
+            return String(localized: "\(name) looked these up once for all your devices.")
+        }
+    }
+
+    /// Asks the server how far its lookups have got, and again every 15 seconds while it is still finding things.
+    func loadLookups() async {
+        let state = await Self.fetchLookups(serverID: serverID)
+        if state != lookups {
+            lookups = state
+            onChange?()
+        }
+        lookupsRefresh?.cancel()
+        guard case .loaded(let loaded) = state, loaded.working else { return }
+        lookupsRefresh = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            await self?.loadLookups()
+        }
+    }
+
+    private static func fetchLookups(serverID: String) async -> LookupsState {
+        do {
+            let client = try await RemoteServers.shared.client(for: serverID)
+            return .loaded(try await client.lookups())
+        } catch RemoteFailure.httpStatus(404, _) {
+            return .unsupported
+        } catch {
+            return .unavailable
+        }
+    }
+
+    nonisolated static func grouped(_ value: Int) -> String {
+        value.formatted(.number.grouping(.automatic))
     }
 
     var isLibraryShown: Bool {
@@ -124,6 +201,7 @@ final class FlaccyServerDetailViewModel {
             })
         }
         Task { await loadDevices() }
+        Task { await loadLookups() }
         refreshMoveRow()
     }
 
@@ -168,6 +246,7 @@ final class FlaccyServerDetailViewModel {
         observers.forEach(NotificationCenter.default.removeObserver)
         observers.removeAll()
         moveRefresh?.cancel()
+        lookupsRefresh?.cancel()
     }
 
     func loadDevices() async {

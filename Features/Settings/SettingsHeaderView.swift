@@ -277,7 +277,7 @@ final class SettingsHeaderView: UIView {
 }
 
 /// One column of the hero dashboard: a bold count over a letterspaced caption.
-private final class StatColumn: UIView {
+final class StatColumn: UIView {
 
     private let valueLabel = UILabel()
     private let captionLabel = UILabel()

@@ -66,6 +66,14 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         add(section(String(localized: "Library")))
         add(row(String(localized: "Songs"), trailing: secondary(model.songs)))
         add(toggleRow(model.libraryToggleTitle, isOn: model.isLibraryShown, id: "flaccyServer.library", action: #selector(libraryToggled(_:))))
+        add(section(String(localized: "Looked Up for You")))
+        add(row(String(localized: "Covers"), trailing: secondary(model.coversValue)))
+        add(row(String(localized: "Lyrics"), trailing: secondary(model.lyricsValue)))
+        if let line = model.lookupsLine {
+            let lookups = secondary(line)
+            lookups.setAccessibilityIdentifier("flaccyServer.lookups")
+            add(lookups)
+        }
         if model.moveRow != .hidden {
             add(section(ServerMoveCopy.sectionHeader))
             add(moveRow())

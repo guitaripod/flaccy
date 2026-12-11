@@ -358,6 +358,7 @@ targets:
           - Settings/AddFlaccyServerViewController.swift
           - Settings/AddServerViewController.swift
           - Settings/FlaccyServerDetailViewController.swift
+          - Settings/FlaccyServerHeroView.swift
           - Settings/FlaccyServerNudgeView.swift
           - Settings/InterruptionCopy.swift
           - Settings/QRScannerViewController.swift

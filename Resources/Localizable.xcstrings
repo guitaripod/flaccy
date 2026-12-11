@@ -4044,6 +4044,136 @@
         }
       }
     },
+    "%@ doesn’t look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يبحث %@ عن الأغلفة أو كلمات الأغاني. اضبط online_lookups = true في ملف config.toml الخاص به ليجدها لكل أجهزتك."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slår ikke omslag eller sangtekster op. Sæt online_lookups = true i dens config.toml, så den finder dem til alle dine enheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sucht keine Cover oder Songtexte. Setze online_lookups = true in seiner config.toml, damit er sie für alle deine Geräte findet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ no busca portadas ni letras. Pon online_lookups = true en su config.toml para que las encuentre para todos tus dispositivos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ei hae kansia eikä sanoituksia. Aseta online_lookups = true sen config.toml-tiedostoon, niin se hakee ne kaikille laitteillesi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne cherche ni pochettes ni paroles. Mets online_lookups = true dans son config.toml pour qu’il les trouve pour tous tes appareils."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tidak mencari sampul atau lirik. Setel online_lookups = true di config.toml-nya agar ia menemukannya untuk semua perangkatmu."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ leitar ekki að plötuumslögum eða textum. Settu online_lookups = true í config.toml-skrá hans til að hann finni þau fyrir öll tækin þín."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ non cerca copertine né testi. Imposta online_lookups = true nel suo config.toml perché li trovi per tutti i tuoi dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ はジャケットや歌詞を検索しません。config.toml で online_lookups = true に設定すると、すべてのデバイスのために見つけてくれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) 커버나 가사를 찾지 않습니다. config.toml에서 online_lookups = true로 설정하면 모든 기기를 위해 찾아 줍니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slår ikke opp omslag eller sangtekster. Sett online_lookups = true i config.toml for at den skal finne dem til alle enhetene dine."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nie wyszukuje okładek ani tekstów. Ustaw online_lookups = true w jego config.toml, aby znajdował je dla wszystkich Twoich urządzeń."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ não busca capas nem letras. Defina online_lookups = true no config.toml dele para que ele as encontre para todos os seus dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ не ищет обложки и тексты песен. Укажите online_lookups = true в его config.toml, чтобы он находил их для всех ваших устройств."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ letar inte upp omslag eller låttexter. Ange online_lookups = true i dess config.toml så hittar den dem åt alla dina enheter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ไม่ค้นหาปกหรือเนื้อเพลง ตั้งค่า online_lookups = true ใน config.toml เพื่อให้ค้นหาให้ทุกอุปกรณ์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kapak veya şarkı sözü aramıyor. Tüm cihazların için bulması için config.toml dosyasında online_lookups = true ayarla."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ không tìm ảnh bìa hay lời bài hát. Đặt online_lookups = true trong config.toml của nó để nó tìm cho mọi thiết bị của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 不会查找封面或歌词。在它的 config.toml 中设置 online_lookups = true，即可为你的所有设备查找。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 不會查找封面或歌詞。在它的 config.toml 中設定 online_lookups = true，即可為你的所有裝置查找。"
+          }
+        }
+      }
+    },
     "%@ downloaded, %@. Downloads stay on this device until you remove them, and are kept outside the cache limit.": {
       "localizations": {
         "ar": {
@@ -6663,6 +6793,136 @@
         }
       }
     },
+    "%@ is finding covers, artist photos and lyrics for %@ more…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يبحث %1$@ عن الأغلفة وصور الفنانين وكلمات الأغاني لـ %2$@ أخرى…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ finder omslag, kunstnerfotos og sangtekster til %2$@ mere…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sucht Cover, Künstlerfotos und Songtexte für %2$@ weitere…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está buscando portadas, fotos de artistas y letras de %2$@ más…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hakee kansia, artistikuvia ja sanoituksia vielä %2$@ kohteelle…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ cherche les pochettes, photos d’artistes et paroles de %2$@ de plus…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sedang mencari sampul, foto artis, dan lirik untuk %2$@ lagi…"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ leitar að plötuumslögum, myndum af flytjendum og textum fyrir %2$@ í viðbót…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sta cercando copertine, foto degli artisti e testi per altri %2$@…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ があと %2$@ 件のジャケット、アーティスト写真、歌詞を探しています…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@이(가) %2$@개 더 커버, 아티스트 사진, 가사를 찾는 중…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ finner omslag, artistbilder og sangtekster for %2$@ til…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ szuka okładek, zdjęć wykonawców i tekstów dla jeszcze %2$@…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está buscando capas, fotos de artistas e letras para mais %2$@…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ищет обложки, фото исполнителей и тексты ещё для %2$@…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ letar upp omslag, artistbilder och låttexter för %2$@ till…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ กำลังค้นหาปก รูปศิลปิน และเนื้อเพลงอีก %2$@ รายการ…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$@ tane daha için kapak, sanatçı fotoğrafı ve şarkı sözü arıyor…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ đang tìm ảnh bìa, ảnh nghệ sĩ và lời bài hát cho %2$@ mục nữa…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 正在为另外 %2$@ 项查找封面、艺人照片和歌词…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 正在為另外 %2$@ 項查找封面、藝人照片和歌詞…"
+          }
+        }
+      }
+    },
     "%@ is greater than %@": {
       "localizations": {
         "ar": {
@@ -8751,6 +9011,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "已拷貝 %@ 連結"
+          }
+        }
+      }
+    },
+    "%@ looked these up once for all your devices.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بحث %@ عن هذه مرة واحدة لكل أجهزتك."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slog disse op én gang til alle dine enheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat sie einmal für alle deine Geräte nachgeschlagen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ los buscó una sola vez para todos tus dispositivos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ haki nämä kerran kaikille laitteillesi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ les a cherchés une seule fois pour tous tes appareils."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ mencarinya sekali untuk semua perangkatmu."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fletti þessu upp einu sinni fyrir öll tækin þín."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ li ha cercati una sola volta per tutti i tuoi dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がすべてのデバイスのために一度だけ検索しました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@이(가) 모든 기기를 위해 한 번 찾아 두었습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slo opp disse én gang for alle enhetene dine."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ wyszukał je raz dla wszystkich Twoich urządzeń."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ buscou isso uma vez para todos os seus dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ нашёл это один раз для всех ваших устройств."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ slog upp dessa en gång åt alla dina enheter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ค้นหาสิ่งเหล่านี้ครั้งเดียวสำหรับทุกอุปกรณ์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bunları tüm cihazların için bir kez buldu."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đã tìm những thứ này một lần cho mọi thiết bị của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已为你的所有设备查找过一次。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 已為你的所有裝置查找過一次。"
           }
         }
       }
@@ -169895,6 +170285,136 @@
         }
       }
     },
+    "Looked Up for You": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم البحث عنها من أجلك"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slået op for dig"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dich nachgeschlagen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscado para ti"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haettu puolestasi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé pour toi"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicarikan untukmu"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flett upp fyrir þig"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercato per te"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "代わりに検索済み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "대신 찾아 둔 항목"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slått opp for deg"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyszukane dla Ciebie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscado para você"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено для вас"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppslaget åt dig"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาไว้ให้คุณแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senin İçin Bulundu"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tìm sẵn cho bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已为你查找"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已為你查找"
+          }
+        }
+      }
+    },
     "Looking Up Lyrics…": {
       "localizations": {
         "ar": {
@@ -329217,6 +329737,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "節奏輕快，適合跑步 30 分鐘"
+          }
+        }
+      }
+    },
+    "Update %@ to have it find covers and lyrics once for all your devices.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حدّث %@ ليجد الأغلفة وكلمات الأغاني مرة واحدة لكل أجهزتك."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opdater %@, så den finder omslag og sangtekster én gang til alle dine enheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere %@, damit er Cover und Songtexte einmal für alle deine Geräte findet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza %@ para que encuentre portadas y letras una sola vez para todos tus dispositivos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Päivitä %@, niin se hakee kannet ja sanoitukset kerran kaikille laitteillesi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mets à jour %@ pour qu’il trouve pochettes et paroles une seule fois pour tous tes appareils."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perbarui %@ agar ia menemukan sampul dan lirik sekali untuk semua perangkatmu."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppfærðu %@ til að hann finni plötuumslög og texta einu sinni fyrir öll tækin þín."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna %@ perché trovi copertine e testi una sola volta per tutti i tuoi dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ をアップデートすると、ジャケットと歌詞をすべてのデバイスのために一度だけ見つけてくれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@을(를) 업데이트하면 모든 기기를 위해 커버와 가사를 한 번만 찾아 줍니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppdater %@ for at den skal finne omslag og sangtekster én gang for alle enhetene dine."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaktualizuj %@, aby znajdował okładki i teksty raz dla wszystkich Twoich urządzeń."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualize %@ para que ele encontre capas e letras uma vez para todos os seus dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновите %@, чтобы он находил обложки и тексты песен один раз для всех ваших устройств."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppdatera %@ så hittar den omslag och låttexter en gång åt alla dina enheter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อัปเดต %@ เพื่อให้ค้นหาปกและเนื้อเพลงครั้งเดียวสำหรับทุกอุปกรณ์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapakları ve şarkı sözlerini tüm cihazların için bir kez bulması için %@ sunucusunu güncelle."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật %@ để nó tìm ảnh bìa và lời bài hát một lần cho mọi thiết bị của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 %@，即可为你的所有设备一次性查找封面和歌词。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更新 %@，即可為你的所有裝置一次性查找封面和歌詞。"
           }
         }
       }
