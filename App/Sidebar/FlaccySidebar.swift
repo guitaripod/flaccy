@@ -20,6 +20,7 @@ final class FlaccySidebar: NSObject {
     private var server: FlaccySidebarOutline.Server?
     private var serverRecord: RemoteServerRecord?
     private var serverCount = 0
+    private var recentAlbums: [FlaccySidebarOutline.Album] = []
     private var playlistObservation: AnyDatabaseCancellable?
     private var observers: [NSObjectProtocol] = []
 
@@ -42,13 +43,18 @@ final class FlaccySidebar: NSObject {
             self?.playlists = records.compactMap { record in record.id.map { FlaccySidebarOutline.playlist($0, named: record.name) } }
             self?.sidebar.reload()
         }
-        observe([AudioPlayer.trackDidChange, AudioPlayer.playbackStateDidChange, PurchaseManager.stateDidChange,
+        observe([AudioPlayer.playbackStateDidChange, PurchaseManager.stateDidChange,
                  PurchaseManager.entitlementsDidLoad, FlaccyModelRegion.didChangeNotification]) { $0.sidebar.reload() }
+        observe([AudioPlayer.trackDidChange]) { sidebar in
+            sidebar.readRecentAlbums()
+            sidebar.sidebar.reload()
+        }
         observe([RemoteServers.didChange, FlaccyServerStatusStore.didChange]) { sidebar in
             sidebar.readServer()
             sidebar.sidebar.reload()
         }
         readServer()
+        readRecentAlbums()
         root.registerForTraitChanges([UITraitHorizontalSizeClass.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
             self?.widthChanged()
         }
@@ -109,6 +115,12 @@ final class FlaccySidebar: NSObject {
         server = FlaccySidebarOutline.Server(name: record.name, status: store.status, row: row)
     }
 
+    /// The albums played last, read when the song changes rather than each time the panel rests, since it is a query.
+    private func readRecentAlbums() {
+        let albums = (try? DatabaseManager.shared.recentlyPlayedAlbums(limit: FlaccySidebarOutline.coversAcross, since: .distantPast)) ?? []
+        recentAlbums = albums.map { FlaccySidebarOutline.Album(title: $0.albumTitle, artist: $0.artist) }
+    }
+
     private var facts: FlaccySidebarOutline.Facts {
         let manager = PurchaseManager.shared
         let audio = AudioPlayer.shared
@@ -122,6 +134,7 @@ final class FlaccySidebar: NSObject {
                 art: FlaccySidebarOutline.coverArt(album: track.albumTitle, artist: track.artist)
             )
         }
+        facts.recentAlbums = recentAlbums
         facts.playlists = playlists
         facts.makesPlaylists = FlaccyModelRegion.modelsAvailable
         facts.server = server
@@ -138,12 +151,23 @@ final class FlaccySidebar: NSObject {
             tabs.selectedNavigation.popToRootViewController(animated: false)
         } else if let segment = LibraryViewModel.Segment.allCases.first(where: { PadSidebar.Identifier.pivot($0) == item.id }) {
             tabs.showLibrary(segment)
+        } else if let album = FlaccySidebarOutline.album(of: item.id) {
+            openAlbum(album)
         } else if item.id.hasPrefix(prefix), let id = Int64(item.id.dropFirst(prefix.count)) {
             tabs.showLibrary(.playlists)
             tabs.pushOnSelected(PlaylistDetailViewController(playlistId: id, playlistName: item.title))
         } else {
             open(item.id)
         }
+    }
+
+    /// An album from the shelf, opened on the tab in front as the Library opens one.
+    private func openAlbum(_ shelved: FlaccySidebarOutline.Album) {
+        guard let tabs else { return }
+        guard let album = Library.shared.albums.first(where: { $0.title == shelved.title && $0.artist == shelved.artist }) else {
+            return MidgarLog.notice("Sidebar album is no longer in the library", category: .ui)
+        }
+        tabs.pushOnSelected(AlbumDetailViewController(album: album))
     }
 
     private func open(_ id: String) {
@@ -235,6 +259,11 @@ extension FlaccySidebar: MidgarSidebarDelegate {
     func sidebar(_ sidebar: MidgarSidebar, imageFor art: MidgarSidebarArt) async -> UIImage? {
         guard let cover = FlaccySidebarOutline.cover(of: art) else { return nil }
         let cache = AlbumArtworkCache.shared
+        if cover.isThumbnail {
+            return await withCheckedContinuation { continuation in
+                cache.loadThumbnail(forAlbum: cover.album, artist: cover.artist) { continuation.resume(returning: $0) }
+            }
+        }
         if let cached = cache.nowPlayingArtwork(forAlbum: cover.album, artist: cover.artist) { return cached }
         return await withCheckedContinuation { continuation in
             cache.loadNowPlayingArtwork(forAlbum: cover.album, artist: cover.artist) { continuation.resume(returning: $0) }

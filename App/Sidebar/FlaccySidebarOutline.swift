@@ -3,8 +3,9 @@ import MidgarUI
 import UIKit
 
 /// What Flaccy's sidebars list. The iPad's (`PadSidebar`) builds its tabs from the places here and the iPhone's
-/// (`FlaccySidebar`) lists the same ones with the same ids, words and symbols, then adds the song in hand, the tools
-/// people otherwise reach through Settings or the Library's menus, the Flaccy Server and the plan.
+/// (`FlaccySidebar`) lists the same ones with the same ids, words and symbols, then adds the song in hand, a shelf of
+/// the albums played last, the tools people otherwise reach through Settings or the Library's menus, the Flaccy Server
+/// and the plan.
 enum FlaccySidebarOutline {
 
     struct Place: Equatable {
@@ -18,6 +19,9 @@ enum FlaccySidebarOutline {
         static let more = "more"
         static let cards = "cards"
         static let nowPlaying = "nowPlaying"
+        static let recent = "recent"
+        /// An album on the Recently Played shelf, as `recent.album\n<title>\n<artist>`, which `album(of:)` reads back.
+        static let albumPrefix = "recent.album\n"
         static let yearInMusic = "discover.yearInMusic"
         static let equalizer = "equalizer"
         static let playlistMaker = "playlistMaker"
@@ -34,6 +38,7 @@ enum FlaccySidebarOutline {
         var allowsPlayback = true
         var lifetime: PurchaseOffer?
         var song: Song?
+        var recentAlbums: [Album] = []
         var playlists: [Place] = []
         var makesPlaylists = false
         var server: Server?
@@ -48,6 +53,11 @@ enum FlaccySidebarOutline {
         var duration: TimeInterval
         var isPlaying: Bool
         var art: MidgarSidebarArt
+    }
+
+    struct Album: Equatable {
+        var title: String
+        var artist: String
     }
 
     struct Server {
@@ -76,20 +86,35 @@ enum FlaccySidebarOutline {
 
     /// The key of a song's cover, which `cover(of:)` reads back.
     static func coverArt(album: String, artist: String) -> MidgarSidebarArt {
-        MidgarSidebarArt("cover\n\(album)\n\(artist)")
+        MidgarSidebarArt("cover\n\(album)\n\(artist)", shape: .cover)
     }
 
-    static func cover(of art: MidgarSidebarArt) -> (album: String, artist: String)? {
+    /// The key of an album's cover on the shelf, read from the artwork cache's thumbnail tier, as the Library's grid is.
+    static func thumbnailArt(album: String, artist: String) -> MidgarSidebarArt {
+        MidgarSidebarArt("thumb\n\(album)\n\(artist)", shape: .cover)
+    }
+
+    static func cover(of art: MidgarSidebarArt) -> (album: String, artist: String, isThumbnail: Bool)? {
         let parts = art.key.components(separatedBy: "\n")
-        guard parts.count == 3, parts[0] == "cover" else { return nil }
-        return (parts[1], parts[2])
+        guard parts.count == 3, parts[0] == "cover" || parts[0] == "thumb" else { return nil }
+        return (parts[1], parts[2], parts[0] == "thumb")
+    }
+
+    static func albumID(_ album: Album) -> String {
+        Identifier.albumPrefix + album.title + "\n" + album.artist
+    }
+
+    static func album(of id: String) -> Album? {
+        guard id.hasPrefix(Identifier.albumPrefix) else { return nil }
+        let parts = id.dropFirst(Identifier.albumPrefix.count).components(separatedBy: "\n")
+        guard parts.count == 2 else { return nil }
+        return Album(title: parts[0], artist: parts[1])
     }
 
     static func content(_ facts: Facts) -> MidgarSidebarContent {
-        var sections = [
-            MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, recap, search].map(row)),
-            MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)),
-        ]
+        var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, recap, search].map(row))]
+        if let shelf = recentShelf(facts) { sections.append(shelf) }
+        sections.append(MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)))
         if !facts.playlists.isEmpty {
             sections.append(MidgarSidebarSection(id: playlists.id, title: playlists.title, items: facts.playlists.map(row)))
         }
@@ -127,27 +152,58 @@ enum FlaccySidebarOutline {
         let progress = song.duration > 0 ? min(max(song.elapsed / song.duration, 0), 1) : nil
         let lead = MidgarSidebarLead(
             action: song.isPlaying ? String(localized: "Now Playing") : String(localized: "Resume"),
-            actionSymbol: song.isPlaying ? "waveform" : "play.fill",
             title: song.title,
             detail: song.artist,
             progress: progress,
             art: song.art,
             shape: .square,
-            placeholderSymbol: "music.note"
+            placeholderSymbol: "music.note",
+            isLive: song.isPlaying
         )
         return [MidgarSidebarItem(id: Identifier.nowPlaying, kind: .lead(lead), access: access(facts, feature: Identifier.nowPlaying))]
     }
 
-    /// Make a Playlist only where the model features work, locked once the trial has ended, as its own screen is.
-    private static func tools(_ facts: Facts) -> [MidgarSidebarItem] {
-        var items: [MidgarSidebarItem] = [.row(Identifier.equalizer, title: String(localized: "Equalizer"), symbol: "slider.vertical.3")]
-        if facts.makesPlaylists {
-            items.append(.row(Identifier.playlistMaker, title: PlaylistMakerCopy.title, symbol: "wand.and.stars", access: access(facts, feature: Identifier.playlistMaker)))
+    /// The albums played last as covers side by side, the one playing now marked live; none until something was played.
+    private static func recentShelf(_ facts: Facts) -> MidgarSidebarSection? {
+        guard !facts.recentAlbums.isEmpty else { return nil }
+        let title = String(localized: "Recently Played")
+        let playing = facts.song.flatMap { song in song.isPlaying ? cover(of: song.art).map { Album(title: $0.album, artist: $0.artist) } : nil }
+        let covers = facts.recentAlbums.prefix(coversAcross).map { album in
+            MidgarSidebarItem.row(
+                albumID(album), title: album.title, symbol: "square.stack", art: thumbnailArt(album: album.title, artist: album.artist),
+                subtitle: album.artist, isLive: album == playing
+            )
         }
-        items.append(.row(Identifier.wifiTransfer, title: WiFiTransferCopy.title, symbol: "wifi"))
-        items.append(.row(Identifier.settings, title: String(localized: "Settings"), symbol: "gearshape"))
+        return MidgarSidebarSection(id: Identifier.recent, title: title, items: [.shelf(Identifier.recent, title: title, items: covers)])
+    }
+
+    /// The tools on tiles of their own colours, as Settings marks its places. Make a Playlist only where the model
+    /// features work, locked once the trial has ended, as its own screen is.
+    private static func tools(_ facts: Facts) -> [MidgarSidebarItem] {
+        var items: [MidgarSidebarItem] = [
+            .row(Identifier.equalizer, title: String(localized: "Equalizer"), symbol: "slider.vertical.3", tint: ToolTint.equalizer, symbolStyle: .tile),
+        ]
+        if facts.makesPlaylists {
+            items.append(.row(
+                Identifier.playlistMaker, title: PlaylistMakerCopy.title, symbol: "wand.and.stars",
+                access: access(facts, feature: Identifier.playlistMaker), tint: ToolTint.playlistMaker, symbolStyle: .tile
+            ))
+        }
+        items.append(.row(Identifier.wifiTransfer, title: WiFiTransferCopy.title, symbol: "wifi", tint: ToolTint.wifiTransfer, symbolStyle: .tile))
+        items.append(.row(Identifier.settings, title: String(localized: "Settings"), symbol: "gearshape.fill", tint: ToolTint.settings, symbolStyle: .tile))
         return items
     }
+
+    /// Each tool's tile, in the colours iOS gives the same kind of place.
+    private enum ToolTint {
+        static let equalizer = MidgarColor(hex: 0xFF9500)
+        static let playlistMaker = MidgarColor(hex: 0xAF52DE)
+        static let wifiTransfer = MidgarColor(hex: 0x007AFF)
+        static let settings = MidgarColor(hex: 0x8E8E93)
+    }
+
+    /// How many covers stand across the panel, and so how many albums the shelf reads.
+    static let coversAcross = 3
 
     private static func access(_ facts: Facts, feature: String) -> MidgarSidebarItem.Access {
         facts.allowsPlayback ? .open : .locked(feature: feature)

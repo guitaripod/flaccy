@@ -69,6 +69,44 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         XCTAssertNil(FlaccySidebarOutline.cover(of: MidgarSidebarArt("dusk")))
     }
 
+    /// The albums played last stand as covers on a shelf under the places, the one playing marked live, each opening
+    /// the album its id names; nothing played yet, no shelf.
+    @MainActor func testTheAlbumsPlayedLastStandOnAShelfWithThePlayingOneLive() throws {
+        var played = facts(.purchased(.lifetime))
+        played.song?.isPlaying = true
+        played.recentAlbums = [
+            FlaccySidebarOutline.Album(title: "Kid A", artist: "Radiohead"),
+            FlaccySidebarOutline.Album(title: "Blue", artist: "Joni Mitchell"),
+            FlaccySidebarOutline.Album(title: "Homogenic", artist: "Björk"),
+            FlaccySidebarOutline.Album(title: "Spare", artist: "Nobody"),
+        ]
+        let content = FlaccySidebarOutline.content(played)
+        XCTAssertEqual(content.sections.map(\.id).prefix(2), [ID.places, ID.recent])
+        guard case .shelf(let shelf) = content.item(ID.recent)?.kind else { return XCTFail("no shelf") }
+        XCTAssertEqual(shelf.items.count, FlaccySidebarOutline.coversAcross)
+        let first = try XCTUnwrap(shelf.items.first)
+        XCTAssertEqual(FlaccySidebarOutline.album(of: first.id), played.recentAlbums[0])
+        guard case .row(let kidA) = first.kind, case .row(let blue) = shelf.items[1].kind else { return XCTFail("not rows") }
+        XCTAssertTrue(kidA.isLive)
+        XCTAssertFalse(blue.isLive)
+        XCTAssertEqual(kidA.art?.shape, .cover)
+        XCTAssertEqual(FlaccySidebarOutline.cover(of: try XCTUnwrap(kidA.art))?.isThumbnail, true)
+        guard case .lead(let lead) = content.item(ID.nowPlaying)?.kind else { return XCTFail("no lead") }
+        XCTAssertTrue(lead.isLive)
+        XCTAssertNil(FlaccySidebarOutline.content(facts(.purchased(.lifetime))).item(ID.recent))
+    }
+
+    @MainActor func testTheToolsStandOnTilesOfTheirOwn() {
+        let content = FlaccySidebarOutline.content(facts(.purchased(.lifetime)))
+        let tools = content.sections.first { $0.id == ID.more }?.items ?? []
+        XCTAssertEqual(tools.map(\.id), [ID.equalizer, ID.playlistMaker, ID.wifiTransfer, ID.settings])
+        for tool in tools {
+            guard case .row(let row) = tool.kind else { return XCTFail("\(tool.id) is not a row") }
+            XCTAssertEqual(row.symbolStyle, .tile, tool.id)
+            XCTAssertNotNil(row.tint, tool.id)
+        }
+    }
+
     @MainActor private func facts(_ state: EntitlementState, playlists: [FlaccySidebarOutline.Place] = []) -> FlaccySidebarOutline.Facts {
         var facts = FlaccySidebarOutline.Facts(state: state)
         facts.playlists = playlists
