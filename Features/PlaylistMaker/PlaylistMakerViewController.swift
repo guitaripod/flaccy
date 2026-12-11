@@ -1,5 +1,6 @@
 import FlaccyCore
 import FlaccyEngine
+import MidgarCommerce
 import MidgarCore
 import UIKit
 
@@ -435,8 +436,9 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
             NotificationCenter.default.post(name: Self.didSave, object: nil)
             ToastView.show(PlaylistMakerCopy.savedAs(playlist.name), in: view, style: .success)
             render()
+            ReviewPrompt.note(.good(.creation), from: self)
         } catch {
-            MidgarLog.error("Saving a made playlist failed: \(error.localizedDescription)", category: .database)
+            MidgarLog.failure(.storage, .unknown, "Saving a made playlist failed: \(error.localizedDescription)", category: .database)
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             ToastView.show(PlaylistMakerCopy.saveFailed, in: view, style: .error)
         }

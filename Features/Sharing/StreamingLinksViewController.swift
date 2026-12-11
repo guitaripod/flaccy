@@ -1,5 +1,6 @@
 import UIKit
 import FlaccyCore
+import MidgarCommerce
 import MidgarCore
 
 final class StreamingLinksViewController: UIViewController {
@@ -374,9 +375,10 @@ final class StreamingLinksViewController: UIViewController {
         let text = String(localized: "\(content.title) by \(content.artist)")
         let activity = UIActivityViewController(activityItems: [text, url], applicationActivities: nil)
         activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            if completed {
-                self?.dismiss(animated: true)
-            }
+            guard completed, let self else { return }
+            let underneath = presentingViewController
+            dismiss(animated: true)
+            ReviewPrompt.note(.good(.advocacy), from: underneath)
         }
         activity.anchorPopover(at: source, fallback: view)
         present(activity, animated: true)

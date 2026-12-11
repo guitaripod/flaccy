@@ -63,22 +63,29 @@ struct ReviewListeningTests {
         #expect(ReviewListening(defaults: defaults).noteSongFinished(title: "Song 99", artist: "Harbor"))
     }
 
-    @Test func flaccysFloorsLetTheFirstEveningAsk() {
-        let center = NotificationCenter()
+    @Test func theSongThatCompletesTheAlbumAsksInTheFirstEvening() {
         let policy = MidgarReviewPolicy(
             storage: MemoryStorage(), appVersion: "2.2.0", clock: { Date(timeIntervalSince1970: 1_800_000_000) },
-            center: center, floors: ReviewPrompt.floors)
+            center: NotificationCenter(), floors: ReviewPrompt.floors)
         policy.beginSession()
-        #expect(policy.noteSuccess())
+        #expect(policy.noteMoment(ReviewPrompt.songMoment(heardEnough: false)) == .hold(.momentTooSmall))
+        #expect(policy.noteMoment(ReviewPrompt.songMoment(heardEnough: true)) == .prompt)
+    }
+
+    @Test func aStraySongEndWithNothingBeforeItDoesNotAsk() {
+        let policy = MidgarReviewPolicy(
+            storage: MemoryStorage(), appVersion: "2.2.0", clock: { Date(timeIntervalSince1970: 1_800_000_000) },
+            center: NotificationCenter(), floors: ReviewPrompt.floors)
+        policy.beginSession()
+        #expect(policy.noteMoment(ReviewPrompt.songMoment(heardEnough: true)) == .hold(.momentTooSmall))
     }
 
     @Test func theSharedFloorsWouldHaveHeldTheSameListenerBack() {
-        let center = NotificationCenter()
         let policy = MidgarReviewPolicy(
             storage: MemoryStorage(), appVersion: "2.2.0", clock: { Date(timeIntervalSince1970: 1_800_000_000) },
-            center: center)
+            center: NotificationCenter())
         policy.beginSession()
-        #expect(!policy.noteSuccess())
-        #expect(policy.evaluate() == .hold(.tooFewSessions))
+        policy.noteMoment(ReviewPrompt.songMoment(heardEnough: false))
+        #expect(policy.noteMoment(ReviewPrompt.songMoment(heardEnough: true)) == .hold(.tooFewSessions))
     }
 }

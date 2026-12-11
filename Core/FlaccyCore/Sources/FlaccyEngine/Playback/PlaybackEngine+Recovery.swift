@@ -19,7 +19,7 @@ extension PlaybackEngine {
         guard let track = currentTrack else { return }
         let streams = RemoteTrackPath.isRemote(assetURL: track.fileURL)
         guard streams, playingItemRecoveries < RemoteFetchRetry.itemRecoveries else {
-            MidgarLog.error("Item failed to play to end at index \(currentIndex): \(reason)", category: .playback)
+            MidgarLog.failure(.playback, streams ? .unknown : .corrupt, "Item failed to play to end at index \(currentIndex): \(reason)", category: .playback)
             nextTrack()
             return
         }

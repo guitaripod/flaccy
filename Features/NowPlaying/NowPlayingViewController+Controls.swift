@@ -2,6 +2,7 @@ import AVFoundation
 import MidgarCore
 import AVKit
 import Combine
+import MidgarCommerce
 import UIKit
 
 extension NowPlayingViewController {
@@ -320,6 +321,10 @@ extension NowPlayingViewController {
     func shareArtworkImage(_ image: UIImage) {
         let activity = UIActivityViewController(activityItems: [image], applicationActivities: nil)
         activity.popoverPresentationController?.sourceView = artworkContainer
+        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+            guard completed, let self else { return }
+            ReviewPrompt.note(.good(.advocacy), from: self)
+        }
         present(activity, animated: true)
     }
 }

@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarCommerce
 import UIKit
 
 /// The iPhone sheet that turns lyrics into a clip: a live preview playing the
@@ -631,6 +632,10 @@ final class LyricShareViewController: UIViewController {
     private func presentShare(_ url: URL, from source: UIView) {
         let activity = UIActivityViewController(activityItems: [url], applicationActivities: nil)
         activity.popoverPresentationController?.sourceView = source
+        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+            guard completed, let self else { return }
+            ReviewPrompt.note(.good(.advocacy), from: self)
+        }
         present(activity, animated: true)
     }
 }

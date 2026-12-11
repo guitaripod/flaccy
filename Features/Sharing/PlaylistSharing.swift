@@ -1,6 +1,7 @@
 import FlaccyCore
 import FlaccyEngine
 import Foundation
+import MidgarCommerce
 import MidgarCore
 
 #if canImport(UIKit)
@@ -80,6 +81,10 @@ enum PlaylistSharing {
             if let source, let popover = sheet.popoverPresentationController {
                 popover.sourceView = source
                 popover.sourceRect = source.bounds
+            }
+            sheet.completionWithItemsHandler = { [weak host] _, completed, _, _ in
+                guard completed, let host else { return }
+                ReviewPrompt.note(.good(.advocacy), from: host)
             }
             host.present(sheet, animated: true)
         }

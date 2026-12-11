@@ -1,5 +1,6 @@
 import UIKit
 import MidgarCore
+import MidgarCommerce
 
 /// Full-screen Year in Music share configurator: swipeable 9:16 story pages
 /// with parallax, theme picker, year picker, and one-tap export to Instagram
@@ -556,7 +557,9 @@ final class YearInMusicViewController: UIViewController {
         impactLight.impactOccurred()
         let activity = UIActivityViewController(activityItems: images, applicationActivities: nil)
         activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            if completed { self?.notificationFeedback.notificationOccurred(.success) }
+            guard completed, let self else { return }
+            notificationFeedback.notificationOccurred(.success)
+            ReviewPrompt.note(.peak(.advocacy), from: self)
         }
         activity.anchorPopover(at: shareMenuButton, fallback: view)
         present(activity, animated: true)

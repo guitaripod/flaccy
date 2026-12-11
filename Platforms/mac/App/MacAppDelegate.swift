@@ -37,7 +37,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         #endif
         FlaccyMidgar.shared.start()
         MidgarHeroRenderer.prepare()
-        ReviewPrompt.beginSession()
+        ReviewPrompt.start()
         MidgarLog.info("Flaccy for Mac launched (root: \(LibraryRoot.current.path))", category: .general)
         #if DEBUG
         ScreenshotSeeder.seedIfRequested()

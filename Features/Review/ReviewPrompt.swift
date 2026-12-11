@@ -1,33 +1,27 @@
 import MidgarCommerce
+import MidgarCommerceUI
 import MidgarCore
-import StoreKit
 #if canImport(UIKit)
 import UIKit
 #else
 import AppKit
 #endif
 
-/// Asks for an App Store rating once the person has demonstrably got value out of Flaccy. `MidgarReviewPolicy` decides
-/// whether an ask is due (the shared Midgar rules: not within 120 days of the last ask or on the version that asked, not
-/// in a session where a paywall went unanswered, not within a week of a failed purchase); this type reports each
-/// positive moment to it and, when it says yes, asks StoreKit a beat later, only while nothing else is covering the window.
+/// Flaccy's rating ask, made by the shared ``MidgarReviewPrompter`` a beat after a good moment, only while the app is in
+/// front with nothing else over the screen.
 ///
-/// A "success" is a song of the person's own played through to its natural end, and the first ask waits for
-/// ``ReviewListening/songsBeforeAsking`` different ones, about an album. Flaccy holds nobody to the shared floors of days and
-/// launches: a music player stays alive behind the lock screen for days, so launches stay in single digits through a
-/// whole seven-day trial, and the people who listened an album through in their first evening were never asked at all.
-/// A rating count is both a ranking input and the strongest conversion signal on a product page, so nothing else is a
-/// reason to ask.
+/// A song of the person's own heard through to its natural end is what a music player is for. Before
+/// ``ReviewListening/songsBeforeAsking`` different ones, about an album, a song's end only adds to the momentum; after
+/// it, a song's end is a good moment, which asks when another moment came in the half hour before it, so in a sitting
+/// of listening rather than at a stray song. A Year in Music sent or saved is the peak; a lyric video, a playlist, a
+/// song link, a cover or a chart passed on, and a made playlist kept, are good moments.
+///
+/// Flaccy holds nobody to the shared floors of days and visits: a music player stays alive behind the lock screen for
+/// days, and the people who listened an album through in their first evening were never asked at all.
 @MainActor
 enum ReviewPrompt {
 
-    static let askDelay: Duration = .milliseconds(1_500)
-
-    /// Guards against a second success landing while the first ask is still delayed: without it, two songs ending
-    /// within the same delay could each see themselves as due and both call StoreKit.
-    private static var askPending = false
-
-    /// No wait in days or launches: the album's worth of different finished songs is the proof of use.
+    /// No wait in days or visits: the album's worth of different finished songs is the proof of use.
     nonisolated static let floors = MidgarReviewFloors(daysSinceFirstLaunch: 0, sessions: 0)
 
     nonisolated static let policy: MidgarReviewPolicy = {
@@ -36,72 +30,34 @@ enum ReviewPrompt {
         return MidgarReviewPolicy(storage: storage, floors: floors)
     }()
 
+    private static let prompter = MidgarReviewPrompter(policy: policy)
     private static let listening = ReviewListening()
 
-    /// Counts one session. Call it once per launch.
-    nonisolated static func beginSession() {
-        policy.beginSession()
-    }
-
-    /// Call when the song `title` by `artist` plays through to its natural end (not a manual skip). A repeat-one
-    /// loop reports the same song each time round, which counts once toward the first ask.
-    static func recordSuccess(title: String, artist: String) {
-        guard listening.noteSongFinished(title: title, artist: artist) else {
-            MidgarLog.info("Review prompt skipped: \(listening.finishedSongs) of \(ReviewListening.songsBeforeAsking) different songs finished", category: .ui)
-            return
-        }
-        guard policy.noteSuccess() else {
-            MidgarLog.info("Review prompt skipped: \(policy.evaluate())", category: .ui)
-            return
-        }
-        guard !askPending else {
-            MidgarLog.info("Review prompt skipped: an ask is already pending", category: .ui)
-            return
-        }
-        askPending = true
-        Task {
-            defer { askPending = false }
-            try? await Task.sleep(for: askDelay)
-            attemptAsk()
-        }
-    }
-
-    private static func attemptAsk() {
-        guard requestReview() else {
-            MidgarLog.info("Review prompt deferred (no eligible window)", category: .ui)
-            return
-        }
-        policy.notePrompted()
-        MidgarLog.info("Requested App Store review", category: .ui)
-    }
-
-    /// Presents the system rating sheet, reporting whether it could actually be shown. On iOS anything already
-    /// presented over the root, the reminder opt-in alert above all, wins, so the two never stack.
-    private static func requestReview() -> Bool {
-        #if canImport(UIKit)
-        guard let scene = activeScene, !hasPresentedViewController(in: scene) else { return false }
-        AppStore.requestReview(in: scene)
-        return true
-        #else
-        guard NSApp.isActive,
-              let window = NSApp.mainWindow,
-              window.attachedSheet == nil,
-              let controller = window.contentViewController
-        else { return false }
-        AppStore.requestReview(in: controller)
-        return true
-        #endif
+    /// Counts this launch and every return to Flaccy after a while away. Call it once at launch.
+    static func start() {
+        prompter.start()
     }
 
     #if canImport(UIKit)
-    private static var activeScene: UIWindowScene? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }
+    /// Reports a moment as it ends, over the screen it ended on, or over the whole window when there is none.
+    static func note(_ moment: MidgarReviewMoment, from anchor: UIViewController? = nil) {
+        prompter.note(moment, from: anchor)
     }
-
-    private static func hasPresentedViewController(in scene: UIWindowScene) -> Bool {
-        scene.keyWindow?.rootViewController?.presentedViewController != nil
+    #else
+    /// Reports a moment as it ends, in the view controller it ended in, or in the key window when there is none.
+    static func note(_ moment: MidgarReviewMoment, from anchor: NSViewController? = nil) {
+        prompter.note(moment, from: anchor)
     }
     #endif
+
+    /// Call when the song `title` by `artist` plays through to its natural end (not a manual skip). A repeat-one loop
+    /// reports the same song each time round, which counts once toward the album's worth.
+    static func noteSongFinished(title: String, artist: String) {
+        note(songMoment(heardEnough: listening.noteSongFinished(title: title, artist: artist)))
+    }
+
+    /// A song's end: a good moment once an album's worth of different songs has been heard through, momentum before.
+    nonisolated static func songMoment(heardEnough: Bool) -> MidgarReviewMoment {
+        heardEnough ? .good(.completion) : .minor(.completion)
+    }
 }

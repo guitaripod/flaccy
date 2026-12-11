@@ -22,7 +22,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         #endif
         FlaccyMidgar.shared.start()
         MidgarHeroRenderer.prepare()
-        ReviewPrompt.beginSession()
+        ReviewPrompt.start()
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
         } catch {

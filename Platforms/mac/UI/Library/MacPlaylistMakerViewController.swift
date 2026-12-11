@@ -1,5 +1,6 @@
 import AppKit
 import FlaccyCore
+import MidgarCommerce
 import MidgarCore
 
 /// Make a Playlist on the Mac: a sentence, then the playlist made from the person's own library, to play, save as
@@ -408,8 +409,9 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
             NotificationCenter.default.post(name: .flaccyPlaylistsDidChange, object: nil)
             MidgarLog.info("Saved a made playlist as \(playlist.name)", category: .database)
             render()
+            ReviewPrompt.note(.good(.creation), from: self)
         } catch {
-            MidgarLog.error("Saving a made playlist failed: \(error.localizedDescription)", category: .database)
+            MidgarLog.failure(.storage, .unknown, "Saving a made playlist failed: \(error.localizedDescription)", category: .database)
             failureLabel.stringValue = PlaylistMakerCopy.saveFailed
             failureLabel.isHidden = false
         }

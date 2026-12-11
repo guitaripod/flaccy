@@ -1,4 +1,5 @@
 import Combine
+import MidgarCommerce
 import MidgarCore
 import UIKit
 
@@ -687,6 +688,10 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         let image = RecapShareCardView.makeImage(data: data, palette: currentPalette)
         let activity = UIActivityViewController(activityItems: [image], applicationActivities: nil)
         activity.popoverPresentationController?.barButtonItem = navigationItem.rightBarButtonItem
+        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+            guard completed, let self else { return }
+            ReviewPrompt.note(.good(.advocacy), from: self)
+        }
         present(activity, animated: true)
     }
 
