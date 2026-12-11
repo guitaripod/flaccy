@@ -8500,7 +8500,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ikke en Flaccy-server"
+            "value": "%@ er ikke en Flaccy Server"
           }
         },
         "de": {
@@ -8524,7 +8524,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ei ole Flaccy-palvelin"
+            "value": "%@ ei ole Flaccy Server"
           }
         },
         "fr": {
@@ -8542,7 +8542,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ekki Flaccy-netþjónn"
+            "value": "%@ er ekki Flaccy Server"
           }
         },
         "it": {
@@ -8566,7 +8566,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ikke en Flaccy-server"
+            "value": "%@ er ikke en Flaccy Server"
           }
         },
         "pl": {
@@ -58504,7 +58504,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj Flaccy-server"
+            "value": "Tilføj Flaccy Server"
           }
         },
         "de": {
@@ -58528,7 +58528,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää Flaccy-palvelin"
+            "value": "Lisää Flaccy Server"
           }
         },
         "fr": {
@@ -58546,7 +58546,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bæta við Flaccy-netþjóni"
+            "value": "Bæta við Flaccy Server"
           }
         },
         "it": {
@@ -58570,7 +58570,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til Flaccy-server"
+            "value": "Legg til Flaccy Server"
           }
         },
         "pl": {
@@ -58594,7 +58594,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till Flaccy-server"
+            "value": "Lägg till Flaccy Server"
           }
         },
         "th": {
@@ -58640,7 +58640,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj Flaccy-server…"
+            "value": "Tilføj Flaccy Server…"
           }
         },
         "de": {
@@ -58664,7 +58664,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää Flaccy-palvelin…"
+            "value": "Lisää Flaccy Server…"
           }
         },
         "fr": {
@@ -58682,7 +58682,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bæta við Flaccy-netþjóni…"
+            "value": "Bæta við Flaccy Server…"
           }
         },
         "it": {
@@ -58706,7 +58706,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til Flaccy-server…"
+            "value": "Legg til Flaccy Server…"
           }
         },
         "pl": {
@@ -58730,7 +58730,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till Flaccy-server…"
+            "value": "Lägg till Flaccy Server…"
           }
         },
         "th": {
@@ -90974,7 +90974,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yhdistä Flaccy-palvelimesi"
+            "value": "Yhdistä Flaccy Serverisi"
           }
         },
         "fr": {
@@ -186936,7 +186936,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Onko musiikki toisella tietokoneella? Yhdistä Flaccy-palvelimeen…"
+            "value": "Onko musiikki toisella tietokoneella? Yhdistä Flaccy Serveriin…"
           }
         },
         "fr": {
@@ -191414,7 +191414,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uusi Flaccy-palvelimen käyttäjä? Määritä se"
+            "value": "Uusi Flaccy Serverin käyttäjä? Määritä se"
           }
         },
         "fr": {
@@ -193216,7 +193216,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا يوجد خادم Flaccy متصل."
+            "value": "لا يوجد Flaccy Server متصل."
           }
         },
         "da": {
@@ -193246,7 +193246,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy-palvelinta ei ole yhdistetty."
+            "value": "Flaccy Serveriä ei ole yhdistetty."
           }
         },
         "fr": {
@@ -233599,7 +233599,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ret kameraet mod den QR-kode, som din Flaccy-server viser."
+            "value": "Ret kameraet mod den QR-kode, som din Flaccy Server viser."
           }
         },
         "de": {
@@ -233635,7 +233635,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beindu myndavélinni að QR-kóðanum sem Flaccy-netþjónninn þinn sýnir."
+            "value": "Beindu myndavélinni að QR-kóðanum sem Flaccy Server sýnir."
           }
         },
         "it": {
@@ -233665,7 +233665,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skieruj aparat na kod QR wydrukowany przez Twój serwer Flaccy."
+            "value": "Skieruj aparat na kod QR wydrukowany przez Twój Flaccy Server."
           }
         },
         "pt-BR": {
@@ -264799,7 +264799,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skannaa tämä koodi iPhonessasi tai iPadissasi olevalla Flaccyn kameralla. Toisella Macilla tai Linux-tietokoneella liitä linkki kohtaan ”Lisää Flaccy-palvelin”."
+            "value": "Skannaa tämä koodi iPhonessasi tai iPadissasi olevalla Flaccyn kameralla. Toisella Macilla tai Linux-tietokoneella liitä linkki kohtaan ”Lisää Flaccy Server”."
           }
         },
         "fr": {
@@ -264817,7 +264817,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skannaðu þennan kóða með myndavélinni í Flaccy á iPhone eða iPad. Á annarri Mac-tölvu eða Linux-tölvu skaltu líma hlekkinn í „Bæta við Flaccy-netþjóni“."
+            "value": "Skannaðu þennan kóða með myndavélinni í Flaccy á iPhone eða iPad. Á annarri Mac-tölvu eða Linux-tölvu skaltu líma hlekkinn í „Bæta við Flaccy Server“."
           }
         },
         "it": {
@@ -264841,7 +264841,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skann denne koden med kameraet i Flaccy på iPhonen eller iPaden din. På en annen Mac eller en Linux-datamaskin limer du lenken inn i «Legg til Flaccy-server»."
+            "value": "Skann denne koden med kameraet i Flaccy på iPhonen eller iPaden din. På en annen Mac eller en Linux-datamaskin limer du lenken inn i «Legg til Flaccy Server»."
           }
         },
         "pl": {
@@ -264865,7 +264865,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skanna den här koden med kameran i Flaccy på din iPhone eller iPad. På en annan Mac eller en Linux-dator klistrar du in länken i ”Lägg till Flaccy-server”."
+            "value": "Skanna den här koden med kameran i Flaccy på din iPhone eller iPad. På en annan Mac eller en Linux-dator klistrar du in länken i ”Lägg till Flaccy Server”."
           }
         },
         "th": {
@@ -271966,7 +271966,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Määritä Flaccy-palvelin"
+            "value": "Määritä Flaccy Server"
           }
         },
         "fr": {
@@ -272357,7 +272357,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Määritä Flaccy-palvelin tässä tietokoneessa"
+            "value": "Määritä Flaccy Server tässä tietokoneessa"
           }
         },
         "fr": {
@@ -332866,13 +332866,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تحديث خادم Flaccy"
+            "value": "تحديث Flaccy Server"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opdater din Flaccy-server"
+            "value": "Opdater din Flaccy Server"
           }
         },
         "de": {
@@ -332896,7 +332896,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Päivitä Flaccy-palvelin"
+            "value": "Päivitä Flaccy Server"
           }
         },
         "fr": {
@@ -332914,7 +332914,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uppfærðu Flaccy-netþjóninn þinn"
+            "value": "Uppfærðu Flaccy Server"
           }
         },
         "it": {
@@ -332938,7 +332938,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oppdater Flaccy-serveren din"
+            "value": "Oppdater din Flaccy Server"
           }
         },
         "pl": {
@@ -332962,7 +332962,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uppdatera din Flaccy-server"
+            "value": "Uppdatera din Flaccy Server"
           }
         },
         "th": {
@@ -333002,13 +333002,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حدِّث خادم Flaccy لمواصلة المزامنة."
+            "value": "حدِّث Flaccy Server لمواصلة المزامنة."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opdater din Flaccy-server for at fortsætte synkroniseringen."
+            "value": "Opdater din Flaccy Server for at fortsætte synkroniseringen."
           }
         },
         "de": {
@@ -333032,7 +333032,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Päivitä Flaccy-palvelin, jotta synkronointi jatkuu."
+            "value": "Päivitä Flaccy Server, jotta synkronointi jatkuu."
           }
         },
         "fr": {
@@ -333050,7 +333050,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uppfærðu Flaccy-netþjóninn þinn til að halda samstillingu áfram."
+            "value": "Uppfærðu Flaccy Server til að halda samstillingu áfram."
           }
         },
         "it": {
@@ -333074,7 +333074,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oppdater Flaccy-serveren din for å fortsette å synkronisere."
+            "value": "Oppdater din Flaccy Server for å fortsette å synkronisere."
           }
         },
         "pl": {
@@ -333098,7 +333098,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uppdatera din Flaccy-server för att fortsätta synkronisera."
+            "value": "Uppdatera din Flaccy Server för att fortsätta synkronisera."
           }
         },
         "th": {
