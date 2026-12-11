@@ -205,7 +205,13 @@ nonisolated final class LyricsService: Sendable {
         if let cached, LyricsResolution.isCurrent(cached) { return .missing }
 
         let stale = cached.flatMap { LyricsResolution.hasContent($0) ? $0 : nil }
-        switch await lookupRemote(track: track, artist: artist, album: album, duration: duration) {
+        let answer: Remote
+        if let fileURL, let fromServer = await Self.askServer(for: fileURL) {
+            answer = fromServer
+        } else {
+            answer = await lookupRemote(track: track, artist: artist, album: album, duration: duration)
+        }
+        switch answer {
         case .found(let fetched):
             save(track: track, artist: artist, replacing: cached, fetched: fetched)
             return LyricsResolution.outcome(Lyrics(
@@ -345,6 +351,26 @@ nonisolated final class LyricsService: Sendable {
     /// with edition decoration and featuring credits removed, then the fuzzy
     /// search endpoint, ranking its results here (the endpoint itself is
     /// duration-blind).
+    /// What the Flaccy Server a remote song comes from says about its lyrics, which it looks up once for every
+    /// device: nil for a song from another server, or when the server could not say (unreachable, too old, or it
+    /// does not look lyrics up), so lrclib is asked instead.
+    private static func askServer(for fileURL: URL) async -> Remote? {
+        guard let song = RemoteTrackPath(assetURL: fileURL),
+              let record = try? DatabaseManager.shared.fetchRemoteServer(id: song.serverID), record.isFlaccyServer,
+              let client = try? await RemoteServers.shared.client(for: song.serverID),
+              let answer = try? await client.serverLyrics(songID: song.songID), answer.isSettled
+        else { return nil }
+        return remote(from: answer)
+    }
+
+    /// A Flaccy Server's settled answer as an lrclib lookup would have given it, so it is kept and aged the same way.
+    static func remote(from answer: FlaccyServerLyrics) -> Remote {
+        guard answer.status == "found" else { return .missing }
+        return .found(Fetched(
+            synced: answer.synced, plain: answer.plain, lyricsfile: answer.lyricsfile, instrumental: answer.instrumental
+        ))
+    }
+
     private func lookupRemote(track: String, artist: String, album: String, duration: TimeInterval) async -> Remote {
         await Self.lookup(track: track, artist: artist, album: album) { question in
             switch question {

@@ -483,6 +483,12 @@ extension DatabaseManager {
             try SongTimesTable.create(db)
         }
 
+        migrator.registerMigration("v36") { db in
+            try db.alter(table: "remoteServers") { t in
+                t.add(column: "looksUp", .boolean).notNull().defaults(to: false)
+            }
+        }
+
         return migrator
     }
 }

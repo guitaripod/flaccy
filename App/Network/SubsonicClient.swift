@@ -67,6 +67,26 @@ nonisolated struct RemoteByteStream: Sendable {
     let cancel: @Sendable () -> Void
 }
 
+/// The part of a Flaccy Server's `hello` the library reads.
+nonisolated struct FlaccyServerHello: Decodable, Sendable {
+    let features: [String]
+
+    /// The feature of a server that looks up covers, years, genres and lyrics for every device.
+    static let lookups = "lookups"
+}
+
+/// A Flaccy Server's answer to `GET /flaccy/v1/library/lyrics`: `found`, `missing`, `pending` or `off`.
+nonisolated struct FlaccyServerLyrics: Decodable, Sendable, Equatable {
+    let status: String
+    var synced: String?
+    var plain: String?
+    var lyricsfile: String?
+    var instrumental = false
+
+    /// Whether the server settled the question: it has the words, or knows there are none.
+    var isSettled: Bool { status == "found" || status == "missing" }
+}
+
 /// One Subsonic or OpenSubsonic server: builds each signed URL, makes the call, and maps what
 /// goes wrong to a `RemoteFailure` that names the host. The secret never leaves this actor in
 /// a log line or an error; the URLs it builds carry it, so they are never logged.
@@ -187,6 +207,38 @@ actor SubsonicClient {
 
     nonisolated func coverArtURL(id: String, size: Int) -> URL {
         signedURL("getCoverArt", [("id", id), ("size", String(size))])
+    }
+
+    /// The features a Flaccy Server lists in `GET /flaccy/v1/hello`. Throws for a server that is not one.
+    func flaccyFeatures() async throws -> [String] {
+        let data = try await native("/hello", query: [])
+        return (try? JSONDecoder().decode(FlaccyServerHello.self, from: data))?.features ?? []
+    }
+
+    /// The lyrics this Flaccy Server holds for the song `songID`, looked up by the server when it has not yet
+    /// (PROTOCOL.md section 6.5). Throws for a server that is not a Flaccy Server or is too old to have them.
+    func serverLyrics(songID: String) async throws -> FlaccyServerLyrics {
+        let data = try await native("/library/lyrics", query: [URLQueryItem(name: "song", value: songID)])
+        guard let answer = try? JSONDecoder().decode(FlaccyServerLyrics.self, from: data) else {
+            throw RemoteFailure.notSubsonic(host: host)
+        }
+        return answer
+    }
+
+    /// `GET /flaccy/v1<path>` signed with the device token a Flaccy Server library signs in with.
+    private func native(_ path: String, query: [URLQueryItem]) async throws -> Data {
+        guard case .apiKey(let token) = credentials,
+              var components = URLComponents(url: base.appending(path: "flaccy/v1" + path), resolvingAgainstBaseURL: false)
+        else { throw RemoteFailure.notSubsonic(host: host) }
+        components.queryItems = query.isEmpty ? nil : query
+        guard let url = components.url else { throw RemoteFailure.notSubsonic(host: host) }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = Self.requestTimeout
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await perform(request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200 else { throw RemoteFailure.httpStatus(status, host: host) }
+        return data
     }
 
     /// The image bytes of a cover, or nil when the server has none under that id.

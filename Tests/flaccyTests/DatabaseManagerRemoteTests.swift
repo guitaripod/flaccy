@@ -193,6 +193,38 @@ nonisolated final class DatabaseManagerRemoteTests: XCTestCase {
         XCTAssertEqual(try manager.fetchRemoteSongSource(path: paths[0])?.pinned, true)
     }
 
+    func testAnAlbumWhollyOnAServerThatLooksUpLeavesTheEnrichmentQueue() throws {
+        let manager = try makeManager()
+        try manager.saveRemoteServer(server())
+        try manager.applyRemoteCatalog(change(inserts: ["s1"]))
+        let version = EnrichmentScope.album.currentVersion
+        XCTAssertEqual(try manager.dueAlbumKeys(version: version, now: Date(), limit: 10).map(\.title), ["Album"])
+
+        try manager.setRemoteServerLooksUp(id: "srv", looksUp: true)
+        XCTAssertTrue(try manager.dueAlbumKeys(version: version, now: Date(), limit: 10).isEmpty)
+        XCTAssertEqual(try manager.countDue(scope: .album, version: version, now: Date()), 0)
+        XCTAssertTrue(try XCTUnwrap(manager.fetchRemoteServer(id: "srv")).looksUp)
+
+        var local = localRow("Music/album.flac")
+        local.albumTitle = "Album"
+        try manager.insertTracks([local])
+        XCTAssertEqual(try manager.dueAlbumKeys(version: version, now: Date(), limit: 10).map(\.title), ["Album"], "a local song keeps the album this device's")
+    }
+
+    func testTheYearAndGenreAServerGivesFillOnlyWhatTheAlbumLacks() throws {
+        let manager = try makeManager()
+        try manager.applyRemoteCatalog(change(inserts: ["s1"]))
+        let path = RemoteTrackPath(serverID: "srv", songID: "s1").path
+
+        XCTAssertEqual(try manager.adoptServerAlbumDetails([(path: path, year: "1999", genre: "Shoegaze")]), 1)
+        let first = try manager.fetchAlbumInfoStatus(title: "Album", artist: "Artist")
+        XCTAssertEqual(first.year, "1999")
+        XCTAssertEqual(first.genre, "Shoegaze")
+
+        XCTAssertEqual(try manager.adoptServerAlbumDetails([(path: path, year: "2001", genre: "Rock")]), 0, "a filled field is kept")
+        XCTAssertEqual(try manager.fetchAlbumInfoStatus(title: "Album", artist: "Artist").year, "1999")
+    }
+
     private func makeManager() throws -> DatabaseManager {
         try DatabaseManager(path: directory.appendingPathComponent("library.sqlite").path)
     }

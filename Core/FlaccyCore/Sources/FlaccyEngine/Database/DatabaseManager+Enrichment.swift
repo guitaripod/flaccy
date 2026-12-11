@@ -265,9 +265,13 @@ extension DatabaseManager {
               )
         """
 
+    /// An album whose every song is on a Flaccy Server that looks things up itself is the server's to enrich, so it
+    /// is never queued here; the same filter as `DUE_ALBUMS_SQL` on Linux.
     private static let albumDueSource = """
         FROM (
-            SELECT albumTitle AS title, artist FROM tracks WHERE albumTitle <> '' GROUP BY 1, 2
+            SELECT albumTitle AS title, artist FROM tracks
+            WHERE albumTitle <> '' AND (remoteServer IS NULL OR remoteServer NOT IN (SELECT id FROM remoteServers WHERE looksUp = 1))
+            GROUP BY 1, 2
         ) a
         LEFT JOIN enrichmentState e
                ON e.scope = 'album'

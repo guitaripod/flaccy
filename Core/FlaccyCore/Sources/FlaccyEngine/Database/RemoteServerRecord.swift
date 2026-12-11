@@ -27,6 +27,9 @@ public struct RemoteServerRecord: Codable, FetchableRecord, PersistableRecord, I
     /// The pin of the key a Flaccy Server on the local network answers with; its `https` address is trusted by this pin
     /// instead of by a certificate authority. Nil for every other server.
     public var certificatePin: String?
+    /// Whether this Flaccy Server looks up covers, years, genres and lyrics for its songs itself, as its `hello` last
+    /// said; its albums then leave this device's enrichment queue.
+    public var looksUp: Bool
 
     public init(
         id: String,
@@ -39,7 +42,8 @@ public struct RemoteServerRecord: Codable, FetchableRecord, PersistableRecord, I
         extensionNames: [String] = [],
         addedAt: Date,
         lastSyncedAt: Date? = nil,
-        certificatePin: String? = nil
+        certificatePin: String? = nil,
+        looksUp: Bool = false
     ) {
         self.id = id
         self.name = name
@@ -52,6 +56,7 @@ public struct RemoteServerRecord: Codable, FetchableRecord, PersistableRecord, I
         self.addedAt = addedAt
         self.lastSyncedAt = lastSyncedAt
         self.certificatePin = certificatePin
+        self.looksUp = looksUp
     }
 
     public var auth: RemoteAuthKind {

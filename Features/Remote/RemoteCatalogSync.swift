@@ -179,6 +179,7 @@ actor RemoteCatalogSync {
         )
         try database.applyRemoteCatalog(change)
         await adoptLoudness(of: songs, serverID: serverID)
+        adoptAlbumDetails(of: songs, serverID: serverID)
         let touched = (diff.updated + diff.newVersions + diff.removed).map { RemoteTrackPath(serverID: serverID, songID: $0).path }
         RemoteSongDirectory.shared.invalidate(paths: touched)
         let dropped = diff.newVersions.map { RemoteTrackPath(serverID: serverID, songID: $0) }
@@ -188,6 +189,9 @@ actor RemoteCatalogSync {
         await RemoteStreamCache.shared.replaceFilesOfNewVersions(dropped)
         try database.markRemoteServerSynced(id: serverID, at: Date())
         Self.remember(marker, serverID: serverID)
+        if let record = try? database.fetchRemoteServer(id: serverID), record.isFlaccyServer {
+            await noteLookups(client: client, record: record)
+        }
         let coversAdded = await fetchMissingCovers(client: client, songs: songs.map(Self.facts(from:)))
         await publishLibraryChange(covers: coversAdded)
         if !diff.newVersions.isEmpty {
@@ -293,6 +297,43 @@ actor RemoteCatalogSync {
             await SoundCheckStore.shared.absorb(adopted)
         } catch {
             RemoteLog.error("Could not keep the server's loudness: \(error.localizedDescription)")
+        }
+    }
+
+    /// Fills in each album's year and genre from what the server says about its songs, where the library has none.
+    private func adoptAlbumDetails(of songs: [SubsonicResponse.Child], serverID: String) {
+        do {
+            let changed = try DatabaseManager.shared.adoptServerAlbumDetails(Self.albumDetails(of: songs, serverID: serverID))
+            if changed > 0 { RemoteLog.info("Took the year or genre of \(changed) albums from the server") }
+        } catch {
+            RemoteLog.error("Could not keep the server's album details: \(error.localizedDescription)")
+        }
+    }
+
+    /// One song of each album the server gives a year or genre for, as its stored path with the two values.
+    /// Mirrors `album_details` in `linux/library/src/remote/sync.rs`.
+    nonisolated static func albumDetails(of songs: [SubsonicResponse.Child], serverID: String) -> [(path: String, year: String?, genre: String?)] {
+        var seen = Set<String>()
+        return songs.compactMap { song in
+            let year = song.year.flatMap { $0 > 0 ? String($0) : nil }
+            let trimmed = song.genre?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            let genre: String? = trimmed.isEmpty ? nil : trimmed
+            guard year != nil || genre != nil, seen.insert(song.albumId ?? song.album ?? "").inserted else { return nil }
+            return (RemoteTrackPath(serverID: serverID, songID: song.id).path, year, genre)
+        }
+    }
+
+    /// Asks a Flaccy Server whether it looks up covers, details and lyrics itself and records the answer, so this
+    /// device leaves those to it. An unanswered question keeps what was recorded last.
+    private func noteLookups(client: SubsonicClient, record: RemoteServerRecord) async {
+        guard let features = try? await client.flaccyFeatures() else { return }
+        let looksUp = features.contains(FlaccyServerHello.lookups)
+        guard looksUp != record.looksUp else { return }
+        do {
+            try DatabaseManager.shared.setRemoteServerLooksUp(id: record.id, looksUp: looksUp)
+            RemoteLog.info("\(client.host) \(looksUp ? "looks up" : "no longer looks up") covers, details and lyrics for its songs")
+        } catch {
+            RemoteLog.error("Could not record whether \(client.host) looks things up: \(error.localizedDescription)")
         }
     }
 

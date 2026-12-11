@@ -23,6 +23,38 @@ extension DatabaseManager {
         }
     }
 
+    /// Records whether the Flaccy Server `id` looks up covers, details and lyrics itself.
+    public func setRemoteServerLooksUp(id: String, looksUp: Bool) throws {
+        try dbQueue.write { db in
+            try db.execute(sql: "UPDATE remoteServers SET looksUp = ? WHERE id = ?", arguments: [looksUp, id])
+        }
+    }
+
+    /// Fills in the year and genre of each album from what its server says about one of its songs, given by the
+    /// song's stored path. Only an empty field is filled, so neither an edit nor a lookup on this device is
+    /// overwritten. Returns how many albums changed. Mirrors `adopt_server_album_details` on Linux.
+    @discardableResult
+    public func adoptServerAlbumDetails(_ details: [(path: String, year: String?, genre: String?)]) throws -> Int {
+        guard !details.isEmpty else { return 0 }
+        return try dbQueue.write { db in
+            let statement = try db.makeStatement(sql: """
+                INSERT INTO albumInfo (title, artist, year, genre)
+                SELECT albumTitle, artist, ?, ? FROM tracks WHERE fileURL = ? AND albumTitle <> ''
+                ON CONFLICT(title, artist) DO UPDATE SET
+                    year = COALESCE(albumInfo.year, excluded.year),
+                    genre = COALESCE(albumInfo.genre, excluded.genre)
+                WHERE (albumInfo.year IS NULL AND excluded.year IS NOT NULL)
+                   OR (albumInfo.genre IS NULL AND excluded.genre IS NOT NULL)
+                """)
+            var changed = 0
+            for detail in details {
+                try statement.execute(arguments: [detail.year, detail.genre, detail.path])
+                changed += db.changesCount
+            }
+            return changed
+        }
+    }
+
     public func markRemoteServerSynced(id: String, at date: Date) throws {
         try dbQueue.write { db in
             try db.execute(sql: "UPDATE remoteServers SET lastSyncedAt = ? WHERE id = ?", arguments: [date, id])

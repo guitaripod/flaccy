@@ -62,4 +62,19 @@ nonisolated final class LyricsLookupTests: XCTestCase {
         XCTAssertEqual(result.outcome, "missing")
         XCTAssertEqual(result.asked, 4)
     }
+
+    func testAFlaccyServersAnswerIsKeptLikeAnLrclibOne() throws {
+        let answer = FlaccyServerLyrics(status: "found", synced: "[00:01.00]Rise", lyricsfile: "version: 1.0")
+        guard case .found(let fetched) = LyricsService.remote(from: answer) else { return XCTFail("a found answer is lyrics") }
+        XCTAssertEqual(fetched.synced, "[00:01.00]Rise")
+        XCTAssertEqual(fetched.lyricsfile, "version: 1.0")
+        XCTAssertEqual(Self.describe(LyricsService.remote(from: FlaccyServerLyrics(status: "missing"))), "missing")
+        XCTAssertFalse(FlaccyServerLyrics(status: "pending").isSettled, "a pending answer sends the question to lrclib")
+        XCTAssertFalse(FlaccyServerLyrics(status: "off").isSettled)
+    }
+
+    func testTheServersLyricsAnswerDecodesWithoutTheFieldsItLeavesOut() throws {
+        let answer = try JSONDecoder().decode(FlaccyServerLyrics.self, from: Data(#"{"status":"found","instrumental":true}"#.utf8))
+        XCTAssertEqual(answer, FlaccyServerLyrics(status: "found", instrumental: true))
+    }
 }

@@ -118,4 +118,21 @@ nonisolated final class RemoteClientTests: XCTestCase {
         store.removeSecret(for: account)
         XCTAssertNil(store.secret(for: account))
     }
+
+    func testOneSongOfEachAlbumCarriesTheYearAndGenreTheServerGives() throws {
+        let json = #"""
+        [
+          {"id": "s1", "title": "One", "album": "Album", "albumId": "al1", "year": 1999, "genre": " Shoegaze "},
+          {"id": "s2", "title": "Two", "album": "Album", "albumId": "al1", "year": 1999},
+          {"id": "s3", "title": "Three", "album": "Bare", "albumId": "al2"},
+          {"id": "s4", "title": "Four", "album": "Zero", "albumId": "al3", "year": 0, "genre": ""}
+        ]
+        """#
+        let songs = try JSONDecoder().decode([SubsonicResponse.Child].self, from: Data(json.utf8))
+        let details = RemoteCatalogSync.albumDetails(of: songs, serverID: "srv")
+        XCTAssertEqual(details.count, 1)
+        XCTAssertEqual(details.first?.path, RemoteTrackPath(serverID: "srv", songID: "s1").path)
+        XCTAssertEqual(details.first?.year, "1999")
+        XCTAssertEqual(details.first?.genre, "Shoegaze")
+    }
 }
