@@ -423,13 +423,27 @@ nonisolated final class LyricsService: Sendable {
         return busy.map { .failed($0) } ?? .missing
     }
 
+    /// The longest duration, in seconds, lrclib's exact-match endpoint accepts;
+    /// past it the whole question is refused with a 400.
+    private static let longestDuration: TimeInterval = 3600
+
+    /// The duration to send with an exact question, in whole seconds, or nil
+    /// when the song's duration is unknown or longer than lrclib accepts: the
+    /// question is then asked without one, which lrclib answers as well.
+    /// `linux/library/src/lrclib.rs` keeps the same rule.
+    static func durationParameter(_ duration: TimeInterval) -> Int? {
+        let seconds = duration.rounded()
+        guard seconds >= 1, seconds <= longestDuration else { return nil }
+        return Int(seconds)
+    }
+
     private func getExact(title: String, artist: String, album: String?, duration: TimeInterval) async -> Remote {
         var query = "track_name=\(LyricsResolution.urlEncode(title))&artist_name=\(LyricsResolution.urlEncode(artist))"
         if let album {
             query += "&album_name=\(LyricsResolution.urlEncode(album))"
         }
-        if duration > 0 {
-            query += "&duration=\(Int(duration.rounded()))"
+        if let seconds = Self.durationParameter(duration) {
+            query += "&duration=\(seconds)"
         }
         switch await request(path: "/api/get", query: query) {
         case .body(let body): return Self.parseRecord(body)

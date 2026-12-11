@@ -30,6 +30,15 @@ nonisolated final class LyricsLookupTests: XCTestCase {
         }
     }
 
+    func testADurationIsSentOnlyWithinWhatLrclibAccepts() {
+        XCTAssertNil(LyricsService.durationParameter(0))
+        XCTAssertNil(LyricsService.durationParameter(0.4))
+        XCTAssertNil(LyricsService.durationParameter(.nan))
+        XCTAssertEqual(LyricsService.durationParameter(214.6), 215)
+        XCTAssertEqual(LyricsService.durationParameter(3600), 3600)
+        XCTAssertNil(LyricsService.durationParameter(3604))
+    }
+
     func testABusyAnswerLetsThePlainerQuestionFindTheSong() async {
         let result = await run(answers: [.failed(.server(503)), found])
         XCTAssertEqual(result.outcome, "found")

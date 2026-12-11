@@ -37,6 +37,9 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
 const DEFAULT_RETRY_WAIT: f64 = 0.8;
 const SHORTEST_RETRY_WAIT: f64 = 0.3;
 const LONGEST_RETRY_WAIT: f64 = 3.0;
+/// The longest duration, in seconds, LRCLIB's exact-match endpoint accepts;
+/// past it the whole question is refused with a 400.
+const LONGEST_DURATION: f64 = 3600.0;
 
 /// The song a lookup is for, as the library shows it.
 #[derive(Clone, Copy, Debug)]
@@ -86,6 +89,14 @@ pub enum Question<'a> {
         title: &'a str,
         artist: &'a str,
     },
+}
+
+/// The duration to send with an exact question, in whole seconds, or `None`
+/// when the song's duration is unknown or longer than LRCLIB accepts: the
+/// question is then asked without one, which LRCLIB answers as well.
+fn duration_param(duration: f64) -> Option<i64> {
+    let seconds = duration.round();
+    (seconds >= 1.0 && seconds <= LONGEST_DURATION).then_some(seconds as i64)
 }
 
 /// Where LRCLIB is. `FLACCY_LRCLIB_URL` names a stand-in for drills that need
@@ -140,8 +151,8 @@ impl Lrclib {
         if let Some(album) = album {
             url.push_str(&format!("&album_name={}", url_encode(album)));
         }
-        if duration > 0.0 {
-            url.push_str(&format!("&duration={}", duration.round() as i64));
+        if let Some(seconds) = duration_param(duration) {
+            url.push_str(&format!("&duration={seconds}"));
         }
         match request_through(self.gate, &self.agent, &self.user_agent, &url) {
             Reply::Body(body) => parse_record(&body).unwrap_or(Remote::Missing),
@@ -487,6 +498,16 @@ mod tests {
             album: "Album",
             duration: 100.0,
         }
+    }
+
+    #[test]
+    fn a_duration_is_sent_only_within_what_lrclib_accepts() {
+        assert_eq!(duration_param(0.0), None);
+        assert_eq!(duration_param(0.4), None);
+        assert_eq!(duration_param(f64::NAN), None);
+        assert_eq!(duration_param(214.6), Some(215));
+        assert_eq!(duration_param(3600.0), Some(3600));
+        assert_eq!(duration_param(3604.0), None);
     }
 
     #[test]
