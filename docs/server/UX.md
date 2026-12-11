@@ -48,6 +48,8 @@ The code works once and expires in 10 minutes. Make another with `flaccy-server 
 
 One sheet, **Add Flaccy Server**, reached from Settings → Servers → Add, from the `flaccy://server` link, from the getting-started guide and from the welcome (section 7). A scanned code connects at once, because pointing the camera is the person's tap; a link opened from elsewhere only fills the fields, and Connect is one tap.
 
+Opened on its own (not pushed from the setup guide) and until it connects, the sheet opens with an intro in place of a navigation title: the server mark, **Connect Your Flaccy Server**, "On the computer with your music, run `flaccy-server enroll`, or choose Add a Device in Flaccy on a Mac. Then scan the code it shows." with the command in monospace and never broken across lines, and a **New to Flaccy Server? Set It Up** link that pushes the setup guide; connecting from the guide closes the sheet. The Mac sheet carries the same steps as three numbered lines, and the Linux dialog as its lead.
+
 | Step | What the person sees |
 |---|---|
 | Scan or paste | A camera view on iPhone ("Point at the code on your computer"), a paste field and a link drop target on Mac, a text field on Linux. Below it, "Type it instead" shows two fields: **Address** (`arch` or `100.91.211.44`) and **Code** |
@@ -91,8 +93,8 @@ Settings → Servers lists the server like any other, with a **Sync** badge. Its
 
 Tapping the row opens **arch**:
 
-- *Status* (the line above and "Last synced…").
-- *Library*: song count, "Show arch's music in my library" (on).
+- A hero on a gradient seeded by the server's name, reaching under the navigation bar and stretching when pulled: the server mark, the name and address, a card with the status line (and "Last synced…" only when the status line does not already say when), then **Songs | Covers | Lyrics** counts and one line on what the server looks up. The bar shows the name only once the hero's name has scrolled under it. Lines: "arch looked these up once for all your devices." when done, "arch is finding covers, artist photos and lyrics for 1,312 more…" while working, "arch doesn't look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices." when off, and "Update arch to have it find covers and lyrics once for all your devices." for a server older than 1.5.0, whose counts show a dash. The counts re-poll every 15 seconds while the server is working, and pull to refresh reloads them. Mac shows a **Looked Up for You** section with Covers and Lyrics rows and the line; Linux a **Looked up for you** group with album covers, artist photos and lyrics as "found of total".
+- *Library*: "Show arch's music in my library" (on).
 - *Sync* (Pro): a switch "Sync with arch" (on); when the person is not Pro the row reads "Sync playlists, loves and history · Pro" and opens the paywall, never anything automatic.
 - *Devices*: this iPhone (renamable), the others with "last seen"; swipe to remove another device. Removing asks first: "Remove Pixel?" and "Pixel stops syncing with arch. Its playlists and history stay on it, and arch keeps its copy." with **Remove** and **Cancel**. A device the server no longer accepts shows "arch no longer accepts this device" in place of the list, and its song count line in *Library* says the same.
 - *Disconnect this device*: confirmation "This iPhone stops syncing with arch. Your playlists and history stay here, and arch keeps its copy." The server and the data on it are never touched by Disconnect.
