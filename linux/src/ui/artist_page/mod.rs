@@ -11,6 +11,7 @@ pub(crate) mod discography;
 mod hero;
 pub mod listening;
 mod people;
+mod profile;
 mod songs;
 
 use crate::events::AppEvent;
@@ -18,6 +19,7 @@ use crate::library::{format_total_duration, Library, Track};
 use crate::ui::{context, Ui};
 use adw::prelude::*;
 use flaccy_library::artist_listening::ArtistListening;
+use flaccy_library::artist_profile::ProfileRecord;
 use flaccy_library::song_work::SongVersions;
 use flaccy_shared::load_progress::group_digits;
 use gtk::{gdk, gio, glib, pango};
@@ -109,6 +111,8 @@ enum Arrival {
         reach: Option<(u64, u64)>,
     },
     Portrait(String, Photo),
+    Profile(ProfileRecord),
+    MemberPortrait(String, Photo),
 }
 
 struct Page {
@@ -125,6 +129,15 @@ struct Page {
     similar_slot: gtk::Box,
     similar: RefCell<Option<people::SimilarRow>>,
     about: Rc<people::About>,
+    mbid: Rc<RefCell<Option<String>>>,
+    record: RefCell<Option<ProfileRecord>>,
+    tags: RefCell<Vec<String>>,
+    reach: Cell<Option<(u64, u64)>>,
+    lastfm_bio: Cell<bool>,
+    rails_slot: gtk::Box,
+    rails: RefCell<Option<profile::MemberRails>>,
+    portraits_shown: Cell<bool>,
+    footer: gtk::Label,
     dominant: Rc<RefCell<Option<(u8, u8, u8)>>>,
     has_photo_colour: Cell<bool>,
     backdrop: gtk::DrawingArea,
@@ -134,6 +147,12 @@ struct Page {
 }
 
 pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
+    push_artist_page_with_mbid(ui, artist, None);
+}
+
+/// The page of the MusicBrainz artist `mbid` when it is known, as a member's
+/// portrait knows it: a name alone can be three bands.
+pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String>) {
     let library = ui.core.library.borrow().clone();
     let versions = library.song_versions_arc();
     let (credited, appears_on) = artist_albums(&library, artist);
@@ -152,7 +171,8 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
         .margin_start(BODY_INSET)
         .margin_end(BODY_INSET)
         .build();
-    body.append(&action_row(artist, !owned.is_empty()));
+    let mbid = Rc::new(RefCell::new(mbid));
+    body.append(&action_row(ui, artist, !owned.is_empty(), &mbid));
 
     let songs = songs::SongsSection::new(ui);
     songs.set_fallback(
@@ -181,10 +201,27 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
     if let Some(section) = discography::appears_on(ui, &library, &appears_on) {
         body.append(&section);
     }
+    let rails_slot = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    rails_slot.set_visible(false);
+    body.append(&rails_slot);
     let similar_slot = gtk::Box::new(gtk::Orientation::Vertical, 0);
     body.append(&similar_slot);
-    let about = people::About::new(ui.core.db.artist_bio(artist).as_deref());
-    body.append(&about.widget);
+    let open_url: Rc<dyn Fn(&str)> = {
+        let ui = Rc::clone(ui);
+        Rc::new(move |url: &str| profile::open_url(&ui, url))
+    };
+    let lastfm_bio = ui.core.db.artist_bio(artist);
+    let about = people::About::new(None, open_url);
+    if let Some(bio) = lastfm_bio.as_deref() {
+        about.set_bio(Some(bio), Some(("Last.fm", &profile::lastfm_url(artist))));
+    }
+    let footer = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
+    footer.add_css_class("dim");
+    footer.add_css_class("caption");
+    let closing = gtk::Box::new(gtk::Orientation::Vertical, 14);
+    closing.append(&about.widget);
+    closing.append(&footer);
+    body.append(&closing);
 
     let clamp = adw::Clamp::builder()
         .maximum_size(BODY_MAX_WIDTH + 2 * BODY_INSET)
@@ -222,6 +259,15 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
         similar_slot,
         similar: RefCell::new(None),
         about,
+        mbid,
+        record: RefCell::new(None),
+        tags: RefCell::new(Vec::new()),
+        reach: Cell::new(None),
+        lastfm_bio: Cell::new(lastfm_bio.is_some()),
+        rails_slot,
+        rails: RefCell::new(None),
+        portraits_shown: Cell::new(false),
+        footer,
         dominant,
         has_photo_colour: Cell::new(false),
         backdrop,
@@ -243,6 +289,7 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
     follow_scroll(&page);
     show_stand_in(&page, &library, &credited, &appears_on, favourite.or(latest));
     gather(&page, &library);
+    profile::gather(&page, &library, &credited);
     refresh_when_enriched(&page);
     if ui.core.db.artist_bio(artist).is_none() || ui.core.db.artist_image_url(artist).is_none() {
         crate::enrichment::request_artist(&ui.core, artist);
@@ -263,18 +310,16 @@ pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
 /// are among them), or the records they appear on for an artist credited
 /// with none.
 fn facts_line(library: &Library, credited: &[usize], appears_on: &[usize], owned: &[Track]) -> String {
+    use flaccy_shared::artist::discography::ReleaseCount;
     let mut parts = Vec::new();
-    let all_albums = credited
-        .iter()
-        .all(|&index| discography::album_kind(&library.albums[index]) == discography::ReleaseKind::Album);
-    match (credited.len(), appears_on.len()) {
-        (0, 0) => {}
-        (0, 1) => parts.push("Appears on 1 album".to_string()),
-        (0, count) => parts.push(format!("Appears on {} albums", group_digits(count))),
-        (1, _) if all_albums => parts.push("1 album".to_string()),
-        (1, _) => parts.push("1 release".to_string()),
-        (count, _) if all_albums => parts.push(format!("{} albums", group_digits(count))),
-        (count, _) => parts.push(format!("{} releases", group_digits(count))),
+    match discography::release_count(library, credited, appears_on.len()) {
+        ReleaseCount::None => {}
+        ReleaseCount::AppearsOn(1) => parts.push("Appears on 1 album".to_string()),
+        ReleaseCount::AppearsOn(count) => parts.push(format!("Appears on {} albums", group_digits(count))),
+        ReleaseCount::Albums(1) => parts.push("1 album".to_string()),
+        ReleaseCount::Releases(1) => parts.push("1 release".to_string()),
+        ReleaseCount::Albums(count) => parts.push(format!("{} albums", group_digits(count))),
+        ReleaseCount::Releases(count) => parts.push(format!("{} releases", group_digits(count))),
     }
     if !owned.is_empty() {
         parts.push(discography::songs_text(owned.len()));
@@ -296,7 +341,7 @@ fn round_button(icon: &str, tooltip: &str, classes: &[&str]) -> gtk::Button {
     button
 }
 
-fn action_row(artist: &str, playable: bool) -> gtk::Box {
+fn action_row(ui: &Rc<Ui>, artist: &str, playable: bool, mbid: &Rc<RefCell<Option<String>>>) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 14);
     row.add_css_class("artist-actions");
     let target = artist.to_variant();
@@ -330,18 +375,37 @@ fn action_row(artist: &str, playable: bool) -> gtk::Box {
     row.append(&station);
 
     let more = round_button("flaccy-more-symbolic", "More", &["artist-round"]);
-    more.set_sensitive(playable);
+    let actions = gio::SimpleActionGroup::new();
+    let musicbrainz = gio::SimpleAction::new("open-musicbrainz", None);
     {
-        let artist = artist.to_string();
+        let (ui, mbid) = (Rc::clone(ui), Rc::clone(mbid));
+        musicbrainz.connect_activate(move |_, _| {
+            if let Some(mbid) = mbid.borrow().as_deref() {
+                profile::open_url(&ui, &profile::musicbrainz_url(mbid));
+            }
+        });
+    }
+    actions.add_action(&musicbrainz);
+    more.insert_action_group("artist", Some(&actions));
+    {
+        let (artist, mbid) = (artist.to_string(), Rc::clone(mbid));
         more.connect_clicked(move |button| {
             let menu = gio::Menu::new();
-            for (label, action) in [
-                ("Play Next", "win.artist-play-next"),
-                ("Add to Queue", "win.artist-queue"),
-            ] {
-                let item = gio::MenuItem::new(Some(label), None);
-                item.set_action_and_target_value(Some(action), Some(&artist.to_variant()));
-                menu.append_item(&item);
+            if playable {
+                for (label, action) in [
+                    ("Play Next", "win.artist-play-next"),
+                    ("Add to Queue", "win.artist-queue"),
+                ] {
+                    let item = gio::MenuItem::new(Some(label), None);
+                    item.set_action_and_target_value(Some(action), Some(&artist.to_variant()));
+                    menu.append_item(&item);
+                }
+            }
+            if mbid.borrow().is_some() {
+                menu.append(Some("Open in MusicBrainz"), Some("artist.open-musicbrainz"));
+            }
+            if menu.n_items() == 0 {
+                return;
             }
             let (x, y) = (button.width() as f64 / 2.0, button.height() as f64);
             context::popup_menu_at(button, &menu, x, y);
@@ -543,7 +607,14 @@ impl Page {
                 self.has_photo_colour.set(true);
                 self.set_colour(photo.dominant);
             }
-            Arrival::Bio(bio) => self.about.set_bio(bio.as_deref()),
+            Arrival::Bio(bio) => {
+                self.lastfm_bio.set(bio.is_some());
+                if self.story().is_none() {
+                    let source = profile::lastfm_url(&self.artist);
+                    self.about.set_bio(bio.as_deref(), Some(("Last.fm", &source)));
+                }
+                self.refresh_footer();
+            }
             Arrival::Popular(names) => {
                 *self.last_popular.borrow_mut() = Some(names.clone());
                 self.songs.set_popular(songs::owned_in_order(
@@ -561,6 +632,14 @@ impl Page {
                 if let Some(row) = self.similar.borrow().as_ref() {
                     row.set_photo(&name, &photo.texture());
                 }
+            }
+            Arrival::Profile(record) => self.show_profile(record),
+            Arrival::MemberPortrait(mbid, photo) => {
+                if let Some(rails) = self.rails.borrow().as_ref() {
+                    rails.set_photo(&mbid, &photo.texture());
+                    self.portraits_shown.set(true);
+                }
+                self.refresh_footer();
             }
         }
     }
@@ -620,8 +699,9 @@ impl Page {
             tags
         };
         self.hero.set_tags(&tags);
-        self.about.set_tags(&tags);
-        self.about.set_reach(reach);
+        *self.tags.borrow_mut() = tags.clone();
+        self.reach.set(reach.filter(|(listeners, _)| *listeners > 0));
+        self.refresh_about();
         if let Some((listeners, _)) = reach.filter(|(listeners, _)| *listeners > 0) {
             let listeners = format!("{} listeners", people::compact(listeners));
             let meta = if self.meta.is_empty() {
@@ -799,7 +879,12 @@ fn artist_photo(db: &crate::db::Db, artist: &str, max_side: u32) -> Option<Photo
         .artist_image_url(artist)
         .filter(|url| !url.contains(LASTFM_PLACEHOLDER_HASH))?;
     let data = photo_bytes(artist, &url)?;
-    let decoded = image::load_from_memory(&data).ok()?;
+    decode_photo(&data, max_side)
+}
+
+/// A picture decoded no larger than `max_side`, with its dominant colour.
+fn decode_photo(data: &[u8], max_side: u32) -> Option<Photo> {
+    let decoded = image::load_from_memory(data).ok()?;
     let sized = if decoded.width().max(decoded.height()) > max_side {
         decoded.thumbnail(max_side, max_side)
     } else {

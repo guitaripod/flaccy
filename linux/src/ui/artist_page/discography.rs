@@ -13,139 +13,37 @@ use std::rc::Rc;
 
 pub const TILE_SIDE: i32 = 168;
 const FEATURE_COVER: i32 = 112;
-/// The industry's line between a single or EP and an album.
-const ALBUM_MINUTES: f64 = 30.0;
-const LONG_TRACK_MINUTES: f64 = 10.0;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ReleaseKind {
-    Album,
-    Ep,
-    Single,
-    Live,
-    Compilation,
-}
+pub use flaccy_shared::artist::discography::ReleaseKind;
+use flaccy_shared::artist::discography::{self as rules, Release, Shelf};
 
-impl ReleaseKind {
-    pub fn label(self) -> &'static str {
-        match self {
-            ReleaseKind::Album => "Album",
-            ReleaseKind::Ep => "EP",
-            ReleaseKind::Single => "Single",
-            ReleaseKind::Live => "Live",
-            ReleaseKind::Compilation => "Compilation",
-        }
+pub fn kind_label(kind: ReleaseKind) -> &'static str {
+    match kind {
+        ReleaseKind::Album => "Album",
+        ReleaseKind::Ep => "EP",
+        ReleaseKind::Single => "Single",
+        ReleaseKind::Live => "Live",
+        ReleaseKind::Compilation => "Compilation",
     }
 }
 
-/// The discography's chips, each gathering one or more kinds.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum Shelf {
-    All,
-    Albums,
-    SinglesAndEps,
-    Live,
-    Compilations,
-}
-
-impl Shelf {
-    fn label(self) -> &'static str {
-        match self {
-            Shelf::All => "All",
-            Shelf::Albums => "Albums",
-            Shelf::SinglesAndEps => "Singles & EPs",
-            Shelf::Live => "Live",
-            Shelf::Compilations => "Compilations",
-        }
-    }
-
-    fn holds(self, kind: ReleaseKind) -> bool {
-        match self {
-            Shelf::All => true,
-            Shelf::Albums => kind == ReleaseKind::Album,
-            Shelf::SinglesAndEps => matches!(kind, ReleaseKind::Single | ReleaseKind::Ep),
-            Shelf::Live => kind == ReleaseKind::Live,
-            Shelf::Compilations => kind == ReleaseKind::Compilation,
-        }
-    }
-}
-
-const SHELVES: [Shelf; 4] = [
-    Shelf::Albums,
-    Shelf::SinglesAndEps,
-    Shelf::Live,
-    Shelf::Compilations,
-];
-
-const LIVE_MARKERS: [&str; 9] = [
-    "(live",
-    "[live",
-    "- live",
-    "live at ",
-    "live in ",
-    "live from ",
-    "unplugged",
-    "in concert",
-    "live!",
-];
-
-const COMPILATION_MARKERS: [&str; 7] = [
-    "greatest hits",
-    "best of",
-    "anthology",
-    "the essential",
-    "the very best",
-    "singles collection",
-    "complete singles",
-];
-
-/// What kind of release a record is, by the rule the stores give
-/// distributors: up to three songs under thirty minutes is a single (an EP if
-/// one runs ten minutes or more), up to six under thirty minutes an EP, and
-/// anything longer an album. Live recordings and best-ofs are told by their
-/// titles first.
-pub fn release_kind(title: &str, track_seconds: &[f64]) -> ReleaseKind {
-    let lowered = title.to_lowercase();
-    if LIVE_MARKERS.iter().any(|marker| lowered.contains(marker)) {
-        return ReleaseKind::Live;
-    }
-    if COMPILATION_MARKERS.iter().any(|marker| lowered.contains(marker)) {
-        return ReleaseKind::Compilation;
-    }
-    let minutes = track_seconds.iter().sum::<f64>() / 60.0;
-    let longest = track_seconds.iter().copied().fold(0.0, f64::max) / 60.0;
-    match track_seconds.len() {
-        0 => ReleaseKind::Album,
-        1..=3 if minutes < ALBUM_MINUTES && longest < LONG_TRACK_MINUTES => ReleaseKind::Single,
-        1..=6 if minutes < ALBUM_MINUTES => ReleaseKind::Ep,
-        _ => ReleaseKind::Album,
+fn shelf_label(shelf: Shelf) -> &'static str {
+    match shelf {
+        Shelf::All => "All",
+        Shelf::Albums => "Albums",
+        Shelf::SinglesAndEps => "Singles & EPs",
+        Shelf::Live => "Live",
+        Shelf::Compilations => "Compilations",
     }
 }
 
 pub fn album_kind(album: &Album) -> ReleaseKind {
     let lengths: Vec<f64> = album.tracks.iter().map(|track| track.duration).collect();
-    release_kind(&album.title, &lengths)
+    rules::release_kind(&album.title, &lengths)
 }
 
-/// The leading four-digit year of a tag like "1991" or "1991-08-12".
 pub fn year_of(album: &Album) -> Option<i32> {
-    let year = album.year.as_deref()?.trim();
-    let digits: String = year.chars().take(4).collect();
-    (digits.len() == 4 && digits.chars().all(|c| c.is_ascii_digit()))
-        .then(|| digits.parse().ok())
-        .flatten()
-}
-
-/// Newest first; undated records last, by title.
-pub fn newest_first(library: &Library, positions: &[usize]) -> Vec<usize> {
-    let mut sorted = positions.to_vec();
-    sorted.sort_by(|&a, &b| {
-        let (a, b) = (&library.albums[a], &library.albums[b]);
-        year_of(b)
-            .cmp(&year_of(a))
-            .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-    });
-    sorted
+    rules::year_of(album.year.as_deref())
 }
 
 /// How often the person has played a record, from its songs' play counts.
@@ -153,35 +51,48 @@ pub fn album_plays(album: &Album) -> i64 {
     album.tracks.iter().map(|track| track.play_count.max(0)).sum()
 }
 
+/// The library's records at `positions` as the shared rules weigh them.
+fn releases(library: &Library, positions: &[usize]) -> Vec<Release> {
+    positions
+        .iter()
+        .map(|&index| {
+            let album = &library.albums[index];
+            Release {
+                title: album.title.clone(),
+                year_tag: album.year.clone(),
+                latest_added: album.tracks.iter().map(|track| track.date_added).max().unwrap_or(0),
+                plays: album_plays(album),
+            }
+        })
+        .collect()
+}
+
+/// Newest first; undated records last, by title.
+pub fn newest_first(library: &Library, positions: &[usize]) -> Vec<usize> {
+    rules::newest_first(&releases(library, positions))
+        .into_iter()
+        .map(|order| positions[order])
+        .collect()
+}
+
 /// The newest dated release, then the one the person plays most when that is
 /// another record and has been played at all.
 pub fn featured(library: &Library, credited: &[usize]) -> (Option<usize>, Option<usize>) {
-    let latest = credited
-        .iter()
-        .copied()
-        .filter(|&index| year_of(&library.albums[index]).is_some())
-        .max_by_key(|&index| {
-            let album = &library.albums[index];
-            (
-                year_of(album),
-                album.tracks.iter().map(|track| track.date_added).max().unwrap_or(0),
-            )
-        });
-    let favourite = credited
-        .iter()
-        .copied()
-        .filter(|&index| Some(index) != latest)
-        .map(|index| (index, album_plays(&library.albums[index])))
-        .filter(|(_, plays)| *plays > 0)
-        .max_by_key(|(index, plays)| (*plays, std::cmp::Reverse(*index)))
-        .map(|(index, _)| index);
-    (latest, favourite)
+    let (latest, favourite) = rules::featured(&releases(library, credited));
+    (latest.map(|i| credited[i]), favourite.map(|i| credited[i]))
+}
+
+/// What the hero says the library holds: albums, releases, or the records the
+/// artist only appears on.
+pub fn release_count(library: &Library, credited: &[usize], appears_on: usize) -> rules::ReleaseCount {
+    let kinds: Vec<ReleaseKind> = credited.iter().map(|&index| album_kind(&library.albums[index])).collect();
+    rules::release_count(&kinds, appears_on)
 }
 
 fn subtitle(album: &Album, kind: ReleaseKind) -> String {
     match year_of(album) {
-        Some(year) => format!("{year}  ·  {}", kind.label()),
-        None => kind.label().to_string(),
+        Some(year) => format!("{year}  ·  {}", kind_label(kind)),
+        None => kind_label(kind).to_string(),
     }
 }
 
@@ -257,19 +168,15 @@ pub fn discography(ui: &Rc<Ui>, library: &Library, credited: &[usize]) -> Option
         grid.append(&release_tile(ui, album, &subtitle(album, kind)));
     }
 
-    let present: Vec<Shelf> = SHELVES
-        .iter()
-        .copied()
-        .filter(|shelf| kinds.iter().any(|kind| shelf.holds(*kind)))
-        .collect();
-    if present.len() > 1 {
+    let shelves = Shelf::chips(&kinds);
+    if !shelves.is_empty() {
         let chips = adw::WrapBox::builder().child_spacing(8).line_spacing(8).build();
         chips.add_css_class("artist-chips");
         let mut leader: Option<gtk::ToggleButton> = None;
-        for shelf in std::iter::once(Shelf::All).chain(present) {
+        for shelf in shelves {
             let count = kinds.iter().filter(|kind| shelf.holds(**kind)).count();
             let chip = gtk::ToggleButton::builder()
-                .label(format!("{}  {}", shelf.label(), group_digits(count)))
+                .label(format!("{}  {}", shelf_label(shelf), group_digits(count)))
                 .active(shelf == Shelf::All)
                 .build();
             chip.add_css_class("pill");
@@ -398,7 +305,7 @@ pub fn latest_detail(album: &Album) -> String {
     if let Some(year) = year_of(album) {
         parts.push(year.to_string());
     }
-    parts.push(album_kind(album).label().to_string());
+    parts.push(kind_label(album_kind(album)).to_string());
     parts.push(songs_text(album.tracks.len()));
     parts.join("  ·  ")
 }
@@ -422,53 +329,57 @@ pub fn songs_text(count: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::library::Track;
 
-    fn minutes(lengths: &[f64]) -> Vec<f64> {
-        lengths.iter().map(|m| m * 60.0).collect()
-    }
-
-    #[test]
-    fn kinds_follow_the_store_rules() {
-        assert_eq!(release_kind("Song", &minutes(&[3.5])), ReleaseKind::Single);
-        assert_eq!(release_kind("Two", &minutes(&[3.0, 4.0, 5.0])), ReleaseKind::Single);
-        assert_eq!(release_kind("Epic", &minutes(&[12.0])), ReleaseKind::Ep);
-        assert_eq!(release_kind("Six", &minutes(&[4.0; 6])), ReleaseKind::Ep);
-        assert_eq!(release_kind("Seven", &minutes(&[3.0; 7])), ReleaseKind::Album);
-        assert_eq!(release_kind("Long Four", &minutes(&[9.0; 4])), ReleaseKind::Album);
-        assert_eq!(release_kind("Empty", &[]), ReleaseKind::Album);
-    }
-
-    #[test]
-    fn titles_tell_live_records_and_best_ofs() {
-        let full = minutes(&[5.0; 12]);
-        assert_eq!(release_kind("S&M (Live)", &full), ReleaseKind::Live);
-        assert_eq!(release_kind("Live at Wembley Stadium", &full), ReleaseKind::Live);
-        assert_eq!(release_kind("MTV Unplugged in New York", &full), ReleaseKind::Live);
-        assert_eq!(release_kind("Greatest Hits", &full), ReleaseKind::Compilation);
-        assert_eq!(release_kind("The Best of Bowie", &full), ReleaseKind::Compilation);
-        assert_eq!(release_kind("Long Live", &full), ReleaseKind::Album);
-        assert_eq!(release_kind("Alive", &full), ReleaseKind::Album);
-        assert_eq!(release_kind("Live Forever", &full), ReleaseKind::Album);
-        assert_eq!(release_kind("Alive in Paris (Live)", &full), ReleaseKind::Live);
-    }
-
-    fn album(title: &str, year: Option<&str>) -> Album {
+    fn album(title: &str, year: Option<&str>, plays: &[i64]) -> Album {
         Album {
             title: title.to_string(),
             artist: "A".to_string(),
             year: year.map(String::from),
             genre: None,
-            tracks: Vec::new(),
+            tracks: plays
+                .iter()
+                .map(|&play_count| Track {
+                    id: 0,
+                    rel_path: format!("A/{title}.flac"),
+                    title: title.to_string(),
+                    artist: "A".to_string(),
+                    album: title.to_string(),
+                    album_artist: None,
+                    track_number: 1,
+                    duration: 240.0,
+                    codec: None,
+                    bit_depth: None,
+                    sample_rate: None,
+                    channels: None,
+                    loved: false,
+                    play_count,
+                    date_added: 0,
+                    last_played: None,
+                    revision: 1,
+                    revised_at: None,
+                    file_modified_ms: None,
+                    disc_number: None,
+                })
+                .collect(),
         }
     }
 
     #[test]
-    fn years_read_from_the_front_of_the_tag() {
-        assert_eq!(year_of(&album("x", Some("1991"))), Some(1991));
-        assert_eq!(year_of(&album("x", Some("1991-08-12"))), Some(1991));
-        assert_eq!(year_of(&album("x", Some(" 2004 "))), Some(2004));
-        assert_eq!(year_of(&album("x", Some("19"))), None);
-        assert_eq!(year_of(&album("x", Some("abcd"))), None);
-        assert_eq!(year_of(&album("x", None)), None);
+    fn the_shared_rules_answer_in_library_positions() {
+        let mut library = Library::empty();
+        library.albums = vec![
+            album("Elsewhere", None, &[0]),
+            album("First", Some("2001"), &[9, 9]),
+            album("Second", Some("2004-05-01"), &[1]),
+            album("Third", Some("2010"), &[0]),
+        ];
+        assert_eq!(newest_first(&library, &[1, 2, 3]), vec![3, 2, 1]);
+        assert_eq!(featured(&library, &[1, 2, 3]), (Some(3), Some(1)));
+        assert_eq!(year_of(&library.albums[2]), Some(2004));
+        assert_eq!(
+            release_count(&library, &[1, 2, 3], 1),
+            rules::ReleaseCount::Releases(3)
+        );
     }
 }

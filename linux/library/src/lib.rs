@@ -5,6 +5,7 @@
 
 pub mod album_lookup;
 pub mod artist_listening;
+pub mod artist_profile;
 pub mod db;
 pub mod fingerprint;
 pub mod hygiene;

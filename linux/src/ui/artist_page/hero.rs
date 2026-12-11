@@ -322,7 +322,9 @@ pub struct Hero {
     art: HeroArt,
     text: gtk::Box,
     eyebrow: gtk::Label,
+    life: gtk::Label,
     meta: gtk::Label,
+    eyebrow_from_profile: std::cell::Cell<bool>,
     mine: gtk::Label,
     has_photo: std::cell::Cell<bool>,
     fit: std::rc::Rc<NameFit>,
@@ -353,6 +355,12 @@ impl Hero {
             .wrap(true)
             .build();
         meta_label.add_css_class("artist-hero-meta");
+        let life = gtk::Label::builder()
+            .xalign(0.0)
+            .wrap(true)
+            .visible(false)
+            .build();
+        life.add_css_class("artist-hero-meta");
         let mine = gtk::Label::builder().xalign(0.0).visible(false).build();
         mine.add_css_class("artist-hero-mine");
         mine.set_halign(gtk::Align::Start);
@@ -368,6 +376,7 @@ impl Hero {
             .build();
         text.append(&eyebrow);
         text.append(&name_label);
+        text.append(&life);
         text.append(&meta_label);
         text.append(&mine);
         text.set_can_target(false);
@@ -393,14 +402,21 @@ impl Hero {
             art,
             text,
             eyebrow,
+            life,
             meta: meta_label,
+            eyebrow_from_profile: std::cell::Cell::new(false),
             mine,
             has_photo: std::cell::Cell::new(false),
             fit,
         }
     }
 
+    /// The genres over the name, until MusicBrainz says what kind of artist
+    /// this is and where they are from.
     pub fn set_tags(&self, tags: &[String]) {
+        if self.eyebrow_from_profile.get() {
+            return;
+        }
         let line = tags
             .iter()
             .take(3)
@@ -409,6 +425,16 @@ impl Hero {
             .join("  ·  ");
         self.eyebrow.set_label(&line);
         self.eyebrow.set_visible(!line.is_empty());
+    }
+
+    /// What MusicBrainz knows: the kind and place over the name, the life line
+    /// under it.
+    pub fn set_profile(&self, eyebrow: &str, life: Option<&str>) {
+        self.eyebrow_from_profile.set(true);
+        self.eyebrow.set_label(&eyebrow.to_uppercase());
+        self.eyebrow.set_visible(!eyebrow.is_empty());
+        self.life.set_label(life.unwrap_or_default());
+        self.life.set_visible(life.is_some());
     }
 
     pub fn set_meta(&self, meta: &str) {

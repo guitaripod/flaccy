@@ -1,6 +1,6 @@
 //! The people around the artist: similar artists the library holds, as round
-//! portraits that open their pages, and the About card with the biography,
-//! the artist's reach on Last.fm and their genres.
+//! portraits that open their pages, and the About card with the story, the
+//! facts (born or formed, where, genres, reach on Last.fm) and the links.
 
 use crate::ui::{context, home_parts};
 use adw::prelude::*;
@@ -124,11 +124,6 @@ fn pinned(picture: &gtk::Picture, side: i32) -> adw::Clamp {
         .build()
 }
 
-/// The artist's reach: "4.1M listeners · 182.3M plays on Last.fm".
-pub fn reach_text(listeners: u64, plays: u64) -> String {
-    format!("{} listeners  ·  {} plays on Last.fm", compact(listeners), compact(plays))
-}
-
 /// "4.1M", "312K", "980".
 pub fn compact(value: u64) -> String {
     let scaled = |divisor: f64, unit: &str| {
@@ -148,17 +143,24 @@ pub fn compact(value: u64) -> String {
     }
 }
 
+/// The story up to its first blank line: a Wikipedia lead runs to several
+/// paragraphs, and only the first shows until Read More.
+fn first_paragraph(text: &str) -> &str {
+    text.split("\n\n").next().unwrap_or(text).trim_end()
+}
+
 pub struct About {
     pub widget: gtk::Box,
     photo: gtk::Picture,
     photo_host: adw::Clamp,
-    reach: gtk::Label,
-    tags: adw::WrapBox,
     bio_box: gtk::Box,
+    facts_slot: gtk::Box,
+    links_slot: gtk::Box,
+    open: Rc<dyn Fn(&str)>,
 }
 
 impl About {
-    pub fn new(bio: Option<&str>) -> Rc<Self> {
+    pub fn new(bio: Option<&str>, open: Rc<dyn Fn(&str)>) -> Rc<Self> {
         let widget = gtk::Box::new(gtk::Orientation::Horizontal, 28);
         widget.add_css_class("artist-card");
         widget.add_css_class("artist-about");
@@ -179,15 +181,14 @@ impl About {
             .valign(gtk::Align::Center)
             .build();
         column.append(&super::discography::section_heading("About"));
-        let reach = gtk::Label::builder().xalign(0.0).visible(false).build();
-        reach.add_css_class("artist-about-reach");
-        column.append(&reach);
         let bio_box = gtk::Box::new(gtk::Orientation::Vertical, 4);
         column.append(&bio_box);
-        let tags = adw::WrapBox::builder().child_spacing(6).line_spacing(6).build();
-        tags.set_visible(false);
-        tags.set_margin_top(4);
-        column.append(&tags);
+        let facts_slot = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        facts_slot.set_margin_top(8);
+        column.append(&facts_slot);
+        let links_slot = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        links_slot.set_margin_top(6);
+        column.append(&links_slot);
         widget.append(&column);
         {
             let (photo, host) = (photo.downgrade(), photo_host.downgrade());
@@ -201,15 +202,18 @@ impl About {
             widget,
             photo,
             photo_host,
-            reach,
-            tags,
             bio_box,
+            facts_slot,
+            links_slot,
+            open,
         });
-        about.set_bio(bio);
+        about.set_bio(bio, None);
         about
     }
 
-    pub fn set_bio(&self, bio: Option<&str>) {
+    /// The story, folded behind Read More when it runs long, and the page it
+    /// came from as `(name, address)`.
+    pub fn set_bio(&self, bio: Option<&str>, source: Option<(&str, &str)>) {
         while let Some(child) = self.bio_box.first_child() {
             self.bio_box.remove(&child);
         }
@@ -217,8 +221,10 @@ impl About {
             self.refresh_visibility();
             return;
         };
+        let opening = first_paragraph(bio).to_string();
+        let more_paragraphs = opening.len() < bio.len();
         let label = gtk::Label::builder()
-            .label(bio)
+            .label(&opening)
             .xalign(0.0)
             .wrap(true)
             .wrap_mode(pango::WrapMode::WordChar)
@@ -235,9 +241,11 @@ impl About {
         toggle.set_visible(false);
         {
             let label = label.downgrade();
+            let (full, opening) = (bio.to_string(), opening.clone());
             toggle.connect_clicked(move |toggle| {
                 let Some(label) = label.upgrade() else { return };
                 let folded = label.lines() > 0;
+                label.set_label(if folded { &full } else { &opening });
                 label.set_lines(if folded { -1 } else { FOLDED_BIO_LINES });
                 label.set_ellipsize(if folded {
                     pango::EllipsizeMode::None
@@ -254,31 +262,39 @@ impl About {
                     return;
                 };
                 let folded = label.lines() > 0;
-                toggle.set_visible(!folded || label.layout().is_ellipsized());
+                toggle.set_visible(!folded || more_paragraphs || label.layout().is_ellipsized());
             });
         }
-        self.bio_box.append(&toggle);
+        let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        footer.append(&toggle);
+        if let Some((name, url)) = source {
+            let content = adw::ButtonContent::builder()
+                .label(name)
+                .icon_name("adw-external-link-symbolic")
+                .build();
+            let button = gtk::Button::builder().child(&content).hexpand(true).halign(gtk::Align::End).build();
+            button.add_css_class("flat");
+            button.add_css_class("artist-link");
+            button.set_tooltip_text(Some(url));
+            let (open, url) = (Rc::clone(&self.open), url.to_string());
+            button.connect_clicked(move |_| open(&url));
+            footer.append(&button);
+        }
+        self.bio_box.append(&footer);
         self.refresh_visibility();
     }
 
-    pub fn set_reach(&self, reach: Option<(u64, u64)>) {
-        if let Some((listeners, plays)) = reach.filter(|(listeners, _)| *listeners > 0) {
-            self.reach.set_label(&reach_text(listeners, plays));
-            self.reach.set_visible(true);
+    /// The facts grid and the links row, either left out when there is nothing.
+    pub fn set_details(&self, facts: Option<gtk::Widget>, links: Option<gtk::Widget>) {
+        for (slot, child) in [(&self.facts_slot, facts), (&self.links_slot, links)] {
+            while let Some(old) = slot.first_child() {
+                slot.remove(&old);
+            }
+            if let Some(child) = child {
+                slot.append(&child);
+            }
+            slot.set_visible(slot.first_child().is_some());
         }
-        self.refresh_visibility();
-    }
-
-    pub fn set_tags(&self, tags: &[String]) {
-        while let Some(child) = self.tags.first_child() {
-            self.tags.remove(&child);
-        }
-        for tag in tags.iter().take(6) {
-            let chip = gtk::Label::new(Some(tag));
-            chip.add_css_class("genre-chip");
-            self.tags.append(&chip);
-        }
-        self.tags.set_visible(!tags.is_empty());
         self.refresh_visibility();
     }
 
@@ -289,7 +305,9 @@ impl About {
     }
 
     fn refresh_visibility(&self) {
-        let has_words = self.bio_box.first_child().is_some() || self.reach.is_visible();
+        let has_words = self.bio_box.first_child().is_some()
+            || self.facts_slot.first_child().is_some()
+            || self.links_slot.first_child().is_some();
         self.widget.set_visible(has_words);
     }
 }
@@ -297,6 +315,12 @@ impl About {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_folded_story_shows_its_first_paragraph() {
+        assert_eq!(first_paragraph("One.\n\nTwo.\n\nThree."), "One.");
+        assert_eq!(first_paragraph("Only one."), "Only one.");
+    }
 
     #[test]
     fn counts_read_compactly_without_rounding_up() {
@@ -307,13 +331,5 @@ mod tests {
         assert_eq!(compact(4_199_999), "4.1M");
         assert_eq!(compact(182_345_678), "182M");
         assert_eq!(compact(2_000_000_000), "2B");
-    }
-
-    #[test]
-    fn reach_reads_as_one_line() {
-        assert_eq!(
-            reach_text(4_100_000, 182_300_000),
-            "4.1M listeners  ·  182M plays on Last.fm"
-        );
     }
 }

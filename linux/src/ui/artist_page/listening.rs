@@ -6,17 +6,14 @@
 use crate::library::{format_last_played, Track};
 use crate::recap::MIN_DATED_UNIX;
 use adw::prelude::*;
-use flaccy_library::artist_listening::ArtistListening;
+use flaccy_library::artist_listening::{ArtistListening, ListeningFacts, Standing};
 use flaccy_library::listen_history::title_key;
 use flaccy_shared::load_progress::group_digits;
 use gtk::pango;
 use std::cell::Cell;
-use std::collections::{HashMap, HashSet};
+
 use std::rc::Rc;
 
-/// Seconds a play stored without a length counts for when the library has no
-/// copy of the song to measure.
-const FALLBACK_PLAY_SECONDS: i64 = 210;
 const CHART_HEIGHT: i32 = 150;
 const MAX_BAR_WIDTH: f64 = 44.0;
 const BAR_GAP: f64 = 5.0;
@@ -24,44 +21,14 @@ const RISE_MS: u32 = 700;
 /// Below this width the stats sit above the timeline instead of beside it.
 const SIDE_BY_SIDE_WIDTH: i32 = 860;
 
-/// What the card states, worked out from the history and the songs the
-/// library owns by the artist.
-#[derive(Debug, PartialEq)]
-pub struct ListeningFacts {
-    pub plays: i64,
-    pub seconds: i64,
-    pub rank: Option<usize>,
-    pub heard: usize,
-    pub owned: usize,
-}
-
+/// What the card states, from the history and the songs the library owns by
+/// the artist.
 pub fn facts(listening: &ArtistListening, owned: &[Track]) -> ListeningFacts {
-    let lengths: HashMap<String, i64> = owned
+    let owned: Vec<(String, i64)> = owned
         .iter()
         .map(|track| (title_key(&track.title), track.duration.round() as i64))
         .collect();
-    let seconds = listening
-        .songs
-        .iter()
-        .map(|song| {
-            let length = lengths
-                .get(&song.title_key)
-                .copied()
-                .filter(|seconds| *seconds > 0)
-                .unwrap_or(FALLBACK_PLAY_SECONDS);
-            song.measured_seconds + song.unmeasured_plays * length
-        })
-        .sum();
-    let played: HashSet<&str> = listening.songs.iter().map(|song| song.title_key.as_str()).collect();
-    let owned_keys: HashSet<String> = lengths.into_keys().collect();
-    let heard = owned_keys.iter().filter(|key| played.contains(key.as_str())).count();
-    ListeningFacts {
-        plays: listening.plays,
-        seconds,
-        rank: listening.rank,
-        heard,
-        owned: owned_keys.len(),
-    }
+    listening.facts(&owned)
 }
 
 /// "512 hr" past an hour, otherwise minutes.
@@ -76,14 +43,10 @@ pub fn listened_text(seconds: i64) -> String {
 
 /// The hero's line about the person and the artist, `None` before any play.
 pub fn hero_line(listening: &ArtistListening) -> Option<String> {
-    if listening.plays <= 0 {
-        return None;
-    }
-    let plays = plays_text(listening.plays);
-    Some(match listening.rank {
-        Some(1) => format!("Your most played artist  ·  {plays}"),
-        Some(rank) if rank <= 100 => format!("Your #{rank} artist  ·  {plays}"),
-        _ => plays,
+    Some(match listening.standing()? {
+        Standing::MostPlayed { plays } => format!("Your most played artist  ·  {}", plays_text(plays)),
+        Standing::Ranked { rank, plays } => format!("Your #{rank} artist  ·  {}", plays_text(plays)),
+        Standing::Played { plays } => plays_text(plays),
     })
 }
 
@@ -96,15 +59,11 @@ pub fn plays_text(plays: i64) -> String {
 
 /// The owned songs the history has no play of, in album order, each once.
 pub fn unheard(listening: &ArtistListening, owned: &[Track]) -> Vec<Track> {
-    let played: HashSet<&str> = listening.songs.iter().map(|song| song.title_key.as_str()).collect();
-    let mut seen = HashSet::new();
-    owned
-        .iter()
-        .filter(|track| {
-            let key = title_key(&track.title);
-            !played.contains(key.as_str()) && seen.insert(key)
-        })
-        .cloned()
+    let keys: Vec<String> = owned.iter().map(|track| title_key(&track.title)).collect();
+    listening
+        .unheard(&keys)
+        .into_iter()
+        .map(|index| owned[index].clone())
         .collect()
 }
 
@@ -560,7 +519,7 @@ mod tests {
         };
         let owned = vec![track("One", 300.0), track("Two", 200.0), track("Three", 100.0)];
         let facts = facts(&listening, &owned);
-        assert_eq!(facts.seconds, 800 + 2 * 300 + 2 * FALLBACK_PLAY_SECONDS);
+        assert_eq!(facts.seconds, 800 + 2 * 300 + 2 * flaccy_library::artist_listening::FALLBACK_PLAY_SECONDS);
         assert_eq!((facts.heard, facts.owned), (1, 3));
         assert_eq!(facts.rank, Some(3));
     }
