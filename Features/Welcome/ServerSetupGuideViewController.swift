@@ -1,12 +1,17 @@
 import MidgarCore
 import UIKit
 
-/// The Flaccy Server step of the welcome: the computer and this device on one network, then three numbered
-/// steps that follow the computer the music lives on, ending in the camera. Scanning connects at once; the
+/// The Flaccy Server step of the welcome: why it is worth running, then the computer and this device on one network and
+/// three numbered steps that follow the computer the music lives on, ending in the camera. Scanning connects at once; the
 /// person never types an address unless they ask to.
 final class ServerSetupGuideViewController: UIViewController {
 
     var onConnected: (() -> Void)?
+
+    /// The pinned footer stops growing at these sizes, so at the accessibility text sizes the guide above it keeps
+    /// most of the screen.
+    private static let footerMaxSize: CGFloat = 28
+    private static let footerNoteMaxSize: CGFloat = 22
 
     private let scrollView = UIScrollView()
     private let steps = UIStackView()
@@ -55,7 +60,9 @@ final class ServerSetupGuideViewController: UIViewController {
     }
 
     private func buildContent() {
-        let lead = WelcomeViewController.label(WelcomeCopy.guideLead, style: .body, color: .flaccySecondaryLabel)
+        let pitch = ServerPitchView()
+        let how = WelcomeViewController.label(WelcomeCopy.howTitle, style: .title2, weight: .bold)
+        how.accessibilityTraits = .header
 
         platformControl.selectedSegmentIndex = platform.rawValue
         platformControl.accessibilityIdentifier = "welcome.guide.platform"
@@ -72,11 +79,12 @@ final class ServerSetupGuideViewController: UIViewController {
         let guide = makeGuideLink()
         let note = WelcomeViewController.label(WelcomeCopy.proNote, style: .footnote, color: .flaccyTertiaryLabel)
 
-        let stack = UIStackView(arrangedSubviews: [pathView, lead, picker, steps, away, guide, note])
+        let stack = UIStackView(arrangedSubviews: [pitch, how, pathView, picker, steps, away, guide, note])
         stack.axis = .vertical
         stack.spacing = 24
-        stack.setCustomSpacing(20, after: pathView)
-        stack.setCustomSpacing(16, after: lead)
+        stack.setCustomSpacing(36, after: pitch)
+        stack.setCustomSpacing(18, after: how)
+        stack.setCustomSpacing(22, after: pathView)
         stack.setCustomSpacing(10, after: picker)
         stack.setCustomSpacing(20, after: steps)
         stack.isLayoutMarginsRelativeArrangement = true
@@ -113,6 +121,14 @@ final class ServerSetupGuideViewController: UIViewController {
 
     private func makeFooter() -> UIView {
         let scan = Self.button(WelcomeCopy.scan, symbol: "qrcode.viewfinder", style: .filled())
+        scan.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+            var attributes = attributes
+            attributes.font = UIFont.scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
+            return attributes
+        }
+        scan.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
+            font: .scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
+        )
         scan.accessibilityIdentifier = "welcome.guide.scan"
         scan.addAction(UIAction { [weak self] _ in self?.openAddServer(scanning: true) }, for: .touchUpInside)
 
@@ -120,7 +136,7 @@ final class ServerSetupGuideViewController: UIViewController {
         typeConfiguration.title = WelcomeCopy.typeInstead
         typeConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
-            attributes.font = UIFont.preferredFont(forTextStyle: .subheadline)
+            attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .regular, maxSize: Self.footerNoteMaxSize)
             return attributes
         }
         let type = UIButton(configuration: typeConfiguration)

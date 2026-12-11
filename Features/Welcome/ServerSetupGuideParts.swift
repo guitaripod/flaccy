@@ -335,3 +335,171 @@ final class ServerSetupStepCard: UIView {
         UIAccessibility.post(notification: .announcement, argument: String(localized: "Copied"))
     }
 }
+
+/// The top of the Flaccy Server guide, the part that sells it: the server mark on Flaccy Server's own gradient with what it
+/// is for in one sentence, then the four things it does for every device the person owns.
+final class ServerPitchView: UIStackView {
+
+    init() {
+        super.init(frame: .zero)
+        axis = .vertical
+        spacing = 16
+        addArrangedSubview(makeHero())
+        addArrangedSubview(makeBenefits())
+    }
+
+    @available(*, unavailable)
+    required init(coder: NSCoder) { fatalError() }
+
+    private func makeHero() -> UIView {
+        let glyph = UIImageView(image: FlaccyServerHeroView.serverGlyph(side: 68))
+        glyph.isAccessibilityElement = false
+        glyph.layer.shadowColor = UIColor.black.cgColor
+        glyph.layer.shadowOpacity = 0.25
+        glyph.layer.shadowRadius = 12
+        glyph.layer.shadowOffset = CGSize(width: 0, height: 6)
+
+        let title = UILabel()
+        title.text = WelcomeCopy.pitchTitle
+        title.font = .scaled(.largeTitle, size: 28, weight: .heavy)
+        title.textColor = .white
+        title.textAlignment = .center
+        title.numberOfLines = 0
+        title.adjustsFontForContentSizeCategory = true
+        title.accessibilityTraits = .header
+
+        let lead = UILabel()
+        lead.text = WelcomeCopy.pitchLead
+        lead.font = .scaled(.body, size: 17, weight: .medium)
+        lead.textColor = UIColor.white.withAlphaComponent(0.84)
+        lead.textAlignment = .center
+        lead.numberOfLines = 0
+        lead.adjustsFontForContentSizeCategory = true
+
+        let stack = UIStackView(arrangedSubviews: [glyph, title, lead])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 10
+        stack.setCustomSpacing(18, after: glyph)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+
+        let backdrop = ServerPitchBackdropView()
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
+
+        let card = UIView()
+        card.clipsToBounds = true
+        card.layer.themedCornerRadius = 28
+        card.layer.cornerCurve = .continuous
+        card.overrideUserInterfaceStyle = .dark
+        card.addSubview(backdrop)
+        card.addSubview(stack)
+        NSLayoutConstraint.activate([
+            backdrop.topAnchor.constraint(equalTo: card.topAnchor),
+            backdrop.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            backdrop.leadingAnchor.constraint(equalTo: card.leadingAnchor),
+            backdrop.trailingAnchor.constraint(equalTo: card.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: card.topAnchor, constant: 30),
+            stack.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -28),
+            stack.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 22),
+            stack.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -22),
+        ])
+        return card
+    }
+
+    private func makeBenefits() -> UIView {
+        let benefits: [(symbol: String, title: String, detail: String)] = [
+            ("music.note.house.fill", WelcomeCopy.pitchSpaceTitle, WelcomeCopy.pitchSpaceDetail),
+            ("sparkles", WelcomeCopy.pitchLookupsTitle, WelcomeCopy.pitchLookupsDetail),
+            ("arrow.triangle.2.circlepath", WelcomeCopy.pitchSyncTitle, WelcomeCopy.pitchSyncDetail),
+            ("lock.shield.fill", WelcomeCopy.pitchFreeTitle, WelcomeCopy.pitchFreeDetail),
+        ]
+        let list = UIStackView(arrangedSubviews: benefits.map { Self.benefitRow(symbol: $0.symbol, title: $0.title, detail: $0.detail) })
+        list.axis = .vertical
+        list.spacing = 18
+        list.translatesAutoresizingMaskIntoConstraints = false
+
+        let card = UIView()
+        card.backgroundColor = .flaccySecondaryGroupedBackground
+        card.layer.themedCornerRadius = 22
+        card.layer.cornerCurve = .continuous
+        card.addSubview(list)
+        NSLayoutConstraint.activate([
+            list.topAnchor.constraint(equalTo: card.topAnchor, constant: 20),
+            list.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -20),
+            list.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 18),
+            list.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -18),
+        ])
+        return card
+    }
+
+    private static func benefitRow(symbol: String, title: String, detail: String) -> UIView {
+        let tile = UIView()
+        tile.backgroundColor = UIColor.tintColor.withAlphaComponent(0.14)
+        tile.layer.themedCornerRadius = 11
+        tile.layer.cornerCurve = .continuous
+        tile.translatesAutoresizingMaskIntoConstraints = false
+        let icon = UIImageView(image: UIImage(
+            systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)
+        ))
+        icon.tintColor = .tintColor
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        tile.addSubview(icon)
+        NSLayoutConstraint.activate([
+            tile.widthAnchor.constraint(equalToConstant: 38),
+            tile.heightAnchor.constraint(equalToConstant: 38),
+            icon.centerXAnchor.constraint(equalTo: tile.centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: tile.centerYAnchor),
+        ])
+
+        let titleLabel = WelcomeViewController.label(title, style: .headline)
+        let detailLabel = WelcomeViewController.label(detail, style: .subheadline, color: .flaccySecondaryLabel)
+        let text = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
+        text.axis = .vertical
+        text.spacing = 2
+
+        let row = IconTextRow(icon: tile, text: text, spacing: 14, alignment: .top)
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = "\(title). \(detail)"
+        return row
+    }
+}
+
+/// The pitch's gradient: Flaccy's lossless teal into the indigo of the server mark, deep enough for white type in light and
+/// dark appearance, with a soft light behind the mark.
+private final class ServerPitchBackdropView: UIView {
+
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    private let glow = CAGradientLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        let gradient = layer as? CAGradientLayer
+        gradient?.colors = [
+            UIColor(red: 0.05, green: 0.32, blue: 0.42, alpha: 1).cgColor,
+            UIColor(red: 0.17, green: 0.16, blue: 0.52, alpha: 1).cgColor,
+            UIColor(red: 0.09, green: 0.06, blue: 0.24, alpha: 1).cgColor,
+        ]
+        gradient?.locations = [0, 0.55, 1]
+        gradient?.startPoint = CGPoint(x: 0, y: 0)
+        gradient?.endPoint = CGPoint(x: 1, y: 1)
+        glow.type = .radial
+        glow.colors = [UIColor.white.withAlphaComponent(0.22).cgColor, UIColor.white.withAlphaComponent(0).cgColor]
+        glow.startPoint = CGPoint(x: 0.5, y: 0.5)
+        glow.endPoint = CGPoint(x: 1, y: 1)
+        layer.addSublayer(glow)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let side = min(bounds.width, 360)
+        glow.frame = CGRect(x: bounds.midX - side / 2, y: -side * 0.28, width: side, height: side)
+        CATransaction.commit()
+    }
+}

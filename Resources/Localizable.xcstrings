@@ -107669,6 +107669,136 @@
         }
       }
     },
+    "Covers, lyrics, years and genres are found on the server and reach every Flaccy you use.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تُجلب الأغلفة والكلمات والسنوات والأنواع من الخادم، وتصل إلى كل تطبيق Flaccy تستخدمه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Covers, sangtekster, årstal og genrer findes på serveren og når hver Flaccy, du bruger."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cover, Songtexte, Jahre und Genres werden auf dem Server gefunden und erreichen jede Flaccy-App, die du nutzt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las portadas, letras, años y géneros se encuentran en el servidor y llegan a todas las Flaccy que uses."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kansikuvat, sanoitukset, vuodet ja tyylilajit haetaan palvelimella, ja ne päätyvät jokaiseen käyttämääsi Flaccyyn."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pochettes, paroles, années et genres sont trouvés sur le serveur et profitent à chaque Flaccy que vous utilisez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sampul, lirik, tahun, dan genre ditemukan di server dan tersedia di setiap Flaccy yang Anda gunakan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umslög, textar, ár og tegundir finnast á þjóninum og berast í hvert Flaccy sem þú notar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copertine, testi, anni e generi vengono trovati sul server e arrivano a ogni Flaccy che usi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ジャケット、歌詞、年、ジャンルはサーバーで検索され、お使いのすべてのFlaccyに反映されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앨범 아트, 가사, 연도, 장르는 서버에서 찾아 사용하는 모든 Flaccy에 반영됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omslag, tekster, årstall og sjangere finnes på serveren og når hver Flaccy du bruker."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Okładki, teksty, lata i gatunki są znajdowane na serwerze i trafiają do każdego Flaccy, którego używasz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Capas, letras, anos e gêneros são encontrados no servidor e chegam a todos os Flaccy que você usa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обложки, тексты, годы и жанры находятся на сервере и доходят до каждого Flaccy, которым вы пользуетесь."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Omslag, låttexter, årtal och genrer hittas på servern och når varje Flaccy du använder."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปก เนื้อเพลง ปี และแนวเพลงจะถูกค้นหาบนเซิร์ฟเวอร์ และส่งไปยัง Flaccy ทุกเครื่องที่คุณใช้."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kapaklar, şarkı sözleri, yıllar ve türler sunucuda bulunur ve kullandığınız her Flaccy’ye ulaşır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ảnh bìa, lời bài hát, năm và thể loại được tìm trên máy chủ và áp dụng cho mọi Flaccy bạn dùng."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面、歌词、年份和流派都在服务器上查找，并同步到你使用的每个 Flaccy。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "封面、歌詞、年份和風格都在伺服器上查找，並同步到你使用的每個 Flaccy。"
+          }
+        }
+      }
+    },
     "Crate Dig": {
       "localizations": {
         "ar": {
@@ -126830,6 +126960,136 @@
         }
       }
     },
+    "Every song, none of the space": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل الأغاني، دون أن تشغل أي مساحة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle sange, ingen plads brugt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Titel, kein Speicherplatz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada canción, sin ocupar espacio"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaikki kappaleet viemättä tilaa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque morceau, aucun espace occupé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setiap lagu, tanpa memakan ruang"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvert lag, ekkert pláss"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni brano, nessuno spazio occupato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべての曲を、容量は使わずに"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 곡, 저장 공간은 그대로"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle sanger, ingen plass brukt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Każdy utwór, zero miejsca zajętego"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as músicas, nenhum espaço ocupado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Все песни, ни байта памяти"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alla låtar, ingen plats använd"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ทุกเพลง โดยไม่กินพื้นที่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şarkı, hiç yer kaplamadan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi bài hát, không chiếm dung lượng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有歌曲，不占用空间"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有歌曲，不佔用空間"
+          }
+        }
+      }
+    },
     "Everything Flaccy Can Do": {
       "localizations": {
         "ar": {
@@ -127086,6 +127346,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy 的全部功能，永久歸你"
+          }
+        }
+      }
+    },
+    "Everything in step": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء متزامن"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt i takt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles im Gleichklang"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo al mismo ritmo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaikki synkronissa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout au même rythme"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semuanya sinkron"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt í takt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto sincronizzato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべてが同期"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 것이 동기화"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt i takt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko zsynchronizowane"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo no mesmo ritmo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё в одном ритме"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt i takt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ซิงค์ทุกอย่างให้ตรงกัน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey senkron"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi thứ đồng bộ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部同步"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部同步"
           }
         }
       }
@@ -136079,6 +136469,266 @@
         }
       }
     },
+    "Flaccy Server costs nothing, and your music stays on your own devices.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server مجاني، وتبقى موسيقاك على أجهزتك الخاصة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server koster intet, og din musik bliver på dine egne enheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ist kostenlos, und deine Musik bleibt auf deinen eigenen Geräten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server no cuesta nada, y tu música se queda en tus propios dispositivos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ei maksa mitään, ja musiikkisi pysyy omilla laitteillasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ne coûte rien, et votre musique reste sur vos propres appareils."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server gratis, dan musik Anda tetap berada di perangkat Anda sendiri."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kostar ekkert og tónlistin þín er áfram á þínum eigin tækjum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server non costa nulla e la tua musica resta sui tuoi dispositivi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverは無料で、音楽はあなた自身のデバイスの中にとどまります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server는 무료이며, 음악은 내 기기에만 머뭅니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server koster ingenting, og musikken din blir på dine egne enheter."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server nic nie kosztuje, a Twoja muzyka zostaje na Twoich własnych urządzeniach."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy Server não custa nada, e sua música fica nos seus próprios dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ничего не стоит, а ваша музыка остаётся на ваших собственных устройствах."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kostar ingenting, och din musik stannar på dina egna enheter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ฟรี และเพลงของคุณจะอยู่บนอุปกรณ์ของคุณเองเท่านั้น."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ücretsizdir ve müziğiniz yalnızca kendi cihazlarınızda kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server miễn phí, và nhạc của bạn chỉ nằm trên chính các thiết bị của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 免费，你的音乐只保存在你自己的设备上。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 免費，你的音樂只保存在你自己的裝置上。"
+          }
+        }
+      }
+    },
+    "Flaccy Server is free on your computer. Listening here and keeping everything in step are part of Flaccy Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server مجاني على جهاز الكمبيوتر الخاص بك. والاستماع هنا والحفاظ على كل شيء متزامنًا جزء من Flaccy Pro."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server er gratis på din computer. At lytte her og holde alt i takt er en del af Flaccy Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ist auf deinem Computer kostenlos. Hier hören und alles im Gleichklang halten gehört zu Flaccy Pro."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server es gratis en tu ordenador. Escuchar aquí y mantenerlo todo al mismo ritmo forma parte de Flaccy Pro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server on ilmainen tietokoneellasi. Kuuntelu täällä ja kaiken pitäminen synkronissa kuuluvat Flaccy Prohon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server est gratuit sur votre ordinateur. Écouter ici et garder tout au même rythme font partie de Flaccy Pro."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server gratis di komputer Anda. Mendengarkan di sini dan menjaga semuanya tetap sinkron adalah bagian dari Flaccy Pro."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server er ókeypis á tölvunni þinni. Hlustun hér og að halda öllu í takt er hluti af Flaccy Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server è gratuito sul tuo computer. Ascoltare qui e tenere tutto sincronizzato fa parte di Flaccy Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverはコンピュータ上では無料です。ここでの再生とすべての同期はFlaccy Proの機能です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server는 컴퓨터에서 무료입니다. 이 기기에서의 재생과 모든 동기화는 Flaccy Pro에 포함됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server er gratis på datamaskinen din. Å lytte her og holde alt i takt er en del av Flaccy Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server na komputerze jest bezpłatny. Słuchanie tutaj i utrzymywanie wszystkiego w synchronizacji to część Flaccy Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy Server é gratuito no seu computador. Ouvir aqui e manter tudo no mesmo ritmo faz parte do Flaccy Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server на вашем компьютере бесплатен. Прослушивание здесь и синхронизация всего входят в Flaccy Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server är gratis på din dator. Att lyssna här och hålla allt i takt ingår i Flaccy Pro."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ใช้ได้ฟรีบนคอมพิวเตอร์ของคุณ การฟังที่นี่และการซิงค์ทุกอย่างเป็นส่วนหนึ่งของ Flaccy Pro."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server bilgisayarınızda ücretsizdir. Burada dinleme ve her şeyi senkron tutma Flaccy Pro’nun parçasıdır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server miễn phí trên máy tính của bạn. Nghe ở đây và giữ mọi thứ đồng bộ là một phần của Flaccy Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 在你的电脑上免费使用。在此收听以及保持一切同步，属于 Flaccy Pro 的功能。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 在你的電腦上免費使用。在此收聽以及保持一切同步，屬於 Flaccy Pro 的功能。"
+          }
+        }
+      }
+    },
     "Flaccy Server on My Computer": {
       "localizations": {
         "ar": {
@@ -136215,278 +136865,6 @@
         }
       }
     },
-    "Flaccy Server plays the music on your Mac or PC on this iPad over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يشغّل Flaccy Server الموسيقى الموجودة على Mac أو حاسوب لديك على هذا iPad عبر Wi-Fi، مع مزامنة قوائم التشغيل والمفضلة والسجل. وهو مجاني، ولا تغادر موسيقاك شبكتك الخاصة أبدًا."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server afspiller musikken fra din Mac eller pc på denne iPad over dit Wi-Fi, med playlister, synes godt om-markeringer og historik synkroniseret. Den er gratis, og din musik forlader aldrig dit eget netværk."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPad über dein WLAN ab, mit Playlists, Favoriten und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server plays the music on your Mac or PC on this iPad over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server reproduce en este iPad la música de tu Mac o PC por Wi-Fi, con las listas, los me gusta y el historial al día. Es gratis, y tu música nunca sale de tu propia red."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server toistaa Mac- tai PC-tietokoneesi musiikkia tällä iPadilla Wi-Fi-verkon kautta, ja soittolistat, tykkäykset ja historia pysyvät ajan tasalla. Se on ilmainen, eikä musiikkisi koskaan poistu omasta verkostasi."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server joue sur cet iPad la musique de votre Mac ou PC via le Wi-Fi, avec playlists, favoris et historique synchronisés. C’est gratuit, et votre musique ne quitte jamais votre propre réseau."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server memutar musik di Mac atau PC Anda pada iPad ini melalui Wi-Fi, dengan daftar putar, favorit, dan riwayat yang tetap sinkron. Gratis, dan musik Anda tidak pernah keluar dari jaringan Anda sendiri."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spilar tónlistina í Mac- eða PC-tölvunni þinni á þessum iPad yfir Wi-Fi, með spilunarlistum, líkuðum lögum og hlustunarferli í samstillingu. Hann er ókeypis og tónlistin þín yfirgefur aldrei þitt eigið net."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server riproduce su questo iPad la musica del tuo Mac o PC tramite Wi-Fi, con playlist, Mi piace e cronologia sempre aggiornati. È gratuito e la tua musica non lascia mai la tua rete."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server は、Mac や PC の音楽を Wi-Fi 経由でこの iPad で再生します。プレイリスト、お気に入り、再生履歴も同期されます。無料で、音楽が自分のネットワークの外へ出ることはありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server는 Mac이나 PC의 음악을 Wi-Fi를 통해 이 iPad에서 재생합니다. 재생목록, 좋아요, 재생 기록도 함께 맞춰집니다. 무료이며, 음악은 내 네트워크 밖으로 나가지 않습니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spiller av musikken på Mac-en eller PC-en din på denne iPaden over Wi-Fi, med spillelister, likte sanger og lyttehistorikk i takt. Den er gratis, og musikken din forlater aldri ditt eget nettverk."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server odtwarza na tym iPadzie muzykę z twojego Maca lub PC przez Wi-Fi, z playlistami, polubieniami i historią na bieżąco. To bezpłatne, a twoja muzyka nigdy nie opuszcza twojej sieci."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Flaccy Server toca no seu iPad a música do Mac ou PC por Wi-Fi, com playlists, curtidas e histórico sincronizados. É grátis, e sua música nunca sai da sua própria rede."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server воспроизводит музыку с вашего Mac или ПК на этом iPad по Wi-Fi, синхронно с плейлистами, избранным и историей. Он бесплатный, и ваша музыка не покидает вашу сеть."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spelar upp musiken från din Mac eller dator på den här iPaden via ditt Wi-Fi, med spellistor, gillningar och historik i synk. Den är gratis, och din musik lämnar aldrig ditt eget nätverk."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server เล่นเพลงจาก Mac หรือ PC ของคุณบน iPad เครื่องนี้ผ่าน Wi-Fi โดยมีเพลย์ลิสต์ รายการโปรด และประวัติที่ตรงกันเสมอ ฟรี และเพลงของคุณไม่ออกจากเครือข่ายของคุณเอง"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server, Mac'inizdeki veya PC'nizdeki müziği Wi-Fi üzerinden bu iPad'de çalar; çalma listeleri, favoriler ve geçmiş de senkron kalır. Ücretsizdir ve müziğiniz hiçbir zaman kendi ağınızdan çıkmaz."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server phát nhạc trên Mac hoặc PC của bạn trên iPad này qua Wi-Fi, với playlist, các bài đã yêu thích và lịch sử luôn được đồng bộ. Miễn phí, và nhạc của bạn không bao giờ rời khỏi mạng riêng của bạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server 通过 Wi-Fi 在这台 iPad 上播放你的 Mac 或 PC 中的音乐，播放列表、喜欢和历史记录保持同步。免费，你的音乐绝不会离开你自己的网络。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server 透過 Wi-Fi 在這台 iPad 上播放你的 Mac 或 PC 中的音樂，播放列表、喜愛和紀錄保持同步。免費，你的音樂絕不會離開你自己的網路。"
-          }
-        }
-      }
-    },
-    "Flaccy Server plays the music on your Mac or PC on this iPhone over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يشغّل Flaccy Server الموسيقى الموجودة على Mac أو حاسوب لديك على هذا iPhone عبر Wi-Fi، مع مزامنة قوائم التشغيل والمفضلة والسجل. وهو مجاني، ولا تغادر موسيقاك شبكتك الخاصة أبدًا."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server afspiller musikken fra din Mac eller pc på denne iPhone over dit Wi-Fi, med playlister, synes godt om-markeringer og historik synkroniseret. Den er gratis, og din musik forlader aldrig dit eget netværk."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spielt die Musik deines Macs oder PCs auf diesem iPhone über dein WLAN ab, mit Playlists, Favoriten und Verlauf synchron. Er ist kostenlos, und deine Musik verlässt nie dein eigenes Netzwerk."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server plays the music on your Mac or PC on this iPhone over your Wi-Fi, with playlists, loves and history in step. It's free, and your music never leaves your own network."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server reproduce en este iPhone la música de tu Mac o PC por Wi-Fi, con las listas, los me gusta y el historial al día. Es gratis, y tu música nunca sale de tu propia red."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server toistaa Mac- tai PC-tietokoneesi musiikkia tällä iPhonella Wi-Fi-verkon kautta, ja soittolistat, tykkäykset ja historia pysyvät ajan tasalla. Se on ilmainen, eikä musiikkisi koskaan poistu omasta verkostasi."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server joue sur cet iPhone la musique de votre Mac ou PC via le Wi-Fi, avec playlists, favoris et historique synchronisés. C’est gratuit, et votre musique ne quitte jamais votre propre réseau."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server memutar musik di Mac atau PC Anda pada iPhone ini melalui Wi-Fi, dengan daftar putar, favorit, dan riwayat yang tetap sinkron. Gratis, dan musik Anda tidak pernah keluar dari jaringan Anda sendiri."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spilar tónlistina í Mac- eða PC-tölvunni þinni á þessum iPhone yfir Wi-Fi, með spilunarlistum, líkuðum lögum og hlustunarferli í samstillingu. Hann er ókeypis og tónlistin þín yfirgefur aldrei þitt eigið net."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server riproduce su questo iPhone la musica del tuo Mac o PC tramite Wi-Fi, con playlist, Mi piace e cronologia sempre aggiornati. È gratuito e la tua musica non lascia mai la tua rete."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server は、Mac や PC の音楽を Wi-Fi 経由でこの iPhone で再生します。プレイリスト、お気に入り、再生履歴も同期されます。無料で、音楽が自分のネットワークの外へ出ることはありません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server는 Mac이나 PC의 음악을 Wi-Fi를 통해 이 iPhone에서 재생합니다. 재생목록, 좋아요, 재생 기록도 함께 맞춰집니다. 무료이며, 음악은 내 네트워크 밖으로 나가지 않습니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spiller av musikken på Mac-en eller PC-en din på denne iPhonen over Wi-Fi, med spillelister, likte sanger og lyttehistorikk i takt. Den er gratis, og musikken din forlater aldri ditt eget nettverk."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server odtwarza na tym iPhonie muzykę z twojego Maca lub PC przez Wi-Fi, z playlistami, polubieniami i historią na bieżąco. To bezpłatne, a twoja muzyka nigdy nie opuszcza twojej sieci."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "O Flaccy Server toca no seu iPhone a música do Mac ou PC por Wi-Fi, com playlists, curtidas e histórico sincronizados. É grátis, e sua música nunca sai da sua própria rede."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server воспроизводит музыку с вашего Mac или ПК на этом iPhone по Wi-Fi, синхронно с плейлистами, избранным и историей. Он бесплатный, и ваша музыка не покидает вашу сеть."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server spelar upp musiken från din Mac eller dator på den här iPhonen via ditt Wi-Fi, med spellistor, gillningar och historik i synk. Den är gratis, och din musik lämnar aldrig ditt eget nätverk."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server เล่นเพลงจาก Mac หรือ PC ของคุณบน iPhone เครื่องนี้ผ่าน Wi-Fi โดยมีเพลย์ลิสต์ รายการโปรด และประวัติที่ตรงกันเสมอ ฟรี และเพลงของคุณไม่ออกจากเครือข่ายของคุณเอง"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server, Mac'inizdeki veya PC'nizdeki müziği Wi-Fi üzerinden bu iPhone'da çalar; çalma listeleri, favoriler ve geçmiş de senkron kalır. Ücretsizdir ve müziğiniz hiçbir zaman kendi ağınızdan çıkmaz."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server phát nhạc trên Mac hoặc PC của bạn trên iPhone này qua Wi-Fi, với playlist, các bài đã yêu thích và lịch sử luôn được đồng bộ. Miễn phí, và nhạc của bạn không bao giờ rời khỏi mạng riêng của bạn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server 通过 Wi-Fi 在这台 iPhone 上播放你的 Mac 或 PC 中的音乐，播放列表、喜欢和历史记录保持同步。免费，你的音乐绝不会离开你自己的网络。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy Server 透過 Wi-Fi 在這台 iPhone 上播放你的 Mac 或 PC 中的音樂，播放列表、喜愛和紀錄保持同步。免費，你的音樂絕不會離開你自己的網路。"
-          }
-        }
-      }
-    },
     "Flaccy Server plays the music on your computer here, with playlists, loves, plays and song volumes in step.": {
       "localizations": {
         "ar": {
@@ -136613,6 +136991,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy Server 在此播放你電腦上的音樂，播放清單、喜愛的歌曲、播放次數和單曲音量保持同步。"
+          }
+        }
+      }
+    },
+    "Flaccy Server runs on the computer your music lives on and plays all of it on this iPad, at home or away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل Flaccy Server على الكمبيوتر الذي تُحفظ عليه موسيقاك، ويشغّل كل شيء منها على هذا iPad، في المنزل أو خارجه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kører på den computer, din musik ligger på, og afspiller al musikken på denne iPad, hjemme eller på farten."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server läuft auf dem Computer, auf dem deine Musik liegt, und spielt alles davon auf diesem iPad ab, zu Hause oder unterwegs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server se ejecuta en el ordenador donde está tu música y la reproduce toda en este iPad, en casa o fuera."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server toimii tietokoneella, jolla musiikkisi on, ja soittaa kaiken sen tällä iPadilla, kotona tai matkan päällä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server tourne sur l'ordinateur où se trouve votre musique et la joue toute sur cet iPad, à la maison ou ailleurs."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server berjalan di komputer tempat musik Anda berada dan memutar semuanya di iPad ini, di rumah maupun di luar."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server keyrir á tölvunni þar sem tónlistin þín er og spilar hana alla á þessum iPad, heima eða á ferðinni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server gira sul computer dove si trova la tua musica e la riproduce tutta su questo iPad, a casa o fuori."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverは音楽が保存されているコンピュータで動作し、自宅でも外出先でも、そのすべてをこのiPadで再生します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server는 음악이 있는 컴퓨터에서 실행되며, 집에서든 밖에서든 모든 음악을 이 iPad에서 재생합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kjører på datamaskinen musikken din ligger på, og spiller all musikken på denne iPaden, hjemme eller borte."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server działa na komputerze, na którym leży Twoja muzyka, i odtwarza całą ją na urządzeniu iPad, w domu i poza nim."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy Server roda no computador onde está sua música e toca tudo no seu iPad, em casa ou fora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server работает на компьютере, где хранится ваша музыка, и воспроизводит всё на этом iPad, дома и вне дома."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server körs på datorn där din musik finns och spelar upp all musik på den här iPaden, hemma eller på språng."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ทำงานบนคอมพิวเตอร์ที่เก็บเพลงของคุณไว้ และเล่นเพลงทั้งหมดบน iPad เครื่องนี้ ไม่ว่าจะอยู่บ้านหรือนอกบ้าน."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server, müziğinizin bulunduğu bilgisayarda çalışır ve hepsini bu iPad’de çalar; evde de dışarıda da."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server chạy trên máy tính lưu nhạc của bạn và phát toàn bộ nhạc trên iPad này, dù ở nhà hay ở ngoài."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 运行在存放你音乐的电脑上，并在这台 iPad 上播放全部音乐，无论在家还是外出。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 運行在存放你音樂的電腦上，並在這台 iPad 上播放全部音樂，無論在家或外出。"
+          }
+        }
+      }
+    },
+    "Flaccy Server runs on the computer your music lives on and plays all of it on this iPhone, at home or away.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعمل Flaccy Server على الكمبيوتر الذي تُحفظ عليه موسيقاك، ويشغّل كل شيء منها على هذا iPhone، في المنزل أو خارجه."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kører på den computer, din musik ligger på, og afspiller al musikken på denne iPhone, hjemme eller på farten."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server läuft auf dem Computer, auf dem deine Musik liegt, und spielt alles davon auf diesem iPhone ab, zu Hause oder unterwegs."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server se ejecuta en el ordenador donde está tu música y la reproduce toda en este iPhone, en casa o fuera."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server toimii tietokoneella, jolla musiikkisi on, ja soittaa kaiken sen tällä iPhonella, kotona tai matkan päällä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server tourne sur l'ordinateur où se trouve votre musique et la joue toute sur cet iPhone, à la maison ou ailleurs."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server berjalan di komputer tempat musik Anda berada dan memutar semuanya di iPhone ini, di rumah maupun di luar."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server keyrir á tölvunni þar sem tónlistin þín er og spilar hana alla á þessum iPhone, heima eða á ferðinni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server gira sul computer dove si trova la tua musica e la riproduce tutta su questo iPhone, a casa o fuori."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverは音楽が保存されているコンピュータで動作し、自宅でも外出先でも、そのすべてをこのiPhoneで再生します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server는 음악이 있는 컴퓨터에서 실행되며, 집에서든 밖에서든 모든 음악을 이 iPhone에서 재생합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server kjører på datamaskinen musikken din ligger på, og spiller all musikken på denne iPhonen, hjemme eller borte."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server działa na komputerze, na którym leży Twoja muzyka, i odtwarza całą ją na urządzeniu iPhone, w domu i poza nim."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy Server roda no computador onde está sua música e toca tudo no seu iPhone, em casa ou fora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server работает на компьютере, где хранится ваша музыка, и воспроизводит всё на этом iPhone, дома и вне дома."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server körs på datorn där din musik finns och spelar upp all musik på den här iPhonen, hemma eller på språng."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server ทำงานบนคอมพิวเตอร์ที่เก็บเพลงของคุณไว้ และเล่นเพลงทั้งหมดบน iPhone เครื่องนี้ ไม่ว่าจะอยู่บ้านหรือนอกบ้าน."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server, müziğinizin bulunduğu bilgisayarda çalışır ve hepsini bu iPhone’da çalar; evde de dışarıda da."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server chạy trên máy tính lưu nhạc của bạn và phát toàn bộ nhạc trên iPhone này, dù ở nhà hay ở ngoài."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 运行在存放你音乐的电脑上，并在这台 iPhone 上播放全部音乐，无论在家还是外出。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 運行在存放你音樂的電腦上，並在這台 iPhone 上播放全部音樂，無論在家或外出。"
           }
         }
       }
@@ -142744,6 +143382,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "釋放 %@"
+          }
+        }
+      }
+    },
+    "Free, open source and private": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مجاني ومفتوح المصدر وخاص"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, open source og privat"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kostenlos, Open Source und privat"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, de código abierto y privado"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ilmainen, avoimen lähdekoodin ja yksityinen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuit, open source et privé"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, open source, dan privat"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ókeypis, opinn og persónulegur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuito, open source e privato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料、オープンソース、プライベート"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료, 오픈 소스, 개인정보 보호"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, åpen kildekode og privat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Darmowy, open source i prywatny"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratuito, código aberto e privado"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бесплатно, с открытым исходным кодом и приватно"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis, öppen källkod och privat"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ฟรี โอเพนซอร์ส และเป็นส่วนตัว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz, açık kaynaklı ve özel"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miễn phí, mã nguồn mở và riêng tư"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免费、开源且私密"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免費、開源且私密"
           }
         }
       }
@@ -154097,6 +154865,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "藍牙、AAC 和無損檔案究竟如何影響你聽到的聲音。"
+          }
+        }
+      }
+    },
+    "How to set it up": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيفية الإعداد"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sådan opsætter du det"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So richtest du es ein"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo configurarlo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näin määrität sen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment le configurer"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara menyiapkannya"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvernig á að setja það upp"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come configurarlo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 방법"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slik setter du det opp"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak to skonfigurować"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como configurar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как настроить"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så här konfigurerar du den"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิธีตั้งค่า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nasıl kurulur"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cách thiết lập"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置方法"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "設定方法"
           }
         }
       }
@@ -171061,6 +171959,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "已為你查找"
+          }
+        }
+      }
+    },
+    "Looked up once, for every device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُبحث عنها مرة واحدة، لكل جهاز"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slået op én gang, til alle enheder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal abgerufen, für jedes Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se busca una vez, para todos los dispositivos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haettu kerran, kaikille laitteille"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherché une seule fois, pour tous les appareils"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicari sekali, untuk setiap perangkat"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flett upp einu sinni, fyrir hvert tæki"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cercato una sola volta, per ogni dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一度調べれば、すべてのデバイスで利用できます"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 번만 찾아서 모든 기기에 적용"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slått opp én gang, for alle enheter"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyszukane raz, dla każdego urządzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscado uma vez, para todos os dispositivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найдено один раз, для всех устройств"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slås upp en gång, för varje enhet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาครั้งเดียว ใช้ได้ทุกอุปกรณ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir kez aranır, her cihaz için geçerli olur"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tra cứu một lần, dùng cho mọi thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只查找一次，所有设备共用"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只查詢一次，所有裝置共用"
           }
         }
       }
@@ -225433,6 +226461,266 @@
         }
       }
     },
+    "Play your whole collection without copying a file to this iPad.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل مجموعتك كاملة دون نسخ أي ملف إلى هذا iPad."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspil hele din samling uden at kopiere en eneste fil til denne iPad."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele deine ganze Sammlung ab, ohne eine einzige Datei auf dieses iPad zu kopieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduce toda tu colección sin copiar ningún archivo a este iPad."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soita koko kokoelmasi kopioimatta yhtään tiedostoa tälle iPadille."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez toute votre collection sans copier un seul fichier sur cet iPad."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar seluruh koleksi Anda tanpa menyalin satu file pun ke iPad ini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spilaðu allt safnið þitt án þess að afrita nokkra skrá á þennan iPad."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci tutta la tua collezione senza copiare alcun file su questo iPad."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルをこのiPadにコピーせずに、コレクション全体を再生できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 이 iPad에 하나도 복사하지 않고 전체 컬렉션을 재생하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spill hele samlingen din uten å kopiere en eneste fil til denne iPaden."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzaj całą kolekcję bez kopiowania ani jednego pliku na ten iPad."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque toda a sua coleção sem copiar nenhum arquivo para este iPad."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушайте всю коллекцию, не копируя ни одного файла на этот iPad."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela hela din samling utan att kopiera en enda fil till den här iPaden."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นคอลเลกชันทั้งหมดของคุณได้ โดยไม่ต้องคัดลอกไฟล์เข้า iPad เครื่องนี้."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPad’e tek bir dosya bile kopyalamadan tüm koleksiyonunuzu çalın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát toàn bộ bộ sưu tập mà không cần chép bất kỳ tệp nào vào iPad này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需把任何文件复制到这台 iPad，即可播放你的全部收藏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無需把任何檔案複製到這台 iPad，即可播放你的全部收藏。"
+          }
+        }
+      }
+    },
+    "Play your whole collection without copying a file to this iPhone.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شغّل مجموعتك كاملة دون نسخ أي ملف إلى هذا iPhone."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspil hele din samling uden at kopiere en eneste fil til denne iPhone."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiele deine ganze Sammlung ab, ohne eine einzige Datei auf dieses iPhone zu kopieren."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduce toda tu colección sin copiar ningún archivo a este iPhone."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soita koko kokoelmasi kopioimatta yhtään tiedostoa tälle iPhonelle."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez toute votre collection sans copier un seul fichier sur cet iPhone."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar seluruh koleksi Anda tanpa menyalin satu file pun ke iPhone ini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spilaðu allt safnið þitt án þess að afrita nokkra skrá á þennan iPhone."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci tutta la tua collezione senza copiare alcun file su questo iPhone."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルをこのiPhoneにコピーせずに、コレクション全体を再生できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 이 iPhone에 하나도 복사하지 않고 전체 컬렉션을 재생하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spill hele samlingen din uten å kopiere en eneste fil til denne iPhonen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzaj całą kolekcję bez kopiowania ani jednego pliku na ten iPhone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toque toda a sua coleção sem copiar nenhum arquivo para este iPhone."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слушайте всю коллекцию, не копируя ни одного файла на этот iPhone."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela hela din samling utan att kopiera en enda fil till den här iPhonen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นคอลเลกชันทั้งหมดของคุณได้ โดยไม่ต้องคัดลอกไฟล์เข้า iPhone เครื่องนี้."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu iPhone’a tek bir dosya bile kopyalamadan tüm koleksiyonunuzu çalın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát toàn bộ bộ sưu tập mà không cần chép bất kỳ tệp nào vào iPhone này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需把任何文件复制到这台 iPhone，即可播放你的全部收藏。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無需把任何檔案複製到這台 iPhone，即可播放你的全部收藏。"
+          }
+        }
+      }
+    },
     "Play/Pause": {
       "localizations": {
         "ar": {
@@ -226600,136 +227888,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放來源：%@"
-          }
-        }
-      }
-    },
-    "Playing music from your server is free. Syncing playlists, loves and history across devices is part of Flaccy Pro.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تشغيل الموسيقى من خادمك مجاني. مزامنة قوائم التشغيل والمفضلة والسجل بين الأجهزة جزء من Flaccy Pro."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afspilning af musik fra din server er gratis. Synkronisering af spillelister, synes godt om-markeringer og historik på tværs af enheder er en del af Flaccy Pro."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Musik von deinem Server zu hören ist kostenlos. Playlists, Favoriten und Verlauf geräteübergreifend zu synchronisieren gehört zu Flaccy Pro."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escuchar música desde tu servidor es gratis. Sincronizar listas, favoritos e historial entre dispositivos forma parte de Flaccy Pro."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palvelimeltasi toistettava musiikki on ilmaista. Soittolistojen, tykkäysten ja kuunteluhistorian synkronointi laitteiden välillä kuuluu Flaccy Pro -ominaisuuksiin."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écouter la musique de votre serveur est gratuit. Synchroniser playlists, coups de cœur et historique entre appareils fait partie de Flaccy Pro."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Memutar musik dari server Anda gratis. Sinkronisasi daftar putar, favorit, dan riwayat di seluruh perangkat termasuk dalam Flaccy Pro."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Það er ókeypis að spila tónlist af netþjóninum þínum. Samstilling spilunarlista, líkaðra laga og hlustunarferils milli tækja er hluti af Flaccy Pro."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ascoltare la musica dal tuo server è gratis. Sincronizzare playlist, preferiti e cronologia tra dispositivi fa parte di Flaccy Pro."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "サーバーの音楽の再生は無料です。デバイス間でのプレイリスト、お気に入り、履歴の同期はFlaccy Proの機能です。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버의 음악 재생은 무료입니다. 기기 간 플레이리스트, 좋아요, 기록 동기화는 Flaccy Pro 기능입니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Å spille musikk fra serveren din er gratis. Synkronisering av spillelister, likte sanger og historikk på tvers av enheter er en del av Flaccy Pro."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Odtwarzanie muzyki z serwera jest darmowe. Synchronizacja playlist, ulubionych i historii między urządzeniami to część Flaccy Pro."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tocar música do seu servidor é grátis. Sincronizar playlists, favoritos e histórico entre aparelhos faz parte do Flaccy Pro."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Воспроизведение музыки с вашего сервера бесплатно. Синхронизация плейлистов, избранного и истории между устройствами входит в Flaccy Pro."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Att spela musik från din server är gratis. Synkronisering av spellistor, gillanden och historik mellan enheter ingår i Flaccy Pro."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การเล่นเพลงจากเซิร์ฟเวอร์ของคุณฟรี การซิงก์เพลย์ลิสต์ รายการโปรด และประวัติข้ามอุปกรณ์เป็นส่วนหนึ่งของ Flaccy Pro"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sunucunuzdaki müziği çalmak ücretsizdir. Çalma listelerini, favorileri ve geçmişi cihazlar arasında senkronize etmek Flaccy Pro'nun bir parçasıdır."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phát nhạc từ máy chủ của bạn là miễn phí. Đồng bộ playlist, mục ưa thích và lịch sử giữa các thiết bị là một phần của Flaccy Pro."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "播放服务器上的音乐是免费的。在设备间同步播放列表、喜欢和历史属于 Flaccy Pro。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "播放伺服器上的音樂是免費的。在裝置間同步播放列表、喜愛與記錄屬於 Flaccy Pro。"
           }
         }
       }
@@ -229686,6 +230844,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "一句話生成播放清單"
+          }
+        }
+      }
+    },
+    "Playlists, loves, plays and song volumes match on every device.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوائم التشغيل والمفضلة وعدد مرات التشغيل ومستويات صوت الأغاني متطابقة على كل جهاز."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillelister, likede sange, afspilninger og lydstyrke pr. sang passer på alle enheder."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists, Favoriten, Wiedergaben und Lautstärke einzelner Titel stimmen auf jedem Gerät überein."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las playlists, las favoritas, las reproducciones y los volúmenes de cada canción coinciden en todos los dispositivos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soittolistat, tykätyt kappaleet, toistot ja kappaleiden äänenvoimakkuudet täsmäävät jokaisella laitteella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists, morceaux aimés, écoutes et volumes des morceaux sont identiques sur tous les appareils."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar putar, favorit, pemutaran, dan volume lagu sama di setiap perangkat."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spilunarlistar, líkuð lög, spilanir og hljóðstyrkur laga passa saman á öllum tækjum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist, preferiti, ascolti e volumi dei brani corrispondono su ogni dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プレイリスト、お気に入り、再生回数、曲ごとの音量が、すべてのデバイスで一致します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생목록, 좋아요, 재생 횟수, 곡별 음량이 모든 기기에서 똑같이 맞춰집니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillelister, likte sanger, avspillinger og lydstyrke per sang stemmer på alle enheter."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlisty, ulubione, odtworzenia i głośność utworów są takie same na każdym urządzeniu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists, curtidas, reproduções e volumes das músicas ficam iguais em todos os dispositivos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плейлисты, избранное, прослушивания и громкость песен совпадают на всех устройствах."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spellistor, gillade låtar, uppspelningar och låtvolymer stämmer överens på varje enhet."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงตรงกันในทุกอุปกรณ์."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri tüm cihazlarda eşleşir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist, bài hát yêu thích, lượt phát và âm lượng từng bài khớp nhau trên mọi thiết bị."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放列表、喜欢的歌曲、播放次数和单曲音量在每台设备上保持一致。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放清單、喜愛的歌曲、播放次數和單曲音量在每台裝置上保持一致。"
           }
         }
       }

@@ -8,7 +8,7 @@ import UIKit
 ///
 /// Launch with `--shot-flaccy-server <scenario>` and `FLACCY_SHOT_SERVER=<url>|<code>`, where the scenario is `idle`, `filled`,
 /// `checking`, `wrong-code`, `unreachable`, `connected`, `servers`, `detail`, `open-detail` (the page of the server this device is already
-/// connected to, read only, for a real device), `forget-server` (disconnects and removes the server a test connected), `love-two`, `merge`, `move-offer` (the offer to play the
+/// connected to, read only, for a real device), `setup-guide` (the Set Up Flaccy Server sheet with its pitch, touching nothing), `forget-server` (disconnects and removes the server a test connected), `love-two`, `merge`, `move-offer` (the offer to play the
 /// songs on this device from the server, as it opens after the first sync) or `move-done` (that offer accepted, with loved songs kept). The driver logs `SERVER SHOT READY: <scenario>`
 /// once the screen is on display. Launch with `--drive-flaccy-server` and a `flaccy://server` link (a URL payload, or `FLACCY_DRIVE_LINK` where the system asks before opening one) to have the Add sheet that
 /// the link opens press Connect by itself, then log what the connection did.
@@ -103,6 +103,10 @@ enum FlaccyServerShot {
             await open("detail", nav: nav)
         case "forget-server":
             guard await forgetServer() else { return }
+        case "setup-guide":
+            let guide = UINavigationController(rootViewController: ServerSetupGuideViewController())
+            guide.modalPresentationStyle = .pageSheet
+            nav.present(guide, animated: false)
         case "move-offer", "move-done":
             fill(model, code: seed?.code)
             await model.connect()

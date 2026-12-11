@@ -784,11 +784,36 @@ enum DemoRouter {
             presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(content: DemoMode.fakeShare)), from: tabs)
         case "streaming-library":
             presentSheet(UINavigationController(rootViewController: StreamingLinksViewController(content: DemoMode.libraryShare)), from: tabs)
+        case "server-setup":
+            presentSheet(UINavigationController(rootViewController: ServerSetupGuideViewController()), from: tabs)
         case "computer-guide":
             presentSheet(UINavigationController(rootViewController: ComputerTransferGuideViewController()), from: tabs)
         case "import-help", "import-help-formats", "import-help-zip":
             tabs.present(ImportHelpViewController.sheet(reason: demoImportReason(route), offersSample: true) { _ in }, animated: false)
         default: break
+        }
+        scrollSheetIfAsked(over: tabs)
+    }
+
+    /// `FLACCY_SHEET_SCROLL=<0…1>` scrolls the first scroll view of the sheet on top to that share of its length, so a
+    /// capture can show the lower part of any sheet route.
+    private static func scrollSheetIfAsked(over presenter: UIViewController) {
+        guard let fraction = Double(DemoMode.environment["FLACCY_SHEET_SCROLL"] ?? "") else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+            var top = presenter
+            while let presented = top.presentedViewController { top = presented }
+            var queue: [UIView] = [top.view]
+            while !queue.isEmpty {
+                let view = queue.removeFirst()
+                if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height {
+                    let inset = scroll.adjustedContentInset
+                    let end = scroll.contentSize.height + inset.bottom - scroll.bounds.height
+                    let start = -inset.top
+                    scroll.setContentOffset(CGPoint(x: 0, y: start + (end - start) * CGFloat(fraction)), animated: false)
+                    return
+                }
+                queue.append(contentsOf: view.subviews)
+            }
         }
     }
 
