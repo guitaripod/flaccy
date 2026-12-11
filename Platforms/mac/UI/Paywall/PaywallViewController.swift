@@ -12,12 +12,6 @@ import StoreKit
 /// view so they are above the fold at every size the sheet can take.
 final class PaywallViewController: NSViewController {
 
-    private struct Feature {
-        let symbolName: String
-        let title: String
-        let detail: String
-    }
-
     private enum Metrics {
         static let width: CGFloat = 460
         static let height: CGFloat = 780
@@ -25,34 +19,6 @@ final class PaywallViewController: NSViewController {
     }
 
     private static let accent = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
-
-    private static let features: [Feature] = [
-        Feature(
-            symbolName: "infinity",
-            title: String(localized: "Gapless lossless playback"),
-            detail: String(localized: "FLAC albums flow track to track with zero silence.")
-        ),
-        Feature(
-            symbolName: "dot.radiowaves.left.and.right",
-            title: String(localized: "Last.fm scrobbling"),
-            detail: String(localized: "Every listen counted, with an offline queue that never drops a play.")
-        ),
-        Feature(
-            symbolName: "text.quote",
-            title: String(localized: "Synced lyrics"),
-            detail: String(localized: "Time-synced lyrics that follow along as you listen.")
-        ),
-        Feature(
-            symbolName: "sparkles",
-            title: String(localized: "Year in Music"),
-            detail: String(localized: "A shareable recap built from your local play history.")
-        ),
-        Feature(
-            symbolName: "menubar.dock.rectangle",
-            title: String(localized: "Menu bar player & folder watching"),
-            detail: String(localized: "Control playback from the menu bar; new files appear in your library instantly.")
-        ),
-    ]
 
     private static let paletteSeed = "flaccy-lifetime"
 
@@ -251,6 +217,15 @@ final class PaywallViewController: NSViewController {
         title.textColor = MacColors.primaryLabel
         title.alignment = .center
 
+        let subhead = NSTextField(wrappingLabelWithString: PaywallCopy.subhead)
+        subhead.font = .systemFont(ofSize: 14, weight: .medium)
+        subhead.textColor = MacColors.secondaryLabel
+        subhead.alignment = .center
+
+        let includedTitle = NSTextField(labelWithString: PaywallCopy.includedTitle)
+        includedTitle.font = .systemFont(ofSize: 15, weight: .bold)
+        includedTitle.textColor = MacColors.primaryLabel
+
         let featureCard = buildFeatureCard()
 
         yearlyFootnote.font = .systemFont(ofSize: 11)
@@ -283,20 +258,22 @@ final class PaywallViewController: NSViewController {
         heroView.translatesAutoresizingMaskIntoConstraints = false
         heroView.heightAnchor.constraint(equalToConstant: Self.heroHeight).isActive = true
         let stack = NSStackView(views: [
-            heroView, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel, legalRow,
+            heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, yearlyFootnote, statusLabel, legalRow,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 8
         stack.setCustomSpacing(10, after: heroView)
         stack.setCustomSpacing(4, after: kicker)
-        stack.setCustomSpacing(18, after: title)
+        stack.setCustomSpacing(8, after: title)
+        stack.setCustomSpacing(18, after: subhead)
         stack.setCustomSpacing(14, after: planPicker)
-        stack.setCustomSpacing(14, after: proofCard)
+        stack.setCustomSpacing(18, after: proofCard)
+        stack.setCustomSpacing(8, after: includedTitle)
         stack.setCustomSpacing(12, after: featureCard)
         stack.setCustomSpacing(10, after: yearlyFootnote)
         stack.setCustomSpacing(6, after: statusLabel)
-        for full in [heroView, kicker, title, planPicker, proofCard, featureCard, yearlyFootnote, statusLabel] {
+        for full in [heroView, kicker, title, subhead, planPicker, proofCard, includedTitle, featureCard, yearlyFootnote, statusLabel] {
             full.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         }
         return stack
@@ -386,7 +363,7 @@ final class PaywallViewController: NSViewController {
         list.alignment = .leading
         list.spacing = 12
         list.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
-        for feature in Self.features {
+        for feature in PaywallCopy.features {
             let row = makeFeatureRow(feature)
             list.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -32).isActive = true
@@ -394,7 +371,7 @@ final class PaywallViewController: NSViewController {
         return RecapCard.host(list, cornerRadius: 20)
     }
 
-    private func makeFeatureRow(_ feature: Feature) -> NSView {
+    private func makeFeatureRow(_ feature: PaywallFeature) -> NSView {
         let tile = NSView()
         tile.wantsLayer = true
         tile.layer?.backgroundColor = Self.accent.withAlphaComponent(0.14).cgColor

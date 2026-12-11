@@ -15,48 +15,14 @@ final class PaywallViewController: UIViewController {
 
     private static let accent = QualityBadgeView.losslessTint
 
-    private struct Feature {
-        let symbolName: String
-        let title: String
-        let detail: String
-        var needsModels = false
-    }
-
-    private static let features: [Feature] = [
-        Feature(
-            symbolName: "infinity",
-            title: String(localized: "Gapless lossless playback"),
-            detail: String(localized: "FLAC albums flow track to track with zero silence.")
-        ),
-        Feature(
-            symbolName: "wand.and.stars",
-            title: String(localized: "AI tag cleanup"),
-            detail: String(localized: "Scrambled filenames become real titles, artists and albums."),
-            needsModels: true
-        ),
-        Feature(
-            symbolName: "dot.radiowaves.left.and.right",
-            title: String(localized: "Last.fm scrobbling"),
-            detail: String(localized: "Every listen counted, with an offline queue that never drops a play.")
-        ),
-        Feature(
-            symbolName: "text.quote",
-            title: String(localized: "Synced lyrics"),
-            detail: String(localized: "Time-synced lyrics that follow along as you listen.")
-        ),
-        Feature(
-            symbolName: "sparkles",
-            title: String(localized: "Year in Music"),
-            detail: String(localized: "A shareable recap built from your local play history.")
-        ),
-        Feature(
-            symbolName: "applewatch",
-            title: String(localized: "Standalone Apple Watch app"),
-            detail: String(localized: "Sync tracks and play from your wrist, no phone needed.")
-        ),
-    ]
-
     private static let paletteSeed = "flaccy-lifetime"
+    /// The pinned bar stops growing at these sizes: at the accessibility text sizes it would otherwise cover most of the
+    /// sheet, while everything in the scrolling story above it keeps growing.
+    private static let barMaxSize: CGFloat = 26
+    private static let barNoteMaxSize: CGFloat = 20
+    /// The space kept between the last plan and the pinned bar, and the least height the hero gives up to keep it.
+    private static let planClearance: CGFloat = 12
+    private static let shortestHero: CGFloat = 132
 
     private let backdropView = AmbientPaletteBackdropView()
     private let heroView = MidgarHeroView(
@@ -141,8 +107,22 @@ final class PaywallViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         updateBarPlacement()
-        let height = PaywallHeroStage.height(inSheet: view.bounds.height)
-        if heroHeight.constant != height { heroHeight.constant = height }
+        fitHeroHeight()
+    }
+
+    /// The hero takes its usual share of the sheet, less whatever would leave the last plan under the pinned bar, down to
+    /// a floor, so every plan and its price are in the first screenful on every iPhone and iPad sheet.
+    private func fitHeroHeight() {
+        let base = PaywallHeroStage.height(inSheet: view.bounds.height)
+        var wanted = base
+        if isBarBeside == false {
+            scrollView.layoutIfNeeded()
+            let visible = scrollView.bounds.height - scrollView.adjustedContentInset.top - scrollView.adjustedContentInset.bottom
+            let planBottom = planPicker.convert(planPicker.bounds, to: contentStack).maxY + base - heroHeight.constant
+            let overflow = planBottom + Self.planClearance - visible
+            if overflow > 0 { wanted = max(Self.shortestHero, base - overflow) }
+        }
+        if abs(heroHeight.constant - wanted) > 0.5 { heroHeight.constant = wanted }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -356,7 +336,7 @@ final class PaywallViewController: UIViewController {
         captionLabel.attributedText = NSAttributedString(
             string: String(localized: "FLACCY LIFETIME"),
             attributes: [
-                .font: UIFont.scaled(.caption1, size: 12, weight: .bold),
+                .font: UIFont.scaled(.caption1, size: 12, weight: .bold, maxSize: 20),
                 .foregroundColor: UIColor.white.withAlphaComponent(0.65),
                 .kern: 2.2,
             ]
@@ -380,11 +360,20 @@ final class PaywallViewController: UIViewController {
             guard let self else { return }
             frontAlbumView.show(albumsOnHero[id])
         }
-        let stack = UIStackView(arrangedSubviews: [heroView, frontAlbumView, captionLabel, titleLabel])
+        let subheadLabel = UILabel()
+        subheadLabel.text = PaywallCopy.subhead
+        subheadLabel.font = .scaled(.body, size: 16, weight: .medium)
+        subheadLabel.adjustsFontForContentSizeCategory = true
+        subheadLabel.textColor = UIColor.white.withAlphaComponent(0.72)
+        subheadLabel.numberOfLines = 0
+        subheadLabel.textAlignment = .center
+
+        let stack = UIStackView(arrangedSubviews: [heroView, frontAlbumView, captionLabel, titleLabel, subheadLabel])
         stack.axis = .vertical
         stack.spacing = 8
         stack.setCustomSpacing(2, after: heroView)
         stack.setCustomSpacing(12, after: frontAlbumView)
+        stack.setCustomSpacing(10, after: titleLabel)
         return stack
     }
 
@@ -412,16 +401,77 @@ final class PaywallViewController: UIViewController {
         }
     }
 
+    /// Everything the purchase includes under a heading of its own, Flaccy Server first in a larger row.
     private func makeFeatureCard() -> UIView {
+        let heading = UILabel()
+        heading.text = PaywallCopy.includedTitle
+        heading.font = .scaled(.title3, size: 20, weight: .bold)
+        heading.adjustsFontForContentSizeCategory = true
+        heading.textColor = .white
+        heading.numberOfLines = 0
+        heading.accessibilityTraits = .header
+
+        let features = PaywallCopy.features.filter { !$0.needsModels || FlaccyModelRegion.modelsAvailable }
+        let rows = features.map { $0.isHighlight ? makeHighlightRow($0) : makeFeatureRow($0) }
+        let list = UIStackView(arrangedSubviews: rows)
+        list.axis = .vertical
+        list.spacing = 16
+        if let first = rows.first, features.first?.isHighlight == true {
+            list.setCustomSpacing(20, after: first)
+        }
         let card = PaywallCardView()
-        let stack = UIStackView(arrangedSubviews: Self.features.filter { !$0.needsModels || FlaccyModelRegion.modelsAvailable }.map(makeFeatureRow))
-        stack.axis = .vertical
-        stack.spacing = 16
-        card.install(stack)
-        return card
+        card.install(list)
+
+        let section = UIStackView(arrangedSubviews: [heading, card])
+        section.axis = .vertical
+        section.spacing = 12
+        section.isLayoutMarginsRelativeArrangement = true
+        section.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 10, leading: 0, bottom: 0, trailing: 0)
+        return section
     }
 
-    private func makeFeatureRow(_ feature: Feature) -> UIView {
+    /// Flaccy Server's row: the server mark from its own screen, a larger title and a hairline under it, so the
+    /// reason that reaches every other device reads first.
+    private func makeHighlightRow(_ feature: PaywallFeature) -> UIView {
+        let glyph = UIImageView(image: FlaccyServerHeroView.serverGlyph(side: 48))
+        glyph.translatesAutoresizingMaskIntoConstraints = false
+        glyph.setContentHuggingPriority(.required, for: .horizontal)
+        glyph.isAccessibilityElement = false
+        NSLayoutConstraint.activate([
+            glyph.widthAnchor.constraint(equalToConstant: 48),
+            glyph.heightAnchor.constraint(equalToConstant: 48),
+        ])
+
+        let titleLabel = UILabel()
+        titleLabel.text = feature.title
+        titleLabel.font = .scaled(.headline, size: 17, weight: .bold)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .white
+        titleLabel.numberOfLines = 0
+
+        let detailLabel = UILabel()
+        detailLabel.text = feature.detail
+        detailLabel.font = .scaled(.subheadline, size: 14, weight: .regular)
+        detailLabel.adjustsFontForContentSizeCategory = true
+        detailLabel.textColor = UIColor.white.withAlphaComponent(0.72)
+        detailLabel.numberOfLines = 0
+
+        let text = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
+        text.axis = .vertical
+        text.spacing = 3
+
+        let row = IconTextRow(icon: glyph, text: text, spacing: 14, alignment: .top)
+        row.isAccessibilityElement = true
+        row.accessibilityLabel = "\(feature.title). \(feature.detail)"
+
+        let hairline = HairlineView(color: UIColor.white.withAlphaComponent(0.1))
+        let block = UIStackView(arrangedSubviews: [row, hairline])
+        block.axis = .vertical
+        block.spacing = 18
+        return block
+    }
+
+    private func makeFeatureRow(_ feature: PaywallFeature) -> UIView {
         let tile = UIView()
         tile.backgroundColor = Self.accent.withAlphaComponent(0.14)
         tile.layer.themedCornerRadius = 10
@@ -462,10 +512,7 @@ final class PaywallViewController: UIViewController {
         textStack.axis = .vertical
         textStack.spacing = 2
 
-        let row = UIStackView(arrangedSubviews: [tile, textStack])
-        row.axis = .horizontal
-        row.spacing = 12
-        row.alignment = .center
+        let row = IconTextRow(icon: tile, text: textStack, spacing: 12, alignment: .center)
         row.isAccessibilityElement = true
         row.accessibilityLabel = "\(feature.title). \(feature.detail)"
         return row
@@ -478,14 +525,14 @@ final class PaywallViewController: UIViewController {
         config.cornerStyle = .capsule
         purchaseButton.configuration = config
         purchaseButton.accessibilityIdentifier = "paywall.purchase"
-        purchaseButton.heightAnchor.constraint(equalToConstant: 54).isActive = true
+        purchaseButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 54).isActive = true
         purchaseButton.addAction(UIAction { [weak self] _ in
             self?.handlePurchaseTap()
         }, for: .touchUpInside)
     }
 
     private func configureCheaperPlanLabel() {
-        cheaperPlanLabel.font = .scaled(.subheadline, size: 15, weight: .semibold)
+        cheaperPlanLabel.font = .scaled(.subheadline, size: 15, weight: .semibold, maxSize: Self.barNoteMaxSize)
         cheaperPlanLabel.adjustsFontForContentSizeCategory = true
         cheaperPlanLabel.textColor = .white
         cheaperPlanLabel.textAlignment = .center
@@ -496,7 +543,7 @@ final class PaywallViewController: UIViewController {
     }
 
     private func configurePurchaseSubline() {
-        purchaseSublineLabel.font = .scaled(.footnote, size: 13, weight: .medium)
+        purchaseSublineLabel.font = .scaled(.footnote, size: 13, weight: .medium, maxSize: Self.barNoteMaxSize)
         purchaseSublineLabel.adjustsFontForContentSizeCategory = true
         purchaseSublineLabel.textColor = UIColor.white.withAlphaComponent(0.7)
         purchaseSublineLabel.textAlignment = .center
@@ -507,7 +554,7 @@ final class PaywallViewController: UIViewController {
         var config = UIButton.Configuration.plain()
         config.attributedTitle = AttributedString(
             String(localized: "Restore Purchases"),
-            attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .medium)])
+            attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .medium, maxSize: Self.barNoteMaxSize)])
         )
         config.baseForegroundColor = UIColor.white.withAlphaComponent(0.7)
         config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 8)
@@ -558,7 +605,7 @@ final class PaywallViewController: UIViewController {
         let plan = planPicker.selectedPlan
         purchaseButton.configuration?.attributedTitle = AttributedString(
             PaywallCopy.purchaseTitle(plan: plan, offer: planPicker.selectedOffer),
-            attributes: AttributeContainer([.font: UIFont.scaled(.headline, size: 17, weight: .bold)])
+            attributes: AttributeContainer([.font: UIFont.scaled(.headline, size: 17, weight: .bold, maxSize: Self.barMaxSize)])
         )
         purchaseSublineLabel.text = PaywallCopy.purchaseSubline(plan: plan)
         purchaseButton.accessibilityHint = PaywallCopy.purchaseHint(plan: plan)

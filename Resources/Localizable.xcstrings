@@ -113974,6 +113974,136 @@
         }
       }
     },
+    "Describe a mood and get a playlist made from your own library.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صِف حالتك المزاجية، واحصل على قائمة تشغيل من مكتبتك أنت."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv en stemning, og få en spilleliste lavet af dit eget bibliotek."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschreibe eine Stimmung und bekomme eine Playlist aus deiner eigenen Bibliothek."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe un ánimo y obtén una playlist creada con tu propia biblioteca."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kuvaile tunnelma, ja saat soittolistan omasta kirjastostasi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Décrivez une ambiance et obtenez une playlist créée à partir de votre bibliothèque."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deskripsikan suasana hati, dan dapatkan daftar putar dari pustaka Anda sendiri."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lýstu stemningu og fáðu spilunarlista búinn til úr þínu eigin safni."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descrivi un umore e ottieni una playlist creata con la tua libreria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "気分を書けば、自分のライブラリからプレイリストを作成します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원하는 분위기를 설명하면 내 보관함으로 만든 재생목록을 받을 수 있어요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv en stemning, og få en spilleliste laget av ditt eget bibliotek."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opisz nastrój, a dostaniesz playlistę utworzoną z Twojej biblioteki."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descreva um clima e receba uma playlist montada com a sua biblioteca."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Опишите настроение и получите плейлист из вашей медиатеки."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beskriv en stämning och få en spellista gjord av ditt eget bibliotek."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บอกอารมณ์ที่ต้องการ แล้วรับเพลย์ลิสต์ที่สร้างจากคลังเพลงของคุณเอง."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir ruh halini tarif edin, kendi arşivinizden yapılmış bir çalma listesi alın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mô tả tâm trạng và nhận một playlist được tạo từ thư viện của chính bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述一种心情，就能得到用你自己的资料库生成的播放列表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "描述一種心情，就能得到用你自己的資料庫生成的播放清單。"
+          }
+        }
+      }
+    },
     "Describe the Sound": {
       "localizations": {
         "ar": {
@@ -124880,6 +125010,136 @@
         }
       }
     },
+    "Equalizer and Sound Check": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "معادل الصوت وفحص الصوت"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer og Lydkontrol"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer und Lautstärke anpassen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecualizador y Ajuste de volumen"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer ja Äänentasaus"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Égaliseur et Égaliseur de volume"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekualiser dan Pemeriksa Suara"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tónjafnari og Hljóðjöfnun"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizzatore e Verifica audio"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イコライザと音量を自動調整"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이퀄라이저와 사운드 체크"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer og Lydsjekk"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korektor dźwięku i Wyrównywanie głośności"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizador e Equalização de Volume"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эквалайзер и Проверка звука"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equalizer och Ljudkontroll"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อีควอไลเซอร์และตรวจสอบเสียง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekolayzer ve Ses Denetimi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bộ chỉnh âm và Kiểm tra âm thanh"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均衡器与音量平衡"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "等化器與音量平衡"
+          }
+        }
+      }
+    },
     "Equalizer bands": {
       "localizations": {
         "ar": {
@@ -126826,6 +127086,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy 的全部功能，永久歸你"
+          }
+        }
+      }
+    },
+    "Everything included": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كل شيء مشمول"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt er inkluderet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alles inklusive"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo incluido"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaikki mukana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout est inclus"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semua sudah termasuk"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt innifalið"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutto incluso"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すべて込み"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모든 기능 포함"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alt er inkludert"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wszystko w cenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo incluído"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё включено"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt ingår"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รวมทุกอย่างแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her şey dahil"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bao gồm mọi thứ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部包含"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部包含"
           }
         }
       }
@@ -136093,6 +136483,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy Server 透過 Wi-Fi 在這台 iPhone 上播放你的 Mac 或 PC 中的音樂，播放列表、喜愛和紀錄保持同步。免費，你的音樂絕不會離開你自己的網路。"
+          }
+        }
+      }
+    },
+    "Flaccy Server plays the music on your computer here, with playlists, loves, plays and song volumes in step.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يشغّل Flaccy Server الموسيقى الموجودة على جهاز الكمبيوتر هنا، مع بقاء قوائم التشغيل والمفضلة وعدد مرات التشغيل ومستويات صوت الأغاني متزامنة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server afspiller musikken på din computer her, med spillelister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server spielt die Musik deines Computers hier ab, mit Playlists, Favoriten, Wiedergaben und Lautstärke einzelner Titel im Gleichklang."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server reproduce aquí la música de tu ordenador, con playlists, favoritas, reproducciones y volúmenes de cada canción al mismo ritmo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server soittaa tietokoneesi musiikin tässä, ja soittolistat, tykätyt kappaleet, toistot ja kappaleiden äänenvoimakkuudet pysyvät synkronoituina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server joue ici la musique de votre ordinateur, avec playlists, morceaux aimés, écoutes et volumes des morceaux au même rythme."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server memutar musik di komputer Anda di sini, dengan daftar putar, favorit, pemutaran, dan volume lagu yang tetap sinkron."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server spilar tónlistina á tölvunni þinni hér, og spilunarlistar, líkuð lög, spilanir og hljóðstyrkur laga haldast í takt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server riproduce qui la musica del tuo computer, con playlist, preferiti, ascolti e volumi dei brani sempre sincronizzati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Serverは、お使いのコンピュータの音楽をここで再生し、プレイリスト、お気に入り、再生回数、曲ごとの音量を同期したままにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server는 이 기기에서 내 컴퓨터의 음악을 재생하며, 재생목록, 좋아요, 재생 횟수, 곡별 음량을 항상 동기화합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server spiller musikken på datamaskinen din her, med spillelister, likte sanger, avspillinger og lydstyrke per sang i takt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server odtwarza tu muzykę z Twojego komputera, a playlisty, ulubione, odtworzenia i głośność utworów pozostają zsynchronizowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy Server toca aqui a música do seu computador, com playlists, curtidas, reproduções e volumes das músicas no mesmo ritmo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server воспроизводит здесь музыку с вашего компьютера, а плейлисты, избранное, прослушивания и громкость песен остаются в одном ритме."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server spelar upp musiken på din dator här, med spellistor, gillade låtar, uppspelningar och låtvolymer i takt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server เล่นเพลงจากคอมพิวเตอร์ของคุณที่นี่ โดยเพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกันเสมอ."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server bilgisayarınızdaki müziği burada çalar; çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server phát nhạc trên máy tính của bạn ngay tại đây, còn playlist, bài hát yêu thích, lượt phát và âm lượng từng bài luôn đồng bộ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 在此播放你电脑上的音乐，播放列表、喜欢的歌曲、播放次数和单曲音量保持同步。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy Server 在此播放你電腦上的音樂，播放清單、喜愛的歌曲、播放次數和單曲音量保持同步。"
           }
         }
       }
@@ -171581,6 +172101,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "無損"
+          }
+        }
+      }
+    },
+    "Lossless playback, synced lyrics and your whole library from Flaccy Server.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل Lossless وكلمات متزامنة ومكتبتك كاملة من Flaccy Server."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lossless-afspilning, synkroniserede sangtekster og dit hele bibliotek fra Flaccy Server."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlustfreie Wiedergabe, synchrone Songtexte und deine ganze Bibliothek von Flaccy Server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducción Lossless, letras sincronizadas y toda tu biblioteca desde Flaccy Server."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Häviötön toisto, synkronoidut sanoitukset ja koko kirjastosi Flaccy Serveriltä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture Lossless, paroles synchronisées et toute votre bibliothèque depuis Flaccy Server."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemutaran Lossless, lirik tersinkron, dan seluruh pustaka Anda dari Flaccy Server."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taplaus spilun, samstilltir textar og allt safnið þitt frá Flaccy Server."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduzione Lossless, testi sincronizzati e tutta la tua libreria da Flaccy Server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロスレス再生、同期歌詞、ライブラリ全体をFlaccy Serverから。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무손실 재생, 동기화 가사, Flaccy Server의 전체 보관함."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tapsfri avspilling, synkroniserte sangtekster og hele biblioteket ditt fra Flaccy Server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bezstratne odtwarzanie, zsynchronizowane teksty i cała biblioteka z Flaccy Server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprodução Lossless, letras sincronizadas e toda a sua biblioteca do Flaccy Server."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизведение без потерь, синхронизированный текст и вся медиатека из Flaccy Server."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Förlustfri uppspelning, synkroniserade låttexter och hela ditt bibliotek från Flaccy Server."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นแบบ Lossless เนื้อเพลงที่ซิงค์ และคลังเพลงทั้งหมดจาก Flaccy Server."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıpsız çalma, senkronize şarkı sözleri ve tüm arşiviniz Flaccy Server’dan."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát Lossless, lời bài hát đồng bộ và toàn bộ thư viện của bạn từ Flaccy Server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无损播放、同步歌词，以及 Flaccy Server 中的整个资料库。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無損播放、同步歌詞，以及 Flaccy Server 中的整個資料庫。"
           }
         }
       }
@@ -228910,6 +229560,136 @@
         }
       }
     },
+    "Playlists from a sentence": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قوائم تشغيل من جملة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillelister ud fra en sætning"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists aus einem Satz"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists a partir de una frase"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soittolistat yhdestä lauseesta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des playlists à partir d'une phrase"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar putar dari sebuah kalimat"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spilunarlistar úr einni setningu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist da una frase"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一文でプレイリストを作成"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한 문장으로 만드는 재생목록"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spillelister fra en setning"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlisty z jednego zdania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlists a partir de uma frase"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Плейлисты из одной фразы"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spellistor från en mening"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลย์ลิสต์จากประโยคเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tek cümleyle çalma listesi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playlist từ một câu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一句话生成播放列表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一句話生成播放清單"
+          }
+        }
+      }
+    },
     "Plays": {
       "localizations": {
         "ar": {
@@ -271430,6 +272210,136 @@
         }
       }
     },
+    "Shape the sound, give any song its own volume, and even out loud and quiet albums.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شكّل الصوت، واضبط مستوى صوت كل أغنية على حدة، وسوِّ بين الألبومات العالية والهادئة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form lyden, giv hver sang sin egen lydstyrke, og jævn ud mellem høje og stille albummer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forme den Klang, gib jedem Titel seine eigene Lautstärke und gleiche laute und leise Alben aus."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modela el sonido, asigna a cada canción su propio volumen y equilibra los álbumes altos y bajos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muokkaa ääntä, anna jokaiselle kappaleelle oma äänenvoimakkuus ja tasaa kovat ja hiljaiset albumit."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Façonnez le son, donnez son propre volume à chaque morceau et lissez les écarts entre albums forts et calmes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur suaranya, beri setiap lagu volume sendiri, dan ratakan album yang keras dan pelan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mótaðu hljóminn, gefðu hverju lagi sinn eigin hljóðstyrk og jafnaðu út há og lág plötur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modella il suono, dai a ogni brano il suo volume e livella album forti e album deboli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音を調整し、曲ごとに音量を設定でき、大きいアルバムと小さいアルバムの差もなくせます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사운드를 다듬고, 곡마다 음량을 따로 설정하고, 크고 작은 앨범의 음량 차이도 맞추세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Form lyden, gi hver sang sitt eget volum, og jevn ut høye og stille album."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kształtuj dźwięk, ustaw własną głośność każdego utworu i wyrównaj głośne oraz ciche albumy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajuste o som, dê a cada música o próprio volume e equilibre álbuns altos e baixos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настраивайте звук, задавайте каждой песне собственную громкость и выравнивайте громкие и тихие альбомы."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forma ljudet, ge varje låt en egen volym och jämna ut höga och tysta album."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปรับแต่งเสียง ตั้งระดับเสียงให้แต่ละเพลง และปรับให้อัลบั้มเสียงดังกับเสียงเบาฟังเท่ากัน."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesi şekillendirin, her şarkıya kendi ses düzeyini verin ve yüksek ile sessiz albümleri dengeleyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tạo hình âm thanh, đặt âm lượng riêng cho từng bài hát và cân bằng những album to lẫn nhỏ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整音色，为每首歌曲设置独立音量，并拉平响亮与轻柔专辑之间的差异。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "調整音色，為每首歌曲設定獨立音量，並拉平響亮與輕柔專輯之間的差異。"
+          }
+        }
+      }
+    },
     "Shaped": {
       "localizations": {
         "ar": {
@@ -273772,6 +274682,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "共享此 Mac 的資料庫"
+          }
+        }
+      }
+    },
+    "Share this Mac's library with your iPhone and iPad, with playlists, loves, plays and song volumes in step.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "شارِك مكتبة هذا Mac مع iPhone وiPad، مع بقاء قوائم التشغيل والمفضلة وعدد مرات التشغيل ومستويات صوت الأغاني متزامنة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Del dette Macs bibliotek med din iPhone og iPad, med spillelister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teile die Bibliothek dieses Macs mit deinem iPhone und iPad, mit Playlists, Favoriten, Wiedergaben und Lautstärke einzelner Titel im Gleichklang."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comparte la biblioteca de este Mac con tu iPhone y tu iPad, con playlists, favoritas, reproducciones y volúmenes de cada canción al mismo ritmo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaa tämän Macin kirjasto iPhonellesi ja iPadillesi, ja soittolistat, tykätyt kappaleet, toistot ja kappaleiden äänenvoimakkuudet pysyvät synkronoituina."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partagez la bibliothèque de ce Mac avec votre iPhone et votre iPad, avec playlists, morceaux aimés, écoutes et volumes des morceaux au même rythme."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bagikan pustaka Mac ini ke iPhone dan iPad Anda, dengan daftar putar, favorit, pemutaran, dan volume lagu yang tetap sinkron."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deildu safni þessarar Mac-tölvu með iPhone og iPad, og spilunarlistar, líkuð lög, spilanir og hljóðstyrkur laga haldast í takt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condividi la libreria di questo Mac con iPhone e iPad, con playlist, preferiti, ascolti e volumi dei brani sincronizzati."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このMacのライブラリをiPhoneとiPadと共有します。プレイリスト、お気に入り、再生回数、曲ごとの音量を同期したままにします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 Mac의 보관함을 iPhone과 iPad에 공유하고, 재생목록, 좋아요, 재생 횟수, 곡별 음량을 항상 동기화하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Del biblioteket på denne Macen med iPhone og iPad, med spillelister, likte sanger, avspillinger og lydstyrke per sang i takt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udostępnij bibliotekę tego Maca urządzeniom iPhone i iPad, a playlisty, ulubione, odtworzenia i głośność utworów pozostaną zsynchronizowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartilhe a biblioteca deste Mac com seu iPhone e seu iPad, com playlists, curtidas, reproduções e volumes das músicas no mesmo ritmo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывайте медиатеку этого Mac на iPhone и iPad: плейлисты, избранное, прослушивания и громкость песен остаются в одном ритме."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dela den här Macens bibliotek med din iPhone och iPad, med spellistor, gillade låtar, uppspelningar och låtvolymer i takt."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แชร์คลังของ Mac เครื่องนี้ไปยัง iPhone และ iPad ของคุณ โดยเพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกัน."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Mac’in arşivini iPhone’unuz ve iPad’inizle paylaşın; çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalsın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ thư viện của Mac này sang iPhone và iPad của bạn, với playlist, bài hát yêu thích, lượt phát và âm lượng từng bài luôn đồng bộ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将这台 Mac 的资料库共享到你的 iPhone 和 iPad，播放列表、喜欢的歌曲、播放次数和单曲音量保持同步。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將這台 Mac 的資料庫分享到你的 iPhone 和 iPad，播放清單、喜愛的歌曲、播放次數和單曲音量保持同步。"
           }
         }
       }
@@ -352601,6 +353641,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "試用已結束。你設定的一切都還在。"
+          }
+        }
+      }
+    },
+    "Your whole library, everywhere": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مكتبتك كاملة، في كل مكان"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hele dit bibliotek, overalt"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine ganze Bibliothek, überall"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda tu biblioteca, en todas partes"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koko kirjastosi, kaikkialla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute votre bibliothèque, partout"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seluruh pustaka Anda, di mana saja"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allt safnið þitt, alls staðar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutta la tua libreria, ovunque"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリ全体を、どこでも"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "전체 보관함을 어디서나"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hele biblioteket ditt, overalt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cała biblioteka, wszędzie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda a sua biblioteca, em qualquer lugar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вся медиатека, везде"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hela ditt bibliotek, överallt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คลังเพลงทั้งหมดของคุณ ทุกที่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm arşiviniz, her yerde"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toàn bộ thư viện, ở mọi nơi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整个资料库，随时随地"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整個資料庫，隨處可聽"
           }
         }
       }

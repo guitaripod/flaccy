@@ -288,3 +288,129 @@ enum PaywallCopy {
         String(localized: "Turn on notifications for Flaccy in Settings")
     }
 }
+
+/// One thing the paywall lists under Everything included, worded once for iOS and the Mac.
+struct PaywallFeature: Equatable {
+    let symbolName: String
+    let title: String
+    let detail: String
+    /// Shown only where Flaccy's AI models are offered.
+    var needsModels = false
+    /// Leads the list in a row of its own, larger than the rest.
+    var isHighlight = false
+}
+
+extension PaywallCopy {
+
+    static var includedTitle: String {
+        String(localized: "Everything included")
+    }
+
+    /// The line under the headline that names what the purchase is for before the plans do.
+    static var subhead: String {
+        String(localized: "Lossless playback, synced lyrics and your whole library from Flaccy Server.")
+    }
+
+    /// What Flaccy does, Flaccy Server first because it reaches every other device the person owns. The iPhone and iPad list
+    /// the AI features where the models are offered and the watch; the Mac lists its menu bar player instead.
+    static var features: [PaywallFeature] {
+        var list = [server, lossless, sound]
+        #if os(iOS)
+        list += [cleanup, playlistMaker]
+        #endif
+        list += [lyrics, scrobbling, yearInMusic]
+        #if os(iOS)
+        list.append(watch)
+        #else
+        list.append(menuBar)
+        #endif
+        return list
+    }
+
+    private static var server: PaywallFeature {
+        #if os(iOS)
+        let detail = String(localized: "Flaccy Server plays the music on your computer here, with playlists, loves, plays and song volumes in step.")
+        #else
+        let detail = String(localized: "Share this Mac's library with your iPhone and iPad, with playlists, loves, plays and song volumes in step.")
+        #endif
+        return PaywallFeature(
+            symbolName: "server.rack", title: String(localized: "Your whole library, everywhere"), detail: detail, isHighlight: true
+        )
+    }
+
+    private static var lossless: PaywallFeature {
+        PaywallFeature(
+            symbolName: "infinity",
+            title: String(localized: "Gapless lossless playback"),
+            detail: String(localized: "FLAC albums flow track to track with zero silence.")
+        )
+    }
+
+    private static var sound: PaywallFeature {
+        PaywallFeature(
+            symbolName: "slider.vertical.3",
+            title: String(localized: "Equalizer and Sound Check"),
+            detail: String(localized: "Shape the sound, give any song its own volume, and even out loud and quiet albums.")
+        )
+    }
+
+    private static var cleanup: PaywallFeature {
+        PaywallFeature(
+            symbolName: "wand.and.stars",
+            title: String(localized: "AI tag cleanup"),
+            detail: String(localized: "Scrambled filenames become real titles, artists and albums."),
+            needsModels: true
+        )
+    }
+
+    private static var playlistMaker: PaywallFeature {
+        PaywallFeature(
+            symbolName: "music.note.list",
+            title: String(localized: "Playlists from a sentence"),
+            detail: String(localized: "Describe a mood and get a playlist made from your own library."),
+            needsModels: true
+        )
+    }
+
+    private static var lyrics: PaywallFeature {
+        PaywallFeature(
+            symbolName: "text.quote",
+            title: String(localized: "Synced lyrics"),
+            detail: String(localized: "Time-synced lyrics that follow along as you listen.")
+        )
+    }
+
+    private static var scrobbling: PaywallFeature {
+        PaywallFeature(
+            symbolName: "dot.radiowaves.left.and.right",
+            title: String(localized: "Last.fm scrobbling"),
+            detail: String(localized: "Every listen counted, with an offline queue that never drops a play.")
+        )
+    }
+
+    private static var yearInMusic: PaywallFeature {
+        PaywallFeature(
+            symbolName: "sparkles",
+            title: String(localized: "Year in Music"),
+            detail: String(localized: "A shareable recap built from your local play history.")
+        )
+    }
+
+    #if os(iOS)
+    private static var watch: PaywallFeature {
+        PaywallFeature(
+            symbolName: "applewatch",
+            title: String(localized: "Standalone Apple Watch app"),
+            detail: String(localized: "Sync tracks and play from your wrist, no phone needed.")
+        )
+    }
+    #else
+    private static var menuBar: PaywallFeature {
+        PaywallFeature(
+            symbolName: "menubar.dock.rectangle",
+            title: String(localized: "Menu bar player & folder watching"),
+            detail: String(localized: "Control playback from the menu bar; new files appear in your library instantly.")
+        )
+    }
+    #endif
+}

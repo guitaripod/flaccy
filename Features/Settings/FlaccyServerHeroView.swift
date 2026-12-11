@@ -194,17 +194,17 @@ final class FlaccyServerHeroView: UIView {
         return container
     }
 
-    /// A server rack on the gradient of Flaccy's own mark, so the server reads as part of the app.
-    static func serverGlyph() -> UIImage {
-        let side: CGFloat = 56
-        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
+    /// A server rack on the gradient of Flaccy's own mark, so the server reads as part of the app. `side` is the
+    /// square's edge in points; the corner and the rack grow with it.
+    static func serverGlyph(side: CGFloat = 56) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { context in
             let rect = CGRect(x: 0, y: 0, width: side, height: side)
-            UIBezierPath(roundedRect: rect, cornerRadius: 15).addClip()
+            UIBezierPath(roundedRect: rect, cornerRadius: side * 15 / 56).addClip()
             let colors = [QualityBadgeView.losslessTint.cgColor, UIColor.systemIndigo.cgColor] as CFArray
             if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
                 context.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: side, y: side), options: [])
             }
-            let config = UIImage.SymbolConfiguration(pointSize: 24, weight: .bold)
+            let config = UIImage.SymbolConfiguration(pointSize: side * 24 / 56, weight: .bold)
             guard let glyph = UIImage(systemName: "server.rack", withConfiguration: config)?
                 .withTintColor(.white, renderingMode: .alwaysOriginal) else { return }
             glyph.draw(in: CGRect(

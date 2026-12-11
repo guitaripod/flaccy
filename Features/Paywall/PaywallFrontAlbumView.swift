@@ -6,19 +6,21 @@ import UIKit
 /// tap moves the hand on, and it keeps its height while it has nothing to say, so the headline never moves. The
 /// words change without an animation, since the hero's light is drawn behind them.
 final class PaywallFrontAlbumView: UIControl {
+    /// The one line stops growing here, so the largest text sizes still fit the album's name beside its plays.
+    private static let maxSize: CGFloat = 22
     private let titleLabel = UILabel()
     private let separatorLabel = UILabel()
     private let detailLabel = UILabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        titleLabel.font = .scaled(.subheadline, size: 15, weight: .semibold)
+        titleLabel.font = .scaled(.subheadline, size: 15, weight: .semibold, maxSize: Self.maxSize)
         titleLabel.textColor = .white
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         separatorLabel.text = "·"
         for label in [separatorLabel, detailLabel] {
-            label.font = .scaled(.subheadline, size: 15, weight: .regular)
+            label.font = .scaled(.subheadline, size: 15, weight: .regular, maxSize: Self.maxSize)
             label.textColor = UIColor.white.withAlphaComponent(0.68)
             label.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
