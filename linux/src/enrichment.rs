@@ -219,7 +219,7 @@ fn drain_completions(core: &Rc<AppCore>, done_rx: async_channel::Receiver<Outcom
             drain_rerun(&core);
             if outcome.changed {
                 if !outcome.title.is_empty() {
-                    core.artwork.invalidate(&outcome.title, &outcome.artist);
+                    core.album_artwork_changed(&[(outcome.title.clone(), outcome.artist.clone())]);
                     core.hub.emit(&AppEvent::AlbumEnriched {
                         title: outcome.title.clone(),
                         artist: outcome.artist.clone(),

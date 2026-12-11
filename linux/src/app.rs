@@ -663,6 +663,21 @@ impl AppCore {
         }
     }
 
+    /// A cover the scan just stored may belong to an album some surface
+    /// already asked for and was told had no art: only those albums are
+    /// invalidated and repainted, so a first scan of thousands of albums
+    /// does not fan an event out per album.
+    fn refresh_answered_covers(&self, keys: &[(String, String)]) {
+        let answered: Vec<(String, String)> = keys
+            .iter()
+            .filter(|(title, artist)| self.artwork.has_answered(title, artist))
+            .cloned()
+            .collect();
+        if !answered.is_empty() {
+            self.album_artwork_changed(&answered);
+        }
+    }
+
     pub fn toast(&self, message: &str) {
         self.hub.emit(&AppEvent::Toast(message.to_string()));
     }
@@ -835,6 +850,7 @@ impl AppCore {
                         }
                     }
                     ScanEvent::CoversHoisted(covers) => {
+                        core.refresh_answered_covers(&covers);
                         core.hub.emit(&AppEvent::AlbumCoversHoisted(covers));
                     }
                     ScanEvent::Done { added, removed } => {

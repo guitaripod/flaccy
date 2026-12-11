@@ -552,12 +552,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             .hub
             .clone()
             .subscribe_widget(&stack, move |_, event| {
-                if let AppEvent::AlbumEnriched { title, artist }
-                | AppEvent::AlbumArtworkChanged { title, artist } = event
-                {
-                    if matches!(event, AppEvent::AlbumEnriched { .. }) {
-                        ui.core.artwork.invalidate(title, artist);
-                    }
+                if let AppEvent::AlbumArtworkChanged { title, artist } = event {
                     host.with(|view| view.cover_changed(title, artist));
                 }
             });

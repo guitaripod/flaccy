@@ -294,9 +294,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let covers = Rc::clone(&covers);
         let bound = Rc::clone(&bound);
         ui.core.hub.clone().subscribe_widget(&stack, move |_, event| {
-            let (AppEvent::AlbumEnriched { title, artist }
-            | AppEvent::AlbumArtworkChanged { title, artist }) = event
-            else {
+            let AppEvent::AlbumArtworkChanged { title, artist } = event else {
                 return;
             };
             let represented: Vec<String> = covers
@@ -307,9 +305,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 .collect();
             if represented.is_empty() {
                 return;
-            }
-            if matches!(event, AppEvent::AlbumEnriched { .. }) {
-                ui.core.artwork.invalidate(title, artist);
             }
             for key in represented {
                 let Some(avatar) = bound.borrow().get(&key).and_then(|w| w.upgrade()) else {

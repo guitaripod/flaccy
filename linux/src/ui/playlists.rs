@@ -746,8 +746,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                     *needle.borrow_mut() = query.clone();
                     filter.changed(gtk::FilterChange::Different);
                 }
-                AppEvent::AlbumEnriched { title, artist }
-                | AppEvent::AlbumArtworkChanged { title, artist } => {
+                AppEvent::AlbumArtworkChanged { title, artist } => {
                     let shown = cards
                         .borrow()
                         .iter()

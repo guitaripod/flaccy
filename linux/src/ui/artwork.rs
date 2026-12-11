@@ -486,6 +486,15 @@ impl ArtworkCache {
         self.lru.borrow_mut().forget_prefix(&prefix);
     }
 
+    /// Whether any size of this album's cover was asked for: decoded, known to
+    /// be missing, or still being decoded.
+    pub fn has_answered(&self, title: &str, artist: &str) -> bool {
+        let prefix = format!("{title}|{artist}|");
+        self.misses.borrow().iter().any(|key| key.starts_with(&prefix))
+            || self.textures.borrow().keys().any(|key| key.starts_with(&prefix))
+            || self.pending.borrow().keys().any(|key| key.starts_with(&prefix))
+    }
+
     fn generation(&self, title: &str, artist: &str) -> u64 {
         self.generations
             .borrow()
@@ -975,6 +984,17 @@ mod tests {
         cache.invalidate("Record", "Band");
         let remaining: Vec<String> = cache.misses.borrow().iter().cloned().collect();
         assert_eq!(remaining, vec!["Other|Band|168".to_string()]);
+    }
+
+    #[test]
+    fn an_album_told_it_had_no_art_is_known_to_have_been_answered() {
+        let cache = cache();
+        assert!(!cache.has_answered("Record", "Band"));
+        cache.misses.borrow_mut().insert("Record|Band|168".into());
+        assert!(cache.has_answered("Record", "Band"));
+        assert!(!cache.has_answered("Record", "Ban"), "a prefix of the artist is another album");
+        cache.invalidate("Record", "Band");
+        assert!(!cache.has_answered("Record", "Band"), "invalidating forgets the answer");
     }
 
     #[test]
