@@ -43,9 +43,12 @@ const IDLE: Duration = Duration::from_secs(6 * 3600);
 
 /// The fewest changed albums that rebuild the catalog mid-pass, and the least
 /// time between two such rebuilds, so a long first pass shows its covers and
-/// years in steps without regrouping the library after every album.
+/// years in steps without regrouping the library after every album. Each
+/// rebuild moves `lastScan`, and every linked device then fetches the whole
+/// catalog again (9,514 songs from a phone in about 6 s), so the steps are
+/// minutes apart.
 const PUBLISH_EVERY: usize = 25;
-const PUBLISH_GAP: Duration = Duration::from_secs(60);
+const PUBLISH_GAP: Duration = Duration::from_secs(5 * 60);
 
 /// How long a song whose lookup failed waits before the lane asks about it
 /// again, so a rebuilt catalog does not repeat a failure minutes old.
