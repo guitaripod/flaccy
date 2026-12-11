@@ -214,11 +214,14 @@ targets:
           - AlbumDetail/AlbumDetailViewController.swift
           - AlbumDetail/AlbumTrackCell.swift
           - AlbumDetail/AmbientPaletteBackdropView.swift
-          - ArtistDetail/ArtistDetailModels.swift
+          - ArtistDetail/ArtistDetailViewController+Actions.swift
+          - ArtistDetail/ArtistDetailViewController+Layout.swift
           - ArtistDetail/ArtistDetailViewController.swift
-          - ArtistDetail/ArtistHeaderCell.swift
+          - ArtistDetail/ArtistHeroCell.swift
           - ArtistDetail/ArtistImageService.swift
-          - ArtistDetail/ArtistListCells.swift
+          - ArtistDetail/ArtistListeningCell.swift
+          - ArtistDetail/ArtistPageExercise.swift
+          - ArtistDetail/ArtistPageCells.swift
           - Artwork/ArtworkCropView.swift
           - Artwork/ArtworkEditorViewController.swift
           - Artwork/PlaylistCoverExercise.swift

@@ -87,6 +87,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
         GenresExercise.runIfRequested()
+        ArtistPageExercise.runIfRequested(tabs: tabs)
         SoundCheckExercise.runIfRequested()
         WidgetsExercise.runIfRequested(tabs: tabs, player: playerContainer)
         IntentsExercise.runIfRequested()

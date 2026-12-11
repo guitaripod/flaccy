@@ -118,6 +118,13 @@ final class AlbumCell: UICollectionViewCell {
         lovedBadge.isHidden = !loved
     }
 
+    /// The cell with its own meta line in place of year and genre: "2016 · Album" on an artist's discography.
+    func configure(with album: Album, meta: String) {
+        configure(with: album)
+        metaLabel.text = meta
+        metaLabel.isHidden = meta.isEmpty || isBareCover
+    }
+
     func configure(with album: Album) {
         titleLabel.text = album.title
         artistLabel.text = album.artist
