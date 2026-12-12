@@ -38,7 +38,10 @@ final class PlaylistAlbumIndex {
         let root = LibraryPaths.root
         return await Task.detached(priority: .userInitiated) {
             let records = (try? DatabaseManager.shared.fetchPlaylistTracks(playlistId: id)) ?? []
-            return records.compactMap { lookup[root.appendingPathComponent($0.trackFileURL)] }
+            return records.compactMap {
+                let url = RemoteTrackPath(path: $0.trackFileURL)?.assetURL ?? root.appendingPathComponent($0.trackFileURL)
+                return lookup[url]
+            }
         }.value
     }
 
