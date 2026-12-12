@@ -2,6 +2,16 @@ import FlaccyCore
 import MidgarCore
 import UIKit
 
+/// A screen with something on it Escape puts away before the window's own
+/// states are reached: a search being edited, a playlist's Edit mode.
+@MainActor
+protocol EscapeDismissing: AnyObject {
+
+    var canDismissWithEscape: Bool { get }
+
+    func dismissWithEscape()
+}
+
 /// What the menu bar and keyboard shortcuts act on: the tabs, the player and
 /// the root of the window in front. Each scene makes one and hands it the
 /// stage when it becomes active.
@@ -46,7 +56,7 @@ final class AppCommandTarget {
         case #selector(AppDelegate.flaccyTogglePlayerColumn(_:)):
             return root?.canShowPlayerColumn == true && !isPresenting
         case #selector(AppDelegate.flaccyReturnToColumn(_:)):
-            return root?.showsPlayerColumn == true && player?.isSpread == true && !isPresenting
+            return canEscape
         case #selector(AppDelegate.flaccyFind(_:)), #selector(AppDelegate.flaccyShowHome(_:)),
              #selector(AppDelegate.flaccyShowRecap(_:)), #selector(AppDelegate.flaccyShowAlbums(_:)),
              #selector(AppDelegate.flaccyShowSongs(_:)), #selector(AppDelegate.flaccyShowArtists(_:)),
@@ -65,6 +75,34 @@ final class AppCommandTarget {
     /// playback keeps answering.
     private var isPresenting: Bool {
         window?.rootViewController?.presentedViewController != nil
+    }
+
+    /// The page in the selected tab's stack the person is looking at.
+    private var visibleScreen: UIViewController? {
+        guard let selected = tabs?.selectedViewController else { return nil }
+        return (selected as? UINavigationController)?.topViewController ?? selected
+    }
+
+    /// The sheet Escape may close: the topmost one, unless it is one that must
+    /// be answered or a system picker with its own cancel path.
+    private var dismissibleSheet: UIViewController? {
+        guard let presented = window?.rootViewController?.presentedViewController else { return nil }
+        var top: UIViewController? = presented
+        while let next = top?.presentedViewController { top = next }
+        guard let top,
+              !top.isModalInPresentation,
+              !(top is UIAlertController),
+              !(top is UIDocumentPickerViewController),
+              !(top is UIActivityViewController) else { return nil }
+        return top
+    }
+
+    /// True when Escape has something to put away.
+    private var canEscape: Bool {
+        if isPresenting { return dismissibleSheet != nil }
+        if let screen = visibleScreen as? EscapeDismissing, screen.canDismissWithEscape { return true }
+        if player?.isExpanded == true { return true }
+        return root?.showsPlayerColumn == true && player?.isSpread == true
     }
 
     /// Whether `action` is a setting that is on now, shown as a checkmark.
@@ -126,10 +164,26 @@ final class AppCommandTarget {
         player?.toggleFullPlayer()
     }
 
-    /// Brings a Now Playing column spread over the window back beside the
-    /// library: Escape, while there is nothing else for it to close.
-    func returnToColumn() {
-        player?.collapseIfExpanded()
+    /// Escape: closes what is on top of the page in the order the person sees
+    /// it — a sheet, the full player, a spread Now Playing column — then ends
+    /// a search or an edit on the page underneath.
+    func escape() {
+        if let sheet = dismissibleSheet {
+            sheet.dismiss(animated: true)
+            return
+        }
+        guard !isPresenting else { return }
+        if root?.showsPlayerColumn == true, player?.isSpread == true {
+            player?.collapseIfExpanded()
+            return
+        }
+        if player?.isExpanded == true {
+            player?.collapse()
+            return
+        }
+        if let screen = visibleScreen as? EscapeDismissing, screen.canDismissWithEscape {
+            screen.dismissWithEscape()
+        }
     }
 
     /// Puts the Now Playing column away when it is on screen, and otherwise

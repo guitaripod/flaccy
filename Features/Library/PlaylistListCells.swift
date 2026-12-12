@@ -7,6 +7,14 @@ import UniformTypeIdentifiers
 final class ListArtworkCell: UICollectionViewListCell {
     var currentArtworkKey: String?
 
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        contentView.highlightsUnderPointer(cornerRadius: 12)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
     override func prepareForReuse() {
         super.prepareForReuse()
         currentArtworkKey = nil
@@ -131,6 +139,14 @@ final class PlaylistThumbnailView: UIView {
 final class PlaylistListCell: UICollectionViewListCell {
 
     let thumbnail = PlaylistThumbnailView()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        contentView.highlightsUnderPointer(cornerRadius: 12)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
 
     override func prepareForReuse() {
         super.prepareForReuse()

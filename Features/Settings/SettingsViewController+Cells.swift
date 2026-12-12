@@ -384,6 +384,11 @@ extension SettingsViewController {
             cell.accessibilityValue = used
         }
 
+        if isSelectable(row) {
+            cell.contentView.highlightsUnderPointer(cornerRadius: 12)
+        } else {
+            cell.contentView.hoverStyle = nil
+        }
         cell.contentConfiguration = content
         return cell
     }

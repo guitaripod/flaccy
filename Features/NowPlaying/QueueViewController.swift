@@ -15,6 +15,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     private let reorderFeedback = UISelectionFeedbackGenerator()
     private let sectionCrossingFeedback = UISelectionFeedbackGenerator()
     private weak var upNextSummaryLabel: UILabel?
+    private var keyboardFocus: ListKeyboardFocus?
     private var hasPerformedInitialScroll = false
     private var lastTopSection: Section?
 
@@ -30,6 +31,10 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         view.backgroundColor = .clear
 
         setupTableView()
+        keyboardFocus = ListKeyboardFocus(
+            tableView: tableView, cornerRadius: 14,
+            skipping: { $0.section == Section.nowPlaying.rawValue }
+        )
         setupEdgeFade()
         reload()
 
@@ -47,6 +52,14 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         super.viewDidLayoutSubviews()
         layoutEdgeFade()
         performInitialScrollIfNeeded()
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+    }
+
+    @objc private func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
     }
 
     deinit {
@@ -139,6 +152,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func trackDidChange() {
+        keyboardFocus?.clear()
         let followsCurrentTrack = !tableView.isDragging && !tableView.isDecelerating && isNowPlayingRowVisible()
         reload()
         guard !listsUpNextOnly, followsCurrentTrack, AudioPlayer.shared.currentTrack != nil else { return }
@@ -748,6 +762,7 @@ final class QueueTrackCell: UITableViewCell {
         var stateValue: String?
         switch style {
         case .history:
+            contentView.highlightsUnderPointer(cornerRadius: 14)
             highlightView.isHidden = true
             playingBars.isHidden = true
             playingBars.setPlaying(false)
@@ -755,6 +770,7 @@ final class QueueTrackCell: UITableViewCell {
             stateValue = String(localized: "Played earlier")
             accessibilityHint = String(localized: "Plays this track again")
         case .nowPlaying(let isPlaying):
+            contentView.hoverStyle = nil
             highlightView.isHidden = false
             playingBars.isHidden = false
             playingBars.setPlaying(isPlaying)
@@ -762,6 +778,7 @@ final class QueueTrackCell: UITableViewCell {
             stateValue = isPlaying ? String(localized: "Now playing") : String(localized: "Paused")
             accessibilityHint = nil
         case .upcoming:
+            contentView.highlightsUnderPointer(cornerRadius: 14)
             highlightView.isHidden = true
             playingBars.isHidden = true
             playingBars.setPlaying(false)

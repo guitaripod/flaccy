@@ -24,7 +24,7 @@ On an 11-inch held sideways (1194 × 834) with the sidebar in the top bar, Now P
 ## The model
 
 1. **The column is the iPhone's player.** Lyrics and the queue open inside it and never take the library away.
-2. **Spreading is the person's choice.** The expand button beside the column's hide button, ⇧⌘F, and back by the same button, ⇧⌘F or Escape (View > Back to the Column, a menu command, so spreading never takes the keyboard from a search field and Escape still works after a sheet). A column put away, or a queue that runs out, while it is spread leaves from beside the library and ends as the mini player, never as an empty full-screen player.
+2. **Spreading is the person's choice.** The expand button beside the column's hide button, ⇧⌘F, and back by the same button, ⇧⌘F or Escape (View > Back, a menu command, so spreading never takes the keyboard from a search field and Escape still works after a sheet). A column put away, or a queue that runs out, while it is spread leaves from beside the library and ends as the mini player, never as an empty full-screen player.
 3. **Everywhere else the phone's model holds**: the mini player opens the full player.
 
 ## Decision rules (`AdaptiveLayout`, unit-tested)

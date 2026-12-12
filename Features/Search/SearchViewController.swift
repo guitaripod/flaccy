@@ -41,6 +41,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
     }
     private var collectionView: UICollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Section, SearchItem>!
+    private var keyboardFocus: ListKeyboardFocus?
     private var results = LibraryViewModel.SearchResults()
     private var query = ""
     private var searchTask: Task<Void, Never>?
@@ -55,6 +56,14 @@ final class SearchViewController: UIViewController, SonglinkShareable {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+    }
+
+    @objc private func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyBackground
@@ -67,6 +76,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         definesPresentationContext = true
 
         setupCollectionView()
+        keyboardFocus = ListKeyboardFocus(collectionView: collectionView)
         setupDataSource()
         refreshPlaceholder()
         NotificationCenter.default.addObserver(
@@ -150,6 +160,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
     }
 
     private func applyResults() {
+        keyboardFocus?.clear()
         var snapshot = NSDiffableDataSourceSnapshot<Section, SearchItem>()
         if !results.albums.isEmpty {
             snapshot.appendSections([.albums])
@@ -299,3 +310,13 @@ extension SearchViewController {
     }
 }
 #endif
+
+extension SearchViewController: EscapeDismissing {
+
+    var canDismissWithEscape: Bool { searchController.isActive }
+
+    func dismissWithEscape() {
+        searchController.isActive = false
+        searchController.searchBar.resignFirstResponder()
+    }
+}

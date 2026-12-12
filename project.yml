@@ -186,6 +186,7 @@ targets:
           - UI/HairlineView.swift
           - UI/IdentifiedSegmentedControl.swift
           - UI/LiquidGlass.swift
+          - UI/ListKeyboardFocus.swift
           - UI/LoveButton.swift
           - UI/MarqueeLabel.swift
           - UI/NewMixChipView.swift

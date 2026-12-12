@@ -9,6 +9,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     let fullAlbum: Album
     let audioPlayer: AudioPlaying
     var tableView: UITableView!
+    var keyboardFocus: ListKeyboardFocus?
     var dataSource: UITableViewDiffableDataSource<Int, Track>!
     var discSections: [DiscSection<Track>] = []
     let backdropView = AmbientPaletteBackdropView()
@@ -47,6 +48,14 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+    }
+
+    @objc private func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         overrideUserInterfaceStyle = .dark
@@ -54,6 +63,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         navigationItem.largeTitleDisplayMode = .never
         setupBackdrop()
         setupTableView()
+        keyboardFocus = ListKeyboardFocus(tableView: tableView)
         configureDataSource()
         applySnapshot()
         setupOverflowMenu()

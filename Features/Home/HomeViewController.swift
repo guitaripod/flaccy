@@ -14,6 +14,7 @@ final class HomeViewController: UIViewController {
     let library: LibraryViewController
     var model: HomeScreenModel = .empty
     var collectionView: UICollectionView!
+    private var keyboardFocus: ListKeyboardFocus?
     var dataSource: UICollectionViewDiffableDataSource<HomeSectionID, HomeItem>!
 
     private let backdrop = HomeBackdropView()
@@ -48,11 +49,20 @@ final class HomeViewController: UIViewController {
         setupSettingsButton()
         setupBackdrop()
         setupCollectionView()
+        keyboardFocus = ListKeyboardFocus(collectionView: collectionView)
         setupLaunchPlaceholder()
         setupDataSource()
         setupBanners()
         bindSources()
         viewModel.reload()
+    }
+
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+    }
+
+    @objc private func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
     }
 
     override func viewWillAppear(_ animated: Bool) {

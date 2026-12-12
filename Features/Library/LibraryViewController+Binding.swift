@@ -16,6 +16,7 @@ extension LibraryViewController {
                 let layout = self.viewModel.currentLayoutMode
                 let segmentChanged = self.lastRenderedSegment != nil && self.lastRenderedSegment != segment
                 let filterChanged = self.lastRenderedFilter != nil && self.lastRenderedFilter != filter
+                if segmentChanged || filterChanged { self.keyboardFocus?.clear() }
                 let previousSegment = self.lastRenderedSegment
                 self.lastRenderedSegment = segment
                 self.lastRenderedFilter = filter

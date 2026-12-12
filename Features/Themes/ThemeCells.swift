@@ -89,6 +89,7 @@ final class ThemeCardCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        contentView.highlightsUnderPointer(cornerRadius: 16)
         ring.layer.borderWidth = 2.5
         ring.layer.themedCornerRadius = 16
         ring.layer.cornerCurve = .continuous

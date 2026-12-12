@@ -41,6 +41,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     let selectionFeedback = UISelectionFeedbackGenerator()
 
     var tableView: UITableView!
+    var keyboardFocus: ListKeyboardFocus?
     var dataSource: PlaylistTableDataSource!
     var rows: [Row] = []
     var shownRows: [Row] = []
@@ -89,6 +90,10 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    @objc func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         applyBarFoot()
@@ -100,6 +105,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         navigationItem.largeTitleDisplayMode = .never
         setupSearch()
         setupTableView()
+        keyboardFocus = ListKeyboardFocus(tableView: tableView)
         updateBarItems()
         observe()
         let center = NotificationCenter.default

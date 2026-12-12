@@ -241,12 +241,14 @@ extension PlaylistDetailViewController {
     }
 
     override var keyCommands: [UIKeyCommand]? {
-        guard isEditing else { return nil }
+        var commands = ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+        guard isEditing else { return commands }
         let delete = UIKeyCommand(
             title: PlaylistCopy.removeFromPlaylist, action: #selector(removeSelectionByKey), input: "\u{8}", modifierFlags: []
         )
         delete.wantsPriorityOverSystemBehavior = true
-        return [delete]
+        commands.append(delete)
+        return commands
     }
 
     @objc private func removeSelectionByKey() {
@@ -490,5 +492,14 @@ extension PlaylistDetailViewController: UITableViewDragDelegate, UITableViewDrop
 private extension Array {
     subscript(safe index: Int) -> Element? {
         indices.contains(index) ? self[index] : nil
+    }
+}
+
+extension PlaylistDetailViewController: EscapeDismissing {
+
+    var canDismissWithEscape: Bool { isEditing }
+
+    func dismissWithEscape() {
+        setEditing(false, animated: true)
     }
 }

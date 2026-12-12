@@ -25,6 +25,7 @@ final class AlbumTrackCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         backgroundColor = .clear
+        contentView.highlightsUnderPointer(cornerRadius: 12)
         let selection = UIView()
         selection.backgroundColor = UIColor.white.withAlphaComponent(0.08)
         selectedBackgroundView = selection

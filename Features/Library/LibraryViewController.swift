@@ -10,6 +10,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     let viewModel = LibraryViewModel()
     var collectionView: UICollectionView!
     var dataSource: UICollectionViewDiffableDataSource<Int, LibraryItem>!
+    var keyboardFocus: ListKeyboardFocus?
+    let searchController = UISearchController(searchResultsController: nil)
     let segmentedControl = IdentifiedSegmentedControl(
         items: [String(localized: "Albums"), String(localized: "Songs"), String(localized: "Artists"), GenreCopy.genres, String(localized: "Playlists")],
         identifiers: ["library.tab.albums", "library.tab.songs", "library.tab.artists", "library.tab.genres", "library.tab.playlists"]
@@ -237,6 +239,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
 
         setupSearchController()
         setupCollectionView()
+        keyboardFocus = ListKeyboardFocus(collectionView: collectionView)
         setupHeader()
         setupSegmentedControl()
         setupFilterChips()
@@ -299,6 +302,14 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         select(segment: segment)
     }
 
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + ListKeyboardFocus.keyCommands(action: #selector(keyboardFocusCommand(_:)))
+    }
+
+    @objc func keyboardFocusCommand(_ command: UIKeyCommand) {
+        keyboardFocus?.handle(command)
+    }
+
     func observeWantlist() {
         NotificationCenter.default.addObserver(
             self, selector: #selector(wantlistDidChange), name: WantlistService.didChange, object: nil
@@ -332,7 +343,6 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     }
 
     func setupSearchController() {
-        let searchController = UISearchController(searchResultsController: nil)
         searchController.searchResultsUpdater = self
         searchController.obscuresBackgroundDuringPresentation = false
         searchController.searchBar.placeholder = String(localized: "Albums, Artists, Songs")
@@ -748,4 +758,16 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         applyRunwayBannerVisibility(animated: animated)
     }
 
+}
+
+extension LibraryViewController: EscapeDismissing {
+
+    var canDismissWithEscape: Bool { searchController.isActive }
+
+    func dismissWithEscape() {
+        searchController.searchBar.text = nil
+        searchController.isActive = false
+        searchController.searchBar.resignFirstResponder()
+        updateSearchResults(for: searchController)
+    }
 }
