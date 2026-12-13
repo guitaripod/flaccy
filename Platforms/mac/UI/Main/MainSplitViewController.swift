@@ -38,7 +38,7 @@ final class MainSplitViewController: NSSplitViewController {
         self.sidebarItem = sidebarItem
 
         let contentItem = NSSplitViewItem(viewController: contentRouter)
-        contentItem.minimumThickness = 480
+        contentItem.minimumThickness = 360
         addSplitViewItem(contentItem)
 
         let inspector = NSSplitViewItem(inspectorWithViewController: inspectorHost)
@@ -69,6 +69,17 @@ final class MainSplitViewController: NSSplitViewController {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    /// Brings the sidebar back even when the zoomed window has no room for it
+    /// beside an open inspector: the inspector gives way first, otherwise the
+    /// split view refuses to expand it and the sidebar stays gone.
+    override func toggleSidebar(_ sender: Any?) {
+        if let sidebarItem, let inspectorItem, sidebarItem.isCollapsed, !inspectorItem.isCollapsed,
+           view.bounds.width < sidebarItem.minimumThickness + 360 + inspectorItem.minimumThickness {
+            inspectorItem.isCollapsed = true
+        }
+        super.toggleSidebar(sender)
     }
 
     @objc private func handleShowSection(_ notification: Notification) {

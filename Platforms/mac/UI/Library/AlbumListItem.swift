@@ -217,16 +217,20 @@ private final class AlbumListRowView: NSView {
         super.updateTrackingAreas()
         trackingAreas.forEach(removeTrackingArea)
         addTrackingArea(NSTrackingArea(
-            rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow], owner: self, userInfo: nil
+            rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self, userInfo: nil
         ))
     }
 
     override func mouseEntered(with event: NSEvent) {
-        owner?.handleHover(true)
+        HoverCoordinator.enter(self) { [weak owner] hovering in owner?.handleHover(hovering) }
+    }
+
+    override func scrollWheel(with event: NSEvent) {
+        nextResponder?.scrollWheel(with: event)
     }
 
     override func mouseExited(with event: NSEvent) {
-        owner?.handleHover(false)
+        HoverCoordinator.exit(self)
     }
 
     override func mouseDown(with event: NSEvent) {
