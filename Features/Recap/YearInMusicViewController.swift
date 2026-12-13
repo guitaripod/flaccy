@@ -183,6 +183,7 @@ final class YearInMusicViewController: UIViewController {
         pagesScrollView.delegate = self
         pagesScrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pagesScrollView)
+        view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cardsTapped(_:))))
 
         pagesStack.axis = .horizontal
         pagesStack.alignment = .fill
@@ -483,6 +484,19 @@ final class YearInMusicViewController: UIViewController {
         guard width > 0 else { return 0 }
         let page = Int(round(pagesScrollView.contentOffset.x / width))
         return min(max(page, 0), StorySlide.allCases.count - 1)
+    }
+
+    /// Steps back or forward a card when the person taps the left or right edge of the cards, where the neighbours
+    /// peek in, the way Stories pages do. A tap in the middle leaves the card where it is.
+    @objc private func cardsTapped(_ gesture: UITapGestureRecognizer) {
+        let point = gesture.location(in: view)
+        let cards = pagesScrollView.frame
+        guard point.y >= cards.minY, point.y <= cards.maxY, cards.width > 0 else { return }
+        let step = point.x < cards.minX + cards.width * 0.25 ? -1 : (point.x > cards.maxX - cards.width * 0.25 ? 1 : 0)
+        let target = currentPage + step
+        guard step != 0, StorySlide.allCases.indices.contains(target) else { return }
+        pageControl.currentPage = target
+        scrollToCurrentPage()
     }
 
     private func scrollToCurrentPage() {
