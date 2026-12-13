@@ -558,9 +558,7 @@ final class ChartsViewController: NSViewController {
                 localAlbum: album?.title, localArtist: album?.artist, remoteURL: nil,
                 seed: artist.name, circular: true
             )
-            if album != nil {
-                row.clickAction = { [weak self] in self?.startStation(artist: artist.name) }
-            }
+            row.clickAction = { LibraryNavigator.revealArtist(artist.name) }
             row.menuProvider = { [weak self] in self?.artistMenu(name: artist.name, index: index, anchor: row) }
             artistsList.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: artistsList.widthAnchor, constant: -28).isActive = true
@@ -682,12 +680,6 @@ final class ChartsViewController: NSViewController {
         guard let start = queue.firstIndex(where: { $0.fileURL == track.fileURL }) else { return }
         MidgarLog.info("Recap play track: \(track.title)", category: .playback)
         AudioPlayer.shared.play(queue, startingAt: start)
-    }
-
-    private func startStation(artist: String) {
-        MidgarLog.info("Recap start station: \(artist)", category: .playback)
-        AudioPlayer.shared.startStation(seedArtist: artist)
-        MacToast.show(String(localized: "Station started from \(artist)"), style: .success, in: view.window)
     }
 
     private func artistMenu(name: String, index: RecapLibraryIndex, anchor: NSView) -> NSMenu {
