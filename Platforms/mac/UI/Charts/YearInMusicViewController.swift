@@ -21,6 +21,7 @@ final class YearInMusicViewController: NSViewController {
     private let slideTitleLabel = NSTextField(labelWithString: "")
     private let emptyState = NSStackView()
     private let sidebar = NSStackView()
+    private let sidebarScroll = NSScrollView()
     private let exportButton = NSButton(title: String(localized: "Export PNG…"), target: nil, action: nil)
     private let copyButton = NSButton(title: String(localized: "Copy"), target: nil, action: nil)
     private let shareButton = NSButton(title: String(localized: "Share"), target: nil, action: nil)
@@ -54,7 +55,8 @@ final class YearInMusicViewController: NSViewController {
         previewImageView.translatesAutoresizingMaskIntoConstraints = false
         sidebar.translatesAutoresizingMaskIntoConstraints = false
         emptyState.translatesAutoresizingMaskIntoConstraints = false
-        root.addSubview(sidebar)
+        installSidebarScroll()
+        root.addSubview(sidebarScroll)
         root.addSubview(previewImageView)
         root.addSubview(renderSpinner)
         root.addSubview(slideTitleLabel)
@@ -68,14 +70,14 @@ final class YearInMusicViewController: NSViewController {
             backdrop.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             backdrop.bottomAnchor.constraint(equalTo: root.bottomAnchor),
 
-            sidebar.topAnchor.constraint(equalTo: root.topAnchor, constant: 28),
-            sidebar.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 28),
-            sidebar.widthAnchor.constraint(equalToConstant: 240),
-            sidebar.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor, constant: -28),
+            sidebarScroll.topAnchor.constraint(equalTo: root.topAnchor, constant: 28),
+            sidebarScroll.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 28),
+            sidebarScroll.widthAnchor.constraint(equalToConstant: 240),
+            sidebarScroll.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -28),
 
             previewImageView.topAnchor.constraint(equalTo: root.topAnchor, constant: 48),
             previewImageView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -60),
-            previewImageView.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: 32),
+            previewImageView.leadingAnchor.constraint(equalTo: sidebarScroll.trailingAnchor, constant: 32),
             previewImageView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -32),
 
             renderSpinner.centerXAnchor.constraint(equalTo: previewImageView.centerXAnchor),
@@ -152,6 +154,29 @@ final class YearInMusicViewController: NSViewController {
         sidebar.addArrangedSubview(labeled(String(localized: "THEME"), swatchRow))
         sidebar.addArrangedSubview(labeled(String(localized: "FORMAT"), formatControl))
         sidebar.addArrangedSubview(actions)
+    }
+
+    /// Hosts the controls column in a scroll view so a zoomed, short window
+    /// scrolls it instead of clipping the export buttons.
+    private func installSidebarScroll() {
+        let document = FlippedView()
+        document.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(sidebar)
+        sidebarScroll.documentView = document
+        sidebarScroll.drawsBackground = false
+        sidebarScroll.hasVerticalScroller = true
+        sidebarScroll.autohidesScrollers = true
+        sidebarScroll.translatesAutoresizingMaskIntoConstraints = false
+        let clip = sidebarScroll.contentView
+        NSLayoutConstraint.activate([
+            document.topAnchor.constraint(equalTo: clip.topAnchor),
+            document.leadingAnchor.constraint(equalTo: clip.leadingAnchor),
+            document.widthAnchor.constraint(equalTo: clip.widthAnchor),
+            sidebar.topAnchor.constraint(equalTo: document.topAnchor),
+            sidebar.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            sidebar.trailingAnchor.constraint(lessThanOrEqualTo: document.trailingAnchor),
+            sidebar.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+        ])
     }
 
     private func labeled(_ caption: String, _ content: NSView) -> NSView {
