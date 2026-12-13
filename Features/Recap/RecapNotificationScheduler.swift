@@ -93,7 +93,8 @@ final class RecapNotificationScheduler {
     /// The exact title/body the next periodic notification would carry — used
     /// by the settings page to show a live preview.
     func previewContent() -> (title: String, body: String) {
-        periodicPieces(frequency: frequency == .off ? .weekly : frequency)
+        let piece = periodicPiece(frequency: frequency == .off ? .weekly : frequency)
+        return (piece.title, Self.teaserBody(since: piece.period.cutoffDate, until: Date(), fallback: piece.fallback))
     }
 
     /// Fires the real periodic notification a few seconds from now so the user
@@ -107,13 +108,14 @@ final class RecapNotificationScheduler {
         }
         guard granted else { return false }
 
+        let storyPNG = await makeStoryPNG()
         let content = UNMutableNotificationContent()
-        let pieces = previewContent()
+        let pieces = await periodicContent(frequency: frequency == .off ? .weekly : frequency)
         content.title = pieces.title
         content.body = pieces.body
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
-        if let attachment = await makeStoryAttachment() {
+        if let attachment = await makeStoryAttachment(pngData: storyPNG) {
             content.attachments = [attachment]
         }
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
@@ -174,8 +176,9 @@ final class RecapNotificationScheduler {
         }
 
         await PendingNotifications.remove(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
-        await schedulePeriodic(frequency: frequency)
-        await scheduleYearly()
+        let storyPNG = await makeStoryPNG()
+        await schedulePeriodic(frequency: frequency, storyPNG: storyPNG)
+        await scheduleYearly(storyPNG: storyPNG)
         UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
     }
 
@@ -184,31 +187,43 @@ final class RecapNotificationScheduler {
         return pending.contains { $0.identifier == Self.periodicIdentifier || $0.identifier == Self.yearlyIdentifier }
     }
 
-    private func periodicPieces(frequency: RecapNotificationFrequency) -> (title: String, body: String) {
+    private func periodicPiece(frequency: RecapNotificationFrequency) -> (title: String, period: ChartPeriod, fallback: String) {
         switch frequency {
         case .monthly:
-            return (String(localized: "Your Monthly Recap 🎧"), teaserBody(period: .month, fallback: String(localized: "A whole month of listening, wrapped up and ready.")))
+            return (String(localized: "Your Monthly Recap 🎧"), .month, String(localized: "A whole month of listening, wrapped up and ready."))
         case .weekly, .off:
-            return (String(localized: "Your Weekly Recap 🎧"), teaserBody(period: .week, fallback: String(localized: "Seven days of listening, wrapped up and ready.")))
+            return (String(localized: "Your Weekly Recap 🎧"), .week, String(localized: "Seven days of listening, wrapped up and ready."))
         }
     }
 
-    private func schedulePeriodic(frequency: RecapNotificationFrequency) async {
+    /// The title and the teaser a scheduled recap carries, its plays counted off the main actor.
+    private func periodicContent(frequency: RecapNotificationFrequency) async -> (title: String, body: String) {
+        let piece = periodicPiece(frequency: frequency)
+        let cutoff = piece.period.cutoffDate
+        let fallback = piece.fallback
+        let now = Date()
+        let body = await Task.detached(priority: .utility) {
+            Self.teaserBody(since: cutoff, until: now, fallback: fallback)
+        }.value
+        return (piece.title, body)
+    }
+
+    private func schedulePeriodic(frequency: RecapNotificationFrequency, storyPNG: Data?) async {
         guard frequency != .off, let fireDate = nextPeriodicDate(frequency: frequency) else { return }
 
         let content = UNMutableNotificationContent()
-        let pieces = periodicPieces(frequency: frequency)
+        let pieces = await periodicContent(frequency: frequency)
         content.title = pieces.title
         content.body = pieces.body
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
-        if let attachment = await makeStoryAttachment() {
+        if let attachment = await makeStoryAttachment(pngData: storyPNG) {
             content.attachments = [attachment]
         }
         await schedule(content: content, identifier: Self.periodicIdentifier, at: fireDate)
     }
 
-    private func scheduleYearly() async {
+    private func scheduleYearly(storyPNG: Data?) async {
         guard let fireDate = nextYearlyDeliveryDate() else { return }
         let year = Calendar.current.component(.year, from: fireDate)
 
@@ -217,33 +232,63 @@ final class RecapNotificationScheduler {
         content.body = String(localized: "Minutes, top artists, obsessions — your whole year, ready to share.")
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
-        if let attachment = await makeStoryAttachment() {
+        if let attachment = await makeStoryAttachment(pngData: storyPNG) {
             content.attachments = [attachment]
         }
         await schedule(content: content, identifier: Self.yearlyIdentifier, at: fireDate)
     }
 
-    private func teaserBody(period: ChartPeriod, fallback: String) -> String {
-        let rows = (try? DatabaseManager.shared.fetchScrobbleRows(from: period.cutoffDate, to: Date())) ?? []
+    nonisolated private static func teaserBody(since cutoff: Date, until now: Date, fallback: String) -> String {
+        let rows = (try? DatabaseManager.shared.fetchScrobbleRows(from: cutoff, to: now)) ?? []
         var counts: [String: Int] = [:]
         for row in rows { counts[row.artist, default: 0] += 1 }
         guard let topArtist = counts.max(by: { $0.value < $1.value })?.key else { return fallback }
         return String(localized: "\(topArtist) has been on repeat — \(RecapFormat.count(rows.count)) plays and counting. See your recap.")
     }
 
-    private func makeStoryAttachment() async -> UNNotificationAttachment? {
+#if DEBUG
+    /// The story attachment a refresh builds, for `--exercise-recap-notification`, which times the work without a
+    /// notification permission or a pending request.
+    func exerciseStoryAttachment() async -> UNNotificationAttachment? {
+        await makeStoryAttachment(pngData: await makeStoryPNG())
+    }
+#endif
+
+    /// The year's overview card as PNG data, aggregated, resolved and drawn off the main actor, which only hands over
+    /// the library's arrays (shared storage, not copies). Nil when the year has nothing to show.
+    private func makeStoryPNG() async -> Data? {
         let year = Calendar.current.component(.year, from: Date())
-        let data = YearInMusicService.shared.compute(year: year)
-        guard data.hasContent else { return nil }
-        let artwork = StoryArtwork.resolve(for: data)
-        let theme = StoryTheme.all(for: data, artwork: artwork)[0]
-        guard let image = StoryCardRenderer.makeImage(slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2),
-              let pngData = image.pngData() else { return nil }
+        let albums = Library.shared.albums
+        let tracks = Library.shared.allTracks
+        return await Task.detached(priority: .utility) {
+            let data = YearInMusicService.shared.compute(year: year, libraryDurations: LastFMStatsService.shared.libraryLengths())
+            guard data.hasContent else { return nil }
+            let artwork = StoryArtwork.resolve(for: data, albums: albums, tracks: tracks)
+            let theme = StoryTheme.all(for: data, artwork: artwork)[0]
+            return StoryCardRenderer.makeImage(slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2)?.pngData()
+        }.value
+    }
+
+    /// Writes the card to a file of its own off the main actor, since each attachment moves its file into the
+    /// notification store.
+    private func makeStoryAttachment(pngData: Data?) async -> UNNotificationAttachment? {
+        guard let pngData else { return nil }
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("recap-notification-\(UUID().uuidString)")
             .appendingPathExtension("png")
+        let failure = await Task.detached(priority: .utility) { () -> String? in
+            do {
+                try pngData.write(to: url)
+                return nil
+            } catch {
+                return error.localizedDescription
+            }
+        }.value
+        if let failure {
+            MidgarLog.error("Recap notification attachment failed: \(failure)", category: .general)
+            return nil
+        }
         do {
-            try pngData.write(to: url)
             return try UNNotificationAttachment(identifier: "recap.story", url: url)
         } catch {
             MidgarLog.error("Recap notification attachment failed: \(error.localizedDescription)", category: .general)

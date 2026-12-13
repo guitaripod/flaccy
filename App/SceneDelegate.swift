@@ -77,6 +77,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         LibraryWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         PerfWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         RecapOpenExercise.runIfRequested(tabs: tabs)
+        RecapNotificationExercise.runIfRequested()
         YearInMusicExercise.runIfRequested(tabs: tabs)
         ColumnExercise.runIfRequested(tabs: tabs, player: playerContainer)
         NowPlayingBottomRowExercise.runIfRequested(player: playerContainer)

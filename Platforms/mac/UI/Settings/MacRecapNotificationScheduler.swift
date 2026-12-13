@@ -117,23 +117,23 @@ final class MacRecapNotificationScheduler {
 
         center.removePendingNotificationRequests(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
         let yearData = await computeYearData()
-        let storyPNG = makeStoryPNG(data: yearData)
+        let storyPNG = await makeStoryPNG(data: yearData)
         await schedulePeriodic(frequency: frequency, storyPNG: storyPNG)
         await scheduleYearly(storyPNG: storyPNG)
         UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
     }
 
-    /// The full-year scrobble fetch and aggregation run off the main actor;
-    /// only the cheap library-duration snapshot is gathered here.
+    /// The full-year scrobble fetch, the library-duration keys and the aggregation all run off the main actor; only
+    /// the array of tracks is gathered here, which shares storage rather than copying it.
     private func computeYearData() async -> YearInMusicData {
         let year = Calendar.current.component(.year, from: Date())
-        var durations: [String: Int] = [:]
-        for track in Library.shared.allTracks where track.duration > 0 {
-            durations[LastFMStatsService.trackKey(track.title, track.artist)] = Int(track.duration)
-        }
-        let snapshot = durations
+        let tracks = Library.shared.allTracks
         return await Task.detached(priority: .utility) {
-            YearInMusicService.shared.compute(year: year, libraryDurations: snapshot)
+            var durations: [String: Int] = [:]
+            for track in tracks where track.duration > 0 {
+                durations[LastFMStatsService.trackKey(track.title, track.artist)] = Int(track.duration)
+            }
+            return YearInMusicService.shared.compute(year: year, libraryDurations: durations)
         }.value
     }
 
@@ -155,7 +155,7 @@ final class MacRecapNotificationScheduler {
         }
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
-        if let attachment = makeStoryAttachment(pngData: storyPNG) {
+        if let attachment = await makeStoryAttachment(pngData: storyPNG) {
             content.attachments = [attachment]
         }
         await schedule(content: content, identifier: Self.periodicIdentifier, at: fireDate)
@@ -169,7 +169,7 @@ final class MacRecapNotificationScheduler {
         content.body = String(localized: "Minutes, top artists, obsessions — your whole year, ready to share.")
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
-        if let attachment = makeStoryAttachment(pngData: storyPNG) {
+        if let attachment = await makeStoryAttachment(pngData: storyPNG) {
             content.attachments = [attachment]
         }
         await schedule(content: content, identifier: Self.yearlyIdentifier, at: fireDate)
@@ -191,40 +191,57 @@ final class MacRecapNotificationScheduler {
 
     private func teaserBody(period: ChartPeriod, fallback: String) async -> String {
         let cutoff = period.cutoffDate
-        let rows = await Task.detached(priority: .utility) {
-            (try? DatabaseManager.shared.fetchScrobbleRows(from: cutoff, to: Date())) ?? []
+        let now = Date()
+        let topArtist = await Task.detached(priority: .utility) {
+            let rows = (try? DatabaseManager.shared.fetchScrobbleRows(from: cutoff, to: now)) ?? []
+            var counts: [String: Int] = [:]
+            for row in rows { counts[row.artist, default: 0] += 1 }
+            return (counts.max(by: { $0.value < $1.value })?.key, rows.count)
         }.value
-        var counts: [String: Int] = [:]
-        for row in rows { counts[row.artist, default: 0] += 1 }
-        guard let topArtist = counts.max(by: { $0.value < $1.value })?.key else { return fallback }
-        return String(localized: "\(topArtist) has been on repeat — \(RecapFormat.count(rows.count)) plays and counting. See your recap.")
+        guard let artist = topArtist.0 else { return fallback }
+        return String(localized: "\(artist) has been on repeat — \(RecapFormat.count(topArtist.1)) plays and counting. See your recap.")
     }
 
-    /// Renders the shared story card once per refresh; the periodic and
-    /// yearly requests each get their own file copy because the notification
-    /// store takes ownership of an attachment's file.
-    private func makeStoryPNG(data: YearInMusicData) -> Data? {
+    /// Renders the shared story card once per refresh, off the main actor; the
+    /// periodic and yearly requests each get their own file copy because the
+    /// notification store takes ownership of an attachment's file.
+    private func makeStoryPNG(data: YearInMusicData) async -> Data? {
         guard data.hasContent else { return nil }
-        let artwork = StoryArtwork.resolve(for: data)
-        let theme = StoryTheme.all(for: data, artwork: artwork)[0]
-        guard let image = StoryCardRenderer.makeImage(
-            slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2
-        ) else { return nil }
-        return image.pngData()
+        let albums = Library.shared.albums
+        let tracks = Library.shared.allTracks
+        return await Task.detached(priority: .utility) {
+            let artwork = StoryArtwork.resolve(for: data, albums: albums, tracks: tracks)
+            let theme = StoryTheme.all(for: data, artwork: artwork)[0]
+            guard let image = StoryCardRenderer.makeImage(
+                slide: .overview, data: data, artwork: artwork, theme: theme, scale: 2
+            ) else { return nil }
+            return image.pngData()
+        }.value
     }
 
-    private func makeStoryAttachment(pngData: Data?) -> UNNotificationAttachment? {
+    private func makeStoryAttachment(pngData: Data?) async -> UNNotificationAttachment? {
         guard let pngData else { return nil }
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("recap-notification-\(UUID().uuidString)")
             .appendingPathExtension("png")
-        do {
-            try pngData.write(to: url)
-            return try UNNotificationAttachment(identifier: "recap.story", url: url)
-        } catch {
-            MidgarLog.error("Recap notification attachment failed: \(error.localizedDescription)", category: .general)
-            return nil
+        let failure = await Task.detached(priority: .utility) { () -> String? in
+            do {
+                try pngData.write(to: url)
+                return nil
+            } catch {
+                return error.localizedDescription
+            }
+        }.value
+        guard let failure else {
+            do {
+                return try UNNotificationAttachment(identifier: "recap.story", url: url)
+            } catch {
+                MidgarLog.error("Recap notification attachment failed: \(error.localizedDescription)", category: .general)
+                return nil
+            }
         }
+        MidgarLog.error("Recap notification attachment failed: \(failure)", category: .general)
+        return nil
     }
 
     private func nextPeriodicDate(frequency: RecapNotificationFrequency) -> Date? {
