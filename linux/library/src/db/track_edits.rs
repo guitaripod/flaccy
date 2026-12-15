@@ -80,6 +80,16 @@ pub struct TrackInfoSnapshot {
     pub edited: Field,
 }
 
+/// A song's original details for the fields Revert changes, captured before
+/// `Db::revert_track_info` so its file can be brought back too.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrackInfoRestore {
+    pub track_id: i64,
+    pub rel_path: String,
+    pub fields: Field,
+    pub source: Values,
+}
+
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 struct AlbumKey {
     title: String,
@@ -96,6 +106,40 @@ impl Db {
             }
         }
         Ok(snapshots)
+    }
+
+    /// The original values `revert_track_info` would put back for the edited
+    /// songs among `track_ids`, skipping songs whose reverted details match
+    /// what they already show. Read before reverting so each local FLAC file
+    /// can follow. Mirrors `TrackInfoRestored` from
+    /// `DatabaseManager.revertTrackInfo`.
+    pub fn track_info_restores(&self, track_ids: &[i64]) -> rusqlite::Result<Vec<TrackInfoRestore>> {
+        let mut restores = Vec::new();
+        for id in track_ids {
+            let Some(source) = source_of(&self.conn, *id)? else {
+                continue;
+            };
+            let Some(before) = snapshot(&self.conn, *id)? else {
+                continue;
+            };
+            let (fields, values) = source.resolved(&before.values);
+            let after = Edit {
+                fields,
+                values: values.clone(),
+            }
+            .applied_to(&before.values);
+            let changed = Edit::between(&before.values, &after).fields;
+            if changed.is_empty() {
+                continue;
+            }
+            restores.push(TrackInfoRestore {
+                track_id: *id,
+                rel_path: before.rel_path,
+                fields: changed,
+                source: values,
+            });
+        }
+        Ok(restores)
     }
 
     /// Writes a Get Info edit to `track_ids` and remembers it, so no scan,

@@ -18,6 +18,7 @@ pub mod audio_payload;
 pub mod day_order;
 pub mod enrichment_job;
 pub mod equalizer;
+pub mod flac_tag;
 pub mod genres;
 pub mod flow_geometry;
 pub mod home;

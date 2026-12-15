@@ -68,7 +68,7 @@ mod video_cache;
 pub use listens::{ListenTally, PulledListen};
 pub use smart_playlists::SmartPlaylist;
 pub use sound_check::SoundCheckMeasurement;
-pub use track_edits::TrackInfoSnapshot;
+pub use track_edits::{TrackInfoRestore, TrackInfoSnapshot};
 pub use overview::LibraryOverviewTotals;
 pub use remote::{ApplyReport, MissingCover, RemoteSongMeta};
 pub use video_cache::{VideoCacheRow, STATE_FAILED, STATE_PART, STATE_READY};

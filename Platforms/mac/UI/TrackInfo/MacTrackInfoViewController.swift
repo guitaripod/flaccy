@@ -418,27 +418,39 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         guard let window = view.window else { return }
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
-            self.run(message: TrackInfoCopy.reverted) { try await TrackInfoService.revert($0) }
+            self.run(
+                message: TrackInfoCopy.reverted, tagFailureMessage: TrackInfoCopy.revertTagFailures
+            ) { try await TrackInfoService.revert($0) }
         }
     }
 
     @objc private func saveTapped() {
         view.window?.makeFirstResponder(nil)
         guard session.form.canSave, !isSaving else { return }
-        run(message: TrackInfoCopy.saved) { try await TrackInfoService.save($0) }
+        run(message: TrackInfoCopy.saved, tagFailureMessage: TrackInfoCopy.saveTagFailures) {
+            try await TrackInfoService.save($0)
+        }
     }
 
-    private func run(message: String, _ action: @escaping (TrackInfoService.Session) async throws -> [Track]) {
+    private func run(
+        message: String, tagFailureMessage: @escaping ([TrackInfoService.TagWriteFailure]) -> String,
+        _ action: @escaping (TrackInfoService.Session) async throws -> TrackInfoService.Outcome
+    ) {
         isSaving = true
         formChanged()
         let session = self.session
         let window = presentingWindow
         Task { @MainActor in
             do {
-                _ = try await action(session)
-                NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                let outcome = try await action(session)
                 dismiss(nil)
-                MacToast.show(message, style: .success, in: window)
+                if outcome.tagFailures.isEmpty {
+                    NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+                    MacToast.show(message, style: .success, in: window)
+                } else {
+                    NSHapticFeedbackManager.defaultPerformer.perform(.generic, performanceTime: .now)
+                    MacToast.show(tagFailureMessage(outcome.tagFailures), style: .error, in: window)
+                }
             } catch {
                 MidgarLog.error("Get Info save failed: \(error.localizedDescription)", category: .content)
                 isSaving = false

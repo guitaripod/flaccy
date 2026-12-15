@@ -221741,6 +221741,136 @@
         }
       }
     },
+    "Original details restored, but couldn't update tags in %@ — %@. The change is in Flaccy only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تمت استعادة التفاصيل الأصلية، لكن تعذّر تحديث الوسوم في %@ — %@. التغيير في Flaccy فقط."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprindelige detaljer gendannet, men kunne ikke opdatere tags i %@ — %@. Ændringen findes kun i Flaccy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursprüngliche Details wiederhergestellt, aber die Tags in %@ konnten nicht aktualisiert werden — %@. Die Änderung ist nur in Flaccy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles originales restaurados, pero no se pudieron actualizar las etiquetas de %@ — %@. El cambio solo está en Flaccy."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alkuperäiset tiedot palautettu, mutta tiedoston %@ tunnisteita ei voitu päivittää — %@. Muutos on vain Flaccyssa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Détails d'origine restaurés, mais les tags de %@ n'ont pas pu être mis à jour — %@. La modification n'existe que dans Flaccy."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detail asli dipulihkan, tetapi tag di %@ tidak dapat diperbarui — %@. Perubahan hanya ada di Flaccy."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Upphaflegar upplýsingar endurheimtar, en ekki tókst að uppfæra merkingar í %@ — %@. Breytingin er aðeins í Flaccy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettagli originali ripristinati, ma non è stato possibile aggiornare i tag in %@ — %@. La modifica è solo in Flaccy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の詳細を復元しましたが、%@ のタグを更新できませんでした — %@。変更はFlaccy内のみに反映されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 세부 정보가 복원되었지만 %@의 태그를 업데이트하지 못했습니다 — %@. 변경 사항은 Flaccy에만 저장됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opprinnelige detaljer gjenopprettet, men kunne ikke oppdatere tagger i %@ — %@. Endringen finnes bare i Flaccy."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywrócono oryginalne szczegóły, ale nie udało się zaktualizować tagów w %@ — %@. Zmiana jest tylko w Flaccy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalhes originais restaurados, mas não foi possível atualizar as tags em %@ — %@. A alteração está apenas no Flaccy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исходные подробности восстановлены, но не удалось обновить теги в %@ — %@. Изменение есть только в Flaccy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ursprungliga detaljer återställda, men det gick inte att uppdatera taggarna i %@ — %@. Ändringen finns bara i Flaccy."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "คืนค่ารายละเอียดเดิมแล้ว แต่ไม่สามารถอัปเดตแท็กใน %@ — %@ การเปลี่ยนแปลงอยู่ใน Flaccy เท่านั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özgün ayrıntılar geri yüklendi, ancak %@ içindeki etiketler güncellenemedi — %@. Değişiklik yalnızca Flaccy'de."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã khôi phục chi tiết gốc, nhưng không thể cập nhật thẻ trong %@ — %@. Thay đổi chỉ có trong Flaccy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已恢复原始详细信息，但无法更新 %@ 中的标签 — %@。更改仅在 Flaccy 中生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已還原原始詳細資訊，但無法更新 %@ 中的標籤 — %@。變更僅在 Flaccy 中生效。"
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "ar": {
@@ -271944,6 +272074,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "已儲存「%@」"
+          }
+        }
+      }
+    },
+    "Saved, but couldn't update tags in %@ — %@. The change is in Flaccy only.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم الحفظ، لكن تعذّر تحديث الوسوم في %@ — %@. التغيير في Flaccy فقط."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gemt, men kunne ikke opdatere tags i %@ — %@. Ændringen findes kun i Flaccy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesichert, aber die Tags in %@ konnten nicht aktualisiert werden — %@. Die Änderung ist nur in Flaccy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado, pero no se pudieron actualizar las etiquetas de %@ — %@. El cambio solo está en Flaccy."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tallennettu, mutta tiedoston %@ tunnisteita ei voitu päivittää — %@. Muutos on vain Flaccyssa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enregistré, mais les tags de %@ n'ont pas pu être mis à jour — %@. La modification n'existe que dans Flaccy."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tersimpan, tetapi tag di %@ tidak dapat diperbarui — %@. Perubahan hanya ada di Flaccy."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vistað, en ekki tókst að uppfæra merkingar í %@ — %@. Breytingin er aðeins í Flaccy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvato, ma non è stato possibile aggiornare i tag in %@ — %@. La modifica è solo in Flaccy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存しましたが、%@ のタグを更新できませんでした — %@。変更はFlaccy内のみに反映されています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장했지만 %@의 태그를 업데이트하지 못했습니다 — %@. 변경 사항은 Flaccy에만 저장됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagret, men kunne ikke oppdatere tagger i %@ — %@. Endringen finnes bare i Flaccy."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zapisano, ale nie udało się zaktualizować tagów w %@ — %@. Zmiana jest tylko w Flaccy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva, mas não foi possível atualizar as tags em %@ — %@. A alteração está apenas no Flaccy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранено, но не удалось обновить теги в %@ — %@. Изменение есть только в Flaccy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sparat, men det gick inte att uppdatera taggarna i %@ — %@. Ändringen finns bara i Flaccy."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บันทึกแล้ว แต่ไม่สามารถอัปเดตแท็กใน %@ — %@ การเปลี่ยนแปลงอยู่ใน Flaccy เท่านั้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydedildi, ancak %@ içindeki etiketler güncellenemedi — %@. Değişiklik yalnızca Flaccy'de."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã lưu, nhưng không thể cập nhật thẻ trong %@ — %@. Thay đổi chỉ có trong Flaccy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保存，但无法更新 %@ 中的标签 — %@。更改仅在 Flaccy 中生效。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已儲存，但無法更新 %@ 中的標籤 — %@。變更僅在 Flaccy 中生效。"
           }
         }
       }
@@ -372655,6 +372915,396 @@
           "stringUnit": {
             "state": "translated",
             "value": "首"
+          }
+        }
+      }
+    },
+    "the file couldn't be read": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت قراءة الملف"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunne ikke læses"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht gelesen werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo leer el archivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiedostoa ei voitu lukea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le fichier n'a pas pu être lu"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file tidak dapat dibaca"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ekki tókst að lesa skrána"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non è stato possibile leggere il file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを読み取れませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 읽을 수 없습니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunne ikke leses"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie można odczytać pliku"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível ler o arquivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось прочитать файл"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunde inte läsas"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถอ่านไฟล์ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dosya okunamadı"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thể đọc tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法讀取檔案"
+          }
+        }
+      }
+    },
+    "the file couldn't be written": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّرت كتابة الملف"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunne ikke skrives"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht geschrieben werden"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no se pudo escribir el archivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiedostoa ei voitu kirjoittaa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le fichier n'a pas pu être écrit"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file tidak dapat ditulis"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ekki tókst að skrifa skrána"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "non è stato possibile scrivere il file"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルを書き込めませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일을 쓸 수 없습니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunne ikke skrives"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nie można zapisać pliku"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "não foi possível gravar o arquivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "не удалось записать файл"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filen kunde inte skrivas"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถเขียนไฟล์ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dosya yazılamadı"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "không thể ghi tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法写入文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法寫入檔案"
+          }
+        }
+      }
+    },
+    "the file's tags are damaged": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الوسوم في الملف تالفة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filens tags er beskadigede"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Tags der Datei sind beschädigt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "las etiquetas del archivo están dañadas"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tiedoston tunnisteet ovat vioittuneet"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "les tags du fichier sont endommagés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tag di file rusak"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "merkingar skráarinnar eru skemmdar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "i tag del file sono danneggiati"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイルのタグが破損しています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일의 태그가 손상되었습니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filens tagger er skadet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tagi w pliku są uszkodzone"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "as tags do arquivo estão danificadas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "теги файла повреждены"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "filens taggar är skadade"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แท็กในไฟล์เสียหาย"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "dosyanın etiketleri bozuk"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "thẻ trong tệp bị hỏng"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件中的标签已损坏"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案中的標籤已損壞"
           }
         }
       }

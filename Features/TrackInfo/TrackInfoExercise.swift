@@ -58,7 +58,16 @@ enum TrackInfoExercise {
             do {
                 let session = try await TrackInfoService.open(tracks: [current])
                 report("the song is marked as edited by hand", session.editedFields.contains(.title))
-                try await TrackInfoService.revert(session)
+                let outcome = try await TrackInfoService.revert(session)
+                report("the song's tags revert without failures", outcome.tagFailures.isEmpty)
+                if let comments = flacComments(of: song) {
+                    let expectedTitle: String? = originalTitle.isEmpty ? nil : originalTitle
+                    let expectedNumber: String? = originalNumber > 0 ? String(originalNumber) : nil
+                    report(
+                        "the file's tags show the original title and number again",
+                        comments["TITLE"]?.first == expectedTitle && comments["TRACKNUMBER"]?.first == expectedNumber
+                    )
+                }
             } catch {
                 report("revert: \(error.localizedDescription)", false)
             }
@@ -136,10 +145,24 @@ enum TrackInfoExercise {
             session.form.title = title
             session.form.trackNumber = String(number)
             report("the sheet can save (problem: \(String(describing: session.form.problem)))", session.form.canSave)
-            try await TrackInfoService.save(session)
+            let outcome = try await TrackInfoService.save(session)
+            report("the song's tags update without failures", outcome.tagFailures.isEmpty)
+            if let comments = flacComments(of: song) {
+                report(
+                    "the file's tags carry the new title and number",
+                    comments["TITLE"]?.first == title && comments["TRACKNUMBER"]?.first == String(number)
+                )
+            }
         } catch {
             report("save: \(error.localizedDescription)", false)
         }
+    }
+
+    private static func flacComments(of track: Track) -> [String: [String]]? {
+        guard let data = try? Data(contentsOf: track.fileURL), data.starts(with: Array("fLaC".utf8)) else {
+            return nil
+        }
+        return FlacTag.comments(in: data)
     }
 
     private static func rereadTags(of song: Track) async {
@@ -162,7 +185,8 @@ enum TrackInfoExercise {
             var session = try await TrackInfoService.open(tracks: album.tracks, album: album)
             session.form.year = "1999"
             session.form.genre = "Get Info Exercise"
-            try await TrackInfoService.save(session)
+            let outcome = try await TrackInfoService.save(session)
+            report("the album edit's tags update without failures", outcome.tagFailures.isEmpty)
             let saved = TrackInfoService.album(holdingMostOf: album.tracks)
             report("the album shows year \(saved?.year ?? "nil") and genre \(saved?.genre ?? "nil")",
                    saved?.year == "1999" && saved?.genre == "Get Info Exercise")
@@ -171,7 +195,8 @@ enum TrackInfoExercise {
             var restore = try await TrackInfoService.open(tracks: saved.tracks, album: saved)
             restore.form.year = originalYear ?? ""
             restore.form.genre = originalGenre ?? ""
-            try await TrackInfoService.save(restore)
+            let restored = try await TrackInfoService.save(restore)
+            report("restoring the album's tags updates without failures", restored.tagFailures.isEmpty)
             let back = TrackInfoService.album(holdingMostOf: album.tracks)
             report(
                 "the album's year and genre went back to \(originalYear ?? "none") and \(originalGenre ?? "none")"

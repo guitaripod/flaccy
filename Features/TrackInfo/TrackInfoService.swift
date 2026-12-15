@@ -38,6 +38,20 @@ enum TrackInfoService {
         }
     }
 
+    /// One file whose FLAC tags could not be updated; the details are saved in the library, and the file keeps its old
+    /// tags.
+    nonisolated struct TagWriteFailure: Sendable, Equatable {
+        let name: String
+        let reason: String
+    }
+
+    /// What a save or revert changed: the songs as the library holds them now, and any files whose tags could not
+    /// follow the change.
+    nonisolated struct Outcome: Sendable {
+        let tracks: [Track]
+        let tagFailures: [TagWriteFailure]
+    }
+
     /// Reads `tracks` from the library for a sheet. `album` is the release whose year and genre the sheet shows;
     /// for one song it is the album the song is filed under.
     static func open(tracks: [Track], album: Album? = nil) async throws -> Session {
@@ -54,9 +68,10 @@ enum TrackInfoService {
         return Session(tracks: tracks, snapshots: snapshots, album: release, form: form)
     }
 
-    /// Saves what the sheet changed. Returns the songs as the library holds them now.
+    /// Saves what the sheet changed and writes the changed details into each local FLAC file. Returns the songs as
+    /// the library holds them now, with any files whose tags could not be updated.
     @discardableResult
-    static func save(_ session: Session) async throws -> [Track] {
+    static func save(_ session: Session) async throws -> Outcome {
         let form = session.form
         let ids = session.trackIDs
         let album = session.album
@@ -64,11 +79,13 @@ enum TrackInfoService {
         let year = form.yearChange
         let genre = form.genreChange
         let times = form.timesChange
-        let song = session.snapshots.first.map { snapshot in
+        let snapshots = session.snapshots
+        let libraryRoot = LibraryPaths.root
+        let song = snapshots.first.map { snapshot in
             (title: edit.fields.contains(.title) ? edit.values.title : snapshot.values.title,
              artist: edit.fields.contains(.artist) ? edit.values.artist : snapshot.values.artist)
         }
-        let result = try await Task.detached {
+        let result = try await Task.detached { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
             let db = DatabaseManager.shared
             let saved = edit.isEmpty ? [] : try db.editTrackInfo(trackIDs: ids, edit: edit).paths
             if let times, let song {
@@ -83,22 +100,69 @@ enum TrackInfoService {
                     genre: genre
                 )
             }
-            return saved
+            let failures = TrackTagWriter.applySave(
+                snapshots: snapshots, edit: edit, year: year, genre: genre, libraryRoot: libraryRoot
+            )
+            return (paths: saved, tagFailures: failures)
         }.value
+        for failure in result.tagFailures { logTagFailure(failure) }
         MidgarLog.info(
-            "Get Info saved \(edit.fields.rawValue) on \(result.count) of \(ids.count) songs, times \(times != nil)",
+            "Get Info saved \(edit.fields.rawValue) on \(result.paths.count) of \(ids.count) songs, "
+                + "times \(times != nil), tag failures \(result.tagFailures.count)",
             category: .content
         )
-        return await publish(paths: result, albumChanged: year != nil || genre != nil, timesChanged: times != nil, session: session)
+        let tracks = await publish(
+            paths: result.paths, albumChanged: year != nil || genre != nil, timesChanged: times != nil, session: session
+        )
+        return Outcome(tracks: tracks, tagFailures: result.tagFailures.map { tagWriteFailure($0) })
     }
 
-    /// Forgets every detail set by hand on the sheet's songs.
+    /// Forgets every detail set by hand on the sheet's songs and writes the original tag values back into each local
+    /// FLAC file.
     @discardableResult
-    static func revert(_ session: Session) async throws -> [Track] {
+    static func revert(_ session: Session) async throws -> Outcome {
         let ids = session.trackIDs
-        let result = try await Task.detached { try DatabaseManager.shared.revertTrackInfo(trackIDs: ids) }.value
-        MidgarLog.info("Get Info reverted \(result.paths.count) songs", category: .content)
-        return await publish(paths: result.paths, albumChanged: false, timesChanged: false, session: session)
+        let libraryRoot = LibraryPaths.root
+        let result = try await Task.detached { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
+            let reverted = try DatabaseManager.shared.revertTrackInfo(trackIDs: ids)
+            let failures = TrackTagWriter.applyRevert(reverted.restored, libraryRoot: libraryRoot)
+            return (paths: reverted.paths, tagFailures: failures)
+        }.value
+        for failure in result.tagFailures { logTagFailure(failure) }
+        MidgarLog.info(
+            "Get Info reverted \(result.paths.count) songs, tag failures \(result.tagFailures.count)",
+            category: .content
+        )
+        let tracks = await publish(paths: result.paths, albumChanged: false, timesChanged: false, session: session)
+        return Outcome(tracks: tracks, tagFailures: result.tagFailures.map { tagWriteFailure($0) })
+    }
+
+    private static func tagWriteFailure(_ failure: TrackTagWriteFailure) -> TagWriteFailure {
+        TagWriteFailure(
+            name: (failure.path as NSString).lastPathComponent,
+            reason: tagFailureReason(failure.error)
+        )
+    }
+
+    private static func tagFailureReason(_ error: FlacTagError) -> String {
+        switch error {
+        case .malformed: String(localized: "the file's tags are damaged")
+        case .unreadable, .notFlac: String(localized: "the file couldn't be read")
+        case .unwritable: String(localized: "the file couldn't be written")
+        }
+    }
+
+    private static func logTagFailure(_ failure: TrackTagWriteFailure) {
+        let code: MidgarSignal.FaultCode = switch failure.error {
+        case .malformed: .corrupt
+        case .notFlac: .unsupported
+        case .unreadable, .unwritable: .unknown
+        }
+        MidgarLog.failure(
+            .storage, code,
+            "Get Info could not update tags in \(failure.path): \(failure.error)",
+            category: .content
+        )
     }
 
     /// The album a song is filed under in the library as it stands.

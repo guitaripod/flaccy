@@ -8,6 +8,7 @@
 use crate::library::{Album, Track};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_library::tag_write::{self, TagWriteFailure};
 use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::track_info::{Field, Form, Problem, Values};
 use std::cell::RefCell;
@@ -494,6 +495,10 @@ impl Sheet {
         };
         let ids = self.ids();
         let db = &self.ui.core.db;
+        let snapshots = match db.track_info(&ids) {
+            Ok(snapshots) => snapshots,
+            Err(err) => return self.fail(&err.to_string()),
+        };
         let paths = if edit.is_empty() {
             Vec::new()
         } else {
@@ -524,26 +529,76 @@ impl Sheet {
                 return self.fail(&err.to_string());
             }
         }
+        let tag_outcome = tag_write::apply_save(
+            &snapshots,
+            &edit,
+            year.as_ref().map(|year| year.as_deref()),
+            genre.as_ref().map(|genre| genre.as_deref()),
+            &self.ui.core.music_root(),
+        );
+        for failure in &tag_outcome.failures {
+            crate::logger::error(
+                "library",
+                &format!(
+                    "get info: couldn't update tags in {} \u{2014} {}",
+                    failure.rel_path, failure.reason
+                ),
+            );
+        }
         crate::logger::info(
             "library",
             &format!(
-                "get info: saved fields {} on {} songs, times {}",
+                "get info: saved fields {} on {} songs, times {}, tag failures {}",
                 edit.fields.0,
                 paths.len(),
-                times.is_some()
+                times.is_some(),
+                tag_outcome.failures.len()
             ),
         );
         self.apply(paths);
-        self.ui.core.toast("Saved");
+        if tag_outcome.is_ok() {
+            self.ui.core.toast("Saved");
+        } else {
+            self.ui.core.toast(&tag_failure_message("Saved", &tag_outcome.failures));
+        }
         self.dialog.force_close();
     }
 
     fn revert(&self) {
-        match self.ui.core.db.revert_track_info(&self.ids()) {
+        let ids = self.ids();
+        let db = &self.ui.core.db;
+        let restores = match db.track_info_restores(&ids) {
+            Ok(restores) => restores,
+            Err(err) => return self.fail(&err.to_string()),
+        };
+        match db.revert_track_info(&ids) {
             Ok(paths) => {
-                crate::logger::info("library", &format!("get info: reverted {} songs", paths.len()));
+                let tag_outcome = tag_write::apply_revert(&restores, &self.ui.core.music_root());
+                for failure in &tag_outcome.failures {
+                    crate::logger::error(
+                        "library",
+                        &format!(
+                            "get info: couldn't update tags in {} \u{2014} {}",
+                            failure.rel_path, failure.reason
+                        ),
+                    );
+                }
+                crate::logger::info(
+                    "library",
+                    &format!(
+                        "get info: reverted {} songs, tag failures {}",
+                        paths.len(),
+                        tag_outcome.failures.len()
+                    ),
+                );
                 self.apply(paths);
-                self.ui.core.toast("Original details restored");
+                if tag_outcome.is_ok() {
+                    self.ui.core.toast("Original details restored");
+                } else {
+                    self.ui
+                        .core
+                        .toast(&tag_failure_message("Original details restored", &tag_outcome.failures));
+                }
                 self.dialog.force_close();
             }
             Err(err) => self.fail(&err.to_string()),
@@ -572,6 +627,29 @@ impl Sheet {
 
 fn open_failed(reason: &str) -> String {
     format!("Couldn't open Get Info \u{2014} {reason}. Rescan the library in Settings, then try again.")
+}
+
+fn tag_failure_message(restored: &str, failures: &[TagWriteFailure]) -> String {
+    let names: Vec<String> = failures
+        .iter()
+        .map(|failure| file_name(&failure.rel_path))
+        .collect();
+    let reasons: Vec<&str> = failures
+        .iter()
+        .map(|failure| failure.reason.as_str())
+        .collect();
+    format!(
+        "{restored}, but couldn't update tags in {} \u{2014} {}. The change is in Flaccy only.",
+        names.join(", "),
+        reasons.join("; ")
+    )
+}
+
+fn file_name(rel_path: &str) -> String {
+    std::path::Path::new(rel_path)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| rel_path.to_string())
 }
 
 fn problem_text(problem: Problem) -> &'static str {
@@ -643,6 +721,13 @@ mod drill {
                 ..Values::default()
             },
         };
+        let snapshots = match ui.core.db.track_info(&[song.id]) {
+            Ok(snapshots) => snapshots,
+            Err(err) => {
+                report(&failures, &format!("read before save: {err}"), false);
+                return finish(&failures);
+            }
+        };
         let paths = match ui.core.db.edit_track_info(&[song.id], &edit) {
             Ok(paths) => paths,
             Err(err) => {
@@ -651,6 +736,25 @@ mod drill {
             }
         };
         report(&failures, "the save rewrote the song", paths == vec![song.rel_path.clone()]);
+        let tag_outcome = tag_write::apply_save(&snapshots, &edit, None, None, &ui.core.music_root());
+        for failure in &tag_outcome.failures {
+            crate::logger::error(
+                "library",
+                &format!(
+                    "get info drill: couldn't update tags in {} \u{2014} {}",
+                    failure.rel_path, failure.reason
+                ),
+            );
+        }
+        report(&failures, "the save updated the file's tags", tag_outcome.is_ok());
+        if let Some(comments) = flac_comments(ui, &song.rel_path) {
+            report(
+                &failures,
+                "the file's tags carry the new title and number",
+                comments.get("TITLE").and_then(|values| values.first()).map(String::as_str) == Some(renamed.as_str())
+                    && comments.get("TRACKNUMBER").and_then(|values| values.first()).map(String::as_str) == Some("99"),
+            );
+        }
         let next = {
             let ui = Rc::clone(ui);
             let failures = Rc::clone(&failures);
@@ -701,6 +805,13 @@ mod drill {
 
     fn revert_and_check(ui: &Rc<Ui>, failures: &Rc<Cell<i32>>, tracks: &[Track]) {
         let song = &tracks[0];
+        let restores = match ui.core.db.track_info_restores(&[song.id]) {
+            Ok(restores) => restores,
+            Err(err) => {
+                report(failures, &format!("read before revert: {err}"), false);
+                return finish(failures);
+            }
+        };
         let paths = match ui.core.db.revert_track_info(&[song.id]) {
             Ok(paths) => paths,
             Err(err) => {
@@ -708,6 +819,31 @@ mod drill {
                 return finish(failures);
             }
         };
+        let tag_outcome = tag_write::apply_revert(&restores, &ui.core.music_root());
+        for failure in &tag_outcome.failures {
+            crate::logger::error(
+                "library",
+                &format!(
+                    "get info drill: couldn't update tags in {} \u{2014} {}",
+                    failure.rel_path, failure.reason
+                ),
+            );
+        }
+        report(failures, "the revert restored the file's tags", tag_outcome.is_ok());
+        if let Some(comments) = flac_comments(ui, &song.rel_path) {
+            let expected_number = (song.track_number > 0).then(|| song.track_number.to_string());
+            report(
+                failures,
+                "the file's tags show the original title and number again",
+                comments.get("TITLE").and_then(|values| values.first()).map(String::as_str)
+                    == Some(song.title.as_str())
+                    && comments
+                        .get("TRACKNUMBER")
+                        .and_then(|values| values.first())
+                        .cloned()
+                        == expected_number,
+            );
+        }
         let failures = Rc::clone(failures);
         let song = song.clone();
         let tracks = tracks.to_vec();
@@ -776,6 +912,14 @@ mod drill {
                 finish(&failures);
             });
         });
+    }
+
+    fn flac_comments(ui: &Rc<Ui>, rel_path: &str) -> Option<std::collections::BTreeMap<String, Vec<String>>> {
+        let data = std::fs::read(ui.core.music_root().join(rel_path)).ok()?;
+        if !data.starts_with(b"fLaC") {
+            return None;
+        }
+        Some(flaccy_shared::flac_tag::comments(&data))
     }
 
     fn report(failures: &Cell<i32>, expectation: &str, passed: bool) {

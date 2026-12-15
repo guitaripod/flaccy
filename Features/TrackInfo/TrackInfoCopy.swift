@@ -71,6 +71,26 @@ enum TrackInfoCopy {
     static var saved: String { String(localized: "Saved") }
     static var reverted: String { String(localized: "Original details restored") }
 
+    nonisolated static func saveTagFailures(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
+        let names = tagNames(failures)
+        let reasons = tagReasons(failures)
+        return String(localized: "Saved, but couldn't update tags in \(names) \u{2014} \(reasons). The change is in Flaccy only.")
+    }
+
+    nonisolated static func revertTagFailures(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
+        let names = tagNames(failures)
+        let reasons = tagReasons(failures)
+        return String(localized: "Original details restored, but couldn't update tags in \(names) \u{2014} \(reasons). The change is in Flaccy only.")
+    }
+
+    private nonisolated static func tagNames(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
+        failures.map(\.name).joined(separator: ", ")
+    }
+
+    private nonisolated static func tagReasons(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
+        failures.map(\.reason).joined(separator: "; ")
+    }
+
     static func saveFailed(_ reason: String) -> String {
         String(localized: "Couldn't save the details \u{2014} \(reason). Nothing was changed; try again.")
     }

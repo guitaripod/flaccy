@@ -539,8 +539,8 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         let session = self.session
         Task { @MainActor in
             do {
-                let tracks = try await TrackInfoService.save(session)
-                finish(with: tracks, message: TrackInfoCopy.saved)
+                let outcome = try await TrackInfoService.save(session)
+                finish(with: outcome, message: TrackInfoCopy.saved, tagFailureMessage: TrackInfoCopy.saveTagFailures)
             } catch {
                 fail(error)
             }
@@ -553,21 +553,28 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         let session = self.session
         Task { @MainActor in
             do {
-                let tracks = try await TrackInfoService.revert(session)
-                finish(with: tracks, message: TrackInfoCopy.reverted)
+                let outcome = try await TrackInfoService.revert(session)
+                finish(with: outcome, message: TrackInfoCopy.reverted, tagFailureMessage: TrackInfoCopy.revertTagFailures)
             } catch {
                 fail(error)
             }
         }
     }
 
-    private func finish(with tracks: [Track], message: String) {
-        notification.notificationOccurred(.success)
+    private func finish(
+        with outcome: TrackInfoService.Outcome, message: String,
+        tagFailureMessage: ([TrackInfoService.TagWriteFailure]) -> String
+    ) {
+        let failures = outcome.tagFailures
+        notification.notificationOccurred(failures.isEmpty ? .success : .warning)
         let presenter = presentingViewController
         let onSaved = self.onSaved
+        let tracks = outcome.tracks
+        let toast = failures.isEmpty ? message : tagFailureMessage(failures)
+        let style: ToastView.Style = failures.isEmpty ? .success : .error
         dismiss(animated: true) {
             onSaved?(tracks)
-            if let view = presenter?.view { ToastView.show(message, in: view, style: .success) }
+            if let view = presenter?.view { ToastView.show(toast, in: view, style: style) }
         }
     }
 

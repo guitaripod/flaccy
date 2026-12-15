@@ -16,6 +16,19 @@ public struct TrackInfoSaveResult: Sendable, Equatable {
     public let paths: [String]
 }
 
+/// One song whose hand-set details Revert put back, with the fields it restored and the original values it used.
+public struct TrackInfoRestored: Sendable, Equatable {
+    public let fileURL: String
+    public let fields: TrackInfoField
+    public let source: TrackInfoValues
+}
+
+/// What a Get Info revert changed: the songs whose rows it rewrote and what it put back on each.
+public struct TrackInfoRevertResult: Sendable, Equatable {
+    public let paths: [String]
+    public let restored: [TrackInfoRestored]
+}
+
 extension DatabaseManager {
 
     /// The details of `trackIDs` as stored now, in the order asked, skipping ids with no row.
@@ -63,24 +76,26 @@ extension DatabaseManager {
     }
 
     /// Forgets every hand-set detail of `trackIDs` and puts back what the file's tags, the server or the cleanup
-    /// pass last said. Mirrors `Db::revert_track_info` in the Linux client.
+    /// pass last said. Returns the paths rewritten and, for each, the fields and original values put back so the
+    /// files can follow. Mirrors `Db::revert_track_info` in the Linux client.
     @discardableResult
-    public func revertTrackInfo(trackIDs: [Int64]) throws -> TrackInfoSaveResult {
+    public func revertTrackInfo(trackIDs: [Int64]) throws -> TrackInfoRevertResult {
         try dbQueue.write { db in
             let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
             let keys = recorder == nil ? [:] : try Self.sourceSongKeys(trackIDs: trackIDs, editedOnly: true, in: db)
-            let paths = try Self.applyRevert(trackIDs: trackIDs, recorder: recorder, in: db)
+            let result = try Self.applyRevert(trackIDs: trackIDs, recorder: recorder, in: db)
             for key in Set(keys.values) {
                 try recorder?.scalarCleared(key: SongEditDocument.scalarKey(songKey: key))
             }
-            return TrackInfoSaveResult(paths: paths)
+            return result
         }
     }
 
     /// Forgets the hand-set details of `trackIDs` inside the caller's transaction and answers the stored paths of the
-    /// songs whose rows changed.
-    static func applyRevert(trackIDs: [Int64], recorder: ServerSyncRecorder?, in db: Database) throws -> [String] {
+    /// songs whose rows changed with the original values Revert put back on each.
+    static func applyRevert(trackIDs: [Int64], recorder: ServerSyncRecorder?, in db: Database) throws -> TrackInfoRevertResult {
         var paths: [String] = []
+        var restored: [TrackInfoRestored] = []
         for id in trackIDs {
             guard let edits = try Row.fetchOne(db, sql: "SELECT * FROM trackEdits WHERE trackId = ?", arguments: [id]),
                   let before = try snapshot(trackID: id, in: db)
@@ -103,9 +118,10 @@ extension DatabaseManager {
             try carrySongGain(from: before.values, to: after, recorder: recorder, in: db)
             try carrySongTimes(from: before.values, to: after, recorder: recorder, in: db)
             paths.append(before.fileURL)
+            restored.append(TrackInfoRestored(fileURL: before.fileURL, fields: changed, source: source))
         }
         try sweepOrphanedAlbumEnrichment(in: db)
-        return paths
+        return TrackInfoRevertResult(paths: paths, restored: restored)
     }
 
     /// Sets an album's year and genre by hand on every album row its songs are looked up under, so the details
