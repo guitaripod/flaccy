@@ -46,21 +46,55 @@ extension LibraryViewModel {
             snapshot.appendItems(filtered.map { .genre($0) })
             repaint(redrawnGenreItems(filtered), in: &snapshot)
         case .playlists:
-            snapshot.appendSections([0])
-            var playlistItems: [LibraryItem] = []
-            if query.isEmpty {
-                #if !canImport(UIKit)
-                playlistItems.append(.charts)
-                #endif
-                playlistItems.append(.wantlist)
-                playlistItems.append(contentsOf: (cachedSuggestions ?? []).map { .suggestedPlaylist($0) })
-            }
             let smart = smartPlaylists.filter { query.matches(fields: [$0.name]) }
-            playlistItems.append(contentsOf: smart.map { .smartPlaylist($0) })
             let filtered = matchingPlaylists(playlists, query: query)
-            playlistItems.append(contentsOf: filtered.map { .playlist($0) })
-            snapshot.appendItems(playlistItems)
-            repaint(smart.map { .smartPlaylist($0) } + filtered.map { .playlist($0) }, in: &snapshot)
+            let folderRecords = folders
+            let groups = PlaylistFolders.groups(
+                folders: folderRecords.compactMap { folder in
+                    folder.id.map {
+                        PlaylistFolders.Folder(id: $0, name: folder.name, position: folder.position, createdAt: folder.createdAt)
+                    }
+                },
+                playlists: filtered.map {
+                    PlaylistFolders.Playlist(id: $0.id, folderId: $0.folderId, createdAt: $0.createdAt)
+                },
+                smartPlaylistIds: smart.map(\.id)
+            )
+            let playlistsByID = Dictionary(filtered.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            let smartByID = Dictionary(smart.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+            var counts: [Int64: Int] = [:]
+            var repaintItems: [LibraryItem] = []
+            for group in groups {
+                if let folder = group.folder {
+                    counts[folder.id] = group.playlistIds.count
+                    snapshot.appendSections([Int(folder.id)])
+                    guard query.isEmpty, isPlaylistFolderCollapsed(folder.id) else {
+                        let items = group.playlistIds.compactMap { playlistsByID[$0].map { LibraryItem.playlist($0) } }
+                        repaintItems.append(contentsOf: items)
+                        snapshot.appendItems(items, toSection: Int(folder.id))
+                        continue
+                    }
+                    continue
+                }
+                snapshot.appendSections([0])
+                var rootItems: [LibraryItem] = []
+                if query.isEmpty {
+                    #if !canImport(UIKit)
+                    rootItems.append(.charts)
+                    #endif
+                    rootItems.append(.wantlist)
+                    rootItems.append(contentsOf: (cachedSuggestions ?? []).map { .suggestedPlaylist($0) })
+                }
+                let smartItems = group.smartPlaylistIds.compactMap { smartByID[$0].map { LibraryItem.smartPlaylist($0) } }
+                let playlistItems = group.playlistIds.compactMap { playlistsByID[$0].map { LibraryItem.playlist($0) } }
+                rootItems.append(contentsOf: smartItems)
+                rootItems.append(contentsOf: playlistItems)
+                repaintItems.append(contentsOf: smartItems)
+                repaintItems.append(contentsOf: playlistItems)
+                snapshot.appendItems(rootItems, toSection: 0)
+            }
+            playlistFolderCounts = counts
+            repaint(repaintItems, in: &snapshot)
         }
         emptyState = computeEmptyState(itemCount: snapshot.numberOfItems)
         return snapshot
@@ -166,6 +200,7 @@ extension LibraryViewModel {
         cachedGenres = nil
         cachedRecentAlbums = nil
         cachedPlaylists = nil
+        cachedFolders = nil
         cachedSuggestions = nil
         cachedFilterSignals = nil
         cachedScrobbleCounts = nil

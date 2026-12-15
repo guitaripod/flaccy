@@ -27,6 +27,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     var sourceChipsHeightConstraint: NSLayoutConstraint!
     var lastRenderedFilter: LibraryFilter?
     var lastRenderedLayout: LibraryLayoutMode?
+    var lastRenderedPlaylistFolders: Bool?
     let selectionFeedback = UISelectionFeedbackGenerator()
     var debutView: LibraryDebutView?
     weak var debutSheet: LibraryDebutSheetController?
@@ -445,12 +446,15 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         forceLayout: Bool,
         useReload: Bool
     ) {
+        let hasPlaylistFolders = segment == .playlists && !viewModel.folders.isEmpty
         let needsLayout = forceLayout
             || lastRenderedSegment != segment
             || lastRenderedLayout != layout
+            || (segment == .playlists && lastRenderedPlaylistFolders != hasPlaylistFolders)
         if needsLayout {
             collectionView.setCollectionViewLayout(createLayout(for: segment), animated: false)
             lastRenderedLayout = layout
+            if segment == .playlists { lastRenderedPlaylistFolders = hasPlaylistFolders }
         }
         if useReload {
             dataSource.applySnapshotUsingReloadData(snapshot)
@@ -483,8 +487,12 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     }
 
     func createPlaylistTapped(presentingFrom presenter: UIViewController? = nil) {
+        createPlaylistTapped(inFolder: nil, presentingFrom: presenter)
+    }
+
+    func createPlaylistTapped(inFolder folderId: Int64?, presentingFrom presenter: UIViewController? = nil) {
         impactLight.impactOccurred()
-        PlaylistWriter.promptNew(with: [], from: presenter ?? self) { [weak self] playlist in
+        PlaylistWriter.promptNew(with: [], from: presenter ?? self, folderId: folderId) { [weak self] playlist in
             guard let self, let id = playlist.id else { return }
             self.viewModel.refreshPlaylists()
             let detail = PlaylistDetailViewController(playlistId: id, playlistName: playlist.name)

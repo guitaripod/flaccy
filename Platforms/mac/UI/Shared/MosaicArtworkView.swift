@@ -5,7 +5,8 @@ import FlaccyCore
 /// mosaic (three → large-plus-column, two → halves, one → full bleed), with
 /// the placeholder gradient standing in for missing covers. A playlist the
 /// person chose a picture for shows that picture full bleed over the mosaic
-/// instead, and falls back to the mosaic the moment it is cleared.
+/// instead, and falls back to the mosaic the moment it is cleared. List rows
+/// ask for a single cover, which draws only the first album.
 final class MosaicArtworkView: NSView {
 
     private var tileLayers: [CALayer] = []
@@ -50,11 +51,11 @@ final class MosaicArtworkView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(with tracks: [Track], fallbackSeed: String) {
+    func configure(with tracks: [Track], fallbackSeed: String, singleCover: Bool = false) {
         playlistId = nil
         customRequest += 1
         setCustomCover(nil, animated: false)
-        renderMosaic(with: tracks, fallbackSeed: fallbackSeed)
+        renderMosaic(with: tracks, fallbackSeed: fallbackSeed, singleCover: singleCover)
     }
 
     /// The mosaic of exactly these albums, for a page that already knows which
@@ -69,10 +70,14 @@ final class MosaicArtworkView: NSView {
     /// Shows the playlist's own picture when it has one and the album mosaic
     /// otherwise. `hasCustomCover` is passed by a caller that already knows,
     /// which spares a plain playlist a lookup and a flash; nil asks the cache.
-    func configure(playlistId: Int64, tracks: [Track], fallbackSeed: String, hasCustomCover: Bool? = nil) {
+    /// `singleCover` draws only the playlist's first album for a compact row.
+    func configure(
+        playlistId: Int64, tracks: [Track], fallbackSeed: String,
+        hasCustomCover: Bool? = nil, singleCover: Bool = false
+    ) {
         let changed = self.playlistId != playlistId
         self.playlistId = playlistId
-        renderMosaic(with: tracks, fallbackSeed: fallbackSeed)
+        renderMosaic(with: tracks, fallbackSeed: fallbackSeed, singleCover: singleCover)
         if changed { setCustomCover(nil, animated: false) }
         resolveCustomCover(known: hasCustomCover, animated: !changed)
     }
@@ -121,14 +126,19 @@ final class MosaicArtworkView: NSView {
         CATransaction.commit()
     }
 
-    private func renderMosaic(with tracks: [Track], fallbackSeed: String) {
+    private func renderMosaic(with tracks: [Track], fallbackSeed: String, singleCover: Bool) {
+        let albums = tracks.map { (title: $0.albumTitle, artist: $0.artist) }
+        if singleCover {
+            renderMosaic(albums: PlaylistCover.singleAlbum(albums).map { [$0] } ?? [], fallbackSeed: fallbackSeed)
+            return
+        }
         var seenAlbums = [String]()
         var albumPairs = [(title: String, artist: String)]()
-        for track in tracks {
-            let key = "\(track.albumTitle)|\(track.artist)"
+        for album in albums {
+            let key = "\(album.title)|\(album.artist)"
             guard !seenAlbums.contains(key) else { continue }
             seenAlbums.append(key)
-            albumPairs.append((track.albumTitle, track.artist))
+            albumPairs.append(album)
             if albumPairs.count == 4 { break }
         }
         renderMosaic(albums: albumPairs, fallbackSeed: fallbackSeed)

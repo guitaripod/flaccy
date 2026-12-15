@@ -56,6 +56,7 @@ pub(crate) use library_edit_sync::{
 };
 mod listens;
 mod overview;
+mod playlist_folders;
 mod playlist_playhead;
 mod remote;
 mod smart_playlists;
@@ -66,6 +67,7 @@ pub(crate) use playlist_playhead::apply_remote as apply_remote_playhead;
 mod video_cache;
 
 pub use listens::{ListenTally, PulledListen};
+pub use playlist_folders::PlaylistFolderRow;
 pub use smart_playlists::SmartPlaylist;
 pub use sound_check::SoundCheckMeasurement;
 pub use track_edits::{TrackInfoRestore, TrackInfoSnapshot};
@@ -189,6 +191,7 @@ pub struct PlaylistRow {
     pub id: i64,
     pub name: String,
     pub created_at: i64,
+    pub folder_id: Option<i64>,
 }
 
 pub struct PlaylistTrackRow {
@@ -771,6 +774,7 @@ impl Db {
         server_sync::migrate(&self.conn)?;
         track_edits::migrate(&self.conn)?;
         smart_playlists::migrate(&self.conn)?;
+        playlist_folders::migrate(&self.conn)?;
         sound_check::migrate(&self.conn)?;
         Ok(())
     }
@@ -1789,10 +1793,23 @@ impl Db {
     }
 
     pub fn create_playlist(&self, name: &str) -> Result<i64, rusqlite::Error> {
+        self.create_playlist_in_folder(name, None)
+    }
+
+    pub fn create_playlist_in_folder(
+        &self,
+        name: &str,
+        folder_id: Option<i64>,
+    ) -> Result<i64, rusqlite::Error> {
+        if let Some(folder_id) = folder_id {
+            if !self.playlist_folder_exists(folder_id)? {
+                return Err(rusqlite::Error::QueryReturnedNoRows);
+            }
+        }
         server_sync::record(&self.conn, |recorder| {
             self.conn.execute(
-                "INSERT INTO playlists (name, createdAt) VALUES (?1, ?2)",
-                params![name, now_string()],
+                "INSERT INTO playlists (name, createdAt, folderId) VALUES (?1, ?2, ?3)",
+                params![name, now_string(), folder_id],
             )?;
             let id = self.conn.last_insert_rowid();
             recorder.playlist_created(id, name)?;
@@ -1853,7 +1870,7 @@ impl Db {
 
     pub fn fetch_playlists(&self) -> Vec<PlaylistRow> {
         let Ok(mut stmt) = self.conn.prepare(
-            "SELECT p.id, p.name, p.createdAt FROM playlists p ORDER BY p.createdAt, p.id",
+            "SELECT p.id, p.name, p.createdAt, p.folderId FROM playlists p ORDER BY p.createdAt, p.id",
         ) else {
             return Vec::new();
         };
@@ -1867,6 +1884,7 @@ impl Db {
                     rusqlite::types::Value::Real(seconds) => seconds as i64,
                     _ => 0,
                 },
+                folder_id: row.get(3)?,
             })
         });
         match rows {
@@ -1995,10 +2013,24 @@ impl Db {
         name: &str,
         rel_paths: &[String],
     ) -> Result<i64, rusqlite::Error> {
+        self.create_playlist_with_tracks_in_folder(name, rel_paths, None)
+    }
+
+    pub fn create_playlist_with_tracks_in_folder(
+        &self,
+        name: &str,
+        rel_paths: &[String],
+        folder_id: Option<i64>,
+    ) -> Result<i64, rusqlite::Error> {
+        if let Some(folder_id) = folder_id {
+            if !self.playlist_folder_exists(folder_id)? {
+                return Err(rusqlite::Error::QueryReturnedNoRows);
+            }
+        }
         server_sync::record(&self.conn, |recorder| {
             self.conn.execute(
-                "INSERT INTO playlists (name, createdAt) VALUES (?1, ?2)",
-                params![name, now_string()],
+                "INSERT INTO playlists (name, createdAt, folderId) VALUES (?1, ?2, ?3)",
+                params![name, now_string(), folder_id],
             )?;
             let id = self.conn.last_insert_rowid();
             recorder.playlist_created(id, name)?;
@@ -2105,8 +2137,9 @@ impl Db {
                 .map(|row| row.rel_path)
                 .collect();
             self.conn.execute(
-                "INSERT INTO playlists (name, createdAt) VALUES (?1, ?2)",
-                params![name, now_string()],
+                "INSERT INTO playlists (name, createdAt, folderId)
+                 VALUES (?1, ?2, (SELECT folderId FROM playlists WHERE id = ?3))",
+                params![name, now_string(), id],
             )?;
             let copy = self.conn.last_insert_rowid();
             recorder.playlist_created(copy, name)?;
@@ -3753,13 +3786,13 @@ mod cleanup_tests {
     use crate::hygiene::{self, ConsolidationGroup, DuplicateGroup};
     use crate::library;
 
-    struct TempDb {
-        path: PathBuf,
-        db: Db,
+    pub(super) struct TempDb {
+        pub(super) path: PathBuf,
+        pub(super) db: Db,
     }
 
     impl TempDb {
-        fn open() -> Self {
+        pub(super) fn open() -> Self {
             static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
             let unique = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
             let path = std::env::temp_dir().join(format!(

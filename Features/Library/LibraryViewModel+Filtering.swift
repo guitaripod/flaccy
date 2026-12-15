@@ -170,10 +170,29 @@ extension LibraryViewModel {
     func refreshPlaylists() {
         cacheLock.lock()
         cachedPlaylists = nil
+        cachedFolders = nil
         cacheLock.unlock()
         guard currentSegment == .playlists else { return }
         publishSnapshot()
         reloadSmartPlaylists()
+    }
+
+    private static let collapsedFoldersKey = "flaccy.collapsedPlaylistFolders"
+
+    func isPlaylistFolderCollapsed(_ id: Int64) -> Bool {
+        let stored = UserDefaults.standard.array(forKey: Self.collapsedFoldersKey) as? [Int64] ?? []
+        return stored.contains(id)
+    }
+
+    func togglePlaylistFolderCollapsed(_ id: Int64) {
+        var stored = Set(UserDefaults.standard.array(forKey: Self.collapsedFoldersKey) as? [Int64] ?? [])
+        if stored.contains(id) {
+            stored.remove(id)
+        } else {
+            stored.insert(id)
+        }
+        UserDefaults.standard.set(Array(stored), forKey: Self.collapsedFoldersKey)
+        publishSnapshot()
     }
 
     /// Works out every smart playlist's songs off the main actor and republishes when a count, a length or a name

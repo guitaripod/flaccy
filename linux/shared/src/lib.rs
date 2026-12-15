@@ -36,6 +36,7 @@ pub mod lyric_share;
 pub mod meaning;
 pub mod playlist_cover;
 pub mod playlist_editing;
+pub mod playlist_folders;
 pub mod playlist_playhead;
 pub mod playlist_share;
 pub mod playlist_suggestions;

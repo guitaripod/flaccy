@@ -175,10 +175,7 @@ extension LibraryViewController {
             )
             cell.accessories = [.customView(configuration: thumbnail), .disclosureIndicator()]
             cell.accessibilityIdentifier = "library.genre.\(genre.key)"
-            cell.thumbnail.generation += 1
-            cell.thumbnail.loadAlbumThumbnails(
-                genre.covers.map { (title: $0.title, artist: $0.artist) }, generation: cell.thumbnail.generation
-            )
+            cell.thumbnail.loadAlbum(genre.covers.map { (title: $0.title, artist: $0.artist) })
         }
 
         let playlistRegistration = UICollectionView.CellRegistration<PlaylistListCell, PlaylistItem> { [weak self] cell, _, playlist in
@@ -221,10 +218,7 @@ extension LibraryViewController {
                 .disclosureIndicator(),
             ]
             cell.accessibilityIdentifier = "library.smartPlaylist.\(playlist.id)"
-            cell.thumbnail.generation += 1
-            cell.thumbnail.loadAlbumThumbnails(
-                playlist.covers.map { (title: $0.title, artist: $0.artist) }, generation: cell.thumbnail.generation
-            )
+            cell.thumbnail.loadAlbum(playlist.covers.map { (title: $0.title, artist: $0.artist) })
         }
 
         let suggestedRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SuggestedPlaylist> { cell, _, suggestion in
@@ -362,8 +356,68 @@ extension LibraryViewController {
             }
         }
 
-        dataSource.supplementaryViewProvider = { collectionView, kind, indexPath in
-            collectionView.dequeueConfiguredReusableSupplementary(using: headerRegistration, for: indexPath)
+        collectionView.register(
+            PlaylistFolderHeaderView.self,
+            forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
+            withReuseIdentifier: PlaylistFolderHeaderView.reuseIdentifier
+        )
+        dataSource.supplementaryViewProvider = { [weak self] collectionView, kind, indexPath in
+            guard let self else { return nil }
+            if self.viewModel.currentSegment == .playlists {
+                return self.playlistFolderHeader(collectionView, kind: kind, indexPath: indexPath)
+            }
+            return collectionView.dequeueConfiguredReusableSupplementary(using: headerRegistration, for: indexPath)
         }
+    }
+
+    func playlistFolderHeader(
+        _ collectionView: UICollectionView, kind: String, indexPath: IndexPath
+    ) -> UICollectionReusableView? {
+        guard let header = collectionView.dequeueReusableSupplementaryView(
+            ofKind: kind, withReuseIdentifier: PlaylistFolderHeaderView.reuseIdentifier, for: indexPath
+        ) as? PlaylistFolderHeaderView else { return nil }
+        let sectionID = dataSource.sectionIdentifier(for: indexPath.section) ?? 0
+        guard sectionID != 0, let folder = viewModel.folders.first(where: { $0.id == Int64(sectionID) }),
+              let folderID = folder.id else {
+            header.configureRoot(title: String(localized: "Unfiled"))
+            return header
+        }
+        header.configureFolder(
+            id: folderID,
+            name: folder.name,
+            count: viewModel.playlistFolderCounts[folderID] ?? 0,
+            collapsed: viewModel.isPlaylistFolderCollapsed(folderID),
+            onToggle: { [weak self] in
+                self?.impactLight.impactOccurred()
+                self?.viewModel.togglePlaylistFolderCollapsed(folderID)
+            },
+            menuProvider: { [weak self] in
+                self?.playlistFolderMenu(for: folder) ?? UIMenu(children: [])
+            }
+        )
+        return header
+    }
+
+    func playlistFolderMenu(for folder: PlaylistFolderRecord) -> UIMenu {
+        guard let folderID = folder.id else { return UIMenu(children: []) }
+        return UIMenu(children: [
+            UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
+                self?.createPlaylistTapped(inFolder: folderID)
+            },
+            UIAction(title: String(localized: "Rename Folder"), image: UIImage(systemName: "pencil")) { [weak self] _ in
+                guard let self else { return }
+                PlaylistCommands.promptRenameFolder(id: folderID, name: folder.name, from: self) { [weak self] in
+                    self?.viewModel.refreshPlaylists()
+                }
+            },
+            UIAction(
+                title: String(localized: "Delete Folder…"), image: UIImage(systemName: "trash"), attributes: .destructive
+            ) { [weak self] _ in
+                guard let self else { return }
+                PlaylistCommands.confirmDeleteFolder(id: folderID, name: folder.name, from: self) { [weak self] in
+                    self?.viewModel.refreshPlaylists()
+                }
+            },
+        ])
     }
 }

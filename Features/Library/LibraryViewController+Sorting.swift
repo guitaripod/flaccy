@@ -34,6 +34,12 @@ extension LibraryViewController {
                 UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
                     self?.createPlaylistTapped()
                 },
+                UIAction(title: String(localized: "New Folder"), image: UIImage(systemName: "folder.badge.plus")) { [weak self] _ in
+                    guard let self else { return }
+                    PlaylistCommands.promptNewFolder(from: self) { [weak self] _ in
+                        self?.viewModel.refreshPlaylists()
+                    }
+                },
                 UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
                     self?.createSmartPlaylistTapped()
                 },
@@ -98,6 +104,12 @@ extension LibraryViewController {
         UIMenu(title: "", children: [
             UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
                 self?.createPlaylistTapped()
+            },
+            UIAction(title: String(localized: "New Folder"), image: UIImage(systemName: "folder.badge.plus")) { [weak self] _ in
+                guard let self else { return }
+                PlaylistCommands.promptNewFolder(from: self) { [weak self] _ in
+                    self?.viewModel.refreshPlaylists()
+                }
             },
             UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
                 self?.createSmartPlaylistTapped()

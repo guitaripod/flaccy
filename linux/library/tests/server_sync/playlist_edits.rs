@@ -38,6 +38,47 @@ fn removed_songs_come_back_where_they_stood_on_every_device() {
 }
 
 #[test]
+fn folders_stay_local_across_sync_and_new_server_playlists_land_in_root() {
+    let double = Double::start();
+    let library = songs(2);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    let folder = first.db.create_playlist_folder("Road").unwrap();
+    let playlist = first.db.create_playlist_in_folder("Mix", Some(folder)).unwrap();
+    first.sync();
+    second.sync();
+    let synced = second
+        .db
+        .fetch_playlists()
+        .into_iter()
+        .find(|row| row.name == "Mix")
+        .expect("the synced playlist");
+    assert_eq!(synced.folder_id, None);
+    assert!(second.db.playlist_folders().is_empty());
+
+    second.db.rename_playlist(synced.id, "Mix Remote").unwrap();
+    second.sync();
+    first.sync();
+    let kept = first.db.fetch_playlists().into_iter().find(|row| row.id == playlist).unwrap();
+    assert_eq!(kept.name, "Mix Remote");
+    assert_eq!(kept.folder_id, Some(folder));
+
+    first.db.move_playlist_to_folder(playlist, None).unwrap();
+    first.sync();
+    second.sync();
+    assert_eq!(
+        first.db.fetch_playlists().into_iter().find(|row| row.id == playlist).unwrap().folder_id,
+        None
+    );
+    assert_eq!(
+        second.db.fetch_playlists().into_iter().find(|row| row.id == synced.id).unwrap().folder_id,
+        None
+    );
+}
+
+#[test]
 fn one_dragged_row_reaches_the_other_device_in_its_new_place() {
     let double = Double::start();
     let library = songs(5);

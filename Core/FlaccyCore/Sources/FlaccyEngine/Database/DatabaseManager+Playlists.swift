@@ -6,9 +6,10 @@ import GRDB
 extension DatabaseManager {
 
     @discardableResult
-    public func createPlaylist(name: String) throws -> PlaylistRecord {
+    public func createPlaylist(name: String, folderId: Int64? = nil) throws -> PlaylistRecord {
         try dbQueue.write { db in
-            let playlist = try PlaylistRecord(name: name, createdAt: Date())
+            if let folderId { try Self.requireFolder(id: folderId, in: db) }
+            let playlist = try PlaylistRecord(name: name, createdAt: Date(), folderId: folderId)
                 .insertAndFetch(db, as: PlaylistRecord.self)
             if let id = playlist.id {
                 try ServerSyncRecorder(db, gate: serverSyncGate)?.playlistCreated(localId: id, name: name)
@@ -85,7 +86,7 @@ extension DatabaseManager {
         ValueObservation
             .tracking { db in
                 try PlaylistRecord
-                    .select(Column("id"), Column("name"), Column("createdAt"), Column("visibility"))
+                    .select(Column("id"), Column("name"), Column("createdAt"), Column("visibility"), Column("folderId"))
                     .order(Column("createdAt").desc)
                     .fetchAll(db)
             }
@@ -218,8 +219,13 @@ extension DatabaseManager {
     ) -> AnyDatabaseCancellable {
         ValueObservation
             .tracking { db in
-                let names = try Row.fetchAll(db, sql: "SELECT id, name FROM playlists ORDER BY id").map { "\($0["id"] as Int64)\u{1F}\($0["name"] as String)" }
-                return PlaylistsDigest(names: names, summaries: try Self.summaries(db))
+                let names = try Row.fetchAll(db, sql: "SELECT id, name, folderId FROM playlists ORDER BY id").map {
+                    "\($0["id"] as Int64)\u{1F}\($0["name"] as String)\u{1F}\($0["folderId"] as Int64? ?? -1)"
+                }
+                let folders = try Row.fetchAll(db, sql: "SELECT id, name, position FROM playlistFolders ORDER BY id").map {
+                    "\($0["id"] as Int64)\u{1F}\($0["name"] as String)\u{1F}\($0["position"] as Int)"
+                }
+                return PlaylistsDigest(names: names + folders, summaries: try Self.summaries(db))
             }
             .removeDuplicates()
             .map(\.summaries)
@@ -273,9 +279,11 @@ extension DatabaseManager {
     /// Creates a playlist holding `trackFileURLs`, each once and in the order
     /// given, in one commit, so a failure never leaves an empty playlist behind.
     @discardableResult
-    public func createPlaylist(name: String, trackFileURLs: [String]) throws -> PlaylistRecord {
+    public func createPlaylist(name: String, trackFileURLs: [String], folderId: Int64? = nil) throws -> PlaylistRecord {
         try dbQueue.write { db in
-            let playlist = try PlaylistRecord(name: name, createdAt: Date()).insertAndFetch(db, as: PlaylistRecord.self)
+            if let folderId { try Self.requireFolder(id: folderId, in: db) }
+            let playlist = try PlaylistRecord(name: name, createdAt: Date(), folderId: folderId)
+                .insertAndFetch(db, as: PlaylistRecord.self)
             guard let id = playlist.id else { return playlist }
             let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
             try recorder?.playlistCreated(localId: id, name: name)
@@ -377,7 +385,9 @@ extension DatabaseManager {
             let cover = try Data.fetchOne(
                 db, sql: "SELECT customCoverData FROM playlists WHERE id = ? AND customCoverData IS NOT NULL", arguments: [id]
             )
-            let copy = try PlaylistRecord(name: name, createdAt: Date()).insertAndFetch(db, as: PlaylistRecord.self)
+            let folderId = try Int64.fetchOne(db, sql: "SELECT folderId FROM playlists WHERE id = ?", arguments: [id])
+            let copy = try PlaylistRecord(name: name, createdAt: Date(), folderId: folderId)
+                .insertAndFetch(db, as: PlaylistRecord.self)
             guard let copyId = copy.id else { return copy }
             let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
             try recorder?.playlistCreated(localId: copyId, name: name)

@@ -53,38 +53,41 @@ final class PlaylistAlbumIndex {
         }.value
     }
 
-    func albumKeys(forPlaylist id: Int64) async -> [(title: String, artist: String)] {
+    func albumKey(forPlaylist id: Int64) async -> (title: String, artist: String)? {
         let tracks = await tracks(forPlaylist: id)
-        return PlaylistCover.mosaicAlbums(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+        return PlaylistCover.singleAlbum(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
     }
 }
 
-/// A playlist row's leading thumbnail: the picture the person chose, else a
-/// small mosaic of the playlist's first albums laid out like the detail page's
-/// cover, else a placeholder. Loads are generation-checked, so a cell that was
-/// reused while one was in flight never receives it.
+/// A playlist row's leading cover: the picture the person chose, else the
+/// playlist's first album, with a music-note placeholder while empty. Loads
+/// are generation-checked, so a cell that was reused while one was in flight
+/// never receives it.
 final class PlaylistThumbnailView: UIView {
 
-    static let side = CGSize(width: 52, height: 52)
+    static let side = CGSize(width: 44, height: 44)
 
-    let mosaic = StackedArtworkMosaicView(cornerRadius: 8, showsShadow: false, placeholderPointSize: 22)
+    private let artworkView = UIImageView()
+    private let placeholderView = UIImageView()
     var generation = 0
 
     override init(frame: CGRect) {
         super.init(frame: CGRect(origin: .zero, size: Self.side))
         isAccessibilityElement = false
-        mosaic.isAccessibilityElement = false
-        mosaic.artworkElement.isAccessibilityElement = false
-        mosaic.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(mosaic)
-        NSLayoutConstraint.activate([
-            mosaic.topAnchor.constraint(equalTo: topAnchor),
-            mosaic.leadingAnchor.constraint(equalTo: leadingAnchor),
-            mosaic.trailingAnchor.constraint(equalTo: trailingAnchor),
-            mosaic.bottomAnchor.constraint(equalTo: bottomAnchor),
-            widthAnchor.constraint(equalToConstant: Self.side.width),
-            heightAnchor.constraint(equalToConstant: Self.side.height),
-        ])
+        clipsToBounds = true
+        backgroundColor = .flaccyTertiaryFill
+        shapeAsCover(radius: 8)
+
+        artworkView.contentMode = .scaleAspectFill
+        artworkView.clipsToBounds = true
+        artworkView.isHidden = true
+        addSubview(artworkView)
+
+        placeholderView.image = UIImage(systemName: "music.note")
+        placeholderView.tintColor = .flaccySecondaryLabel
+        placeholderView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 18, weight: .thin)
+        placeholderView.contentMode = .center
+        addSubview(placeholderView)
     }
 
     @available(*, unavailable)
@@ -92,9 +95,28 @@ final class PlaylistThumbnailView: UIView {
 
     override var intrinsicContentSize: CGSize { Self.side }
 
+    override func systemLayoutSizeFitting(
+        _ targetSize: CGSize,
+        withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+        verticalFittingPriority: UILayoutPriority
+    ) -> CGSize {
+        Self.side
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        artworkView.frame = bounds
+        placeholderView.frame = bounds
+    }
+
     func reset() {
         generation += 1
-        mosaic.setCovers([])
+        show(nil)
+    }
+
+    func loadAlbum(_ albums: [(title: String, artist: String)]) {
+        generation += 1
+        loadAlbumThumbnail(PlaylistCover.singleAlbum(albums), generation: generation)
     }
 
     func load(playlistId: Int64, index: PlaylistAlbumIndex) {
@@ -105,34 +127,33 @@ final class PlaylistThumbnailView: UIView {
         ) { [weak self] custom in
             guard let self, self.generation == current else { return }
             if let custom {
-                self.mosaic.setCovers([custom])
+                self.show(custom)
                 return
             }
             Task { [weak self] in
-                let keys = await index.albumKeys(forPlaylist: playlistId)
-                self?.loadAlbumThumbnails(keys, generation: current)
+                guard let self else { return }
+                let key = await index.albumKey(forPlaylist: playlistId)
+                self.loadAlbumThumbnail(key, generation: current)
             }
         }
     }
 
-    func loadAlbumThumbnails(_ keys: [(title: String, artist: String)], generation current: Int) {
+    private func loadAlbumThumbnail(_ key: (title: String, artist: String)?, generation current: Int) {
         guard generation == current else { return }
-        guard !keys.isEmpty else {
-            mosaic.setCovers([])
+        guard let key else {
+            show(nil)
             return
         }
-        var coversByIndex = [Int: UIImage]()
-        var remaining = keys.count
-        for (position, key) in keys.enumerated() {
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: key.title, artist: key.artist) { [weak self] image in
-                guard let self, self.generation == current else { return }
-                if let image { coversByIndex[position] = image }
-                remaining -= 1
-                if remaining == 0 {
-                    self.mosaic.setCovers(keys.indices.compactMap { coversByIndex[$0] })
-                }
-            }
+        AlbumArtworkCache.shared.loadThumbnail(forAlbum: key.title, artist: key.artist) { [weak self] image in
+            guard let self, self.generation == current else { return }
+            self.show(image)
         }
+    }
+
+    private func show(_ image: UIImage?) {
+        artworkView.image = image
+        artworkView.isHidden = image == nil
+        placeholderView.isHidden = image != nil
     }
 }
 
@@ -154,12 +175,103 @@ final class PlaylistListCell: UICollectionViewListCell {
     }
 }
 
+final class PlaylistFolderHeaderView: UICollectionReusableView {
+
+    static let reuseIdentifier = "PlaylistFolderHeaderView"
+
+    private let chevronView = UIImageView()
+    private let titleLabel = UILabel()
+    private let countLabel = UILabel()
+    private var onToggle: (() -> Void)?
+    private var menuProvider: (() -> UIMenu)?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        chevronView.contentMode = .center
+        chevronView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote, scale: .small)
+        chevronView.tintColor = .flaccySecondaryLabel
+        chevronView.setContentHuggingPriority(.required, for: .horizontal)
+
+        titleLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
+        titleLabel.textColor = .flaccySecondaryLabel
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.lineBreakMode = .byTruncatingTail
+
+        countLabel.font = .scaled(.footnote, size: 13, weight: .regular)
+        countLabel.textColor = .flaccySecondaryLabel
+        countLabel.adjustsFontForContentSizeCategory = true
+        countLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let stack = UIStackView(arrangedSubviews: [chevronView, titleLabel, countLabel])
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 28),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -28),
+            stack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+        ])
+
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tapped)))
+        addInteraction(UIContextMenuInteraction(delegate: self))
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    func configureFolder(
+        id: Int64, name: String, count: Int, collapsed: Bool, onToggle: @escaping () -> Void,
+        menuProvider: @escaping () -> UIMenu
+    ) {
+        chevronView.isHidden = false
+        chevronView.image = UIImage(systemName: collapsed ? "chevron.forward" : "chevron.down")
+        titleLabel.text = name
+        countLabel.text = count == 1 ? String(localized: "1 playlist") : String(localized: "\(count) playlists")
+        countLabel.isHidden = false
+        self.onToggle = onToggle
+        self.menuProvider = menuProvider
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = name
+        accessibilityValue = count == 1 ? String(localized: "1 playlist") : String(localized: "\(count) playlists")
+        accessibilityIdentifier = "library.playlistFolder.\(id)"
+    }
+
+    func configureRoot(title: String) {
+        chevronView.isHidden = true
+        titleLabel.text = title
+        countLabel.isHidden = true
+        onToggle = nil
+        menuProvider = nil
+        isAccessibilityElement = false
+        accessibilityIdentifier = "library.playlistFolder.root"
+    }
+
+    @objc private func tapped() {
+        onToggle?()
+    }
+}
+
+extension PlaylistFolderHeaderView: UIContextMenuInteractionDelegate {
+
+    func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard menuProvider != nil else { return nil }
+        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
+            self?.menuProvider?()
+        }
+    }
+}
+
 /// A stacked-artwork mosaic that lays out up to four distinct covers:
 /// a 2x2 grid for four, a large-plus-column split for three, side-by-side
 /// halves for two, a single full-bleed cover for one, and a music.note
 /// placeholder tile when the playlist has no artwork at all. It serves the
-/// detail page's cover and, smaller and without a shadow, the playlists
-/// list's thumbnails.
+/// playlist detail page's cover.
 final class StackedArtworkMosaicView: UIView {
 
     private let contentContainer = UIView()

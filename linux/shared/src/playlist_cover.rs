@@ -32,6 +32,12 @@ pub fn mosaic_albums(albums: &[(String, String)]) -> Vec<(String, String)> {
     distinct(albums, MAXIMUM_MOSAIC_TILES)
 }
 
+/// The single album whose cover stands in for a playlist without a chosen
+/// picture in a list row: the first distinct release with a title.
+pub fn single_album(albums: &[(String, String)]) -> Option<(String, String)> {
+    distinct(albums, 1).into_iter().next()
+}
+
 /// The albums offered as ready-made covers in the editor's shelf: the distinct
 /// releases in playlist order, at most twelve.
 pub fn shelf_albums(albums: &[(String, String)]) -> Vec<(String, String)> {
@@ -107,5 +113,12 @@ mod tests {
             .map(|index| (format!("Album {}", index % 15), "x".to_string()))
             .collect();
         assert_eq!(shelf_albums(&albums).len(), 12);
+    }
+
+    #[test]
+    fn p6_single_album_takes_first_distinct_album_with_title() {
+        let kept = single_album(&pairs(&[("", "x"), ("A", "x"), ("A", "x"), ("B", "x")]));
+        assert_eq!(kept, Some(("A".to_string(), "x".to_string())));
+        assert_eq!(single_album(&pairs(&[("", "x")])), None);
     }
 }

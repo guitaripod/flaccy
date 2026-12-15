@@ -39,7 +39,9 @@ enum PlaylistActions {
         return menu
     }
 
-    static func promptForNewPlaylist(adding tracks: [Track], suggestedName: String = "", in window: NSWindow?) {
+    static func promptForNewPlaylist(
+        adding tracks: [Track], suggestedName: String = "", folderId: Int64? = nil, in window: NSWindow?
+    ) {
         let alert = NSAlert()
         alert.messageText = String(localized: "New Playlist")
         alert.informativeText = tracks.isEmpty
@@ -62,7 +64,8 @@ enum PlaylistActions {
             guard !name.isEmpty else { return }
             do {
                 let playlist = try DatabaseManager.shared.createPlaylist(
-                    name: name, trackFileURLs: tracks.map { LibraryPathResolver.relativePath(for: $0.fileURL) }
+                    name: name, trackFileURLs: tracks.map { LibraryPathResolver.relativePath(for: $0.fileURL) },
+                    folderId: folderId
                 )
                 if let id = playlist.id { PlaylistRecents.noteUsed(id) }
                 MidgarLog.info("Playlist created with \(tracks.count) songs", category: .database)
@@ -79,6 +82,83 @@ enum PlaylistActions {
         } else {
             respond(alert.runModal())
         }
+    }
+
+    static func promptForNewFolder(in window: NSWindow?, then: ((Int64) -> Void)? = nil) {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "New Folder")
+        alert.informativeText = String(localized: "Name your new folder.")
+        alert.addButton(withTitle: String(localized: "Create"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        field.placeholderString = String(localized: "Folder name")
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+
+        let respond: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .alertFirstButtonReturn else { return }
+            let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty else { return }
+            do {
+                let folder = try DatabaseManager.shared.createFolder(name: name)
+                MidgarLog.info("Playlist folder created: \(folder.name)", category: .database)
+                NotificationCenter.default.post(name: .flaccyPlaylistsDidChange, object: nil)
+                if let id = folder.id { then?(id) }
+            } catch {
+                MidgarLog.error("Playlist folder creation failed: \(error.localizedDescription)", category: .database)
+                MacToast.show(String(localized: "Couldn't create \u{201C}\(name)\u{201D} — the library database couldn't be written. Check free disk space and try again."), style: .error, in: window)
+            }
+        }
+
+        if let window {
+            alert.beginSheetModal(for: window, completionHandler: respond)
+        } else {
+            respond(alert.runModal())
+        }
+    }
+
+    static func move(_ playlist: PlaylistRecord, toFolder folderId: Int64?, in window: NSWindow?) {
+        guard let id = playlist.id else { return }
+        do {
+            try DatabaseManager.shared.movePlaylist(id: id, toFolder: folderId)
+            MidgarLog.info("Playlist moved to a folder", category: .database)
+            NotificationCenter.default.post(name: .flaccyPlaylistsDidChange, object: nil)
+        } catch {
+            MidgarLog.error("Playlist move failed: \(error.localizedDescription)", category: .database)
+            MacToast.show(PlaylistCopy.writeFailed(playlist.name), style: .error, in: window)
+        }
+    }
+
+    static func moveToFolderMenuItem(for playlist: PlaylistRecord, in window: NSWindow?) -> NSMenuItem {
+        let parent = NSMenuItem(title: String(localized: "Move to Folder…"), action: nil, keyEquivalent: "")
+        parent.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+        let menu = NSMenu()
+        let noFolder = ClosureMenuItem(title: String(localized: "No Folder")) { [weak window] in
+            move(playlist, toFolder: nil, in: window)
+        }
+        noFolder.image = NSImage(systemSymbolName: "tray", accessibilityDescription: nil)
+        noFolder.state = playlist.folderId == nil ? .on : .off
+        menu.addItem(noFolder)
+        let folders = (try? DatabaseManager.shared.fetchAllFolders()) ?? []
+        for folder in folders {
+            guard let id = folder.id else { continue }
+            let item = ClosureMenuItem(title: folder.name) { [weak window] in
+                move(playlist, toFolder: id, in: window)
+            }
+            item.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+            item.state = playlist.folderId == id ? .on : .off
+            menu.addItem(item)
+        }
+        menu.addItem(.separator())
+        let newFolder = ClosureMenuItem(title: String(localized: "New Folder…"), systemImage: "folder.badge.plus") { [weak window] in
+            promptForNewFolder(in: window) { folderId in
+                move(playlist, toFolder: folderId, in: window)
+            }
+        }
+        menu.addItem(newFolder)
+        parent.submenu = menu
+        return parent
     }
 
     /// Appends the songs the playlist does not hold yet, in one commit, and

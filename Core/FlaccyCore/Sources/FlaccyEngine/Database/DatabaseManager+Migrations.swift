@@ -489,6 +489,18 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v37") { db in
+            try db.create(table: "playlistFolders") { t in
+                t.autoIncrementedPrimaryKey("id")
+                t.column("name", .text).notNull()
+                t.column("position", .integer).notNull()
+                t.column("createdAt", .datetime).notNull()
+            }
+            try db.alter(table: "playlists") { t in
+                t.add(column: "folderId", .integer).references("playlistFolders", onDelete: .setNull)
+            }
+        }
+
         return migrator
     }
 }

@@ -2,7 +2,7 @@ import AppKit
 import FlaccyCore
 import MidgarCore
 
-/// Playlist list: stacked-artwork mosaics, create/rename/delete via header
+/// Playlist list: single-cover rows, create/rename/delete via header
 /// button and context menu, double-click to open the reorderable detail.
 final class PlaylistsViewController: NSViewController {
     private weak var makePlaylistButton: NSView?
@@ -27,6 +27,11 @@ final class PlaylistsViewController: NSViewController {
         var createdAt: Date { record?.createdAt ?? smart?.createdAt ?? .distantPast }
     }
 
+    private enum Row {
+        case header(folder: PlaylistFolderRecord?, count: Int)
+        case entry(Entry)
+    }
+
     private enum Column: String {
         case playlist, count, duration, created
     }
@@ -34,7 +39,9 @@ final class PlaylistsViewController: NSViewController {
     private let scrollView = NSScrollView()
     private let tableView = SongsTableView()
     private let emptyStateView = NSStackView()
-    private var entries: [Entry] = []
+    private var allEntries: [Entry] = []
+    private var folders: [PlaylistFolderRecord] = []
+    private var rows: [Row] = []
     private var searchQuery = LibrarySearchState.query
     private var reloadGeneration = 0
     private var artworkObserver: ArtworkChangeObserver?
@@ -92,6 +99,11 @@ final class PlaylistsViewController: NSViewController {
             PlaylistActions.promptForNewPlaylist(adding: [], in: self?.view.window)
         }
 
+        let newFolderButton = GlassCapsuleButton(title: String(localized: "New Folder"), symbolName: "folder.badge.plus")
+        newFolderButton.onClick = { [weak self] in
+            PlaylistActions.promptForNewFolder(in: self?.view.window)
+        }
+
         let makeButton = GlassCapsuleButton(title: PlaylistMakerCopy.title, symbolName: "sparkles")
         makeButton.onClick = { [weak self] in
             self?.presentAsSheet(MacPlaylistMakerViewController())
@@ -109,7 +121,7 @@ final class PlaylistsViewController: NSViewController {
 
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let header = NSStackView(views: [title, spacer, makeButton, smartButton, newButton])
+        let header = NSStackView(views: [title, spacer, makeButton, smartButton, newFolderButton, newButton])
         header.orientation = .horizontal
         header.alignment = .centerY
         header.translatesAutoresizingMaskIntoConstraints = false
@@ -169,22 +181,27 @@ final class PlaylistsViewController: NSViewController {
         let allTracks = Library.shared.allTracks
         let query = searchQuery
         Task.detached(priority: .userInitiated) { [weak self] in
-            let entries = Self.fetchEntries(allTracks: allTracks, searchQuery: query)
+            let fetched = Self.fetchEntries(allTracks: allTracks, searchQuery: query)
             await MainActor.run { [weak self] in
                 guard let self, self.reloadGeneration == generation else { return }
-                self.entries = self.sortedEntries(entries)
+                self.allEntries = fetched.entries
+                self.folders = fetched.folders
+                self.rebuildRows()
                 self.tableView.reloadData()
-                self.emptyStateView.isHidden = !entries.isEmpty || !query.isEmpty
-                MidgarLog.debug("Playlists list showing \(entries.count) playlists", category: .ui)
+                self.emptyStateView.isHidden = !self.allEntries.isEmpty || !self.folders.isEmpty || !query.isEmpty
+                MidgarLog.debug("Playlists list showing \(self.allEntries.count) playlists in \(self.folders.count) folders", category: .ui)
             }
         }
     }
 
-    nonisolated private static func fetchEntries(allTracks: [Track], searchQuery: String) -> [Entry] {
+    nonisolated private static func fetchEntries(
+        allTracks: [Track], searchQuery: String
+    ) -> (entries: [Entry], folders: [PlaylistFolderRecord]) {
         let tracksByPath = Dictionary(
             allTracks.map { (LibraryPathResolver.relativePath(for: $0.fileURL), $0) },
             uniquingKeysWith: { first, _ in first }
         )
+        let folders = (try? DatabaseManager.shared.fetchAllFolders()) ?? []
         do {
             let records = try DatabaseManager.shared.fetchAllPlaylists()
             let withCovers = (try? DatabaseManager.shared.playlistIdsWithCovers()) ?? []
@@ -199,10 +216,10 @@ final class PlaylistsViewController: NSViewController {
                     hasCustomCover: withCovers.contains(id), totalDuration: resolved.reduce(0) { $0 + $1.duration }
                 )
             }
-            return try smartEntries(tracksByPath: tracksByPath, query: query) + playlists
+            return (try smartEntries(tracksByPath: tracksByPath, query: query) + playlists, folders)
         } catch {
             MidgarLog.error("Playlist fetch failed: \(error.localizedDescription)", category: .database)
-            return []
+            return ([], folders)
         }
     }
 
@@ -253,10 +270,52 @@ final class PlaylistsViewController: NSViewController {
         }
     }
 
+    private func rebuildRows() {
+        let folderModels = folders.compactMap { folder -> PlaylistFolders.Folder? in
+            guard let id = folder.id else { return nil }
+            return PlaylistFolders.Folder(id: id, name: folder.name, position: folder.position, createdAt: folder.createdAt)
+        }
+        let smartEntries = allEntries.filter { $0.smart != nil }
+        let playlistEntries = allEntries.filter { $0.record != nil }
+        let smartByID = Dictionary(
+            uniqueKeysWithValues: smartEntries.compactMap { entry in entry.smart?.id.map { ($0, entry) } }
+        )
+        let playlistByID = Dictionary(
+            uniqueKeysWithValues: playlistEntries.compactMap { entry in entry.record?.id.map { ($0, entry) } }
+        )
+        let groups = PlaylistFolders.groups(
+            folders: folderModels,
+            playlists: playlistEntries.compactMap { entry in
+                guard let record = entry.record, let id = record.id else { return nil }
+                return PlaylistFolders.Playlist(id: id, folderId: record.folderId, createdAt: record.createdAt)
+            },
+            smartPlaylistIds: smartEntries.compactMap { $0.smart?.id }
+        )
+        var built: [Row] = []
+        let showsRootHeader = !folders.isEmpty
+        for group in groups {
+            if let folder = group.folder {
+                let record = folders.first { $0.id == folder.id }
+                let sorted = sortedEntries(group.playlistIds.compactMap { playlistByID[$0] })
+                built.append(.header(folder: record, count: sorted.count))
+                built.append(contentsOf: sorted.map(Row.entry))
+            } else {
+                let smartSorted = sortedEntries(group.smartPlaylistIds.compactMap { smartByID[$0] })
+                let unfiledSorted = sortedEntries(group.playlistIds.compactMap { playlistByID[$0] })
+                let rootEntries = smartSorted + unfiledSorted
+                if showsRootHeader {
+                    built.append(.header(folder: nil, count: rootEntries.count))
+                }
+                built.append(contentsOf: rootEntries.map(Row.entry))
+            }
+        }
+        rows = built
+    }
+
     @objc private func rowDoubleClicked() {
         let row = tableView.clickedRow
-        guard row >= 0, row < entries.count else { return }
-        open(entries[row])
+        guard row >= 0, row < rows.count, case .entry(let entry) = rows[row] else { return }
+        open(entry)
     }
 
     private func open(_ entry: Entry) {
@@ -268,7 +327,10 @@ final class PlaylistsViewController: NSViewController {
     }
 
     private func confirmDeleteRows(_ indexes: IndexSet) {
-        let chosen = indexes.compactMap { $0 < entries.count ? entries[$0] : nil }
+        let chosen = indexes.compactMap { index -> Entry? in
+            guard index < rows.count, case .entry(let entry) = rows[index] else { return nil }
+            return entry
+        }
         if chosen.count == 1, let smart = chosen[0].smart, let id = smart.id {
             MacSmartPlaylistActions.confirmDelete(id: id, name: smart.name, in: view.window)
             return
@@ -309,9 +371,28 @@ final class PlaylistsViewController: NSViewController {
     }
 
     private func contextMenu(forRow row: Int) -> NSMenu? {
-        guard row >= 0, row < entries.count else { return nil }
+        guard row >= 0, row < rows.count else { return nil }
+        if case .header(let folder, _) = rows[row] {
+            let menu = NSMenu()
+            if let folder, let id = folder.id {
+                menu.addItem(ClosureMenuItem(title: String(localized: "New Playlist"), systemImage: "plus") { [weak self] in
+                    PlaylistActions.promptForNewPlaylist(adding: [], folderId: id, in: self?.view.window)
+                })
+                menu.addItem(ClosureMenuItem(title: String(localized: "Rename Folder"), systemImage: "pencil") { [weak self] in
+                    self?.promptRenameFolder(folder)
+                })
+                menu.addItem(ClosureMenuItem(title: String(localized: "Delete Folder…"), systemImage: "trash") { [weak self] in
+                    self?.confirmDeleteFolder(folder)
+                })
+            } else {
+                menu.addItem(ClosureMenuItem(title: String(localized: "New Playlist"), systemImage: "plus") { [weak self] in
+                    PlaylistActions.promptForNewPlaylist(adding: [], in: self?.view.window)
+                })
+            }
+            return menu
+        }
+        guard case .entry(let entry) = rows[row] else { return nil }
         tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
-        let entry = entries[row]
         let menu = NSMenu()
         if let smart = entry.smart, let id = smart.id {
             MacSmartPlaylistActions.menuItems(id: id, name: smart.name, window: view.window) { [weak self] in
@@ -349,6 +430,7 @@ final class PlaylistsViewController: NSViewController {
         menu.addItem(.separator())
         MacArtworkEditor.coverMenuItems(for: record, tracks: entry.tracks, window: view.window)
             .forEach(menu.addItem)
+        menu.addItem(PlaylistActions.moveToFolderMenuItem(for: record, in: view.window))
         menu.addItem(ClosureMenuItem(title: String(localized: "Rename…"), systemImage: "pencil") { [weak self] in
             self?.promptRename(record)
         })
@@ -411,6 +493,52 @@ final class PlaylistsViewController: NSViewController {
         }
     }
 
+    private func promptRenameFolder(_ folder: PlaylistFolderRecord) {
+        guard let id = folder.id, let window = view.window else { return }
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Rename Folder")
+        alert.addButton(withTitle: String(localized: "Rename"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        field.stringValue = folder.name
+        alert.accessoryView = field
+        alert.window.initialFirstResponder = field
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn else { return }
+            let name = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !name.isEmpty, name != folder.name else { return }
+            do {
+                try DatabaseManager.shared.renameFolder(id: id, name: name)
+                MidgarLog.info("Playlist folder renamed", category: .database)
+                NotificationCenter.default.post(name: .flaccyPlaylistsDidChange, object: nil)
+            } catch {
+                MidgarLog.error("Playlist folder rename failed: \(error.localizedDescription)", category: .database)
+                MacToast.show(PlaylistCopy.writeFailed(folder.name), style: .error, in: self?.view.window)
+            }
+        }
+    }
+
+    private func confirmDeleteFolder(_ folder: PlaylistFolderRecord) {
+        guard let id = folder.id, let window = view.window else { return }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = String(localized: "Delete \u{201C}\(folder.name)\u{201D}?")
+        alert.informativeText = String(localized: "The folder is removed; its playlists are kept.")
+        alert.addButton(withTitle: String(localized: "Delete"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard response == .alertFirstButtonReturn else { return }
+            do {
+                try DatabaseManager.shared.deleteFolder(id: id)
+                MidgarLog.info("Playlist folder deleted", category: .database)
+                NotificationCenter.default.post(name: .flaccyPlaylistsDidChange, object: nil)
+            } catch {
+                MidgarLog.error("Playlist folder delete failed: \(error.localizedDescription)", category: .database)
+                MacToast.show(PlaylistCopy.writeFailed(folder.name), style: .error, in: self?.view.window)
+            }
+        }
+    }
+
     private func buildEmptyState() {
         let icon = NSImageView(image: NSImage(
             systemSymbolName: "music.note.list", accessibilityDescription: nil
@@ -434,7 +562,7 @@ final class PlaylistsViewController: NSViewController {
 extension PlaylistsViewController: NSTableViewDataSource {
 
     func numberOfRows(in tableView: NSTableView) -> Int {
-        entries.count
+        rows.count
     }
 
     func tableView(_ tableView: NSTableView, sortDescriptorsDidChange oldDescriptors: [NSSortDescriptor]) {
@@ -443,18 +571,48 @@ extension PlaylistsViewController: NSTableViewDataSource {
               let column = Column(rawValue: key) else { return }
         sortColumn = column
         sortAscending = descriptor.ascending
-        entries = sortedEntries(entries)
+        rebuildRows()
         tableView.reloadData()
     }
 }
 
 extension PlaylistsViewController: NSTableViewDelegate {
 
+    func tableView(_ tableView: NSTableView, isGroupRow row: Int) -> Bool {
+        guard row < rows.count else { return false }
+        if case .header = rows[row] { return true }
+        return false
+    }
+
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        guard row >= 0, row < rows.count else { return false }
+        if case .entry = rows[row] { return true }
+        return false
+    }
+
+    func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+        guard row < rows.count else { return tableView.rowHeight }
+        if case .header = rows[row] { return 30 }
+        return tableView.rowHeight
+    }
+
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard row < entries.count,
+        guard row < rows.count else { return nil }
+        if case .header(let folder, let count) = rows[row] {
+            if let tableColumn, tableColumn != tableView.tableColumns.first { return nil }
+            let cellID = NSUserInterfaceItemIdentifier("playlistFolderHeaderCell")
+            let cell = tableView.makeView(withIdentifier: cellID, owner: self) as? PlaylistFolderHeaderCellView
+                ?? PlaylistFolderHeaderCellView(identifier: cellID)
+            cell.configure(
+                name: folder?.name ?? String(localized: "Unfiled"),
+                count: count,
+                isRoot: folder == nil
+            )
+            return cell
+        }
+        guard case .entry(let entry) = rows[row],
               let identifier = tableColumn?.identifier,
               let column = Column(rawValue: identifier.rawValue) else { return nil }
-        let entry = entries[row]
 
         if column == .playlist {
             let cellID = NSUserInterfaceItemIdentifier("playlistCell")
@@ -497,7 +655,55 @@ extension PlaylistsViewController: NSTableViewDelegate {
     }()
 }
 
+final class PlaylistFolderHeaderCellView: NSTableCellView {
+
+    private let iconView = NSImageView()
+    private let nameLabel = NSTextField(labelWithString: "")
+    private let countLabel = NSTextField(labelWithString: "")
+
+    init(identifier: NSUserInterfaceItemIdentifier) {
+        super.init(frame: .zero)
+        self.identifier = identifier
+
+        iconView.symbolConfiguration = .init(pointSize: 12, weight: .semibold)
+        iconView.contentTintColor = .secondaryLabelColor
+        iconView.setContentHuggingPriority(.required, for: .horizontal)
+
+        nameLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        nameLabel.textColor = .secondaryLabelColor
+        nameLabel.lineBreakMode = .byTruncatingTail
+
+        countLabel.font = .systemFont(ofSize: 12, weight: .regular)
+        countLabel.textColor = .secondaryLabelColor
+        countLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let stack = NSStackView(views: [iconView, nameLabel, countLabel])
+        stack.orientation = .horizontal
+        stack.alignment = .centerY
+        stack.spacing = 6
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    func configure(name: String, count: Int, isRoot: Bool) {
+        iconView.image = MacSymbolImage.image(isRoot ? "tray" : "folder", accessibilityDescription: name)
+        nameLabel.stringValue = name
+        countLabel.stringValue = count == 1
+            ? String(localized: "1 playlist")
+            : String(localized: "\(count) playlists")
+    }
+}
+
 final class PlaylistCellView: NSTableCellView {
+
+    private static let coverSide: CGFloat = 40
 
     private let mosaic = MosaicArtworkView()
     private let nameLabel = NSTextField(labelWithString: "")
@@ -525,8 +731,8 @@ final class PlaylistCellView: NSTableCellView {
         NSLayoutConstraint.activate([
             mosaic.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
             mosaic.centerYAnchor.constraint(equalTo: centerYAnchor),
-            mosaic.widthAnchor.constraint(equalToConstant: 52),
-            mosaic.heightAnchor.constraint(equalToConstant: 52),
+            mosaic.widthAnchor.constraint(equalToConstant: Self.coverSide),
+            mosaic.heightAnchor.constraint(equalToConstant: Self.coverSide),
 
             labels.leadingAnchor.constraint(equalTo: mosaic.trailingAnchor, constant: 12),
             labels.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -8),
@@ -546,9 +752,12 @@ final class PlaylistCellView: NSTableCellView {
         let songs = String(localized: "\(trackCount) songs")
         countLabel.stringValue = smart ? String(localized: "Smart · \(songs)") : songs
         if let playlistId {
-            mosaic.configure(playlistId: playlistId, tracks: tracks, fallbackSeed: name, hasCustomCover: hasCustomCover)
+            mosaic.configure(
+                playlistId: playlistId, tracks: tracks, fallbackSeed: name,
+                hasCustomCover: hasCustomCover, singleCover: true
+            )
         } else {
-            mosaic.configure(with: tracks, fallbackSeed: name)
+            mosaic.configure(with: tracks, fallbackSeed: name, singleCover: true)
         }
     }
 }

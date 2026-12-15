@@ -30,4 +30,11 @@ final class PlaylistCoverTests: XCTestCase {
         let albums = (0..<20).map { (title: "Album \($0 % 15)", artist: "x") }
         XCTAssertEqual(PlaylistCover.shelfAlbums(albums).count, 12)
     }
+
+    func testP6SingleAlbumTakesFirstDistinctAlbumWithTitle() {
+        let albums = [("", "x"), ("A", "x"), ("A", "x"), ("B", "x")]
+        let cover = PlaylistCover.singleAlbum(albums.map { (title: $0.0, artist: $0.1) })
+        XCTAssertEqual(cover.map { "\($0.title)|\($0.artist)" }, "A|x")
+        XCTAssertNil(PlaylistCover.singleAlbum([(title: "", artist: "x")]))
+    }
 }

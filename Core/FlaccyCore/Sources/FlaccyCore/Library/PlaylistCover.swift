@@ -31,6 +31,12 @@ public enum PlaylistCover {
         distinct(albums, limit: maximumMosaicTiles)
     }
 
+    /// The single album whose cover stands in for a playlist without a chosen
+    /// picture in a list row: the first distinct release with a title.
+    public static func singleAlbum(_ albums: [(title: String, artist: String)]) -> (title: String, artist: String)? {
+        distinct(albums, limit: 1).first
+    }
+
     /// The albums offered as ready-made covers in the editor's shelf: the
     /// distinct releases in playlist order, at most twelve.
     public static func shelfAlbums(_ albums: [(title: String, artist: String)]) -> [(title: String, artist: String)] {

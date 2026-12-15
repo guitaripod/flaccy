@@ -54,6 +54,12 @@ extension LibraryViewController {
             sections.append(UIMenu(options: .displayInline, children: [download]))
         }
         sections.append(UIMenu(options: .displayInline, children: cover))
+        sections.append(UIMenu(options: .displayInline, children: [
+            PlaylistCommands.moveToFolderMenu(
+                playlistId: playlist.id, name: playlist.name, currentFolderId: playlist.folderId,
+                from: self, in: view
+            ) { [weak self] in self?.viewModel.refreshPlaylists() },
+        ]))
         sections += PlaylistCommands.manageActions(
             id: playlist.id, name: playlist.name, from: self,
             renamed: { [weak self] _ in self?.viewModel.refreshPlaylists() },

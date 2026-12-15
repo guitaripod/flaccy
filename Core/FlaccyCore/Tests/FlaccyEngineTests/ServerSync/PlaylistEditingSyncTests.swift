@@ -112,6 +112,35 @@ final class PlaylistEditingSyncTests: XCTestCase {
         XCTAssertEqual(try second.database.playlistVisibility(playlistId: second.playlistID("Mix")), "private")
     }
 
+    func testFoldersStayLocalAcrossSyncAndNewServerPlaylistsLandInRoot() async throws {
+        let (first, second, _, songs) = try await pair(["A", "B"])
+        let folder = try XCTUnwrap(first.database.createFolder(name: "Road").id)
+        let playlist = try XCTUnwrap(
+            first.database.createPlaylist(name: "Mix", trackFileURLs: songs.map(\.fileURL), folderId: folder).id
+        )
+        assertUpToDate(await first.settle())
+        assertUpToDate(await second.settle())
+
+        let syncedOnSecond = try second.playlistID("Mix")
+        XCTAssertNil(try second.database.fetchAllPlaylists().first { $0.id == syncedOnSecond }?.folderId)
+        XCTAssertEqual(try second.database.fetchAllFolders(), [])
+
+        try second.database.renamePlaylist(id: syncedOnSecond, name: "Mix Remote")
+        assertUpToDate(await second.settle())
+        assertUpToDate(await first.settle())
+        let renamed = try XCTUnwrap(first.database.fetchAllPlaylists().first { $0.id == playlist })
+        XCTAssertEqual(renamed.name, "Mix Remote")
+        XCTAssertEqual(renamed.folderId, folder)
+
+        let pendingBefore = try first.pendingNames().count
+        try first.database.movePlaylist(id: playlist, toFolder: nil)
+        XCTAssertEqual(try first.pendingNames().count, pendingBefore)
+        assertUpToDate(await first.settle())
+        assertUpToDate(await second.settle())
+        XCTAssertNil(try first.database.fetchAllPlaylists().first { $0.id == playlist }?.folderId)
+        XCTAssertNil(try second.database.fetchAllPlaylists().first { $0.id == syncedOnSecond }?.folderId)
+    }
+
     func testTheMovesTurnAnyOrderIntoAnother() {
         let current = ["a", "b", "c", "d", "e", "f"]
         for wanted in [["f", "e", "d", "c", "b", "a"], ["b", "a", "c", "d", "f", "e"], current, ["c", "a", "b", "d", "e", "f"]] {

@@ -10,17 +10,44 @@ public struct PlaylistRecord: Codable, FetchableRecord, PersistableRecord, Ident
     public var createdAt: Date
     /// `private`, or `household` for a playlist shared with the server's whole household.
     public var visibility: String
+    public var folderId: Int64?
 
     public init(
         id: Int64? = nil,
         name: String,
         createdAt: Date,
-        visibility: String = "private"
+        visibility: String = "private",
+        folderId: Int64? = nil
     ) {
         self.id = id
         self.name = name
         self.createdAt = createdAt
         self.visibility = visibility
+        self.folderId = folderId
+    }
+}
+
+/// One level of playlist folders, local to this device. A folder's playlists
+/// keep their own rows; deleting the folder only clears their `folderId`.
+public struct PlaylistFolderRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable, Equatable {
+
+    public static let databaseTableName = "playlistFolders"
+
+    public var id: Int64?
+    public var name: String
+    public var position: Int
+    public var createdAt: Date
+
+    public init(
+        id: Int64? = nil,
+        name: String,
+        position: Int,
+        createdAt: Date
+    ) {
+        self.id = id
+        self.name = name
+        self.position = position
+        self.createdAt = createdAt
     }
 }
 

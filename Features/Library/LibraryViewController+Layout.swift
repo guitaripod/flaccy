@@ -172,6 +172,7 @@ extension LibraryViewController {
             var config = UICollectionLayoutListConfiguration(appearance: .plain)
             config.showsSeparators = true
             config.backgroundColor = .clear
+            config.headerMode = viewModel.folders.isEmpty ? .none : .supplementary
             config.trailingSwipeActionsConfigurationProvider = { [weak self] indexPath in
                 guard let self, let item = self.dataSource.itemIdentifier(for: indexPath) else { return nil }
                 if case .smartPlaylist(let smart) = item {
@@ -200,6 +201,7 @@ extension LibraryViewController {
             return UICollectionViewCompositionalLayout { _, environment in
                 let section = NSCollectionLayoutSection.list(using: config, layoutEnvironment: environment)
                 section.contentInsetsReference = .safeArea
+                section.contentInsets.leading = 20
                 return section
             }
         }

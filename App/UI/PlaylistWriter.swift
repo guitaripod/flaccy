@@ -33,10 +33,12 @@ enum PlaylistWriter {
 
     /// Makes a playlist holding `tracks` in one commit.
     @discardableResult
-    static func create(named name: String, with tracks: [Track], in view: UIView?) -> PlaylistRecord? {
+    static func create(
+        named name: String, with tracks: [Track], folderId: Int64? = nil, in view: UIView?
+    ) -> PlaylistRecord? {
         do {
             let playlist = try DatabaseManager.shared.createPlaylist(
-                name: name, trackFileURLs: tracks.map(TrackContextMenu.relativePath(for:))
+                name: name, trackFileURLs: tracks.map(TrackContextMenu.relativePath(for:)), folderId: folderId
             )
             if let id = playlist.id { PlaylistRecents.noteUsed(id) }
             NotificationCenter.default.post(name: didChange, object: nil, userInfo: [playlistIDKey: playlist.id ?? 0])
@@ -60,7 +62,10 @@ enum PlaylistWriter {
     }
 
     /// Asks for a name and makes a playlist holding `tracks`.
-    static func promptNew(with tracks: [Track], from host: UIViewController, suggestedName: String? = nil, then: ((PlaylistRecord) -> Void)? = nil) {
+    static func promptNew(
+        with tracks: [Track], from host: UIViewController, suggestedName: String? = nil,
+        folderId: Int64? = nil, then: ((PlaylistRecord) -> Void)? = nil
+    ) {
         let alert = UIAlertController(title: String(localized: "New Playlist"), message: nil, preferredStyle: .alert)
         alert.addTextField { field in
             field.placeholder = PlaylistCopy.namePlaceholder
@@ -71,7 +76,7 @@ enum PlaylistWriter {
         let create = UIAlertAction(title: String(localized: "Create"), style: .default) { [weak host, weak alert] _ in
             guard let name = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty
             else { return }
-            if let playlist = create(named: name, with: tracks, in: host?.view) { then?(playlist) }
+            if let playlist = create(named: name, with: tracks, folderId: folderId, in: host?.view) { then?(playlist) }
         }
         enableWhileNamed(create, in: alert)
         alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))

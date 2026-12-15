@@ -8,10 +8,11 @@ use crate::ui::track_page::{
     matches_text, reveal, reveal_row, search_text, ControlBar, Frame, PageKind, PageMode,
     TableOptions, TrackLayout, TrackTable, FILTER_THRESHOLD,
 };
-use crate::ui::{artwork_editor, context, Ui};
+use crate::ui::{artwork_editor, context, playlist_folders as folder_ui, Ui};
 use adw::prelude::*;
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::playlist_cover;
+use flaccy_shared::playlist_folders as shared_folders;
 use flaccy_shared::playlist_share;
 use gtk::glib::BoxedAnyObject;
 use gtk::{gdk, gio, glib, pango};
@@ -70,7 +71,7 @@ impl PlaylistSort {
 }
 
 /// One playlist as the grid and the picker show it: its playable size and the
-/// first few distinct albums that give it a cover.
+/// single album that stands in for its cover.
 #[derive(Clone)]
 pub(crate) struct PlaylistCard {
     pub(crate) id: i64,
@@ -83,6 +84,40 @@ pub(crate) struct PlaylistCard {
     /// A smart playlist's card: its id is a `smartPlaylists` row, its songs
     /// are what its rules pick now, and it never has a chosen cover.
     pub(crate) smart: bool,
+    pub(crate) folder_id: Option<i64>,
+}
+
+#[derive(Clone)]
+struct FolderCard {
+    id: i64,
+    name: String,
+    count: usize,
+}
+
+#[derive(Clone)]
+enum GridItem {
+    Playlist(PlaylistCard),
+    Folder(FolderCard),
+}
+
+impl GridItem {
+    fn name(&self) -> &str {
+        match self {
+            GridItem::Playlist(card) => &card.name,
+            GridItem::Folder(folder) => &folder.name,
+        }
+    }
+
+    fn is_smart(&self) -> bool {
+        matches!(self, GridItem::Playlist(card) if card.smart)
+    }
+
+    fn covers(&self) -> &[AlbumRef] {
+        match self {
+            GridItem::Playlist(card) => &card.covers,
+            GridItem::Folder(_) => &[],
+        }
+    }
 }
 
 impl PlaylistCard {
@@ -167,9 +202,9 @@ fn album_index<'a>(
     index
 }
 
-/// The albums a playlist's automatic mosaic is drawn from: the first distinct
-/// releases among its tracks, in playlist order, keyed the way the album grid
-/// keys its artwork.
+/// The albums a playlist detail page's automatic mosaic is drawn from: the
+/// first distinct releases among its tracks, in playlist order, keyed the way
+/// the album grid keys its artwork.
 fn cover_albums<'a>(
     rel_paths: impl Iterator<Item = &'a str>,
     album_of: &HashMap<&str, (&str, &str)>,
@@ -181,9 +216,23 @@ fn cover_albums<'a>(
     playlist_cover::mosaic_albums(&albums)
 }
 
+/// The single cover a playlist card shows when it has no chosen picture: the
+/// first distinct album among its tracks, in playlist order.
+fn card_cover<'a>(
+    rel_paths: impl Iterator<Item = &'a str>,
+    album_of: &HashMap<&str, (&str, &str)>,
+) -> Vec<AlbumRef> {
+    let albums: Vec<AlbumRef> = rel_paths
+        .filter_map(|rel| album_of.get(rel))
+        .map(|(title, artist)| (title.to_string(), artist.to_string()))
+        .collect();
+    playlist_cover::single_album(&albums).into_iter().collect()
+}
+
 /// Everything the playlists grid reads from the database, in one pass.
 struct PlaylistSnapshot {
     rows: Vec<PlaylistRow>,
+    folders: Vec<crate::db::PlaylistFolderRow>,
     tracks: Vec<(i64, String)>,
     smart: Vec<crate::db::SmartPlaylist>,
     /// Every song's plays now, read only when there are smart playlists to
@@ -196,6 +245,7 @@ impl PlaylistSnapshot {
         let smart = db.smart_playlists().unwrap_or_default();
         Self {
             rows: db.fetch_playlists(),
+            folders: db.playlist_folders(),
             tracks: db.all_playlist_tracks(),
             plays: if smart.is_empty() { Default::default() } else { db.play_stats() },
             smart,
@@ -203,13 +253,20 @@ impl PlaylistSnapshot {
     }
 
     /// Changes whenever a playlist is created, renamed, deleted or has a song
-    /// added, removed or moved.
+    /// added, removed or moved, or a folder changes.
     fn digest(&self) -> u64 {
         let mut hash = 0xcbf2_9ce4_8422_2325u64;
         for row in &self.rows {
             hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&row.name);
             hash = hash.rotate_left(5) ^ (row.id as u64);
             hash = hash.rotate_left(5) ^ (row.created_at as u64);
+            hash = hash.rotate_left(5) ^ (row.folder_id.unwrap_or(-1) as u64);
+        }
+        for folder in &self.folders {
+            hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&folder.name);
+            hash = hash.rotate_left(5) ^ (folder.id as u64);
+            hash = hash.rotate_left(5) ^ (folder.position as u64);
+            hash = hash.rotate_left(5) ^ (folder.created_at as u64);
         }
         for (playlist_id, rel) in &self.tracks {
             hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(rel);
@@ -230,14 +287,24 @@ struct GridSource {
     library: Weak<Library>,
     playlists: u64,
     sort: PlaylistSort,
+    open_folder: Option<i64>,
+    query: String,
 }
 
 impl GridSource {
-    fn new(library: &Rc<Library>, snapshot: &PlaylistSnapshot, sort: PlaylistSort) -> Self {
+    fn new(
+        library: &Rc<Library>,
+        snapshot: &PlaylistSnapshot,
+        sort: PlaylistSort,
+        open_folder: Option<i64>,
+        query: &str,
+    ) -> Self {
         Self {
             library: Rc::downgrade(library),
             playlists: snapshot.digest(),
             sort,
+            open_folder,
+            query: query.to_string(),
         }
     }
 
@@ -245,6 +312,8 @@ impl GridSource {
         self.library.ptr_eq(&other.library)
             && self.playlists == other.playlists
             && self.sort == other.sort
+            && self.open_folder == other.open_folder
+            && self.query == other.query
     }
 }
 
@@ -282,11 +351,12 @@ fn load_cards_from(snapshot: &PlaylistSnapshot, library: &Library) -> Vec<Playli
                 created_at: row.created_at,
                 tracks: playable.len(),
                 duration: playable.iter().map(|track| track.duration).sum(),
-                covers: cover_albums(
+                covers: card_cover(
                     playable.iter().map(|track| track.rel_path.as_str()),
                     &album_of,
                 ),
                 smart: false,
+                folder_id: row.folder_id,
             }
         })
         .chain(smart_cards(snapshot, library))
@@ -301,15 +371,19 @@ fn smart_cards(snapshot: &PlaylistSnapshot, library: &Library) -> Vec<PlaylistCa
         .smart
         .iter()
         .zip(picked)
-        .map(|(playlist, tracks)| PlaylistCard {
-            id: playlist.id,
-            name: playlist.name.clone(),
-            name_key: playlist.name.to_lowercase(),
-            created_at: playlist.created_at,
-            tracks: tracks.len(),
-            duration: tracks.iter().map(|track| track.duration).sum(),
-            covers: crate::ui::smart_playlists::cover_albums(library, &tracks),
-            smart: true,
+        .map(|(playlist, tracks)| {
+            let albums = crate::ui::smart_playlists::cover_albums(library, &tracks);
+            PlaylistCard {
+                id: playlist.id,
+                name: playlist.name.clone(),
+                name_key: playlist.name.to_lowercase(),
+                created_at: playlist.created_at,
+                tracks: tracks.len(),
+                duration: tracks.iter().map(|track| track.duration).sum(),
+                covers: playlist_cover::single_album(&albums).into_iter().collect(),
+                smart: true,
+                folder_id: None,
+            }
         })
         .collect()
 }
@@ -339,26 +413,144 @@ fn sort_cards(cards: &mut [PlaylistCard], sort: PlaylistSort) {
 
 /// Digest of everything the grid renders, so an unrelated library event does
 /// not splice the model and throw away the scroll position.
-fn cards_fingerprint(cards: &[PlaylistCard]) -> u64 {
+fn cards_fingerprint(items: &[GridItem]) -> u64 {
     let mut hash = 0xcbf2_9ce4_8422_2325u64;
-    for card in cards {
-        let row = format!(
-            "{}|{}|{}|{}|{}|{:?}",
-            card.smart, card.id, card.name, card.tracks, card.duration as i64, card.covers
-        );
+    for item in items {
+        let row = match item {
+            GridItem::Playlist(card) => format!(
+                "playlist|{}|{}|{}|{}|{}|{}|{:?}",
+                card.smart,
+                card.id,
+                card.name,
+                card.tracks,
+                card.duration as i64,
+                card.folder_id.unwrap_or(-1),
+                card.covers
+            ),
+            GridItem::Folder(folder) => format!("folder|{}|{}|{}", folder.id, folder.name, folder.count),
+        };
         hash = hash.rotate_left(5) ^ crate::palette::fnv1a_64(&row);
     }
     hash
 }
 
-/// The playlists page: a responsive grid of mosaic-cover cards under a header
+struct GridPlan {
+    items: Vec<GridItem>,
+    folder_title: Option<String>,
+    playlist_count: usize,
+}
+
+/// The grid's items for the root page (smart playlists, unfiled playlists,
+/// then folder cards) or for one open folder (its playlists, in the chosen
+/// sort).
+fn plan_grid(
+    snapshot: &PlaylistSnapshot,
+    library: &Library,
+    sort: PlaylistSort,
+    open_folder: Option<i64>,
+    query: &str,
+) -> GridPlan {
+    let all_cards = load_cards_from(snapshot, library);
+    let smart_cards: Vec<PlaylistCard> = all_cards.iter().filter(|card| card.smart).cloned().collect();
+    let ordinary_cards: Vec<PlaylistCard> = all_cards.iter().filter(|card| !card.smart).cloned().collect();
+    let smart_by_id: HashMap<i64, PlaylistCard> = smart_cards.iter().map(|card| (card.id, card.clone())).collect();
+    let ordinary_by_id: HashMap<i64, PlaylistCard> = ordinary_cards.iter().map(|card| (card.id, card.clone())).collect();
+    let folder_models: Vec<shared_folders::Folder> = snapshot
+        .folders
+        .iter()
+        .map(|folder| shared_folders::Folder {
+            id: folder.id,
+            name: folder.name.clone(),
+            position: folder.position,
+            created_at: folder.created_at,
+        })
+        .collect();
+    let playlist_models: Vec<shared_folders::Playlist> = ordinary_cards
+        .iter()
+        .map(|card| shared_folders::Playlist {
+            id: card.id,
+            folder_id: card.folder_id,
+            created_at: card.created_at,
+        })
+        .collect();
+    let smart_ids: Vec<i64> = smart_cards.iter().map(|card| card.id).collect();
+    let groups = shared_folders::groups(&folder_models, &playlist_models, &smart_ids);
+    let open = open_folder.filter(|id| snapshot.folders.iter().any(|folder| folder.id == *id));
+    if let Some(folder_id) = open {
+        let folder_row = snapshot.folders.iter().find(|folder| folder.id == folder_id);
+        let group = groups
+            .iter()
+            .find(|group| group.folder.as_ref().map(|folder| folder.id) == Some(folder_id));
+        let mut cards: Vec<PlaylistCard> = group
+            .map(|group| {
+                group
+                    .playlist_ids
+                    .iter()
+                    .filter_map(|id| ordinary_by_id.get(id).cloned())
+                    .collect()
+            })
+            .unwrap_or_default();
+        sort_cards(&mut cards, sort);
+        return GridPlan {
+            playlist_count: cards.len(),
+            folder_title: folder_row.map(|folder| folder.name.clone()),
+            items: cards.into_iter().map(GridItem::Playlist).collect(),
+        };
+    }
+    let root = groups.first();
+    let mut smart: Vec<PlaylistCard> = root
+        .map(|group| {
+            group
+                .smart_playlist_ids
+                .iter()
+                .filter_map(|id| smart_by_id.get(id).cloned())
+                .collect()
+        })
+        .unwrap_or_default();
+    sort_cards(&mut smart, sort);
+    let mut unfiled: Vec<PlaylistCard> = if query.trim().is_empty() {
+        root.map(|group| {
+            group
+                .playlist_ids
+                .iter()
+                .filter_map(|id| ordinary_by_id.get(id).cloned())
+                .collect()
+        })
+        .unwrap_or_default()
+    } else {
+        ordinary_cards.clone()
+    };
+    sort_cards(&mut unfiled, sort);
+    let mut items: Vec<GridItem> = smart
+        .into_iter()
+        .chain(unfiled)
+        .map(GridItem::Playlist)
+        .collect();
+    for group in groups.iter().skip(1) {
+        let Some(folder) = &group.folder else { continue };
+        items.push(GridItem::Folder(FolderCard {
+            id: folder.id,
+            name: folder.name.clone(),
+            count: group.playlist_ids.len(),
+        }));
+    }
+    GridPlan {
+        items,
+        folder_title: None,
+        playlist_count: all_cards.len(),
+    }
+}
+
+/// The playlists page: a responsive grid of single-cover cards under a header
 /// with sorting and creation, searchable through the window's search field.
 pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     let store = gio::ListStore::new::<BoxedAnyObject>();
     let sort_mode = Rc::new(Cell::new(PlaylistSort::from_id(
         &ui.core.config.borrow().playlist_sort,
     )));
-    let cards: Rc<RefCell<Vec<PlaylistCard>>> = Rc::new(RefCell::new(Vec::new()));
+    let cards: Rc<RefCell<Vec<GridItem>>> = Rc::new(RefCell::new(Vec::new()));
+    let open_folder: Rc<Cell<Option<i64>>> = Rc::new(Cell::new(None));
+    let request_slot: Rc<RefCell<Option<Rc<dyn Fn(bool)>>>> = Rc::new(RefCell::new(None));
 
     let needle = Rc::new(RefCell::new(ui.query.borrow().clone()));
     let filter = {
@@ -368,7 +560,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             let Some(boxed) = obj.downcast_ref::<BoxedAnyObject>() else {
                 return true;
             };
-            words.matches(&needle.borrow(), &[&boxed.borrow::<PlaylistCard>().name])
+            words.matches(&needle.borrow(), &[boxed.borrow::<GridItem>().name()])
         })
     };
     let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
@@ -390,21 +582,27 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 let anchor = cell.clone();
                 let ui = Rc::clone(&ui);
                 menu_gesture.connect_pressed(move |_, _, x, y| {
-                    let Some(card) = item_weak.upgrade().and_then(|item| card_of(&item)) else {
+                    let Some(item) = item_weak.upgrade().and_then(|item| grid_item_of(&item)) else {
                         return;
                     };
-                    if card.smart {
-                        context::popup_menu_at(&anchor, &crate::ui::smart_playlists::menu(card.id), x, y);
-                        return;
+                    match item {
+                        GridItem::Folder(folder) => {
+                            context::popup_menu_at(&anchor, &folder_ui::folder_menu(folder.id), x, y);
+                        }
+                        GridItem::Playlist(card) if card.smart => {
+                            context::popup_menu_at(&anchor, &crate::ui::smart_playlists::menu(card.id), x, y);
+                        }
+                        GridItem::Playlist(card) => {
+                            let has_cover = ui.core.db.has_playlist_cover(card.id);
+                            let downloads = context::playlist_downloads(&ui.core, card.id);
+                            context::popup_menu_at(
+                                &anchor,
+                                &playlist_list_menu(card.id, has_cover, downloads),
+                                x,
+                                y,
+                            );
+                        }
                     }
-                    let has_cover = ui.core.db.has_playlist_cover(card.id);
-                    let downloads = context::playlist_downloads(&ui.core, card.id);
-                    context::popup_menu_at(
-                        &anchor,
-                        &playlist_list_menu(card.id, has_cover, downloads),
-                        x,
-                        y,
-                    );
                 });
             }
             cell.add_controller(menu_gesture);
@@ -412,7 +610,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 let item_weak = item.downgrade();
                 let play_ui = Rc::clone(&ui);
                 parts.fab.connect_clicked(move |_| {
-                    if let Some(card) = item_weak.upgrade().and_then(|item| card_of(&item)) {
+                    if let Some(GridItem::Playlist(card)) = item_weak.upgrade().and_then(|item| grid_item_of(&item)) {
                         if card.smart {
                             crate::ui::smart_playlists::play(&play_ui, card.id, false);
                         } else {
@@ -424,9 +622,11 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 artwork_editor::attach_playlist_image_drop(&parts.art.widget(), &ui, move || {
                     item_weak
                         .upgrade()
-                        .and_then(|item| card_of(&item))
-                        .filter(|card| !card.smart)
-                        .map(|card| card.id)
+                        .and_then(|item| grid_item_of(&item))
+                        .and_then(|item| match item {
+                            GridItem::Playlist(card) if !card.smart => Some(card.id),
+                            _ => None,
+                        })
                 });
             }
             item.set_child(Some(&cell));
@@ -440,16 +640,32 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             let Some(parts) = item.child().and_then(|child| CardCell::from_widget(&child)) else {
                 return;
             };
-            let Some(card) = card_of(item) else { return };
-            parts.title.set_label(&card.name);
-            parts.title.set_tooltip_text(Some(&card.name));
-            parts.subtitle.set_label(&card.subtitle());
-            parts.fab.set_sensitive(card.tracks > 0);
-            parts.art.bind(
-                if card.smart { 0 } else { card.id },
-                &card.name,
-                card.covers.clone(),
-            );
+            let Some(grid_item) = grid_item_of(item) else { return };
+            match grid_item {
+                GridItem::Playlist(card) => {
+                    parts.stack.set_visible_child_name("playlist");
+                    parts.title.set_label(&card.name);
+                    parts.title.set_tooltip_text(Some(&card.name));
+                    parts.subtitle.set_label(&card.subtitle());
+                    parts.fab.set_sensitive(card.tracks > 0);
+                    parts.art.bind(
+                        if card.smart { 0 } else { card.id },
+                        &card.name,
+                        card.covers.clone(),
+                    );
+                }
+                GridItem::Folder(folder) => {
+                    parts.stack.set_visible_child_name("folder");
+                    parts.title.set_label(&folder.name);
+                    parts.title.set_tooltip_text(Some(&folder.name));
+                    parts.subtitle.set_label(&if folder.count == 1 {
+                        "1 playlist".to_string()
+                    } else {
+                        format!("{} playlists", folder.count)
+                    });
+                    parts.fab.set_sensitive(false);
+                }
+            }
         });
     }
 
@@ -467,17 +683,32 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     grid.add_css_class("album-grid");
     grid.add_css_class("playlist-grid");
     crate::ui::controls::bind_adaptive_grid_columns(&grid, 164);
+    let scroll_holder: Rc<RefCell<Option<gtk::ScrolledWindow>>> = Rc::new(RefCell::new(None));
     {
         let ui = Rc::clone(ui);
+        let open_folder = Rc::clone(&open_folder);
+        let request_slot = Rc::clone(&request_slot);
+        let scroll_for_activate = Rc::clone(&scroll_holder);
         grid.connect_activate(move |grid, position| {
-            let card = grid
+            let item = grid
                 .model()
                 .and_then(|model| model.item(position))
                 .and_downcast::<BoxedAnyObject>()
-                .map(|boxed| boxed.borrow::<PlaylistCard>().clone());
-            match card {
-                Some(card) if card.smart => crate::ui::smart_playlists::push_detail(&ui, card.id),
-                Some(card) => push_playlist_detail(&ui, card.id),
+                .map(|boxed| boxed.borrow::<GridItem>().clone());
+            match item {
+                Some(GridItem::Playlist(card)) if card.smart => {
+                    crate::ui::smart_playlists::push_detail(&ui, card.id)
+                }
+                Some(GridItem::Playlist(card)) => push_playlist_detail(&ui, card.id),
+                Some(GridItem::Folder(folder)) => {
+                    open_folder.set(Some(folder.id));
+                    if let Some(scroll) = scroll_for_activate.borrow().as_ref() {
+                        scroll.vadjustment().set_value(0.0);
+                    }
+                    if let Some(request) = request_slot.borrow().as_ref() {
+                        request(false);
+                    }
+                }
                 None => {}
             }
         });
@@ -489,6 +720,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .child(&grid)
         .build();
     ui.register_scroller(&scroll);
+    *scroll_holder.borrow_mut() = Some(scroll.clone());
 
     let no_results = adw::StatusPage::builder()
         .icon_name("flaccy-search-symbolic")
@@ -500,6 +732,26 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     results.add_named(&scroll, Some("grid"));
     results.add_named(&no_results, Some("none"));
 
+    let back_button = gtk::Button::builder()
+        .icon_name("flaccy-chevron-left-symbolic")
+        .tooltip_text("Back to Playlists")
+        .valign(gtk::Align::Center)
+        .visible(false)
+        .build();
+    back_button.add_css_class("flat");
+    back_button.add_css_class("circular");
+    {
+        let open_folder = Rc::clone(&open_folder);
+        let request_slot = Rc::clone(&request_slot);
+        let scroll = scroll.clone();
+        back_button.connect_clicked(move |_| {
+            open_folder.set(None);
+            scroll.vadjustment().set_value(0.0);
+            if let Some(request) = request_slot.borrow().as_ref() {
+                request(false);
+            }
+        });
+    }
     let heading = gtk::Label::builder().label("Playlists").xalign(0.0).build();
     heading.add_css_class("title-1");
     let summary = gtk::Label::builder().xalign(0.0).build();
@@ -537,7 +789,24 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     new_button.add_css_class("pill");
     {
         let ui = Rc::clone(ui);
-        new_button.connect_clicked(move |_| prompt_new_playlist(&ui, None));
+        let open_folder = Rc::clone(&open_folder);
+        new_button.connect_clicked(move |_| {
+            prompt_new_playlist_in_folder(&ui, None, open_folder.get());
+        });
+    }
+    let new_folder_content = adw::ButtonContent::builder()
+        .icon_name("flaccy-folder-open-symbolic")
+        .label("New Folder")
+        .build();
+    let new_folder_button = gtk::Button::builder()
+        .child(&new_folder_content)
+        .valign(gtk::Align::Center)
+        .tooltip_text("New Folder")
+        .build();
+    new_folder_button.add_css_class("pill");
+    {
+        let ui = Rc::clone(ui);
+        new_folder_button.connect_clicked(move |_| folder_ui::prompt_new_folder(&ui, None));
     }
     let smart_content = adw::ButtonContent::builder()
         .icon_name(crate::ui::smart_playlists::SMART_ICON)
@@ -561,9 +830,11 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .margin_start(24)
         .margin_end(24)
         .build();
+    header.append(&back_button);
     header.append(&titles);
     header.append(&sort_dropdown);
     header.append(&smart_button);
+    header.append(&new_folder_button);
     header.append(&new_button);
 
     let list_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -580,6 +851,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         &[
             (new_button.clone(), new_content.clone(), "New Playlist"),
             (smart_button.clone(), smart_content.clone(), "New Smart Playlist"),
+            (new_folder_button.clone(), new_folder_content.clone(), "New Folder"),
         ],
         &grid,
     );
@@ -596,6 +868,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     {
         let ui = Rc::clone(ui);
         empty_button.connect_clicked(move |_| prompt_new_playlist(&ui, None));
+        empty_button.set_tooltip_text(Some("New Playlist"));
     }
     let empty_smart = gtk::Button::with_label("New Smart Playlist");
     empty_smart.add_css_class("pill");
@@ -633,26 +906,39 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let scroll = scroll.clone();
         let results = results.clone();
         let summary = summary.clone();
+        let heading = heading.clone();
+        let back_button = back_button.clone();
+        let open_folder = Rc::clone(&open_folder);
         let ui = Rc::clone(ui);
         let sort_mode = Rc::clone(&sort_mode);
         let cards = Rc::clone(&cards);
+        let needle = Rc::clone(&needle);
         let applied = Cell::new(0u64);
         let source: RefCell<Option<GridSource>> = RefCell::new(None);
         Rc::new(move |force| {
             let snapshot = PlaylistSnapshot::load(&ui.core.db);
+            let open = open_folder
+                .get()
+                .filter(|id| snapshot.folders.iter().any(|folder| folder.id == *id));
+            if open != open_folder.get() {
+                open_folder.set(open);
+            }
             let library = ui.core.library.borrow().clone();
-            let read = GridSource::new(&library, &snapshot, sort_mode.get());
+            let query = needle.borrow().clone();
+            let read = GridSource::new(&library, &snapshot, sort_mode.get(), open, &query);
             if !force && source.borrow().as_ref().is_some_and(|last| last.same_as(&read)) {
                 return;
             }
             *source.borrow_mut() = Some(read);
-            let mut loaded = load_cards_from(&snapshot, &library);
-            sort_cards(&mut loaded, sort_mode.get());
+            let plan = plan_grid(&snapshot, &library, sort_mode.get(), open, &query);
+            let loaded = plan.items;
             let fingerprint = cards_fingerprint(&loaded);
             if force {
                 applied.set(0);
             }
-            summary.set_label(&match loaded.len() {
+            heading.set_label(plan.folder_title.as_deref().unwrap_or("Playlists"));
+            back_button.set_visible(plan.folder_title.is_some());
+            summary.set_label(&match plan.playlist_count {
                 1 => "1 playlist".to_string(),
                 count => format!("{count} playlists"),
             });
@@ -660,7 +946,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 let saved = scroll.vadjustment().value();
                 let items: Vec<BoxedAnyObject> = loaded
                     .iter()
-                    .map(|card| BoxedAnyObject::new(card.clone()))
+                    .map(|item| BoxedAnyObject::new(item.clone()))
                     .collect();
                 store.splice(0, store.n_items(), &items);
                 if saved > 0.0 {
@@ -673,7 +959,10 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             } else {
                 "grid"
             });
-            stack.set_visible_child_name(if loaded.is_empty() { "empty" } else { "list" });
+            let has_any = !snapshot.rows.is_empty()
+                || !snapshot.smart.is_empty()
+                || !snapshot.folders.is_empty();
+            stack.set_visible_child_name(if !has_any { "empty" } else { "list" });
             *cards.borrow_mut() = loaded;
         })
     };
@@ -738,19 +1027,20 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 AppEvent::LovedChanged { .. }
                 | AppEvent::ScrobbleRecorded
                 | AppEvent::HistorySynced { .. }
-                    if cards.borrow().iter().any(|card| card.smart) =>
+                    if cards.borrow().iter().any(GridItem::is_smart) =>
                 {
                     request(true)
                 }
                 AppEvent::SearchChanged(query) => {
                     *needle.borrow_mut() = query.clone();
                     filter.changed(gtk::FilterChange::Different);
+                    request(false);
                 }
                 AppEvent::AlbumArtworkChanged { title, artist } => {
                     let shown = cards
                         .borrow()
                         .iter()
-                        .any(|card| card.covers.iter().any(|(t, a)| t == title && a == artist));
+                        .any(|item| item.covers().iter().any(|(t, a)| t == title && a == artist));
                     if shown && !refresh_pending.replace(true) {
                         let request = Rc::clone(&request);
                         let refresh_pending = Rc::clone(&refresh_pending);
@@ -767,20 +1057,24 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             });
     }
 
+    *request_slot.borrow_mut() = Some(Rc::clone(&request));
+    folder_ui::install_actions(ui, Rc::clone(&open_folder), Rc::clone(&request));
+
     request(false);
 
     stack.upcast()
 }
 
-fn card_of(item: &gtk::ListItem) -> Option<PlaylistCard> {
+fn grid_item_of(item: &gtk::ListItem) -> Option<GridItem> {
     item.item()
         .and_downcast::<BoxedAnyObject>()
-        .map(|boxed| boxed.borrow::<PlaylistCard>().clone())
+        .map(|boxed| boxed.borrow::<GridItem>().clone())
 }
 
 /// The widgets of one grid card, in fixed order: a cover with a play button
 /// laid over it, then the name and the size line.
 struct CardCell {
+    stack: gtk::Stack,
     art: PlaylistArt,
     fab: gtk::Button,
     title: gtk::Label,
@@ -789,12 +1083,14 @@ struct CardCell {
 
 impl CardCell {
     fn from_widget(widget: &gtk::Widget) -> Option<Self> {
-        let overlay = widget.first_child().and_downcast::<gtk::Overlay>()?;
+        let stack = widget.first_child().and_downcast::<gtk::Stack>()?;
+        let overlay = stack.child_by_name("playlist").and_downcast::<gtk::Overlay>()?;
         let cover = overlay.child().and_downcast::<gtk::Overlay>()?;
         let fab = cover.next_sibling().and_downcast::<gtk::Button>()?;
-        let title = overlay.next_sibling().and_downcast::<gtk::Label>()?;
+        let title = stack.next_sibling().and_downcast::<gtk::Label>()?;
         let subtitle = title.next_sibling().and_downcast::<gtk::Label>()?;
         Some(Self {
+            stack,
             art: PlaylistArt::from_widget(cover.upcast_ref())?,
             fab,
             title,
@@ -826,7 +1122,29 @@ fn build_card_cell(ui: &Rc<Ui>) -> gtk::Box {
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&art.widget()));
     overlay.add_overlay(&fab);
-    cell.append(&overlay);
+
+    let folder_page = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .hexpand(true)
+        .vexpand(true)
+        .build();
+    folder_page.add_css_class("card");
+    folder_page.add_css_class("cover");
+    let folder_icon = gtk::Image::from_icon_name("flaccy-folder-open-symbolic");
+    folder_icon.set_pixel_size(56);
+    folder_icon.set_halign(gtk::Align::Center);
+    folder_icon.set_valign(gtk::Align::Center);
+    folder_icon.set_hexpand(true);
+    folder_icon.set_vexpand(true);
+    folder_icon.add_css_class("dim");
+    folder_page.append(&folder_icon);
+
+    let stack = gtk::Stack::new();
+    stack.set_hexpand(true);
+    stack.add_named(&overlay, Some("playlist"));
+    stack.add_named(&folder_page, Some("folder"));
+    stack.set_visible_child_name("playlist");
+    cell.append(&stack);
 
     let title = gtk::Label::builder()
         .xalign(0.0)
@@ -1056,6 +1374,14 @@ pub fn present_add_to_playlist(ui: &Rc<Ui>, rel_path: &str) {
 }
 
 pub fn prompt_new_playlist(ui: &Rc<Ui>, add_rel_path: Option<String>) {
+    prompt_new_playlist_in_folder(ui, add_rel_path, None);
+}
+
+pub(crate) fn prompt_new_playlist_in_folder(
+    ui: &Rc<Ui>,
+    add_rel_path: Option<String>,
+    folder_id: Option<i64>,
+) {
     let dialog = adw::AlertDialog::builder()
         .heading("New Playlist")
         .body("Name your new playlist.")
@@ -1083,7 +1409,7 @@ pub fn prompt_new_playlist(ui: &Rc<Ui>, add_rel_path: Option<String>) {
             return;
         }
         let tracks: Vec<String> = add_rel_path.iter().cloned().collect();
-        match ui.core.db.create_playlist_with_tracks(&name, &tracks) {
+        match ui.core.db.create_playlist_with_tracks_in_folder(&name, &tracks, folder_id) {
             Ok(_) => {
                 if !tracks.is_empty() {
                     ui.core.toast(&format!("Added to {name}"));
@@ -2436,6 +2762,11 @@ fn playlist_manage_menu(playlist_id: i64, has_cover: bool, downloads: Option<boo
         manage_section.append_item(&playlist_item(label, action, playlist_id));
     }
     manage_section.append_item(&playlist_item(
+        "Move to Folder…",
+        "win.playlist-move-folder",
+        playlist_id,
+    ));
+    manage_section.append_item(&playlist_item(
         "Rename…",
         "win.playlist-rename",
         playlist_id,
@@ -2481,7 +2812,7 @@ fn resolve_playlist_tracks(ui: &Rc<Ui>, playlist_id: i64) -> Vec<Track> {
 
 /// The toast for a playlist change the database refused, worded the same as
 /// the Apple clients: `verb` completes "Couldn't {verb} “{name}”".
-fn write_failure_message(verb: &str, name: &str) -> String {
+pub(crate) fn write_failure_message(verb: &str, name: &str) -> String {
     format!(
         "Couldn't {verb} “{name}” — the library database couldn't be written. Check free disk space and try again."
     )
@@ -2850,6 +3181,25 @@ mod tests {
             duration,
             covers: Vec::new(),
             smart: false,
+            folder_id: None,
+        }
+    }
+
+    fn playlist_row(id: i64, name: &str, created_at: i64, folder_id: Option<i64>) -> PlaylistRow {
+        PlaylistRow {
+            id,
+            name: name.to_string(),
+            created_at,
+            folder_id,
+        }
+    }
+
+    fn folder_row(id: i64, name: &str, position: i64, created_at: i64) -> crate::db::PlaylistFolderRow {
+        crate::db::PlaylistFolderRow {
+            id,
+            name: name.to_string(),
+            position,
+            created_at,
         }
     }
 
@@ -2918,6 +3268,19 @@ mod tests {
         assert_eq!(covers.len(), 4);
         assert_eq!(covers[0], ("A".to_string(), "x".to_string()));
         assert_eq!(covers[3], ("D".to_string(), "y".to_string()));
+    }
+
+    #[test]
+    fn card_covers_take_only_the_first_album() {
+        let albums = [("", "x"), ("A", "x"), ("A", "x"), ("B", "x"), ("C", "y")];
+        let rels: Vec<String> = (0..albums.len()).map(|i| format!("t{i}")).collect();
+        let album_of: HashMap<&str, (&str, &str)> = rels
+            .iter()
+            .map(String::as_str)
+            .zip(albums.iter().copied())
+            .collect();
+        let covers = card_cover(rels.iter().map(String::as_str), &album_of);
+        assert_eq!(covers, vec![("A".to_string(), "x".to_string())]);
     }
 
     fn song(rel: &str) -> Track {
@@ -3042,17 +3405,10 @@ mod tests {
         let library = library_of(&[("One", &["a", "b"]), ("Two", &["c"])]);
         let snapshot = PlaylistSnapshot {
             rows: vec![
-                PlaylistRow {
-                    id: 1,
-                    name: "Mix".to_string(),
-                    created_at: 5,
-                },
-                PlaylistRow {
-                    id: 2,
-                    name: "Empty".to_string(),
-                    created_at: 6,
-                },
+                playlist_row(1, "Mix", 5, None),
+                playlist_row(2, "Empty", 6, None),
             ],
+            folders: Vec::new(),
             tracks: vec![
                 (1, "a".to_string()),
                 (1, "gone".to_string()),
@@ -3065,13 +3421,7 @@ mod tests {
         assert_eq!(cards.len(), 2);
         assert_eq!(cards[0].tracks, 2);
         assert_eq!(cards[0].duration, 120.0);
-        assert_eq!(
-            cards[0].covers,
-            vec![
-                ("One".to_string(), "artist".to_string()),
-                ("Two".to_string(), "artist".to_string())
-            ]
-        );
+        assert_eq!(cards[0].covers, vec![("One".to_string(), "artist".to_string())]);
         assert_eq!(cards[1].tracks, 0);
         assert!(cards[1].covers.is_empty());
     }
@@ -3079,11 +3429,8 @@ mod tests {
     #[test]
     fn the_playlist_digest_follows_names_and_songs() {
         let make = |name: &str, rels: &[&str]| PlaylistSnapshot {
-            rows: vec![PlaylistRow {
-                id: 1,
-                name: name.to_string(),
-                created_at: 5,
-            }],
+            rows: vec![playlist_row(1, name, 5, None)],
+            folders: Vec::new(),
             tracks: rels.iter().map(|rel| (1, rel.to_string())).collect(),
             smart: Vec::new(),
             plays: Default::default(),
@@ -3117,5 +3464,62 @@ mod tests {
         assert_eq!(smart("Top", 3.0), smart("Top", 3.0));
         assert_ne!(smart("Top", 3.0), smart("Top", 4.0));
         assert_ne!(smart("Top", 3.0), smart("Most", 3.0));
+    }
+
+    #[test]
+    fn root_keeps_smart_and_unfiled_then_folder_cards_in_order() {
+        let library = library_of(&[("One", &["a", "b"])]);
+        let snapshot = PlaylistSnapshot {
+            rows: vec![
+                playlist_row(1, "Road Mix", 10, Some(10)),
+                playlist_row(2, "Loose", 20, None),
+                playlist_row(3, "Gym Mix", 30, Some(20)),
+                playlist_row(4, "Orphan", 40, Some(99)),
+            ],
+            folders: vec![folder_row(20, "Gym", 1, 2), folder_row(10, "Road", 0, 1)],
+            tracks: vec![(1, "a".to_string()), (2, "a".to_string()), (3, "a".to_string())],
+            smart: Vec::new(),
+            plays: Default::default(),
+        };
+        let plan = plan_grid(&snapshot, &library, PlaylistSort::Name, None, "");
+        let names: Vec<&str> = plan.items.iter().map(GridItem::name).collect();
+        assert_eq!(names, ["Loose", "Orphan", "Road", "Gym"]);
+        let folder_counts: Vec<(i64, usize)> = plan
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                GridItem::Folder(folder) => Some((folder.id, folder.count)),
+                GridItem::Playlist(_) => None,
+            })
+            .collect();
+        assert_eq!(folder_counts, [(10, 1), (20, 1)]);
+        assert_eq!(plan.playlist_count, 4);
+        assert!(plan.folder_title.is_none());
+    }
+
+    #[test]
+    fn opening_a_folder_lists_its_playlists_and_falls_back_to_root_when_gone() {
+        let library = library_of(&[("One", &["a", "b"])]);
+        let snapshot = PlaylistSnapshot {
+            rows: vec![
+                playlist_row(1, "Road B", 10, Some(10)),
+                playlist_row(2, "Road A", 20, Some(10)),
+                playlist_row(3, "Loose", 30, None),
+            ],
+            folders: vec![folder_row(10, "Road", 0, 1)],
+            tracks: vec![(1, "a".to_string()), (2, "a".to_string())],
+            smart: Vec::new(),
+            plays: Default::default(),
+        };
+        let opened = plan_grid(&snapshot, &library, PlaylistSort::Name, Some(10), "");
+        let names: Vec<&str> = opened.items.iter().map(GridItem::name).collect();
+        assert_eq!(names, ["Road A", "Road B"]);
+        assert_eq!(opened.folder_title.as_deref(), Some("Road"));
+        assert_eq!(opened.playlist_count, 2);
+
+        let missing = plan_grid(&snapshot, &library, PlaylistSort::Name, Some(99), "");
+        let names: Vec<&str> = missing.items.iter().map(GridItem::name).collect();
+        assert_eq!(names, ["Loose", "Road"]);
+        assert!(missing.folder_title.is_none());
     }
 }

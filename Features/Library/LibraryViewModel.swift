@@ -350,6 +350,8 @@ final class LibraryViewModel {
     var renderedGenres: [String: GenreItem] = [:]
     var cachedRecentAlbums: [Album]?
     var cachedPlaylists: [PlaylistItem]?
+    var cachedFolders: [PlaylistFolderRecord]?
+    var playlistFolderCounts: [Int64: Int] = [:]
     var cachedSuggestions: [SuggestedPlaylist]?
     var smartPlaylists: [SmartPlaylistItem] = []
     var smartPlaylistsGeneration = 0

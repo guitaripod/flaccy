@@ -367,13 +367,29 @@ extension LibraryViewModel {
             result = records.compactMap { record in
                 guard let id = record.id else { return nil }
                 let summary = summaries[id]
-                return PlaylistItem(id: id, name: record.name, trackCount: summary?.songCount ?? 0, seconds: summary?.seconds ?? 0)
+                return PlaylistItem(
+                    id: id, name: record.name, trackCount: summary?.songCount ?? 0, seconds: summary?.seconds ?? 0,
+                    folderId: record.folderId, createdAt: record.createdAt
+                )
             }
         } catch {
             MidgarLog.error("Failed to fetch playlists: \(error.localizedDescription)", category: .database)
             result = []
         }
         cachedPlaylists = result
+        return result
+    }
+
+    var folders: [PlaylistFolderRecord] {
+        if let cached = cachedFolders { return cached }
+        let result: [PlaylistFolderRecord]
+        do {
+            result = try DatabaseManager.shared.fetchAllFolders()
+        } catch {
+            MidgarLog.error("Failed to fetch playlist folders: \(error.localizedDescription)", category: .database)
+            result = []
+        }
+        cachedFolders = result
         return result
     }
 

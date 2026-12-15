@@ -167,6 +167,134 @@ enum PlaylistCommands {
         ]
     }
 
+    static func promptNewFolder(from host: UIViewController, then: @escaping (Int64) -> Void) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let alert = UIAlertController(title: String(localized: "New Folder"), message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.placeholder = String(localized: "Folder name")
+            field.autocapitalizationType = .words
+            field.clearButtonMode = .whileEditing
+        }
+        let create = UIAlertAction(title: String(localized: "Create"), style: .default) { [weak host, weak alert] _ in
+            guard let newName = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !newName.isEmpty else { return }
+            do {
+                let folder = try DatabaseManager.shared.createFolder(name: newName)
+                guard let id = folder.id else { return }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                then(id)
+            } catch {
+                failed(error, name: newName, in: host?.view)
+            }
+        }
+        PlaylistWriter.enableWhileNamed(create, in: alert)
+        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+        alert.addAction(create)
+        alert.preferredAction = create
+        host.present(alert, animated: true)
+    }
+
+    static func promptRenameFolder(id: Int64, name: String, from host: UIViewController, then: (() -> Void)? = nil) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        let alert = UIAlertController(title: String(localized: "Rename Folder"), message: nil, preferredStyle: .alert)
+        alert.addTextField { field in
+            field.text = name
+            field.placeholder = String(localized: "Folder name")
+            field.autocapitalizationType = .words
+            field.clearButtonMode = .whileEditing
+        }
+        let rename = UIAlertAction(title: String(localized: "Rename"), style: .default) { [weak host, weak alert] _ in
+            guard let newName = alert?.textFields?.first?.text?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !newName.isEmpty, newName != name else { return }
+            do {
+                try DatabaseManager.shared.renameFolder(id: id, name: newName)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                then?()
+            } catch {
+                failed(error, name: name, in: host?.view)
+            }
+        }
+        PlaylistWriter.enableWhileNamed(rename, in: alert)
+        alert.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+        alert.addAction(rename)
+        alert.preferredAction = rename
+        host.present(alert, animated: true)
+    }
+
+    static func confirmDeleteFolder(id: Int64, name: String, from host: UIViewController, source: UIView? = nil, then: (() -> Void)? = nil) {
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        let sheet = UIAlertController(
+            title: String(localized: "Delete \u{201C}\(name)\u{201D}?"),
+            message: String(localized: "Its playlists are kept."),
+            preferredStyle: source == nil ? .alert : .actionSheet
+        )
+        sheet.addAction(UIAlertAction(title: String(localized: "Delete"), style: .destructive) { [weak host] _ in
+            do {
+                try DatabaseManager.shared.deleteFolder(id: id)
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                MidgarLog.info("Deleted a playlist folder", category: .database)
+                then?()
+            } catch {
+                failed(error, name: name, in: host?.view)
+            }
+        })
+        sheet.addAction(UIAlertAction(title: String(localized: "Cancel"), style: .cancel))
+        if let source, let popover = sheet.popoverPresentationController {
+            popover.sourceView = source
+            popover.sourceRect = source.bounds
+        }
+        host.present(sheet, animated: true)
+    }
+
+    static func movePlaylist(id: Int64, name: String, toFolder folderId: Int64?, in view: UIView?) {
+        do {
+            try DatabaseManager.shared.movePlaylist(id: id, toFolder: folderId)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        } catch {
+            failed(error, name: name, in: view)
+        }
+    }
+
+    static func moveToFolderMenu(
+        playlistId: Int64, name: String, currentFolderId: Int64?, from host: UIViewController, in view: UIView?,
+        then: (() -> Void)? = nil
+    ) -> UIMenu {
+        let folders = ((try? DatabaseManager.shared.fetchAllFolders()) ?? [])
+        var children: [UIMenuElement] = [
+            UIAction(
+                title: String(localized: "No Folder"),
+                image: UIImage(systemName: "tray"),
+                state: currentFolderId == nil ? .on : .off
+            ) { _ in
+                movePlaylist(id: playlistId, name: name, toFolder: nil, in: view)
+                then?()
+            },
+        ]
+        for folder in folders {
+            guard let id = folder.id else { continue }
+            let action = UIAction(
+                title: folder.name,
+                image: UIImage(systemName: "folder"),
+                state: currentFolderId == id ? .on : .off
+            ) { _ in
+                movePlaylist(id: playlistId, name: name, toFolder: id, in: view)
+                then?()
+            }
+            action.accessibilityIdentifier = "playlist.moveToFolder.\(id)"
+            children.append(action)
+        }
+        children.append(UIMenu(options: .displayInline, children: [
+            UIAction(title: String(localized: "New Folder…"), image: UIImage(systemName: "folder.badge.plus")) { [weak host] _ in
+                guard let host else { return }
+                promptNewFolder(from: host) { folderId in
+                    movePlaylist(id: playlistId, name: name, toFolder: folderId, in: view)
+                    then?()
+                }
+            },
+        ]))
+        return UIMenu(title: String(localized: "Move to Folder…"), image: UIImage(systemName: "folder"), children: children)
+    }
+
     private static func failed(_ error: Error, name: String, in view: UIView?) {
         MidgarLog.error("A playlist write failed: \(error.localizedDescription)", category: .database)
         UINotificationFeedbackGenerator().notificationOccurred(.error)

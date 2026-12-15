@@ -109,6 +109,8 @@ nonisolated struct PlaylistItem: Hashable, Sendable {
     let name: String
     let trackCount: Int
     var seconds: Double = 0
+    var folderId: Int64?
+    var createdAt: Date = .distantPast
 
     nonisolated static func == (lhs: PlaylistItem, rhs: PlaylistItem) -> Bool {
         lhs.id == rhs.id
