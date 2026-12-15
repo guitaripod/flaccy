@@ -14,6 +14,8 @@ final class WantlistService {
 
     private let database = DatabaseManager.shared
     private var libraryObserver: NSObjectProtocol?
+    private var unseenWantedCount = 0
+    private var unseenRefreshGeneration = 0
 
     private static let releaseTTL: TimeInterval = 7 * 24 * 3600
     private static let releaseWindow: TimeInterval = 120 * 24 * 3600
@@ -25,6 +27,7 @@ final class WantlistService {
         ) { _ in
             MainActor.assumeIsolated { WantlistService.shared.resolveAgainstLibrary() }
         }
+        Task { @MainActor [weak self] in self?.refreshUnseenCount() }
     }
 
     nonisolated static func normKey(kind: WantlistKind, title: String, artist: String) -> String {
@@ -38,6 +41,7 @@ final class WantlistService {
     func merge(suggestions: [WantlistRecord]) {
         do {
             try database.mergeWantlistSuggestions(suggestions)
+            refreshUnseenCount()
         } catch {
             MidgarLog.error("Wantlist merge failed: \(error.localizedDescription)", category: .database)
         }
@@ -62,18 +66,42 @@ final class WantlistService {
                 normKey: normKey, state: state.rawValue,
                 resolvedAt: state == .wanted ? nil : Date()
             )
+            refreshUnseenCount()
             NotificationCenter.default.post(name: Self.didChange, object: nil)
         } catch {
             MidgarLog.error("Wantlist state update failed: \(error.localizedDescription)", category: .database)
         }
     }
 
+    /// The cached badge count. Cell configuration reads this on the main thread,
+    /// so it never waits on the database queue while a scan or lyrics query runs.
     func unseenCount() -> Int {
-        (try? database.unacknowledgedWantedCount()) ?? 0
+        unseenWantedCount
     }
 
     func markAllSeen() {
-        try? database.acknowledgeWantlist()
+        do {
+            try database.acknowledgeWantlist()
+            unseenWantedCount = 0
+            NotificationCenter.default.post(name: Self.didChange, object: nil)
+        } catch {
+            MidgarLog.error("Wantlist acknowledge failed: \(error.localizedDescription)", category: .database)
+        }
+    }
+
+    private func refreshUnseenCount() {
+        unseenRefreshGeneration += 1
+        let generation = unseenRefreshGeneration
+        let database = database
+        Task.detached(priority: .utility) { [weak self] in
+            let count = (try? database.unacknowledgedWantedCount()) ?? 0
+            await MainActor.run {
+                guard let self, self.unseenRefreshGeneration == generation else { return }
+                guard self.unseenWantedCount != count else { return }
+                self.unseenWantedCount = count
+                NotificationCenter.default.post(name: Self.didChange, object: nil)
+            }
+        }
     }
 
     /// Crosses off wanted rows the library now covers and announces the wins.
@@ -133,6 +161,7 @@ final class WantlistService {
         guard !resolved.isEmpty else { return }
         let names = resolved.map { $0.kind == WantlistKind.artist.rawValue ? $0.artist : $0.title }
         MidgarLog.info("Wantlist resolved \(resolved.count) items: \(names.joined(separator: ", "))", category: .content)
+        refreshUnseenCount()
         NotificationCenter.default.post(name: Self.didResolveItems, object: nil, userInfo: ["names": names])
         NotificationCenter.default.post(name: Self.didChange, object: nil)
     }
