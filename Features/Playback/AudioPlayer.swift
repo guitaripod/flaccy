@@ -38,7 +38,7 @@ protocol AudioPlaying: AnyObject {
     func toggleShuffle()
     func cycleRepeatMode()
     func clearUpNext()
-    func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor () -> Void)
+    func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor (Bool) -> Void)
     func jumpToIndex(_ index: Int)
     func removeFromQueue(at index: Int)
     func handleDeletedTracks(_ urls: Set<URL>)

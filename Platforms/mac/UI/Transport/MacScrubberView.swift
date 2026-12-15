@@ -71,6 +71,10 @@ final class MacScrubberView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
     /// Layer background colors don't re-resolve on an appearance change, so
     /// resolve them within the current effective appearance and refresh whenever
     /// it flips — otherwise the track/fill stay stuck at their init-time color
@@ -121,8 +125,12 @@ final class MacScrubberView: NSView {
             x: fillWidth, y: (bounds.height - radius * 2) / 2,
             width: radius * 2, height: radius * 2
         )
+        let available = duration > 0
+        trackLayer.opacity = available ? 1 : 0.45
+        fillLayer.opacity = available ? 1 : 0.45
         thumbLayer.cornerRadius = radius
-        thumbLayer.isHidden = radius == 0 || duration <= 0
+        thumbLayer.opacity = available ? 1 : 0
+        thumbLayer.isHidden = radius == 0 || !available
         CATransaction.commit()
     }
 

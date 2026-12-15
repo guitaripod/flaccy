@@ -51,7 +51,7 @@ extension AudioPlayer {
     func previousTrack() { engine.previousTrack() }
     func seek(to time: TimeInterval) { engine.seek(to: time) }
 
-    func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor () -> Void) {
+    func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor (Bool) -> Void) {
         engine.seekSmooth(to: time, tolerance: tolerance, completion: completion)
     }
 

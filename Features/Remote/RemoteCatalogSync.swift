@@ -423,7 +423,7 @@ extension RemoteCatalogSync {
             albumArtist: nonEmpty(child.displayAlbumArtist),
             trackNumber: child.track ?? 0,
             discNumber: child.discNumber,
-            duration: child.duration ?? 0,
+            duration: duration(of: child),
             suffix: nonEmpty(child.suffix)?.lowercased(),
             size: child.size,
             coverArt: nonEmpty(child.coverArt),
@@ -435,6 +435,14 @@ extension RemoteCatalogSync {
             fingerprint: nonEmpty(child.flaccyFingerprint),
             created: child.created.flatMap(parseDate)
         )
+    }
+
+    /// A server song's duration, falling back to the size and bitrate it reports
+    /// when the server omits `duration`, so remote rows keep a scrubbable length.
+    nonisolated static func duration(of child: SubsonicResponse.Child) -> Double {
+        if let duration = child.duration, duration.isFinite, duration > 0 { return duration }
+        guard let size = child.size, size > 0, let bitRate = child.bitRate, bitRate > 0 else { return 0 }
+        return Double(size) * 8.0 / (Double(bitRate) * 1000.0)
     }
 
     /// The Sound Check measurement of every song whose server reports a track gain, keyed the way the Sound Check

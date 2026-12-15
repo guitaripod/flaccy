@@ -42,6 +42,7 @@ final class TransportBarViewController: NSViewController {
     private var chaseInFlight = false
     private var pendingChaseTime: TimeInterval?
     private var chaseGeneration = 0
+    private var chaseRequest = 0
     private var currentArtworkKey: String?
     private var artworkObserver: ArtworkChangeObserver?
 
@@ -346,6 +347,8 @@ final class TransportBarViewController: NSViewController {
 
     @objc private func trackChanged() {
         chaseGeneration += 1
+        chaseRequest += 1
+        chaseInFlight = false
         pendingChaseTime = nil
         scrubber.abortScrub()
 
@@ -476,13 +479,19 @@ final class TransportBarViewController: NSViewController {
             return
         }
         chaseInFlight = true
+        chaseRequest += 1
+        let request = chaseRequest
         let generation = chaseGeneration
         let target = CMTime(seconds: time, preferredTimescale: 600)
         let tolerance = CMTime(seconds: 0.12, preferredTimescale: 600)
-        player.seekSmooth(to: target, tolerance: tolerance) { [weak self] in
-            guard let self else { return }
+        player.seekSmooth(to: target, tolerance: tolerance) { [weak self] finished in
+            guard let self, request == self.chaseRequest else { return }
             self.chaseInFlight = false
-            guard generation == self.chaseGeneration, let pending = self.pendingChaseTime else { return }
+            guard generation == self.chaseGeneration else { return }
+            if !finished, self.pendingChaseTime == nil, self.scrubber.isScrubbing {
+                self.pendingChaseTime = time
+            }
+            guard let pending = self.pendingChaseTime else { return }
             self.pendingChaseTime = nil
             self.chaseSeek(to: pending)
         }

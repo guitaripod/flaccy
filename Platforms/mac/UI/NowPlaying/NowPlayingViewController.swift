@@ -77,6 +77,7 @@ final class NowPlayingViewController: NSViewController {
     var chaseInFlight = false
     var pendingChaseTime: TimeInterval?
     var chaseGeneration = 0
+    var chaseRequest = 0
     var currentPaletteKey: String?
     weak var paletteArtwork: NSImage?
     var currentTrackKey: String?
@@ -176,6 +177,8 @@ final class NowPlayingViewController: NSViewController {
         if trackChanged {
             currentTrackKey = trackKey
             chaseGeneration += 1
+            chaseRequest += 1
+            chaseInFlight = false
             pendingChaseTime = nil
             scrubber.abortScrub()
             prefetchLyrics()

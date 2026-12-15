@@ -7,7 +7,10 @@ extension PlaybackEngine {
     func handleCurrentItemChanged() {
         guard let player else { return }
         let item = player.currentItem
-        if item === playingItem { return }
+        if item === playingItem {
+            flushPendingSmoothSeekIfReady()
+            return
+        }
         if let failed = playingItem, failed.status == .failed {
             recoverPlayingItem(reason: failed.error?.localizedDescription ?? "unknown")
             return
@@ -89,6 +92,7 @@ extension PlaybackEngine {
 
         postOnMain(PlaybackEngine.trackDidChange)
         postOnMain(PlaybackEngine.playbackStateDidChange)
+        flushPendingSmoothSeekIfReady()
     }
 
     func handleQueueExhausted() {
@@ -97,6 +101,7 @@ extension PlaybackEngine {
         playingItem = nil
         preloadedItem = nil
         preloadedIndex = nil
+        flushPendingSmoothSeekIfReady()
 
         if autoplaySimilarWhenQueueEnds, repeatMode == .off, !sleepAtEndOfTrack {
             if autoplayContinuationInFlight {

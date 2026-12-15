@@ -16,24 +16,26 @@ final class ScrubberView: UISlider {
     private(set) var isScrubbing = false
     private(set) var duration: TimeInterval = 0
     private var isAbortingScrub = false
+    private var isAwaitingDuration = false
+    private var latchedFraction: Float = 0
     private var lastDetentZone = 0
     private let detentGenerator = UISelectionFeedbackGenerator()
     private let grabGenerator = UIImpactFeedbackGenerator(style: .light)
 
     private static let restingHeight: CGFloat = 7
     private static let trackingHeight: CGFloat = 14
+    private static let unavailableHeight: CGFloat = 4
 
     override init(frame: CGRect) {
         super.init(frame: frame)
         minimumValue = 0
         maximumValue = 1
-        minimumTrackTintColor = .white
-        maximumTrackTintColor = .white.withAlphaComponent(0.25)
         setThumbImage(UIImage(), for: .normal)
         setThumbImage(UIImage(), for: .highlighted)
         addTarget(self, action: #selector(valueDidChange), for: .valueChanged)
         accessibilityLabel = String(localized: "Playback position")
         semanticContentAttribute = .playback
+        updateAvailability()
     }
 
     @available(*, unavailable)
@@ -44,7 +46,14 @@ final class ScrubberView: UISlider {
     }
 
     override func trackRect(forBounds bounds: CGRect) -> CGRect {
-        let height = isScrubbing ? Self.trackingHeight : Self.restingHeight
+        let height: CGFloat
+        if isScrubbing {
+            height = Self.trackingHeight
+        } else if duration > 0 {
+            height = Self.restingHeight
+        } else {
+            height = Self.unavailableHeight
+        }
         return CGRect(x: 0, y: (bounds.height - height) / 2, width: bounds.width, height: height)
     }
 
@@ -61,34 +70,88 @@ final class ScrubberView: UISlider {
     }
 
     func setProgress(currentTime: TimeInterval, duration: TimeInterval) {
-        self.duration = max(duration, 0)
-        guard !isScrubbing else { return }
-        value = self.duration > 0 ? Float(min(max(currentTime / self.duration, 0), 1)) : 0
+        let resolved = duration.isFinite ? max(duration, 0) : 0
+        let availabilityChanged = (self.duration > 0) != (resolved > 0)
+        self.duration = resolved
+        if availabilityChanged {
+            updateAvailability()
+        }
+        if isScrubbing {
+            if isAwaitingDuration, resolved > 0 {
+                activateAwaitingScrub()
+            }
+            return
+        }
+        value = resolved > 0 ? Float(min(max(currentTime / resolved, 0), 1)) : 0
     }
 
     override func beginTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
-        guard duration > 0 else { return false }
+        beginScrub(atFraction: grabbedValue(for: touch))
+    }
+
+    override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
+        updateScrub(toFraction: grabbedValue(for: touch))
+        return true
+    }
+
+    @discardableResult
+    private func beginScrub(atFraction fraction: Float) -> Bool {
         if isScrubbing {
             MidgarLog.notice("scrub beginTracking while already scrubbing — recovering stale scrub", category: .ui)
             finishScrub()
         }
         isScrubbing = true
-        MidgarLog.debug("scrub beginTracking", category: .ui)
-        grabGenerator.impactOccurred()
-        detentGenerator.prepare()
-        value = grabbedValue(for: touch)
+        latchedFraction = min(max(fraction, 0), 1)
+        value = latchedFraction
         lastDetentZone = detentZone(for: value)
+        isAwaitingDuration = duration <= 0
         animateTrackHeight()
+        grabGenerator.impactOccurred()
+        if isAwaitingDuration {
+            MidgarLog.notice("scrub latched until duration resolves", category: .ui)
+            return true
+        }
+        MidgarLog.debug("scrub beginTracking", category: .ui)
+        detentGenerator.prepare()
         onScrubBegan?()
         onScrubChanged?(currentTime)
         return true
     }
 
-    override func continueTracking(_ touch: UITouch, with event: UIEvent?) -> Bool {
-        value = grabbedValue(for: touch)
+    private func updateScrub(toFraction fraction: Float) {
+        latchedFraction = min(max(fraction, 0), 1)
+        value = latchedFraction
+        if isAwaitingDuration {
+            if duration > 0 {
+                activateAwaitingScrub()
+            }
+            return
+        }
         tickDetentIfCrossed()
         onScrubChanged?(currentTime)
-        return true
+    }
+
+    private func activateAwaitingScrub() {
+        isAwaitingDuration = false
+        value = latchedFraction
+        lastDetentZone = detentZone(for: value)
+        MidgarLog.debug("scrub active once duration resolved", category: .ui)
+        detentGenerator.prepare()
+        onScrubBegan?()
+        onScrubChanged?(currentTime)
+    }
+
+    private func updateAvailability() {
+        let available = duration > 0
+        minimumTrackTintColor = available ? .white : .white.withAlphaComponent(0.12)
+        maximumTrackTintColor = .white.withAlphaComponent(available ? 0.25 : 0.07)
+        var traits: UIAccessibilityTraits = .adjustable
+        if !available {
+            traits.insert(.notEnabled)
+        }
+        accessibilityTraits = traits
+        setNeedsLayout()
+        setNeedsDisplay()
     }
 
     override func endTracking(_ touch: UITouch?, with event: UIEvent?) {
@@ -122,12 +185,28 @@ final class ScrubberView: UISlider {
     }
 
     override func accessibilityIncrement() {
+        guard duration > 0 else { return }
         onAccessibilityAdjust?(min(currentTime + 15, duration))
     }
 
     override func accessibilityDecrement() {
+        guard duration > 0 else { return }
         onAccessibilityAdjust?(max(currentTime - 15, 0))
     }
+
+    #if DEBUG
+    func exerciseBeginScrub(atFraction fraction: Float) {
+        _ = beginScrub(atFraction: fraction)
+    }
+
+    func exerciseMoveScrub(toFraction fraction: Float) {
+        updateScrub(toFraction: fraction)
+    }
+
+    func exerciseEndScrub() {
+        finishScrub()
+    }
+    #endif
 
     @objc private func valueDidChange() {
         MidgarLog.debug("scrub valueChanged native value=\(value) isScrubbing=\(isScrubbing)", category: .ui)
@@ -154,8 +233,14 @@ final class ScrubberView: UISlider {
     private func finishScrub() {
         guard isScrubbing else { return }
         isScrubbing = false
+        let awaitingDuration = isAwaitingDuration
+        isAwaitingDuration = false
         animateTrackHeight()
         guard !isAbortingScrub else { return }
+        guard !awaitingDuration, duration > 0 else {
+            MidgarLog.notice("scrub ended before duration resolved", category: .ui)
+            return
+        }
         onScrubEnded?(currentTime)
     }
 

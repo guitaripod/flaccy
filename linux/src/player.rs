@@ -1150,9 +1150,19 @@ impl Player {
         self.seek(seconds);
     }
 
-    /// The track changed under the gesture, so its release must not seek.
+    /// The track changed or the gesture was cancelled, so its release must not seek.
     pub fn abandon_scrub(&self) {
         self.end_scrub();
+        let mut queue = self.seeks.borrow_mut();
+        if matches!(
+            queue.waiting.as_ref(),
+            Some(PendingSeek {
+                kind: SeekKind::Scrub,
+                ..
+            })
+        ) {
+            queue.waiting = None;
+        }
     }
 
     fn end_scrub(&self) {
@@ -1161,7 +1171,7 @@ impl Player {
         }
     }
 
-    fn is_scrubbing(&self) -> bool {
+    pub fn is_scrubbing(&self) -> bool {
         self.shared.lock().map(|g| g.scrubbing).unwrap_or(false)
     }
 

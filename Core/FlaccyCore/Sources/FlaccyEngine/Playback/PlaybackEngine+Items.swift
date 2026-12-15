@@ -8,6 +8,7 @@ final class TrackPlayerItem: AVPlayerItem {
 
     let trackURL: URL
     var statusObservation: NSKeyValueObservation?
+    var durationObservation: NSKeyValueObservation?
     /// Where the song starts, which the item seeks to once it can play unless something asked for another place first.
     var startTime: CMTime = .zero
     var seeksToStartWhenReady = false
@@ -47,7 +48,21 @@ extension PlaybackEngine {
         host?.attachEqualizer(to: item, for: track)
         applySongTimes(host?.songTimes(for: track), of: track, to: item)
         observeStatus(of: item)
+        observeDuration(of: item)
         return item
+    }
+
+    /// Tells the UI as soon as an item's real duration becomes known, so a
+    /// scrubber that opened with an unknown length starts working at once.
+    private func observeDuration(of item: TrackPlayerItem) {
+        item.durationObservation = item.observe(\.duration, options: [.new]) { [weak self] observed, _ in
+            let seconds = CMTimeGetSeconds(observed.duration)
+            guard seconds.isFinite, seconds > 0 else { return }
+            DispatchQueue.main.async {
+                self?.host?.playbackDidProgress()
+                self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
+            }
+        }
     }
 
     /// Makes `item` start and stop where the person set the song to; empty times play it whole.
@@ -85,6 +100,12 @@ extension PlaybackEngine {
                 item.seeksToStartWhenReady = false
                 if CMTimeCompare(item.currentTime(), item.startTime) < 0 {
                     item.seek(to: item.startTime, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: nil)
+                }
+            }
+            if observed.status == .readyToPlay {
+                DispatchQueue.main.async {
+                    self?.host?.playbackDidProgress()
+                    self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
                 }
             }
             guard observed.status == .failed else { return }
@@ -144,6 +165,7 @@ extension PlaybackEngine {
     func loadTrack(at index: Int) {
         guard index >= 0, index < queue.count else { return }
         if playbackIsGated() { return }
+        failPendingSmoothSeek()
         currentIndex = index
         userPausedPlayback = false
         pendingQueueExhaustion = false
@@ -256,6 +278,7 @@ extension PlaybackEngine {
     /// Rebuilds the player around the current queue index and leaves playback paused at the given position; shared by queue restore and media-services recovery.
     func rebuildPlayerPaused(at position: TimeInterval) {
         guard let track = currentTrack else { return }
+        failPendingSmoothSeek()
 
         removePlayerObservers()
 

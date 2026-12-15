@@ -399,6 +399,8 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     }
 
     #if DEBUG
+    var debugNowPlayingController: NowPlayingViewController { npc }
+
     func bottomRowHitReport() -> [String] { npc.bottomRowHitReport() }
 
     func bottomRowHitOutcomes() -> [NowPlayingViewController.BottomRowHit] { npc.bottomRowHitOutcomes() }
@@ -818,6 +820,12 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
 }
 
 extension PlayerContainerViewController: UIGestureRecognizerDelegate {
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        guard gestureRecognizer is UIPanGestureRecognizer else { return true }
+        let point = touch.location(in: npc.scrubber)
+        return !npc.scrubber.point(inside: point, with: nil)
+    }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }

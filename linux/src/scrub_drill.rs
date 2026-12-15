@@ -29,6 +29,7 @@ enum Gesture {
     Hold,
     Drag(f64),
     Release(f64),
+    Cancel,
     Skip(f64),
     Seek(f64),
     Listen(&'static str),
@@ -101,6 +102,10 @@ fn script(duration: f64) -> Vec<(u64, Gesture)> {
         script.push((SETTLE, Gesture::Listen("display-rate drag")));
     }
     script.push((0, Gesture::Hold));
+    drag(&mut script, 0.25, 0.75);
+    script.push((0, Gesture::Cancel));
+    script.push((SETTLE, Gesture::Listen("a cancelled drag")));
+    script.push((0, Gesture::Hold));
     drag(&mut script, 0.5, 1.0);
     script.push((TAIL_DWELL, Gesture::Drag(duration)));
     drag(&mut script, 1.0, 0.3);
@@ -132,6 +137,15 @@ fn step(core: Rc<AppCore>, script: Rc<Vec<(u64, Gesture)>>, index: usize, tally:
             Gesture::Hold => player.begin_scrub(),
             Gesture::Drag(seconds) => player.scrub_to(seconds),
             Gesture::Release(seconds) => player.finish_scrub(seconds),
+            Gesture::Cancel => {
+                player.abandon_scrub();
+                let passed = !player.is_scrubbing();
+                tally.record(passed);
+                crate::logger::info(
+                    "drill",
+                    &format!("{} cancel clears the scrub hold", verdict(passed)),
+                );
+            }
             Gesture::Skip(seconds) => core.skip_by(seconds),
             Gesture::Seek(seconds) => player.seek(seconds),
             Gesture::Handoff => {

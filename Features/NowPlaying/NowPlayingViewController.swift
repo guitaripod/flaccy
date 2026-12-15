@@ -136,7 +136,15 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     var isSeeking = false
     var chaseTime: TimeInterval = 0
     var seekGeneration = 0
+    var seekRequestGeneration = 0
     var staleScrubTicks = 0
+    var staleSeekTicks = 0
+    var droppedSeekRetries = 0
+    #if DEBUG
+    var debugScrubSeekRequests = 0
+    var debugScrubSeekCompletions = 0
+    var debugScrubSeekFailures = 0
+    #endif
     var lastTrackKey: String?
     var lastIsPlaying: Bool?
     var lastAppliedArtwork: UIImage?
@@ -307,6 +315,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         let sliderStack = UIStackView(arrangedSubviews: [scrubber, makeTimeRow()])
         sliderStack.axis = .vertical
         sliderStack.spacing = 0
+        sliderStack.setContentCompressionResistancePriority(.init(999), for: .vertical)
 
         for control in [skipBackButton, previousButton, playPauseButton, nextButton, skipForwardButton] {
             transportStack.addArrangedSubview(control)

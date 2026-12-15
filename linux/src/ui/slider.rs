@@ -528,8 +528,13 @@ impl Inner {
         let fraction = held.map(|hold| hold.fraction).unwrap_or(self.value.get());
         self.painted.set(fraction);
         let head = geometry.x_at(fraction);
+        let track_alpha = if enabled {
+            metrics.track_alpha
+        } else {
+            metrics.track_alpha * 0.5
+        };
 
-        cr.set_source_rgba(fr, fgreen, fb, metrics.track_alpha);
+        cr.set_source_rgba(fr, fgreen, fb, track_alpha);
         capsule(cr, start, end, middle, thickness);
         let _ = cr.fill();
 
@@ -672,6 +677,15 @@ fn wire_pointer(inner: &Rc<Inner>) {
             inner.value.set(fraction);
             inner.refresh();
             inner.call(&inner.on_release, fraction);
+        });
+    }
+    {
+        let weak = Rc::downgrade(inner);
+        inner.drag.connect_cancel(move |_, _| {
+            let Some(inner) = weak.upgrade() else {
+                return;
+            };
+            inner.abort_hold();
         });
     }
 

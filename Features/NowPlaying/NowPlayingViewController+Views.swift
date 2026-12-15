@@ -418,13 +418,21 @@ extension NowPlayingViewController {
         currentTimeLabel.textAlignment = .left
         remainingTimeLabel.text = "-0:00"
         remainingTimeLabel.textAlignment = .right
+
+        scrubber.setContentCompressionResistancePriority(.init(999), for: .vertical)
+        let minimumHeight = scrubber.heightAnchor.constraint(greaterThanOrEqualToConstant: 44)
+        minimumHeight.priority = .init(999)
+        minimumHeight.isActive = true
     }
 
     /// Elapsed time under the start of the scrubber and what is left under its end. Time runs left to right in every
     /// language, so the row keeps that order where the rest of the screen mirrors.
     func makeTimeRow() -> UIStackView {
-        let row = UIStackView(arrangedSubviews: [currentTimeLabel, UIView(), remainingTimeLabel])
+        let spacer = UIView()
+        spacer.isUserInteractionEnabled = false
+        let row = UIStackView(arrangedSubviews: [currentTimeLabel, spacer, remainingTimeLabel])
         row.semanticContentAttribute = .playback
+        row.isUserInteractionEnabled = false
         return row
     }
 
@@ -433,6 +441,7 @@ extension NowPlayingViewController {
         scrubBubble.layer.themedCornerRadius = 12
         scrubBubble.layer.cornerCurve = .continuous
         scrubBubble.alpha = 0
+        scrubBubble.isUserInteractionEnabled = false
         scrubBubbleLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .semibold)
         scrubBubbleLabel.textColor = .black
         scrubBubbleLabel.textAlignment = .center

@@ -19,6 +19,7 @@ extension NowPlayingViewController {
 
     func applyProgress(_ progress: NowPlayingViewModel.Progress) {
         recoverFromStaleScrubIfNeeded()
+        recoverFromStaleSeekIfNeeded()
         scrubber.setProgress(currentTime: progress.currentTime, duration: progress.duration)
         if !scrubber.isScrubbing {
             scrubber.accessibilityValue = progress.currentTimeFormatted
@@ -42,6 +43,7 @@ extension NowPlayingViewController {
             applyPlaybackState(isPlaying: state.isPlaying)
         }
         recoverFromStaleScrubIfNeeded()
+        recoverFromStaleSeekIfNeeded()
         scrubber.setProgress(currentTime: state.currentTime, duration: state.duration)
         if !scrubber.isScrubbing {
             scrubber.accessibilityValue = state.currentTimeFormatted
@@ -63,9 +65,10 @@ extension NowPlayingViewController {
         staleScrubTicks += 1
         guard staleScrubTicks >= 2 else { return }
         staleScrubTicks = 0
+        let grabbedTime = scrubber.currentTime
         MidgarLog.notice("Recovering stale scrub via progress watchdog", category: .ui)
         scrubber.abortScrub()
-        scrubEnded(at: scrubber.currentTime)
+        scrubEnded(at: grabbedTime)
     }
 
     /// A track change makes any in-flight scrub or chase seek meaningless —
@@ -73,7 +76,12 @@ extension NowPlayingViewController {
     /// is aborted without seeking and pending chase completions are orphaned.
     func invalidateScrubForTrackChange() {
         seekGeneration += 1
+        seekRequestGeneration += 1
+        isSeeking = false
         chaseTime = 0
+        staleScrubTicks = 0
+        staleSeekTicks = 0
+        droppedSeekRetries = 0
         guard scrubber.isScrubbing || scrubBubble.alpha > 0 else { return }
         scrubber.abortScrub()
         UIView.animate(withDuration: 0.12) { self.scrubBubble.alpha = 0 }

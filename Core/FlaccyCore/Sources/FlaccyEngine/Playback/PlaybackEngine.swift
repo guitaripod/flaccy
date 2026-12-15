@@ -27,6 +27,10 @@ public final class PlaybackEngine {
     var playingItem: AVPlayerItem?
     var preloadedItem: AVPlayerItem?
     var preloadedIndex: Int?
+    var pendingSmoothSeek: PendingSmoothSeek?
+    var pendingSmoothSeekTask: Task<Void, Never>?
+    var smoothSeekSerial = 0
+    static let smoothSeekRetryDelay: Duration = .milliseconds(50)
     /// How often the playing song was built again after failing, and the preloaded one behind it; both start over
     /// with every new song.
     var playingItemRecoveries = 0
@@ -260,29 +264,128 @@ public final class PlaybackEngine {
     }
 
     public func seek(to time: TimeInterval) {
-        guard let player, player.currentItem === playingItem else { return }
-        let cmTime = CMTime(seconds: clampedSeekTarget(time), preferredTimescale: 600)
-        player.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-            Task { @MainActor in
-                self?.host?.playbackStateDidUpdate()
-                self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
-            }
-        }
+        let cmTime = CMTime(seconds: time, preferredTimescale: 600)
+        seekSmooth(to: cmTime, tolerance: .zero) { _ in }
     }
 
-    public func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor () -> Void) {
-        guard let player, player.currentItem === playingItem else {
-            completion()
+    public func seekSmooth(to time: CMTime, tolerance: CMTime, completion: @escaping @MainActor (Bool) -> Void) {
+        smoothSeekSerial += 1
+        let serial = smoothSeekSerial
+        failPendingSmoothSeek()
+        guard let player, let expectedItem = playingItem else {
+            MidgarLog.notice("seekSmooth dropped: no playing item", category: .playback)
+            Task { @MainActor in completion(false) }
             return
         }
         let target = CMTime(seconds: clampedSeekTarget(CMTimeGetSeconds(time)), preferredTimescale: 600)
+        if player.currentItem === expectedItem {
+            performSmoothSeek(
+                serial: serial, player: player, target: target, tolerance: tolerance, completion: completion
+            )
+            return
+        }
+        MidgarLog.notice("seekSmooth deferred until the playing item is current", category: .playback)
+        pendingSmoothSeek = PendingSmoothSeek(
+            serial: serial, item: expectedItem, target: target, tolerance: tolerance,
+            completion: completion, retry: SeekRetryState()
+        )
+        schedulePendingSmoothSeek()
+    }
+
+    private func performSmoothSeek(
+        serial: Int, player: AVQueuePlayer, target: CMTime, tolerance: CMTime,
+        completion: @escaping @MainActor (Bool) -> Void
+    ) {
+        MidgarLog.debug(
+            "seekSmooth start serial=\(serial) target=\(CMTimeGetSeconds(target))", category: .playback
+        )
         player.seek(to: target, toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] finished in
             Task { @MainActor in
                 if finished {
                     self?.host?.playbackStateDidUpdate()
+                    self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
                 }
-                completion()
+                MidgarLog.debug(
+                    "seekSmooth finished serial=\(serial) finished=\(finished)", category: .playback
+                )
+                completion(finished)
             }
+        }
+    }
+
+    private func schedulePendingSmoothSeek() {
+        pendingSmoothSeekTask?.cancel()
+        guard let pending = pendingSmoothSeek else { return }
+        let fallback = pending.completion
+        pendingSmoothSeekTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: Self.smoothSeekRetryDelay)
+                guard !Task.isCancelled else { return }
+                guard let self else {
+                    fallback(false)
+                    return
+                }
+                guard var pending = self.pendingSmoothSeek else {
+                    self.pendingSmoothSeekTask = nil
+                    return
+                }
+                if self.playingItem !== pending.item {
+                    self.pendingSmoothSeek = nil
+                    self.pendingSmoothSeekTask = nil
+                    MidgarLog.notice("seekSmooth dropped: playing item changed", category: .playback)
+                    pending.completion(false)
+                    return
+                }
+                if let player = self.player, player.currentItem === pending.item {
+                    self.pendingSmoothSeek = nil
+                    self.pendingSmoothSeekTask = nil
+                    self.performSmoothSeek(
+                        serial: pending.serial, player: player, target: pending.target,
+                        tolerance: pending.tolerance, completion: pending.completion
+                    )
+                    return
+                }
+                guard pending.retry.nextAttempt() else {
+                    self.pendingSmoothSeek = nil
+                    self.pendingSmoothSeekTask = nil
+                    MidgarLog.notice(
+                        "seekSmooth dropped: playing item never became current", category: .playback
+                    )
+                    pending.completion(false)
+                    return
+                }
+            }
+        }
+    }
+
+    func failPendingSmoothSeek() {
+        pendingSmoothSeekTask?.cancel()
+        pendingSmoothSeekTask = nil
+        guard let pending = pendingSmoothSeek else { return }
+        pendingSmoothSeek = nil
+        MidgarLog.notice("seekSmooth cancelled serial=\(pending.serial)", category: .playback)
+        Task { @MainActor in pending.completion(false) }
+    }
+
+    func flushPendingSmoothSeekIfReady() {
+        guard let pending = pendingSmoothSeek else { return }
+        guard let player else { return }
+        if player.currentItem === pending.item {
+            pendingSmoothSeekTask?.cancel()
+            pendingSmoothSeekTask = nil
+            pendingSmoothSeek = nil
+            performSmoothSeek(
+                serial: pending.serial, player: player, target: pending.target,
+                tolerance: pending.tolerance, completion: pending.completion
+            )
+            return
+        }
+        if playingItem !== pending.item {
+            pendingSmoothSeekTask?.cancel()
+            pendingSmoothSeekTask = nil
+            pendingSmoothSeek = nil
+            MidgarLog.notice("seekSmooth dropped: playing item changed", category: .playback)
+            pending.completion(false)
         }
     }
 

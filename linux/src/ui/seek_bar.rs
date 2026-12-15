@@ -56,6 +56,7 @@ pub fn build(ui: &Rc<Ui>, metrics: SliderMetrics) -> SeekBar {
     let remaining = time_label("-0:00", 0.0);
     let slider = Slider::new(metrics, "Playback position");
     slider.set_ghost(true);
+    slider.set_enabled(false);
     slider.area().set_hexpand(true);
 
     let container = gtk::Box::new(gtk::Orientation::Horizontal, 4);

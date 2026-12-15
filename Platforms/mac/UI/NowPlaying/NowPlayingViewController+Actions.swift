@@ -20,13 +20,19 @@ extension NowPlayingViewController {
             return
         }
         chaseInFlight = true
+        chaseRequest += 1
+        let request = chaseRequest
         let generation = chaseGeneration
         let target = CMTime(seconds: time, preferredTimescale: 600)
         let tolerance = CMTime(seconds: 0.12, preferredTimescale: 600)
-        player.seekSmooth(to: target, tolerance: tolerance) { [weak self] in
-            guard let self else { return }
+        player.seekSmooth(to: target, tolerance: tolerance) { [weak self] finished in
+            guard let self, request == self.chaseRequest else { return }
             self.chaseInFlight = false
-            guard generation == self.chaseGeneration, let pending = self.pendingChaseTime else { return }
+            guard generation == self.chaseGeneration else { return }
+            if !finished, self.pendingChaseTime == nil, self.scrubber.isScrubbing {
+                self.pendingChaseTime = time
+            }
+            guard let pending = self.pendingChaseTime else { return }
             self.pendingChaseTime = nil
             self.chaseSeek(to: pending)
         }
