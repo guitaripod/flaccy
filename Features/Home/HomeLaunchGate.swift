@@ -12,12 +12,14 @@ import MidgarCore
 final class HomeLaunchGate {
 
     static let entitlementPatience: TimeInterval = 1
+    static let displayWarmupDidFinish = Notification.Name("FlaccyDisplayWarmupDidFinish")
 
     /// The notifications that can open the gate; Home rebuilds on each.
     static let openingNotifications: [Notification.Name] = [
         Library.didUpdateNotification,
         AudioPlayer.queueRestoreDidFinish,
         PurchaseManager.entitlementsDidLoad,
+        displayWarmupDidFinish,
     ]
 
     private let onPatienceSpent: () -> Void
@@ -33,7 +35,11 @@ final class HomeLaunchGate {
     /// build; once it answers false it is not asked again.
     var isHolding: Bool {
         if Library.shared.isRestoringIndexedLibrary || AudioPlayer.shared.isRestoringQueue { return true }
-        if PurchaseManager.shared.hasLoadedEntitlements || hasSpentPatience { return opened() }
+        let entitlementsReady = PurchaseManager.shared.hasLoadedEntitlements || hasSpentPatience
+        #if os(iOS)
+        if AppTabBarController.isWarmingTabsForDisplay { return true }
+        #endif
+        if entitlementsReady { return opened() }
         return true
     }
 

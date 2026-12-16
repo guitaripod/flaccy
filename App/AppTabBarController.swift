@@ -1,5 +1,6 @@
 import FlaccyCore
 import MidgarCore
+import QuartzCore
 import UIKit
 
 /// The root navigation: Home, Library, Recap and Search, with the mini player
@@ -146,6 +147,90 @@ final class AppTabBarController: UITabBarController {
     override func viewDidLoad() {
         super.viewDidLoad()
         library.loadViewIfNeeded()
+    }
+
+    static var isWarmingTabsForDisplay = false
+    private var displayWarmupCover: UIView?
+    private var displayWarmupBegan: CFTimeInterval = 0
+
+    /// Shows a launch cover over the window and visits every tab once behind it
+    /// before Home's first frame is allowed up. UIKit builds a tab's first frame
+    /// from scratch — its cells, bar material and layer tree — and that work
+    /// only happens when the tab is first put on screen; doing it under the cover
+    /// keeps every later first visit smooth without blocking Home.
+    func beginDisplayWarmup(in window: UIWindow) {
+        guard padSidebar == nil, Self.shouldWarmDisplay, displayWarmupCover == nil else { return }
+        let bounds = CGRect(origin: .zero, size: window.bounds.size)
+        search.loadViewIfNeeded()
+        search.view.frame = bounds
+        recapController.loadViewIfNeeded()
+        recapController.prewarmForDisplay()
+        recapController.view.frame = bounds
+        let cover = LaunchCoverView(frame: window.bounds)
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.isUserInteractionEnabled = true
+        window.addSubview(cover)
+        displayWarmupCover = cover
+        displayWarmupBegan = CACurrentMediaTime()
+        Self.isWarmingTabsForDisplay = true
+        Task { @MainActor [weak self] in await self?.runDisplayWarmup() }
+    }
+
+    private static var shouldWarmDisplay: Bool {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["FLACCY_TAB_WARMUP"] == "0" { return false }
+        if environment["FLACCY_TAB_WARMUP"] == "1" { return true }
+        if environment["FLACCY_ROUTE"] != nil || environment["FLACCY_DEBUT"] == "1" { return false }
+        if CommandLine.arguments.contains(where: {
+            $0.hasPrefix("--exercise-") || $0 == "--show-screen" || $0 == "--shot-library-header"
+        }) { return false }
+        #endif
+        return true
+    }
+
+    private func runDisplayWarmup() async {
+        guard let window = view.window, window.bounds.width > 0 else {
+            finishDisplayWarmup()
+            return
+        }
+        if let tab = tabsByDestination[.search] {
+            await showForWarmup(tab)
+        }
+        if let tab = tabsByDestination[.recap] {
+            selectedTab = tab
+            _ = await recapController.firstContentReady.wait(timeout: .milliseconds(350))
+            await settleWarmupTab()
+        }
+        let libraryReady = await library.firstSnapshotReady.wait(timeout: .milliseconds(650))
+        if libraryReady, let tab = tabsByDestination[.library] {
+            await showForWarmup(tab)
+        }
+        if let tab = tabsByDestination[.home] {
+            selectedTab = tab
+            await settleWarmupTab()
+        }
+        finishDisplayWarmup()
+    }
+
+    private func showForWarmup(_ tab: UITab) async {
+        UIView.performWithoutAnimation { selectedTab = tab }
+        await settleWarmupTab()
+    }
+
+    private func settleWarmupTab() async {
+        await Task.yield()
+        try? await Task.sleep(for: .milliseconds(16))
+    }
+
+    private func finishDisplayWarmup() {
+        guard Self.isWarmingTabsForDisplay else { return }
+        Self.isWarmingTabsForDisplay = false
+        displayWarmupCover?.removeFromSuperview()
+        displayWarmupCover = nil
+        let elapsed = Int((CACurrentMediaTime() - displayWarmupBegan) * 1000)
+        MidgarLog.info("Tabs warmed for their first visit in \(elapsed) ms", category: .performance)
+        NotificationCenter.default.post(name: HomeLaunchGate.displayWarmupDidFinish, object: nil)
     }
 
     override func viewIsAppearing(_ animated: Bool) {
@@ -360,4 +445,40 @@ extension AppTabBarController: UIContextMenuInteractionDelegate {
             ])
         })
     }
+}
+
+
+/// The launch screen's own look, held over the window while the tabs are visited
+/// once for the first time.
+private final class LaunchCoverView: UIView {
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .systemBackground
+        let icon = UIImageView(image: UIImage(
+            systemName: "waveform.circle.fill",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 64, weight: .thin)
+        ))
+        icon.tintColor = .systemBlue
+        icon.contentMode = .scaleAspectFit
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        let label = UILabel()
+        label.text = "flaccy"
+        label.font = .boldSystemFont(ofSize: 28)
+        label.textAlignment = .center
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(icon)
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            icon.centerXAnchor.constraint(equalTo: centerXAnchor),
+            icon.widthAnchor.constraint(equalToConstant: 64),
+            icon.heightAnchor.constraint(equalToConstant: 64),
+            label.centerXAnchor.constraint(equalTo: centerXAnchor),
+            label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 8),
+            label.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -43),
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
 }

@@ -27,6 +27,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
     private var cancellables = Set<AnyCancellable>()
     private var renderGeneration = 0
     private var prewarmTasks: [Task<Void, Never>] = []
+    let firstContentReady = DisplayWarmupSignal()
 
     private static let firstPaintBudget: Duration = .milliseconds(350)
 
@@ -76,6 +77,10 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         bindViewModel()
 
         RecapLibraryIndexCache.shared.prepare()
+    }
+
+    func prewarmForDisplay() {
+        viewModel.setOnScreen(true)
     }
 
     override func viewIsAppearing(_ animated: Bool) {
@@ -530,6 +535,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
                 ? String(localized: "Connect Last.fm in Settings, or play\nsomething to build your Recap.")
                 : String(localized: "No listening history yet.\nPlay something to build your Recap.")
         }
+        firstContentReady.signal()
     }
 
     /// Builds the prewarm work lists, mirroring exactly how each cell will request

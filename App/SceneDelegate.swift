@@ -46,6 +46,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #else
         window.rootViewController = rootVC
         #endif
+        tabs.beginDisplayWarmup(in: window)
         window.makeKeyAndVisible()
         tabs.library.adoptDebutHost(rootVC.view)
         self.window = window

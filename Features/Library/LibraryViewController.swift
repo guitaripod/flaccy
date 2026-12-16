@@ -46,6 +46,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     private var barFoot: BarFoot?
     var prewarmedArtworkGeneration = -1
     var artworkPrewarmTask: Task<Void, Never>?
+    let firstSnapshotReady = DisplayWarmupSignal()
 
     /// The root container's view, handed over by `adoptDebutHost(_:)` once the
     /// window is up.
@@ -469,6 +470,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         updateEmptyState()
         updateSectionIndex()
         prewarmTabArtworkIfNeeded()
+        firstSnapshotReady.signal()
     }
 
     /// Hides the segmented picker while a sidebar lists the same pivots, and
