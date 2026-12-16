@@ -1,9 +1,9 @@
 import XCTest
 @testable import flaccy
 
-final class RecapDefaultsTests: XCTestCase {
+nonisolated final class RecapDefaultsTests: XCTestCase {
 
-    func testRecapStartsOnSevenDays() {
+    @MainActor func testRecapStartsOnSevenDays() {
         XCTAssertEqual(ChartsViewModel().selectedPeriod, .week)
     }
 }
