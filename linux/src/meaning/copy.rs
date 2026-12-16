@@ -13,6 +13,7 @@ pub const SONG_HEADER: &str = "About the Song";
 pub const GROKIPEDIA_HEADER: &str = "From Grokipedia";
 pub const READ_ON_GROKIPEDIA: &str = "Read on Grokipedia";
 pub const READING: &str = "Reading the lyrics…";
+pub const LOOKING_UP: &str = "Looking for the song on Grokipedia…";
 pub const TRY_AGAIN: &str = "Try Again";
 pub const NO_LYRICS: &str =
     "Couldn't explain this song because its lyrics aren't loaded. Wait for them to appear and try again.";
@@ -23,6 +24,10 @@ pub fn grokipedia_credit(article: &str) -> String {
 
 pub fn written_by(model: &str) -> String {
     format!("Written by {model} on this computer from the lyrics. It can be wrong.")
+}
+
+pub fn asking(model: &str) -> String {
+    format!("Asking {model}…")
 }
 
 pub fn grokipedia_failure(failure: LookupFailure) -> String {

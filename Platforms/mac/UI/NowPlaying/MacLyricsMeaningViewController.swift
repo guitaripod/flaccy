@@ -24,6 +24,7 @@ final class MacLyricsMeaningViewController: NSViewController {
     private let grokipediaFailureLabel = NSTextField(wrappingLabelWithString: "")
     private var heightConstraint: NSLayoutConstraint?
     private var shownStory: SongStory?
+    private var revealedContent = false
     private var action: (() -> Void)?
     private var storyURL: URL?
 
@@ -37,9 +38,9 @@ final class MacLyricsMeaningViewController: NSViewController {
         fatalError()
     }
 
-    /// Prepares the popover for line `line` of the document, or for the whole
-    /// song with `nil`, beside `anchor`, and shows it once its reading has
-    /// loaded. Returns it so the panel can close it.
+    /// Shows the popover for line `line` of the document, or for the whole
+    /// song with `nil`, beside `anchor`, immediately on its loading state.
+    /// Returns it so the panel can close it.
     static func show(
         song: MeaningSong, document: LyricsDocument, line: Int?, relativeTo anchor: NSView, edge: NSRectEdge
     ) -> NSPopover? {
@@ -48,11 +49,7 @@ final class MacLyricsMeaningViewController: NSViewController {
         popover.behavior = .transient
         popover.animates = true
         popover.contentViewController = MacLyricsMeaningViewController(load: load)
-        load.start()
-        Task { @MainActor in
-            guard await load.waitUntilSettled(), anchor.window != nil else { return }
-            popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: edge)
-        }
+        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: edge)
         return popover
     }
 
@@ -101,11 +98,7 @@ final class MacLyricsMeaningViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         load.onChange = { [weak self] in self?.render() }
-        if load.isSettled {
-            render()
-        } else {
-            load.start()
-        }
+        load.start()
     }
 
     override func viewDidDisappear() {
@@ -156,27 +149,66 @@ final class MacLyricsMeaningViewController: NSViewController {
     }
 
     private func render() {
-        renderReading()
-        renderStory()
+        guard load.reading.isSettled else {
+            revealedContent = false
+            renderLoading()
+            fitHeight()
+            return
+        }
+        let animate = !revealedContent
+        revealedContent = true
+        statusRow.isHidden = true
+        renderReading(animated: animate)
+        renderStory(animated: animate)
         fitHeight()
     }
 
-    private func renderReading() {
-        for hidden in [bodyLabel, noteLabel, failureLabel] as [NSView] { hidden.isHidden = true }
-        actionButton.isHidden = true
-        statusRow.isHidden = true
+    private func renderLoading() {
+        for hidden in [bodyLabel, noteLabel, failureLabel, actionButton, grokipediaStack, grokipediaFailureLabel] as [NSView] {
+            hidden.isHidden = true
+        }
+        shownStory = nil
+        statusRow.isHidden = false
+        statusRow.alphaValue = 1
+        statusLabel.stringValue = load.reading == .lookingUp ? LyricsMeaningCopy.lookingUp : LyricsMeaningCopy.reading
+    }
+
+    private func renderReading(animated: Bool) {
+        for hidden in [bodyLabel, noteLabel, failureLabel, actionButton] as [NSView] { hidden.isHidden = true }
+        var visible: [NSView] = []
         switch load.reading {
         case .lookingUp, .reading:
-            statusLabel.stringValue = load.reading == .lookingUp ? LyricsMeaningCopy.lookingUp : LyricsMeaningCopy.reading
-            statusRow.isHidden = false
+            break
         case .answered(let answer):
             bodyLabel.attributedStringValue = Self.paragraphs(answer, size: 13.5)
             bodyLabel.isHidden = false
             noteLabel.isHidden = false
+            visible = [bodyLabel, noteLabel]
         case .failed(let failure):
             failureLabel.stringValue = LyricsMeaningCopy.failure(failure)
             failureLabel.isHidden = false
             showAction(for: failure)
+            if !actionButton.isHidden {
+                visible = [failureLabel, actionButton]
+            } else {
+                visible = [failureLabel]
+            }
+        }
+        reveal(visible, delay: 0.02, animated: animated)
+    }
+
+    private func reveal(_ views: [NSView], delay: TimeInterval, animated: Bool) {
+        guard !views.isEmpty else { return }
+        if !animated || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            for view in views { view.alphaValue = 1 }
+            return
+        }
+        for view in views { view.alphaValue = 0 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.18
+                for view in views { view.animator().alphaValue = 1 }
+            }
         }
     }
 
@@ -217,7 +249,7 @@ final class MacLyricsMeaningViewController: NSViewController {
     }
     #endif
 
-    private func renderStory() {
+    private func renderStory(animated: Bool) {
         grokipediaFailureLabel.isHidden = true
         switch load.story {
         case .found(let story):
@@ -226,12 +258,14 @@ final class MacLyricsMeaningViewController: NSViewController {
                 fill(story)
             }
             grokipediaStack.isHidden = false
+            reveal([grokipediaStack], delay: 0.10, animated: animated)
         case .loading, .missing:
             grokipediaStack.isHidden = true
         case .failed(let failure):
             grokipediaStack.isHidden = true
             grokipediaFailureLabel.stringValue = LyricsMeaningCopy.grokipediaFailure(failure)
             grokipediaFailureLabel.isHidden = false
+            reveal([grokipediaFailureLabel], delay: 0.10, animated: animated)
         }
     }
 

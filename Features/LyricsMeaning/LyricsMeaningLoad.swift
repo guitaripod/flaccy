@@ -19,6 +19,13 @@ final class LyricsMeaningLoad {
         case reading
         case answered(String)
         case failed(MeaningFailure)
+
+        var isSettled: Bool {
+            switch self {
+            case .answered, .failed: true
+            case .lookingUp, .reading: false
+            }
+        }
     }
 
     let song: MeaningSong
@@ -73,22 +80,6 @@ final class LyricsMeaningLoad {
             }
             self.onChange?()
         }
-    }
-
-    /// Whether the reading has finished, either with an answer or a failure.
-    var isSettled: Bool {
-        switch reading {
-        case .answered, .failed: true
-        case .lookingUp, .reading: false
-        }
-    }
-
-    /// Waits for the reading started by `start()` to settle; `false` when the
-    /// load was cancelled before it got there.
-    func waitUntilSettled() async -> Bool {
-        guard let task else { return false }
-        await task.value
-        return !task.isCancelled
     }
 
     func cancel() {

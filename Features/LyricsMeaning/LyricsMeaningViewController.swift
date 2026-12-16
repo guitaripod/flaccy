@@ -20,6 +20,7 @@ final class LyricsMeaningViewController: UIViewController {
     private let grokipediaStack = UIStackView()
     private let grokipediaFailureLabel = UILabel()
     private var shownStory: SongStory?
+    private var revealedContent = false
     private var action: (() -> Void)?
 
     init(load: LyricsMeaningLoad) {
@@ -33,7 +34,7 @@ final class LyricsMeaningViewController: UIViewController {
     }
 
     /// Presents the sheet for line `line` of the document, or for the whole
-    /// song with `nil`, only once its reading has loaded. Does nothing for an
+    /// song with `nil`, immediately on its loading state. Does nothing for an
     /// instrumental break.
     static func present(song: MeaningSong, document: LyricsDocument, line: Int?, from presenter: UIViewController) {
         guard let load = LyricsMeaningLoad(song: song, document: document, line: line) else { return }
@@ -44,11 +45,7 @@ final class LyricsMeaningViewController: UIViewController {
             sheet.prefersGrabberVisible = true
             sheet.prefersScrollingExpandsWhenScrolledToEdge = true
         }
-        load.start()
-        Task { @MainActor [weak presenter] in
-            guard await load.waitUntilSettled(), let presenter, presenter.presentedViewController == nil else { return }
-            presenter.present(navigation, animated: true)
-        }
+        presenter.present(navigation, animated: true)
     }
 
     override func viewDidLoad() {
@@ -64,11 +61,7 @@ final class LyricsMeaningViewController: UIViewController {
         )
         buildContent()
         load.onChange = { [weak self] in self?.render() }
-        if load.isSettled {
-            render()
-        } else {
-            load.start()
-        }
+        load.start()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -144,30 +137,82 @@ final class LyricsMeaningViewController: UIViewController {
     }
 
     private func render() {
-        renderReading()
-        renderStory()
+        guard load.reading.isSettled else {
+            revealedContent = false
+            renderLoading()
+            return
+        }
+        let animate = !revealedContent
+        revealedContent = true
+        statusRow.isHidden = true
+        renderReading(animated: animate)
+        renderStory(animated: animate)
     }
 
-    private func renderReading() {
+    private func renderLoading() {
         bodyLabel.isHidden = true
         noteLabel.isHidden = true
         failureLabel.isHidden = true
         actionButton.superview?.isHidden = true
-        statusRow.isHidden = true
+        grokipediaStack.isHidden = true
+        grokipediaFailureLabel.isHidden = true
+        shownStory = nil
+        statusRow.isHidden = false
+        statusRow.alpha = 1
+        statusLabel.text = load.reading == .lookingUp ? LyricsMeaningCopy.lookingUp : LyricsMeaningCopy.reading
+    }
+
+    private func renderReading(animated: Bool) {
+        bodyLabel.isHidden = true
+        noteLabel.isHidden = true
+        failureLabel.isHidden = true
+        actionButton.superview?.isHidden = true
+        var visible: [UIView] = []
         switch load.reading {
         case .lookingUp, .reading:
-            statusLabel.text = load.reading == .lookingUp ? LyricsMeaningCopy.lookingUp : LyricsMeaningCopy.reading
-            statusRow.isHidden = false
+            break
         case .answered(let text):
             bodyLabel.attributedText = Self.paragraphs(text)
             bodyLabel.isHidden = false
             noteLabel.isHidden = false
+            visible = [bodyLabel, noteLabel]
             UIAccessibility.post(notification: .layoutChanged, argument: bodyLabel)
         case .failed(let failure):
             failureLabel.text = LyricsMeaningCopy.failure(failure)
             failureLabel.isHidden = false
             showAction(for: failure)
+            if let actionRow = actionButton.superview {
+                visible = [failureLabel, actionRow]
+            } else {
+                visible = [failureLabel]
+            }
         }
+        reveal(visible, delay: 0.02, animated: animated)
+    }
+
+    private func reveal(_ views: [UIView], delay: TimeInterval, animated: Bool) {
+        if !animated || UIAccessibility.isReduceMotionEnabled {
+            for view in views {
+                view.alpha = 1
+                view.transform = .identity
+            }
+            return
+        }
+        for view in views {
+            view.alpha = 0
+            view.transform = CGAffineTransform(translationX: 0, y: 6)
+        }
+        view.layoutIfNeeded()
+        UIView.animate(
+            withDuration: 0.18, delay: delay,
+            options: [.curveEaseOut, .allowUserInteraction],
+            animations: {
+                for view in views {
+                    view.alpha = 1
+                    view.transform = .identity
+                }
+            }
+        )
     }
 
     private func showAction(for failure: MeaningFailure) {
@@ -187,20 +232,23 @@ final class LyricsMeaningViewController: UIViewController {
         actionButton.superview?.isHidden = action == nil
     }
 
-    private func renderStory() {
+    private func renderStory(animated: Bool) {
         grokipediaFailureLabel.isHidden = true
         switch load.story {
         case .found(let story):
-            guard story != shownStory else { return }
-            shownStory = story
-            fill(story)
+            if story != shownStory {
+                shownStory = story
+                fill(story)
+            }
             grokipediaStack.isHidden = false
+            reveal([grokipediaStack], delay: 0.10, animated: animated)
         case .loading, .missing:
             grokipediaStack.isHidden = true
         case .failed(let failure):
             grokipediaStack.isHidden = true
             grokipediaFailureLabel.text = LyricsMeaningCopy.grokipediaFailure(failure)
             grokipediaFailureLabel.isHidden = false
+            reveal([grokipediaFailureLabel], delay: 0.10, animated: animated)
         }
     }
 

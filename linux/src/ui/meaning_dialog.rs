@@ -6,23 +6,33 @@ use adw::prelude::*;
 use flaccy_shared::lyrics::Document;
 use flaccy_shared::meaning::{sung_lines, Focus, SongStory};
 use gtk::glib;
-use std::path::Path;
+use std::cell::Cell;
 use std::rc::Rc;
+use std::time::Duration;
 
-/// What the worker found for one question.
-struct Loaded {
-    story: StoryOutcome,
-    reading: Reading,
+const STATUS_FADE_MS: u64 = 110;
+const CONTENT_FADE_MS: u64 = 170;
+const READING_DELAY_MS: u64 = 25;
+const STORY_DELAY_MS: u64 = 95;
+
+/// What the worker reports back, in the order it learns it.
+enum Update {
+    Story(StoryOutcome),
+    Asking(String),
+    Reading(Reading),
 }
 
 /// The parts of the dialog an answer fills in.
 struct View {
-    status: gtk::Box,
+    generation: Cell<u64>,
+    status: gtk::Revealer,
     status_label: gtk::Label,
+    reading: gtk::Revealer,
     body: gtk::Label,
     note: gtk::Label,
     failure: gtk::Label,
     retry: gtk::Button,
+    story: gtk::Revealer,
     grokipedia: gtk::Box,
     grokipedia_body: gtk::Box,
     grokipedia_credit: gtk::Label,
@@ -56,7 +66,7 @@ pub fn present_for_current(ui: &Rc<Ui>, line: Option<usize>) {
 
 /// Opens the Meaning dialog: what line `line` of the document means, or with
 /// `None` what the whole song is about, beside what Grokipedia says about it.
-/// The dialog appears only once the reading has loaded.
+/// It opens at once on a loading state and fades the content in as it lands.
 pub fn present(ui: &Rc<Ui>, track: Track, document: Document, line: Option<usize>) {
     let Some(focus) = focus_for(&document, line) else {
         return;
@@ -65,20 +75,8 @@ pub fn present(ui: &Rc<Ui>, track: Track, document: Document, line: Option<usize
         ui.core.toast(copy::NO_LYRICS);
         return;
     }
-    let ui_for_done = Rc::clone(ui);
-    let for_done_track = track.clone();
-    let for_done_document = document.clone();
-    let for_done_focus = focus.clone();
-    load_in_background(ui, track, document, focus, move |loaded| {
-        present_loaded(&ui_for_done, for_done_track, for_done_document, for_done_focus, loaded);
-    });
-}
-
-fn present_loaded(ui: &Rc<Ui>, track: Track, document: Document, focus: Option<Focus>, loaded: Loaded) {
     let (view, content) = build(focus.as_ref());
     let view = Rc::new(view);
-    show_story(&view, &loaded.story);
-    show_reading(&view, &loaded.reading);
     let title = adw::WindowTitle::new(copy::TITLE, &format!("{} — {}", track.title, track.artist));
     let header = adw::HeaderBar::builder().title_widget(&title).build();
     let scroll = gtk::ScrolledWindow::builder()
@@ -104,108 +102,157 @@ fn present_loaded(ui: &Rc<Ui>, track: Track, document: Document, focus: Option<F
     {
         let ui = Rc::clone(ui);
         let retry_view = Rc::clone(&view);
+        let retry_track = track.clone();
+        let retry_document = document.clone();
+        let retry_focus = focus.clone();
         let retry = view.retry.clone();
         retry.connect_clicked(move |_| {
-            reload(&ui, &retry_view, track.clone(), document.clone(), focus.clone());
+            ask(&ui, &retry_view, retry_track.clone(), retry_document.clone(), retry_focus.clone());
         });
     }
     dialog.set_focus(Some(&scroll));
     let scroll_top = scroll.clone();
     glib::idle_add_local_once(move || scroll_top.vadjustment().set_value(0.0));
     dialog.present(Some(&ui.window));
+    ask(ui, &view, track, document, focus);
 }
 
-/// Asks for the story and the reading off the main thread, then calls `done`
-/// on the main thread once both have landed.
-fn load_in_background(
-    ui: &Rc<Ui>,
-    track: Track,
-    document: Document,
-    focus: Option<Focus>,
-    done: impl FnOnce(Loaded) + 'static,
-) {
+/// Asks for the story, then the reading, off the main thread. The dialog's
+/// loading state stays up until the reading lands, then the reading and the
+/// Grokipedia section fade in one after the other.
+fn ask(ui: &Rc<Ui>, view: &Rc<View>, track: Track, document: Document, focus: Option<Focus>) {
+    let generation = view.generation.get() + 1;
+    view.generation.set(generation);
+    reset(view);
     let db_path = ui.core.db_path.clone();
     let (server, model) = {
         let config = ui.core.config.borrow();
         (config.meaning_server.clone(), config.meaning_model.clone())
     };
-    let (tx, rx) = async_channel::bounded::<Loaded>(1);
-    let for_thread = track.clone();
-    let document_for_thread = document.clone();
-    let focus_for_thread = focus.clone();
+    let (tx, rx) = async_channel::unbounded::<Update>();
     std::thread::Builder::new()
         .name("flaccy-meaning".into())
         .spawn(move || {
-            let loaded = read_meaning(
+            let story = crate::meaning::story(&db_path, &track);
+            let found = match &story {
+                StoryOutcome::Found(story) => Some(story.clone()),
+                _ => None,
+            };
+            if tx.send_blocking(Update::Story(story)).is_err() {
+                return;
+            }
+            let reading = crate::meaning::reading(
                 &db_path,
-                &for_thread,
-                &document_for_thread,
-                focus_for_thread.as_ref(),
+                &track,
+                &document,
+                focus.as_ref(),
+                found.as_ref(),
                 &server,
                 &model,
+                &|model| {
+                    let _ = tx.send_blocking(Update::Asking(model.to_string()));
+                },
             );
-            let _ = tx.send_blocking(loaded);
+            let _ = tx.send_blocking(Update::Reading(reading));
         })
         .ok();
+    let view = Rc::downgrade(view);
     glib::spawn_future_local(async move {
-        if let Ok(loaded) = rx.recv().await {
-            done(loaded);
+        let mut story = StoryOutcome::Missing;
+        while let Ok(update) = rx.recv().await {
+            let Some(view) = view.upgrade() else { return };
+            if view.generation.get() != generation {
+                return;
+            }
+            match update {
+                Update::Story(outcome) => {
+                    story = outcome;
+                    view.status_label.set_label(copy::READING);
+                }
+                Update::Asking(model) => view.status_label.set_label(&copy::asking(&model)),
+                Update::Reading(reading) => {
+                    reveal(&view, &story, &reading, generation);
+                    return;
+                }
+            }
         }
     });
 }
 
-fn read_meaning(
-    db_path: &Path,
-    track: &Track,
-    document: &Document,
-    focus: Option<&Focus>,
-    server: &str,
-    model: &str,
-) -> Loaded {
-    let story = crate::meaning::story(db_path, track);
-    let found = match &story {
-        StoryOutcome::Found(story) => Some(story.clone()),
-        _ => None,
-    };
-    let reading = crate::meaning::reading(
-        db_path,
-        track,
-        document,
-        focus,
-        found.as_ref(),
-        server,
-        model,
-        &|_| {},
-    );
-    Loaded { story, reading }
-}
-
-fn reload(ui: &Rc<Ui>, view: &Rc<View>, track: Track, document: Document, focus: Option<Focus>) {
-    view.status.set_visible(true);
-    view.status_label.set_label(copy::READING);
+fn reset(view: &View) {
+    view.status_label.set_label(copy::LOOKING_UP);
+    view.status.set_reveal_child(true);
+    view.reading.set_reveal_child(false);
+    view.story.set_reveal_child(false);
     view.body.set_visible(false);
     view.note.set_visible(false);
     view.failure.set_visible(false);
     view.retry.set_visible(false);
     view.grokipedia.set_visible(false);
     view.grokipedia_failure.set_visible(false);
-    let view_for_done = Rc::downgrade(view);
-    load_in_background(ui, track, document, focus, move |loaded| {
-        let Some(view) = view_for_done.upgrade() else { return };
-        show_story(&view, &loaded.story);
-        show_reading(&view, &loaded.reading);
-    });
 }
 
-fn show_story(view: &View, outcome: &StoryOutcome) {
+fn reveal(view: &Rc<View>, story: &StoryOutcome, reading: &Reading, generation: u64) {
+    configure_reading(view, reading);
+    let has_story = configure_story(view, story);
+    view.status.set_reveal_child(false);
+    let reading_view = Rc::clone(view);
+    glib::timeout_add_local_once(Duration::from_millis(READING_DELAY_MS), move || {
+        if reading_view.generation.get() == generation {
+            reading_view.reading.set_reveal_child(true);
+        }
+    });
+    if has_story {
+        let story_view = Rc::clone(view);
+        glib::timeout_add_local_once(Duration::from_millis(STORY_DELAY_MS), move || {
+            if story_view.generation.get() == generation {
+                story_view.story.set_reveal_child(true);
+            }
+        });
+    }
+}
+
+fn configure_reading(view: &View, reading: &Reading) {
+    match reading {
+        Reading::Answered { text, model } => {
+            view.body.set_label(text);
+            view.body.set_visible(true);
+            let model = if model.is_empty() { "a local model" } else { model.as_str() };
+            view.note.set_label(&copy::written_by(model));
+            view.note.set_visible(true);
+            view.failure.set_visible(false);
+            view.retry.set_visible(false);
+        }
+        Reading::Failed { failure, reader } => {
+            let model = if reader.model.is_empty() { "the model" } else { reader.model.as_str() };
+            view.failure
+                .set_label(&copy::model_failure(failure, &reader.server, model));
+            view.failure.set_visible(true);
+            view.retry.set_visible(true);
+            view.body.set_visible(false);
+            view.note.set_visible(false);
+        }
+    }
+}
+
+fn configure_story(view: &View, outcome: &StoryOutcome) -> bool {
     match outcome {
-        StoryOutcome::Found(story) => fill_story(view, story),
-        StoryOutcome::Missing => view.grokipedia.set_visible(false),
+        StoryOutcome::Found(story) => {
+            fill_story(view, story);
+            view.grokipedia_failure.set_visible(false);
+            true
+        }
+        StoryOutcome::Missing => {
+            view.grokipedia.set_visible(false);
+            view.grokipedia_failure.set_visible(false);
+            false
+        }
         StoryOutcome::Failed(failure) => {
             view.grokipedia.set_visible(false);
             view.grokipedia_failure
                 .set_label(&copy::grokipedia_failure(*failure));
             view.grokipedia_failure.set_visible(true);
+            true
         }
     }
 }
@@ -234,26 +281,6 @@ fn fill_story(view: &View, story: &SongStory) {
     view.grokipedia.set_visible(true);
 }
 
-fn show_reading(view: &View, reading: &Reading) {
-    view.status.set_visible(false);
-    match reading {
-        Reading::Answered { text, model } => {
-            view.body.set_label(text);
-            view.body.set_visible(true);
-            let model = if model.is_empty() { "a local model" } else { model.as_str() };
-            view.note.set_label(&copy::written_by(model));
-            view.note.set_visible(true);
-        }
-        Reading::Failed { failure, reader } => {
-            let model = if reader.model.is_empty() { "the model" } else { reader.model.as_str() };
-            view.failure
-                .set_label(&copy::model_failure(failure, &reader.server, model));
-            view.failure.set_visible(true);
-            view.retry.set_visible(true);
-        }
-    }
-}
-
 /// A wrapped body label for text whose paragraphs are separated by blank
 /// lines.
 fn paragraphs(text: &str) -> gtk::Label {
@@ -265,6 +292,15 @@ fn paragraphs(text: &str) -> gtk::Label {
         .build();
     label.add_css_class("meaning-text");
     label
+}
+
+fn revealer(child: &impl IsA<gtk::Widget>, duration: u64, revealed: bool) -> gtk::Revealer {
+    gtk::Revealer::builder()
+        .transition_type(gtk::RevealerTransitionType::Crossfade)
+        .transition_duration(duration as u32)
+        .reveal_child(revealed)
+        .child(child)
+        .build()
 }
 
 fn build(focus: Option<&Focus>) -> (View, gtk::Box) {
@@ -293,29 +329,32 @@ fn build(focus: Option<&Focus>) -> (View, gtk::Box) {
     heading.add_css_class("title-4");
     content.append(&heading);
 
-    let status_label = gtk::Label::builder().label(copy::READING).xalign(0.0).build();
+    let status_label = gtk::Label::builder().label(copy::LOOKING_UP).xalign(0.0).build();
     status_label.add_css_class("dim");
-    let status = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    status.append(&adw::Spinner::new());
-    status.append(&status_label);
-    status.set_visible(false);
+    let status_row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
+    status_row.append(&adw::Spinner::new());
+    status_row.append(&status_label);
+    let status = revealer(&status_row, STATUS_FADE_MS, true);
     content.append(&status);
 
     let body = paragraphs("");
     body.set_visible(false);
-    content.append(&body);
     let note = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
     note.add_css_class("dim");
     note.add_css_class("caption");
-    content.append(&note);
     let failure = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
     failure.add_css_class("meaning-failure");
-    content.append(&failure);
     let retry = gtk::Button::with_label(copy::TRY_AGAIN);
     retry.add_css_class("pill");
     retry.set_halign(gtk::Align::Start);
     retry.set_visible(false);
-    content.append(&retry);
+    let reading_box = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    reading_box.append(&body);
+    reading_box.append(&note);
+    reading_box.append(&failure);
+    reading_box.append(&retry);
+    let reading = revealer(&reading_box, CONTENT_FADE_MS, false);
+    content.append(&reading);
 
     let grokipedia_heading = gtk::Label::builder()
         .label(copy::GROKIPEDIA_HEADER)
@@ -335,24 +374,29 @@ fn build(focus: Option<&Focus>) -> (View, gtk::Box) {
     grokipedia.append(&grokipedia_credit);
     grokipedia.append(&grokipedia_link);
     grokipedia.set_visible(false);
-    content.append(&grokipedia);
     let grokipedia_failure = gtk::Label::builder()
         .xalign(0.0)
         .wrap(true)
-        .margin_top(12)
         .visible(false)
         .build();
     grokipedia_failure.add_css_class("dim");
     grokipedia_failure.add_css_class("caption");
-    content.append(&grokipedia_failure);
+    let story_box = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    story_box.append(&grokipedia);
+    story_box.append(&grokipedia_failure);
+    let story = revealer(&story_box, CONTENT_FADE_MS, false);
+    content.append(&story);
 
     let view = View {
+        generation: Cell::new(0),
         status,
         status_label,
+        reading,
         body,
         note,
         failure,
         retry,
+        story,
         grokipedia,
         grokipedia_body,
         grokipedia_credit,
