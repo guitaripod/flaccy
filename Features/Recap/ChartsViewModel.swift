@@ -26,7 +26,7 @@ final class ChartsViewModel {
     private var isOnScreen = false
     private var owesLoad = true
 
-    init(initialPeriod: ChartPeriod = .allTime) {
+    init(initialPeriod: ChartPeriod = .week) {
         selectedPeriod = initialPeriod
         observers.append(NotificationCenter.default.addObserver(
             forName: LastFMService.authDidChange, object: nil, queue: .main

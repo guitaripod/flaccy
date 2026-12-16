@@ -176,7 +176,7 @@ final class PeriodSelectorCell: UICollectionViewCell {
 
     var capsules: [ChartPeriod: GlassCapsule] = [:]
     let stack = UIStackView()
-    var selectedPeriod: ChartPeriod = .allTime
+    var selectedPeriod: ChartPeriod = .week
     var onSelect: ((ChartPeriod) -> Void)?
 
     override init(frame: CGRect) {

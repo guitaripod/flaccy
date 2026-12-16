@@ -26,9 +26,9 @@ extension LibraryViewController {
                 layoutToggleButton(),
             ]
         case .artists:
-            navigationItem.rightBarButtonItem = sortButton(menu: artistSortMenu())
+            navigationItem.rightBarButtonItems = [sortButton(menu: artistSortMenu())]
         case .genres:
-            navigationItem.rightBarButtonItem = sortButton(menu: genreSortMenu())
+            navigationItem.rightBarButtonItems = [sortButton(menu: genreSortMenu())]
         case .playlists:
             let add = UIBarButtonItem(systemItem: .add, menu: UIMenu(children: [
                 UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
@@ -53,7 +53,7 @@ extension LibraryViewController {
                 },
             ]))
             add.accessibilityIdentifier = "library.addPlaylist"
-            navigationItem.rightBarButtonItem = add
+            navigationItem.rightBarButtonItems = [add]
         }
     }
 
