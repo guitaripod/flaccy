@@ -91,6 +91,7 @@ fn present_loaded(ui: &Rc<Ui>, track: Track, document: Document, focus: Option<F
                 .build(),
         )
         .build();
+    scroll.set_focusable(true);
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&scroll));
@@ -108,6 +109,9 @@ fn present_loaded(ui: &Rc<Ui>, track: Track, document: Document, focus: Option<F
             reload(&ui, &retry_view, track.clone(), document.clone(), focus.clone());
         });
     }
+    dialog.set_focus(Some(&scroll));
+    let scroll_top = scroll.clone();
+    glib::idle_add_local_once(move || scroll_top.vadjustment().set_value(0.0));
     dialog.present(Some(&ui.window));
 }
 
