@@ -1,0 +1,9 @@
+WHAT'S NEW IN 2.3.1: Playlist folders let me group playlists into folders that collapse, and playlist rows now show one clean cover. Changes I make in Get Info (⌘I) now save back into the FLAC files themselves. Fixed: the progress bar no longer drops a scrub while a song's length is loading, and the Wantlist badge no longer stalls browsing. Plans and prices below are unchanged.
+
+HOW TO TEST: the app is a player for music files the person already owns. Tap Add Sample Music for a free album, or import any audio files (FLAC, ALAC, WAV, AIFF, MP3, AAC) with Add Music from the Files app. No account is required for playback. Settings > Servers adds the person's own music server (Navidrome, Flaccy Server or any OpenSubsonic server) for streaming and downloading; it needs their server, and the app works fully without one. Last.fm scrobbling is optional and needs the user's own Last.fm account.
+
+PRICES: the yearly plan is $14.99. Lifetime is $34.99. A separate "Lifetime · Welcome Back" product, the same entitlement, is offered only to a device whose 7-day trial ended 1 to 8 days ago or that is in its second look; it is never shown together with the regular Lifetime product. The trial starts on the first play of the user's own music, not at install or on the sample album. A review device that ran an earlier Flaccy may already be in or past its trial, because the start date is stored in the Keychain and survives reinstalling; a device whose trial has ended still opens, keeps everything it set up, and reaches the plans from Settings.
+
+PURCHASE PATH: Settings (the gear button on Home) > the plan card at the top opens the plans.
+
+NSAllowsArbitraryLoads: people point Flaccy at their own server on a home network or a Tailscale address, which is often plain HTTP. Flaccy's own services all use HTTPS.
