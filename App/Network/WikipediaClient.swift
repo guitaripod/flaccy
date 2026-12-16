@@ -1,18 +1,11 @@
 import FlaccyCore
 import Foundation
 
-/// Reads Wikipedia's API for the Meaning sheet: a search of English Wikipedia
-/// for a song's article, and an article's plain text from the Wikipedia in the
-/// person's language. A 10 second request timeout and Flaccy's `User-Agent`,
-/// which Wikimedia asks every client to send.
+/// Reads Wikipedia's API for artist stories and portraits: an article's plain
+/// text from the Wikipedia in the person's language, Wikidata's sitelinks and
+/// SPARQL answers, and Wikimedia Commons files. A 10 second request timeout
+/// and Flaccy's `User-Agent`, which Wikimedia asks every client to send.
 nonisolated struct WikipediaClient: Sendable {
-
-    /// A search result, with its title on the Wikipedia `linkedLanguage` named
-    /// when that Wikipedia has the article too.
-    struct Page: Sendable {
-        let candidate: MeaningArticleCandidate
-        let linkedTitle: String?
-    }
 
     struct Article: Sendable {
         let title: String
@@ -41,33 +34,9 @@ nonisolated struct WikipediaClient: Sendable {
         return "flaccy/\(version) (https://github.com/guitaripod/flaccy)"
     }
 
-    /// English Wikipedia's results for `terms`, in its own ranking.
-    func search(_ terms: String, linkedLanguage: String?) async throws(Failure) -> [Page] {
-        var parameters = [
-            ("generator", "search"),
-            ("gsrsearch", terms),
-            ("gsrlimit", String(MeaningWikipedia.searchLimit)),
-            ("gsrnamespace", "0"),
-            ("prop", linkedLanguage == nil ? "description" : "description|langlinks"),
-        ]
-        if let linkedLanguage {
-            parameters.append(("lllang", linkedLanguage))
-            parameters.append(("lllimit", "max"))
-        }
-        let reply: SearchReply = try await query(language: "en", variant: nil, parameters)
-        return (reply.query?.pages ?? [])
-            .sorted { ($0.index ?? .max) < ($1.index ?? .max) }
-            .map { page in
-                Page(
-                    candidate: MeaningArticleCandidate(title: page.title, description: page.description ?? ""),
-                    linkedTitle: page.langlinks?.first?.title
-                )
-            }
-    }
-
     /// An article's plain text with its `== Headings ==`, or with `introOnly`
     /// only the part before the first heading; `nil` when the page is gone.
-    func article(_ title: String, wiki: MeaningWiki, introOnly: Bool) async throws(Failure) -> Article? {
+    func article(_ title: String, wiki: WikipediaWiki, introOnly: Bool) async throws(Failure) -> Article? {
         var parameters = [
             ("prop", "extracts|info"),
             ("inprop", "url"),
@@ -162,18 +131,6 @@ nonisolated struct WikipediaClient: Sendable {
         } catch {
             throw .unreachable
         }
-    }
-
-    private struct SearchReply: Decodable {
-        let query: Query?
-        struct Query: Decodable { let pages: [Page] }
-        struct Page: Decodable {
-            let title: String
-            let index: Int?
-            let description: String?
-            let langlinks: [LanguageLink]?
-        }
-        struct LanguageLink: Decodable { let title: String }
     }
 
     private struct ArticleReply: Decodable {

@@ -105251,132 +105251,132 @@
         }
       }
     },
-    "Couldn't reach Wikipedia. Check your connection and try again.": {
+    "Couldn't reach Grokipedia. Check your connection and try again.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر الوصول إلى ويكيبيديا. تحقّق من اتصالك وحاول مرة أخرى."
+            "value": "تعذّر الوصول إلى Grokipedia. تحقّق من اتصالك وحاول مرة أخرى."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke nå Wikipedia. Kontrollér forbindelsen, og prøv igen."
+            "value": "Kan ikke nå Grokipedia. Kontrollér forbindelsen, og prøv igen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipedia ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+            "value": "Grokipedia ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo conectar con Wikipedia. Comprueba tu conexión e inténtalo de nuevo."
+            "value": "No se pudo conectar con Grokipedia. Comprueba tu conexión e inténtalo de nuevo."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipediaa ei tavoitettu. Tarkista yhteys ja yritä uudelleen."
+            "value": "Grokipediaa ei tavoitettu. Tarkista yhteys ja yritä uudelleen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre Wikipédia. Vérifiez votre connexion et réessayez."
+            "value": "Impossible de joindre Grokipedia. Vérifiez votre connexion et réessayez."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak dapat menjangkau Wikipedia. Periksa koneksi Anda dan coba lagi."
+            "value": "Tidak dapat menjangkau Grokipedia. Periksa koneksi Anda dan coba lagi."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekki náðist samband við Wikipedia. Athugaðu tenginguna og reyndu aftur."
+            "value": "Ekki náðist samband við Grokipedia. Athugaðu tenginguna og reyndu aftur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile raggiungere Wikipedia. Controlla la connessione e riprova."
+            "value": "Impossibile raggiungere Grokipedia. Controlla la connessione e riprova."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipediaに接続できませんでした。接続を確認して、もう一度お試しください。"
+            "value": "Grokipediaに接続できませんでした。接続を確認して、もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위키백과에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
+            "value": "Grokipedia에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke nå Wikipedia. Sjekk tilkoblingen og prøv igjen."
+            "value": "Kunne ikke nå Grokipedia. Sjekk tilkoblingen og prøv igjen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się połączyć z Wikipedią. Sprawdź połączenie i spróbuj ponownie."
+            "value": "Nie udało się połączyć z Grokipedia. Sprawdź połączenie i spróbuj ponownie."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível acessar a Wikipédia. Verifique sua conexão e tente novamente."
+            "value": "Não foi possível acessar a Grokipedia. Verifique sua conexão e tente novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось связаться с Википедией. Проверьте подключение и повторите попытку."
+            "value": "Не удалось связаться с Grokipedia. Проверьте подключение и повторите попытку."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipedia kunde inte nås. Kontrollera anslutningen och försök igen."
+            "value": "Grokipedia kunde inte nås. Kontrollera anslutningen och försök igen."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เชื่อมต่อกับ Wikipedia ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+            "value": "เชื่อมต่อกับ Grokipedia ไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipedia'ya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
+            "value": "Grokipedia'ya ulaşılamadı. Bağlantınızı kontrol edip yeniden deneyin."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể kết nối với Wikipedia. Kiểm tra kết nối và thử lại."
+            "value": "Không thể kết nối với Grokipedia. Kiểm tra kết nối và thử lại."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接维基百科。请检查网络连接后重试。"
+            "value": "无法连接Grokipedia。请检查网络连接后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法連線維基百科。請檢查網路連線後再試一次。"
+            "value": "無法連線Grokipedia。請檢查網路連線後再試一次。"
           }
         }
       }
@@ -149318,6 +149318,136 @@
         }
       }
     },
+    "From Grokipedia": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "من Grokipedia"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fra Grokipedia"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Grokipedia"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De Grokipedia"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipediasta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extrait de Grokipedia"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dari Grokipedia"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Af Grokipedia"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da Grokipedia"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipediaより"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia에서"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fra Grokipedia"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Z Grokipedia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Da Grokipedia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из Grokipedia"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Från Grokipedia"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "จากGrokipedia"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia'dan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ Grokipedia"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自Grokipedia"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "來自Grokipedia"
+          }
+        }
+      }
+    },
     "From This Playlist": {
       "localizations": {
         "ar": {
@@ -149454,136 +149584,6 @@
         }
       }
     },
-    "From Wikipedia": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "من ويكيبيديا"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fra Wikipedia"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus Wikipedia"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De Wikipedia"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipediasta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Extrait de Wikipédia"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dari Wikipedia"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Af Wikipedia"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Da Wikipedia"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipediaより"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "위키백과에서"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fra Wikipedia"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Z Wikipedii"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Da Wikipédia"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Из Википедии"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Från Wikipedia"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "จากวิกิพีเดีย"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia'dan"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Từ Wikipedia"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "来自维基百科"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "來自維基百科"
-          }
-        }
-      }
-    },
     "From any computer on the same Wi-Fi, in its web browser. Nothing to install.": {
       "localizations": {
         "ar": {
@@ -149714,132 +149714,132 @@
         }
       }
     },
-    "From the Wikipedia article “%@”, CC BY-SA 4.0.": {
+    "From the Grokipedia article “%@”.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "من مقالة ويكيبيديا «%@»، CC BY-SA 4.0."
+            "value": "من مقالة Grokipedia «%@»،"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fra Wikipedia-artiklen »%@«, CC BY-SA 4.0."
+            "value": "Fra Grokipedia-artiklen »%@«"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus dem Wikipedia-Artikel „%@“, CC BY-SA 4.0."
+            "value": "Aus dem Grokipedia-Artikel „%@“"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del artículo de Wikipedia «%@», CC BY-SA 4.0."
+            "value": "Del artículo de Grokipedia «%@»"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipedia-artikkelista ”%@”, CC BY-SA 4.0."
+            "value": "Grokipedia-artikkelista ”%@”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extrait de l’article Wikipédia « %@ », CC BY-SA 4.0."
+            "value": "Extrait de l’article Grokipedia « %@ »"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dari artikel Wikipedia “%@”, CC BY-SA 4.0."
+            "value": "Dari artikel Grokipedia “%@”"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Úr Wikipedia-greininni „%@“, CC BY-SA 4.0."
+            "value": "Úr Grokipedia-greininni „%@“"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dalla voce di Wikipedia «%@», CC BY-SA 4.0."
+            "value": "Dalla voce di Grokipedia «%@»"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipediaの記事「%@」より、CC BY-SA 4.0。"
+            "value": "Grokipediaの記事「%@」より"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위키백과 문서 ‘%@’에서, CC BY-SA 4.0."
+            "value": "Grokipedia 문서 ‘%@’에서"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fra Wikipedia-artikkelen «%@», CC BY-SA 4.0."
+            "value": "Fra Grokipedia-artikkelen «%@»"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Z artykułu Wikipedii „%@”, CC BY-SA 4.0."
+            "value": "Z artykułu Grokipedia „%@”"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do artigo da Wikipédia “%@”, CC BY-SA 4.0."
+            "value": "Do artigo da Grokipedia “%@”"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Из статьи Википедии «%@», CC BY-SA 4.0."
+            "value": "Из статьи Grokipedia «%@»"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Från Wikipedia-artikeln ”%@”, CC BY-SA 4.0."
+            "value": "Från Grokipedia-artikeln ”%@”"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "จากบทความวิกิพีเดีย “%@” CC BY-SA 4.0"
+            "value": "จากบทความGrokipedia “%@”"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” Wikipedia maddesinden, CC BY-SA 4.0."
+            "value": "“%@” Grokipedia maddesinden"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Từ bài viết Wikipedia “%@”, CC BY-SA 4.0."
+            "value": "Từ bài viết Grokipedia “%@”"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "摘自维基百科条目“%@”，CC BY-SA 4.0。"
+            "value": "摘自Grokipedia条目“%@”"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "摘自維基百科條目「%@」，CC BY-SA 4.0。"
+            "value": "摘自Grokipedia條目「%@」"
           }
         }
       }
@@ -154793,6 +154793,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "格狀"
+          }
+        }
+      }
+    },
+    "Grokipedia couldn't answer (HTTP %lld). Try again in a few minutes.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على Grokipedia الرد (HTTP %lld). حاول مرة أخرى بعد بضع دقائق."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia kunne ikke svare (HTTP %lld). Prøv igen om et par minutter."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia konnte nicht antworten (HTTP %lld). Versuche es in ein paar Minuten erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia no pudo responder (HTTP %lld). Inténtalo de nuevo en unos minutos."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia ei voinut vastata (HTTP %lld). Yritä uudelleen muutaman minuutin kuluttua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia n’a pas pu répondre (HTTP %lld). Réessayez dans quelques minutes."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia tidak dapat merespons (HTTP %lld). Coba lagi dalam beberapa menit."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia gat ekki svarað (HTTP %lld). Reyndu aftur eftir nokkrar mínútur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia non ha potuto rispondere (HTTP %lld). Riprova tra qualche minuto."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipediaが応答できませんでした（HTTP %lld）。数分後にもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia가 응답하지 못했습니다(HTTP %lld). 몇 분 후 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia kunne ikke svare (HTTP %lld). Prøv igjen om noen minutter."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia nie mogła odpowiedzieć (HTTP %lld). Spróbuj ponownie za kilka minut."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Grokipedia não conseguiu responder (HTTP %lld). Tente novamente em alguns minutos."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia не ответила (HTTP %lld). Попробуйте снова через несколько минут."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia kunde inte svara (HTTP %lld). Försök igen om några minuter."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia ตอบกลับไม่ได้ (HTTP %lld) ลองอีกครั้งในอีกไม่กี่นาที"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia yanıt veremedi (HTTP %lld). Birkaç dakika sonra yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia không thể trả lời (HTTP %lld). Thử lại sau vài phút."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia无法响应（HTTP %lld）。请几分钟后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia無法回應（HTTP %lld）。請幾分鐘後再試一次。"
+          }
+        }
+      }
+    },
+    "Grokipedia took too long to answer. Try again in a moment.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استغرقت Grokipedia وقتًا طويلًا في الرد. حاول مرة أخرى بعد لحظة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia svarede ikke i tide. Prøv igen om lidt."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia hat zu lange nicht geantwortet. Versuche es gleich noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia tardó demasiado en responder. Inténtalo de nuevo en un momento."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia vastasi liian hitaasti. Yritä uudelleen hetken päästä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia a mis trop de temps à répondre. Réessayez dans un instant."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia terlalu lama merespons. Coba lagi sebentar lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia svaraði of seint. Reyndu aftur eftir smástund."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia ha impiegato troppo a rispondere. Riprova tra un attimo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipediaの応答に時間がかかりすぎました。少ししてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia의 응답이 너무 늦습니다. 잠시 후 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia brukte for lang tid på å svare. Prøv igjen om litt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia odpowiadała zbyt długo. Spróbuj ponownie za chwilę."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Grokipedia demorou demais para responder. Tente novamente em instantes."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia слишком долго отвечала. Попробуйте ещё раз немного позже."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia svarade inte i tid. Försök igen om en stund."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia ตอบช้าเกินไป ลองอีกครั้งในอีกสักครู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia yanıt vermesi çok uzun sürdü. Biraz sonra yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia phản hồi quá lâu. Thử lại sau chốc lát."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia响应超时。请稍后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grokipedia回應逾時。請稍後再試一次。"
           }
         }
       }
@@ -178285,132 +178545,132 @@
         }
       }
     },
-    "Looking for the song on Wikipedia…": {
+    "Looking for the song on Grokipedia…": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ البحث عن الأغنية في ويكيبيديا…"
+            "value": "جارٍ البحث عن الأغنية في Grokipedia…"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leder efter sangen på Wikipedia…"
+            "value": "Leder efter sangen på Grokipedia…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Titel wird auf Wikipedia gesucht …"
+            "value": "Titel wird auf Grokipedia gesucht …"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando la canción en Wikipedia…"
+            "value": "Buscando la canción en Grokipedia…"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etsitään kappaletta Wikipediasta…"
+            "value": "Etsitään kappaletta Grokipediasta…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recherche de la chanson sur Wikipédia…"
+            "value": "Recherche de la chanson sur Grokipedia…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mencari lagu di Wikipedia…"
+            "value": "Mencari lagu di Grokipedia…"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leitað að laginu á Wikipedia…"
+            "value": "Leitað að laginu á Grokipedia…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerco la canzone su Wikipedia…"
+            "value": "Cerco la canzone su Grokipedia…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipediaで曲を探しています…"
+            "value": "Grokipediaで曲を探しています…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위키백과에서 노래를 찾는 중…"
+            "value": "Grokipedia에서 노래를 찾는 중…"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Søker etter sangen på Wikipedia…"
+            "value": "Søker etter sangen på Grokipedia…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Szukam piosenki w Wikipedii…"
+            "value": "Szukam piosenki w Grokipedia…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Procurando a música na Wikipédia…"
+            "value": "Procurando a música na Grokipedia…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поиск песни в Википедии…"
+            "value": "Поиск песни в Grokipedia…"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Letar efter låten på Wikipedia…"
+            "value": "Letar efter låten på Grokipedia…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังค้นหาเพลงจาก Wikipedia…"
+            "value": "กำลังค้นหาเพลงจาก Grokipedia…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Parça Wikipedia'da aranıyor…"
+            "value": "Parça Grokipedia'da aranıyor…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang tìm bài hát trên Wikipedia…"
+            "value": "Đang tìm bài hát trên Grokipedia…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在维基百科上查找这首歌…"
+            "value": "正在Grokipedia上查找这首歌…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在維基百科上尋找這首歌…"
+            "value": "正在Grokipedia上尋找這首歌…"
           }
         }
       }
@@ -252851,132 +253111,132 @@
         }
       }
     },
-    "Read on Wikipedia": {
+    "Read on Grokipedia": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "القراءة على ويكيبيديا"
+            "value": "القراءة على Grokipedia"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Læs på Wikipedia"
+            "value": "Læs på Grokipedia"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Wikipedia lesen"
+            "value": "Auf Grokipedia lesen"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leer en Wikipedia"
+            "value": "Leer en Grokipedia"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lue Wikipediasta"
+            "value": "Lue Grokipediasta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lire sur Wikipédia"
+            "value": "Lire sur Grokipedia"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Baca di Wikipedia"
+            "value": "Baca di Grokipedia"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lesa á Wikipedia"
+            "value": "Lesa á Grokipedia"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leggi su Wikipedia"
+            "value": "Leggi su Grokipedia"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipediaで読む"
+            "value": "Grokipediaで読む"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "위키백과에서 읽기"
+            "value": "Grokipedia에서 읽기"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les på Wikipedia"
+            "value": "Les på Grokipedia"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czytaj w Wikipedii"
+            "value": "Czytaj w Grokipedia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ler na Wikipédia"
+            "value": "Ler na Grokipedia"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Читать в Википедии"
+            "value": "Читать в Grokipedia"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Läs på Wikipedia"
+            "value": "Läs på Grokipedia"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "อ่านบน Wikipedia"
+            "value": "อ่านบน Grokipedia"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wikipedia'da oku"
+            "value": "Grokipedia'da oku"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đọc trên Wikipedia"
+            "value": "Đọc trên Grokipedia"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在维基百科上阅读"
+            "value": "在Grokipedia上阅读"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在維基百科上閱讀"
+            "value": "在Grokipedia上閱讀"
           }
         }
       }
@@ -354921,266 +355181,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "寬螢幕"
-          }
-        }
-      }
-    },
-    "Wikipedia couldn't answer (HTTP %lld). Try again in a few minutes.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعذّر على Wikipedia الرد (HTTP %lld). حاول مرة أخرى بعد بضع دقائق."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia kunne ikke svare (HTTP %lld). Prøv igen om et par minutter."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia konnte nicht antworten (HTTP %lld). Versuche es in ein paar Minuten erneut."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia no pudo responder (HTTP %lld). Inténtalo de nuevo en unos minutos."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia ei voinut vastata (HTTP %lld). Yritä uudelleen muutaman minuutin kuluttua."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipédia n’a pas pu répondre (HTTP %lld). Réessayez dans quelques minutes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia tidak dapat merespons (HTTP %lld). Coba lagi dalam beberapa menit."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia gat ekki svarað (HTTP %lld). Reyndu aftur eftir nokkrar mínútur."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia non ha potuto rispondere (HTTP %lld). Riprova tra qualche minuto."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipediaが応答できませんでした（HTTP %lld）。数分後にもう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "위키백과가 응답하지 못했습니다(HTTP %lld). 몇 분 후 다시 시도하세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia kunne ikke svare (HTTP %lld). Prøv igjen om noen minutter."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia nie mogła odpowiedzieć (HTTP %lld). Spróbuj ponownie za kilka minut."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Wikipédia não conseguiu responder (HTTP %lld). Tente novamente em alguns minutos."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Википедия не ответила (HTTP %lld). Попробуйте снова через несколько минут."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia kunde inte svara (HTTP %lld). Försök igen om några minuter."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia ตอบกลับไม่ได้ (HTTP %lld) ลองอีกครั้งในอีกไม่กี่นาที"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia yanıt veremedi (HTTP %lld). Birkaç dakika sonra yeniden deneyin."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia không thể trả lời (HTTP %lld). Thử lại sau vài phút."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "维基百科无法响应（HTTP %lld）。请几分钟后重试。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "維基百科無法回應（HTTP %lld）。請幾分鐘後再試一次。"
-          }
-        }
-      }
-    },
-    "Wikipedia took too long to answer. Try again in a moment.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "استغرقت Wikipedia وقتًا طويلًا في الرد. حاول مرة أخرى بعد لحظة."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia svarede ikke i tide. Prøv igen om lidt."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia hat zu lange nicht geantwortet. Versuche es gleich noch einmal."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia tardó demasiado en responder. Inténtalo de nuevo en un momento."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia vastasi liian hitaasti. Yritä uudelleen hetken päästä."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipédia a mis trop de temps à répondre. Réessayez dans un instant."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia terlalu lama merespons. Coba lagi sebentar lagi."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia svaraði of seint. Reyndu aftur eftir smástund."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia ha impiegato troppo a rispondere. Riprova tra un attimo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipediaの応答に時間がかかりすぎました。少ししてからもう一度お試しください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "위키백과의 응답이 너무 늦습니다. 잠시 후 다시 시도하세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia brukte for lang tid på å svare. Prøv igjen om litt."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia odpowiadała zbyt długo. Spróbuj ponownie za chwilę."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Wikipédia demorou demais para responder. Tente novamente em instantes."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Википедия слишком долго отвечала. Попробуйте ещё раз немного позже."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia svarade inte i tid. Försök igen om en stund."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia ตอบช้าเกินไป ลองอีกครั้งในอีกสักครู่"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia yanıt vermesi çok uzun sürdü. Biraz sonra yeniden deneyin."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wikipedia phản hồi quá lâu. Thử lại sau chốc lát."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "维基百科响应超时。请稍后重试。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "維基百科回應逾時。請稍後再試一次。"
           }
         }
       }

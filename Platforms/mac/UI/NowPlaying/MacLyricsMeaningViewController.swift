@@ -2,7 +2,7 @@ import AppKit
 import FlaccyCore
 
 /// The Meaning popover on the Mac: the asked line, what it or the whole song
-/// means, and what Wikipedia says about the song.
+/// means, and what Grokipedia says about the song.
 final class MacLyricsMeaningViewController: NSViewController {
 
     private static let contentWidth: CGFloat = 420
@@ -20,8 +20,8 @@ final class MacLyricsMeaningViewController: NSViewController {
     private let noteLabel = NSTextField(wrappingLabelWithString: LyricsMeaningCopy.writtenByAI)
     private let failureLabel = NSTextField(wrappingLabelWithString: "")
     private let actionButton = NSButton(title: "", target: nil, action: nil)
-    private let wikipediaStack = NSStackView()
-    private let wikipediaFailureLabel = NSTextField(wrappingLabelWithString: "")
+    private let grokipediaStack = NSStackView()
+    private let grokipediaFailureLabel = NSTextField(wrappingLabelWithString: "")
     private var heightConstraint: NSLayoutConstraint?
     private var shownStory: SongStory?
     private var action: (() -> Void)?
@@ -37,8 +37,9 @@ final class MacLyricsMeaningViewController: NSViewController {
         fatalError()
     }
 
-    /// Shows the popover for line `line` of the document, or for the whole
-    /// song with `nil`, beside `anchor`. Returns it so the panel can close it.
+    /// Prepares the popover for line `line` of the document, or for the whole
+    /// song with `nil`, beside `anchor`, and shows it once its reading has
+    /// loaded. Returns it so the panel can close it.
     static func show(
         song: MeaningSong, document: LyricsDocument, line: Int?, relativeTo anchor: NSView, edge: NSRectEdge
     ) -> NSPopover? {
@@ -47,8 +48,16 @@ final class MacLyricsMeaningViewController: NSViewController {
         popover.behavior = .transient
         popover.animates = true
         popover.contentViewController = MacLyricsMeaningViewController(load: load)
-        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: edge)
+        load.start()
+        Task { @MainActor in
+            guard await load.waitUntilSettled(), anchor.window != nil else { return }
+            popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: edge)
+        }
         return popover
+    }
+
+    func cancel() {
+        load.cancel()
     }
 
     override func loadView() {
@@ -92,7 +101,11 @@ final class MacLyricsMeaningViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         load.onChange = { [weak self] in self?.render() }
-        load.start()
+        if load.isSettled {
+            render()
+        } else {
+            load.start()
+        }
     }
 
     override func viewDidDisappear() {
@@ -132,14 +145,14 @@ final class MacLyricsMeaningViewController: NSViewController {
         actionButton.action = #selector(runAction)
         stack.addArrangedSubview(actionButton)
 
-        wikipediaStack.orientation = .vertical
-        wikipediaStack.alignment = .leading
-        wikipediaStack.spacing = 8
-        stack.addArrangedSubview(wikipediaStack)
+        grokipediaStack.orientation = .vertical
+        grokipediaStack.alignment = .leading
+        grokipediaStack.spacing = 8
+        stack.addArrangedSubview(grokipediaStack)
         stack.setCustomSpacing(22, after: actionButton)
         stack.setCustomSpacing(22, after: noteLabel)
-        style(wikipediaFailureLabel, size: 11.5, weight: .regular, color: .secondaryLabelColor)
-        stack.addArrangedSubview(wikipediaFailureLabel)
+        style(grokipediaFailureLabel, size: 11.5, weight: .regular, color: .secondaryLabelColor)
+        stack.addArrangedSubview(grokipediaFailureLabel)
     }
 
     private func render() {
@@ -205,44 +218,44 @@ final class MacLyricsMeaningViewController: NSViewController {
     #endif
 
     private func renderStory() {
-        wikipediaFailureLabel.isHidden = true
+        grokipediaFailureLabel.isHidden = true
         switch load.story {
         case .found(let story):
             if story != shownStory {
                 shownStory = story
                 fill(story)
             }
-            wikipediaStack.isHidden = false
+            grokipediaStack.isHidden = false
         case .loading, .missing:
-            wikipediaStack.isHidden = true
+            grokipediaStack.isHidden = true
         case .failed(let failure):
-            wikipediaStack.isHidden = true
-            wikipediaFailureLabel.stringValue = LyricsMeaningCopy.wikipediaFailure(failure)
-            wikipediaFailureLabel.isHidden = false
+            grokipediaStack.isHidden = true
+            grokipediaFailureLabel.stringValue = LyricsMeaningCopy.grokipediaFailure(failure)
+            grokipediaFailureLabel.isHidden = false
         }
     }
 
     private func fill(_ story: SongStory) {
-        wikipediaStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        wikipediaStack.addArrangedSubview(text(LyricsMeaningCopy.wikipediaHeader, size: 15, weight: .semibold, color: .labelColor))
+        grokipediaStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        grokipediaStack.addArrangedSubview(text(LyricsMeaningCopy.grokipediaHeader, size: 15, weight: .semibold, color: .labelColor))
         if !story.lead.isEmpty {
-            wikipediaStack.addArrangedSubview(paragraphLabel(story.lead))
+            grokipediaStack.addArrangedSubview(paragraphLabel(story.lead))
         }
         for section in story.sections {
             let heading = text(section.heading, size: 13, weight: .semibold, color: .labelColor)
-            wikipediaStack.addArrangedSubview(heading)
-            wikipediaStack.setCustomSpacing(3, after: heading)
-            wikipediaStack.addArrangedSubview(paragraphLabel(section.body))
+            grokipediaStack.addArrangedSubview(heading)
+            grokipediaStack.setCustomSpacing(3, after: heading)
+            grokipediaStack.addArrangedSubview(paragraphLabel(section.body))
         }
-        wikipediaStack.addArrangedSubview(text(
-            LyricsMeaningCopy.wikipediaCredit(story.article), size: 11, weight: .regular, color: .secondaryLabelColor))
+        grokipediaStack.addArrangedSubview(text(
+            LyricsMeaningCopy.grokipediaCredit(story.article), size: 11, weight: .regular, color: .secondaryLabelColor))
         storyURL = URL(string: story.url)
         if storyURL != nil {
-            let link = NSButton(title: LyricsMeaningCopy.readOnWikipedia, target: self, action: #selector(openStory))
+            let link = NSButton(title: LyricsMeaningCopy.readOnGrokipedia, target: self, action: #selector(openStory))
             link.bezelStyle = .inline
             link.image = NSImage(systemSymbolName: "arrow.up.right.square", accessibilityDescription: nil)
             link.imagePosition = .imageTrailing
-            wikipediaStack.addArrangedSubview(link)
+            grokipediaStack.addArrangedSubview(link)
         }
     }
 

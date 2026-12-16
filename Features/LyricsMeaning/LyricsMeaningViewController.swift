@@ -2,7 +2,7 @@ import FlaccyCore
 import UIKit
 
 /// The Meaning sheet on iPhone: the asked line, what it or the whole song
-/// means, and what Wikipedia says about the song.
+/// means, and what Grokipedia says about the song.
 final class LyricsMeaningViewController: UIViewController {
 
     private static let padding: CGFloat = 20
@@ -17,8 +17,8 @@ final class LyricsMeaningViewController: UIViewController {
     private let noteLabel = UILabel()
     private let failureLabel = UILabel()
     private lazy var actionButton = makeActionButton()
-    private let wikipediaStack = UIStackView()
-    private let wikipediaFailureLabel = UILabel()
+    private let grokipediaStack = UIStackView()
+    private let grokipediaFailureLabel = UILabel()
     private var shownStory: SongStory?
     private var action: (() -> Void)?
 
@@ -33,7 +33,8 @@ final class LyricsMeaningViewController: UIViewController {
     }
 
     /// Presents the sheet for line `line` of the document, or for the whole
-    /// song with `nil`. Does nothing for an instrumental break.
+    /// song with `nil`, only once its reading has loaded. Does nothing for an
+    /// instrumental break.
     static func present(song: MeaningSong, document: LyricsDocument, line: Int?, from presenter: UIViewController) {
         guard let load = LyricsMeaningLoad(song: song, document: document, line: line) else { return }
         let meaning = LyricsMeaningViewController(load: load)
@@ -43,7 +44,11 @@ final class LyricsMeaningViewController: UIViewController {
             sheet.prefersGrabberVisible = true
             sheet.prefersScrollingExpandsWhenScrolledToEdge = true
         }
-        presenter.present(navigation, animated: true)
+        load.start()
+        Task { @MainActor [weak presenter] in
+            guard await load.waitUntilSettled(), let presenter, presenter.presentedViewController == nil else { return }
+            presenter.present(navigation, animated: true)
+        }
     }
 
     override func viewDidLoad() {
@@ -59,7 +64,11 @@ final class LyricsMeaningViewController: UIViewController {
         )
         buildContent()
         load.onChange = { [weak self] in self?.render() }
-        load.start()
+        if load.isSettled {
+            render()
+        } else {
+            load.start()
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -126,12 +135,12 @@ final class LyricsMeaningViewController: UIViewController {
         actionRow.axis = .horizontal
         stack.addArrangedSubview(actionRow)
 
-        wikipediaStack.axis = .vertical
-        wikipediaStack.spacing = 10
-        stack.addArrangedSubview(wikipediaStack)
+        grokipediaStack.axis = .vertical
+        grokipediaStack.spacing = 10
+        stack.addArrangedSubview(grokipediaStack)
         stack.setCustomSpacing(28, after: actionRow)
-        configure(wikipediaFailureLabel, style: .footnote, color: .flaccySecondaryLabel)
-        stack.addArrangedSubview(wikipediaFailureLabel)
+        configure(grokipediaFailureLabel, style: .footnote, color: .flaccySecondaryLabel)
+        stack.addArrangedSubview(grokipediaFailureLabel)
     }
 
     private func render() {
@@ -179,48 +188,48 @@ final class LyricsMeaningViewController: UIViewController {
     }
 
     private func renderStory() {
-        wikipediaFailureLabel.isHidden = true
+        grokipediaFailureLabel.isHidden = true
         switch load.story {
         case .found(let story):
             guard story != shownStory else { return }
             shownStory = story
             fill(story)
-            wikipediaStack.isHidden = false
+            grokipediaStack.isHidden = false
         case .loading, .missing:
-            wikipediaStack.isHidden = true
+            grokipediaStack.isHidden = true
         case .failed(let failure):
-            wikipediaStack.isHidden = true
-            wikipediaFailureLabel.text = LyricsMeaningCopy.wikipediaFailure(failure)
-            wikipediaFailureLabel.isHidden = false
+            grokipediaStack.isHidden = true
+            grokipediaFailureLabel.text = LyricsMeaningCopy.grokipediaFailure(failure)
+            grokipediaFailureLabel.isHidden = false
         }
     }
 
     private func fill(_ story: SongStory) {
-        wikipediaStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let header = label(LyricsMeaningCopy.wikipediaHeader, style: .title3, color: .flaccyLabel, weight: .semibold)
+        grokipediaStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let header = label(LyricsMeaningCopy.grokipediaHeader, style: .title3, color: .flaccyLabel, weight: .semibold)
         header.accessibilityTraits = .header
-        wikipediaStack.addArrangedSubview(header)
+        grokipediaStack.addArrangedSubview(header)
         if !story.lead.isEmpty {
             let lead = UILabel()
             configure(lead, style: .body, color: .flaccyLabel)
             lead.attributedText = Self.paragraphs(story.lead)
-            wikipediaStack.addArrangedSubview(lead)
+            grokipediaStack.addArrangedSubview(lead)
         }
         for section in story.sections {
             let heading = label(section.heading, style: .headline, color: .flaccyLabel)
             heading.accessibilityTraits = .header
-            wikipediaStack.addArrangedSubview(heading)
-            wikipediaStack.setCustomSpacing(4, after: heading)
+            grokipediaStack.addArrangedSubview(heading)
+            grokipediaStack.setCustomSpacing(4, after: heading)
             let body = UILabel()
             configure(body, style: .body, color: .flaccyLabel)
             body.attributedText = Self.paragraphs(section.body)
-            wikipediaStack.addArrangedSubview(body)
+            grokipediaStack.addArrangedSubview(body)
         }
-        wikipediaStack.addArrangedSubview(label(
-            LyricsMeaningCopy.wikipediaCredit(story.article), style: .footnote, color: .flaccySecondaryLabel))
+        grokipediaStack.addArrangedSubview(label(
+            LyricsMeaningCopy.grokipediaCredit(story.article), style: .footnote, color: .flaccySecondaryLabel))
         if let url = URL(string: story.url) {
             var config = UIButton.Configuration.plain()
-            config.title = LyricsMeaningCopy.readOnWikipedia
+            config.title = LyricsMeaningCopy.readOnGrokipedia
             config.image = UIImage(systemName: "arrow.up.right.square")
             config.imagePlacement = .trailing
             config.imagePadding = 6
@@ -230,13 +239,13 @@ final class LyricsMeaningViewController: UIViewController {
                 UIApplication.shared.open(url)
             })
             button.contentHorizontalAlignment = .leading
-            wikipediaStack.addArrangedSubview(button)
+            grokipediaStack.addArrangedSubview(button)
         }
     }
 
     #if DEBUG
     /// Opens the sheet all the way and scrolls to its end, for a screenshot of
-    /// the Wikipedia section.
+    /// the Grokipedia section.
     func revealEndForScreenshot() {
         navigationController?.sheetPresentationController?.animateChanges {
             navigationController?.sheetPresentationController?.selectedDetentIdentifier = .large

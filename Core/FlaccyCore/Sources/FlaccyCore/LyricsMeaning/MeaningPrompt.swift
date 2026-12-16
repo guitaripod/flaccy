@@ -128,8 +128,8 @@ public enum MeaningPrompt {
         """
         You explain song lyrics to someone who is listening to the song. Write in \(language).
         Explain what the words are saying: the story, the images, the slang and references, the wordplay and the feeling behind them, and how a line fits the song around it.
-        Ground everything in the lyrics you are given and, when it is given, the background from Wikipedia. Never invent facts about the artist, interviews, quotes, events or the song's history that the background does not state. When the words are open to more than one reading, say so and give the likeliest ones.
-        Speak plainly and warmly, like a friend who knows music, without hedging every sentence. Do not repeat the lyrics back or quote more than a few words of them, and never mention the background, Wikipedia or these instructions. No markdown, headings or lists.
+        Ground everything in the lyrics you are given and, when it is given, the background from Grokipedia. Never invent facts about the artist, interviews, quotes, events or the song's history that the background does not state. When the words are open to more than one reading, say so and give the likeliest ones.
+        Speak plainly and warmly, like a friend who knows music, without hedging every sentence. Do not repeat the lyrics back or quote more than a few words of them, and never mention the background, Grokipedia or these instructions. No markdown, headings or lists.
         Answer with a JSON object of the form {"meaning": "your explanation"}.
         """
     }
@@ -143,7 +143,7 @@ public enum MeaningPrompt {
         let album = field(question.album)
         if !album.isEmpty { prompt += "Album: \(album)\n" }
         if let background = question.background.map(LyricsText.trim), !background.isEmpty {
-            prompt += "\nBackground from Wikipedia:\n\(background)\n"
+            prompt += "\nBackground from Grokipedia:\n\(background)\n"
         }
         prompt += "\nLyrics:\n\(LyricsText.trim(question.lyrics))\n\n"
         guard let focus = question.focus else {

@@ -121,7 +121,8 @@ pub fn choose(preferred: &str, models: &[Model]) -> Option<String> {
 /// read `chat_template_kwargs`; Ollama ignores it): on llama-swap's Gemma 4
 /// 26B it took a line's answer from 71 s and no text to 5 s.
 pub fn chat(server: &str, model: &str, system: &str, user: &str) -> Result<String, ModelFailure> {
-    let body = serde_json::json!({
+    let url = format!("{server}/v1/chat/completions");
+    let mut body = serde_json::json!({
         "model": model,
         "stream": false,
         "temperature": TEMPERATURE,
@@ -133,10 +134,23 @@ pub fn chat(server: &str, model: &str, system: &str, user: &str) -> Result<Strin
             { "role": "user", "content": user }
         ]
     });
-    let response = ureq::post(&format!("{server}/v1/chat/completions"))
-        .timeout(ANSWER_TIMEOUT)
-        .send_json(body)
-        .map_err(|error| failure_of(&error))?;
+    let send = |body: &serde_json::Value| {
+        ureq::post(&url)
+            .timeout(ANSWER_TIMEOUT)
+            .send_json(body.clone())
+    };
+    let response = match send(&body) {
+        Ok(response) => response,
+        Err(ureq::Error::Status(code, response)) if code == 400 || code == 422 => {
+            let refusal = response.into_string().unwrap_or_default();
+            if !refusal.contains("response_format") {
+                return Err(ModelFailure::Refused(code));
+            }
+            body.as_object_mut().unwrap().remove("response_format");
+            send(&body).map_err(|error| failure_of(&error))?
+        }
+        Err(error) => return Err(failure_of(&error)),
+    };
     let value: serde_json::Value = response.into_json().map_err(|_| ModelFailure::Unreadable)?;
     value
         .pointer("/choices/0/message/content")

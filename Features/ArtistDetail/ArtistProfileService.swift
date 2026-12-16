@@ -108,7 +108,7 @@ actor ArtistProfileService {
     }
 
     /// The Wikipedia article Wikidata links the artist to, in the app's language and else in English.
-    private static func story(for profile: ArtistProfile, wiki: MeaningWiki) async -> ArtistStory? {
+    private static func story(for profile: ArtistProfile, wiki: WikipediaWiki) async -> ArtistStory? {
         guard let item = profile.wikidata else { return nil }
         let client = WikipediaClient()
         do {
@@ -117,7 +117,7 @@ actor ArtistProfileService {
             guard let article = ArtistProfileLookup.wikipediaArticle(fromSitelinks: sitelinks, item: item, languages: languages) else {
                 return nil
             }
-            let articleWiki = article.language == wiki.language ? wiki : MeaningWiki(language: article.language, variant: nil)
+            let articleWiki = article.language == wiki.language ? wiki : WikipediaWiki(language: article.language, variant: nil)
             guard let page = try await client.article(article.title, wiki: articleWiki, introOnly: true),
                   let text = ArtistProfileLookup.cleanedIntro(page.extract) else { return nil }
             return ArtistStory(text: text, language: article.language, url: page.url)
@@ -127,8 +127,8 @@ actor ArtistProfileService {
         }
     }
 
-    private static var storyWiki: MeaningWiki {
-        MeaningWikipedia.wiki(for: Bundle.main.preferredLocalizations.first ?? "en")
+    private static var storyWiki: WikipediaWiki {
+        WikipediaWiki.forLocalization(Bundle.main.preferredLocalizations.first ?? "en")
     }
 
     private static func key(artist: String, mbid: String?) -> String {

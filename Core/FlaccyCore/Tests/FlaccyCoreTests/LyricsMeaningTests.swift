@@ -2,12 +2,8 @@ import XCTest
 @testable import FlaccyCore
 
 /// The same cases as `linux/shared/src/meaning`, so both clients find the same
-/// article, keep the same sections and ask the same words.
+/// Grokipedia article, keep the same sections and ask the same words.
 final class LyricsMeaningTests: XCTestCase {
-
-    private func candidate(_ title: String, _ description: String) -> MeaningArticleCandidate {
-        MeaningArticleCandidate(title: title, description: description)
-    }
 
     func testWholeParagraphsJoinWithABlankLine() {
         XCTAssertEqual(MeaningText.clip(["One.", "  Two.  ", ""], limit: 100), "One.\n\nTwo.")
@@ -48,76 +44,87 @@ final class LyricsMeaningTests: XCTestCase {
     }
 
     func testARecordingIsSearchedForAsTheSongItIsAVersionOf() {
-        XCTAssertEqual(MeaningWikipedia.songTitle("Smells Like Teen Spirit (Remastered 2021)"), "Smells Like Teen Spirit")
-        XCTAssertEqual(MeaningWikipedia.songTitle("When I'm Gone (Album Version (Explicit))"), "When I'm Gone")
-        XCTAssertEqual(MeaningWikipedia.songTitle("09 - Flashing Lights feat. Dwele"), "Flashing Lights")
-        XCTAssertEqual(MeaningWikipedia.songTitle("9. Breed"), "Breed")
-        XCTAssertEqual(MeaningWikipedia.songTitle("A Small Victory (Live In Munich 1992)"), "A Small Victory")
-        XCTAssertEqual(MeaningWikipedia.songTitle("Play - INFANCTUS Remix"), "Play")
-        XCTAssertEqual(MeaningWikipedia.songTitle("99 Problems"), "99 Problems")
-        XCTAssertEqual(MeaningWikipedia.songTitle("1-800-273-8255"), "1-800-273-8255")
-        XCTAssertEqual(MeaningWikipedia.songTitle("(Untitled)"), "(Untitled)")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("Smells Like Teen Spirit (Remastered 2021)"), "Smells Like Teen Spirit")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("When I'm Gone (Album Version (Explicit))"), "When I'm Gone")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("09 - Flashing Lights feat. Dwele"), "Flashing Lights")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("9. Breed"), "Breed")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("A Small Victory (Live In Munich 1992)"), "A Small Victory")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("Play - INFANCTUS Remix"), "Play")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("99 Problems"), "99 Problems")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("1-800-273-8255"), "1-800-273-8255")
+        XCTAssertEqual(MeaningGrokipedia.songTitle("(Untitled)"), "(Untitled)")
     }
 
     func testTheSearchNamesTheSongItsLeadArtistAndTheWordSong() {
         XCTAssertEqual(
-            MeaningWikipedia.searchTerms(
+            MeaningGrokipedia.searchTerms(
                 title: "Mo Money Mo Problems (Feat. Mase & Puff Daddy)", artist: "The Notorious B.I.G. feat. Mase"),
             "Mo Money Mo Problems The Notorious B.I.G. song"
         )
     }
 
-    func testTheSongsOwnArticleIsPickedOverTheAlbumAndAParody() {
-        let candidates = [
-            candidate("Nevermind", "1991 studio album by Nirvana"),
-            candidate("Smells Like Nirvana", "1992 single by \"Weird Al\" Yankovic"),
-            candidate("Smells Like Teen Spirit", "1991 single by Nirvana"),
-        ]
-        XCTAssertEqual(MeaningWikipedia.pickArticle(candidates, title: "Smells Like Teen Spirit", artist: "Nirvana"), 2)
+    func testATitleMatchWelcomesASongAndRefusesAnotherWorkType() {
+        XCTAssertTrue(MeaningGrokipedia.titleMatches(article: "Smells Like Teen Spirit", title: "Smells Like Teen Spirit"))
+        XCTAssertTrue(MeaningGrokipedia.titleMatches(article: "Kim (song)", title: "Kim"))
+        XCTAssertTrue(MeaningGrokipedia.titleMatches(article: "Nightmare (Avenged Sevenfold song)", title: "Nightmare"))
+        XCTAssertFalse(MeaningGrokipedia.titleMatches(article: "Nightmare (Avenged Sevenfold album)", title: "Nightmare"))
+        XCTAssertFalse(MeaningGrokipedia.titleMatches(article: "Smells Like Nirvana", title: "Smells Like Teen Spirit"))
+        XCTAssertFalse(MeaningGrokipedia.titleMatches(article: "Half-Breed (song)", title: "Breed"))
     }
 
-    func testADisambiguatedTitleMatchesAndCanNameTheArtist() {
-        let candidates = [candidate("Kim Mathers", "American woman"), candidate("Kim (song)", "2000 song by Eminem")]
-        XCTAssertEqual(MeaningWikipedia.pickArticle(candidates, title: "Kim", artist: "Eminem"), 1)
-        let qualified = [candidate("Nightmare (Avenged Sevenfold song)", "")]
-        XCTAssertEqual(MeaningWikipedia.pickArticle(qualified, title: "Nightmare", artist: "Avenged Sevenfold"), 0)
+    func testASongMustNameTheArtistAndASongWordInItsLead() {
+        let story = SongStory(article: "Breed", url: "u", language: "en", lead: "\"Breed\" is a song by Nirvana.", sections: [])
+        XCTAssertTrue(MeaningGrokipedia.confirmsSong(story, artist: "Nirvana"))
+        XCTAssertFalse(MeaningGrokipedia.confirmsSong(story, artist: "Pearl Jam"))
+        let album = SongStory(article: "Breed", url: "u", language: "en", lead: "Breed is an album by Nirvana.", sections: [])
+        XCTAssertFalse(MeaningGrokipedia.confirmsSong(album, artist: "Nirvana"))
+        let ballad = SongStory(article: "Yesterday", url: "u", language: "en", lead: "\"Yesterday\" is a ballad by the Beatles.", sections: [])
+        XCTAssertTrue(MeaningGrokipedia.confirmsSong(ballad, artist: "The Beatles"))
     }
 
-    func testASongBySomeoneElseOrAnAlbumIsRefused() {
-        let candidates = [
-            candidate("Nightmare (Avenged Sevenfold album)", "2010 studio album by Avenged Sevenfold"),
-            candidate("Nightmare (Halsey song)", "2019 single by Halsey"),
-        ]
-        XCTAssertNil(MeaningWikipedia.pickArticle(candidates, title: "Nightmare", artist: "Avenged Sevenfold"))
-    }
+    func testMarkdownBecomesPlainStoryTextWithoutLinksOrCitations() {
+        let markdown = """
+            # Breed (song)
 
-    func testPunctuationAndCaseDoNotMatterButWholeWordsDo() {
-        let candidates = [candidate("Mr. Brownstone", "1987 single by Guns N' Roses")]
-        XCTAssertEqual(MeaningWikipedia.pickArticle(candidates, title: "Mr Brownstone", artist: "Guns N’ Roses"), 0)
-        let partial = [candidate("Ross", "Song by Diana Ross")]
-        XCTAssertEqual(MeaningWikipedia.pickArticle(partial, title: "Ross", artist: "Ross"), 0)
-        XCTAssertEqual(MeaningWikipedia.pickArticle(partial, title: "Ross", artist: "Diana"), 0)
-        XCTAssertNil(MeaningWikipedia.pickArticle(partial, title: "Ross", artist: "Dian"))
-    }
+            "Breed" is a song by [Nirvana](/page/Nirvana).[](https://example.com/a_(b))
 
-    func testNothingIsPickedWithoutATitleOrAnArtist() {
-        let candidates = [candidate("Song", "song by someone")]
-        XCTAssertNil(MeaningWikipedia.pickArticle(candidates, title: "", artist: "someone"))
-        XCTAssertNil(MeaningWikipedia.pickArticle(candidates, title: "Song", artist: "  "))
+            ## Writing and recording
+
+            ### Early development
+
+            It began at [Smart Studios](/page/Smart_Studios).
+
+            - First item
+            - Second item
+
+            | Col | Other |
+            |-----|-------|
+            | A | B |
+            """
+        let plain = MeaningGrokipedia.plainFromMarkdown(markdown)
+        XCTAssertTrue(plain.contains("\"Breed\" is a song by Nirvana."))
+        XCTAssertTrue(plain.contains("== Writing and recording =="))
+        XCTAssertTrue(plain.contains("Early development"))
+        XCTAssertTrue(plain.contains("It began at Smart Studios."))
+        XCTAssertTrue(plain.contains("First item"))
+        XCTAssertTrue(plain.contains("A · B"))
+        XCTAssertFalse(plain.contains("example.com"))
+        XCTAssertFalse(plain.contains("(/page/"))
+        XCTAssertFalse(plain.contains("# Breed (song)"))
     }
 
     func testLocalizationsMapToTheirWikipedia() {
-        XCTAssertEqual(MeaningWikipedia.wiki(for: "en"), MeaningWiki(language: "en", variant: nil))
-        XCTAssertEqual(MeaningWikipedia.wiki(for: "pt-BR"), MeaningWiki(language: "pt", variant: nil))
-        XCTAssertEqual(MeaningWikipedia.wiki(for: "zh-Hans"), MeaningWiki(language: "zh", variant: "zh-cn"))
-        XCTAssertEqual(MeaningWikipedia.wiki(for: "zh-Hant"), MeaningWiki(language: "zh", variant: "zh-tw"))
-        XCTAssertEqual(MeaningWikipedia.wiki(for: ""), MeaningWiki(language: "en", variant: nil))
+        XCTAssertEqual(WikipediaWiki.forLocalization("en"), WikipediaWiki(language: "en", variant: nil))
+        XCTAssertEqual(WikipediaWiki.forLocalization("pt-BR"), WikipediaWiki(language: "pt", variant: nil))
+        XCTAssertEqual(WikipediaWiki.forLocalization("zh-Hans"), WikipediaWiki(language: "zh", variant: "zh-cn"))
+        XCTAssertEqual(WikipediaWiki.forLocalization("zh-Hant"), WikipediaWiki(language: "zh", variant: "zh-tw"))
+        XCTAssertEqual(WikipediaWiki.forLocalization(""), WikipediaWiki(language: "en", variant: nil))
     }
 
     private let extract = "\"Breed\" is a song by Nirvana.\nIt was written by Kurt Cobain.\n\n\n== Early history ==\nOriginally titled \"Imodium\".\n\n\n== Composition ==\n\n\n=== Music ===\nA driving riff.\n\n\n=== Lyrics ===\nThe lyrics mock suburban conformity.\nCobain called it a joke.\n\n\n== Release and reception ==\nIt charted.\n\n\n== Song meaning ==\nA second take.\n\n\n== Themes ==\nA third.\n\n\n== Lyrical content ==\nA fourth that is never shown.\n\n\n== References ==\n"
 
     func testAnExtractSplitsIntoItsIntroductionAndSections() {
-        let parsed = MeaningWikipedia.parseExtract(extract)
+        let parsed = MeaningGrokipedia.parseExtract(extract)
         XCTAssertEqual(parsed.lead, ["\"Breed\" is a song by Nirvana.", "It was written by Kurt Cobain."])
         XCTAssertEqual(parsed.sections.map(\.heading), [
             "Early history", "Composition", "Music", "Lyrics", "Release and reception", "Song meaning", "Themes",
@@ -130,16 +137,16 @@ final class LyricsMeaningTests: XCTestCase {
 
     func testHeadingsAboutMeaningAreKeptAndTheRecordsAfterlifeIsNot() {
         for heading in ["Background", "Writing and recording", "Lyrics and interpretation", "Song", "Composition and lyrics"] {
-            XCTAssertTrue(MeaningWikipedia.isMeaningHeading(heading), heading)
+            XCTAssertTrue(MeaningGrokipedia.isMeaningHeading(heading), heading)
         }
         for heading in ["Music video", "Release and reception", "Charts", "Live performances", "Covers of the song", "Music", "In popular culture"] {
-            XCTAssertFalse(MeaningWikipedia.isMeaningHeading(heading), heading)
+            XCTAssertFalse(MeaningGrokipedia.isMeaningHeading(heading), heading)
         }
     }
 
     func testAStoryKeepsTheIntroductionAndTheFirstThreeMeaningSectionsWithText() throws {
-        let story = try XCTUnwrap(MeaningWikipedia.story(
-            article: "Breed (song)", url: "https://en.wikipedia.org/wiki/Breed_(song)", language: "en",
+        let story = try XCTUnwrap(MeaningGrokipedia.story(
+            article: "Breed (song)", url: "https://grokipedia.com/page/Breed_(song)", language: "en",
             extract: extract, withSections: true))
         XCTAssertEqual(story.lead, "\"Breed\" is a song by Nirvana.\n\nIt was written by Kurt Cobain.")
         XCTAssertEqual(story.sections.map(\.heading), ["Lyrics", "Song meaning", "Themes"])
@@ -147,23 +154,23 @@ final class LyricsMeaningTests: XCTestCase {
     }
 
     func testAStoryWithoutSectionsIsTheIntroductionAlone() throws {
-        let story = try XCTUnwrap(MeaningWikipedia.story(article: "Breed", url: "u", language: "de", extract: extract, withSections: false))
+        let story = try XCTUnwrap(MeaningGrokipedia.story(article: "Breed", url: "u", language: "de", extract: extract, withSections: false))
         XCTAssertTrue(story.sections.isEmpty)
-        XCTAssertNil(MeaningWikipedia.story(article: "x", url: "u", language: "en", extract: "== Only ==\n", withSections: true))
+        XCTAssertNil(MeaningGrokipedia.story(article: "x", url: "u", language: "en", extract: "== Only ==\n", withSections: true))
     }
 
     func testTheBackgroundNamesEachSectionAndStaysWithinItsLimit() throws {
-        let story = try XCTUnwrap(MeaningWikipedia.story(article: "Breed", url: "u", language: "en", extract: extract, withSections: true))
+        let story = try XCTUnwrap(MeaningGrokipedia.story(article: "Breed", url: "u", language: "en", extract: extract, withSections: true))
         XCTAssertEqual(
-            MeaningWikipedia.background(story),
+            MeaningGrokipedia.background(story),
             "\"Breed\" is a song by Nirvana.\n\nIt was written by Kurt Cobain.\n\nLyrics: The lyrics mock suburban conformity.\n\nCobain called it a joke.\n\nSong meaning: A second take.\n\nThemes: A third."
         )
         let long = SongStory(article: "a", url: "u", language: "en", lead: String(repeating: "word ", count: 1_000), sections: [])
-        XCTAssertLessThanOrEqual(MeaningText.utf16Length(MeaningWikipedia.background(long)), MeaningWikipedia.backgroundLimit)
+        XCTAssertLessThanOrEqual(MeaningText.utf16Length(MeaningGrokipedia.background(long)), MeaningGrokipedia.backgroundLimit)
     }
 
     func testAStoryRoundTripsThroughJSON() throws {
-        let story = try XCTUnwrap(MeaningWikipedia.story(article: "Breed", url: "u", language: "en", extract: extract, withSections: true))
+        let story = try XCTUnwrap(MeaningGrokipedia.story(article: "Breed", url: "u", language: "en", extract: extract, withSections: true))
         let data = try JSONEncoder().encode(story)
         XCTAssertEqual(try JSONDecoder().decode(SongStory.self, from: data), story)
     }
@@ -220,7 +227,7 @@ final class LyricsMeaningTests: XCTestCase {
             lyrics: "Load up on guns\nBring your friends", background: "A song by Nirvana.", focus: nil)
         XCTAssertEqual(
             MeaningPrompt.userPrompt(question),
-            "Song: \"Smells Like Teen Spirit\"\nArtist: Nirvana\n\nBackground from Wikipedia:\nA song by Nirvana.\n\nLyrics:\nLoad up on guns\nBring your friends\n\nWhat is this song about? Answer in at most 130 words, in one or two short paragraphs."
+            "Song: \"Smells Like Teen Spirit\"\nArtist: Nirvana\n\nBackground from Grokipedia:\nA song by Nirvana.\n\nLyrics:\nLoad up on guns\nBring your friends\n\nWhat is this song about? Answer in at most 130 words, in one or two short paragraphs."
         )
     }
 

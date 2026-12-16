@@ -3,7 +3,7 @@ use crate::lyrics::{clean_title, lead_artist};
 use serde::{Deserialize, Serialize};
 
 /// How many search results are weighed before giving up on an article.
-pub const SEARCH_LIMIT: usize = 10;
+pub const SEARCH_LIMIT: usize = 50;
 /// UTF-16 units kept of the article's introduction, of each section, and of
 /// everything handed to the model as background.
 pub const LEAD_LIMIT: usize = 1_500;
@@ -75,14 +75,6 @@ const OFF_TOPIC_WORDS: [&str; 30] = [
     "video",
 ];
 
-/// A search result: the article's title and its short description, which for
-/// a song reads like "1991 single by Nirvana".
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ArticleCandidate {
-    pub title: String,
-    pub description: String,
-}
-
 /// One `== Heading ==` part of an article's plain text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Section {
@@ -97,7 +89,7 @@ pub struct StorySection {
     pub body: String,
 }
 
-/// What Wikipedia says about a song: the introduction and the sections about
+/// What Grokipedia says about a song: the introduction and the sections about
 /// its meaning and making, cut to size, with where they came from.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SongStory {
@@ -106,31 +98,6 @@ pub struct SongStory {
     pub language: String,
     pub lead: String,
     pub sections: Vec<StorySection>,
-}
-
-/// The Wikipedia to read a story from: its subdomain, and the script variant
-/// Chinese articles are converted to.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Wiki {
-    pub language: String,
-    pub variant: Option<String>,
-}
-
-/// The Wikipedia for an app localization such as `de`, `pt-BR` or `zh-Hant`.
-pub fn wiki_for(localization: &str) -> Wiki {
-    let lower = localization.trim().to_lowercase().replace('_', "-");
-    let variant = match lower.as_str() {
-        "zh-hans" | "zh-cn" | "zh-sg" => Some("zh-cn".to_string()),
-        "zh-hant" | "zh-tw" | "zh-hk" | "zh-mo" => Some("zh-tw".to_string()),
-        _ => None,
-    };
-    let language = lower.split('-').next().unwrap_or("").to_string();
-    let language = if language.is_empty() || !language.chars().all(|c| c.is_ascii_lowercase()) {
-        "en".to_string()
-    } else {
-        language
-    };
-    Wiki { language, variant }
 }
 
 /// The song a recording is a version of, for finding writing about it: a
@@ -153,38 +120,208 @@ pub fn song_title(title: &str) -> String {
     }
 }
 
-/// What to search Wikipedia for.
+/// What to search Grokipedia for.
 pub fn search_terms(title: &str, artist: &str) -> String {
     format!("{} {} song", song_title(title), lead_artist(artist))
 }
 
-/// The first search result that is this song's own article: its title, less a
-/// trailing disambiguation, reads as the song's title, and its description or
-/// disambiguation says it is a song or single by the lead artist.
-pub fn pick_article(candidates: &[ArticleCandidate], title: &str, artist: &str) -> Option<usize> {
-    let wanted_title = tokens(&song_title(title));
-    let wanted_artist = tokens(&lead_artist(artist));
-    if wanted_title.is_empty() || wanted_artist.is_empty() {
-        return None;
+/// Whether an article title is the song's own: its title less a trailing
+/// disambiguation reads as the song's title, and a qualifier that names
+/// another work type is refused.
+pub fn title_matches(article: &str, title: &str) -> bool {
+    let (base, qualifier) = split_disambiguation(article);
+    if tokens(base) != tokens(&song_title(title)) {
+        return false;
     }
-    candidates.iter().position(|candidate| {
-        let (base, qualifier) = split_disambiguation(&candidate.title);
-        if tokens(base) != wanted_title {
-            return false;
-        }
-        let description = tokens(&candidate.description);
-        let qualifier = tokens(qualifier);
-        let is_song = [&description, &qualifier]
-            .iter()
-            .any(|words| words.iter().any(|word| word == "song" || word == "single"));
-        let by_artist =
-            contains_run(&description, &wanted_artist) || contains_run(&qualifier, &wanted_artist);
-        is_song && by_artist
-    })
+    let qualifier = tokens(qualifier);
+    let about_song = qualifier.iter().any(|word| word == "song" || word == "single");
+    let off_topic = qualifier.iter().any(|word| {
+        matches!(
+            word.as_str(),
+            "album" | "book" | "episode" | "ep" | "film" | "game" | "novel" | "series" | "soundtrack"
+        )
+    });
+    !off_topic || about_song
 }
 
-/// Splits the plain text the TextExtracts API returns with `exsectionformat=wiki`
-/// into its introduction and its sections, each a list of paragraphs.
+/// Whether a parsed article is about a song by `artist`.
+pub fn confirms_song(story: &SongStory, artist: &str) -> bool {
+    let lead = tokens(&story.lead);
+    let wanted = tokens(&lead_artist(artist));
+    if wanted.is_empty() {
+        return false;
+    }
+    let song_words = [
+        "anthem", "ballad", "composition", "recording", "single", "song", "songs", "track",
+        "tune",
+    ];
+    contains_run(&lead, &wanted) && lead.iter().any(|word| song_words.contains(&word.as_str()))
+}
+
+/// The article's markdown as the `== Heading ==` plain text the story parser
+/// reads: links become their words, citations vanish, and the page title is
+/// left out.
+pub fn plain_from_markdown(markdown: &str) -> String {
+    let mut out = String::new();
+    let mut paragraph = String::new();
+    for raw in markdown.lines() {
+        let line = raw.trim();
+        if line.is_empty() {
+            flush_paragraph(&mut out, &mut paragraph);
+            continue;
+        }
+        if let Some((level, heading)) = markdown_heading(line) {
+            flush_paragraph(&mut out, &mut paragraph);
+            if level == 1 {
+                continue;
+            }
+            let heading = clean_inline(heading);
+            if heading.is_empty() {
+                continue;
+            }
+            if level == 2 {
+                out.push_str(&format!("== {heading} ==\n"));
+            } else {
+                out.push_str(&heading);
+                out.push('\n');
+            }
+            continue;
+        }
+        if line.starts_with('|') && line.ends_with('|') {
+            flush_paragraph(&mut out, &mut paragraph);
+            if let Some(row) = table_row(line) {
+                out.push_str(&row);
+                out.push('\n');
+            }
+            continue;
+        }
+        if let Some(item) = list_item(line) {
+            flush_paragraph(&mut out, &mut paragraph);
+            let item = clean_inline(item);
+            if !item.is_empty() {
+                out.push_str(&item);
+                out.push('\n');
+            }
+            continue;
+        }
+        let cleaned = clean_inline(line);
+        if cleaned.is_empty() {
+            continue;
+        }
+        if !paragraph.is_empty() {
+            paragraph.push(' ');
+        }
+        paragraph.push_str(&cleaned);
+    }
+    flush_paragraph(&mut out, &mut paragraph);
+    out
+}
+
+fn flush_paragraph(out: &mut String, paragraph: &mut String) {
+    if paragraph.is_empty() {
+        return;
+    }
+    out.push_str(paragraph);
+    out.push('\n');
+    paragraph.clear();
+}
+
+fn markdown_heading(line: &str) -> Option<(usize, &str)> {
+    let level = line.chars().take_while(|&character| character == '#').count();
+    if level == 0 {
+        return None;
+    }
+    let heading = line[level..].strip_prefix(' ')?.trim().trim_end_matches('#').trim();
+    (!heading.is_empty()).then_some((level, heading))
+}
+
+fn table_row(line: &str) -> Option<String> {
+    if line.chars().all(|character| matches!(character, '|' | '-' | ':' | ' ')) {
+        return None;
+    }
+    let cells: Vec<String> = line
+        .trim_matches('|')
+        .split('|')
+        .map(|cell| clean_inline(cell.trim()))
+        .filter(|cell| !cell.is_empty())
+        .collect();
+    if cells.is_empty() {
+        None
+    } else {
+        Some(cells.join(" · "))
+    }
+}
+
+fn list_item(line: &str) -> Option<&str> {
+    for marker in ["- ", "* ", "+ "] {
+        if let Some(item) = line.strip_prefix(marker) {
+            return Some(item);
+        }
+    }
+    let digits = line.chars().take_while(char::is_ascii_digit).count();
+    if digits == 0 {
+        return None;
+    }
+    let rest = &line[digits..];
+    rest.strip_prefix(". ").or_else(|| rest.strip_prefix(") "))
+}
+
+fn clean_inline(text: &str) -> String {
+    let characters: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut index = 0;
+    while index < characters.len() {
+        if characters[index] == '!' && characters.get(index + 1) == Some(&'[') {
+            if let Some((_, end)) = link_at(&characters, index + 1) {
+                index = end;
+                continue;
+            }
+        }
+        if characters[index] == '[' {
+            if let Some((label, end)) = link_at(&characters, index) {
+                out.push_str(&clean_inline(&label));
+                index = end;
+                continue;
+            }
+        }
+        match characters[index] {
+            '*' | '`' => {}
+            value => out.push(value),
+        }
+        index += 1;
+    }
+    out.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+fn link_at(characters: &[char], open: usize) -> Option<(String, usize)> {
+    let mut close = open + 1;
+    while close < characters.len() && characters[close] != ']' {
+        close += 1;
+    }
+    if characters.get(close) != Some(&']') || characters.get(close + 1) != Some(&'(') {
+        return None;
+    }
+    let mut depth = 1usize;
+    let mut end = close + 2;
+    while end < characters.len() {
+        match characters[end] {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    let label: String = characters[open + 1..close].iter().collect();
+                    return Some((label, end + 1));
+                }
+            }
+            _ => {}
+        }
+        end += 1;
+    }
+    None
+}
+
+/// Splits the plain text the client builds from an article's markdown into
+/// its introduction and its sections, each a list of paragraphs.
 pub fn parse_extract(extract: &str) -> (Vec<String>, Vec<Section>) {
     let mut lead = Vec::new();
     let mut sections: Vec<Section> = Vec::new();
@@ -378,13 +515,6 @@ fn matching_close(characters: &[char], open: usize) -> Option<usize> {
 mod tests {
     use super::*;
 
-    fn candidate(title: &str, description: &str) -> ArticleCandidate {
-        ArticleCandidate {
-            title: title.to_string(),
-            description: description.to_string(),
-        }
-    }
-
     #[test]
     fn a_recording_is_searched_for_as_the_song_it_is_a_version_of() {
         assert_eq!(song_title("Smells Like Teen Spirit (Remastered 2021)"), "Smells Like Teen Spirit");
@@ -407,59 +537,43 @@ mod tests {
     }
 
     #[test]
-    fn the_songs_own_article_is_picked_over_the_album_and_a_parody() {
-        let candidates = [
-            candidate("Nevermind", "1991 studio album by Nirvana"),
-            candidate("Smells Like Nirvana", "1992 single by \"Weird Al\" Yankovic"),
-            candidate("Smells Like Teen Spirit", "1991 single by Nirvana"),
-        ];
-        assert_eq!(pick_article(&candidates, "Smells Like Teen Spirit", "Nirvana"), Some(2));
+    fn a_title_match_welcomes_a_song_and_refuses_another_work_type() {
+        assert!(title_matches("Smells Like Teen Spirit", "Smells Like Teen Spirit"));
+        assert!(title_matches("Kim (song)", "Kim"));
+        assert!(title_matches("Nightmare (Avenged Sevenfold song)", "Nightmare"));
+        assert!(!title_matches("Nightmare (Avenged Sevenfold album)", "Nightmare"));
+        assert!(!title_matches("Smells Like Nirvana", "Smells Like Teen Spirit"));
+        assert!(!title_matches("Half-Breed (song)", "Breed"));
     }
 
     #[test]
-    fn a_disambiguated_title_matches_and_can_name_the_artist() {
-        let candidates = [
-            candidate("Kim Mathers", "American woman"),
-            candidate("Kim (song)", "2000 song by Eminem"),
-        ];
-        assert_eq!(pick_article(&candidates, "Kim", "Eminem"), Some(1));
-        let qualified = [candidate("Nightmare (Avenged Sevenfold song)", "")];
-        assert_eq!(pick_article(&qualified, "Nightmare", "Avenged Sevenfold"), Some(0));
+    fn a_song_must_name_the_artist_and_a_song_word_in_its_lead() {
+        let story = |lead: &str| SongStory {
+            article: "Breed".into(),
+            url: "u".into(),
+            language: "en".into(),
+            lead: lead.into(),
+            sections: Vec::new(),
+        };
+        assert!(confirms_song(&story("\"Breed\" is a song by Nirvana."), "Nirvana"));
+        assert!(!confirms_song(&story("\"Breed\" is a song by Nirvana."), "Pearl Jam"));
+        assert!(!confirms_song(&story("Breed is an album by Nirvana."), "Nirvana"));
+        assert!(confirms_song(&story("\"Yesterday\" is a ballad by the Beatles."), "The Beatles"));
     }
 
     #[test]
-    fn a_song_by_someone_else_or_an_album_is_refused() {
-        let candidates = [
-            candidate("Nightmare (Avenged Sevenfold album)", "2010 studio album by Avenged Sevenfold"),
-            candidate("Nightmare (Halsey song)", "2019 single by Halsey"),
-        ];
-        assert_eq!(pick_article(&candidates, "Nightmare", "Avenged Sevenfold"), None);
-    }
-
-    #[test]
-    fn punctuation_and_case_do_not_matter_but_whole_words_do() {
-        let candidates = [candidate("Mr. Brownstone", "1987 single by Guns N' Roses")];
-        assert_eq!(pick_article(&candidates, "Mr Brownstone", "Guns N’ Roses"), Some(0));
-        let partial = [candidate("Ross", "Song by Diana Ross")];
-        assert_eq!(pick_article(&partial, "Ross", "Ross"), Some(0));
-        assert_eq!(pick_article(&partial, "Ross", "Diana"), Some(0));
-        assert_eq!(pick_article(&partial, "Ross", "Dian"), None);
-    }
-
-    #[test]
-    fn nothing_is_picked_without_a_title_or_an_artist() {
-        let candidates = [candidate("Song", "song by someone")];
-        assert_eq!(pick_article(&candidates, "", "someone"), None);
-        assert_eq!(pick_article(&candidates, "Song", "  "), None);
-    }
-
-    #[test]
-    fn localizations_map_to_their_wikipedia() {
-        assert_eq!(wiki_for("en"), Wiki { language: "en".into(), variant: None });
-        assert_eq!(wiki_for("pt-BR"), Wiki { language: "pt".into(), variant: None });
-        assert_eq!(wiki_for("zh-Hans"), Wiki { language: "zh".into(), variant: Some("zh-cn".into()) });
-        assert_eq!(wiki_for("zh-Hant"), Wiki { language: "zh".into(), variant: Some("zh-tw".into()) });
-        assert_eq!(wiki_for(""), Wiki { language: "en".into(), variant: None });
+    fn markdown_becomes_plain_story_text_without_links_or_citations() {
+        let markdown = "# Breed (song)\n\n\"Breed\" is a song by [Nirvana](/page/Nirvana).[](https://example.com/a_(b))\n\n## Writing and recording\n\n### Early development\n\nIt began at [Smart Studios](/page/Smart_Studios).\n\n- First item\n- Second item\n\n| Col | Other |\n|-----|-------|\n| A | B |\n";
+        let plain = plain_from_markdown(markdown);
+        assert!(plain.contains("\"Breed\" is a song by Nirvana."));
+        assert!(plain.contains("== Writing and recording =="));
+        assert!(plain.contains("Early development"));
+        assert!(plain.contains("It began at Smart Studios."));
+        assert!(plain.contains("First item"));
+        assert!(plain.contains("A · B"));
+        assert!(!plain.contains("example.com"));
+        assert!(!plain.contains("(/page/"));
+        assert!(!plain.contains("# Breed (song)"));
     }
 
     const EXTRACT: &str = "\"Breed\" is a song by Nirvana.\nIt was written by Kurt Cobain.\n\n\n== Early history ==\nOriginally titled \"Imodium\".\n\n\n== Composition ==\n\n\n=== Music ===\nA driving riff.\n\n\n=== Lyrics ===\nThe lyrics mock suburban conformity.\nCobain called it a joke.\n\n\n== Release and reception ==\nIt charted.\n\n\n== Song meaning ==\nA second take.\n\n\n== Themes ==\nA third.\n\n\n== Lyrical content ==\nA fourth that is never shown.\n\n\n== References ==\n";
@@ -502,7 +616,7 @@ mod tests {
 
     #[test]
     fn a_story_keeps_the_introduction_and_the_first_three_meaning_sections_with_text() {
-        let story = story("Breed (song)", "https://en.wikipedia.org/wiki/Breed_(song)", "en", EXTRACT, true)
+        let story = story("Breed (song)", "https://grokipedia.com/page/Breed_(song)", "en", EXTRACT, true)
             .expect("a story");
         assert_eq!(story.lead, "\"Breed\" is a song by Nirvana.\n\nIt was written by Kurt Cobain.");
         let headings: Vec<&str> = story.sections.iter().map(|section| section.heading.as_str()).collect();

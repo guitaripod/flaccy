@@ -2,44 +2,39 @@
 //! in `Features/LyricsMeaning/LyricsMeaningCopy.swift`, apart from where the
 //! reading comes from: a model on this computer here, flaccy-api there.
 
+use super::grokipedia::LookupFailure;
 use super::local_model::{ModelFailure, ANSWER_TIMEOUT};
-use super::wikipedia::LookupFailure;
 
 pub const TITLE: &str = "Meaning";
 pub const BUTTON_TOOLTIP: &str = "What This Song Means";
 pub const EXPLAIN_LINE: &str = "Explain This Line";
 pub const LINE_HEADER: &str = "This Line";
 pub const SONG_HEADER: &str = "About the Song";
-pub const WIKIPEDIA_HEADER: &str = "From Wikipedia";
-pub const READ_ON_WIKIPEDIA: &str = "Read on Wikipedia";
+pub const GROKIPEDIA_HEADER: &str = "From Grokipedia";
+pub const READ_ON_GROKIPEDIA: &str = "Read on Grokipedia";
 pub const READING: &str = "Reading the lyrics…";
-pub const LOOKING_UP: &str = "Looking for the song on Wikipedia…";
 pub const TRY_AGAIN: &str = "Try Again";
 pub const NO_LYRICS: &str =
     "Couldn't explain this song because its lyrics aren't loaded. Wait for them to appear and try again.";
 
-pub fn wikipedia_credit(article: &str) -> String {
-    format!("From the Wikipedia article “{article}”, CC BY-SA 4.0.")
+pub fn grokipedia_credit(article: &str) -> String {
+    format!("From the Grokipedia article “{article}”.")
 }
 
 pub fn written_by(model: &str) -> String {
     format!("Written by {model} on this computer from the lyrics. It can be wrong.")
 }
 
-pub fn asking(model: &str) -> String {
-    format!("Asking {model}…")
-}
-
-pub fn wikipedia_failure(failure: LookupFailure) -> String {
+pub fn grokipedia_failure(failure: LookupFailure) -> String {
     match failure {
         LookupFailure::Unreachable => {
-            "Couldn't reach Wikipedia. Check your connection and try again.".to_string()
+            "Couldn't reach Grokipedia. Check your connection and try again.".to_string()
         }
         LookupFailure::TimedOut => {
-            "Wikipedia took too long to answer. Try again in a moment.".to_string()
+            "Grokipedia took too long to answer. Try again in a moment.".to_string()
         }
         LookupFailure::Server(code) => {
-            format!("Wikipedia couldn't answer (HTTP {code}). Try again in a few minutes.")
+            format!("Grokipedia couldn't answer (HTTP {code}). Try again in a few minutes.")
         }
     }
 }

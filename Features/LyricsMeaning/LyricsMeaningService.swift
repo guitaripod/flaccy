@@ -3,11 +3,11 @@ import FlaccyEngine
 import Foundation
 import MidgarCore
 
-/// What Wikipedia had to say about a song.
+/// What Grokipedia had to say about a song.
 nonisolated enum MeaningStoryOutcome: Sendable, Equatable {
     case found(SongStory)
     case missing
-    case failed(WikipediaClient.Failure)
+    case failed(GrokipediaClient.Failure)
 }
 
 /// Why no reading came back, each with its own next step for the person.
@@ -33,19 +33,19 @@ nonisolated struct MeaningSong: Sendable, Equatable {
 }
 
 /// What a song's lyrics mean on the Apple clients: the song's story from
-/// Wikipedia, and a reading of the whole song or one line by flaccy-api's AI,
+/// Grokipedia, and a reading of the whole song or one line by flaccy-api's AI,
 /// both kept in the library database. Mirrors `linux/src/meaning`, which asks
 /// a model on the person's own computer instead.
 nonisolated final class LyricsMeaningService: Sendable {
 
     static let shared = LyricsMeaningService()
 
-    private let wikipedia = WikipediaClient()
+    private let grokipedia = GrokipediaClient()
     private static let maxCompletionTokens = 900
     private static let temperature = 0.4
 
-    /// The localization the app is showing, which picks the Wikipedia and the
-    /// language of the answer.
+    /// The localization the app is showing, which picks the language of the
+    /// answer.
     static var localization: String {
         Bundle.main.preferredLocalizations.first ?? "en"
     }
@@ -55,51 +55,52 @@ nonisolated final class LyricsMeaningService: Sendable {
         Locale(identifier: "en").localizedString(forIdentifier: localization) ?? "English"
     }
 
-    /// The song's story: a fresh stored answer, else Wikipedia's, which is
-    /// then stored; a stale stored story stands in when Wikipedia cannot be
+    /// The song's story: a fresh stored answer, else Grokipedia's, which is
+    /// then stored; a stale stored story stands in when Grokipedia cannot be
     /// reached.
     func story(for song: MeaningSong) async -> MeaningStoryOutcome {
-        let language = Self.localization
+        let language = "en"
         let stored = try? DatabaseManager.shared.lyricMeaning(
             trackTitle: song.title, artist: song.artist, scope: MeaningCache.storyScope, language: language)
         if let stored, MeaningCache.isFresh(scope: MeaningCache.storyScope, hasBody: !stored.body.isEmpty, ageDays: stored.ageDays) {
             return Self.decode(stored.body)
         }
-        do throws(WikipediaClient.Failure) {
-            let found = try await lookUp(song, wiki: MeaningWikipedia.wiki(for: language))
+        do throws(GrokipediaClient.Failure) {
+            let found = try await lookUp(song)
             let body = found.flatMap { try? JSONEncoder().encode($0) }.flatMap { String(data: $0, encoding: .utf8) } ?? ""
             try? DatabaseManager.shared.saveLyricMeaning(
                 trackTitle: song.title, artist: song.artist, scope: MeaningCache.storyScope, language: language, body: body)
             return found.map(MeaningStoryOutcome.found) ?? .missing
         } catch {
             if let stored, !stored.body.isEmpty { return Self.decode(stored.body) }
-            MidgarLog.notice("Wikipedia lookup failed: \(error)", category: .content)
+            MidgarLog.notice("Grokipedia lookup failed: \(error)", category: .content)
             return .failed(error)
         }
     }
 
-    /// Finds the song's article on English Wikipedia, then reads it from the
-    /// person's own Wikipedia when it has the article (the introduction only,
-    /// since its headings cannot be read), else in English with the sections
-    /// about the song's meaning.
-    private func lookUp(_ song: MeaningSong, wiki: MeaningWiki) async throws(WikipediaClient.Failure) -> SongStory? {
-        let linked = wiki.language == "en" ? nil : wiki.language
-        let pages = try await wikipedia.search(
-            MeaningWikipedia.searchTerms(title: song.title, artist: song.artist), linkedLanguage: linked)
-        guard let index = MeaningWikipedia.pickArticle(pages.map(\.candidate), title: song.title, artist: song.artist) else {
-            return nil
+    /// Finds the song's Grokipedia article, trying the song and lead artist
+    /// first and the bare song title when that finds no title match, then
+    /// reads the candidate pages until one is a song by this artist.
+    private func lookUp(_ song: MeaningSong) async throws(GrokipediaClient.Failure) -> SongStory? {
+        var results = try await grokipedia.search(
+            MeaningGrokipedia.searchTerms(title: song.title, artist: song.artist))
+        if !results.contains(where: { MeaningGrokipedia.titleMatches(article: $0.title, title: song.title) }) {
+            for result in try await grokipedia.search(MeaningGrokipedia.songTitle(song.title))
+            where !results.contains(where: { $0.slug == result.slug }) {
+                results.append(result)
+            }
         }
-        let page = pages[index]
-        if linked != nil, let localTitle = page.linkedTitle,
-           let article = try await wikipedia.article(localTitle, wiki: wiki, introOnly: true),
-           let story = MeaningWikipedia.story(
-               article: article.title, url: article.url, language: wiki.language, extract: article.extract, withSections: false) {
+        for result in results where MeaningGrokipedia.titleMatches(article: result.title, title: song.title) {
+            guard let article = try await grokipedia.article(result.slug) else { continue }
+            let title = article.title.isEmpty ? result.title : article.title
+            let extract = MeaningGrokipedia.plainFromMarkdown(article.content)
+            guard let story = MeaningGrokipedia.story(
+                article: title, url: article.url, language: "en", extract: extract, withSections: true),
+                MeaningGrokipedia.confirmsSong(story, artist: song.artist)
+            else { continue }
             return story
         }
-        let english = MeaningWiki(language: "en", variant: nil)
-        guard let article = try await wikipedia.article(page.candidate.title, wiki: english, introOnly: false) else { return nil }
-        return MeaningWikipedia.story(
-            article: article.title, url: article.url, language: "en", extract: article.extract, withSections: true)
+        return nil
     }
 
     private static func decode(_ body: String) -> MeaningStoryOutcome {
@@ -128,7 +129,7 @@ nonisolated final class LyricsMeaningService: Sendable {
         let question = MeaningQuestion(
             title: song.title, artist: song.artist, album: song.album,
             lyrics: MeaningPrompt.lyricsText(MeaningPrompt.sungLines(document)),
-            background: story.map(MeaningWikipedia.background), focus: focus)
+            background: story.map(MeaningGrokipedia.background), focus: focus)
         let request = MeaningChatRequest(
             messages: [
                 MeaningChatMessage(role: "system", content: MeaningPrompt.systemPrompt(language: Self.languageName)),

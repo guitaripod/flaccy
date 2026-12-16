@@ -3,7 +3,7 @@ import MidgarCore
 import FlaccyCore
 import Foundation
 
-/// Asks the real Wikipedia and flaccy-api the questions the Meaning sheet
+/// Asks the real Grokipedia and flaccy-api the questions the Meaning sheet
 /// asks, in the app's language (launch with `-AppleLanguages "(de)"` to try
 /// another), and logs PASS/FAIL per expectation: a well-known song's article
 /// is found, an invented one is not, and both a line and the whole song get a

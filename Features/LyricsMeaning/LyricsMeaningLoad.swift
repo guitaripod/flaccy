@@ -11,7 +11,7 @@ final class LyricsMeaningLoad {
         case loading
         case found(SongStory)
         case missing
-        case failed(WikipediaClient.Failure)
+        case failed(GrokipediaClient.Failure)
     }
 
     enum ReadingState: Equatable {
@@ -73,6 +73,22 @@ final class LyricsMeaningLoad {
             }
             self.onChange?()
         }
+    }
+
+    /// Whether the reading has finished, either with an answer or a failure.
+    var isSettled: Bool {
+        switch reading {
+        case .answered, .failed: true
+        case .lookingUp, .reading: false
+        }
+    }
+
+    /// Waits for the reading started by `start()` to settle; `false` when the
+    /// load was cancelled before it got there.
+    func waitUntilSettled() async -> Bool {
+        guard let task else { return false }
+        await task.value
+        return !task.isCancelled
     }
 
     func cancel() {

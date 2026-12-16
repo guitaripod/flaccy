@@ -786,7 +786,7 @@ impl MeaningPicker {
         let subtitle = match meaning::local_model::choose(configured, &models) {
             Some(model) => format!("Explains lyrics with {model} at {server}"),
             None => format!(
-                "No model answered at {server}, so Explain This Line can't answer; Wikipedia still does"
+                "No model answered at {server}, so Explain This Line can't answer; Grokipedia still does"
             ),
         };
         self.row.set_subtitle(&subtitle);

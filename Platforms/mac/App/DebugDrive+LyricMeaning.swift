@@ -7,7 +7,7 @@ extension DebugDrive {
 
     /// Opens Now Playing with its lyrics, then the Meaning popover on line
     /// `line` (`--shot-lyric-meaning <index>`) or on the whole song
-    /// (`--shot-lyric-meaning song`), waits for Wikipedia and the AI, and
+    /// (`--shot-lyric-meaning song`), waits for Grokipedia and the AI, and
     /// captures the window and the popover's own window.
     static func driveLyricMeaning(window: NSWindow?, line: Int?) async {
         NowPlayingLayout.lyricsShown = false

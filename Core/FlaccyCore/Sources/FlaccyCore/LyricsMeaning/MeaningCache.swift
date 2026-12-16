@@ -4,12 +4,12 @@ import Foundation
 /// `linux/shared/src/meaning/cache.rs`.
 public enum MeaningCache {
 
-    /// The stored row that holds a song's Wikipedia story, or an empty body
-    /// for "Wikipedia has no article about it".
-    public static let storyScope = "wikipedia"
+    /// The stored row that holds a song's Grokipedia story, or an empty body
+    /// for "Grokipedia has no article about it".
+    public static let storyScope = "grokipedia"
     /// The stored row that holds the model's reading of the whole song.
     public static let songScope = "song"
-    /// How long a found story and a miss are believed before Wikipedia is
+    /// How long a found story and a miss are believed before Grokipedia is
     /// asked again. A reading the model wrote never goes stale: asking again
     /// would cost a request and give a different wording of the same thing.
     public static let storyStaleDays = 90.0

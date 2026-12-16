@@ -1,9 +1,9 @@
-/// The stored row that holds a song's Wikipedia story, or an empty body for
-/// "Wikipedia has no article about it".
-pub const STORY_SCOPE: &str = "wikipedia";
+/// The stored row that holds a song's Grokipedia story, or an empty body for
+/// "Grokipedia has no article about it".
+pub const STORY_SCOPE: &str = "grokipedia";
 /// The stored row that holds the model's reading of the whole song.
 pub const SONG_SCOPE: &str = "song";
-/// How long a found story and a miss are believed before Wikipedia is asked
+/// How long a found story and a miss are believed before Grokipedia is asked
 /// again. A reading the model wrote never goes stale: asking again would cost
 /// a request and give a different wording of the same thing.
 pub const STORY_STALE_DAYS: f64 = 90.0;

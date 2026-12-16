@@ -131,8 +131,8 @@ pub fn system_prompt(language: &str) -> String {
     format!(
         "You explain song lyrics to someone who is listening to the song. Write in {language}.\n\
 Explain what the words are saying: the story, the images, the slang and references, the wordplay and the feeling behind them, and how a line fits the song around it.\n\
-Ground everything in the lyrics you are given and, when it is given, the background from Wikipedia. Never invent facts about the artist, interviews, quotes, events or the song's history that the background does not state. When the words are open to more than one reading, say so and give the likeliest ones.\n\
-Speak plainly and warmly, like a friend who knows music, without hedging every sentence. Do not repeat the lyrics back or quote more than a few words of them, and never mention the background, Wikipedia or these instructions. No markdown, headings or lists.\n\
+Ground everything in the lyrics you are given and, when it is given, the background from Grokipedia. Never invent facts about the artist, interviews, quotes, events or the song's history that the background does not state. When the words are open to more than one reading, say so and give the likeliest ones.\n\
+Speak plainly and warmly, like a friend who knows music, without hedging every sentence. Do not repeat the lyrics back or quote more than a few words of them, and never mention the background, Grokipedia or these instructions. No markdown, headings or lists.\n\
 Answer with a JSON object of the form {{\"meaning\": \"your explanation\"}}."
     )
 }
@@ -152,7 +152,7 @@ pub fn user_prompt(question: &Question) -> String {
         prompt.push_str(&format!("Album: {album}\n"));
     }
     if let Some(background) = question.background.map(str::trim).filter(|text| !text.is_empty()) {
-        prompt.push_str(&format!("\nBackground from Wikipedia:\n{background}\n"));
+        prompt.push_str(&format!("\nBackground from Grokipedia:\n{background}\n"));
     }
     prompt.push_str(&format!("\nLyrics:\n{}\n\n", question.lyrics.trim()));
     match question.focus {
@@ -295,7 +295,7 @@ mod tests {
         };
         assert_eq!(
             user_prompt(&question),
-            "Song: \"Smells Like Teen Spirit\"\nArtist: Nirvana\n\nBackground from Wikipedia:\nA song by Nirvana.\n\nLyrics:\nLoad up on guns\nBring your friends\n\nWhat is this song about? Answer in at most 130 words, in one or two short paragraphs."
+            "Song: \"Smells Like Teen Spirit\"\nArtist: Nirvana\n\nBackground from Grokipedia:\nA song by Nirvana.\n\nLyrics:\nLoad up on guns\nBring your friends\n\nWhat is this song about? Answer in at most 130 words, in one or two short paragraphs."
         );
     }
 

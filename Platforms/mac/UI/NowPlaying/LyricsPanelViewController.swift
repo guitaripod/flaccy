@@ -520,7 +520,7 @@ final class LyricsPanelViewController: NSViewController {
     /// popover so a capture can find its window.
     @discardableResult
     func showMeaning(line: Int?) -> NSPopover? {
-        meaningPopover?.close()
+        closeMeaningPopover()
         guard FlaccyModelRegion.modelsAvailable, let current = lyrics ?? shareableLyrics, let track = player.currentTrack else { return nil }
         let anchor: NSView
         let edge: NSRectEdge
@@ -536,6 +536,12 @@ final class LyricsPanelViewController: NSViewController {
             song: MeaningSong(title: track.title, artist: track.artist, album: track.albumTitle),
             document: current.document, line: line, relativeTo: anchor, edge: edge)
         return meaningPopover
+    }
+
+    private func closeMeaningPopover() {
+        (meaningPopover?.contentViewController as? MacLyricsMeaningViewController)?.cancel()
+        meaningPopover?.close()
+        meaningPopover = nil
     }
 
     private func clearLines() {
@@ -715,7 +721,7 @@ final class LyricsPanelViewController: NSViewController {
         timingButton.isHidden = true
         shareButton.isHidden = true
         meaningButton.isHidden = true
-        meaningPopover?.close()
+        closeMeaningPopover()
         shareableLyrics = nil
         hideTimingNote()
         clearLines()

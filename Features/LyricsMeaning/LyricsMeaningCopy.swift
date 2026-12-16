@@ -12,9 +12,9 @@ nonisolated enum LyricsMeaningCopy {
     static var explainLine: String { String(localized: "Explain This Line") }
     static var lineHeader: String { String(localized: "This Line") }
     static var songHeader: String { String(localized: "About the Song") }
-    static var wikipediaHeader: String { String(localized: "From Wikipedia") }
-    static var readOnWikipedia: String { String(localized: "Read on Wikipedia") }
-    static var lookingUp: String { String(localized: "Looking for the song on Wikipedia…") }
+    static var grokipediaHeader: String { String(localized: "From Grokipedia") }
+    static var readOnGrokipedia: String { String(localized: "Read on Grokipedia") }
+    static var lookingUp: String { String(localized: "Looking for the song on Grokipedia…") }
     static var reading: String { String(localized: "Reading the lyrics…") }
     static var tryAgain: String { String(localized: "Try Again") }
     static var seePlans: String { String(localized: "See Plans") }
@@ -22,18 +22,18 @@ nonisolated enum LyricsMeaningCopy {
         String(localized: "Written by AI from the lyrics. It can be wrong.")
     }
 
-    static func wikipediaCredit(_ article: String) -> String {
-        String(localized: "From the Wikipedia article “\(article)”, CC BY-SA 4.0.")
+    static func grokipediaCredit(_ article: String) -> String {
+        String(localized: "From the Grokipedia article “\(article)”.")
     }
 
-    static func wikipediaFailure(_ failure: WikipediaClient.Failure) -> String {
+    static func grokipediaFailure(_ failure: GrokipediaClient.Failure) -> String {
         switch failure {
         case .unreachable:
-            return String(localized: "Couldn't reach Wikipedia. Check your connection and try again.")
+            return String(localized: "Couldn't reach Grokipedia. Check your connection and try again.")
         case .timedOut:
-            return String(localized: "Wikipedia took too long to answer. Try again in a moment.")
+            return String(localized: "Grokipedia took too long to answer. Try again in a moment.")
         case .server(let code):
-            return String(localized: "Wikipedia couldn't answer (HTTP \(code)). Try again in a few minutes.")
+            return String(localized: "Grokipedia couldn't answer (HTTP \(code)). Try again in a few minutes.")
         }
     }
 

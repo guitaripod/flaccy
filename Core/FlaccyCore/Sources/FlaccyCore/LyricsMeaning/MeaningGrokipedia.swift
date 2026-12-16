@@ -1,17 +1,5 @@
 import Foundation
 
-/// A search result: the article's title and its short description, which for
-/// a song reads like "1991 single by Nirvana".
-public struct MeaningArticleCandidate: Sendable, Equatable {
-    public var title: String
-    public var description: String
-
-    public init(title: String, description: String) {
-        self.title = title
-        self.description = description
-    }
-}
-
 /// One `== Heading ==` part of an article's plain text.
 public struct MeaningSection: Sendable, Equatable {
     public var heading: String
@@ -29,7 +17,7 @@ public struct SongStorySection: Sendable, Equatable, Codable {
     }
 }
 
-/// What Wikipedia says about a song: the introduction and the sections about
+/// What Grokipedia says about a song: the introduction and the sections about
 /// its meaning and making, cut to size, with where they came from.
 public struct SongStory: Sendable, Equatable, Codable {
     public var article: String
@@ -47,24 +35,12 @@ public struct SongStory: Sendable, Equatable, Codable {
     }
 }
 
-/// The Wikipedia to read a story from: its subdomain, and the script variant
-/// Chinese articles are converted to.
-public struct MeaningWiki: Sendable, Equatable {
-    public var language: String
-    public var variant: String?
-
-    public init(language: String, variant: String?) {
-        self.language = language
-        self.variant = variant
-    }
-}
-
-/// Finding a song's own Wikipedia article and the parts of it about what the
-/// song means. Mirrored in Rust as `linux/shared/src/meaning/wikipedia.rs`.
-public enum MeaningWikipedia {
+/// Finding a song's own Grokipedia article and the parts of it about what the
+/// song means. Mirrored in Rust as `linux/shared/src/meaning/grokipedia.rs`.
+public enum MeaningGrokipedia {
 
     /// How many search results are weighed before giving up on an article.
-    public static let searchLimit = 10
+    public static let searchLimit = 50
     /// UTF-16 units kept of the article's introduction, of each section, and
     /// of everything handed to the model as background.
     public static let leadLimit = 1_500
@@ -90,22 +66,15 @@ public enum MeaningWikipedia {
         "reception", "references", "release", "remixes", "sales", "versions", "video",
     ]
 
-    private static let titleDashes = [" - ", " \u{2013} ", " \u{2014} "]
+    private static let nonSongQualifiers: Set<String> = [
+        "album", "book", "episode", "ep", "film", "game", "novel", "series", "soundtrack",
+    ]
 
-    /// The Wikipedia for an app localization such as `de`, `pt-BR` or
-    /// `zh-Hant`.
-    public static func wiki(for localization: String) -> MeaningWiki {
-        let lower = LyricsText.trim(localization).lowercased().replacingOccurrences(of: "_", with: "-")
-        let variant: String?
-        switch lower {
-        case "zh-hans", "zh-cn", "zh-sg": variant = "zh-cn"
-        case "zh-hant", "zh-tw", "zh-hk", "zh-mo": variant = "zh-tw"
-        default: variant = nil
-        }
-        let language = lower.split(separator: "-", omittingEmptySubsequences: false).first.map(String.init) ?? ""
-        let valid = !language.isEmpty && language.unicodeScalars.allSatisfy { ("a"..."z").contains($0) }
-        return MeaningWiki(language: valid ? language : "en", variant: variant)
-    }
+    private static let songWords: Set<String> = [
+        "anthem", "ballad", "composition", "recording", "single", "song", "songs", "track", "tune",
+    ]
+
+    private static let titleDashes = [" - ", " \u{2013} ", " \u{2014} "]
 
     /// The song a recording is a version of, for finding writing about it: a
     /// leading track number removed, then the lyrics query's cleaning, then
@@ -126,35 +95,162 @@ public enum MeaningWikipedia {
         return collapsed.isEmpty ? cleaned : collapsed
     }
 
-    /// What to search Wikipedia for.
+    /// What to search Grokipedia for.
     public static func searchTerms(title: String, artist: String) -> String {
         "\(songTitle(title)) \(LyricsQuery.leadArtist(artist)) song"
     }
 
-    /// The first search result that is this song's own article: its title,
-    /// less a trailing disambiguation, reads as the song's title, and its
-    /// description or disambiguation says it is a song or single by the lead
-    /// artist.
-    public static func pickArticle(_ candidates: [MeaningArticleCandidate], title: String, artist: String) -> Int? {
-        let wantedTitle = tokens(songTitle(title))
-        let wantedArtist = tokens(LyricsQuery.leadArtist(artist))
-        guard !wantedTitle.isEmpty, !wantedArtist.isEmpty else { return nil }
-        return candidates.firstIndex { candidate in
-            let (base, qualifier) = splitDisambiguation(candidate.title)
-            guard tokens(base) == wantedTitle else { return false }
-            let description = tokens(candidate.description)
-            let qualifierWords = tokens(qualifier)
-            let isSong = [description, qualifierWords].contains { words in
-                words.contains("song") || words.contains("single")
-            }
-            let byArtist = containsRun(description, wantedArtist) || containsRun(qualifierWords, wantedArtist)
-            return isSong && byArtist
-        }
+    /// Whether an article title is the song's own: its title less a trailing
+    /// disambiguation reads as the song's title, and a qualifier that names
+    /// another work type is refused.
+    public static func titleMatches(article: String, title: String) -> Bool {
+        let (base, qualifier) = splitDisambiguation(article)
+        guard tokens(base) == tokens(songTitle(title)) else { return false }
+        let qualifierWords = tokens(qualifier)
+        let aboutSong = qualifierWords.contains { $0 == "song" || $0 == "single" }
+        let offTopic = qualifierWords.contains(where: nonSongQualifiers.contains)
+        return !offTopic || aboutSong
     }
 
-    /// Splits the plain text the TextExtracts API returns with
-    /// `exsectionformat=wiki` into its introduction and its sections, each a
-    /// list of paragraphs.
+    /// Whether a parsed article is about a song by `artist`.
+    public static func confirmsSong(_ story: SongStory, artist: String) -> Bool {
+        let lead = tokens(story.lead)
+        let wanted = tokens(LyricsQuery.leadArtist(artist))
+        guard !wanted.isEmpty else { return false }
+        return containsRun(lead, wanted) && lead.contains(where: songWords.contains)
+    }
+
+    /// The article's markdown as the `== Heading ==` plain text the story
+    /// parser reads: links become their words, citations vanish, and the page
+    /// title is left out.
+    public static func plainFromMarkdown(_ markdown: String) -> String {
+        var out = ""
+        var paragraph = ""
+        for raw in LyricsText.lines(markdown) {
+            let line = LyricsText.trim(raw)
+            if line.isEmpty {
+                flushParagraph(&out, &paragraph)
+                continue
+            }
+            if let (level, heading) = markdownHeading(line) {
+                flushParagraph(&out, &paragraph)
+                if level == 1 { continue }
+                let heading = cleanInline(heading)
+                if heading.isEmpty { continue }
+                if level == 2 {
+                    out += "== \(heading) ==\n"
+                } else {
+                    out += heading + "\n"
+                }
+                continue
+            }
+            if line.hasPrefix("|"), line.hasSuffix("|") {
+                flushParagraph(&out, &paragraph)
+                if let row = tableRow(line) { out += row + "\n" }
+                continue
+            }
+            if let item = listItem(line) {
+                flushParagraph(&out, &paragraph)
+                let item = cleanInline(item)
+                if !item.isEmpty { out += item + "\n" }
+                continue
+            }
+            let cleaned = cleanInline(line)
+            if cleaned.isEmpty { continue }
+            if !paragraph.isEmpty { paragraph += " " }
+            paragraph += cleaned
+        }
+        flushParagraph(&out, &paragraph)
+        return out
+    }
+
+    private static func flushParagraph(_ out: inout String, _ paragraph: inout String) {
+        guard !paragraph.isEmpty else { return }
+        out += paragraph + "\n"
+        paragraph = ""
+    }
+
+    private static func markdownHeading(_ line: String) -> (Int, String)? {
+        let scalars = Array(line.unicodeScalars)
+        let level = scalars.prefix(while: { $0 == "#" }).count
+        guard level > 0, scalars.count > level + 1, scalars[level] == " " else { return nil }
+        var heading = LyricsText.trim(LyricsText.string(scalars[(level + 1)...]))
+        while heading.hasSuffix("#") { heading.removeLast() }
+        heading = LyricsText.trim(heading)
+        return heading.isEmpty ? nil : (level, heading)
+    }
+
+    private static func tableRow(_ line: String) -> String? {
+        if line.unicodeScalars.allSatisfy({ $0 == "|" || $0 == "-" || $0 == ":" || LyricsText.isWhitespace($0) }) {
+            return nil
+        }
+        let cells = line
+            .trimmingCharacters(in: CharacterSet(charactersIn: "|"))
+            .components(separatedBy: "|")
+            .map { cleanInline(LyricsText.trim($0)) }
+            .filter { !$0.isEmpty }
+        return cells.isEmpty ? nil : cells.joined(separator: " · ")
+    }
+
+    private static func listItem(_ line: String) -> String? {
+        for marker in ["- ", "* ", "+ "] where line.hasPrefix(marker) {
+            return String(line.dropFirst(marker.count))
+        }
+        let digits = line.unicodeScalars.prefix(while: { ("0"..."9").contains($0) }).count
+        guard digits > 0 else { return nil }
+        let rest = String(line.unicodeScalars.dropFirst(digits))
+        for marker in [". ", ") "] where rest.hasPrefix(marker) {
+            return String(rest.dropFirst(marker.count))
+        }
+        return nil
+    }
+
+    private static func cleanInline(_ text: String) -> String {
+        let characters = Array(text)
+        var out = ""
+        var index = 0
+        while index < characters.count {
+            if characters[index] == "!", index + 1 < characters.count, characters[index + 1] == "[",
+               let (_, end) = linkAt(characters, open: index + 1) {
+                index = end
+                continue
+            }
+            if characters[index] == "[", let (label, end) = linkAt(characters, open: index) {
+                out += cleanInline(label)
+                index = end
+                continue
+            }
+            let character = characters[index]
+            if character != "*" && character != "`" { out.append(character) }
+            index += 1
+        }
+        return out.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    private static func linkAt(_ characters: [Character], open: Int) -> (String, Int)? {
+        var close = open + 1
+        while close < characters.count && characters[close] != "]" { close += 1 }
+        guard close < characters.count, close + 1 < characters.count, characters[close + 1] == "(" else {
+            return nil
+        }
+        var depth = 1
+        var end = close + 2
+        while end < characters.count {
+            if characters[end] == "(" {
+                depth += 1
+            } else if characters[end] == ")" {
+                depth -= 1
+                if depth == 0 {
+                    return (String(characters[(open + 1)..<close]), end + 1)
+                }
+            }
+            end += 1
+        }
+        return nil
+    }
+
+    /// Splits the plain text the client builds from an article's markdown
+    /// into its introduction and its sections, each a list of paragraphs.
     public static func parseExtract(_ extract: String) -> (lead: [String], sections: [MeaningSection]) {
         var lead: [String] = []
         var sections: [MeaningSection] = []

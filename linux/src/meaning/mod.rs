@@ -1,11 +1,11 @@
-//! What a song's lyrics mean on Linux: what Wikipedia says about the song, and
+//! What a song's lyrics mean on Linux: what Grokipedia says about the song, and
 //! a reading of the whole song or one of its lines by a model on this
 //! computer, both kept in the library database. Linux never asks flaccy-api's
-//! AI proxy, so without a local model only Wikipedia answers.
+//! AI proxy, so without a local model only Grokipedia answers.
 
 pub mod copy;
+pub mod grokipedia;
 pub mod local_model;
-pub mod wikipedia;
 
 use crate::db::Db;
 use crate::library::Track;
@@ -14,16 +14,16 @@ use flaccy_shared::meaning::{
     background, focus, is_fresh, line_scope, lyrics_text, parse_reply, sung_lines, system_prompt,
     user_prompt, Focus, Question, SongStory, SONG_SCOPE, STORY_SCOPE,
 };
+use grokipedia::LookupFailure;
 use local_model::ModelFailure;
 use std::path::Path;
-use wikipedia::LookupFailure;
 
-/// The Linux client speaks English, so it reads English Wikipedia and asks
-/// for English answers.
+/// The Linux client speaks English, so it reads Grokipedia and asks for
+/// English answers.
 const LANGUAGE: &str = "en";
 const LANGUAGE_NAME: &str = "English";
 
-/// What Wikipedia had to say about a song.
+/// What Grokipedia had to say about a song.
 #[derive(Clone, Debug, PartialEq)]
 pub enum StoryOutcome {
     Found(SongStory),
@@ -46,8 +46,8 @@ pub enum Reading {
     Failed { failure: ModelFailure, reader: Reader },
 }
 
-/// The song's story: a fresh stored answer, else Wikipedia's, which is then
-/// stored; a stale stored story stands in when Wikipedia cannot be reached.
+/// The song's story: a fresh stored answer, else Grokipedia's, which is then
+/// stored; a stale stored story stands in when Grokipedia cannot be reached.
 pub fn story(db_path: &Path, track: &Track) -> StoryOutcome {
     let db = Db::open(db_path).ok();
     let stored = db
@@ -58,7 +58,7 @@ pub fn story(db_path: &Path, track: &Track) -> StoryOutcome {
             return decode(body);
         }
     }
-    match wikipedia::lookup(&track.title, &track.artist) {
+    match grokipedia::lookup(&track.title, &track.artist) {
         Ok(found) => {
             let body = found
                 .as_ref()
