@@ -96,6 +96,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        prepareHeaderAppearanceIfNeeded()
         applyBarFoot()
     }
 
@@ -123,7 +124,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        animateHeaderAppearanceIfNeeded()
+        runHeaderAppearanceAnimationIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -496,6 +497,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         case .banner: installBannerHeader(width: usable.width)
         case .sideBySide: installColumnHeader(size: usable)
         }
+        prepareHeaderAppearanceIfNeeded()
         tableLeading.isActive = style != .sideBySide
         tableColumnLeading.isActive = style == .sideBySide
         view.setNeedsLayout()
@@ -613,9 +615,17 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         return button
     }
 
+    /// Hides the header before the push draws its first frame so the fade-in
+    /// below never starts from an already visible header.
+    private func prepareHeaderAppearanceIfNeeded() {
+        guard !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled, let header = tableView.tableHeaderView else { return }
+        header.alpha = 0
+        header.transform = CGAffineTransform(translationX: 0, y: 14)
+    }
+
     /// Fades and floats the header in with a spring on first appearance,
     /// skipped entirely under Reduce Motion.
-    private func animateHeaderAppearanceIfNeeded() {
+    private func runHeaderAppearanceAnimationIfNeeded() {
         guard !hasAnimatedAppearance else { return }
         hasAnimatedAppearance = true
         guard !UIAccessibility.isReduceMotionEnabled, let header = tableView.tableHeaderView else { return }
