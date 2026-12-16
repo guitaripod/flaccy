@@ -70,6 +70,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     private var tableLeading: NSLayoutConstraint!
     private var tableColumnLeading: NSLayoutConstraint!
     private var hasAnimatedAppearance = false
+    private var headerAppearanceTarget: UIView?
     private var mosaicGeneration = 0
     private var mosaicAlbumKeys: [String] = []
     private var entriesToken: AnyDatabaseCancellable?
@@ -528,6 +529,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
+        headerAppearanceTarget = mainStack
         tableView.tableHeaderView = container
     }
 
@@ -555,6 +557,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
+        headerAppearanceTarget = row
         tableView.tableHeaderView = container
     }
 
@@ -593,6 +596,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
+        headerAppearanceTarget = mainStack
     }
 
     private func makeHeaderButton(
@@ -615,12 +619,13 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         return button
     }
 
-    /// Hides the header before the push draws its first frame so the fade-in
-    /// below never starts from an already visible header.
+    /// Hides the header's contents before the push draws its first frame. The
+    /// table view's own update animations reset the header view's alpha, so the
+    /// animation runs on the content inside it instead.
     private func prepareHeaderAppearanceIfNeeded() {
-        guard !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled, let header = tableView.tableHeaderView else { return }
-        header.alpha = 0
-        header.transform = CGAffineTransform(translationX: 0, y: 14)
+        guard !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled, let target = headerAppearanceTarget else { return }
+        target.alpha = 0
+        target.transform = CGAffineTransform(translationX: 0, y: 14)
     }
 
     /// Fades and floats the header in with a spring on first appearance,
@@ -628,12 +633,12 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     private func runHeaderAppearanceAnimationIfNeeded() {
         guard !hasAnimatedAppearance else { return }
         hasAnimatedAppearance = true
-        guard !UIAccessibility.isReduceMotionEnabled, let header = tableView.tableHeaderView else { return }
-        header.alpha = 0
-        header.transform = CGAffineTransform(translationX: 0, y: 14)
+        guard !UIAccessibility.isReduceMotionEnabled, let target = headerAppearanceTarget else { return }
+        target.alpha = 0
+        target.transform = CGAffineTransform(translationX: 0, y: 14)
         UIViewPropertyAnimator(duration: 0.32, dampingRatio: 0.84) {
-            header.alpha = 1
-            header.transform = .identity
+            target.alpha = 1
+            target.transform = .identity
         }.startAnimation()
     }
 
