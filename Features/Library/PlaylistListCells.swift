@@ -22,40 +22,89 @@ final class ListArtworkCell: UICollectionViewListCell {
 }
 
 /// Maps library files to their tracks so a playlist's cover and editor can
-/// name the albums it draws from without a database read per file. The map is
-/// rebuilt when the library's size changes or on `invalidate()`.
+/// name the albums it draws from. `prewarm` works out each playlist's cover
+/// album off the main thread before the Playlists tab is opened; a cell that
+/// arrives first still has the lookup without a database read on the main thread.
 final class PlaylistAlbumIndex {
 
-    var tracksByURL: [URL: Track] = [:]
-    var indexedCount = -1
+    nonisolated struct Entry: Sendable, Equatable {
+        let hasCustomCover: Bool
+        let album: AlbumKey?
 
-    func invalidate() {
-        indexedCount = -1
+        nonisolated struct AlbumKey: Sendable, Equatable {
+            let title: String
+            let artist: String
+        }
+
+        var albumTuple: (title: String, artist: String)? {
+            album.map { ($0.title, $0.artist) }
+        }
     }
 
-    func refreshIfNeeded() {
-        let all = Library.shared.allTracks
-        guard all.count != indexedCount else { return }
-        tracksByURL = Dictionary(all.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first })
-        indexedCount = all.count
+    private var entries: [Int64: Entry] = [:]
+
+    func invalidate() {
+        entries.removeAll()
+    }
+
+    func cachedEntry(forPlaylist id: Int64) -> Entry? {
+        entries[id]
+    }
+
+    /// Fills the cover entry for every playlist in the list and leaves the
+    /// database work off the main thread.
+    func prewarm(playlistIds: [Int64], tracks: [Track]) async {
+        guard !playlistIds.isEmpty else { return }
+        let built = await Task.detached(priority: .utility) { [tracks] () -> [Int64: Entry] in
+            let lookup = Self.trackLookup(tracks)
+            let root = LibraryPaths.root
+            let covers = (try? DatabaseManager.shared.playlistIdsWithCovers()) ?? []
+            var entries: [Int64: Entry] = [:]
+            entries.reserveCapacity(playlistIds.count)
+            for id in playlistIds {
+                let records = (try? DatabaseManager.shared.fetchPlaylistTracks(playlistId: id)) ?? []
+                let playlistTracks = records.compactMap { record -> Track? in
+                    let url = RemoteTrackPath(path: record.trackFileURL)?.assetURL ?? root.appendingPathComponent(record.trackFileURL)
+                    return lookup[url]
+                }
+                let key = PlaylistCover.singleAlbum(playlistTracks.map { (title: $0.albumTitle, artist: $0.artist) })
+                entries[id] = Entry(
+                    hasCustomCover: covers.contains(id),
+                    album: key.map { Entry.AlbumKey(title: $0.title, artist: $0.artist) }
+                )
+            }
+            return entries
+        }.value
+        guard tracks.count == Library.shared.allTracks.count else { return }
+        entries = built
     }
 
     func tracks(forPlaylist id: Int64) async -> [Track] {
-        refreshIfNeeded()
-        let lookup = tracksByURL
+        let snapshot = Library.shared.allTracks
         let root = LibraryPaths.root
-        return await Task.detached(priority: .userInitiated) {
+        return await Task.detached(priority: .userInitiated) { [snapshot] in
+            let lookup = Self.trackLookup(snapshot)
             let records = (try? DatabaseManager.shared.fetchPlaylistTracks(playlistId: id)) ?? []
-            return records.compactMap {
-                let url = RemoteTrackPath(path: $0.trackFileURL)?.assetURL ?? root.appendingPathComponent($0.trackFileURL)
+            return records.compactMap { record -> Track? in
+                let url = RemoteTrackPath(path: record.trackFileURL)?.assetURL ?? root.appendingPathComponent(record.trackFileURL)
                 return lookup[url]
             }
         }.value
     }
 
     func albumKey(forPlaylist id: Int64) async -> (title: String, artist: String)? {
+        if let entry = entries[id] { return entry.albumTuple }
         let tracks = await tracks(forPlaylist: id)
-        return PlaylistCover.singleAlbum(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+        let key = PlaylistCover.singleAlbum(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+        entries[id] = Entry(
+            hasCustomCover: false,
+            album: key.map { Entry.AlbumKey(title: $0.title, artist: $0.artist) }
+        )
+        return key
+    }
+
+    nonisolated private static func trackLookup(_ tracks: [Track]) -> [URL: Track] {
+        Dictionary(tracks.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first })
     }
 }
 
@@ -122,9 +171,31 @@ final class PlaylistThumbnailView: UIView {
     func load(playlistId: Int64, index: PlaylistAlbumIndex) {
         generation += 1
         let current = generation
-        AlbumArtworkCache.shared.loadThumbnail(
-            forAlbum: PlaylistCover.title(forPlaylist: playlistId), artist: PlaylistCover.artist
-        ) { [weak self] custom in
+        let coverTitle = PlaylistCover.title(forPlaylist: playlistId)
+        if let custom = AlbumArtworkCache.shared.thumbnail(forAlbum: coverTitle, artist: PlaylistCover.artist) {
+            show(custom)
+            return
+        }
+        if let entry = index.cachedEntry(forPlaylist: playlistId) {
+            if entry.hasCustomCover {
+                AlbumArtworkCache.shared.loadThumbnail(forAlbum: coverTitle, artist: PlaylistCover.artist) { [weak self] custom in
+                    guard let self, self.generation == current else { return }
+                    if let custom {
+                        self.show(custom)
+                        return
+                    }
+                    self.loadAlbumThumbnail(entry.albumTuple, generation: current)
+                }
+            } else {
+                loadAlbumThumbnail(entry.albumTuple, generation: current)
+                AlbumArtworkCache.shared.loadThumbnail(forAlbum: coverTitle, artist: PlaylistCover.artist) { [weak self] custom in
+                    guard let self, self.generation == current, let custom else { return }
+                    self.show(custom)
+                }
+            }
+            return
+        }
+        AlbumArtworkCache.shared.loadThumbnail(forAlbum: coverTitle, artist: PlaylistCover.artist) { [weak self] custom in
             guard let self, self.generation == current else { return }
             if let custom {
                 self.show(custom)

@@ -44,6 +44,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     let segmentRow = UIView()
     let emptyStateScrollView = UIScrollView()
     private var barFoot: BarFoot?
+    var prewarmedArtworkGeneration = -1
+    var artworkPrewarmTask: Task<Void, Never>?
 
     /// The root container's view, handed over by `adoptDebutHost(_:)` once the
     /// window is up.
@@ -271,6 +273,9 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         observeWantlist()
         playlistSummariesToken = DatabaseManager.shared.observePlaylistSummaries { [weak self] _ in
             self?.viewModel.refreshPlaylists()
+            self?.playlistAlbumIndex.invalidate()
+            self?.invalidateTabArtworkPrewarm()
+            self?.prewarmTabArtworkIfNeeded()
         }
     }
 
@@ -463,6 +468,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         }
         updateEmptyState()
         updateSectionIndex()
+        prewarmTabArtworkIfNeeded()
     }
 
     /// Hides the segmented picker while a sidebar lists the same pivots, and

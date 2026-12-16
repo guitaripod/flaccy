@@ -23,6 +23,13 @@ nonisolated final class SongVersions: Sendable {
     private let current = Mutex<Index?>(nil)
     private let generation = Mutex(0)
 
+    private struct BuildProgress: Sendable {
+        var completed = 0
+        var waiters: [(ticket: Int, continuation: CheckedContinuation<Void, Never>)] = []
+    }
+
+    private let buildProgress = Mutex(BuildProgress())
+
     private init() {
         NotificationCenter.default.addObserver(forName: Library.didUpdateNotification, object: nil, queue: .main) { _ in
             MainActor.assumeIsolated { SongVersions.shared.refresh(after: .milliseconds(400)) }
@@ -33,6 +40,36 @@ nonisolated final class SongVersions: Sendable {
     @MainActor
     func start() {
         refresh(after: .zero)
+    }
+
+    /// Waits until the index matches the library as it was when this call was made,
+    /// so a list prepared for the first visit never works with an earlier build.
+    func waitUntilBuilt() async {
+        let target = generation.withLock { $0 }
+        let alreadyDone = buildProgress.withLock { $0.completed >= target }
+        guard !alreadyDone else { return }
+        await withCheckedContinuation { continuation in
+            let done = buildProgress.withLock { progress -> Bool in
+                guard progress.completed < target else { return true }
+                progress.waiters.append((target, continuation))
+                return false
+            }
+            if done { continuation.resume() }
+        }
+    }
+
+    private func finishBuild(_ ticket: Int) {
+        let ready = buildProgress.withLock { progress -> [CheckedContinuation<Void, Never>] in
+            progress.completed = max(progress.completed, ticket)
+            var waiting: [CheckedContinuation<Void, Never>] = []
+            progress.waiters.removeAll { entry in
+                guard entry.ticket <= progress.completed else { return false }
+                waiting.append(entry.continuation)
+                return true
+            }
+            return waiting
+        }
+        for continuation in ready { continuation.resume() }
     }
 
     var works: SongWorks { current.withLock { $0?.works } ?? .empty }
@@ -126,6 +163,7 @@ nonisolated final class SongVersions: Sendable {
             let index = await Task.detached(priority: .utility) { Self.build(albums: albums, loved: Set(loved)) }.value
             guard generation.withLock({ $0 }) == ticket else { return }
             current.withLock { $0 = index }
+            finishBuild(ticket)
             NotificationCenter.default.post(name: Self.didChange, object: nil)
         }
     }

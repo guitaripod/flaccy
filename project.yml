@@ -286,6 +286,7 @@ targets:
           - Library/LibraryViewController+Drag.swift
           - Library/LibraryViewController+Delegates.swift
           - Library/LibraryViewController+Layout.swift
+          - Library/LibraryViewController+Prewarm.swift
           - Library/LibraryHeaderShot.swift
           - Library/LibraryViewController+Sample.swift
           - Library/LibraryViewController+Sorting.swift

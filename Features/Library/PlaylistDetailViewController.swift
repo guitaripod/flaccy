@@ -69,8 +69,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
     private var appliedHeaderFold: ClosedRange<CGFloat>?
     private var tableLeading: NSLayoutConstraint!
     private var tableColumnLeading: NSLayoutConstraint!
-    private var hasAnimatedAppearance = false
-    private var headerAppearanceTarget: UIView?
     private var mosaicGeneration = 0
     private var mosaicAlbumKeys: [String] = []
     private var entriesToken: AnyDatabaseCancellable?
@@ -97,7 +95,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        prepareHeaderAppearanceIfNeeded()
         applyBarFoot()
     }
 
@@ -121,11 +118,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     deinit {
         NotificationCenter.default.removeObserver(self)
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        runHeaderAppearanceAnimationIfNeeded()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -498,7 +490,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         case .banner: installBannerHeader(width: usable.width)
         case .sideBySide: installColumnHeader(size: usable)
         }
-        prepareHeaderAppearanceIfNeeded()
         tableLeading.isActive = style != .sideBySide
         tableColumnLeading.isActive = style == .sideBySide
         view.setNeedsLayout()
@@ -529,7 +520,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
-        headerAppearanceTarget = mainStack
         tableView.tableHeaderView = container
     }
 
@@ -557,7 +547,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
-        headerAppearanceTarget = row
         tableView.tableHeaderView = container
     }
 
@@ -596,7 +585,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         ]
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
-        headerAppearanceTarget = mainStack
     }
 
     private func makeHeaderButton(
@@ -617,29 +605,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
         button.accessibilityLabel = accessibilityLabel
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return button
-    }
-
-    /// Hides the header's contents before the push draws its first frame. The
-    /// table view's own update animations reset the header view's alpha, so the
-    /// animation runs on the content inside it instead.
-    private func prepareHeaderAppearanceIfNeeded() {
-        guard !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled, let target = headerAppearanceTarget else { return }
-        target.alpha = 0
-        target.transform = CGAffineTransform(translationX: 0, y: 14)
-    }
-
-    /// Fades and floats the header in with a spring on first appearance,
-    /// skipped entirely under Reduce Motion.
-    private func runHeaderAppearanceAnimationIfNeeded() {
-        guard !hasAnimatedAppearance else { return }
-        hasAnimatedAppearance = true
-        guard !UIAccessibility.isReduceMotionEnabled, let target = headerAppearanceTarget else { return }
-        target.alpha = 0
-        target.transform = CGAffineTransform(translationX: 0, y: 14)
-        UIViewPropertyAnimator(duration: 0.32, dampingRatio: 0.84) {
-            target.alpha = 1
-            target.transform = .identity
-        }.startAnimation()
     }
 
     /// The navigation bar names the playlist once its big name has scrolled

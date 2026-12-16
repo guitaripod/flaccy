@@ -130,16 +130,40 @@ extension LibraryViewModel {
         LibraryCollation.current.indexLetter(of: name)
     }
 
-    func indexTitles() -> [String] {
+    nonisolated static func indexTitles(for names: [String]) -> [String] {
         var seen = Set<String>()
         var titles = [String]()
-        for name in indexedNames() {
-            let key = Self.indexLetter(of: name)
+        let collation = LibraryCollation.current
+        for name in names {
+            let key = collation.indexLetter(of: name)
             if seen.insert(key).inserted {
                 titles.append(key)
             }
         }
         return titles
+    }
+
+    func currentIndexKey(segment: Segment = .albums) -> IndexKey {
+        IndexKey(
+            generation: prewarmGeneration,
+            segment: segment,
+            query: searchQuery,
+            filter: filter,
+            source: source,
+            albumSort: albumSort,
+            songSort: songSort,
+            artistSort: artistSort,
+            genreSort: genreSort
+        )
+    }
+
+    func indexTitles() -> [String] {
+        let segment = currentSegment
+        let key = currentIndexKey(segment: segment)
+        if let cached = cachedIndexTitles[segment], cached.key == key {
+            return cached.titles
+        }
+        return Self.indexTitles(for: indexedNames())
     }
 
     func indexOfFirstItem(forLetter letter: String) -> Int? {
@@ -154,13 +178,13 @@ extension LibraryViewModel {
     /// library holding thirty-one of their tracks. Mirrors `artist_albums` in
     /// the Linux client.
     func albumsForArtist(_ name: String) -> (credited: [Album], appearsOn: [Album]) {
-        let key = artistMatchKey(name)
+        let key = Self.artistMatchKey(name)
         var credited: [Album] = []
         var appearsOn: [Album] = []
         for album in library.albums {
-            if artistMatchKey(album.artist) == key {
+            if Self.artistMatchKey(album.artist) == key {
                 credited.append(album)
-            } else if album.tracks.contains(where: { artistMatchKey($0.artist) == key }) {
+            } else if album.tracks.contains(where: { Self.artistMatchKey($0.artist) == key }) {
                 appearsOn.append(album)
             }
         }
@@ -172,7 +196,11 @@ extension LibraryViewModel {
         cachedPlaylists = nil
         cachedFolders = nil
         cacheLock.unlock()
-        guard currentSegment == .playlists else { return }
+        guard currentSegment == .playlists else {
+            restartWarm(for: .playlists)
+            return
+        }
+        restartWarm(for: .playlists)
         publishSnapshot()
         reloadSmartPlaylists()
     }
@@ -218,7 +246,8 @@ extension LibraryViewModel {
     func loadSuggestionsIfNeeded() {
         guard currentSegment == .playlists,
               cachedSuggestions == nil,
-              !suggestionsLoading else { return }
+              !suggestionsLoading,
+              segmentWarmTasks[.playlists] == nil else { return }
         suggestionsLoading = true
         let pool = library.allTracks
         Task.detached(priority: .utility) { [weak self] in

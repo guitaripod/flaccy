@@ -116,7 +116,7 @@ extension LibraryViewModel {
     }
 
     func qualityRank(_ track: Track) -> Int {
-        (track.isLossless ? 1 << 24 : 0) + (track.bitDepth ?? 0) * 100000 + (track.sampleRate ?? 0)
+        Self.trackQualityRank(track)
     }
 
     func isLovedAlbum(_ album: Album) -> Bool {
@@ -173,15 +173,35 @@ extension LibraryViewModel {
         let tracks = library.allTracks
         guard !tracks.isEmpty else { return tracks }
         let result: [Track]
-        let collation = LibraryCollation.current
-        switch songSort {
-        case .title:
-            result = collation.sorted(tracks) { [$0.title] }
-        case .artist:
-            result = collation.sorted(tracks) { [$0.artist, $0.title] }
-        case .mostScrobbled:
+        if songSort == .mostScrobbled {
             guard let counts = cachedScrobbleCounts.flatMap({ $0.period == scrobbleRange ? $0.counts : nil }) else {
                 warmScrobbleCountsIfNeeded()
+                return LibraryCollation.current.sorted(tracks) { [$0.title] }
+            }
+            result = Self.sortedSongs(tracks, sort: songSort, meta: trackMeta, scrobbleCounts: counts)
+        } else {
+            result = Self.sortedSongs(tracks, sort: songSort, meta: trackMeta)
+        }
+        cacheLock.lock()
+        cachedSortedSongs = result
+        cacheLock.unlock()
+        return result
+    }
+
+    nonisolated static func sortedSongs(
+        _ tracks: [Track],
+        sort: SongSort,
+        meta: [String: TrackMeta],
+        scrobbleCounts: [String: Int]? = nil
+    ) -> [Track] {
+        let collation = LibraryCollation.current
+        switch sort {
+        case .title:
+            return collation.sorted(tracks) { [$0.title] }
+        case .artist:
+            return collation.sorted(tracks) { [$0.artist, $0.title] }
+        case .mostScrobbled:
+            guard let counts = scrobbleCounts else {
                 return collation.sorted(tracks) { [$0.title] }
             }
             var scored: [(track: Track, plays: Int)] = []
@@ -195,18 +215,13 @@ extension LibraryViewModel {
                     unscrobbled.append(track)
                 }
             }
-            let ranked = Self.rankedByPlays(scored, collation: collation)
-            result = ranked + collation.sorted(unscrobbled) { [$0.title] }
+            return rankedByPlays(scored, collation: collation) + collation.sorted(unscrobbled) { [$0.title] }
         case .recentlyPlayed:
             let sortKeys: [(fileURL: String, lastPlayed: Date?)]
             do {
                 sortKeys = try DatabaseManager.shared.fetchTrackSortKeys()
             } catch {
-                result = collation.sorted(tracks) { [$0.title] }
-                cacheLock.lock()
-                cachedSortedSongs = result
-                cacheLock.unlock()
-                return result
+                return collation.sorted(tracks) { [$0.title] }
             }
             var lastPlayedByPath = [String: Date]()
             lastPlayedByPath.reserveCapacity(sortKeys.count)
@@ -225,25 +240,25 @@ extension LibraryViewModel {
                     unplayed.append(track)
                 }
             }
-            result = played.sorted { $0.date > $1.date }.map(\.track)
+            return played.sorted { $0.date > $1.date }.map(\.track)
                 + collation.sorted(unplayed) { [$0.title] }
         case .dateAdded:
-            let metaMap = trackMeta
             var dated: [(track: Track, date: Date)] = []
             dated.reserveCapacity(tracks.count)
             for track in tracks {
-                dated.append((track, metaMap[LibraryPaths.relativePath(of: track.fileURL)]?.dateAdded ?? .distantPast))
+                dated.append((
+                    track,
+                    meta[LibraryPaths.relativePath(of: track.fileURL)]?.dateAdded ?? .distantPast
+                ))
             }
-            result = dated.sorted { $0.date > $1.date }.map(\.track)
+            return dated.sorted { $0.date > $1.date }.map(\.track)
         }
-        cacheLock.lock()
-        cachedSortedSongs = result
-        cacheLock.unlock()
-        return result
     }
 
     /// Most plays first, equal counts in the reader's own alphabetical order of titles.
-    private static func rankedByPlays(_ scored: [(track: Track, plays: Int)], collation: LibraryCollation) -> [Track] {
+    private nonisolated static func rankedByPlays(
+        _ scored: [(track: Track, plays: Int)], collation: LibraryCollation
+    ) -> [Track] {
         let keyed: [(plays: Int, key: String, track: Track)] = scored.map { ($0.plays, collation.key($0.track.title), $0.track) }
         let ordered = keyed.sorted { lhs, rhs in
             lhs.plays == rhs.plays ? lhs.key < rhs.key : lhs.plays > rhs.plays
@@ -258,32 +273,17 @@ extension LibraryViewModel {
             return cached
         }
         cacheLock.unlock()
+        let items = artists
         let result: [ArtistItem]
         switch artistSort {
         case .name:
-            result = artists
+            result = items
         case .albumCount:
-            result = artists.sorted {
-                $0.albumCount == $1.albumCount
-                    ? Self.titleOrder($0.name, $1.name)
-                    : $0.albumCount > $1.albumCount
-            }
+            result = Self.sortedArtists(items, sort: artistSort)
         case .mostPlayed:
-            let plays = artistPlayCounts()
-            result = artists.sorted {
-                let c0 = plays[artistMatchKey($0.name)] ?? 0
-                let c1 = plays[artistMatchKey($1.name)] ?? 0
-                return c0 == c1
-                    ? Self.titleOrder($0.name, $1.name)
-                    : c0 > c1
-            }
+            result = Self.sortedArtists(items, sort: artistSort, playCounts: artistPlayCounts())
         case .recentlyPlayed:
-            let played = artistLastPlayedMap()
-            let hasPlay = artists.filter { played[artistMatchKey($0.name)] != nil }
-                .sorted { (played[artistMatchKey($0.name)] ?? .distantPast) > (played[artistMatchKey($1.name)] ?? .distantPast) }
-            let noPlay = artists.filter { played[artistMatchKey($0.name)] == nil }
-                .sorted { Self.titleOrder($0.name, $1.name) }
-            result = hasPlay + noPlay
+            result = Self.sortedArtists(items, sort: artistSort, lastPlayed: artistLastPlayedMap())
         }
         cacheLock.lock()
         cachedSortedArtists = result
@@ -291,10 +291,51 @@ extension LibraryViewModel {
         return result
     }
 
+    nonisolated static func sortedArtists(
+        _ artists: [ArtistItem],
+        sort: ArtistSort,
+        playCounts: [String: Int]? = nil,
+        lastPlayed: [String: Date]? = nil
+    ) -> [ArtistItem] {
+        switch sort {
+        case .name:
+            return artists
+        case .albumCount:
+            return artists.sorted {
+                $0.albumCount == $1.albumCount
+                    ? titleOrder($0.name, $1.name)
+                    : $0.albumCount > $1.albumCount
+            }
+        case .mostPlayed:
+            let plays = playCounts ?? [:]
+            return artists.sorted {
+                let c0 = plays[artistMatchKey($0.name)] ?? 0
+                let c1 = plays[artistMatchKey($1.name)] ?? 0
+                return c0 == c1 ? titleOrder($0.name, $1.name) : c0 > c1
+            }
+        case .recentlyPlayed:
+            let played = lastPlayed ?? [:]
+            let hasPlay = artists.filter { played[artistMatchKey($0.name)] != nil }
+                .sorted { (played[artistMatchKey($0.name)] ?? .distantPast) > (played[artistMatchKey($1.name)] ?? .distantPast) }
+            let noPlay = artists.filter { played[artistMatchKey($0.name)] == nil }
+                .sorted { titleOrder($0.name, $1.name) }
+            return hasPlay + noPlay
+        }
+    }
+
     /// The library's genres in the order the Genres list shows them.
     var sortedGenres: [GenreItem] {
         let genres = libraryGenres
         switch genreSort {
+        case .name:
+            return genres
+        case .albumCount:
+            return Self.sortedGenres(genres, sort: genreSort)
+        }
+    }
+
+    nonisolated static func sortedGenres(_ genres: [GenreItem], sort: GenreSort) -> [GenreItem] {
+        switch sort {
         case .name:
             return genres
         case .albumCount:
@@ -324,18 +365,26 @@ extension LibraryViewModel {
     /// Total Last.fm scrobbles per artist for the current scrobble range,
     /// keyed by lowercased artist name.
     func artistPlayCounts() -> [String: Int] {
+        Self.artistPlayCounts(period: scrobbleRange)
+    }
+
+    nonisolated static func artistPlayCounts(period: ChartPeriod) -> [String: Int] {
         var map = [String: Int]()
-        for entry in LastFMStatsService.shared.topArtists(period: scrobbleRange, limit: 1000) {
+        for entry in LastFMStatsService.shared.topArtists(period: period, limit: 1000) {
             map[artistMatchKey(entry.name), default: 0] += entry.playCount
         }
         return map
     }
 
     func artistLastPlayedMap() -> [String: Date] {
+        Self.artistLastPlayedMap(meta: trackMeta)
+    }
+
+    nonisolated static func artistLastPlayedMap(meta: [String: TrackMeta]) -> [String: Date] {
         var map = [String: Date]()
-        for meta in trackMeta.values {
-            guard let lastPlayed = meta.lastPlayed else { continue }
-            let key = artistMatchKey(meta.track.artist)
+        for entry in meta.values {
+            guard let lastPlayed = entry.lastPlayed else { continue }
+            let key = artistMatchKey(entry.track.artist)
             if let existing = map[key] {
                 if lastPlayed > existing { map[key] = lastPlayed }
             } else {
@@ -360,11 +409,16 @@ extension LibraryViewModel {
 
     var playlists: [PlaylistItem] {
         if let cached = cachedPlaylists { return cached }
-        let result: [PlaylistItem]
+        let result = Self.fetchPlaylists()
+        cachedPlaylists = result
+        return result
+    }
+
+    nonisolated static func fetchPlaylists() -> [PlaylistItem] {
         do {
             let records = try DatabaseManager.shared.fetchAllPlaylists()
             let summaries = (try? DatabaseManager.shared.fetchPlaylistSummaries()) ?? [:]
-            result = records.compactMap { record in
+            return records.compactMap { record in
                 guard let id = record.id else { return nil }
                 let summary = summaries[id]
                 return PlaylistItem(
@@ -374,21 +428,22 @@ extension LibraryViewModel {
             }
         } catch {
             MidgarLog.error("Failed to fetch playlists: \(error.localizedDescription)", category: .database)
-            result = []
+            return []
         }
-        cachedPlaylists = result
-        return result
+    }
+
+    nonisolated static func fetchPlaylistFolders() -> [PlaylistFolderRecord] {
+        do {
+            return try DatabaseManager.shared.fetchAllFolders()
+        } catch {
+            MidgarLog.error("Failed to fetch playlist folders: \(error.localizedDescription)", category: .database)
+            return []
+        }
     }
 
     var folders: [PlaylistFolderRecord] {
         if let cached = cachedFolders { return cached }
-        let result: [PlaylistFolderRecord]
-        do {
-            result = try DatabaseManager.shared.fetchAllFolders()
-        } catch {
-            MidgarLog.error("Failed to fetch playlist folders: \(error.localizedDescription)", category: .database)
-            result = []
-        }
+        let result = Self.fetchPlaylistFolders()
         cachedFolders = result
         return result
     }
@@ -396,7 +451,7 @@ extension LibraryViewModel {
     /// The Artists-tab grouping key for a possibly-collaborative credit. On the
     /// desktop this folds "Artist feat. X" / "Artist;X" under the lead artist;
     /// iOS keeps the raw credit unchanged.
-    nonisolated func artistGroupKey(_ credit: String) -> String {
+    nonisolated static func artistGroupKey(_ credit: String) -> String {
         #if os(macOS)
         return LibraryHygiene.primaryArtist(credit)
         #else
@@ -407,7 +462,7 @@ extension LibraryViewModel {
     /// The normalized key two credits must share to be the same artist. On the
     /// desktop this folds collaborators, casing, diacritics and punctuation
     /// together; iOS keeps the raw credit.
-    nonisolated func artistMatchKey(_ credit: String) -> String {
+    nonisolated static func artistMatchKey(_ credit: String) -> String {
         #if os(macOS)
         return LibraryHygiene.artistKey(credit)
         #else
@@ -426,6 +481,10 @@ extension LibraryViewModel {
     /// tracked separately so the tab can still say which albums are actually
     /// theirs. Mirrors `build_artists` in the Linux client.
     var artists: [ArtistItem] {
+        Self.artists(albums: library.albums)
+    }
+
+    nonisolated static func artists(albums: [Album]) -> [ArtistItem] {
         var seen = [String: ArtistItem]()
 
         func touch(_ credit: String, artwork: PlatformImage?, credited: Bool) {
@@ -448,7 +507,7 @@ extension LibraryViewModel {
             seen[key] = existing
         }
 
-        for album in library.albums {
+        for album in albums {
             let creditKey = artistMatchKey(album.artist)
             touch(album.artist, artwork: album.artwork, credited: true)
             var performers: [String: String] = [:]

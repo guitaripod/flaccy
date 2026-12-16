@@ -30,9 +30,16 @@ extension LibraryViewModel {
             repaint(retitledItems(albums: filtered, recent: recent), in: &snapshot)
         case .songs:
             snapshot.appendSections([0])
-            var songs = filteredSongs(sortedSongs)
-            songs = matchingSongs(songs, query: query)
-            songs = collapsingDuplicates(in: songs)
+            let base = filteredSongs(sortedSongs)
+            var songs: [Track]
+            if query.isEmpty, filter == .all, source == nil,
+               let clean = cachedCleanSongs, clean.source == base {
+                songs = clean.tracks
+                duplicateCopies = clean.copies
+            } else {
+                songs = matchingSongs(base, query: query)
+                songs = collapsingDuplicates(in: songs)
+            }
             visibleSongs = songs
             snapshot.appendItems(songs.map { .song($0) })
             repaint(revisedSongItems(in: songs), in: &snapshot)
@@ -190,12 +197,14 @@ extension LibraryViewModel {
         invalidateSortCaches()
         publishSnapshot(intent: .refreshLibrary)
         if currentSegment == .playlists { reloadSmartPlaylists() }
+        startPrewarming()
     }
 
     func invalidateSortCaches() {
         cacheLock.lock()
         cachedSortedAlbums = nil
         cachedSortedSongs = nil
+        cachedCleanSongs = nil
         cachedSortedArtists = nil
         cachedGenres = nil
         cachedRecentAlbums = nil
@@ -207,7 +216,13 @@ extension LibraryViewModel {
         cachedRepresentativeTracks = [:]
         cachedFirstAlbumByArtist = nil
         cachedSongSearchKeys = nil
+        cachedIndexTitles.removeAll()
         cacheLock.unlock()
+        prewarmGeneration += 1
+        for task in segmentWarmTasks.values { task.cancel() }
+        segmentWarmTasks.removeAll()
+        warmTokens.removeAll()
+        scrobbleCountsWarming = false
         Self.invalidateSharedMeta()
     }
 

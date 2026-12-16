@@ -10,7 +10,7 @@ import AppKit
 
 extension LibraryViewModel {
 
-    enum Segment: Int, CaseIterable {
+    nonisolated enum Segment: Int, CaseIterable, Sendable {
         case albums
         case songs
         case artists
@@ -18,7 +18,7 @@ extension LibraryViewModel {
         case playlists
     }
 
-    enum AlbumSort: String, CaseIterable {
+    nonisolated enum AlbumSort: String, CaseIterable, Sendable {
         case title, artist, year, recentlyAdded, recentlyPlayed
 
         var displayName: String {
@@ -42,7 +42,7 @@ extension LibraryViewModel {
         }
     }
 
-    enum SongSort: String, CaseIterable {
+    nonisolated enum SongSort: String, CaseIterable, Sendable {
         case title, artist, mostScrobbled, recentlyPlayed, dateAdded
 
         var displayName: String {
@@ -66,7 +66,7 @@ extension LibraryViewModel {
         }
     }
 
-    enum ArtistSort: String, CaseIterable {
+    nonisolated enum ArtistSort: String, CaseIterable, Sendable {
         case name, albumCount, mostPlayed, recentlyPlayed
 
         var displayName: String {
@@ -88,7 +88,7 @@ extension LibraryViewModel {
         }
     }
 
-    enum GenreSort: String, CaseIterable {
+    nonisolated enum GenreSort: String, CaseIterable, Sendable {
         case name, albumCount
 
         var displayName: String {

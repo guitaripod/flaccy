@@ -154,6 +154,7 @@ final class LibraryViewModel {
 
     var cachedScrobbleCounts: (period: ChartPeriod, counts: [String: Int])?
     var scrobbleCountsWarming = false
+    private var metaWarmTask: Task<[String: TrackMeta], Never>?
     var cachedFilterSignals: FilterSignals?
     var cachedFilterSignalsStamp: (day: Date, revision: Int)?
 
@@ -171,12 +172,23 @@ final class LibraryViewModel {
     /// on the main thread, which froze a large library for seconds after each
     /// change whenever a pivot or sort needed a date added or a last play.
     func warmTrackMeta() async {
-        let key = ObjectIdentifier(library)
-        let (cached, generation) = Self.sharedMetaState(for: key)
-        guard cached == nil else { return }
-        Self.noteMetaBuild()
-        let map = await Self.buildTrackMetaOffMain()
-        _ = Self.storeSharedMeta(map, for: key, generation: generation)
+        while true {
+            let key = ObjectIdentifier(library)
+            let (cached, generation) = Self.sharedMetaState(for: key)
+            guard cached == nil else { return }
+            let task: Task<[String: TrackMeta], Never>
+            if let pending = metaWarmTask {
+                task = pending
+            } else {
+                Self.noteMetaBuild()
+                task = Task.detached(priority: .userInitiated) { Self.buildTrackMeta() }
+                metaWarmTask = task
+            }
+            let map = await task.value
+            _ = Self.storeSharedMeta(map, for: key, generation: generation)
+            metaWarmTask = nil
+            if Self.sharedMetaState(for: key).0 != nil { return }
+        }
     }
 
     private static func sharedMetaState(for key: ObjectIdentifier) -> ([String: TrackMeta]?, Int) {
@@ -206,12 +218,7 @@ final class LibraryViewModel {
         #endif
     }
 
-    @concurrent
-    nonisolated private static func buildTrackMetaOffMain() async -> [String: TrackMeta] {
-        buildTrackMeta()
-    }
-
-    nonisolated private static func buildTrackMeta() -> [String: TrackMeta] {
+    nonisolated static func buildTrackMeta() -> [String: TrackMeta] {
         var map = [String: TrackMeta]()
         guard let records = try? DatabaseManager.shared.fetchAllTracks() else { return map }
         map.reserveCapacity(records.count)
@@ -259,7 +266,7 @@ final class LibraryViewModel {
 
     /// The reader's own alphabetical order, for the short lists sorted pair by pair; long lists
     /// sort through `LibraryCollation.sorted`, which works out each key once.
-    static func titleOrder(_ a: String, _ b: String) -> Bool {
+    nonisolated static func titleOrder(_ a: String, _ b: String) -> Bool {
         LibraryCollation.current.key(a) < LibraryCollation.current.key(b)
     }
 
@@ -305,23 +312,44 @@ final class LibraryViewModel {
     /// then highest bit-depth and sample-rate. Cached per album because cells
     /// request it on every dequeue during a scroll.
     func representativeTrack(for album: Album) -> Track? {
-        let key = "\(album.title)|\(album.artist)"
+        let key = Self.representativeTrackKey(for: album)
         cacheLock.lock()
         if let cached = cachedRepresentativeTracks[key] {
             cacheLock.unlock()
             return cached
         }
         cacheLock.unlock()
-        // Prefer already-hydrated codec fields; only fall back to meta for gaps.
-        let best = album.tracks.map { track in
-            track.codec != nil ? track : hydrate(track)
-        }.max { qualityRank($0) < qualityRank($1) }
+        let best = Self.representativeTrack(in: album, meta: trackMeta)
         if let best {
             cacheLock.lock()
             cachedRepresentativeTracks[key] = best
             cacheLock.unlock()
         }
         return best
+    }
+
+    nonisolated static func representativeTrackKey(for album: Album) -> String {
+        "\(album.title)|\(album.artist)"
+    }
+
+    nonisolated static func representativeTrack(in album: Album, meta: [String: TrackMeta]) -> Track? {
+        album.tracks.map { track in
+            track.codec != nil ? track : (meta[LibraryPaths.relativePath(of: track.fileURL)]?.track ?? track)
+        }.max { trackQualityRank($0) < trackQualityRank($1) }
+    }
+
+    nonisolated static func trackQualityRank(_ track: Track) -> Int {
+        (track.isLossless ? 1 << 24 : 0) + (track.bitDepth ?? 0) * 100000 + (track.sampleRate ?? 0)
+    }
+
+    nonisolated static func firstAlbumIndex(albums: [Album]) -> [String: Album] {
+        var index = [String: Album]()
+        for album in albums {
+            var keys = [artistMatchKey(album.artist)]
+            keys += album.tracks.map { artistMatchKey($0.artist) }
+            for key in keys where index[key] == nil { index[key] = album }
+        }
+        return index
     }
 
     /// A representative album for the artist's avatar artwork, resolved through
@@ -332,21 +360,35 @@ final class LibraryViewModel {
     /// would leave every such cell blank.
     func firstAlbum(forArtist name: String) -> Album? {
         if cachedFirstAlbumByArtist == nil {
-            var index = [String: Album]()
-            for album in library.albums {
-                var keys = [artistMatchKey(album.artist)]
-                keys += album.tracks.map { artistMatchKey($0.artist) }
-                for key in keys where index[key] == nil { index[key] = album }
-            }
-            cachedFirstAlbumByArtist = index
+            cachedFirstAlbumByArtist = Self.firstAlbumIndex(albums: library.albums)
         }
-        return cachedFirstAlbumByArtist?[artistMatchKey(name)]
+        return cachedFirstAlbumByArtist?[Self.artistMatchKey(name)]
     }
 
     var cachedSortedAlbums: [Album]?
     var cachedSortedSongs: [Track]?
+    var cachedCleanSongs: CleanSongsCache?
     var cachedSortedArtists: [ArtistItem]?
     var cachedGenres: [GenreItem]?
+    var cachedIndexTitles: [Segment: (key: IndexKey, titles: [String])] = [:]
+
+    nonisolated struct IndexKey: Equatable, Sendable {
+        let generation: Int
+        let segment: Segment
+        let query: String
+        let filter: LibraryFilter
+        let source: LibrarySource?
+        let albumSort: AlbumSort
+        let songSort: SongSort
+        let artistSort: ArtistSort
+        let genreSort: GenreSort
+    }
+
+    nonisolated struct CleanSongsCache: Sendable {
+        let source: [Track]
+        let tracks: [Track]
+        let copies: [URL: [Track]]
+    }
     var renderedGenres: [String: GenreItem] = [:]
     var cachedRecentAlbums: [Album]?
     var cachedPlaylists: [PlaylistItem]?
@@ -357,6 +399,9 @@ final class LibraryViewModel {
     var smartPlaylistsGeneration = 0
     var suggestionsLoading = false
     var searchDebounceTask: Task<Void, Never>?
+    var prewarmGeneration = 0
+    var segmentWarmTasks: [Segment: Task<Void, Never>] = [:]
+    var warmTokens: [Segment: Int] = [:]
 
     enum EmptyState {
         case none
@@ -433,8 +478,10 @@ final class LibraryViewModel {
         songSort = sort
         cacheLock.lock()
         cachedSortedSongs = nil
+        cachedCleanSongs = nil
         cacheLock.unlock()
         UserDefaults.standard.set(sort.rawValue, forKey: "songSort")
+        restartWarm(for: .songs)
         warmScrobbleCountsIfNeeded()
         publishSnapshot()
     }
@@ -444,9 +491,13 @@ final class LibraryViewModel {
         scrobbleRange = range
         cacheLock.lock()
         cachedScrobbleCounts = nil
-        if songSort == .mostScrobbled { cachedSortedSongs = nil }
+        if songSort == .mostScrobbled {
+            cachedSortedSongs = nil
+            cachedCleanSongs = nil
+        }
         cacheLock.unlock()
         UserDefaults.standard.set(range.rawValue, forKey: "songScrobbleRange")
+        restartWarm(for: .songs)
         warmScrobbleCountsIfNeeded()
         publishSnapshot()
     }
@@ -457,6 +508,7 @@ final class LibraryViewModel {
         cachedSortedArtists = nil
         cacheLock.unlock()
         UserDefaults.standard.set(sort.rawValue, forKey: "artistSort")
+        restartWarm(for: .artists)
         publishSnapshot()
     }
 
@@ -559,6 +611,7 @@ final class LibraryViewModel {
         Task { @MainActor [weak self] in
             guard let self, epoch == self.snapshotEpoch else { return }
             await self.warmTrackMeta()
+            await self.ensureWarm(self.currentSegment)
             guard epoch == self.snapshotEpoch else { return }
             self.snapshotPublisher.send(self.buildSnapshot())
         }
@@ -583,7 +636,9 @@ final class LibraryViewModel {
         }
         publishSnapshot()
         loadSuggestionsIfNeeded()
-        if segment == .playlists { reloadSmartPlaylists() }
+        if segment == .playlists, segmentWarmTasks[.playlists] == nil {
+            reloadSmartPlaylists()
+        }
         warmScrobbleCountsIfNeeded()
     }
 
