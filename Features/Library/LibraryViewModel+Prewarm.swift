@@ -32,6 +32,11 @@ extension LibraryViewModel {
         let suggestions: [SuggestedPlaylist]
     }
 
+    private nonisolated struct AlbumsWarmResult: Sendable {
+        let representatives: [String: Track]
+        let recent: [Album]
+    }
+
     /// Starts one background pass per segment. A pass from an older library generation or one
     /// that a sort or playlist edit superseded is ignored when it lands.
     func startPrewarming() {
@@ -54,12 +59,15 @@ extension LibraryViewModel {
     }
 
     func ensureWarm(_ segment: Segment) async {
-        guard segment != .albums else { return }
         if segmentWarmTasks[segment] == nil {
             guard !library.albums.isEmpty else { return }
             launchWarm(segment)
         }
         await segmentWarmTasks[segment]?.value
+    }
+
+    func resetRecentAlbumsWarm() {
+        resetWarm(.albums)
     }
 
     private func launchWarm(_ segment: Segment) {
@@ -104,7 +112,7 @@ extension LibraryViewModel {
     private func warmAlbums(generation: Int, token: Int) async {
         let albums = library.albums
         let meta = trackMeta
-        let representatives = await Task.detached(priority: .utility) {
+        let result = await Task.detached(priority: .utility) { () -> AlbumsWarmResult in
             var map = [String: Track]()
             map.reserveCapacity(albums.count)
             for album in albums {
@@ -112,13 +120,18 @@ extension LibraryViewModel {
                     map[LibraryViewModel.representativeTrackKey(for: album)] = track
                 }
             }
-            return map
+            let pairs = (try? DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)) ?? []
+            let recent = pairs.compactMap { pair in
+                albums.first { $0.title == pair.albumTitle && $0.artist == pair.artist }
+            }
+            return AlbumsWarmResult(representatives: map, recent: recent)
         }.value
         guard isCurrentWarm(.albums, generation: generation, token: token) else { return }
         cacheLock.withLock {
-            for (key, track) in representatives where cachedRepresentativeTracks[key] == nil {
+            for (key, track) in result.representatives where cachedRepresentativeTracks[key] == nil {
                 cachedRepresentativeTracks[key] = track
             }
+            cachedRecentAlbums = result.recent
         }
     }
 

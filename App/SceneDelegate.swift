@@ -48,6 +48,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         #endif
         tabs.beginDisplayWarmup(in: window)
         window.makeKeyAndVisible()
+        tabs.activateLaunchLoadingWindow()
         tabs.library.adoptDebutHost(rootVC.view)
         self.window = window
         installSidebar(root: rootVC, tabs: tabs)

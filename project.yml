@@ -153,6 +153,7 @@ targets:
           - flaccy-ios.entitlements
           - Secrets.swift.example
           - AppDelegate.swift
+          - LaunchLoadingController.swift
           - AppTabBarController.swift
           - ContinuedWork.swift
           - OpenedAudioFiles.swift

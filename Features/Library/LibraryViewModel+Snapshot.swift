@@ -17,7 +17,8 @@ extension LibraryViewModel {
         case .albums:
             let all = filteredAlbums(sortedAlbums)
             let filtered = matchingAlbums(all, query: query)
-            let showsRecentShelf = query.isEmpty && filter == .all && albumsLayoutMode == .grid && albumSort == .title
+            let showsRecentShelf = query.isEmpty && filter == .all && albumsLayoutMode == .grid
+                && albumSort == .title && !library.albums.isEmpty
             let recent = showsRecentShelf ? recentlyPlayedAlbums : []
             if !recent.isEmpty {
                 snapshot.appendSections([0, 1])
@@ -228,6 +229,7 @@ extension LibraryViewModel {
 
     @objc func trackDidChange() {
         cachedRecentAlbums = nil
+        resetRecentAlbumsWarm()
         cachedFilterSignals = nil
         Self.invalidateSharedMeta()
         if albumSort == .recentlyPlayed { cachedSortedAlbums = nil }

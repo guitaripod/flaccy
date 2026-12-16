@@ -150,30 +150,45 @@ final class AppTabBarController: UITabBarController {
     }
 
     static var isWarmingTabsForDisplay = false
-    private var displayWarmupCover: UIView?
+    static var isShowingLaunchLoading = false
+    private var loadingWindow: UIWindow?
+    private var loadingController: LaunchLoadingController?
     private var displayWarmupBegan: CFTimeInterval = 0
 
-    /// Shows a launch cover over the window and visits every tab once behind it
-    /// before Home's first frame is allowed up. UIKit builds a tab's first frame
-    /// from scratch — its cells, bar material and layer tree — and that work
-    /// only happens when the tab is first put on screen; doing it under the cover
-    /// keeps every later first visit smooth without blocking Home.
+    /// Shows the branded loading screen over the window and visits every tab once
+    /// behind it before Home's first frame is allowed up. UIKit builds a tab's
+    /// first frame from scratch — its cells, bar material and layer tree — and
+    /// that work only happens when the tab is first put on screen; doing it under
+    /// the loading screen keeps every later first visit smooth while the loading
+    /// animation runs on the render server. The loading screen then fades into
+    /// Home once its first frame is ready.
     func beginDisplayWarmup(in window: UIWindow) {
-        guard padSidebar == nil, Self.shouldWarmDisplay, displayWarmupCover == nil else { return }
+        guard padSidebar == nil, Self.shouldWarmDisplay, loadingWindow == nil else { return }
         let bounds = CGRect(origin: .zero, size: window.bounds.size)
         search.loadViewIfNeeded()
         search.view.frame = bounds
         recapController.loadViewIfNeeded()
         recapController.prewarmForDisplay()
         recapController.view.frame = bounds
-        let cover = LaunchCoverView(frame: window.bounds)
-        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        cover.isUserInteractionEnabled = true
-        window.addSubview(cover)
-        displayWarmupCover = cover
+        let controller = LaunchLoadingController()
+        if let scene = window.windowScene {
+            let overlay = UIWindow(windowScene: scene)
+            overlay.frame = window.bounds
+            overlay.windowLevel = UIWindow.Level(rawValue: UIWindow.Level.alert.rawValue + 1)
+            overlay.overrideUserInterfaceStyle = window.overrideUserInterfaceStyle
+            overlay.rootViewController = controller
+            overlay.isHidden = false
+            loadingWindow = overlay
+            Self.isShowingLaunchLoading = true
+        }
+        loadingController = controller
         displayWarmupBegan = CACurrentMediaTime()
         Self.isWarmingTabsForDisplay = true
         Task { @MainActor [weak self] in await self?.runDisplayWarmup() }
+    }
+
+    func activateLaunchLoadingWindow() {
+        loadingWindow?.makeKey()
     }
 
     private static var shouldWarmDisplay: Bool {
@@ -191,7 +206,7 @@ final class AppTabBarController: UITabBarController {
 
     private func runDisplayWarmup() async {
         guard let window = view.window, window.bounds.width > 0 else {
-            finishDisplayWarmup()
+            await finishDisplayWarmup()
             return
         }
         if let tab = tabsByDestination[.search] {
@@ -210,7 +225,7 @@ final class AppTabBarController: UITabBarController {
             selectedTab = tab
             await settleWarmupTab()
         }
-        finishDisplayWarmup()
+        await finishDisplayWarmup()
     }
 
     private func showForWarmup(_ tab: UITab) async {
@@ -223,14 +238,24 @@ final class AppTabBarController: UITabBarController {
         try? await Task.sleep(for: .milliseconds(16))
     }
 
-    private func finishDisplayWarmup() {
+    private func finishDisplayWarmup() async {
         guard Self.isWarmingTabsForDisplay else { return }
         Self.isWarmingTabsForDisplay = false
-        displayWarmupCover?.removeFromSuperview()
-        displayWarmupCover = nil
-        let elapsed = Int((CACurrentMediaTime() - displayWarmupBegan) * 1000)
-        MidgarLog.info("Tabs warmed for their first visit in \(elapsed) ms", category: .performance)
+        let warmed = Int((CACurrentMediaTime() - displayWarmupBegan) * 1000)
+        MidgarLog.info("Tabs warmed for their first visit in \(warmed) ms", category: .performance)
         NotificationCenter.default.post(name: HomeLaunchGate.displayWarmupDidFinish, object: nil)
+        _ = await home.firstFrameReady.wait(timeout: .milliseconds(1600))
+        if let controller = loadingController {
+            await controller.fadeOut()
+        }
+        view.window?.makeKey()
+        loadingWindow?.isHidden = true
+        loadingWindow?.rootViewController = nil
+        loadingWindow = nil
+        loadingController = nil
+        Self.isShowingLaunchLoading = false
+        let elapsed = Int((CACurrentMediaTime() - displayWarmupBegan) * 1000)
+        MidgarLog.info("Launch loading finished in \(elapsed) ms", category: .performance)
     }
 
     override func viewIsAppearing(_ animated: Bool) {
@@ -445,40 +470,4 @@ extension AppTabBarController: UIContextMenuInteractionDelegate {
             ])
         })
     }
-}
-
-
-/// The launch screen's own look, held over the window while the tabs are visited
-/// once for the first time.
-private final class LaunchCoverView: UIView {
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-        backgroundColor = .systemBackground
-        let icon = UIImageView(image: UIImage(
-            systemName: "waveform.circle.fill",
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 64, weight: .thin)
-        ))
-        icon.tintColor = .systemBlue
-        icon.contentMode = .scaleAspectFit
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        let label = UILabel()
-        label.text = "flaccy"
-        label.font = .boldSystemFont(ofSize: 28)
-        label.textAlignment = .center
-        label.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(icon)
-        addSubview(label)
-        NSLayoutConstraint.activate([
-            icon.centerXAnchor.constraint(equalTo: centerXAnchor),
-            icon.widthAnchor.constraint(equalToConstant: 64),
-            icon.heightAnchor.constraint(equalToConstant: 64),
-            label.centerXAnchor.constraint(equalTo: centerXAnchor),
-            label.topAnchor.constraint(equalTo: icon.bottomAnchor, constant: 8),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -43),
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError() }
 }

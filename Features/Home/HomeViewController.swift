@@ -27,6 +27,7 @@ final class HomeViewController: UIViewController {
     private var runwayRequested = false
     private var showsStatusBanner = false
     private var hasRendered = false
+    let firstFrameReady = DisplayWarmupSignal()
     var isRestoring = false
     private(set) var isWide = false
     private var barFoot: BarFoot?
@@ -180,6 +181,7 @@ final class HomeViewController: UIViewController {
         launchPlaceholder.dismiss()
         placeholderInsets = nil
         let animates = view.window != nil && !Self.isScreenshotLaunch
+            && !AppTabBarController.isShowingLaunchLoading
         guard animates else {
             collectionView.alpha = 1
             return
@@ -306,6 +308,7 @@ final class HomeViewController: UIViewController {
         if isFirstFrame {
             view.layoutIfNeeded()
             revealFirstFrame()
+            firstFrameReady.signal()
         }
     }
 
