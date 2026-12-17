@@ -28,7 +28,8 @@ if [[ "$(uname -n)" != "macbook" ]]; then
     APP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
     MONOREPO_ROOT="$(cd "$APP_ROOT/../.." && pwd)"
     rsync -az --delete "${RSYNC_EXCLUDES[@]}" "$APP_ROOT/" macbook:Dev/ios/flaccy/
-    rsync -az --mkpath "$MONOREPO_ROOT/build/xcodegen/" macbook:Dev/build/xcodegen/
+    rsync -az --delete --mkpath "$MONOREPO_ROOT/build/xcodegen/" macbook:Dev/build/xcodegen/
+    rsync -az --delete --mkpath "$MONOREPO_ROOT/packages/MidgarKit/" macbook:Dev/packages/MidgarKit/
 fi
 
 ssh macbook "ONLY=$(printf %q "$ONLY") bash -l" <<'REMOTE'
