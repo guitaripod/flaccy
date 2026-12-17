@@ -302,7 +302,7 @@ final class ArtworkEditorViewController: UIViewController {
         guard searchField.isFirstResponder else { return }
         let duration = (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
         let curve = UIView.AnimationCurve(
-            rawValue: (notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt) ?? 0
+            rawValue: (notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? 0
         ) ?? .easeInOut
         UIView.animate(withDuration: duration, delay: 0, options: [curve], animations: {
             self.view.layoutIfNeeded()
