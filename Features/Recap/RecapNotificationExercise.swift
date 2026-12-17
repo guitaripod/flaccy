@@ -43,23 +43,28 @@ enum RecapNotificationExercise {
         try? await Task.sleep(for: .milliseconds(250))
 
         let status = await scheduler.authorizationStatus()
-        var schedule = ""
-        var scheduleGap: CFTimeInterval?
+        var refreshTime: CFTimeInterval?
+        var scheduleStarted: CFTimeInterval?
         if status == .authorized || status == .provisional {
             let started = CACurrentMediaTime()
+            scheduleStarted = started
             await scheduler.refreshSchedule(force: true)
-            schedule = ", refresh \(milliseconds(CACurrentMediaTime() - started)) ms"
-            scheduleGap = recorder.gaps(after: started).map(\.length).max() ?? 0
+            refreshTime = CACurrentMediaTime() - started
         }
         try? await Task.sleep(for: .milliseconds(250))
         recorder.stop()
 
         let attachmentGap = recorder.gaps(after: attachmentStarted).map(\.length).max() ?? 0
-        let longest = max(attachmentGap, scheduleGap ?? 0)
-        let summary = "story card \(milliseconds(attachmentTime)) ms built\(attachment == nil ? " (none)" : "")"
-            + "\(schedule), longest frame gap \(tenths(longest)) ms"
-            + (scheduleGap == nil ? " (schedule skipped: notifications not authorized)" : "")
+        let scheduleGap = scheduleStarted.map { recorder.gaps(after: $0).map(\.length).max() ?? 0 }
+        var pieces = ["story card \(milliseconds(attachmentTime)) ms built, gap \(tenths(attachmentGap)) ms"]
+        if let refreshTime, let scheduleGap {
+            pieces.append("refresh \(milliseconds(refreshTime)) ms, gap \(tenths(scheduleGap)) ms")
+        } else {
+            pieces.append("schedule skipped: notifications not authorized")
+        }
+        let summary = pieces.joined(separator: "; ")
             + " over \(Library.shared.albums.count) albums and \(Library.shared.allTracks.count) tracks"
+        let longest = max(attachmentGap, scheduleGap ?? 0)
         let passed = longest < stallBudget
         MidgarLog.info("RECAP NOTIFICATION \(passed ? "PASSED" : "FAILED"): \(summary)", category: .performance)
     }

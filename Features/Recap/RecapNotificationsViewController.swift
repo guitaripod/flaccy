@@ -70,7 +70,7 @@ final class RecapNotificationsViewController: UITableViewController {
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellReuseIdentifier)
         view.backgroundColor = .flaccyGroupedBackground
         configureDataSource()
-        applySnapshot(animated: false)
+        Task { await applySnapshot(animated: false) }
         refreshAuthorization()
         NotificationCenter.default.addObserver(
             self, selector: #selector(refreshAuthorization),
@@ -84,7 +84,7 @@ final class RecapNotificationsViewController: UITableViewController {
             let denied = status == .denied && scheduler.frequency != .off
             if denied != authorizationDenied {
                 authorizationDenied = denied
-                applySnapshot(animated: true)
+                await applySnapshot(animated: true)
             }
         }
     }
@@ -97,7 +97,7 @@ final class RecapNotificationsViewController: UITableViewController {
         dataSource.defaultRowAnimation = .fade
     }
 
-    private func applySnapshot(animated: Bool) {
+    private func applySnapshot(animated: Bool) async {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
         let frequency = scheduler.frequency
 
@@ -128,13 +128,13 @@ final class RecapNotificationsViewController: UITableViewController {
             snapshot.appendItems(scheduleRows, toSection: .schedule)
 
             snapshot.appendSections([.preview])
-            let preview = scheduler.previewContent()
+            let preview = await scheduler.previewContent()
             snapshot.appendItems([.preview(title: preview.title, body: preview.body)], toSection: .preview)
         }
 
         snapshot.appendSections([.test])
         snapshot.appendItems([.sendTest], toSection: .test)
-        dataSource.apply(snapshot, animatingDifferences: animated)
+        await dataSource.apply(snapshot, animatingDifferences: animated)
     }
 
     private func nextDeliveryText() -> String {
@@ -299,7 +299,7 @@ final class RecapNotificationsViewController: UITableViewController {
     private func rescheduleAndRefresh() {
         Task {
             await scheduler.refreshSchedule(force: true)
-            applySnapshot(animated: true)
+            await applySnapshot(animated: true)
         }
     }
 
@@ -340,7 +340,7 @@ final class RecapNotificationsViewController: UITableViewController {
                 notificationFeedback.notificationOccurred(.error)
             }
             refreshAuthorization()
-            applySnapshot(animated: true)
+            await applySnapshot(animated: true)
         }
     }
 
