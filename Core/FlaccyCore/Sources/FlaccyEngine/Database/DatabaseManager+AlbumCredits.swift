@@ -49,6 +49,7 @@ extension DatabaseManager {
         let rows = try Row.fetchAll(db, sql: """
             SELECT t.fileURL, t.albumTitle, t.artist, t.albumArtist, t.remoteAlbumId,
                    COALESCE(e.fields, 0) & 8 AS heldCredit
+            FROM tracks t LEFT JOIN trackEdits e ON e.trackId = t.id
             """)
 
         var stored: [String: String] = [:]
