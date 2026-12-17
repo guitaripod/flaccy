@@ -90,18 +90,31 @@ public enum AlbumCredit {
 
     /// One track as the resolver sees it: where it lives, what release it
     /// claims, and who plays on it.
-    public struct Row<ID: Hashable>: Sendable where ID: Sendable {
+    public struct Row<ID: Hashable>: Sendable where ID: Hashable {
         public let id: ID
         /// The album title, already normalized by the caller — album-title
         /// folding is app-side hygiene, not this type's business.
         public let albumTitleKey: String
         public let relativePath: String
+        /// The server's id for the release a row sits on, for a row that lives
+        /// on a server: a `remote://<server>/<song>` path's containing folder
+        /// is the server itself — one folder for every song on it — so the
+        /// folder cannot tell two server releases of one album title apart.
+        /// The id can. Nil for a file on disk, which carries its own folder.
+        public let serverAlbum: String?
         public let member: Member
 
-        public init(id: ID, albumTitleKey: String, relativePath: String, member: Member) {
+        public init(
+            id: ID,
+            albumTitleKey: String,
+            relativePath: String,
+            serverAlbum: String? = nil,
+            member: Member
+        ) {
             self.id = id
             self.albumTitleKey = albumTitleKey
             self.relativePath = relativePath
+            self.serverAlbum = serverAlbum
             self.member = member
         }
     }
@@ -116,11 +129,18 @@ public enum AlbumCredit {
     /// apart: `releaseScope` is nil there, so the performing artist scopes the
     /// cluster instead, which is the grouping that predates compilations.
     ///
+    /// A row that lives on a server carries the server's album id instead: the
+    /// folder of a `remote://<server>/<song>` path is the server itself, so
+    /// clustering on it would fuse every release on that server sharing one
+    /// album title — five "Greatest Hits" by five artists into one — into a
+    /// single bogus compilation.
+    ///
     /// Mirrored in Rust by `Db::resolve_album_credits`.
     public static func resolve<ID>(_ rows: [Row<ID>]) -> [ID: String] {
         var clusters: [String: [Row<ID>]] = [:]
         for row in rows {
-            let scope = releaseScope(relativePath: row.relativePath)
+            let scope = row.serverAlbum.map { "\u{2}\($0)" }
+                ?? releaseScope(relativePath: row.relativePath)
                 ?? "\u{1}\(row.member.artistKey)"
             clusters["\(row.albumTitleKey)\u{0}\(scope)", default: []].append(row)
         }

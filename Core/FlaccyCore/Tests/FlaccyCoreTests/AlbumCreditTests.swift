@@ -104,12 +104,14 @@ final class AlbumCreditTests: XCTestCase {
 /// cases, which run the same three shapes against a real database.
 final class AlbumCreditResolveTests: XCTestCase {
 
-    private func row(_ path: String, _ album: String, _ artist: String, tag: String? = nil)
-        -> AlbumCredit.Row<String> {
+    private func row(
+        _ path: String, _ album: String, _ artist: String, tag: String? = nil, serverAlbum: String? = nil
+    ) -> AlbumCredit.Row<String> {
         AlbumCredit.Row(
             id: path,
             albumTitleKey: album.lowercased(),
             relativePath: path,
+            serverAlbum: serverAlbum,
             member: AlbumCredit.Member(
                 albumArtistTag: tag, artistDisplay: artist, artistKey: artist.lowercased()
             )
@@ -147,6 +149,31 @@ final class AlbumCreditResolveTests: XCTestCase {
         ])
         XCTAssertEqual(credits["a.flac"], "Artist A")
         XCTAssertEqual(credits["b.flac"], "Artist B")
+    }
+
+    /// Every song of a server shares one folder, `remote://<server>`, so the
+    /// folder alone would fuse the server's five "Greatest Hits" into one
+    /// cluster and the majority tag would credit one artist with all of them;
+    /// the server's album id is what keeps the releases apart.
+    func testServerRowsOfTheSameAlbumTitleStayApartByTheirServerAlbum() {
+        let rows = [
+            row("remote://arch/s1", "Greatest Hits", "Alice In Chains", tag: "Alice In Chains", serverAlbum: "al-chains"),
+            row("remote://arch/s2", "Greatest Hits", "Avril Lavigne", tag: "Avril Lavigne", serverAlbum: "al-avril"),
+            row("remote://arch/s3", "Greatest Hits", "Foo Fighters", tag: "Foo Fighters", serverAlbum: "al-foo"),
+        ]
+        let credits = AlbumCredit.resolve(rows)
+        XCTAssertEqual(credits["remote://arch/s1"], "Alice In Chains")
+        XCTAssertEqual(credits["remote://arch/s2"], "Avril Lavigne")
+        XCTAssertEqual(credits["remote://arch/s3"], "Foo Fighters")
+    }
+
+    /// One server album's songs cluster together however many there are, and
+    /// its credit is decided for the album as a whole.
+    func testOneServerAlbumIsOneClusterAcrossItsSongs() {
+        let rows = (0..<4).map { index in
+            row("remote://arch/s\(index)", "Anthology", index < 2 ? "Artist A" : "Artist B", serverAlbum: "al-one")
+        }
+        XCTAssertEqual(Set(AlbumCredit.resolve(rows).values), [AlbumCredit.variousArtists])
     }
 
     func testAnAlbumArtistTagBeatsTheDerivedCredit() {

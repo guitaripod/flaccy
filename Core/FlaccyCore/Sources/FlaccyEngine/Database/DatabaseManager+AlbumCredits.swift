@@ -47,8 +47,8 @@ extension DatabaseManager {
     /// when there is work, so the rows it changes are the rows it read.
     private static func creditUpdates(in db: Database) throws -> [(String, String)] {
         let rows = try Row.fetchAll(db, sql: """
-            SELECT t.fileURL, t.albumTitle, t.artist, t.albumArtist, COALESCE(e.fields, 0) & 8 AS heldCredit
-            FROM tracks t LEFT JOIN trackEdits e ON e.trackId = t.id
+            SELECT t.fileURL, t.albumTitle, t.artist, t.albumArtist, t.remoteAlbumId,
+                   COALESCE(e.fields, 0) & 8 AS heldCredit
             """)
 
         var stored: [String: String] = [:]
@@ -60,12 +60,14 @@ extension DatabaseManager {
             let albumTitle: String = row["albumTitle"]
             let artist: String = row["artist"]
             let tag: String? = row["albumArtist"]
+            let serverAlbum: String? = row["remoteAlbumId"]
             if let tag { stored[fileURL] = tag }
             if row["heldCredit"] as Int != 0 { held.insert(fileURL) }
             resolverRows.append(AlbumCredit.Row(
                 id: fileURL,
                 albumTitleKey: LibraryHygiene.normalize(LibraryHygiene.releaseTitle(albumTitle)),
                 relativePath: fileURL,
+                serverAlbum: serverAlbum,
                 member: AlbumCredit.Member(
                     albumArtistTag: tag,
                     artistDisplay: artist,
