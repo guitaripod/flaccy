@@ -102,6 +102,10 @@ final class ArtworkEditorViewController: UIViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(pasteboardChanged), name: UIPasteboard.changedNotification, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(keyboardFrameChanged(_:)),
+            name: UIResponder.keyboardWillChangeFrameNotification, object: nil
+        )
     }
 
     private var hasUnsavedChanges: Bool { hasReplacedImage || cropView.hasUserFraming }
@@ -249,7 +253,7 @@ final class ArtworkEditorViewController: UIViewController {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
             content.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             content.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             content.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
@@ -292,6 +296,23 @@ final class ArtworkEditorViewController: UIViewController {
         searchField.addAction(UIAction { [weak self] _ in self?.submitSearch() }, for: .primaryActionTriggered)
         searchField.addAction(UIAction { [weak self] _ in self?.searchTextChanged() }, for: .editingChanged)
         content.addArrangedSubview(searchField)
+    }
+
+    @objc private func keyboardFrameChanged(_ notification: Notification) {
+        guard searchField.isFirstResponder else { return }
+        let duration = (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+        let curve = UIView.AnimationCurve(
+            rawValue: (notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt) ?? 0
+        ) ?? .easeInOut
+        UIView.animate(withDuration: duration, delay: 0, options: [curve], animations: {
+            self.view.layoutIfNeeded()
+            self.scrollSearchFieldIntoView()
+        })
+    }
+
+    private func scrollSearchFieldIntoView() {
+        let rectInScrollView = scrollView.convert(searchField.bounds, from: searchField)
+        scrollView.scrollRectToVisible(rectInScrollView.insetBy(dx: -20, dy: -8), animated: false)
     }
 
     private func submitSearch() {
