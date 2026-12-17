@@ -90,7 +90,7 @@ public enum AlbumCredit {
 
     /// One track as the resolver sees it: where it lives, what release it
     /// claims, and who plays on it.
-    public struct Row<ID: Hashable>: Sendable where ID: Hashable {
+    public struct Row<ID: Hashable & Sendable>: Sendable {
         public let id: ID
         /// The album title, already normalized by the caller — album-title
         /// folding is app-side hygiene, not this type's business.
