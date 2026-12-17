@@ -25,7 +25,10 @@ RSYNC_EXCLUDES=(
 )
 
 if [[ "$(uname -n)" != "macbook" ]]; then
-    rsync -az --delete "${RSYNC_EXCLUDES[@]}" ~/Dev/rust/flaccy/ macbook:Dev/ios/flaccy/
+    APP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    MONOREPO_ROOT="$(cd "$APP_ROOT/../.." && pwd)"
+    rsync -az --delete "${RSYNC_EXCLUDES[@]}" "$APP_ROOT/" macbook:Dev/ios/flaccy/
+    rsync -az "$MONOREPO_ROOT/build/xcodegen/" macbook:Dev/build/xcodegen/
 fi
 
 ssh macbook "ONLY=$(printf %q "$ONLY") bash -l" <<'REMOTE'
