@@ -19,7 +19,8 @@ nonisolated struct MidgarFunnelRecorder: FunnelSignalRecording {
 /// Records each person's walk towards a purchase as anonymous counts: the first-run steps as `funnel.step`, which the
 /// registry makes once per install, and the checkout of a plan as `paywall.checkout`. The trial lives in the Keychain and both paywalls are our own views, so
 /// without this the signals only hear from the people who paid. `paywall.view` and `paywall.purchase` are recorded
-/// elsewhere (`PurchaseManager.notePaywallShown`, `MidgarStore`), which is why a finished purchase is not repeated here.
+/// elsewhere (`PurchaseManager.notePaywallShown`, `MidgarStore`); a checkout still ends as purchased here, since every outcome
+/// of a started checkout is counted and the `checkouts_agree` check compares the purchased ones with `paywall.purchase`.
 ///
 /// The `--trial-day` clock is a fiction, so nothing it produces is recorded.
 final class FunnelSignals {
@@ -150,10 +151,9 @@ final class FunnelSignals {
         recordCheckout(.started, product: product)
     }
 
-    /// A purchase is left to `MidgarStore`'s `paywall.purchase`, which it records for every purchase made in the app.
     func noteCheckoutFinished(_ outcome: PurchaseManager.PurchaseOutcome, product: String) {
         switch outcome {
-        case .purchased: return
+        case .purchased: recordCheckout(.purchased, product: product)
         case .pending: recordCheckout(.pending, product: product)
         case .cancelled: recordCheckout(.cancelled, product: product)
         }

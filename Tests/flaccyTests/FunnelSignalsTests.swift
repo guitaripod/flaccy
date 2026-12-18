@@ -167,21 +167,17 @@ struct FunnelSignalsTests {
         let h = harness()
         let product = "com.midgarcorp.flaccy.lifetime"
         h.signals.noteCheckoutStarted(product: product)
+        h.signals.noteCheckoutFinished(.purchased, product: product)
         h.signals.noteCheckoutFinished(.pending, product: product)
         h.signals.noteCheckoutFinished(.cancelled, product: product)
         h.signals.noteCheckoutFailed(product: product)
         #expect(h.spy.events == [
             checkout("started", product),
+            checkout("purchased", product),
             checkout("pending", product),
             checkout("cancelled", product),
             checkout("failed", product),
         ])
-    }
-
-    @Test func aPurchaseIsLeftToTheStoresOwnSignal() {
-        let h = harness()
-        h.signals.noteCheckoutFinished(.purchased, product: "com.midgarcorp.flaccy.pro.yearly")
-        #expect(h.spy.events.isEmpty)
     }
 
     @Test func theTrialDayOverrideSilencesEveryStepAndLeavesTheOnceFlagsUnset() {
@@ -194,6 +190,7 @@ struct FunnelSignalsTests {
         h.signals.noteImport(LibraryImportOutcome(imported: 1, skipped: 0, failed: 0))
         h.signals.noteCheckoutStarted(product: "p")
         h.signals.noteCheckoutFinished(.cancelled, product: "p")
+        h.signals.noteCheckoutFinished(.purchased, product: "p")
         h.signals.noteCheckoutFailed(product: "p")
         #expect(h.spy.events.isEmpty)
         #expect(!h.defaults.bool(forKey: FunnelSignals.libraryFilledKey))
