@@ -24,6 +24,12 @@ enum PaywallHeroStage {
         )
     }
 
+    /// The sidebar's Flaccy Pro stage: the paywall's light over the listener's own covers, taking each front cover's
+    /// colours as the hand moves on.
+    static var sidebarLook: MidgarHeroLook {
+        look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: true)
+    }
+
     static func cards(from hand: [PaywallCover.Art]) -> [MidgarHeroCard] {
         hand.map { MidgarHeroCard(id: $0.key, image: $0.image, corner: coverCorner) }
     }

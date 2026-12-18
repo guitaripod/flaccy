@@ -4,7 +4,8 @@ import XCTest
 @testable import flaccy
 
 /// The iPhone's sidebar lists every place the iPad's does, in the same order, and sells only what an ended trial
-/// already locks: the song in hand and Make a Playlist, with the plan's card last and only once the trial has started.
+/// already locks: the song in hand and Make a Playlist, with Flaccy Pro on its stage under the places only once the trial
+/// has started.
 nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
 
     private typealias ID = FlaccySidebarOutline.Identifier
@@ -34,10 +35,19 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         XCTAssertEqual(lockedIDs(facts(.purchased(.lifetime))), [])
     }
 
-    @MainActor func testThePlansCardIsLastAndOnlyForATrialThatStartedAndWasNotBought() {
+    @MainActor func testFlaccyProStandsUnderThePlacesOnlyForATrialThatStartedAndWasNotBought() {
         for state in [EntitlementState.trial(daysRemaining: 4), .expired, .secondLookReady] {
-            XCTAssertEqual(ids(FlaccySidebarOutline.content(facts(state))).last, ID.pro, "\(state)")
+            let sections = FlaccySidebarOutline.content(facts(state)).sections.map(\.id)
+            XCTAssertEqual(Array(sections.prefix(2)), [ID.places, ID.proStage], "\(state)")
         }
+        var listener = facts(.trial(daysRemaining: 4))
+        listener.recentAlbums = (1...7).map { FlaccySidebarOutline.Album(title: "Album \($0)", artist: "Artist") }
+        guard case .premium(let stage) = FlaccySidebarOutline.content(listener).item(ID.pro)?.kind else { return XCTFail("no stage") }
+        XCTAssertEqual(stage.cards.count, FlaccySidebarOutline.coversInHand)
+        XCTAssertEqual(stage.cards.first?.caption, PaywallCopy.features.first?.title)
+        XCTAssertTrue(stage.tours)
+        guard case .premium(let bare) = FlaccySidebarOutline.content(facts(.expired)).item(ID.pro)?.kind else { return XCTFail("no stage") }
+        XCTAssertFalse(bare.tours)
         for state in [EntitlementState.trialNotStarted, .purchased(.yearly), .purchased(.lifetime)] {
             XCTAssertFalse(ids(FlaccySidebarOutline.content(facts(state))).contains(ID.pro), "\(state)")
         }

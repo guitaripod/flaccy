@@ -1,11 +1,12 @@
 import FlaccyCore
+import MidgarStage
 import MidgarUI
 import UIKit
 
 /// What Flaccy's sidebars list. The iPad's (`PadSidebar`) builds its tabs from the places here and the iPhone's
 /// (`FlaccySidebar`) lists the same ones with the same ids, words and symbols, then adds the song in hand, a shelf of
-/// the albums played last, the tools people otherwise reach through Settings or the Library's menus, the Flaccy Server
-/// and the plan.
+/// Flaccy Pro on its stage under the places, the albums played last, the tools people otherwise reach through Settings
+/// or the Library's menus, and the Flaccy Server.
 enum FlaccySidebarOutline {
 
     struct Place: Equatable {
@@ -30,6 +31,7 @@ enum FlaccySidebarOutline {
         static let server = "server"
         static let serverSetup = "serverSetup"
         static let pro = "pro"
+        static let proStage = "proStage"
     }
 
     /// Everything the iPhone's sidebar is made from, read at once so the content is a plain function of it.
@@ -113,6 +115,7 @@ enum FlaccySidebarOutline {
 
     static func content(_ facts: Facts) -> MidgarSidebarContent {
         var sections = [MidgarSidebarSection(id: Identifier.places, items: lead(facts) + [home, recap, search].map(row))]
+        if let pro = proStage(facts) { sections.append(MidgarSidebarSection(id: Identifier.proStage, items: [pro])) }
         if let shelf = recentShelf(facts) { sections.append(shelf) }
         sections.append(MidgarSidebarSection(id: library.id, title: library.title, items: pivots.map(row)))
         if !facts.playlists.isEmpty {
@@ -202,15 +205,17 @@ enum FlaccySidebarOutline {
         static let settings = MidgarColor(hex: 0x8E8E93)
     }
 
-    /// How many covers stand across the panel, and so how many albums the shelf reads.
+    /// How many covers stand across the panel on the Recently Played shelf.
     static let coversAcross = 3
+    /// How many of the albums played last the Flaccy Pro stage hangs, and so how many albums the sidebar reads.
+    static let coversInHand = 5
 
     private static func access(_ facts: Facts, feature: String) -> MidgarSidebarItem.Access {
         facts.allowsPlayback ? .open : .locked(feature: feature)
     }
 
     /// The Flaccy Server at a glance once one is connected, or the way to set one up until the person has a server or
-    /// closed the suggestion; then the plan, last, to someone whose trial has started and who has not bought it.
+    /// closed the suggestion.
     private static func cards(_ facts: Facts) -> [MidgarSidebarItem] {
         var cards: [MidgarSidebarItem] = []
         if let server = facts.server {
@@ -229,18 +234,29 @@ enum FlaccySidebarOutline {
             )
             cards.append(MidgarSidebarItem(id: Identifier.serverSetup, kind: .offer(offer)))
         }
-        if let pro = proOffer(facts) { cards.append(pro) }
         return cards
     }
 
-    private static func proOffer(_ facts: Facts) -> MidgarSidebarItem? {
+    /// Flaccy Pro on the paywall's stage, to someone whose trial has started and who has not bought it: the albums they
+    /// played last as a hand of covers, each naming one thing Pro keeps as it comes to the front, and the days left or
+    /// the price under See Plans. A library with no covers yet hangs the waveform and says what Pro is for.
+    private static func proStage(_ facts: Facts) -> MidgarSidebarItem? {
         switch facts.state {
         case .purchased, .trialNotStarted: return nil
         case .trial, .expired, .secondLookReady: break
         }
-        guard let body = PaywallCopy.settingsSentence(state: facts.state, lifetime: facts.lifetime) else { return nil }
-        let offer = MidgarSidebarOffer(symbol: "infinity", title: HomeCopy.keepListeningTitle, body: body, action: ShowcaseCopy.seePlans)
-        return MidgarSidebarItem(id: Identifier.pro, kind: .offer(offer))
+        guard let detail = PaywallCopy.settingsSentence(state: facts.state, lifetime: facts.lifetime) else { return nil }
+        let benefits = PaywallCopy.features.map(\.title)
+        let cards = facts.recentAlbums.prefix(coversInHand).enumerated().map { place, album in
+            MidgarSidebarPremium.Card(
+                coverArt(album: album.title, artist: album.artist), caption: benefits.isEmpty ? nil : benefits[place % benefits.count]
+            )
+        }
+        let stage = MidgarSidebarPremium(
+            name: String(localized: "Flaccy Pro"), symbol: "waveform", title: HomeCopy.keepListeningTitle, body: PaywallCopy.subhead,
+            action: ShowcaseCopy.seePlans, detail: detail, look: PaywallHeroStage.sidebarLook, cards: cards
+        )
+        return MidgarSidebarItem(id: Identifier.pro, kind: .premium(stage))
     }
 
     static func health(_ status: SyncStatus) -> MidgarSidebarStatus.Health {

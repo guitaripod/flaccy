@@ -15,7 +15,7 @@ final class PaywallViewController: UIViewController {
 
     private static let accent = QualityBadgeView.losslessTint
 
-    private static let paletteSeed = "flaccy-lifetime"
+    static let paletteSeed = "flaccy-lifetime"
     /// The pinned bar stops growing at these sizes: at the accessibility text sizes it would otherwise cover most of the
     /// sheet, while everything in the scrolling story above it keeps growing.
     private static let barMaxSize: CGFloat = 26

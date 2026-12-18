@@ -117,7 +117,7 @@ final class FlaccySidebar: NSObject {
 
     /// The albums played last, read when the song changes rather than each time the panel rests, since it is a query.
     private func readRecentAlbums() {
-        let albums = (try? DatabaseManager.shared.recentlyPlayedAlbums(limit: FlaccySidebarOutline.coversAcross, since: .distantPast)) ?? []
+        let albums = (try? DatabaseManager.shared.recentlyPlayedAlbums(limit: FlaccySidebarOutline.coversInHand, since: .distantPast)) ?? []
         recentAlbums = albums.map { FlaccySidebarOutline.Album(title: $0.albumTitle, artist: $0.artist) }
     }
 
