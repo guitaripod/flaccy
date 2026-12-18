@@ -21,6 +21,7 @@ actor RemoteCatalogSync {
     static let staleAfter: TimeInterval = 6 * 3_600
     static let changeProbeGap: TimeInterval = 30
     private static let markersKey = "remoteCatalogMarkers"
+    private static let creditRepairKey = "remoteCreditRepair.v1"
     static let pageSize = 500
     static let albumParallelism = 4
     static let coverSize = 600
@@ -164,6 +165,8 @@ actor RemoteCatalogSync {
         let server = songs.map(Self.item(from:))
         let local = try database.fetchRemoteCatalogItems(serverID: serverID)
         let diff = RemoteCatalogDiff.diff(server: server, local: local)
+        let repairingCredits = !Self.creditsRepaired(serverID: serverID)
+        let updated = repairingCredits ? Self.keptSongs(local: local, diff: diff) : diff.updated
         let byID = Dictionary(songs.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         func entries(_ ids: [String]) -> [(songID: String, facts: RemoteSongFacts)] {
             ids.compactMap { id in byID[id].map { (songID: id, facts: Self.facts(from: $0)) } }
@@ -171,16 +174,17 @@ actor RemoteCatalogSync {
         let change = RemoteCatalogChange(
             serverID: serverID,
             inserts: entries(diff.inserted),
-            updates: entries(diff.updated),
+            updates: entries(updated),
             newVersions: entries(diff.newVersions),
             removedSongIDs: diff.removed,
             playStates: Self.playStates(of: songs, serverID: serverID),
             now: started
         )
         try database.applyRemoteCatalog(change)
+        if repairingCredits { Self.markCreditsRepaired(serverID: serverID) }
         await adoptLoudness(of: songs, serverID: serverID)
         adoptAlbumDetails(of: songs, serverID: serverID)
-        let touched = (diff.updated + diff.newVersions + diff.removed).map { RemoteTrackPath(serverID: serverID, songID: $0).path }
+        let touched = (updated + diff.newVersions + diff.removed).map { RemoteTrackPath(serverID: serverID, songID: $0).path }
         RemoteSongDirectory.shared.invalidate(paths: touched)
         let dropped = diff.newVersions.map { RemoteTrackPath(serverID: serverID, songID: $0) }
         let removedSongs = diff.removed.map { RemoteTrackPath(serverID: serverID, songID: $0) }
@@ -200,12 +204,35 @@ actor RemoteCatalogSync {
         let report = RemoteSyncReport(
             songs: songs.count,
             inserted: diff.inserted.count + (shownEarly[serverID] ?? 0),
-            updated: diff.updated.count,
+            updated: updated.count,
             newVersions: diff.newVersions.count,
             removed: diff.removed.count
         )
         RemoteLog.info("Synced \(client.host): \(report.songs) songs, \(report.inserted) new, \(report.updated) changed, \(report.newVersions) new versions, \(report.removed) removed")
         return report
+    }
+
+    /// Whether this server's rows have had the one full metadata refresh that undoes the old credit
+    /// pass. Before it clustered a server's songs by their server album, the Apple pass took the
+    /// `remote://<server>` folder for one release and wrote a single majority album artist over every
+    /// release on the server sharing an album title, and the catalog diff never compares album
+    /// artist, so only a refresh of every row puts each song's own tag back for the pass to resolve.
+    private static func creditsRepaired(serverID: String) -> Bool {
+        (UserDefaults.standard.stringArray(forKey: creditRepairKey) ?? []).contains(serverID)
+    }
+
+    private static func markCreditsRepaired(serverID: String) {
+        var repaired = UserDefaults.standard.stringArray(forKey: creditRepairKey) ?? []
+        guard !repaired.contains(serverID) else { return }
+        repaired.append(serverID)
+        UserDefaults.standard.set(repaired, forKey: creditRepairKey)
+    }
+
+    /// The songs the library already lists that stay on the server without a new version, whose
+    /// metadata a credit repair rewrites from the server; new versions rewrite theirs anyway.
+    private static func keptSongs(local: [RemoteCatalogDiff.Item], diff: RemoteCatalogDiff.Result) -> [String] {
+        let skipped = Set(diff.removed).union(diff.newVersions)
+        return local.map(\.id).filter { !skipped.contains($0) }
     }
 
     /// Every song of the server through `search3` pages; a server that answers an empty query with nothing is read album by album.
