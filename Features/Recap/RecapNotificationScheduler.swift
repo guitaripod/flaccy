@@ -173,18 +173,11 @@ final class RecapNotificationScheduler {
             return
         }
 
-        let t0 = DispatchTime.now().uptimeNanoseconds
         await PendingNotifications.remove(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
-        let t1 = DispatchTime.now().uptimeNanoseconds
-        MidgarLog.info("RecapPhases remove \(Self.ms(t0, t1)) ms", category: .performance)
         let yearData = await computeYearData()
-        let tp0 = DispatchTime.now().uptimeNanoseconds
         let storyPNG = await makeStoryPNG(data: yearData)
-        let tp1 = DispatchTime.now().uptimeNanoseconds
-        MidgarLog.info("RecapPhases png \(Self.ms(tp0, tp1)) ms", category: .performance)
         await schedulePeriodic(frequency: frequency, storyPNG: storyPNG)
         await scheduleYearly(storyPNG: storyPNG)
-        MidgarLog.info("RecapPhases schedule rest \(Self.ms(tp1, DispatchTime.now().uptimeNanoseconds)) ms", category: .performance)
         UserDefaults.standard.set(Date(), forKey: Self.lastRefreshKey)
     }
 
@@ -193,19 +186,14 @@ final class RecapNotificationScheduler {
     private func computeYearData() async -> YearInMusicData {
         let year = Calendar.current.component(.year, from: Date())
         let tracks = Library.shared.allTracks
-        let t0 = DispatchTime.now().uptimeNanoseconds
-        let data = await Task.detached(priority: .utility) {
+        return await Task.detached(priority: .utility) {
             var durations: [String: Int] = [:]
             for track in tracks where track.duration > 0 {
                 durations[LastFMStatsService.trackKey(track.title, track.artist)] = Int(track.duration)
             }
             return YearInMusicService.shared.compute(year: year, libraryDurations: durations)
         }.value
-        MidgarLog.info("RecapPhases compute \(Self.ms(t0, DispatchTime.now().uptimeNanoseconds)) ms", category: .performance)
-        return data
     }
-
-    nonisolated static func ms(_ from: UInt64, _ to: UInt64) -> Int { Int((to - from) / 1_000_000) }
 
     private func hasPendingRequests() async -> Bool {
         let pending = await center.pendingNotificationRequests()
@@ -300,7 +288,6 @@ final class RecapNotificationScheduler {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("recap-notification-\(UUID().uuidString)")
             .appendingPathExtension("png")
-        let tw0 = DispatchTime.now().uptimeNanoseconds
         let failure = await Task.detached(priority: .utility) { () -> String? in
             do {
                 try pngData.write(to: url)
@@ -309,13 +296,9 @@ final class RecapNotificationScheduler {
                 return error.localizedDescription
             }
         }.value
-        let tw1 = DispatchTime.now().uptimeNanoseconds
-        MidgarLog.info("RecapPhases write \(Self.ms(tw0, tw1)) ms, \(pngData.count) bytes", category: .performance)
         guard let failure else {
             do {
-                let attachment = try UNNotificationAttachment(identifier: "recap.story", url: url)
-                MidgarLog.info("RecapPhases attachment init \(Self.ms(tw1, DispatchTime.now().uptimeNanoseconds)) ms", category: .performance)
-                return attachment
+                return try UNNotificationAttachment(identifier: "recap.story", url: url)
             } catch {
                 MidgarLog.error("Recap notification attachment failed: \(error.localizedDescription)", category: .general)
                 return nil

@@ -57,6 +57,15 @@ final class RecapNotificationsViewController: UITableViewController {
     private let scheduler = RecapNotificationScheduler.shared
     private var dataSource: DataSource!
     private var authorizationDenied = false
+    private var preview: Preview?
+    private var previewAsk = 0
+
+    /// The notification the preview row shows, and the frequency it was counted for.
+    private struct Preview {
+        let frequency: RecapNotificationFrequency
+        let title: String
+        let body: String
+    }
 
     private let selectionFeedback = UISelectionFeedbackGenerator()
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
@@ -70,7 +79,8 @@ final class RecapNotificationsViewController: UITableViewController {
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellReuseIdentifier)
         view.backgroundColor = .flaccyGroupedBackground
         configureDataSource()
-        Task { await applySnapshot(animated: false) }
+        applySnapshot(animated: false)
+        loadPreview()
         refreshAuthorization()
         NotificationCenter.default.addObserver(
             self, selector: #selector(refreshAuthorization),
@@ -84,7 +94,7 @@ final class RecapNotificationsViewController: UITableViewController {
             let denied = status == .denied && scheduler.frequency != .off
             if denied != authorizationDenied {
                 authorizationDenied = denied
-                await applySnapshot(animated: true)
+                applySnapshot(animated: true)
             }
         }
     }
@@ -97,7 +107,7 @@ final class RecapNotificationsViewController: UITableViewController {
         dataSource.defaultRowAnimation = .fade
     }
 
-    private func applySnapshot(animated: Bool) async {
+    private func applySnapshot(animated: Bool) {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
         let frequency = scheduler.frequency
 
@@ -127,14 +137,30 @@ final class RecapNotificationsViewController: UITableViewController {
             scheduleRows.append(.nextDelivery(text: nextDeliveryText()))
             snapshot.appendItems(scheduleRows, toSection: .schedule)
 
-            snapshot.appendSections([.preview])
-            let preview = await scheduler.previewContent()
-            snapshot.appendItems([.preview(title: preview.title, body: preview.body)], toSection: .preview)
+            if let preview, preview.frequency == frequency {
+                snapshot.appendSections([.preview])
+                snapshot.appendItems([.preview(title: preview.title, body: preview.body)], toSection: .preview)
+            }
         }
 
         snapshot.appendSections([.test])
         snapshot.appendItems([.sendTest], toSection: .test)
-        await dataSource.apply(snapshot, animatingDifferences: animated)
+        dataSource.apply(snapshot, animatingDifferences: animated)
+    }
+
+    /// Counts the preview's plays off the main actor and adds its row when the words arrive, so the
+    /// page draws at once; an answer overtaken by a newer ask or a changed frequency is dropped.
+    private func loadPreview() {
+        let frequency = scheduler.frequency
+        guard frequency != .off else { return }
+        previewAsk += 1
+        let ask = previewAsk
+        Task {
+            let content = await scheduler.previewContent()
+            guard ask == previewAsk, scheduler.frequency == frequency else { return }
+            preview = Preview(frequency: frequency, title: content.title, body: content.body)
+            applySnapshot(animated: true)
+        }
     }
 
     private func nextDeliveryText() -> String {
@@ -299,7 +325,8 @@ final class RecapNotificationsViewController: UITableViewController {
     private func rescheduleAndRefresh() {
         Task {
             await scheduler.refreshSchedule(force: true)
-            await applySnapshot(animated: true)
+            applySnapshot(animated: true)
+            loadPreview()
         }
     }
 
@@ -340,7 +367,8 @@ final class RecapNotificationsViewController: UITableViewController {
                 notificationFeedback.notificationOccurred(.error)
             }
             refreshAuthorization()
-            await applySnapshot(animated: true)
+            applySnapshot(animated: true)
+            loadPreview()
         }
     }
 
