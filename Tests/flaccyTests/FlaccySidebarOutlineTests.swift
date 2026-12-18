@@ -51,6 +51,9 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         for state in [EntitlementState.trialNotStarted, .purchased(.yearly), .purchased(.lifetime)] {
             XCTAssertFalse(ids(FlaccySidebarOutline.content(facts(state))).contains(ID.pro), "\(state)")
         }
+        XCTAssertNotNil(FlaccySidebarOutline.content(facts(.purchased(.yearly))).floor)
+        XCTAssertNil(FlaccySidebarOutline.content(facts(.trialNotStarted)).floor)
+        XCTAssertNil(FlaccySidebarOutline.content(listener).floor)
     }
 
     @MainActor func testAConnectedServerIsAStatusAndWithoutOneTheSetupIsOffered() {

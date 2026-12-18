@@ -128,8 +128,14 @@ enum FlaccySidebarOutline {
         return MidgarSidebarContent(
             header: MidgarSidebarHeader(name: "Flaccy", subtitle: planLine(facts.state)),
             sections: sections,
-            footer: MidgarSidebarFooter(text: "Flaccy \(facts.version)", symbol: "waveform")
+            footer: MidgarSidebarFooter(text: "Flaccy \(facts.version)", symbol: "waveform"),
+            floor: ownedFloor(facts.state)
         )
+    }
+
+    /// Flaccy Pro's light at the sidebar's floor for someone who owns it.
+    private static func ownedFloor(_ state: EntitlementState) -> MidgarHeroLook? {
+        if case .purchased = state { PaywallHeroStage.sidebarLook } else { nil }
     }
 
     /// The plan, never a price: the header opens Settings, not the paywall.
