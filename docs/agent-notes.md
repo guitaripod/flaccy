@@ -189,7 +189,7 @@ Flaccy adapts only when linked against the iOS 27.1 SDK (Xcode 27.1; `xcrun vtoo
 - `CarPlayCatalog` is built off the main actor from `HomeFeedInputs.current()` and rebuilt a second after the library, Jump Back In, playlists or smart playlists change. A launch with only the car screen reads the library through `IntentLibrary` and puts back the saved queue first.
 - Lists obey `CPListTemplate.maximumItemCount`/`maximumSectionCount` through `CarPlayShelf` (tested in `CarPlayShelfTests`): lettered sections when they fit, else a page of letters with oversized letters cut into named runs.
 - An ended trial shows `CPAlertTemplate` with the Siri wording instead of asking for the paywall.
-- Signing: `com.apple.developer.carplay-audio` is not in `project.yml` until the App ID's CarPlay Audio additional capability is on and the dev and App Store profiles are re-minted (vault copies in `~/.config/midgar/signing/`); add it then, or the scene never connects in a signed build. The App Store Connect API has no capability type for it.
+- Signing: `com.apple.developer.carplay-audio` is a managed capability turned on in the portal (App ID → Additional Capabilities; the App Store Connect API has no capability type for it). Turning it on invalidated every profile on `com.midgarcorp.flaccy`, the Mac universal one included; all six were re-minted under their old names on 2026-12-18 and the vault copies replaced.
 - Verification: Xcode 27 has no Simulator.app; the CarPlay screen is attached from DeviceHub (scripting it needs Accessibility for the terminal) or the CarPlay Simulator from Additional Tools with a wired iPhone.
 - Mac, watch and Linux have no car screen: no gap to record.
 
