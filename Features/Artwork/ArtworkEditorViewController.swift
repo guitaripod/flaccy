@@ -253,7 +253,7 @@ final class ArtworkEditorViewController: UIViewController {
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             content.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             content.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
             content.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
@@ -299,20 +299,27 @@ final class ArtworkEditorViewController: UIViewController {
     }
 
     @objc private func keyboardFrameChanged(_ notification: Notification) {
-        guard searchField.isFirstResponder else { return }
+        guard let end = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
         let duration = (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
-        let options = UIView.AnimationOptions(
-            rawValue: UInt((notification.userInfo?[UIResponder.keyboardAnimationCurveUserInfoKey] as? Int) ?? 0)
-        )
-        UIView.animate(withDuration: duration, delay: 0, options: options, animations: {
-            self.view.layoutIfNeeded()
-            self.scrollSearchFieldIntoView()
-        })
+        let overlap = max(0, view.bounds.maxY - view.convert(end, from: nil).minY)
+        UIView.animate(withDuration: duration) {
+            self.scrollView.contentInset.bottom = overlap
+            self.scrollView.verticalScrollIndicatorInsets.bottom = overlap
+            if overlap > 0, self.searchField.isFirstResponder { self.scrollSearchFieldIntoView() }
+        }
+    }
+
+    func focusSearchField() {
+        searchField.becomeFirstResponder()
     }
 
     private func scrollSearchFieldIntoView() {
-        let rectInScrollView = scrollView.convert(searchField.bounds, from: searchField)
-        scrollView.scrollRectToVisible(rectInScrollView.insetBy(dx: -20, dy: -8), animated: false)
+        let field = scrollView.convert(searchField.bounds, from: searchField)
+        let visibleBottom = scrollView.bounds.maxY - scrollView.adjustedContentInset.bottom
+        let hidden = field.maxY + 16 - visibleBottom
+        guard hidden > 0 else { return }
+        let lowest = scrollView.contentSize.height + scrollView.adjustedContentInset.bottom - scrollView.bounds.height
+        scrollView.contentOffset.y = min(scrollView.contentOffset.y + hidden, max(lowest, 0))
     }
 
     private func submitSearch() {
