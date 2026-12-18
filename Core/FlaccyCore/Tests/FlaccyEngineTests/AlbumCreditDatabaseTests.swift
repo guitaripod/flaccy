@@ -74,4 +74,63 @@ final class AlbumCreditDatabaseTests: XCTestCase {
 
         XCTAssertEqual(try db.fetchAlbumArtwork(title: "Score", artist: AlbumCredit.variousArtists), Data([5]))
     }
+
+    /// Five artists' "Greatest Hits" on one server, as the server sends them: each release with its own
+    /// album id and album artist.
+    private let greatestHits = [
+        ("al-chains", "Alice In Chains", 10), ("al-avril", "Avril Lavigne", 20), ("al-foo", "Foo Fighters", 16),
+        ("al-gnr", "Guns N Roses", 14), ("al-pitbull", "Pitbull", 13),
+    ]
+
+    private func greatestHitsSongs() -> [(songID: String, facts: RemoteSongFacts)] {
+        greatestHits.flatMap { album, artist, count in
+            (1...count).map { track in
+                (songID: "\(album)-\(track)", facts: RemoteSongFacts(
+                    title: "Song \(track)", artist: artist, albumTitle: "Greatest Hits", albumArtist: artist,
+                    trackNumber: track, duration: 200, suffix: "flac", size: 30_000_000, coverArt: album, albumId: album,
+                    codec: "FLAC", bitDepth: 16, sampleRate: 44_100, channels: 2, fingerprint: nil
+                ))
+            }
+        }
+    }
+
+    private func storedCredits() throws -> [String: Set<String>] {
+        try db.dbQueue.read { db in
+            var credits: [String: Set<String>] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT artist, albumArtist FROM tracks") {
+                credits[row["artist"], default: []].insert(row["albumArtist"])
+            }
+            return credits
+        }
+    }
+
+    /// The library the old pass left on the iPhone: it read the server's five "Greatest Hits" as one
+    /// release and wrote the majority credit, Avril Lavigne, over all 73 rows. Scoping clusters by server
+    /// album cannot undo that alone, since every cluster now agrees on the wrong tag; the one full
+    /// metadata refresh `RemoteCatalogSync` makes per server puts each song's own album artist back.
+    func testAFullServerRefreshUndoesTheMajorityCreditTheOldPassWroteOverEveryRelease() throws {
+        let server = "srv"
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        try db.saveRemoteServer(RemoteServerRecord(
+            id: server, name: "arch", baseURL: "http://arch:4545", username: "", authKind: .apiKey, addedAt: now
+        ))
+        let songs = greatestHitsSongs()
+        try db.applyRemoteCatalog(RemoteCatalogChange(
+            serverID: server, inserts: songs, updates: [], newVersions: [], removedSongIDs: [], now: now
+        ))
+        try db.dbQueue.write { try $0.execute(sql: "UPDATE tracks SET albumArtist = 'Avril Lavigne'") }
+
+        XCTAssertEqual(try db.resolveAlbumCredits(), 0)
+        XCTAssertEqual(try storedCredits()["Foo Fighters"], ["Avril Lavigne"])
+
+        try db.applyRemoteCatalog(RemoteCatalogChange(
+            serverID: server, inserts: [], updates: songs, newVersions: [], removedSongIDs: [], now: now
+        ))
+        XCTAssertEqual(try db.resolveAlbumCredits(), 0)
+
+        let credits = try storedCredits()
+        for (_, artist, _) in greatestHits {
+            XCTAssertEqual(credits[artist], [artist])
+        }
+    }
 }
