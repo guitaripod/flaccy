@@ -135,6 +135,12 @@ enum LibraryWalkExercise {
             tabs.present(EqualizerViewController.makePresented(), animated: false)
         case "paywall":
             PaywallViewController.presentSheet(from: tabs)
+        case "cover-search":
+            let tracks = Library.shared.albums.first?.tracks ?? []
+            let subject = ArtworkSubject(playlistId: 0, name: "Cover Search", tracks: tracks)
+            let editor = ArtworkEditorViewController.present(for: subject, from: tabs)
+            await pause(1.5)
+            editor.focusSearchField()
         case "player":
             player.expand()
         case "queue":
