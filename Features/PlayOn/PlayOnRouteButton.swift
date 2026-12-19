@@ -63,7 +63,7 @@ final class PlayOnRouteButton: UIView {
 
     /// Whether the button stands for Play On: a Flaccy Server is connected, so the person's other devices can be listed.
     static var offersPlayOn: Bool {
-        ServerSyncService.engine.connectedServer != nil
+        PlayOnService.shared.serverName != nil
     }
 
     private func refresh() {

@@ -117,10 +117,10 @@ final class MacPlayOnViewController: NSViewController {
     }
 
     private var situation: Situation {
-        guard let server = ServerSyncService.engine.connectedServer else { return .noServer }
+        guard let server = service.serverName else { return .noServer }
         guard PurchaseManager.shared.includesServerSync else { return .needsPro }
-        guard service.isAvailable else { return .connecting(server.name) }
-        return service.otherDevices.isEmpty ? .alone(server.name) : .devices
+        guard service.isAvailable else { return .connecting(server) }
+        return service.otherDevices.isEmpty ? .alone(server) : .devices
     }
 
     private func render() {

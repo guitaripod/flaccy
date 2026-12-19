@@ -212,7 +212,25 @@ final class PlayOnService {
     }
 
 
-    var selfID: String? { ServerSyncService.engine.connectedServer?.deviceID }
+    #if DEBUG
+    /// The id this device goes by in a household `PlayOnStage` posed for a capture, nil otherwise.
+    private(set) var stagedSelfID: String?
+    #endif
+
+    var selfID: String? {
+        #if DEBUG
+        if let stagedSelfID { return stagedSelfID }
+        #endif
+        return ServerSyncService.engine.connectedServer?.deviceID
+    }
+
+    /// The name of the Flaccy Server Play On rides, nil while this device has none, which hides Play On.
+    var serverName: String? {
+        #if DEBUG
+        if stagedSelfID != nil { return "Flaccy Server" }
+        #endif
+        return ServerSyncService.engine.connectedServer?.name
+    }
 
     /// True while this device can see and reach its others.
     var isAvailable: Bool { isOnline && selfID != nil }
@@ -327,6 +345,22 @@ final class PlayOnService {
         MidgarLog.info("Play On says: \(message)", category: .sync)
         present?(message, style)
     }
+
+    #if DEBUG
+    /// Poses `presences` as the household this device sees, controlling `controlling`, with no server behind them.
+    func stage(_ presences: [PlayOn.Presence], controlling: String?, as selfID: String) {
+        stagedSelfID = selfID
+        isOnline = true
+        roster.clear()
+        for presence in presences {
+            _ = roster.apply(presence, receivedMs: Self.nowMs)
+        }
+        shelf.look(for: presences.compactMap(\.song) + presences.flatMap { $0.now?.next ?? [] })
+        target = controlling
+        announce()
+        remoteDidChange(force: true)
+    }
+    #endif
 
     func beginMove(_ move: Move?) {
         self.move = move

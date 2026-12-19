@@ -549,7 +549,7 @@ final class TransportBarViewController: NSViewController {
     /// plays there; the volume slider follows that device, and stands still when it has no level of its own.
     @objc private func playOnChanged() {
         let service = PlayOnService.shared
-        playOnButton.isHidden = ServerSyncService.engine.connectedServer == nil
+        playOnButton.isHidden = service.serverName == nil
         let target = service.target
         playOnButton.isActiveToggle = target != nil
         playOnButton.setSymbol(target.map { PlayOnCopy.symbol(for: service.kind(of: $0)) } ?? PlayOnCopy.buttonSymbol, pointSize: 13)
