@@ -16,6 +16,7 @@ pub mod logger;
 pub mod lrclib;
 pub mod music_video;
 pub mod pacing;
+pub mod play_on;
 pub mod recap;
 pub mod remote;
 pub mod scanner;

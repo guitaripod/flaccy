@@ -365,6 +365,42 @@ pub fn unix_from_string(text: &str) -> i64 {
         .unwrap_or(0)
 }
 
+/// The columns `track_row` reads, in its order.
+const TRACK_COLUMNS: &str = "id, fileURL, title, artist, albumTitle, trackNumber, duration,
+    codec, bitDepth, sampleRate, channels, loved, playCount,
+    dateAdded, lastPlayed, albumArtist, revision, revisedAt, fileModifiedMs,
+    remoteDisc";
+
+/// A library track from a row of `TRACK_COLUMNS`.
+fn track_row(row: &rusqlite::Row) -> rusqlite::Result<TrackRow> {
+    Ok(TrackRow {
+        id: row.get(0)?,
+        rel_path: row.get(1)?,
+        title: row.get(2)?,
+        artist: row.get(3)?,
+        album: row.get(4)?,
+        track_number: row.get(5)?,
+        duration: row.get(6)?,
+        codec: row.get(7)?,
+        bit_depth: row.get(8)?,
+        sample_rate: row.get(9)?,
+        channels: row.get(10)?,
+        loved: row.get(11)?,
+        play_count: row.get(12)?,
+        date_added: unix_from_string(&row.get::<_, String>(13)?),
+        last_played: row
+            .get::<_, Option<String>>(14)?
+            .map(|text| unix_from_string(&text)),
+        album_artist: row.get::<_, Option<String>>(15)?.filter(|s| !s.is_empty()),
+        revision: row.get(16)?,
+        revised_at: row
+            .get::<_, Option<String>>(17)?
+            .map(|text| unix_ms_from_string(&text)),
+        file_modified_ms: row.get(18)?,
+        disc_number: row.get(19)?,
+    })
+}
+
 impl Db {
     pub fn open(path: &Path) -> Result<Self, rusqlite::Error> {
         if let Some(parent) = path.parent() {
@@ -1416,47 +1452,32 @@ impl Db {
     }
 
     pub fn fetch_all_tracks(&self) -> Vec<TrackRow> {
-        let Ok(mut stmt) = self.conn.prepare(
-            "SELECT id, fileURL, title, artist, albumTitle, trackNumber, duration,
-                    codec, bitDepth, sampleRate, channels, loved, playCount,
-                    dateAdded, lastPlayed, albumArtist, revision, revisedAt, fileModifiedMs,
-                    remoteDisc
-             FROM tracks ORDER BY albumTitle, trackNumber, title",
-        ) else {
+        let Ok(mut stmt) = self.conn.prepare(&format!(
+            "SELECT {TRACK_COLUMNS} FROM tracks ORDER BY albumTitle, trackNumber, title"
+        )) else {
             return Vec::new();
         };
-        let rows = stmt.query_map([], |row| {
-            Ok(TrackRow {
-                id: row.get(0)?,
-                rel_path: row.get(1)?,
-                title: row.get(2)?,
-                artist: row.get(3)?,
-                album: row.get(4)?,
-                track_number: row.get(5)?,
-                duration: row.get(6)?,
-                codec: row.get(7)?,
-                bit_depth: row.get(8)?,
-                sample_rate: row.get(9)?,
-                channels: row.get(10)?,
-                loved: row.get(11)?,
-                play_count: row.get(12)?,
-                date_added: unix_from_string(&row.get::<_, String>(13)?),
-                last_played: row
-                    .get::<_, Option<String>>(14)?
-                    .map(|text| unix_from_string(&text)),
-                album_artist: row.get::<_, Option<String>>(15)?.filter(|s| !s.is_empty()),
-                revision: row.get(16)?,
-                revised_at: row
-                    .get::<_, Option<String>>(17)?
-                    .map(|text| unix_ms_from_string(&text)),
-                file_modified_ms: row.get(18)?,
-                disc_number: row.get(19)?,
-            })
-        });
+        let rows = stmt.query_map([], track_row);
         match rows {
             Ok(rows) => rows.flatten().collect(),
             Err(_) => Vec::new(),
         }
+    }
+
+    /// The tracks stored at these `fileURL`s, keyed by it; a path the library does not hold is left out.
+    pub fn tracks_by_file_urls(&self, urls: &[String]) -> Result<HashMap<String, TrackRow>, rusqlite::Error> {
+        let mut found = HashMap::new();
+        for chunk in urls.chunks(400) {
+            let marks = vec!["?"; chunk.len()].join(",");
+            let mut stmt = self
+                .conn
+                .prepare(&format!("SELECT {TRACK_COLUMNS} FROM tracks WHERE fileURL IN ({marks})"))?;
+            for row in stmt.query_map(rusqlite::params_from_iter(chunk.iter()), track_row)? {
+                let row = row?;
+                found.insert(row.rel_path.clone(), row);
+            }
+        }
+        Ok(found)
     }
 
     pub fn album_meta(&self) -> HashMap<(String, String), (Option<String>, Option<String>)> {

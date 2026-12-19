@@ -27,7 +27,7 @@ pub mod transport;
 mod base;
 mod covers;
 mod error;
-mod ids;
+pub(crate) mod ids;
 mod listens;
 mod lookup;
 mod materialize;
@@ -36,7 +36,7 @@ mod pending;
 mod poke;
 mod reset;
 mod schema;
-mod songref;
+pub(crate) mod songref;
 mod status;
 mod store;
 
