@@ -1,0 +1,18 @@
+//! Play On (`docs/server/PROTOCOL.md` section 9.1): what one device says about what it plays, the commands another device sends
+//! it, how a queue is cut into frames when the music moves, and the roster of the person's devices with where each one is in its
+//! song. Mirrors FlaccyCore `PlayOn`; both halves replay `Tests/FlaccyCoreTests/Fixtures/play-on-golden.json`, which this crate
+//! writes.
+
+pub mod command;
+#[cfg(test)]
+mod golden;
+mod playback;
+pub mod presence;
+pub mod roster;
+pub mod song;
+pub mod window;
+
+pub use command::{Ack, Command, Load, Place, Received, SleepRequest};
+pub use presence::{Context, Kind, Now, Presence, Repeat, Sleep, State};
+pub use roster::{Choice, Clock, Device, Roster};
+pub use song::Song;
