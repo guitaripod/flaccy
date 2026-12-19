@@ -28,7 +28,7 @@ final class SettingsViewController: UITableViewController {
     let impactMedium = UIImpactFeedbackGenerator(style: .medium)
     let notificationFeedback = UINotificationFeedbackGenerator()
 
-    let headerView = SettingsHeaderView()
+    weak var planStage: SettingsPlanViewController?
     var dataSource: DataSource!
     var storageUsed: String?
     var playsCount: Int?
@@ -64,7 +64,6 @@ final class SettingsViewController: UITableViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(themeDidChange), name: AppTheme.didChange, object: nil
         )
-        configureHeader()
         tableView.tableFooterView = makeVersionFooter()
         applySnapshot(animated: false)
         refreshHeader()
@@ -147,20 +146,6 @@ final class SettingsViewController: UITableViewController {
         )
     }
 
-    func configureHeader() {
-        headerView.onUnlockTapped = { [weak self] in
-            guard let self else { return }
-            self.impactMedium.impactOccurred()
-            PaywallViewController.presentSheet(from: self.presenter)
-        }
-        headerView.onRestoreTapped = { [weak self] in
-            self?.handleRestorePurchases()
-        }
-        headerView.onManageSubscriptionTapped = { [weak self] in
-            self?.handleManageSubscription()
-        }
-    }
-
     func handleRestorePurchases() {
         guard !isRestoring else { return }
         impactLight.impactOccurred()
@@ -199,38 +184,36 @@ final class SettingsViewController: UITableViewController {
     }
 
     func refreshHeader() {
-        headerView.configure(
-            state: PurchaseManager.shared.state,
-            lifetimeOffer: PurchaseManager.shared.lifetimeOfferToPresent,
+        planStage?.show(planFacts)
+        applySnapshot(animated: false)
+    }
+
+    /// What the plan page shows now.
+    var planFacts: SettingsPlanFacts {
+        let manager = PurchaseManager.shared
+        return SettingsPlanFacts(
+            state: manager.state,
+            sentence: PaywallCopy.settingsSentence(state: manager.state, lifetime: manager.lifetimeOfferToPresent),
             albums: Library.shared.albums.count,
             tracks: Library.shared.allTracks.count,
             plays: playsCount
         )
-        planPage.map(sizeHeaderToFit(in:))
-        applySnapshot(animated: false)
     }
 
-    /// The plan page while it is on screen; it carries the plan hero as its table header.
-    var planPage: SettingsPageViewController? {
-        livePages.allObjects.first { $0.page == .plan }
-    }
-
-    /// A `tableHeaderView` is frame-driven, so its Auto Layout height is measured
-    /// and stamped whenever the width or content changes, re-assigning the header
-    /// to force the table to adopt the new height.
-    func sizeHeaderToFit(in page: SettingsPageViewController) {
-        let tableView: UITableView = page.tableView
-        let width = tableView.bounds.width
-        guard width > 0 else { return }
-        let height = headerView.systemLayoutSizeFitting(
-            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
-            withHorizontalFittingPriority: .required,
-            verticalFittingPriority: .fittingSizeLevel
-        ).height
-        if abs(headerView.frame.height - height) > 0.5 || abs(headerView.frame.width - width) > 0.5 {
-            headerView.frame = CGRect(x: 0, y: 0, width: width, height: height)
-            tableView.tableHeaderView = headerView
+    /// The plan on its own stage, with every action reported back here, where the restore and subscription state
+    /// live.
+    func openPlan() {
+        selectionFeedback.selectionChanged()
+        let stage = SettingsPlanViewController()
+        stage.onSeePlans = { [weak self] in
+            guard let self else { return }
+            PaywallViewController.presentSheet(from: presenter, placement: .settings)
         }
+        stage.onRestore = { [weak self] in self?.handleRestorePurchases() }
+        stage.onManageSubscription = { [weak self] in self?.handleManageSubscription() }
+        stage.show(planFacts)
+        planStage = stage
+        navigationController?.pushViewController(stage, animated: true)
     }
 
     func makeDataSource(for tableView: UITableView) -> DataSource {
@@ -507,22 +490,11 @@ final class SettingsViewController: UITableViewController {
     /// Pushes a page of Settings, built from this controller's state.
     func open(_ page: Page) {
         guard page != .root else { return }
+        guard page != .plan else { return openPlan() }
         selectionFeedback.selectionChanged()
         let controller = SettingsPageViewController(page: page, root: self)
         livePages.add(controller)
         navigationController?.pushViewController(controller, animated: true)
-    }
-
-    func pageDidLoad(_ page: SettingsPageViewController) {
-        guard page.page == .plan else { return }
-        page.title = planSummary.title
-        page.tableView.tableHeaderView = headerView
-        refreshHeader()
-    }
-
-    func pageDidLayout(_ page: SettingsPageViewController) {
-        guard page.page == .plan else { return }
-        sizeHeaderToFit(in: page)
     }
 
     /// Where a row sits on screen now, for anchoring a popover to it on iPad.

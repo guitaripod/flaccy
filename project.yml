@@ -376,7 +376,7 @@ targets:
           - Settings/RemoveLocalMusicViewController.swift
           - Settings/ServerMoveViewController.swift
           - Settings/SettingsCells.swift
-          - Settings/SettingsHeaderView.swift
+          - Settings/SettingsPlanViewController.swift
           - Settings/SettingsViewController+Actions.swift
           - Settings/SettingsViewController+Cells.swift
           - Settings/SettingsViewController+Controls.swift
@@ -388,6 +388,7 @@ targets:
           - Settings/SettingsSoundCells.swift
           - Settings/SettingsViewController+Sound.swift
           - Settings/SongVolumesViewController.swift
+          - Settings/StatColumn.swift
           - Sharing/SonglinkShareable.swift
           - Sharing/StreamingLinksViewController.swift
           - Showcase/ShowcaseFeaturesViewController.swift

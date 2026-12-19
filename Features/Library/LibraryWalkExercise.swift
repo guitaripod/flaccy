@@ -130,6 +130,7 @@ enum LibraryWalkExercise {
             let settings = SettingsViewController.makePresented(library: tabs.library)
             tabs.present(settings, animated: false)
             if value == "end" { await scrollToEnd(of: settings) }
+            if value == "plan" { (settings.viewControllers.first as? SettingsViewController)?.open(.plan) }
         case "equalizer":
             EqualizerEngine.shared.start()
             tabs.present(EqualizerViewController.makePresented(), animated: false)

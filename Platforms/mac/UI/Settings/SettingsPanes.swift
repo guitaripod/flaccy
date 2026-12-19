@@ -37,7 +37,7 @@ enum MenuBarExtraSetting {
 /// preferences.
 final class GeneralSettingsPane: SettingsPane {
 
-    let entitlementLabel = NSTextField(wrappingLabelWithString: "")
+    let planStage = MacPlanStageView()
     let unlockButton = NSButton(title: String(localized: "Get Lifetime…"), target: nil, action: nil)
     let restoreButton = NSButton(title: String(localized: "Restore Purchases"), target: nil, action: nil)
     let manageButton = NSButton(title: String(localized: "Manage Subscription…"), target: nil, action: nil)
@@ -53,8 +53,7 @@ final class GeneralSettingsPane: SettingsPane {
     override func buildForm() {
         addMidgarEntry()
         formStack.addArrangedSubview(sectionLabel(String(localized: "Flaccy Lifetime")))
-        entitlementLabel.font = .systemFont(ofSize: 13)
-        addFullWidth(entitlementLabel)
+        addFullWidth(planStage)
         unlockButton.bezelStyle = .rounded
         unlockButton.target = self
         unlockButton.action = #selector(unlockTapped)
@@ -151,21 +150,11 @@ final class GeneralSettingsPane: SettingsPane {
     func refreshEntitlement() {
         let manager = PurchaseManager.shared
         let state = manager.state
-        entitlementLabel.stringValue = PaywallCopy.settingsSentence(state: state, lifetime: manager.lifetimeOfferToPresent)
-            ?? Self.purchasedSentence(state: state)
+        planStage.show(state: state, sentence: PaywallCopy.settingsSentence(state: state, lifetime: manager.lifetimeOfferToPresent))
         unlockButton.isHidden = state.isPurchased
         restoreButton.isHidden = state.isPurchased
         manageButton.isHidden = state != .purchased(.yearly)
         refreshRemindersRow(state: state)
-    }
-
-    static func purchasedSentence(state: EntitlementState) -> String {
-        switch state {
-        case .purchased(.yearly):
-            return String(localized: "Flaccy Pro — yearly. Thank you.")
-        case .purchased(.lifetime), .trialNotStarted, .trial, .expired, .secondLookReady:
-            return String(localized: "Lifetime unlocked. Thank you.")
-        }
     }
 
     /// The reminders switch stays while a trial can still use it, and lingers

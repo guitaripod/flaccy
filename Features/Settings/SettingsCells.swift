@@ -73,7 +73,7 @@ final class SettingsPlanCell: UITableViewCell {
 
     static let reuseID = "SettingsPlanCell"
 
-    private let mark = UIImageView(image: SettingsHeaderView.brandGlyph())
+    private let mark = UIImageView(image: SettingsPlanCell.brandGlyph())
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
 
@@ -126,5 +126,40 @@ final class SettingsPlanCell: UITableViewCell {
         subtitleLabel.isHidden = summary.subtitle.isEmpty
         accessibilityLabel = summary.title
         accessibilityValue = summary.subtitle
+    }
+
+    /// A rounded-square brand mark: a diagonal cyan→indigo field behind a white
+    /// waveform, drawn once at the display scale.
+    static func brandGlyph() -> UIImage {
+        let side: CGFloat = 52
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))
+        return renderer.image { context in
+            let rect = CGRect(x: 0, y: 0, width: side, height: side)
+            let path = UIBezierPath(roundedRect: rect, cornerRadius: 14)
+            path.addClip()
+            let colors = [
+                QualityBadgeView.losslessTint.cgColor,
+                UIColor.systemIndigo.cgColor,
+            ] as CFArray
+            if let gradient = CGGradient(
+                colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]
+            ) {
+                context.cgContext.drawLinearGradient(
+                    gradient,
+                    start: CGPoint(x: 0, y: 0),
+                    end: CGPoint(x: side, y: side),
+                    options: []
+                )
+            }
+            let config = UIImage.SymbolConfiguration(pointSize: 24, weight: .bold)
+            guard let glyph = UIImage(systemName: "waveform", withConfiguration: config)?
+                .withTintColor(.white, renderingMode: .alwaysOriginal) else { return }
+            glyph.draw(in: CGRect(
+                x: (side - glyph.size.width) / 2,
+                y: (side - glyph.size.height) / 2,
+                width: glyph.size.width,
+                height: glyph.size.height
+            ))
+        }
     }
 }

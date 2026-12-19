@@ -27,13 +27,7 @@ final class SettingsPageViewController: UITableViewController {
         guard let root else { return }
         SettingsViewController.registerCells(in: tableView)
         dataSource = root.makeDataSource(for: tableView)
-        root.pageDidLoad(self)
         apply(animated: false)
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-        root?.pageDidLayout(self)
     }
 
     func apply(animated: Bool) {
