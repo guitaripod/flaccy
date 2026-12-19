@@ -49,6 +49,11 @@
       "headline": "Jeder Titel erzählt *seine Geschichte.*",
       "kicker": "Hinter dem Titel",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "Nimm die Musik *auf jedes Gerät mit.*",
+      "kicker": "Auf Geräten abspielen",
+      "maxLines": 1
     }
   },
   "es": {
@@ -100,6 +105,11 @@
     "behind": {
       "headline": "Cada canción tiene *su historia.*",
       "kicker": "Detrás de la canción",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "Lleva la música *a cualquier dispositivo.*",
+      "kicker": "Reproducir en dispositivos",
       "maxLines": 1
     }
   },
@@ -153,6 +163,11 @@
       "headline": "Chaque morceau a *son histoire.*",
       "kicker": "Derrière la chanson",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "Passez la musique *d'un appareil à l'autre.*",
+      "kicker": "Lire sur vos appareils",
+      "maxLines": 1
     }
   },
   "it": {
@@ -204,6 +219,11 @@
     "behind": {
       "headline": "Ogni brano ha *la sua storia.*",
       "kicker": "Dietro il brano",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "Sposta la musica *su ogni dispositivo.*",
+      "kicker": "Riproduci sui dispositivi",
       "maxLines": 1
     }
   },
@@ -257,6 +277,11 @@
       "headline": "どの曲にも、*物語がある。*",
       "kicker": "曲の背景",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "音楽を、*どのデバイスへも。*",
+      "kicker": "デバイスで再生",
+      "maxLines": 1
     }
   },
   "ko": {
@@ -308,6 +333,11 @@
     "behind": {
       "headline": "모든 곡에는 *이야기가 있다.*",
       "kicker": "곡 비하인드",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "음악을 *어느 기기로든.*",
+      "kicker": "기기에서 재생",
       "maxLines": 1
     }
   },
@@ -361,6 +391,11 @@
       "headline": "Każdy utwór ma *swoją historię.*",
       "kicker": "Za kulisami utworu",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "Przenieś muzykę *na każde urządzenie.*",
+      "kicker": "Odtwarzaj na urządzeniach",
+      "maxLines": 1
     }
   },
   "pt-BR": {
@@ -412,6 +447,11 @@
     "behind": {
       "headline": "Cada música tem *sua história.*",
       "kicker": "Por trás da música",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "Leve a música *para qualquer dispositivo.*",
+      "kicker": "Reproduzir nos dispositivos",
       "maxLines": 1
     }
   },
@@ -465,6 +505,11 @@
       "headline": "每首歌，*都有故事。*",
       "kicker": "歌曲幕后",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "音乐，*在任意设备间接力。*",
+      "kicker": "在设备上播放",
+      "maxLines": 1
     }
   },
   "zh-Hant": {
@@ -516,6 +561,11 @@
     "behind": {
       "headline": "每首歌，*都有故事。*",
       "kicker": "歌曲幕後",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "音樂，*在任何裝置間接力。*",
+      "kicker": "在裝置上播放",
       "maxLines": 1
     }
   },
@@ -569,6 +619,11 @@
       "headline": "Varje låt har *sin historia.*",
       "kicker": "Bakom låten",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "Flytta musiken *till valfri enhet.*",
+      "kicker": "Spela upp på enheter",
+      "maxLines": 1
     }
   },
   "da": {
@@ -620,6 +675,11 @@
     "behind": {
       "headline": "Hver sang har *sin historie.*",
       "kicker": "Bag sangen",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "Flyt musikken *til enhver enhed.*",
+      "kicker": "Afspil på enheder",
       "maxLines": 1
     }
   },
@@ -673,6 +733,11 @@
       "headline": "Hver sang har *sin historie.*",
       "kicker": "Bak sangen",
       "maxLines": 1
+    },
+    "playon": {
+      "headline": "Flytt musikken *til enhver enhet.*",
+      "kicker": "Spill på enheter",
+      "maxLines": 1
     }
   },
   "fi": {
@@ -724,6 +789,11 @@
     "behind": {
       "headline": "Jokaisella kappaleella on *tarinansa.*",
       "kicker": "Kappaleen takana",
+      "maxLines": 1
+    },
+    "playon": {
+      "headline": "Siirrä musiikki *mihin tahansa laitteeseen.*",
+      "kicker": "Toista laitteissa",
       "maxLines": 1
     }
   }

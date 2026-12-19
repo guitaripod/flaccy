@@ -23,7 +23,8 @@ SLIDES = [
     dict(id="hero", raw="library", accent=c.CORAL, secondary=c.VIOLET),
     dict(id="behind", raw="behind-the-song", accent=c.TEAL, secondary=c.VIOLET),
     dict(id="eq", raw="equalizer", accent=c.VIOLET, secondary=c.CORAL),
-    dict(id="lyrics", raw="lyrics", accent=c.ROSE, secondary=c.BLUE),
+    dict(id="playon", layout="pair", raw_left="play-on-player", raw_right="play-on-large", both_dark=True, accent=c.ROSE,
+         secondary=c.BLUE, bezel_left="Burgundy", bezel_right="Silver"),
     dict(id="share", raw="lyric-share", accent=c.CORAL, secondary=c.VIOLET),
     dict(id="scrobble", raw="charts", accent=c.AMBER, secondary=c.CORAL),
     dict(id="year", raw="year", accent=c.CORAL, secondary=c.AMBER),
@@ -76,7 +77,8 @@ def main():
             target = os.path.join(out_dir, f"{index + 1:02d}-{slide['id']}.png")
             layout = slide.get("layout", "phone")
             if layout == "pair":
-                c.compose_pair(slide, copy, locale, (light, dark), target, index, SLIDES, work)
+                c.compose_pair(slide, copy, locale, (dark, dark) if slide.get("both_dark") else (light, dark), target, index,
+                               SLIDES, work)
             elif layout == "watch":
                 watch_raws = [x for x in args.watch_raw.split(",") if x]
                 if len(watch_raws) != 2 or not all(os.path.exists(x) for x in watch_raws):

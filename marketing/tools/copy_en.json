@@ -77,5 +77,10 @@
     "kicker": "Behind the Song",
     "headline": "Swipe up for\n*the whole story.*",
     "sub": "Live lyrics, your plays, the artist and every credit."
+  },
+  "playon": {
+    "kicker": "Play On",
+    "headline": "Move the music\n*to any device.*",
+    "sub": "Mid-song, through your own Flaccy Server."
   }
 }

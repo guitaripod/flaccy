@@ -53,5 +53,10 @@
     "kicker": "Behind the Song",
     "headline": "Every song has *a story.*",
     "maxLines": 1
+  },
+  "playon": {
+    "kicker": "Play On",
+    "headline": "Move the music *to any device.*",
+    "maxLines": 1
   }
 }

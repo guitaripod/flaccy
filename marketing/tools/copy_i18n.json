@@ -78,6 +78,11 @@
       "kicker": "Hinter dem Titel",
       "headline": "Wisch nach oben für\n*die ganze Geschichte.*",
       "sub": "Live-Songtexte, deine Wiedergaben, Künstler und Mitwirkende."
+    },
+    "playon": {
+      "kicker": "Auf Geräten abspielen",
+      "headline": "Nimm die Musik\n*auf jedes Gerät mit.*",
+      "sub": "An derselben Stelle, über deinen eigenen Flaccy Server."
     }
   },
   "es": {
@@ -159,6 +164,11 @@
       "kicker": "Detrás de la canción",
       "headline": "Desliza hacia arriba\n*y descubre su historia.*",
       "sub": "Letras en vivo, tus reproducciones, el artista y los créditos."
+    },
+    "playon": {
+      "kicker": "Reproducir en dispositivos",
+      "headline": "Lleva la música\n*a cualquier dispositivo.*",
+      "sub": "Sin perder el punto, con tu propio Flaccy Server."
     }
   },
   "fr": {
@@ -240,6 +250,11 @@
       "kicker": "Derrière la chanson",
       "headline": "Balayez vers le haut\n*pour toute l’histoire.*",
       "sub": "Paroles en direct, vos écoutes, l’artiste et les crédits."
+    },
+    "playon": {
+      "kicker": "Lire sur vos appareils",
+      "headline": "Passez la musique\n*d'un appareil à l'autre.*",
+      "sub": "Au même instant, via votre propre Flaccy Server."
     }
   },
   "it": {
@@ -321,6 +336,11 @@
       "kicker": "Dietro il brano",
       "headline": "Scorri in su\n*per tutta la storia.*",
       "sub": "Testi in tempo reale, i tuoi ascolti, l’artista e i crediti."
+    },
+    "playon": {
+      "kicker": "Riproduci sui dispositivi",
+      "headline": "Sposta la musica\n*su ogni dispositivo.*",
+      "sub": "Dal punto esatto, tramite il tuo Flaccy Server."
     }
   },
   "ja": {
@@ -402,6 +422,11 @@
       "kicker": "曲の背景",
       "headline": "上にスワイプで、\n*曲のすべてを。*",
       "sub": "リアルタイムの歌詞、再生回数、アーティスト、クレジット。"
+    },
+    "playon": {
+      "kicker": "デバイスで再生",
+      "headline": "音楽を、\n*どのデバイスへも。*",
+      "sub": "曲の途中から、自分のFlaccy Serverで。"
     }
   },
   "ko": {
@@ -483,6 +508,11 @@
       "kicker": "곡 비하인드",
       "headline": "위로 쓸어 올려\n*곡의 모든 이야기를.*",
       "sub": "실시간 가사, 재생 기록, 아티스트와 크레딧."
+    },
+    "playon": {
+      "kicker": "기기에서 재생",
+      "headline": "음악을\n*어느 기기로든.*",
+      "sub": "듣던 곳 그대로, 나만의 Flaccy Server로."
     }
   },
   "pl": {
@@ -564,6 +594,11 @@
       "kicker": "Za kulisami utworu",
       "headline": "Przesuń w górę,\n*poznaj całą historię.*",
       "sub": "Tekst na żywo, twoje odtworzenia, wykonawca i twórcy."
+    },
+    "playon": {
+      "kicker": "Odtwarzaj na urządzeniach",
+      "headline": "Przenieś muzykę\n*na każde urządzenie.*",
+      "sub": "W tym samym miejscu, przez własny Flaccy Server."
     }
   },
   "pt-BR": {
@@ -645,6 +680,11 @@
       "kicker": "Por trás da música",
       "headline": "Deslize para cima\n*e veja a história toda.*",
       "sub": "Letras ao vivo, suas reproduções, o artista e os créditos."
+    },
+    "playon": {
+      "kicker": "Reproduzir nos dispositivos",
+      "headline": "Leve a música\n*para qualquer dispositivo.*",
+      "sub": "Do mesmo ponto, pelo seu próprio Flaccy Server."
     }
   },
   "zh-Hans": {
@@ -726,6 +766,11 @@
       "kicker": "歌曲幕后",
       "headline": "向上轻扫，\n*看见完整故事。*",
       "sub": "实时歌词、你的播放记录、艺人与制作人员。"
+    },
+    "playon": {
+      "kicker": "在设备上播放",
+      "headline": "音乐，\n*在任意设备间接力。*",
+      "sub": "从同一处继续，经由你的 Flaccy Server。"
     }
   },
   "zh-Hant": {
@@ -807,6 +852,11 @@
       "kicker": "歌曲幕後",
       "headline": "向上滑動，\n*看見完整故事。*",
       "sub": "即時歌詞、你的播放紀錄、藝人與製作人員。"
+    },
+    "playon": {
+      "kicker": "在裝置上播放",
+      "headline": "音樂，\n*在任何裝置間接力。*",
+      "sub": "從同一處繼續，透過你的 Flaccy Server。"
     }
   },
   "sv": {
@@ -888,6 +938,11 @@
       "kicker": "Bakom låten",
       "headline": "Svep uppåt för\n*hela historien.*",
       "sub": "Låttext i realtid, dina spelningar, artisten och medverkande."
+    },
+    "playon": {
+      "kicker": "Spela upp på enheter",
+      "headline": "Flytta musiken\n*till valfri enhet.*",
+      "sub": "Mitt i låten, via din egen Flaccy Server."
     }
   },
   "da": {
@@ -969,6 +1024,11 @@
       "kicker": "Bag sangen",
       "headline": "Stryg op for\n*hele historien.*",
       "sub": "Sangtekst i realtid, dine afspilninger, kunstneren og medvirkende."
+    },
+    "playon": {
+      "kicker": "Afspil på enheder",
+      "headline": "Flyt musikken\n*til enhver enhed.*",
+      "sub": "Midt i sangen, via din egen Flaccy Server."
     }
   },
   "no": {
@@ -1050,6 +1110,11 @@
       "kicker": "Bak sangen",
       "headline": "Sveip opp for\n*hele historien.*",
       "sub": "Sangtekst i sanntid, dine avspillinger, artisten og medvirkende."
+    },
+    "playon": {
+      "kicker": "Spill på enheter",
+      "headline": "Flytt musikken\n*til enhver enhet.*",
+      "sub": "Midt i sangen, via din egen Flaccy Server."
     }
   },
   "fi": {
@@ -1131,6 +1196,11 @@
       "kicker": "Kappaleen takana",
       "headline": "Pyyhkäise ylös –\n*koko tarina.*",
       "sub": "Sanat reaaliajassa, kuuntelusi, artisti ja tekijät."
+    },
+    "playon": {
+      "kicker": "Toista laitteissa",
+      "headline": "Siirrä musiikki\n*mihin tahansa laitteeseen.*",
+      "sub": "Kesken kappaleen, oman Flaccy Serverisi kautta."
     }
   }
 }
