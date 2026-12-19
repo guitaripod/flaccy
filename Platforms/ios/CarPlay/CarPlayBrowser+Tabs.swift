@@ -173,7 +173,8 @@ extension CarPlayBrowser {
     }
 
     func openPlaylist(_ playlist: CarPlayCatalog.Playlist) {
-        Task {
+        Task { [weak self] in
+            guard let self else { return }
             let loaded = await tracks(of: playlist)
             let shuffle = row(CarPlayCopy.shuffle, image: symbol("shuffle")) { [weak self] in
                 self?.start(loaded.tracks, context: loaded.context, shuffled: true)
