@@ -300,7 +300,7 @@ final class MacPlayOnViewController: NSViewController {
 }
 
 /// One device in the Play On popover: its kind in a tile that fills with the accent when the music is on it, its name, what it
-/// plays, and on the trailing edge a moving waveform while it plays, a check when it is chosen, or a spinner while the music
+/// plays, and on the trailing edge moving bars while it plays, a check when it is chosen, or a spinner while the music
 /// moves to it. Hovering lights the row, the way the desktop answers a pointer.
 final class MacPlayOnDeviceRow: NSView {
 
@@ -319,7 +319,7 @@ final class MacPlayOnDeviceRow: NSView {
     private let icon = NSImageView()
     private let nameLabel = NSTextField(labelWithString: "")
     private let statusLabel = NSTextField(labelWithString: "")
-    private let wave = NSImageView()
+    private let bars = PlayingBarsView()
     private let check = NSImageView()
     private let spinner = NSProgressIndicator()
     private var model: Model?
@@ -357,9 +357,7 @@ final class MacPlayOnDeviceRow: NSView {
         labels.alignment = .leading
         labels.spacing = 1
 
-        wave.image = NSImage(systemSymbolName: "waveform", accessibilityDescription: nil)
-        wave.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
-        wave.contentTintColor = .controlAccentColor
+        bars.tint = .controlAccentColor
         check.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
         check.symbolConfiguration = .init(pointSize: 16, weight: .semibold)
         check.contentTintColor = .controlAccentColor
@@ -367,11 +365,11 @@ final class MacPlayOnDeviceRow: NSView {
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
 
-        let row = NSStackView(views: [tile, labels, wave, spinner, check])
+        let row = NSStackView(views: [tile, labels, bars, spinner, check])
         row.orientation = .horizontal
         row.spacing = 10
         row.alignment = .centerY
-        row.setCustomSpacing(8, after: wave)
+        row.setCustomSpacing(8, after: bars)
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([
@@ -400,9 +398,9 @@ final class MacPlayOnDeviceRow: NSView {
         icon.contentTintColor = model.isChosen ? .white : .labelColor
         tile.layer?.backgroundColor = (model.isChosen ? NSColor.controlAccentColor : NSColor.quaternaryLabelColor).cgColor
         check.isHidden = !model.isChosen || model.isMovingHere
-        wave.isHidden = !model.isPlaying || model.isMovingHere
+        bars.isHidden = !model.isPlaying || model.isMovingHere
         if model.isMovingHere { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
-        if model.isPlaying != wasPlaying { animateWave(model.isPlaying) }
+        if model.isPlaying != wasPlaying { bars.setPlaying(model.isPlaying) }
         setAccessibilityLabel("\(model.name), \(model.status)")
         setAccessibilitySelected(model.isChosen)
         refreshBackground()
@@ -410,14 +408,7 @@ final class MacPlayOnDeviceRow: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { animateWave(model?.isPlaying ?? false) }
-    }
-
-    /// Lets the waveform breathe while the device plays, and holds it still under Reduce Motion.
-    private func animateWave(_ playing: Bool) {
-        wave.removeAllSymbolEffects()
-        guard playing, !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else { return }
-        wave.addSymbolEffect(.variableColor.iterative.dimInactiveLayers, options: .repeating)
+        if window != nil { bars.setPlaying(model?.isPlaying ?? false) }
     }
 
     private func refreshBackground() {
