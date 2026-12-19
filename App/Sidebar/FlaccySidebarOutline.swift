@@ -150,7 +150,7 @@ enum FlaccySidebarOutline {
 
     /// Flaccy Pro's light at the sidebar's floor for someone who owns it.
     private static func ownedFloor(_ state: EntitlementState) -> MidgarHeroLook? {
-        if case .purchased = state { PaywallHeroStage.sidebarLook } else { nil }
+        if case .purchased = state { PaywallHeroStage.floorLook } else { nil }
     }
 
     /// The plan, never a price: the header opens Settings, not the paywall.
@@ -258,21 +258,27 @@ enum FlaccySidebarOutline {
         return cards
     }
 
-    /// Flaccy Pro on the paywall's stage, to someone whose trial has started and who has not bought it: the albums they
-    /// played last as a hand of covers, each naming one thing Pro keeps as it comes to the front, and the days left or
-    /// the price under See Plans. A library with no covers yet hangs the waveform and says what Pro is for.
+    /// Flaccy Pro on the paywall's stage, to everyone who has not bought it: the albums they played last as a hand of
+    /// covers, each naming one thing Pro keeps as it comes to the front, and the days left or the price under See Plans.
+    /// Before the trial has started it says what Flaccy is and that the free days start with the person's own music,
+    /// with no price, since a nudge to buy has no place before a song of their own has played. A library with no covers
+    /// yet hangs the waveform.
     private static func proStage(_ facts: Facts) -> MidgarSidebarItem? {
-        switch facts.state {
-        case .purchased, .trialNotStarted: return nil
-        case .trial, .expired, .secondLookReady: break
-        }
-        guard let detail = PaywallCopy.settingsSentence(state: facts.state, lifetime: facts.lifetime) else { return nil }
+        if case .purchased = facts.state { return nil }
         let benefits = PaywallCopy.features.map(\.title)
         let cards = facts.recentAlbums.prefix(coversInHand).enumerated().map { place, album in
             MidgarSidebarPremium.Card(
                 coverArt(album: album.title, artist: album.artist), caption: benefits.isEmpty ? nil : benefits[place % benefits.count]
             )
         }
+        if facts.state == .trialNotStarted {
+            let stage = MidgarSidebarPremium(
+                name: String(localized: "Flaccy Pro"), symbol: "waveform", title: ShowcaseCopy.tagline, body: PaywallCopy.trialStartsLine,
+                action: ShowcaseCopy.seePlans, look: PaywallHeroStage.sidebarLook, cards: cards
+            )
+            return MidgarSidebarItem(id: Identifier.pro, kind: .premium(stage))
+        }
+        guard let detail = PaywallCopy.settingsSentence(state: facts.state, lifetime: facts.lifetime) else { return nil }
         let stage = MidgarSidebarPremium(
             name: String(localized: "Flaccy Pro"), symbol: "waveform", title: HomeCopy.keepListeningTitle, body: PaywallCopy.subhead,
             action: ShowcaseCopy.seePlans, detail: detail, look: PaywallHeroStage.sidebarLook, cards: cards

@@ -30,6 +30,24 @@ enum PaywallHeroStage {
         look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: true)
     }
 
+    /// The light at the floor of an owner's sidebar, which hangs no cover for a glow to pour from: the paywall's palette
+    /// raised to full brightness as ribbons crossing, with dust rising through them.
+    static var floorLook: MidgarHeroLook {
+        var floor = sidebarLook
+        floor.atmosphere = .waves
+        floor.palette = floor.palette.map(lit)
+        floor.lightFollowsCards = false
+        floor.moteCount = floorDust
+        return floor
+    }
+
+    /// `color` at full brightness with its hue kept, a fifth of the way to white.
+    static func lit(_ color: MidgarHeroColor) -> MidgarHeroColor {
+        let peak = max(color.red, color.green, color.blue, 0.001)
+        let raise = { (part: Double) in min(part / peak, 1) * (1 - litLift) + litLift }
+        return MidgarHeroColor(red: raise(color.red), green: raise(color.green), blue: raise(color.blue))
+    }
+
     static func cards(from hand: [PaywallCover.Art]) -> [MidgarHeroCard] {
         hand.map { MidgarHeroCard(id: $0.key, image: $0.image, corner: coverCorner) }
     }
@@ -47,6 +65,8 @@ enum PaywallHeroStage {
 
     /// A cover's corner radius as a share of its side.
     private static let coverCorner = 0.075
+    private static let floorDust = 120
+    private static let litLift = 0.2
 }
 
 /// Tells the hero how lively the music is while the paywall is up: it reads the equalizer's meter while a song

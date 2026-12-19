@@ -124,7 +124,7 @@ final class FlaccySidebar: NSObject {
     private var facts: FlaccySidebarOutline.Facts {
         let manager = PurchaseManager.shared
         let audio = AudioPlayer.shared
-        var facts = FlaccySidebarOutline.Facts(state: manager.state)
+        var facts = FlaccySidebarOutline.Facts(state: Self.posedState ?? manager.state)
         facts.allowsPlayback = manager.allowsPlayback
         facts.lifetime = manager.lifetimeOfferToPresent
         if let track = audio.currentTrack {
@@ -198,6 +198,22 @@ final class FlaccySidebar: NSObject {
     }
 
     /// A launch that drives itself (a screenshot world, an exercise, a route) never spends the first look.
+    /// The plan a Debug launch poses the sidebar in (`FLACCY_SIDEBAR_PLAN=new|trial|expired|owned`), so its stage at the
+    /// top and its light at the floor can be looked at whatever this copy holds.
+    private static var posedState: EntitlementState? {
+        #if DEBUG
+            switch ProcessInfo.processInfo.environment["FLACCY_SIDEBAR_PLAN"] {
+            case "new": .trialNotStarted
+            case "trial": .trial(daysRemaining: 5)
+            case "expired": .expired
+            case "owned": .purchased(.lifetime)
+            default: nil
+            }
+        #else
+            nil
+        #endif
+    }
+
     nonisolated static var isStaged: Bool {
         #if DEBUG
         let staged = ["--seed-screenshots", "--show-screen", "--show-showcase"]

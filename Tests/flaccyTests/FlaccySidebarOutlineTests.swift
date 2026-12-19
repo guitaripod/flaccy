@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarStage
 import MidgarUI
 import XCTest
 @testable import flaccy
@@ -54,8 +55,8 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         XCTAssertEqual(lockedIDs(facts(.purchased(.lifetime))), [])
     }
 
-    @MainActor func testFlaccyProStandsUnderThePlacesOnlyForATrialThatStartedAndWasNotBought() {
-        for state in [EntitlementState.trial(daysRemaining: 4), .expired, .secondLookReady] {
+    @MainActor func testFlaccyProStandsOnItsStageForEveryoneWhoHasNotBoughtIt() {
+        for state in [EntitlementState.trialNotStarted, .trial(daysRemaining: 4), .expired, .secondLookReady] {
             let sections = FlaccySidebarOutline.content(facts(state)).sections.map(\.id)
             XCTAssertEqual(Array(sections.prefix(2)), [ID.places, ID.proStage], "\(state)")
         }
@@ -67,10 +68,18 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         XCTAssertTrue(stage.tours)
         guard case .premium(let bare) = FlaccySidebarOutline.content(facts(.expired)).item(ID.pro)?.kind else { return XCTFail("no stage") }
         XCTAssertFalse(bare.tours)
-        for state in [EntitlementState.trialNotStarted, .purchased(.yearly), .purchased(.lifetime)] {
+        var newcomer = facts(.trialNotStarted)
+        newcomer.lifetime = nil
+        guard case .premium(let welcome) = FlaccySidebarOutline.content(newcomer).item(ID.pro)?.kind else { return XCTFail("no stage") }
+        XCTAssertNil(welcome.detail, "no price before a song of the person's own has played")
+        XCTAssertEqual(welcome.body, PaywallCopy.trialStartsLine)
+        for state in [EntitlementState.purchased(.yearly), .purchased(.lifetime)] {
             XCTAssertFalse(ids(FlaccySidebarOutline.content(facts(state))).contains(ID.pro), "\(state)")
         }
-        XCTAssertNotNil(FlaccySidebarOutline.content(facts(.purchased(.yearly))).floor)
+        let floor = FlaccySidebarOutline.content(facts(.purchased(.yearly))).floor
+        XCTAssertEqual(floor, PaywallHeroStage.floorLook)
+        XCTAssertEqual(floor?.atmosphere, .waves, "a floor hangs no cover for a glow to pour from")
+        XCTAssertEqual(floor?.palette.map { max($0.red, $0.green, $0.blue) }, Array(repeating: 1, count: floor?.palette.count ?? 0))
         XCTAssertNil(FlaccySidebarOutline.content(facts(.trialNotStarted)).floor)
         XCTAssertNil(FlaccySidebarOutline.content(listener).floor)
     }
