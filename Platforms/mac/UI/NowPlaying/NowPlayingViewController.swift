@@ -14,6 +14,7 @@ final class NowPlayingViewController: NSViewController {
     enum Panel {
         case lyrics
         case queue
+        case notes
     }
 
     var onClose: (() -> Void)?
@@ -58,19 +59,24 @@ final class NowPlayingViewController: NSViewController {
     var shareCapsule: CapsuleButton!
     var lyricsCapsule: CapsuleButton!
     var queueCapsule: CapsuleButton!
+    var notesCapsule: CapsuleButton!
     let routePicker = AVRoutePickerView()
 
     let lyricsColumn = NSView()
     let queueColumn = NSView()
     let lyricsPanel = LyricsPanelViewController()
     let queuePanel = QueuePanelViewController()
+    let notesColumn = NSView()
+    let notesPanel = BehindTheSongPanelViewController()
     var lyricsShown = NowPlayingLayout.lyricsShown
     var queueShown = NowPlayingLayout.queueShown
+    var notesShown = NowPlayingLayout.notesShown
     var swapSides = NowPlayingLayout.swapSides
     var body: NSStackView!
     var swapCapsule: TransportButton!
     var lyricsWidthConstraint: NSLayoutConstraint?
     var queueWidthConstraint: NSLayoutConstraint?
+    var notesWidthConstraint: NSLayoutConstraint?
 
     var stateCancellable: AnyCancellable?
     var progressCancellable: AnyCancellable?
@@ -129,6 +135,8 @@ final class NowPlayingViewController: NSViewController {
         // Restored from the reader's last session, not reset to closed.
         lyricsPanel.setActive(lyricsShown)
         queuePanel.setActive(queueShown)
+        notesPanel.setActive(notesShown)
+        wireNotesPanel()
         refreshCapsuleToggles()
         apply(viewModel.currentState)
         applyProgress(viewModel.currentProgress)
@@ -231,6 +239,7 @@ final class NowPlayingViewController: NSViewController {
         ) { [weak self] palette in
             guard let self, self.currentPaletteKey == key else { return }
             self.backdrop.apply(palette, animated: animated)
+            self.notesPanel.setAccent(EqualizerTheme.accent(from: palette))
         }
     }
 

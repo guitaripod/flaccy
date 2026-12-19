@@ -103,7 +103,8 @@ extension DebugDrive {
         MidgarLog.info("DebugDrive: zoom exercise PASS — survived \(steps.count * 2) scale changes", category: .general)
     }
 
-    static func startHeroPlayback() {
+    /// Plays the hero song, Slow Machine, almost silently from `seconds` in, so a shot lands on a known lyric.
+    static func startHeroPlayback(at seconds: TimeInterval = 58) {
         let hero = Library.shared.albums.first { $0.title == "Parallax Hours" } ?? Library.shared.albums.first
         guard let hero, !hero.tracks.isEmpty else {
             MidgarLog.error("DebugDrive: no album available for hero playback", category: .general)
@@ -112,7 +113,7 @@ extension DebugDrive {
         AudioPlayer.shared.volume = 0.02
         let index = hero.tracks.firstIndex { $0.title == "Slow Machine" } ?? 0
         AudioPlayer.shared.play(hero.tracks, startingAt: index)
-        AudioPlayer.shared.seek(to: 58)
+        AudioPlayer.shared.seek(to: seconds)
     }
 
     /// Playback from the middle of the longest album on hand, so the queue panel

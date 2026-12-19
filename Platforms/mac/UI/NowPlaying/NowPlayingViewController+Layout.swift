@@ -25,10 +25,12 @@ extension NowPlayingViewController {
         let center = buildCenterColumn()
         buildColumn(lyricsColumn, hosting: lyricsPanel, title: String(localized: "Lyrics"))
         buildColumn(queueColumn, hosting: queuePanel, title: String(localized: "Up Next"))
+        buildColumn(notesColumn, hosting: notesPanel, title: BehindTheSongCopy.sectionTitle)
         lyricsColumn.isHidden = !lyricsShown
         queueColumn.isHidden = !queueShown
+        notesColumn.isHidden = !notesShown
 
-        let body = NSStackView(views: [lyricsColumn, center, queueColumn])
+        let body = NSStackView(views: [lyricsColumn, center, notesColumn, queueColumn])
         self.body = body
         body.orientation = .horizontal
         body.distribution = .fill
@@ -42,10 +44,12 @@ extension NowPlayingViewController {
         body.setContentCompressionResistancePriority(.init(1), for: .vertical)
         lyricsWidthConstraint = lyricsColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
         queueWidthConstraint = queueColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
+        notesWidthConstraint = notesColumn.widthAnchor.constraint(equalTo: center.widthAnchor)
         lyricsWidthConstraint?.isActive = lyricsShown
         queueWidthConstraint?.isActive = queueShown
+        notesWidthConstraint?.isActive = notesShown
         applyColumnOrder()
-        for column in [lyricsColumn, center, queueColumn] {
+        for column in [lyricsColumn, center, notesColumn, queueColumn] {
             NSLayoutConstraint.activate([
                 column.topAnchor.constraint(equalTo: body.topAnchor),
                 column.bottomAnchor.constraint(equalTo: body.bottomAnchor),
@@ -121,14 +125,18 @@ extension NowPlayingViewController {
         queueCapsule = CapsuleButton(symbolName: "list.bullet", title: String(localized: "Up Next")) { [weak self] _ in
             self?.togglePanel(.queue)
         }
+        notesCapsule = CapsuleButton(symbolName: "text.below.photo", title: BehindTheSongCopy.sectionTitle) { [weak self] _ in
+            self?.togglePanel(.notes)
+        }
+        notesCapsule.setAccessibilityIdentifier("nowplaying.behindTheSong")
         swapCapsule = TransportButton(
             symbolName: "arrow.left.arrow.right", pointSize: 12,
             accessibilityLabel: String(localized: "Swap panel sides"),
             target: self, action: #selector(swapPanelSides)
         )
-        swapCapsule.isHidden = !(lyricsShown && queueShown)
+        swapCapsule.isHidden = !(lyricsShown && (queueShown || notesShown))
 
-        let toggles = NSStackView(views: [lyricsCapsule, queueCapsule, swapCapsule])
+        let toggles = NSStackView(views: [lyricsCapsule, notesCapsule, queueCapsule, swapCapsule])
         toggles.orientation = .horizontal
         toggles.spacing = 8
         toggles.translatesAutoresizingMaskIntoConstraints = false

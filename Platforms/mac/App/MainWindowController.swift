@@ -44,6 +44,7 @@ final class MainWindowController: NSWindowController {
         if let size = Self.debugWindowSize() {
             window.setContentSize(size)
             window.center()
+            Self.moveToDebugScreen(window)
         }
         installSpaceKeyMonitor()
         NotificationCenter.default.addObserver(
@@ -102,6 +103,20 @@ final class MainWindowController: NSWindowController {
         if let spaceKeyMonitor {
             NSEvent.removeMonitor(spaceKeyMonitor)
         }
+    }
+
+    /// DEBUG-only display for the screenshot rig, from `--window-screen 1`: centres the window on that display, so a
+    /// capture larger than the main display can be taken on a bigger one beside it.
+    private static func moveToDebugScreen(_ window: NSWindow) {
+        #if DEBUG
+        guard let index = CommandLine.arguments.firstIndex(of: "--window-screen"),
+              index + 1 < CommandLine.arguments.count,
+              let number = Int(CommandLine.arguments[index + 1]),
+              NSScreen.screens.indices.contains(number) else { return }
+        let screen = NSScreen.screens[number].visibleFrame
+        let frame = window.frame
+        window.setFrameOrigin(NSPoint(x: screen.midX - frame.width / 2, y: screen.midY - frame.height / 2))
+        #endif
     }
 
     /// DEBUG-only fixed content size for the screenshot rig, parsed from a

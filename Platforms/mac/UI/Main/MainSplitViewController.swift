@@ -65,10 +65,22 @@ final class MainSplitViewController: NSSplitViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleToggleNowPlaying), name: .flaccyToggleNowPlaying, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(handleToggleBehindTheSong), name: .flaccyToggleBehindTheSong, object: nil
+        )
+        inspectorHost.onShowMode = { [weak self] mode in self?.toggleInspector(mode: mode, keepOpen: true) }
     }
 
     deinit {
         NotificationCenter.default.removeObserver(self)
+    }
+
+    /// Tells the inspector whether it can be seen after every change of the split, whichever way it was folded:
+    /// a toggle, the sidebar making room, or the divider dragged shut.
+    override func splitViewDidResizeSubviews(_ notification: Notification) {
+        super.splitViewDidResizeSubviews(notification)
+        guard let inspectorItem else { return }
+        inspectorHost.setShown(!inspectorItem.isCollapsed)
     }
 
     /// Brings the sidebar back even when the zoomed window has no room for it
@@ -103,6 +115,14 @@ final class MainSplitViewController: NSSplitViewController {
             return
         }
         toggleInspector(mode: .lyrics)
+    }
+
+    @objc private func handleToggleBehindTheSong() {
+        if let nowPlayingController {
+            nowPlayingController.togglePanel(.notes)
+            return
+        }
+        toggleInspector(mode: .notes)
     }
 
     @objc private func handleToggleNowPlaying() {
@@ -225,18 +245,29 @@ final class InspectorHostViewController: NSViewController {
     enum Mode {
         case queue
         case lyrics
+        case notes
 
         var title: String {
             switch self {
             case .queue: String(localized: "Up Next")
             case .lyrics: String(localized: "Lyrics")
+            case .notes: BehindTheSongCopy.sectionTitle
             }
         }
     }
 
     private(set) var mode: Mode = .queue
+    var onShowMode: ((Mode) -> Void)?
+    private var isShown = false
     private lazy var queuePanel = QueuePanelViewController()
     private lazy var lyricsPanel = LyricsPanelViewController()
+    private lazy var notesPanel: BehindTheSongPanelViewController = {
+        let panel = BehindTheSongPanelViewController()
+        panel.onOpenLyrics = { [weak self] in self?.onShowMode?(.lyrics) }
+        panel.onOpenQueue = { [weak self] in self?.onShowMode?(.queue) }
+        panel.onOpenArtist = { name in LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(name)) }
+        return panel
+    }()
     private let titleLabel = NSTextField(labelWithString: "")
     private let contentContainer = NSView()
     private var installedChild: NSViewController?
@@ -270,9 +301,20 @@ final class InspectorHostViewController: NSViewController {
         }
     }
 
+    /// The inspector opened or folded away: the notes follow the song only while they can be read.
+    func setShown(_ shown: Bool) {
+        isShown = shown
+        if mode == .notes || !shown { notesPanel.setActive(shown && mode == .notes) }
+    }
+
     private func apply(mode: Mode) {
         titleLabel.stringValue = mode.title
-        let next: NSViewController = mode == .queue ? queuePanel : lyricsPanel
+        notesPanel.setActive(isShown && mode == .notes)
+        let next: NSViewController = switch mode {
+        case .queue: queuePanel
+        case .lyrics: lyricsPanel
+        case .notes: notesPanel
+        }
         guard next !== installedChild else { return }
         if let installedChild {
             installedChild.view.removeFromSuperview()
@@ -293,12 +335,15 @@ final class InspectorHostViewController: NSViewController {
 
 extension MainSplitViewController {
 
-    private func toggleInspector(mode: InspectorHostViewController.Mode) {
+    private func toggleInspector(mode: InspectorHostViewController.Mode, keepOpen: Bool = false) {
         guard let inspectorItem else { return }
         if !inspectorItem.isCollapsed, inspectorHost.mode == mode {
+            guard !keepOpen else { return }
             inspectorItem.animator().isCollapsed = true
+            inspectorHost.setShown(false)
             return
         }
+        inspectorHost.setShown(true)
         inspectorHost.show(mode)
         inspectorItem.animator().isCollapsed = false
         MidgarLog.info("Inspector expanded (\(mode.title))", category: .ui)

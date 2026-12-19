@@ -21,8 +21,29 @@ extension NowPlayingViewController {
             setColumn(queueColumn, visible: queueShown)
             queuePanel.setActive(queueShown)
             NowPlayingLayout.queueShown = queueShown
+        case .notes:
+            notesShown.toggle()
+            setColumn(notesColumn, visible: notesShown)
+            notesPanel.setActive(notesShown)
+            NowPlayingLayout.notesShown = notesShown
         }
         refreshCapsuleToggles()
+    }
+
+    /// The notes' links open what they point at beside them, or take the person to the artist's page.
+    func wireNotesPanel() {
+        notesPanel.onOpenLyrics = { [weak self] in
+            guard let self, !lyricsShown else { return }
+            togglePanel(.lyrics)
+        }
+        notesPanel.onOpenQueue = { [weak self] in
+            guard let self, !queueShown else { return }
+            togglePanel(.queue)
+        }
+        notesPanel.onOpenArtist = { [weak self] name in
+            LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(name))
+            self?.closeTapped()
+        }
     }
 
     /// Which side each panel occupies is the reader's choice and is remembered,
@@ -37,11 +58,11 @@ extension NowPlayingViewController {
 
     func applyColumnOrder() {
         guard let body, let center = body.arrangedSubviews.first(where: {
-            $0 !== lyricsColumn && $0 !== queueColumn
+            $0 !== lyricsColumn && $0 !== queueColumn && $0 !== notesColumn
         }) else { return }
         let ordered = swapSides
-            ? [queueColumn, center, lyricsColumn]
-            : [lyricsColumn, center, queueColumn]
+            ? [queueColumn, notesColumn, center, lyricsColumn]
+            : [lyricsColumn, center, notesColumn, queueColumn]
         guard body.arrangedSubviews != ordered else { return }
         for column in ordered {
             body.removeArrangedSubview(column)
@@ -57,7 +78,8 @@ extension NowPlayingViewController {
     /// right after the group to put them at the width the constraints ask for.
     func setColumn(_ column: NSView, visible: Bool) {
         guard column.isHidden == visible else { return }
-        let widthConstraint = column === lyricsColumn ? lyricsWidthConstraint : queueWidthConstraint
+        let widthConstraint = column === lyricsColumn ? lyricsWidthConstraint
+            : column === notesColumn ? notesWidthConstraint : queueWidthConstraint
         widthConstraint?.isActive = visible
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
             column.isHidden = !visible
@@ -81,7 +103,7 @@ extension NowPlayingViewController {
     func settleVisibleColumns() {
         NSAnimationContext.runAnimationGroup { context in
             context.allowsImplicitAnimation = false
-            for column in [lyricsColumn, queueColumn] where !column.isHidden {
+            for column in [lyricsColumn, notesColumn, queueColumn] where !column.isHidden {
                 invalidateLayout(of: column)
                 column.layoutSubtreeIfNeeded()
             }
@@ -96,7 +118,8 @@ extension NowPlayingViewController {
     func refreshCapsuleToggles() {
         lyricsCapsule.isActiveToggle = lyricsShown
         queueCapsule.isActiveToggle = queueShown
-        swapCapsule?.isHidden = !(lyricsShown && queueShown)
+        notesCapsule.isActiveToggle = notesShown
+        swapCapsule?.isHidden = !(lyricsShown && (queueShown || notesShown))
     }
 
     @objc func queueChanged() {

@@ -680,6 +680,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.post(name: .flaccyToggleLyrics, object: nil)
     }
 
+    @objc func toggleBehindTheSong(_ sender: Any?) {
+        NotificationCenter.default.post(name: .flaccyToggleBehindTheSong, object: nil)
+    }
+
     @objc func toggleNowPlaying(_ sender: Any?) {
         NotificationCenter.default.post(name: .flaccyToggleNowPlaying, object: nil)
     }

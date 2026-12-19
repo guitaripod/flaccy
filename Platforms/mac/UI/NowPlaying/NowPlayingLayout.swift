@@ -9,6 +9,7 @@ enum NowPlayingLayout {
     private static let lyricsKey = "flaccy.mac.nowPlaying.lyricsShown"
     private static let queueKey = "flaccy.mac.nowPlaying.queueShown"
     private static let swapKey = "flaccy.mac.nowPlaying.swapSides"
+    private static let notesKey = "flaccy.mac.nowPlaying.notesShown"
 
     static var lyricsShown: Bool {
         get { UserDefaults.standard.bool(forKey: lyricsKey) }
@@ -18,6 +19,11 @@ enum NowPlayingLayout {
     static var queueShown: Bool {
         get { UserDefaults.standard.bool(forKey: queueKey) }
         set { UserDefaults.standard.set(newValue, forKey: queueKey) }
+    }
+
+    static var notesShown: Bool {
+        get { UserDefaults.standard.bool(forKey: notesKey) }
+        set { UserDefaults.standard.set(newValue, forKey: notesKey) }
     }
 
     static var swapSides: Bool {

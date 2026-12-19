@@ -119,6 +119,7 @@ extension Notification.Name {
     static let flaccyShowSection = Notification.Name("flaccy.mac.showSection")
     static let flaccyToggleQueue = Notification.Name("flaccy.mac.toggleQueue")
     static let flaccyToggleLyrics = Notification.Name("flaccy.mac.toggleLyrics")
+    static let flaccyToggleBehindTheSong = Notification.Name("flaccy.mac.toggleBehindTheSong")
     static let flaccyToggleNowPlaying = Notification.Name("flaccy.mac.toggleNowPlaying")
     static let flaccyFocusSearch = Notification.Name("flaccy.mac.focusSearch")
     static let flaccyShowSettings = Notification.Name("flaccy.mac.showSettings")

@@ -19,6 +19,7 @@ final class TransportBarViewController: NSViewController {
     private var loveButton: TransportButton!
     private var queueButton: TransportButton!
     private var lyricsButton: TransportButton!
+    private var notesButton: TransportButton!
     private var nowPlayingButton: TransportButton!
     private var sleepTimerButton: TransportButton!
     private var equalizerButton: TransportButton!
@@ -93,7 +94,7 @@ final class TransportBarViewController: NSViewController {
 
         let rightCluster = NSStackView(views: [
             volumeIcon, volumeSlider, routePicker, equalizerButton, songVolumePill, sleepTimerButton, sleepCountdownLabel,
-            queueButton, lyricsButton, nowPlayingButton,
+            queueButton, lyricsButton, notesButton, nowPlayingButton,
         ])
         rightCluster.orientation = .horizontal
         rightCluster.spacing = 6
@@ -177,6 +178,12 @@ final class TransportBarViewController: NSViewController {
             symbolName: "quote.bubble", pointSize: 13, accessibilityLabel: String(localized: "Toggle lyrics"),
             target: self, action: #selector(toggleLyrics)
         )
+        notesButton = TransportButton(
+            symbolName: "text.below.photo", pointSize: 13, accessibilityLabel: BehindTheSongCopy.sectionTitle,
+            target: self, action: #selector(toggleBehindTheSong)
+        )
+        notesButton.toolTip = BehindTheSongCopy.sectionTitle
+        notesButton.setAccessibilityIdentifier("transport.behindTheSong")
         nowPlayingButton = TransportButton(
             symbolName: "arrow.up.left.and.arrow.down.right", pointSize: 12,
             accessibilityLabel: String(localized: "Now Playing"),
@@ -518,6 +525,10 @@ final class TransportBarViewController: NSViewController {
 
     @objc private func toggleLyrics() {
         NotificationCenter.default.post(name: .flaccyToggleLyrics, object: nil)
+    }
+
+    @objc private func toggleBehindTheSong() {
+        NotificationCenter.default.post(name: .flaccyToggleBehindTheSong, object: nil)
     }
 
     @objc private func toggleNowPlaying() {

@@ -103,6 +103,7 @@ enum DebugDrive {
         case lyricMeaning(line: Int?)
         case makePlaylist(request: String?)
         case queuePanel(deep: Bool)
+        case behindTheSong(scene: String?)
         case settings(paneIndex: Int)
         case addFlaccyServerSheet
         case paywall
@@ -130,6 +131,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains(makePlaylistFlag) { return .makePlaylist(request: makePlaylistRequest) }
         if CommandLine.arguments.contains("--shot-nowplaying-lyrics") { return .nowPlayingLyrics }
         if CommandLine.arguments.contains("--shot-nowplaying") { return .nowPlaying }
+        if CommandLine.arguments.contains("--shot-behind-the-song") { return .behindTheSong(scene: value(after: "--shot-behind-the-song")) }
         if CommandLine.arguments.contains("--shot-queue-deep") { return .queuePanel(deep: true) }
         if CommandLine.arguments.contains("--shot-queue") { return .queuePanel(deep: false) }
         if let scene = value(after: "--shot-equalizer") { return .equalizer(scene) }
@@ -315,6 +317,20 @@ enum DebugDrive {
         case .makePlaylist(let request):
             await driveMakePlaylist(window: window, request: request)
             return
+        case .behindTheSong(let scene):
+            let overlay = scene == "overlay"
+            NowPlayingLayout.lyricsShown = false
+            NowPlayingLayout.queueShown = false
+            NowPlayingLayout.notesShown = overlay
+            startHeroPlayback(at: 54)
+            try? await Task.sleep(for: .seconds(2))
+            NotificationCenter.default.post(name: overlay ? .flaccyToggleNowPlaying : .flaccyToggleBehindTheSong, object: nil)
+            try? await Task.sleep(for: .seconds(3))
+            if scene == "end", let panel: BehindTheSongPanelViewController = findController(in: window?.contentViewController) {
+                panel.scrollToEndForCapture()
+                try? await Task.sleep(for: .seconds(1))
+            }
+            name = "flaccy-shot-behind-the-song" + (scene.map { "-\($0)" } ?? "")
         case .queuePanel(let deep):
             if deep { startDeepPlayback() } else { startHeroPlayback() }
             try? await Task.sleep(for: .seconds(2))
