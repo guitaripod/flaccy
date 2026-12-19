@@ -28,9 +28,15 @@ extension PlaybackEngine {
     }
 
     func relativePath(for track: Track, docsDir: URL) -> String {
+        Self.libraryPath(of: track, libraryRoot: docsDir)
+    }
+
+    /// The path a track is filed under in the library's database: relative to the library folder, or the `remote://` path of a
+    /// server's song.
+    public nonisolated static func libraryPath(of track: Track, libraryRoot: URL) -> String {
         if let remote = RemoteTrackPath(assetURL: track.fileURL) { return remote.path }
         let trackPath = track.fileURL.standardizedFileURL.path
-        let docsPath = docsDir.path
+        let docsPath = libraryRoot.path
         if trackPath.hasPrefix(docsPath) {
             let rel = String(trackPath.dropFirst(docsPath.count))
             return rel.hasPrefix("/") ? String(rel.dropFirst()) : rel
@@ -112,6 +118,7 @@ extension PlaybackEngine {
 
         guard !restoredTracks.isEmpty else { return }
 
+        queueIdentity = UUID().uuidString
         queue = restoredTracks
         if let originalRecords, !originalRecords.isEmpty {
             originalQueue = originalRecords.map { host.restoredTrack(from: $0, artworkByAlbum: &artworkByAlbum) }

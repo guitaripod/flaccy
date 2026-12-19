@@ -73,6 +73,7 @@ extension PlaybackEngine {
     public func toggleShuffle() {
         shuffleEnabled.toggle()
         host?.playFeedback(.light)
+        queueIdentity = UUID().uuidString
 
         if queue.count > 1 {
             let current = currentTrack

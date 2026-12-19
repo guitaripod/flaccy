@@ -52,7 +52,14 @@ public final class PlaybackEngine {
         }
     }
 
-    public internal(set) var queue: [Track] = []
+    public internal(set) var queue: [Track] = [] {
+        didSet { queueRevision &+= 1 }
+    }
+    /// Names the queue for Play On: a new one whenever the queue is replaced or reshuffled, so another device's command for an
+    /// entry of the old order is refused instead of landing on a different song.
+    public internal(set) var queueIdentity = UUID().uuidString
+    /// Counts the edits of the queue, for Play On to tell another device its queue changed.
+    public internal(set) var queueRevision: Int64 = 0
     public internal(set) var currentIndex: Int = 0
     public internal(set) var isPlaying: Bool = false {
         didSet {
@@ -182,6 +189,7 @@ public final class PlaybackEngine {
         stationSeedArtist = stationSeed
         playbackContext = context ?? Self.derivedContext(for: tracks)
         host?.trackWillBeSkipped()
+        queueIdentity = UUID().uuidString
         originalQueue = tracks
         if shuffleEnabled {
             let currentTrack = tracks[index]
