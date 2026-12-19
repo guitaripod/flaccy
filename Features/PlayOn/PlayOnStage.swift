@@ -1,4 +1,4 @@
-#if DEBUG
+#if DEBUG && (targetEnvironment(simulator) || os(macOS))
 import FlaccyCore
 import FlaccyEngine
 import Foundation
@@ -6,7 +6,7 @@ import MidgarCore
 
 /// A household posed for store captures with no Flaccy Server behind it, from the seeded library: a computer this device
 /// controls, playing the hero album with its volume and the rest of the album up next, a device paused partway into a song,
-/// and one playing another album. Debug builds only.
+/// and one playing another album. Debug builds in the simulator and on the Mac only, where the seeded library is.
 @MainActor
 enum PlayOnStage {
 
