@@ -75,12 +75,14 @@ final class EqualizerPresetCard: UIControl {
     private let curveLayer = CAShapeLayer()
     private let nameLabel = UILabel()
     private var points: [Double] = []
+    private var name = ""
     private var tint = EqualizerTheme.fallbackAccent
     private var current = false
     private var held = false
 
     static let size = CGSize(width: 92, height: 84)
     private static let liftScale: CGFloat = 1.06
+
 
     /// Runs when VoiceOver's Preview action is chosen, since a screen reader cannot hold and slide.
     var onPreviewRequested: (() -> Void)?
@@ -106,6 +108,7 @@ final class EqualizerPresetCard: UIControl {
         nameLabel.minimumScaleFactor = 0.8
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(nameLabel)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (card: EqualizerPresetCard, _) in card.showName() }
 
         NSLayoutConstraint.activate([
             widthAnchor.constraint(equalToConstant: Self.size.width),
@@ -149,7 +152,8 @@ final class EqualizerPresetCard: UIControl {
     }
 
     func configure(name: String, points: [Double], isCurrent: Bool, tint: UIColor) {
-        nameLabel.text = name
+        self.name = name
+        showName()
         self.points = points
         current = isCurrent
         self.tint = tint
@@ -157,6 +161,29 @@ final class EqualizerPresetCard: UIControl {
         accessibilityTraits = isCurrent ? [.button, .selected] : .button
         applyStyle()
         setNeedsLayout()
+    }
+
+    /// Shows the name centred, hyphenated only when one of its words is wider than a line even at the smallest size the
+    /// label may shrink to: "Bassförstärkning" then breaks where the word may break instead of at whatever letter
+    /// reaches the edge. Every other name stays plain text, since a label given attributed text no longer shrinks it
+    /// to fit: "Renforcement des basses" and "Bassverstärker" need that shrink to keep their words whole, and
+    /// "Bas-forstærkning" breaks at its own hyphen.
+    private func showName() {
+        let font = UIFontMetrics(forTextStyle: .caption1).scaledFont(
+            for: .systemFont(ofSize: 12, weight: .semibold), maximumPointSize: 15, compatibleWith: traitCollection
+        )
+        let room = Self.size.width - 12
+        let wordTooLong = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" }).contains { word in
+            (String(word) as NSString).size(withAttributes: [.font: font]).width * nameLabel.minimumScaleFactor > room
+        }
+        guard wordTooLong else {
+            nameLabel.text = name
+            return
+        }
+        let style = NSMutableParagraphStyle()
+        style.alignment = .center
+        style.hyphenationFactor = 1
+        nameLabel.attributedText = NSAttributedString(string: name, attributes: [.paragraphStyle: style])
     }
 
     private func applyStyle() {
