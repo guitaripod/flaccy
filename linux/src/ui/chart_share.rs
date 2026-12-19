@@ -60,6 +60,27 @@ pub fn present(ui: &Rc<Ui>, data: RecapData, period: Period, kind: CardKind, sna
     this.connect();
     this.show();
     this.dialog.present(Some(&ui.window));
+    if let Some(path) = std::env::var_os("FLACCY_DEMO_CHART_SHARE_SHOT") {
+        capture_window_later(ui, path.into());
+    }
+}
+
+/// Demo mode helper: draws the whole window, dialog included, into a PNG at
+/// `path` once the card has had time to draw, then logs where it went.
+fn capture_window_later(ui: &Rc<Ui>, path: std::path::PathBuf) {
+    let window = ui.window.clone();
+    glib::timeout_add_local_once(std::time::Duration::from_secs(3), move || {
+        let (width, height) = (window.width(), window.height());
+        let paintable = gtk::WidgetPaintable::new(Some(&window));
+        let snapshot = gtk::Snapshot::new();
+        paintable.snapshot(&snapshot, width as f64, height as f64);
+        let saved = snapshot
+            .to_node()
+            .zip(window.native().map(|native| native.renderer()))
+            .and_then(|(node, renderer)| renderer.map(|renderer| renderer.render_texture(&node, None)))
+            .map(|texture| texture.save_to_png(&path));
+        crate::logger::info("ui", &format!("chart share capture {}: {saved:?}", path.display()));
+    });
 }
 
 fn build(ui: &Rc<Ui>, snapshot: Snapshot) -> Rc<Dialog> {
@@ -190,12 +211,27 @@ impl Dialog {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         let mut leader: Option<gtk::ToggleButton> = None;
         for (index, color) in THEMES.into_iter().enumerate() {
-            let area = gtk::DrawingArea::builder().content_width(26).content_height(26).build();
-            area.set_draw_func(move |_, cr, width, height| {
+            let area = gtk::DrawingArea::builder().content_width(30).content_height(30).build();
+            area.set_draw_func(move |area, cr, width, height| {
+                let selected = area
+                    .parent()
+                    .and_then(|parent| parent.downcast::<gtk::ToggleButton>().ok())
+                    .is_some_and(|button| button.is_active());
+                let (cx, cy) = (width as f64 / 2.0, height as f64 / 2.0);
                 let radius = width.min(height) as f64 / 2.0;
-                cr.arc(width as f64 / 2.0, height as f64 / 2.0, radius, 0.0, std::f64::consts::TAU);
+                let fg = area.color();
+                if selected {
+                    cr.arc(cx, cy, radius - 1.0, 0.0, std::f64::consts::TAU);
+                    cr.set_source_rgba(fg.red() as f64, fg.green() as f64, fg.blue() as f64, 0.9);
+                    cr.set_line_width(2.0);
+                    let _ = cr.stroke();
+                }
+                cr.arc(cx, cy, radius - 4.5, 0.0, std::f64::consts::TAU);
                 cr.set_source_rgb(color.0, color.1, color.2);
-                let _ = cr.fill();
+                let _ = cr.fill_preserve();
+                cr.set_source_rgba(fg.red() as f64, fg.green() as f64, fg.blue() as f64, 0.18);
+                cr.set_line_width(1.0);
+                let _ = cr.stroke();
             });
             let button = gtk::ToggleButton::builder().child(&area).build();
             button.add_css_class("flat");
@@ -210,6 +246,9 @@ impl Dialog {
             }
             let weak = Rc::downgrade(self);
             button.connect_toggled(move |button| {
+                if let Some(area) = button.child() {
+                    area.queue_draw();
+                }
                 let Some(this) = weak.upgrade() else { return };
                 if button.is_active() && this.theme.get() != index {
                     this.theme.set(index);

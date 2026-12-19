@@ -213,6 +213,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     content.append(&page.clock);
     content.append(&page.lists);
     page.sync_toggles();
+    demo_chart_share(&page);
 
     let dirty = Rc::new(Cell::new(true));
     let library_dirty = Rc::new(Cell::new(false));
@@ -737,6 +738,19 @@ fn delta_chip(
         window.unwrap_or("previous period"),
     )));
     Some(chip.upcast())
+}
+
+/// Demo mode helper: FLACCY_DEMO_CHART_SHARE=<artists|albums|tracks|overview>
+/// opens the Share Chart dialog once the page has its numbers, so the dialog
+/// can be captured without input automation.
+fn demo_chart_share(page: &Rc<Page>) {
+    let Ok(kind) = std::env::var("FLACCY_DEMO_CHART_SHARE") else { return };
+    let kind = crate::chart_card::ALL_KINDS
+        .into_iter()
+        .find(|candidate| candidate.label().eq_ignore_ascii_case(kind.trim()))
+        .unwrap_or(CardKind::Artists);
+    let page = Rc::clone(page);
+    glib::timeout_add_local_once(Duration::from_secs(8), move || page.present_chart_share(kind));
 }
 
 /// Share-card and Year in Music entry points for the current recap.
