@@ -55,9 +55,10 @@ pub fn show_page(sidebar: &gtk::ListBox, name: &str) {
 
 /// Puts the search results in front of a page that has no list of its own to
 /// filter, for as long as the search box holds a query, then gives the page
-/// back. Typing over a page pushed onto such a page returns to the results.
-/// Choosing a page in the sidebar leaves the results, and clears the search
-/// when that page would not filter by it.
+/// back. Typing over a page pushed onto the library returns to the list the
+/// query applies to. A search belongs to the place it was typed in: choosing
+/// any page in the sidebar, the current one included, clears it and opens
+/// that page whole.
 fn attach_search_results(
     ui: &Rc<Ui>,
     stack: &gtk::Stack,
@@ -83,15 +84,12 @@ fn attach_search_results(
                 return;
             }
             let Some(visible) = visible else { return };
-            if ui::search::page_filters_itself(&visible) {
-                return;
-            }
-            if !on_results {
-                *behind.borrow_mut() = Some(visible);
-                stack.set_visible_child_name(ui::search::PAGE);
-            }
             if nav.visible_page().and_then(|page| page.tag()).as_deref() != Some("root") {
                 nav.pop_to_tag("root");
+            }
+            if !on_results && !ui::search::page_filters_itself(&visible) {
+                *behind.borrow_mut() = Some(visible);
+                stack.set_visible_child_name(ui::search::PAGE);
             }
         });
     }
@@ -112,23 +110,35 @@ fn attach_search_results(
         });
         ui.window.add_action(&action);
     }
-    {
+    let leave_search: Rc<dyn Fn(&gtk::ListBoxRow)> = {
         let stack = stack.clone();
         let search = search.clone();
-        sidebar.connect_row_activated(move |_, row| {
-            if stack.visible_child_name().as_deref() != Some(ui::search::PAGE) {
-                return;
-            }
+        Rc::new(move |row| {
             let Some(page) = SIDEBAR_PAGES.get(row.index().max(0) as usize) else {
                 return;
             };
             behind.borrow_mut().take();
             stack.set_visible_child_name(page.name);
-            if !ui::search::page_filters_itself(page.name) {
+            if !search.text().is_empty() {
                 search.set_text("");
             }
+        })
+    };
+    {
+        let leave_search = Rc::clone(&leave_search);
+        let nav = nav.clone();
+        sidebar.connect_row_activated(move |_, row| {
+            if nav.visible_page().and_then(|page| page.tag()).as_deref() != Some("root") {
+                nav.pop_to_tag("root");
+            }
+            leave_search(row);
         });
     }
+    sidebar.connect_row_selected(move |_, row| {
+        if let Some(row) = row {
+            leave_search(row);
+        }
+    });
 }
 
 /// Lays out every sidebar page the stack is not showing, one at a time and

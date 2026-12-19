@@ -263,6 +263,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         {
             let rebuild = rebuild.clone();
             let filter = filter.clone();
+            let scroll = scroll.clone();
             let library_dirty = Rc::clone(&library_dirty);
             let search_dirty = Rc::clone(&search_dirty);
             ui.core
@@ -271,7 +272,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                     AppEvent::LibraryReloaded if stack.is_mapped() => rebuild(),
                     AppEvent::LibraryReloaded => library_dirty.set(true),
                     AppEvent::SearchChanged(_) if stack.is_mapped() => {
-                        filter.changed(gtk::FilterChange::Different)
+                        filter.changed(gtk::FilterChange::Different);
+                        crate::ui::controls::scroll_list_to_top(&scroll);
                     }
                     AppEvent::SearchChanged(_) => search_dirty.set(true),
                     _ => {}
@@ -285,6 +287,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             }
             if search_dirty.replace(false) {
                 filter.changed(gtk::FilterChange::Different);
+                crate::ui::controls::scroll_list_to_top(&scroll);
             }
         });
     }

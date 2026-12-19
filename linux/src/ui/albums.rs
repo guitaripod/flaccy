@@ -512,6 +512,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             let search_dirty = Rc::clone(&search_dirty);
             let look_dirty = Rc::clone(&look_dirty);
             let wear_look = wear_look.clone();
+            let host = Rc::clone(&host);
             ui.core
                 .hub
                 .subscribe_widget(&stack, move |stack, event| match event {
@@ -520,7 +521,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                     AppEvent::RemoteChanged => library_dirty.set(true),
                     AppEvent::LibraryReloaded => library_dirty.set(true),
                     AppEvent::SearchChanged(_) if stack.is_mapped() => {
-                        filter.changed(gtk::FilterChange::Different)
+                        filter.changed(gtk::FilterChange::Different);
+                        host.with(|view| view.scroll_to_top());
                     }
                     AppEvent::SearchChanged(_) => search_dirty.set(true),
                     AppEvent::LookChanged if stack.is_mapped() => wear_look(),
@@ -541,6 +543,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             }
             if search_dirty.replace(false) {
                 filter.changed(gtk::FilterChange::Different);
+                host.with(|view| view.scroll_to_top());
             }
         });
     }

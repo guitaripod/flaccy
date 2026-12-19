@@ -309,7 +309,7 @@ impl AlbumView for Grid {
     }
 
     fn scroll_to_top(&self) {
-        self.scroll.vadjustment().set_value(0.0);
+        crate::ui::controls::scroll_list_to_top(&self.scroll);
     }
 
     fn place(&self) -> f64 {

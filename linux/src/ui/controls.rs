@@ -27,6 +27,19 @@ pub fn bind_adaptive_grid_columns(grid: &gtk::GridView, tile_width: i32) {
     });
 }
 
+/// Takes a scroller back to its first row. A grid inside it is told to show
+/// item 0 as well, since a grid keeps its anchor item in place when its rows
+/// change and would otherwise undo a bare scroll to the top.
+pub fn scroll_list_to_top(scroll: &gtk::ScrolledWindow) {
+    scroll.vadjustment().set_value(0.0);
+    let Some(grid) = scroll.child().and_downcast::<gtk::GridView>() else {
+        return;
+    };
+    if grid.model().is_some_and(|model| model.n_items() > 0) {
+        grid.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+    }
+}
+
 /// The soft top-down color wash behind a detail page's hero, tinted by the
 /// cover's dominant color once the artwork lands (store it in `dominant` and
 /// queue a redraw). Re-tints when the system switches between light and dark.
