@@ -87,6 +87,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         RecapNotificationExercise.runIfRequested()
         YearInMusicExercise.runIfRequested(tabs: tabs)
         ColumnExercise.runIfRequested(tabs: tabs, player: playerContainer)
+        TabGroupExercise.runIfRequested(tabs: tabs)
         NowPlayingBottomRowExercise.runIfRequested(player: playerContainer)
         LibraryHeaderShot.runIfRequested(tabs: tabs)
         WatchRemoteExercise.runIfRequested()

@@ -92,7 +92,7 @@ final class AppTabBarController: UITabBarController {
         recapNavigation.navigationBar.prefersLargeTitles = false
         searchNavigation.navigationBar.prefersLargeTitles = true
         home.tabController = self
-        if UIDevice.current.userInterfaceIdiom == .pad { // duo-audit:ignore the sidebar tab set is iPad policy: UIKit offers an iPhone no sidebar, the Duo's inner display included (27.1, measured)
+        if UIDevice.current.userInterfaceIdiom == .pad || Self.forcesPadTabs { // duo-audit:ignore the sidebar tab set is iPad policy: UIKit offers an iPhone no sidebar, the Duo's inner display included (27.1, measured)
             configurePadTabs()
         } else {
             configureTabs()
@@ -330,6 +330,16 @@ final class AppTabBarController: UITabBarController {
         tabsByDestination = [.home: homeTab, .library: libraryTab, .recap: recapTab, .search: searchTab]
         tabs = [homeTab, libraryTab, recapTab, searchTab]
         selectedTab = homeTab
+    }
+
+    /// Debug launches only: `FLACCY_PAD_TABS=1` gives an iPhone the iPad's tab set, so the
+    /// Library's tab group can be driven on an iOS the iPads here no longer run.
+    private static var forcesPadTabs: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["FLACCY_PAD_TABS"] == "1"
+        #else
+        false
+        #endif
     }
 
     private static func tab(_ place: FlaccySidebarOutline.Place, showing stack: @escaping () -> UIViewController) -> UITab {
