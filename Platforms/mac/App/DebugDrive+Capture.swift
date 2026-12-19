@@ -86,6 +86,12 @@ extension DebugDrive {
     /// windows the process itself owns. Uses SkyLight SPI, which is fine here:
     /// this is a DEBUG-only screenshot rig that never ships in Release.
     static func windowServerPNG(_ window: NSWindow?) -> Data? {
+        guard let image = windowServerImage(window) else { return nil }
+        return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
+    }
+
+    /// The window as WindowServer composites it, nil when the SPI is not there or gives nothing.
+    static func windowServerImage(_ window: NSWindow?) -> CGImage? {
         guard let window, window.windowNumber > 0,
               let skyLight = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_LAZY),
               let connectionSymbol = dlsym(skyLight, "SLSMainConnectionID"),
@@ -103,8 +109,41 @@ extension DebugDrive {
             MidgarLog.error("DebugDrive: WindowServer capture unavailable, falling back to cacheDisplay", category: .general)
             return nil
         }
-        let rep = NSBitmapImageRep(cgImage: image)
-        return rep.representation(using: .png, properties: [:])
+        return image
+    }
+
+    /// Captures the window with `popover` shown over it: WindowServer keeps a popover in a window of its own, so both are
+    /// captured and the popover is drawn onto the window where it stands on screen.
+    static func capture(window: NSWindow?, popover: NSWindow?, name: String) {
+        guard let window, let popover, let base = windowServerImage(window), let top = windowServerImage(popover),
+              let space = base.colorSpace ?? CGColorSpace(name: CGColorSpace.sRGB),
+              let context = CGContext(
+                  data: nil, width: base.width, height: base.height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+              )
+        else {
+            capture(window: window, name: name)
+            return
+        }
+        let scale = CGFloat(base.width) / window.frame.width
+        MidgarLog.info(
+            "DebugDrive: popover capture — window \(window.frame) as \(base.width)x\(base.height), popover \(popover.frame) as \(top.width)x\(top.height)",
+            category: .general
+        )
+        context.draw(base, in: CGRect(x: 0, y: 0, width: base.width, height: base.height))
+        context.draw(top, in: CGRect(
+            x: (popover.frame.minX - window.frame.minX) * scale, y: (popover.frame.minY - window.frame.minY) * scale,
+            width: popover.frame.width * scale, height: popover.frame.height * scale
+        ))
+        guard let image = context.makeImage(),
+              let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else { return }
+        let path = NSTemporaryDirectory() + name + ".png"
+        do {
+            try data.write(to: URL(fileURLWithPath: path))
+            MidgarLog.info("DebugDrive: captured window to \(path)", category: .general)
+        } catch {
+            MidgarLog.error("DebugDrive: window capture failed: \(error.localizedDescription)", category: .general)
+        }
     }
 
     static func cachedDisplayPNG(_ window: NSWindow?) -> Data? {

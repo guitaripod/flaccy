@@ -530,8 +530,13 @@ final class TransportBarViewController: NSViewController {
         player.volume = Float(volumeSlider.doubleValue)
     }
 
+    /// The window of the Play On popover while it shows.
+    var playOnPopoverWindow: NSWindow? {
+        playOnPopover?.isShown == true ? playOnPopover?.contentViewController?.view.window : nil
+    }
+
     /// Opens or closes the Play On popover above its button.
-    @objc private func showPlayOn() {
+    @objc func showPlayOn() {
         if let shown = playOnPopover, shown.isShown {
             shown.performClose(nil)
             return
