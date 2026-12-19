@@ -206,7 +206,7 @@ impl Ui {
 
 /// Closes the full-window Now Playing lens if it is covering the library so a
 /// freshly pushed artist/album page is actually visible.
-fn leave_now_playing(ui: &Rc<Ui>) {
+pub fn leave_now_playing(ui: &Rc<Ui>) {
     if ui
         .shell
         .visible_page()
@@ -239,6 +239,18 @@ pub fn goto_artist(ui: &Rc<Ui>, artist: &str) {
     }
     leave_now_playing(ui);
     artist_page::push_artist_page(ui, &lead);
+}
+
+/// Opens the page of the album `album` by `artist`, as another device names the song it plays.
+pub fn goto_album_named(ui: &Rc<Ui>, album: &str, artist: &str) {
+    let found = ui.core.library.borrow().album_by_key(&format!("{album}|{artist}")).cloned();
+    match found {
+        Some(found) => {
+            leave_now_playing(ui);
+            albums::push_album_detail(ui, &found);
+        }
+        None => ui.core.toast(&format!("“{album}” isn't in your library on this computer, so there is no album page to open.")),
+    }
 }
 
 /// Opens the album detail page for the album containing `rel_path`, falling

@@ -1413,7 +1413,10 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
         let core = Rc::clone(&ui.core);
         sleep_minutes.connect_activate(move |_, parameter| {
             if let Some(minutes) = parameter.and_then(|v| v.get::<i32>()) {
-                core.set_sleep_timer_minutes(minutes as i64);
+                let request = flaccy_shared::play_on::SleepRequest::Minutes(minutes as i64);
+                if !core.play_on.get().is_some_and(|play_on| play_on.sleep(request)) {
+                    core.set_sleep_timer_minutes(minutes as i64);
+                }
             }
         });
     }
@@ -1422,14 +1425,24 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     let sleep_eot = gio::SimpleAction::new("sleep-end-of-track", None);
     {
         let core = Rc::clone(&ui.core);
-        sleep_eot.connect_activate(move |_, _| core.set_sleep_timer_end_of_track());
+        sleep_eot.connect_activate(move |_, _| {
+            let request = flaccy_shared::play_on::SleepRequest::EndOfSong;
+            if !core.play_on.get().is_some_and(|play_on| play_on.sleep(request)) {
+                core.set_sleep_timer_end_of_track();
+            }
+        });
     }
     app.add_action(&sleep_eot);
 
     let sleep_cancel = gio::SimpleAction::new("sleep-cancel", None);
     {
         let core = Rc::clone(&ui.core);
-        sleep_cancel.connect_activate(move |_, _| core.cancel_sleep_timer());
+        sleep_cancel.connect_activate(move |_, _| {
+            let request = flaccy_shared::play_on::SleepRequest::Cancel;
+            if !core.play_on.get().is_some_and(|play_on| play_on.sleep(request)) {
+                core.cancel_sleep_timer();
+            }
+        });
     }
     app.add_action(&sleep_cancel);
 
@@ -2461,6 +2474,9 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         glib::timeout_add_local_once(std::time::Duration::from_millis(3000), move || {
             crate::server_sync::open_demo_ui(&ui, &mode);
         });
+    }
+    if let Ok(mode) = std::env::var("FLACCY_DEMO_PLAY_ON") {
+        crate::play_on::demo::start(ui, &mode);
     }
     if let Ok(mode) = std::env::var("FLACCY_DEMO_EQ_UI") {
         let ui = Rc::clone(ui);

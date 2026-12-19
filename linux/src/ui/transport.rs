@@ -8,7 +8,7 @@ use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
 use crate::ui::Ui;
 use adw::prelude::*;
-use gtk::gio;
+use gtk::{gio, glib};
 use gtk::pango;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -49,11 +49,15 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     art_overlay.add_css_class("mini-art");
     art_overlay.set_cursor_from_name(Some("pointer"));
     art_overlay.set_tooltip_text(Some("Now Playing"));
+    let play_on_button = crate::play_on::popover::button(ui);
     {
         let ui = Rc::clone(ui);
+        let play_on_button = play_on_button.clone();
         let click = gtk::GestureClick::new();
         click.connect_released(move |_, _, _, _| {
-            if ui.core.player.current_track().is_some() {
+            if controls_another(&ui) {
+                play_on_button.popup();
+            } else if ui.core.player.current_track().is_some() {
                 crate::ui::now_playing::present(&ui);
             }
         });
@@ -78,13 +82,20 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     title.set_halign(gtk::Align::Start);
     artist.set_halign(gtk::Align::Start);
     attach_label_nav(ui, &title, "Go to Album", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
+        if let Some(song) = remote_song(ui) {
+            crate::ui::goto_album_named(ui, &song.album, &song.artist);
+        } else if let Some(track) = ui.core.player.current_track() {
             crate::ui::goto_album_of_track(ui, &track.rel_path);
         }
     });
-    attach_label_nav(ui, &artist, "Go to Artist", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_artist(ui, &track.artist);
+    attach_label_nav(ui, &artist, "Go to Artist", {
+        let play_on_button = play_on_button.clone();
+        move |ui| {
+            if controls_another(ui) {
+                play_on_button.popup();
+            } else if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_artist(ui, &track.artist);
+            }
         }
     });
 
@@ -133,6 +144,9 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     {
         let ui = Rc::clone(ui);
         shuffle.connect_clicked(move |button| {
+            if ui.core.play_on.get().is_some_and(|play_on| play_on.toggle_shuffle()) {
+                return;
+            }
             if button.is_active() != ui.core.player.shuffle_enabled() {
                 ui.core.player.toggle_shuffle();
             }
@@ -172,7 +186,11 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     repeat.set_opacity(0.5);
     {
         let ui = Rc::clone(ui);
-        repeat.connect_clicked(move |_| ui.core.player.cycle_repeat());
+        repeat.connect_clicked(move |_| {
+            if !ui.core.play_on.get().is_some_and(|play_on| play_on.cycle_repeat()) {
+                ui.core.player.cycle_repeat();
+            }
+        });
     }
 
     let buttons = gtk::Box::builder()
@@ -188,7 +206,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     buttons.append(&next);
     buttons.append(&repeat);
 
-    let seek = seek_bar::build(ui, SliderMetrics::TRANSPORT);
+    let seek = seek_bar::build(ui, SliderMetrics::TRANSPORT, true);
     seek.container.set_hexpand(true);
     seek.container.add_css_class("transport-seek");
 
@@ -284,6 +302,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     right.append(&queue_toggle);
     right.append(&lyrics_toggle);
     right.append(&notes_toggle);
+    right.append(&play_on_button);
     right.append(&volume.container);
 
     let top = gtk::CenterBox::builder()
@@ -331,9 +350,16 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         let queue_toggle = queue_toggle.clone();
         let lyrics_toggle = lyrics_toggle.clone();
         let current_rel = Rc::clone(&current_rel);
-        ui.core
-            .hub
-            .subscribe_widget(&root, move |_, event| match event {
+        let follower = PlayOnFollower {
+            ui: Rc::clone(ui),
+            artist: artist.clone(),
+            love: love.clone(),
+            quality: quality.clone(),
+            bar: root.clone(),
+            shown: RefCell::new(None),
+            ticker: RefCell::new(None),
+        };
+        let apply: Rc<dyn Fn(&AppEvent)> = Rc::new(move |event: &AppEvent| match event {
                 AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => match track {
                     Some(track) => {
                         title.set_label(&track.title);
@@ -498,11 +524,175 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                 }
                 _ => {}
             });
+        follow_play_on(Rc::new(follower), apply);
     }
 
     bubble_host.add_overlay(&seek.bubble);
     bubble_host.add_overlay(&volume.bubble);
     root.upcast()
+}
+
+fn controls_another(ui: &Rc<Ui>) -> bool {
+    ui.core.play_on.get().is_some_and(|play_on| play_on.controls_another())
+}
+
+/// The song the device Play On controls plays, while this computer controls one.
+fn remote_song(ui: &Rc<Ui>) -> Option<flaccy_shared::play_on::Song> {
+    ui.core.play_on.get()?.remote()?.song
+}
+
+/// Whether an event comes from this computer's own player, which the transport leaves aside while it shows another device.
+fn is_local_playback(event: &AppEvent) -> bool {
+    matches!(
+        event,
+        AppEvent::TrackChanged(_)
+            | AppEvent::PlayingDetailsChanged(_)
+            | AppEvent::PlayingChanged(_)
+            | AppEvent::ShuffleChanged(_)
+            | AppEvent::RepeatChanged(_)
+            | AppEvent::SleepTimerChanged { .. }
+            | AppEvent::AlbumArtworkChanged { .. }
+    )
+}
+
+/// What the transport needs to draw the device Play On controls over its own handlers.
+struct PlayOnFollower {
+    ui: Rc<Ui>,
+    artist: gtk::Label,
+    love: gtk::Button,
+    quality: gtk::Label,
+    bar: gtk::Box,
+    /// The device and song last drawn, so a presence that only moves the playhead redraws no cover.
+    shown: RefCell<Option<String>>,
+    /// Counts a sleep timer that ends at a set time down once a second.
+    ticker: RefCell<Option<glib::SourceId>>,
+}
+
+/// Draws the device Play On controls in the transport while this computer controls one, through the same handlers this
+/// computer's player events go through, and this computer's player again once control ends.
+fn follow_play_on(follower: Rc<PlayOnFollower>, apply: Rc<dyn Fn(&AppEvent)>) {
+    let bar = follower.bar.clone();
+    let hub = Rc::clone(&follower.ui.core.hub);
+    hub.subscribe_widget(&bar, move |_, event| match event {
+        AppEvent::PlayOnChanged => follower.draw(&apply),
+        event if is_local_playback(event) && controls_another(&follower.ui) => {}
+        event => apply(event),
+    });
+}
+
+impl PlayOnFollower {
+    fn draw(self: &Rc<Self>, apply: &Rc<dyn Fn(&AppEvent)>) {
+        let Some(play_on) = self.ui.core.play_on.get() else { return };
+        if !play_on.controls_another() {
+            if self.shown.borrow_mut().take().is_some() {
+                self.stop_ticker();
+                self.show_local(apply);
+            }
+            return;
+        }
+        let remote = play_on.remote();
+        let song = remote.as_ref().and_then(|remote| remote.song.clone());
+        let key = format!(
+            "{}|{}",
+            remote.as_ref().map(|remote| remote.device.as_str()).unwrap_or_default(),
+            song.as_ref().map(|song| song.song_key.as_str()).unwrap_or_default()
+        );
+        let started = self.shown.borrow().is_none();
+        if self.shown.borrow().as_deref() != Some(key.as_str()) {
+            *self.shown.borrow_mut() = Some(key);
+            apply(&AppEvent::TrackChanged(song.as_ref().map(crate::play_on::stand_in)));
+        }
+        if started {
+            crate::ui::leave_now_playing(&self.ui);
+        }
+        let name = play_on.target_name().unwrap_or_default();
+        self.artist.set_label(&crate::play_on::popover::playing_on(&name));
+        self.artist.set_tooltip_text(song.as_ref().map(|song| song.artist.as_str()).filter(|artist| !artist.is_empty()));
+        self.artist.add_css_class("play-on-artist");
+        self.love.set_sensitive(false);
+        match remote.as_ref().and_then(|remote| remote.format.clone()) {
+            Some(format) => {
+                self.quality.set_label(&format);
+                self.quality.set_visible(!self.bar.has_css_class("transport-compact") && !self.bar.has_css_class("transport-slim"));
+            }
+            None => self.quality.set_visible(false),
+        }
+        let Some(remote) = remote else {
+            apply(&AppEvent::PlayingChanged(false));
+            return;
+        };
+        apply(&AppEvent::PlayingChanged(remote.playing()));
+        apply(&AppEvent::ShuffleChanged(remote.shuffle));
+        apply(&AppEvent::RepeatChanged(crate::play_on::mode_of(remote.repeat)));
+        self.show_sleep(apply);
+    }
+
+    /// The transport's sleep timer for the device controlled, counted down here once a second while it ends at a set time.
+    fn show_sleep(self: &Rc<Self>, apply: &Rc<dyn Fn(&AppEvent)>) {
+        let remote = self.ui.core.play_on.get().and_then(|play_on| play_on.remote());
+        let now = flaccy_library::db::now_ms();
+        let remaining = remote.as_ref().and_then(|remote| remote.sleep_remaining(now));
+        let end_of_song = remote.as_ref().is_some_and(|remote| remote.sleep == Some(flaccy_shared::play_on::Sleep::EndOfSong));
+        apply(&AppEvent::SleepTimerChanged {
+            remaining_seconds: remaining.map(|ms| (ms + 999) / 1000),
+            end_of_track: end_of_song,
+        });
+        if remaining.is_none() {
+            self.stop_ticker();
+            return;
+        }
+        if self.ticker.borrow().is_some() {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        let apply = Rc::clone(apply);
+        let id = glib::timeout_add_seconds_local(1, move || {
+            let Some(follower) = weak.upgrade() else { return glib::ControlFlow::Break };
+            if !controls_another(&follower.ui) {
+                follower.ticker.borrow_mut().take();
+                return glib::ControlFlow::Break;
+            }
+            let remaining = follower
+                .ui
+                .core
+                .play_on
+                .get()
+                .and_then(|play_on| play_on.remote())
+                .and_then(|remote| remote.sleep_remaining(flaccy_library::db::now_ms()));
+            match remaining {
+                Some(ms) => {
+                    apply(&AppEvent::SleepTimerChanged { remaining_seconds: Some((ms + 999) / 1000), end_of_track: false });
+                    glib::ControlFlow::Continue
+                }
+                None => {
+                    follower.ticker.borrow_mut().take();
+                    glib::ControlFlow::Break
+                }
+            }
+        });
+        *self.ticker.borrow_mut() = Some(id);
+    }
+
+    fn stop_ticker(&self) {
+        if let Some(id) = self.ticker.borrow_mut().take() {
+            id.remove();
+        }
+    }
+
+    /// Draws this computer's own player again.
+    fn show_local(&self, apply: &Rc<dyn Fn(&AppEvent)>) {
+        self.artist.remove_css_class("play-on-artist");
+        let core = &self.ui.core;
+        let player = &core.player;
+        apply(&AppEvent::TrackChanged(player.current_track()));
+        apply(&AppEvent::PlayingChanged(player.is_playing()));
+        apply(&AppEvent::ShuffleChanged(player.shuffle_enabled()));
+        apply(&AppEvent::RepeatChanged(player.repeat_mode()));
+        apply(&AppEvent::SleepTimerChanged {
+            remaining_seconds: core.sleep_remaining.get(),
+            end_of_track: core.sleep_end_of_track.get(),
+        });
+    }
 }
 
 /// Progressive chrome reduction. Keeps the three-column skeleton intact so

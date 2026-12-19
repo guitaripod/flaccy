@@ -3,6 +3,7 @@ use super::failure::Stage;
 use super::schedule::{Outcome, Scheduler};
 use async_channel::Sender as Reply;
 use flaccy_library::db::Db;
+use flaccy_library::play_on::{Input as PlayOnInput, PlayOnHandle};
 use flaccy_library::server_sync::live::{Live, LiveEvent};
 use flaccy_library::server_sync::{
     files_for_loves, library, resolve_ghosts, Blocker, DeviceInfo, Dirty, Driver, MergeReport,
@@ -180,12 +181,13 @@ pub fn spawn(
     db_path: PathBuf,
     tokens: TokenStore,
     reports: Reports,
+    play_on: Option<PlayOnHandle>,
 ) -> Option<mpsc::Sender<Command>> {
     let (commands, inbox) = mpsc::channel();
     let own = commands.clone();
     std::thread::Builder::new()
         .name("flaccy-server-sync".into())
-        .spawn(move || run(&db_path, tokens, &reports, &inbox, own))
+        .spawn(move || run(&db_path, tokens, &reports, &inbox, own, play_on))
         .ok()?;
     Some(commands)
 }
@@ -204,6 +206,7 @@ fn run(
     reports: &Reports,
     inbox: &Receiver<Command>,
     commands: mpsc::Sender<Command>,
+    play_on: Option<PlayOnHandle>,
 ) {
     let db = match Db::open(db_path) {
         Ok(db) => db,
@@ -226,6 +229,7 @@ fn run(
         last_logged: None,
         commands,
         live: None,
+        play_on,
     };
     worker.start();
     worker.serve(inbox);
@@ -239,6 +243,7 @@ struct Worker {
     last_logged: Option<SyncState>,
     commands: mpsc::Sender<Command>,
     live: Option<Live>,
+    play_on: Option<PlayOnHandle>,
 }
 
 impl Worker {
@@ -341,12 +346,32 @@ impl Worker {
             return;
         };
         let commands = self.commands.clone();
-        self.live = Live::start(&target.url, &target.token, target.pin.as_deref(), move |event| {
+        let play_on = self.play_on.clone();
+        let outbox = match &play_on {
+            Some(handle) => {
+                handle.send(PlayOnInput::Enrolled { me: target.device.clone(), name: super::address::device_name() });
+                handle.outbox()
+            }
+            None => flaccy_library::server_sync::live::LiveOutbox::new(),
+        };
+        self.live = Live::start_with(&target.url, &target.token, target.pin.as_deref(), outbox, move |event| {
+            if let Some(handle) = &play_on {
+                let input = match &event {
+                    LiveEvent::Up => Some(PlayOnInput::Opened),
+                    LiveEvent::Down | LiveEvent::Revoked => Some(PlayOnInput::Closed),
+                    LiveEvent::Frame(text) => Some(PlayOnInput::Frame(text.clone())),
+                    LiveEvent::Poke { .. } => None,
+                };
+                if let Some(input) = input {
+                    handle.send(input);
+                }
+            }
             let command = match event {
                 LiveEvent::Up => Command::LiveUp(true),
                 LiveEvent::Down => Command::LiveUp(false),
                 LiveEvent::Poke { head } => Command::ServerPoke { head },
                 LiveEvent::Revoked => Command::LiveRevoked,
+                LiveEvent::Frame(_) => return,
             };
             let _ = commands.send(command);
         });
@@ -435,6 +460,9 @@ impl Worker {
 
     fn disconnect(&mut self) -> Result<(), SyncError> {
         self.live = None;
+        if let Some(handle) = &self.play_on {
+            handle.send(PlayOnInput::Unenrolled);
+        }
         self.driver.disconnect(&self.db)?;
         if let Some(remote) = crate::remote::handle() {
             match library::detach(remote) {

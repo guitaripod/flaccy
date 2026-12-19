@@ -43,7 +43,7 @@ pub fn start(core: &Rc<AppCore>) {
         {
             let core = Rc::clone(&core);
             player.connect_play(move |_| {
-                if !core.player.is_playing() {
+                if !core.shown_playing() {
                     core.toggle_play_pause();
                 }
             });
@@ -51,7 +51,7 @@ pub fn start(core: &Rc<AppCore>) {
         {
             let core = Rc::clone(&core);
             player.connect_pause(move |_| {
-                if core.player.is_playing() {
+                if core.shown_playing() {
                     core.toggle_play_pause();
                 }
             });

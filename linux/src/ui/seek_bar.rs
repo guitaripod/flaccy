@@ -49,9 +49,15 @@ struct State {
     /// The pending wake-up that moves the playhead, present only while a song
     /// is playing in a bar someone can see.
     wakeup: RefCell<Option<glib::SourceId>>,
+    /// Whether this bar shows the device Play On controls while this computer controls one.
+    follows_play_on: bool,
+    /// True while it shows that device rather than this computer's player.
+    remote: Cell<bool>,
 }
 
-pub fn build(ui: &Rc<Ui>, metrics: SliderMetrics) -> SeekBar {
+/// A seek bar for this computer's player; with `follows_play_on` it shows and moves the device Play On controls instead
+/// while this computer controls one.
+pub fn build(ui: &Rc<Ui>, metrics: SliderMetrics, follows_play_on: bool) -> SeekBar {
     let elapsed = time_label("0:00", 1.0);
     let remaining = time_label("-0:00", 0.0);
     let slider = Slider::new(metrics, "Playback position");
@@ -75,6 +81,8 @@ pub fn build(ui: &Rc<Ui>, metrics: SliderMetrics) -> SeekBar {
         playing: Cell::new(false),
         shown: Cell::new(None),
         wakeup: RefCell::new(None),
+        follows_play_on,
+        remote: Cell::new(false),
     });
     state.sync_with_player();
     wire_slider(&state);
@@ -148,9 +156,9 @@ fn until_round_falls(value: f64) -> f64 {
 
 /// The bubble's text for a spot on the bar: its time, under the lyric line
 /// sung there when the song has synced lyrics.
-fn caption(ui: &Ui, seconds: f64) -> String {
+fn caption(ui: &Ui, seconds: f64, with_lyrics: bool) -> String {
     let time = glib::markup_escape_text(&format_time(seconds));
-    match ui.core.lyric_line_at(seconds) {
+    match ui.core.lyric_line_at(seconds).filter(|_| with_lyrics) {
         Some(line) => format!(
             "<span alpha=\"80%\">{}</span>\n<b>{time}</b>",
             glib::markup_escape_text(&line)
@@ -187,6 +195,9 @@ impl State {
     }
 
     fn position_at(&self, now: i64) -> f64 {
+        if let Some(remote) = self.remote_view() {
+            return remote.position_at(flaccy_library::db::now_ms()) as f64 / 1000.0;
+        }
         extrapolate(
             self.anchor.get(),
             now,
@@ -291,6 +302,40 @@ impl State {
     fn seconds(&self, fraction: f64) -> f64 {
         fraction * self.duration.get()
     }
+
+    /// What the device Play On controls plays, while this bar shows it.
+    fn remote_view(&self) -> Option<flaccy_library::play_on::RemoteView> {
+        if !self.remote.get() {
+            return None;
+        }
+        self.ui.core.play_on.get()?.remote()
+    }
+
+    /// Follows Play On: draws the device this computer controls, or this computer's player again once control ends.
+    fn follow_play_on(self: &Rc<Self>) {
+        let controlling = self.ui.core.play_on.get().is_some_and(|play_on| play_on.controls_another());
+        if !controlling {
+            if self.remote.replace(false) {
+                self.slider.abort_hold();
+                self.sync_with_player();
+                self.restart_playhead();
+            }
+            return;
+        }
+        if !self.remote.replace(true) {
+            self.slider.abort_hold();
+        }
+        let remote = self.remote_view();
+        self.set_duration(remote.as_ref().map(|remote| remote.duration_ms as f64 / 1000.0).unwrap_or(0.0));
+        self.playing.set(remote.as_ref().is_some_and(|remote| remote.playing()));
+        self.render(glib::monotonic_time());
+        self.restart_playhead();
+    }
+
+    /// Asks the device Play On controls to play from `seconds`; false when this bar shows this computer's player.
+    fn seek_remote(&self, seconds: f64) -> bool {
+        self.remote.get() && self.ui.core.play_on.get().is_some_and(|play_on| play_on.seek(seconds))
+    }
 }
 
 fn with_state(weak: &Weak<State>, apply: impl FnOnce(&Rc<State>)) {
@@ -308,9 +353,11 @@ fn wire_slider(state: &Rc<State>) {
         let weak = Rc::downgrade(state);
         slider.connect_hold(move |fraction| {
             with_state(&weak, |state| {
-                let player = &state.ui.core.player;
-                player.begin_scrub();
-                player.scrub_to(state.seconds(fraction));
+                if !state.remote.get() {
+                    let player = &state.ui.core.player;
+                    player.begin_scrub();
+                    player.scrub_to(state.seconds(fraction));
+                }
                 state.render(glib::monotonic_time());
             })
         });
@@ -319,7 +366,9 @@ fn wire_slider(state: &Rc<State>) {
         let weak = Rc::downgrade(state);
         slider.connect_move(move |fraction| {
             with_state(&weak, |state| {
-                state.ui.core.player.scrub_to(state.seconds(fraction));
+                if !state.remote.get() {
+                    state.ui.core.player.scrub_to(state.seconds(fraction));
+                }
                 state.render(glib::monotonic_time());
             })
         });
@@ -328,7 +377,9 @@ fn wire_slider(state: &Rc<State>) {
         let weak = Rc::downgrade(state);
         slider.connect_release(move |fraction| {
             with_state(&weak, |state| {
-                state.ui.core.player.finish_scrub(state.seconds(fraction));
+                if !state.seek_remote(state.seconds(fraction)) {
+                    state.ui.core.player.finish_scrub(state.seconds(fraction));
+                }
                 state.render(glib::monotonic_time());
             })
         });
@@ -337,7 +388,9 @@ fn wire_slider(state: &Rc<State>) {
         let weak = Rc::downgrade(state);
         slider.connect_cancel(move || {
             with_state(&weak, |state| {
-                state.ui.core.player.abandon_scrub();
+                if !state.remote.get() {
+                    state.ui.core.player.abandon_scrub();
+                }
                 state.render(glib::monotonic_time());
             })
         });
@@ -350,18 +403,23 @@ fn wire_slider(state: &Rc<State>) {
                 if duration <= 0.0 {
                     return;
                 }
-                let current = state
-                    .ui
-                    .core
-                    .player
-                    .position()
-                    .unwrap_or_else(|| state.position_at(glib::monotonic_time()));
+                let current = match state.remote.get() {
+                    true => state.position_at(glib::monotonic_time()),
+                    false => state
+                        .ui
+                        .core
+                        .player
+                        .position()
+                        .unwrap_or_else(|| state.position_at(glib::monotonic_time())),
+                };
                 let target = match step {
                     Step::Fine(steps) => current + steps as f64 * FINE_STEP,
                     Step::Coarse(steps) => current + steps as f64 * COARSE_STEP,
                     Step::To(fraction) => fraction * duration,
                 };
-                state.ui.core.player.seek(target);
+                if !state.seek_remote(target.clamp(0.0, duration)) {
+                    state.ui.core.player.seek(target);
+                }
             })
         });
     }
@@ -369,7 +427,7 @@ fn wire_slider(state: &Rc<State>) {
         let weak = Rc::downgrade(state);
         slider.set_caption(move |fraction| {
             weak.upgrade()
-                .map(|state| caption(&state.ui, state.seconds(fraction)))
+                .map(|state| caption(&state.ui, state.seconds(fraction), !state.remote.get()))
                 .unwrap_or_default()
         });
     }
@@ -393,6 +451,12 @@ fn wire_events(state: &Rc<State>, container: &gtk::Box) {
     hub.subscribe_widget(container, move |_, event| {
         let now = glib::monotonic_time();
         match event {
+            AppEvent::PlayOnChanged if state.follows_play_on => state.follow_play_on(),
+            AppEvent::TrackChanged(_)
+            | AppEvent::PlayingChanged(_)
+            | AppEvent::Tick { .. }
+            | AppEvent::Seeked(_)
+                if state.remote.get() => {}
             AppEvent::TrackChanged(track) => {
                 state.slider.abort_hold();
                 state.set_duration(track.as_ref().map(|track| track.duration).unwrap_or(0.0));

@@ -355,7 +355,11 @@ fn unavailable(name: &str) -> Failure {
 pub fn start(core: &Rc<AppCore>, window: &adw::ApplicationWindow) {
     let (reports, inbox) = async_channel::unbounded::<Report>();
     let tokens = TokenStore::new(crate::config::server_token_path());
-    let Some(commands) = worker::spawn(core.db_path.clone(), tokens, reports) else {
+    let play_on = crate::play_on::start(core);
+    if play_on.is_none() {
+        crate::logger::error(LOG, "the Play On thread could not start");
+    }
+    let Some(commands) = worker::spawn(core.db_path.clone(), tokens, reports, play_on) else {
         crate::logger::error(LOG, "the sync thread could not start");
         return;
     };

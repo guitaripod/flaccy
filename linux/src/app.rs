@@ -5,7 +5,7 @@ use crate::events::{AppEvent, EventHub, ScanFailure};
 use crate::home_state::{self, SavedSession, SavedTrack};
 use crate::library::{self, Library, Track};
 use crate::load_progress::{LoadPhase, LoadProgress};
-use crate::player::Player;
+use crate::player::{Player, RepeatMode};
 use crate::scanner::{self, ScanEvent};
 use crate::ui;
 use crate::versions;
@@ -116,6 +116,8 @@ pub struct AppCore {
     playhead_saved_position: Cell<f64>,
     /// Flaccy Server sync, set once the window exists.
     pub server_sync: std::cell::OnceCell<Rc<crate::server_sync::Service>>,
+    /// Play On, once its thread runs.
+    pub play_on: std::cell::OnceCell<Rc<crate::play_on::PlayOn>>,
 }
 
 /// How long after launch the servers are refreshed first, and how often after.
@@ -238,6 +240,7 @@ impl AppCore {
             session_saved_position: Cell::new(0.0),
             playhead_saved_position: Cell::new(-1.0),
             server_sync: std::cell::OnceCell::new(),
+            play_on: std::cell::OnceCell::new(),
         });
         core.artwork.start(&core);
         core.wire_scrobbler();
@@ -919,9 +922,53 @@ impl AppCore {
         start: usize,
         context: Option<PlaybackContext>,
     ) {
+        if tracks.is_empty() || self.plays_elsewhere(&tracks, start, 0.0, context.as_ref()) {
+            return;
+        }
+        self.play_tracks_locally(tracks, start, context);
+    }
+
+    /// Starts `tracks` on the device Play On controls, with its own context noted for Jump Back In; false when it controls
+    /// none.
+    fn plays_elsewhere(
+        self: &Rc<Self>,
+        tracks: &[Track],
+        start: usize,
+        offset: f64,
+        context: Option<&PlaybackContext>,
+    ) -> bool {
+        let Some(play_on) = self.play_on.get() else { return false };
+        let named = context.cloned().unwrap_or_else(|| self.context_for(tracks));
+        if !play_on.plays_elsewhere(tracks, start, offset, Some(&named)) {
+            return false;
+        }
+        self.note_context_started(named);
+        true
+    }
+
+    /// Plays `tracks` on this computer whatever Play On controls, `offset` seconds into the song at `start`.
+    pub fn play_tracks_here(
+        self: &Rc<Self>,
+        tracks: Vec<Track>,
+        start: usize,
+        offset: f64,
+        context: Option<PlaybackContext>,
+    ) {
         if tracks.is_empty() {
             return;
         }
+        self.play_tracks_locally(tracks, start, context);
+        if offset > 0.0 {
+            self.player.seek(offset);
+        }
+    }
+
+    fn play_tracks_locally(
+        self: &Rc<Self>,
+        tracks: Vec<Track>,
+        start: usize,
+        context: Option<PlaybackContext>,
+    ) {
         let context = context.unwrap_or_else(|| self.context_for(&tracks));
         crate::scrobbler::checkpoint_skip(self);
         *self.context.borrow_mut() = context.clone();
@@ -938,11 +985,40 @@ impl AppCore {
         offset: f64,
         context: Option<PlaybackContext>,
     ) {
+        if self.plays_elsewhere(&tracks, start, offset, context.as_ref()) {
+            return;
+        }
         self.play_tracks_in(tracks, start, context);
         if offset > 0.0 {
             self.player.seek(offset);
         }
         self.note_playlist_playhead(true);
+    }
+
+    /// What the queue now playing here was started from.
+    pub fn playing_context(&self) -> PlaybackContext {
+        self.context.borrow().clone()
+    }
+
+    /// Plays a queue another device moved here, in its order and from its place, under the name it came with or the one its
+    /// songs give it. The queue's new name, `None` when the player could not take it.
+    #[allow(clippy::too_many_arguments)]
+    pub fn adopt_moved_queue(
+        self: &Rc<Self>,
+        tracks: Vec<Track>,
+        start: usize,
+        elapsed: f64,
+        play: bool,
+        shuffle: bool,
+        repeat: RepeatMode,
+        context: Option<PlaybackContext>,
+    ) -> Option<String> {
+        if tracks.is_empty() {
+            return None;
+        }
+        crate::scrobbler::checkpoint_skip(self);
+        *self.context.borrow_mut() = context.unwrap_or_else(|| self.context_for(&tracks));
+        self.player.adopt_queue(tracks, start, elapsed, play, shuffle, repeat)
     }
 
     /// An album when every song belongs to one library album, else whatever the
@@ -1244,25 +1320,66 @@ impl AppCore {
         }
     }
 
+    /// The next song, on the device Play On controls or here.
     pub fn next(self: &Rc<Self>) {
+        if !self.play_on.get().is_some_and(|play_on| play_on.next()) {
+            self.next_here();
+        }
+    }
+
+    pub fn next_here(self: &Rc<Self>) {
         crate::scrobbler::checkpoint_skip(self);
         self.player.next();
     }
 
+    /// The previous song or the start of this one, on the device Play On controls or here.
     pub fn previous(self: &Rc<Self>) {
+        if !self.play_on.get().is_some_and(|play_on| play_on.previous()) {
+            self.previous_here();
+        }
+    }
+
+    pub fn previous_here(self: &Rc<Self>) {
         if self.player.position().unwrap_or(0.0) <= 3.0 {
             crate::scrobbler::checkpoint_skip(self);
         }
         self.player.previous();
     }
 
+    /// Play or pause, on the device Play On controls or here.
     pub fn toggle_play_pause(&self) {
-        self.player.toggle_play_pause();
+        if !self.play_on.get().is_some_and(|play_on| play_on.toggle_play_pause()) {
+            self.player.toggle_play_pause();
+        }
+    }
+
+    /// Whether the music the transport drives plays: on the device Play On controls, or here.
+    pub fn shown_playing(&self) -> bool {
+        match self.play_on.get().filter(|play_on| play_on.controls_another()) {
+            Some(play_on) => play_on.remote().is_some_and(|remote| remote.playing()),
+            None => self.player.is_playing(),
+        }
+    }
+
+    /// The level the volume controls show: the device Play On controls when it has one to set, else this computer's.
+    pub fn shown_volume(&self) -> f64 {
+        self.play_on
+            .get()
+            .and_then(|play_on| play_on.remote())
+            .and_then(|remote| remote.volume)
+            .unwrap_or_else(|| self.config.borrow().volume)
+    }
+
+    /// The level of the device Play On controls, or this computer's own.
+    pub fn set_volume(self: &Rc<Self>, volume: f64) {
+        if !self.play_on.get().is_some_and(|play_on| play_on.set_volume(volume.clamp(0.0, 1.0))) {
+            self.set_volume_here(volume);
+        }
     }
 
     /// Applies a volume at once and persists it a moment later, so a drag
     /// across the slider writes the config file once instead of per frame.
-    pub fn set_volume(self: &Rc<Self>, volume: f64) {
+    pub fn set_volume_here(self: &Rc<Self>, volume: f64) {
         let volume = volume.clamp(0.0, 1.0);
         self.player.set_volume(volume);
         self.config.borrow_mut().volume = volume;
@@ -1411,7 +1528,7 @@ impl AppCore {
 
     /// Mutes, or brings the level back to where muting found it.
     pub fn toggle_mute(self: &Rc<Self>) {
-        let current = self.config.borrow().volume;
+        let current = self.shown_volume();
         if current > MUTE_FLOOR {
             self.restore_volume.set(current);
             self.set_volume(0.0);
@@ -1423,6 +1540,9 @@ impl AppCore {
     /// Seeks relative to where playback is — or is about to be, when a seek is
     /// still landing — so repeated presses add up instead of racing.
     pub fn skip_by(&self, seconds: f64) {
+        if self.play_on.get().is_some_and(|play_on| play_on.skip(seconds)) {
+            return;
+        }
         if let Some(position) = self.player.position() {
             self.player.seek(position + seconds);
         }

@@ -116,12 +116,23 @@ pub fn short_name(url: &str) -> String {
 
 /// What this computer calls itself on the server's device list.
 pub fn device_name() -> String {
+    if let Some(name) = demo_device_name() {
+        return name;
+    }
     let host = gtk::glib::host_name();
     if host.is_empty() {
         "Linux".to_owned()
     } else {
         host.to_string()
     }
+}
+
+/// Demo mode: `FLACCY_DEMO_DEVICE_NAME` names this computer, so two demo instances on one machine tell apart in Play On.
+fn demo_device_name() -> Option<String> {
+    if !crate::config::demo_mode() {
+        return None;
+    }
+    std::env::var("FLACCY_DEMO_DEVICE_NAME").ok().filter(|name| !name.trim().is_empty())
 }
 
 #[cfg(test)]

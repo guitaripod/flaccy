@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "hicolor" / "scalable" / "actions"
-KEPT = {"flaccy-skip-back-15", "flaccy-skip-forward-15"}
+KEPT = {"flaccy-skip-back-15", "flaccy-skip-forward-15", "flaccy-behind-the-song", "flaccy-genres"}
 
 ICONS = {
     "play": "play-fill",
@@ -124,6 +124,11 @@ ICONS = {
     "startup": "rocket-launch-bold",
     "playback": "play-circle-bold",
     "about": "info-bold",
+    "play-on": "devices-bold",
+    "device-laptop": "laptop-bold",
+    "device-desktop": "desktop-bold",
+    "device-phone": "device-mobile-bold",
+    "device-tablet": "device-tablet-bold",
 }
 
 

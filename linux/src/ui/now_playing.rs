@@ -78,7 +78,7 @@ pub fn present(ui: &Rc<Ui>) {
     cover.set_overflow(gtk::Overflow::Hidden);
     cover.add_css_class("np-poster");
 
-    let seek = seek_bar::build(ui, SliderMetrics::HERO);
+    let seek = seek_bar::build(ui, SliderMetrics::HERO, false);
     let transport = TransportControls::new(ui);
     let volume = build_volume_control(ui);
 

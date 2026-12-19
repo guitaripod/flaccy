@@ -223,6 +223,25 @@ pub struct Player {
     song_times: RefCell<HashMap<String, SongTimes>>,
     /// The song whose stop time a one-shot timer is already waiting on.
     stop_armed: RefCell<Option<(String, glib::SourceId)>>,
+    /// Names the queue for Play On; a new one each time the queue is replaced.
+    queue_id: RefCell<String>,
+    /// The edits to the queue since it was replaced.
+    queue_rev: Cell<i64>,
+    /// Where Play Next and Add to Queue go instead while Play On controls another device.
+    redirect: RefCell<Option<Redirect>>,
+    redirect_held: Cell<bool>,
+}
+
+/// Songs queued while Play On may send them to another device.
+/// Takes a Play Next or Add to Queue elsewhere; true when it did.
+type Redirect = Rc<dyn Fn(Redirected) -> bool>;
+
+#[derive(Clone)]
+pub enum Redirected {
+    /// Right after the current song.
+    Next(Track),
+    /// At the end of the queue.
+    Last(Track),
 }
 
 /// What GStreamer opens for a track: the loopback proxy URL of a song from a
@@ -349,6 +368,10 @@ impl Player {
             server_paused: Cell::new(false),
             song_times: RefCell::new(HashMap::new()),
             stop_armed: RefCell::new(None),
+            queue_id: RefCell::new(String::new()),
+            queue_rev: Cell::new(0),
+            redirect: RefCell::new(None),
+            redirect_held: Cell::new(false),
         });
 
         let bus = playbin.bus().expect("playbin has a bus");
@@ -553,7 +576,7 @@ impl Player {
         };
         self.load_and_play(&track);
         self.hub.emit(&AppEvent::TrackChanged(Some(track)));
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_replaced();
     }
 
     /// Stops the pipeline on a remote song whose server is out of reach and
@@ -577,12 +600,40 @@ impl Player {
     /// `start`. The song is prerolled paused and seeked before it plays, so
     /// the listener never hears its opening on the way.
     pub fn restore_queue(&self, tracks: Vec<Track>, start: usize, elapsed: f64) {
+        self.place_queue(tracks, start, elapsed, true);
+    }
+
+    /// Takes a queue another device moved here, in the order it played there, with its shuffle and repeat as they were, and
+    /// starts it `elapsed` seconds into the song at `start`, playing or paused. The queue's new name, or `None` when there
+    /// was nothing to take or its song cannot play.
+    pub fn adopt_queue(
+        &self,
+        tracks: Vec<Track>,
+        start: usize,
+        elapsed: f64,
+        play: bool,
+        shuffle: bool,
+        repeat: RepeatMode,
+    ) -> Option<String> {
+        if let Ok(mut guard) = self.shared.lock() {
+            guard.shuffle = shuffle;
+            guard.repeat = repeat;
+        }
+        let placed = self.place_queue(tracks, start, elapsed, play);
+        self.hub.emit(&AppEvent::ShuffleChanged(shuffle));
+        self.hub.emit(&AppEvent::RepeatChanged(repeat));
+        placed.then(|| self.queue_id.borrow().clone())
+    }
+
+    /// Puts a queue in place exactly in the order given and opens the song at `start` `elapsed` seconds in, prerolled and
+    /// seeked before it plays, so the listener never hears its opening on the way. False when it could not.
+    fn place_queue(&self, tracks: Vec<Track>, start: usize, elapsed: f64, play: bool) -> bool {
         if tracks.is_empty() {
-            return;
+            return false;
         }
         let track = {
             let Ok(mut guard) = self.shared.lock() else {
-                return;
+                return false;
             };
             guard.original = tracks.clone();
             guard.queue = tracks;
@@ -597,19 +648,20 @@ impl Player {
         self.stall_recoveries.set(0);
         if self.refuse_unplayable(&track) {
             self.hub.emit(&AppEvent::TrackChanged(Some(track)));
-            self.hub.emit(&AppEvent::QueueChanged);
-            return;
+            self.queue_replaced();
+            return false;
         }
-        self.playing.set(true);
+        self.playing.set(play);
         let elapsed = if elapsed > 0.0 {
             elapsed
         } else {
             self.times_of(&track).start_ms as f64 / 1000.0
         };
         self.reopen_at(clamp_seek(elapsed, track.duration));
-        self.hub.emit(&AppEvent::PlayingChanged(true));
+        self.hub.emit(&AppEvent::PlayingChanged(play));
         self.hub.emit(&AppEvent::TrackChanged(Some(track)));
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_replaced();
+        true
     }
 
     fn load_and_play(&self, track: &Track) {
@@ -934,11 +986,11 @@ impl Player {
                 None => {
                     self.stop();
                     self.hub.emit(&AppEvent::TrackChanged(None));
-                    self.hub.emit(&AppEvent::QueueChanged);
+                    self.queue_edited();
                 }
             }
         } else if removed_any {
-            self.hub.emit(&AppEvent::QueueChanged);
+            self.queue_edited();
         }
     }
 
@@ -981,7 +1033,50 @@ impl Player {
         }
     }
 
+    /// Sends Play Next and Add to Queue to `redirect` first, which takes them by answering true.
+    pub fn set_redirect(&self, redirect: impl Fn(Redirected) -> bool + 'static) {
+        *self.redirect.borrow_mut() = Some(Rc::new(redirect));
+    }
+
+    /// Runs `body` with Play Next and Add to Queue acting on this player whatever Play On controls.
+    pub fn unredirected<R>(&self, body: impl FnOnce() -> R) -> R {
+        let held = self.redirect_held.replace(true);
+        let result = body();
+        self.redirect_held.set(held);
+        result
+    }
+
+    fn redirected(&self, request: Redirected) -> Option<Redirected> {
+        if self.redirect_held.get() {
+            return Some(request);
+        }
+        let redirect = self.redirect.borrow().clone();
+        match redirect {
+            Some(redirect) if redirect(request.clone()) => None,
+            _ => Some(request),
+        }
+    }
+
+    /// The queue's name and its edits since it was replaced, for Play On.
+    pub fn queue_identity(&self) -> (String, i64) {
+        (self.queue_id.borrow().clone(), self.queue_rev.get())
+    }
+
+    fn queue_replaced(&self) {
+        *self.queue_id.borrow_mut() = format!("{:016x}{:016x}", rand::random::<u64>(), rand::random::<u64>());
+        self.queue_rev.set(0);
+        self.hub.emit(&AppEvent::QueueChanged);
+    }
+
+    fn queue_edited(&self) {
+        self.queue_rev.set(self.queue_rev.get() + 1);
+        self.hub.emit(&AppEvent::QueueChanged);
+    }
+
     pub fn insert_next(&self, track: Track) {
+        let Some(Redirected::Next(track)) = self.redirected(Redirected::Next(track)) else {
+            return;
+        };
         let Ok(mut guard) = self.shared.lock() else {
             return;
         };
@@ -1001,10 +1096,13 @@ impl Player {
             .unwrap_or(guard.original.len());
         guard.original.insert(original_pos, track);
         drop(guard);
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     pub fn add_to_queue(&self, track: Track) {
+        let Some(Redirected::Last(track)) = self.redirected(Redirected::Last(track)) else {
+            return;
+        };
         let Ok(mut guard) = self.shared.lock() else {
             return;
         };
@@ -1016,7 +1114,7 @@ impl Player {
         guard.queue.push(track.clone());
         guard.original.push(track);
         drop(guard);
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     pub fn toggle_shuffle(&self) {
@@ -1061,7 +1159,7 @@ impl Player {
             guard.shuffle
         };
         self.hub.emit(&AppEvent::ShuffleChanged(enabled));
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     pub fn cycle_repeat(&self) {
@@ -1586,7 +1684,7 @@ impl Player {
                 guard.current -= 1;
             }
         }
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     /// Moves an up-next entry (index > current) to another up-next slot.
@@ -1602,7 +1700,7 @@ impl Player {
             let moved = guard.queue.remove(from);
             guard.queue.insert(to, moved);
         }
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     pub fn clear_up_next(&self) {
@@ -1621,7 +1719,7 @@ impl Player {
             guard.queue.truncate(keep);
             guard.original.retain(|t| !dropped.contains(&t.rel_path));
         }
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     /// Appends a continuation batch to the tail of the queue (autoplay /
@@ -1639,7 +1737,7 @@ impl Player {
                 guard.original.push(track);
             }
         }
-        self.hub.emit(&AppEvent::QueueChanged);
+        self.queue_edited();
     }
 
     pub fn current_index_and_len(&self) -> (usize, usize) {

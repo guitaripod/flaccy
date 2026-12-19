@@ -151,6 +151,8 @@ pub enum AppEvent {
     RemoteChanged,
     /// Flaccy Server sync changed: connected or disconnected, or its status line has a new state.
     ServerSyncChanged,
+    /// Play On changed what it shows: the person's other devices, the device this computer controls or a move under way.
+    PlayOnChanged,
     /// The equalizer's saved state, the profile in force or whether it is
     /// running changed.
     EqualizerChanged,

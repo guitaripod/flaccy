@@ -522,6 +522,21 @@ menubutton.lyrics-note > button {
   color: @accent_color;
 }
 
+/* ---- Play On ------------------------------------------------------------ */
+.transport .play-on-artist {
+  color: @accent_color;
+  opacity: 1;
+  font-weight: 600;
+}
+
+.play-on-popover .play-on-chosen {
+  background-color: alpha(@accent_bg_color, 0.12);
+}
+
+.play-on-popover .play-on-message {
+  padding: 6px 2px;
+}
+
 /* ---- library tiles ------------------------------------------------------ */
 .album-grid > child {
   padding: 12px 9px;

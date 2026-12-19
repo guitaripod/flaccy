@@ -33,6 +33,7 @@ mod meaning;
 mod mpris;
 mod musicvideo;
 mod palette;
+mod play_on;
 mod player;
 mod precache;
 pub(crate) use flaccy_library::recap;

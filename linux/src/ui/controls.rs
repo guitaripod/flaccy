@@ -191,7 +191,7 @@ pub fn build_volume_control(ui: &Rc<Ui>) -> VolumeControl {
     {
         let ui = Rc::clone(ui);
         slider.connect_step(move |step| {
-            let current = ui.core.config.borrow().volume;
+            let current = ui.core.shown_volume();
             let target = match step {
                 Step::Fine(steps) => current + steps as f64 * VOLUME_STEP,
                 Step::Coarse(steps) => current + steps as f64 * VOLUME_STEP * 4.0,
@@ -208,17 +208,44 @@ pub fn build_volume_control(ui: &Rc<Ui>) -> VolumeControl {
     container.append(&mute);
     container.append(slider.area());
     let bubble = slider.bubble().clone();
-    ui.core.hub.subscribe_widget(&container, move |_, event| {
-        if let AppEvent::VolumeChanged(value) = event {
-            if !slider.is_held() {
-                slider.set_value(*value);
-            }
-            mute.set_icon_name(volume_icon_name(*value));
-            mute.set_tooltip_text(Some(mute_tooltip(*value)));
-            describe_volume(&slider, *value);
+    let level_widgets: [gtk::Widget; 2] = [mute.clone().upcast(), slider.area().clone().upcast()];
+    let show = move |value: f64| {
+        if !slider.is_held() {
+            slider.set_value(value);
         }
+        mute.set_icon_name(volume_icon_name(value));
+        mute.set_tooltip_text(Some(mute_tooltip(value)));
+        describe_volume(&slider, value);
+    };
+    let following = Cell::new(false);
+    let ui = Rc::clone(ui);
+    ui.core.hub.clone().subscribe_widget(&container, move |_, event| match event {
+        AppEvent::VolumeChanged(value) if !following.get() => show(*value),
+        AppEvent::PlayOnChanged => follow_play_on_volume(&ui, &level_widgets, &following, &show),
+        _ => {}
     });
     VolumeControl { container, bubble }
+}
+
+/// Shows the level of the device Play On controls while this computer controls one, greyed out when that device has no
+/// level of its own to set, and this computer's level again once control ends.
+fn follow_play_on_volume(ui: &Rc<Ui>, level_widgets: &[gtk::Widget], following: &Cell<bool>, show: &dyn Fn(f64)) {
+    let Some(play_on) = ui.core.play_on.get() else { return };
+    if play_on.controls_another() {
+        following.set(true);
+        let level = play_on.remote().and_then(|remote| remote.volume);
+        for widget in level_widgets {
+            widget.set_sensitive(level.is_some());
+        }
+        if let Some(level) = level {
+            show(level);
+        }
+    } else if following.replace(false) {
+        for widget in level_widgets {
+            widget.set_sensitive(true);
+        }
+        show(ui.core.config.borrow().volume);
+    }
 }
 
 /// A pointer lands between pixels; the level it sets is kept to the whole
