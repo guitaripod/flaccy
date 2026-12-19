@@ -1,5 +1,6 @@
 import FlaccyCore
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// Behind the Song under the player: a scroll view laid over the whole Now Playing screen whose content starts one
 /// screen down, so at rest the player is untouched and a push upward anywhere on it brings the cards up over it. The
@@ -36,6 +37,7 @@ final class BehindTheSongView: UIScrollView {
     private var snap: Snap?
     private var snapLink: CADisplayLink?
     private var stopsAtNotes = false
+    private var caughtRest: BehindTheSongRest?
     private var lastScroll: (offset: CGFloat, time: CFTimeInterval)?
 
     /// A spring under way: where it goes, how it moves there, when it began, and whether it has reached the rest yet.
@@ -268,9 +270,26 @@ final class BehindTheSongView: UIScrollView {
         reportReveal()
     }
 
+    /// A finger has landed on the player: a spring under way stops where it is, the way a scroll view stops its own
+    /// momentum under a touch, so the drag that follows starts from what the finger sees instead of chasing it.
+    func fingerDown() {
+        guard let snap else { return }
+        caughtRest = snap.rest
+        endSnap()
+    }
+
+    /// The finger lifted: notes it caught and did not drag go on to the rest they were heading for.
+    func fingerUp() {
+        guard let rest = caughtRest else { return }
+        caughtRest = nil
+        guard snap == nil, !isTracking, !isDecelerating else { return }
+        snap(to: rest, velocity: 0, announcesLanding: false)
+    }
+
     /// Stops any spring or caught fling where the notes are, for a finger that takes hold of them.
     func stopMoving() {
         stopsAtNotes = false
+        caughtRest = nil
         endSnap()
     }
 
@@ -372,5 +391,48 @@ final class BehindTheSongView: UIScrollView {
         if isResting, drag.y > 0 { return false }
         guard allowsScroll?(pan.location(in: host), drag) ?? true else { return false }
         return super.gestureRecognizerShouldBegin(gestureRecognizer)
+    }
+}
+
+/// Reports a finger landing on and leaving the player before any gesture is recognised and without claiming the
+/// touch, so Behind the Song can catch a spring under the finger the instant it lands.
+final class BehindTheSongTouchWatch: UIGestureRecognizer, UIGestureRecognizerDelegate {
+
+    var onDown: (() -> Void)?
+    var onUp: (() -> Void)?
+
+    init() {
+        super.init(target: nil, action: nil)
+        cancelsTouchesInView = false
+        delaysTouchesBegan = false
+        delaysTouchesEnded = false
+        delegate = self
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesBegan(touches, with: event)
+        if touches.count == (event.allTouches?.count ?? touches.count) { onDown?() }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesEnded(touches, with: event)
+        lift(touches, in: event)
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        super.touchesCancelled(touches, with: event)
+        lift(touches, in: event)
+    }
+
+    /// Fails once the last finger is up, so the watch never stands between the player and its own gestures.
+    private func lift(_ touches: Set<UITouch>, in event: UIEvent) {
+        let remaining = (event.allTouches ?? []).filter { !touches.contains($0) && $0.phase != .ended && $0.phase != .cancelled }
+        guard remaining.isEmpty else { return }
+        onUp?()
+        state = .failed
+    }
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+        true
     }
 }

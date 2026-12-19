@@ -19,6 +19,7 @@ final class NowPlayingBehindTheSong: NSObject {
     private let creditsCard = BehindTheSongCreditsCard()
     private let upNextCard = BehindTheSongUpNextCard()
     private let source = BehindTheSongSource()
+    private let touchWatch = BehindTheSongTouchWatch()
     private weak var host: NowPlayingViewController?
     private var shownCards: [BehindTheSongCard] = []
     private var lyricsShownFor: String?
@@ -71,6 +72,9 @@ final class NowPlayingBehindTheSong: NSObject {
             barWidth,
         ])
         view.addGestureRecognizer(notesView.panGestureRecognizer)
+        touchWatch.onDown = { [weak self] in self?.notesView.fingerDown() }
+        touchWatch.onUp = { [weak self] in self?.notesView.fingerUp() }
+        view.addGestureRecognizer(touchWatch)
         notesView.onReveal = { [weak self] value in self?.revealChanged(value) }
         notesView.onLand = { [weak self] rest in self?.landed(on: rest) }
         wireCards()

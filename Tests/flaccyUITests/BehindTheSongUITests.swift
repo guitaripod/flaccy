@@ -83,6 +83,18 @@ final class BehindTheSongUITests: XCTestCase {
         assertOnPlayer(in: app, "A short quick flick down did not carry on to the player")
     }
 
+    @MainActor func testADragWhileTheCardsAreStillMovingTakesHoldOfThem() throws {
+        let app = openPlayer()
+        drag(in: app, from: 0.5, to: 0.02, hold: true)
+        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
+        app.buttons[ID.back].tap()
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
+        from.press(forDuration: 0.01, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)),
+                   withVelocity: 900, thenHoldForDuration: 0.4)
+        sleep(2)
+        assertOnNotes(in: app, "A drag begun while the cards went down did not bring them back up")
+    }
+
     @MainActor func testAFlingBackFromDeepInTheCardsStopsAtTheirTop() throws {
         let app = openPlayer()
         drag(in: app, from: 0.5, to: 0.02, hold: true)
