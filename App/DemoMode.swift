@@ -726,6 +726,12 @@ enum DemoRouter {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 player.beginActionRowEditing()
             }
+        case "remove-local-music":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                var top: UIViewController = tabs
+                while let presented = top.presentedViewController { top = presented }
+                RemoveLocalMusicViewController.present(from: top)
+            }
         case "song-volume":
             player.expand()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

@@ -224,6 +224,23 @@ extension DatabaseManager {
         }
     }
 
+    /// Forgets every song stored on this device in one transaction, apart from the files still at `paths`: their rows, the
+    /// playlist places that held them, their previous versions and preferred versions, and the moves to a server whose files
+    /// had not left yet. Songs on a server, their places, plays and loves, and every playlist stay. Returns how many rows went.
+    @discardableResult
+    public func deleteLocalTracks(keeping paths: Set<String> = []) throws -> Int {
+        try dbQueue.write { db in
+            let localPlace = !Column("trackFileURL").like(Self.remoteRowPattern) && !paths.contains(Column("trackFileURL"))
+            _ = try PlaylistTrackRecord.filter(localPlace).deleteAll(db)
+            let removed = try TrackRecord.filter(Column("remoteServer") == nil && !paths.contains(Column("fileURL"))).deleteAll(db)
+            try db.execute(sql: "DELETE FROM previousVersions WHERE trackFileURL NOT IN (SELECT fileURL FROM tracks)")
+            try db.execute(sql: "DELETE FROM preferredSongVersions WHERE fileURL NOT IN (SELECT fileURL FROM tracks)")
+            try db.execute(sql: "DELETE FROM serverMoves WHERE done = 0")
+            try Self.sweepOrphanedAlbumEnrichment(in: db)
+            return removed
+        }
+    }
+
     /// Drops enrichment state for albums the library no longer contains, for
     /// callers that retitle without deleting a track — an AI identification
     /// pass rewrites `albumTitle`/`artist`, which changes the key, so the old

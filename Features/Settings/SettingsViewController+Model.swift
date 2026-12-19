@@ -94,6 +94,7 @@ extension SettingsViewController {
         case libraryOrganize
         case libraryDetails
         case libraryOverview
+        case libraryRemove
         case aboutVersion
         case aboutLegal
 
@@ -106,7 +107,7 @@ extension SettingsViewController {
             case .playback, .interruptions, .stations, .playerButtons: .playback
             case .lastFM: .lastFM
             case .servers, .serverCache: .servers
-            case .libraryHeadline, .libraryAdd, .libraryOrganize, .libraryDetails, .libraryOverview: .library
+            case .libraryHeadline, .libraryAdd, .libraryOrganize, .libraryDetails, .libraryOverview, .libraryRemove: .library
             case .aboutVersion, .aboutLegal: .about
             }
         }
@@ -139,6 +140,7 @@ extension SettingsViewController {
             case .servers: String(localized: "Stream from Flaccy Server, Navidrome or another Subsonic server.")
             case .serverCache: RemoteCopy.cacheFooter + " " + RemoteCopy.downloadQualityFooter
             case .libraryOrganize: LibraryOrganizeCopy.cleanLibraryFooter
+            case .libraryRemove: LocalMusicRemovalCopy.rowFooter
             default: nil
             }
         }
@@ -193,6 +195,7 @@ extension SettingsViewController {
         case appleMusicArtwork(Bool)
         case libraryStats(albums: Int, tracks: Int)
         case storage(used: String)
+        case removeLocalMusic
         case libraryDebutSummary
         case midgarEntry
         case version(String)

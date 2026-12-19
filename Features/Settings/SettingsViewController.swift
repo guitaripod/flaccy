@@ -392,6 +392,7 @@ final class SettingsViewController: UITableViewController {
             (.libraryOrganize, [.cleanLibrary]),
             (.libraryDetails, details),
             (.libraryOverview, overview),
+            (.libraryRemove, [.removeLocalMusic]),
         ]
     }
 
@@ -460,6 +461,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Metadata"), in: .library),
             Entry(String(localized: "Use Apple Music artwork"), in: .library),
             Entry(String(localized: "Storage Used"), in: .library),
+            Entry(LocalMusicRemovalCopy.title, in: .library, aliases: [String(localized: "Delete All Songs"), String(localized: "Free Up Space")]),
             Entry(Page.servers.title, in: .servers),
             Entry(String(localized: "Add Flaccy Server"), in: .servers),
             Entry(String(localized: "Add Other Server"), in: .servers),
@@ -623,6 +625,9 @@ final class SettingsViewController: UITableViewController {
         case .server(let server): handleServerTap(server)
         case .clearCache: handleClearCacheTap()
         case .removeDownloads: handleRemoveDownloadsTap()
+        case .removeLocalMusic:
+            impactLight.impactOccurred()
+            RemoveLocalMusicViewController.present(from: presenter)
         case .appearance, .trialReminders, .gaplessPlayback, .autoplaySimilar, .soundCheck, .interruptionResume, .cleanLibrary,
              .libraryStats, .storage, .appleMusicArtwork, .libraryDebutSummary, .midgarEntry,
              .downloadQuality, .cacheLimit, .cacheUsage, .version, .signalPath, .libraryOverview, .scrobbled:

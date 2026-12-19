@@ -65,7 +65,21 @@ actor EnrichmentCoordinator {
     private var aiPause: AIPause?
     private var pauseResume: Task<Void, Never>?
 
+    private var isHeld = false
+
     private init() {}
+
+    /// Stops the running pass between entities and starts none until `release()`, for work that takes songs away under it,
+    /// so nothing is looked up or sent to the AI for a song that is leaving.
+    func hold() {
+        isHeld = true
+        run?.cancel()
+    }
+
+    func release() {
+        isHeld = false
+        resume()
+    }
 
     /// A DEBUG screenshot launch, whose fictional catalog has nothing to enrich
     /// and whose captures must not show a countdown banner. Always false in a
@@ -84,7 +98,7 @@ actor EnrichmentCoordinator {
     /// finishes. Cheap to call on every reload: a pass that finds nothing due
     /// costs one `count(*)` per scope and raises no surface at all.
     func resume() {
-        guard !Self.isScreenshotLaunch else { return }
+        guard !Self.isScreenshotLaunch, !isHeld else { return }
         network.start()
         guard run == nil else {
             rerunRequested = true

@@ -303,6 +303,22 @@ final class ServerMoveViewController: UIViewController, UIAdaptivePresentationCo
         }
         stack.setCustomSpacing(28, after: stack.arrangedSubviews.last!)
         stack.addArrangedSubview(filledButton(ServerMoveCopy.done, identifier: "serverMove.done") { [weak self] in self?.close() })
+        if summary.staying > 0, !(presentingViewController is RemoveLocalMusicViewController) {
+            stack.addArrangedSubview(plainButton(LocalMusicRemovalCopy.leftAfterMove(songs: summary.staying), identifier: "serverMove.removeRest") {
+                [weak self] in self?.closeAndRemoveTheRest()
+            })
+        }
+    }
+
+    /// Hands the songs the server does not hold to the sheet that removes the music stored here, which says what cannot come back.
+    private func closeAndRemoveTheRest() {
+        guard let presenter = presentingViewController else { return }
+        isClosing = true
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        ServerMoveService.shared.reset(serverID: serverID)
+        dismiss(animated: true) {
+            RemoveLocalMusicViewController.present(from: presenter)
+        }
     }
 
     private func renderFailed(_ message: String) {

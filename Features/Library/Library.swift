@@ -103,6 +103,8 @@ protocol LibraryProviding: AnyObject {
         decideReplacements: @escaping ImportReplacementDecider
     ) async -> LibraryImportOutcome
     func deleteTracks(_ tracks: [Track]) async
+    var isImporting: Bool { get }
+    func withReloadsHeld<T: Sendable>(_ work: () async -> T) async -> T
     func settleRevisions() async
     func version(of track: Track) -> TrackVersion?
 }
@@ -225,6 +227,9 @@ final class Library: LibraryProviding {
 
     private var isReloading = false
     private var reloadPending = false
+    private var importsRunning = 0
+
+    var isImporting: Bool { importsRunning > 0 }
     private var unsettledFolderChange: Set<String> = []
 
     /// How long a new file must have been left alone before the index reads it.
@@ -253,6 +258,24 @@ final class Library: LibraryProviding {
             reloadPending = false
             await doReload()
         } while reloadPending
+    }
+
+    /// Runs `work` with no scan in flight and none starting until it ends, then republishes the library from the database and
+    /// reloads, so work that changes the folder and the database together is never read half done. A scan already running finishes first; one asked for meanwhile runs
+    /// as the reload at the end.
+    func withReloadsHeld<T: Sendable>(_ work: () async -> T) async -> T {
+        while isReloading {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        isReloading = true
+        revisionTask?.cancel()
+        let result = await work()
+        await loadFromDatabase()
+        NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
+        isReloading = false
+        reloadPending = false
+        await reload()
+        return result
     }
 
     /// Brings the index level with the folder after the app has been running:
@@ -311,6 +334,7 @@ final class Library: LibraryProviding {
     }
 
     private func doReload() async {
+        let finishedRemoval = await finishInterruptedRemoval()
         let firstLoad = albums.isEmpty
         if firstLoad {
             isLoading = true
@@ -325,7 +349,7 @@ final class Library: LibraryProviding {
         endListingScan()
         let syncChanged = sync.changed
 
-        let rereads = syncChanged || (firstLoad && albums.isEmpty)
+        let rereads = syncChanged || finishedRemoval || (firstLoad && albums.isEmpty)
         if rereads || firstLoad {
             emitProgress(force: true) { $0.phase = .buildingAlbums; $0.completed = 0; $0.total = 0 }
             if rereads {
@@ -346,7 +370,10 @@ final class Library: LibraryProviding {
         Task { await EnrichmentCoordinator.shared.resume() }
         LyricsPrecache.shared.refresh()
         if firstLoad {
-            Task.detached(priority: .utility) { PreviousVersions.purgeExpired(now: Date()) }
+            Task.detached(priority: .utility) {
+                PreviousVersions.purgeExpired(now: Date())
+                LocalMusicRemovalFiles.purgeHolding()
+            }
             repairMissingTrackNumbersOnce()
         }
         scheduleRevisionPass(for: sync.indexedOnDisk)
@@ -490,6 +517,8 @@ final class Library: LibraryProviding {
         progress: @escaping @MainActor @Sendable (LibraryImportProgress) -> Void,
         decideReplacements: @escaping ImportReplacementDecider
     ) async -> LibraryImportOutcome {
+        importsRunning += 1
+        defer { importsRunning -= 1 }
         let stop = ImportStop()
         #if os(iOS)
         let continuation = ImportContinuation.shared
@@ -938,6 +967,13 @@ final class Library: LibraryProviding {
 
     nonisolated private func relativePath(for url: URL) -> String {
         LibraryPaths.relativePath(of: url)
+    }
+
+    /// Finishes a removal of every song stored on this device that the app stopped in the middle of, here rather than through
+    /// the scan, which on the Mac keeps rows when the folder reads empty.
+    @concurrent
+    nonisolated private func finishInterruptedRemoval() async -> Bool {
+        LocalMusicRemoval.finishInterrupted()
     }
 }
 

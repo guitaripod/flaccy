@@ -86,6 +86,17 @@ final class LibrarySettingsPane: SettingsPane {
         addFullWidth(explanation(String(localized: "Finds duplicate tracks and merges album editions. You\u{2019}ll see exactly what changes before anything happens; removed duplicates go to the Trash.")))
         formStack.addArrangedSubview(separator())
 
+        formStack.addArrangedSubview(sectionLabel(String(localized: "Remove")))
+        let removeButton = NSButton(title: LocalMusicRemovalCopy.rowTitle, target: self, action: #selector(removeLocalMusicTapped))
+        removeButton.bezelStyle = .rounded
+        removeButton.image = NSImage(systemSymbolName: "trash", accessibilityDescription: nil)
+        removeButton.imagePosition = .imageLeading
+        removeButton.contentTintColor = .systemRed
+        removeButton.setAccessibilityIdentifier("settings.removeLocalMusic")
+        addRow([removeButton], spacing: 12)
+        addFullWidth(explanation(LocalMusicRemovalCopy.rowFooter))
+        formStack.addArrangedSubview(separator())
+
         formStack.addArrangedSubview(sectionLabel(String(localized: "Reveal")))
         let revealLibrary = NSButton(title: String(localized: "Show Library in Finder"), target: self, action: #selector(revealLibrary))
         revealLibrary.bezelStyle = .rounded
@@ -170,6 +181,10 @@ final class LibrarySettingsPane: SettingsPane {
     @objc func cleanLibraryToggled() {
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         CleanLibrarySetting.set(cleanLibraryCheckbox.state == .on)
+    }
+
+    @objc func removeLocalMusicTapped() {
+        presentAsSheet(RemoveLocalMusicPanelViewController())
     }
 
     @objc func cleanUpTapped() {

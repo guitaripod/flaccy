@@ -68,6 +68,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         ServerSyncExercise.runIfRequested()
         ServerSyncReseedExercise.runIfRequested()
         ServerMoveExercise.runIfRequested()
+        #if targetEnvironment(simulator)
+        LocalMusicRemovalExercise.runIfRequested()
+        #endif
         RemoteShot.runIfRequested(tabs: tabs)
         FlaccyServerShot.runIfRequested(tabs: tabs)
         PaywallShot.runIfRequested(in: window)

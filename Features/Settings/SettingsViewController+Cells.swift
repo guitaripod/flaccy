@@ -382,6 +382,13 @@ extension SettingsViewController {
             cell.accessibilityTraits = .staticText
             cell.accessibilityLabel = String(localized: "Storage Used")
             cell.accessibilityValue = used
+
+        case .removeLocalMusic:
+            content.image = RowIcon.image(systemName: "trash.fill", tint: .systemRed)
+            content.text = LocalMusicRemovalCopy.rowTitle
+            content.textProperties.color = .systemRed
+            cell.accessibilityLabel = LocalMusicRemovalCopy.title
+            cell.accessibilityIdentifier = "settings.row.removeLocalMusic"
         }
 
         if isSelectable(row) {

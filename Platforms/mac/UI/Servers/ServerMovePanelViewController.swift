@@ -122,7 +122,14 @@ final class ServerMovePanelViewController: NSViewController {
             if summary.kept > 0 { add(line(ServerMoveCopy.kept(songs: summary.kept), id: "serverMove.summary")) }
             if summary.notKept > 0 { add(line(ServerMoveCopy.notKept(songs: summary.notKept, server: summary.serverName), id: "serverMove.summary")) }
             if summary.staying > 0 { add(line(ServerMoveCopy.staying(songs: summary.staying, server: summary.serverName), id: "serverMove.summary")) }
-            add(buttons([defaultButton(ServerMoveCopy.done, id: "serverMove.done") { [weak self] in self?.close() }]))
+            var finishButtons = [defaultButton(ServerMoveCopy.done, id: "serverMove.done") { [weak self] in self?.close() }]
+            if summary.staying > 0, !(presentingViewController is RemoveLocalMusicPanelViewController) {
+                let rest = PanelButton(title: LocalMusicRemovalCopy.leftAfterMove(songs: summary.staying)) { [weak self] in self?.closeAndRemoveTheRest() }
+                rest.bezelStyle = .rounded
+                rest.setAccessibilityIdentifier("serverMove.removeRest")
+                finishButtons.insert(rest, at: 0)
+            }
+            add(buttons(finishButtons))
         case .failed(let message):
             add(heading(ServerMoveCopy.failedTitle))
             add(line(message, id: "serverMove.failure"))
@@ -220,6 +227,13 @@ final class ServerMovePanelViewController: NSViewController {
         isClosing = true
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         dismiss(nil)
+    }
+
+    /// Hands the songs the server does not hold to the sheet that removes the music stored here, which says what cannot come back.
+    private func closeAndRemoveTheRest() {
+        let host = presentingViewController
+        close()
+        host?.presentAsSheet(RemoveLocalMusicPanelViewController())
     }
 
     private func add(_ view: NSView) {
