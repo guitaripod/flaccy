@@ -253,31 +253,47 @@ extension PadSidebar: UITabBarControllerDelegate {
         TrackDrag.add(TrackDrag.tracks(in: dropSession), toPlaylist: id, named: tab.title, in: tabs?.view)
     }
 
-    /// The four pivots are one Library screen showing different segments, so
-    /// each of them puts that same screen at the root of the Library's stack.
-    /// UIKit asks again for the pivot already showing whenever the window
-    /// crosses between a sidebar and a tab bar (a Split View divider dragged,
-    /// a window resized), and answering with the root alone closed whatever
-    /// album, artist or playlist was open; the stack on screen is kept then,
-    /// and only a different pivot starts from the Library's root.
     func tabBarController(
         _ tabBarController: UITabBarController,
         displayedViewControllersFor tab: UITab,
         proposedViewControllers: [UIViewController]
     ) -> [UIViewController] {
-        guard let tabs else { return proposedViewControllers }
-        if tab.parent === libraryGroup || tab === libraryGroup {
-            let pivot = tab === libraryGroup ? (libraryGroup.selectedChild?.identifier ?? displayedPivot) : tab.identifier
-            let stack = tabs.libraryNavigation.viewControllers
-            defer { displayedPivot = pivot }
-            guard pivot == displayedPivot, stack.count > 1, stack.first === tabs.library else { return [tabs.library] }
-            return stack
+        let contribution = stackContribution(of: tab) ?? proposedViewControllers
+        if tab.parent === libraryGroup { displayedPivot = tab.identifier }
+        return contribution
+    }
+
+    /// What a tab adds to its group's navigation stack. UIKit builds a group's
+    /// stack by asking the group and then its selected child, and joins their
+    /// answers; iPadOS 18 joins them as they come, so a controller named twice
+    /// raises "All view controllers in a navigation controller must be
+    /// distinct" (iPadOS 27 drops the repeat). The Library group therefore
+    /// gives the Library's root, and its selected pivot only the pages pushed
+    /// above it. The four pivots are one Library screen showing different
+    /// segments, and UIKit asks again for the pivot already showing whenever
+    /// the window crosses between a sidebar and a tab bar (a Split View divider
+    /// dragged, a window resized): that pivot keeps the pages on screen, so an
+    /// open album, artist or playlist stays, and a different pivot starts from
+    /// the root. Nil leaves UIKit's own proposal.
+    func stackContribution(of tab: UITab) -> [UIViewController]? {
+        guard let tabs else { return nil }
+        if tab === libraryGroup {
+            let pivot = libraryGroup.selectedChild == nil ? displayedPivot : nil
+            return [tabs.library] + libraryPages(keptFor: pivot)
         }
+        if tab.parent === libraryGroup { return libraryPages(keptFor: tab.identifier) }
         if tab === playlistsGroup || tab === discoverGroup { return [] }
-        if (tab.parent === playlistsGroup || tab.parent === discoverGroup), let controller = tab.viewController {
+        if tab.parent === playlistsGroup || tab.parent === discoverGroup, let controller = tab.viewController {
             return [controller]
         }
-        return proposedViewControllers
+        return nil
+    }
+
+    private func libraryPages(keptFor pivot: String?) -> [UIViewController] {
+        guard let tabs, let pivot, pivot == displayedPivot else { return [] }
+        let stack = tabs.libraryNavigation.viewControllers
+        guard stack.first === tabs.library else { return [] }
+        return Array(stack.dropFirst())
     }
 }
 
