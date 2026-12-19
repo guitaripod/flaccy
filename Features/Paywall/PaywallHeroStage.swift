@@ -30,8 +30,8 @@ enum PaywallHeroStage {
         look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: true)
     }
 
-    /// The light at the floor of an owner's sidebar, which hangs no cover for a glow to pour from: the paywall's palette
-    /// raised to full brightness as ribbons crossing, with dust rising through them.
+    /// The light at the floor of an owner's sidebar: the paywall's palette raised to full brightness as sound waves
+    /// crossing, with dust rising through them. The floor hangs no cover for the paywall's glow to pour from.
     static var floorLook: MidgarHeroLook {
         var floor = sidebarLook
         floor.atmosphere = .waves
