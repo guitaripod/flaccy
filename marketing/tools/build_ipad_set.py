@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 SLIDES = [
     dict(id="home", raw="home", accent=c.VIOLET, secondary=c.CORAL),
+    dict(id="behind", raw="behind-the-song", accent=c.ROSE, secondary=c.VIOLET),
     dict(id="library", raw="library", accent=c.CORAL, secondary=c.VIOLET),
     dict(id="album", raw="album", accent=c.ROSE, secondary=c.VIOLET),
     dict(id="lyrics", raw="lyrics", accent=c.VIOLET, secondary=c.BLUE),

@@ -44,6 +44,11 @@
       "headline": "Dein Look, *deine Regeln.*",
       "kicker": "Designs",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "Jeder Titel erzählt *seine Geschichte.*",
+      "kicker": "Hinter dem Titel",
+      "maxLines": 1
     }
   },
   "es": {
@@ -90,6 +95,11 @@
     "themes": {
       "headline": "Se ve como *tú lo quieres.*",
       "kicker": "Temas",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "Cada canción tiene *su historia.*",
+      "kicker": "Detrás de la canción",
       "maxLines": 1
     }
   },
@@ -138,6 +148,11 @@
       "headline": "Une allure *à votre image.*",
       "kicker": "Thèmes",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "Chaque morceau a *son histoire.*",
+      "kicker": "Derrière la chanson",
+      "maxLines": 1
     }
   },
   "it": {
@@ -184,6 +199,11 @@
     "themes": {
       "headline": "Ha l’aspetto *che piace a te.*",
       "kicker": "Temi",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "Ogni brano ha *la sua storia.*",
+      "kicker": "Dietro il brano",
       "maxLines": 1
     }
   },
@@ -232,6 +252,11 @@
       "headline": "あなた好みの見た目に *着せ替える。*",
       "kicker": "テーマ",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "どの曲にも、*物語がある。*",
+      "kicker": "曲の背景",
+      "maxLines": 1
     }
   },
   "ko": {
@@ -278,6 +303,11 @@
     "themes": {
       "headline": "내 취향대로 *보이게 하세요.*",
       "kicker": "테마",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "모든 곡에는 *이야기가 있다.*",
+      "kicker": "곡 비하인드",
       "maxLines": 1
     }
   },
@@ -326,6 +356,11 @@
       "headline": "Wygląda *jak ty chcesz.*",
       "kicker": "Motywy",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "Każdy utwór ma *swoją historię.*",
+      "kicker": "Za kulisami utworu",
+      "maxLines": 1
     }
   },
   "pt-BR": {
@@ -372,6 +407,11 @@
     "themes": {
       "headline": "Deixe com a cara *que você quer.*",
       "kicker": "Temas",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "Cada música tem *sua história.*",
+      "kicker": "Por trás da música",
       "maxLines": 1
     }
   },
@@ -420,6 +460,11 @@
       "headline": "让外观 *像你所想。*",
       "kicker": "主题",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "每首歌，*都有故事。*",
+      "kicker": "歌曲幕后",
+      "maxLines": 1
     }
   },
   "zh-Hant": {
@@ -466,6 +511,11 @@
     "themes": {
       "headline": "讓外觀 *如你所想。*",
       "kicker": "主題",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "每首歌，*都有故事。*",
+      "kicker": "歌曲幕後",
       "maxLines": 1
     }
   },
@@ -514,6 +564,11 @@
       "headline": "Få det att se ut *som du vill.*",
       "kicker": "Teman",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "Varje låt har *sin historia.*",
+      "kicker": "Bakom låten",
+      "maxLines": 1
     }
   },
   "da": {
@@ -560,6 +615,11 @@
     "themes": {
       "headline": "Få det til at ligne *dig.*",
       "kicker": "Temaer",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "Hver sang har *sin historie.*",
+      "kicker": "Bag sangen",
       "maxLines": 1
     }
   },
@@ -608,6 +668,11 @@
       "headline": "Få det til å se ut *som deg.*",
       "kicker": "Temaer",
       "maxLines": 1
+    },
+    "behind": {
+      "headline": "Hver sang har *sin historie.*",
+      "kicker": "Bak sangen",
+      "maxLines": 1
     }
   },
   "fi": {
@@ -654,6 +719,11 @@
     "themes": {
       "headline": "Saa se näyttämään *omaltasi.*",
       "kicker": "Teemat",
+      "maxLines": 1
+    },
+    "behind": {
+      "headline": "Jokaisella kappaleella on *tarinansa.*",
+      "kicker": "Kappaleen takana",
       "maxLines": 1
     }
   }

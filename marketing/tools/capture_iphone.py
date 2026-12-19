@@ -3,11 +3,16 @@
 
 Every screen is one `FLACCY_ROUTE` (see `DemoRouter` in App/DemoMode.swift). The app
 must already be installed on the simulator; this only launches, waits, and shoots.
+A screen with `song_time` is shot when the playing song reaches that second, timed from the
+app's "Demo: playing at <seconds>" log line, so a screen that moves with the song (the lyrics,
+Behind the Song) lands on the same line in every language and on every device.
 
   capture_iphone.py --udid UDID --out DIR [--lang de] [--appearance dark|light] [--only a,b]
 """
 import argparse
+import datetime
 import os
+import re
 import subprocess
 import time
 
@@ -28,6 +33,8 @@ SCREENS = {
     "equalizer-outputs":  dict(env={"FLACCY_ROUTE": "equalizer-outputs", "FLACCY_PLAYING": "1"}, wait=16),
     "equalizer-import":   dict(env={"FLACCY_ROUTE": "equalizer-import", "FLACCY_PLAYING": "1"}, wait=16),
     "lyrics":       dict(env={"FLACCY_ROUTE": "lyrics", "FLACCY_PLAYING": "1"}, wait=18),
+    "behind-the-song": dict(env={"FLACCY_ROUTE": "behind-the-song", "FLACCY_PLAYING": "1", "FLACCY_ELAPSED": "54"},
+                            wait=60, song_time=60.5),
     "lyric-share":  dict(env={"FLACCY_ROUTE": "lyric-share", "FLACCY_PLAYING": "1"}, wait=24),
     "queue":        dict(env={"FLACCY_ROUTE": "queue"}, wait=12),
     "charts":       dict(env={"FLACCY_ROUTE": "charts"}, wait=12),
@@ -44,6 +51,34 @@ SCREENS = {
 
 def run(*args, env=None, check=True):
     return subprocess.run(args, env=env, check=check, capture_output=True, text=True)
+
+
+def app_log(udid):
+    """The app's own log on the simulator, or an empty string before the first launch."""
+    container = run("xcrun", "simctl", "get_app_container", udid, APP, "data", check=False).stdout.strip()
+    try:
+        with open(os.path.join(container, "Library", "Logs", "flaccy.log"), errors="replace") as log:
+            return log.read()
+    except OSError:
+        return ""
+
+
+PLAYING = re.compile(r"^(\S+Z) .*Demo: playing at ([0-9.]+)", re.MULTILINE)
+
+
+def wait_for_playing(udid, before, timeout):
+    """The song's second and the wall-clock moment the app logged that playback started, read from the log written
+    since `before` characters, or None once the timeout passes. The line's own timestamp is used because the file can
+    take seconds to receive it on a busy Mac. A log shorter than before was rolled over, so all of it is new."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        log = app_log(udid)
+        found = PLAYING.search(log[before:] if len(log) >= before else log)
+        if found:
+            stamp = datetime.datetime.fromisoformat(found.group(1).replace("Z", "+00:00")).timestamp()
+            return float(found.group(2)), stamp
+        time.sleep(0.1)
+    return None
 
 
 def main():
@@ -69,8 +104,16 @@ def main():
         launch = ["xcrun", "simctl", "launch", "--terminate-running-process", args.udid, APP,
                   "--seed-screenshots", "-AppleLanguages", f"({args.lang})", "-AppleLocale", locale,
                   "-albumSort", "title", "-artistDetailAlbumSort", "title"] + screen.get("extra", [])
+        logged = len(app_log(args.udid)) if "song_time" in screen else 0
         subprocess.run(launch, env=env, check=True, capture_output=True)
-        time.sleep(screen["wait"])
+        if "song_time" in screen:
+            playing = wait_for_playing(args.udid, logged, screen["wait"])
+            if playing is None:
+                raise SystemExit(f"{name}: the app never logged that it started playing")
+            second, logged_at = playing
+            time.sleep(max(screen["song_time"] - second - (time.time() - logged_at), 0))
+        else:
+            time.sleep(screen["wait"])
         target = os.path.join(args.out, f"{name}.png")
         run("xcrun", "simctl", "io", args.udid, "screenshot", target)
         print("shot", name, flush=True)

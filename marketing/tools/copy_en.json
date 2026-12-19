@@ -72,5 +72,10 @@
     "kicker": "Precision EQ",
     "headline": "Tuned to your\n*headphones.*",
     "sub": "Import AutoEq profiles. Saved per output."
+  },
+  "behind": {
+    "kicker": "Behind the Song",
+    "headline": "Swipe up for\n*the whole story.*",
+    "sub": "Live lyrics, your plays, the artist and every credit."
   }
 }

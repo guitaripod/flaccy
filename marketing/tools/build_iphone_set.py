@@ -21,8 +21,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SLIDES = [
     dict(id="home", raw="home", accent=c.VIOLET, secondary=c.CORAL),
     dict(id="hero", raw="library", accent=c.CORAL, secondary=c.VIOLET),
-    dict(id="eq", raw="equalizer", accent=c.TEAL, secondary=c.VIOLET),
-    dict(id="nowplaying", raw="now-playing", accent=c.VIOLET, secondary=c.CORAL),
+    dict(id="behind", raw="behind-the-song", accent=c.TEAL, secondary=c.VIOLET),
+    dict(id="eq", raw="equalizer", accent=c.VIOLET, secondary=c.CORAL),
     dict(id="lyrics", raw="lyrics", accent=c.ROSE, secondary=c.BLUE),
     dict(id="share", raw="lyric-share", accent=c.CORAL, secondary=c.VIOLET),
     dict(id="scrobble", raw="charts", accent=c.AMBER, secondary=c.CORAL),

@@ -73,6 +73,11 @@
       "kicker": "Präziser EQ",
       "headline": "Angepasst an\n*deine Kopfhörer.*",
       "sub": "AutoEq-Profile importieren. Pro Ausgang gespeichert."
+    },
+    "behind": {
+      "kicker": "Hinter dem Titel",
+      "headline": "Wisch nach oben für\n*die ganze Geschichte.*",
+      "sub": "Live-Songtexte, deine Wiedergaben, Künstler und Mitwirkende."
     }
   },
   "es": {
@@ -149,6 +154,11 @@
       "kicker": "EQ de precisión",
       "headline": "Ajustado a tus\n*auriculares.*",
       "sub": "Importa perfiles AutoEq. Guardados por salida."
+    },
+    "behind": {
+      "kicker": "Detrás de la canción",
+      "headline": "Desliza hacia arriba\n*y descubre su historia.*",
+      "sub": "Letras en vivo, tus reproducciones, el artista y los créditos."
     }
   },
   "fr": {
@@ -225,6 +235,11 @@
       "kicker": "Égaliseur précis",
       "headline": "Réglé pour vos\n*casques.*",
       "sub": "Importez des profils AutoEq. Enregistrés par sortie."
+    },
+    "behind": {
+      "kicker": "Derrière la chanson",
+      "headline": "Balayez vers le haut\n*pour toute l’histoire.*",
+      "sub": "Paroles en direct, vos écoutes, l’artiste et les crédits."
     }
   },
   "it": {
@@ -301,6 +316,11 @@
       "kicker": "EQ di precisione",
       "headline": "Calibrato per le\n*tue cuffie.*",
       "sub": "Importa profili AutoEq. Salvati per ogni uscita."
+    },
+    "behind": {
+      "kicker": "Dietro il brano",
+      "headline": "Scorri in su\n*per tutta la storia.*",
+      "sub": "Testi in tempo reale, i tuoi ascolti, l’artista e i crediti."
     }
   },
   "ja": {
@@ -377,6 +397,11 @@
       "kicker": "精密EQ",
       "headline": "ヘッドホンに\n*合わせて調整。*",
       "sub": "AutoEqプロファイルを読み込み、出力ごとに保存。"
+    },
+    "behind": {
+      "kicker": "曲の背景",
+      "headline": "上にスワイプで、\n*曲のすべてを。*",
+      "sub": "リアルタイムの歌詞、再生回数、アーティスト、クレジット。"
     }
   },
   "ko": {
@@ -453,6 +478,11 @@
       "kicker": "정밀 EQ",
       "headline": "내 헤드폰에\n*맞춰 튜닝.*",
       "sub": "AutoEq 프로필 가져오기. 출력마다 따로 저장."
+    },
+    "behind": {
+      "kicker": "곡 비하인드",
+      "headline": "위로 쓸어 올려\n*곡의 모든 이야기를.*",
+      "sub": "실시간 가사, 재생 기록, 아티스트와 크레딧."
     }
   },
   "pl": {
@@ -529,6 +559,11 @@
       "kicker": "Precyzyjny EQ",
       "headline": "Dostrojony do\n*słuchawek.*",
       "sub": "Importuj profile AutoEq. Zapisywane dla każdego wyjścia."
+    },
+    "behind": {
+      "kicker": "Za kulisami utworu",
+      "headline": "Przesuń w górę,\n*poznaj całą historię.*",
+      "sub": "Tekst na żywo, twoje odtworzenia, wykonawca i twórcy."
     }
   },
   "pt-BR": {
@@ -605,6 +640,11 @@
       "kicker": "EQ de precisão",
       "headline": "Ajustado ao seu\n*fone de ouvido.*",
       "sub": "Importe perfis AutoEq. Salvo por saída."
+    },
+    "behind": {
+      "kicker": "Por trás da música",
+      "headline": "Deslize para cima\n*e veja a história toda.*",
+      "sub": "Letras ao vivo, suas reproduções, o artista e os créditos."
     }
   },
   "zh-Hans": {
@@ -681,6 +721,11 @@
       "kicker": "精准 EQ",
       "headline": "为你的耳机\n*精心调校。*",
       "sub": "导入 AutoEq 配置，按输出分别保存。"
+    },
+    "behind": {
+      "kicker": "歌曲幕后",
+      "headline": "向上轻扫，\n*看见完整故事。*",
+      "sub": "实时歌词、你的播放记录、艺人与制作人员。"
     }
   },
   "zh-Hant": {
@@ -757,6 +802,11 @@
       "kicker": "精準 EQ",
       "headline": "為你的耳機\n*精心調校。*",
       "sub": "匯入 AutoEq 設定檔，依輸出分別儲存。"
+    },
+    "behind": {
+      "kicker": "歌曲幕後",
+      "headline": "向上滑動，\n*看見完整故事。*",
+      "sub": "即時歌詞、你的播放紀錄、藝人與製作人員。"
     }
   },
   "sv": {
@@ -833,6 +883,11 @@
       "kicker": "Precisions-EQ",
       "headline": "Anpassad efter\n*dina hörlurar.*",
       "sub": "Importera AutoEq-profiler. Sparas per utgång."
+    },
+    "behind": {
+      "kicker": "Bakom låten",
+      "headline": "Svep uppåt för\n*hela historien.*",
+      "sub": "Låttext i realtid, dina spelningar, artisten och medverkande."
     }
   },
   "da": {
@@ -909,6 +964,11 @@
       "kicker": "Præcisions-EQ",
       "headline": "Tilpasset\n*dine hovedtelefoner.*",
       "sub": "Importér AutoEq-profiler. Gemt pr. udgang."
+    },
+    "behind": {
+      "kicker": "Bag sangen",
+      "headline": "Stryg op for\n*hele historien.*",
+      "sub": "Sangtekst i realtid, dine afspilninger, kunstneren og medvirkende."
     }
   },
   "no": {
@@ -985,6 +1045,11 @@
       "kicker": "Presisjons-EQ",
       "headline": "Tilpasset\n*hodetelefonene dine.*",
       "sub": "Importer AutoEq-profiler. Lagret per utgang."
+    },
+    "behind": {
+      "kicker": "Bak sangen",
+      "headline": "Sveip opp for\n*hele historien.*",
+      "sub": "Sangtekst i sanntid, dine avspillinger, artisten og medvirkende."
     }
   },
   "fi": {
@@ -1061,6 +1126,11 @@
       "kicker": "Tarkka EQ",
       "headline": "Viritetty\n*kuulokkeillesi.*",
       "sub": "Tuo AutoEq-profiilit. Tallennetaan ulostuloittain."
+    },
+    "behind": {
+      "kicker": "Kappaleen takana",
+      "headline": "Pyyhkäise ylös –\n*koko tarina.*",
+      "sub": "Sanat reaaliajassa, kuuntelusi, artisti ja tekijät."
     }
   }
 }
