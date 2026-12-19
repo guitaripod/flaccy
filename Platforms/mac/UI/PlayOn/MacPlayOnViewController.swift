@@ -179,10 +179,7 @@ final class MacPlayOnViewController: NSViewController {
         }
         for (index, device) in devices.enumerated() {
             let row = otherRows[device.id] ?? makeRow(for: device.id)
-            if othersStack.arrangedSubviews.firstIndex(of: row) != index {
-                othersStack.removeArrangedSubview(row)
-                othersStack.insertArrangedSubview(row, at: min(index, othersStack.arrangedSubviews.count))
-            }
+            place(row, at: index)
             let isTarget = service.target == device.id
             row.apply(MacPlayOnDeviceRow.Model(
                 name: service.name(of: device.id),
@@ -193,6 +190,17 @@ final class MacPlayOnViewController: NSViewController {
                 isMovingHere: service.move?.to == device.id
             ))
         }
+    }
+
+    /// Puts a device's row at `index` in the list. AppKit's stack view throws when asked to remove a view it does not
+    /// arrange, which a row made a moment ago is not yet, so only a row already in the list is taken out first.
+    private func place(_ row: MacPlayOnDeviceRow, at index: Int) {
+        let arranged = othersStack.arrangedSubviews
+        guard arranged.firstIndex(of: row) != index else { return }
+        if arranged.contains(row) {
+            othersStack.removeArrangedSubview(row)
+        }
+        othersStack.insertArrangedSubview(row, at: min(index, othersStack.arrangedSubviews.count))
     }
 
     private func makeRow(for device: String) -> MacPlayOnDeviceRow {
