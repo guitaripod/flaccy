@@ -212,6 +212,25 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
         });
     }
 
+    let notes_toggle = gtk::ToggleButton::builder()
+        .icon_name("flaccy-behind-the-song-symbolic")
+        .tooltip_text("Behind the Song")
+        .build();
+    notes_toggle.add_css_class("flat");
+    notes_toggle.add_css_class("transport-extra");
+    lyrics_toggle
+        .bind_property("visible", &notes_toggle, "visible")
+        .sync_create()
+        .build();
+    {
+        let ui = Rc::clone(ui);
+        notes_toggle.connect_toggled(move |button| {
+            ui.core
+                .hub
+                .emit(&AppEvent::BehindTheSongToggled(button.is_active()));
+        });
+    }
+
     let queue_toggle = gtk::ToggleButton::builder()
         .icon_name("flaccy-queue-symbolic")
         .tooltip_text("Queue")
@@ -264,6 +283,7 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     right.append(&sleep_button);
     right.append(&queue_toggle);
     right.append(&lyrics_toggle);
+    right.append(&notes_toggle);
     right.append(&volume.container);
 
     let top = gtk::CenterBox::builder()
@@ -469,6 +489,11 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
                 AppEvent::LyricsToggled(shown) => {
                     if lyrics_toggle.is_active() != *shown {
                         lyrics_toggle.set_active(*shown);
+                    }
+                }
+                AppEvent::BehindTheSongToggled(shown) => {
+                    if notes_toggle.is_active() != *shown {
+                        notes_toggle.set_active(*shown);
                     }
                 }
                 _ => {}

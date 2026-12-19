@@ -11,7 +11,7 @@ pub(crate) mod discography;
 mod hero;
 pub mod listening;
 mod people;
-mod profile;
+pub(crate) mod profile;
 mod songs;
 
 use crate::events::AppEvent;
@@ -79,7 +79,7 @@ pub fn artist_albums(library: &Library, artist: &str) -> (Vec<usize>, Vec<usize>
 }
 
 /// A decoded picture and the colour it is mostly made of.
-struct Photo {
+pub(crate) struct Photo {
     width: u32,
     height: u32,
     rgba: Vec<u8>,
@@ -87,7 +87,7 @@ struct Photo {
 }
 
 impl Photo {
-    fn texture(&self) -> gdk::Texture {
+    pub(crate) fn texture(&self) -> gdk::Texture {
         gdk::MemoryTexture::new(
             self.width as i32,
             self.height as i32,
@@ -874,7 +874,7 @@ fn library_genre_fallback(ui: &Rc<Ui>, artist: &str) -> Vec<String> {
 
 /// The artist's photo, from the XDG cache or downloaded into it, decoded no
 /// larger than `max_side`.
-fn artist_photo(db: &crate::db::Db, artist: &str, max_side: u32) -> Option<Photo> {
+pub(crate) fn artist_photo(db: &crate::db::Db, artist: &str, max_side: u32) -> Option<Photo> {
     let url = db
         .artist_image_url(artist)
         .filter(|url| !url.contains(LASTFM_PLACEHOLDER_HASH))?;

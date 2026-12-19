@@ -79,6 +79,8 @@ pub enum AppEvent {
     /// The theme, its variant or one of the person's own choices over it
     /// changed, so pages that are laid out by the look rebuild.
     LookChanged,
+    /// Behind the Song was shown or hidden in the side panel.
+    BehindTheSongToggled(bool),
     LyricsToggled(bool),
     QueueChanged,
     Toast(String),

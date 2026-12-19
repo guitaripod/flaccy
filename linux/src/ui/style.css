@@ -2224,3 +2224,106 @@ button.artist-sticky-play {
   border-radius: 7px;
   box-shadow: inset 0 1px 0 alpha(#fff, 0.22), 0 1px 2px alpha(#000, 0.25);
 }
+
+/* ---- Behind the Song -------------------------------------------------------- */
+/* The cards under the song in the side panel and in Now Playing's column,
+   after the iPhone's: the lyrics card wears the album's accent, the rest a
+   faint fill that reads on the window and on the dark stage alike. */
+.behind-card {
+  padding: 14px 16px 10px 16px;
+  border-radius: 16px;
+  background-color: alpha(currentColor, 0.06);
+}
+
+.behind-card-lyrics {
+  background-color: alpha(@accent_bg_color, 0.42);
+}
+
+.behind-card-icon {
+  color: @accent_color;
+}
+
+.behind-card-lyrics .behind-card-icon {
+  color: inherit;
+}
+
+.behind-card-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+
+.behind-lyric {
+  font-size: 1.3em;
+  font-weight: 800;
+  transition: opacity 300ms ease;
+}
+
+.behind-lyric-dim {
+  opacity: 0.45;
+}
+
+.behind-headline {
+  font-size: 1.55em;
+  font-weight: 800;
+}
+
+.behind-tally {
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.behind-eyebrow {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0.55;
+}
+
+.behind-artist-name {
+  font-size: 1.25em;
+  font-weight: 800;
+}
+
+.behind-story {
+  opacity: 0.85;
+}
+
+.behind-credit {
+  font-weight: 500;
+}
+
+.behind-path {
+  padding: 2px 0 4px 0;
+}
+
+.behind-path .sound-path-separator {
+  margin: 12px 0 10px 0;
+}
+
+.behind-row {
+  padding: 4px;
+  margin: 0 -4px;
+  border-radius: 10px;
+}
+
+.behind-row:hover {
+  background-color: alpha(currentColor, 0.07);
+}
+
+.behind-row .cover {
+  border-radius: 6px;
+}
+
+.behind-link {
+  margin: 0 -8px;
+  padding: 4px 8px;
+  min-height: 0;
+  font-weight: 600;
+  color: @accent_color;
+}
+
+.behind-card-lyrics .behind-link {
+  color: inherit;
+}

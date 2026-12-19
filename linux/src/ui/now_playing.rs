@@ -16,6 +16,7 @@ use adw::prelude::*;
 use crate::library::Track;
 use flaccy_shared::track_revision::copy;
 use gtk::gdk;
+use gtk::gio;
 use gtk::glib;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
@@ -131,6 +132,7 @@ pub fn present(ui: &Rc<Ui>) {
 
     let (lyrics_toggle, _) = toggle_button("flaccy-lyrics-symbolic", "Lyrics");
     let (queue_toggle, queue_label) = toggle_button("flaccy-queue-symbolic", "Up Next");
+    let (notes_toggle, _) = toggle_button("flaccy-behind-the-song-symbolic", "Behind the Song");
     let (comments_toggle, _) = toggle_button("flaccy-comments-symbolic", "Comments");
     comments_toggle.set_tooltip_text(Some("What people say under the song\u{2019}s music video"));
     comments_toggle.set_visible(crate::musicvideo::available());
@@ -143,8 +145,26 @@ pub fn present(ui: &Rc<Ui>) {
     toggles.set_halign(gtk::Align::Center);
     toggles.add_css_class("np-toggles");
     toggles.append(&lyrics_toggle);
+    toggles.append(&notes_toggle);
     toggles.append(&queue_toggle);
     toggles.append(&comments_toggle);
+
+    let notes = crate::ui::behind_the_song::build(
+        ui,
+        crate::ui::behind_the_song::BehindTheSongOptions {
+            show_title: false,
+            open_lyrics: {
+                let toggle = lyrics_toggle.clone();
+                Rc::new(move || toggle.set_active(true))
+            },
+            open_queue: {
+                let toggle = queue_toggle.clone();
+                Rc::new(move || toggle.set_active(true))
+            },
+        },
+    );
+    notes.widget.add_css_class("np-view");
+    side.add_named(&notes.widget, Some("notes"));
 
     let controls_row = gtk::CenterBox::new();
     controls_row.set_center_widget(Some(&transport.container));
@@ -197,6 +217,7 @@ pub fn present(ui: &Rc<Ui>) {
         side: side.clone(),
         lyrics_toggle: lyrics_toggle.clone(),
         queue_toggle: queue_toggle.clone(),
+        notes_toggle: notes_toggle.clone(),
         comments_toggle: comments_toggle.clone(),
         set_presentation: Rc::clone(&lyrics.set_presentation),
         set_lyrics_insets: Rc::clone(&lyrics.set_insets),
@@ -223,7 +244,7 @@ pub fn present(ui: &Rc<Ui>) {
         ui,
         &layout,
         &queue_toggle,
-        &comments_toggle,
+        &[&notes_toggle, &comments_toggle],
         Rc::clone(&queue.set_active),
         remember_queue,
         &syncing,
@@ -231,8 +252,17 @@ pub fn present(ui: &Rc<Ui>) {
     wire_side_toggle(
         ui,
         &layout,
+        &notes_toggle,
+        &[&queue_toggle, &comments_toggle],
+        Rc::clone(&notes.set_active),
+        remember_notes,
+        &syncing,
+    );
+    wire_side_toggle(
+        ui,
+        &layout,
         &comments_toggle,
-        &queue_toggle,
+        &[&queue_toggle, &notes_toggle],
         Rc::clone(&comments.set_active),
         remember_comments,
         &syncing,
@@ -290,6 +320,9 @@ pub fn present(ui: &Rc<Ui>) {
             if all || which.contains("queue") {
                 queue_toggle.set_active(true);
             }
+            if which.contains("notes") {
+                notes_toggle.set_active(true);
+            }
             if which.contains("comments") {
                 comments_toggle.set_active(true);
             }
@@ -305,31 +338,49 @@ pub fn present(ui: &Rc<Ui>) {
         .tag("now-playing")
         .child(&overlay)
         .build();
+    page.insert_action_group("np", Some(&toggle_actions(&notes_toggle)));
     ui.shell.push(&page);
 }
 
 /// Writes whether a side panel is open into the config.
 type Remember = fn(&mut crate::config::Config, bool);
 
-/// Up Next and Comments share the side of the stage the lyrics leave free,
-/// so opening one closes the other.
+/// The view's own actions: `np.behind-the-song` shows or hides the Behind the Song
+/// column, which is what the window's shortcut does while the view is open.
+fn toggle_actions(notes_toggle: &gtk::ToggleButton) -> gio::SimpleActionGroup {
+    let group = gio::SimpleActionGroup::new();
+    let behind_the_song = gio::SimpleAction::new("behind-the-song", None);
+    let toggle = notes_toggle.downgrade();
+    behind_the_song.connect_activate(move |_, _| {
+        if let Some(toggle) = toggle.upgrade() {
+            toggle.set_active(!toggle.is_active());
+        }
+    });
+    group.add_action(&behind_the_song);
+    group
+}
+
+/// Up Next, Behind the Song and Comments share the side of the stage the lyrics
+/// leave free, so opening one closes the others.
 fn wire_side_toggle(
     ui: &Rc<Ui>,
     layout: &Rc<Layout>,
     toggle: &gtk::ToggleButton,
-    other: &gtk::ToggleButton,
+    others: &[&gtk::ToggleButton],
     set_active: Rc<dyn Fn(bool)>,
     remember: Remember,
     syncing: &Rc<Cell<bool>>,
 ) {
     let layout = Rc::clone(layout);
     let ui = Rc::clone(ui);
-    let other = other.clone();
+    let others: Vec<gtk::ToggleButton> = others.iter().map(|other| (*other).clone()).collect();
     let syncing = Rc::clone(syncing);
     toggle.connect_toggled(move |button| {
         let active = button.is_active();
-        if active && other.is_active() {
-            other.set_active(false);
+        if active {
+            for other in others.iter().filter(|other| other.is_active()) {
+                other.set_active(false);
+            }
         }
         set_active(active);
         layout.apply();
@@ -343,6 +394,15 @@ fn wire_side_toggle(
 fn remember_queue(config: &mut crate::config::Config, shown: bool) {
     config.np_show_queue = shown;
     if shown {
+        config.np_show_notes = false;
+        config.np_show_comments = false;
+    }
+}
+
+fn remember_notes(config: &mut crate::config::Config, shown: bool) {
+    config.np_show_notes = shown;
+    if shown {
+        config.np_show_queue = false;
         config.np_show_comments = false;
     }
 }
@@ -351,11 +411,12 @@ fn remember_comments(config: &mut crate::config::Config, shown: bool) {
     config.np_show_comments = shown;
     if shown {
         config.np_show_queue = false;
+        config.np_show_notes = false;
     }
 }
 
-/// Where the lyrics and the side panel go on the stage, and which of Up Next
-/// and Comments the side panel shows.
+/// Where the lyrics and the side panel go on the stage, and which of Up Next,
+/// Behind the Song and Comments the side panel shows.
 struct Layout {
     ui: Rc<Ui>,
     stage: VideoStage,
@@ -363,6 +424,7 @@ struct Layout {
     side: gtk::Stack,
     lyrics_toggle: gtk::ToggleButton,
     queue_toggle: gtk::ToggleButton,
+    notes_toggle: gtk::ToggleButton,
     comments_toggle: gtk::ToggleButton,
     set_presentation: Rc<dyn Fn(Presentation)>,
     set_lyrics_insets: Rc<dyn Fn(i32, i32)>,
@@ -374,15 +436,18 @@ impl Layout {
     fn apply(&self) {
         let lyrics = self.lyrics_toggle.is_active();
         let queue = self.queue_toggle.is_active();
+        let notes = self.notes_toggle.is_active();
         let comments = self.comments_toggle.is_active();
         let style = LyricsStyle::from_id(&self.ui.core.config.borrow().np_video_lyrics);
         if comments {
             self.side.set_visible_child_name("comments");
+        } else if notes {
+            self.side.set_visible_child_name("notes");
         } else if queue {
             self.side.set_visible_child_name("queue");
         }
         self.stage.set_lyrics(lyrics.then_some(style));
-        self.stage.set_queue(queue || comments);
+        self.stage.set_queue(queue || notes || comments);
     }
 
     /// Puts the lyrics on the left, or on the right with the side panel on
@@ -1005,7 +1070,7 @@ fn install_now_playing_width_adaptation(
     let dock = Rc::new(dock);
     let syncing = Rc::clone(syncing);
     crate::ui::resize::watch_width(content, move |width, previous| {
-        let open_side = [&layout.queue_toggle, &layout.comments_toggle]
+        let open_side = [&layout.queue_toggle, &layout.notes_toggle, &layout.comments_toggle]
             .into_iter()
             .find(|toggle| toggle.is_active());
         if width < ONE_PANEL_WIDTH && layout.lyrics_toggle.is_active() {
@@ -1026,17 +1091,20 @@ fn install_now_playing_width_adaptation(
 /// Opens the panels the person chose, at start and when widening again;
 /// otherwise a panel folded away at phone width never returns.
 fn restore_chosen_panels(ui: &Rc<Ui>, layout: &Layout) {
-    let (lyrics, queue, comments) = {
+    let (lyrics, queue, notes, comments) = {
         let config = ui.core.config.borrow();
         (
             config.np_show_lyrics,
             config.np_show_queue,
+            config.np_show_notes,
             config.np_show_comments,
         )
     };
     layout.lyrics_toggle.set_active(lyrics);
     if queue {
         layout.queue_toggle.set_active(true);
+    } else if notes {
+        layout.notes_toggle.set_active(true);
     } else if comments && layout.comments_toggle.is_visible() {
         layout.comments_toggle.set_active(true);
     }

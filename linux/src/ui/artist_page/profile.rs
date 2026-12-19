@@ -19,7 +19,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 const MEMBER_PORTRAIT: i32 = 136;
-const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
+pub(crate) const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
 /// How many of the artist's records, the fullest first, the profile lookup may
 /// ask MusicBrainz about.
 const PROFILE_RECORDS: usize = 2;

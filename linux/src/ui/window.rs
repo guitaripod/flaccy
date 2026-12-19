@@ -537,6 +537,21 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     );
     let queue_panel = ui::queue_panel::build(&ui, ui::queue_panel::QueueOptions::sidebar());
     side_stack.add_named(&queue_panel.widget, Some("queue"));
+    let notes_panel = ui::behind_the_song::build(
+        &ui,
+        ui::behind_the_song::BehindTheSongOptions {
+            show_title: true,
+            open_lyrics: {
+                let hub = Rc::clone(&core.hub);
+                Rc::new(move || hub.emit(&AppEvent::LyricsToggled(true)))
+            },
+            open_queue: {
+                let hub = Rc::clone(&core.hub);
+                Rc::new(move || hub.emit(&AppEvent::QueueToggled(true)))
+            },
+        },
+    );
+    side_stack.add_named(&notes_panel.widget, Some("notes"));
 
     let panel_split = adw::OverlaySplitView::builder()
         .content(&library_split)
@@ -553,39 +568,27 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         core.hub
             .clone()
             .subscribe_widget(&panel_split, move |split, event| {
-                match event {
-                    AppEvent::LyricsToggled(show) => {
-                        if *show {
-                            if side_stack.visible_child_name().as_deref() == Some("queue")
-                                && split.shows_sidebar()
-                            {
-                                hub.emit(&AppEvent::QueueToggled(false));
-                            }
-                            side_stack.set_visible_child_name("lyrics");
-                            split.set_show_sidebar(true);
-                        } else if side_stack.visible_child_name().as_deref() == Some("lyrics") {
-                            split.set_show_sidebar(false);
-                        }
+                let Some((name, show)) = side_panel_toggle(event) else {
+                    return;
+                };
+                if show {
+                    let replaced = side_stack
+                        .visible_child_name()
+                        .filter(|open| open.as_str() != name && split.shows_sidebar());
+                    side_stack.set_visible_child_name(name);
+                    split.set_show_sidebar(true);
+                    if let Some(closed) = replaced.and_then(|open| side_panel_event(&open, false)) {
+                        hub.emit(&closed);
                     }
-                    AppEvent::QueueToggled(show) => {
-                        if *show {
-                            if side_stack.visible_child_name().as_deref() == Some("lyrics")
-                                && split.shows_sidebar()
-                            {
-                                hub.emit(&AppEvent::LyricsToggled(false));
-                            }
-                            side_stack.set_visible_child_name("queue");
-                            split.set_show_sidebar(true);
-                        } else if side_stack.visible_child_name().as_deref() == Some("queue") {
-                            split.set_show_sidebar(false);
-                        }
-                    }
-                    _ => return,
+                } else if side_stack.visible_child_name().as_deref() == Some(name) {
+                    split.set_show_sidebar(false);
                 }
                 remember_side_panel(&core, split, &side_stack);
             });
     }
-    follow_queue_visibility(&panel_split, &side_stack, queue_panel.set_active);
+    follow_panel_visibility(&panel_split, &side_stack, "queue", queue_panel.set_active);
+    follow_panel_visibility(&panel_split, &side_stack, "notes", notes_panel.set_active);
+    install_behind_the_song_action(app, &ui, &panel_split, &side_stack);
     restore_side_panel(core);
     {
         let core = Rc::clone(core);
@@ -1838,6 +1841,7 @@ fn present_shortcuts(window: &adw::ApplicationWindow) {
                 ("Ctrl++", "Zoom in"),
                 ("Ctrl+-", "Zoom out"),
                 ("Ctrl+0", "Actual size"),
+                ("Ctrl+Shift+N", "Show or hide Behind the Song"),
             ],
         ),
         (
@@ -2153,12 +2157,13 @@ fn remember_side_panel(core: &Rc<AppCore>, split: &adw::OverlaySplitView, side_s
     core.save_config();
 }
 
-/// Keeps the sidebar queue live only while it is the visible side panel, so a
-/// closed queue (the default) never rebuilds its rows on track changes; opening
-/// it rebuilds once.
-fn follow_queue_visibility(
+/// Keeps a side panel live only while it is the one showing, so a closed
+/// queue or Behind the Song (the default) never rebuild on track changes; opening
+/// one reads once.
+fn follow_panel_visibility(
     split: &adw::OverlaySplitView,
     side_stack: &gtk::Stack,
+    name: &'static str,
     set_active: Rc<dyn Fn(bool)>,
 ) {
     let shown = Rc::new(Cell::new(false));
@@ -2167,7 +2172,7 @@ fn follow_queue_visibility(
         let side_stack = side_stack.clone();
         Rc::new(move || {
             let visible = split.shows_sidebar()
-                && side_stack.visible_child_name().as_deref() == Some("queue");
+                && side_stack.visible_child_name().as_deref() == Some(name);
             if shown.replace(visible) != visible {
                 set_active(visible);
             }
@@ -2180,6 +2185,54 @@ fn follow_queue_visibility(
     side_stack.connect_visible_child_name_notify(move |_| sync());
 }
 
+/// Ctrl+Shift+N shows or hides Behind the Song: Now Playing's own column
+/// while that view is open, else the side panel.
+fn install_behind_the_song_action(
+    app: &adw::Application,
+    ui: &Rc<Ui>,
+    split: &adw::OverlaySplitView,
+    side_stack: &gtk::Stack,
+) {
+    let action = gio::SimpleAction::new("behind-the-song", None);
+    let shell = ui.shell.clone();
+    let split = split.clone();
+    let side_stack = side_stack.clone();
+    let hub = Rc::clone(&ui.core.hub);
+    action.connect_activate(move |_, _| {
+        let now_playing = shell
+            .visible_page()
+            .filter(|page| page.tag().as_deref() == Some("now-playing"));
+        if let Some(page) = now_playing {
+            let _ = page.activate_action("np.behind-the-song", None);
+            return;
+        }
+        let shown = split.shows_sidebar() && side_stack.visible_child_name().as_deref() == Some("notes");
+        hub.emit(&AppEvent::BehindTheSongToggled(!shown));
+    });
+    ui.window.add_action(&action);
+    app.set_accels_for_action("win.behind-the-song", &["<Control><Shift>n"]);
+}
+
+/// The side panel an event shows or hides, by its name in the side stack.
+fn side_panel_toggle(event: &AppEvent) -> Option<(&'static str, bool)> {
+    match event {
+        AppEvent::LyricsToggled(show) => Some(("lyrics", *show)),
+        AppEvent::QueueToggled(show) => Some(("queue", *show)),
+        AppEvent::BehindTheSongToggled(show) => Some(("notes", *show)),
+        _ => None,
+    }
+}
+
+/// The event that shows or hides the side panel called `name`.
+fn side_panel_event(name: &str, show: bool) -> Option<AppEvent> {
+    match name {
+        "lyrics" => Some(AppEvent::LyricsToggled(show)),
+        "queue" => Some(AppEvent::QueueToggled(show)),
+        "notes" => Some(AppEvent::BehindTheSongToggled(show)),
+        _ => None,
+    }
+}
+
 /// Reopens the side panel the shell was left on. Deferred so the panels are
 /// realized (and the shell breakpoints have run) before one slides in.
 fn restore_side_panel(core: &Rc<AppCore>) {
@@ -2189,10 +2242,8 @@ fn restore_side_panel(core: &Rc<AppCore>) {
     }
     let hub = Rc::clone(&core.hub);
     glib::timeout_add_local_once(std::time::Duration::from_millis(150), move || {
-        match panel.as_str() {
-            "lyrics" => hub.emit(&AppEvent::LyricsToggled(true)),
-            "queue" => hub.emit(&AppEvent::QueueToggled(true)),
-            _ => {}
+        if let Some(event) = side_panel_event(&panel, true) {
+            hub.emit(&event);
         }
     });
 }
@@ -2275,6 +2326,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
             ui.core.hub.emit(&AppEvent::LyricsToggled(true));
+        });
+    }
+    if std::env::var_os("FLACCY_DEMO_NOTES").is_some() {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
+            ui.core.hub.emit(&AppEvent::BehindTheSongToggled(true));
         });
     }
     if std::env::var_os("FLACCY_DEMO_NOWPLAYING").is_some() {

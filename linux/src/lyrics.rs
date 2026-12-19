@@ -65,6 +65,13 @@ fn lyrics_from_row(row: &LyricsRow) -> Lyrics {
     }
 }
 
+/// The track's lyrics as the database holds them, without asking anyone:
+/// `None` when nothing is stored, or what is stored has no words to show.
+pub fn cached(db: &Db, track: &Track) -> Option<Lyrics> {
+    let lyrics = lyrics_from_row(&db.fetch_lyrics(&track.title, &track.artist)?);
+    (!lyrics.document.is_empty() && !lyrics.document.instrumental).then_some(lyrics)
+}
+
 /// Whether the track's lyrics need no lookup: a current answer is stored,
 /// found or missing.
 pub fn is_cached(db: &Db, track: &Track) -> bool {

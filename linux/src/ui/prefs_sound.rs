@@ -154,68 +154,14 @@ struct SoundPage {
 
 impl SoundPage {
     fn refresh(self: &Rc<Self>) {
-        let track = self.ui.core.player.current_track();
-        let running = self.ui.core.eq.running_profile();
-        let tenths = track.as_ref().map(|track| self.ui.core.song_gain(track)).unwrap_or(0);
-        let sound_check = track
-            .as_ref()
-            .map(|track| crate::sound_check::tenths_for(&self.ui.core, track))
-            .unwrap_or(0);
-        let output = self.ui.core.eq.output();
-        let kind = output.as_ref().map(|output| signal_kind(output.kind));
-        let verdict = SignalPathVerdict::of(
-            track.as_ref().map(crate::filters::is_lossless),
-            running.is_some() || tenths != 0 || sound_check != 0,
-            kind,
-        );
-
-        match &track {
-            Some(track) => self.path.file.show(
-                "flaccy-song-symbolic",
-                "sound-tint-cyan",
-                &track.quality_badge().unwrap_or_else(|| track.title.clone()),
-                Some(&source_detail(track)),
-            ),
-            None => self.path.file.show(
-                "flaccy-song-symbolic",
-                "sound-tint-cyan",
-                "Nothing playing",
-                Some("Play a song to see how it reaches you."),
-            ),
-        }
-        let untouched = running.is_none() && tenths == 0 && sound_check == 0;
-        let mut processing = Vec::new();
-        if let Some(profile) = &running {
-            processing.push(format!("Equalizer: {}", profile.name));
-        }
-        if tenths != 0 {
-            processing.push(format!("Song volume {}", song_gain::label(tenths)));
-        }
-        if sound_check != 0 {
-            processing.push(format!("Sound Check {}", song_gain::label(sound_check)));
-        }
-        let processing = (!processing.is_empty()).then(|| processing.join(" · "));
-        self.path.flaccy.show(
-            if untouched { "flaccy-check-symbolic" } else { "flaccy-equalizer-symbolic" },
-            if untouched { "sound-tint-green" } else { "sound-tint-blue" },
-            if untouched { "Untouched" } else { "Shaped" },
-            processing.as_deref(),
-        );
-        self.path.output.show(
-            output_icon(kind),
-            "sound-tint-indigo",
-            output.as_ref().map(|output| output.name.as_str()).unwrap_or("This device"),
-            self.output_detail(output.as_ref(), kind).as_deref(),
-        );
-        self.path.set_verdict(verdict);
-
+        let now = path_now(&self.ui.core);
+        let output_detail = self.output_detail(now.output.as_ref(), now.kind);
+        self.path.show_now(&now, output_detail.as_deref());
+        let kind = now.kind;
+        let running = now.equalizer;
         self.show_guide_cards(SignalPathVerdict::guide_cards(kind));
-        self.equalizer_row.set_subtitle(
-            &running
-                .as_ref()
-                .map(|profile| profile.name.clone())
-                .unwrap_or_else(|| "Off".to_string()),
-        );
+        self.equalizer_row
+            .set_subtitle(running.as_deref().unwrap_or("Off"));
         self.sound_check_row
             .set_subtitle(&crate::sound_check::detail(&self.ui.core));
         if self.sound_check_row.is_active() != crate::sound_check::is_enabled(&self.ui.core) {
@@ -333,6 +279,81 @@ impl SoundPage {
             dialog.close();
         }
         guide::show(&self.ui, position);
+    }
+}
+
+/// The signal path for the song playing as the Sound page and Behind the Song
+/// each tell it: what plays, what Flaccy does to it, where it goes, and the
+/// verdict. The output's sample rate stays with the Sound page, which reads it
+/// off the main thread.
+pub(crate) struct PathNow {
+    pub verdict: SignalPathVerdict,
+    pub file_title: String,
+    pub file_detail: String,
+    pub untouched: bool,
+    pub processing: Option<String>,
+    pub equalizer: Option<String>,
+    pub output: Option<Output>,
+    pub output_name: String,
+    pub kind: Option<SignalOutputKind>,
+}
+
+impl PathNow {
+    /// The output's kind in words, such as "Bluetooth", without the rate.
+    pub fn output_kind_label(&self) -> Option<&'static str> {
+        self.kind.and_then(kind_label)
+    }
+}
+
+pub(crate) fn path_now(core: &crate::app::AppCore) -> PathNow {
+    let track = core.player.current_track();
+    let running = core.eq.running_profile();
+    let tenths = track.as_ref().map(|track| core.song_gain(track)).unwrap_or(0);
+    let sound_check = track
+        .as_ref()
+        .map(|track| crate::sound_check::tenths_for(core, track))
+        .unwrap_or(0);
+    let output = core.eq.output();
+    let kind = output.as_ref().map(|output| signal_kind(output.kind));
+    let verdict = SignalPathVerdict::of(
+        track.as_ref().map(crate::filters::is_lossless),
+        running.is_some() || tenths != 0 || sound_check != 0,
+        kind,
+    );
+    let (file_title, file_detail) = match &track {
+        Some(track) => (
+            track.quality_badge().unwrap_or_else(|| track.title.clone()),
+            source_detail(track),
+        ),
+        None => (
+            "Nothing playing".to_string(),
+            "Play a song to see how it reaches you.".to_string(),
+        ),
+    };
+    let mut processing = Vec::new();
+    if let Some(profile) = &running {
+        processing.push(format!("Equalizer: {}", profile.name));
+    }
+    if tenths != 0 {
+        processing.push(format!("Song volume {}", song_gain::label(tenths)));
+    }
+    if sound_check != 0 {
+        processing.push(format!("Sound Check {}", song_gain::label(sound_check)));
+    }
+    let output_name = output
+        .as_ref()
+        .map(|output| output.name.clone())
+        .unwrap_or_else(|| "This device".to_string());
+    PathNow {
+        verdict,
+        file_title,
+        file_detail,
+        untouched: running.is_none() && tenths == 0 && sound_check == 0,
+        processing: (!processing.is_empty()).then(|| processing.join(" · ")),
+        equalizer: running.as_ref().map(|profile| profile.name.clone()),
+        output,
+        output_name,
+        kind,
     }
 }
 
@@ -461,8 +482,8 @@ fn footnote(text: &str) -> gtk::Label {
 }
 
 /// The file, Flaccy and the output as three joined stages, then the verdict.
-struct SignalPathCard {
-    root: gtk::Box,
+pub(crate) struct SignalPathCard {
+    pub(crate) root: gtk::Box,
     file: Stage,
     flaccy: Stage,
     output: Stage,
@@ -471,7 +492,7 @@ struct SignalPathCard {
 }
 
 impl SignalPathCard {
-    fn new() -> SignalPathCard {
+    pub(crate) fn new() -> SignalPathCard {
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.add_css_class("card");
         root.add_css_class("sound-path");
@@ -501,6 +522,24 @@ impl SignalPathCard {
     fn set_verdict(&self, verdict: SignalPathVerdict) {
         set_tint(&self.verdict_dot, verdict_tint(verdict));
         self.verdict.set_label(verdict.sentence());
+    }
+
+    /// The three stages and the verdict for the path as it stands now.
+    pub(crate) fn show_now(&self, now: &PathNow, output_detail: Option<&str>) {
+        self.file.show(
+            "flaccy-song-symbolic",
+            "sound-tint-cyan",
+            &now.file_title,
+            Some(now.file_detail.as_str()),
+        );
+        self.flaccy.show(
+            if now.untouched { "flaccy-check-symbolic" } else { "flaccy-equalizer-symbolic" },
+            if now.untouched { "sound-tint-green" } else { "sound-tint-blue" },
+            if now.untouched { "Untouched" } else { "Shaped" },
+            now.processing.as_deref(),
+        );
+        self.output.show(output_icon(now.kind), "sound-tint-indigo", &now.output_name, output_detail);
+        self.set_verdict(now.verdict);
     }
 }
 
@@ -853,7 +892,7 @@ fn legend_percent(fraction: f64) -> i64 {
 /// A size in the units Finder and the Apple clients use (1 GB = 10^9 bytes):
 /// whole kilobytes, megabytes to one decimal, larger units to two, trailing
 /// zeros dropped.
-fn format_decimal_bytes(bytes: u64) -> String {
+pub(crate) fn format_decimal_bytes(bytes: u64) -> String {
     const UNITS: [(&str, u64, usize); 4] = [
         ("TB", 1_000_000_000_000, 2),
         ("GB", 1_000_000_000, 2),
@@ -1051,7 +1090,7 @@ fn draw_format_bar(context: &gtk::cairo::Context, width: f64, height: f64, share
     }
 }
 
-fn rounded_rectangle(context: &gtk::cairo::Context, x: f64, y: f64, width: f64, height: f64, radius: f64) {
+pub(crate) fn rounded_rectangle(context: &gtk::cairo::Context, x: f64, y: f64, width: f64, height: f64, radius: f64) {
     use std::f64::consts::{FRAC_PI_2, PI};
     context.new_sub_path();
     context.arc(x + width - radius, y + radius, radius, -FRAC_PI_2, 0.0);

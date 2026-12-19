@@ -115,7 +115,7 @@ pub fn group_thousands(n: i64) -> String {
 }
 
 /// "just now", "5 min ago", "3 h ago", "2 days ago".
-fn relative_time(at: i64, now: i64) -> String {
+pub(crate) fn relative_time(at: i64, now: i64) -> String {
     let seconds = (now - at).max(0);
     match seconds {
         0..=59 => "just now".to_string(),

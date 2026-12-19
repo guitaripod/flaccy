@@ -76,13 +76,15 @@ pub struct Config {
     pub eq_hover_preview: bool,
     pub np_show_lyrics: bool,
     pub np_show_queue: bool,
-    /// Now Playing's side panel shows the music video's comments; Up Next
-    /// shares the same place, so at most one of the two is on.
+    /// Now Playing's side panel shows Behind the Song for the song playing.
+    pub np_show_notes: bool,
+    /// Now Playing's side panel shows the music video's comments; Up Next and
+    /// Behind the Song share the same place, so at most one of the three is on.
     pub np_show_comments: bool,
     /// Which comments come first (`musicvideo::comments::Sort::id`).
     pub np_comments_sort: String,
-    /// Which side panel the library shell had open: "lyrics", "queue", or empty
-    /// for none.
+    /// Which side panel the library shell had open: "lyrics", "queue", "notes",
+    /// or empty for none.
     pub side_panel: String,
     pub shuffle: bool,
     pub repeat_mode: String,
@@ -291,6 +293,7 @@ impl Default for Config {
             eq_hover_preview: true,
             np_show_lyrics: false,
             np_show_queue: false,
+            np_show_notes: false,
             np_show_comments: false,
             np_comments_sort: "top".to_string(),
             side_panel: String::new(),
