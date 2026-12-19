@@ -20,6 +20,7 @@ pub mod recap;
 pub mod remote;
 pub mod scanner;
 pub mod server_sync;
+pub mod song_listening;
 pub mod song_work;
 pub mod tag_write;
 pub mod versions;

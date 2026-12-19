@@ -5,6 +5,7 @@
 
 use super::{string_from_unix, unix_from_string, Db};
 use crate::artist_listening::{ArtistListening, ArtistPlay};
+use crate::song_listening::{SongListening, SongPlay};
 use crate::listen_history::{fold_spellings, HistorySyncState, ListenKeyCache, Spelling, StoredListen};
 use rusqlite::params;
 use std::collections::HashMap;
@@ -453,6 +454,56 @@ impl Db {
             .map(|above| above as usize + 1)
     }
 
+    /// A song's listening history, ranked among the artist's songs and every
+    /// song played. Reads the artist's plays through `scrobbles_on_artistKey`
+    /// and folds each title the way the artist page does, then ranks the song
+    /// among every song in one grouped pass over the plays index. Mirrors
+    /// `DatabaseManager.songListening` on the Apple clients.
+    pub fn song_listening(&self, title: &str, artist: &str) -> SongListening {
+        let title_key = crate::listen_history::title_key(title);
+        let artist_key = crate::listen_history::artist_listen_key(artist);
+        if title_key.is_empty() || artist_key.is_empty() {
+            return SongListening::default();
+        }
+        let mut plays = Vec::new();
+        let mut songs: HashMap<String, i64> = HashMap::new();
+        for play in self.artist_plays(&artist_key) {
+            if play.title_key.is_empty() {
+                continue;
+            }
+            *songs.entry(play.title_key.clone()).or_insert(0) += 1;
+            if play.title_key == title_key {
+                plays.push(SongPlay {
+                    timestamp_unix: play.timestamp_unix,
+                    duration: play.duration,
+                });
+            }
+        }
+        let mut listening = crate::song_listening::tally(
+            &plays,
+            chrono::Datelike::year(&chrono::Local::now()),
+        );
+        if listening.plays == 0 {
+            return listening;
+        }
+        listening.artist_songs_played = songs.len();
+        listening.rank_in_artist =
+            Some(songs.values().filter(|count| **count > listening.plays).count() + 1);
+        listening.rank = self
+            .conn
+            .query_row(
+                "SELECT COUNT(*) FROM (
+                     SELECT 1 FROM scrobbles WHERE suppressed = 0 AND titleKey <> '' AND artistKey <> ''
+                     GROUP BY titleKey, artistKey HAVING COUNT(*) > ?1
+                 )",
+                [listening.plays],
+                |row| row.get::<_, i64>(0),
+            )
+            .ok()
+            .map(|above| above as usize + 1);
+        listening
+    }
+
     /// Runs a `key, name, plays, seconds, latest` grouping over the plays
     /// since `since_unix` (all of them when `None`).
     fn spellings(&self, sql: &str, since_unix: Option<i64>) -> Vec<Spelling<String>> {
@@ -581,6 +632,52 @@ mod tests {
         assert_eq!(listening.last_unix, Some(1_700_000_100));
         assert_eq!(db.artist_listening("Sigur Ros").rank, Some(1));
         assert_eq!(db.artist_listening("Nobody"), ArtistListening::default());
+    }
+
+    #[test]
+    fn a_song_history_folds_spellings_and_ranks_among_the_artist_and_every_song() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        db.insert_scrobble("Hoppípolla", "Sigur Rós", "Takk...", 1_800_000_000 - 86_400, 200, true)
+            .unwrap();
+        db.insert_pulled_listens(&[
+            pulled(1_800_000_000 - 2 * 86_400, "Hoppipolla (Remastered)", "SIGUR ROS", "Takk..."),
+            pulled(1_800_000_000 - 800 * 86_400, "Hoppípolla", "Sigur Rós", "Takk..."),
+            pulled(1_800_000_000 - 400 * 86_400, "Glósóli", "Sigur Rós", "Takk..."),
+            pulled(1_800_000_000 - 3 * 86_400, "Teardrop", "Massive Attack", "Mezzanine"),
+            pulled(1_800_000_000 - 4 * 86_400, "Teardrop", "Massive Attack", "Mezzanine"),
+            pulled(1_800_000_000 - 5 * 86_400, "Teardrop", "Massive Attack", "Mezzanine"),
+            pulled(1_800_000_000 - 6 * 86_400, "Teardrop", "Massive Attack", "Mezzanine"),
+            pulled(1_800_000_000 - 7 * 86_400, "Angel", "Massive Attack", "Mezzanine"),
+        ])
+        .unwrap();
+        let hoppipolla = db.song_listening("Hoppípolla", "Sigur Rós");
+        assert_eq!(hoppipolla.plays, 3);
+        assert_eq!(hoppipolla.unmeasured_plays, 2);
+        assert_eq!(hoppipolla.measured_seconds, 200);
+        assert_eq!(hoppipolla.first_unix, Some(1_800_000_000 - 800 * 86_400));
+        assert_eq!(hoppipolla.last_unix, Some(1_800_000_000 - 86_400));
+        assert_eq!(hoppipolla.rank_in_artist, Some(1));
+        assert_eq!(hoppipolla.artist_songs_played, 2);
+        assert_eq!(hoppipolla.rank, Some(2));
+        assert_eq!(hoppipolla.years.iter().map(|(_, plays)| plays).sum::<i64>(), 3);
+        assert_eq!(
+            hoppipolla.standing(),
+            crate::song_listening::Standing::Ranked { rank: 2, plays: 3 }
+        );
+        assert_eq!(
+            db.song_listening("Teardrop", "Massive Attack").standing(),
+            crate::song_listening::Standing::MostPlayed { plays: 4 }
+        );
+        let angel = db.song_listening("Angel", "Massive Attack");
+        assert_eq!(angel.rank_in_artist, Some(2));
+        assert_eq!(angel.rank, Some(3));
+        assert_eq!(
+            db.song_listening("Unheard", "Sigur Rós").standing(),
+            crate::song_listening::Standing::FirstListen
+        );
+        assert_eq!(db.song_listening("  ", "Sigur Rós"), SongListening::default());
+        assert_eq!(db.song_listening("Song", ""), SongListening::default());
     }
 
     #[test]

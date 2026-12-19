@@ -213,7 +213,7 @@ public struct ArtistListening: Sendable, Equatable {
         }?.key ?? ""
     }
 
-    private static func localYear(_ timestamp: Int64, calendar: Calendar) -> Int {
+    public static func localYear(_ timestamp: Int64, calendar: Calendar) -> Int {
         calendar.component(.year, from: Date(timeIntervalSince1970: TimeInterval(timestamp)))
     }
 }
