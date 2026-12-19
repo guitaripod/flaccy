@@ -61,6 +61,9 @@ final class NowPlayingViewController: NSViewController {
     var queueCapsule: CapsuleButton!
     var notesCapsule: CapsuleButton!
     let routePicker = AVRoutePickerView()
+    var playOnButton: TransportButton!
+    var playOnPopover: NSPopover?
+    var albumTitle = ""
 
     let lyricsColumn = NSView()
     let queueColumn = NSView()
@@ -132,6 +135,10 @@ final class NowPlayingViewController: NSViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(equalizerChanged), name: EqualizerEngine.stateDidChange, object: nil
         )
+        NotificationCenter.default.addObserver(self, selector: #selector(playOnChanged), name: PlayOnService.didChange, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(playOnChanged), name: FlaccyServerStatusStore.didChange, object: nil
+        )
         // Restored from the reader's last session, not reset to closed.
         lyricsPanel.setActive(lyricsShown)
         queuePanel.setActive(queueShown)
@@ -145,6 +152,7 @@ final class NowPlayingViewController: NSViewController {
         queueChanged()
         refreshVolume()
         equalizerChanged()
+        playOnChanged()
         prefetchLyrics()
     }
 
@@ -167,6 +175,7 @@ final class NowPlayingViewController: NSViewController {
     override func viewWillDisappear() {
         super.viewWillDisappear()
         equalizerPopover?.close()
+        playOnPopover?.close()
         backdrop.setPaused(true)
     }
 
@@ -195,8 +204,8 @@ final class NowPlayingViewController: NSViewController {
         titleLabel.text = state.title.isEmpty ? String(localized: "Nothing Playing") : state.title
         artistButton.title = state.artist
         artistButton.isHidden = state.artist.isEmpty
-        albumLabel.stringValue = state.albumTitle
-        albumLabel.isHidden = state.albumTitle.isEmpty
+        albumTitle = state.albumTitle
+        applyAlbumLine()
 
         let badge = player.currentTrack?.qualityBadge
         badgeLabel.stringValue = badge ?? ""

@@ -173,7 +173,7 @@ extension NowPlayingViewController {
 
         let songVolumePill = MacSongVolumePill()
         MacSongVolumePresenter.register(anchor: equalizerButton)
-        let row = NSStackView(views: [sleepCapsule, shareCapsule, equalizerButton, songVolumePill, routePicker])
+        let row = NSStackView(views: [sleepCapsule, shareCapsule, equalizerButton, songVolumePill, routePicker, buildPlayOnButton()])
         row.orientation = .horizontal
         row.spacing = 10
         row.alignment = .centerY
