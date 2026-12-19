@@ -165,6 +165,34 @@ pub fn link(kind: CardKind, data: &RecapData, period: Period) -> Option<String> 
     })
 }
 
+/// Trades a long chart link for its eight-character one on flaccy.link, or
+/// gives the long one back when the Worker cannot be reached in four seconds.
+/// Blocking: call it off the main thread.
+pub fn shorten(long: &str) -> String {
+    let Some((origin, code)) = long.split_once("/c/") else {
+        return long.to_string();
+    };
+    let agent = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(4))
+        .build();
+    let answer = agent
+        .post(&format!("{origin}/api/c"))
+        .set("Content-Type", "text/plain; charset=utf-8")
+        .send_string(code)
+        .map_err(|err| err.to_string())
+        .and_then(|response| response.into_json::<serde_json::Value>().map_err(|err| err.to_string()));
+    match answer {
+        Ok(body) => match body.get("url").and_then(|url| url.as_str()) {
+            Some(short) if short.starts_with(origin) => short.to_string(),
+            _ => long.to_string(),
+        },
+        Err(err) => {
+            crate::logger::info("charts", &format!("chart link stayed long: {err}"));
+            long.to_string()
+        }
+    }
+}
+
 /// The file name a saved card suggests.
 pub fn file_name(kind: CardKind, period: Period) -> String {
     format!("Flaccy {} {}.png", kind.label(), share_title(period))

@@ -323,9 +323,21 @@ impl Dialog {
             let period = this.period.get();
             let Some(data) = this.data.borrow().get(&period).cloned() else { return };
             match chart_card::link(this.kind.get(), &data, period) {
-                Some(url) => {
-                    this.ui.window.clipboard().set_text(&url);
-                    this.ui.core.toast("Link copied");
+                Some(long) => {
+                    let (tx, rx) = async_channel::bounded::<String>(1);
+                    std::thread::Builder::new()
+                        .name("flaccy-chart-link".into())
+                        .spawn(move || {
+                            let _ = tx.send_blocking(chart_card::shorten(&long));
+                        })
+                        .ok();
+                    let this = Rc::clone(&this);
+                    glib::spawn_future_local(async move {
+                        if let Ok(url) = rx.recv().await {
+                            this.ui.window.clipboard().set_text(&url);
+                            this.ui.core.toast("Link copied");
+                        }
+                    });
                 }
                 None => this.ui.core.toast("There's nothing in this chart to link to yet. Play some music in this period first."),
             }

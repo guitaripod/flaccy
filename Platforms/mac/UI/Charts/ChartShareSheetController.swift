@@ -222,6 +222,9 @@ final class ChartShareSheetController: NSViewController {
         spinner.stopAnimation(nil)
         emptyLabel.isHidden = true
         preview.image = image
+        if linkCheckbox.state == .on, let long = ChartShareText.link(kind: kind, data: data) {
+            Task { _ = await ChartShortLinks.shared.url(for: long) }
+        }
         preview.setAccessibilityLabel(ChartShareText.caption(kind: kind, data: data))
         setActionsEnabled(true)
     }
@@ -324,11 +327,15 @@ final class ChartShareSheetController: NSViewController {
             MacToast.show(String(localized: "Couldn't prepare the card — it couldn't be written to disk. Check free space, then try again."), style: .error, in: view.window)
             return
         }
-        var items: [Any] = [file]
-        if linkCheckbox.state == .on, let link = currentLink { items.append(link) }
-        let picker = NSSharingServicePicker(items: items)
-        picker.show(relativeTo: shareButton.bounds, of: shareButton, preferredEdge: .minY)
-        MidgarLog.info("Chart card share opened: \(kind.rawValue) \(period.rawValue)", category: .ui)
+        let long = linkCheckbox.state == .on ? currentLink : nil
+        Task { [weak self] in
+            var items: [Any] = [file]
+            if let long { items.append(await ChartShortLinks.shared.url(for: long)) }
+            guard let self else { return }
+            let picker = NSSharingServicePicker(items: items)
+            picker.show(relativeTo: shareButton.bounds, of: shareButton, preferredEdge: .minY)
+            MidgarLog.info("Chart card share opened: \(kind.rawValue) \(period.rawValue)", category: .ui)
+        }
     }
 
     @objc private func copyTapped() {
@@ -339,10 +346,14 @@ final class ChartShareSheetController: NSViewController {
     }
 
     @objc private func copyLinkTapped() {
-        guard let link = currentLink else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(link.absoluteString, forType: .string)
-        MacToast.show(String(localized: "Link copied"), style: .success, in: view.window)
+        guard let long = currentLink else { return }
+        Task { [weak self] in
+            let link = await ChartShortLinks.shared.url(for: long)
+            guard let self else { return }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(link.absoluteString, forType: .string)
+            MacToast.show(String(localized: "Link copied"), style: .success, in: view.window)
+        }
     }
 
     @objc private func saveTapped() {

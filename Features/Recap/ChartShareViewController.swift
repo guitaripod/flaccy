@@ -436,6 +436,7 @@ final class ChartShareViewController: UIViewController {
         emptyLabel.isHidden = true
         setActionsEnabled(true)
         cardView.accessibilityLabel = ChartShareText.caption(kind: kind, data: data)
+        prefetchShortLink(data: data)
         let apply = {
             self.cardView.image = image
             self.cardView.alpha = 1
@@ -539,10 +540,25 @@ final class ChartShareViewController: UIViewController {
               let fileURL = ChartCardActivityItem.write(png, named: ChartShareText.fileName(kind: kind, period: period))
         else { return }
         impactMedium.impactOccurred()
-        var items: [Any] = [ChartCardActivityItem(fileURL: fileURL, preview: image, title: ChartShareText.caption(kind: kind, data: data))]
-        if linkSwitch.isOn, let link = ChartShareText.link(kind: kind, data: data) {
-            items.append(ChartLinkActivityItem(url: link))
+        let card = ChartCardActivityItem(fileURL: fileURL, preview: image, title: ChartShareText.caption(kind: kind, data: data))
+        let long = linkSwitch.isOn ? ChartShareText.link(kind: kind, data: data) : nil
+        shareButton.isEnabled = false
+        Task { [weak self] in
+            var link: URL?
+            if let long { link = await ChartShortLinks.shared.url(for: long) }
+            guard let self else { return }
+            shareButton.isEnabled = true
+            presentShareSheet(items: [card] + (link.map { [ChartLinkActivityItem(url: $0)] } ?? []))
         }
+    }
+
+    /// Asks for the card's short link while it is on screen, so Share opens at once.
+    private func prefetchShortLink(data: RecapData) {
+        guard linkSwitch.isOn, let long = ChartShareText.link(kind: kind, data: data) else { return }
+        Task { _ = await ChartShortLinks.shared.url(for: long) }
+    }
+
+    private func presentShareSheet(items: [Any]) {
         let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
         sheet.completionWithItemsHandler = { [weak self] activity, completed, _, _ in
             guard completed, let self else { return }
