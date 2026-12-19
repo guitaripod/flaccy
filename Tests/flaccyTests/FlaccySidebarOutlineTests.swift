@@ -27,6 +27,25 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
         XCTAssertEqual(Set(phone).count, phone.count)
     }
 
+    /// Every place wears a colour, and no two places in one section share one; a person's playlists share the
+    /// Playlists view's.
+    @MainActor func testEveryPlaceWearsItsOwnColourInItsSection() {
+        let playlists = [FlaccySidebarOutline.playlist(7, named: "Road"), FlaccySidebarOutline.playlist(9, named: "Rain")]
+        let content = FlaccySidebarOutline.content(facts(.trial(daysRemaining: 5), playlists: playlists))
+        let placeSections = [ID.places, FlaccySidebarOutline.library.id, FlaccySidebarOutline.discover.id]
+        for section in content.sections where placeSections.contains(section.id) {
+            let tints = section.items.compactMap { item -> MidgarColor?? in
+                if case .row(let row) = item.kind { row.tint } else { nil }
+            }
+            XCTAssertFalse(tints.contains { $0 == nil }, section.id)
+            XCTAssertEqual(Set(tints.compactMap { $0 }).count, tints.count, section.id)
+        }
+        let playlistTints = content.sections.first { $0.id == FlaccySidebarOutline.playlists.id }?.items.compactMap { item -> MidgarColor? in
+            if case .row(let row) = item.kind { row.tint } else { nil }
+        }
+        XCTAssertEqual(playlistTints, Array(repeating: MidgarColor(FlaccySidebarOutline.tint(of: .playlists)), count: 2))
+    }
+
     @MainActor func testAnEndedTrialLocksTheSongAndMakeAPlaylistAndNothingElse() {
         var ended = facts(.expired, playlists: [FlaccySidebarOutline.playlist(1, named: "Mix")])
         ended.allowsPlayback = false

@@ -13,6 +13,8 @@ enum FlaccySidebarOutline {
         let id: String
         let title: String
         let symbol: String
+        /// The symbol's colour in the iPhone's sidebar, so the eye finds a place by hue before it reads the word.
+        var tint: UIColor? = nil
     }
 
     enum Identifier {
@@ -68,22 +70,35 @@ enum FlaccySidebarOutline {
         var row: FlaccyServerRowModel
     }
 
-    static var home: Place { Place(id: AppTabBarController.Destination.home.rawValue, title: HomeCopy.home, symbol: "house.fill") }
-    static var recap: Place { Place(id: AppTabBarController.Destination.recap.rawValue, title: String(localized: "Recap"), symbol: "chart.bar.xaxis") }
-    static var search: Place { Place(id: AppTabBarController.Destination.search.rawValue, title: String(localized: "Search"), symbol: "magnifyingglass") }
+    static var home: Place { Place(id: AppTabBarController.Destination.home.rawValue, title: HomeCopy.home, symbol: "house.fill", tint: .systemBlue) }
+    static var recap: Place { Place(id: AppTabBarController.Destination.recap.rawValue, title: String(localized: "Recap"), symbol: "chart.bar.xaxis", tint: .systemGreen) }
+    static var search: Place { Place(id: AppTabBarController.Destination.search.rawValue, title: String(localized: "Search"), symbol: "magnifyingglass", tint: .systemTeal) }
     static var library: Place { Place(id: PadSidebar.Identifier.libraryGroup, title: String(localized: "Library"), symbol: "square.stack.fill") }
     static var playlists: Place { Place(id: PadSidebar.Identifier.playlistsGroup, title: String(localized: "Playlists"), symbol: "music.note.list") }
     static var discover: Place { Place(id: PadSidebar.Identifier.discoverGroup, title: String(localized: "Discover"), symbol: "sparkles") }
-    static var wantlist: Place { Place(id: PadSidebar.Identifier.wantlist, title: String(localized: "Wantlist"), symbol: "sparkles.rectangle.stack") }
-    static var listeningGuide: Place { Place(id: PadSidebar.Identifier.listeningGuide, title: String(localized: "Listening Guide"), symbol: "book") }
-    static var yearInMusic: Place { Place(id: Identifier.yearInMusic, title: String(localized: "Year in Music"), symbol: "calendar.badge.clock") }
+    static var wantlist: Place { Place(id: PadSidebar.Identifier.wantlist, title: String(localized: "Wantlist"), symbol: "sparkles.rectangle.stack", tint: .systemYellow) }
+    static var listeningGuide: Place { Place(id: PadSidebar.Identifier.listeningGuide, title: String(localized: "Listening Guide"), symbol: "book", tint: .systemBrown) }
+    static var yearInMusic: Place { Place(id: Identifier.yearInMusic, title: String(localized: "Year in Music"), symbol: "calendar.badge.clock", tint: .systemRed) }
 
     static var pivots: [Place] {
-        LibraryViewModel.Segment.allCases.map { Place(id: PadSidebar.Identifier.pivot($0), title: $0.title, symbol: $0.symbolName) }
+        LibraryViewModel.Segment.allCases.map {
+            Place(id: PadSidebar.Identifier.pivot($0), title: $0.title, symbol: $0.symbolName, tint: tint(of: $0))
+        }
+    }
+
+    /// Each of the Library's views in a colour of its own.
+    static func tint(of segment: LibraryViewModel.Segment) -> UIColor {
+        switch segment {
+        case .albums: .systemOrange
+        case .songs: .systemPink
+        case .artists: .systemPurple
+        case .genres: .systemMint
+        case .playlists: .systemIndigo
+        }
     }
 
     static func playlist(_ id: Int64, named name: String) -> Place {
-        Place(id: PadSidebar.Identifier.playlist(id), title: name, symbol: playlists.symbol)
+        Place(id: PadSidebar.Identifier.playlist(id), title: name, symbol: playlists.symbol, tint: tint(of: .playlists))
     }
 
     /// The key of a song's cover, which `cover(of:)` reads back.
@@ -152,7 +167,7 @@ enum FlaccySidebarOutline {
     }
 
     private static func row(_ place: Place) -> MidgarSidebarItem {
-        .row(place.id, title: place.title, symbol: place.symbol)
+        .row(place.id, title: place.title, symbol: place.symbol, tint: place.tint.map(MidgarColor.init))
     }
 
     /// The song in hand, playing or paused, with how far in it is; locked once the trial has ended, as playing is.
