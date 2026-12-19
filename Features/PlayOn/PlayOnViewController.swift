@@ -12,7 +12,7 @@ final class PlayOnViewController: UIViewController {
         let controller = PlayOnViewController()
         if let source, presenter.traitCollection.horizontalSizeClass == .regular {
             controller.modalPresentationStyle = .popover
-            controller.preferredContentSize = CGSize(width: 400, height: 560)
+            controller.preferredContentSize = CGSize(width: popoverWidth, height: 560)
             controller.popoverPresentationController?.sourceView = source
             controller.popoverPresentationController?.sourceRect = source.bounds
             controller.popoverPresentationController.map { shapeSheet($0.adaptiveSheetPresentationController) }
@@ -23,6 +23,8 @@ final class PlayOnViewController: UIViewController {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         presenter.present(controller, animated: true)
     }
+
+    private static let popoverWidth: CGFloat = 400
 
     private static func shapeSheet(_ sheet: UISheetPresentationController) {
         sheet.detents = [.medium(), .large()]
@@ -56,6 +58,25 @@ final class PlayOnViewController: UIViewController {
         build()
         observe()
         render()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        fitPopoverToContent()
+    }
+
+    /// A popover as tall as the list in it, up to the room the screen gives, so the volume and the note under the devices
+    /// show without scrolling; a sheet keeps its detents.
+    private func fitPopoverToContent() {
+        guard modalPresentationStyle == .popover, presentingViewController?.traitCollection.horizontalSizeClass == .regular else { return }
+        let width = Self.popoverWidth
+        let fitting = stack.systemLayoutSizeFitting(
+            CGSize(width: width - 40, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+        )
+        let height = min(fitting.height + 56, 760).rounded(.up)
+        guard abs(preferredContentSize.height - height) > 1 else { return }
+        preferredContentSize = CGSize(width: width, height: height)
     }
 
     private func build() {
