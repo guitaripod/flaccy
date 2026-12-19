@@ -45,6 +45,11 @@ enum DebugDrive {
                 await exerciseLibrary(window: window)
             }
         }
+        if CommandLine.arguments.contains("--exercise-sidebar-search") {
+            Task {
+                await exerciseSidebarSearch(window: window)
+            }
+        }
         if CommandLine.arguments.contains("--exercise-songs") {
             Task {
                 await exerciseSongs(window: window)

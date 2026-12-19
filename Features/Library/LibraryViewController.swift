@@ -398,6 +398,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             guard let self else { return }
             self.impactLight.impactOccurred()
             let segment = LibraryViewModel.Segment(rawValue: self.segmentedControl.selectedSegmentIndex) ?? .albums
+            self.endSearch()
             self.viewModel.switchSegment(to: segment)
             self.updateRightBarButton(for: segment)
             self.updateChips(for: segment)
@@ -781,6 +782,13 @@ extension LibraryViewController: EscapeDismissing {
     var canDismissWithEscape: Bool { searchController.isActive }
 
     func dismissWithEscape() {
+        endSearch()
+    }
+
+    /// Empties and closes the search bar. A search belongs to the segment it
+    /// was typed in, so choosing another segment ends it as Escape does.
+    func endSearch() {
+        guard searchController.isActive || !(searchController.searchBar.text ?? "").isEmpty else { return }
         searchController.searchBar.text = nil
         searchController.isActive = false
         searchController.searchBar.resignFirstResponder()

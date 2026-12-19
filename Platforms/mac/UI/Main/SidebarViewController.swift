@@ -110,6 +110,9 @@ extension SidebarViewController: NSOutlineViewDelegate {
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
         guard let section = outlineView.item(atRow: outlineView.selectedRow) as? SidebarSection else { return }
+        if !LibrarySearchState.query.isEmpty {
+            LibrarySearchState.requestClear()
+        }
         LaunchSectionSetting.remember(section)
         onSelect?(section)
     }

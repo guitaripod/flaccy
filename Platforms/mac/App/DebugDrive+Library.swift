@@ -159,6 +159,40 @@ extension DebugDrive {
         await DebugStatsDrive.seedRecentListening()
     }
 
+    /// Searches on Songs, then picks Albums in the sidebar and checks that the
+    /// search ended there, as a search belongs to the page it was typed on.
+    /// Puts the person's remembered section back, writes each check to
+    /// `sidebar-search-exercise.txt` in the temporary folder, logs `SIDEBAR
+    /// SEARCH EXERCISE PASSED` or `FAILED` and quits.
+    static func exerciseSidebarSearch(window: NSWindow?) async {
+        let resultsURL = URL(fileURLWithPath: NSTemporaryDirectory() + "sidebar-search-exercise.txt")
+        var lines: [String] = []
+        func report(_ expectation: String, _ passed: Bool) {
+            lines.append("SidebarSearchExercise \(passed ? "PASS" : "FAIL"): \(expectation)")
+        }
+        let remembered = UserDefaults.standard.object(forKey: LaunchSectionSetting.lastSectionKey)
+        try? await Task.sleep(for: .seconds(3))
+        guard let sidebar: SidebarViewController = findController(in: window?.contentViewController) else {
+            report("the sidebar is there", false)
+            try? lines.joined(separator: "\n").write(to: resultsURL, atomically: true, encoding: .utf8)
+            return
+        }
+        sidebar.select(.songs)
+        try? await Task.sleep(for: .seconds(1))
+        LibrarySearchState.update("zzzz-no-such-song")
+        try? await Task.sleep(for: .seconds(1))
+        report("typing on Songs sets the search", LibrarySearchState.query == "zzzz-no-such-song")
+        sidebar.select(.albums)
+        try? await Task.sleep(for: .seconds(1))
+        report("picking Albums in the sidebar clears the search", LibrarySearchState.query.isEmpty)
+        UserDefaults.standard.set(remembered, forKey: LaunchSectionSetting.lastSectionKey)
+        let passed = lines.allSatisfy { $0.contains(" PASS: ") }
+        lines.append("SIDEBAR SEARCH EXERCISE \(passed ? "PASSED" : "FAILED")")
+        lines.forEach { MidgarLog.info($0, category: .general) }
+        try? lines.joined(separator: "\n").write(to: resultsURL, atomically: true, encoding: .utf8)
+        NSApp.terminate(nil)
+    }
+
     static func findController<T: NSViewController>(in root: NSViewController?) -> T? {
         guard let root else { return nil }
         if let match = root as? T { return match }

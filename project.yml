@@ -296,6 +296,7 @@ targets:
           - Library/LibraryViewController.swift
           - Library/NewMixShot.swift
           - Library/LibraryWalkExercise.swift
+          - Library/LibrarySearchExercise.swift
           - Library/PlaylistDetailViewController.swift
           - Library/PlaylistDetailViewController+Editing.swift
           - Library/PlaylistDetailViewController+Menus.swift

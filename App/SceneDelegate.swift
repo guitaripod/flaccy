@@ -105,6 +105,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         PlaylistCoverExercise.runIfRequested(window: window)
         PlaylistPageExercise.runIfRequested(window: window)
         SearchMenuExercise.runIfRequested(tabs: tabs)
+        LibrarySearchExercise.runIfRequested(tabs: tabs)
         EqualizerShots.runIfRequested(in: window)
         ThemeExercise.runIfRequested()
         openDebugFilesIfRequested()
