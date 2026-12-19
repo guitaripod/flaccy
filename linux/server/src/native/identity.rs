@@ -15,7 +15,7 @@ use crate::state::AppState;
 use crate::sync::CURRENT_VERSION;
 
 const PROTOCOL_VERSION: u32 = 1;
-const FEATURES: [&str; 2] = ["sync", "live"];
+const FEATURES: [&str; 3] = ["sync", "live", "playon"];
 const LOCAL_ENROLL_FEATURE: &str = "local.enroll";
 const MODE: &str = "easy";
 const MAX_INSTANCE_CHARS: usize = 64;

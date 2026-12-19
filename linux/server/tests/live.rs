@@ -144,6 +144,28 @@ async fn presence_is_stamped_by_the_server_relayed_and_replayed() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn play_on_now_is_relayed_and_replayed_up_to_16_kib_and_dropped_beyond() {
+    let harness = Harness::start().await;
+    let (phone, laptop) = two_devices_of_one_user(&harness).await;
+    let mut phone_socket = connect(&harness, &phone).await;
+    let now = json!({ "v": 1, "name": "Phone", "kind": "iphone", "volume": 0.5, "next": [{ "songKey": "n" }] });
+    send_json(&mut phone_socket, json!({ "t": "presence", "state": "playing", "ref": { "songKey": "k" }, "positionMs": 10, "now": now })).await;
+    tokio::time::sleep(QUIET).await;
+    let mut laptop_socket = connect(&harness, &laptop).await;
+    let replayed = next_json(&mut laptop_socket, PATIENT).await.expect("replayed presence");
+    assert_eq!(replayed["now"], now, "the replay carries `now` as it was sent");
+    let oversized = json!({ "v": 1, "name": "x".repeat(17 * 1024) });
+    send_json(&mut phone_socket, json!({ "t": "presence", "state": "paused", "ref": null, "positionMs": 20, "now": oversized })).await;
+    let live = next_json(&mut laptop_socket, PATIENT).await.expect("live presence");
+    assert_eq!(live["state"], "paused", "the rest of an oversized frame still arrives");
+    assert!(live.get("now").is_none(), "a `now` over 16 KiB is dropped");
+    send_json(&mut phone_socket, json!({ "t": "presence", "state": "idle", "now": "not an object" })).await;
+    let odd = next_json(&mut laptop_socket, PATIENT).await.expect("presence with a scalar now");
+    assert!(odd.get("now").is_none(), "a `now` that is not an object is dropped");
+    harness.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn a_command_reaches_the_target_with_a_fresh_id_and_the_server_s_clock() {
     let harness = Harness::start().await;
     let (phone, laptop) = two_devices_of_one_user(&harness).await;

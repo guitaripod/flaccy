@@ -40,7 +40,7 @@ The server keeps `server_hlc: i64`, persisted in `server_meta`, never decreasing
 ### 3.1 `GET /hello` (no token)
 ```
 { "protocol": [1], "server": {"name": "arch", "version": "1.0.0", "schema": 1},
-  "features": ["sync", "live", "lastfm.history"], "mode": "easy",
+  "features": ["sync", "live", "playon", "lastfm.history"], "mode": "easy",
   "serverTimeMs": 1790000000000, "incarnation": "<uuid>",
   "caller": null | {"user": "<id>", "role": "admin|member|guest|pending", "device": "<id or null>"} }
 ```
@@ -204,6 +204,52 @@ Client to server:
 - `{"t":"command","to":"<device id>","name":"<up to 64 characters>","args":{…}}`.
 
 Liveness: the server sends a WebSocket ping every 25 seconds, and closes (code 1000) a connection from which it has heard nothing, pongs included, for 75 seconds. It checks the token again every 30 seconds and before relaying every command; a revoked token, or a user whose role became `pending`, closes the socket with code 1008. A stopping server closes every socket with code 1001 (going away).
+
+### 9.1 Play On
+
+Play On is how one device shows what the person's other devices play, moves the music from one to another, and works every control of another as if it were its own. It is built from presence and commands alone, so the server only relays; the clients hold every rule, once in `FlaccyCore/PlayOn` and mirrored in `linux/shared/src/play_on`, both checked against `Tests/FlaccyCoreTests/Fixtures/play-on-golden.json`. From 1.6.0 the server lists `playon` in `/hello` and relays a presence frame's `now` (an object of at most 16 KiB; a larger one, or one that is not an object, is dropped and the rest of the frame relayed). An older server relays presence without `now`: clients still list its devices, what they play and where, and every command works, but volume, shuffle, repeat and Up Next of another device are not shown.
+
+**Presence.** Every device sends one when its channel opens, on every change of state, song, position by a seek, volume, shuffle, repeat or queue, and every 30 seconds while it plays. `state` is `playing`, `paused` or `idle` (nothing loaded); `ref` is the song (the `SongRef` of section 4 without `fp`, which can be kilobytes); `positionMs` is the position when the frame was sent. `now`:
+
+```json
+{"v":1,"name":"Marcus's iPhone","kind":"iphone","durationMs":241000,"volume":0.8,"shuffle":false,"repeat":"off",
+ "queueId":"<uuid>","rev":3,"index":12,"count":40,"next":[SongRef,…],"context":{"kind":"album","title":"Parallax Hours"},
+ "format":"FLAC · 24/96","sleep":{"endsAtMs":1766160000000}|{"endOfSong":true}|null,"caps":["volume","queue","sleep"]}
+```
+
+`kind` is `iphone`, `ipad`, `mac`, `linux` or `other`. `volume` is the player's own level from 0 to 1, not the system's. `queueId` changes whenever the queue is replaced and `rev` counts the edits since; `index` and `count` are the place in the queue and its length; `next` is up to the next 20 songs. `context.kind` is `album`, `artist`, `playlist`, `genre`, `station`, `search` or `songs`. `caps` lists what the device accepts besides the transport: a device without `volume` hides the slider.
+
+A device's position now is `positionMs + (serverNow − at)` while it plays, capped at `durationMs`, where `serverNow` is the receiver's clock plus the largest `at − received` seen on this connection. A frame replayed to a new socket can be minutes old, so a client that wants to control a device first sends it `playon.refresh`.
+
+**Commands.** Names start with `playon.`; a device ignores a name it does not know and answers nothing.
+
+| Name | Args | Effect on the device that receives it |
+|---|---|---|
+| `playon.refresh` | `{}` | Sends its presence now |
+| `playon.play`, `playon.pause` | `{}` | Plays or pauses; `play` with nothing loaded does nothing |
+| `playon.next`, `playon.previous` | `{}` | As its own buttons |
+| `playon.seek` | `{"ms"}` | Moves to `ms` in the current song |
+| `playon.skip` | `{"ms"}` | Moves by `ms`, back when negative, within the song |
+| `playon.volume` | `{"value"}` | Sets its own level, 0 to 1 |
+| `playon.shuffle` | `{"on"}` | Turns shuffle on or off |
+| `playon.repeat` | `{"mode"}` | `off`, `all` or `one` |
+| `playon.jump`, `playon.remove` | `{"index","queueId"}` | Plays or removes queue entry `index`, only if `queueId` is still its queue |
+| `playon.move` | `{"from","to","queueId"}` | Moves an entry, the same way |
+| `playon.clearUpNext` | `{}` | Clears what plays after the current song |
+| `playon.enqueue` | `{"refs","place"}` | `place` is `next` or `last` |
+| `playon.load` | `{"transfer","refs","index","positionMs","play","shuffle","repeat","context","more"}` | Replaces its queue with `refs` in that order and starts entry `index` at `positionMs`, playing if `play`; `more` says `playon.extend` frames follow |
+| `playon.extend` | `{"transfer","refs","more"}` | Appends to the queue a `load` with the same `transfer` started |
+| `playon.handoff` | `{"to"}` | Moves its own playback to device `to` with `load`, as below |
+| `playon.sleep` | `{"minutes"}`, `{"endOfSong":true}` or `{"cancel":true}` | Its sleep timer |
+| `playon.ack` | `{"transfer","ok","reason","missing"}` | The answer to a `load`: `ok` with `missing` songs it does not have and skipped, or not `ok` with `reason` `none` (it has none of the songs), `busy` (it cannot play now, such as during a call) or `failed` |
+
+`transfer` is a UUIDv7 the sender mints. A device resolves every ref with the ladder of section 13 against its own library, local copies first, and skips the ones it cannot find; when the entry at `index` is one of them it starts at the next it has.
+
+**Moving the music.** Device A moves its playback to B by sending B `playon.load` with a window of its queue (at most 25 songs before the current one and as many after as fit in 48 KiB of arguments), its own position advanced by the time since it read it, `play` as it was, and its shuffle and repeat (a shuffled queue is sent in its played order). A keeps playing until B answers: on `ok` it pauses where it is (its queue stays, so it can pick up later) and starts controlling B; on a refusal, or no answer in eight seconds, it keeps playing and says so. Then A sends the rest of the queue in `playon.extend` frames of the same size, at most four a second, which is under the server's command budget. To bring B's music to A, or from B to C, the person's device sends B `playon.handoff` with the target, and B moves it.
+
+**Choosing a device.** A list of devices is driven by one of them: the device itself, or the one it controls. Choosing another device moves the driven device's music there when it plays, or when it is paused and the chosen device has nothing loaded; otherwise the person takes control of the chosen device as it is, and neither device's music changes (`Choice` in both models). A device that loads moved music stops controlling another.
+
+Rate: a client sends seeks when a scrub ends, volume at most four times a second, and nothing while a slider is held.
 
 ## 10. Storage
 

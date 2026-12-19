@@ -25,6 +25,7 @@ const CATEGORY: &str = "live";
 const SEND_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_COMMAND_NAME: usize = 64;
 const MAX_STATE_NAME: usize = 32;
+const MAX_NOW_BYTES: usize = 16 * 1024;
 const CLOSE_NORMAL: u16 = 1000;
 const CLOSE_GOING_AWAY: u16 = 1001;
 pub(super) const CLOSE_POLICY: u16 = 1008;
@@ -232,7 +233,7 @@ impl Connection {
         let Some(state) = frame.get("state").and_then(Value::as_str).filter(|state| !state.is_empty() && state.len() <= MAX_STATE_NAME) else {
             return reply_error(socket, "bad_frame", "A presence frame needs a short `state` word.").await;
         };
-        let relayed = json!({
+        let mut relayed = json!({
             "t": "presence",
             "device": self.session.device,
             "state": state,
@@ -240,6 +241,9 @@ impl Connection {
             "positionMs": frame.get("positionMs").cloned().unwrap_or(Value::Null),
             "at": now_ms(),
         });
+        if let Some(now) = relayable_now(frame.get("now")) {
+            relayed["now"] = now;
+        }
         self.hub.publish_presence(&self.session.user, &self.session.device, relayed.to_string());
         Flow::Continue
     }
@@ -272,6 +276,13 @@ impl Connection {
         }
         reply_error(socket, "target_offline", "That device is not connected right now; commands are never queued.").await
     }
+}
+
+/// The `now` of a presence frame as Play On relays it (PROTOCOL.md section 9.1): an object of at most 16 KiB, or nothing.
+fn relayable_now(now: Option<&Value>) -> Option<Value> {
+    let now = now.filter(|value| value.is_object())?;
+    let size = serde_json::to_vec(now).map(|bytes| bytes.len()).unwrap_or(usize::MAX);
+    (size <= MAX_NOW_BYTES).then(|| now.clone())
 }
 
 async fn stop_requested(stopping: &mut watch::Receiver<bool>) {
