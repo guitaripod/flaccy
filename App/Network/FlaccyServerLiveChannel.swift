@@ -14,6 +14,8 @@ actor FlaccyServerLiveChannel {
     typealias Backoff = @Sendable (_ attempt: Int) -> Double
 
     static let pingInterval: Duration = .seconds(30)
+    static let openTimeout: Duration = .seconds(15)
+    static let pongTimeout: Duration = .seconds(10)
     static let backoff: Backoff = { attempt in
         min(60, pow(2, Double(attempt))) * Double.random(in: 0.75...1.25)
     }
@@ -77,29 +79,27 @@ actor FlaccyServerLiveChannel {
         let client = FlaccyServerClient(baseURL: baseURL, token: token, trust: trust)
         guard let socket = try? await client.liveSocket() else { return .failed }
         socket.resume()
+        let incoming = Self.incoming(socket)
         defer { socket.cancel(with: .goingAway, reason: nil) }
-        do {
-            try await Self.ping(socket)
-        } catch {
+        guard await Self.answersPing(socket, within: Self.openTimeout) else {
             return Self.isRefusal(socket) ? .refused : .failed
         }
         MidgarLog.info("The live channel is open", category: .sync)
         onPoke()
-        return await listen(socket) ? .opened : .failed
+        return await listen(socket, incoming) ? .opened : .failed
     }
 
-    private func listen(_ socket: URLSessionWebSocketTask) async -> Bool {
+    private func listen(_ socket: URLSessionWebSocketTask, _ incoming: AsyncStream<URLSessionWebSocketTask.Message>) async -> Bool {
         await withTaskGroup(of: Void.self) { group in
             group.addTask { [onPoke] in
-                while !Task.isCancelled {
-                    guard let message = try? await socket.receive() else { return }
+                for await message in incoming {
                     Self.handle(message, onPoke: onPoke)
                 }
             }
             group.addTask {
                 while !Task.isCancelled {
                     try? await Task.sleep(for: Self.pingInterval)
-                    guard (try? await Self.ping(socket)) != nil else { return }
+                    guard !Task.isCancelled, await Self.answersPing(socket, within: Self.pongTimeout) else { return }
                 }
             }
             await group.next()
@@ -108,11 +108,35 @@ actor FlaccyServerLiveChannel {
         return !Task.isCancelled
     }
 
-    private static func ping(_ socket: URLSessionWebSocketTask) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-            socket.sendPing { error in
-                if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+    /// Reads the socket from the moment it is resumed. URLSession reads nothing, pongs included, unless a receive is waiting, so
+    /// a ping sent before the first receive is never answered; and the frames the server replays at once on connecting wait
+    /// here until the channel listens.
+    private static func incoming(_ socket: URLSessionWebSocketTask) -> AsyncStream<URLSessionWebSocketTask.Message> {
+        AsyncStream { continuation in
+            let reader = Task {
+                while !Task.isCancelled, let message = try? await socket.receive() {
+                    continuation.yield(message)
+                }
+                continuation.finish()
             }
+            continuation.onTermination = { _ in reader.cancel() }
+        }
+    }
+
+    /// Whether the server answers a ping within `limit`. A socket that never finishes its handshake, or a connection that died
+    /// without closing, gets no answer, and the channel gives up on it instead of waiting forever.
+    private static func answersPing(_ socket: URLSessionWebSocketTask, within limit: Duration) async -> Bool {
+        let answer = PingAnswer()
+        socket.sendPing { error in answer.resolve(error == nil) }
+        let timer = Task {
+            try? await Task.sleep(for: limit)
+            answer.resolve(false)
+        }
+        defer { timer.cancel() }
+        return await withTaskCancellationHandler {
+            await answer.value()
+        } onCancel: {
+            answer.resolve(false)
         }
     }
 
@@ -139,6 +163,35 @@ actor FlaccyServerLiveChannel {
             onPoke()
         } else {
             MidgarLog.debug("Ignored a \(frame.t) frame on the live channel", category: .sync)
+        }
+    }
+}
+
+/// The first answer to one ping, whichever comes first: the pong, the timeout, or the wait being cancelled.
+private nonisolated final class PingAnswer: @unchecked Sendable {
+
+    private let lock = NSLock()
+    private var result: Bool?
+    private var waiter: CheckedContinuation<Bool, Never>?
+
+    func resolve(_ answered: Bool) {
+        let waiting: CheckedContinuation<Bool, Never>? = lock.withLock {
+            guard result == nil else { return nil }
+            result = answered
+            defer { waiter = nil }
+            return waiter
+        }
+        waiting?.resume(returning: answered)
+    }
+
+    func value() async -> Bool {
+        await withCheckedContinuation { continuation in
+            let known: Bool? = lock.withLock {
+                if let result { return result }
+                waiter = continuation
+                return nil
+            }
+            if let known { continuation.resume(returning: known) }
         }
     }
 }
