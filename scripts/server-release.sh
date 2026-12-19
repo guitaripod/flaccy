@@ -270,6 +270,15 @@ sync_tree_to_mac() {
     rsync -a --delete -e "ssh -o BatchMode=yes -o ConnectTimeout=15" \
         --exclude target --exclude build --exclude .build --exclude DerivedData --exclude .git \
         "$LINUX_DIR/" "$MAC_HOST:$MAC_BUILD_DIR/linux/"
+    sync_shared_fixtures_to_mac
+}
+
+### Copies the FlaccyCore fixtures that flaccy-library's tests read through `../../../Core`, so the suite compiles on the Mac.
+sync_shared_fixtures_to_mac() {
+    local fixtures="Core/FlaccyCore/Tests/FlaccyCoreTests/Fixtures"
+    mac_ssh "mkdir -p \"\$HOME/$MAC_BUILD_DIR/$fixtures\""
+    rsync -a --delete -e "ssh -o BatchMode=yes -o ConnectTimeout=15" \
+        "$APP_DIR/$fixtures/" "$MAC_HOST:$MAC_BUILD_DIR/$fixtures/"
 }
 
 build_on_mac() {
