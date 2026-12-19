@@ -335,7 +335,7 @@ extension NowPlayingViewController {
         wrappedBadgeLine.alignment = .center
         wrappedBadgeLine.addArrangedSubview(UIView())
 
-        for part in [titleMarquee, badgeStrip, loveButton] { titleRow.addArrangedSubview(part) }
+        for part in [titleMarquee, badgeStrip, loveButton, makeMoreButton()] { titleRow.addArrangedSubview(part) }
         titleRow.spacing = 8
         titleRow.alignment = .center
         return titleRow

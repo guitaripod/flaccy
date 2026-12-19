@@ -336,6 +336,29 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         expand()
     }
 
+    /// Opens the player and slides Behind the Song over it once the player has settled, resting on `card` when one
+    /// is named, for a capture.
+    func expandShowingBehindTheSong(card: BehindTheSongCard? = nil) {
+        expand()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            self?.showBehindTheSongOnceRead(card: card, triesLeft: 20)
+        }
+    }
+
+    /// Slides the notes up as soon as they have read the song, which on a fresh launch can take longer than the
+    /// player takes to open, trying every quarter second for a few seconds.
+    private func showBehindTheSongOnceRead(card: BehindTheSongCard?, triesLeft: Int) {
+        guard npc.behindTheSong.hasSong || triesLeft <= 0 else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+                self?.showBehindTheSongOnceRead(card: card, triesLeft: triesLeft - 1)
+            }
+            return
+        }
+        npc.showBehindTheSong()
+        guard let card else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in self?.npc.behindTheSong.showCard(card) }
+    }
+
     func expandShowingLyrics() {
         npc.showLyricsCenterState()
         expand()

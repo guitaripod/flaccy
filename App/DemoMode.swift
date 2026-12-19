@@ -599,6 +599,9 @@ enum DemoRouter {
             if DemoMode.environment["FLACCY_SPREAD"] == "1" {
                 try? await Task.sleep(for: .seconds(1.6))
                 player.toggleFullPlayer()
+                if route == "behind-the-song" {
+                    player.expandShowingBehindTheSong(card: DemoMode.environment["FLACCY_BEHIND_CARD"].flatMap(BehindTheSongCard.init(rawValue:)))
+                }
             }
             if DemoMode.environment["FLACCY_SIDEBAR_LATER"] == "1" {
                 try? await Task.sleep(for: .seconds(2.5))
@@ -615,8 +618,20 @@ enum DemoRouter {
             if DemoMode.environment["FLACCY_PLAYING"] == "1" || route == "home-playing" {
                 try? await Task.sleep(for: .seconds(0.6))
                 if !AudioPlayer.shared.isPlaying { AudioPlayer.shared.togglePlayPause() }
+                await logOncePlaying()
             }
         }
+    }
+
+    /// Logs "Demo: playing at <seconds>" once the song is really moving, which can be a second or more after play is
+    /// pressed, so a capture can shoot at a chosen second of the song on any device.
+    private static func logOncePlaying() async {
+        let pressedAt = AudioPlayer.shared.currentTime
+        for _ in 0..<50 where AudioPlayer.shared.currentTime < pressedAt + 0.2 {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        let seconds = AudioPlayer.shared.currentTime
+        MidgarLog.info("Demo: playing at \(String(format: "%.2f", seconds))", category: .playback)
     }
 
     /// "Late Night Favorites", the smart playlist the captures show, made on first use: the hero artist or anything
@@ -755,6 +770,7 @@ enum DemoRouter {
                 }
             }
         case "queue": player.expandShowingQueue()
+        case "behind-the-song": player.expandShowingBehindTheSong(card: env["FLACCY_BEHIND_CARD"].flatMap(BehindTheSongCard.init(rawValue:)))
         case "lyrics": player.expandShowingLyrics()
         case "chart-share":
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {

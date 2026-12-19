@@ -54,27 +54,7 @@ extension NowPlayingViewController: UIContextMenuInteractionDelegate {
 
     func artworkContextMenuConfiguration(track: Track) -> UIContextMenuConfiguration {
         UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-            guard let self else { return nil }
-            var extras: [UIMenuElement] = []
-            if let artwork = self.artworkView.image, self.artworkView.contentMode == .scaleAspectFill {
-                extras.append(UIMenu(options: .displayInline, children: [
-                    UIAction(title: String(localized: "Share Artwork"), image: UIImage(systemName: "photo")) { _ in
-                        self.shareArtworkImage(artwork)
-                    }
-                ]))
-            }
-            return TrackContextMenu.build(
-                for: track,
-                in: self,
-                push: { [weak self] viewController in
-                    self?.dismissAndPush(viewController)
-                },
-                context: TrackContextMenu.Context(
-                    includeQueueActions: false,
-                    hideLyrics: true,
-                    extraSections: extras
-                )
-            )
+            self?.playerMenu(for: track)
         }
     }
 }

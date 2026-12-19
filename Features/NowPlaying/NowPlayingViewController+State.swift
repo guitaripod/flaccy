@@ -21,6 +21,7 @@ extension NowPlayingViewController {
         recoverFromStaleScrubIfNeeded()
         recoverFromStaleSeekIfNeeded()
         scrubber.setProgress(currentTime: progress.currentTime, duration: progress.duration)
+        behindTheSong.tick(time: progress.currentTime)
         if !scrubber.isScrubbing {
             scrubber.accessibilityValue = progress.currentTimeFormatted
             currentTimeLabel.text = progress.currentTimeFormatted
@@ -50,6 +51,7 @@ extension NowPlayingViewController {
             currentTimeLabel.text = state.currentTimeFormatted
             remainingTimeLabel.text = state.remainingTimeFormatted
         }
+        behindTheSong.refreshBar()
     }
 
     /// Watchdog for a scrub whose touch died without the slider ever hearing
@@ -193,6 +195,7 @@ extension NowPlayingViewController {
             self?.backdropView.apply(palette, animated: animated)
             self?.equalizerBadge.accent = EqualizerTheme.accent(from: palette)
             self?.songVolumeBadge.accent = EqualizerTheme.accent(from: palette)
+            self?.behindTheSong.setAccent(EqualizerTheme.accent(from: palette))
         }
     }
 
@@ -205,6 +208,7 @@ extension NowPlayingViewController {
             playPauseIconView.image = image
         }
         playPauseButton.accessibilityLabel = isPlaying ? String(localized: "Pause") : String(localized: "Play")
+        behindTheSong.bar.setPlaying(isPlaying)
         animateBreathe(isPlaying: isPlaying)
         backdropView.setHoldsStill(!isPlaying)
     }

@@ -37,9 +37,12 @@ extension NowPlayingViewController {
     func setBackdropActive(_ active: Bool) {
         morphBackdropActive = active
         if active {
+            behindTheSong.playerOpened()
+            behindTheSong.nudgeOnce()
             guard !scrubber.isScrubbing else { return }
             backdropView.setPaused(false)
         } else {
+            behindTheSong.reset()
             backdropView.setPaused(true)
         }
     }
@@ -103,7 +106,7 @@ extension NowPlayingViewController {
     /// Always refused mid-scrub so a drifting scrub finger can never hand the
     /// touch to the collapse gesture.
     func morphCollapseAllowed(at point: CGPoint) -> Bool {
-        guard !scrubber.isScrubbing else { return false }
+        guard !scrubber.isScrubbing, behindTheSong.isResting else { return false }
         guard let hit = view.hitTest(point, with: nil) else { return true }
         var node: UIView? = hit
         while let current = node, current !== view {

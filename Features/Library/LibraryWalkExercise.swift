@@ -146,6 +146,8 @@ enum LibraryWalkExercise {
             player.expand()
         case "queue":
             player.expandShowingQueue()
+        case "behind-the-song":
+            player.expandShowingBehindTheSong(card: BehindTheSongCard(rawValue: value))
         case "now-playing":
             guard let album = Library.shared.albums.first(where: { $0.title == value }) ?? Library.shared.albums.first else { return }
             AudioPlayer.shared.play(album.tracks, startingAt: 0)

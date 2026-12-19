@@ -15,6 +15,8 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let artworkContainer = UIView()
     let titleMarquee = MarqueeLabel()
     let loveButton = LoveButton(pointSize: 22)
+    let moreButton = UIButton(type: .system)
+    let behindTheSong = NowPlayingBehindTheSong()
     let qualityBadge = QualityBadgeView(size: .regular)
     let versionRow = NowPlayingVersionRow()
     let artistAvatarButton = UIButton(type: .custom)
@@ -189,6 +191,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         setupBackdrop()
         setupUI()
         setupGrabberIfEmbedded()
+        setupBehindTheSong()
         setupAccessibilityOrder()
         bindViewModel()
         applyState(viewModel.currentState)
@@ -277,6 +280,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         applyCoverRoom()
         backdropView.frame = view.bounds
         scrimLayer.frame = view.bounds
+        behindTheSong.layout(in: view)
         artworkContainer.layer.shadowPath = UIBezierPath(
             roundedRect: artworkContainer.bounds, cornerRadius: 20
         ).cgPath
@@ -467,13 +471,17 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         switch centerState {
         case .artwork:
             centerElements = [
-                artworkContainer, titleMarquee, versionRow, qualityBadge, loveButton,
+                artworkContainer, titleMarquee, versionRow, qualityBadge, loveButton, moreButton,
                 artistAvatarButton, artistButton, albumLabel, playingFromLabel,
             ]
         case .lyrics, .queue:
             centerElements = [compactHeader, stateChildController?.view].compactMap { $0 }
         }
         let trailing: [Any] = isMorphEmbedded ? [grabberControl] : []
+        if behindTheSong.coversPlayer {
+            view.accessibilityElements = behindTheSong.accessibilityTail
+            return
+        }
         var elements: [Any] = centerElements
         elements += [
             scrubber, currentTimeLabel, remainingTimeLabel,
@@ -485,6 +493,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
             shareButton, lyricsButton, queueButton,
         ]
         elements += trailing
+        elements += behindTheSong.accessibilityTail
         view.accessibilityElements = elements
     }
 

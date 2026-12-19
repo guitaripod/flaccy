@@ -318,6 +318,12 @@ targets:
           - LyricsMeaning/LyricsMeaningViewController.swift
           - PlaylistMaker/PlaylistMakerViewController.swift
           - NowPlaying/AccessoryMorphProbe.swift
+          - NowPlaying/BehindTheSongBar.swift
+          - NowPlaying/BehindTheSongCards.swift
+          - NowPlaying/BehindTheSongDetailCards.swift
+          - NowPlaying/BehindTheSongView.swift
+          - NowPlaying/NowPlayingBehindTheSong.swift
+          - NowPlaying/NowPlayingViewController+BehindTheSong.swift
           - NowPlaying/MiniPlayerView.swift
           - NowPlaying/NowPlayingBackdropView.swift
           - NowPlaying/NowPlayingVersionRow.swift
