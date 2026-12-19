@@ -336,6 +336,14 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         expand()
     }
 
+    /// Opens the player and raises the Play On sheet over it once the player has settled, for a capture.
+    func expandShowingPlayOn() {
+        expand()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            self?.npc.presentPlayOn()
+        }
+    }
+
     /// Opens the player and slides Behind the Song over it once the player has settled, resting on `card` when one
     /// is named, for a capture.
     func expandShowingBehindTheSong(card: BehindTheSongCard? = nil) {

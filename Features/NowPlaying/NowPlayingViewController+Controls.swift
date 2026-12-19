@@ -204,10 +204,7 @@ extension NowPlayingViewController {
             self?.updateShuffleRepeatState()
         }, for: .touchUpInside)
 
-        airplayButton.onPlayOn = { [weak self] in
-            guard let self else { return }
-            PlayOnViewController.present(from: self, source: self.airplayButton)
-        }
+        airplayButton.onPlayOn = { [weak self] in self?.presentPlayOn() }
 
         sleepTimerButton.setImage(UIImage(systemName: "moon.zzz", withConfiguration: iconConfig), for: .normal)
         sleepTimerButton.accessibilityLabel = String(localized: "Sleep timer")

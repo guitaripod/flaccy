@@ -47,6 +47,11 @@ extension NowPlayingViewController {
         PlayOnViewController.present(from: self, source: playingFromLabel)
     }
 
+    /// Raises the Play On sheet from the route button, as a tap on it does.
+    func presentPlayOn() {
+        PlayOnViewController.present(from: self, source: airplayButton)
+    }
+
     @objc func playOnDidChange() {
         applyPlayingFromLine()
     }

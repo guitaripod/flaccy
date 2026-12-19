@@ -770,6 +770,21 @@ enum DemoRouter {
                 }
             }
         case "queue": player.expandShowingQueue()
+        case "play-on":
+            PlayOnStage.pose {
+                guard env["FLACCY_PLAY_ON_SHEET"] != "0" else {
+                    player.expand()
+                    return
+                }
+                player.expandShowingPlayOn()
+                guard env["FLACCY_PLAY_ON_SHEET"] == "large" else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                    var top: UIViewController = tabs
+                    while let presented = top.presentedViewController { top = presented }
+                    guard let sheet = top.sheetPresentationController else { return }
+                    sheet.animateChanges { sheet.selectedDetentIdentifier = .large }
+                }
+            }
         case "behind-the-song": player.expandShowingBehindTheSong(card: env["FLACCY_BEHIND_CARD"].flatMap(BehindTheSongCard.init(rawValue:)))
         case "lyrics": player.expandShowingLyrics()
         case "chart-share":
