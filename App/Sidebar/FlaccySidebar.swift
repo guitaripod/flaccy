@@ -2,6 +2,7 @@ import FlaccyCore
 import FlaccyEngine
 import GRDB
 import MidgarCore
+import MidgarStage
 import MidgarUI
 import UIKit
 
@@ -21,6 +22,8 @@ final class FlaccySidebar: NSObject {
     private var serverRecord: RemoteServerRecord?
     private var serverCount = 0
     private var recentAlbums: [FlaccySidebarOutline.Album] = []
+    private var coverColours: [MidgarHeroColor]?
+    private let floorSound = FlaccySidebarFloorSound()
     private var playlistObservation: AnyDatabaseCancellable?
     private var observers: [NSObjectProtocol] = []
 
@@ -47,6 +50,7 @@ final class FlaccySidebar: NSObject {
                  PurchaseManager.entitlementsDidLoad, FlaccyModelRegion.didChangeNotification]) { $0.sidebar.reload() }
         observe([AudioPlayer.trackDidChange]) { sidebar in
             sidebar.readRecentAlbums()
+            sidebar.readCoverColours()
             sidebar.sidebar.reload()
         }
         observe([RemoteServers.didChange, FlaccyServerStatusStore.didChange]) { sidebar in
@@ -55,6 +59,7 @@ final class FlaccySidebar: NSObject {
         }
         readServer()
         readRecentAlbums()
+        readCoverColours()
         root.registerForTraitChanges([UITraitHorizontalSizeClass.self]) { [weak self] (_: UIViewController, _: UITraitCollection) in
             self?.widthChanged()
         }
@@ -65,6 +70,17 @@ final class FlaccySidebar: NSObject {
     func warm() {
         sidebar.warm()
         sidebar.peekWhenDue()
+        playWhenPosed()
+    }
+
+    /// Plays the saved queue on a Debug launch with `FLACCY_SIDEBAR_PLAY=1`, so an owner's floor (`FLACCY_SIDEBAR_PLAN=owned`)
+    /// can be watched playing a song on a device.
+    private func playWhenPosed() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["FLACCY_SIDEBAR_PLAY"] == "1", !AudioPlayer.shared.isPlaying else { return }
+        AudioPlayer.shared.togglePlayPause()
+        MidgarLog.notice("Sidebar: FLACCY_SIDEBAR_PLAY plays \(AudioPlayer.shared.currentTrack?.title ?? "nothing")", category: .ui)
+        #endif
     }
 
     /// The app is going somewhere by its own hand, a link or a paywall it was asked for, so an open panel goes at once.
@@ -121,6 +137,23 @@ final class FlaccySidebar: NSObject {
         recentAlbums = albums.map { FlaccySidebarOutline.Album(title: $0.albumTitle, artist: $0.artist) }
     }
 
+    /// The playing song's cover colours, worked out off the main thread (and shared with Now Playing's cache) when the
+    /// song changes, for the floor to play it in.
+    private func readCoverColours() {
+        guard let track = AudioPlayer.shared.currentTrack else {
+            coverColours = nil
+            return
+        }
+        let key = "\(track.albumTitle)\0\(track.artist)"
+        ArtworkPaletteExtractor.palette(for: track.artwork, cacheKey: key, fallbackSeed: "\(track.title)\(track.artist)") { [weak self] palette in
+            guard let self, AudioPlayer.shared.currentTrack?.fileURL == track.fileURL else { return }
+            let colours = PaywallHeroStage.colours(of: palette)
+            guard colours != coverColours else { return }
+            coverColours = colours
+            sidebar.reload()
+        }
+    }
+
     private var facts: FlaccySidebarOutline.Facts {
         let manager = PurchaseManager.shared
         let audio = AudioPlayer.shared
@@ -140,6 +173,7 @@ final class FlaccySidebar: NSObject {
         facts.server = server
         facts.offersServerSetup = FlaccyServerNudge.isVisible(serverCount: serverCount)
         facts.version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        facts.coverColours = coverColours
         return facts
     }
 
@@ -265,6 +299,14 @@ extension FlaccySidebar: MidgarSidebarDelegate {
 
     func sidebarDidSelectFooter(_ sidebar: MidgarSidebar) {
         openSettings()
+    }
+
+    func sidebarFloorSound(_ sidebar: MidgarSidebar) -> MidgarHeroSound? {
+        floorSound.sound()
+    }
+
+    func sidebarDidClose(_ sidebar: MidgarSidebar) {
+        floorSound.forget()
     }
 
     func sidebarYieldsToSystem(_ sidebar: MidgarSidebar) -> Bool {

@@ -77,9 +77,15 @@ nonisolated final class FlaccySidebarOutlineTests: XCTestCase {
             XCTAssertFalse(ids(FlaccySidebarOutline.content(facts(state))).contains(ID.pro), "\(state)")
         }
         let floor = FlaccySidebarOutline.content(facts(.purchased(.yearly))).floor
-        XCTAssertEqual(floor, PaywallHeroStage.floorLook)
-        XCTAssertEqual(floor?.atmosphere, .waves, "a floor hangs no cover for a glow to pour from")
+        XCTAssertEqual(floor, PaywallHeroStage.floorLook())
+        XCTAssertEqual(floor?.atmosphere, .spectrum, "an owner's floor plays the song")
         XCTAssertEqual(floor?.palette.map { max($0.red, $0.green, $0.blue) }, Array(repeating: 1, count: floor?.palette.count ?? 0))
+        var playing = facts(.purchased(.lifetime))
+        let cover = [MidgarHeroColor(red: 0.4, green: 0.1, blue: 0.05), MidgarHeroColor(red: 0.05, green: 0.2, blue: 0.3)]
+        playing.coverColours = cover
+        let covered = FlaccySidebarOutline.content(playing).floor
+        XCTAssertEqual(covered?.palette, cover.map(PaywallHeroStage.lit), "the floor plays the song in its cover's colours")
+        XCTAssertEqual(covered?.paletteOnLight, cover, "light glass gets the cover's own deeper colours")
         XCTAssertNil(FlaccySidebarOutline.content(facts(.trialNotStarted)).floor)
         XCTAssertNil(FlaccySidebarOutline.content(listener).floor)
     }

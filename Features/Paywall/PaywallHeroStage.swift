@@ -30,15 +30,23 @@ enum PaywallHeroStage {
         look(palette: ArtworkPaletteExtractor.fallbackPalette(seed: PaywallViewController.paletteSeed), followsCovers: true)
     }
 
-    /// The light at the floor of an owner's sidebar: the paywall's palette raised to full brightness as sound waves
-    /// crossing, with dust rising through them. The floor hangs no cover for the paywall's glow to pour from.
-    static var floorLook: MidgarHeroLook {
+    /// The light at the floor of an owner's sidebar: the song that plays as Share Lyrics' bars, live, in the colours
+    /// of its cover raised to full brightness, with dust rising through them. Without a cover, the paywall's palette.
+    /// On light glass the cover's own deeper colours, which read there.
+    static func floorLook(cover: [MidgarHeroColor]? = nil) -> MidgarHeroLook {
         var floor = sidebarLook
-        floor.atmosphere = .waves
-        floor.palette = floor.palette.map(lit)
+        let colours = cover.flatMap { $0.isEmpty ? nil : $0 } ?? floor.palette
+        floor.atmosphere = .spectrum
+        floor.palette = colours.map(lit)
+        floor.paletteOnLight = colours
         floor.lightFollowsCards = false
         floor.moteCount = floorDust
         return floor
+    }
+
+    /// A cover's palette as the hero's colours.
+    static func colours(of palette: ArtworkPalette) -> [MidgarHeroColor] {
+        palette.simdColors.prefix(4).map { MidgarHeroColor(red: Double($0.x), green: Double($0.y), blue: Double($0.z)) }
     }
 
     /// `color` at full brightness with its hue kept, a fifth of the way to white.

@@ -167,6 +167,7 @@ targets:
           - Pad/PlayerColumnSetting.swift
           - Pad/ColumnExercise.swift
           - Sidebar/FlaccySidebar.swift
+          - Sidebar/FlaccySidebarFloorSound.swift
           - Sidebar/FlaccySidebarOutline.swift
           - SceneDelegate.swift
           - DebugLaunch.swift

@@ -48,6 +48,8 @@ enum FlaccySidebarOutline {
         var server: Server?
         var offersServerSetup = false
         var version = ""
+        /// The colours of the playing song's cover, which an owner's floor plays the song in.
+        var coverColours: [MidgarHeroColor]?
     }
 
     struct Song {
@@ -144,13 +146,13 @@ enum FlaccySidebarOutline {
             header: MidgarSidebarHeader(name: "Flaccy", subtitle: planLine(facts.state)),
             sections: sections,
             footer: MidgarSidebarFooter(text: "Flaccy \(facts.version)", symbol: "waveform"),
-            floor: ownedFloor(facts.state)
+            floor: ownedFloor(facts)
         )
     }
 
-    /// Flaccy Pro's light at the sidebar's floor for someone who owns it.
-    private static func ownedFloor(_ state: EntitlementState) -> MidgarHeroLook? {
-        if case .purchased = state { PaywallHeroStage.floorLook } else { nil }
+    /// Flaccy Pro's light at the sidebar's floor for someone who owns it: the song that plays, in its cover's colours.
+    private static func ownedFloor(_ facts: Facts) -> MidgarHeroLook? {
+        if case .purchased = facts.state { PaywallHeroStage.floorLook(cover: facts.coverColours) } else { nil }
     }
 
     /// The plan, never a price: the header opens Settings, not the paywall.
