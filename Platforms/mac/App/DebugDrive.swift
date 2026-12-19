@@ -103,6 +103,7 @@ enum DebugDrive {
         case paywall
         case equalizer(String)
         case stats(ChartPeriod)
+        case chartShare(ChartShareKind)
         case songs(SongsTableViewModel.Filter, ChartPeriod?)
         case home(String)
         case songVolume
@@ -127,6 +128,7 @@ enum DebugDrive {
         if CommandLine.arguments.contains("--shot-queue-deep") { return .queuePanel(deep: true) }
         if CommandLine.arguments.contains("--shot-queue") { return .queuePanel(deep: false) }
         if let scene = value(after: "--shot-equalizer") { return .equalizer(scene) }
+        if let kind = value(after: "--shot-chart-share") { return .chartShare(ChartShareKind(rawValue: kind) ?? .artists) }
         if let period = value(after: "--shot-stats") { return .stats(ChartPeriod(rawValue: period) ?? .week) }
         if let filter = value(after: "--shot-songs").flatMap(SongsTableViewModel.Filter.init(rawValue:)) {
             return .songs(filter, value(after: "--songs-range").flatMap(ChartPeriod.init(rawValue:)))
@@ -393,6 +395,9 @@ enum DebugDrive {
                 try? await Task.sleep(for: .seconds(1))
             }
             name = "flaccy-shot-stats-\(period.rawValue)"
+        case .chartShare(let kind):
+            await driveChartShare(window: window, kind: kind)
+            return
         case .songs(let filter, let range):
             await seedRecentListeningIfRequested()
             NotificationCenter.default.post(

@@ -649,7 +649,7 @@ enum DemoRouter {
     private static func destination(for route: String) -> AppTabBarController.Destination {
         switch route {
         case "home", "home-playing", "home-edit", "home-dayone", "home-empty": .home
-        case "charts": .recap
+        case "charts", "chart-share": .recap
         case "search": .search
         default: .library
         }
@@ -756,6 +756,11 @@ enum DemoRouter {
             }
         case "queue": player.expandShowingQueue()
         case "lyrics": player.expandShowingLyrics()
+        case "chart-share":
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                let kind = env["FLACCY_CHART_KIND"].flatMap(ChartShareKind.init(rawValue:)) ?? .artists
+                tabs.recapController.presentChartShare(kind: kind)
+            }
         case "lyric-share":
             player.expandShowingLyrics()
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {

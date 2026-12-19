@@ -46,6 +46,14 @@ final class ChartsViewController: NSViewController {
 
     private enum ChartList: CaseIterable {
         case artists, albums, tracks
+
+        var shareKind: ChartShareKind {
+            switch self {
+            case .artists: .artists
+            case .albums: .albums
+            case .tracks: .tracks
+            }
+        }
     }
 
     private var playQueues: [ChartList: [Track]] = [:]
@@ -159,7 +167,7 @@ final class ChartsViewController: NSViewController {
 
         shareButton.bezelStyle = .rounded
         shareButton.controlSize = .regular
-        shareButton.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: String(localized: "Share recap"))
+        shareButton.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: String(localized: "Share Chart"))
         shareButton.imagePosition = .imageLeading
         shareButton.target = self
         shareButton.action = #selector(shareTapped)
@@ -319,6 +327,8 @@ final class ChartsViewController: NSViewController {
     }
 
     private func listActionsView(for list: ChartList) -> NSView {
+        let share = GlassCapsuleButton(title: String(localized: "Share"), symbolName: "square.and.arrow.up")
+        share.onClick = { [weak self] in self?.presentChartShare(kind: list.shareKind) }
         let play = GlassCapsuleButton(title: String(localized: "Play"), symbolName: "play.fill", prominent: true)
         play.onClick = { [weak self] in self?.play(list, shuffled: false) }
         let shuffle = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
@@ -326,7 +336,9 @@ final class ChartsViewController: NSViewController {
         let actions = MacLiquidGlass.buttonGroup([play, shuffle])
         actions.isHidden = true
         listActions[list] = actions
-        return actions
+        let row = NSStackView(views: [MacLiquidGlass.buttonGroup([share]), actions])
+        row.spacing = 8
+        return row
     }
 
     /// The owned songs behind each top list, matched off the main thread.
@@ -725,6 +737,10 @@ final class ChartsViewController: NSViewController {
         show(period: period)
     }
 
+    func presentChartShareForCapture(kind: ChartShareKind) {
+        presentChartShare(kind: kind)
+    }
+
     func scrollToBottomForCapture() {
         view.layoutSubtreeIfNeeded()
         let clip = scrollView.contentView
@@ -740,53 +756,12 @@ final class ChartsViewController: NSViewController {
     }
 
     @objc private func shareTapped() {
-        guard let data = viewModel.data else { return }
-        let palette = ArtworkPaletteExtractor.fallbackPalette(seed: data.persona + data.period.rawValue)
-        guard let image = RecapShareCardRenderer.makeImage(data: data, palette: palette) else {
-            MacToast.show(String(localized: "Couldn't draw the recap card — the system couldn't allocate its image. Try again."), style: .error, in: view.window)
-            return
-        }
-        let menu = NSMenu()
-        let share = menu.addItem(withTitle: String(localized: "Share…"), action: #selector(shareImage(_:)), keyEquivalent: "")
-        share.target = self
-        share.representedObject = image
-        let save = menu.addItem(withTitle: String(localized: "Save PNG…"), action: #selector(saveImage(_:)), keyEquivalent: "")
-        save.target = self
-        save.representedObject = image
-        let copy = menu.addItem(withTitle: String(localized: "Copy Image"), action: #selector(copyImage(_:)), keyEquivalent: "")
-        copy.target = self
-        copy.representedObject = image
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: shareButton.bounds.height + 4), in: shareButton)
+        presentChartShare(kind: .artists)
     }
 
-    @objc private func shareImage(_ sender: NSMenuItem) {
-        guard let image = sender.representedObject as? NSImage else { return }
-        let picker = NSSharingServicePicker(items: [image])
-        picker.show(relativeTo: shareButton.bounds, of: shareButton, preferredEdge: .minY)
-    }
-
-    @objc private func saveImage(_ sender: NSMenuItem) {
-        guard let image = sender.representedObject as? NSImage, let window = view.window else { return }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        panel.nameFieldStringValue = "Flaccy Recap.png"
-        panel.beginSheetModal(for: window) { response in
-            guard response == .OK, let url = panel.url else { return }
-            guard let data = image.pngData() else { return }
-            do {
-                try data.write(to: url)
-                MidgarLog.info("Recap share card saved to \(url.path)", category: .ui)
-            } catch {
-                MidgarLog.error("Recap card save failed: \(error.localizedDescription)", category: .ui)
-            }
-        }
-    }
-
-    @objc private func copyImage(_ sender: NSMenuItem) {
-        guard let image = sender.representedObject as? NSImage else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.writeObjects([image])
-        MacToast.show(String(localized: "Recap card copied"), style: .success, in: view.window)
+    /// Opens the chart share composer on `kind` for the period on screen.
+    private func presentChartShare(kind: ChartShareKind) {
+        presentAsSheet(ChartShareSheetController(viewModel: viewModel, period: viewModel.selectedPeriod, kind: kind))
     }
 }
 

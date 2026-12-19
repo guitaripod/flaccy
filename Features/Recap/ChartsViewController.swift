@@ -180,7 +180,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
             primaryAction: UIAction { [weak self] _ in self?.shareRecap() }
         )
         share.isEnabled = false
-        share.accessibilityLabel = String(localized: "Share Recap")
+        share.accessibilityLabel = String(localized: "Share Chart")
 
         let yearInMusic = UIBarButtonItem(
             image: UIImage(systemName: "sparkles"),
@@ -298,15 +298,26 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
     }
 
     private func configure(_ header: RecapHeaderView, title: String, section: RecapSection) {
+        let share: (() -> Void)? = Self.shareKind(for: section).map { kind in { [weak self] in self?.presentChartShare(kind: kind) } }
         guard playQueues[section]?.isEmpty == false else {
-            header.configure(title: title)
+            header.configure(title: title, onShare: share)
             return
         }
         header.configure(
             title: title,
             onPlay: { [weak self] in self?.playList(section, shuffled: false) },
-            onShuffle: { [weak self] in self?.playList(section, shuffled: true) }
+            onShuffle: { [weak self] in self?.playList(section, shuffled: true) },
+            onShare: share
         )
+    }
+
+    private static func shareKind(for section: RecapSection) -> ChartShareKind? {
+        switch section {
+        case .artists: .artists
+        case .albums: .albums
+        case .tracks: .tracks
+        default: nil
+        }
     }
 
     private func refreshVisibleHeaders() {
@@ -689,16 +700,13 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
     }
 
     func shareRecap() {
-        guard let data = viewModel.data, data.hasContent else { return }
+        presentChartShare(kind: .artists)
+    }
+
+    /// Opens the chart share composer on `kind` for the period on screen.
+    func presentChartShare(kind: ChartShareKind) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let image = RecapShareCardView.makeImage(data: data, palette: currentPalette)
-        let activity = UIActivityViewController(activityItems: [image], applicationActivities: nil)
-        activity.popoverPresentationController?.barButtonItem = navigationItem.rightBarButtonItem
-        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            guard completed, let self else { return }
-            ReviewPrompt.note(.good(.advocacy), from: self)
-        }
-        present(activity, animated: true)
+        present(ChartShareViewController(viewModel: viewModel, period: viewModel.selectedPeriod, kind: kind), animated: true)
     }
 
     private func accentTint() -> UIColor {

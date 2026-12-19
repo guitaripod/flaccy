@@ -134,9 +134,13 @@ nonisolated struct StoryTheme: Equatable, @unchecked Sendable {
     /// The themes for one year, the first coloured by the year's top cover when it has one, so the default card
     /// wears the listener's own music; without art it falls back to a colour seeded by the top artist.
     static func all(for data: YearInMusicData, artwork: StoryArtwork) -> [StoryTheme] {
-        let seed = data.topArtists.first.map { "\($0.name)\(data.year)" } ?? "flaccy\(data.year)"
+        all(seed: data.topArtists.first.map { "\($0.name)\(data.year)" } ?? "flaccy\(data.year)", backdrop: artwork.backdrop)
+    }
+
+    /// The themes for any card, the first coloured by `backdrop` when it has colour to give, else by `seed`.
+    static func all(seed: String, backdrop: PlatformImage?) -> [StoryTheme] {
         let fallback = ArtworkPaletteExtractor.fallbackPalette(seed: seed)
-        guard let cover = artwork.backdrop, let palette = ArtworkPaletteExtractor.extract(from: cover),
+        guard let cover = backdrop, let palette = ArtworkPaletteExtractor.extract(from: cover),
               let vivid = mostVivid(palette.colors) else { return all(seedPalette: fallback) }
         return all(seedPalette: ArtworkPalette(colors: [vivid]))
     }
@@ -180,6 +184,18 @@ nonisolated struct StoryArtwork: @unchecked Sendable {
 
     static let empty = StoryArtwork(collage: [], artistRows: [], trackRows: [])
 
+    /// One album's cover at card size: the decoded cover already in memory, else the library's stored picture.
+    /// Reads the database, so it belongs off the main thread.
+    static func albumImage(title: String, artist: String) -> PlatformImage? {
+        if let cached = AlbumArtworkCache.shared.artwork(forAlbum: title, artist: artist) {
+            return cached
+        }
+        if let data = try? DatabaseManager.shared.fetchAlbumArtwork(title: title, artist: artist) {
+            return AlbumArtworkCache.decode(data, maxPixelSize: coverMaxPixelSize)
+        }
+        return nil
+    }
+
     /// Resolves the cover pictures from the library as it stood when the caller read it on the main actor, so the
     /// lookups can run on any thread.
     @MainActor
@@ -191,13 +207,7 @@ nonisolated struct StoryArtwork: @unchecked Sendable {
         let index = RecapLibraryIndex(albums: albums, tracks: tracks)
 
         func exactAlbumImage(title: String, artist: String) -> PlatformImage? {
-            if let cached = AlbumArtworkCache.shared.artwork(forAlbum: title, artist: artist) {
-                return cached
-            }
-            if let data = try? DatabaseManager.shared.fetchAlbumArtwork(title: title, artist: artist) {
-                return AlbumArtworkCache.decode(data, maxPixelSize: coverMaxPixelSize)
-            }
-            return nil
+            albumImage(title: title, artist: artist)
         }
 
         func artForArtist(_ artist: String) -> PlatformImage? {

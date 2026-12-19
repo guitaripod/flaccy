@@ -9,6 +9,9 @@ final class RecapHeaderView: UICollectionReusableView {
     let actions = UIStackView()
     var onPlay: (() -> Void)?
     var onShuffle: (() -> Void)?
+    var onShare: (() -> Void)?
+    private var shareButton: UIView!
+    private var playButtons: [UIView] = []
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -23,8 +26,13 @@ final class RecapHeaderView: UICollectionReusableView {
         let shuffle = LiquidGlass.iconCapsule(systemImage: "shuffle", accessibilityLabel: String(localized: "Shuffle"), height: 34) { [weak self] in
             self?.onShuffle?()
         }
+        shareButton = LiquidGlass.iconCapsule(systemImage: "square.and.arrow.up", accessibilityLabel: String(localized: "Share Chart"), height: 34) { [weak self] in
+            self?.onShare?()
+        }
+        playButtons = [play, shuffle]
         actions.axis = .horizontal
         actions.spacing = 8
+        actions.addArrangedSubview(shareButton)
         actions.addArrangedSubview(play)
         actions.addArrangedSubview(shuffle)
         actions.setContentHuggingPriority(.required, for: .horizontal)
@@ -49,14 +57,18 @@ final class RecapHeaderView: UICollectionReusableView {
         super.prepareForReuse()
         onPlay = nil
         onShuffle = nil
+        onShare = nil
     }
 
-    func configure(title: String, onPlay: (() -> Void)? = nil, onShuffle: (() -> Void)? = nil) {
+    func configure(title: String, onPlay: (() -> Void)? = nil, onShuffle: (() -> Void)? = nil, onShare: (() -> Void)? = nil) {
         label.text = title
         accessibilityTraits = .header
         self.onPlay = onPlay
         self.onShuffle = onShuffle
-        actions.isHidden = onPlay == nil && onShuffle == nil
+        self.onShare = onShare
+        playButtons.forEach { $0.isHidden = onPlay == nil && onShuffle == nil }
+        shareButton.isHidden = onShare == nil
+        actions.isHidden = onPlay == nil && onShuffle == nil && onShare == nil
     }
 }
 

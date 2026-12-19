@@ -240,10 +240,11 @@ extension MacAppDelegate {
             }
         }
         if let recap = ChartsViewModelSnapshotForDrive() {
-            let palette = ArtworkPaletteExtractor.fallbackPalette(seed: "drive")
-            if let card = RecapShareCardRenderer.makeImage(data: recap, palette: palette),
-               let png = card.pngData() {
-                let cardPath = NSTemporaryDirectory() + "flaccy-b2-recap-card.png"
+            let theme = StoryTheme.all(seed: "drive", backdrop: nil)[0]
+            for kind in ChartShareKind.allCases {
+                guard let card = ChartCardRenderer.makeImage(kind: kind, data: recap, artwork: .empty, theme: theme),
+                      let png = card.pngData() else { continue }
+                let cardPath = NSTemporaryDirectory() + "flaccy-b2-chart-\(kind.rawValue).png"
                 try? png.write(to: URL(fileURLWithPath: cardPath))
                 MidgarLog.info("StageBDrive: exported \(cardPath)", category: .general)
             }

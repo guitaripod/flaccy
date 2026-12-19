@@ -113,6 +113,26 @@ final class ChartsViewModel {
         }
     }
 
+    /// A period's snapshot for the share composer, without moving the Recap off the period it shows: the session's
+    /// copy when no play was added since, else the local one, computed now, with Last.fm's additions fetched behind it
+    /// and kept for the next ask.
+    func shareSnapshot(for period: ChartPeriod) async -> RecapData {
+        let revision = stats.scrobbleRevision
+        if let cached = snapshotCache[period], cached.revision == revision {
+            var snapshot = cached.data
+            snapshot.userInfo = cachedUserInfo ?? snapshot.userInfo
+            return snapshot
+        }
+        let local = await computeLocalSnapshot(period: period, userInfo: cachedUserInfo)
+        if snapshotCache[period]?.revision != revision {
+            snapshotCache[period] = (revision, local)
+            Task { [weak self] in
+                await self?.upgradeFromNetwork(local, period: period, revision: revision, generation: -1)
+            }
+        }
+        return local
+    }
+
     private func publish(_ snapshot: RecapData) {
         data = snapshot
         dataPublisher.send(snapshot)

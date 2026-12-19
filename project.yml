@@ -355,7 +355,8 @@ targets:
           - Recap/RecapOpenExercise.swift
           - Recap/YearInMusicExercise.swift
           - Recap/RecapProfileCells.swift
-          - Recap/RecapShareCardView.swift
+          - Recap/ChartShareItems.swift
+          - Recap/ChartShareViewController.swift
           - Recap/RecapSkeletonView.swift
           - Recap/YearInMusicViewController.swift
           - Remote/RemoteDownloadActions.swift
