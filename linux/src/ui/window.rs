@@ -131,6 +131,57 @@ fn attach_search_results(
     }
 }
 
+/// Lays out every sidebar page the stack is not showing, one at a time and
+/// only while the person has left the window alone for a moment, so GTK
+/// builds, styles and sizes their widgets ahead of time and the first switch
+/// to a page costs no more than the next. Songs is left out: its column view
+/// opens in 14 ms cold but in 54 ms after being laid out unseen.
+fn warm_hidden_pages(ui: &Rc<Ui>, stack: &gtk::Stack) {
+    let last_input = Rc::new(Cell::new(std::time::Instant::now()));
+    let watcher = gtk::EventControllerLegacy::new();
+    watcher.set_propagation_phase(gtk::PropagationPhase::Capture);
+    {
+        let last_input = Rc::clone(&last_input);
+        watcher.connect_event(move |_, _| {
+            last_input.set(std::time::Instant::now());
+            glib::Propagation::Proceed
+        });
+    }
+    ui.window.add_controller(watcher.clone());
+    let ui = Rc::clone(ui);
+    let stack = stack.clone();
+    let mut pending: Vec<&'static str> = SIDEBAR_PAGES.iter().rev().map(|page| page.name).collect();
+    glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
+        let quiet = last_input.get().elapsed() >= std::time::Duration::from_secs(2);
+        if !quiet || !stack.is_mapped() || stack.width() <= 0 {
+            return glib::ControlFlow::Continue;
+        }
+        let Some(name) = pending.pop() else {
+            ui.window.remove_controller(&watcher);
+            return glib::ControlFlow::Break;
+        };
+        if name != "songs" && stack.visible_child_name().as_deref() != Some(name) {
+            if let Some(page) = stack.child_by_name(name) {
+                lay_out_unseen(&ui, &page, stack.width(), stack.height());
+            }
+        }
+        glib::ControlFlow::Continue
+    });
+}
+
+/// Maps `page` without showing it, sizes it to `width` by `height` and hides
+/// it again, with `Ui::warming` set throughout.
+fn lay_out_unseen(ui: &Ui, page: &gtk::Widget, width: i32, height: i32) {
+    ui.warming.set(true);
+    page.set_child_visible(true);
+    let (min_width, ..) = page.measure(gtk::Orientation::Horizontal, -1);
+    let width = width.max(min_width);
+    let (min_height, ..) = page.measure(gtk::Orientation::Vertical, width);
+    page.allocate(width, height.max(min_height), -1, None);
+    page.set_child_visible(false);
+    ui.warming.set(false);
+}
+
 /// The page a launch opens on: Home unless the person asked to be put back
 /// where they left off. A demo run names its own page.
 fn launch_page(core: &AppCore) -> String {
@@ -201,6 +252,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         query: Rc::new(RefCell::new(String::new())),
         scrollers: RefCell::new(Vec::new()),
         steppers: RefCell::new(Vec::new()),
+        warming: Cell::new(false),
     });
 
     let header = adw::HeaderBar::builder()
@@ -321,7 +373,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     }
 
     let stack = gtk::Stack::builder()
-        .transition_type(gtk::StackTransitionType::Crossfade)
+        .transition_type(gtk::StackTransitionType::None)
         .hexpand(true)
         .vexpand(true)
         // Only the visible page sizes the shell — otherwise Songs' wide
@@ -463,6 +515,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     }
 
     attach_search_results(&ui, &stack, &nav, &sidebar, &search);
+    warm_hidden_pages(&ui, &stack);
 
     let side_stack = gtk::Stack::builder()
         .transition_type(gtk::StackTransitionType::Crossfade)
@@ -638,6 +691,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     attach_list_navigation(&ui);
     attach_search_reset(&ui, &search);
     schedule_demo_search(&search);
+    ui::tab_drill::schedule(&window, &sidebar);
     attach_file_drop(&ui, &toast_overlay);
     attach_paste_to_download(&ui, &sidebar);
     ui::equalizer::install(&ui);

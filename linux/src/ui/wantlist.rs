@@ -216,6 +216,9 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             if dirty.replace(false) {
                 render();
             }
+            if ui.warming.get() {
+                return;
+            }
             let _ = ui.core.db.acknowledge_wantlist();
             ui.core.hub.emit(&AppEvent::WantlistSeen);
             if !refreshed_once.replace(true) {

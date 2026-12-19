@@ -63,6 +63,7 @@ pub mod songlink_dialog;
 pub mod songs;
 pub mod stage_layout;
 pub mod stats;
+pub mod tab_drill;
 pub mod theme_preview;
 pub mod track_info;
 pub mod track_page;
@@ -159,6 +160,9 @@ pub struct Ui {
     pub query: Rc<RefCell<String>>,
     pub scrollers: RefCell<Vec<glib::WeakRef<gtk::ScrolledWindow>>>,
     pub steppers: RefCell<Vec<(glib::WeakRef<gtk::Widget>, Stepper)>>,
+    /// True while a hidden sidebar page is laid out ahead of its first visit,
+    /// so a page's map handler can tell that nobody is looking at it.
+    pub warming: Cell<bool>,
 }
 
 impl Ui {
