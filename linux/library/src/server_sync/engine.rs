@@ -424,6 +424,11 @@ impl Engine {
         meta::get(db.connection(), meta::SERVER_PIN)
     }
 
+    /// This device's id on the configured server.
+    pub fn device_id(&self, db: &Db) -> Result<Option<String>> {
+        meta::get(db.connection(), meta::DEVICE)
+    }
+
     fn deliver(&self, changes: Vec<ScalarChange>) {
         let Some(sink) = &self.sink else { return };
         for change in changes {

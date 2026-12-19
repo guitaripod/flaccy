@@ -91,11 +91,18 @@ pub struct LiveTarget {
     pub token: String,
     /// The pin of the server's key, for an `https` address on the local network.
     pub pin: Option<String>,
+    /// This device's id on the server, which Play On answers to.
+    pub device: String,
 }
 
 impl std::fmt::Debug for LiveTarget {
     fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter.debug_struct("LiveTarget").field("url", &self.url).field("pin", &self.pin).finish_non_exhaustive()
+        formatter
+            .debug_struct("LiveTarget")
+            .field("url", &self.url)
+            .field("pin", &self.pin)
+            .field("device", &self.device)
+            .finish_non_exhaustive()
     }
 }
 
@@ -229,7 +236,8 @@ impl Driver {
     /// Where the live channel connects, the token it presents and the pin it checks, when a server is connected and this device holds a token.
     pub fn live_target(&self, db: &Db) -> Option<LiveTarget> {
         let (url, pin) = self.endpoint(db).ok()?;
-        Some(LiveTarget { url, token: self.tokens.load()?, pin })
+        let device = self.engine.device_id(db).ok().flatten()?;
+        Some(LiveTarget { url, token: self.tokens.load()?, pin, device })
     }
 
     /// What the first connect combined, once, after the pull that showed it. `None` when nothing merged or it was already taken.

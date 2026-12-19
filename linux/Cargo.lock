@@ -982,6 +982,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hex",
+ "libc",
  "lofty",
  "md-5",
  "rand 0.9.4",
