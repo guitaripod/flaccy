@@ -1,4 +1,4 @@
-use crate::recap::{RecapData, YearData};
+use crate::recap::YearData;
 use gtk::cairo::{Context, Format, ImageSurface, LinearGradient};
 
 const FONT: &str = "Cantarell";
@@ -144,61 +144,6 @@ fn footer(cr: &Context, width: f64, height: f64, label: &str) {
     text_centered(cr, width / 2.0, height - 52.0, label);
 }
 
-/// 1080×1350 recap share card: period, plays/minutes, top-5 artists, persona
-/// badge, flaccy footer over a palette gradient.
-pub fn recap_share_card(
-    data: &RecapData,
-    period_name: &str,
-    username: Option<&str>,
-) -> Option<Card> {
-    let (width, height) = (1080, 1350);
-    let (card, cr) = Card::new(width, height)?;
-    let (w, h) = (width as f64, height as f64);
-    let seed = data
-        .top_artists
-        .first()
-        .map(|(name, _)| name.as_str())
-        .unwrap_or("flaccy-recap");
-    gradient_background(&cr, w, h, seed);
-
-    cr.set_source_rgb(1.0, 1.0, 1.0);
-    set_font(&cr, 68.0, true);
-    text_centered(&cr, w / 2.0, 150.0, username.unwrap_or("Your Recap"));
-    cr.set_source_rgba(1.0, 1.0, 1.0, 0.6);
-    set_font(&cr, 32.0, true);
-    text_centered(
-        &cr,
-        w / 2.0,
-        208.0,
-        &format!("{period_name} · flaccy Recap"),
-    );
-
-    stat_column(
-        &cr,
-        w * 0.3,
-        380.0,
-        &format_count(data.total_plays),
-        "PLAYS",
-    );
-    stat_column(
-        &cr,
-        w * 0.7,
-        380.0,
-        &format_count(data.total_minutes),
-        "MINUTES",
-    );
-
-    cr.set_source_rgba(1.0, 1.0, 1.0, 0.55);
-    set_font(&cr, 28.0, true);
-    text(&cr, 120.0, 560.0, "TOP ARTISTS");
-    let top: Vec<(String, i64)> = data.top_artists.iter().take(5).cloned().collect();
-    let end = ranked_list(&cr, 120.0, 624.0, w - 240.0, &top);
-
-    persona_badge(&cr, w / 2.0, end + 60.0, data.persona);
-    footer(&cr, w, h, "flaccy · Recap");
-    Some(card)
-}
-
 /// Year in Music export. `story` renders 1080×1920 (9:16); otherwise 1080×1350
 /// (4:5 post). Story-style editorial layout with the theme gradient.
 pub fn year_in_music_card(data: &YearData, story: bool) -> Option<Card> {
@@ -300,31 +245,6 @@ pub fn year_in_music_card(data: &YearData, story: bool) -> Option<Card> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::collections::HashMap;
-
-    fn recap_fixture() -> RecapData {
-        RecapData {
-            total_plays: 1234,
-            total_minutes: 5678,
-            top_artists: vec![
-                ("Meridian Wolde".to_string(), 210),
-                ("Marisol Vane".to_string(), 180),
-                ("Kestrel Vale".to_string(), 140),
-                ("Juno Falls".to_string(), 90),
-                ("Cassia Reef".to_string(), 60),
-            ],
-            top_albums: vec![("Parallax Hours — Meridian Wolde".to_string(), 88)],
-            top_tracks: vec![("Slow Machine — Meridian Wolde".to_string(), 44)],
-            clock: [3; 24],
-            streak_days: 12,
-            persona: "Devotee",
-            heatmap: HashMap::new(),
-            heatmap_start: None,
-            period_start: None,
-            previous: None,
-            has_history: true,
-        }
-    }
 
     fn year_fixture() -> YearData {
         YearData {
@@ -373,14 +293,6 @@ mod tests {
             "rendered card is near-blank: only {} distinct colors",
             colors.len()
         );
-    }
-
-    #[test]
-    fn recap_share_card_renders_non_blank() {
-        let card = recap_share_card(&recap_fixture(), "All Time", Some("marcus")).expect("card");
-        assert_eq!(card.surface.width(), 1080);
-        assert_eq!(card.surface.height(), 1350);
-        assert_not_blank(&card, 64);
     }
 
     #[test]

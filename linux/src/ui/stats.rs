@@ -1,3 +1,4 @@
+use crate::chart_card::CardKind;
 use crate::chart_queue::ChartIndex;
 use crate::db::Db;
 use crate::events::AppEvent;
@@ -491,13 +492,40 @@ impl Page {
     /// history in. Once it is local, Flaccy's own counts are the answer.
     fn current(&self) -> Option<(RecapData, Period)> {
         let period = self.period.get();
+        Some((self.snapshot(period)?, period))
+    }
+
+    /// The period's numbers as the page shows them, with the Last.fm charts
+    /// standing in while the history sync is incomplete.
+    fn snapshot(&self, period: Period) -> Option<RecapData> {
         let mut data = (*self.snapshots.borrow().get(&period)?.0).clone();
         if !crate::history_sync::history_complete(&self.ui.core) {
             if let Some(remote) = self.remote.borrow().get(&period) {
                 remote.apply(&mut data);
             }
         }
-        Some((data, period))
+        Some(data)
+    }
+
+    /// Opens the Share Chart dialog on `kind` for the period on screen.
+    fn present_chart_share(self: &Rc<Self>, kind: CardKind) {
+        let Some((data, period)) = self.current() else {
+            self.ui.core.toast("Your stats are still loading. Try sharing again in a moment.");
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        let snapshot: crate::ui::chart_share::Snapshot =
+            Rc::new(move |period| weak.upgrade().and_then(|page| page.snapshot(period)));
+        crate::ui::chart_share::present(&self.ui, data, period, kind, snapshot);
+    }
+
+    fn share_action(self: &Rc<Self>, kind: CardKind) -> Rc<dyn Fn()> {
+        let weak = Rc::downgrade(self);
+        Rc::new(move || {
+            if let Some(page) = weak.upgrade() {
+                page.present_chart_share(kind);
+            }
+        })
     }
 
     fn fill_lists(self: &Rc<Self>) {
@@ -515,6 +543,7 @@ impl Page {
             &data.top_artists,
             ChartKind::Artists,
             &index,
+            self.share_action(CardKind::Artists),
         ));
         self.lists.append(&top_list(
             &self.ui,
@@ -522,6 +551,7 @@ impl Page {
             &data.top_albums,
             ChartKind::Albums,
             &index,
+            self.share_action(CardKind::Albums),
         ));
         self.lists.append(&top_list(
             &self.ui,
@@ -529,6 +559,7 @@ impl Page {
             &data.top_tracks,
             ChartKind::Tracks,
             &index,
+            self.share_action(CardKind::Tracks),
         ));
     }
 
@@ -715,42 +746,14 @@ fn actions_row(page: &Rc<Page>) -> gtk::Widget {
         .spacing(10)
         .build();
 
-    let share = gtk::Button::with_label("Share Card");
+    let share = gtk::Button::with_label("Share Chart");
     share.add_css_class("pill");
-    share.set_tooltip_text(Some("Export this recap as a 1080×1350 image"));
+    share.add_css_class("suggested-action");
+    share.set_tooltip_text(Some("Share your top artists, albums or tracks as a picture or a link"));
     let ui = Rc::clone(&page.ui);
     {
-        let ui = Rc::clone(&ui);
         let page = Rc::clone(page);
-        share.connect_clicked(move |_| {
-            let Some((owned, period)) = page.current() else {
-                return;
-            };
-            let period_name = period.display_name();
-            let username = ui
-                .core
-                .session
-                .borrow()
-                .as_ref()
-                .map(|s| s.username.clone());
-            let (tx, rx) = async_channel::bounded::<Option<Vec<u8>>>(1);
-            std::thread::Builder::new()
-                .name("flaccy-card".into())
-                .spawn(move || {
-                    let bytes =
-                        crate::render::recap_share_card(&owned, period_name, username.as_deref())
-                            .and_then(|card| card.png_bytes());
-                    let _ = tx.send_blocking(bytes);
-                })
-                .ok();
-            let ui = Rc::clone(&ui);
-            glib::spawn_future_local(async move {
-                match rx.recv().await {
-                    Ok(Some(bytes)) => present_share_options(&ui, bytes),
-                    _ => ui.core.toast("Couldn't draw the card — the image couldn't be created or encoded as a PNG. Try again."),
-                }
-            });
-        });
+        share.connect_clicked(move |_| page.present_chart_share(CardKind::Artists));
     }
     row.append(&share);
 
@@ -779,49 +782,6 @@ fn actions_row(page: &Rc<Page>) -> gtk::Widget {
     }
     row.append(&yim);
     row.upcast()
-}
-
-/// Save-or-copy chooser for a rendered share card: Save PNG… opens a file
-/// dialog; Copy Image puts the PNG on the clipboard.
-fn present_share_options(ui: &Rc<Ui>, png: Vec<u8>) {
-    let dialog = adw::AlertDialog::builder()
-        .heading("Share Recap")
-        .body("Export the card as a PNG file or copy it to the clipboard.")
-        .build();
-    dialog.add_response("cancel", "Cancel");
-    dialog.add_response("copy", "Copy Image");
-    dialog.add_response("save", "Save PNG…");
-    dialog.set_response_appearance("save", adw::ResponseAppearance::Suggested);
-    let window = ui.window.clone();
-    let ui = Rc::clone(ui);
-    let pending: Rc<RefCell<Option<Vec<u8>>>> = Rc::new(RefCell::new(Some(png)));
-    dialog.connect_response(None, move |_, response| match response {
-        "save" => {
-            let Some(bytes) = pending.borrow_mut().take() else {
-                return;
-            };
-            crate::ui::year_in_music::save_card(&ui, bytes, "flaccy-recap.png");
-        }
-        "copy" => {
-            let Some(bytes) = pending.borrow_mut().take() else {
-                return;
-            };
-            match gtk::gdk::Texture::from_bytes(&glib::Bytes::from_owned(bytes)) {
-                Ok(texture) => {
-                    ui.window.clipboard().set_texture(&texture);
-                    ui.core.toast("Recap card copied to clipboard");
-                }
-                Err(err) => {
-                    crate::logger::error("ui", &format!("clipboard copy failed: {err}"));
-                    ui.core.toast(&format!(
-                        "Couldn't copy the card — the clipboard rejected the image ({err}). Save it as a PNG instead."
-                    ));
-                }
-            }
-        }
-        _ => {}
-    });
-    dialog.present(Some(&window));
 }
 
 /// What the empty Stats page offers: connecting Last.fm, or how the history
@@ -1152,6 +1112,7 @@ fn top_list(
     rows: &[(String, i64)],
     kind: ChartKind,
     index: &ChartIndex,
+    share: Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let queue = Rc::new(match kind {
         ChartKind::Artists => index.artist_queue(rows),
@@ -1162,7 +1123,7 @@ fn top_list(
         .orientation(gtk::Orientation::Vertical)
         .spacing(10)
         .build();
-    column.append(&list_header(ui, title, &queue));
+    column.append(&list_header(ui, title, &queue, (!rows.is_empty()).then_some(share)));
     if rows.is_empty() {
         let label = gtk::Label::builder()
             .label("No plays yet")
@@ -1214,7 +1175,7 @@ fn top_list(
     column.upcast()
 }
 
-fn list_header(ui: &Rc<Ui>, title: &str, queue: &Rc<Vec<Track>>) -> gtk::Widget {
+fn list_header(ui: &Rc<Ui>, title: &str, queue: &Rc<Vec<Track>>, share: Option<Rc<dyn Fn()>>) -> gtk::Widget {
     let header = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
         .spacing(4)
@@ -1223,6 +1184,14 @@ fn list_header(ui: &Rc<Ui>, title: &str, queue: &Rc<Vec<Track>>) -> gtk::Widget 
     caption.set_hexpand(true);
     caption.set_valign(gtk::Align::Center);
     header.append(&caption);
+    if let Some(share) = share {
+        let button = gtk::Button::from_icon_name("flaccy-share-symbolic");
+        button.add_css_class("flat");
+        button.add_css_class("circular");
+        button.set_tooltip_text(Some(&format!("Share {}", title.to_lowercase())));
+        button.connect_clicked(move |_| share());
+        header.append(&button);
+    }
     if queue.is_empty() {
         return header.upcast();
     }
