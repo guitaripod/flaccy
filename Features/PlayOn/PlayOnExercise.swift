@@ -12,7 +12,8 @@ import MidgarCore
 /// the second link, a throwaway engine and its own live channel, scripted frame by frame with the shared Play On model. It
 /// checks that each sees the other, moves the music there, works every control and sees each command arrive as the protocol
 /// says, plays chosen music there, pulls the music back, and that a refusal, a missing answer and a device leaving all leave
-/// the music where it should be.
+/// the music where it should be. It runs only on a device with no Flaccy Server of its own, and ends by disconnecting the server
+/// and deleting the songs it used.
 @MainActor
 enum PlayOnExercise {
 
@@ -26,6 +27,13 @@ enum PlayOnExercise {
     static func runIfRequested() {
         guard CommandLine.arguments.contains(launchArgument) else { return }
         Task {
+            if let connected = ServerSyncService.engine.connectedServer {
+                guard links().contains(where: { sameServer($0.baseURL, connected.url) }) else {
+                    MidgarLog.error("PLAY ON EXERCISE FAILED: this device already has a Flaccy Server, and the exercise connects its own", category: .sync)
+                    return
+                }
+                await leaveNoTrace()
+            }
             do {
                 try await run()
                 MidgarLog.info("PLAY ON EXERCISE PASSED", category: .sync)
@@ -34,16 +42,52 @@ enum PlayOnExercise {
             } catch {
                 MidgarLog.error("PLAY ON EXERCISE FAILED: \(error.localizedDescription)", category: .sync)
             }
+            await leaveNoTrace()
         }
+    }
+
+    private static func links() -> [FlaccyServerLink] {
+        (ProcessInfo.processInfo.environment[environmentKey] ?? "").split(separator: " ").compactMap {
+            FlaccyServerLink(text: String($0))
+        }
+    }
+
+    private static func sameServer(_ one: URL, _ other: URL) -> Bool {
+        one.host == other.host && one.port == other.port
+    }
+
+    /// Puts the device back as the exercise found it: the server it connected disconnected, its library row removed with its
+    /// songs, and the six songs in `PlayOnExercise/` deleted. A device still connected to the exercise's own server after an
+    /// interrupted run is put back the same way before the next run starts.
+    private static func leaveNoTrace() async {
+        if let record = FlaccyServerLibrary.record() {
+            do {
+                try await RemoteServers.shared.remove(id: record.id)
+            } catch {
+                MidgarLog.error("PLAY ON EXERCISE could not remove \(record.name): \(error)", category: .sync)
+            }
+        }
+        if ServerSyncService.engine.connectedServer != nil {
+            do {
+                try await ServerSyncService.engine.disconnect()
+            } catch {
+                MidgarLog.error("PLAY ON EXERCISE could not disconnect: \(error)", category: .sync)
+            }
+            ServerSyncLifecycle.shared.disconnected()
+            FlaccyServerStatusStore.shared.forgetServer()
+        }
+        await Library.shared.deleteTracks(songs())
+        let servers = ServerSyncService.engine.connectedServer == nil && FlaccyServerLibrary.record() == nil ? 0 : 1
+        let files = songs().filter { FileManager.default.fileExists(atPath: $0.fileURL.path) }.count
+        MidgarLog.info("PLAY ON EXERCISE left \(servers) Flaccy Servers and \(files) of its song files", category: .sync)
     }
 
     private static var service: PlayOnService { .shared }
     private static var player: AudioPlaying { AudioPlayer.shared }
 
     private static func run() async throws {
-        let links = (ProcessInfo.processInfo.environment[environmentKey] ?? "").split(separator: " ").compactMap {
-            FlaccyServerLink(text: String($0))
-        }
+        if CommandLine.arguments.contains("--skip-keychain") { RemoteCredentialStore.shared.useMemoryBackend() }
+        let links = Self.links()
         try expect(links.count == 2, "\(environmentKey) holds two flaccy://server links")
         try await waitFor("the library lists the six songs in PlayOnExercise") { songs().count == 6 }
         let tracks = songs()
