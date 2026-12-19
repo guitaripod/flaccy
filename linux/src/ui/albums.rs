@@ -349,7 +349,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     header_row.append(&sort_controls);
     let grid_content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid_content.append(&header_row);
-    grid_content.append(&host.widget);
+    grid_content.append(&crate::ui::no_matches::overlay(ui, &host.widget, &shelf.albums, "Albums"));
 
     let empty = build_empty_state(ui);
 

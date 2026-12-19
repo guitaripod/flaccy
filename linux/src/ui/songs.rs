@@ -440,7 +440,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     status.add_css_class("caption");
 
     let list_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    list_box.append(&scroll);
+    list_box.append(&crate::ui::no_matches::overlay(ui, &scroll, &selection, "Songs"));
     list_box.append(&status);
 
     let empty = adw::StatusPage::builder()

@@ -726,6 +726,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .icon_name("flaccy-search-symbolic")
         .title("No Results")
         .description("No playlist matches your search.")
+        .child(&crate::ui::no_matches::search_everything_button())
         .vexpand(true)
         .build();
     let results = gtk::Stack::new();
@@ -3166,6 +3167,7 @@ fn attach_playlist_row_menu(
     });
     row.add_controller(gesture);
 }
+
 
 #[cfg(test)]
 mod tests {

@@ -38,7 +38,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         })
     };
     let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
-    let selection = gtk::NoSelection::new(Some(filter_model));
+    let selection = gtk::NoSelection::new(Some(filter_model.clone()));
 
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(move |_, item| {
@@ -192,7 +192,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
 
     let grid_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid_box.append(&header);
-    grid_box.append(&scroll);
+    grid_box.append(&crate::ui::no_matches::overlay(ui, &scroll, &filter_model, "Artists"));
 
     let stack = gtk::Stack::new();
     stack.set_hhomogeneous(false);

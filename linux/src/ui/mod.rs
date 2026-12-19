@@ -38,6 +38,7 @@ pub mod lyrics_panel;
 pub mod lyric_line;
 pub mod lyrics_style;
 pub mod meaning_dialog;
+pub mod no_matches;
 pub mod mosaic;
 pub mod now_playing;
 pub mod playlist_cover;

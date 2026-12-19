@@ -96,6 +96,23 @@ fn attach_search_results(
         });
     }
     {
+        let action = gio::SimpleAction::new(
+            ui::no_matches::SEARCH_EVERYTHING.trim_start_matches("win."),
+            None,
+        );
+        let stack = stack.clone();
+        let behind = Rc::clone(&behind);
+        action.connect_activate(move |_, _| {
+            let Some(visible) = stack.visible_child_name() else { return };
+            if visible.as_str() == ui::search::PAGE {
+                return;
+            }
+            *behind.borrow_mut() = Some(visible.to_string());
+            stack.set_visible_child_name(ui::search::PAGE);
+        });
+        ui.window.add_action(&action);
+    }
+    {
         let stack = stack.clone();
         let search = search.clone();
         sidebar.connect_row_activated(move |_, row| {
