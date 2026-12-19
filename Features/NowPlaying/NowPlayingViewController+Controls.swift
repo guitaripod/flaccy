@@ -204,10 +204,10 @@ extension NowPlayingViewController {
             self?.updateShuffleRepeatState()
         }, for: .touchUpInside)
 
-        airplayButton.tintColor = .white.withAlphaComponent(0.7)
-        airplayButton.activeTintColor = .white
-        airplayButton.accessibilityLabel = "AirPlay"
-        airplayButton.accessibilityIdentifier = "player.action.airplay"
+        airplayButton.onPlayOn = { [weak self] in
+            guard let self else { return }
+            PlayOnViewController.present(from: self, source: self.airplayButton)
+        }
 
         sleepTimerButton.setImage(UIImage(systemName: "moon.zzz", withConfiguration: iconConfig), for: .normal)
         sleepTimerButton.accessibilityLabel = String(localized: "Sleep timer")

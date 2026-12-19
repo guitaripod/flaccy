@@ -330,7 +330,7 @@ final class WiFiTransferViewController: UIViewController {
         let tracks = session.lastImported
         guard !tracks.isEmpty else { return }
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        AudioPlayer.shared.play(tracks, startingAt: 0)
+        AudioPlayer.local.play(tracks, startingAt: 0)
         MidgarLog.info("Wi-Fi Transfer played \(tracks.count) imported songs", category: .ui)
         finish()
     }

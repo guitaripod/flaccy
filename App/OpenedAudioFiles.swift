@@ -38,7 +38,7 @@ final class OpenedAudioFiles {
             let tracks = OpenedMusic.tracks(landedBy: outcome, among: Library.shared.allTracks)
             guard !tracks.isEmpty else { return }
             MidgarLog.info("Playing \(tracks.count) opened song(s)", category: .content)
-            AudioPlayer.shared.play(tracks, startingAt: 0)
+            AudioPlayer.local.play(tracks, startingAt: 0)
         }
     }
 

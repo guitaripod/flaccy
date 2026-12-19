@@ -97,6 +97,10 @@ extension AudioPlayer {
             return
         }
         MidgarLog.info("Starting station with \(tracks.count) tracks (seed \(seedArtist ?? "library"))", category: .playback)
+        if PlayOnService.shared.playsElsewhere(tracks, startingAt: 0, offset: 0, context: context) {
+            if let context { RecentContextStore.shared.record(context) }
+            return
+        }
         engine.play(tracks, startingAt: 0, stationSeed: seedArtist, context: context)
         if let context { RecentContextStore.shared.record(context) }
     }

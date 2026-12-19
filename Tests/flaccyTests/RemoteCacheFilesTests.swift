@@ -148,7 +148,7 @@ nonisolated final class RemoteCacheFilesTests: XCTestCase {
             fileURL: URL(fileURLWithPath: "/tmp/local.flac"), title: "T", artist: "A", albumTitle: "B", albumArtist: nil,
             trackNumber: 1, duration: 10, artwork: nil, dbID: nil
         )
-        let host = try XCTUnwrap(AudioPlayer.shared as? AudioPlayer)
+        let host = AudioPlayer.local
 
         XCTAssertEqual(host.remoteAsset(for: remote).url, song.assetURL)
         XCTAssertEqual(host.remoteAsset(for: local).url, local.fileURL)

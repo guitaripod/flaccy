@@ -154,7 +154,7 @@ final class SoundCheckStore {
     }
 
     private func queueAroundPlayback() {
-        let player = AudioPlayer.shared
+        let player = AudioPlayer.local
         let index = player.currentIndex
         let queue = player.queue
         guard queue.indices.contains(index) else { return wake() }

@@ -24,7 +24,7 @@ enum InterruptionExercise {
 
     private static func run() async {
         try? await Task.sleep(for: .seconds(3))
-        guard let engine = (AudioPlayer.shared as? AudioPlayer)?.engine else { return }
+        let engine = AudioPlayer.local.engine
         report("the choice is \(InterruptionResume.stored.rawValue)", true)
         let onScreen = UIApplication.shared.applicationState == .active
         report("the app is on screen", onScreen)

@@ -6,7 +6,8 @@ import Network
 
 /// Starts the sync engine and keeps it told about the app's moments: launch, foreground and background, the network path, the
 /// purchase state, and the server's live channel. The app delegates call `launched()`, `becameActive()` and
-/// `enteredBackground()`; the Add and detail screens call `connected()` and `disconnected()`.
+/// `enteredBackground()`; the Add and detail screens call `connected()` and `disconnected()`. The live channel stays open in the
+/// background while Play On needs it: always on a Mac, and on an iPhone or iPad while it plays.
 @MainActor
 final class ServerSyncLifecycle {
 
@@ -16,6 +17,7 @@ final class ServerSyncLifecycle {
     private let engine = ServerSyncService.engine
     private var pathMonitor: NWPathMonitor?
     private var liveChannel: FlaccyServerLiveChannel?
+    private var liveChannelOwner: String?
     private var observers: [NSObjectProtocol] = []
     private var isActive = false
     private var hasLaunched = false
@@ -25,6 +27,7 @@ final class ServerSyncLifecycle {
         hasLaunched = true
         ServerSyncEntitlement.shared.set(PurchaseManager.shared.includesServerSync)
         FlaccyServerStatusStore.shared.start()
+        PlayOnService.shared.launched()
         observePurchases()
         startPathMonitor()
         Task { [engine] in
@@ -38,19 +41,24 @@ final class ServerSyncLifecycle {
     func becameActive() {
         isActive = true
         Task { await engine.foregrounded() }
-        startLiveChannelIfWanted()
+        refreshLiveChannel()
         addMusicIfMissing()
     }
 
     func enteredBackground() {
         isActive = false
         Task { await engine.backgrounded() }
-        stopLiveChannel()
+        refreshLiveChannel()
     }
 
     func connected() {
         Task { await engine.foregrounded() }
-        startLiveChannelIfWanted()
+        refreshLiveChannel()
+    }
+
+    /// Play On started or stopped needing the channel with the app in the background.
+    func playOnNeedsChanged() {
+        refreshLiveChannel()
     }
 
     func disconnected() {
@@ -86,7 +94,7 @@ final class ServerSyncLifecycle {
         guard ServerSyncEntitlement.shared.set(granted) else { return }
         MidgarLog.info("Sync entitlement changed: \(granted ? "on" : "off")", category: .sync)
         Task { await engine.syncNow() }
-        if granted { startLiveChannelIfWanted() } else { stopLiveChannel() }
+        refreshLiveChannel()
     }
 
     private func startPathMonitor() {
@@ -99,23 +107,39 @@ final class ServerSyncLifecycle {
         pathMonitor = monitor
     }
 
-    private func startLiveChannelIfWanted() {
-        guard isActive, liveChannel == nil, ServerSyncEntitlement.shared.isEntitled,
-              let server = ServerSyncService.engine.connectedServer
-        else { return }
+    private func refreshLiveChannel() {
+        let wanted = ServerSyncEntitlement.shared.isEntitled && ServerSyncService.engine.connectedServer != nil
+            && (isActive || PlayOnService.shared.keepsChannelInBackground)
+        if wanted, liveChannel != nil, liveChannelOwner != Self.channelOwner() { stopLiveChannel() }
+        if wanted { startLiveChannel() } else { stopLiveChannel() }
+    }
+
+    /// Which enrollment a live channel speaks for: the server and this device's id on it. A channel opened before the person
+    /// connected again, to another server or as a new device on the same one, would otherwise go on speaking for the old one.
+    private static func channelOwner() -> String? {
+        ServerSyncService.engine.connectedServer.map { "\($0.url.absoluteString)|\($0.deviceID)" }
+    }
+
+    private func startLiveChannel() {
+        guard liveChannel == nil, let server = ServerSyncService.engine.connectedServer else { return }
         let channel = FlaccyServerLiveChannel(
             baseURL: server.url,
             trust: server.trust,
             token: { ServerSyncService.deviceToken(for: server.url) },
-            onPoke: { Task { await ServerSyncService.engine.serverPoked() } }
+            onPoke: { Task { await ServerSyncService.engine.serverPoked() } },
+            onEvent: PlayOnService.shared.channelEvents()
         )
         liveChannel = channel
+        liveChannelOwner = Self.channelOwner()
+        PlayOnService.shared.attach(channel)
         Task { await channel.start() }
     }
 
     private func stopLiveChannel() {
         guard let channel = liveChannel else { return }
         liveChannel = nil
+        liveChannelOwner = nil
+        PlayOnService.shared.detach()
         Task { await channel.stop() }
     }
 

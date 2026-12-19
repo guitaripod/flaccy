@@ -311,7 +311,7 @@ extension NowPlayingViewController {
         playingFromLabel.accessibilityTraits = .button
         playingFromLabel.accessibilityHint = String(localized: "Shows the album")
         playingFromLabel.addGestureRecognizer(
-            UITapGestureRecognizer(target: self, action: #selector(albumNavigationTapped))
+            UITapGestureRecognizer(target: self, action: #selector(playingFromTapped))
         )
     }
 

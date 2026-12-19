@@ -344,6 +344,10 @@ targets:
           - NowPlaying/PlayerContainerViewController.swift
           - NowPlaying/QueueViewController.swift
           - NowPlaying/ScrubberView.swift
+          - PlayOn/NowPlayingViewController+PlayOn.swift
+          - PlayOn/PlayOnDeviceRow.swift
+          - PlayOn/PlayOnRouteButton.swift
+          - PlayOn/PlayOnViewController.swift
           - Paywall/PaywallViewController.swift
           - Paywall/PlanPickerView.swift
           - Playback/InterruptionExercise.swift

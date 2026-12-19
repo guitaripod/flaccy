@@ -53,6 +53,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SoundCheckStore.shared.start()
         PlaylistPlayheadRecorder.shared.start()
         SongVersions.shared.start()
+        installPlayOnNotices()
         #if !LEGACY_MAC_HANDOFF
         WidgetShelfPublisher.shared.start()
         #endif
@@ -543,6 +544,18 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     @objc func cleanUpLibrary(_ sender: Any?) {
         LibraryCleanup.run(in: mainWindowController?.window)
+    }
+
+    /// Shows what Play On says (music arriving, a move that failed) as a toast in the main window.
+    private func installPlayOnNotices() {
+        PlayOnService.shared.present = { [weak self] message, style in
+            let toast: MacToast.Style = switch style {
+            case .info: .info
+            case .success: .success
+            case .error: .error
+            }
+            MacToast.show(message, style: toast, in: self?.mainWindowController?.window)
+        }
     }
 
     @objc func showSettings(_ sender: Any?) {

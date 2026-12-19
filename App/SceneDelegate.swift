@@ -62,12 +62,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         audioFileDrop = fileDrop
         openedAudioFiles = OpenedAudioFiles(library: tabs.library, host: rootVC.view)
         RemoteLaunch.start()
+        installPlayOnNotices(in: window)
         #if DEBUG
         RemoteExercise.runIfRequested()
         RemoteStreamDrill.runIfRequested()
         ServerSyncExercise.runIfRequested()
         ServerSyncReseedExercise.runIfRequested()
         ServerMoveExercise.runIfRequested()
+        PlayOnExercise.runIfRequested()
         #if targetEnvironment(simulator)
         LocalMusicRemovalExercise.runIfRequested()
         #endif
@@ -253,6 +255,19 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     /// The iPhone's sidebar over the first screen of each tab, built a second after the window shows; an iPad has
     /// `PadSidebar` instead.
+    /// Shows what Play On says (music arriving, a move that failed) as a toast over whatever is on screen, sheets included.
+    private func installPlayOnNotices(in window: UIWindow) {
+        PlayOnService.shared.present = { [weak window] message, style in
+            guard let window else { return }
+            let toast: ToastView.Style = switch style {
+            case .info: .info
+            case .success: .success
+            case .error: .error
+            }
+            ToastView.show(message, in: window, style: toast)
+        }
+    }
+
     private func installSidebar(root: RootContainerViewController, tabs: AppTabBarController) {
         guard tabs.padSidebar == nil else { return }
         let sidebar = FlaccySidebar(root: root, tabs: tabs, player: playerContainer)

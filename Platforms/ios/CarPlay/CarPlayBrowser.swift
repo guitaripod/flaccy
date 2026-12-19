@@ -13,7 +13,7 @@ final class CarPlayBrowser: NSObject {
 
     let interface: CPInterfaceController
     let covers: CarPlayCovers
-    let player: AudioPlaying = AudioPlayer.shared
+    let player: AudioPlaying = AudioPlayer.local
     private(set) var catalog: CarPlayCatalog?
 
     let home = CarPlayBrowser.tab(CarPlayCopy.home, symbol: "house")

@@ -1,0 +1,67 @@
+import FlaccyCore
+import Foundation
+
+/// Every sentence Play On shows, on iPhone, iPad and Mac.
+enum PlayOnCopy {
+
+    static var title: String { String(localized: "Play On") }
+    static var prompt: String { String(localized: "Choose where your music plays.") }
+    static var howItWorks: String {
+        String(localized: "Choosing a device moves what’s playing to it. When nothing is playing, you take control of it as it is.")
+    }
+    static var thisDeviceSection: String { String(localized: "This Device") }
+    static var otherDevicesSection: String { String(localized: "Your Devices") }
+    static var controlAction: String { String(localized: "Control Without Moving") }
+    static var bringHereAction: String { String(localized: "Bring Its Music Here") }
+    static var volume: String { String(localized: "Volume") }
+    static var airPlayRow: String { String(localized: "AirPlay & Bluetooth") }
+    static var emptyTitle: String { String(localized: "No other devices are online") }
+    static var setupTitle: String { String(localized: "Play your music on any of your devices") }
+    static var setupBody: String {
+        String(localized: "Play On moves what’s playing between your iPhone, iPad, Mac and Linux computer, and works every control from any of them. It runs through your own Flaccy Server.")
+    }
+    static var setupAction: String { String(localized: "Set Up Flaccy Server") }
+    static var proBody: String {
+        String(localized: "Play On comes with Flaccy Pro, together with sync between your devices.")
+    }
+    static var proAction: String { String(localized: "See Flaccy Pro") }
+    static var selected: String { String(localized: "Selected") }
+    static var buttonHint: String { String(localized: "Shows your other devices and moves the music between them") }
+
+    static func emptyBody(server: String) -> String {
+        String(localized: "Open Flaccy on another device connected to \(server), and it shows up here.")
+    }
+
+    static func connecting(to server: String) -> String {
+        String(localized: "Connecting to \(server)…")
+    }
+
+    static func playingOn(_ device: String) -> String {
+        String(localized: "Playing on \(device)")
+    }
+
+    static func moving(to device: String) -> String {
+        String(localized: "Moving to \(device)…")
+    }
+
+    static var thisDevice: String {
+        switch PlayOnService.ownKind {
+        case .mac: String(localized: "This Mac")
+        case .ipad: String(localized: "This iPad")
+        default: String(localized: "This iPhone")
+        }
+    }
+
+    static func symbol(for kind: PlayOn.Kind) -> String {
+        switch kind {
+        case .iphone: "iphone"
+        case .ipad: "ipad"
+        case .mac: "laptopcomputer"
+        case .linux: "pc"
+        case .other: "hifispeaker"
+        }
+    }
+
+    /// The symbol of the Play On button and its strip.
+    static let buttonSymbol = "laptopcomputer.and.iphone"
+}

@@ -38,7 +38,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let volumeSlider = SystemVolumeSlider()
     let shuffleButton = UIButton(type: .system)
     let repeatButton = UIButton(type: .system)
-    let airplayButton = AVRoutePickerView(frame: .zero)
+    let airplayButton = PlayOnRouteButton()
     let sleepTimerButton = UIButton(type: .system)
     let shareButton = UIButton(type: .system)
     let lyricsButton = UIButton(type: .system)
@@ -236,6 +236,9 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(followWindowSide), name: AudioPlayer.playbackProgressDidChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(playOnDidChange), name: PlayOnService.didChange, object: nil
         )
     }
 

@@ -77,6 +77,7 @@ extension AudioPlayer: PlaybackEngineHost {
     }
 
     func playFeedback(_ kind: PlaybackFeedbackKind) {
+        guard !feedbackMuted else { return }
         feedback.play(kind)
     }
 

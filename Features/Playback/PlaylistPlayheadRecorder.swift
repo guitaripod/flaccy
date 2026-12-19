@@ -37,7 +37,7 @@ final class PlaylistPlayheadRecorder {
     }
 
     private func notePlayback() {
-        let player = AudioPlayer.shared
+        let player = AudioPlayer.local
         guard player.playbackContext.kind == .playlist,
               let id = Int64(player.playbackContext.id),
               let track = player.currentTrack else {

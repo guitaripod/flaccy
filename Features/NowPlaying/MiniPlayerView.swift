@@ -40,6 +40,7 @@ final class MiniPlayerView: UIView {
     private(set) var isCompact = false
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
+    private var shownTrack = ("", "")
     private let playPauseButton = UIButton(type: .system)
     private let nextButton = UIButton(type: .system)
     private let queueButton = UIButton(type: .system)
@@ -235,6 +236,34 @@ final class MiniPlayerView: UIView {
         NotificationCenter.default.addObserver(
             self, selector: #selector(sceneDidActivate), name: UIScene.didActivateNotification, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(showArtistLine), name: PlayOnService.didChange, object: nil
+        )
+    }
+
+    /// The line under the title: the artist, or while another device plays, that device with its symbol, so the music being
+    /// elsewhere is never a surprise when the play button is pressed.
+    @objc private func showArtistLine() {
+        let (title, artist) = shownTrack
+        let service = PlayOnService.shared
+        guard let device = service.target else {
+            artistLabel.attributedText = nil
+            artistLabel.textColor = .flaccySecondaryLabel
+            artistLabel.text = artist
+            expandElement.accessibilityLabel = "\(title), \(artist)"
+            return
+        }
+        let place = PlayOnCopy.playingOn(service.name(of: device))
+        let line = NSMutableAttributedString()
+        let configuration = UIImage.SymbolConfiguration(font: artistLabel.font, scale: .small)
+        let symbol = PlayOnCopy.symbol(for: service.kind(of: device))
+        if let image = UIImage(systemName: symbol, withConfiguration: configuration)?.withTintColor(tintColor, renderingMode: .alwaysOriginal) {
+            line.append(NSAttributedString(attachment: NSTextAttachment(image: image)))
+            line.append(NSAttributedString(string: " "))
+        }
+        line.append(NSAttributedString(string: place, attributes: [.font: artistLabel.font as Any, .foregroundColor: tintColor as Any]))
+        artistLabel.attributedText = line
+        expandElement.accessibilityLabel = "\(title), \(place)"
     }
 
     @objc private func sceneDidActivate() {
@@ -489,8 +518,8 @@ final class MiniPlayerView: UIView {
 
     func configure(with track: Track, isPlaying: Bool) {
         titleLabel.text = track.title
-        artistLabel.text = track.artist
-        expandElement.accessibilityLabel = "\(track.title), \(track.artist)"
+        shownTrack = (track.title, track.artist)
+        showArtistLine()
 
         updateProgressBar()
 
@@ -571,6 +600,7 @@ final class MiniPlayerView: UIView {
     /// Without a cover to take a color from, the progress line wears the accent.
     override func tintColorDidChange() {
         super.tintColorDidChange()
+        if PlayOnService.shared.target != nil { showArtistLine() }
         guard !progressFollowsArtwork else { return }
         progressFill.backgroundColor = tintColor.withAlphaComponent(0.85)
     }

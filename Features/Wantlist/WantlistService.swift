@@ -329,8 +329,8 @@ final class PreviewPlayer {
             return
         }
         stop()
-        if AudioPlayer.shared.isPlaying {
-            AudioPlayer.shared.togglePlayPause()
+        if AudioPlayer.local.isPlaying {
+            AudioPlayer.local.togglePlayPause()
         }
         let item = AVPlayerItem(url: url)
         let player = AVPlayer(playerItem: item)

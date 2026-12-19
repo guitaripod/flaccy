@@ -24,6 +24,8 @@ final class TransportBarViewController: NSViewController {
     private var sleepTimerButton: TransportButton!
     private var equalizerButton: TransportButton!
     private var equalizerPopover: NSPopover?
+    private var playOnButton: TransportButton!
+    private var playOnPopover: NSPopover?
     private let sleepCountdownLabel = NSTextField(labelWithString: "")
 
     private let artworkView = NSImageView()
@@ -93,7 +95,7 @@ final class TransportBarViewController: NSViewController {
         sleepCountdownLabel.isHidden = true
 
         let rightCluster = NSStackView(views: [
-            volumeIcon, volumeSlider, routePicker, equalizerButton, songVolumePill, sleepTimerButton, sleepCountdownLabel,
+            volumeIcon, volumeSlider, routePicker, playOnButton, equalizerButton, songVolumePill, sleepTimerButton, sleepCountdownLabel,
             queueButton, lyricsButton, notesButton, nowPlayingButton,
         ])
         rightCluster.orientation = .horizontal
@@ -136,6 +138,7 @@ final class TransportBarViewController: NSViewController {
         super.viewDidLoad()
         observePlayback()
         refreshEverything()
+        playOnChanged()
         MacSongVolumePresenter.register(anchor: volumeSlider)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadArtwork() }
     }
@@ -198,6 +201,12 @@ final class TransportBarViewController: NSViewController {
             target: self, action: #selector(showEqualizerPanel)
         )
         equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        playOnButton = TransportButton(
+            symbolName: PlayOnCopy.buttonSymbol, pointSize: 13, accessibilityLabel: PlayOnCopy.title,
+            target: self, action: #selector(showPlayOn)
+        )
+        playOnButton.setAccessibilityIdentifier("transport.playOn")
+        playOnButton.setAccessibilityHelp(PlayOnCopy.buttonHint)
     }
 
     private func configureArtwork() {
@@ -291,6 +300,8 @@ final class TransportBarViewController: NSViewController {
         center.addObserver(self, selector: #selector(volumeDidChangeExternally), name: AudioPlayer.volumeDidChange, object: nil)
         center.addObserver(self, selector: #selector(sleepTimerChanged), name: AudioPlayer.sleepTimerDidUpdate, object: nil)
         center.addObserver(self, selector: #selector(equalizerChanged), name: EqualizerEngine.stateDidChange, object: nil)
+        center.addObserver(self, selector: #selector(playOnChanged), name: PlayOnService.didChange, object: nil)
+        center.addObserver(self, selector: #selector(playOnChanged), name: FlaccyServerStatusStore.didChange, object: nil)
         center.addObserver(self, selector: #selector(equalizerOutputChanged(_:)), name: EqualizerEngine.outputDidChange, object: nil)
     }
 
@@ -370,8 +381,8 @@ final class TransportBarViewController: NSViewController {
         }
         loveButton.isEnabled = true
         titleLabel.text = track.title
-        artistLabel.stringValue = track.artist
         artistLabel.toolTip = "\(track.artist) — \(track.albumTitle)"
+        showArtistLine()
         badgeLabel.stringValue = track.qualityBadge ?? ""
         badgeContainer.isHidden = track.qualityBadge == nil
         refreshArtwork(for: track)
@@ -517,6 +528,48 @@ final class TransportBarViewController: NSViewController {
 
     @objc private func volumeChanged() {
         player.volume = Float(volumeSlider.doubleValue)
+    }
+
+    /// Opens or closes the Play On popover above its button.
+    @objc private func showPlayOn() {
+        if let shown = playOnPopover, shown.isShown {
+            shown.performClose(nil)
+            return
+        }
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        let popover = NSPopover()
+        popover.behavior = .transient
+        popover.animates = true
+        popover.contentViewController = MacPlayOnViewController()
+        popover.show(relativeTo: playOnButton.bounds, of: playOnButton, preferredEdge: .maxY)
+        playOnPopover = popover
+    }
+
+    /// The Play On button shows once a Flaccy Server is connected and lights with the other device's symbol while the music
+    /// plays there; the volume slider follows that device, and stands still when it has no level of its own.
+    @objc private func playOnChanged() {
+        let service = PlayOnService.shared
+        playOnButton.isHidden = ServerSyncService.engine.connectedServer == nil
+        let target = service.target
+        playOnButton.isActiveToggle = target != nil
+        playOnButton.setSymbol(target.map { PlayOnCopy.symbol(for: service.kind(of: $0)) } ?? PlayOnCopy.buttonSymbol, pointSize: 13)
+        playOnButton.toolTip = target.map { PlayOnCopy.playingOn(service.name(of: $0)) } ?? PlayOnCopy.title
+        volumeSlider.isEnabled = target == nil || service.remoteVolume != nil
+        volumeSlider.doubleValue = Double(player.volume)
+        showArtistLine()
+    }
+
+    /// The line under the title: the artist, or while another device plays, that device in the accent.
+    private func showArtistLine() {
+        guard let track = player.currentTrack else { return }
+        let service = PlayOnService.shared
+        guard let target = service.target else {
+            artistLabel.textColor = .secondaryLabelColor
+            artistLabel.stringValue = track.artist
+            return
+        }
+        artistLabel.textColor = .controlAccentColor
+        artistLabel.stringValue = PlayOnCopy.playingOn(service.name(of: target))
     }
 
     @objc private func toggleQueue() {

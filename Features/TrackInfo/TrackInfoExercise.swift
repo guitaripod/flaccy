@@ -92,7 +92,7 @@ enum TrackInfoExercise {
     /// Sets the song to start a fifth of the way in and stop at three fifths, in whole seconds, proves the playing
     /// item follows at once and a fresh start lands on the start while paused, then clears both.
     private static func exerciseTimes(of song: Track, queue: [Track]) async {
-        guard let engine = (AudioPlayer.shared as? AudioPlayer)?.engine else { return }
+        let engine = AudioPlayer.local.engine
         let start = Int(song.duration / 5)
         let stop = Int(song.duration * 3 / 5)
         let startLabel = SongTimes.label(ms: start * 1000)

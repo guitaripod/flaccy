@@ -22,6 +22,7 @@ enum DebugDrive {
         DebugSmartPlaylistDrive.runIfRequested(window: window)
         DebugServerMoveDrive.runIfRequested(window: window)
         ServerMoveExercise.runIfRequested()
+        PlayOnExercise.runIfRequested()
         LocalMusicRemovalExercise.runIfRequested()
         if let target = value(after: "--dump-log") {
             Task {

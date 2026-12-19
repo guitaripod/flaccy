@@ -213,9 +213,9 @@ final class SampleMusicService {
     private func playSampleAlbum(albumOrder: [String]) -> Bool {
         let tracks = sampleTracks(albumOrder: albumOrder)
         guard !tracks.isEmpty else { return false }
-        guard !AudioPlayer.shared.isPlaying else { return true }
+        guard !AudioPlayer.local.isPlaying else { return true }
         MidgarLog.info("Sample: playing with \(tracks.count) of \(albumOrder.count) tracks landed", category: .content)
-        AudioPlayer.shared.play(tracks, startingAt: 0)
+        AudioPlayer.local.play(tracks, startingAt: 0)
         return true
     }
 
@@ -223,12 +223,12 @@ final class SampleMusicService {
     /// this service started, so a person who has since picked their own music
     /// never finds Bach appended to it.
     private func appendArrivalsToQueue(albumOrder: [String]) {
-        let queue = AudioPlayer.shared.queue
+        let queue = AudioPlayer.local.queue
         let names = Set(albumOrder)
         guard !queue.isEmpty, queue.allSatisfy({ Self.isSample($0.fileURL, among: names) }) else { return }
         let queued = Set(queue.map(\.fileURL.standardizedFileURL))
         for track in sampleTracks(albumOrder: albumOrder) where !queued.contains(track.fileURL.standardizedFileURL) {
-            AudioPlayer.shared.addToQueue(track)
+            AudioPlayer.local.addToQueue(track)
         }
     }
 

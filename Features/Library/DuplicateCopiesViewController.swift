@@ -99,7 +99,7 @@ final class DuplicateCopiesViewController: UITableViewController {
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        AudioPlayer.shared.play([copies[indexPath.row]], startingAt: 0)
+        AudioPlayer.local.play([copies[indexPath.row]], startingAt: 0)
     }
 
     override func tableView(

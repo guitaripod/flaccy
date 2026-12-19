@@ -103,8 +103,7 @@ extension NowPlayingViewController {
         let hasArtist = !state.artist.isEmpty
         let hasAlbum = !state.albumTitle.isEmpty
         dashLabel.isHidden = !(hasArtist && hasAlbum)
-        playingFromLabel.text = hasAlbum ? String(localized: "Playing from \(state.albumTitle)") : ""
-        playingFromLabel.isHidden = !hasAlbum
+        applyPlayingFromLine()
 
         refreshTrackSignals()
         setArtwork(state.artwork)

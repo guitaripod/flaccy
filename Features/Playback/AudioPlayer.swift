@@ -65,7 +65,10 @@ protocol AudioPlaying: AnyObject {
 
 final class AudioPlayer: AudioPlaying {
 
-    static let shared: AudioPlaying = AudioPlayer()
+    /// This device's own player.
+    static let local = AudioPlayer()
+    /// The player every screen drives: this device's own, or through Play On the device it controls.
+    static let shared: AudioPlaying = PlayOnRoutedPlayer(local: local)
 
     static let playbackStateDidChange = PlaybackEngine.playbackStateDidChange
     static let trackDidChange = PlaybackEngine.trackDidChange
@@ -80,6 +83,8 @@ final class AudioPlayer: AudioPlaying {
 
     let engine = PlaybackEngine()
     let feedback = PlaybackFeedback()
+    /// True while a command from another device runs, so the music changing here does not tap the hand of whoever holds it.
+    var feedbackMuted = false
 
     var trackStartTime: Date?
     var hasScrobbled: Bool = false
