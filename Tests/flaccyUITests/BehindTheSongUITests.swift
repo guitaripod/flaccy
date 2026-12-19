@@ -2,7 +2,8 @@ import XCTest
 
 /// Behind the Song under the iPhone player, driven by the gestures a person uses: a swipe up from the artwork
 /// brings the cards over the player and pins the bar, the bar's back button returns to the player, a pull down
-/// at rest still puts the player away, and the More button opens the cards from the controls.
+/// at rest still puts the player away, the More button opens the cards from the controls, and a drag or a flick
+/// either way lands on the player or the cards, never part way.
 final class BehindTheSongUITests: XCTestCase {
 
     private enum ID {
@@ -56,6 +57,72 @@ final class BehindTheSongUITests: XCTestCase {
         XCTAssertTrue(item.waitForExistence(timeout: 5), "The More menu does not offer Behind the Song")
         item.tap()
         XCTAssertTrue(waitUntilHittable(app.buttons[ID.back]), "The menu item did not bring the cards up")
+    }
+
+    @MainActor func testADragLandsOnWhicheverSideItMostlyReachedBothWays() throws {
+        let app = openPlayer()
+        drag(in: app, from: 0.5, to: 0.25, hold: true)
+        assertOnPlayer(in: app, "A short drag up held still did not fall back to the player")
+
+        drag(in: app, from: 0.5, to: 0.02, hold: true)
+        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
+
+        drag(in: app, from: 0.3, to: 0.55, hold: true)
+        assertOnNotes(in: app, "A short pull down held still did not settle back on the cards")
+
+        drag(in: app, from: 0.2, to: 0.75, hold: true)
+        assertOnPlayer(in: app, "A long pull down held still did not land on the player")
+    }
+
+    @MainActor func testAQuickFlickGoesWhereItWasHeadingBothWays() throws {
+        let app = openPlayer()
+        drag(in: app, from: 0.5, to: 0.38, hold: false)
+        assertOnNotes(in: app, "A short quick flick up did not carry on to the cards")
+
+        drag(in: app, from: 0.3, to: 0.42, hold: false)
+        assertOnPlayer(in: app, "A short quick flick down did not carry on to the player")
+    }
+
+    @MainActor func testAFlingBackFromDeepInTheCardsStopsAtTheirTop() throws {
+        let app = openPlayer()
+        drag(in: app, from: 0.5, to: 0.02, hold: true)
+        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
+        app.swipeUp(velocity: .slow)
+        sleep(2)
+        XCTAssertLessThan(card(ID.lyrics, in: app).frame.minY, 0, "The cards did not scroll past the first one")
+
+        app.swipeDown(velocity: .fast)
+        sleep(2)
+        assertOnNotes(in: app, "A fling back from deep in the cards carried on past their top")
+    }
+
+    /// A vertical drag over the player between two heights, as fractions of the screen; `hold` keeps the finger still
+    /// at the end so it lets go with no speed, and without it the drag is a quick flick.
+    @MainActor private func drag(in app: XCUIApplication, from start: CGFloat, to end: CGFloat, hold: Bool) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
+        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end))
+        if hold {
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: 600, thenHoldForDuration: 0.6)
+        } else {
+            from.press(forDuration: 0.02, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
+        }
+        sleep(2)
+    }
+
+    /// The cards are at rest with the first one just under the pinned bar and the section's title, not hanging part way.
+    @MainActor private func assertOnNotes(in app: XCUIApplication, _ message: String) {
+        let back = app.buttons[ID.back]
+        XCTAssertTrue(waitUntilHittable(back), message)
+        let gap = card(ID.lyrics, in: app).frame.minY - back.frame.maxY
+        XCTAssertTrue((0...64).contains(gap), "\(message): the first card rests \(gap) points under the bar")
+    }
+
+    /// The player is at rest with every card below the screen.
+    @MainActor private func assertOnPlayer(in app: XCUIApplication, _ message: String) {
+        XCTAssertTrue(waitUntilGone(app.buttons[ID.back]), message)
+        XCTAssertTrue(waitUntilHittable(app.buttons[ID.collapse]), message)
+        let top = card(ID.lyrics, in: app).frame.minY
+        XCTAssertGreaterThanOrEqual(top, app.frame.height - 1, "\(message): the first card shows at \(top)")
     }
 
     @MainActor private func openPlayer() -> XCUIApplication {

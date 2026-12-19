@@ -321,6 +321,7 @@ targets:
           - NowPlaying/BehindTheSongBar.swift
           - NowPlaying/BehindTheSongCards.swift
           - NowPlaying/BehindTheSongDetailCards.swift
+          - NowPlaying/BehindTheSongSnap.swift
           - NowPlaying/BehindTheSongView.swift
           - NowPlaying/NowPlayingBehindTheSong.swift
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift

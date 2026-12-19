@@ -72,6 +72,7 @@ final class NowPlayingBehindTheSong: NSObject {
         ])
         view.addGestureRecognizer(notesView.panGestureRecognizer)
         notesView.onReveal = { [weak self] value in self?.revealChanged(value) }
+        notesView.onLand = { [weak self] rest in self?.landed(on: rest) }
         wireCards()
         source.onChange = { [weak self] snapshot in self?.apply(snapshot) }
         let center = NotificationCenter.default
@@ -235,10 +236,14 @@ final class NowPlayingBehindTheSong: NSObject {
         coversPlayer = covers
         bar.accessibilityElementsHidden = !covers
         if covers { refreshBar() }
-        if notesView.isTracking || notesView.isDecelerating, covers != dragStartedCovering {
-            landingFeedback.impactOccurred()
-        }
         onCoverChange?(covers)
+    }
+
+    /// A soft tap the moment a drag's spring sets the notes down somewhere other than where the drag began: on the
+    /// cards after a swipe up, on the player after a pull back down.
+    private func landed(on rest: BehindTheSongRest) {
+        guard (rest == .notes) != dragStartedCovering else { return }
+        landingFeedback.impactOccurred()
     }
 
     /// Lifts the notes a little and lets them fall back the first time the player opens on a song, once per install,
@@ -267,16 +272,17 @@ extension NowPlayingBehindTheSong: UIScrollViewDelegate {
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
         notesView.cancelNudge()
+        notesView.stopMoving()
         dragStartedCovering = coversPlayer
         landingFeedback.prepare()
     }
 
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
-        targetContentOffset.pointee.y = notesView.settledOffset(proposed: targetContentOffset.pointee.y, velocity: velocity.y)
+        notesView.letGo(velocity: velocity.y, target: &targetContentOffset.pointee)
     }
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        notesView.reportReveal()
+        notesView.didScroll()
     }
 
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
