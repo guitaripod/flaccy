@@ -2,6 +2,7 @@ import Foundation
 import MidgarCommerce
 import MidgarCore
 import MidgarPortal
+import MidgarUI
 
 /// The composition root of everything Flaccy shares with the other Midgar apps: the Midgar ID, the gateway client built
 /// on it for "Your Midgar", the client of Flaccy's own server and the portal configuration. The iOS and Mac apps both
@@ -66,6 +67,7 @@ nonisolated final class FlaccyMidgar: Sendable {
             MidgarLog.info("Midgar services not started: test host or screenshot seed", category: .auth)
             return
         }
+        MidgarCrashReplyBanner.install()
         MidgarSignals.configure(configuration: MidgarHTTPConfiguration(appID: Self.appID))
         FlaccyModelRegion.startRelay()
         Task { await FlaccyModelRegion.refresh() }
