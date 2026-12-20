@@ -3,11 +3,13 @@ import FlaccyCore
 import Foundation
 import MidgarCore
 
-/// The opening of a Wikipedia article about an artist, in the language it was found in.
+/// The opening of a Wikipedia article about an artist, in the language it was found in, and the Grokipedia
+/// page about them when Grokipedia has one.
 nonisolated struct ArtistStory: Codable, Sendable, Hashable {
     let text: String
     let language: String
     let url: String
+    var grokipedia: String?
 }
 
 /// What an artist page knows from MusicBrainz and Wikipedia, and when it asked.
@@ -18,6 +20,9 @@ nonisolated struct ArtistProfileRecord: Codable, Sendable {
     var story: ArtistStory?
     /// The Wikipedia language the story was looked for in, so a change of the app's language asks again.
     var storyLanguage: String?
+    /// Whether Grokipedia was asked about the story's artist, so a record kept from before Flaccy linked to
+    /// Grokipedia asks again.
+    var grokipediaChecked: Bool?
 }
 
 /// Finds an artist on MusicBrainz (through one of their records first, by name only without one), reads their
@@ -44,7 +49,7 @@ actor ArtistProfileService {
         let language = Self.storyWiki.language
         if let stored = Self.read(Self.fileURL(key)),
            ArtistProfileLookup.isFresh(stored.outcome, fetchedAt: stored.fetchedAt, now: Date()),
-           stored.outcome != .found || stored.storyLanguage == language {
+           stored.outcome != .found || (stored.storyLanguage == language && (stored.story == nil || stored.grokipediaChecked == true)) {
             return stored
         }
         if let running = inFlight[key] { return await running.value }
@@ -104,7 +109,9 @@ actor ArtistProfileService {
         }
         let wiki = storyWiki
         let story = await story(for: profile, wiki: wiki)
-        return ArtistProfileRecord(outcome: .found, fetchedAt: Date(), profile: profile, story: story, storyLanguage: wiki.language)
+        return ArtistProfileRecord(
+            outcome: .found, fetchedAt: Date(), profile: profile, story: story, storyLanguage: wiki.language, grokipediaChecked: true
+        )
     }
 
     /// The Wikipedia article Wikidata links the artist to, in the app's language and else in English.
@@ -120,11 +127,18 @@ actor ArtistProfileService {
             let articleWiki = article.language == wiki.language ? wiki : WikipediaWiki(language: article.language, variant: nil)
             guard let page = try await client.article(article.title, wiki: articleWiki, introOnly: true),
                   let text = ArtistProfileLookup.cleanedIntro(page.extract) else { return nil }
-            return ArtistStory(text: text, language: article.language, url: page.url)
+            let english = ArtistProfileLookup.wikipediaArticle(fromSitelinks: sitelinks, item: item, languages: ["en"])
+            return ArtistStory(text: text, language: article.language, url: page.url, grokipedia: await grokipediaPage(english?.title))
         } catch {
             MidgarLog.info("Artist story: Wikipedia did not answer (\(error))", category: .content)
             return nil
         }
+    }
+
+    /// The Grokipedia page filed under the artist's English Wikipedia title, when Grokipedia answers that it has it.
+    private static func grokipediaPage(_ englishTitle: String?) async -> String? {
+        guard let url = englishTitle.flatMap(Grokipedia.pageURL), await GrokipediaClient().hasPage(url) else { return nil }
+        return url.absoluteString
     }
 
     private static var storyWiki: WikipediaWiki {

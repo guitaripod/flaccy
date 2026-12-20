@@ -590,32 +590,30 @@ final class MacArtistFactView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
-/// The story under About: six lines until Read More, the source beneath it opening the article.
+/// The story under About: six lines until Read More, the pages it opens beneath it, Grokipedia before Wikipedia,
+/// each wearing its own mark.
 final class MacArtistStoryView: NSView {
 
     var onToggle: (() -> Void)?
-    var onSource: (() -> Void)?
+    var onLink: ((URL) -> Void)?
 
     private let body = NSTextField(wrappingLabelWithString: "")
     private let moreButton = NSButton(title: "", target: nil, action: nil)
-    private let sourceButton = NSButton(title: "", target: nil, action: nil)
+    private let linksStack = NSStackView()
+    private var links: [ArtistStoryLink] = []
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         body.font = .systemFont(ofSize: 14.5)
         body.textColor = MacColors.primaryLabel
         body.isSelectable = true
-        for button in [moreButton, sourceButton] {
-            button.isBordered = false
-            button.font = .systemFont(ofSize: 13, weight: .semibold)
-            button.target = self
-        }
+        moreButton.isBordered = false
+        moreButton.font = .systemFont(ofSize: 13, weight: .semibold)
+        moreButton.target = self
         moreButton.action = #selector(toggle)
-        sourceButton.action = #selector(source)
-        sourceButton.contentTintColor = MacColors.secondaryLabel
-        sourceButton.image = NSImage(systemSymbolName: "arrow.up.forward", accessibilityDescription: nil)
-        sourceButton.imagePosition = .imageTrailing
-        let footer = NSStackView(views: [moreButton, NSView(), sourceButton])
+        linksStack.orientation = .horizontal
+        linksStack.spacing = 16
+        let footer = NSStackView(views: [moreButton, NSView(), linksStack])
         footer.orientation = .horizontal
         let stack = NSStackView(views: [body, footer])
         stack.orientation = .vertical
@@ -636,7 +634,7 @@ final class MacArtistStoryView: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(text: String, expanded: Bool, source: String?) {
+    func configure(text: String, expanded: Bool, links: [ArtistStoryLink]) {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = 3
         style.paragraphSpacing = 10
@@ -646,12 +644,49 @@ final class MacArtistStoryView: NSView {
         body.maximumNumberOfLines = expanded ? 0 : 6
         moreButton.title = expanded ? String(localized: "Show Less") : String(localized: "Read More")
         moreButton.isHidden = !(text.count > 420 || text.contains("\n\n"))
-        sourceButton.title = source ?? ""
-        sourceButton.isHidden = source == nil
+        guard links != self.links else { return }
+        self.links = links
+        linksStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for (index, link) in links.enumerated() { linksStack.addArrangedSubview(linkButton(link, tag: index)) }
+        linksStack.isHidden = links.isEmpty
+    }
+
+    /// One page under the story: its brand mark before the name, or the name before an arrow for a page without one.
+    private func linkButton(_ link: ArtistStoryLink, tag: Int) -> NSButton {
+        let button = NSButton(title: link.label, target: self, action: #selector(openLink(_:)))
+        button.isBordered = false
+        button.font = .systemFont(ofSize: 13, weight: .semibold)
+        button.contentTintColor = MacColors.secondaryLabel
+        button.tag = tag
+        if let mark = link.mark.flatMap({ NSImage.brandMark($0, side: 15) }) {
+            button.image = mark
+            button.imagePosition = .imageLeading
+        } else {
+            button.image = NSImage(systemSymbolName: "arrow.up.forward", accessibilityDescription: nil)
+            button.imagePosition = .imageTrailing
+        }
+        button.toolTip = link.url.absoluteString
+        return button
     }
 
     @objc private func toggle() { onToggle?() }
-    @objc private func source() { onSource?() }
+
+    @objc private func openLink(_ sender: NSButton) {
+        guard links.indices.contains(sender.tag) else { return }
+        onLink?(links[sender.tag].url)
+    }
+}
+
+extension NSImage {
+
+    /// A brand mark from the asset catalog (`brand-grokipedia`, `brand-wikipedia`) at `side` points square, as a
+    /// template so it takes the tint of the text beside it.
+    static func brandMark(_ name: String, side: CGFloat) -> NSImage? {
+        guard let source = NSImage(named: name)?.copy() as? NSImage else { return nil }
+        source.size = NSSize(width: side, height: side)
+        source.isTemplate = true
+        return source
+    }
 }
 
 /// A link out to the artist's own corners of the web.

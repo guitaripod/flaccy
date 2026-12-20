@@ -263,9 +263,9 @@ extension ArtistDetailViewController {
         }
         let story = UICollectionView.CellRegistration<ArtistStoryCell, ArtistPageItem> { [weak self] cell, _, _ in
             guard let self, let text = self.storyText else { return }
-            cell.configure(text: text, expanded: self.storyExpanded, source: self.storySource?.label)
+            cell.configure(text: text, expanded: self.storyExpanded, links: self.storyLinks)
             cell.onToggle = { [weak self] in self?.toggleStory() }
-            cell.onSource = { [weak self] in self?.storySource.map { self?.open($0.url) } }
+            cell.onLink = { [weak self] url in self?.open(url) }
         }
         let fact = UICollectionView.CellRegistration<ArtistFactCell, ArtistPageItem> { cell, _, item in
             guard case .fact(let fact) = item else { return }
@@ -421,12 +421,9 @@ extension ArtistDetailViewController {
         record?.story?.text ?? lastFMBio
     }
 
-    /// Where the story came from and the page it opens: the Wikipedia article, else the artist's Last.fm page.
-    var storySource: (label: String, url: URL)? {
-        if let story = record?.story, let url = URL(string: story.url) { return ("Wikipedia", url) }
-        guard lastFMBio != nil, let name = artistName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: "https://www.last.fm/music/\(name.replacingOccurrences(of: "%20", with: "+"))") else { return nil }
-        return ("Last.fm", url)
+    /// The pages the story opens: Grokipedia and the Wikipedia article, else the artist's Last.fm page.
+    var storyLinks: [ArtistStoryLink] {
+        ArtistStoryLink.links(story: record?.story, lastFMBio: lastFMBio != nil, artist: artistName)
     }
 
     var facts: [ArtistPageCopy.Fact] {

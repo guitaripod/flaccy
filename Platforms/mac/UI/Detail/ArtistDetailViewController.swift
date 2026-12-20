@@ -207,10 +207,7 @@ final class ArtistDetailViewController: NSViewController {
             self.storyExpanded.toggle()
             self.renderAbout()
         }
-        story.onSource = { [weak self] in
-            guard let url = self?.storySource?.url else { return }
-            NSWorkspace.shared.open(url)
-        }
+        story.onLink = { url in NSWorkspace.shared.open(url) }
         factsGrid.itemWidth = 240
         factsGrid.rowSpacing = 14
         footer.font = .systemFont(ofSize: 11.5)
@@ -603,17 +600,15 @@ final class ArtistDetailViewController: NSViewController {
 
     private var storyText: String? { record?.story?.text ?? lastFMBio }
 
-    private var storySource: (label: String, url: URL)? {
-        if let story = record?.story, let url = URL(string: story.url) { return ("Wikipedia", url) }
-        guard lastFMBio != nil, let name = artistName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
-              let url = URL(string: "https://www.last.fm/music/\(name.replacingOccurrences(of: "%20", with: "+"))") else { return nil }
-        return ("Last.fm", url)
+    /// The pages the story opens: Grokipedia and the Wikipedia article, else the artist's Last.fm page.
+    private var storyLinks: [ArtistStoryLink] {
+        ArtistStoryLink.links(story: record?.story, lastFMBio: lastFMBio != nil, artist: artistName)
     }
 
     private func renderAbout() {
         aboutHeading.configure(title: String(localized: "About"))
         if let text = storyText {
-            story.configure(text: text, expanded: storyExpanded, source: storySource?.label)
+            story.configure(text: text, expanded: storyExpanded, links: storyLinks)
         }
         story.isHidden = storyText == nil
         let genres = (profile?.genres).flatMap { $0.isEmpty ? nil : $0 } ?? Array(tags.prefix(ArtistProfile.genreLimit))
@@ -688,8 +683,10 @@ final class ArtistDetailViewController: NSViewController {
         if let mbid = profile?.mbid, let url = ArtistPageCopy.musicBrainzURL(mbid) {
             menu.addItem(item(String(localized: "Open in MusicBrainz"), symbol: "info.circle") { NSWorkspace.shared.open(url) })
         }
-        if let source = storySource {
-            menu.addItem(item(String(localized: "Open in \(source.label)"), symbol: "book") { NSWorkspace.shared.open(source.url) })
+        for source in storyLinks {
+            let entry = item(String(localized: "Open in \(source.label)"), symbol: "book") { NSWorkspace.shared.open(source.url) }
+            if let mark = source.mark.flatMap({ NSImage.brandMark($0, side: 15) }) { entry.image = mark }
+            menu.addItem(entry)
         }
         for link in profile?.links ?? [] {
             guard let url = URL(string: link.url) else { continue }

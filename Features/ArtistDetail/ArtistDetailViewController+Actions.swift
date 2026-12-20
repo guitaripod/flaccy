@@ -177,8 +177,9 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
                 self?.open(url)
             })
         }
-        if let source = storySource {
-            places.append(UIAction(title: String(localized: "Open in \(source.label)"), image: UIImage(systemName: "book")) { [weak self] _ in
+        for source in storyLinks {
+            let image = source.mark.flatMap { UIImage.brandMark($0, side: 17) } ?? UIImage(systemName: "book")
+            places.append(UIAction(title: String(localized: "Open in \(source.label)"), image: image) { [weak self] _ in
                 self?.open(source.url)
             })
         }

@@ -403,17 +403,19 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
 }
 
 /// The artist's story: the opening of their Wikipedia article in the app's language, or Last.fm's biography when
-/// Wikipedia has none. Six lines until Read More; the source sits under it and opens the article.
+/// Wikipedia has none. Six lines until Read More; the pages it opens sit under it, Grokipedia before Wikipedia,
+/// each wearing its own mark.
 final class ArtistStoryCell: UICollectionViewCell {
 
     var onToggle: (() -> Void)?
-    var onSource: (() -> Void)?
+    var onLink: ((URL) -> Void)?
 
     private static let collapsedLines = 6
 
     private let bodyLabel = UILabel()
     private let moreButton = UIButton(type: .system)
-    private let sourceButton = UIButton(type: .system)
+    private let linksStack = UIStackView()
+    private var links: [ArtistStoryLink] = []
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -431,19 +433,10 @@ final class ArtistStoryCell: UICollectionViewCell {
             self?.onToggle?()
         }, for: .touchUpInside)
 
-        var source = UIButton.Configuration.plain()
-        source.contentInsets = .zero
-        source.baseForegroundColor = .white.withAlphaComponent(0.5)
-        source.image = UIImage(systemName: "arrow.up.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
-        source.imagePlacement = .trailing
-        source.imagePadding = 4
-        sourceButton.configuration = source
-        sourceButton.addAction(UIAction { [weak self] _ in
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            self?.onSource?()
-        }, for: .touchUpInside)
+        linksStack.spacing = 16
+        linksStack.alignment = .center
 
-        let footer = UIStackView(arrangedSubviews: [moreButton, UIView(), sourceButton])
+        let footer = UIStackView(arrangedSubviews: [moreButton, UIView(), linksStack])
         footer.alignment = .center
         let stack = UIStackView(arrangedSubviews: [bodyLabel, footer])
         stack.axis = .vertical
@@ -467,7 +460,7 @@ final class ArtistStoryCell: UICollectionViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    func configure(text: String, expanded: Bool, source: String?) {
+    func configure(text: String, expanded: Bool, links: [ArtistStoryLink]) {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = 3
         style.paragraphSpacing = 10
@@ -479,10 +472,53 @@ final class ArtistStoryCell: UICollectionViewCell {
             expanded ? String(localized: "Show Less") : String(localized: "Read More"),
             attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .semibold)])
         )
-        sourceButton.isHidden = source == nil
-        sourceButton.configuration?.attributedTitle = source.map {
-            AttributedString($0, attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .medium)]))
+        guard links != self.links else { return }
+        self.links = links
+        linksStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        links.forEach { linksStack.addArrangedSubview(linkButton($0)) }
+        linksStack.isHidden = links.isEmpty
+    }
+
+    /// One page under the story: its brand mark before the name, or the name before an arrow for a page without one.
+    private func linkButton(_ link: ArtistStoryLink) -> UIButton {
+        var configuration = UIButton.Configuration.plain()
+        configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+        configuration.baseForegroundColor = .white.withAlphaComponent(0.6)
+        configuration.attributedTitle = AttributedString(
+            link.label, attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .medium)])
+        )
+        if let mark = link.mark {
+            configuration.image = UIImage.brandMark(mark, side: 16)
+            configuration.imagePlacement = .leading
+            configuration.imagePadding = 5
+        } else {
+            configuration.image = UIImage(systemName: "arrow.up.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
+            configuration.imagePlacement = .trailing
+            configuration.imagePadding = 4
         }
+        let button = UIButton(configuration: configuration)
+        button.accessibilityTraits = .link
+        button.addAction(UIAction { [weak self] _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            self?.onLink?(link.url)
+        }, for: .touchUpInside)
+        return button
+    }
+}
+
+extension UIImage {
+
+    /// A brand mark from the asset catalog (`brand-grokipedia`, `brand-wikipedia`) drawn into a square of `side`
+    /// points and returned as a template, so it takes the tint of the text beside it.
+    static func brandMark(_ name: String, side: CGFloat) -> UIImage? {
+        guard let source = UIImage(named: name) else { return nil }
+        let size = CGSize(width: side, height: side)
+        let scale = min(side / source.size.width, side / source.size.height)
+        let drawn = CGSize(width: source.size.width * scale, height: source.size.height * scale)
+        let origin = CGPoint(x: (side - drawn.width) / 2, y: (side - drawn.height) / 2)
+        return UIGraphicsImageRenderer(size: size).image { _ in
+            source.draw(in: CGRect(origin: origin, size: drawn))
+        }.withRenderingMode(.alwaysTemplate)
     }
 }
 

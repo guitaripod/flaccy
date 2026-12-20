@@ -213,7 +213,7 @@ pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String
     let lastfm_bio = ui.core.db.artist_bio(artist);
     let about = people::About::new(None, open_url);
     if let Some(bio) = lastfm_bio.as_deref() {
-        about.set_bio(Some(bio), Some(("Last.fm", &profile::lastfm_url(artist))));
+        about.set_bio(Some(bio), &[("Last.fm", &profile::lastfm_url(artist), profile::EXTERNAL_LINK_ICON)]);
     }
     let footer = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
     footer.add_css_class("dim");
@@ -611,7 +611,7 @@ impl Page {
                 self.lastfm_bio.set(bio.is_some());
                 if self.story().is_none() {
                     let source = profile::lastfm_url(&self.artist);
-                    self.about.set_bio(bio.as_deref(), Some(("Last.fm", &source)));
+                    self.about.set_bio(bio.as_deref(), &[("Last.fm", &source, profile::EXTERNAL_LINK_ICON)]);
                 }
                 self.refresh_footer();
             }

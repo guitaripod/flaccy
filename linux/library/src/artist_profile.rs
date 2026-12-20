@@ -29,12 +29,15 @@ const PORTRAIT_MISSING_SECONDS: i64 = 7 * 86_400;
 const MAX_PORTRAIT_BYTES: u64 = 8 << 20;
 const PORTRAIT_INDEX: &str = "portraits.json";
 
-/// The opening of a Wikipedia article about an artist.
+/// The opening of a Wikipedia article about an artist, and the Grokipedia
+/// page about them when Grokipedia has one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ArtistStory {
     pub text: String,
     pub language: String,
     pub url: String,
+    #[serde(default)]
+    pub grokipedia: Option<String>,
 }
 
 /// One answer about an artist and when it was asked for.
@@ -44,6 +47,10 @@ pub struct ProfileRecord {
     pub fetched_unix: i64,
     pub profile: Option<ArtistProfile>,
     pub story: Option<ArtistStory>,
+    /// Whether Grokipedia was asked about the story's artist, so a record
+    /// kept from before Flaccy linked to Grokipedia asks again.
+    #[serde(default)]
+    pub grokipedia_checked: bool,
 }
 
 impl ProfileRecord {
@@ -53,7 +60,14 @@ impl ProfileRecord {
             fetched_unix: now_unix,
             profile: None,
             story: None,
+            grokipedia_checked: false,
         }
+    }
+
+    /// Whether the record answers today: fresh, and asked about Grokipedia
+    /// wherever it holds a story.
+    fn is_current(&self, now_unix: i64) -> bool {
+        lookup::is_fresh(self.outcome, self.fetched_unix, now_unix) && (self.story.is_none() || self.grokipedia_checked)
     }
 }
 
@@ -72,6 +86,7 @@ pub struct Sources {
     wikidata: String,
     sparql: String,
     wikipedia: String,
+    grokipedia: String,
     cache: PathBuf,
 }
 
@@ -91,15 +106,16 @@ impl Sources {
                 "https://www.wikidata.org",
                 "https://query.wikidata.org",
                 "https://en.wikipedia.org",
+                "https://grokipedia.com",
             ],
             cache,
         )
     }
 
     /// Services at other addresses (MusicBrainz, Wikidata, its query service,
-    /// Wikipedia), for tests.
-    pub fn at(user_agent: &str, gate: Option<&'static Gate>, bases: [&str; 4], cache: PathBuf) -> Self {
-        let [musicbrainz, wikidata, sparql, wikipedia] = bases.map(|base| base.trim_end_matches('/').to_string());
+    /// Wikipedia, Grokipedia), for tests.
+    pub fn at(user_agent: &str, gate: Option<&'static Gate>, bases: [&str; 5], cache: PathBuf) -> Self {
+        let [musicbrainz, wikidata, sparql, wikipedia, grokipedia] = bases.map(|base| base.trim_end_matches('/').to_string());
         Self {
             agent: ureq::AgentBuilder::new()
                 .timeout(REQUEST_TIMEOUT)
@@ -110,6 +126,7 @@ impl Sources {
             wikidata,
             sparql,
             wikipedia,
+            grokipedia,
             cache,
         }
     }
@@ -126,7 +143,7 @@ impl Sources {
     /// the most songs first.
     pub fn profile(&self, artist: &str, mbid: Option<&str>, records: &[String], now_unix: i64) -> ProfileRecord {
         if let Some(stored) = self.stored(artist, mbid) {
-            if lookup::is_fresh(stored.outcome, stored.fetched_unix, now_unix) {
+            if stored.is_current(now_unix) {
                 return stored;
             }
         }
@@ -175,6 +192,7 @@ impl Sources {
             fetched_unix: now_unix,
             profile: Some(profile),
             story,
+            grokipedia_checked: true,
         }
     }
 
@@ -210,7 +228,24 @@ impl Sources {
             .ok()
             .and_then(|value| value.pointer("/query/pages/0/fullurl")?.as_str().map(str::to_string))
             .unwrap_or_else(|| format!("{}/wiki/{}", self.wikipedia, title.replace(' ', "_")));
-        Some(ArtistStory { text, language, url })
+        let grokipedia = self.grokipedia_page(&title);
+        Some(ArtistStory {
+            text,
+            language,
+            url,
+            grokipedia,
+        })
+    }
+
+    /// The Grokipedia page filed under the English Wikipedia `title`, when a
+    /// HEAD request answers 200; a missing page or an error leaves Wikipedia
+    /// as the only link.
+    fn grokipedia_page(&self, title: &str) -> Option<String> {
+        let url = format!("{}{}", self.grokipedia, lookup::grokipedia_path(title)?);
+        match self.agent.head(&url).call() {
+            Ok(response) if response.status() == 200 => Some(url),
+            _ => None,
+        }
     }
 
     /// The Commons address of each member's photo Wikidata has, by MusicBrainz
@@ -398,7 +433,7 @@ mod tests {
     }
 
     fn sources(base: &str, cache: &std::path::Path) -> Sources {
-        Sources::at("flaccy-test", None, [base, base, base, base], cache.to_path_buf())
+        Sources::at("flaccy-test", None, [base, base, base, base, base], cache.to_path_buf())
     }
 
     fn scratch(name: &str) -> PathBuf {
@@ -426,6 +461,7 @@ mod tests {
             (200, fixture!("artist-nirvana").to_string()),
             (200, fixture!("wikidata-nirvana-sitelinks").to_string()),
             (200, intro_answer()),
+            (200, String::new()),
         ]);
         let sources = sources(&base, &cache);
         let record = sources.profile("Nirvana", None, &["Nevermind".to_string()], NOW);
@@ -438,12 +474,15 @@ mod tests {
             "Nirvana was an American rock band formed in Aberdeen, Washington, in 1987."
         );
         assert_eq!(story.url, "https://en.wikipedia.org/wiki/Nirvana_(band)");
+        assert_eq!(story.grokipedia, Some(format!("{base}/page/Nirvana_(band)")));
+        assert!(record.grokipedia_checked);
         let requests = seen.lock().unwrap().clone();
-        assert_eq!(requests.len(), 4);
+        assert_eq!(requests.len(), 5);
         assert!(requests[0].contains("/ws/2/release-group/?query="));
         assert!(requests[1].contains("inc=artist-rels%2Burl-rels%2Bgenres"));
         assert!(requests[2].contains("action=wbgetentities"));
         assert!(requests[3].contains("exintro=1"));
+        assert_eq!(requests[4], "HEAD /page/Nirvana_(band) HTTP/1.1");
 
         let again = sources.profile("Nirvana", None, &["Nevermind".to_string()], NOW + 86_400);
         assert_eq!(again, record);

@@ -519,7 +519,7 @@ impl Page {
             life_line(&found, today()).as_deref(),
         );
         if let Some(story) = record.story.as_ref() {
-            self.about.set_bio(Some(&story.text), Some(("Wikipedia", &story.url)));
+            self.about.set_bio(Some(&story.text), &story_links(story));
         }
         *self.record.borrow_mut() = Some(record);
         let rails = member_rails(&found);
@@ -707,4 +707,20 @@ mod tests {
         );
         assert_eq!(english_list(&["a".into(), "b".into(), "c".into()]), "a, b, and c");
     }
+}
+
+/// The icon a page without a brand mark of its own wears: Last.fm's.
+pub(super) const EXTERNAL_LINK_ICON: &str = "adw-external-link-symbolic";
+
+/// The pages under the story, as `(name, address, icon)`: Grokipedia when it
+/// has the artist, then the Wikipedia article the story came from.
+fn story_links(story: &ArtistStory) -> Vec<(&str, &str, &str)> {
+    let grokipedia = story
+        .grokipedia
+        .as_deref()
+        .map(|url| ("Grokipedia", url, "flaccy-grokipedia-symbolic"));
+    grokipedia
+        .into_iter()
+        .chain([("Wikipedia", story.url.as_str(), "flaccy-wikipedia-symbolic")])
+        .collect()
 }

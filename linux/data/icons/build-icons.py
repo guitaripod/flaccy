@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent / "hicolor" / "scalable" / "actions"
-KEPT = {"flaccy-skip-back-15", "flaccy-skip-forward-15", "flaccy-behind-the-song", "flaccy-genres"}
+KEPT = {"flaccy-skip-back-15", "flaccy-skip-forward-15", "flaccy-behind-the-song", "flaccy-genres", "flaccy-grokipedia", "flaccy-wikipedia"}
 
 ICONS = {
     "play": "play-fill",

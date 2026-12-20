@@ -71,6 +71,17 @@ nonisolated struct GrokipediaClient: Sendable {
         return Article(slug: slug, title: page.title, url: url, content: page.content)
     }
 
+    /// Whether Grokipedia has the page at `url`, asked with a HEAD request so an artist's story offers Grokipedia
+    /// only where the link leads somewhere. Anything but a 200 (a missing page, an error, no network) reads as no
+    /// page, which leaves Wikipedia as the only link.
+    func hasPage(_ url: URL) async -> Bool {
+        var request = URLRequest(url: url)
+        request.httpMethod = "HEAD"
+        request.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
+        guard let (_, response) = try? await session.data(for: request) else { return false }
+        return (response as? HTTPURLResponse)?.statusCode == 200
+    }
+
     private func get<Reply: Decodable>(path: String, items: [URLQueryItem]) async throws(Failure) -> Reply {
         var components = URLComponents(url: baseURL, resolvingAgainstBaseURL: false)
         components?.path += path

@@ -207,13 +207,13 @@ impl About {
             links_slot,
             open,
         });
-        about.set_bio(bio, None);
+        about.set_bio(bio, &[]);
         about
     }
 
     /// The story, folded behind Read More when it runs long, and the page it
     /// came from as `(name, address)`.
-    pub fn set_bio(&self, bio: Option<&str>, source: Option<(&str, &str)>) {
+    pub fn set_bio(&self, bio: Option<&str>, links: &[(&str, &str, &str)]) {
         while let Some(child) = self.bio_box.first_child() {
             self.bio_box.remove(&child);
         }
@@ -267,19 +267,22 @@ impl About {
         }
         let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         footer.append(&toggle);
-        if let Some((name, url)) = source {
-            let content = adw::ButtonContent::builder()
-                .label(name)
-                .icon_name("adw-external-link-symbolic")
-                .build();
-            let button = gtk::Button::builder().child(&content).hexpand(true).halign(gtk::Align::End).build();
+        let pages = gtk::Box::builder()
+            .spacing(4)
+            .hexpand(true)
+            .halign(gtk::Align::End)
+            .build();
+        for (name, url, icon) in links {
+            let content = adw::ButtonContent::builder().label(*name).icon_name(*icon).build();
+            let button = gtk::Button::builder().child(&content).build();
             button.add_css_class("flat");
             button.add_css_class("artist-link");
             button.set_tooltip_text(Some(url));
             let (open, url) = (Rc::clone(&self.open), url.to_string());
             button.connect_clicked(move |_| open(&url));
-            footer.append(&button);
+            pages.append(&button);
         }
+        footer.append(&pages);
         self.bio_box.append(&footer);
         self.refresh_visibility();
     }

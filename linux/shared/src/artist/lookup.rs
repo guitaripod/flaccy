@@ -115,6 +115,25 @@ pub fn wikipedia_article(text: &str, item: &str, languages: &[&str]) -> Option<(
     })
 }
 
+/// The path Grokipedia files an English Wikipedia title under:
+/// "Guns N' Roses" at `/page/Guns_N'_Roses`. A slash and a plus are escaped,
+/// so "AC/DC" stays one path segment and a plus is never read as a space.
+pub fn grokipedia_path(title: &str) -> Option<String> {
+    let title = title.trim();
+    if title.is_empty() {
+        return None;
+    }
+    let mut path = String::from("/page/");
+    for byte in title.replace(' ', "_").bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~!$&'()*,;=:@".contains(&byte) {
+            path.push(byte as char);
+        } else {
+            path.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    Some(path)
+}
+
 /// The opening of a Wikipedia article from an `extracts` query
 /// (`exintro`, `explaintext`, `formatversion=2`), in paragraphs.
 pub fn wikipedia_intro(text: &str) -> Option<String> {
@@ -411,6 +430,23 @@ mod tests {
             mbid_from_artist_search(r#"{"error":"busy"}"#, "Nirvana"),
             None
         );
+    }
+
+    #[test]
+    fn grokipedia_page_from_the_english_title() {
+        assert_eq!(grokipedia_path("Nirvana (band)").as_deref(), Some("/page/Nirvana_(band)"));
+        assert_eq!(grokipedia_path("Guns N' Roses").as_deref(), Some("/page/Guns_N'_Roses"));
+        assert_eq!(grokipedia_path("Björk").as_deref(), Some("/page/Bj%C3%B6rk"));
+    }
+
+    #[test]
+    fn grokipedia_page_keeps_one_segment() {
+        assert_eq!(grokipedia_path("AC/DC").as_deref(), Some("/page/AC%2FDC"));
+        assert_eq!(
+            grokipedia_path("Florence + the Machine").as_deref(),
+            Some("/page/Florence_%2B_the_Machine")
+        );
+        assert_eq!(grokipedia_path("  "), None);
     }
 
     #[test]
