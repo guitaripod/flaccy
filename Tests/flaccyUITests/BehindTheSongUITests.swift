@@ -1,16 +1,17 @@
 import XCTest
 
-/// Behind the Song under the iPhone player, driven by the gestures a person uses: a swipe up from the artwork
-/// brings the cards over the player and pins the bar, the bar's back button returns to the player, a pull down
-/// at rest still puts the player away, the More button opens the cards from the controls, and a drag or a flick
-/// either way lands on the player or the cards, never part way.
+/// Behind the Song in the iPhone player, driven by the gestures a person uses: a swipe up on the cover lifts it away and
+/// brings the notes into its place, a short slow swipe falls back while a quick flick carries on, the notes scroll
+/// under the finger, a pull down from their top or a tap on the compact header brings the cover back without putting
+/// the player away, and the More button opens them from the controls.
 final class BehindTheSongUITests: XCTestCase {
 
     private enum ID {
         static let tabAlbums = "library.tab.albums"
         static let expand = "player.expand"
-        static let collapse = "player.collapse"
-        static let back = "behindTheSong.back"
+        static let header = "nowplaying.compactHeader"
+        static let artwork = "nowplaying.artwork"
+        static let notes = "nowplaying.behindTheSong"
         static let lyrics = "behindTheSong.lyrics"
         static let you = "behindTheSong.you"
         static let more = "nowplaying.more"
@@ -20,32 +21,57 @@ final class BehindTheSongUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor func testASwipeUpBringsTheCardsAndBackReturnsToThePlayer() throws {
+    @MainActor func testASwipeUpOnTheCoverOpensTheNotesAndTheHeaderBringsTheCoverBack() throws {
         let app = openPlayer()
-        let back = app.buttons[ID.back]
-        XCTAssertFalse(back.exists && back.isHittable, "The pinned bar shows before the cards were asked for")
+        assertOnCover(in: app, "The notes showed before they were asked for")
 
-        swipeUpFromArtwork(in: app)
-        XCTAssertTrue(waitUntilHittable(back), "A swipe up from the artwork did not pin the bar")
-        XCTAssertTrue(waitUntilHittable(card(ID.lyrics, in: app)), "The lyrics card is not under the bar")
-        XCTAssertTrue(card(ID.you, in: app).exists, "You and This Song is missing for a song with plays")
+        swipeCover(in: app, by: 170, quick: false)
+        assertOnNotes(in: app, "A long swipe up on the cover did not bring the notes")
+        XCTAssertTrue(element(ID.you, in: app).exists, "You and This Song is missing for a song with plays")
 
-        back.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[ID.collapse]), "Back did not return to the player")
-        XCTAssertTrue(waitUntilGone(back), "The pinned bar stayed after Back")
+        element(ID.header, in: app).tap()
+        assertOnCover(in: app, "The compact header did not bring the cover back")
     }
 
-    @MainActor func testAPullDownAtRestStillPutsThePlayerAway() throws {
+    @MainActor func testAShortSlowSwipeFallsBackAndAQuickFlickCarriesOn() throws {
         let app = openPlayer()
-        swipeUpFromArtwork(in: app)
-        let back = app.buttons[ID.back]
-        XCTAssertTrue(waitUntilHittable(back), "The cards never came up")
-        back.tap()
-        XCTAssertTrue(waitUntilGone(back), "The cards did not go back down")
+        swipeCover(in: app, by: 40, quick: false)
+        assertOnCover(in: app, "A short swipe held still did not fall back to the cover")
 
-        let artwork = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
-        artwork.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-        XCTAssertTrue(waitUntilHittable(app.buttons[ID.expand]), "A pull down at rest no longer collapses the player")
+        swipeCover(in: app, by: 60, quick: true)
+        assertOnNotes(in: app, "A short quick flick up did not carry on to the notes")
+    }
+
+    @MainActor func testTheNotesScrollExactlyWithTheFinger() throws {
+        let app = openPlayer()
+        swipeCover(in: app, by: 170, quick: false)
+        assertOnNotes(in: app, "The notes never came")
+
+        let lyrics = element(ID.lyrics, in: app)
+        let before = lyrics.frame.minY
+        let start = element(ID.notes, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -150)),
+                    withVelocity: 300, thenHoldForDuration: 0.6)
+        sleep(1)
+        let moved = before - lyrics.frame.minY
+        XCTAssertEqual(moved, 150, accuracy: 16, "The notes moved \(moved) points under a 150 point drag")
+    }
+
+    @MainActor func testAPullDownFromTheTopOfTheNotesBringsTheCoverBackAndKeepsThePlayer() throws {
+        let app = openPlayer()
+        swipeCover(in: app, by: 170, quick: false)
+        assertOnNotes(in: app, "The notes never came")
+
+        let start = element(ID.notes, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 180)),
+                    withVelocity: 600, thenHoldForDuration: 0.5)
+        sleep(1)
+        assertOnCover(in: app, "A pull down from the top of the notes did not bring the cover back")
+        XCTAssertFalse(app.buttons[ID.expand].isHittable, "The pull put the player away instead")
+
+        let cover = element(ID.artwork, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+        cover.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        XCTAssertTrue(waitUntilHittable(app.buttons[ID.expand]), "A pull down on the cover no longer puts the player away")
     }
 
     @MainActor func testTheMoreButtonOpensBehindTheSong() throws {
@@ -56,85 +82,38 @@ final class BehindTheSongUITests: XCTestCase {
         let item = app.buttons["Behind the Song"].firstMatch
         XCTAssertTrue(item.waitForExistence(timeout: 5), "The More menu does not offer Behind the Song")
         item.tap()
-        XCTAssertTrue(waitUntilHittable(app.buttons[ID.back]), "The menu item did not bring the cards up")
+        assertOnNotes(in: app, "The menu item did not bring the notes")
     }
 
-    @MainActor func testADragLandsOnWhicheverSideItMostlyReachedBothWays() throws {
-        let app = openPlayer()
-        drag(in: app, from: 0.5, to: 0.25, hold: true)
-        assertOnPlayer(in: app, "A short drag up held still did not fall back to the player")
-
-        drag(in: app, from: 0.5, to: 0.02, hold: true)
-        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
-
-        drag(in: app, from: 0.3, to: 0.55, hold: true)
-        assertOnNotes(in: app, "A short pull down held still did not settle back on the cards")
-
-        drag(in: app, from: 0.2, to: 0.75, hold: true)
-        assertOnPlayer(in: app, "A long pull down held still did not land on the player")
-    }
-
-    @MainActor func testAQuickFlickGoesWhereItWasHeadingBothWays() throws {
-        let app = openPlayer()
-        drag(in: app, from: 0.5, to: 0.38, hold: false)
-        assertOnNotes(in: app, "A short quick flick up did not carry on to the cards")
-
-        drag(in: app, from: 0.3, to: 0.42, hold: false)
-        assertOnPlayer(in: app, "A short quick flick down did not carry on to the player")
-    }
-
-    @MainActor func testADragWhileTheCardsAreStillMovingTakesHoldOfThem() throws {
-        let app = openPlayer()
-        drag(in: app, from: 0.5, to: 0.02, hold: true)
-        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
-        app.buttons[ID.back].tap()
-        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
-        from.press(forDuration: 0.01, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.02)),
-                   withVelocity: 900, thenHoldForDuration: 0.4)
-        sleep(2)
-        assertOnNotes(in: app, "A drag begun while the cards went down did not bring them back up")
-    }
-
-    @MainActor func testAFlingBackFromDeepInTheCardsStopsAtTheirTop() throws {
-        let app = openPlayer()
-        drag(in: app, from: 0.5, to: 0.02, hold: true)
-        assertOnNotes(in: app, "A long drag up held still did not land on the cards")
-        app.swipeUp(velocity: .slow)
-        sleep(2)
-        XCTAssertLessThan(card(ID.lyrics, in: app).frame.minY, 0, "The cards did not scroll past the first one")
-
-        app.swipeDown(velocity: .fast)
-        sleep(2)
-        assertOnNotes(in: app, "A fling back from deep in the cards carried on past their top")
-    }
-
-    /// A vertical drag over the player between two heights, as fractions of the screen; `hold` keeps the finger still
-    /// at the end so it lets go with no speed, and without it the drag is a quick flick.
-    @MainActor private func drag(in app: XCUIApplication, from start: CGFloat, to end: CGFloat, hold: Bool) {
-        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: start))
-        let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: end))
-        if hold {
-            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: 600, thenHoldForDuration: 0.6)
+    /// A swipe up that starts low on the cover and travels `distance` points; a quick one lets go at speed, a slow
+    /// one holds still before letting go.
+    @MainActor private func swipeCover(in app: XCUIApplication, by distance: CGFloat, quick: Bool) {
+        let start = element(ID.artwork, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        let end = start.withOffset(CGVector(dx: 0, dy: -distance))
+        if quick {
+            start.press(forDuration: 0.02, thenDragTo: end, withVelocity: .fast, thenHoldForDuration: 0)
         } else {
-            from.press(forDuration: 0.02, thenDragTo: to, withVelocity: .fast, thenHoldForDuration: 0)
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 400, thenHoldForDuration: 0.5)
         }
-        sleep(2)
+        sleep(1)
     }
 
-    /// The cards are at rest with the first one just under the pinned bar and the section's title, not hanging part way.
+    /// The notes are settled in the middle of the player: the compact header in the cover's place and the first card
+    /// under it.
     @MainActor private func assertOnNotes(in app: XCUIApplication, _ message: String) {
-        let back = app.buttons[ID.back]
-        XCTAssertTrue(waitUntilHittable(back), message)
-        let gap = card(ID.lyrics, in: app).frame.minY - back.frame.maxY
-        XCTAssertTrue((0...64).contains(gap), "\(message): the first card rests \(gap) points under the bar")
+        let header = element(ID.header, in: app)
+        XCTAssertTrue(waitUntilHittable(header), message)
+        let lyrics = element(ID.lyrics, in: app)
+        XCTAssertTrue(waitUntilHittable(lyrics), "\(message): the lyrics card cannot be reached")
+        let gap = lyrics.frame.minY - header.frame.maxY
+        XCTAssertTrue((0...64).contains(gap), "\(message): the first card rests \(gap) points under the header")
     }
 
-    /// The player is at rest with every card below the screen.
-    @MainActor private func assertOnPlayer(in app: XCUIApplication, _ message: String) {
-        XCTAssertTrue(waitUntilGone(app.buttons[ID.back]), message)
-        XCTAssertTrue(waitUntilHittable(app.buttons[ID.collapse]), message)
-        let top = card(ID.lyrics, in: app).frame.minY
-        XCTAssertGreaterThanOrEqual(top, app.frame.height - 1, "\(message): the first card shows at \(top)")
+    /// The cover is back in place with no compact header and no notes.
+    @MainActor private func assertOnCover(in app: XCUIApplication, _ message: String) {
+        XCTAssertTrue(waitUntilHittable(element(ID.artwork, in: app)), message)
+        XCTAssertTrue(waitUntilGone(element(ID.header, in: app)), "\(message): the compact header stayed")
+        XCTAssertTrue(waitUntilGone(element(ID.lyrics, in: app)), "\(message): the notes stayed")
     }
 
     @MainActor private func openPlayer() -> XCUIApplication {
@@ -161,13 +140,7 @@ final class BehindTheSongUITests: XCTestCase {
         }
     }
 
-    /// A deliberate upward drag that starts on the artwork, the way a thumb reaches for the cards.
-    @MainActor private func swipeUpFromArtwork(in app: XCUIApplication) {
-        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.42))
-        start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)))
-    }
-
-    @MainActor private func card(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
+    @MainActor private func element(_ identifier: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 

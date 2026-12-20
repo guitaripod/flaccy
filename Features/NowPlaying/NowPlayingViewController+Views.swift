@@ -78,6 +78,7 @@ extension NowPlayingViewController {
         compactHeader.translatesAutoresizingMaskIntoConstraints = false
         compactHeader.accessibilityHint = String(localized: "Returns to the artwork")
         compactHeader.accessibilityTraits = .button
+        compactHeader.accessibilityIdentifier = "nowplaying.compactHeader"
         compactHeader.addAction(UIAction { [weak self] _ in
             self?.setCenterState(.artwork)
         }, for: .touchUpInside)
@@ -106,30 +107,55 @@ extension NowPlayingViewController {
         textStack.spacing = 1
         textStack.isUserInteractionEnabled = false
 
-        let chevron = UIImageView(image: UIImage(
+        compactChevron.image = UIImage(
             systemName: "chevron.down",
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-        ))
-        chevron.tintColor = .white.withAlphaComponent(0.45)
-        chevron.setContentHuggingPriority(.required, for: .horizontal)
+        )
+        compactChevron.tintColor = .white.withAlphaComponent(0.45)
+        compactChevron.setContentHuggingPriority(.required, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [compactArtworkView, textStack, chevron])
+        let row = UIStackView(arrangedSubviews: [compactArtworkView, textStack, compactChevron])
         row.spacing = 12
         row.alignment = .center
         row.isUserInteractionEnabled = false
         row.translatesAutoresizingMaskIntoConstraints = false
         compactHeader.addSubview(row)
+        setupCompactPlayButton()
 
+        let rowTrailing = row.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor)
+        compactRowTrailing = rowTrailing
         NSLayoutConstraint.activate([
             compactArtworkView.widthAnchor.constraint(equalToConstant: 44),
             compactArtworkView.heightAnchor.constraint(equalToConstant: 44),
             compactHeader.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
             row.topAnchor.constraint(equalTo: compactHeader.topAnchor, constant: 4),
             row.leadingAnchor.constraint(equalTo: compactHeader.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor),
+            rowTrailing,
             row.bottomAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: -4),
+            compactPlayButton.trailingAnchor.constraint(equalTo: compactHeader.trailingAnchor, constant: 4),
+            compactPlayButton.centerYAnchor.constraint(equalTo: compactArtworkView.centerYAnchor),
+            compactPlayButton.widthAnchor.constraint(equalToConstant: 44),
+            compactPlayButton.heightAnchor.constraint(equalToConstant: 44),
         ])
     }
+
+    /// Play and pause at the end of the compact header, shown only while Behind the Song has the player to itself
+    /// and the controls have stepped aside for it.
+    private func setupCompactPlayButton() {
+        compactPlayButton.setImage(UIImage(systemName: "play.fill", withConfiguration: Self.compactPlayIconConfig), for: .normal)
+        compactPlayButton.tintColor = .white
+        compactPlayButton.accessibilityLabel = String(localized: "Play")
+        compactPlayButton.accessibilityIdentifier = "nowplaying.compactHeader.playPause"
+        compactPlayButton.isHidden = true
+        compactPlayButton.translatesAutoresizingMaskIntoConstraints = false
+        compactPlayButton.addAction(UIAction { [weak self] _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            self?.viewModel.togglePlayPause()
+        }, for: .touchUpInside)
+        compactHeader.addSubview(compactPlayButton)
+    }
+
+    static let compactPlayIconConfig = UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
 
 
     /// Device-motion parallax: the artwork card drifts opposite the device tilt
@@ -203,6 +229,7 @@ extension NowPlayingViewController {
         }
         artworkContainer.addSubview(artworkView)
         artworkContainer.isAccessibilityElement = true
+        artworkContainer.accessibilityIdentifier = "nowplaying.artwork"
         artworkContainer.accessibilityLabel = String(localized: "Album artwork")
         artworkContainer.accessibilityHint = String(localized: "Swipe left or right with two fingers to change track")
         artworkContainer.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
@@ -224,6 +251,7 @@ extension NowPlayingViewController {
 
         let tilt = UILongPressGestureRecognizer(target: self, action: #selector(handleTilt(_:)))
         tilt.minimumPressDuration = 0.18
+        tilt.name = Self.coverTiltName
         artworkContainer.addGestureRecognizer(tilt)
 
         artworkContainer.addInteraction(UIContextMenuInteraction(delegate: self))

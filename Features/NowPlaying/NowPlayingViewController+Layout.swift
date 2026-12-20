@@ -64,12 +64,21 @@ extension NowPlayingViewController {
         placeSecondaryControls(withArtwork: isFocusMode(mode))
         infoBlock.isHidden = mode == .landscape && centerState != .artwork
         portraitMediaTop = nil
+        stateContentBottom = nil
+        stateContentFloor = nil
+        var spare: [NSLayoutConstraint] = []
         switch mode {
         case .portrait:
             let mediaTop = centerContainer.topAnchor.constraint(equalTo: safe.topAnchor, constant: Self.portraitMediaInset)
             portraitMediaTop = mediaTop
             let coverCap = artworkContainer.heightAnchor.constraint(lessThanOrEqualToConstant: view.bounds.height)
             portraitCoverCap = coverCap
+            let contentBottom = stateContentContainer.bottomAnchor.constraint(equalTo: centerContainer.bottomAnchor)
+            let contentFloor = stateContentContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            stateContentBottom = contentBottom
+            stateContentFloor = contentFloor
+            let reachesFloor = notesTakeColumn && (centerState == .notes || stateChildController === behindTheSong.controller)
+            spare = [reachesFloor ? contentBottom : contentFloor]
             constraints = [
                 mediaTop,
                 coverCap,
@@ -90,7 +99,7 @@ extension NowPlayingViewController {
                 stateContentContainer.leadingAnchor.constraint(equalTo: portraitColumn.leadingAnchor, constant: -columnMargin),
                 stateContentContainer.trailingAnchor.constraint(equalTo: portraitColumn.trailingAnchor, constant: columnMargin),
                 stateContentContainer.topAnchor.constraint(equalTo: compactHeader.bottomAnchor, constant: 10),
-                stateContentContainer.bottomAnchor.constraint(equalTo: centerContainer.bottomAnchor),
+                reachesFloor ? contentFloor : contentBottom,
             ] + columnQueueStrip()
         case .landscape:
             let controlsFillRegion = bottomControls.widthAnchor.constraint(equalTo: landscapeControlsRegion.widthAnchor)
@@ -177,9 +186,44 @@ extension NowPlayingViewController {
         }
         applyControlFit(for: mode)
         NSLayoutConstraint.activate(constraints)
-        modeConstraints = constraints
+        modeConstraints = constraints + spare
         refreshCenterVisibility()
     }
+
+    /// Lets the middle of the single column reach the foot of the screen while Behind the Song has the player to
+    /// itself, and ends it over the controls again for everything else.
+    func setNotesFloor(_ reaches: Bool) {
+        guard let floor = stateContentFloor, let bottom = stateContentBottom, floor.isActive != reaches else { return }
+        if reaches {
+            bottom.isActive = false
+            floor.isActive = true
+        } else {
+            floor.isActive = false
+            bottom.isActive = true
+        }
+        view.layoutIfNeeded()
+    }
+
+    /// Whether the controls have stepped aside for Behind the Song, which then has the whole player under the compact
+    /// header, with play and pause kept in the header.
+    var controlsStepAside: Bool {
+        centerState == .notes && notesTakeColumn
+    }
+
+    /// Shows the controls, or hides them for Behind the Song, along with the header's own play and pause, without
+    /// animating.
+    func applyControlsStepAside(_ aside: Bool) {
+        bottomControls.alpha = aside ? 0 : 1
+        bottomControls.transform = aside ? CGAffineTransform(translationX: 0, y: Self.controlsStepAsideDrop) : .identity
+        bottomControls.isUserInteractionEnabled = !aside
+        bottomControls.accessibilityElementsHidden = aside
+        compactPlayButton.isHidden = !aside
+        compactChevron.isHidden = aside
+        compactRowTrailing?.constant = aside ? -44 : 0
+    }
+
+    /// How far the controls sink as they step aside for Behind the Song.
+    static let controlsStepAsideDrop: CGFloat = 36
 
     static let portraitMediaInset: CGFloat = 24
     /// The room under the action row in portrait: enough that the capsules sit
@@ -431,6 +475,8 @@ extension NowPlayingViewController {
     /// without animating: in focus the artwork stays on the left whatever the
     /// state, and lyrics or the queue fill the right half.
     func refreshCenterVisibility() {
+        settleNotesMoveAtOnce()
+        applyControlsStepAside(controlsStepAside)
         let showsArtwork = centerState == .artwork
         let keepsArtwork = showsArtwork || isFocusLayout
         artworkGroup.alpha = keepsArtwork ? 1 : 0
@@ -441,6 +487,7 @@ extension NowPlayingViewController {
         artworkGroup.isUserInteractionEnabled = keepsArtwork
         compactHeader.isUserInteractionEnabled = !keepsArtwork
         stateContentContainer.isUserInteractionEnabled = !showsArtwork
+        stateContentContainer.accessibilityElementsHidden = showsArtwork
     }
 
     func isLaptop(_ mode: AdaptiveLayout.PlayerLayout) -> Bool {

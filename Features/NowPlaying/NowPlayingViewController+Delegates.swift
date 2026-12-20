@@ -12,9 +12,19 @@ extension NowPlayingViewController: UIGestureRecognizerDelegate {
     /// through to the container's collapse pan.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+        if pan === notesPan { return notesPanShouldBegin(pan) }
         let translation = pan.translation(in: view)
         let drag = hypot(translation.x, translation.y) > 2 ? translation : pan.velocity(in: view)
         return abs(drag.x) > abs(drag.y)
+    }
+
+    /// A swipe up that starts after the finger rested long enough to tilt the cover still lifts it: the tilt lets the
+    /// swipe take over and springs flat.
+    func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+    ) -> Bool {
+        gestureRecognizer === notesPan && other.name == Self.coverTiltName
     }
 }
 

@@ -2,16 +2,14 @@ import FlaccyCore
 import MidgarCore
 import UIKit
 
-/// Behind the Song as the iPhone and iPad player carry it: the scroll layer over the player, the shade that dims
-/// the player beneath it, the pinned bar, the six cards and the source that fills them. The player hands it its view
-/// once and tells it the time, the colour of the cover and when it has been put away; everything else it keeps to
-/// itself.
+/// Behind the Song as the iPhone and iPad player carry it: the notes that take the cover's place in the middle of the
+/// player, their six cards and the source that fills them. The player shows them as one of its centre states and
+/// tells them the time, the colour of the cover and when it opens and closes; everything else they keep to themselves.
 @MainActor
 final class NowPlayingBehindTheSong: NSObject {
 
     let notesView = BehindTheSongView()
-    let bar = BehindTheSongBar()
-    private let shade = UIView()
+    let controller = BehindTheSongController()
     private let lyricsCard = BehindTheSongLyricsCard()
     private let youCard = BehindTheSongYouCard()
     private let soundCard = BehindTheSongSoundCard()
@@ -19,64 +17,20 @@ final class NowPlayingBehindTheSong: NSObject {
     private let creditsCard = BehindTheSongCreditsCard()
     private let upNextCard = BehindTheSongUpNextCard()
     private let source = BehindTheSongSource()
-    private let touchWatch = BehindTheSongTouchWatch()
     private weak var host: NowPlayingViewController?
     private var shownCards: [BehindTheSongCard] = []
     private var lyricsShownFor: String?
+    private var notesShownFor: String?
     private var accent: UIColor = .white
-    private var dragStartedCovering = false
-    private var chromeAlpha: CGFloat = 1
-    private let landingFeedback = UIImpactFeedbackGenerator(style: .soft)
-    private static let nudgedKey = "behindTheSong.nudged"
+    private static let nudgedKey = "behindTheSong.nudged.cover"
 
-    /// The point past which the cards count as covering the player: the bar is fully in and VoiceOver reads the notes
-    /// alone.
-    private static let coverThreshold: CGFloat = 0.9
-
-    private(set) var reveal: CGFloat = 0
-    private(set) var coversPlayer = false
-    var onCoverChange: ((Bool) -> Void)?
-
-    var isResting: Bool { notesView.isResting || notesView.isHidden }
-
-    /// Whether the notes have read a song and can come up.
-    var hasSong: Bool { !notesView.isHidden }
+    /// Whether the notes have read a song and can be shown.
+    private(set) var hasSong = false
 
     func install(in host: NowPlayingViewController) {
         self.host = host
-        let view = host.view!
-        shade.backgroundColor = .black
-        shade.alpha = 0
-        shade.isUserInteractionEnabled = false
-        shade.translatesAutoresizingMaskIntoConstraints = false
-        notesView.translatesAutoresizingMaskIntoConstraints = false
+        controller.notesView = notesView
         notesView.delegate = self
-        bar.alpha = 0
-        bar.isUserInteractionEnabled = false
-        bar.accessibilityElementsHidden = true
-        for layer in [shade, notesView, bar] { view.addSubview(layer) }
-        let barWidth = bar.widthAnchor.constraint(equalTo: view.safeAreaLayoutGuide.widthAnchor, constant: -24)
-        barWidth.priority = .init(999)
-        NSLayoutConstraint.activate([
-            shade.topAnchor.constraint(equalTo: view.topAnchor),
-            shade.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            shade.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            shade.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            notesView.topAnchor.constraint(equalTo: view.topAnchor),
-            notesView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            notesView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            notesView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: BehindTheSongBar.gap),
-            bar.centerXAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerXAnchor),
-            bar.widthAnchor.constraint(lessThanOrEqualToConstant: BehindTheSongView.columnWidth),
-            barWidth,
-        ])
-        view.addGestureRecognizer(notesView.panGestureRecognizer)
-        touchWatch.onDown = { [weak self] in self?.notesView.fingerDown() }
-        touchWatch.onUp = { [weak self] in self?.notesView.fingerUp() }
-        view.addGestureRecognizer(touchWatch)
-        notesView.onReveal = { [weak self] value in self?.revealChanged(value) }
-        notesView.onLand = { [weak self] rest in self?.landed(on: rest) }
         wireCards()
         source.onChange = { [weak self] snapshot in self?.apply(snapshot) }
         let center = NotificationCenter.default
@@ -85,13 +39,8 @@ final class NowPlayingBehindTheSong: NSObject {
         }
     }
 
-    /// Keeps the cards stopping under the pinned bar wherever the safe area puts it.
-    func layout(in view: UIView) {
-        notesView.barClearance = view.safeAreaInsets.top + BehindTheSongBar.gap + BehindTheSongBar.height + 12
-    }
-
     private func wireCards() {
-        lyricsCard.onOpen = { [weak self] in self?.openInPlayer(.lyrics) }
+        lyricsCard.onOpen = { [weak self] in self?.host?.setCenterState(.lyrics) }
         soundCard.onOpen = { [weak self] in self?.host?.presentEqualizer() }
         artistCard.onOpen = { [weak self] in self?.host?.navigateToArtist() }
         creditsCard.onOpen = { [weak self] in
@@ -104,15 +53,7 @@ final class NowPlayingBehindTheSong: NSObject {
             guard index < player.queue.count else { return }
             player.jumpToIndex(index)
         }
-        upNextCard.onOpen = { [weak self] in self?.openInPlayer(.queue) }
-        bar.onBack = { [weak self] in self?.notesView.showPlayer(animated: true) }
-        bar.onPlayPause = { [weak self] in self?.host?.viewModel.togglePlayPause() }
-    }
-
-    /// Takes the person back up to the player with its lyrics or queue open in the middle of it.
-    private func openInPlayer(_ state: NowPlayingViewController.CenterState) {
-        notesView.showPlayer(animated: !UIAccessibility.isReduceMotionEnabled)
-        host?.setCenterState(state)
+        upNextCard.onOpen = { [weak self] in self?.host?.setCenterState(.queue) }
     }
 
     private func card(_ card: BehindTheSongCard) -> BehindTheSongCardView {
@@ -128,12 +69,14 @@ final class NowPlayingBehindTheSong: NSObject {
 
     private func apply(_ snapshot: BehindTheSongSnapshot?) {
         guard let snapshot else {
-            notesView.showPlayer(animated: false)
-            notesView.isHidden = true
-            shade.alpha = 0
+            hasSong = false
+            if host?.centerState == .notes { host?.setCenterState(.artwork) }
             return
         }
-        notesView.isHidden = false
+        if !hasSong {
+            hasSong = true
+            host?.prewarmNotesSoon()
+        }
         if snapshot.cards != shownCards {
             shownCards = snapshot.cards
             notesView.setCards(snapshot.cards.map(card))
@@ -143,13 +86,17 @@ final class NowPlayingBehindTheSong: NSObject {
         if lyricsKey != lyricsShownFor {
             lyricsShownFor = lyricsKey
             lyricsCard.show(snapshot.lyrics)
+            if isShown { lyricsCard.update(time: AudioPlayer.shared.currentTime, animated: false) }
         }
         youCard.show(snapshot.listening, seconds: snapshot.songSeconds, artist: snapshot.artist)
         soundCard.show(SignalPathSummary.current())
         if let notes = snapshot.artistNotes { artistCard.show(notes) }
         creditsCard.show(snapshot.credits)
         upNextCard.show(snapshot.upNext, total: snapshot.upNextCount)
-        refreshBar()
+        if snapshot.trackKey != notesShownFor {
+            notesShownFor = snapshot.trackKey
+            notesView.scrollToTop()
+        }
     }
 
     @objc private func soundChanged() {
@@ -157,36 +104,30 @@ final class NowPlayingBehindTheSong: NSObject {
         soundCard.show(SignalPathSummary.current())
     }
 
-    func refreshBar() {
-        guard let track = AudioPlayer.shared.currentTrack else { return }
-        let artwork = host?.artworkView.contentMode == .scaleAspectFill ? host?.artworkView.image : nil
-        bar.show(title: track.title, artist: track.artist, artwork: artwork)
-        bar.setPlaying(AudioPlayer.shared.isPlaying)
-    }
-
     func setAccent(_ color: UIColor) {
         accent = color
-        shade.backgroundColor = Self.shadeColor(for: color)
         for card in shownCards.map(card) { card.setAccent(color) }
     }
 
-    /// How opaque the backdrop is once the cards cover the player: fully, since the cards are translucent and the
-    /// controls and scrubber beneath would otherwise read through them.
-    private static let shadeOpacity: CGFloat = 1
-
-    /// The backdrop the cards rise over: the cover's colour pressed almost to black, so the player fades out of
-    /// sight while the screen keeps the record's hue.
-    private static func shadeColor(for accent: UIColor) -> UIColor {
-        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
-        guard accent.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return .black }
-        let kept: CGFloat = 0.16
-        return UIColor(red: red * kept, green: green * kept, blue: blue * kept, alpha: 1)
+    /// Whether the notes can be seen, settled in the middle of the player or on their way in or out. They may sit laid
+    /// out under the cover too, hidden, which does not count.
+    private var isShown: Bool {
+        guard let host else { return false }
+        return host.centerState == .notes || host.notesMove != nil
     }
 
     /// Moves the lyrics card on with the song, only while the notes can be seen.
     func tick(time: TimeInterval) {
-        guard reveal > 0, shownCards.contains(.lyrics) else { return }
+        guard isShown, shownCards.contains(.lyrics) else { return }
         lyricsCard.update(time: time, animated: true)
+    }
+
+    /// The notes are about to come into view: they start from their first line, on the line being sung, and from now
+    /// on the artist's profile may be asked for over the network.
+    func prepareToShow() {
+        source.activate()
+        notesView.scrollToTop()
+        if shownCards.contains(.lyrics) { lyricsCard.update(time: AudioPlayer.shared.currentTime, animated: false) }
     }
 
     /// The player opened, or began to: the notes read the song playing and follow it from now on.
@@ -194,109 +135,91 @@ final class NowPlayingBehindTheSong: NSObject {
         source.start()
     }
 
-    /// The player was put away: the notes go back under it, so it opens on the player next time, and stop following
-    /// the song until it opens again.
-    func reset() {
-        notesView.showPlayer(animated: false)
+    /// The player was put away: the notes stop following the song until it opens again.
+    func playerClosed() {
         source.stop()
     }
 
-    func showNotes() {
-        guard !notesView.isHidden else { return }
-        notesView.showNotes(animated: !UIAccessibility.isReduceMotionEnabled)
-    }
-
-    /// Scrolls the notes until `wanted` sits just under the pinned bar, for a capture of one card.
+    /// Scrolls the notes until `wanted` sits at their top, for a capture of one card.
     func showCard(_ wanted: BehindTheSongCard) {
         let target = card(wanted)
         guard !target.isHidden, target.window != nil else { return }
         notesView.layoutIfNeeded()
-        let top = target.convert(CGPoint.zero, to: notesView).y - notesView.barClearance
-        let end = max(notesView.contentSize.height - notesView.bounds.height, 0)
-        notesView.setContentOffset(CGPoint(x: 0, y: min(max(top, 0), end)), animated: false)
+        let top = target.convert(CGPoint.zero, to: notesView).y - 4
+        let end = max(notesView.contentSize.height + notesView.adjustedContentInset.bottom - notesView.bounds.height, notesView.topOffset)
+        notesView.setContentOffset(CGPoint(x: 0, y: min(max(top, notesView.topOffset), end)), animated: false)
     }
 
-    func showPlayer() {
-        notesView.showPlayer(animated: !UIAccessibility.isReduceMotionEnabled)
-    }
-
-    private func revealChanged(_ value: CGFloat) {
-        let wasHidden = reveal == 0
-        reveal = value
-        shade.alpha = Self.shadeOpacity * value
-        let barAlpha = min(max((value - 0.72) / 0.2, 0), 1)
-        bar.alpha = barAlpha
-        bar.isUserInteractionEnabled = barAlpha > 0.5
-        if 1 - barAlpha != chromeAlpha {
-            chromeAlpha = 1 - barAlpha
-            host?.fadeTopChrome(chromeAlpha)
-        }
-        if value > 0 {
-            source.activate()
-            if wasHidden, shownCards.contains(.lyrics) { lyricsCard.update(time: AudioPlayer.shared.currentTime, animated: false) }
-        }
-        let covers = value >= Self.coverThreshold
-        guard covers != coversPlayer else { return }
-        coversPlayer = covers
-        bar.accessibilityElementsHidden = !covers
-        if covers { refreshBar() }
-        onCoverChange?(covers)
-    }
-
-    /// A soft tap as a drag comes to rest somewhere other than where it began: on the cards after a swipe up, on the
-    /// player after a pull back down.
-    private func landed(on rest: BehindTheSongRest) {
-        guard (rest == .notes) != dragStartedCovering else { return }
-        landingFeedback.impactOccurred()
-    }
-
-    /// Lifts the notes a little and lets them fall back the first time the player opens on a song, once per install,
-    /// so the person learns there is more below without a word.
+    /// Lifts the cover a little and lets it fall back the first time the player opens on a song, once per install,
+    /// so the person learns it moves upward without a word.
     func nudgeOnce() {
-        guard !UserDefaults.standard.bool(forKey: Self.nudgedKey), !notesView.isHidden else { return }
+        guard !UserDefaults.standard.bool(forKey: Self.nudgedKey), hasSong else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
             guard let self, let host = self.host, host.view.window != nil, host.view.isUserInteractionEnabled,
-                  host.morphBackdropActive, self.notesView.isResting, !self.notesView.isHidden,
-                  host.centerState == .artwork, !UserDefaults.standard.bool(forKey: Self.nudgedKey) else { return }
+                  host.morphBackdropActive, self.hasSong, host.centerState == .artwork, host.notesFollowFinger,
+                  !UserDefaults.standard.bool(forKey: Self.nudgedKey) else { return }
             UserDefaults.standard.set(true, forKey: Self.nudgedKey)
             MidgarLog.info("Behind the Song nudge shown", category: .ui)
-            self.notesView.nudge()
+            host.nudgeCover()
         }
-    }
-
-    /// What VoiceOver walks after the player's own controls: the bar while the notes cover the player, then the
-    /// notes themselves.
-    var accessibilityTail: [Any] {
-        guard !notesView.isHidden else { return [] }
-        return coversPlayer ? [bar, notesView] : [notesView]
     }
 }
 
 extension NowPlayingBehindTheSong: UIScrollViewDelegate {
 
-    func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-        notesView.dragBegan()
-        dragStartedCovering = coversPlayer
-        landingFeedback.prepare()
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        host?.notesDidScroll()
     }
 
     func scrollViewWillEndDragging(_ scrollView: UIScrollView, withVelocity velocity: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>) {
-        notesView.letGo(velocity: velocity.y, target: &targetContentOffset.pointee)
+        host?.notesWillEndDragging(target: &targetContentOffset.pointee)
     }
 
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
-        if !decelerate { notesView.settle() }
+        host?.notesDidEndDragging()
+    }
+}
+
+/// Holds the notes as the player's centre content, the way it holds lyrics and the queue, their edges fading into the
+/// player as the queue's do.
+final class BehindTheSongController: UIViewController {
+
+    var notesView: BehindTheSongView?
+    private let edgeFade = CAGradientLayer()
+
+    /// How far the notes fade out at their top and their foot, in points.
+    static let topFade: CGFloat = 14
+    static let footFade: CGFloat = 28
+
+    override func loadView() {
+        let container = UIView()
+        let notes = notesView ?? BehindTheSongView()
+        notes.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(notes)
+        NSLayoutConstraint.activate([
+            notes.topAnchor.constraint(equalTo: container.topAnchor),
+            notes.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+            notes.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+            notes.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+        ])
+        edgeFade.colors = [UIColor.clear.cgColor, UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        container.layer.mask = edgeFade
+        view = container
     }
 
-    func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        notesView.didScroll()
-    }
-
-    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-        notesView.settle()
-    }
-
-    func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
-        notesView.settle()
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let height = view.bounds.height
+        guard height > 0 else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        edgeFade.frame = view.bounds
+        edgeFade.locations = [
+            0,
+            NSNumber(value: Double(min(Self.topFade / height, 0.5))),
+            NSNumber(value: Double(max(1 - Self.footFade / height, 0.5))),
+            1,
+        ]
+        CATransaction.commit()
     }
 }

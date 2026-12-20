@@ -51,7 +51,6 @@ extension NowPlayingViewController {
             currentTimeLabel.text = state.currentTimeFormatted
             remainingTimeLabel.text = state.remainingTimeFormatted
         }
-        behindTheSong.refreshBar()
     }
 
     /// Watchdog for a scrub whose touch died without the slider ever hearing
@@ -207,7 +206,8 @@ extension NowPlayingViewController {
             playPauseIconView.image = image
         }
         playPauseButton.accessibilityLabel = isPlaying ? String(localized: "Pause") : String(localized: "Play")
-        behindTheSong.bar.setPlaying(isPlaying)
+        compactPlayButton.setImage(UIImage(systemName: iconName, withConfiguration: Self.compactPlayIconConfig), for: .normal)
+        compactPlayButton.accessibilityLabel = playPauseButton.accessibilityLabel
         animateBreathe(isPlaying: isPlaying)
         backdropView.setHoldsStill(!isPlaying)
     }

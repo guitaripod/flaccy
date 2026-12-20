@@ -73,9 +73,18 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         case artwork
         case lyrics
         case queue
+        case notes
     }
 
     var centerState: CenterState = .artwork
+    let notesPan = UIPanGestureRecognizer()
+    var notesMove: NotesMove?
+    var notesPullStart: CGFloat = 0
+    var stateContentBottom: NSLayoutConstraint?
+    var stateContentFloor: NSLayoutConstraint?
+    var compactRowTrailing: NSLayoutConstraint?
+    let compactChevron = UIImageView()
+    let compactPlayButton = UIButton(type: .system)
     var bottomControls = UIStackView()
     let infoBlock = InfoBlockView()
     let titleRow = UIStackView()
@@ -283,7 +292,6 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         applyCoverRoom()
         backdropView.frame = view.bounds
         scrimLayer.frame = view.bounds
-        behindTheSong.layout(in: view)
         artworkContainer.layer.shadowPath = UIBezierPath(
             roundedRect: artworkContainer.bounds, cornerRadius: 20
         ).cgPath
@@ -477,12 +485,12 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
                 artworkContainer, titleMarquee, versionRow, qualityBadge, loveButton, moreButton,
                 artistAvatarButton, artistButton, albumLabel, playingFromLabel,
             ]
-        case .lyrics, .queue:
+        case .lyrics, .queue, .notes:
             centerElements = [compactHeader, stateChildController?.view].compactMap { $0 }
         }
         let trailing: [Any] = isMorphEmbedded ? [grabberControl] : []
-        if behindTheSong.coversPlayer {
-            view.accessibilityElements = behindTheSong.accessibilityTail
+        if controlsStepAside {
+            view.accessibilityElements = [compactHeader, compactPlayButton] + centerElements.dropFirst() + trailing
             return
         }
         var elements: [Any] = centerElements
@@ -496,7 +504,6 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
             shareButton, lyricsButton, queueButton,
         ]
         elements += trailing
-        elements += behindTheSong.accessibilityTail
         view.accessibilityElements = elements
     }
 

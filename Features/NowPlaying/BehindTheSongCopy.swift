@@ -95,7 +95,6 @@ nonisolated enum BehindTheSongCopy {
     static var openLyrics: String { String(localized: "Open Lyrics") }
     static var openQueue: String { String(localized: "Open Queue") }
     @MainActor static var getInfo: String { TrackInfoCopy.menuTitle }
-    static var backToPlayer: String { String(localized: "Back to Player") }
 
     static func moreInQueue(_ count: Int) -> String {
         String(localized: "\(count) more in the queue")

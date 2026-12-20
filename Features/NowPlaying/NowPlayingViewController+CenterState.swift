@@ -10,17 +10,29 @@ extension NowPlayingViewController {
     /// lyrics/queue content. States are exclusive; the lyrics and queue
     /// controllers are embedded as children.
     func setCenterState(_ target: CenterState) {
+        settleNotesMoveAtOnce()
         guard target != centerState else { return }
         if target == .lyrics, AudioPlayer.shared.currentTrack == nil { return }
+        if target == .notes, !behindTheSong.hasSong { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if notesFollowFinger, [centerState, target].contains(.notes), [centerState, target].contains(.artwork), hasAppliedInitialState {
+            glideNotes(onNotes: target == .notes)
+            return
+        }
         let previous = centerState
         centerState = target
         removeStateChild()
         if let child = makeStateChild(for: target) {
             embedStateChild(child)
         }
-        updateStateCapsules()
         animateCenterTransition(from: previous, to: target)
+        centerStateDidChange(to: target)
+    }
+
+    /// Everything a new centre state settles besides the move itself: the capsules, the pose's arrangement, the
+    /// laptop companions, the pane's spread and what VoiceOver reads.
+    func centerStateDidChange(to target: CenterState) {
+        updateStateCapsules()
         if layoutMode == .landscape { activateLayoutMode(.landscape, foldTop: nil, foldBottom: nil) }
         syncLaptopCompanions()
         if isPaneMode, AdaptiveLayout.centerStateSpreadsPane(style: paneStyle) {
@@ -29,6 +41,7 @@ extension NowPlayingViewController {
         if isFocused { view.setNeedsLayout() }
         setupAccessibilityOrder()
         UIAccessibility.post(notification: .layoutChanged, argument: target == .artwork ? artworkContainer : compactHeader)
+        if target == .artwork { prewarmNotesSoon() }
         MidgarLog.info("Now Playing center state -> \(target)", category: .ui)
     }
 
@@ -36,6 +49,9 @@ extension NowPlayingViewController {
         switch state {
         case .artwork:
             return nil
+        case .notes:
+            behindTheSong.prepareToShow()
+            return behindTheSong.controller
         case .lyrics:
             guard let track = AudioPlayer.shared.currentTrack else { return nil }
             return LyricsViewController(track: track.title, artist: track.artist, album: track.albumTitle)
@@ -84,15 +100,26 @@ extension NowPlayingViewController {
     func animateCenterTransition(from previous: CenterState, to target: CenterState) {
         let showsArtwork = target == .artwork
         let keepsArtwork = showsArtwork || isFocusLayout
+        let controlsAside = target == .notes && notesTakeColumn
         artworkGroup.isUserInteractionEnabled = keepsArtwork
         compactHeader.isUserInteractionEnabled = !keepsArtwork
         stateContentContainer.isUserInteractionEnabled = !showsArtwork
+        stateContentContainer.accessibilityElementsHidden = showsArtwork
+        let controlsAlpha = bottomControls.alpha
+        let controlsTransform = bottomControls.transform
+        applyControlsStepAside(controlsAside)
+        let controlsEnd = bottomControls.transform
+        bottomControls.alpha = controlsAlpha
+        bottomControls.transform = controlsTransform
+        setNotesFloor(controlsAside)
 
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
         let apply = { [self] in
             artworkGroup.alpha = keepsArtwork ? 1 : 0
             compactHeader.alpha = keepsArtwork ? 0 : 1
             stateContentContainer.alpha = showsArtwork ? 0 : 1
+            bottomControls.alpha = controlsAside ? 0 : 1
+            bottomControls.transform = controlsEnd
             if !reduceMotion {
                 artworkGroup.transform = keepsArtwork ? .identity : CGAffineTransform(scaleX: 0.94, y: 0.94)
                 stateContentContainer.transform = showsArtwork
