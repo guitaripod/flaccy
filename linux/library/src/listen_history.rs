@@ -41,6 +41,11 @@ pub const AUTOMATIC_SYNC_SPACING_SECONDS: i64 = 120;
 /// How often a running client syncs on its own.
 pub const PERIODIC_SYNC_SECONDS: i64 = 600;
 
+/// The share of the account's own scrobble count, in percent, a finished
+/// history must hold. Below it the history is taken for one an earlier import
+/// cut short and is pulled again in full.
+pub const COMPLETE_HISTORY_PERCENT: i64 = 95;
+
 /// The title a play is counted under: case, diacritics and punctuation folded,
 /// featured credits and remaster tags dropped.
 pub fn title_key(raw: &str) -> String {
@@ -262,6 +267,10 @@ pub struct HistorySyncState {
     pub newest_remote: Option<i64>,
     pub last_sync_at: Option<i64>,
     pub last_settle_at: Option<i64>,
+    /// Whether the finished history has been weighed against the account's
+    /// own scrobble count. A state saved before the check existed reads as
+    /// unchecked, so it comes due once.
+    pub history_checked: bool,
 }
 
 /// The next pull from Last.fm.
@@ -310,6 +319,29 @@ impl HistorySyncState {
             state.backfill_page = legacy_page - 1;
         }
         state
+    }
+
+    /// Whether the finished history still waits for its one check against
+    /// the account's scrobble count.
+    pub fn history_check_due(&self) -> bool {
+        self.backfill_complete && !self.history_checked
+    }
+
+    /// Records the check of a finished history: when it holds fewer than
+    /// `COMPLETE_HISTORY_PERCENT` of the account's `account_plays`, the first
+    /// full pull starts over from `now`, and the stored plays it meets again
+    /// are dropped by the ledger. Answers whether it started over. The check
+    /// is made once, so a history Last.fm itself serves short is never pulled
+    /// again and again.
+    pub fn record_history_check(&mut self, stored_plays: i64, account_plays: i64, now: i64) -> bool {
+        self.history_checked = true;
+        if !self.backfill_complete || account_plays <= 0 || stored_plays * 100 >= account_plays * COMPLETE_HISTORY_PERCENT {
+            return false;
+        }
+        self.backfill_complete = false;
+        self.backfill_page = 1;
+        self.backfill_anchor = Some(now);
+        true
     }
 
     /// The pull to make now.
@@ -593,5 +625,41 @@ mod tests {
 
         let never = HistorySyncState::adopting("listener", false, 1, None, NOW);
         assert_eq!(never.next_step(NOW), HistorySyncStep::Backfill { page: 1, to: NOW });
+    }
+
+    #[test]
+    fn a_history_an_earlier_import_cut_short_is_pulled_again_in_full() {
+        let mut adopted = HistorySyncState::adopting("listener", true, 1, Some(NOW - 5_000), NOW);
+        assert!(adopted.history_check_due());
+        assert!(adopted.record_history_check(16_633, 170_000, NOW + 10));
+        assert!(!adopted.history_check_due());
+        assert_eq!(adopted.next_step(NOW + 20), HistorySyncStep::Backfill { page: 1, to: NOW + 10 });
+
+        adopted.record_backfill_page(850, 850, NOW + 10, Some(NOW), NOW + 900);
+        assert!(adopted.backfill_complete);
+        assert!(!adopted.history_check_due());
+    }
+
+    #[test]
+    fn a_whole_history_is_checked_once_and_left_alone() {
+        let mut state = HistorySyncState::default().for_account("listener");
+        assert!(!state.history_check_due());
+        state.record_backfill_page(1, 1, NOW, Some(NOW - 60), NOW);
+        assert!(state.history_check_due());
+        assert!(!state.record_history_check(167_762, 170_000, NOW + 10));
+        assert!(state.backfill_complete);
+        assert!(!state.history_check_due());
+
+        let mut unknown = HistorySyncState::default().for_account("listener");
+        unknown.record_backfill_page(1, 1, NOW, None, NOW);
+        assert!(!unknown.record_history_check(0, 0, NOW + 10));
+        assert!(unknown.backfill_complete);
+    }
+
+    #[test]
+    fn a_state_saved_before_the_check_reads_and_comes_due() {
+        let saved = r#"{"account":"listener","backfill_complete":true,"backfill_anchor":null,"backfill_page":1,"newest_remote":1797721513,"last_sync_at":1797743597,"last_settle_at":1797743230}"#;
+        let state: HistorySyncState = serde_json::from_str(saved).unwrap();
+        assert!(state.history_check_due());
     }
 }

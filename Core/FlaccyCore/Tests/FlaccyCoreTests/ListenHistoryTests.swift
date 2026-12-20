@@ -180,4 +180,39 @@ final class ListenHistoryTests: XCTestCase {
         )
         XCTAssertEqual(never.nextStep(now: now), .backfill(page: 1, to: now))
     }
+
+    func testAHistoryAnEarlierImportCutShortIsPulledAgainInFull() {
+        var adopted = ListenHistory.SyncState.adopting(
+            account: "listener", legacyComplete: true, legacyPage: 1, newestImported: now - 5_000, now: now
+        )
+        XCTAssertTrue(adopted.historyCheckDue)
+        XCTAssertTrue(adopted.recordHistoryCheck(storedPlays: 16_633, accountPlays: 170_000, now: now + 10))
+        XCTAssertFalse(adopted.historyCheckDue)
+        XCTAssertEqual(adopted.nextStep(now: now + 20), .backfill(page: 1, to: now + 10))
+
+        adopted.recordBackfillPage(page: 850, totalPages: 850, anchor: now + 10, newest: now, now: now + 900)
+        XCTAssertTrue(adopted.backfillComplete)
+        XCTAssertFalse(adopted.historyCheckDue)
+    }
+
+    func testAWholeHistoryIsCheckedOnceAndLeftAlone() {
+        var state = ListenHistory.SyncState().forAccount("listener")
+        XCTAssertFalse(state.historyCheckDue)
+        state.recordBackfillPage(page: 1, totalPages: 1, anchor: now, newest: now - 60, now: now)
+        XCTAssertTrue(state.historyCheckDue)
+        XCTAssertFalse(state.recordHistoryCheck(storedPlays: 167_762, accountPlays: 170_000, now: now + 10))
+        XCTAssertTrue(state.backfillComplete)
+        XCTAssertFalse(state.historyCheckDue)
+
+        var unknown = ListenHistory.SyncState().forAccount("listener")
+        unknown.recordBackfillPage(page: 1, totalPages: 1, anchor: now, newest: nil, now: now)
+        XCTAssertFalse(unknown.recordHistoryCheck(storedPlays: 0, accountPlays: 0, now: now + 10))
+        XCTAssertTrue(unknown.backfillComplete)
+    }
+
+    func testAStateSavedBeforeTheCheckReadsAndComesDue() throws {
+        let saved = #"{"lastSettleAt":1797743230,"backfillPage":1,"lastSyncAt":1797743597,"backfillComplete":true,"account":"guitaripod","newestRemote":1797721513}"#
+        let state = try JSONDecoder().decode(ListenHistory.SyncState.self, from: Data(saved.utf8))
+        XCTAssertTrue(state.historyCheckDue)
+    }
 }

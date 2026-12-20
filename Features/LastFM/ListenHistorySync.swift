@@ -100,6 +100,7 @@ nonisolated enum ListenHistoryPuller {
         lastFM: LastFMService,
         progress: @Sendable (ListenHistoryStatus) -> Void
     ) async throws {
+        try await checkHistoryIfDue(&outcome, db: db, lastFM: lastFM)
         let firstStep = outcome.state.nextStep(now: nowSeconds)
         var ledger = ListenHistory.Ledger(try db.storedListens(since: ledgerStart(for: firstStep)))
         while true {
@@ -116,6 +117,30 @@ nonisolated enum ListenHistoryPuller {
     }
 
     private static var nowSeconds: Int { Int(Date().timeIntervalSince1970) }
+
+    /// Weighs a finished history against the account's own scrobble count once, and starts the full pull over when
+    /// an earlier import left it short (the import before the sync could stop at a failed page and still call itself
+    /// done). A check Last.fm does not answer waits for the next sync.
+    private static func checkHistoryIfDue(
+        _ outcome: inout ListenHistoryOutcome, db: DatabaseManager, lastFM: LastFMService
+    ) async throws {
+        guard outcome.state.historyCheckDue else { return }
+        let accountPlays: Int
+        do {
+            accountPlays = try await lastFM.fetchRecentTracks(page: 1, limit: 1).total
+        } catch {
+            try Task.checkCancellation()
+            MidgarLog.info("Last.fm history check skipped: \(error.localizedDescription)", category: .sync)
+            return
+        }
+        let storedPlays = try db.scrobbleCountInRange(from: .distantPast, to: .distantFuture)
+        let reopened = outcome.state.recordHistoryCheck(storedPlays: storedPlays, accountPlays: accountPlays, now: nowSeconds)
+        try db.saveListenSyncState(outcome.state)
+        MidgarLog.info(
+            "Last.fm history check: \(storedPlays) plays stored of \(accountPlays)\(reopened ? ", pulling the whole history again" : "")",
+            category: .sync
+        )
+    }
 
     /// A first full pull dedups against the whole history; a range pull only
     /// against the plays from just before its start.

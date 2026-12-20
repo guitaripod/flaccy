@@ -377,6 +377,7 @@ fn run(
     let mut state = db
         .listen_sync_state(username)
         .unwrap_or_else(|| adopted_state(&db, username, legacy_page));
+    check_history_if_due(&db, client, username, &mut state);
     let mut sync = SyncRun {
         db: &db,
         client,
@@ -421,6 +422,34 @@ fn run(
         state: Some(state),
         status,
     }
+}
+
+/// Weighs a finished history against the account's own scrobble count once,
+/// and starts the full pull over when an earlier import left it short. A check
+/// Last.fm does not answer waits for the next sync.
+fn check_history_if_due(db: &Db, client: &LastFmClient, username: &str, state: &mut HistorySyncState) {
+    if !state.history_check_due() {
+        return;
+    }
+    let account_plays = match client.fetch_recent_tracks(username, 1, 1, RecentWindow { from: None, to: None }) {
+        Ok((_, total_pages)) => i64::from(total_pages),
+        Err(err) => {
+            crate::logger::warn("history", &format!("history check skipped: {err}"));
+            return;
+        }
+    };
+    let stored_plays = db.scrobble_count();
+    let reopened = state.record_history_check(stored_plays, account_plays, unix_now());
+    if let Err(err) = db.save_listen_sync_state(state) {
+        crate::logger::error("history", &format!("saving the sync state failed: {err}"));
+    }
+    crate::logger::info(
+        "history",
+        &format!(
+            "history check: {stored_plays} plays stored of {account_plays}{}",
+            if reopened { ", pulling the whole history again" } else { "" }
+        ),
+    );
 }
 
 /// The state for an account this database has never synced: picks up what

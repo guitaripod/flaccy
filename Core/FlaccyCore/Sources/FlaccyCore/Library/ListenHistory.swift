@@ -35,6 +35,10 @@ public enum ListenHistory {
     /// How often a running client syncs on its own.
     public static let periodicSync = 600
 
+    /// The share of the account's own scrobble count, in percent, a finished history must hold. Below it the history
+    /// is taken for one an earlier import cut short and is pulled again in full.
+    public static let completeHistoryPercent = 95
+
     /// The title a play is counted under: case, diacritics and punctuation
     /// folded, featured credits, remaster tags and a track-number tag prefix dropped.
     public static func titleKey(_ raw: String) -> String {
@@ -206,8 +210,29 @@ public enum ListenHistory {
         public var newestRemote: Int?
         public var lastSyncAt: Int?
         public var lastSettleAt: Int?
+        /// Whether the finished history has been weighed against the account's own scrobble count. Optional so a
+        /// state saved before the check existed still reads, and comes due once.
+        public var historyChecked: Bool?
 
         public init() {}
+
+        /// Whether the finished history still waits for its one check against the account's scrobble count.
+        public var historyCheckDue: Bool { backfillComplete && historyChecked != true }
+
+        /// Records the check of a finished history: when it holds fewer than `completeHistoryPercent` of the
+        /// account's `accountPlays`, the first full pull starts over from `now`, and the stored plays it meets again
+        /// are dropped by the ledger. Answers whether it started over. The check is made once, so a history Last.fm
+        /// itself serves short is never pulled again and again.
+        @discardableResult
+        public mutating func recordHistoryCheck(storedPlays: Int, accountPlays: Int, now: Int) -> Bool {
+            historyChecked = true
+            guard backfillComplete, accountPlays > 0,
+                  storedPlays * 100 < accountPlays * ListenHistory.completeHistoryPercent else { return false }
+            backfillComplete = false
+            backfillPage = 1
+            backfillAnchor = now
+            return true
+        }
 
         /// A fresh state for `account`, or this one when it is the same account.
         public func forAccount(_ account: String) -> SyncState {
