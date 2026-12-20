@@ -12,9 +12,11 @@ nonisolated enum BehindTheSongSwipe {
     static let stillAfter: Double = 0.08
 
     /// The speed a release really had: a pan keeps reporting the speed of the finger's last movement through a pause,
-    /// so a finger that rested before letting go let go at no speed at all.
+    /// so a finger that rested before letting go let go at no speed at all, and a pan that could not measure the speed
+    /// (it reports one that is not a number) counts as still too.
     static func releaseVelocity(_ velocity: Double, restedFor seconds: Double) -> Double {
-        seconds > stillAfter ? 0 : velocity
+        guard velocity.isFinite, seconds <= stillAfter else { return 0 }
+        return velocity
     }
 
     /// Whether the move finishes where it was going rather than falling back: a flick goes the way it was heading,
@@ -31,8 +33,9 @@ nonisolated enum BehindTheSongSwipe {
     static func springVelocity(progress: Double, velocity: Double, distance: Double, finishes: Bool) -> Double {
         let remaining = (finishes ? 1 - progress : progress) * distance
         guard remaining > 1 else { return 0 }
-        let toward = finishes ? velocity : -velocity
-        return min(max(toward / remaining, 0), 40)
+        let toward = (finishes ? velocity : -velocity) / remaining
+        guard toward.isFinite else { return 0 }
+        return min(max(toward, 0), 40)
     }
 
     /// The share of the spring's usual duration the rest of the move takes: all of it from one end, less as the drag

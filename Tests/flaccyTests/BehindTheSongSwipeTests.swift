@@ -44,6 +44,17 @@ nonisolated final class BehindTheSongSwipeTests: XCTestCase {
         XCTAssertEqual(BehindTheSongSwipe.springVelocity(progress: 0.9, velocity: 30000, distance: 200, finishes: true), 40)
     }
 
+    func testASpeedThePanCouldNotMeasureLetsGoAtNoSpeedAndTheSpringStaysFinite() {
+        for unmeasured in [Double.nan, .infinity, -.infinity] {
+            XCTAssertEqual(BehindTheSongSwipe.releaseVelocity(unmeasured, restedFor: 0.01), 0)
+            for finishes in [true, false] {
+                let spring = BehindTheSongSwipe.springVelocity(progress: 0.4, velocity: unmeasured, distance: 200, finishes: finishes)
+                XCTAssertTrue(spring.isFinite && (0...40).contains(spring), "\(unmeasured) \(finishes) gave \(spring)")
+            }
+        }
+        XCTAssertFalse(BehindTheSongSwipe.finishes(progress: 0.2, velocity: BehindTheSongSwipe.releaseVelocity(.nan, restedFor: 0)))
+    }
+
     func testTheRestOfTheMoveNeverSnaps() {
         XCTAssertEqual(BehindTheSongSwipe.durationFactor(progress: 0, finishes: true), 1)
         XCTAssertEqual(BehindTheSongSwipe.durationFactor(progress: 0.95, finishes: true), 0.45)

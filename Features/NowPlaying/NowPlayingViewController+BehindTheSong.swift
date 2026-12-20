@@ -37,6 +37,7 @@ extension NowPlayingViewController {
         notesPan.delegate = self
         notesPan.maximumNumberOfTouches = 1
         artworkContainer.addGestureRecognizer(notesPan)
+        behindTheSong.notesView.panGestureRecognizer.addTarget(self, action: #selector(notesScrollPanChanged(_:)))
         let open = UIAccessibilityCustomAction(name: BehindTheSongCopy.sectionTitle) { [weak self] _ in
             guard let self, behindTheSong.hasSong else { return false }
             setCenterState(.notes)
@@ -177,7 +178,12 @@ extension NowPlayingViewController {
             progress: progress, velocity: speed, distance: Double(move.distance), finishes: finishes
         )
         let factor = BehindTheSongSwipe.durationFactor(progress: progress, finishes: finishes)
-        glide(move, onNotes: finishes == move.toNotes, springVelocity: CGFloat(spring), durationFactor: factor)
+        let onNotes = finishes == move.toNotes
+        MidgarLog.debug(
+            "Behind the Song let go at \(Int(progress * 100))% and \(Int(speed)) pt/s, to the \(onNotes ? "notes" : "cover")",
+            category: .ui
+        )
+        glide(move, onNotes: onNotes, springVelocity: CGFloat(spring), durationFactor: factor)
     }
 
     /// Opens or closes the notes with the same move a swipe makes, from a tap: the menu, the compact header, a card.
@@ -190,14 +196,33 @@ extension NowPlayingViewController {
     private func glide(_ move: NotesMove, onNotes: Bool, springVelocity: CGFloat, durationFactor: Double) {
         let target: CGFloat = onNotes ? 1 : 0
         move.notes = target
+        let duration = Self.notesGlideDuration * durationFactor
         UIView.animate(
-            springDuration: Self.notesGlideDuration * durationFactor, bounce: 0, initialSpringVelocity: springVelocity,
+            springDuration: duration, bounce: 0, initialSpringVelocity: springVelocity,
             delay: 0, options: [.allowUserInteraction, .beginFromCurrentState]
         ) {
             self.applyNotesLook(target, distance: move.distance)
         } completion: { [weak self] _ in
             self?.settleNotes(move, onNotes: onNotes)
         }
+        settleIfGlideHangs(move, after: duration)
+    }
+
+    /// Lands a glide UIKit never reported finished, a moment after it should have: a move that never settles leaves
+    /// the notes and the compact header deaf to every touch, with only the grabber left to put the player away.
+    private func settleIfGlideHangs(_ move: NotesMove, after duration: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration + 0.3) { [weak self, weak move] in
+            guard let self, let move, notesMove === move, !move.isHeld else { return }
+            MidgarLog.error("Behind the Song glide never reported its end; landed it at once", category: .ui)
+            settleNotesMoveAtOnce()
+        }
+    }
+
+    /// Lets go of a pull on the notes when their scroll view's own drag ends in a way its delegate never hears, such
+    /// as a touch the system cancels: an alert, a call or the app leaving the screen mid-pull.
+    @objc private func notesScrollPanChanged(_ pan: UIPanGestureRecognizer) {
+        guard [.ended, .cancelled, .failed].contains(pan.state), let move = notesMove, !move.toNotes, move.isHeld else { return }
+        releaseNotes(velocity: pan.state == .ended ? pan.velocity(in: view).y : 0)
     }
 
     /// Puts the cover, the compact header and the notes where `notes` places them: 0 the cover in place, 1 the notes
@@ -261,15 +286,22 @@ extension NowPlayingViewController {
     }
 
     /// Follows the notes' own scroll: a drag that pulls them down past their first line becomes a move back to the
-    /// cover, with the notes held at their top while the finger carries them down.
+    /// cover, with the notes held at their top while the finger carries them down. Only a drag under way may start
+    /// one: a finger that lands on the notes while they bounce at their top reads as dragging before any drag begins,
+    /// and lifting it ends nothing, so a move started then waited for a release that never came.
     func notesDidScroll() {
         let notes = behindTheSong.notesView
+        let dragging = [.began, .changed].contains(notes.panGestureRecognizer.state)
         if let move = notesMove, !move.toNotes, move.byFinger, move.isHeld {
+            guard dragging else {
+                releaseNotes(velocity: 0)
+                return
+            }
             if notes.contentOffset.y != notes.topOffset { notes.contentOffset.y = notes.topOffset }
             followNotes(rise: notes.panGestureRecognizer.translation(in: view).y - notesPullStart)
             return
         }
-        guard notesMove == nil, centerState == .notes, notesFollowFinger, notes.isDragging,
+        guard notesMove == nil, centerState == .notes, notesFollowFinger, dragging,
               notes.contentOffset.y < notes.topOffset - 0.5 else { return }
         let pulled = notes.topOffset - notes.contentOffset.y
         notesPullStart = notes.panGestureRecognizer.translation(in: view).y - pulled

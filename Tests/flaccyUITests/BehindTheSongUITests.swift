@@ -15,6 +15,7 @@ final class BehindTheSongUITests: XCTestCase {
         static let lyrics = "behindTheSong.lyrics"
         static let you = "behindTheSong.you"
         static let more = "nowplaying.more"
+        static let collapse = "player.collapse"
     }
 
     override func setUpWithError() throws {
@@ -72,6 +73,50 @@ final class BehindTheSongUITests: XCTestCase {
         let cover = element(ID.artwork, in: app).coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
         cover.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
         XCTAssertTrue(waitUntilHittable(app.buttons[ID.expand]), "A pull down on the cover no longer puts the player away")
+    }
+
+    /// Swipes up and pulls back as fast as a person tries a new gesture, short and long, quick and held, some pulls
+    /// heading back up before letting go: whatever the moves were doing when the next began, the notes always end
+    /// settled and answer the header, a pull and a swipe again.
+    @MainActor func testRapidBackAndForthNeverLeavesTheNotesStuck() throws {
+        let app = openPlayer()
+        let frame = element(ID.artwork, in: app).frame
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        let cover = origin.withOffset(CGVector(dx: frame.midX, dy: frame.minY + frame.height * 0.75))
+        let top = origin.withOffset(CGVector(dx: frame.midX, dy: frame.minY + frame.height * 0.3))
+        for round in 0..<6 {
+            cover.press(forDuration: 0.02, thenDragTo: cover.withOffset(CGVector(dx: 0, dy: -150)), withVelocity: .fast, thenHoldForDuration: 0)
+            switch round % 3 {
+            case 0:
+                top.press(forDuration: 0.02, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 160)), withVelocity: .fast, thenHoldForDuration: 0)
+            case 1:
+                top.press(forDuration: 0.05, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 40)), withVelocity: 300, thenHoldForDuration: 0.3)
+            default:
+                let down = top.withOffset(CGVector(dx: 0, dy: 140))
+                top.press(forDuration: 0.05, thenDragTo: down, withVelocity: 900, thenHoldForDuration: 0)
+                down.press(forDuration: 0.02, thenDragTo: top.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .fast, thenHoldForDuration: 0)
+            }
+        }
+        sleep(2)
+        if element(ID.header, in: app).isHittable { tap(element(ID.header, in: app), "compact header", in: app) }
+        assertOnCover(in: app, "After a burst of swipes and pulls the header could not bring the cover back")
+        swipeCover(in: app, by: 170, quick: false)
+        assertOnNotes(in: app, "After a burst of swipes and pulls the cover no longer opens the notes")
+        top.press(forDuration: 0.05, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 180)), withVelocity: 600, thenHoldForDuration: 0.5)
+        assertOnCover(in: app, "After a burst of swipes and pulls a pull from the notes' top no longer brings the cover back")
+    }
+
+    /// The grabber puts the player away over the notes, and the player opens again on notes that still answer.
+    @MainActor func testTheNotesStillAnswerAfterTheGrabberPutsThePlayerAway() throws {
+        let app = openPlayer()
+        swipeCover(in: app, by: 170, quick: false)
+        assertOnNotes(in: app, "The notes never came")
+        tap(element(ID.collapse, in: app), "grabber", in: app)
+        XCTAssertTrue(waitUntilHittable(app.buttons[ID.expand]), "The grabber did not put the player away")
+        tap(app.buttons[ID.expand], "mini player", in: app)
+        assertOnNotes(in: app, "The player opened again somewhere other than the notes")
+        tap(element(ID.header, in: app), "compact header", in: app)
+        assertOnCover(in: app, "After the player opened again the header could not bring the cover back")
     }
 
     @MainActor func testTheMoreButtonOpensBehindTheSong() throws {

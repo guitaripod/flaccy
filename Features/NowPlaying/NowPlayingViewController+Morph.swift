@@ -43,6 +43,7 @@ extension NowPlayingViewController {
             guard !scrubber.isScrubbing else { return }
             backdropView.setPaused(false)
         } else {
+            settleNotesMoveAtOnce()
             behindTheSong.playerClosed()
             backdropView.setPaused(true)
         }
