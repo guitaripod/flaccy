@@ -243,8 +243,8 @@ final class NowPlayingBehindTheSong: NSObject {
         onCoverChange?(covers)
     }
 
-    /// A soft tap the moment a drag's spring sets the notes down somewhere other than where the drag began: on the
-    /// cards after a swipe up, on the player after a pull back down.
+    /// A soft tap as a drag comes to rest somewhere other than where it began: on the cards after a swipe up, on the
+    /// player after a pull back down.
     private func landed(on rest: BehindTheSongRest) {
         guard (rest == .notes) != dragStartedCovering else { return }
         landingFeedback.impactOccurred()
@@ -275,8 +275,7 @@ final class NowPlayingBehindTheSong: NSObject {
 extension NowPlayingBehindTheSong: UIScrollViewDelegate {
 
     func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
-        notesView.cancelNudge()
-        notesView.stopMoving()
+        notesView.dragBegan()
         dragStartedCovering = coversPlayer
         landingFeedback.prepare()
     }
@@ -285,11 +284,19 @@ extension NowPlayingBehindTheSong: UIScrollViewDelegate {
         notesView.letGo(velocity: velocity.y, target: &targetContentOffset.pointee)
     }
 
+    func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
+        if !decelerate { notesView.settle() }
+    }
+
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         notesView.didScroll()
     }
 
+    func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
+        notesView.settle()
+    }
+
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
-        notesView.reportReveal()
+        notesView.settle()
     }
 }

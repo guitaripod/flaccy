@@ -16,7 +16,7 @@ final class BehindTheSongView: UIScrollView {
     /// the lyrics and queue panels, and for a pull downward at rest, which the player's own collapse takes.
     var allowsScroll: ((CGPoint, CGPoint) -> Bool)?
     var onReveal: ((CGFloat) -> Void)?
-    /// A drag's spring has set the notes down on a rest.
+    /// A drag has come to rest on the player or the cards after the finger let go.
     var onLand: ((BehindTheSongRest) -> Void)?
 
     let kicker = UILabel()
@@ -34,21 +34,10 @@ final class BehindTheSongView: UIScrollView {
     private var isWide = false
     private var lastReveal: CGFloat = -1
     private var nudging = false
-    private var snap: Snap?
-    private var snapLink: CADisplayLink?
-    private var stopsAtNotes = false
+    private var heading: BehindTheSongRest?
     private var caughtRest: BehindTheSongRest?
-    private var lastScroll: (offset: CGFloat, time: CFTimeInterval)?
-
-    /// A spring under way: where it goes, how it moves there, when it began, and whether it has reached the rest yet.
-    private struct Snap {
-        let rest: BehindTheSongRest
-        let target: CGFloat
-        let spring: BehindTheSongSpring
-        let start: CFTimeInterval
-        let announcesLanding: Bool
-        var landed = false
-    }
+    private var awaitsLanding = false
+    private var lastScrollTime: CFTimeInterval = 0
 
     /// The height of the band over the cards that the pinned bar covers once the notes are up: the cards stop under it.
     var barClearance: CGFloat = 0 {
@@ -175,9 +164,9 @@ final class BehindTheSongView: UIScrollView {
         let wasResting = isResting
         topSpacerHeight.constant = height
         coverRoom.constant = -barClearance
-        if let snap {
-            endSnap()
-            contentOffset.y = snap.rest == .notes ? travel : 0
+        if let rest = heading {
+            stopMoving()
+            contentOffset.y = rest == .notes ? travel : 0
             return
         }
         guard !wasResting, !isTracking, !isDecelerating else { return }
@@ -205,92 +194,123 @@ final class BehindTheSongView: UIScrollView {
 
     /// Brings the first card to just under the pinned bar.
     func showNotes(animated: Bool) {
-        cancelNudge()
-        layoutIfNeeded()
-        guard animated else {
-            stopMoving()
-            setContentOffset(CGPoint(x: 0, y: restOffset(.notes)), animated: false)
-            return
-        }
-        snap(to: .notes, velocity: 0, announcesLanding: false)
+        move(to: .notes, animated: animated)
     }
 
     func showPlayer(animated: Bool) {
+        move(to: .player, animated: animated)
+    }
+
+    private func move(to rest: BehindTheSongRest, animated: Bool) {
         cancelNudge()
+        layoutIfNeeded()
+        awaitsLanding = false
         guard animated else {
             stopMoving()
-            setContentOffset(.zero, animated: false)
+            setContentOffset(CGPoint(x: 0, y: restOffset(rest)), animated: false)
             return
         }
-        snap(to: .player, velocity: 0, announcesLanding: false)
+        glide(to: rest)
     }
 
     /// Takes over where a drag lets go, `velocity` in points per millisecond and `target` where the scroll's own
-    /// deceleration would stop: inside the first screen a spring carries the drag's speed to the player or the cards,
-    /// past the first card the scroll keeps its momentum, and a fling back toward their top is caught there.
+    /// deceleration would stop. The scroll keeps its momentum; inside the first screen the point it decelerates to
+    /// becomes the player or the first card, and a release with nothing to carry it there glides instead.
     func letGo(velocity: CGFloat, target: inout CGPoint) {
-        stopsAtNotes = false
-        let held = heldStill
-        let speed = held ? 0 : velocity
-        let landing = BehindTheSongLanding.after(
-            offset: Double(contentOffset.y), velocity: Double(speed), proposed: Double(held ? contentOffset.y : target.y),
+        awaitsLanding = true
+        let speed = heldStill ? 0 : velocity
+        guard let landing = BehindTheSongLanding.after(
+            offset: Double(contentOffset.y), velocity: Double(speed), proposed: Double(heldStill ? contentOffset.y : target.y),
             travel: Double(travel)
-        )
-        switch landing {
-        case .free:
-            break
-        case .stopAtNotes:
-            stopsAtNotes = true
-        case .spring(let rest):
+        ) else {
+            heading = nil
+            return
+        }
+        heading = landing.rest
+        switch landing.motion {
+        case .decelerate:
+            target.y = restOffset(landing.rest)
+        case .glide:
             target = contentOffset
-            snap(to: rest, velocity: Double(speed) * 1000, announcesLanding: true)
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.heading == landing.rest, !self.isTracking else { return }
+                self.glide(to: landing.rest)
+            }
         }
     }
 
     /// Whether the finger had stopped before it let go. The scroll view keeps the speed of the last movement through a
     /// pause, so a drag held still and released would otherwise count as a flick.
     private var heldStill: Bool {
-        guard let lastScroll else { return false }
-        return CACurrentMediaTime() - lastScroll.time > 0.1
+        CACurrentMediaTime() - lastScrollTime > 0.1
     }
 
-    /// Follows every scroll, then reports the reveal: a fling back toward the top of the cards that reaches it leaves the
-    /// scroll's own deceleration there and lands on a spring at the speed it arrived with, the way a list gives at its
-    /// end.
-    func didScroll() {
-        let now = CACurrentMediaTime()
-        let offset = contentOffset.y
-        if stopsAtNotes, isDecelerating, !isTracking, offset <= travel {
-            stopsAtNotes = false
-            let speed = lastScroll.map { (offset - $0.offset) / max(now - $0.time, 1.0 / 240) } ?? 0
-            setContentOffset(contentOffset, animated: false)
-            snap(to: .notes, velocity: Double(speed), announcesLanding: false)
+    /// Moves the notes to `rest` with the scroll view's own animation, which a touch on the notes stops like any scroll.
+    private func glide(to rest: BehindTheSongRest) {
+        heading = rest
+        let target = CGPoint(x: 0, y: restOffset(rest))
+        guard abs(target.y - contentOffset.y) > 0.5 else {
+            settle()
+            return
         }
-        lastScroll = (offset, now)
+        setContentOffset(target, animated: true)
+    }
+
+    func didScroll() {
+        lastScrollTime = CACurrentMediaTime()
         reportReveal()
     }
 
-    /// A finger has landed on the player: a spring under way stops where it is, the way a scroll view stops its own
-    /// momentum under a touch, so the drag that follows starts from what the finger sees instead of chasing it.
-    func fingerDown() {
-        guard let snap else { return }
-        caughtRest = snap.rest
-        endSnap()
+    /// The scroll may have stopped by itself: once it rests on the player or the first card it reports that rest, once,
+    /// for a drag that let go. A stop between them is only the pause before a glide, and changes nothing.
+    func settle() {
+        reportReveal()
+        guard !isTracking, !isDecelerating else { return }
+        let offset = contentOffset.y
+        let rest: BehindTheSongRest
+        if offset <= 0.5 {
+            rest = .player
+        } else if abs(offset - restOffset(.notes)) <= 0.5 {
+            rest = .notes
+        } else {
+            return
+        }
+        heading = nil
+        guard awaitsLanding else { return }
+        awaitsLanding = false
+        onLand?(rest)
     }
 
-    /// The finger lifted: notes it caught and did not drag go on to the rest they were heading for.
+    /// A finger has started a drag: whatever was moving is now the finger's.
+    func dragBegan() {
+        cancelNudge()
+        heading = nil
+        caughtRest = nil
+        awaitsLanding = false
+    }
+
+    /// A finger has landed on the player while the notes move between it and the cards: they stop where they are, as
+    /// a scroll stops its own momentum under a touch, since a touch on the player itself never reaches the scroll view.
+    func fingerDown() {
+        guard let rest = heading, !isTracking else { return }
+        caughtRest = rest
+        stopMoving()
+    }
+
+    /// The finger lifted without dragging: notes it caught between the player and the cards go on to where they were
+    /// heading.
     func fingerUp() {
         guard let rest = caughtRest else { return }
         caughtRest = nil
-        guard snap == nil, !isTracking, !isDecelerating else { return }
-        snap(to: rest, velocity: 0, announcesLanding: false)
+        guard !isTracking, !isDecelerating, contentOffset.y > 0.5, contentOffset.y < travel - 0.5 else { return }
+        glide(to: rest)
     }
 
-    /// Stops any spring or caught fling where the notes are, for a finger that takes hold of them.
+    /// Stops the notes where they are, for a finger that takes hold of them.
     func stopMoving() {
-        stopsAtNotes = false
+        heading = nil
         caughtRest = nil
-        endSnap()
+        setContentOffset(contentOffset, animated: false)
     }
 
     private func restOffset(_ rest: BehindTheSongRest) -> CGFloat {
@@ -298,48 +318,6 @@ final class BehindTheSongView: UIScrollView {
         case .player: 0
         case .notes: max(min(travel, contentSize.height - bounds.height), 0)
         }
-    }
-
-    /// Carries the notes to `rest` on the spring, starting at `velocity` points per second, one display frame at a time
-    /// so the reveal, the shade and the bar follow it exactly as they follow a finger.
-    private func snap(to rest: BehindTheSongRest, velocity: Double, announcesLanding: Bool) {
-        let target = restOffset(rest)
-        snap = Snap(
-            rest: rest, target: target,
-            spring: BehindTheSongSpring(displacement: Double(contentOffset.y - target), velocity: velocity),
-            start: CACurrentMediaTime(), announcesLanding: announcesLanding
-        )
-        guard snapLink == nil else { return }
-        let link = CADisplayLink(target: self, selector: #selector(stepSnap(_:)))
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
-        link.add(to: .main, forMode: .common)
-        snapLink = link
-    }
-
-    @objc private func stepSnap(_ link: CADisplayLink) {
-        guard var snap else {
-            endSnap()
-            return
-        }
-        let time = link.targetTimestamp - snap.start
-        let remaining = snap.spring.displacement(at: time)
-        if !snap.landed, abs(remaining) < 1 || remaining * snap.spring.displacement <= 0 {
-            snap.landed = true
-            if snap.announcesLanding { onLand?(snap.rest) }
-        }
-        self.snap = snap
-        guard !snap.spring.isSettled(at: time) else {
-            endSnap()
-            contentOffset.y = snap.target
-            return
-        }
-        contentOffset.y = snap.target + CGFloat(remaining)
-    }
-
-    private func endSnap() {
-        snap = nil
-        snapLink?.invalidate()
-        snapLink = nil
     }
 
     override func didMoveToWindow() {
@@ -395,7 +373,7 @@ final class BehindTheSongView: UIScrollView {
 }
 
 /// Reports a finger landing on and leaving the player before any gesture is recognised and without claiming the
-/// touch, so Behind the Song can catch a spring under the finger the instant it lands.
+/// touch, so Behind the Song can stop under the finger the instant it lands, even where the finger is on the player.
 final class BehindTheSongTouchWatch: UIGestureRecognizer, UIGestureRecognizerDelegate {
 
     var onDown: (() -> Void)?
