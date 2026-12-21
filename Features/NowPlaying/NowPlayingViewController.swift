@@ -62,6 +62,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     var paneStyle: AdaptiveLayout.SplitStyle = .halves
     var isFocused = false
     var onFocusRequest: ((Bool) -> Void)?
+    var onPaletteChange: ((ArtworkPalette, Bool) -> Void)?
     weak var morphContainer: PlayerMorphContaining?
     var morphBackdropActive = false
     let grabberControl = UIControl()
@@ -523,6 +524,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     }
 
     @objc func resumeBackdrop() {
+        catchUpWithPlayback()
         if isMorphEmbedded {
             guard morphBackdropActive, !scrubber.isScrubbing else { return }
             backdropView.setPaused(false)

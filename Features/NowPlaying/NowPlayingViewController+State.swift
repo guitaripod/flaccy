@@ -20,6 +20,7 @@ extension NowPlayingViewController {
     func applyProgress(_ progress: NowPlayingViewModel.Progress) {
         recoverFromStaleScrubIfNeeded()
         recoverFromStaleSeekIfNeeded()
+        guard isInSight else { return }
         scrubber.setProgress(currentTime: progress.currentTime, duration: progress.duration)
         behindTheSong.tick(time: progress.currentTime)
         if !scrubber.isScrubbing {
@@ -27,6 +28,18 @@ extension NowPlayingViewController {
             currentTimeLabel.text = progress.currentTimeFormatted
             remainingTimeLabel.text = progress.remainingTimeFormatted
         }
+    }
+
+    /// Whether anyone can see the player: not while it waits behind the mini player, nor while Flaccy plays in the
+    /// background, where moving its clock four times a second only spends battery.
+    var isInSight: Bool {
+        guard UIApplication.shared.applicationState != .background else { return false }
+        return isMorphEmbedded && !isPaneMode ? morphBackdropActive : view.window != nil
+    }
+
+    /// Brings the clock up to date as the player comes back into sight.
+    func catchUpWithPlayback() {
+        applyProgress(viewModel.currentProgress)
     }
 
     func applyState(_ state: NowPlayingViewModel.State) {
@@ -191,6 +204,7 @@ extension NowPlayingViewController {
         let animated = hasAppliedInitialState
         ArtworkPaletteExtractor.palette(for: artwork, cacheKey: cacheKey, fallbackSeed: seed) { [weak self] palette in
             self?.backdropView.apply(palette, animated: animated)
+            self?.onPaletteChange?(palette, animated)
             self?.equalizerBadge.accent = EqualizerTheme.accent(from: palette)
             self?.songVolumeBadge.accent = EqualizerTheme.accent(from: palette)
             self?.behindTheSong.setAccent(EqualizerTheme.accent(from: palette))

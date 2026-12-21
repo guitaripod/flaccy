@@ -37,6 +37,7 @@ extension NowPlayingViewController {
     func setBackdropActive(_ active: Bool) {
         morphBackdropActive = active
         if active {
+            catchUpWithPlayback()
             behindTheSong.playerOpened()
             behindTheSong.nudgeOnce()
             prewarmNotesSoon()

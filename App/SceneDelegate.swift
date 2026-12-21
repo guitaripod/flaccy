@@ -303,8 +303,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         tabs.onAccessoryLayoutChange = { [weak playerContainer] in
             playerContainer?.refreshExternalDock()
         }
-        playerContainer.onExternalDockHandoff = { [weak tabs] handedOff in
-            tabs?.setAccessoryHandedOff(handedOff)
+        playerContainer.onExternalDockPresence = { [weak tabs] presence in
+            tabs?.setAccessoryPresence(presence)
         }
     }
 

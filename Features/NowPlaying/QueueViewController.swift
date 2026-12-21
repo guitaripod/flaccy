@@ -15,6 +15,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     private let reorderFeedback = UISelectionFeedbackGenerator()
     private let sectionCrossingFeedback = UISelectionFeedbackGenerator()
     private weak var upNextSummaryLabel: UILabel?
+    private var upNextDuration: TimeInterval = 0
     private var keyboardFocus: ListKeyboardFocus?
     private var hasPerformedInitialScroll = false
     private var lastTopSection: Section?
@@ -146,6 +147,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func reload() {
+        upNextDuration = upNextTracks.reduce(0) { $0 + $1.duration }
         tableView.reloadData()
         updateUpNextSummary()
         updateEmptyState()
@@ -166,8 +168,9 @@ final class QueueViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func updateUpNextSummary() {
-        guard let label = upNextSummaryLabel else { return }
-        label.text = upNextSummaryText()
+        guard let label = upNextSummaryLabel, label.window != nil else { return }
+        let text = upNextSummaryText()
+        if label.text != text { label.text = text }
     }
 
     private func upNextSummaryText() -> String? {
@@ -175,7 +178,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         guard !upNext.isEmpty else { return nil }
         let player = AudioPlayer.shared
         let currentRemaining = max(0, player.duration - player.currentTime)
-        let remaining = currentRemaining + upNext.reduce(0) { $0 + $1.duration }
+        let remaining = currentRemaining + upNextDuration
         let tracksPart = String(localized: "\(upNext.count) tracks")
         return String(localized: "\(tracksPart) · \(Self.formatRemaining(remaining)) left")
     }

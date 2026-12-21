@@ -57,7 +57,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private let npc = NowPlayingViewController()
 
     private let cardView = UIView()
-    private let cardBackdrop = UIView()
+    private let cardBackdrop = AmbientPaletteBackdropView()
     private let cardShadowView = UIView()
     private let proxyView = UIImageView()
 
@@ -85,7 +85,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     private var fullArtRect: CGRect = .zero
 
     private var displayLink: CADisplayLink?
-    private var springVelocity: CGFloat = 0
+    private var spring: MorphSpring?
     private var springTarget: CGFloat = 0
     private var lastTick: CFTimeInterval = 0
     private var linearStart: CFTimeInterval = 0
@@ -116,9 +116,9 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     /// Whether that accessory is wearing its inline, scrolled-down shape.
     var externalDockIsInline: (() -> Bool)?
 
-    /// Called with true while the card has taken the accessory's place for a
-    /// morph, and false once it has handed it back.
-    var onExternalDockHandoff: ((Bool) -> Void)?
+    /// Called with how much of the accessory shows: all of it at rest, less as
+    /// the card leaves its place, none while the player is open.
+    var onExternalDockPresence: ((CGFloat) -> Void)?
 
     /// How much of each edge a tab bar takes beyond this overlay's own safe
     /// area, in this view's space, so the floating dock clears it wherever the
@@ -189,14 +189,15 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         cardView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(cardView)
 
-        cardBackdrop.backgroundColor = .black
         cardBackdrop.alpha = 0
-        cardBackdrop.isUserInteractionEnabled = false
         cardBackdrop.translatesAutoresizingMaskIntoConstraints = false
         cardView.addSubview(cardBackdrop)
 
         npc.isMorphEmbedded = true
         npc.morphContainer = self
+        npc.onPaletteChange = { [weak self] palette, animated in
+            self?.cardBackdrop.apply(palette, animated: animated)
+        }
         npc.onFocusRequest = { [weak self] focused in self?.onFocusChange?(focused) }
         addChild(npc)
         npc.view.translatesAutoresizingMaskIntoConstraints = false
@@ -556,14 +557,14 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         cardBackdrop.alpha = dockFade
         let npcAlpha: CGFloat
         if collapsing {
-            npcAlpha = smoothstep(t, 0.7, 1)
+            npcAlpha = smoothstep(t, 0.5, 0.95)
         } else if contentVisible {
             npcAlpha = 1
         } else {
-            npcAlpha = smoothstep(t, 0.6, 1)
+            npcAlpha = smoothstep(t, 0.45, 0.95)
         }
-        let miniAlpha = collapsing ? 1 - smoothstep(t, 0.55, 0.85) : 1 - smoothstep(t, 0.8, 0.96)
-        miniPlayer.alpha = dockVisible ? miniAlpha : 0
+        miniPlayer.alpha = dockVisible ? miniPlayerAlpha(at: t, collapsing: collapsing) : 0
+        onExternalDockPresence?(externalDockPresence(at: t))
         npc.view.alpha = npcAlpha
 
         CATransaction.begin()
@@ -595,6 +596,23 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         updateThresholdTick()
     }
 
+    /// The floating dock carries its own glass, so it can ride the card most of the way. The accessory's interior is
+    /// bare and its words are dark in light mode: it shows only until the card's own colour has come in behind it, and
+    /// near the dock it gives way to the accessory itself.
+    private func miniPlayerAlpha(at t: CGFloat, collapsing: Bool) -> CGFloat {
+        guard usesExternalDock else {
+            return collapsing ? 1 - smoothstep(t, 0.55, 0.85) : 1 - smoothstep(t, 0.8, 0.96)
+        }
+        return (1 - externalDockPresence(at: t)) * (1 - smoothstep(t, 0.08, 0.3))
+    }
+
+    /// Dissolves the accessory and its glass as the card leaves its place, and back in as the card arrives, so the glass
+    /// is never missing under the controls while the spring comes to rest.
+    private func externalDockPresence(at t: CGFloat) -> CGFloat {
+        guard usesExternalDock, !(state == .dock && !isPaneMode) else { return 1 }
+        return 1 - smoothstep(t, 0, 0.14)
+    }
+
     private func updateThresholdTick() {
         guard state == .dragging else { return }
         let progress = sessionStartTerminal == .dock ? currentT : (1 - currentT)
@@ -612,7 +630,6 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         recomputeGeometry()
         cardView.isHidden = false
         cardShadowView.isHidden = false
-        onExternalDockHandoff?(usesExternalDock)
         npc.endActionRowEditing()
         thresholdGenerator.prepare()
         lockInGenerator.prepare()
@@ -703,7 +720,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         let resting = usesExternalDock && state == .dock && !isPaneMode
         cardView.isHidden = resting
         cardShadowView.isHidden = resting
-        onExternalDockHandoff?(usesExternalDock && !resting)
+        onExternalDockPresence?(externalDockPresence(at: currentT))
     }
 
     private func updateOverlayCapture() {
@@ -758,15 +775,18 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         }
         state = .settling
         springTarget = target
-        springVelocity = travelDistance > 0 ? -initialPointVelocity / travelDistance : 0
         updateOverlayCapture()
         if reduceMotion {
             startLinearSettle(to: target)
             return
         }
         isLinearSettle = false
+        spring = MorphSpring(
+            from: currentT, to: target, velocity: travelDistance > 0 ? -initialPointVelocity / travelDistance : 0,
+            stiffness: MorphTuning.springStiffness, damping: MorphTuning.springDamping
+        )
         lastTick = CACurrentMediaTime()
-        startDisplayLink(#selector(springTick))
+        startDisplayLink(#selector(springTick(_:)))
     }
 
     private func startLinearSettle(to target: CGFloat) {
@@ -777,19 +797,17 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         startDisplayLink(#selector(linearTick))
     }
 
-    @objc private func springTick() {
-        let now = CACurrentMediaTime()
-        let dt = min(now - lastTick, 1.0 / 30.0)
-        lastTick = now
-        let displacement = currentT - springTarget
-        let force = -MorphTuning.springStiffness * displacement - MorphTuning.springDamping * springVelocity
-        springVelocity += force * CGFloat(dt)
-        let next = currentT + springVelocity * CGFloat(dt)
-        if abs(displacement) < 0.001, abs(springVelocity) < 0.02 {
-            finishSettle(at: springTarget)
+    /// Moves the card to where the spring will be when this frame reaches the screen.
+    @objc private func springTick(_ link: CADisplayLink) {
+        guard var moving = spring else { return }
+        moving.advance(by: link.targetTimestamp - lastTick)
+        lastTick = link.targetTimestamp
+        spring = moving
+        guard !moving.isSettled else {
+            finishSettle(at: moving.target)
             return
         }
-        setProgress(next)
+        setProgress(moving.position)
     }
 
     @objc private func linearTick() {
@@ -803,10 +821,13 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         endMorphSession(at: target >= 0.5 ? .full : .dock)
     }
 
+    /// Runs `selector` on every refresh the display has. The range names that one rate, because ProMotion may settle
+    /// anywhere inside a wider one: 80 to 120 ran at 80.
     private func startDisplayLink(_ selector: Selector) {
         stopDisplayLink()
         let link = CADisplayLink(target: self, selector: selector)
-        link.preferredFrameRateRange = CAFrameRateRange(minimum: 80, maximum: 120, preferred: 120)
+        let refresh = Float((view.window?.screen ?? .main).maximumFramesPerSecond)
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: refresh, maximum: refresh, preferred: refresh)
         link.add(to: .main, forMode: .common)
         displayLink = link
     }

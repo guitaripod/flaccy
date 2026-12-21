@@ -326,6 +326,7 @@ targets:
           - NowPlaying/NowPlayingBehindTheSong.swift
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift
           - NowPlaying/MiniPlayerView.swift
+          - NowPlaying/MorphSpring.swift
           - NowPlaying/NowPlayingBackdropView.swift
           - NowPlaying/NowPlayingVersionRow.swift
           - NowPlaying/NowPlayingViewController+Appearance.swift

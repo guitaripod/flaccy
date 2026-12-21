@@ -441,8 +441,9 @@ final class AppTabBarController: UITabBarController {
         return content.convert(content.bounds, to: space)
     }
 
-    func setAccessoryHandedOff(_ handedOff: Bool) {
-        accessoryMiniPlayer.alpha = handedOff ? 0 : 1
+    /// How much of the mini player the accessory shows while the player opens out of it or closes into it.
+    func setAccessoryPresence(_ presence: CGFloat) {
+        accessoryMiniPlayer.alpha = presence
     }
 
     /// What the tab bar takes from `space`'s edges, wherever it sits: its height

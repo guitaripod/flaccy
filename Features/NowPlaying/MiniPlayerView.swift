@@ -287,6 +287,7 @@ final class MiniPlayerView: UIView {
         artworkView.shapeAsCover(radius: accessory ? 10 : 16)
         applyArtworkCorners()
         progressFill.isHidden = accessory
+        updateProgressBar()
         setNeedsLayout()
     }
 
@@ -549,7 +550,9 @@ final class MiniPlayerView: UIView {
         playPauseButton.accessibilityLabel = isPlaying ? String(localized: "Pause") : String(localized: "Play")
     }
 
+    /// The tab accessory shows no line, so it is spared the layout pass a new width costs four times a second.
     private func updateProgressBar() {
+        guard !progressFill.isHidden else { return }
         let player = AudioPlayer.shared
         if player.duration > 0 {
             progressWidthConstraint?.constant = bounds.width * CGFloat(player.currentTime / player.duration)
