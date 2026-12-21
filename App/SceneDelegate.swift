@@ -83,6 +83,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         WatchSyncExercise.runIfRequested()
         LibraryWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
         PerfWalkExercise.runIfRequested(window: window, tabs: tabs, player: playerContainer)
+        TransitionWalkExercise.runIfRequested(tabs: tabs, player: playerContainer)
         RecapOpenExercise.runIfRequested(tabs: tabs)
         RecapNotificationExercise.runIfRequested()
         YearInMusicExercise.runIfRequested(tabs: tabs)
