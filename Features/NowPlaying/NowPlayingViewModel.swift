@@ -7,6 +7,15 @@ import UIKit
 import AppKit
 #endif
 
+/// Where Now Playing reads covers from: the shared cache, or a stand-in under test.
+protocol NowPlayingArtworkSource: AnyObject {
+    func artwork(forAlbum title: String, artist: String) -> PlatformImage?
+    func thumbnail(forAlbum title: String, artist: String) -> PlatformImage?
+    func loadArtwork(forAlbum title: String, artist: String, completion: @escaping (PlatformImage?) -> Void)
+}
+
+extension AlbumArtworkCache: NowPlayingArtworkSource {}
+
 final class NowPlayingViewModel {
 
     struct State {
@@ -33,13 +42,19 @@ final class NowPlayingViewModel {
     }
 
     private let audioPlayer: AudioPlaying
+    private let artworkCache: NowPlayingArtworkSource
     private var loadingArtworkKey: String?
+    /// The album whose cover was asked for and does not exist. Without it a song that has no cover asked again from the
+    /// answer to its own question, for as long as it played: a database read, a state and a layout pass each time round,
+    /// which iOS ended Flaccy for as runaway CPU use.
+    private var coverlessArtworkKey: String?
 
     let statePublisher = PassthroughSubject<State, Never>()
     let progressPublisher = PassthroughSubject<Progress, Never>()
 
-    init(audioPlayer: AudioPlaying = AudioPlayer.shared) {
+    init(audioPlayer: AudioPlaying = AudioPlayer.shared, artworkCache: NowPlayingArtworkSource = AlbumArtworkCache.shared) {
         self.audioPlayer = audioPlayer
+        self.artworkCache = artworkCache
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(stateChanged), name: AudioPlayer.trackDidChange, object: nil
@@ -51,7 +66,7 @@ final class NowPlayingViewModel {
             self, selector: #selector(progressChanged), name: AudioPlayer.playbackProgressDidChange, object: nil
         )
         NotificationCenter.default.addObserver(
-            self, selector: #selector(stateChanged), name: AlbumArtworkCache.didChangeNotification, object: nil
+            self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil
         )
     }
 
@@ -88,20 +103,10 @@ final class NowPlayingViewModel {
         var artwork: PlatformImage?
         if let track {
             let full = track.artwork
-                ?? AlbumArtworkCache.shared.artwork(forAlbum: track.albumTitle, artist: track.artist)
+                ?? artworkCache.artwork(forAlbum: track.albumTitle, artist: track.artist)
             artwork = full
-                ?? AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist)
-
-            if full == nil {
-                let key = "\(track.albumTitle)\0\(track.artist)"
-                if loadingArtworkKey != key {
-                    loadingArtworkKey = key
-                    AlbumArtworkCache.shared.loadArtwork(forAlbum: track.albumTitle, artist: track.artist) { [weak self] _ in
-                        self?.loadingArtworkKey = nil
-                        self?.stateChanged()
-                    }
-                }
-            }
+                ?? artworkCache.thumbnail(forAlbum: track.albumTitle, artist: track.artist)
+            if full == nil { loadArtwork(of: track) }
         }
 
         return State(
@@ -118,6 +123,24 @@ final class NowPlayingViewModel {
             currentTimeFormatted: formatTime(current),
             remainingTimeFormatted: "-\(formatTime(remaining))"
         )
+    }
+
+    /// Asks for the playing song's cover once. A cover that arrives redraws the state; one that does not exist is
+    /// remembered until another album plays or a cover changes.
+    private func loadArtwork(of track: Track) {
+        let key = "\(track.albumTitle)\0\(track.artist)"
+        guard key != loadingArtworkKey, key != coverlessArtworkKey else { return }
+        loadingArtworkKey = key
+        coverlessArtworkKey = nil
+        artworkCache.loadArtwork(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
+            guard let self, loadingArtworkKey == key else { return }
+            loadingArtworkKey = nil
+            guard image != nil else {
+                coverlessArtworkKey = key
+                return
+            }
+            stateChanged()
+        }
     }
 
     private func buildProgress() -> Progress {
@@ -139,6 +162,11 @@ final class NowPlayingViewModel {
 
     @objc private func stateChanged() {
         statePublisher.send(buildState())
+    }
+
+    @objc private func artworkChanged() {
+        coverlessArtworkKey = nil
+        stateChanged()
     }
 
     @objc private func progressChanged() {
