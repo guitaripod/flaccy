@@ -13,6 +13,9 @@ final class FilterChipsView: UIView {
     private let stack = UIStackView()
     private let selection = UISelectionFeedbackGenerator()
     private var chips: [(filter: LibraryFilter, capsule: GlassCapsule, button: UIButton)] = []
+    /// Every chip made so far. A chip costs a few milliseconds of glass and button setup, and the row is configured on
+    /// each change between Albums and Songs, so one that comes back is shown again instead of built again.
+    private var made: [LibraryFilter: (capsule: GlassCapsule, button: UIButton)] = [:]
     private var selected: LibraryFilter = .all
     private var needsReveal = false
 
@@ -58,18 +61,19 @@ final class FilterChipsView: UIView {
         revealSelectedChip(animated: false)
     }
 
-    /// Rebuilds the chip row for the filters available in the current segment,
+    /// Shows the chips for the filters available in the current segment,
     /// preserving the active selection where it still applies.
     func configure(filters: [LibraryFilter], selected: LibraryFilter) {
+        guard filters != chips.map(\.filter) || selected != self.selected else { return }
         self.selected = selected
-        chips.forEach { $0.capsule.removeFromSuperview() }
-        chips.removeAll()
-        stack.arrangedSubviews.forEach { $0.removeFromSuperview() }
-
-        for filter in filters {
-            let (capsule, button) = makeChip(for: filter)
-            stack.addArrangedSubview(capsule)
-            chips.append((filter, capsule, button))
+        if filters != chips.map(\.filter) {
+            chips.forEach { $0.capsule.removeFromSuperview() }
+            chips = filters.map { filter in
+                let chip = made[filter] ?? makeChip(for: filter)
+                made[filter] = chip
+                stack.addArrangedSubview(chip.capsule)
+                return (filter, chip.capsule, chip.button)
+            }
         }
         applySelection(animated: false)
         needsReveal = true
@@ -87,7 +91,7 @@ final class FilterChipsView: UIView {
         revealSelectedChip(animated: animated)
     }
 
-    private func makeChip(for filter: LibraryFilter) -> (GlassCapsule, UIButton) {
+    private func makeChip(for filter: LibraryFilter) -> (capsule: GlassCapsule, button: UIButton) {
         var config = UIButton.Configuration.plain()
         config.title = filter.displayName
         config.imagePadding = 5

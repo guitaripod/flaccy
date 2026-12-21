@@ -31,8 +31,8 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     var dataSource: UICollectionViewDiffableDataSource<ArtistPageSection, ArtistPageItem>!
     let backdropView = AmbientPaletteBackdropView()
     let titleLabel = UILabel()
-    var hasAnimatedAppearance = false
     var barSolid: Bool?
+    private var arrivalsWaiting = false
     let impactLight = UIImpactFeedbackGenerator(style: .light)
     let impactMedium = UIImpactFeedbackGenerator(style: .medium)
     var barFoot: BarFoot?
@@ -96,17 +96,6 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         applyBarFoot()
-        if !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled {
-            collectionView.alpha = 0
-        }
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        guard !hasAnimatedAppearance else { return }
-        hasAnimatedAppearance = true
-        guard !UIAccessibility.isReduceMotionEnabled else { return }
-        UIViewPropertyAnimator(duration: 0.3, curve: .easeOut) { self.collectionView.alpha = 1 }.startAnimation()
     }
 
     override func viewDidLayoutSubviews() {
@@ -197,8 +186,23 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
             record = answer
             loadPortraits()
         }
+        showArrivalsOnce()
+    }
+
+    /// Redraws the page for the answers that have come in: once for all that land together, and after the page has
+    /// finished arriving, since laying its sections out again mid-push dropped six frames of it on an iPhone XS.
+    private func showArrivalsOnce() {
+        guard !arrivalsWaiting else { return }
+        arrivalsWaiting = true
+        let waits = transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in self?.showArrivals() } ?? false
+        guard !waits else { return }
+        DispatchQueue.main.async { [weak self] in self?.showArrivals() }
+    }
+
+    private func showArrivals() {
+        guard arrivalsWaiting else { return }
+        arrivalsWaiting = false
         applySnapshot(animated: true)
-        reconfigure(where: { $0 == .hero || $0 == .listening })
     }
 
     /// The photos of the members or bands the profile names, asked for once the profile is known.
