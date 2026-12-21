@@ -30,6 +30,7 @@ dirs = "6"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
 mpris-server = "0.9"
 chrono = "0.4"
+libc = "0.2"
 rand = "0.9"
 async-channel = "2"
 gst-plugin-gtk4 = { version = "0.15", features = ["gtk_v4_18", "wayland", "x11egl", "dmabuf"] }

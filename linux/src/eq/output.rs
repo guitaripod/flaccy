@@ -7,6 +7,7 @@
 
 use serde_json::Value;
 use std::io::{BufRead, BufReader};
+use std::os::unix::process::CommandExt;
 use std::process::{Command, Stdio};
 use std::sync::mpsc;
 use std::time::Duration;
@@ -79,14 +80,14 @@ pub fn watch() -> async_channel::Receiver<Option<Output>> {
 /// Runs `pactl subscribe` and forwards each sink or server event line. `None`
 /// when `pactl` is not installed.
 fn subscribe() -> Option<mpsc::Receiver<()>> {
-    let mut child = Command::new("pactl")
+    let mut command = Command::new("pactl");
+    command
         .arg("subscribe")
         .env("LC_ALL", "C")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
+        .stderr(Stdio::null());
+    let mut child = end_with_this_thread(&mut command).spawn().ok()?;
     let stdout = child.stdout.take()?;
     let (sender, receiver) = mpsc::channel();
     std::thread::Builder::new()
@@ -102,6 +103,21 @@ fn subscribe() -> Option<mpsc::Receiver<()>> {
         })
         .ok()?;
     Some(receiver)
+}
+
+/// Has the kernel end the child when the thread that spawns it goes away, so a
+/// closed or crashed Flaccy leaves no `pactl` holding one of the audio
+/// server's few client slots. It kills, because a blocked `SIGTERM` is inherited
+/// and would be ignored. Spawn from a thread that outlives the child.
+fn end_with_this_thread(command: &mut Command) -> &mut Command {
+    unsafe {
+        command.pre_exec(|| {
+            match libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL as libc::c_ulong) {
+                -1 => Err(std::io::Error::last_os_error()),
+                _ => Ok(()),
+            }
+        })
+    }
 }
 
 /// Whether a `pactl subscribe` line can change which sink is the default or
@@ -254,6 +270,26 @@ pub fn classify(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_watcher_child_dies_with_the_thread_that_spawned_it() {
+        let mut child = std::thread::spawn(|| {
+            end_with_this_thread(Command::new("sleep").arg("30"))
+                .spawn()
+                .expect("sleep starts")
+        })
+        .join()
+        .expect("the spawning thread ends");
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while std::time::Instant::now() < deadline {
+            if child.try_wait().expect("the child can be polled").is_some() {
+                return;
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let _ = child.kill();
+        panic!("the child outlived its thread");
+    }
 
     #[test]
     fn the_bus_beats_the_form_factor() {

@@ -956,6 +956,7 @@ dependencies = [
  "gtk4",
  "image",
  "libadwaita",
+ "libc",
  "lofty",
  "mpris-server",
  "pango",
