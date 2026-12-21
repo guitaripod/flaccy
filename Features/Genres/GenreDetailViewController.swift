@@ -346,10 +346,13 @@ extension GenreDetailViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
-        switch dataSource.itemIdentifier(for: indexPath) {
+        let item = dataSource.itemIdentifier(for: indexPath)
+        switch item {
         case .album(let album):
             impactLight.impactOccurred()
-            navigationController?.pushViewController(AlbumDetailViewController(album: album), animated: true)
+            navigationController?.push(AlbumDetailViewController(album: album)) { [weak self] in
+                self?.collectionView.zoomCover(at: item.flatMap { self?.dataSource.indexPath(for: $0) })
+            }
         case .song(let url):
             guard let index = tracks.firstIndex(where: { $0.fileURL == url }) else { return }
             impactLight.impactOccurred()

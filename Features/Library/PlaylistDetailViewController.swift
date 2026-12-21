@@ -11,7 +11,7 @@ import UIKit
 /// come in from the Add Songs sheet or the Suggested Songs shelf under the
 /// list. Each playlist keeps its own order on this device, and a search finds
 /// songs inside it.
-final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
+final class PlaylistDetailViewController: UIViewController, SonglinkShareable, CoverZoomPage {
 
     nonisolated enum Section: Hashable, Sendable {
         case songs
@@ -91,6 +91,15 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable {
 
     @objc func keyboardFocusCommand(_ command: UIKeyCommand) {
         keyboardFocus?.handle(command)
+    }
+
+    var zoomLanding: UIView { mosaicView.artworkElement }
+
+    /// Opens the page on the covers the list already shows, until its own are resolved from the playlist's songs.
+    func open(on covers: [UIImage]) {
+        loadViewIfNeeded()
+        guard !hasLoadedOnce, !covers.isEmpty else { return }
+        mosaicView.setCovers(covers)
     }
 
     override func viewWillAppear(_ animated: Bool) {

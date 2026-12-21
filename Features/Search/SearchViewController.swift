@@ -220,7 +220,9 @@ extension SearchViewController: UICollectionViewDelegate {
         impact.impactOccurred()
         switch item {
         case .album(let album):
-            navigationController?.pushViewController(AlbumDetailViewController(album: album), animated: true)
+            navigationController?.push(AlbumDetailViewController(album: album)) { [weak self] in
+                self?.collectionView.zoomCover(at: self?.dataSource.indexPath(for: item))
+            }
         case .artist(let artist, _):
             let albums = libraryViewModel.albumsForArtist(artist.name)
             navigationController?.pushViewController(

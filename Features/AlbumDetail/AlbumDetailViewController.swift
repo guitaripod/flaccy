@@ -1,7 +1,7 @@
 import FlaccyCore
 import UIKit
 
-final class AlbumDetailViewController: UIViewController, SonglinkShareable {
+final class AlbumDetailViewController: UIViewController, SonglinkShareable, CoverZoomPage {
 
     /// The album as the page lists it: each song once under Clean Library.
     let album: Album
@@ -17,8 +17,6 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
     let artworkView = UIImageView()
     let titleMarquee = MarqueeLabel()
     var accentColor: UIColor = .white
-    var appearanceElements: [UIView] = []
-    var hasAnimatedAppearance = false
     let genreChipsHolder = UIView()
     let infoStack = UIStackView()
     var actionRow = UIView()
@@ -83,15 +81,11 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         repairMetadataIfNeeded()
     }
 
+    var zoomLanding: UIView { artworkView }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        prepareAppearanceAnimationIfNeeded()
         applyBarFoot()
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        runAppearanceAnimationIfNeeded()
     }
 
     deinit {
@@ -212,8 +206,12 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         applyPalette(from: resolvedArtwork(), animated: false)
     }
 
+    /// The sharpest cover already in memory: the full one, else the small one the list the page was opened from shows,
+    /// so the page opens on its cover and in its colours instead of on a music note.
     func resolvedArtwork() -> UIImage? {
-        album.artwork ?? AlbumArtworkCache.shared.artwork(forAlbum: album.title, artist: album.artist)
+        album.artwork
+            ?? AlbumArtworkCache.shared.artwork(forAlbum: album.title, artist: album.artist)
+            ?? AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist)
     }
 
     func applyPalette(from artwork: UIImage?, animated: Bool) {
@@ -309,34 +307,6 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable {
         ).cgPath
         applyHeaderStyle()
         sizeHeaderToFit()
-    }
-
-    func prepareAppearanceAnimationIfNeeded() {
-        guard !hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled else { return }
-        tableView.alpha = 0
-        for element in appearanceElements {
-            element.alpha = 0
-            element.transform = CGAffineTransform(translationX: 0, y: 14)
-        }
-    }
-
-    func runAppearanceAnimationIfNeeded() {
-        guard !hasAnimatedAppearance else { return }
-        hasAnimatedAppearance = true
-        guard !UIAccessibility.isReduceMotionEnabled else {
-            tableView.alpha = 1
-            return
-        }
-        UIViewPropertyAnimator(duration: 0.32, dampingRatio: 0.84) { [self] in
-            tableView.alpha = 1
-        }.startAnimation()
-        for (index, element) in appearanceElements.enumerated() {
-            let animator = UIViewPropertyAnimator(duration: 0.32, dampingRatio: 0.84) {
-                element.alpha = 1
-                element.transform = .identity
-            }
-            animator.startAnimation(afterDelay: Double(index) * 0.05)
-        }
     }
 
     func playTapped() {

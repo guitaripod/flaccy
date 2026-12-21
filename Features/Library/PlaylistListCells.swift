@@ -4,8 +4,13 @@ import FlaccyCore
 import UIKit
 import UniformTypeIdentifiers
 
-final class ListArtworkCell: UICollectionViewListCell {
+final class ListArtworkCell: UICollectionViewListCell, CoverZoomSource {
     var currentArtworkKey: String?
+
+    /// The list content draws its cover in an image view of its own.
+    var zoomCover: UIView? {
+        contentView.subviews.lazy.compactMap { ($0 as? UIImageView)?.shownCover }.first
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -221,6 +226,9 @@ final class PlaylistThumbnailView: UIView {
         }
     }
 
+    /// The cover on show, or nil while the row wears its music note.
+    var cover: UIImage? { artworkView.isHidden ? nil : artworkView.image }
+
     private func show(_ image: UIImage?) {
         artworkView.image = image
         artworkView.isHidden = image == nil
@@ -228,9 +236,11 @@ final class PlaylistThumbnailView: UIView {
     }
 }
 
-final class PlaylistListCell: UICollectionViewListCell {
+final class PlaylistListCell: UICollectionViewListCell, CoverZoomSource {
 
     let thumbnail = PlaylistThumbnailView()
+
+    var zoomCover: UIView? { thumbnail }
 
     override init(frame: CGRect) {
         super.init(frame: frame)

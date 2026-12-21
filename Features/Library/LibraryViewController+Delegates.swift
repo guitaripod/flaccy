@@ -14,7 +14,7 @@ extension LibraryViewController: UICollectionViewDelegate {
         switch item {
         case .album(let album), .recentAlbum(let album):
             let detail = AlbumDetailViewController(album: album)
-            navigationController?.pushViewController(detail, animated: true)
+            navigationController?.push(detail, from: { [weak self] in self?.cover(of: item) })
         case .song(let track):
             let queue = viewModel.visibleSongs
             AudioPlayer.shared.play(queue, startingAt: queue.firstIndex(of: track) ?? 0)
@@ -29,7 +29,8 @@ extension LibraryViewController: UICollectionViewDelegate {
             navigationController?.pushViewController(page, animated: true)
         case .playlist(let playlist):
             let vc = PlaylistDetailViewController(playlistId: playlist.id, playlistName: playlist.name)
-            navigationController?.pushViewController(vc, animated: true)
+            vc.open(on: [(collectionView.cellForItem(at: indexPath) as? PlaylistListCell)?.thumbnail.cover].compactMap { $0 })
+            navigationController?.push(vc, from: { [weak self] in self?.cover(of: item) })
         case .smartPlaylist(let playlist):
             let page = SmartPlaylistViewController(playlistID: playlist.id, name: playlist.name)
             navigationController?.pushViewController(page, animated: true)
@@ -45,6 +46,10 @@ extension LibraryViewController: UICollectionViewDelegate {
             let vc = WantlistViewController()
             navigationController?.pushViewController(vc, animated: true)
         }
+    }
+
+    private func cover(of item: LibraryItem) -> UIView? {
+        collectionView.zoomCover(at: dataSource.indexPath(for: item))
     }
 
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemsAt indexPaths: [IndexPath], point: CGPoint) -> UIContextMenuConfiguration? {

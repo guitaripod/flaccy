@@ -46,6 +46,9 @@ final class HomeArtView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
+    /// The square of covers while it shows any, for a page that grows out of it.
+    var zoomCover: UIView? { shownAlbumIDs.isEmpty ? nil : mosaic.artworkElement }
+
     /// Shows `albums`' covers, or `glyph` on a tinted square when there are
     /// none to show. Asking for what is already on screen changes nothing.
     func show(albums: [Album], glyph: String? = nil) {

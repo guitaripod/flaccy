@@ -1,6 +1,6 @@
 import UIKit
 
-final class AlbumCell: UICollectionViewCell {
+final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "AlbumCell"
 
@@ -10,6 +10,9 @@ final class AlbumCell: UICollectionViewCell {
     func artworkFrame(in space: UIView) -> CGRect {
         artworkContainer.convert(artworkContainer.bounds, to: space)
     }
+
+    var zoomCover: UIView? { artworkView }
+
     private let artworkView = UIImageView()
     private let shimmerLayer = CAGradientLayer()
     private let titleLabel = UILabel()
@@ -142,7 +145,9 @@ final class AlbumCell: UICollectionViewCell {
             AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
                 guard let self, self.currentArtworkKey == key else { return }
                 if let image {
-                    self.applyArtwork(image)
+                    self.endSkeleton()
+                    self.artworkView.contentMode = .scaleAspectFill
+                    self.artworkView.fadeIn(image)
                 } else {
                     self.showPlaceholder()
                 }

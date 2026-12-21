@@ -167,20 +167,31 @@ extension HomeViewController {
         player.startStation(seedArtist: seed)
     }
 
-    func openContext(_ context: PlaybackContext?, album: Album?) {
+    /// Opens the album or playlist a context names, out of the cover `item` shows when it was opened from one.
+    func openContext(_ context: PlaybackContext?, album: Album?, from item: HomeItem? = nil) {
         guard let context else { return }
         switch context.kind {
         case .album:
             guard let album else { return }
-            navigationController?.pushViewController(AlbumDetailViewController(album: album), animated: true)
+            navigationController?.push(AlbumDetailViewController(album: album)) { [weak self] in self?.cover(of: item) }
         case .playlist:
             guard let id = Int64(context.id) else { return }
-            navigationController?.pushViewController(
-                PlaylistDetailViewController(playlistId: id, playlistName: context.title), animated: true
-            )
+            let page = PlaylistDetailViewController(playlistId: id, playlistName: context.title)
+            page.open(on: coversOnShow(for: context))
+            navigationController?.push(page) { [weak self] in self?.cover(of: item) }
         default:
             break
         }
+    }
+
+    /// The covers Jump Back In already has in memory for a playlist.
+    private func coversOnShow(for context: PlaybackContext) -> [UIImage] {
+        let albums = model.feed.jumpBackIn.first { $0.context == context }?.coverAlbums ?? []
+        return albums.compactMap { AlbumArtworkCache.shared.thumbnail(forAlbum: $0.title, artist: $0.artist) }
+    }
+
+    private func cover(of item: HomeItem?) -> UIView? {
+        collectionView.zoomCover(at: item.flatMap { dataSource.indexPath(for: $0) })
     }
 
     func select(_ item: HomeItem) {
@@ -189,7 +200,7 @@ extension HomeViewController {
         case .jump(let context):
             let entry = feed.jumpBackIn.first { $0.context == context }
             switch context.kind {
-            case .album, .playlist: openContext(context, album: entry?.coverAlbums.first)
+            case .album, .playlist: openContext(context, album: entry?.coverAlbums.first, from: item)
             default: playContext(context, shuffled: false)
             }
         case .mix(let id):
@@ -198,7 +209,7 @@ extension HomeViewController {
             player.playLibraryRadio()
         case .recent(let id):
             if let album = feed.recentlyAdded.first(where: { $0.id == id }) {
-                navigationController?.pushViewController(AlbumDetailViewController(album: album), animated: true)
+                navigationController?.push(AlbumDetailViewController(album: album)) { [weak self] in self?.cover(of: item) }
             }
         case .memory:
             guard let memory = feed.onThisDay else { return }

@@ -99,7 +99,9 @@ final class ArtistSongCell: UICollectionViewCell {
 }
 
 /// Latest Release or Your Most Played: a cover beside an accent eyebrow, the title and a detail line.
-final class ArtistFeatureCell: UICollectionViewCell {
+final class ArtistFeatureCell: UICollectionViewCell, CoverZoomSource {
+
+    var zoomCover: UIView? { coverView }
 
     private let coverView = UIImageView()
     private let eyebrowLabel = UILabel()
@@ -173,7 +175,7 @@ final class ArtistFeatureCell: UICollectionViewCell {
         coverView.image = nil
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self, self.artworkKey == key else { return }
-            self.coverView.image = image
+            self.coverView.fadeIn(image)
         }
     }
 }

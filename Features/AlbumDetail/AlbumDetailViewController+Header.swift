@@ -72,7 +72,6 @@ extension AlbumDetailViewController {
         titleMarquee.widthAnchor.constraint(equalTo: infoStack.widthAnchor).isActive = true
 
         actionRow = buildActionRow()
-        appearanceElements = [artworkCard, infoStack, actionRow]
     }
 
     /// Arranges the header for the room this page was given. Stacked is the
@@ -262,13 +261,8 @@ extension AlbumDetailViewController {
         } else {
             artworkView.contentMode = .center
             artworkView.image = UIImage(systemName: "music.note")
-            AlbumArtworkCache.shared.loadArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
-                guard let self, let image else { return }
-                self.artworkView.contentMode = .scaleAspectFill
-                self.artworkView.image = image
-                self.applyPalette(from: image, animated: true)
-            }
         }
+        sharpenArtworkIfNeeded()
 
         artworkView.translatesAutoresizingMaskIntoConstraints = false
         for axis in [NSLayoutConstraint.Axis.horizontal, .vertical] {
@@ -283,6 +277,24 @@ extension AlbumDetailViewController {
             artworkView.bottomAnchor.constraint(equalTo: artworkCard.bottomAnchor),
             artworkView.heightAnchor.constraint(equalTo: artworkView.widthAnchor),
         ])
+    }
+
+    /// Loads the full-size cover when the page opened on the small one the list had, or on none. A cover already on
+    /// screen only gains detail, so it is swapped in place and keeps the colours the page took from it.
+    func sharpenArtworkIfNeeded() {
+        guard album.artwork == nil,
+              AlbumArtworkCache.shared.artwork(forAlbum: album.title, artist: album.artist) == nil else { return }
+        let opensOnCover = resolvedArtwork() != nil
+        AlbumArtworkCache.shared.loadArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
+            guard let self, let image else { return }
+            self.artworkView.contentMode = .scaleAspectFill
+            guard !opensOnCover else {
+                self.artworkView.image = image
+                return
+            }
+            self.artworkView.fadeIn(image)
+            self.applyPalette(from: image, animated: true)
+        }
     }
 
     /// Device-tilt parallax matching the Now Playing artwork card; skipped

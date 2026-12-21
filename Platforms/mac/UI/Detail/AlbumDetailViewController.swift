@@ -261,6 +261,7 @@ final class AlbumDetailViewController: NSViewController {
         }
     }
 
+    /// Opens the page on the cover the grid already shows and in its colours, then swaps in the sharper copy.
     private func loadArtworkAndPalette() {
         artworkTile.showPlaceholder(seed: album.id, shimmering: true)
         applyPaletteFromImage(nil, animated: false)
@@ -270,11 +271,16 @@ final class AlbumDetailViewController: NSViewController {
             applyPaletteFromImage(cached, animated: false)
             return
         }
+        let standIn = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist)
+        if let standIn {
+            artworkTile.showImage(standIn)
+            applyPaletteFromImage(standIn, animated: false)
+        }
         AlbumArtworkCache.shared.loadNowPlayingArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self, self.album.id == expected else { return }
             if let image {
                 self.artworkTile.showImage(image)
-                self.applyPaletteFromImage(image, animated: true)
+                if standIn == nil { self.applyPaletteFromImage(image, animated: true) }
             } else {
                 self.artworkTile.stopShimmer()
             }

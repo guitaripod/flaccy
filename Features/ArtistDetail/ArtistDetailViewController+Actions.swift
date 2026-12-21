@@ -14,13 +14,13 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
             AudioPlayer.shared.play(queue, startingAt: start)
         case .feature(let which):
             guard let album = which == .latest ? library.latest : library.favourite else { return }
-            push(AlbumDetailViewController(album: album))
+            open(album, from: item)
         case .release(let id):
             guard let album = albums.first(where: { $0.id == id }) else { return }
-            push(AlbumDetailViewController(album: album))
+            open(album, from: item)
         case .appearance(let id):
             guard let album = appearsOn.first(where: { $0.id == id }) else { return }
-            push(AlbumDetailViewController(album: album))
+            open(album, from: item)
         case .member(let index, let mbid):
             guard let member = rail(at: index)?.members.first(where: { $0.mbid == mbid }) else { return }
             openArtist(member.name, mbid: member.mbid)
@@ -109,6 +109,14 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
         navigationItem.standardAppearance = appearance
         navigationItem.scrollEdgeAppearance = appearance
         navigationItem.compactAppearance = appearance
+    }
+
+    /// Opens an album out of the cover `item` shows.
+    private func open(_ album: Album, from item: ArtistPageItem) {
+        impactLight.impactOccurred()
+        navigationController?.push(AlbumDetailViewController(album: album)) { [weak self] in
+            self?.collectionView.zoomCover(at: self?.dataSource.indexPath(for: item))
+        }
     }
 
     func push(_ controller: UIViewController) {

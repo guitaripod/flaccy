@@ -4,7 +4,7 @@ import UIKit
 
 /// One row of the Search tab: a small cover (round for an artist), a title and
 /// a quiet second line.
-final class SearchResultCell: UICollectionViewCell {
+final class SearchResultCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "SearchResultCell"
 
@@ -63,6 +63,8 @@ final class SearchResultCell: UICollectionViewCell {
     override var isHighlighted: Bool {
         didSet { contentView.midgarShowsPress(isHighlighted) }
     }
+
+    var zoomCover: UIView? { coverView }
 
     private func updateSeparatorHeight() {
         separatorHeight.constant = 1 / max(traitCollection.displayScale, 1)

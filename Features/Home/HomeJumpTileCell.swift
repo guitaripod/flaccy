@@ -3,7 +3,7 @@ import MidgarUI
 import UIKit
 
 /// One entry of Jump Back In: a 56 pt cover beside a two-line title.
-final class HomeJumpTileCell: UICollectionViewCell {
+final class HomeJumpTileCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "HomeJumpTileCell"
     static let height: CGFloat = 56
@@ -47,6 +47,8 @@ final class HomeJumpTileCell: UICollectionViewCell {
     override var isHighlighted: Bool {
         didSet { contentView.midgarShowsPress(isHighlighted) }
     }
+
+    var zoomCover: UIView? { art.zoomCover }
 
     override func prepareForReuse() {
         super.prepareForReuse()

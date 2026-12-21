@@ -4,7 +4,7 @@ import UIKit
 
 /// An album in Recently Added: cover, title, artist, and a quality badge only
 /// when the album is a hi-res master.
-final class HomeAlbumCardCell: UICollectionViewCell {
+final class HomeAlbumCardCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "HomeAlbumCardCell"
     static let artSide: CGFloat = 136
@@ -55,6 +55,8 @@ final class HomeAlbumCardCell: UICollectionViewCell {
     override var isHighlighted: Bool {
         didSet { contentView.midgarShowsPress(isHighlighted) }
     }
+
+    var zoomCover: UIView? { art.zoomCover }
 
     override func prepareForReuse() {
         super.prepareForReuse()
