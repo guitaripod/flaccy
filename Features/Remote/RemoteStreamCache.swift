@@ -171,6 +171,8 @@ actor RemoteStreamCache {
     }
 
     /// The next bytes of a song from `offset`, at most `maxLength` and never past `end`, waiting for them to arrive.
+    /// A server whose copy turns out shorter than the library's row says so with its first answer; a reader already past
+    /// that end fails, where it used to go round for ever: no byte to hand over and, with nothing left to fetch, no wait.
     func read(_ song: RemoteTrackPath, from offset: Int64, upTo end: Int64, maxLength: Int) async throws -> Data {
         let entry = try entry(for: song)
         touch(entry)
@@ -180,6 +182,7 @@ actor RemoteStreamCache {
             if available > 0 {
                 return try readBytes(entry, from: offset, count: Int(min(available, Int64(maxLength))))
             }
+            if let total = entry.sidecar.total, offset >= total { throw RemoteFailure.songMissing }
             startFetchIfNeeded(entry)
             try await wait(entry, for: .range(offset..<(offset + 1)))
         }

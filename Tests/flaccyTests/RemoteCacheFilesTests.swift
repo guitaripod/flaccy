@@ -1,5 +1,6 @@
 import AVFoundation
 import FlaccyCore
+@testable import FlaccyEngine
 import XCTest
 @testable import flaccy
 
@@ -96,6 +97,21 @@ nonisolated final class RemoteCacheFilesTests: XCTestCase {
         XCTAssertNil(cache.completeFileURL(for: song))
     }
 
+    func testReadingPastTheEndOfAShorterFileFailsInsteadOfGoingRoundForEver() async throws {
+        let cache = makeCache()
+        let song = RemoteTrackPath(serverID: "cache-files-test-server", songID: "shrunk")
+        try insertCatalogRow(for: song)
+        defer { removeCatalogRow(for: song) }
+        try writeCached(song, bytes: 1_000, coveredUpTo: 1_000, in: cache)
+
+        let head = try await cache.read(song, from: 900, upTo: 4_000, maxLength: 500)
+        XCTAssertEqual(head.count, 100)
+        do {
+            _ = try await cache.read(song, from: 1_000, upTo: 4_000, maxLength: 500)
+            XCTFail("the file has no byte 1,000")
+        } catch RemoteFailure.songMissing {}
+    }
+
     func testEvictionRemovesTheLeastRecentlyUsedFirstAndSparesProtectedSongs() async throws {
         let cache = makeCache()
         let previous = RemoteStreamCache.capBytes
@@ -152,6 +168,24 @@ nonisolated final class RemoteCacheFilesTests: XCTestCase {
 
         XCTAssertEqual(host.remoteAsset(for: remote).url, song.assetURL)
         XCTAssertEqual(host.remoteAsset(for: local).url, local.fileURL)
+    }
+
+    /// Reading asks the library which file a song is, so the song needs a row there.
+    private func insertCatalogRow(for song: RemoteTrackPath) throws {
+        let facts = RemoteSongFacts(
+            title: "Shrunk", artist: "Cache Test Artist", albumTitle: "Cache Test Album", albumArtist: nil, trackNumber: 1,
+            duration: 20, suffix: "flac", size: 1_000, coverArt: nil, albumId: nil, codec: "FLAC", bitDepth: 16,
+            sampleRate: 44_100, channels: 2, fingerprint: nil
+        )
+        try DatabaseManager.shared.applyRemoteCatalog(RemoteCatalogChange(
+            serverID: song.serverID, inserts: [(songID: song.songID, facts: facts)],
+            updates: [], newVersions: [], removedSongIDs: [], now: Date()
+        ))
+    }
+
+    private func removeCatalogRow(for song: RemoteTrackPath) {
+        try? DatabaseManager.shared.deleteRemoteServer(id: song.serverID)
+        RemoteSongDirectory.shared.invalidate(paths: [song.path])
     }
 
     private func makeCache() -> RemoteStreamCache {
