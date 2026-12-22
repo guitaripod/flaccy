@@ -120,7 +120,7 @@ enum HomeCopy {
     static var radio: String { String(localized: "Radio") }
 
     static func dayOneCounts(songs: Int, albums: Int) -> String {
-        String(localized: "\(songs) songs · \(albums) albums")
+        "\(songCount(songs)) · \(String(localized: "\(albums) albums"))"
     }
 
     static func hiResCount(_ count: Int) -> String {

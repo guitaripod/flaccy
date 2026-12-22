@@ -56,4 +56,10 @@ nonisolated final class HomeCopyTests: XCTestCase {
         XCTAssertEqual(HomeCopy.plays(36), "36 plays")
         XCTAssertEqual(HomeCopy.songCount(9), "9 songs")
     }
+
+    @MainActor func testTheFirstDayCountsSongsAndAlbumsEachOnTheirOwn() {
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 1, albums: 1), "1 song · 1 album")
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 12, albums: 1), "12 songs · 1 album")
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 24, albums: 2), "24 songs · 2 albums")
+    }
 }

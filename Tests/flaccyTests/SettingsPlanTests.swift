@@ -1,3 +1,4 @@
+import MidgarCommerce
 import XCTest
 @testable import flaccy
 
@@ -21,6 +22,17 @@ nonisolated final class SettingsPlanTests: XCTestCase {
             XCTAssertEqual(SettingsPlanViewController.words(for: facts(state)).body, "2 days left · €39.99, one payment")
             XCTAssertEqual(SettingsPlanViewController.words(for: facts(state, sentence: nil)).body, PaywallCopy.subhead)
         }
+    }
+
+    @MainActor func testTheLastDayOfATrialIsNeverCountedInDays() {
+        let lifetime = PurchaseOffer(
+            plan: .lifetime, storeProduct: StoreProduct(id: "lifetime", displayName: "Lifetime", description: "", displayPrice: "$34.99")
+        )
+        XCTAssertEqual(
+            PaywallCopy.settingsSentence(state: .trial(daysRemaining: 1), lifetime: lifetime), "Less than a day left · $34.99, one payment"
+        )
+        XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 1), lifetime: nil), PaywallCopy.lastDayLine)
+        XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 2), lifetime: lifetime), "2 days left · $34.99, one payment")
     }
 
     @MainActor func testStageStandsTallOnAPhoneAndNeverPastSquare() {

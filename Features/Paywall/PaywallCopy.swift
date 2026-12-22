@@ -157,9 +157,10 @@ enum PaywallCopy {
     }
 
     /// The trial only counts from the first song of the person's own, which is
-    /// worth saying wherever the trial comes up before that song has played.
+    /// worth saying wherever the trial comes up before that song has played. No
+    /// store subscription stands behind it, so nothing is charged when it ends.
     static var trialStartsLine: String {
-        String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts the first time you play your own music.")
+        String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts the first time you play your own music. Nothing is charged when it ends.")
     }
 
     /// The second look counts from a play too, so it is told the same way
@@ -209,10 +210,10 @@ enum PaywallCopy {
     }
 
     /// The Settings entitlement sentence while there is still something to
-    /// buy: the trial counts down toward one payment, an ended trial names the
-    /// price, and the welcome-back window quotes its offer against the usual
-    /// price only when that is honest. Nil once purchased — each client has
-    /// its own thank-you there.
+    /// buy: the trial counts down toward one payment, its last day in the words
+    /// `lastDayLine` uses, an ended trial names the price, and the welcome-back
+    /// window quotes its offer against the usual price only when that is
+    /// honest. Nil once purchased — each client has its own thank-you there.
     static func settingsSentence(state: EntitlementState, lifetime: PurchaseOffer?) -> String? {
         switch state {
         case .purchased:
@@ -222,6 +223,8 @@ enum PaywallCopy {
                 return String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts with your own music")
             }
             return String(localized: "Trial starts with your own music · \(price), one payment")
+        case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining:
+            return lifetime.map { String(localized: "Less than a day left · \($0.displayPrice), one payment") } ?? lastDayLine
         case .trial(let daysRemaining):
             guard let price = lifetime?.displayPrice else {
                 return String(localized: "\(daysRemaining) days left in your free trial")
@@ -267,13 +270,15 @@ enum PaywallCopy {
         String(localized: "Reminders before your trial ends?")
     }
 
+    /// Names all four notifications the consent covers, the two later ones by what they are about: someone deciding on day three
+    /// whether to be reminded is not told to wait for a lower price.
     static var reminderConsentBody: String {
-        String(localized: "Flaccy can send four notifications: two days before your trial ends, on the last day, once if a welcome-back price on Lifetime becomes available, and once if more free days open up later. Nothing else. You can turn them off any time in Settings.")
+        String(localized: "Flaccy can send up to four notifications: two days before your trial ends, on the last day, and two later about Flaccy Pro. Nothing else. You can turn them off any time in Settings.")
     }
 
     /// The short form of the same four, beside the switch in Settings.
     nonisolated static var reminderSummary: String {
-        String(localized: "Two reminders before your trial ends, one if an offer opens, and one if more free days open up later.")
+        String(localized: "Two reminders before your trial ends and two later about Flaccy Pro.")
     }
 
     static var remindMe: String {

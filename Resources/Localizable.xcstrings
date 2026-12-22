@@ -1307,37 +1307,175 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · الأغاني في قائمة الانتظار: %lld، وستُرسل تلقائيًا."
+            "value": "%1$@ الأغاني في قائمة الانتظار: %2$lld، وستُرسل تلقائيًا."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %lld sange er i kø og sendes automatisk."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang er i kø og sendes automatisk."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sange er i kø og sendes automatisk."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ In der Warteschlange: %2$lld Titel. Sie werden automatisch gesendet."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In der Warteschlange: %arg Titel. Er wird automatisch gesendet."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In der Warteschlange: %arg Titel. Sie werden automatisch gesendet."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg song is queued and will send on its own."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg songs are queued and will send on their own."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ En cola: %2$lld canciones. Se enviarán por sí solas."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "En cola: %arg canción. Se enviará por sí sola."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "En cola: %arg canciones. Se enviarán por sí solas."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %lld kappaletta on jonossa ja ne lähetetään automaattisesti."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale on jonossa ja lähetetään automaattisesti."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappaletta on jonossa, ja ne lähetetään automaattisesti."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ En file d’attente : %2$lld morceaux. Ils s’envoient tout seuls."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "En file d’attente : %arg morceau. Il s’envoie tout seul."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "En file d’attente : %arg morceaux. Ils s’envoient tout seuls."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -1349,13 +1487,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %lld lög eru í biðröð og verða send sjálfkrafa."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lag er í biðröð og verður sent sjálfkrafa."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lög eru í biðröð og verða send sjálfkrafa."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ In coda: %2$lld brani. Verranno inviati da soli."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In coda: %arg brano. Verrà inviato da solo."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "In coda: %arg brani. Verranno inviati da soli."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -1373,19 +1555,97 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ %2$lld sanger står i kø og sendes automatisk."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang står i kø og sendes automatisk."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sanger står i kø og sendes automatisk."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ W kolejce: %2$lld utworów. Wyślą się same."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "W kolejce: %arg utwory. Wyślą się same."
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "W kolejce: %arg utworów. Wyślą się same."
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "W kolejce: %arg utwór. Wyśle się sam."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "W kolejce: %arg utworu. Wyślą się same."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ Na fila: %2$lld músicas. Elas serão enviadas sozinhas."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Na fila: %arg música. Ela será enviada sozinha."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Na fila: %arg músicas. Elas serão enviadas sozinhas."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -1397,7 +1657,29 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ %lld låtar står i kö och skickas av sig själva."
+            "value": "%1$@ %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt står i kö och skickas av sig själv."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låtar står i kö och skickas av sig själva."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -1415,7 +1697,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ có %lld bài hát đang chờ và sẽ tự gửi đi."
+            "value": "%1$@ Có %2$lld bài hát đang chờ và sẽ tự gửi đi."
           }
         },
         "zh-Hans": {
@@ -19839,7 +20121,41 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, %lld odtworzeń"
+            "value": "%1$@, %2$#@arg2@"
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenia"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzeń"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenie"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenia"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt-BR": {
@@ -38056,7 +38372,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عدد مرات التشغيل في %2$@: %1$lld"
+            "value": "عدد مرات التشغيل في عام %2$@: %1$lld"
           }
         },
         "da": {
@@ -38068,7 +38384,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Wiedergaben in %@"
+            "value": "%1$lld Wiedergaben im Jahr %2$@"
           }
         },
         "es": {
@@ -38080,7 +38396,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld toistoa kohteessa %@"
+            "value": "%1$lld toistoa vuonna %2$@"
           }
         },
         "fr": {
@@ -38092,31 +38408,31 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld kali diputar di %@"
+            "value": "%1$lld kali diputar pada %2$@"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld spilanir í %@"
+            "value": "%1$lld spilanir árið %2$@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld riproduzioni in %@"
+            "value": "%1$lld riproduzioni nel %2$@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@で%1$lld回再生"
+            "value": "%2$@年に%1$lld回再生"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@에서 %1$lld회 재생"
+            "value": "%2$@년에 %1$lld회 재생"
           }
         },
         "nb": {
@@ -38128,7 +38444,41 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld odtworzeń w %@"
+            "value": "%1$#@arg1@ w %2$@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenia"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzeń"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenie"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg odtworzenia"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt-BR": {
@@ -38140,43 +38490,43 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Воспроизведений в %2$@: %1$lld"
+            "value": "Воспроизведений в %2$@ году: %1$lld"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld uppspelningar i %@"
+            "value": "%1$lld uppspelningar år %2$@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เล่น %lld ครั้งใน %@"
+            "value": "เล่น %1$lld ครั้งในปี %2$@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ içinde %1$lld çalma"
+            "value": "%2$@ yılında %1$lld çalma"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld lượt phát trong %@"
+            "value": "%1$lld lượt phát trong năm %2$@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ 中播放 %1$lld 次"
+            "value": "%2$@ 年播放 %1$lld 次"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%2$@ 中播放 %1$lld 次"
+            "value": "%2$@ 年播放 %1$lld 次"
           }
         }
       }
@@ -38192,31 +38542,169 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld afspilninger på Last.fm"
+            "value": "%1$#@arg1@ på Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afspilning"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afspilninger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Wiedergaben auf Last.fm"
+            "value": "%1$#@arg1@ auf Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Wiedergabe"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Wiedergaben"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$#@arg1@ on Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg play"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg plays"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld reproducciones en Last.fm"
+            "value": "%1$#@arg1@ en Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproducción"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproducciones"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld toistoa Last.fm:ssä"
+            "value": "%1$#@arg1@ Last.fm:ssä"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg toisto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg toistoa"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld écoutes sur Last.fm"
+            "value": "%1$#@arg1@ sur Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg écoute"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg écoutes"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -38228,13 +38716,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld spilanir á Last.fm"
+            "value": "%1$#@arg1@ á Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg spilun"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg spilanir"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld ascolti su Last.fm"
+            "value": "%1$#@arg1@ su Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ascolto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ascolti"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -38252,7 +38784,29 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld avspillinger på Last.fm"
+            "value": "%1$#@arg1@ på Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg avspilling"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg avspillinger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
@@ -38298,7 +38852,29 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld reproduções no Last.fm"
+            "value": "%1$#@arg1@ no Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reprodução"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproduções"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -38310,7 +38886,29 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld uppspelningar på Last.fm"
+            "value": "%1$#@arg1@ på Last.fm"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uppspelning"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg uppspelningar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -45408,31 +46006,169 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sange stoppede efter gentagne forsøg. Prøv igen for at sende dem."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang stoppede efter gentagne forsøg. Prøv igen for at sende den."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sange stoppede efter gentagne forsøg. Prøv igen for at sende dem."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Titel wurden nach mehreren Versuchen gestoppt. Erneut versuchen, um sie noch einmal zu senden."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Titel wurde nach mehreren Versuchen gestoppt. Erneut versuchen, um ihn noch einmal zu senden."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Titel wurden nach mehreren Versuchen gestoppt. Erneut versuchen, um sie noch einmal zu senden."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg song stopped after repeated attempts. Retry to send it again."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg songs stopped after repeated attempts. Retry to send them again."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se detuvieron %lld canciones tras varios intentos. Reintenta para volver a enviarlas."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Se detuvo %arg canción tras varios intentos. Reintenta para volver a enviarla."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Se detuvieron %arg canciones tras varios intentos. Reintenta para volver a enviarlas."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld kappaletta pysäytettiin toistuvien yritysten jälkeen. Yritä lähettää ne uudelleen."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale pysäytettiin toistuvien yritysten jälkeen. Yritä lähettää se uudelleen."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappaletta pysäytettiin toistuvien yritysten jälkeen. Yritä lähettää ne uudelleen."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld morceaux arrêtés après plusieurs tentatives. Réessayez pour les renvoyer."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceau arrêté après plusieurs tentatives. Réessayez pour le renvoyer."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceaux arrêtés après plusieurs tentatives. Réessayez pour les renvoyer."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -45444,13 +46180,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld lög stöðvuðust eftir endurteknar tilraunir. Reyndu aftur til að senda þau."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lag stöðvaðist eftir endurteknar tilraunir. Reyndu aftur til að senda það."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lög stöðvuðust eftir endurteknar tilraunir. Reyndu aftur til að senda þau."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld brani interrotti dopo ripetuti tentativi. Riprova per inviarli di nuovo."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brano interrotto dopo ripetuti tentativi. Riprova per inviarlo di nuovo."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brani interrotti dopo ripetuti tentativi. Riprova per inviarli di nuovo."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -45468,19 +46248,97 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sanger stoppet etter gjentatte forsøk. Prøv igjen for å sende dem på nytt."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang stoppet etter gjentatte forsøk. Prøv igjen for å sende den på nytt."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sanger stoppet etter gjentatte forsøk. Prøv igjen for å sende dem på nytt."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld utworów zatrzymano po kilku próbach. Ponów, aby wysłać je ponownie."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utwory zatrzymano po kilku próbach. Ponów, aby wysłać je ponownie."
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utworów zatrzymano po kilku próbach. Ponów, aby wysłać je ponownie."
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utwór zatrzymano po kilku próbach. Ponów, aby wysłać go ponownie."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utworu zatrzymano po kilku próbach. Ponów, aby wysłać je ponownie."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld músicas pararam após tentativas repetidas. Tente novamente para reenviá-las."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg música parou após tentativas repetidas. Tente novamente para reenviá-la."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg músicas pararam após tentativas repetidas. Tente novamente para reenviá-las."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -45492,7 +46350,29 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld låtar stoppades efter flera försök. Försök igen för att skicka dem."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt stoppades efter flera försök. Försök igen för att skicka den."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låtar stoppades efter flera försök. Försök igen för att skicka dem."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -45523,136 +46403,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "有 %lld 首歌曲在多次嘗試後停止。重試即可再次傳送。"
-          }
-        }
-      }
-    },
-    "%lld songs · %lld albums": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "الأغاني: %lld · الألبومات: %lld"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sange · %lld album"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Titel · %lld Alben"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld canciones · %lld álbumes"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld kappaletta · %lld albumia"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld titres · %lld albums"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld lagu · %lld album"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld lög · %lld plötur"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld brani · %lld album"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld曲 · %lld アルバム"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "곡 %lld개 · 앨범 %lld개"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sanger · %lld album"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld utworów · %lld albumów"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld músicas · %lld álbuns"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Песен: %lld · альбомов: %lld"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld låtar · %lld album"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld เพลง · %lld อัลบั้ม"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld parça · %lld albüm"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld bài hát · %lld album"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 首歌曲 · %lld 张专辑"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 首歌曲 · %lld 張專輯"
           }
         }
       }
@@ -46922,7 +47672,29 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sange  ·  %@ på uret"
+            "value": "%1$#@arg1@  ·  %2$@ på uret"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sange"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
@@ -46931,22 +47703,116 @@
             "value": "%1$lld Titel  ·  %2$@ auf der Watch"
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$#@arg1@  ·  %2$@ on Watch"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg track"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tracks"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld pistas  ·  %2$@ en el Watch"
+            "value": "%1$#@arg1@  ·  %2$@ en el Watch"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg pista"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg pistas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld kappaletta  ·  %@ kellossa"
+            "value": "%1$#@arg1@  ·  %2$@ kellossa"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappaletta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld morceaux  ·  %2$@ sur la Watch"
+            "value": "%1$#@arg1@  ·  %2$@ sur la Watch"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceau"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceaux"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -46958,13 +47824,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld lög  ·  %@ á úrinu"
+            "value": "%1$#@arg1@  ·  %2$@ á úrinu"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lag"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lög"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld brani  ·  %2$@ sul Watch"
+            "value": "%1$#@arg1@  ·  %2$@ sul Watch"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brano"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brani"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -46982,19 +47892,97 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sanger  ·  %@ på klokken"
+            "value": "%1$#@arg1@  ·  %2$@ på klokken"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sanger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld utworów  ·  %2$@ na Watchu"
+            "value": "%1$#@arg1@  ·  %2$@ na Watchu"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utwory"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utworów"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utwór"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utworu"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld faixas  ·  %2$@ no Watch"
+            "value": "%1$#@arg1@  ·  %2$@ no Watch"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg faixa"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg faixas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -47006,7 +47994,29 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld låtar  ·  %@ på klockan"
+            "value": "%1$#@arg1@  ·  %2$@ på klockan"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låtar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -72693,7 +73703,29 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføjede %lld sange til køen"
+            "value": "Tilføjede %1$#@arg1@ til køen"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sange"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
@@ -72702,22 +73734,116 @@
             "value": "%lld Titel zur Warteschlange hinzugefügt"
           }
         },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added %1$#@arg1@ to queue"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg track"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg tracks"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld pistas añadidas a la cola"
+            "value": "%1$#@arg1@ a la cola"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg pista añadida"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg pistas añadidas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisätty %lld kappaletta jonoon"
+            "value": "Lisätty %1$#@arg1@ jonoon"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappaletta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld morceaux ajoutés à la file"
+            "value": "%1$#@arg1@ à la file"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceau ajouté"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceaux ajoutés"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -72729,13 +73855,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld lög bætt í biðröð"
+            "value": "%1$#@arg1@ í biðröð"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lagi bætt"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lögum bætt"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld brani aggiunti alla coda"
+            "value": "%1$#@arg1@ alla coda"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brano aggiunto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brani aggiunti"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -72753,7 +73923,29 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lagt til %lld sanger i køen"
+            "value": "Lagt til %1$#@arg1@ i køen"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sanger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
@@ -72799,7 +73991,29 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld faixas adicionadas à fila"
+            "value": "%1$#@arg1@ à fila"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg faixa adicionada"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg faixas adicionadas"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -72811,7 +74025,29 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lade till %lld låtar i kön"
+            "value": "Lade till %1$#@arg1@ i kön"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låtar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -78869,31 +80105,169 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld sange fjernes fra denne enhed."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang fjernes fra denne enhed."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Alle %arg sange fjernes fra denne enhed."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld Titel werden von diesem Gerät entfernt."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Titel wird von diesem Gerät entfernt."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Alle %arg Titel werden von diesem Gerät entfernt."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg track will be removed from this device."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "All %arg tracks will be removed from this device."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las %lld pistas se eliminarán de este dispositivo."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg pista se eliminará de este dispositivo."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Las %arg pistas se eliminarán de este dispositivo."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaikki %lld kappaletta poistetaan tältä laitteelta."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale poistetaan tältä laitteelta."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Kaikki %arg kappaletta poistetaan tältä laitteelta."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les %lld morceaux seront supprimés de cet appareil."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceau sera supprimé de cet appareil."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Les %arg morceaux seront supprimés de cet appareil."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -78905,13 +80279,57 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öll %lld lög verða fjarlægð af þessu tæki."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lag verður fjarlægt af þessu tæki."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Öll %arg lög verða fjarlægð af þessu tæki."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tutti i %lld brani verranno rimossi da questo dispositivo."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brano verrà rimosso da questo dispositivo."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Tutti i %arg brani verranno rimossi da questo dispositivo."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -78929,7 +80347,29 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alle %lld sanger fjernes fra denne enheten."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang fjernes fra denne enheten."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Alle %arg sanger fjernes fra denne enheten."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
@@ -78975,19 +80415,97 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As %lld faixas serão removidas deste dispositivo."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg faixa será removida deste dispositivo."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "As %arg faixas serão removidas deste dispositivo."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все треки (%lld) будут удалены с этого устройства."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Все %arg трека будут удалены с этого устройства."
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Все %arg треков будут удалены с этого устройства."
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg трек будет удалён с этого устройства."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Все %arg трека будут удалены с этого устройства."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alla %lld låtar tas bort från den här enheten."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt tas bort från den här enheten."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Alla %arg låtar tas bort från den här enheten."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -78999,7 +80517,29 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu cihazdan tüm %lld parça kaldırılacak."
+            "value": "%1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Bu cihazdan %arg parça kaldırılacak."
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Bu cihazdan tüm %arg parça kaldırılacak."
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "vi": {
@@ -97801,37 +99341,289 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ryddede %1$lld dubletter og %2$lld udgaver op."
+            "value": "Ryddede %1$#@arg1@ og %2$#@arg2@ op."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg dublet"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg dubletter"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg udgave"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg udgaver"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld Duplikate und %2$lld Editionen aufgeräumt."
+            "value": "%1$#@arg1@ und %2$#@arg2@ aufgeräumt."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Duplikat"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Duplikate"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Edition"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Editionen"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en": {
           "stringUnit": {
-            "state": "new",
-            "value": "Cleaned up %1$lld duplicates and %2$lld editions."
+            "state": "translated",
+            "value": "Cleaned up %1$#@arg1@ and %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicate"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicates"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edition"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg editions"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se limpiaron %1$lld duplicados y %2$lld ediciones."
+            "value": "Se limpiaron %1$#@arg1@ y %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicado"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicados"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edición"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ediciones"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Siivottiin %1$lld kaksoiskappaletta ja %2$lld painosta."
+            "value": "Siivottiin %1$#@arg1@ ja %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kaksoiskappale"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kaksoiskappaletta"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg painos"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg painosta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld doublons et %2$lld éditions nettoyés."
+            "value": "%1$#@arg1@ et %2$#@arg2@ nettoyés."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg doublon"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg doublons"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg édition"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg éditions"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
@@ -97843,13 +99635,97 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsaði til %1$lld afrit og %2$lld útgáfur."
+            "value": "Hreinsaði til %1$#@arg1@ og %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afrit"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afrit"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg útgáfu"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg útgáfur"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Puliti %1$lld duplicati e %2$lld edizioni."
+            "value": "Puliti %1$#@arg1@ e %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicato"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicati"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edizione"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edizioni"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
@@ -97867,7 +99743,49 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ryddet opp %1$lld duplikater og %2$lld utgaver."
+            "value": "Ryddet opp %1$#@arg1@ og %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplikat"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplikater"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utgave"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utgaver"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
@@ -97945,7 +99863,49 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld duplicatas e %2$lld edições organizadas."
+            "value": "%1$#@arg1@ e %2$#@arg2@ organizadas."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicata"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg duplicatas"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edição"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg edições"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
@@ -97957,7 +99917,49 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rensade upp %1$lld dubbletter och %2$lld utgåvor."
+            "value": "Rensade upp %1$#@arg1@ och %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg dubblett"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg dubbletter"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utgåva"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg utgåvor"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -150960,132 +152962,132 @@
         }
       }
     },
-    "Flaccy can send four notifications: two days before your trial ends, on the last day, once if a welcome-back price on Lifetime becomes available, and once if more free days open up later. Nothing else. You can turn them off any time in Settings.": {
+    "Flaccy can send up to four notifications: two days before your trial ends, on the last day, and two later about Flaccy Pro. Nothing else. You can turn them off any time in Settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يمكن أن يرسل Flaccy أربعة إشعارات: قبل يومين من انتهاء فترتك التجريبية، وفي اليوم الأخير، ومرة واحدة إذا توفّر سعر ترحيبي بالعودة لخيار مدى الحياة، ومرة واحدة إذا أُتيحت أيام مجانية إضافية لاحقًا. ولا شيء غير ذلك. يمكنك إيقافها في أي وقت من الإعدادات."
+            "value": "يمكن أن يرسل Flaccy ما يصل إلى أربعة إشعارات: قبل يومين من انتهاء فترتك التجريبية، وفي اليوم الأخير، وإشعاران لاحقًا حول Flaccy Pro. ولا شيء غير ذلك. يمكنك إيقافها في أي وقت من الإعدادات."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy kan sende fire notifikationer: to dage før din prøveperiode udløber, på sidste dag, én gang, hvis en Velkommen tilbage-pris på Lifetime bliver tilgængelig, og én gang, hvis der senere åbner sig flere gratis dage. Ikke andet. Du kan slå dem fra når som helst i Indstillinger."
+            "value": "Flaccy kan sende op til fire notifikationer: to dage før din prøveperiode udløber, på sidste dag og to senere om Flaccy Pro. Ikke andet. Du kan slå dem fra når som helst i Indstillinger."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy kann vier Mitteilungen senden: zwei Tage vor Ende deiner Testphase, am letzten Tag, einmal, falls ein Willkommen-zurück-Preis für Lifetime verfügbar wird, und einmal, falls später weitere kostenlose Tage dazukommen. Sonst nichts. Du kannst sie jederzeit in den Einstellungen deaktivieren."
+            "value": "Flaccy kann bis zu vier Mitteilungen senden: zwei Tage vor Ende deiner Testphase, am letzten Tag und zwei spätere zu Flaccy Pro. Sonst nichts. Du kannst sie jederzeit in den Einstellungen deaktivieren."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy puede enviar cuatro notificaciones: dos días antes de que termine tu prueba, el último día, una vez si aparece un precio de bienvenida para de por vida y una vez si más adelante se abren más días gratis. Nada más. Puedes desactivarlas en cualquier momento en Ajustes."
+            "value": "Flaccy puede enviar hasta cuatro notificaciones: dos días antes de que termine tu prueba, el último día y dos más adelante sobre Flaccy Pro. Nada más. Puedes desactivarlas en cualquier momento en Ajustes."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy voi lähettää neljä ilmoitusta: kaksi päivää ennen kokeilun päättymistä, viimeisenä päivänä, kerran, jos Lifetimeen tulee saataville tervetuloa takaisin -hinta, ja kerran, jos saat myöhemmin lisää ilmaisia päiviä. Ei mitään muuta. Voit poistaa ne käytöstä milloin tahansa Asetuksissa."
+            "value": "Flaccy voi lähettää enintään neljä ilmoitusta: kaksi päivää ennen kokeilun päättymistä, viimeisenä päivänä ja kaksi myöhemmin Flaccy Prosta. Ei mitään muuta. Voit poistaa ne käytöstä milloin tahansa Asetuksissa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy peut envoyer quatre notifications : deux jours avant la fin de votre essai, le dernier jour, une fois si un tarif de bienvenue pour l'accès à vie devient disponible, et une fois si d'autres jours gratuits s'ouvrent plus tard. Rien d'autre. Vous pouvez les désactiver à tout moment dans Réglages."
+            "value": "Flaccy peut envoyer jusqu'à quatre notifications : deux jours avant la fin de votre essai, le dernier jour, puis deux plus tard à propos de Flaccy Pro. Rien d'autre. Vous pouvez les désactiver à tout moment dans Réglages."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy dapat mengirim empat notifikasi: dua hari sebelum uji coba Anda berakhir, pada hari terakhir, sekali jika harga Selamat Datang Kembali untuk Seumur Hidup tersedia, dan sekali jika hari gratis tambahan dibuka nanti. Tidak ada yang lain. Anda dapat menonaktifkannya kapan saja di Pengaturan."
+            "value": "Flaccy dapat mengirim hingga empat notifikasi: dua hari sebelum uji coba Anda berakhir, pada hari terakhir, dan dua lagi nanti tentang Flaccy Pro. Tidak ada yang lain. Anda dapat menonaktifkannya kapan saja di Pengaturan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy getur sent fjórar tilkynningar: tveimur dögum áður en prufutíminn lýkur, á síðasta degi, einu sinni ef tilboðið Velkomin aftur fyrir Lifetime verður í boði og einu sinni ef fleiri ókeypis dagar bjóðast síðar. Ekkert annað. Þú getur slökkt á þeim hvenær sem er í Stillingum."
+            "value": "Flaccy getur sent allt að fjórar tilkynningar: tveimur dögum áður en prufutíminn lýkur, á síðasta degi og tvær síðar um Flaccy Pro. Ekkert annað. Þú getur slökkt á þeim hvenær sem er í Stillingum."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy può inviare quattro notifiche: due giorni prima della fine della prova, l'ultimo giorno, una volta se diventa disponibile un prezzo di bentornato per l'opzione a vita e una volta se in seguito si aprono altri giorni gratuiti. Nient'altro. Puoi disattivarle in qualsiasi momento in Impostazioni."
+            "value": "Flaccy può inviare fino a quattro notifiche: due giorni prima della fine della prova, l'ultimo giorno e due più avanti su Flaccy Pro. Nient'altro. Puoi disattivarle in qualsiasi momento in Impostazioni."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccyが送信する通知は最大4回です：トライアル終了2日前、最終日、買い切りのおかえりなさい価格が利用可能になった際の1回、そして後日さらに無料期間が始まる際の1回。それ以外はありません。設定でいつでもオフにできます。"
+            "value": "Flaccyが送信する通知は最大4回です：トライアル終了2日前、最終日、そして後日Flaccy Proについて2回。それ以外はありません。設定でいつでもオフにできます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 최대 네 번의 알림을 보낼 수 있습니다: 체험 종료 2일 전, 마지막 날, 평생 이용의 웰컴백 가격이 제공될 때 한 번, 그리고 나중에 무료 이용 기간이 추가로 열릴 때 한 번. 그 외에는 없습니다. 설정에서 언제든 끌 수 있습니다."
+            "value": "Flaccy는 최대 네 번의 알림을 보낼 수 있습니다: 체험 종료 2일 전, 마지막 날, 그리고 나중에 Flaccy Pro에 대해 두 번. 그 외에는 없습니다. 설정에서 언제든 끌 수 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy kan sende fire varsler: to dager før prøveperioden din utløper, på siste dag, én gang hvis et «Velkommen tilbake»-tilbud på Lifetime blir tilgjengelig, og én gang hvis det senere åpner seg flere gratis dager. Ingenting annet. Du kan slå dem av når som helst i Innstillinger."
+            "value": "Flaccy kan sende opptil fire varsler: to dager før prøveperioden din utløper, på siste dag og to senere om Flaccy Pro. Ingenting annet. Du kan slå dem av når som helst i Innstillinger."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy może wysłać cztery powiadomienia: dwa dni przed końcem okresu próbnego, w ostatnim dniu, raz, gdy pojawi się cena powitalna na dostęp dożywotni, i raz, gdy później pojawią się kolejne darmowe dni. Nic więcej. Możesz je wyłączyć w każdej chwili w Ustawieniach."
+            "value": "Flaccy może wysłać maksymalnie cztery powiadomienia: dwa dni przed końcem okresu próbnego, w ostatnim dniu i dwa późniejsze o Flaccy Pro. Nic więcej. Możesz je wyłączyć w każdej chwili w Ustawieniach."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy pode enviar quatro notificações: dois dias antes do fim do seu teste, no último dia, uma vez se um preço de boas-vindas no vitalício ficar disponível e uma vez se mais dias grátis forem liberados depois. Nada mais. Você pode desativá-las a qualquer momento em Ajustes."
+            "value": "O Flaccy pode enviar até quatro notificações: dois dias antes do fim do seu teste, no último dia e duas depois sobre o Flaccy Pro. Nada mais. Você pode desativá-las a qualquer momento em Ajustes."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy может отправить четыре уведомления: за два дня до конца пробного периода, в последний день, один раз, если появится цена «С возвращением» на «Навсегда», и один раз, если позже откроются дополнительные бесплатные дни. Больше ничего. Отключить уведомления можно в любое время в Настройках."
+            "value": "Flaccy может отправить не больше четырёх уведомлений: за два дня до конца пробного периода, в последний день и два позже о Flaccy Pro. Больше ничего. Отключить уведомления можно в любое время в Настройках."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy kan skicka fyra notiser: två dagar innan din provperiod går ut, på den sista dagen, en gång om ett Välkommen tillbaka-pris på Lifetime blir tillgängligt, och en gång om fler gratisdagar öppnas senare. Inget annat. Du kan stänga av dem när som helst i Inställningar."
+            "value": "Flaccy kan skicka upp till fyra notiser: två dagar innan din provperiod går ut, på den sista dagen och två senare om Flaccy Pro. Inget annat. Du kan stänga av dem när som helst i Inställningar."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy ส่งการแจ้งเตือนได้สี่รายการ: สองวันก่อนการทดลองใช้สิ้นสุด ในวันสุดท้าย หนึ่งครั้งหากราคายินดีต้อนรับกลับมาสำหรับตลอดชีพเปิดให้ซื้อได้ และหนึ่งครั้งหากมีวันใช้ฟรีเพิ่มเติมในภายหลัง ไม่มีอย่างอื่น ปิดได้ทุกเมื่อในการตั้งค่า"
+            "value": "Flaccy ส่งการแจ้งเตือนได้สูงสุดสี่รายการ: สองวันก่อนการทดลองใช้สิ้นสุด ในวันสุดท้าย และอีกสองรายการในภายหลังเกี่ยวกับ Flaccy Pro ไม่มีอย่างอื่น ปิดได้ทุกเมื่อในการตั้งค่า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy dört bildirim gönderebilir: deneme süreniz bitmeden iki gün önce, son gün, Ömür Boyu için bir Tekrar Hoş Geldiniz fiyatı sunulduğunda bir kez ve daha sonra ek ücretsiz günler açıldığında bir kez. Başka hiçbir şey göndermez. Bunları istediğiniz zaman Ayarlar'dan kapatabilirsiniz."
+            "value": "Flaccy en fazla dört bildirim gönderebilir: deneme süreniz bitmeden iki gün önce, son gün ve daha sonra Flaccy Pro hakkında iki kez. Başka hiçbir şey göndermez. Bunları istediğiniz zaman Ayarlar'dan kapatabilirsiniz."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy có thể gửi bốn thông báo: hai ngày trước khi bản dùng thử kết thúc, vào ngày cuối cùng, một lần nếu giá chào mừng trở lại cho Trọn đời có sẵn, và một lần nếu sau này có thêm ngày miễn phí. Không có gì khác. Bạn có thể tắt chúng bất cứ lúc nào trong Cài đặt."
+            "value": "Flaccy có thể gửi tối đa bốn thông báo: hai ngày trước khi bản dùng thử kết thúc, vào ngày cuối cùng, và hai thông báo sau đó về Flaccy Pro. Không có gì khác. Bạn có thể tắt chúng bất cứ lúc nào trong Cài đặt."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 最多会发送四次通知：试用结束前两天、最后一天、永久版的欢迎回归价可用时，以及日后再有免费天数开放时各一次。仅此而已。你可以随时在设置中关闭。"
+            "value": "Flaccy 最多会发送四次通知：试用结束前两天、最后一天，以及日后关于 Flaccy Pro 的两次通知。仅此而已。你可以随时在设置中关闭。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 最多會發送四次通知：試用結束前兩天、最後一天、永久版的歡迎回歸價可用時，以及日後再有免費天數開放時各一次。僅此而已。你可以隨時在設定中關閉。"
+            "value": "Flaccy 最多會發送四次通知：試用結束前兩天、最後一天，以及日後關於 Flaccy Pro 的兩次通知。僅此而已。你可以隨時在設定中關閉。"
           }
         }
       }
@@ -183405,6 +185407,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "試用剩餘不到一天 — 永久版為一次性付款，無需訂閱。"
+          }
+        }
+      }
+    },
+    "Less than a day left · %@, one payment": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أقل من يوم متبقٍ · %@، دفعة واحدة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindre end en dag tilbage · %@, én betaling"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weniger als ein Tag übrig · %@, einmalig"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda menos de un día · %@, pago único"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle päivä jäljellä · %@, kertamaksu"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins d'un jour restant · %@, paiement unique"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kurang dari sehari lagi · %@, sekali bayar"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minna en dagur eftir · %@, ein greiðsla"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meno di un giorno rimasto · %@, pagamento unico"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "残り1日未満 · %@、1回払い"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하루도 남지 않음 · %@, 1회 결제"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindre enn ett døgn igjen · %@, én betaling"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Został mniej niż dzień · %@, jednorazowa płatność"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos de um dia restante · %@, pagamento único"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Осталось меньше суток · %@, разовый платёж"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindre än en dag kvar · %@, en betalning"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เหลือน้อยกว่าหนึ่งวัน · %@, ชำระครั้งเดียว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir günden az kaldı · %@, tek seferlik"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn chưa đến một ngày · %@, thanh toán một lần"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩余不到一天 · %@，一次付款"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "剩餘不到一天 · %@，一次付款"
           }
         }
       }
@@ -352361,136 +354493,6 @@
         }
       }
     },
-    "Three reminders at most: two days before your trial ends, on the last day, and once if a welcome-back price becomes available.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ثلاثة تذكيرات على الأكثر: قبل يومين من انتهاء تجربتك، في اليوم الأخير، ومرة واحدة إذا أصبح سعر «مرحبًا بعودتك» متاحًا."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Højst tre påmindelser: to dage før din prøveperiode udløber, på sidste dag og én gang, hvis en Velkommen tilbage-pris bliver tilgængelig."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Höchstens drei Erinnerungen: zwei Tage vor Ende deiner Testphase, am letzten Tag und einmal, falls ein Willkommen-zurück-Preis verfügbar wird."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Como máximo tres recordatorios: dos días antes de que termine tu prueba, el último día y una vez si aparece un precio de bienvenida."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muistutuksia on enintään kolme: kaksi päivää ennen ilmaisen kokeilun päättymistä, viimeisenä päivänä ja kerran, jos Tervetuloa takaisin -tarjous tulee saataville."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trois rappels maximum : deux jours avant la fin de votre essai, le dernier jour, et une fois si un tarif de bienvenue devient disponible."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paling banyak tiga pengingat: dua hari sebelum uji coba Anda berakhir, pada hari terakhir, dan sekali jika harga Selamat Datang Kembali tersedia."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Í mesta lagi þrjár áminningar: tveimur dögum fyrir lok prufutímans, síðasta daginn og einu sinni ef verð fyrir endurkomu verður í boði."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Al massimo tre promemoria: due giorni prima della fine della prova, l'ultimo giorno e una volta se diventa disponibile un prezzo di bentornato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "通知は最大3回：トライアル終了2日前、最終日、おかえりなさい価格が利用可能になった際の1回のみです。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최대 세 번의 알림: 체험 종료 2일 전, 마지막 날, 그리고 웰컴백 가격이 제공될 때 한 번."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Høyst tre påminnelser: to dager før den gratis prøveperioden utløper, på siste dag, og én gang hvis et tilbud for Velkommen tilbake blir tilgjengelig."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Maksymalnie trzy przypomnienia: dwa dni przed końcem okresu próbnego, w ostatnim dniu i raz, gdy pojawi się cena powitalna."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No máximo três lembretes: dois dias antes do fim do seu teste, no último dia e uma vez se um preço de boas-vindas ficar disponível."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не более трёх напоминаний: за два дня до окончания пробного периода, в последний день и однократно, если появится предложение «С возвращением»."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Högst tre påminnelser: två dagar innan provperioden tar slut, den sista dagen och en gång om ett erbjudande ”Välkommen tillbaka” blir tillgängligt."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การแจ้งเตือนสูงสุดสามครั้ง ได้แก่ สองวันก่อนการทดลองใช้สิ้นสุด วันสุดท้าย และหนึ่งครั้งหากมีราคายินดีต้อนรับกลับมาพร้อมใช้งาน"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En fazla üç hatırlatma: deneme süreniz bitmeden iki gün önce, son gün ve Tekrar Hoş Geldiniz fiyatı sunulursa bir kez."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tối đa ba lời nhắc: hai ngày trước khi dùng thử kết thúc, vào ngày cuối cùng, và một lần nếu có giá chào mừng trở lại."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最多三次提醒：试用结束前两天、最后一天，以及欢迎回归价可用时各一次。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "最多三次提醒：試用結束前兩天、最後一天，以及歡迎回歸價可用時各一次。"
-          }
-        }
-      }
-    },
     "Throwback": {
       "localizations": {
         "ar": {
@@ -359224,132 +361226,132 @@
         }
       }
     },
-    "Two reminders before your trial ends, one if an offer opens, and one if more free days open up later.": {
+    "Two reminders before your trial ends and two later about Flaccy Pro.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تذكيران قبل انتهاء تجربتك، وتذكير إذا توفر عرض، وتذكير إذا أُتيحت أيام مجانية إضافية لاحقًا."
+            "value": "تذكيران قبل انتهاء تجربتك، وإشعاران لاحقًا حول Flaccy Pro."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "To påmindelser, før din prøveperiode slutter, en, hvis der åbner sig et tilbud, og en, hvis der senere åbner sig flere gratis dage."
+            "value": "To påmindelser, før din prøveperiode slutter, og to senere om Flaccy Pro."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zwei Erinnerungen vor Ende deiner Testphase, eine, wenn ein Angebot startet, und eine, falls später weitere kostenlose Tage dazukommen."
+            "value": "Zwei Erinnerungen vor Ende deiner Testphase und zwei spätere zu Flaccy Pro."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dos recordatorios antes de que termine tu prueba, uno si hay una oferta y uno si más adelante se abren más días gratis."
+            "value": "Dos recordatorios antes de que termine tu prueba y dos más adelante sobre Flaccy Pro."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaksi muistutusta ennen kokeilun päättymistä, yksi, jos tarjous tulee saataville, ja yksi, jos saat myöhemmin lisää ilmaisia päiviä."
+            "value": "Kaksi muistutusta ennen kokeilun päättymistä ja kaksi myöhemmin Flaccy Prosta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deux rappels avant la fin de votre essai, un si une offre se présente, et un si d'autres jours gratuits s'ouvrent plus tard."
+            "value": "Deux rappels avant la fin de votre essai et deux plus tard à propos de Flaccy Pro."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dua pengingat sebelum uji coba Anda berakhir, satu jika ada penawaran, dan satu jika nanti ada hari gratis tambahan."
+            "value": "Dua pengingat sebelum uji coba Anda berakhir dan dua lagi nanti tentang Flaccy Pro."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tvær áminningar áður en prufutíminn lýkur, ein þegar tilboð verður í boði og ein ef fleiri ókeypis dagar bjóðast síðar."
+            "value": "Tvær áminningar áður en prufutíminn lýkur og tvær síðar um Flaccy Pro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Due promemoria prima della fine della prova, uno se arriva un'offerta e uno se in seguito si aprono altri giorni gratuiti."
+            "value": "Due promemoria prima della fine della prova e due più avanti su Flaccy Pro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "トライアル終了前に2回、オファーが始まったときに1回、後日さらに無料期間が始まるときに1回お知らせします。"
+            "value": "トライアル終了前に2回、後日Flaccy Proについて2回お知らせします。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "체험 종료 전에 두 번, 할인이 시작되면 한 번, 나중에 무료 이용 기간이 추가로 열리면 한 번 알려 드립니다."
+            "value": "체험 종료 전에 두 번, 나중에 Flaccy Pro에 대해 두 번 알려 드립니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "To påminnelser før prøveperioden din utløper, én hvis et tilbud dukker opp, og én hvis det senere åpner seg flere gratis dager."
+            "value": "To påminnelser før prøveperioden din utløper, og to senere om Flaccy Pro."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dwa przypomnienia przed końcem okresu próbnego, jedno, gdy pojawi się oferta, i jedno, gdy później pojawią się kolejne darmowe dni."
+            "value": "Dwa przypomnienia przed końcem okresu próbnego i dwa późniejsze o Flaccy Pro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dois lembretes antes do fim do seu teste, um se surgir uma oferta e um se mais dias grátis forem liberados depois."
+            "value": "Dois lembretes antes do fim do seu teste e dois depois sobre o Flaccy Pro."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Два напоминания до окончания пробного периода, одно — если откроется предложение, и одно — если позже появятся дополнительные бесплатные дни."
+            "value": "Два напоминания до окончания пробного периода и два позже о Flaccy Pro."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Två påminnelser innan din provperiod går ut, en om ett erbjudande blir tillgängligt, och en om fler gratisdagar öppnas senare."
+            "value": "Två påminnelser innan din provperiod går ut och två senare om Flaccy Pro."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การแจ้งเตือนสองครั้งก่อนการทดลองใช้สิ้นสุด หนึ่งครั้งหากมีข้อเสนอเปิดขึ้น และหนึ่งครั้งหากมีวันฟรีเพิ่มเติมในภายหลัง"
+            "value": "การแจ้งเตือนสองครั้งก่อนการทดลองใช้สิ้นสุด และอีกสองครั้งในภายหลังเกี่ยวกับ Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deneme süreniz bitmeden iki hatırlatma, bir teklif açılırsa bir hatırlatma ve daha sonra ek ücretsiz günler açılırsa bir hatırlatma."
+            "value": "Deneme süreniz bitmeden iki hatırlatma ve daha sonra Flaccy Pro hakkında iki bildirim."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hai lời nhắc trước khi dùng thử kết thúc, một lời nhắc khi có ưu đãi mới, và một lời nhắc nếu sau này có thêm ngày dùng miễn phí."
+            "value": "Hai lời nhắc trước khi dùng thử kết thúc và hai thông báo sau đó về Flaccy Pro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "试用结束前提醒两次，有优惠时提醒一次，日后再有免费天数开放时再提醒一次。"
+            "value": "试用结束前提醒两次，日后再就 Flaccy Pro 通知两次。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "試用結束前提醒兩次，有優惠時提醒一次，日後再有免費天數開放時再提醒一次。"
+            "value": "試用結束前提醒兩次，日後再就 Flaccy Pro 通知兩次。"
           }
         }
       }
@@ -378812,132 +380814,132 @@
         }
       }
     },
-    "Your %lld-day free trial starts the first time you play your own music.": {
+    "Your %lld-day free trial starts the first time you play your own music. Nothing is charged when it ends.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبدأ فترتك التجريبية المجانية لمدة %lld يومًا عند تشغيلك موسيقاك الخاصة لأول مرة."
+            "value": "تبدأ فترتك التجريبية المجانية لمدة %lld يومًا عند تشغيلك موسيقاك الخاصة لأول مرة. ولن تُحصَّل منك أي رسوم عند انتهائها."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din %lld-dages gratis prøveperiode starter, første gang du afspiller din egen musik."
+            "value": "Din %lld-dages gratis prøveperiode starter, første gang du afspiller din egen musik. Der bliver ikke trukket noget, når den slutter."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine %lld-tägige kostenlose Testphase beginnt, wenn du zum ersten Mal deine eigene Musik abspielst."
+            "value": "Deine %lld-tägige kostenlose Testphase beginnt, wenn du zum ersten Mal deine eigene Musik abspielst. Am Ende wird nichts abgebucht."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu prueba gratuita de %lld días empieza la primera vez que reproduces tu propia música."
+            "value": "Tu prueba gratuita de %lld días empieza la primera vez que reproduces tu propia música. No se cobra nada cuando termina."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld-päiväinen ilmainen kokeilusi alkaa, kun toistat ensimmäisen kerran omaa musiikkiasi."
+            "value": "%lld-päiväinen ilmainen kokeilusi alkaa, kun toistat ensimmäisen kerran omaa musiikkiasi. Sen päättyessä ei veloiteta mitään."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre essai gratuit de %lld jours commence la première fois que vous lisez votre propre musique."
+            "value": "Votre essai gratuit de %lld jours commence la première fois que vous lisez votre propre musique. Rien n'est débité à la fin."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uji coba gratis %lld hari Anda dimulai saat pertama kali Anda memutar musik sendiri."
+            "value": "Uji coba gratis %lld hari Anda dimulai saat pertama kali Anda memutar musik sendiri. Tidak ada biaya saat uji coba berakhir."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ókeypis prufutími þinn í %lld daga hefst í fyrsta sinn sem þú spilar þína eigin tónlist."
+            "value": "Ókeypis prufutími þinn í %lld daga hefst í fyrsta sinn sem þú spilar þína eigin tónlist. Ekkert er gjaldfært þegar honum lýkur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La tua prova gratuita di %lld giorni inizia la prima volta che riproduci la tua propria musica."
+            "value": "La tua prova gratuita di %lld giorni inizia la prima volta che riproduci la tua propria musica. Alla fine non viene addebitato nulla."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分の音楽を初めて再生すると、%lld日間の無料トライアルが始まります。"
+            "value": "自分の音楽を初めて再生すると、%lld日間の無料トライアルが始まります。終了しても料金は発生しません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "자신의 음악을 처음 재생하면 %lld일 무료 체험이 시작됩니다."
+            "value": "자신의 음악을 처음 재생하면 %lld일 무료 체험이 시작됩니다. 체험이 끝나도 요금이 청구되지 않습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din gratis prøveperiode på %lld dager starter første gang du spiller din egen musikk."
+            "value": "Din gratis prøveperiode på %lld dager starter første gang du spiller din egen musikk. Du blir ikke belastet når den er over."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twój %lld-dniowy bezpłatny okres próbny zaczyna się, gdy po raz pierwszy odtworzysz własną muzykę."
+            "value": "Twój %lld-dniowy bezpłatny okres próbny zaczyna się, gdy po raz pierwszy odtworzysz własną muzykę. Po jego zakończeniu nic nie zostanie pobrane."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu teste gratuito de %lld dias começa na primeira vez que você tocar sua própria música."
+            "value": "Seu teste gratuito de %lld dias começa na primeira vez que você tocar sua própria música. Nada é cobrado quando ele termina."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш пробный период (%lld дн.) начнётся, когда вы впервые воспроизведёте свою музыку."
+            "value": "Ваш пробный период (%lld дн.) начнётся, когда вы впервые воспроизведёте свою музыку. После его окончания ничего не списывается."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din %lld-dagars gratis provperiod börjar första gången du spelar din egen musik."
+            "value": "Din %lld-dagars gratis provperiod börjar första gången du spelar din egen musik. Inget debiteras när den tar slut."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ทดลองใช้ฟรี %lld วันของคุณจะเริ่มเมื่อคุณเล่นเพลงของตัวเองเป็นครั้งแรก"
+            "value": "ทดลองใช้ฟรี %lld วันของคุณจะเริ่มเมื่อคุณเล่นเพลงของตัวเองเป็นครั้งแรก ไม่มีการเรียกเก็บเงินเมื่อสิ้นสุด"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld günlük ücretsiz deneme süreniz, kendi müziğinizi ilk kez çaldığınızda başlar."
+            "value": "%lld günlük ücretsiz deneme süreniz, kendi müziğinizi ilk kez çaldığınızda başlar. Süre bittiğinde sizden ücret alınmaz."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thời gian dùng thử miễn phí %lld ngày của bạn bắt đầu khi bạn phát nhạc của chính bạn lần đầu tiên."
+            "value": "Thời gian dùng thử miễn phí %lld ngày của bạn bắt đầu khi bạn phát nhạc của chính bạn lần đầu tiên. Khi hết hạn, bạn không bị tính phí."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第一次播放你自己的音乐时，%lld 天免费试用就会开始。"
+            "value": "第一次播放你自己的音乐时，%lld 天免费试用就会开始。试用结束时不会扣费。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "第一次播放你自己的音樂時，%lld 天免費試用就會開始。"
+            "value": "第一次播放你自己的音樂時，%lld 天免費試用就會開始。試用結束時不會扣款。"
           }
         }
       }

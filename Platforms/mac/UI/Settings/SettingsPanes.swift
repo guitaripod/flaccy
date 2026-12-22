@@ -68,10 +68,9 @@ final class GeneralSettingsPane: SettingsPane {
         restoreSpinner.isDisplayedWhenStopped = false
         addRow([unlockButton, restoreButton, manageButton, restoreSpinner], spacing: 10)
         remindersCheckbox.target = self
-        remindersCheckbox.toolTip = PaywallCopy.reminderSummary
         remindersCheckbox.action = #selector(remindersToggled)
         formStack.addArrangedSubview(remindersCheckbox)
-        remindersExplanation.stringValue = String(localized: "Three reminders at most: two days before your trial ends, on the last day, and once if a welcome-back price becomes available.")
+        remindersExplanation.stringValue = PaywallCopy.reminderSummary
         remindersExplanation.font = .systemFont(ofSize: 11)
         remindersExplanation.textColor = .tertiaryLabelColor
         addFullWidth(remindersExplanation)
