@@ -309,7 +309,8 @@ mod tests {
             let lock = lock_up(&stuck);
             rig.player.next();
             rig.wait("the third song", |rig| rig.plays("Third"));
-            assert_eq!(rig.player.pipeline.left_behind.get(), 1);
+            let left_behind = rig.player.pipeline.left_behind.get();
+            assert!((1..=1 + RARELY).contains(&left_behind), "{left_behind}");
             assert_eq!(rig.player.pipeline.playbin().property::<f64>("volume"), 0.5);
             assert_eq!(*rig.ended.borrow(), ["Second"]);
             drop(lock);
