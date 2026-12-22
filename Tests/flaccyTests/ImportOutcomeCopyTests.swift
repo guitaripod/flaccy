@@ -93,6 +93,8 @@ struct ImportOutcomeCopyTests {
         #expect(gone.message
             == "Import failed — the files couldn't be copied. · The iCloud folder, network share or drive they are on didn't answer. Check the connection, then add the same songs again.")
         #expect(gone.isFailure && gone.deadEnd == .notCopied)
+        #expect(ImportOutcomeCopy.report(outcome(imported: 9, failed: 1, failure: .missing)).message
+            == "Imported 9, 1 failed to copy · They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again.")
         let full = ImportOutcomeCopy.report(outcome(failed: 3, failure: .noSpace))
         #expect(full.message
             == "Import failed — the files couldn't be copied. · The space ran out. Free some up, then add the same songs again.")

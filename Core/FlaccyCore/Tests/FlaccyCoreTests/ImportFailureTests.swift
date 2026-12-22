@@ -20,15 +20,20 @@ final class ImportFailureTests: XCTestCase {
     }
 
     func testAPlaceThatWentAwayIsUnreachable() {
-        for code in [ENOENT, EIO, ENODEV, ETIMEDOUT, ENOTCONN, EHOSTDOWN, ENETUNREACH, ESTALE] {
+        for code in [EIO, ENODEV, ETIMEDOUT, ENOTCONN, EHOSTDOWN, ENETUNREACH, ESTALE] {
             let copyFailed = error(NSCocoaErrorDomain, 256, under: error(NSPOSIXErrorDomain, Int(code)))
             XCTAssertEqual(ImportFailure(copyFailed), .unreachable, "\(code)")
         }
-        XCTAssertEqual(ImportFailure(error(NSCocoaErrorDomain, 260)), .unreachable)
         XCTAssertEqual(ImportFailure(error(NSCocoaErrorDomain, 4353)), .unreachable)
         XCTAssertEqual(ImportFailure(error(NSCocoaErrorDomain, 4355)), .unreachable)
         XCTAssertEqual(ImportFailure(error("NSFileProviderErrorDomain", -1004)), .unreachable)
         XCTAssertEqual(ImportFailure(error(NSURLErrorDomain, NSURLErrorNotConnectedToInternet)), .unreachable)
+    }
+
+    func testASongThatIsNoLongerThereIsMissing() {
+        XCTAssertEqual(ImportFailure(error(NSCocoaErrorDomain, 260)), .missing)
+        XCTAssertEqual(ImportFailure(error(NSCocoaErrorDomain, 256, under: error(NSPOSIXErrorDomain, Int(ENOENT)))), .missing)
+        XCTAssertEqual(ImportFailure(error("NSFileProviderErrorDomain", -1005)), .missing)
     }
 
     func testAnythingElseKeepsTheSystemsWords() {
@@ -42,15 +47,16 @@ final class ImportFailureTests: XCTestCase {
         XCTAssertEqual(ImportFailure.unreachable.outweighing(nil), .unreachable)
         XCTAssertEqual(ImportFailure.noSpace.outweighing(.unreachable), .noSpace)
         XCTAssertEqual(ImportFailure.unreachable.outweighing(.noSpace), .noSpace)
-        XCTAssertEqual(ImportFailure.other("B").outweighing(.unreachable), .unreachable)
+        XCTAssertEqual(ImportFailure.unreachable.outweighing(.missing), .unreachable)
+        XCTAssertEqual(ImportFailure.other("B").outweighing(.missing), .missing)
         XCTAssertEqual(ImportFailure.other("B").outweighing(.other("A")), .other("A"))
     }
 
     /// The error a real copy gives, so the rule rests on what the system does and not only on codes typed here.
-    func testARealCopyOfAFileThatIsGoneIsUnreachable() {
+    func testARealCopyOfAFileThatIsGoneSaysSo() {
         let gone = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         XCTAssertThrowsError(try FileManager.default.copyItem(at: gone, to: gone.appendingPathExtension("part"))) {
-            XCTAssertEqual(ImportFailure($0), .unreachable)
+            XCTAssertEqual(ImportFailure($0), .missing)
         }
     }
 }

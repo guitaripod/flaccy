@@ -250,6 +250,10 @@ pub fn failure_note(outcome: &Outcome) -> Option<String> {
             "The network share or drive they are on didn't answer. Check the connection, then add the same songs again."
                 .to_string()
         }
+        ImportFailure::Missing => {
+            "They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again."
+                .to_string()
+        }
         ImportFailure::Other(reason) => format!(
             "{}. Add the same songs again to try once more.",
             reason.trim_end_matches('.')
@@ -1058,6 +1062,10 @@ mod tests {
                     .to_string(),
                 true
             )
+        );
+        assert_eq!(
+            report(&failed(9, 1, ImportFailure::Missing)).0,
+            "Imported 9, 1 failed to copy · They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again."
         );
         assert_eq!(
             report(&failed(0, 3, ImportFailure::NoSpace)).0,

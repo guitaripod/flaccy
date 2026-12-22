@@ -84,6 +84,8 @@ enum ImportOutcomeCopy {
             String(localized: "The space ran out. Free some up, then add the same songs again.")
         case .unreachable:
             String(localized: "The iCloud folder, network share or drive they are on didn't answer. Check the connection, then add the same songs again.")
+        case .missing:
+            String(localized: "They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again.")
         case .other(let reason):
             String(localized: "\(reason) Add the same songs again to try once more.")
         }

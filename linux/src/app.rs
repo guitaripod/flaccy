@@ -2787,7 +2787,7 @@ mod tests {
         assert_eq!((outcome.imported, outcome.failed), (1, 1));
         assert_eq!(
             import_message(&outcome, replaced, &failures),
-            "Imported 1, 1 failed to copy · The network share or drive they are on didn't answer. Check the connection, then add the same songs again."
+            "Imported 1, 1 failed to copy · They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again."
         );
     }
 

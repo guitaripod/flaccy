@@ -21,6 +21,9 @@ pub enum ImportFailure {
     /// The place the songs are in stopped handing them over: a network share or
     /// a drive that went away.
     Unreachable,
+    /// They are no longer where they were picked: moved or deleted since, or on
+    /// a drive that was pulled out.
+    Missing,
     /// Anything else, in the system's own words.
     Other(String),
 }
@@ -29,8 +32,8 @@ impl ImportFailure {
     pub fn of(error: &io::Error) -> Self {
         match error.kind() {
             ErrorKind::StorageFull | ErrorKind::QuotaExceeded => Self::NoSpace,
-            ErrorKind::NotFound
-            | ErrorKind::TimedOut
+            ErrorKind::NotFound => Self::Missing,
+            ErrorKind::TimedOut
             | ErrorKind::NotConnected
             | ErrorKind::ConnectionReset
             | ErrorKind::ConnectionAborted
@@ -50,7 +53,8 @@ impl ImportFailure {
     }
 
     /// The one cause an import tells when songs failed for several: a full disk
-    /// first, then a place out of reach, then whatever came first.
+    /// first, then a place out of reach, then songs that are gone, then whatever
+    /// came first.
     pub fn outweighing(self, earlier: Option<Self>) -> Self {
         match earlier {
             Some(earlier) if earlier.weight() >= self.weight() => earlier,
@@ -60,8 +64,9 @@ impl ImportFailure {
 
     fn weight(&self) -> u8 {
         match self {
-            Self::NoSpace => 2,
-            Self::Unreachable => 1,
+            Self::NoSpace => 3,
+            Self::Unreachable => 2,
+            Self::Missing => 1,
             Self::Other(_) => 0,
         }
     }
@@ -69,7 +74,7 @@ impl ImportFailure {
 
 #[cfg(test)]
 mod tests {
-    use super::ImportFailure::{self, NoSpace, Other, Unreachable};
+    use super::ImportFailure::{self, Missing, NoSpace, Other, Unreachable};
     use std::io::{Error, ErrorKind};
 
     #[test]
@@ -84,7 +89,6 @@ mod tests {
             assert_eq!(ImportFailure::of(&Error::from_raw_os_error(*code)), Unreachable, "{code}");
         }
         for kind in [
-            ErrorKind::NotFound,
             ErrorKind::TimedOut,
             ErrorKind::NotConnected,
             ErrorKind::HostUnreachable,
@@ -108,16 +112,17 @@ mod tests {
         assert_eq!(Unreachable.outweighing(None), Unreachable);
         assert_eq!(NoSpace.outweighing(Some(Unreachable)), NoSpace);
         assert_eq!(Unreachable.outweighing(Some(NoSpace)), NoSpace);
-        assert_eq!(Other("B".into()).outweighing(Some(Unreachable)), Unreachable);
+        assert_eq!(Unreachable.outweighing(Some(Missing)), Unreachable);
+        assert_eq!(Other("B".into()).outweighing(Some(Missing)), Missing);
         assert_eq!(Other("B".into()).outweighing(Some(Other("A".into()))), Other("A".into()));
     }
 
     /// The error a real copy gives, so the rule rests on what the system does
     /// and not only on codes typed here.
     #[test]
-    fn a_real_copy_of_a_file_that_is_gone_is_unreachable() {
+    fn a_real_copy_of_a_file_that_is_gone_says_so() {
         let gone = std::env::temp_dir().join(format!("flaccy-gone-{}", std::process::id()));
         let error = std::fs::copy(&gone, gone.with_extension("part")).expect_err("there is no such file");
-        assert_eq!(ImportFailure::of(&error), Unreachable);
+        assert_eq!(ImportFailure::of(&error), Missing);
     }
 }

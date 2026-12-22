@@ -352369,6 +352369,136 @@
         }
       }
     },
+    "They aren't where they were. Connect the drive or share they are on, or find where they moved to, then add them again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد في مكانها. وصِّل القرص أو المشاركة التي توجد عليها، أو ابحث عن مكانها الجديد، ثم أضفها مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De er ikke længere, hvor de var. Tilslut det drev eller den netværksdeling, de ligger på, eller find ud af, hvor de er flyttet hen, og tilføj dem så igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie sind nicht mehr dort, wo sie waren. Verbinde das Laufwerk oder die Netzwerkfreigabe, auf der sie liegen, oder suche ihren neuen Ort, und füge sie dann erneut hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya no están donde estaban. Conecta la unidad o el recurso de red donde están, o busca su nueva ubicación, y vuelve a añadir las canciones."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne eivät ole enää entisellä paikallaan. Yhdistä asema tai verkkojako, jolla ne ovat, tai etsi niiden uusi paikka, ja lisää ne sitten uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ils ne sont plus là où ils étaient. Connectez le disque ou le partage réseau où ils se trouvent, ou retrouvez leur nouvel emplacement, puis ajoutez-les à nouveau."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lagu-lagu itu tidak ada lagi di tempat semula. Hubungkan drive atau berbagi jaringan tempatnya berada, atau cari lokasi barunya, lalu tambahkan lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þau eru ekki lengur þar sem þau voru. Tengdu drifið eða netdeilinguna sem þau eru á, eða finndu nýja staðinn þeirra, og bættu þeim svo aftur við."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non sono più dov’erano. Collega l’unità o la condivisione di rete in cui si trovano, oppure cerca la loro nuova posizione, poi aggiungili di nuovo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "元の場所にありません。保存先のドライブまたはネットワーク共有を接続するか、移動先を確認してから、もう一度追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡이 원래 위치에 없습니다. 곡이 있는 드라이브나 네트워크 공유를 연결하거나 옮겨진 위치를 찾은 뒤 다시 추가하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De er ikke lenger der de var. Koble til disken eller nettverksressursen de ligger på, eller finn ut hvor de er flyttet, og legg dem så til igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ma ich już w poprzednim miejscu. Podłącz dysk lub udział sieciowy, na którym się znajdują, albo znajdź ich nowe miejsce, a potem dodaj je ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elas não estão mais onde estavam. Conecte a unidade ou o compartilhamento de rede em que estão, ou encontre o novo local, e adicione-as novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Их больше нет на прежнем месте. Подключите диск или сетевую папку, где они лежат, или найдите, куда они перемещены, и добавьте их ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De finns inte längre där de var. Anslut enheten eller nätverksresursen de ligger på, eller ta reda på vart de har flyttats, och lägg sedan till dem igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงไม่ได้อยู่ที่เดิมแล้ว เชื่อมต่อไดรฟ์หรือโฟลเดอร์แชร์ที่เก็บเพลงไว้ หรือหาว่าเพลงย้ายไปที่ใด แล้วเพิ่มอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Artık eski yerlerinde değiller. Bulundukları sürücüyü veya ağ paylaşımını bağlayın ya da taşındıkları yeri bulun, ardından yeniden ekleyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chúng không còn ở vị trí cũ. Hãy kết nối ổ đĩa hoặc thư mục chia sẻ trên mạng chứa chúng, hoặc tìm vị trí mới, rồi thêm lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲已不在原来的位置。请连接存放它们的驱动器或网络共享，或找到新位置，然后重新添加。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲已不在原來的位置。請連接存放它們的磁碟或網路共享，或找到新位置，然後重新加入。"
+          }
+        }
+      }
+    },
     "They can play from %@ instead and keep their playlists, loves, plays and song volumes.": {
       "localizations": {
         "ar": {

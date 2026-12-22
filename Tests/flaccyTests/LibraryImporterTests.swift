@@ -21,13 +21,13 @@ struct LibraryImporterTests {
         try Data(name.utf8).write(to: root.appendingPathComponent(name))
     }
 
-    @Test func aSongThatWentAwayIsUnreachableAndTheRestComeIn() async throws {
+    @Test func aSongThatWentAwayIsMissingAndTheRestComeIn() async throws {
         defer { try? FileManager.default.removeItem(at: root) }
         try write("01.flac")
         try write("03.flac")
         let outcome = try await run(["01.flac", "02.flac", "03.flac"])
         #expect(outcome.imported == 2 && outcome.failed == 1)
-        #expect(outcome.failure == .unreachable)
+        #expect(outcome.failure == .missing)
     }
 
     @Test func anImportThatWentWellNamesNoCause() async throws {
