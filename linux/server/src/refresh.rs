@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use flaccy_library::db::Db;
 use flaccy_library::logger;
 use flaccy_library::scanner::{spawn_scan_with, ScanEvent, ScanOptions};
 use notify::{EventKind, RecursiveMode, Watcher};
@@ -30,6 +31,8 @@ pub struct ScanSummary {
     pub removed: usize,
     pub new_versions: usize,
     pub retagged: bool,
+    /// Whether a release moved to another credit, which gives its album another id.
+    pub regrouped: bool,
     /// Songs whose audio still has to be fingerprinted by a later background scan.
     pub backlog: usize,
     pub failure: Option<String>,
@@ -38,7 +41,8 @@ pub struct ScanSummary {
 impl ScanSummary {
     /// Whether the scan changed what the library lists, so clients holding a copy have to fetch it again.
     pub fn changed_songs(&self) -> bool {
-        self.failure.is_none() && (self.added > 0 || self.removed > 0 || self.new_versions > 0 || self.retagged)
+        self.failure.is_none()
+            && (self.added > 0 || self.removed > 0 || self.new_versions > 0 || self.retagged || self.regrouped)
     }
 
     /// One line for the log and for `status`.
@@ -46,11 +50,12 @@ impl ScanSummary {
         match &self.failure {
             Some(failure) => format!("scan failed: {failure}"),
             None => format!(
-                "scan finished: {} added, {} removed, {} new versions{}, {songs} songs in the library{}",
+                "scan finished: {} added, {} removed, {} new versions{}{}, {songs} songs in the library{}",
                 self.added,
                 self.removed,
                 self.new_versions,
                 if self.retagged { ", tags refreshed" } else { "" },
+                if self.regrouped { ", albums regrouped" } else { "" },
                 match self.backlog {
                     0 => String::new(),
                     left => format!("; {} still being fingerprinted in the background", crate::setup::grouped(left)),
@@ -98,6 +103,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
                 summary.added = added;
                 summary.removed = removed;
                 reporter.finished(state);
+                summary.regrouped = settle_album_credits(state);
                 state.rebuild_catalog();
             }
             ScanEvent::Revised(paths) => summary.new_versions = paths.len(),
@@ -120,7 +126,9 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
     }
     summary.backlog = backlog.map_or(0, |left| left.load(Ordering::SeqCst));
     reporter.finished(state);
-    if summary.backlog == 0 || summary.retagged || summary.new_versions > 0 {
+    let settled_again = summary.failure.is_none() && settle_album_credits(state);
+    summary.regrouped |= settled_again;
+    if settled_again || summary.backlog == 0 || summary.retagged || summary.new_versions > 0 {
         state.rebuild_catalog();
     }
     let songs = state.catalog().song_count();
@@ -138,6 +146,15 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
         mark_library_changed(state);
     }
     summary
+}
+
+/// Decides who each release is filed under, so a soundtrack by twenty composers is one album and not twenty.
+/// Whether any credit moved.
+///
+/// Runs only behind a finished scan: a credit is read from the whole release and kept, so deciding it while half
+/// a folder is indexed would file the rest under whoever came first.
+fn settle_album_credits(state: &AppState) -> bool {
+    Db::open(&state.0.config.database_path()).is_ok_and(|db| db.resolve_album_credits() > 0)
 }
 
 /// Moves `lastScan` in `getScanStatus`, so every client that synced before now fetches the songs again.

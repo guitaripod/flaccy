@@ -563,9 +563,7 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
         .filter(|s| !s.is_empty())
         .or(path_album)
         .unwrap_or_else(|| "Unknown Album".to_string());
-    let album_artist = tag
-        .and_then(|t| t.get_string(&ItemKey::AlbumArtist).map(|s| s.trim().to_string()))
-        .filter(|s| !s.is_empty());
+    let album_artist = tag.and_then(album_artist_tag);
     let tag_track = tag.and_then(|t| t.track()).unwrap_or(0) as i32;
     let track_number = if tag_track > 0 {
         tag_track
@@ -614,6 +612,27 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
         signature: None,
         fingerprint: None,
     })
+}
+
+/// The release credit under every spelling taggers write it: the key lofty
+/// knows, else a comment named `Album Artist`, `ALBUM_ARTIST` or `BAND`, which
+/// lofty hands over as unknown. Mirrors `AudioMetadataReader.albumArtistValue`.
+fn album_artist_tag(tag: &lofty::tag::Tag) -> Option<String> {
+    let known = tag.get_string(&ItemKey::AlbumArtist);
+    let spelled_otherwise = tag.items().filter_map(|item| match item.key() {
+        ItemKey::Unknown(name)
+            if ["ALBUM ARTIST", "ALBUM_ARTIST", "BAND"].contains(&name.to_uppercase().as_str()) =>
+        {
+            item.value().text()
+        }
+        _ => None,
+    });
+    known
+        .into_iter()
+        .chain(spelled_otherwise)
+        .map(str::trim)
+        .find(|credit| !credit.is_empty())
+        .map(str::to_string)
 }
 
 /// Resolves the badge codec from the detected stream format (mirroring
@@ -751,6 +770,25 @@ mod tests {
             assert!(cause.is_some_and(|cause| cause.contains("ermission")));
         }
         assert_eq!(unreadable_folder(&root), None);
+    }
+
+    #[test]
+    fn the_release_credit_is_read_under_every_spelling() {
+        use lofty::tag::{ItemValue, Tag, TagItem, TagType};
+        let tagged = |comments: &[(&str, &str)]| {
+            let mut tag = Tag::new(TagType::VorbisComments);
+            for (name, value) in comments {
+                let key = ItemKey::from_key(TagType::VorbisComments, name);
+                tag.push_unchecked(TagItem::new(key, ItemValue::Text((*value).to_string())));
+            }
+            album_artist_tag(&tag)
+        };
+        for name in ["ALBUMARTIST", "Album Artist", "ALBUM ARTIST", "album_artist", "Band"] {
+            assert_eq!(tagged(&[("ARTIST", "Suzuki"), (name, " VA ")]).as_deref(), Some("VA"), "{name}");
+        }
+        assert_eq!(tagged(&[("Album Artist", "Other"), ("ALBUMARTIST", "Known")]).as_deref(), Some("Known"));
+        assert_eq!(tagged(&[("ALBUMARTIST", " "), ("Album Artist", "VA")]).as_deref(), Some("VA"));
+        assert_eq!(tagged(&[("ARTIST", "Suzuki")]), None);
     }
 
     #[test]

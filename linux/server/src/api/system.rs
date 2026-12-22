@@ -39,7 +39,7 @@ pub(super) fn extensions() -> Fields {
 
 /// `getScanStatus`: whether a scan is running, how many songs the library holds and when its songs last changed.
 ///
-/// `lastScan` moves only when a scan added, removed, revised or retagged songs, so a client that synced after it
+/// `lastScan` moves only when a scan added, removed, revised, retagged or regrouped songs, so a client that synced after it
 /// already has the library and one that synced before it has to fetch the songs again.
 pub(super) fn scan_status(call: &Call<'_>) -> Fields {
     let scan = call.state.0.scan.snapshot();

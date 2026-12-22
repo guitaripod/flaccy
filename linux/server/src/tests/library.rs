@@ -371,3 +371,72 @@ async fn lyrics_come_from_what_the_library_has() {
         .text();
     assert!(xml.contains("<line start=\"1000\">first line</line>"), "{xml}");
 }
+
+const SCORE: &str = "VA-Remake_Score-OST-FLAC-2020";
+
+/// A soundtrack in one folder with a different performer on every song and no release credit in the tags.
+fn write_score(server: &TestServer) {
+    for (number, title, artist) in [(1, "Prelude", "Suzuki"), (2, "City", "Shima"), (3, "Boulevard", "Hamauzu"), (4, "Stamp", "Imamura")] {
+        server.write_song(
+            &format!("{SCORE}/0{number} {title}.wav"),
+            title,
+            artist,
+            "Remake Score",
+            8000,
+            number,
+        );
+    }
+}
+
+async fn scores(server: &TestServer) -> Vec<(String, String, i64)> {
+    let answer = server.json("getAlbumList2", "type=alphabeticalByName&size=50").await;
+    let albums = answer.raw["albumList2"]["album"].as_array().unwrap();
+    albums
+        .iter()
+        .filter(|album| album["name"] == "Remake Score")
+        .map(|album| {
+            let text = |key: &str| album[key].as_str().unwrap().to_string();
+            (text("id"), text("artist"), album["songCount"].as_i64().unwrap())
+        })
+        .collect()
+}
+
+#[tokio::test]
+async fn a_soundtrack_by_many_performers_is_one_album() {
+    let server = TestServer::new().await;
+    write_score(&server);
+    server.scan();
+    let found = scores(&server).await;
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert_eq!((found[0].1.as_str(), found[0].2), ("Various Artists", 4));
+    for title in ["Prelude", "City", "Boulevard", "Stamp"] {
+        let id = server.song_id(title).await;
+        let song = server.json("getSong", &format!("id={id}")).await;
+        assert_eq!(song.raw["song"]["albumId"], found[0].0.as_str());
+        assert_eq!(song.raw["song"]["displayAlbumArtist"], "Various Artists");
+    }
+}
+
+#[tokio::test]
+async fn a_library_indexed_before_credits_were_settled_is_regrouped_once_and_clients_are_told() {
+    let server = TestServer::new().await;
+    write_score(&server);
+    server.scan();
+    rusqlite::Connection::open(server.state.0.config.database_path())
+        .unwrap()
+        .execute("UPDATE tracks SET albumArtist = NULL", [])
+        .unwrap();
+    server.state.rebuild_catalog();
+    assert_eq!(scores(&server).await.len(), 4);
+    let before = server.json("getScanStatus", "").await.raw["scanStatus"]["lastScan"].clone();
+    std::thread::sleep(std::time::Duration::from_millis(5));
+
+    let summary = server.scan();
+    assert_eq!((summary.added, summary.retagged, summary.regrouped), (0, false, true), "{summary:?}");
+    assert_eq!(scores(&server).await.len(), 1);
+    let after = server.json("getScanStatus", "").await.raw["scanStatus"]["lastScan"].clone();
+    assert_ne!(before, after);
+
+    assert!(!server.scan().changed_songs());
+    assert_eq!(server.json("getScanStatus", "").await.raw["scanStatus"]["lastScan"], after);
+}
