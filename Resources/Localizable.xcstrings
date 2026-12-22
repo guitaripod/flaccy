@@ -13744,7 +13744,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رفض %@ اسم المستخدم أو كلمة المرور. لإضافة Subfin في Jellyfin بيانات خاصة بها، غير التي تسجّل بها الدخول إلى Jellyfin. اربط هذا الجهاز من صفحتها، ثم استخدم اسم المستخدم وكلمة المرور الظاهرين فيها."
+            "value": "رفض %@ اسم المستخدم أو كلمة المرور. تستخدم إضافة Subfin في Jellyfin بيانات خاصة بها، غير التي تسجّل بها الدخول إلى Jellyfin. اربط هذا الجهاز من صفحتها، ثم استخدم اسم المستخدم وكلمة المرور الظاهرين فيها."
           }
         },
         "da": {
@@ -21192,7 +21192,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@를 지원하며 갭리스 재생을 제공하고, 모든 트랙에 코덱, 비트 심도, 샘플 레이트를 표시해요."
+            "value": "%@ 파일을 지원하고, 갭리스 재생을 제공하며, 모든 트랙에 코덱, 비트 심도, 샘플 레이트를 표시해요."
           }
         },
         "nb": {
@@ -21252,7 +21252,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "支援 %@，無縫播放，並在每首曲目顯示編碼格式、位元深度和取樣率。"
+            "value": "支援 %@，無縫播放，並在每首曲目顯示編解碼器、位元深度和取樣率。"
           }
         }
       }
@@ -32239,7 +32239,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بدأت %lld من أيامك المجانية. استمتع بموسيقاك."
+            "value": "بدأت فترة مجانية لمدة %1$#@arg1@. استمتع بموسيقاك."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -36025,7 +36071,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستبدأ %lld من الأيام المجانية الإضافية في المرة القادمة التي تشغّل فيها موسيقاك."
+            "value": "ستبدأ فترة مجانية إضافية لمدة %1$#@arg1@ في المرة القادمة التي تشغّل فيها موسيقاك."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -98816,7 +98908,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisissez votre dossier de musique une dernière fois. macOS demande l’autorisation séparément pour chaque app."
+            "value": "Choisissez votre dossier de musique une nouvelle fois. macOS demande l’autorisation séparément pour chaque app."
           }
         },
         "id": {
@@ -102838,7 +102930,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "編碼格式"
+            "value": "編解碼器"
           }
         }
       }
@@ -156693,19 +156785,19 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفهرس Flaccy المجلد في مكانه، دون نسخ أو نقل. الموسيقى من تطبيق الموسيقى موجودة في Music › Music › Media."
+            "value": "يفهرس Flaccy المجلد في مكانه، دون نسخ أو نقل. الموسيقى من تطبيق الموسيقى موجودة في الموسيقى › Music › وسائط."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indekserer mappen på stedet, intet kopieres eller flyttes. Musik fra Musik-appen ligger under Musik › Musik › Medier."
+            "value": "Flaccy indekserer mappen på stedet, intet kopieres eller flyttes. Musik fra Musik-appen ligger under Musik › Music › Medier."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexiert den Ordner an Ort und Stelle; nichts wird kopiert oder verschoben. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
+            "value": "Flaccy indexiert den Ordner an Ort und Stelle; nichts wird kopiert oder verschoben. Musik aus der App „Musik“ liegt unter Musik › Music › Medien."
           }
         },
         "en": {
@@ -156717,25 +156809,25 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexa la carpeta en su sitio, sin copiar ni mover nada. La música de la app Music está en Music › Music › Media."
+            "value": "Flaccy indexa la carpeta en su sitio, sin copiar ni mover nada. La música de la app Música está en Música › Music › Contenido."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indeksoi kansion paikallaan, mitään ei kopioida eikä siirretä. Musiikki Music-sovelluksesta löytyy kohdasta Music › Music › Media."
+            "value": "Flaccy indeksoi kansion paikallaan, mitään ei kopioida eikä siirretä. Musiikki-sovelluksen musiikki on kohdassa Musiikki › Music › Media."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexe le dossier sur place, rien n’est copié ni déplacé. La musique de l’app Music se trouve dans Music › Music › Media."
+            "value": "Flaccy indexe le dossier sur place, rien n’est copié ni déplacé. La musique de l’app Musique se trouve dans Musique › Music › Multimédia."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy mengindeks folder di tempatnya, tanpa menyalin atau memindahkan apa pun. Musik dari app Musik ada di Music › Music › Media."
+            "value": "Flaccy mengindeks folder di tempatnya, tanpa menyalin atau memindahkan apa pun. Musik dari app Musik ada di Musik › Music › Media."
           }
         },
         "is": {
@@ -156747,79 +156839,79 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indicizza la cartella sul posto, senza copiare né spostare nulla. La musica dell’app Music si trova in Music › Music › Media."
+            "value": "Flaccy indicizza la cartella sul posto, senza copiare né spostare nulla. La musica dell’app Musica si trova in Musica › Music › File multimediali."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy はフォルダをそのまま索引化します。コピーや移動は行いません。Music アプリの音楽は Music › Music › Media にあります。"
+            "value": "Flaccy はフォルダをそのまま索引化します。コピーや移動は行いません。「ミュージック」アプリの音楽は ミュージック › Music › メディア にあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 폴더를 제자리에서 색인하며, 아무것도 복사하거나 옮기지 않습니다. Music 앱의 음악은 Music › Music › Media에 있습니다."
+            "value": "Flaccy는 폴더를 제자리에서 색인하며, 아무것도 복사하거나 옮기지 않습니다. 음악 앱의 음악은 음악 › Music › 미디어에 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indekserer mappen på stedet, ingenting kopieres eller flyttes. Musikk fra Musikk-appen ligger under Musikk › Musikk › Media."
+            "value": "Flaccy indekserer mappen på stedet, ingenting kopieres eller flyttes. Musikk fra Musikk-appen ligger under Musikk › Music › Medier."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indeksuje folder w miejscu, niczego nie kopiując ani nie przenosząc. Muzyka z aplikacji Music znajduje się w Music › Music › Media."
+            "value": "Flaccy indeksuje folder w miejscu, niczego nie kopiując ani nie przenosząc. Muzyka z aplikacji Muzyka znajduje się w folderze Muzyka › Music › Multimedia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy indexa a pasta no lugar, sem copiar nem mover nada. A música do app Music está em Music › Music › Media."
+            "value": "O Flaccy indexa a pasta no lugar, sem copiar nem mover nada. A música do app Música está em Música › Music › Mídia."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy индексирует папку на месте, без копирования и перемещения. Музыка из приложения «Музыка» находится в Music › Music › Media."
+            "value": "Flaccy индексирует папку на месте, без копирования и перемещения. Музыка из приложения «Музыка» находится в папке Музыка › Music › Медиафайлы."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy indexerar mappen på plats – inget kopieras eller flyttas. Musik från appen Musik finns i Music › Music › Media."
+            "value": "Flaccy indexerar mappen på plats – inget kopieras eller flyttas. Musik från appen Musik finns i Musik › Music › Medier."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy จัดทำดัชนีโฟลเดอร์ในตำแหน่งเดิม ไม่มีการคัดลอกหรือย้าย เพลงจากแอป Music อยู่ที่ Music › Music › Media"
+            "value": "Flaccy จัดทำดัชนีโฟลเดอร์ในตำแหน่งเดิม ไม่มีการคัดลอกหรือย้าย เพลงจากแอปเพลงอยู่ที่ เพลง › Music › สื่อ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy klasörü olduğu yerde indeksler, hiçbir şey kopyalanmaz ya da taşınmaz. Müzik uygulamasından gelen müzikler Music › Music › Media içindedir."
+            "value": "Flaccy klasörü olduğu yerde indeksler, hiçbir şey kopyalanmaz ya da taşınmaz. Müzik uygulamasındaki müzikler Müzik › Music › Ortamlar içindedir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy lập chỉ mục thư mục tại chỗ, không sao chép hay di chuyển gì. Nhạc từ app Music nằm trong Music › Music › Media."
+            "value": "Flaccy lập chỉ mục thư mục tại chỗ, không sao chép hay di chuyển gì. Nhạc từ ứng dụng Nhạc nằm trong Nhạc › Music › Phương tiện."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 原地索引该文件夹，不复制也不移动任何内容。Music App 中的音乐位于 Music › Music › Media。"
+            "value": "Flaccy 原地索引该文件夹，不复制也不移动任何内容。“音乐”App 中的音乐位于 音乐 › Music › 媒体。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 就地索引該資料夾，不複製也不移動任何內容。Music App 中的音樂位於 Music › Music › Media。"
+            "value": "Flaccy 就地索引該資料夾，不複製也不移動任何內容。「音樂」App 中的音樂位於 音樂 › Music › 媒體。"
           }
         }
       }
@@ -157871,43 +157963,43 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشغّل Flaccy ملفات %@، ولم يعثر على أي منها في هذا المجلد أو في المجلدات الموجودة داخله. اختر المجلد الذي توجد فيه موسيقاك. الموسيقى من تطبيق الموسيقى موجودة في Music › Music › Media."
+            "value": "يشغّل Flaccy ملفات %@، ولم يعثر على أي منها في هذا المجلد أو في المجلدات الموجودة داخله. اختر المجلد الذي توجد فيه موسيقاك. الموسيقى من تطبيق الموسيقى موجودة في الموسيقى › Music › وسائط."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spiller filer i formaterne %@, men har ikke fundet nogen i denne mappe eller i undermapperne. Vælg den mappe, din musik ligger i. Musik fra Musik-appen ligger under Musik › Musik › Medier."
+            "value": "Flaccy spiller filer i formaterne %@, men har ikke fundet nogen i denne mappe eller i undermapperne. Vælg den mappe, din musik ligger i. Musik fra Musik-appen ligger under Musik › Music › Medier."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spielt Dateien in den Formaten %@ ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
+            "value": "Flaccy spielt Dateien in den Formaten %@ ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der App „Musik“ liegt unter Musik › Music › Medien."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy reproduce archivos %@, pero no encontró ninguno en esta carpeta ni en las carpetas que contiene. Elige la carpeta donde está tu música. La música de la app Music está en Music › Music › Media."
+            "value": "Flaccy reproduce archivos %@, pero no encontró ninguno en esta carpeta ni en las carpetas que contiene. Elige la carpeta donde está tu música. La música de la app Música está en Música › Music › Contenido."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy toistaa tiedostoja näissä muodoissa: %@. Tästä kansiosta ja sen alikansioista ei löytynyt yhtään. Valitse kansio, jossa musiikkisi on. Musiikki Music-sovelluksesta löytyy kohdasta Music › Music › Media."
+            "value": "Flaccy toistaa tiedostoja näissä muodoissa: %@. Tästä kansiosta ja sen alikansioista ei löytynyt yhtään. Valitse kansio, jossa musiikkisi on. Musiikki-sovelluksen musiikki on kohdassa Musiikki › Music › Media."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy lit les fichiers %@, mais n’en a trouvé aucun dans ce dossier ni dans ses sous-dossiers. Choisissez le dossier où se trouve votre musique. La musique de l’app Music se trouve dans Music › Music › Media."
+            "value": "Flaccy lit les fichiers %@, mais n’en a trouvé aucun dans ce dossier ni dans ses sous-dossiers. Choisissez le dossier où se trouve votre musique. La musique de l’app Musique se trouve dans Musique › Music › Multimédia."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy memutar file %@, tetapi tidak menemukan satu pun di folder ini atau folder di dalamnya. Pilih folder tempat musik Anda berada. Musik dari app Musik ada di Music › Music › Media."
+            "value": "Flaccy memutar file %@, tetapi tidak menemukan satu pun di folder ini atau folder di dalamnya. Pilih folder tempat musik Anda berada. Musik dari app Musik ada di Musik › Music › Media."
           }
         },
         "is": {
@@ -157919,79 +158011,79 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy riproduce file %@, ma in questa cartella e nelle cartelle al suo interno non ne ha trovato nessuno. Scegli la cartella in cui si trova la tua musica. La musica dell’app Music si trova in Music › Music › Media."
+            "value": "Flaccy riproduce file %@, ma in questa cartella e nelle cartelle al suo interno non ne ha trovato nessuno. Scegli la cartella in cui si trova la tua musica. La musica dell’app Musica si trova in Musica › Music › File multimediali."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy は %@ を再生しますが、このフォルダとその中のフォルダには対象ファイルが見つかりませんでした。音楽が入っているフォルダを選んでください。Music アプリの音楽は Music › Music › Media にあります。"
+            "value": "Flaccy は %@ を再生しますが、このフォルダとその中のフォルダには対象ファイルが見つかりませんでした。音楽が入っているフォルダを選んでください。「ミュージック」アプリの音楽は ミュージック › Music › メディア にあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 %@ 파일을 재생하지만 이 폴더와 그 안의 폴더에서는 하나도 찾지 못했습니다. 음악이 들어 있는 폴더를 선택하세요. Music 앱의 음악은 Music › Music › Media에 있습니다."
+            "value": "Flaccy는 %@ 파일을 재생하지만 이 폴더와 그 안의 폴더에서는 하나도 찾지 못했습니다. 음악이 들어 있는 폴더를 선택하세요. 음악 앱의 음악은 음악 › Music › 미디어에 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spiller av filer i formatene %@, men fant ingen i denne mappen eller i undermappene. Velg mappen musikken din ligger i. Musikk fra Musikk-appen ligger under Musikk › Musikk › Media."
+            "value": "Flaccy spiller av filer i formatene %@, men fant ingen i denne mappen eller i undermappene. Velg mappen musikken din ligger i. Musikk fra Musikk-appen ligger under Musikk › Music › Medier."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy odtwarza pliki %@, ale nie znalazł żadnego w tym folderze ani w folderach w nim. Wybierz folder, w którym jest twoja muzyka. Muzyka z aplikacji Music znajduje się w Music › Music › Media."
+            "value": "Flaccy odtwarza pliki %@, ale nie znalazł żadnego w tym folderze ani w folderach w nim. Wybierz folder, w którym jest twoja muzyka. Muzyka z aplikacji Muzyka znajduje się w folderze Muzyka › Music › Multimedia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy toca arquivos %@, mas não encontrou nenhum nesta pasta nem nas pastas dentro dela. Escolha a pasta onde está sua música. A música do app Music está em Music › Music › Media."
+            "value": "O Flaccy toca arquivos %@, mas não encontrou nenhum nesta pasta nem nas pastas dentro dela. Escolha a pasta onde está sua música. A música do app Música está em Música › Music › Mídia."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy воспроизводит файлы %@, но в этой папке и вложенных в неё папках ни одного не нашёл. Выберите папку, в которой находится ваша музыка. Музыка из приложения «Музыка» находится в Music › Music › Media."
+            "value": "Flaccy воспроизводит файлы %@, но в этой папке и вложенных в неё папках ни одного не нашёл. Выберите папку, в которой находится ваша музыка. Музыка из приложения «Музыка» находится в папке Музыка › Music › Медиафайлы."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spelar upp filer i formaten %@, men hittade inga i den här mappen eller i mapparna inuti den. Välj mappen där din musik finns. Musik från appen Musik finns i Music › Music › Media."
+            "value": "Flaccy spelar upp filer i formaten %@, men hittade inga i den här mappen eller i mapparna inuti den. Välj mappen där din musik finns. Musik från appen Musik finns i Musik › Music › Medier."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy เล่นไฟล์ %@ แต่ไม่พบไฟล์ในโฟลเดอร์นี้หรือโฟลเดอร์ย่อย เลือกโฟลเดอร์ที่เก็บเพลง เพลงจากแอป Music อยู่ที่ Music › Music › Media"
+            "value": "Flaccy เล่นไฟล์ %@ แต่ไม่พบไฟล์ในโฟลเดอร์นี้หรือโฟลเดอร์ย่อย เลือกโฟลเดอร์ที่เก็บเพลง เพลงจากแอปเพลงอยู่ที่ เพลง › Music › สื่อ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy %@ dosyalarını çalar; ancak bu klasörde ve içindeki klasörlerde hiç bulamadı. Müziğinizin bulunduğu klasörü seçin. Müzik uygulamasındaki müzikler Music › Music › Media içindedir."
+            "value": "Flaccy %@ dosyalarını çalar; ancak bu klasörde ve içindeki klasörlerde hiç bulamadı. Müziğinizin bulunduğu klasörü seçin. Müzik uygulamasındaki müzikler Müzik › Music › Ortamlar içindedir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy phát các tệp %@, nhưng không tìm thấy tệp nào trong thư mục này hay các thư mục bên trong. Hãy chọn thư mục chứa nhạc của bạn. Nhạc từ app Music nằm trong Music › Music › Media."
+            "value": "Flaccy phát các tệp %@, nhưng không tìm thấy tệp nào trong thư mục này hay các thư mục bên trong. Hãy chọn thư mục chứa nhạc của bạn. Nhạc từ ứng dụng Nhạc nằm trong Nhạc › Music › Phương tiện."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 可以播放 %@ 文件，但在此文件夹及其子文件夹中没有找到任何此类文件。请选择存放音乐的文件夹。Music App 中的音乐位于 Music › Music › Media。"
+            "value": "Flaccy 可以播放 %@ 文件，但在此文件夹及其子文件夹中没有找到任何此类文件。请选择存放音乐的文件夹。“音乐”App 中的音乐位于 音乐 › Music › 媒体。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 可以播放 %@ 檔案，但在此資料夾及其子資料夾中沒有找到任何此類檔案。請選擇存放音樂的資料夾。Music App 中的音樂位於 Music › Music › Media。"
+            "value": "Flaccy 可以播放 %@ 檔案，但在此資料夾及其子資料夾中沒有找到任何此類檔案。請選擇存放音樂的資料夾。「音樂」App 中的音樂位於 音樂 › Music › 媒體。"
           }
         }
       }
@@ -158061,7 +158153,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 내가 소유한 음악 파일을 재생합니다: %@. 음악은 어디에 있나요?"
+            "value": "Flaccy는 소유하신 음악 파일을 재생합니다: %@. 음악은 어디에 있나요?"
           }
         },
         "nb": {
@@ -187638,7 +187730,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "하루도 남지 않음 · %@, 1회 결제"
+            "value": "하루도 채 남지 않음 · %@, 1회 결제"
           }
         },
         "nb": {
@@ -197800,19 +197892,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las canciones M4P son compras de la iTunes Store que solo puede reproducir la app Music de Apple."
+            "value": "Las canciones M4P son compras de la iTunes Store que solo puede reproducir la app Música de Apple."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P-kappaleet ovat iTunes Storesta ostettuja, ja vain Applen Music-sovellus voi toistaa niitä."
+            "value": "M4P-kappaleet ovat iTunes Storesta ostettuja, ja vain Applen Musiikki-sovellus voi toistaa niitä."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les morceaux M4P sont des achats de l’iTunes Store que seule l’app Music d’Apple peut lire."
+            "value": "Les morceaux M4P sont des achats de l’iTunes Store que seule l’app Musique d’Apple peut lire."
           }
         },
         "id": {
@@ -197830,19 +197922,19 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I brani M4P sono acquisti dall’iTunes Store che solo l’app Music di Apple può riprodurre."
+            "value": "I brani M4P sono acquisti dall’iTunes Store che solo l’app Musica di Apple può riprodurre."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P の曲は iTunes Store で購入したもので、Apple の Music アプリでしか再生できません。"
+            "value": "M4P の曲は iTunes Store で購入したもので、Apple の「ミュージック」アプリでしか再生できません。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P 곡은 iTunes Store에서 구매한 곡으로, Apple의 Music 앱에서만 재생할 수 있습니다."
+            "value": "M4P 곡은 iTunes Store에서 구매한 곡으로, Apple의 음악 앱에서만 재생할 수 있습니다."
           }
         },
         "nb": {
@@ -197854,13 +197946,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Utwory M4P to zakupy z iTunes Store, które odtworzy tylko aplikacja Music firmy Apple."
+            "value": "Utwory M4P to zakupy z iTunes Store, które odtworzy tylko aplikacja Muzyka firmy Apple."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "As músicas M4P são compras da iTunes Store que só o app Music da Apple consegue tocar."
+            "value": "As músicas M4P são compras da iTunes Store que só o app Música da Apple consegue tocar."
           }
         },
         "ru": {
@@ -197896,13 +197988,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P 歌曲是在 iTunes Store 购买的，只有 Apple 的 Music App 能播放。"
+            "value": "M4P 歌曲是在 iTunes Store 购买的，只有 Apple 的“音乐”App 能播放。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "M4P 歌曲是在 iTunes Store 購買的，只有 Apple 的 Music App 能播放。"
+            "value": "M4P 歌曲是在 iTunes Store 購買的，只有 Apple 的「音樂」App 能播放。"
           }
         }
       }
@@ -233790,7 +233882,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعد تحويلها إلى FLAC أو MP3، تعمل هذه الموسيقى في Flaccy."
+            "value": "بعد تحويلها إلى FLAC أو MP3، يمكن تشغيل هذه الموسيقى في Flaccy."
           }
         },
         "da": {
@@ -233820,7 +233912,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Une fois convertie en FLAC ou en MP3, cette musique est lisible dans Flaccy."
+            "value": "Une fois convertie en FLAC ou en MP3, cette musique peut être lue dans Flaccy."
           }
         },
         "id": {
@@ -350013,7 +350105,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skończyło się miejsce. Zwolnij trochę, a potem dodaj ponownie te same utwory."
+            "value": "Skończyło się miejsce. Zwolnij trochę miejsca, a potem dodaj ponownie te same utwory."
           }
         },
         "pt-BR": {
@@ -362557,13 +362649,13 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومًا متبقيًا"
+                      "value": "%arg يوم متبقٍ"
                     }
                   },
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "%arg يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -363119,13 +363211,13 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومًا متبقيًا"
+                      "value": "%arg يوم متبقٍ"
                     }
                   },
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "%arg يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -384156,7 +384248,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبدأ فترتك التجريبية المجانية لمدة %lld يومًا عند تشغيلك موسيقاك الخاصة لأول مرة. ولن تُحصَّل منك أي رسوم عند انتهائها."
+            "value": "تبدأ فترتك التجريبية المجانية لمدة %1$#@arg1@ عند تشغيلك موسيقاك الخاصة لأول مرة. ولن تُحصَّل منك أي رسوم عند انتهائها."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -384286,7 +384424,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تبدأ فترتك التجريبية المجانية لمدة %lld يومًا مع موسيقاك الخاصة"
+            "value": "تبدأ فترتك التجريبية المجانية لمدة %1$#@arg1@ مع موسيقاك الخاصة"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أيام"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg يوم"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
