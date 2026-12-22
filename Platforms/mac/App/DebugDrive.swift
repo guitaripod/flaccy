@@ -71,6 +71,11 @@ enum DebugDrive {
                 await exerciseOnboarding(window: window)
             }
         }
+        if let folder = value(after: "--exercise-first-folder") {
+            Task {
+                await exerciseFirstFolder(folder, window: window)
+            }
+        }
         if CommandLine.arguments.contains("--exercise-home") {
             DebugHomeDrive.exercise()
         }

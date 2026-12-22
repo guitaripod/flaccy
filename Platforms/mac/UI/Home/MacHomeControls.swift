@@ -296,20 +296,35 @@ final class MacHomeFilledButton: MacHomeInteractiveView {
 /// A text-only button, accent-coloured for "See All" and "Open Recap".
 final class MacHomeLinkButton: MacHomeInteractiveView {
 
-    private let label: NSTextField
+    private let row = NSStackView()
 
-    init(title: String, size: CGFloat = 13, weight: NSFont.Weight = .semibold, color: NSColor = .flaccyAccent) {
-        label = NSTextField(labelWithString: title)
+    init(
+        title: String, symbol: String? = nil, size: CGFloat = 13, weight: NSFont.Weight = .semibold,
+        color: NSColor = .flaccyAccent
+    ) {
         super.init(frame: .zero)
+        let label = NSTextField(labelWithString: title)
         label.font = .systemFont(ofSize: size, weight: weight)
         label.textColor = color
-        label.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(label)
+        label.lineBreakMode = .byTruncatingTail
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        if let symbol {
+            let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage())
+            icon.symbolConfiguration = .init(pointSize: size, weight: .medium)
+            icon.contentTintColor = color
+            row.addArrangedSubview(icon)
+        }
+        row.addArrangedSubview(label)
+        row.orientation = .horizontal
+        row.alignment = .centerY
+        row.spacing = 5
+        row.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(row)
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 2),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+            row.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            row.leadingAnchor.constraint(equalTo: leadingAnchor),
+            row.trailingAnchor.constraint(equalTo: trailingAnchor),
+            row.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
         ])
         setAccessibilityRole(.link)
         setAccessibilityLabel(title)
@@ -318,7 +333,7 @@ final class MacHomeLinkButton: MacHomeInteractiveView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func stateDidChange() {
-        label.alphaValue = isPressed ? 0.6 : (isHovered ? 0.8 : 1)
+        row.alphaValue = isPressed ? 0.6 : (isHovered ? 0.8 : 1)
     }
 }
 

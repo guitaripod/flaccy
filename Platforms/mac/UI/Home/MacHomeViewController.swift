@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import MidgarCore
 import FlaccyCore
 import FlaccyEngine
@@ -42,6 +43,7 @@ final class MacHomeViewController: NSViewController {
     private var heroRow: MacHomeTopRow?
     private var strips: [NSStackView] = []
     private var observers: [NSObjectProtocol] = []
+    private var surfaceCancellable: AnyCancellable?
     private var feed: HomeFeed?
     private var generation = 0
     private var refreshPending = false
@@ -205,6 +207,7 @@ final class MacHomeViewController: NSViewController {
             HomeLayoutStore.didChange,
             PurchaseManager.stateDidChange,
             NSApplication.didBecomeActiveNotification,
+            OnboardingPanelView.didDismiss,
         ] + HomeLaunchGate.openingNotifications
         for name in names {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -216,11 +219,17 @@ final class MacHomeViewController: NSViewController {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.scrollDidMove() }
         })
+        surfaceCancellable = MacLibrarySurfaceModel.shared.state
+            .map { $0.surface == .debut }
+            .removeDuplicates()
+            .dropFirst()
+            .sink { [weak self] _ in self?.scheduleRefresh() }
     }
 
     private func stopObserving() {
         observers.forEach(NotificationCenter.default.removeObserver)
         observers = []
+        surfaceCancellable = nil
     }
 
     private func scrollDidMove() {
@@ -332,9 +341,10 @@ final class MacHomeViewController: NSViewController {
     }
 
     /// With nothing of the person's own in the library the page is the card
-    /// that brings music in, alone and centred.
+    /// that brings music in, alone and centred. It stays away while the panel
+    /// asks the same, or shows the music already on its way in.
     private func showFirstRun(_ feed: HomeFeed) {
-        guard let card = promoView(feed) else { return }
+        guard OnboardingPanelView.visibility == .hide, let card = promoView(feed) else { return }
         card.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(card)
         NSLayoutConstraint.activate([

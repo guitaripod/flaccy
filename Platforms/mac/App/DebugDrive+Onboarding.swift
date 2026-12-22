@@ -1,7 +1,9 @@
 import MidgarCore
 #if DEBUG
 import AppKit
+import Combine
 import FlaccyCore
+import FlaccyServerEmbed
 
 extension DebugDrive {
 
@@ -77,6 +79,110 @@ extension DebugDrive {
         if let sheet = window.attachedSheet { window.endSheet(sheet, returnCode: .cancel) }
         try? await Task.sleep(for: .seconds(1))
         report("a click on Download Sample Album reaches its action", await clickAndWatch(sample))
+    }
+
+    /// Chooses `folder` for an empty library as the open panel would and photographs the window whenever the surface, the
+    /// act, the phase or the panel changes, ten times a second for the first two and once a second after that, through the
+    /// first scan and what follows it. The pictures are written at the end, so taking them does not slow what they show,
+    /// and each has its line in the log.
+    /// `--after-not-now` closes the welcome first, as somebody does who then finds Home's card, and `--then-listen` ends with
+    /// `followListenLink(in:)`. Launch it with `-flaccy.mac.libraryBookmark none`; what these preferences knew before is put
+    /// back at the end.
+    static func exerciseFirstFolder(_ folder: String, window: NSWindow?) async {
+        let defaults = UserDefaults.standard
+        let keys = [LibraryRoot.bookmarkKey, OnboardingPanelView.dismissedKey]
+        let known = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0) } ?? [:]
+        defer {
+            let now = Bundle.main.bundleIdentifier.flatMap { defaults.persistentDomain(forName: $0) } ?? [:]
+            for key in keys + now.keys.filter({ $0.hasPrefix("flaccy.mac.shareLibrary") }) { defaults.set(known[key], forKey: key) }
+        }
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        keys.forEach { arguments[$0] = nil }
+        if CommandLine.arguments.contains("--after-not-now") { defaults.removeObject(forKey: OnboardingPanelView.dismissedKey) }
+        defaults.removeVolatileDomain(forName: UserDefaults.argumentDomain)
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+
+        var frames: [(image: CGImage, note: String)] = []
+        var seen = ""
+        var lastLook = ContinuousClock.now - .seconds(2)
+        let began = ContinuousClock.now
+        func watch(for span: Duration, closelyFor close: Duration = .zero) async {
+            let start = ContinuousClock.now
+            while start.duration(to: .now) < span {
+                let pause: Duration = start.duration(to: .now) < close ? .milliseconds(100) : .seconds(1)
+                let state = MacLibrarySurfaceModel.shared.state.value
+                let now = "surface \(state.surface), act \(state.act), phase \(state.load.phase), panel \(OnboardingPanelView.visibility)"
+                if now != seen || lastLook.duration(to: .now) >= pause, let image = windowServerImage(window) {
+                    let at = began.duration(to: .now).formatted(.units(allowed: [.milliseconds]))
+                    frames.append((image, "\(at): \(now), \(Library.shared.albums.count) albums"))
+                    seen = now
+                    lastLook = .now
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+        }
+        await watch(for: .seconds(3))
+        if CommandLine.arguments.contains("--after-not-now"), let content = window?.contentView {
+            func buttons(in view: NSView) -> [NSButton] {
+                view.subviews.flatMap { [$0 as? NSButton].compactMap(\.self) + buttons(in: $0) }
+            }
+            buttons(in: content).first { $0.accessibilityIdentifier() == "onboarding.notNow" }?.performClick(nil)
+            await watch(for: .seconds(2), closelyFor: .seconds(1))
+        }
+        do {
+            try LibraryRoot.shared.chooseFolder(URL(fileURLWithPath: folder, isDirectory: true))
+        } catch {
+            MidgarLog.error("FIRST FOLDER EXERCISE FAILED: \(error.localizedDescription)", category: .general)
+            return
+        }
+        await watch(for: .seconds(15), closelyFor: .seconds(2))
+        for (index, frame) in frames.enumerated() {
+            let path = NSTemporaryDirectory() + "flaccy-shot-first-folder-\(String(format: "%02d", index)).png"
+            try? NSBitmapImageRep(cgImage: frame.image).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: path))
+            MidgarLog.info("First folder \(index) \(frame.note)", category: .general)
+        }
+        if CommandLine.arguments.contains("--then-listen"), let failure = await followListenLink(in: window) {
+            MidgarLog.error("FIRST FOLDER EXERCISE FAILED: \(failure)", category: .general)
+            return
+        }
+        MidgarLog.info("FIRST FOLDER EXERCISE PASSED", category: .general)
+    }
+
+    /// Goes on as somebody does who wants this music on their iPhone: clicks the link on Home's first-day card, agrees to
+    /// share, photographs the question and the code, and turns sharing off again. Answers what went wrong, or nothing.
+    private static func followListenLink(in window: NSWindow?) async -> String? {
+        func links(in view: NSView) -> [MacHomeLinkButton] {
+            view.subviews.flatMap { [$0 as? MacHomeLinkButton].compactMap(\.self) + links(in: $0) }
+        }
+        let sharing = MacLibrarySharing.shared
+        sharing.hasBeenIntroduced = false
+        defer { sharing.setEnabled(false) }
+        guard let content = window?.contentView,
+              let link = links(in: content).first(where: { $0.accessibilityLabel() == ListenOnIPhone.title })
+        else { return "Home has no “\(ListenOnIPhone.title)”" }
+        link.activate()
+        try? await Task.sleep(for: .seconds(1))
+        captureSheet(of: window, name: "flaccy-shot-first-folder-ask")
+        guard let share = DebugShareLibraryShots.button(titled: SharingCopy.share, in: window?.attachedSheet?.contentView)
+        else { return "the link asked nothing" }
+        share.performClick(nil)
+        for _ in 0..<60 where !showsCode(in: window?.attachedSheet?.contentView) {
+            try? await Task.sleep(for: .milliseconds(250))
+        }
+        captureSheet(of: window, name: "flaccy-shot-first-folder-code")
+        guard let code = window?.attachedSheet?.contentViewController as? AddDevicePanelViewController
+        else { return "agreeing brought up no sheet" }
+        guard showsCode(in: code.view) else { return "the sheet has no code to scan, and sharing is \(sharing.state)" }
+        code.dismiss(nil)
+        return nil
+    }
+
+    private static func showsCode(in view: NSView?) -> Bool {
+        guard let view else { return false }
+        if let picture = view as? NSImageView, picture.accessibilityIdentifier() == "addDevice.qr" {
+            return picture.image != nil && !picture.isHiddenOrHasHiddenAncestor
+        }
+        return view.subviews.contains { showsCode(in: $0) }
     }
 
     static func exerciseZoom(window: NSWindow?) async {

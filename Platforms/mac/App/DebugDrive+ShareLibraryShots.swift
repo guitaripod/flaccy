@@ -69,7 +69,7 @@ enum DebugShareLibraryShots {
         MidgarLog.info("MAC SHARE INTRO PASSED: the first-run sheet, on and off from the switch (enabled now \(sharing.isEnabled))", category: .sync)
     }
 
-    private static func button(titled title: String, in view: NSView?) -> NSButton? {
+    static func button(titled title: String, in view: NSView?) -> NSButton? {
         guard let view else { return nil }
         if let button = view as? NSButton, button.title == title { return button }
         return view.subviews.lazy.compactMap { button(titled: title, in: $0) }.first

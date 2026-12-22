@@ -4,13 +4,13 @@ import Combine
 import FlaccyCore
 import FlaccyServerEmbed
 
-/// The one glass panel the Mac floats over the library, in three shapes.
+/// The one glass panel the Mac floats over the library, in two shapes.
 ///
 /// It starts as the first-launch welcome. When a library is being built for the
 /// first time it grows in place into the Debut — same panel, same glass, wider
-/// and taller — and closes on the summary card. It never becomes a window
-/// takeover: the sidebar, the toolbar and the transport stay exactly where they
-/// were, and the grid the reader is about to land in stays visible behind it.
+/// and taller — and fades as soon as there is an album to browse. It never
+/// becomes a window takeover: the sidebar, the toolbar and the transport stay
+/// exactly where they were.
 final class OnboardingPanelView: NSView {
 
     private enum Metrics {
@@ -24,10 +24,7 @@ final class OnboardingPanelView: NSView {
     private enum Presentation {
         case welcome
         case debut
-        case summary
     }
-
-    var onFinishDebut: ((LibraryDebutSummary) -> Void)?
 
     var isPresentingDebut: Bool { presentation != .welcome }
 
@@ -47,12 +44,9 @@ final class OnboardingPanelView: NSView {
         notNowButton: notNowButton, trialStartsLabel: trialStartsLabel, movingLibrary: isMovingLibrary
     )
     private let debutView = MacLibraryDebutView()
-    private var summaryCard: MacDebutSummaryCard?
     private var hostWidth: NSLayoutConstraint!
     private var hostHeight: NSLayoutConstraint!
     private var presentation: Presentation = .welcome
-    private var summary: LibraryDebutSummary?
-    private var isBuildingSummary = false
 
     enum Visibility {
         case show
@@ -62,7 +56,7 @@ final class OnboardingPanelView: NSView {
 
     /// Posted when the person closes the welcome with Not Now.
     static let didDismiss = Notification.Name("FlaccyOnboardingWelcomeDismissed")
-    private static let dismissedKey = "flaccy.mac.welcome.dismissed"
+    static let dismissedKey = "flaccy.mac.welcome.dismissed"
 
     /// True once the person closed the welcome; Home's first-run card still offers the same ways in.
     static var wasDismissed: Bool {
@@ -78,19 +72,25 @@ final class OnboardingPanelView: NSView {
     /// Loading is intentionally a "keep" state: the library posts its update
     /// notification while a reload is still marked in-flight, so hiding on
     /// isLoading would dismiss the panel the moment the empty first scan runs.
+    /// It comes before the folder is asked about, because a folder just chosen
+    /// is read next and the panel stays to become the Debut of what is in it.
     static var visibility: Visibility {
         #if DEBUG
         if isSuppressedForCapture { return .hide }
         #endif
         if MacLibrarySurfaceModel.shared.state.value.surface == .debut { return .show }
         if HandoffFolderPrompt.isPending { return .show }
-        if wasDismissed { return .hide }
-        if !LibraryRoot.shared.isUsingDefaultRoot || LibraryRoot.shared.isFallbackActive
-            || !Library.shared.allTracks.isEmpty {
-            return .hide
-        }
+        if wasDismissed || !Library.shared.allTracks.isEmpty { return .hide }
         if Library.shared.isLoading { return .keep }
+        if !LibraryRoot.shared.isUsingDefaultRoot || LibraryRoot.shared.isFallbackActive { return .hide }
         return databaseHasTracks ? .hide : .show
+    }
+
+    /// Set while the panel fades out, when what is behind it already answers.
+    var isLeaving = false
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        isLeaving ? nil : super.hitTest(point)
     }
 
     /// The in-memory library is empty until the first reload completes, so a
@@ -120,7 +120,6 @@ final class OnboardingPanelView: NSView {
         welcomeContent.translatesAutoresizingMaskIntoConstraints = false
         debutView.translatesAutoresizingMaskIntoConstraints = false
         debutView.alphaValue = 0
-        debutView.onTurnOnAI = { PurchaseManager.shared.requestPaywall() }
         host.addSubview(welcomeContent)
         host.addSubview(debutView)
 
@@ -189,55 +188,22 @@ final class OnboardingPanelView: NSView {
             return
         }
         debutView.render(state)
-        switch state.act {
-        case .indexing, .finishing:
-            present(.debut)
-        case .summary:
-            presentSummaryWhenReady()
-        case .done:
-            present(.welcome)
-        }
+        present(.debut)
     }
 
-    /// Act III needs figures the database has to be asked for, so the card is
-    /// built once, off the main thread, and the second act keeps running on
-    /// screen until it is ready rather than showing an empty card.
-    private func presentSummaryWhenReady() {
-        if let summary {
-            present(.summary, summary: summary)
-            return
-        }
-        guard !isBuildingSummary else { return }
-        isBuildingSummary = true
-        debutView.settle()
-        Task { [weak self] in
-            let built = await MacDebutSummaryBuilder.build()
-            guard let self else { return }
-            self.summary = built
-            self.isBuildingSummary = false
-            self.present(.summary, summary: built)
-        }
-    }
-
-    private func present(_ next: Presentation, summary: LibraryDebutSummary? = nil) {
+    /// Grows or shrinks the panel into `next`. One that is not on screen yet takes the shape at once.
+    private func present(_ next: Presentation) {
         guard next != presentation else { return }
         presentation = next
 
-        let card = next == .summary ? makeSummaryCard(summary) : summaryCard
-        let incoming: NSView
-        switch next {
-        case .welcome: incoming = welcomeContent
-        case .debut: incoming = debutView
-        case .summary: incoming = card ?? debutView
-        }
-
+        let incoming = next == .welcome ? welcomeContent : debutView
         let width = next == .welcome ? Metrics.welcomeWidth : Metrics.debutWidth
-        let height = targetHeight(for: next, card: card)
-        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let height = next == .welcome ? welcomeContent.fittingSize.height : Metrics.debutHeight
+        let isStill = superview == nil || NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
 
         scrim.isHidden = next == .welcome && scrim.alphaValue == 0
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = reduceMotion ? 0 : Metrics.resize
+            context.duration = isStill ? 0 : Metrics.resize
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             context.allowsImplicitAnimation = true
             hostWidth.animator().constant = width
@@ -249,41 +215,11 @@ final class OnboardingPanelView: NSView {
         }
 
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = reduceMotion ? 0 : Metrics.crossfade
-            for view in [welcomeContent, debutView, card].compactMap({ $0 }) {
+            context.duration = isStill ? 0 : Metrics.crossfade
+            for view in [welcomeContent, debutView] {
                 view.animator().alphaValue = view === incoming ? 1 : 0
             }
         }
-    }
-
-    private func targetHeight(for presentation: Presentation, card: MacDebutSummaryCard?) -> CGFloat {
-        switch presentation {
-        case .welcome: return welcomeContent.fittingSize.height
-        case .debut: return Metrics.debutHeight
-        case .summary: return max(Metrics.debutHeight, card?.fittingSize.height ?? Metrics.debutHeight)
-        }
-    }
-
-    private func makeSummaryCard(_ summary: LibraryDebutSummary?) -> MacDebutSummaryCard? {
-        if let summaryCard { return summaryCard }
-        guard let summary else { return nil }
-        let card = MacDebutSummaryCard(
-            summary: summary, aiSkippedForEntitlement: PurchaseManager.shared.state == .expired
-        )
-        card.translatesAutoresizingMaskIntoConstraints = false
-        card.alphaValue = 0
-        card.onDismiss = { [weak self] in self?.onFinishDebut?(summary) }
-        card.onSeeWhatsIncluded = { PurchaseManager.shared.requestPaywall() }
-        card.onShareWithIPhone = { [weak self] in self?.shareWithIPhone() }
-        host.addSubview(card)
-        NSLayoutConstraint.activate([
-            card.topAnchor.constraint(equalTo: host.topAnchor),
-            card.leadingAnchor.constraint(equalTo: host.leadingAnchor),
-            card.trailingAnchor.constraint(equalTo: host.trailingAnchor),
-            card.bottomAnchor.constraint(lessThanOrEqualTo: host.bottomAnchor),
-        ])
-        summaryCard = card
-        return card
     }
 
     private static func makeWelcomeContent(
@@ -389,34 +325,6 @@ final class OnboardingPanelView: NSView {
         NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
         MidgarLog.info("Onboarding: connect to Flaccy Server", category: .ui)
         window?.contentViewController?.presentAsSheet(AddFlaccyServerPanelViewController(link: nil))
-    }
-
-    /// Turns on Share this Mac's library and shows the code Flaccy on the iPhone scans, so a library the Mac just read
-    /// reaches the phone in one step. The first time, it asks first with the same words Settings uses, because sharing opens
-    /// the library to devices on this network.
-    private func shareWithIPhone() {
-        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
-        MidgarLog.info("Onboarding: share this Mac's library with an iPhone", category: .ui)
-        let sharing = MacLibrarySharing.shared
-        guard !sharing.hasBeenIntroduced, let window else {
-            startSharing(sharing)
-            return
-        }
-        let alert = NSAlert()
-        alert.messageText = SharingCopy.introTitle
-        alert.informativeText = SharingCopy.explanation
-        alert.addButton(withTitle: SharingCopy.share)
-        alert.addButton(withTitle: SharingCopy.notNow)
-        alert.beginSheetModal(for: window) { [weak self] response in
-            guard response == .alertFirstButtonReturn else { return }
-            self?.startSharing(sharing)
-        }
-    }
-
-    private func startSharing(_ sharing: LibrarySharing) {
-        sharing.hasBeenIntroduced = true
-        sharing.setEnabled(true)
-        window?.contentViewController?.presentAsSheet(AddDevicePanelViewController(sharing: sharing))
     }
 
     private func downloadSample() {

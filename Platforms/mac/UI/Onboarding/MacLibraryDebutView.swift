@@ -2,24 +2,19 @@ import AppKit
 import Combine
 import FlaccyCore
 
-/// The first two acts of the Debut, rendered inside the onboarding panel's own
-/// glass rather than over the window. The Mac never takes the window over: the
+/// The first act of the Debut, rendered inside the onboarding panel's own glass
+/// rather than over the window. The Mac never takes the window over: the
 /// library, the sidebar and the transport stay exactly where they are while the
 /// panel grows a stage in the middle of them.
 ///
-/// Act I is bounded disk work and keeps a determinate hairline. Act II is
-/// unbounded network work, so the hairline is gone and a countdown takes its
-/// place — the job has no fraction, and drawing one here would be a guess.
+/// It is the act of the scan and there is no other here. The panel stands up
+/// only while there is no album to browse, and the lookups that follow are the
+/// titlebar chip's and the strip's to report.
 final class MacLibraryDebutView: NSView {
 
     private enum Metrics {
         static let mosaicSide: CGFloat = 196
-        static let springResponse: Double = 0.42
-        static let springDamping: Double = 0.72
-        static let crossfade: TimeInterval = 0.35
     }
-
-    var onTurnOnAI: (() -> Void)?
 
     /// A faded-out view still sits on top of whatever is under it and, on current
     /// macOS, still answers hit tests, so the welcome panel's buttons — which are
@@ -29,21 +24,11 @@ final class MacLibraryDebutView: NSView {
     }
 
     private let headline = NSTextField(labelWithString: "")
-    private let chip = NSView()
-    private let chipLabel = NSTextField(labelWithString: LibraryDebutCopy.trialChip)
     private let explanation = NSTextField(wrappingLabelWithString: "")
     private let mosaic = MacLibraryMosaicView()
     private let hairline = HairlineProgressView()
-    private let countdown = NSTextField(labelWithString: "")
-    private let caption = NSTextField(labelWithString: "")
-    private let aiButton = GlassCapsuleButton(
-        title: LibraryDebutCopy.aiSkippedAction, symbolName: "wand.and.stars"
-    )
     private let tallies = MacDebutTalliesView()
-
-    private var lastCaption: String?
-    private var lastAct: LibraryDebutAct = .indexing
-    private var cancellables: Set<AnyCancellable> = []
+    private var coversCancellable: AnyCancellable?
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -51,59 +36,26 @@ final class MacLibraryDebutView: NSView {
         headline.font = .systemFont(ofSize: 20, weight: .semibold)
         headline.textColor = MacColors.primaryLabel
 
-        chip.wantsLayer = true
-        chip.layer?.backgroundColor = NSColor.flaccyAccent.withAlphaComponent(0.14).cgColor
-        chip.layer?.themedCornerRadius = 9
-        chip.layer?.cornerCurve = .continuous
-        chipLabel.font = .systemFont(ofSize: 10.5, weight: .semibold)
-        chipLabel.textColor = MacColors.secondaryLabel
-        chipLabel.translatesAutoresizingMaskIntoConstraints = false
-        chip.addSubview(chipLabel)
-        chip.isHidden = true
-
         explanation.font = .systemFont(ofSize: 12)
         explanation.textColor = MacColors.secondaryLabel
         explanation.alignment = .center
         explanation.preferredMaxLayoutWidth = 460
         explanation.maximumNumberOfLines = 2
 
-        countdown.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
-        countdown.textColor = MacColors.secondaryLabel
-        countdown.isHidden = true
-
-        caption.font = .systemFont(ofSize: 11)
-        caption.textColor = MacColors.tertiaryLabel
-        caption.lineBreakMode = .byTruncatingMiddle
-        caption.alphaValue = 0
-
-        aiButton.isHidden = true
-        aiButton.onClick = { [weak self] in self?.onTurnOnAI?() }
-
-        let headlineRow = NSStackView(views: [headline, chip])
-        headlineRow.orientation = .horizontal
-        headlineRow.alignment = .centerY
-        headlineRow.spacing = 8
-
         mosaic.translatesAutoresizingMaskIntoConstraints = false
         hairline.translatesAutoresizingMaskIntoConstraints = false
 
-        let content = NSStackView(views: [
-            headlineRow, explanation, mosaic, hairline, countdown, caption, aiButton, tallies,
-        ])
+        let content = NSStackView(views: [headline, explanation, mosaic, hairline, tallies])
         content.orientation = .vertical
         content.alignment = .centerX
         content.spacing = 10
         content.setCustomSpacing(18, after: explanation)
         content.setCustomSpacing(16, after: mosaic)
-        content.setCustomSpacing(18, after: caption)
+        content.setCustomSpacing(30, after: hairline)
         content.translatesAutoresizingMaskIntoConstraints = false
         addSubview(content)
 
         NSLayoutConstraint.activate([
-            chipLabel.leadingAnchor.constraint(equalTo: chip.leadingAnchor, constant: 8),
-            chipLabel.trailingAnchor.constraint(equalTo: chip.trailingAnchor, constant: -8),
-            chipLabel.topAnchor.constraint(equalTo: chip.topAnchor, constant: 3),
-            chipLabel.bottomAnchor.constraint(equalTo: chip.bottomAnchor, constant: -3),
             mosaic.widthAnchor.constraint(equalToConstant: Metrics.mosaicSide),
             mosaic.heightAnchor.constraint(equalToConstant: Metrics.mosaicSide),
             hairline.widthAnchor.constraint(equalToConstant: 300),
@@ -114,49 +66,18 @@ final class MacLibraryDebutView: NSView {
             content.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -32),
         ])
 
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(albumEnriched), name: EnrichmentCoordinator.albumDidEnrich, object: nil
-        )
-        NotificationCenter.default.publisher(for: Library.albumCoversHoisted)
+        coversCancellable = NotificationCenter.default.publisher(for: Library.albumCoversHoisted)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] notification in self?.absorbHoistedCovers(notification) }
-            .store(in: &cancellables)
-        libraryChanged()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    deinit {
-        NotificationCenter.default.removeObserver(self)
-    }
-
+    /// The phases, the tallies and a hairline that reaches a real 100%, because
+    /// every phase behind it is bounded disk work.
     func render(_ state: MacLibrarySurfaceModel.State) {
-        switch state.act {
-        case .indexing:
-            renderIndexing(state)
-        case .finishing:
-            renderFinishing(state)
-        case .summary, .done:
-            break
-        }
-        if state.act != lastAct {
-            mosaic.setDimmed(state.act > .indexing, animated: true)
-            lastAct = state.act
-        }
-    }
-
-    /// Act I: the phases, the tallies and a hairline that reaches a real 100%,
-    /// because every phase behind it is bounded disk work.
-    private func renderIndexing(_ state: MacLibrarySurfaceModel.State) {
         headline.stringValue = LibraryLoadPhaseCopy.headline(for: state.load.phase)
         explanation.stringValue = LibraryLoadPhaseCopy.explanation(for: state.load.phase)
-        chip.isHidden = true
-        countdown.isHidden = true
-        aiButton.isHidden = true
-        hairline.isHidden = false
         hairline.setFraction(state.fraction, indeterminate: !state.load.isDeterminate)
         tallies.update(state.load)
         setAccessibilityValueDescription(
@@ -164,86 +85,12 @@ final class MacLibraryDebutView: NSView {
         )
     }
 
-    /// Act II: the bar is gone with the bounded work it measured, and a countdown
-    /// takes over. An expired trial is named rather than hidden — the messy
-    /// titles stay on screen and the pill offers the fix.
-    private func renderFinishing(_ state: MacLibrarySurfaceModel.State) {
-        hairline.isHidden = true
-        tallies.update(state.load)
-
-        guard state.job.activity != .needsEntitlement else {
-            headline.stringValue = LibraryDebutCopy.aiSkippedHeadline
-            explanation.stringValue = LibraryDebutCopy.explanation(for: .aiBatch)
-            chip.isHidden = true
-            countdown.isHidden = true
-            aiButton.isHidden = false
-            return
-        }
-
-        headline.stringValue = LibraryDebutCopy.headline(for: state.job.scope)
-        explanation.stringValue = LibraryDebutCopy.explanation(for: state.job.scope)
-        chip.isHidden = !(state.job.scope == .aiBatch && !PurchaseManager.shared.state.isPurchased)
-        aiButton.isHidden = true
-        countdown.isHidden = false
-        countdown.stringValue = state.job.activity.isPaused
-            ? EnrichmentJobCopy.line(for: state.job)
-            : EnrichmentJobCopy.detail(remaining: state.job.remaining)
-        crossfadeCaption(to: state.job.currentTitle)
-        setAccessibilityValueDescription(EnrichmentJobCopy.accessibilityValue(for: state.job))
-    }
-
-    /// The visible half of "the AI just corrected this one": the title the job is
-    /// working on, dissolving into the title before it.
-    private func crossfadeCaption(to title: String?) {
-        guard let title, !title.isEmpty else {
-            caption.animator().alphaValue = 0
-            lastCaption = nil
-            return
-        }
-        guard title != lastCaption else { return }
-        lastCaption = title
-        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion else {
-            caption.stringValue = title
-            caption.alphaValue = 1
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = Metrics.crossfade / 2
-            caption.animator().alphaValue = 0
-        } completionHandler: { [weak self] in
-            MainActor.assumeIsolated {
-                guard let self else { return }
-                self.caption.stringValue = title
-                NSAnimationContext.runAnimationGroup { context in
-                    context.duration = Metrics.crossfade / 2
-                    self.caption.animator().alphaValue = 1
-                }
-            }
-        }
-    }
-
-    @objc private func libraryChanged() {
-        mosaic.absorb(Library.shared.albums)
-    }
-
-    /// Act I's fuel. The tag pass announces each album's embedded cover as soon
-    /// as the batch holding it is committed, so the mosaic fills while the scan
-    /// is still reading rather than all at once when the first build lands.
+    /// The tag pass announces each album's embedded cover as soon as the batch
+    /// holding it is committed, so the mosaic fills while the scan is reading.
     private func absorbHoistedCovers(_ notification: Notification) {
         guard let covers = notification.userInfo?[Library.CoverKey.covers] as? [HoistedAlbumCover]
         else { return }
         mosaic.absorb(hoisted: covers)
-    }
-
-    @objc private func albumEnriched() {
-        mosaic.absorb(Library.shared.albums)
-        mosaic.popNextTile()
-    }
-
-    /// Act III's settle, forwarded so the summary card rises over a mosaic that
-    /// has just visibly finished rather than one that merely stopped.
-    func settle() {
-        mosaic.settle()
     }
 }
 
@@ -260,11 +107,8 @@ private final class MacLibraryMosaicView: NSView {
         static let rotationInterval: TimeInterval = 0.9
         static let crossfade: TimeInterval = 0.35
         static let neighbourNudge: CGFloat = 2
-        static let settleRise: CGFloat = 6
-        static let settleStagger: TimeInterval = 0.012
         static let pendingLimit = 24
         static let requestLimit = 240
-        static let dimmedAlpha: CGFloat = 0.55
     }
 
     private var tiles: [MacMosaicTileView] = []
@@ -278,8 +122,6 @@ private final class MacLibraryMosaicView: NSView {
     private var requested: Set<String> = []
     private var rotationTimer: Timer?
     private var paletteSeed: String?
-    private var popCursor = 0
-    private var isDimmed = false
 
     private var reduceMotion: Bool { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
 
@@ -316,30 +158,10 @@ private final class MacLibraryMosaicView: NSView {
         }
     }
 
-    /// Asks for the thumbnail of every album it has not already asked about.
-    /// This is the backstop behind `absorb(hoisted:)`: the covers the first
-    /// build produced and the ones the job resolves afterwards, deduped against
-    /// the tiles the tag pass already filled by their shared key.
-    func absorb(_ albums: [Album]) {
-        for album in albums {
-            let key = HoistedAlbumCover.tileKey(for: album)
-            guard requested.count < Metrics.requestLimit, !HoistedAlbumCover.isShown(album, among: requested) else { continue }
-            requested.insert(key)
-            if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {
-                insert(cover: cached, forKey: key)
-                continue
-            }
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-                guard let self, let image else { return }
-                self.insert(cover: image, forKey: key)
-            }
-        }
-    }
-
     /// Feeds the grid straight from the tag pass, which knows an album's raw
     /// title and artist before any build has grouped them: the artwork is
     /// looked up under the row that was just committed, while the tile is keyed
-    /// the way the built album will be, so the backstop cannot tile it twice.
+    /// the way the built album will be, so its other discs are not tiled again.
     func absorb(hoisted covers: [HoistedAlbumCover]) {
         for cover in covers {
             guard !requested.contains(cover.tileKey), requested.count < Metrics.requestLimit
@@ -354,10 +176,17 @@ private final class MacLibraryMosaicView: NSView {
             AlbumArtworkCache.shared.loadThumbnail(
                 forAlbum: cover.albumTitle, artist: cover.artist
             ) { [weak self] image in
-                guard let self, let image else { return }
-                self.insert(cover: image, forKey: cover.tileKey)
+                self?.take(image, forKey: cover.tileKey)
             }
         }
+    }
+
+    private func take(_ image: NSImage?, forKey key: String) {
+        guard let image else {
+            requested.remove(key)
+            return
+        }
+        insert(cover: image, forKey: key)
     }
 
     private func insert(cover: NSImage, forKey key: String) {
@@ -373,43 +202,9 @@ private final class MacLibraryMosaicView: NSView {
         indexForKey[key] = index
         keyForIndex[index] = key
         refreshOrder.append(index)
-        tiles[index].setCover(cover, animated: !reduceMotion, dimmedTo: isDimmed ? Metrics.dimmedAlpha : 1)
+        tiles[index].setCover(cover, animated: !reduceMotion)
         nudgeNeighbours(of: index)
         setAccessibilityValueDescription(LibraryLoadPhaseCopy.number(filled))
-    }
-
-    func setDimmed(_ dimmed: Bool, animated: Bool) {
-        guard dimmed != isDimmed else { return }
-        isDimmed = dimmed
-        popCursor = 0
-        let target: CGFloat = dimmed ? Metrics.dimmedAlpha : 1
-        guard animated, !reduceMotion else {
-            tiles.forEach { $0.alphaValue = target }
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.45
-            tiles.forEach { $0.animator().alphaValue = target }
-        }
-    }
-
-    func popNextTile() {
-        guard isDimmed, filled > 0 else { return }
-        let tile = tiles[popCursor % filled]
-        popCursor += 1
-        tile.pop(reduceMotion: reduceMotion)
-    }
-
-    /// Act III's choreographed settle: every filled tile lifts and drops back
-    /// into the grid on a short stagger, so the mosaic reads as finished rather
-    /// than merely stopped.
-    func settle() {
-        guard !reduceMotion else { return }
-        rotationTimer?.invalidate()
-        rotationTimer = nil
-        for (index, tile) in tiles.enumerated() where tile.hasCover {
-            tile.settle(rise: Metrics.settleRise, delay: Double(index) * Metrics.settleStagger)
-        }
     }
 
     private func slotSide() -> CGFloat {
@@ -437,7 +232,6 @@ private final class MacLibraryMosaicView: NSView {
     private func addTiles(upTo count: Int) {
         while tiles.count < count {
             let tile = MacMosaicTileView(paletteSeed: seed(for: tiles.count))
-            tile.alphaValue = isDimmed ? Metrics.dimmedAlpha : 1
             addSubview(tile)
             tiles.append(tile)
         }
@@ -546,7 +340,7 @@ private final class MacMosaicTileView: NSImageView {
 
     private let placeholder = CAGradientLayer()
 
-    private(set) var hasCover = false
+    private var hasCover = false
 
     init(paletteSeed: String) {
         super.init(frame: .zero)
@@ -583,7 +377,7 @@ private final class MacMosaicTileView: NSImageView {
         CATransaction.commit()
     }
 
-    func setCover(_ cover: NSImage, animated: Bool, dimmedTo alpha: CGFloat) {
+    func setCover(_ cover: NSImage, animated: Bool) {
         hasCover = true
         placeholder.isHidden = true
         guard animated else {
@@ -591,9 +385,8 @@ private final class MacMosaicTileView: NSImageView {
             return
         }
         image = cover
-        alphaValue = alpha
         layer?.add(MacSpring.animation(keyPath: "transform.scale", from: 0.86, to: 1), forKey: "pop")
-        layer?.add(MacSpring.fade(from: 0, to: Float(alpha)), forKey: "fade")
+        layer?.add(MacSpring.fade(from: 0, to: 1), forKey: "fade")
     }
 
     func crossfade(to cover: NSImage, duration: TimeInterval) {
@@ -606,18 +399,6 @@ private final class MacMosaicTileView: NSImageView {
         image = cover
     }
 
-    func pop(reduceMotion: Bool) {
-        guard !reduceMotion else {
-            alphaValue = 1
-            return
-        }
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.3
-            animator().alphaValue = 1
-        }
-        layer?.add(MacSpring.animation(keyPath: "transform.scale", from: 1.06, to: 1), forKey: "pop")
-    }
-
     func nudge(dx: CGFloat, dy: CGFloat) {
         if dx != 0 {
             layer?.add(MacSpring.animation(keyPath: "transform.translation.x", from: dx, to: 0), forKey: "nudgeX")
@@ -625,13 +406,6 @@ private final class MacMosaicTileView: NSImageView {
         if dy != 0 {
             layer?.add(MacSpring.animation(keyPath: "transform.translation.y", from: dy, to: 0), forKey: "nudgeY")
         }
-    }
-
-    func settle(rise: CGFloat, delay: TimeInterval) {
-        let animation = MacSpring.animation(keyPath: "transform.translation.y", from: -rise, to: 0)
-        animation.beginTime = CACurrentMediaTime() + delay
-        animation.fillMode = .backwards
-        layer?.add(animation, forKey: "settle")
     }
 }
 

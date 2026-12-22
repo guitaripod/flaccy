@@ -22,6 +22,7 @@ final class ContentRouter: NSViewController {
     /// is about to land in stays visible underneath instead of being replaced by
     /// a second empty state.
     private static let debutContentAlpha: CGFloat = 0.55
+    private static let panelFade: TimeInterval = 0.45
 
     override func loadView() {
         view = NSView()
@@ -64,9 +65,6 @@ final class ContentRouter: NSViewController {
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(refreshOnboarding), name: Library.didUpdateNotification, object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(refreshOnboarding), name: LibraryRoot.didChange, object: nil
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(refreshOnboarding), name: OnboardingPanelView.didDismiss, object: nil
@@ -306,24 +304,24 @@ final class ContentRouter: NSViewController {
         onboardingView?.render(state)
     }
 
+    /// Brings the panel up or lets it go. A folder that was just chosen is no reason to: the load it starts says what the
+    /// panel is to become.
     @objc private func refreshOnboarding() {
         let visibility = OnboardingPanelView.visibility
         if visibility == .show, onboardingView == nil {
             installOnboardingPanel()
-        } else if visibility == .hide, let onboardingView {
-            onboardingView.removeFromSuperview()
-            self.onboardingView = nil
-            currentChild?.view.alphaValue = 1
+        } else if visibility == .hide, onboardingView != nil {
+            dismissOnboardingPanel()
             MidgarLog.info("Onboarding panel dismissed", category: .ui)
         }
     }
 
+    /// Puts the panel up in the shape it is needed in, fading in over a window already in use: a first build that starts
+    /// after the welcome was closed gets its Debut and not the welcome again.
     private func installOnboardingPanel() {
         let panel = OnboardingPanelView()
         panel.translatesAutoresizingMaskIntoConstraints = false
-        panel.onFinishDebut = { [weak self] summary in
-            self?.finishDebut(summary)
-        }
+        panel.render(MacLibrarySurfaceModel.shared.state.value)
         view.addSubview(panel)
         NSLayoutConstraint.activate([
             panel.topAnchor.constraint(equalTo: view.topAnchor),
@@ -333,8 +331,35 @@ final class ContentRouter: NSViewController {
         ])
         onboardingView = panel
         keepOnboardingInFront()
-        panel.render(MacLibrarySurfaceModel.shared.state.value)
+        if view.window?.isVisible == true {
+            panel.alphaValue = 0
+            fade { panel.animator().alphaValue = 1 }
+        }
         MidgarLog.info("Onboarding panel shown", category: .ui)
+    }
+
+    /// The panel falls away while the page it was standing in front of comes up to full strength, so the library the
+    /// reader watched being built is literally the one they land in.
+    private func dismissOnboardingPanel() {
+        guard let panel = onboardingView else { return }
+        onboardingView = nil
+        panel.isLeaving = true
+        fade { [currentChild] in
+            panel.animator().alphaValue = 0
+            currentChild?.view.animator().alphaValue = 1
+        } then: {
+            panel.removeFromSuperview()
+        }
+    }
+
+    private func fade(_ animations: @escaping () -> Void, then completion: @escaping @MainActor () -> Void = {}) {
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : Self.panelFade
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            animations()
+        } completionHandler: {
+            MainActor.assumeIsolated { completion() }
+        }
     }
 
     /// The welcome panel has to stay in front of whichever section is showing.
@@ -346,34 +371,6 @@ final class ContentRouter: NSViewController {
         view.addSubview(onboardingView, positioned: .above, relativeTo: nil)
     }
 
-    /// The close of Act III: the panel falls away while the grid it was standing
-    /// in front of comes up to full strength, so the library the reader watched
-    /// being built is literally the one they land in.
-    private func finishDebut(_ summary: LibraryDebutSummary) {
-        MacLibrarySurfaceModel.shared.completeDebut(summary)
-        badgeDock(with: summary.trackCount)
-        guard let panel = onboardingView else { return }
-        onboardingView = nil
-        let duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.45
-        NSAnimationContext.runAnimationGroup { context in
-            context.duration = duration
-            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
-            panel.animator().alphaValue = 0
-            currentChild?.view.animator().alphaValue = 1
-        } completionHandler: {
-            MainActor.assumeIsolated { panel.removeFromSuperview() }
-        }
-        MidgarLog.info("Library debut dismissed (\(summary.trackCount) tracks)", category: .ui)
-    }
-
-    /// The Mac's equivalent of the iPhone's success haptic: the number the
-    /// summary card just claimed, on the Dock icon, for three seconds.
-    private func badgeDock(with trackCount: Int) {
-        NSApp.dockTile.badgeLabel = LibraryLoadPhaseCopy.number(trackCount)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-            NSApp.dockTile.badgeLabel = nil
-        }
-    }
 }
 
 /// The Mac's single reader of `LibrarySurfaceRouter`.
@@ -400,6 +397,11 @@ final class MacLibrarySurfaceModel {
     /// so the 90 s curtain fires even when a stalled job has stopped publishing.
     private static let curtainTick: TimeInterval = 0.5
 
+    /// How long a first build may run before it takes the panel. An empty
+    /// folder, which is what a new Mac starts with, and a handful of songs are
+    /// read in less, and a panel that grew for them would shrink again at once.
+    private static let debutGrace: Duration = .milliseconds(300)
+
     let state = CurrentValueSubject<State, Never>(State())
 
     private var router = LibrarySurfaceRouter()
@@ -407,6 +409,8 @@ final class MacLibrarySurfaceModel {
     private var cancellables: Set<AnyCancellable> = []
     private var curtainTimer: Timer?
     private var finishingSince: Date?
+    private var firstBuildBegan: ContinuousClock.Instant?
+    private var conclusion: Task<Void, Never>?
     private var started = false
 
     /// Read once, at launch, and never re-read. The router's debut latch is
@@ -415,9 +419,9 @@ final class MacLibrarySurfaceModel {
     /// showpiece halfway through.
     private var debutCompleted = false
 
-    /// Whether the enrichment coordinator has published since launch. The seed
-    /// below reads its still-idle box, so only a real notification counts.
-    private var heardFromJob = false
+    /// Hears the coordinator's notifications alone: the seed below reads its
+    /// still idle box, which is not the job saying anything.
+    private var jobWatch = LibraryDebutJobWatch()
 
     private init() {}
 
@@ -438,7 +442,7 @@ final class MacLibrarySurfaceModel {
             .compactMap(Self.jobProgress(from:))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] job in
-                self?.heardFromJob = true
+                self?.jobWatch.jobReported()
                 self?.apply { $0.job = job }
             }
             .store(in: &cancellables)
@@ -466,9 +470,8 @@ final class MacLibrarySurfaceModel {
         notification.userInfo?[EnrichmentCoordinator.ProgressKey.progress] as? EnrichmentJobProgress
     }
 
-    /// Records the finished Debut and lets the router out of its latch. Called
-    /// once, by the surface that dismissed the summary card.
-    func completeDebut(_ summary: LibraryDebutSummary) {
+    /// Records the finished Debut and lets the router out of its latch.
+    private func completeDebut(_ summary: LibraryDebutSummary) {
         debutCompleted = true
         router.releaseDebut()
         guard Library.shared.holdsOwnMusic else {
@@ -498,12 +501,43 @@ final class MacLibrarySurfaceModel {
             elapsed: jobElapsed(next.job)
         )
 
-        if next.surface == .debut, advanceDebut(next, albumCount: albums) == .done {
+        if router.debutIsPending, advanceDebut(next, albumCount: albums) == .done {
             next.surface = .none
         }
+        next.surface = heldForItsGrace(next.surface)
         next.act = director.act
         state.value = next
         updateCurtainTimer(for: next)
+        if next.act == .summary { concludeDebut() }
+    }
+
+    /// Holds a Debut back until its build has outlasted the grace, and looks
+    /// again then, because a load may have nothing more to say about itself.
+    private func heldForItsGrace(_ surface: LibrarySurface) -> LibrarySurface {
+        guard surface == .debut else {
+            firstBuildBegan = nil
+            return surface
+        }
+        guard let firstBuildBegan else {
+            self.firstBuildBegan = .now
+            Task { [weak self] in
+                try? await Task.sleep(for: Self.debutGrace)
+                self?.apply { _ in }
+            }
+            return .none
+        }
+        return firstBuildBegan.duration(to: .now) < Self.debutGrace ? .none : .debut
+    }
+
+    /// Ends the Debut once the lookups that follow the scan have settled: its
+    /// figures are kept for Settings, and nothing comes up over music in use.
+    private func concludeDebut() {
+        guard router.debutIsPending, conclusion == nil else { return }
+        conclusion = Task { [weak self] in
+            let summary = await Library.shared.debutSummary()
+            self?.conclusion = nil
+            self?.completeDebut(summary)
+        }
     }
 
     /// Advances the Debut and reports the act it landed on. A first build that
@@ -511,26 +545,16 @@ final class MacLibrarySurfaceModel {
     /// straight away and the latch is released here without writing
     /// `libraryDebut`, because an empty folder is not a library that was built.
     private func advanceDebut(_ state: State, albumCount: Int) -> LibraryDebutAct {
-        let elapsed = elapsedInFinishing(director.act)
         director.advance(
             load: state.load, job: state.job, albumCount: albumCount,
-            elapsedInFinishing: elapsed,
-            jobHeardFrom: jobHasSpoken(elapsedInFinishing: elapsed)
+            elapsedInFinishing: elapsedInFinishing(director.act),
+            jobHeardFrom: jobWatch.isWordFinal(
+                isReadingDisk: director.act == .indexing || Library.shared.isReadingCovers, now: Date()
+            )
         )
         if director.act == .done { router.releaseDebut() }
         return director.act
     }
-
-    /// Whether the director may believe a drained queue means the enrichment
-    /// job is over. The job's snapshot starts life `.idle` with nothing
-    /// remaining, which reads as drained and would skip the finishing act
-    /// before the coordinator has counted what is due; the floor keeps a pass
-    /// that never reports from stranding the act, and the curtain still caps it.
-    private func jobHasSpoken(elapsedInFinishing: TimeInterval) -> Bool {
-        heardFromJob || elapsedInFinishing >= Self.jobReportFloor
-    }
-
-    private static let jobReportFloor: TimeInterval = 2
 
     private func jobElapsed(_ job: EnrichmentJobProgress) -> TimeInterval {
         guard let startedAt = job.startedAt else { return 0 }
@@ -550,7 +574,7 @@ final class MacLibrarySurfaceModel {
     }
 
     private func updateCurtainTimer(for state: State) {
-        let wanted = state.surface == .debut && state.act == .finishing
+        let wanted = router.debutIsPending && state.act == .finishing
         guard wanted else {
             curtainTimer?.invalidate()
             curtainTimer = nil

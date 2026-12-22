@@ -270,6 +270,10 @@ extension MacHomeViewController {
                 AudioPlayer.shared.playLibraryRadio()
             }),
         ]
+        if ListenOnIPhone.isOffered {
+            let window = view.window
+            model.link = .init(title: ListenOnIPhone.title, symbol: "iphone") { ListenOnIPhone.start(in: window) }
+        }
         return model
     }
 

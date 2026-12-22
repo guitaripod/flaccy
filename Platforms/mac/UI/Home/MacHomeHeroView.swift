@@ -17,6 +17,13 @@ struct MacHomeHeroModel {
         var menu: (() -> NSMenu?)?
     }
 
+    /// A quieter offer on a line of its own under the buttons.
+    struct Link {
+        var title: String
+        var symbol: String
+        var run: () -> Void
+    }
+
     var cover: MacHomeCoverView.Subject
     var onCoverClick: (() -> Void)?
     var kicker: String
@@ -30,6 +37,7 @@ struct MacHomeHeroModel {
     var trackLine: String?
     var remaining: String?
     var actions: [Action] = []
+    var link: Link?
 }
 
 /// The top-left of Home: a cover with a column of words and buttons beside it.
@@ -117,6 +125,15 @@ final class MacHomeHeroView: NSView {
                 column.setCustomSpacing(18, after: previous)
             }
         }
+        if let link = model.link { addLink(link) }
+    }
+
+    private func addLink(_ link: MacHomeHeroModel.Link) {
+        let button = MacHomeLinkButton(title: link.title, symbol: link.symbol)
+        button.onClick = link.run
+        if let previous = column.arrangedSubviews.last { column.setCustomSpacing(14, after: previous) }
+        column.addArrangedSubview(button)
+        button.widthAnchor.constraint(lessThanOrEqualTo: column.widthAnchor).isActive = true
     }
 
     private func addFull(_ view: NSView) {

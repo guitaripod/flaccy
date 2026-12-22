@@ -11,15 +11,19 @@ final class AddDevicePanelViewController: NSViewController {
     private let content = NSStackView()
     private let qrCard = NSView()
     private let qrView = NSImageView()
+    private let codeSpinner = NSProgressIndicator()
     private let linkField = NSTextField(wrappingLabelWithString: "")
     private let countdown = NSTextField(wrappingLabelWithString: "")
     private let problem = NSTextField(wrappingLabelWithString: "")
     private let reach = NSTextField(wrappingLabelWithString: "")
     private var actions = NSStackView()
+    private var copyButton: NSButton?
     private let firewall = NSTextField(wrappingLabelWithString: SharingCopy.firewallHint)
     private let devicesStack = NSStackView()
     private var link: String?
     private var expiry: Date?
+    private var isMakingCode = false
+    private var codeProblem: String?
     private var ticker: Timer?
     private var observer: NSObjectProtocol?
     private var tick = 0
@@ -48,7 +52,15 @@ final class AddDevicePanelViewController: NSViewController {
         qrView.setAccessibilityIdentifier("addDevice.qr")
         qrCard.addSubview(qrView)
         qrCard.translatesAutoresizingMaskIntoConstraints = false
+        codeSpinner.style = .spinning
+        codeSpinner.controlSize = .small
+        codeSpinner.isDisplayedWhenStopped = false
+        codeSpinner.appearance = NSAppearance(named: .aqua)
+        codeSpinner.translatesAutoresizingMaskIntoConstraints = false
+        qrCard.addSubview(codeSpinner)
         NSLayoutConstraint.activate([
+            codeSpinner.centerXAnchor.constraint(equalTo: qrCard.centerXAnchor),
+            codeSpinner.centerYAnchor.constraint(equalTo: qrCard.centerYAnchor),
             qrView.topAnchor.constraint(equalTo: qrCard.topAnchor, constant: 14),
             qrView.bottomAnchor.constraint(equalTo: qrCard.bottomAnchor, constant: -14),
             qrView.leadingAnchor.constraint(equalTo: qrCard.leadingAnchor, constant: 14),
@@ -69,6 +81,7 @@ final class AddDevicePanelViewController: NSViewController {
         let copy = PanelButton(title: String(localized: "Copy Link")) { [weak self] in self?.copyLink() }
         copy.bezelStyle = .rounded
         copy.setAccessibilityIdentifier("addDevice.copy")
+        copyButton = copy
         let renew = PanelButton(title: String(localized: "New Code")) { [weak self] in
             self?.haptic()
             self?.makeCode()
@@ -130,6 +143,7 @@ final class AddDevicePanelViewController: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
+        renderReachability()
         makeCode()
         reloadDevices()
         let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in
@@ -138,7 +152,7 @@ final class AddDevicePanelViewController: NSViewController {
         RunLoop.main.add(timer, forMode: .common)
         ticker = timer
         observer = NotificationCenter.default.addObserver(forName: LibrarySharing.didChange, object: nil, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.renderReachability() }
+            MainActor.assumeIsolated { self?.sharingChanged() }
         }
     }
 
@@ -166,22 +180,32 @@ final class AddDevicePanelViewController: NSViewController {
         return String(localized: "This Mac")
     }
 
+    /// Asks the server for a code. A sheet that comes up while the server is still starting, as it does right after sharing
+    /// was turned on, asks again the moment the server is there.
     private func makeCode() {
+        guard case .sharing = sharing.state, !isMakingCode else { return }
+        isMakingCode = true
         Task { [weak self] in
             guard let self else { return }
             do {
-                let enrollment = try await self.sharing.makeEnrollment()
-                self.link = enrollment.link
-                self.expiry = ISO8601DateFormatter().date(from: enrollment.expiresAt)
-                self.renderReachability()
-                self.renderCountdown()
+                let enrollment = try await sharing.makeEnrollment()
+                link = enrollment.link
+                expiry = ISO8601DateFormatter().date(from: enrollment.expiresAt)
+                codeProblem = nil
             } catch {
                 MidgarLog.error("The library server could not make a code: \(error.localizedDescription)", category: .sync)
-                self.link = nil
-                self.problem.stringValue = error.localizedDescription
-                self.problem.isHidden = false
+                link = nil
+                codeProblem = error.localizedDescription
             }
+            isMakingCode = false
+            renderReachability()
+            renderCountdown()
         }
+    }
+
+    private func sharingChanged() {
+        if link == nil { makeCode() }
+        renderReachability()
     }
 
     private func renderReachability() {
@@ -191,30 +215,51 @@ final class AddDevicePanelViewController: NSViewController {
         }
         let reachable = state.reachesOtherDevices
         let showsCode = reachable && link != nil
-        qrCard.isHidden = !showsCode
+        let failed = reachable && link == nil && codeProblem != nil
+        holdPlaceForCode(reachable && link == nil && !failed)
+        qrCard.isHidden = !reachable || failed
         linkField.isHidden = !showsCode
         countdown.isHidden = !showsCode
-        actions.isHidden = !showsCode
+        actions.isHidden = !showsCode && !failed
+        copyButton?.isEnabled = showsCode
         reach.isHidden = !reachable
         reach.stringValue = SharingCopy.reach(state)
-        problem.isHidden = reachable
+        problem.isHidden = reachable && !failed
         if !reachable {
             problem.stringValue = SharingCopy.statusLine(for: sharing.state) ?? SharingCopy.tailscaleMissing
         } else if let link {
             qrView.image = QRCode.image(for: link, side: 200)
             linkField.stringValue = link
+        } else if let codeProblem {
+            problem.stringValue = codeProblem
         }
         firewall.isHidden = !sharing.firewallHintIsDue()
     }
 
+    /// Says why there is no code: sharing is off, it did not start, or it is on and the server only just starting, when the
+    /// code's place is kept for it. The code shown until now goes with the server that gave it.
     private func showNotSharing() {
-        qrCard.isHidden = true
+        link = nil
+        expiry = nil
+        let starts = sharing.state == .starting || (sharing.state == .off && sharing.isEnabled)
+        holdPlaceForCode(starts)
+        qrCard.isHidden = !starts
         linkField.isHidden = true
         countdown.isHidden = true
         actions.isHidden = true
         reach.isHidden = true
         problem.isHidden = false
-        problem.stringValue = SharingCopy.statusLine(for: sharing.state) ?? String(localized: "Sharing is off. Turn on Share this Mac's library to add a device.")
+        problem.stringValue = SharingCopy.statusLine(for: starts ? .starting : sharing.state)
+            ?? String(localized: "Sharing is off. Turn on Share this Mac's library to add a device.")
+    }
+
+    private func holdPlaceForCode(_ holds: Bool) {
+        if holds {
+            qrView.image = nil
+            codeSpinner.startAnimation(nil)
+        } else {
+            codeSpinner.stopAnimation(nil)
+        }
     }
 
     private func renderCountdown() {
