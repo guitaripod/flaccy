@@ -10,7 +10,8 @@
 //! loose songs lands on none of them. A song looks in its own folder; the
 //! folder of one disc of a set looks in the folder around it as well, where a
 //! set keeps its one cover. An artist's folder and the top of the library are
-//! never asked, because a picture there belongs to no particular release.
+//! not asked, because a picture there belongs to no particular release. A folder
+//! with discs right in it is a set's own, whatever its name.
 
 use std::collections::HashMap;
 

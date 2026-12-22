@@ -608,7 +608,8 @@ impl Walk {
 
     /// Whether a folder sits inside the library is decided once per folder
     /// rather than per file, because resolving a path costs a round trip per
-    /// component on a network mount.
+    /// component on a network mount. A pipe or a device named like a song is
+    /// passed over, since reading one may never end.
     fn walk(&mut self, folder: &Path, components: &[String]) {
         let canonical = canonical(folder);
         if !self.visited.insert(canonical.clone()) {
@@ -636,11 +637,15 @@ impl Walk {
             }
             let mut nested = components.to_vec();
             nested.push(name.clone());
-            if child.is_dir() {
+            let facts = fs::metadata(&child).ok();
+            if facts.as_ref().is_some_and(fs::Metadata::is_dir) {
                 self.walk(&child, &nested);
                 continue;
             }
-            let size = file_size(&child);
+            if facts.as_ref().is_some_and(|facts| !facts.is_file()) {
+                continue;
+            }
+            let size = facts.map(|facts| facts.len());
             if !inside_library
                 && artwork_local::is_candidate(&name)
                 && size.unwrap_or(0) <= artwork_local::MAXIMUM_FILE_BYTES
@@ -924,6 +929,17 @@ mod tests {
                 Placement::AlreadyPresent,
             ]
         );
+    }
+
+    #[test]
+    fn a_device_named_like_a_song_or_a_cover_is_passed_over() {
+        let s = Sandbox::new();
+        s.write(&s.outside, "Album/01.flac", 10);
+        for name in ["02.flac", "cover.jpg"] {
+            std::os::unix::fs::symlink("/dev/zero", s.outside.join("Album").join(name)).unwrap();
+        }
+        let plan = s.plan(&[s.outside.join("Album")]);
+        assert_eq!(destinations(&plan), vec!["Album/01.flac"]);
     }
 
     #[test]

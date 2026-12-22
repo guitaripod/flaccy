@@ -335,6 +335,24 @@ mod tests {
         assert_eq!(fixture.scan().len(), 1);
     }
 
+    /// A pipe has no end to read to, and a name in an older encoding than UTF-8 names no file once it is made text.
+    #[test]
+    fn a_pipe_or_an_unreadable_name_does_not_stand_in_front_of_the_cover() {
+        use std::os::unix::ffi::OsStrExt;
+        let fixture = Fixture::new();
+        fixture.song("Album/01.wav", "Ada Verse", "Album");
+        fixture.write("Album/folder.png", &picture(50, 50, 9, ImageFormat::Png));
+        let album = fixture.root.join("Album");
+        std::fs::write(album.join(std::ffi::OsStr::from_bytes(b"cover \xe9.jpg")), b"another").unwrap();
+        for name in ["cover.jpg", "02.wav"] {
+            let pipe = std::ffi::CString::new(album.join(name).as_os_str().as_bytes()).unwrap();
+            assert_eq!(unsafe { libc::mkfifo(pipe.as_ptr(), 0o600) }, 0);
+        }
+
+        assert_eq!(fixture.scan().len(), 1);
+        assert!(fixture.db().fetch_album_artwork("Album", "Ada Verse").is_some());
+    }
+
     #[test]
     fn a_large_scan_is_stored_smaller_and_a_small_file_as_it_is() {
         let small = picture(1800, 1800, 7, ImageFormat::Jpeg);

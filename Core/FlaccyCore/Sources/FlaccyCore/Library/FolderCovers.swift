@@ -6,7 +6,8 @@ import Foundation
 /// picture is used only when it says it is a cover (`ArtworkLocalRules.cover(among:)`), and only by the release most of the
 /// songs in and under its folder belong to, so one lying in a folder of loose songs lands on none of them. A song looks in
 /// its own folder; the folder of one disc of a set looks in the folder around it as well, where a set keeps its one cover.
-/// An artist's folder and the top of the library are never asked, because a picture there belongs to no particular release.
+/// An artist's folder and the top of the library are not asked, because a picture there belongs to no particular release. A
+/// folder with discs right in it is a set's own, whatever its name.
 ///
 /// Mirrored in Rust as `linux/shared/src/folder_covers.rs`; both halves are pinned by tests asserting the same answers.
 public struct FolderCovers: Sendable {

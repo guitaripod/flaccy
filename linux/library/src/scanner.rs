@@ -482,6 +482,9 @@ struct Listing {
     pictures: Pictures,
 }
 
+/// What the folder holds. A link to nothing stays listed, as a song on a drive
+/// that is not connected; a pipe or a device named like a song is not one, and
+/// reading it may never end.
 fn list_folder(root: &Path) -> Listing {
     let mut listing = Listing::default();
     let mut stack = vec![root.to_path_buf()];
@@ -498,18 +501,20 @@ fn list_folder(root: &Path) -> Listing {
         for entry in entries.flatten() {
             let path = entry.path();
             let name = entry.file_name();
-            let name = name.to_string_lossy();
-            if name.starts_with('.') {
+            if name.as_encoded_bytes().starts_with(b".") {
                 continue;
             }
-            if path.is_dir() {
+            let facts = path.metadata().ok();
+            if facts.as_ref().is_some_and(std::fs::Metadata::is_dir) {
                 stack.push(path);
+            } else if facts.is_some_and(|facts| !facts.is_file()) {
+                continue;
             } else if let Some(ext) = path.extension() {
                 let ext = ext.to_string_lossy().to_lowercase();
                 if SUPPORTED_EXTENSIONS.contains(&ext.as_str()) {
                     listing.songs.push(path);
-                } else if dir != root && artwork_local::is_candidate(&name) {
-                    listing.pictures.entry(relative_path(root, &dir)).or_default().push(name.into_owned());
+                } else if let Some(name) = name.to_str().filter(|name| dir != root && artwork_local::is_candidate(name)) {
+                    listing.pictures.entry(relative_path(root, &dir)).or_default().push(name.to_string());
                 }
             }
         }

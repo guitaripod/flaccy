@@ -94,7 +94,8 @@ public enum EmbeddedPicture {
     }
 
     /// An Ogg file's second packet holds its comments, and a picture there is a FLAC picture block spelled in base64. FLAC inside
-    /// Ogg keeps its own blocks, one to a packet.
+    /// Ogg keeps its own blocks, one to a packet, which are held until the cover among them is known. So the file is read no
+    /// further once they are larger together than any picture may be.
     private static func oggEntries(in song: SongBytes, from start: Int) -> [Entry] {
         var packets = OggPackets(song: song, offset: start)
         guard let head = packets.next(), let comments = packets.next() else { return [] }
@@ -104,8 +105,10 @@ public enum EmbeddedPicture {
         }
         var entries: [Entry] = []
         var block = comments
+        var held = 0
         for _ in 0..<mostBlocks {
-            guard block.count >= 4 else { break }
+            held += block.count
+            guard block.count >= 4, held <= ArtworkLocalRules.maximumFileBytes else { break }
             switch block[0] & 0x7F {
             case FlacBlock.comments: entries += self.entries(inComments: block.dropFirst(4))
             case FlacBlock.picture: entries += entry(ofBlock: Array(block.dropFirst(4)))
