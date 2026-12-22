@@ -2,7 +2,7 @@ use crate::app::AppCore;
 use crate::config;
 use crate::events::{AppEvent, ScanFailure};
 use crate::load_progress::LoadPhase;
-use crate::ui::{self, Ui};
+use crate::ui::{self, toasts, Ui};
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{copy as job_copy, Activity};
 use flaccy_shared::track_revision::copy;
@@ -631,15 +631,15 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
                 show_toast(overlay, &live_toast, message);
             }
             if let AppEvent::PlaylistSongsRemoved { playlist_id, removed } = event {
-                overlay.add_toast(removed_toast(&toast_core, *playlist_id, removed.clone()));
+                toasts::show(overlay, removed_toast(&toast_core, *playlist_id, removed.clone()));
             }
             if let AppEvent::NewMixPlaying { rel_path, title } = event {
-                overlay.add_toast(new_mix_toast(&toast_core, rel_path, title));
+                toasts::show(overlay, new_mix_toast(&toast_core, rel_path, title));
             }
             if let AppEvent::ScanFinished { added, removed, failure } = event {
                 let library_empty = toast_core.library.borrow().tracks.is_empty();
                 if let Some(toast) = scan_toast(*added, *removed, failure.as_ref(), library_empty, &toast_core.music_root()) {
-                    overlay.add_toast(toast);
+                    toasts::show(overlay, toast);
                 }
             }
         });
@@ -1711,7 +1711,7 @@ fn present_about(window: &adw::ApplicationWindow) {
 /// Tells the person the song they are hearing has a new mix on disk, and
 /// offers to start it over so the player reads the new file.
 fn new_mix_toast(core: &Rc<AppCore>, rel_path: &str, title: &str) -> adw::Toast {
-    let toast = adw::Toast::new(&copy::fill(copy::NEW_MIX_OF, &[title]));
+    let toast = toasts::toast(&copy::fill(copy::NEW_MIX_OF, &[title]));
     toast.set_button_label(Some(copy::PLAY_FROM_START));
     toast.set_timeout(10);
     let core = Rc::clone(core);
@@ -1727,7 +1727,7 @@ fn removed_toast(core: &Rc<AppCore>, playlist_id: i64, removed: Vec<crate::db::R
         1 => "Removed 1 song".to_string(),
         count => format!("Removed {count} songs"),
     };
-    let toast = adw::Toast::new(&message);
+    let toast = toasts::toast(&message);
     toast.set_button_label(Some("Undo"));
     toast.set_timeout(10);
     let core = Rc::clone(core);
@@ -1746,12 +1746,10 @@ fn removed_toast(core: &Rc<AppCore>, playlist_id: i64, removed: Vec<crate::db::R
 /// moment the key goes up rather than replaying every step for three seconds each.
 fn show_toast(overlay: &adw::ToastOverlay, live: &Rc<RefCell<Option<adw::Toast>>>, message: &str) {
     if let Some(toast) = live.borrow().as_ref() {
-        toast.set_title(message);
-        toast.set_timeout(toast_seconds(message));
+        toasts::say_instead(overlay, toast, message);
         return;
     }
-    let toast = adw::Toast::new(message);
-    toast.set_timeout(toast_seconds(message));
+    let toast = toasts::toast(message);
     {
         let live = Rc::clone(live);
         toast.connect_dismissed(move |_| {
@@ -1759,13 +1757,7 @@ fn show_toast(overlay: &adw::ToastOverlay, live: &Rc<RefCell<Option<adw::Toast>>
         });
     }
     *live.borrow_mut() = Some(toast.clone());
-    overlay.add_toast(toast);
-}
-
-/// Three seconds for a short message, longer for one that explains why an
-/// import added nothing, so it can be read before it goes.
-fn toast_seconds(message: &str) -> u32 {
-    (message.chars().count() as u32 / 18).clamp(3, 10)
+    toasts::show(overlay, toast);
 }
 
 /// Ctrl+= / Ctrl++ / Ctrl+- / Ctrl+0 zoom the whole interface, persisted in
@@ -2559,21 +2551,16 @@ fn scan_toast(
     library_empty: bool,
     folder: &std::path::Path,
 ) -> Option<adw::Toast> {
-    let (text, seconds) = match failure {
-        Some(ScanFailure::Folder(cause)) => (format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."), 8),
-        Some(ScanFailure::Library(cause)) => (format!("Couldn't update the library: {cause}. Restart Flaccy to try again."), 8),
-        None if added > 0 || removed > 0 => (format!("Library updated · {added} added · {removed} removed"), 4),
+    let message = match failure {
+        Some(ScanFailure::Folder(cause)) => format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."),
+        Some(ScanFailure::Library(cause)) => format!("Couldn't update the library: {cause}. Restart Flaccy to try again."),
+        None if added > 0 || removed > 0 => format!("Library updated · {added} added · {removed} removed"),
         None if library_empty => return None,
-        None if !folder.is_dir() => (
-            format!(
-                "Can't find {}. Reconnect its drive, or choose another music folder in Preferences.",
-                crate::ui::albums::shown_path(folder)
-            ),
-            8,
+        None if !folder.is_dir() => format!(
+            "Can't find {}. Reconnect its drive, or choose another music folder in Preferences.",
+            crate::ui::albums::shown_path(folder)
         ),
-        None => ("Library up to date".to_owned(), 2),
+        None => "Library up to date".to_owned(),
     };
-    let toast = adw::Toast::new(&text);
-    toast.set_timeout(seconds);
-    Some(toast)
+    Some(toasts::toast(&message))
 }

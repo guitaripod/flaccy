@@ -21,7 +21,7 @@ mod undo;
 use crate::eq::output::Output;
 use crate::eq::EqEngine;
 use crate::events::AppEvent;
-use crate::ui::Ui;
+use crate::ui::{toasts, Ui};
 use adw::prelude::*;
 use bands::{BandEvent, BandTable, SimpleStrip};
 use curve::{CurveEvent, CurveView};
@@ -666,9 +666,7 @@ impl Screen {
     }
 
     fn toast(&self, message: &str) {
-        let toast = adw::Toast::new(message);
-        toast.set_timeout(2);
-        self.toasts.add_toast(toast);
+        toasts::show(&self.toasts, toasts::toast(message));
     }
 
     fn focus_is_text(&self) -> bool {

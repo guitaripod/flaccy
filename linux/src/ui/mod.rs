@@ -66,6 +66,7 @@ pub mod stage_layout;
 pub mod stats;
 pub mod tab_drill;
 pub mod theme_preview;
+pub mod toasts;
 pub mod track_info;
 pub mod track_page;
 pub mod transport;

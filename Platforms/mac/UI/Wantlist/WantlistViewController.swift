@@ -617,7 +617,7 @@ final class WantlistPreviewController {
                     guard let self, self.currentKey == key else { return }
                     self.activeButton?.setSymbol("play.circle")
                     self.currentKey = nil
-                    MacToast.show(String(localized: "No preview available"), style: .info, in: nil)
+                    MacToast.show(String(localized: "No preview available"), style: .info, in: self.activeButton?.window)
                 }
                 return
             }

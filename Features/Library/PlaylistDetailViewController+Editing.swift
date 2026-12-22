@@ -74,7 +74,6 @@ extension PlaylistDetailViewController {
             registerUndo(name: PlaylistCopy.removeFromPlaylist) { controller in
                 controller.restore(pending)
             }
-            UIAccessibility.post(notification: .announcement, argument: message)
         } catch {
             writeFailed(error)
         }

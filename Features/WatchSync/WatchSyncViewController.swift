@@ -522,8 +522,7 @@ final class WatchSyncViewController: UITableViewController {
         case 1: message = String(localized: "1 song is on your Watch")
         default: message = String(localized: "\(count) songs are on your Watch")
         }
-        showToast(message, style: .success)
-        announce(message)
+        report(message, style: .success)
     }
 
     /// A tap on something that cannot happen yet is never silent: a warning
@@ -581,7 +580,7 @@ final class WatchSyncViewController: UITableViewController {
         selection.selectionChanged()
         isChecking = true
         reconfigureStatusRow()
-        announce(String(localized: "Checking your Apple Watch"))
+        UIAccessibility.post(notification: .announcement, argument: String(localized: "Checking your Apple Watch"))
         if !WatchSyncLink.isSimulated {
             service.requestWatchState()
             service.reconcile()
@@ -601,8 +600,7 @@ final class WatchSyncViewController: UITableViewController {
         noteReadinessChange()
         applySnapshot(animated: true)
         if reportsWithToast, !changed, !current.isReady {
-            showToast(current.stillNotReadyMessage, style: .info)
-            announce(current.stillNotReadyMessage)
+            report(current.stillNotReadyMessage)
         }
         completion?(current)
     }
@@ -623,23 +621,12 @@ final class WatchSyncViewController: UITableViewController {
         guard let previous = lastReadiness, previous != current else { return }
         guard current.isReady, previous.needsSetup else { return }
         notify.notificationOccurred(.success)
-        let message = String(localized: "Your Apple Watch is ready. Choose an album to send")
-        showToast(message, style: .success)
-        announce(message)
-    }
-
-    private func showToast(_ message: String, style: ToastView.Style = .info) {
-        guard view.window != nil else { return }
-        ToastView.show(message, in: toastHost, style: style)
-    }
-
-    private func announce(_ message: String) {
-        UIAccessibility.post(notification: .announcement, argument: message)
+        report(String(localized: "Your Apple Watch is ready. Choose an album to send"), style: .success)
     }
 
     private func report(_ message: String, style: ToastView.Style = .info) {
-        showToast(message, style: style)
-        announce(message)
+        guard view.window != nil else { return }
+        ToastView.show(message, in: toastHost, style: style)
     }
 
     private func retryStuck() {

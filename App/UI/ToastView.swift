@@ -1,3 +1,4 @@
+import FlaccyCore
 import UIKit
 
 extension UIFont {
@@ -15,12 +16,12 @@ extension UIFont {
 
 final class ToastView {
 
+    /// Shows `message` for as long as it takes to read and says it to a VoiceOver listener. What lies under the toast
+    /// stays within reach.
     static func show(_ message: String, in view: UIView, style: Style = .info) {
         let (toast, _) = makeToast(message, in: view, style: style)
-        animateIn(toast)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-            animateOut(toast)
-        }
+        toast.isUserInteractionEnabled = false
+        present(toast, saying: message, for: ReadingPace.seconds(for: message))
     }
 
     /// An error toast that stays up long enough to act on and carries one
@@ -35,17 +36,23 @@ final class ToastView {
         }
         let (toast, _) = makeToast(message, in: view, style: style, action: (actionTitle, action))
         toastRef = toast
+        present(toast, saying: message, for: 10)
+    }
+
+    private static func present(_ toast: UIView, saying message: String, for seconds: TimeInterval) {
         animateIn(toast)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 10) {
-            animateOut(toast)
-        }
+        UIAccessibility.post(
+            notification: .announcement,
+            argument: NSAttributedString(string: message, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+        )
+        DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { animateOut(toast) }
     }
 
     /// A toast that stays up while work runs and is retitled in place — its
     /// digits monospaced so a running count does not jitter the pill — until
     /// `finish` hands over to the ordinary toast that reports the result.
     static func showLive(_ message: String, in view: UIView) -> Live {
-        let (toast, label) = makeToast(message, in: view, style: .info)
+        let (toast, label) = makeToast(message, in: view, style: .info, isLive: true)
         label.font = UIFontMetrics(forTextStyle: .footnote)
             .scaledFont(for: .monospacedDigitSystemFont(ofSize: 14, weight: .medium))
         animateIn(toast)
@@ -85,10 +92,25 @@ final class ToastView {
         }
     }
 
+    /// A toast as `view` holds it: a live one keeps its place until its work is done, any other gives way to the next.
+    private final class Pill: UIView {
+        var isLive = false
+        var isLeaving = false
+    }
+
+    /// Takes away the toast a new one replaces, and answers how far down the new one starts to clear a live toast.
+    private static func makeRoom(in view: UIView) -> CGFloat {
+        let pills = view.subviews.compactMap { $0 as? Pill }.filter { !$0.isLeaving }
+        for pill in pills where !pill.isLive { animateOut(pill) }
+        return pills.filter(\.isLive).reduce(8) { $0 + $1.bounds.height + 8 }
+    }
+
     private static func makeToast(
-        _ message: String, in view: UIView, style: Style, action: (title: String, action: UIAction)? = nil
+        _ message: String, in view: UIView, style: Style, action: (title: String, action: UIAction)? = nil, isLive: Bool = false
     ) -> (UIView, UILabel) {
-        let toast = UIView()
+        let top = makeRoom(in: view)
+        let toast = Pill()
+        toast.isLive = isLive
         toast.layer.themedCornerRadius = 14
         toast.layer.cornerCurve = .continuous
         toast.layer.shadowColor = UIColor.black.cgColor
@@ -109,7 +131,7 @@ final class ToastView {
         label.font = .scaled(.footnote, size: 14, weight: .medium)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccyLabel
-        label.numberOfLines = 3
+        label.numberOfLines = 0
 
         let stack = UIStackView(arrangedSubviews: [icon, label])
         if let action {
@@ -129,15 +151,22 @@ final class ToastView {
             stack.topAnchor.constraint(equalTo: toast.topAnchor, constant: 12),
             stack.bottomAnchor.constraint(equalTo: toast.bottomAnchor, constant: -12),
             toast.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            toast.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
+            toast.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: top),
+            toast.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -8),
             toast.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 20),
             toast.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -20),
+            toast.widthAnchor.constraint(lessThanOrEqualToConstant: readableWidth),
         ])
         if action != nil {
-            toast.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20).isActive = true
+            let fills = toast.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20)
+            fills.priority = .defaultHigh
+            fills.isActive = true
         }
         return (toast, label)
     }
+
+    /// The widest a toast gets, so that its lines are easy to read however wide the window.
+    private static let readableWidth: CGFloat = 540
 
     private static func actionButton(title: String, action: UIAction) -> UIButton {
         var config = UIButton.Configuration.plain()
@@ -188,6 +217,10 @@ final class ToastView {
     }
 
     private static func animateOut(_ toast: UIView) {
+        if let pill = toast as? Pill {
+            guard !pill.isLeaving else { return }
+            pill.isLeaving = true
+        }
         let animations = {
             toast.alpha = 0
             if !UIAccessibility.isReduceMotionEnabled {

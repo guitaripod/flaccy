@@ -1,7 +1,9 @@
 import AppKit
+import FlaccyCore
 
 /// Transient glass pill dropped in from the top of the window, mirroring the
 /// iOS ToastView language: SF Symbol + message, auto-dismissed, one at a time.
+/// It stays as long as its words take to read, and VoiceOver says them.
 @MainActor
 enum MacToast {
 
@@ -38,7 +40,16 @@ enum MacToast {
     static func show(_ message: String, style: Style = .info, in window: NSWindow?) {
         guard let toast = makeToast(message, style: style, in: window)?.toast else { return }
         present(toast)
-        dismiss(toast, after: 2.4)
+        announce(message, in: window)
+        dismiss(toast, after: ReadingPace.seconds(for: message))
+    }
+
+    private static func announce(_ message: String, in window: NSWindow?) {
+        guard let window else { return }
+        NSAccessibility.post(
+            element: window, notification: .announcementRequested,
+            userInfo: [.announcement: message, .priority: NSAccessibilityPriorityLevel.medium.rawValue]
+        )
     }
 
     /// A toast that stays long enough to act on and carries one button; pressing
@@ -60,6 +71,7 @@ enum MacToast {
             handler()
         }
         present(toast)
+        announce(message, in: window)
         dismiss(toast, after: 10)
     }
 
@@ -176,19 +188,15 @@ enum MacToast {
         icon.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
         icon.contentTintColor = style.tint
 
-        let label = NSTextField(labelWithString: message)
+        let button = actionTitle.map(ActionButton.init(title:))
+        let label = NSTextField(wrappingLabelWithString: message)
+        label.isSelectable = false
         label.font = .systemFont(ofSize: 13, weight: .medium)
         label.textColor = .labelColor
-        label.lineBreakMode = .byTruncatingTail
-        label.maximumNumberOfLines = 1
+        label.preferredMaxLayoutWidth = readableWidth(in: contentView, beside: button)
+        label.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
 
-        let button = actionTitle.map(ActionButton.init(title:))
-        let stack = NSStackView(views: [icon, label] + (button.map { [$0] } ?? []))
-        stack.orientation = .horizontal
-        stack.spacing = 8
-        stack.edgeInsets = NSEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
-
-        let toast = MacLiquidGlass.surface(hosting: stack, cornerRadius: 17)
+        let toast = MacLiquidGlass.surface(hosting: row(icon, label, button), cornerRadius: 17)
         toast.translatesAutoresizingMaskIntoConstraints = false
         toast.wantsLayer = true
         toast.layer?.shadowColor = NSColor.black.withAlphaComponent(0.3).cgColor
@@ -203,6 +211,34 @@ enum MacToast {
             toast.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, constant: -48),
         ])
         return (toast, label, button)
+    }
+
+    /// Icon, words and button side by side. A stack view would drop its top and bottom insets around a label of several
+    /// lines, so the room above and below the words is held by constraints.
+    private static func row(_ icon: NSImageView, _ label: NSTextField, _ button: ActionButton?) -> NSView {
+        let row = NSView()
+        let views: [NSView] = [icon, label] + (button.map { [$0] } ?? [])
+        for view in views {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(view)
+            view.centerYAnchor.constraint(equalTo: row.centerYAnchor).isActive = true
+        }
+        for (view, next) in zip(views, views.dropFirst()) {
+            next.leadingAnchor.constraint(equalTo: view.trailingAnchor, constant: 8).isActive = true
+        }
+        NSLayoutConstraint.activate([
+            icon.leadingAnchor.constraint(equalTo: row.leadingAnchor, constant: 16),
+            (button ?? label).trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -16),
+            label.topAnchor.constraint(equalTo: row.topAnchor, constant: 10),
+            label.bottomAnchor.constraint(equalTo: row.bottomAnchor, constant: -10),
+        ])
+        return row
+    }
+
+    /// The width a message wraps at: easy to read, and inside the window with the icon, the button and the margins.
+    private static func readableWidth(in contentView: NSView, beside button: NSButton?) -> CGFloat {
+        let taken = 48 + 32 + 24 + (button.map { $0.fittingSize.width + 8 } ?? 0)
+        return min(480, max(160, contentView.bounds.width - taken))
     }
 
     private final class ActionButton: NSButton {

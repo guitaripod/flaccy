@@ -45,6 +45,7 @@ pub mod playlist_playhead;
 pub mod playlist_share;
 pub mod playlist_suggestions;
 pub mod precache;
+pub mod reading_pace;
 pub mod remote;
 pub mod signal_path;
 pub mod theme;
