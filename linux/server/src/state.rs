@@ -13,6 +13,7 @@ use flaccy_library::logger;
 
 use crate::api::userview::UserViews;
 use crate::api::RestIdentities;
+use crate::awake::Awake;
 use crate::catalog::Catalog;
 use crate::config::Config;
 use crate::credentials::{CredentialStore, Credentials};
@@ -87,6 +88,8 @@ pub struct Shared {
     pub rest_identities: RestIdentities,
     /// The open live-channel sockets and the presence they share.
     pub live: LiveHub,
+    /// Keeps this computer from going to sleep under a device that plays from it.
+    pub awake: Awake,
     /// The program that converts audio, `ffmpeg` unless `FLACCY_SERVER_FFMPEG` names another; `None` when this server has none.
     pub ffmpeg: Option<String>,
     /// The key Flaccy on this computer presents to enroll without a code; `None` when the data folder could not hold it.
@@ -171,6 +174,7 @@ impl AppState {
             scan: ScanProgress::default(),
             rest_identities: RestIdentities::default(),
             live: LiveHub::new(),
+            awake: Awake::default(),
             ffmpeg: options.ffmpeg,
             local_key: crate::local_key::ensure(&data_dir),
             name: options.name,

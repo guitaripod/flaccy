@@ -23,6 +23,7 @@ const LOSSY_SUFFIXES: [&str; 4] = ["mp3", "m4a", "ogg", "opus"];
 struct Source {
     path: PathBuf,
     suffix: String,
+    seconds: f64,
     kbps: Option<i64>,
 }
 
@@ -39,6 +40,7 @@ fn find_source(call: &Call<'_>) -> Result<Source, ApiError> {
     Ok(Source {
         path: song.row.abs_path(call.state.music_root()),
         suffix: suffix_of(&song.row.rel_path),
+        seconds: song.row.duration,
         kbps,
     })
 }
@@ -56,12 +58,20 @@ async fn require_file(path: &Path, id: &str) -> Result<(), ApiError> {
     }
 }
 
+/// Keeps this computer from going to sleep under the device that asked for the song.
+fn stay_awake_for(source: &Source, call: &Call<'_>, parts: &Parts) {
+    if parts.method != Method::HEAD {
+        call.state.0.awake.while_playing(source.seconds);
+    }
+}
+
 /// `stream`: the original file with range support, or an ffmpeg conversion
 /// when `format` is not `raw` or `maxBitRate` asks for less. A lossy file that
 /// already fits under `maxBitRate`, with no `format` asked, is sent as it is.
 pub(super) async fn stream(call: &Call<'_>, parts: &Parts) -> Result<Outcome, ApiError> {
     let source = find_source(call)?;
     require_file(&source.path, call.params.get("id").unwrap_or_default()).await?;
+    stay_awake_for(&source, call, parts);
     let max_bit_rate = call.params.int("maxBitRate").filter(|kbps| *kbps > 0);
     let format = call
         .params
@@ -102,6 +112,7 @@ fn already_fits(source: &Source, limit: i64) -> bool {
 pub(super) async fn download(call: &Call<'_>, parts: &Parts) -> Result<Outcome, ApiError> {
     let source = find_source(call)?;
     require_file(&source.path, call.params.get("id").unwrap_or_default()).await?;
+    stay_awake_for(&source, call, parts);
     let name = source
         .path
         .file_name()

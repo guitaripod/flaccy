@@ -22,7 +22,8 @@ let package = Package(
         .target(
             name: "FlaccyServerEmbedBindings",
             dependencies: ["flaccy_server_embed_ffiFFI", "FlaccyServerEmbedFFI"],
-            swiftSettings: strictSettings
+            swiftSettings: strictSettings,
+            linkerSettings: [.linkedFramework("CoreFoundation"), .linkedFramework("IOKit")]
         ),
         .target(
             name: "FlaccyServerEmbed",
