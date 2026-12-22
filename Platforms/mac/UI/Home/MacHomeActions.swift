@@ -60,16 +60,6 @@ enum MacHomeActions {
         AudioPlayer.shared.play(shuffled ? tracks.shuffled() : tracks, startingAt: 0, context: context)
     }
 
-    static func playRadio(_ context: PlaybackContext) {
-        guard context.id.hasPrefix("artist:") else {
-            AudioPlayer.shared.playLibraryRadio()
-            return
-        }
-        let folded = String(context.id.dropFirst("artist:".count))
-        let name = Library.shared.allTracks.first { HomeKeys.fold($0.artist) == folded }?.artist ?? folded
-        AudioPlayer.shared.startStation(seedArtist: name)
-    }
-
     static func shuffleLibrary() {
         let pool = CleanLibrarySetting.uniquePool(Library.shared.allTracks)
         guard !pool.isEmpty else { return }
@@ -85,7 +75,7 @@ enum MacHomeActions {
         case .mix:
             if let mix = mixes.first(where: { $0.id == item.context.id }) { play(mix, shuffled: shuffled) }
         case .radio:
-            playRadio(item.context)
+            AudioPlayer.shared.startRadio(context: item.context.id)
         case .queue:
             break
         }

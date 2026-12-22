@@ -36,9 +36,7 @@ nonisolated enum ArtistPageLoader {
                     }
                     group.addTask {
                         let similar = await SimilarArtistService.shared.similarArtistsInLibrary(toArtist: artist)
-                        let key = LibraryHygiene.artistKey(artist)
-                        let names = similar.map(\.name).filter { LibraryHygiene.artistKey($0) != key }
-                        continuation.yield(.similar(Array(names.prefix(similarLimit))))
+                        continuation.yield(.similar(similar.prefix(similarLimit).map(\.name)))
                     }
                     group.addTask {
                         let info = await LastFMService.shared.fetchArtistInfo(artist: artist)
@@ -66,7 +64,8 @@ nonisolated struct ArtistPageLibrary: Sendable {
     let latest: Album?
     let favourite: Album?
 
-    init(artist: String, credited: [Album], appearsOn: [Album]) {
+    init(artist: String, among albums: [Album]) {
+        let (credited, appearsOn) = AlbumLookup.records(of: artist, in: albums)
         self.artist = artist
         let releases = credited.map(Self.release)
         let order = ArtistDiscography.newestFirst(releases)
@@ -77,8 +76,8 @@ nonisolated struct ArtistPageLibrary: Sendable {
             kinds[album.id] = ReleaseKind.of(title: album.title, trackSeconds: album.tracks.map(\.duration))
         }
         self.kinds = kinds
-        let key = LibraryHygiene.artistKey(artist)
-        let tracks = credited.flatMap(\.tracks) + appearsOn.flatMap { $0.tracks.filter { LibraryHygiene.artistKey($0.artist) == key } }
+        let key = ArtistNames.key(artist)
+        let tracks = credited.flatMap(\.tracks) + appearsOn.flatMap { $0.tracks.filter { ArtistNames.key($0.artist) == key } }
         owned = CleanLibrarySetting.uniquePool(tracks)
         let featured = ArtistDiscography.featured(releases)
         latest = featured.latest.map { credited[$0] }

@@ -102,23 +102,22 @@ extension DatabaseManager {
     }
 
     /// Sets an album's year and genre as another device set them. Records nothing. Answers whether anything changed.
+    ///
+    /// The album's songs are found by the key of its artist, not the spelling: a device on an older version names the artist by
+    /// their lead alone, "Simon" for Simon & Garfunkel.
     static func applySyncedAlbumDetails(_ document: AlbumDetailsDocument, in db: Database) throws -> Bool {
-        let current = try Row.fetchOne(
-            db, sql: "SELECT year, genre FROM albumInfo WHERE title = ? AND artist = ?", arguments: [document.title, document.artist]
+        let artist = LibraryHygiene.artistKey(document.artist)
+        let songs = try Row.fetchAll(
+            db, sql: "SELECT id, artist, albumArtist FROM tracks WHERE albumTitle = ?", arguments: [document.title]
         )
-        if let current, current["year"] as String? == document.year, current["genre"] as String? == document.genre {
-            return false
-        }
-        let ids = try Int64.fetchAll(
-            db,
-            sql: "SELECT id FROM tracks WHERE albumTitle = ?1 AND (artist = ?2 OR albumArtist = ?2)",
-            arguments: [document.title, document.artist]
-        )
-        try writeAlbumDetails(
+        let ids: [Int64] = songs.filter { song in
+            let credit: String? = song["albumArtist"]
+            return [song["artist"], credit].contains { $0.map(LibraryHygiene.artistKey) == artist }
+        }.map { $0["id"] }
+        return try writeAlbumDetails(
             trackIDs: ids, displayTitle: document.title, displayArtist: document.artist,
             year: .some(document.year), genre: .some(document.genre), in: db
         )
-        return true
     }
 
     /// Creates, renames, re-rules or deletes the smart playlist another device synced under `syncID`. Records

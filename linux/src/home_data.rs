@@ -4,6 +4,7 @@
 //! is made here from the shared rules in `flaccy_shared::home`, so it can be
 //! tested without a window.
 
+use crate::artist_names;
 use crate::db::Db;
 use crate::filters::{self, LibraryFilter};
 use crate::home_state::SavedSession;
@@ -38,7 +39,8 @@ const WEEK_SPAN: i64 = 4;
 const DAY_MARGIN: i64 = 1;
 
 /// Finds the library album something refers to by name: a playback context's
-/// id, or the album and artist of a scrobble.
+/// id, or the album and artist of a scrobble. An id saved while albums showed
+/// the lead of their artist alone ("bookends" by "simon") still finds its album.
 pub struct AlbumIndex {
     by_key: HashMap<String, usize>,
     by_title: HashMap<String, Vec<usize>>,
@@ -65,6 +67,11 @@ impl AlbumIndex {
                 by_path.insert(track.rel_path.clone(), (position, track_position));
             }
         }
+        for (position, album) in library.albums.iter().enumerate() {
+            by_key
+                .entry(album_key(&album.title, hygiene::primary_artist_slice(&album.artist)))
+                .or_insert(position);
+        }
         AlbumIndex {
             by_key,
             by_title,
@@ -77,6 +84,58 @@ impl AlbumIndex {
         self.by_key
             .get(id)
             .and_then(|index| library.albums.get(*index))
+    }
+
+    /// `context` as the library names it today, so one album or one artist's
+    /// radio is one thing whatever name it was started under.
+    pub fn current(&self, library: &Library, context: &PlaybackContext) -> PlaybackContext {
+        match context.kind {
+            ContextKind::Album => self
+                .album_for_context_id(library, &context.id)
+                .map(|album| crate::app::album_context(&album.title, &album.artist)),
+            ContextKind::Radio => radio_artist(context)
+                .filter(|artist| library.owns_artist(artist))
+                .map(|artist| crate::app::artist_radio_context(&library.artist_name(&artist))),
+            _ => None,
+        }
+        .unwrap_or_else(|| context.clone())
+    }
+
+    /// What the person started and took off Jump Back In, as the library names
+    /// each of them today.
+    fn current_recents(&self, library: &Library, recents: &RecentContexts) -> RecentContexts {
+        let entries = recents
+            .entries
+            .iter()
+            .map(|entry| RecentEntry {
+                context: self.current(library, &entry.context),
+                played_at: entry.played_at,
+            })
+            .collect();
+        let mut dismissed = std::collections::BTreeMap::new();
+        for (key, at) in &recents.dismissed {
+            let key = self.current_key(library, key);
+            let latest = dismissed.entry(key).or_insert(*at);
+            *latest = (*latest).max(*at);
+        }
+        RecentContexts { entries, dismissed }
+    }
+
+    /// A saved `PlaybackContext::key` as the library would write it today.
+    fn current_key(&self, library: &Library, key: &str) -> String {
+        [ContextKind::Album, ContextKind::Radio]
+            .into_iter()
+            .find_map(|kind| {
+                let id = key.strip_prefix(kind.id())?.strip_prefix(':')?;
+                let saved = PlaybackContext {
+                    kind,
+                    id: id.to_string(),
+                    title: String::new(),
+                    subtitle: String::new(),
+                };
+                Some(self.current(library, &saved).key())
+            })
+            .unwrap_or_else(|| key.to_string())
     }
 
     /// The album a play of `album` by `artist` belongs to: the exact release
@@ -583,7 +642,7 @@ fn resume_hero(inputs: &Inputs) -> Option<(ResumeHero, String)> {
         remaining: home_copy::remaining_text(point.remaining_seconds()),
         target,
     };
-    Some((hero, context.key()))
+    Some((hero, index.current(library, context).key()))
 }
 
 fn mix_hero(inputs: &Inputs, id: &str) -> Option<MixHero> {
@@ -684,11 +743,12 @@ fn jump_items(inputs: &Inputs, mixes: &[MixCard], excluded: &HashSet<String>) ->
             })
         })
         .collect();
+    let recents = inputs.index.current_recents(library, inputs.recents);
     let picks = home::jump_back_in(
-        &inputs.recents.entries,
+        &recents.entries,
         &history,
         excluded,
-        &inputs.recents.dismissed,
+        &recents.dismissed,
         JUMP_CANDIDATES,
     );
     picks
@@ -764,13 +824,25 @@ fn jump_item(inputs: &Inputs, mixes: &[MixCard], context: PlaybackContext) -> Op
     }
 }
 
+/// The artist an artist radio plays, by the name in its title, or by its id
+/// when only that is left. `None` for Library Radio.
+pub fn radio_artist(context: &PlaybackContext) -> Option<String> {
+    let id = context.id.strip_prefix("artist:")?;
+    let named = context.title.strip_suffix(home_copy::RADIO).map(str::trim);
+    Some(named.filter(|name| !name.is_empty()).unwrap_or(id).to_string())
+}
+
 /// An artist radio wears the artist's albums; Library Radio wears the library.
 fn radio_covers(library: &Library, context: &PlaybackContext) -> Vec<AlbumRef> {
-    let artist = context.id.strip_prefix("artist:");
+    let artist = radio_artist(context).map(|artist| artist_names::key(&artist));
     let albums: Vec<AlbumRef> = library
         .albums
         .iter()
-        .filter(|album| artist.is_none_or(|artist| fold(&album.artist) == artist))
+        .filter(|album| {
+            artist
+                .as_ref()
+                .is_none_or(|artist| artist_names::key(&album.artist) == *artist)
+        })
         .take(4)
         .map(|album| (album.title.clone(), album.artist.clone()))
         .collect();
@@ -1143,6 +1215,53 @@ mod tests {
         let titles: Vec<&str> = jump.iter().map(|i| i.title.as_str()).collect();
         assert_eq!(titles, vec!["Midnatt", "Progress"]);
         assert_eq!(jump[0].subtitle, "Solveig");
+    }
+
+    #[test]
+    fn an_album_started_under_its_old_short_name_is_one_thing_to_go_back_to() {
+        let mut fixture = Fixture::new(vec![
+            album("Bookends", "Simon & Garfunkel", 5, NOW - 400 * 86_400),
+            album("Midnatt", "Solveig", 3, NOW - 400 * 86_400),
+        ]);
+        let started = |title: &str, artist: &str| crate::app::album_context(title, artist);
+        fixture.recents = fixture
+            .recents
+            .recording(started("Bookends", "Simon"), NOW - 500)
+            .recording(crate::app::artist_radio_context("Simon"), NOW - 450)
+            .recording(started("Midnatt", "Solveig"), NOW - 400)
+            .recording(started("Bookends", "Simon & Garfunkel"), NOW - 300)
+            .recording(crate::app::artist_radio_context("Simon & Garfunkel"), NOW - 200);
+        let titles = |fixture: &Fixture| -> Vec<String> {
+            fixture.model().jump.iter().map(|item| item.title.clone()).collect()
+        };
+        assert_eq!(titles(&fixture), ["Simon & Garfunkel Radio", "Bookends", "Midnatt"]);
+
+        let kept = fixture.recents.clone();
+        fixture.recents.dismissed.insert(started("Bookends", "Simon").key(), NOW - 100);
+        assert_eq!(titles(&fixture), ["Simon & Garfunkel Radio", "Midnatt"]);
+
+        fixture.recents = kept;
+        let bookends = fixture.library.albums[0].clone();
+        fixture.session_on(&bookends, 1, 20.0, 600);
+        if let Some(session) = &mut fixture.session {
+            session.context = started("Bookends", "Simon");
+        }
+        assert_eq!(titles(&fixture), ["Simon & Garfunkel Radio", "Midnatt"]);
+    }
+
+    #[test]
+    fn an_artist_radio_wears_the_covers_of_an_act_with_a_joint_name() {
+        let fixture = Fixture::new(vec![
+            album("Bookends", "Simon & Garfunkel", 5, NOW),
+            album("Midnatt", "Solveig", 3, NOW),
+        ]);
+        for name in ["Simon", "Simon & Garfunkel", "simon & garfunkel"] {
+            let radio = crate::app::artist_radio_context(name);
+            assert_eq!(
+                radio_covers(&fixture.library, &radio),
+                [("Bookends".to_string(), "Simon & Garfunkel".to_string())]
+            );
+        }
     }
 
     #[test]

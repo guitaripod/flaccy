@@ -220,8 +220,9 @@ final class TrackEditsDatabaseTests: XCTestCase {
         )
         let albums = try db.fetchAlbumsWithTracksLightweight()
         XCTAssertEqual(albums.count, 1)
-        XCTAssertEqual(albums.first?.album?.year, "2007")
-        XCTAssertEqual(albums.first?.album?.genre, "Soundtrack")
+        XCTAssertEqual(albums.first?.info?.year, "2007")
+        XCTAssertEqual(albums.first?.info?.genre, "Soundtrack")
+        XCTAssertEqual(albums.first?.artist, AlbumCredit.variousArtists)
 
         let years = try db.dbQueue.read { db in
             try String.fetchAll(db, sql: "SELECT year FROM albumInfo WHERE title = 'Score'")

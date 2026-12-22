@@ -266,7 +266,8 @@ pub(crate) fn apply_revert(
     Ok(paths)
 }
 
-/// `Db::set_album_details` inside the caller's transaction.
+/// `Db::set_album_details` inside the caller's transaction. Answers whether a
+/// year or a genre changed.
 pub(crate) fn write_album_details(
     conn: &Connection,
     track_ids: &[i64],
@@ -274,7 +275,7 @@ pub(crate) fn write_album_details(
     display_artist: &str,
     year: Option<Option<&str>>,
     genre: Option<Option<&str>>,
-) -> rusqlite::Result<()> {
+) -> rusqlite::Result<bool> {
     let mut keys = BTreeSet::new();
     keys.insert(AlbumKey {
         title: display_title.to_owned(),
@@ -305,25 +306,26 @@ pub(crate) fn write_album_details(
         }
         keys.insert(AlbumKey { title, artist });
     }
+    let mut changed = 0;
     for key in keys.iter().filter(|key| !key.title.is_empty()) {
         conn.execute(
             "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?1, ?2)",
             params![key.title, key.artist],
         )?;
         if let Some(year) = year {
-            conn.execute(
-                "UPDATE albumInfo SET year = ?1 WHERE title = ?2 AND artist = ?3",
+            changed += conn.execute(
+                "UPDATE albumInfo SET year = ?1 WHERE title = ?2 AND artist = ?3 AND year IS NOT ?1",
                 params![year, key.title, key.artist],
             )?;
         }
         if let Some(genre) = genre {
-            conn.execute(
-                "UPDATE albumInfo SET genre = ?1 WHERE title = ?2 AND artist = ?3",
+            changed += conn.execute(
+                "UPDATE albumInfo SET genre = ?1 WHERE title = ?2 AND artist = ?3 AND genre IS NOT ?1",
                 params![genre, key.title, key.artist],
             )?;
         }
     }
-    Ok(())
+    Ok(changed > 0)
 }
 
 fn snapshot(conn: &Connection, track_id: i64) -> rusqlite::Result<Option<TrackInfoSnapshot>> {

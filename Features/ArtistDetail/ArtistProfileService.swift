@@ -145,9 +145,10 @@ actor ArtistProfileService {
         WikipediaWiki.forLocalization(Bundle.main.preferredLocalizations.first ?? "en")
     }
 
+    /// Filed under the whole name, so what was once found for "Simon" is never shown as Simon & Garfunkel.
     private static func key(artist: String, mbid: String?) -> String {
         if let mbid, !mbid.isEmpty { return "mbid:\(mbid)" }
-        return "name:\(LibraryHygiene.artistKey(artist))"
+        return "name:\(LibraryHygiene.normalize(artist))"
     }
 
     private static var directory: URL {

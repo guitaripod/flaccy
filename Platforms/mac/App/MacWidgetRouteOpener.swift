@@ -17,7 +17,7 @@ enum MacWidgetRouteOpener {
         switch PlaybackContext.Kind(rawValue: kind) {
         case .album:
             let albums = await IntentLibrary.albums()
-            guard let album = albums.first(where: { HomeKeys.album(title: $0.title, credit: $0.artist) == id }) else {
+            guard let album = AlbumLookup.album(filedUnder: id, in: albums) else {
                 return MidgarLog.notice("Widget album is no longer in the library", category: .ui)
             }
             LibraryNavigator.revealAlbum(title: album.title, artist: album.artist)

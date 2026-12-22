@@ -153,7 +153,6 @@ actor DetailEnrichmentCache {
 
     private var artistTags: [String: [String]] = [:]
     private var popularTracks: [String: [(name: String, playCount: Int, rank: Int)]] = [:]
-    private var similarAlbums: [String: [Album]] = [:]
 
     /// Nonisolated mirror of the memoized values so callers can synchronously
     /// tell whether data is already available and skip a gratuitous fade.
@@ -163,7 +162,9 @@ actor DetailEnrichmentCache {
         sync.tags(forArtist: artist.lowercased())
     }
 
+    /// What Last.fm's listeners call `artist`. The tags people put on "Various Artists" say nothing about one compilation.
     func topTags(artist: String) async -> [String] {
+        guard artist != AlbumCredit.variousArtists else { return [] }
         let key = artist.lowercased()
         if let cached = artistTags[key] { return cached }
         let tags = Array(await LastFMService.shared.fetchArtistTopTags(artist: artist).prefix(6))
@@ -183,25 +184,15 @@ actor DetailEnrichmentCache {
     #if DEBUG
     func seedDemo(
         tags: [String: [String]],
-        popular: [String: [(name: String, playCount: Int, rank: Int)]],
-        similar: [String: [Album]]
+        popular: [String: [(name: String, playCount: Int, rank: Int)]]
     ) {
         for (key, value) in tags {
             artistTags[key] = value
             sync.setTags(value, forArtist: key)
         }
         popularTracks.merge(popular) { _, new in new }
-        similarAlbums.merge(similar) { _, new in new }
     }
     #endif
-
-    func similarInLibrary(artist: String) async -> [Album] {
-        let key = artist.lowercased()
-        if let cached = similarAlbums[key] { return cached }
-        let albums = await SimilarArtistService.shared.similarInLibrary(toArtist: artist)
-        similarAlbums[key] = albums
-        return albums
-    }
 }
 
 /// The synchronous mirror of the cache's values. Every read and write of its dictionary happens under `lock`,

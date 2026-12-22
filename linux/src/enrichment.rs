@@ -805,8 +805,7 @@ fn classify_lastfm(message: &str) -> Failure {
 }
 
 /// Blocking similar-artists lookup with the 30-day similarArtistCache window,
-/// intersected case-insensitively with the library's artists. Runs on worker
-/// threads only.
+/// kept to the artists the library lists. Runs on worker threads only.
 pub fn similar_in_library_blocking(
     db: &Db,
     client: Option<&LastFmClient>,
@@ -853,27 +852,52 @@ pub fn similar_in_library_blocking(
             .collect()
     };
 
-    let owned: std::collections::HashMap<String, String> = library_artists
-        .iter()
-        .map(|name| (name.to_lowercase(), name.clone()))
-        .collect();
-    let mut result: Vec<(String, f64)> = similar
-        .into_iter()
-        .filter_map(|(name, matched)| {
-            owned
-                .get(&name.to_lowercase())
-                .map(|canonical| (canonical.clone(), matched))
-        })
-        .collect();
-    result.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    result
+    listed(similar, seed_artist, library_artists)
 }
 
+/// The similar artists the library holds, each once under the name it lists
+/// them by and never the seed itself, best match first.
+fn listed(
+    mut similar: Vec<(String, f64)>,
+    seed_artist: &str,
+    library_artists: &[String],
+) -> Vec<(String, f64)> {
+    let names: std::collections::HashMap<String, &String> = library_artists
+        .iter()
+        .map(|name| (crate::artist_names::key(name), name))
+        .collect();
+    let mut seen = std::collections::HashSet::from([crate::artist_names::key(seed_artist)]);
+    similar.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    similar
+        .into_iter()
+        .filter_map(|(name, matched)| {
+            let key = crate::artist_names::key(&name);
+            let shown = (*names.get(&key)?).clone();
+            seen.insert(key).then_some((shown, matched))
+        })
+        .collect()
+}
 
 #[cfg(test)]
 mod tests {
-    use super::{reload_delay, RELOAD_MAX_WAIT, RELOAD_QUIET};
+    use super::{listed, reload_delay, RELOAD_MAX_WAIT, RELOAD_QUIET};
     use std::time::Duration;
+
+    #[test]
+    fn similar_artists_are_named_as_the_library_lists_them_and_each_once() {
+        let library = ["Simon & Garfunkel", "Nick Cave", "Pitbull", "Bob Dylan"].map(String::from);
+        let similar = vec![
+            ("Leonard Cohen".to_string(), 0.9),
+            ("Nick Cave & Warren Ellis".to_string(), 0.4),
+            ("SIMON & GARFUNKEL".to_string(), 0.7),
+            ("Nick Cave & The Bad Seeds".to_string(), 0.8),
+            ("Bob Dylan & The Band".to_string(), 1.0),
+        ];
+        assert_eq!(
+            listed(similar, "Bob Dylan", &library),
+            [("Nick Cave".to_string(), 0.8), ("Simon & Garfunkel".to_string(), 0.7)]
+        );
+    }
 
     #[test]
     fn a_fresh_change_waits_the_full_quiet_stretch() {

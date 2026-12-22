@@ -1,4 +1,6 @@
+use crate::artist_names::Roster;
 use crate::db::Db;
+use flaccy_shared::album_credit::majority;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -147,6 +149,16 @@ impl Album {
             && key.ends_with(self.artist.as_str())
     }
 
+    /// Whether `key` named this album while albums were shown under the lead of
+    /// their artist alone.
+    fn once_had_key(&self, key: &str) -> bool {
+        key.strip_prefix(self.title.as_str())
+            .and_then(|rest| rest.strip_prefix('|'))
+            .is_some_and(|artist| {
+                crate::hygiene::artist_key(artist) == crate::hygiene::artist_key(&self.artist)
+            })
+    }
+
     pub fn total_duration(&self) -> f64 {
         self.tracks.iter().map(|t| t.duration).sum()
     }
@@ -206,27 +218,59 @@ pub struct Library {
 /// library, as positions into it. Built once per loaded library and shared by
 /// every `ChartIndex` over it.
 pub struct ChartKeys {
-    pub tracks: HashMap<String, usize>,
-    pub albums: HashMap<String, usize>,
+    tracks: HashMap<String, usize>,
+    albums: HashMap<String, usize>,
 }
 
 impl ChartKeys {
     pub fn build(library: &Library) -> Self {
-        let mut albums = HashMap::with_capacity(library.albums.len());
-        for (at, album) in library.albums.iter().enumerate() {
-            albums.insert(chart_key(&album.title, &album.artist), at);
+        let track_names = library.tracks.iter().map(|t| (t.title.as_str(), t.artist.as_str()));
+        let album_names = library.albums.iter().map(|a| (a.title.as_str(), a.artist.as_str()));
+        Self {
+            tracks: Self::positions(track_names),
+            albums: Self::positions(album_names),
         }
-        let mut tracks = HashMap::with_capacity(library.tracks.len());
-        for (at, track) in library.tracks.iter().enumerate() {
-            tracks.insert(chart_key(&track.title, &track.artist), at);
+    }
+
+    /// Where the song charted as `title` by `artist` sits in the library's tracks.
+    pub fn track(&self, title: &str, artist: &str) -> Option<usize> {
+        Self::position(&self.tracks, title, artist)
+    }
+
+    /// Where the release charted as `title` by `artist` sits in the library's albums.
+    pub fn album(&self, title: &str, artist: &str) -> Option<usize> {
+        Self::position(&self.albums, title, artist)
+    }
+
+    /// Every name under its whole artist, then under the lead alone where nothing
+    /// else has that key: plays were recorded as "Mrs. Robinson" by "Simon" while
+    /// albums went by the lead of their artist.
+    fn positions<'a>(names: impl Iterator<Item = (&'a str, &'a str)> + Clone) -> HashMap<String, usize> {
+        let mut positions: HashMap<String, usize> = names
+            .clone()
+            .enumerate()
+            .map(|(at, (title, artist))| (chart_key(title, artist), at))
+            .collect();
+        for (at, (title, artist)) in names.enumerate() {
+            let lead = crate::hygiene::primary_artist_slice(artist);
+            if lead != artist {
+                positions.entry(chart_key(title, lead)).or_insert(at);
+            }
         }
-        Self { tracks, albums }
+        positions
+    }
+
+    fn position(positions: &HashMap<String, usize>, title: &str, artist: &str) -> Option<usize> {
+        positions
+            .get(&chart_key(title, artist))
+            .or_else(|| positions.get(&chart_key(title, crate::hygiene::primary_artist_slice(artist))))
+            .copied()
     }
 }
 
 /// The case-, diacritic- and punctuation-insensitive `title ␀ artist` key the
 /// Stats charts match on.
-pub fn chart_key(title: &str, artist: &str) -> String {
+fn chart_key(title: &str, artist: &str) -> String {
     format!(
         "{}\u{0}{}",
         crate::keys::normalize(crate::keys::without_track_number(title)),
@@ -241,6 +285,7 @@ pub fn chart_key(title: &str, artist: &str) -> String {
 #[derive(Clone, Default)]
 pub struct LibraryIndex {
     artists: Arc<OnceLock<ArtistTrackIndex>>,
+    roster: Arc<OnceLock<Roster>>,
     charts: Arc<OnceLock<ChartKeys>>,
     durations: Arc<OnceLock<Arc<HashMap<String, i64>>>>,
     song_versions: Arc<OnceLock<Arc<crate::song_work::SongVersions>>>,
@@ -252,6 +297,12 @@ impl LibraryIndex {
     fn artist_tracks<'a>(&'a self, albums: &[Album]) -> &'a ArtistTrackIndex {
         self.artists
             .get_or_init(|| ArtistTrackIndex::build(albums, &mut KeyMemo::default()))
+    }
+
+    /// The name each artist is listed under, built on first use when the
+    /// library was assembled without one.
+    fn roster(&self, albums: &[Album]) -> &Roster {
+        self.roster.get_or_init(|| roster_of(albums))
     }
 
     /// The `"Title — Artist"` / `"Album — Artist"` tables behind the Stats
@@ -302,7 +353,7 @@ impl LibraryIndex {
 }
 
 /// Where each artist's tracks sit: `(album, track)` positions in album order,
-/// keyed by `hygiene::artist_key`.
+/// keyed by `artist_names::key`.
 struct ArtistTrackIndex {
     positions: HashMap<String, Vec<(u32, u32)>>,
 }
@@ -314,11 +365,11 @@ impl ArtistTrackIndex {
     fn build(albums: &[Album], memo: &mut KeyMemo) -> Self {
         let mut positions: HashMap<String, Vec<(u32, u32)>> = HashMap::new();
         for (album_at, album) in albums.iter().enumerate() {
-            let credit_key = memo.artist_key(&album.artist).to_string();
+            let credit_key = memo.listed_key(&album.artist).to_string();
             let credited = positions.entry(credit_key.clone()).or_default();
             credited.extend((0..album.tracks.len()).map(|at| (album_at as u32, at as u32)));
             for (track_at, track) in album.tracks.iter().enumerate() {
-                let performer_key = memo.artist_key(&track.artist);
+                let performer_key = memo.listed_key(&track.artist);
                 if performer_key != credit_key {
                     positions
                         .entry(performer_key.to_string())
@@ -337,6 +388,7 @@ impl ArtistTrackIndex {
 #[derive(Default)]
 struct KeyMemo {
     artist_keys: HashMap<String, String>,
+    listed_keys: HashMap<String, String>,
     normalized: HashMap<String, String>,
     release_titles: HashMap<String, String>,
 }
@@ -348,6 +400,16 @@ impl KeyMemo {
                 .insert(credit.to_string(), crate::hygiene::artist_key(credit));
         }
         &self.artist_keys[credit]
+    }
+
+    /// `artist_names::key`, the one the Artists list and an artist's page
+    /// group by.
+    fn listed_key(&mut self, credit: &str) -> &str {
+        if !self.listed_keys.contains_key(credit) {
+            self.listed_keys
+                .insert(credit.to_string(), crate::artist_names::key(credit));
+        }
+        &self.listed_keys[credit]
     }
 
     fn normalize(&mut self, text: &str) -> &str {
@@ -414,14 +476,25 @@ impl Library {
         self.tracks.iter().find(|t| t.rel_path == rel_path)
     }
 
+    /// The album a saved `Album::key` names. A key saved before albums showed
+    /// their whole artist name ("Bookends|Simon") still finds its album, by the
+    /// same title under a credit of the same artist.
     pub fn album_by_key(&self, key: &str) -> Option<&Album> {
-        self.albums.iter().find(|a| a.key_matches(key))
+        self.albums
+            .iter()
+            .find(|a| a.key_matches(key))
+            .or_else(|| self.albums.iter().find(|a| a.once_had_key(key)))
+    }
+
+    /// The name the Artists list shows the artist of `credit` under.
+    pub fn artist_name(&self, credit: &str) -> String {
+        self.index.roster(&self.albums).name(credit).to_string()
     }
 
     /// The album called `title` that one of `artists` made or plays on: spelled exactly so, else the same release
-    /// under another spelling, else another edition of it. An album shows its title without a disc marker and the
-    /// lead of the artist most of its songs are by, so the names a song carries often spell neither. Mirrors
-    /// `AlbumLookup` on the Apple clients.
+    /// under another spelling, else another edition of it. One they made comes before one they only play on. An album
+    /// shows its title without a disc marker and its credit without guests, so the names a song carries often spell
+    /// neither. Mirrors `AlbumLookup` on the Apple clients.
     pub fn album_named(&self, title: &str, artists: &[&str]) -> Option<&Album> {
         if let Some(exact) = self
             .albums
@@ -439,7 +512,8 @@ impl Library {
             .or_else(|| self.album_spelled(title, &keys, crate::hygiene::consolidation_base_title))
     }
 
-    /// The first album whose title and `title` read the same through `spelling`, by one of `artist_keys`.
+    /// The album whose title and `title` read the same through `spelling`: the first one of `artist_keys` made, else
+    /// the first one they play on.
     fn album_spelled(
         &self,
         title: &str,
@@ -447,16 +521,22 @@ impl Library {
         spelling: impl Fn(&str) -> String,
     ) -> Option<&Album> {
         let wanted = spelling(title);
+        if wanted.is_empty() {
+            return None;
+        }
         let is_theirs = |name: &str| artist_keys.contains(&crate::hygiene::artist_key(name));
-        self.albums
+        let titled: Vec<&Album> = self.albums.iter().filter(|album| spelling(&album.title) == wanted).collect();
+        let played = |album: &&&Album| {
+            album
+                .tracks
+                .iter()
+                .any(|track| is_theirs(&track.artist) || track.album_artist.as_deref().is_some_and(is_theirs))
+        };
+        titled
             .iter()
-            .filter(|album| !wanted.is_empty() && spelling(&album.title) == wanted)
-            .find(|album| {
-                is_theirs(&album.artist)
-                    || album.tracks.iter().any(|track| {
-                        is_theirs(&track.artist) || track.album_artist.as_deref().is_some_and(is_theirs)
-                    })
-            })
+            .find(|album| is_theirs(&album.artist))
+            .or_else(|| titled.iter().find(played))
+            .copied()
     }
 
     /// Every library track `artist` is on (feat. credits collapse to the lead
@@ -467,7 +547,7 @@ impl Library {
     /// soundtrack an empty queue while the library holds thirty-one of their
     /// tracks.
     pub fn artist_tracks(&self, artist: &str) -> Vec<Track> {
-        let key = crate::hygiene::artist_key(artist);
+        let key = crate::artist_names::key(artist);
         let Some(positions) = self.index.artist_tracks(&self.albums).positions.get(&key) else {
             return Vec::new();
         };
@@ -485,7 +565,7 @@ impl Library {
 
     /// Whether the library holds any track by `artist`.
     pub fn owns_artist(&self, artist: &str) -> bool {
-        let key = crate::hygiene::artist_key(artist);
+        let key = crate::artist_names::key(artist);
         self.index
             .artist_tracks(&self.albums)
             .positions
@@ -842,13 +922,11 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let mut albums: Vec<Album> = grouped
         .into_values()
         .filter_map(|mut group| {
-            let title = crate::keys::release_title(&majority_value(
-                group.iter().map(|t| t.album.as_str()),
-            ));
-            let artist = majority_value(
-                group
-                    .iter()
-                    .map(|t| crate::hygiene::primary_artist_slice(t.credit())),
+            let title =
+                crate::keys::release_title(&majority(group.iter().map(|t| t.album.as_str())));
+            let artist = crate::artist_names::album(
+                group.iter().map(Track::credit),
+                group.iter().map(|t| t.artist.as_str()),
             );
             sort_album_tracks(&mut group);
             let (year, genre) = album_meta_for(&meta, &title, &artist, &group);
@@ -879,7 +957,8 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     };
 
     let last_played = db.track_sort_keys();
-    let artists = build_artists(&albums, &last_played, &mut memo);
+    let roster = roster_of(&albums);
+    let artists = build_artists(&albums, &roster, &last_played, &mut memo);
     let artist_tracks = ArtistTrackIndex::build(&albums, &mut memo);
 
     let library = Library {
@@ -896,6 +975,7 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
             &db.preferred_song_versions(),
         ));
     let _ = library.index.artists.set(artist_tracks);
+    let _ = library.index.roster.set(roster);
     library.index.chart_keys(&library);
     library
 }
@@ -947,6 +1027,7 @@ fn album_meta_for(
 /// separately so the tab can still say which albums are actually theirs.
 fn build_artists(
     albums: &[Album],
+    roster: &Roster,
     last_played: &HashMap<String, Option<i64>>,
     memo: &mut KeyMemo,
 ) -> Vec<ArtistEntry> {
@@ -956,7 +1037,7 @@ fn build_artists(
         let entry = map
             .entry(key.to_string())
             .or_insert_with(|| ArtistEntry {
-                name: crate::hygiene::primary_artist(credit),
+                name: roster.name(credit).to_string(),
                 album_count: 0,
                 appearance_count: 0,
                 track_count: 0,
@@ -971,11 +1052,11 @@ fn build_artists(
     };
 
     for album in albums {
-        let credit_key = memo.artist_key(&album.artist).to_string();
+        let credit_key = memo.listed_key(&album.artist).to_string();
         let mut appeared: HashSet<String> = HashSet::new();
         for track in &album.tracks {
             touch(&mut map, &credit_key, &album.artist, track);
-            let performer_key = memo.artist_key(&track.artist);
+            let performer_key = memo.listed_key(&track.artist);
             if performer_key != credit_key {
                 touch(&mut map, performer_key, &track.artist, track);
                 appeared.insert(performer_key.to_string());
@@ -996,20 +1077,13 @@ fn build_artists(
     artists
 }
 
-fn majority_value<'a>(values: impl IntoIterator<Item = &'a str>) -> String {
-    let mut counts: HashMap<&str, usize> = HashMap::new();
-    let mut first: Option<&str> = None;
-    for value in values {
-        first.get_or_insert(value);
-        *counts.entry(value).or_default() += 1;
-    }
-    counts
-        .into_iter()
-        .max_by(|(ka, ca), (kb, cb)| ca.cmp(cb).then_with(|| kb.len().cmp(&ka.len())))
-        .map(|(k, _)| k)
-        .or(first)
-        .unwrap_or_default()
-        .to_string()
+/// The artists of a library by the name each is listed under: every album's
+/// credit and every song's performer.
+fn roster_of(albums: &[Album]) -> Roster {
+    Roster::new(albums.iter().flat_map(|album| {
+        std::iter::once(album.artist.as_str())
+            .chain(album.tracks.iter().map(|track| track.artist.as_str()))
+    }))
 }
 
 #[cfg(test)]
@@ -1256,10 +1330,9 @@ mod sort_tests {
         );
         let group = grouped.into_values().next().unwrap();
         assert_eq!(group.len(), 3);
-        let artist = majority_value(
-            group
-                .iter()
-                .map(|t| crate::hygiene::primary_artist_slice(&t.artist)),
+        let artist = crate::artist_names::album(
+            group.iter().map(Track::credit),
+            group.iter().map(|t| t.artist.as_str()),
         );
         assert_eq!(artist, "50 Cent");
     }
@@ -1550,15 +1623,15 @@ mod artist_index_tests {
     }
 
     fn walking_artist_tracks(library: &Library, artist: &str) -> Vec<Track> {
-        let key = crate::hygiene::artist_key(artist);
+        let key = crate::artist_names::key(artist);
         library
             .albums
             .iter()
             .flat_map(|album| {
-                let credited = crate::hygiene::artist_key(&album.artist) == key;
+                let credited = crate::artist_names::key(&album.artist) == key;
                 let key = key.clone();
                 album.tracks.iter().filter(move |track| {
-                    credited || crate::hygiene::artist_key(&track.artist) == key
+                    credited || crate::artist_names::key(&track.artist) == key
                 })
             })
             .cloned()
@@ -1603,6 +1676,7 @@ mod artist_index_tests {
             "Various Artists",
             "Nobody",
             "?!",
+            "...",
             "",
             "Sigur Rós",
             "sigur ros",
@@ -1660,6 +1734,46 @@ mod artist_index_tests {
         assert_eq!(paths(&tracks), vec!["p/0", "p/1", "p/2", "p/3"]);
     }
 
+    fn joint_library() -> Library {
+        let mut library = Library::empty();
+        library.albums = vec![
+            album("Bookends", "Other Band", vec![track("o/1", "Other Band")]),
+            album("Bookends", "Simon & Garfunkel", vec![track("b/1", "Simon & Garfunkel")]),
+            album("I|Am", "Earth, Wind & Fire", vec![track("e/1", "Earth, Wind & Fire")]),
+        ];
+        library
+    }
+
+    #[test]
+    fn an_album_saved_under_its_old_short_name_is_still_found() {
+        let library = joint_library();
+        let found = |key: &str| library.album_by_key(key).map(|album| album.artist.as_str());
+        assert_eq!(found("Bookends|Simon & Garfunkel"), Some("Simon & Garfunkel"));
+        assert_eq!(found("Bookends|Simon"), Some("Simon & Garfunkel"));
+        assert_eq!(found("I|Am|Earth, Wind"), Some("Earth, Wind & Fire"));
+        assert_eq!(found("Bookends|Other Band"), Some("Other Band"));
+        assert_eq!(found("Bookends|Nobody"), None);
+        assert_eq!(found("Bookends"), None);
+        let named = |title: &str, artist: &str| {
+            library.album_named(title, &[artist]).map(|album| album.artist.as_str())
+        };
+        assert_eq!(named("Bookends", "Simon"), Some("Simon & Garfunkel"));
+        assert_eq!(named("Bookends", "Simon & Garfunkel feat. Percy Faith"), Some("Simon & Garfunkel"));
+        assert_eq!(named("Bookends", "Nobody"), None);
+        assert_eq!(named("Bridge", "Simon"), None);
+    }
+
+    #[test]
+    fn any_credit_leads_to_the_artist_the_list_names() {
+        let library = joint_library();
+        for credit in ["Simon", "SIMON & GARFUNKEL", "Simon & Garfunkel ft. Percy Faith"] {
+            assert_eq!(library.artist_name(credit), "Simon & Garfunkel");
+            assert_eq!(paths(&library.artist_tracks(credit)), ["b/1"]);
+        }
+        assert_eq!(library.artist_name("Hall & Oates"), "Hall & Oates");
+        assert!(!library.owns_artist("Hall & Oates"));
+    }
+
     #[test]
     fn track_durations_keep_only_playable_songs_by_case_folded_key() {
         let mut long = track("a", "Artist");
@@ -1685,8 +1799,11 @@ mod artist_index_tests {
             album("Score", "Noriko Matsueda", vec![track("s/1", "Someone Else")]),
             album("Mellon", "The Band", vec![track("m/1", "The Band")]),
             album("...", "!!!", vec![track("p/1", "!!!")]),
+            album("Hits", "Various Artists", vec![track("v/1", "Queen")]),
+            album("Hits", "Queen", vec![track("q/1", "Queen feat. Guest")]),
         ];
         let named = |title: &str, artist: &str| library.album_named(title, &[artist]).map(|found| found.key());
+        assert_eq!(named("HITS", "Queen feat. Guest").as_deref(), Some("Hits|Queen"));
         assert_eq!(named("Score", "Noriko Matsueda & Takahito Eguchi").as_deref(), Some("Score|Noriko Matsueda"));
         assert_eq!(named("Score", "Someone Else").as_deref(), Some("Score|Noriko Matsueda"));
         assert_eq!(named("Mellon (Disc 2)", "The Band").as_deref(), Some("Mellon|The Band"));
@@ -1728,6 +1845,10 @@ mod artist_index_tests {
                 "{}",
                 entry.name
             );
+            assert_eq!(library.artist_name(&entry.name), entry.name);
+        }
+        for album in &library.albums {
+            assert!(library.owns_artist(&album.artist), "{}", album.artist);
         }
     }
 }

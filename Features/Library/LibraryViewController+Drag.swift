@@ -23,9 +23,7 @@ extension LibraryViewController: UICollectionViewDragDelegate {
         case .song(let track):
             return ([track], track.title)
         case .artist(let artist):
-            let albums = viewModel.albumsForArtist(artist.name)
-            let tracks = ArtistDetailViewController.ownedTracks(of: artist.name, albums: albums.credited, appearsOn: albums.appearsOn)
-            return (tracks, artist.name)
+            return (ArtistPageLibrary(artist: artist.name, among: viewModel.library.albums).owned, artist.name)
         case .genre(let genre):
             let albums = LibraryGenres.genre(key: genre.key, in: viewModel.library.albums)?.albums ?? []
             return (LibraryGenres.tracks(of: albums), genre.name)

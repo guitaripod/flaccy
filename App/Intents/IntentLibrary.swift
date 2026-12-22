@@ -19,6 +19,12 @@ enum IntentLibrary {
         return Library.shared.albums
     }
 
+    /// The names the library lists its artists under.
+    static func roster() async -> ArtistRoster {
+        await loadIfNeeded()
+        return Library.shared.artistRoster
+    }
+
     static func requireListening() throws {
         guard PurchaseManager.shared.allowsPlayback else { throw fail(.trialEnded) }
     }

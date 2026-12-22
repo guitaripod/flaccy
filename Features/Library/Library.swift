@@ -72,6 +72,17 @@ nonisolated struct HoistedAlbumCover: Sendable, Hashable {
     let albumTitle: String
     let artist: String
     let tileKey: String
+
+    static func tileKey(albumTitle: String, credit: String) -> String {
+        "\(albumTitle)|\(ArtistNames.act(credit))"
+    }
+
+    /// Whether one of `tiles` already shows `album`. An album built from several credits can be named otherwise than the
+    /// song its cover came out of, so every song is asked.
+    static func isShown(_ album: Album, among tiles: Set<String>) -> Bool {
+        tiles.contains(album.id)
+            || album.tracks.contains { tiles.contains(tileKey(albumTitle: $0.albumTitle, credit: $0.credit)) }
+    }
 }
 
 extension LibraryProviding {
@@ -86,6 +97,7 @@ extension LibraryProviding {
 protocol LibraryProviding: AnyObject {
     var albums: [Album] { get }
     var allTracks: [Track] { get }
+    var artistRoster: ArtistRoster { get }
     var isLoading: Bool { get }
     var isRestoringIndexedLibrary: Bool { get }
     var isListingPartial: Bool { get }
@@ -110,6 +122,12 @@ protocol LibraryProviding: AnyObject {
 }
 
 extension LibraryProviding {
+
+    /// The name the library lists the artist of `credit` under: "Simon & Garfunkel" for a song by "Simon & Garfunkel feat.
+    /// Percy Faith", and for a name saved while artists were shown by their lead alone.
+    func artistName(for credit: String) -> String {
+        artistRoster.name(for: credit)
+    }
 
     func rescanIfFolderChanged(checkingVersions: Bool) async {}
 
@@ -154,6 +172,7 @@ final class Library: LibraryProviding {
 
     private(set) var albums: [Album] = []
     private(set) var allTracks: [Track] = []
+    private(set) var artistRoster = ArtistRoster(credits: [])
 
     /// Whether `albums` can be believed yet: the library a previous launch
     /// indexed is back, or the first load has finished with whatever there is.
@@ -390,7 +409,7 @@ final class Library: LibraryProviding {
         let generation = listingGeneration
         let loaded = try? await fetchAlbumsFromDatabase(resolvingCredits: false)
         isListingInFlight = false
-        guard let loaded, !loaded.isEmpty, generation == listingGeneration, listingScan != nil else { return }
+        guard let loaded, !loaded.albums.isEmpty, generation == listingGeneration, listingScan != nil else { return }
         listingScan?.noteListed(at: .now)
         adopt(loaded)
         isListingPartial = true
@@ -815,7 +834,7 @@ final class Library: LibraryProviding {
         var seen = Set<String>()
         var covers: [HoistedAlbumCover] = []
         for record in records where record.artworkData != nil && !record.albumTitle.isEmpty {
-            let tileKey = "\(record.albumTitle)|\(LibraryHygiene.primaryArtist(record.credit))"
+            let tileKey = HoistedAlbumCover.tileKey(albumTitle: record.albumTitle, credit: record.credit)
             guard seen.insert(tileKey).inserted else { continue }
             covers.append(HoistedAlbumCover(
                 albumTitle: record.albumTitle, artist: record.artist, tileKey: tileKey
@@ -836,9 +855,10 @@ final class Library: LibraryProviding {
         }
     }
 
-    private func adopt(_ loadedAlbums: [Album]) {
-        albums = loadedAlbums
-        allTracks = loadedAlbums.flatMap(\.tracks)
+    private func adopt(_ listing: Listing) {
+        albums = listing.albums
+        allTracks = listing.albums.flatMap(\.tracks)
+        artistRoster = listing.roster
         revisedVersions = Dictionary(
             allTracks.compactMap { track in TrackVersion(track: track).map { (track.fileURL, $0) } },
             uniquingKeysWith: { first, _ in first }
@@ -889,7 +909,7 @@ final class Library: LibraryProviding {
         return LibraryDebutSummary(
             trackCount: tracks.count,
             albumCount: albums.count,
-            artistCount: Set(albums.map(\.artist)).count,
+            artistCount: LibraryOverviewSummary.artistCount(in: albums),
             coversResolved: coversResolved,
             albumsDated: albumsDated,
             aiCleanedTracks: aiCleanedTracks,
@@ -909,66 +929,32 @@ final class Library: LibraryProviding {
         return sampleRate * bitDepth * channels / 1000
     }
 
+    /// What one read of the database shows: the albums, and the name each artist in them is listed under.
+    private struct Listing: Sendable {
+        let albums: [Album]
+        let roster: ArtistRoster
+
+        nonisolated init(albums: [Album]) {
+            self.albums = albums
+            roster = ArtistRoster(credits: albums.flatMap { album in [album.artist] + album.tracks.map(\.artist) })
+        }
+    }
+
     /// Builds the album list without decoded artwork: pinning full-tier
     /// bitmaps inside long-lived model structs would defeat
     /// `AlbumArtworkCache` eviction, and every reader already handles nil.
     @concurrent
-    nonisolated private func fetchAlbumsFromDatabase(resolvingCredits: Bool) async throws -> [Album] {
+    nonisolated private func fetchAlbumsFromDatabase(resolvingCredits: Bool) async throws -> Listing {
         if resolvingCredits { try db.resolveAlbumCredits() }
-        let albumsWithTracks = try db.fetchAlbumsWithTracksLightweight()
-
-        var loadedAlbums: [Album] = []
-        loadedAlbums.reserveCapacity(albumsWithTracks.count)
-        var leads: [String: String] = [:]
-        func lead(_ artist: String) -> String {
-            if let known = leads[artist] { return known }
-            let primary = LibraryHygiene.primaryArtist(artist)
-            leads[artist] = primary
-            return primary
-        }
-
-        for (albumInfo, trackRecords) in albumsWithTracks {
-            let tracks = trackRecords.map { record in
-                Track.from(light: record, artwork: nil)
-            }
-            guard !tracks.isEmpty else { continue }
-            let title = LibraryHygiene.releaseTitle(Self.majorityValue(tracks.map(\.albumTitle)))
-            let artist = Self.filedArtist(of: tracks, lead: lead)
-            loadedAlbums.append(Album(
-                title: title,
-                artist: artist,
-                artwork: nil,
-                tracks: tracks,
-                year: albumInfo?.year,
-                genre: albumInfo?.genre
-            ))
-        }
-
+        var albums = try db.fetchAlbumsWithTracksLightweight().map(Album.init(group:))
         if CleanLibrarySetting.isEnabled {
-            loadedAlbums = LibraryHygiene.consolidateAlbums(loadedAlbums)
+            albums = LibraryHygiene.consolidateAlbums(albums)
         }
-        return LibraryHygiene.mergeSameNamedAlbums(loadedAlbums)
+        return Listing(albums: LibraryHygiene.mergeSameNamedAlbums(albums))
     }
 
     private func logLibraryState() {
         MidgarLog.info("Library: \(albums.count) albums, \(allTracks.count) tracks", category: .content)
-    }
-
-    /// Who an album is filed under: the lead of its release credit, so a soundtrack by twenty composers reads
-    /// "Various Artists" instead of whoever wrote the most of it, as `library::load` files it on Linux.
-    nonisolated static func filedArtist(of tracks: [Track], lead: (String) -> String) -> String {
-        majorityValue(tracks.map { lead($0.credit) })
-    }
-
-    nonisolated private static func majorityValue(_ values: [String]) -> String {
-        var counts: [String: Int] = [:]
-        for value in values {
-            counts[value, default: 0] += 1
-        }
-        return counts.max { lhs, rhs in
-            if lhs.value != rhs.value { return lhs.value < rhs.value }
-            return lhs.key.count > rhs.key.count
-        }?.key ?? values[0]
     }
 
     nonisolated private func relativePath(for url: URL) -> String {

@@ -91,7 +91,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             name_label.set_label(&artist.name);
             name_label.set_tooltip_text(Some(&artist.name));
             counts.set_label(&artist_counts_label(&artist));
-            let key = crate::hygiene::artist_key(&artist.name);
+            let key = crate::artist_names::key(&artist.name);
             if let Some((title, album_artist)) = covers.borrow().get(&key).cloned() {
                 let expected = key.clone();
                 let item_weak = item.downgrade();
@@ -125,7 +125,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 return;
             };
             if let Some(boxed) = item.item().and_downcast::<BoxedAnyObject>() {
-                let key = crate::hygiene::artist_key(&boxed.borrow::<ArtistEntry>().name);
+                let key = crate::artist_names::key(&boxed.borrow::<ArtistEntry>().name);
                 bound.borrow_mut().remove(&key);
             }
         });
@@ -340,12 +340,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
 pub(crate) fn representative_covers(albums: &[Album]) -> HashMap<String, (String, String)> {
     let mut best: HashMap<String, &Album> = HashMap::new();
     for album in albums {
-        let credit_key = crate::hygiene::artist_key(&album.artist);
+        let credit_key = crate::artist_names::key(&album.artist);
         for key in std::iter::once(credit_key.clone()).chain(
             album
                 .tracks
                 .iter()
-                .map(|track| crate::hygiene::artist_key(&track.artist)),
+                .map(|track| crate::artist_names::key(&track.artist)),
         ) {
             best.entry(key)
                 .and_modify(|current| {
@@ -399,7 +399,7 @@ fn still_bound_artist(item: &glib::WeakRef<gtk::ListItem>, expected: &str) -> bo
         .and_then(|item| item.item())
         .and_downcast::<BoxedAnyObject>()
         .is_some_and(|boxed| {
-            crate::hygiene::artist_key(&boxed.borrow::<ArtistEntry>().name) == expected
+            crate::artist_names::key(&boxed.borrow::<ArtistEntry>().name) == expected
         })
 }
 

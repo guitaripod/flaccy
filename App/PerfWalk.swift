@@ -71,11 +71,7 @@ enum PerfWalkExercise {
 
         await measure("Artist detail", shots: shots, window: window, entering: {
             guard let artist = tabs.library.viewModel.artists.first else { return }
-            let split = tabs.library.viewModel.albumsForArtist(artist.name)
-            tabs.libraryNavigation.pushViewController(
-                ArtistDetailViewController(artistName: artist.name, albums: split.credited, appearsOn: split.appearsOn),
-                animated: false
-            )
+            tabs.libraryNavigation.pushViewController(ArtistDetailViewController(artist: artist.name), animated: false)
         }, scrolling: nil)
 
         await measure("Search results", shots: shots, window: window, entering: {

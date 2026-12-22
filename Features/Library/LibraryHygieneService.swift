@@ -31,11 +31,7 @@ nonisolated enum LibraryHygieneService {
     /// to the Trash (recoverable), then republishes from the fresh database.
     @MainActor
     static func apply(_ plan: HygienePlan) async {
-        let retitles = plan.consolidationGroups.flatMap { group in
-            group.variants.map {
-                AlbumRetitle(fromTitle: $0.title, fromArtist: $0.artist, toTitle: group.canonicalTitle, toArtist: group.canonicalArtist)
-            }
-        }
+        let retitles = plan.consolidationGroups.flatMap(\.retitles)
         let merges = plan.consolidationGroups.map { group in
             AlbumInfoMerge(canonicalTitle: group.canonicalTitle, canonicalArtist: group.canonicalArtist, variants: group.variants)
         }

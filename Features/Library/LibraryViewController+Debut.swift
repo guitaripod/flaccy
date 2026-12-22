@@ -113,7 +113,8 @@ extension LibraryViewController {
     /// found no new files to read.
     func feedDebutMosaic() {
         for album in viewModel.mosaicAlbums() where fedMosaicKeys.count < LibraryViewModel.mosaicCoverBudget {
-            guard fedMosaicKeys.insert(album.id).inserted else { continue }
+            guard !HoistedAlbumCover.isShown(album, among: fedMosaicKeys) else { continue }
+            fedMosaicKeys.insert(album.id)
             loadMosaicCover(albumTitle: album.title, artist: album.artist, tileKey: album.id)
         }
     }

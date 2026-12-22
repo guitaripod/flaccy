@@ -82,4 +82,81 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
         )
         XCTAssertNil(try db.fetchAlbumArtwork(title: "Other", artist: AlbumCredit.variousArtists))
     }
+
+    private func insert(_ album: String, _ artists: [String]) throws {
+        for (index, artist) in artists.enumerated() {
+            try db.insertTrack(TrackRecord(
+                fileURL: "\(album)/\(index + 1).flac", title: "Song \(index + 1)", artist: artist, albumTitle: album,
+                trackNumber: index + 1, duration: 100, dateAdded: Date(), playCount: 0, aiAnalyzed: false, codec: "FLAC"
+            ))
+        }
+    }
+
+    func testAnAlbumIsShownUnderTheWholeNameOfItsArtist() throws {
+        try insert("Bookends", ["Simon & Garfunkel", "Simon & Garfunkel", "Simon & Garfunkel feat. Percy Faith"])
+        try insert("Timber", ["Pitbull feat. Ke$ha"])
+        try insert("Duets", ["Kanye West & Jay-Z", "Kanye West & Rihanna", "Kanye West & Pusha T"])
+        try insert("Now 40", ["Oasis", "Blur", "Pulp", "Suede"])
+        try db.resolveAlbumCredits()
+
+        let shown = try db.fetchAlbumsWithTracksLightweight().map { [$0.title, $0.artist] }
+        XCTAssertEqual(Set(shown), [
+            ["Bookends", "Simon & Garfunkel"], ["Timber", "Pitbull"], ["Duets", "Kanye West"],
+            ["Now 40", AlbumCredit.variousArtists],
+        ])
+    }
+
+    /// A cover is stored under each song's own performer, so an album shown under a name no song carries has to look there.
+    func testAnAlbumShownWithoutItsGuestsFindsTheCoverItsSongsStored() throws {
+        try insert("Timber", ["Pitbull feat. Ke$ha"])
+        try insert("Timber (Deluxe)", ["Pitbull"])
+        try insert("Timber II", ["Pitbull"])
+        try db.saveAlbumCoverArtIfMissing(title: "Timber II", artist: "Pitbull", data: Data([9, 9, 9, 9]))
+        XCTAssertNil(try db.fetchAlbumArtwork(title: "Timber", artist: "Pitbull"))
+
+        try db.saveAlbumCoverArtIfMissing(title: "Timber", artist: "Pitbull feat. Ke$ha", data: Data([1, 2]))
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "Timber", artist: "Pitbull"), Data([1, 2]))
+
+        try db.saveCustomCover(Data([7]), forKeys: [(title: "Timber", artist: "Pitbull feat. Ke$ha")])
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "Timber", artist: "Pitbull"), Data([7]))
+        XCTAssertNil(try db.fetchAlbumArtwork(title: "Timber", artist: "Kesha"))
+    }
+
+    /// Albums were shown under their most frequent performer, so a cover chosen for a compilation is stored under its
+    /// performers. It shows on the compilation, and one chosen for a performer's own album of the same title does not.
+    func testACoverChosenForACompilationFollowsItToItsCredit() throws {
+        try insert("Score", ["Composer A", "Composer B", "Composer C"])
+        try insert("Hits", ["Oasis", "Blur", "Queen"])
+        try db.insertTrack(TrackRecord(
+            fileURL: "Queen/Hits/1.flac", title: "Own", artist: "Queen", albumTitle: "Hits", trackNumber: 1, duration: 100,
+            dateAdded: Date(), playCount: 0, aiAnalyzed: false, codec: "FLAC"
+        ))
+        try db.resolveAlbumCredits()
+
+        try db.saveCustomCover(Data([4, 2]), forKeys: [(title: "Score", artist: "Composer A"), (title: "Score", artist: "Composer B")])
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "Score", artist: AlbumCredit.variousArtists), Data([4, 2]))
+
+        try db.saveCustomCover(Data([7]), forKeys: [(title: "Hits", artist: "Queen")])
+        XCTAssertNil(try db.fetchAlbumArtwork(title: "Hits", artist: AlbumCredit.variousArtists))
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "Hits", artist: "Queen"), Data([7]))
+    }
+
+    func testAWantedAlbumTakesTheNameTheLibraryShowsNowAndADismissedOneStaysAway() throws {
+        func gap(_ title: String, by artist: String) -> WantlistRecord {
+            WantlistRecord(
+                normKey: "album\u{0}simon\u{0}\(title.lowercased())\u{0}gap", kind: WantlistKind.album.rawValue, title: title,
+                artist: artist, state: WantlistState.wanted.rawValue, source: WantlistSource.gap.rawValue, score: 1,
+                reason: "You own 2 of 9 tracks", playCount: 0, addedAt: Date(), acknowledged: false
+            )
+        }
+        try db.mergeWantlistSuggestions([gap("Bookends", by: "Simon"), gap("Sounds", by: "Simon")])
+        try db.updateWantlistState(
+            normKey: gap("Sounds", by: "Simon").normKey, state: WantlistState.dismissed.rawValue, resolvedAt: Date()
+        )
+        try db.mergeWantlistSuggestions([gap("Bookends", by: "Simon & Garfunkel"), gap("Sounds", by: "Simon & Garfunkel")])
+
+        let rows = try db.dbQueue.read { try WantlistRecord.order(Column("title")).fetchAll($0) }
+        XCTAssertEqual(rows.map(\.artist), ["Simon & Garfunkel", "Simon"])
+        XCTAssertEqual(rows.map(\.state), [WantlistState.wanted.rawValue, WantlistState.dismissed.rawValue])
+    }
 }

@@ -71,8 +71,8 @@ extension LibraryViewModel {
             )
             return self.songs(songs, for: ids)
         case .rediscover:
-            let keys = filterSignals().rediscover.keys
-            return songs.filter { keys.contains("\($0.albumTitle)|\($0.artist)") }
+            let neglected = Set(filterSignals().rediscover.albums.flatMap(\.tracks).map(\.fileURL))
+            return songs.filter { neglected.contains($0.fileURL) }
         }
     }
 
@@ -168,27 +168,6 @@ extension LibraryViewModel {
 
     func indexOfFirstItem(forLetter letter: String) -> Int? {
         indexedNames().firstIndex { Self.indexLetter(of: $0) == letter }
-    }
-
-    /// An artist's albums, split into the ones credited to them and the ones
-    /// they merely play on.
-    ///
-    /// A composer on a Various Artists soundtrack is credited with no album at
-    /// all, so a page built from credits alone would be an empty page above a
-    /// library holding thirty-one of their tracks. Mirrors `artist_albums` in
-    /// the Linux client.
-    func albumsForArtist(_ name: String) -> (credited: [Album], appearsOn: [Album]) {
-        let key = Self.artistMatchKey(name)
-        var credited: [Album] = []
-        var appearsOn: [Album] = []
-        for album in library.albums {
-            if Self.artistMatchKey(album.artist) == key {
-                credited.append(album)
-            } else if album.tracks.contains(where: { Self.artistMatchKey($0.artist) == key }) {
-                appearsOn.append(album)
-            }
-        }
-        return (credited, appearsOn)
     }
 
     func refreshPlaylists() {

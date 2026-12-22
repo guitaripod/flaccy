@@ -114,9 +114,7 @@ final class ContentRouter: NSViewController {
     }
 
     func revealAlbum(title: String, artist: String, trackPath: String? = nil) {
-        guard let album = Library.shared.albums.first(where: {
-            $0.title == title && $0.artist == artist
-        }) else {
+        guard let album = AlbumLookup.album(titled: title, by: [artist], in: Library.shared.albums) else {
             MacToast.show(String(localized: "\u{201C}\(title)\u{201D} is no longer in your library."), style: .info, in: view.window)
             return
         }

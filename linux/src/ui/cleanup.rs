@@ -309,14 +309,7 @@ fn apply_blocking(db_path: &Path, root: &Path, plan: CleanupPlan) -> CleanupResu
     let retitles: Vec<AlbumRetitle> = plan
         .consolidations
         .iter()
-        .flat_map(|group| {
-            group.variants.iter().map(move |variant| AlbumRetitle {
-                from_title: variant.title.clone(),
-                from_artist: variant.artist.clone(),
-                to_title: group.canonical_title.clone(),
-                to_artist: group.artist.clone(),
-            })
-        })
+        .flat_map(ConsolidationGroup::retitles)
         .collect();
     let album_info_merges: Vec<AlbumInfoMerge> = plan
         .consolidations
@@ -345,7 +338,7 @@ fn apply_blocking(db_path: &Path, root: &Path, plan: CleanupPlan) -> CleanupResu
         .iter()
         .flat_map(|group| group.losers.iter().map(|loser| loser.rel_path.clone()))
         .collect();
-    let merged = retitles.len();
+    let merged = plan.merge_count();
 
     if let Err(err) = db.apply_cleanup(
         &retitles,

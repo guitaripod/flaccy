@@ -20,7 +20,7 @@ nonisolated enum StationBuilder {
         var buckets: [String: [Track]] = [:]
         var order: [String] = []
         for track in tracks {
-            let key = track.artist.lowercased()
+            let key = ArtistNames.key(track.artist)
             if buckets[key] == nil { order.append(key) }
             buckets[key, default: []].append(track)
         }
@@ -51,7 +51,8 @@ nonisolated enum StationBuilder {
     }
 
     /// Seed-artist station: the seed's own tracks (weight 1) plus tracks by
-    /// similar-in-library artists, each weighted by the Last.fm match score.
+    /// similar-in-library artists, each weighted by the Last.fm match score. A
+    /// song belongs to the artist the library lists it under, guests or not.
     static func artistStation(
         seedArtist: String,
         pool: [Track],
@@ -59,23 +60,34 @@ nonisolated enum StationBuilder {
         limit: Int
     ) async -> [Track] {
         let matches = await SimilarArtistService.shared.similarArtistsInLibrary(toArtist: seedArtist)
-        var weights: [String: Double] = [seedArtist.lowercased(): 1.0]
-        for match in matches {
-            weights[match.name.lowercased()] = max(0.1, min(0.95, match.match))
+        return artistStation(seedArtist: seedArtist, similar: matches, pool: pool, excluding: excluding, limit: limit)
+    }
+
+    static func artistStation(
+        seedArtist: String,
+        similar: [(name: String, match: Double)],
+        pool: [Track],
+        excluding: Set<URL>,
+        limit: Int
+    ) -> [Track] {
+        var weights: [String: Double] = [:]
+        for artist in similar {
+            weights[ArtistNames.key(artist.name)] = max(0.1, min(0.95, artist.match))
         }
+        weights[ArtistNames.key(seedArtist)] = 1
 
         let candidates = pool.filter { track in
-            !excluding.contains(track.fileURL) && weights[track.artist.lowercased()] != nil
+            !excluding.contains(track.fileURL) && weights[ArtistNames.key(track.artist)] != nil
         }
         guard !candidates.isEmpty else { return [] }
 
-        let shuffled = weightedShuffle(candidates) { weights[$0.artist.lowercased()] ?? 0.1 }
+        let shuffled = weightedShuffle(candidates) { weights[ArtistNames.key($0.artist)] ?? 0.1 }
         return Array(spacedByArtist(Array(shuffled.prefix(limit * 2))).prefix(limit))
     }
 
-    /// Seed-track station: an artist station for the track's artist with the seed
-    /// track guaranteed first. Falls back to a pure artist station when the seed is
-    /// excluded (e.g. already queued).
+    /// Seed-track station: an artist station for the track's artist, its guests left
+    /// out, with the seed track guaranteed first. Falls back to a pure artist station
+    /// when the seed is excluded (e.g. already queued).
     static func trackStation(
         seedTrack: Track,
         pool: [Track],
@@ -83,7 +95,7 @@ nonisolated enum StationBuilder {
         limit: Int
     ) async -> [Track] {
         var station = await artistStation(
-            seedArtist: seedTrack.artist,
+            seedArtist: ArtistNames.act(seedTrack.artist),
             pool: pool,
             excluding: excluding,
             limit: limit

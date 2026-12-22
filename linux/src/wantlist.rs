@@ -77,16 +77,16 @@ impl Ownership {
     pub fn new(albums: &[Album], tracks: &[Track]) -> Self {
         let mut by_artist: HashMap<String, Vec<String>> = HashMap::new();
         for album in albums {
-            by_artist
-                .entry(normalize(&album.artist))
-                .or_default()
-                .push(base_title(&album.title));
+            let title = base_title(&album.title);
+            for name in names_of(&album.artist) {
+                by_artist.entry(name).or_default().push(title.clone());
+            }
         }
         let track_keys = tracks
             .iter()
-            .map(|t| format!("{}\u{0}{}", normalize(&t.artist), base_title(&t.title)))
+            .flat_map(|t| track_keys(&t.title, &t.artist))
             .collect();
-        let artists = albums.iter().map(|a| normalize(&a.artist)).collect();
+        let artists = by_artist.keys().cloned().collect();
         let mut counts: HashMap<String, i64> = HashMap::new();
         for track in tracks {
             *counts
@@ -102,14 +102,19 @@ impl Ownership {
     }
 
     pub fn owns_album(&self, name: &str, artist: &str) -> bool {
-        let Some(owned) = self.album_titles_by_artist.get(&normalize(artist)) else {
+        let owned: Vec<&String> = names_of(artist)
+            .iter()
+            .filter_map(|name| self.album_titles_by_artist.get(name))
+            .flatten()
+            .collect();
+        if owned.is_empty() {
             return false;
-        };
+        }
         let base = base_title(name);
         if base.is_empty() {
             return true;
         }
-        owned.iter().any(|candidate| {
+        owned.into_iter().any(|candidate| {
             candidate == &base
                 || (base.chars().count() >= 4 && candidate.starts_with(&base))
                 || (candidate.chars().count() >= 4 && base.starts_with(candidate))
@@ -117,12 +122,13 @@ impl Ownership {
     }
 
     pub fn owns_track(&self, title: &str, artist: &str) -> bool {
-        self.track_keys
-            .contains(&format!("{}\u{0}{}", normalize(artist), base_title(title)))
+        track_keys(title, artist)
+            .iter()
+            .any(|key| self.track_keys.contains(key))
     }
 
     pub fn has_artist(&self, name: &str) -> bool {
-        self.artists.contains(&normalize(name))
+        names_of(name).iter().any(|name| self.artists.contains(name))
     }
 
     pub fn owned_track_count(&self, album_name: &str, artist: &str) -> i64 {
@@ -131,6 +137,21 @@ impl Ownership {
             .copied()
             .unwrap_or(0)
     }
+}
+
+fn track_keys(title: &str, artist: &str) -> Vec<String> {
+    let base = base_title(title);
+    names_of(artist)
+        .into_iter()
+        .map(|name| format!("{name}\u{0}{base}"))
+        .collect()
+}
+
+/// What a credit is owned under: its whole name, and the lead it shares with
+/// the same artist's other credits, since Last.fm and the tags seldom agree on
+/// guests.
+fn names_of(credit: &str) -> HashSet<String> {
+    HashSet::from([normalize(credit), crate::hygiene::artist_key(credit)])
 }
 
 fn is_lossless(track: &Track) -> bool {
@@ -142,9 +163,13 @@ fn is_lossless(track: &Track) -> bool {
 
 /// Gap: an album where the highest track number exceeds the owned count.
 /// Upgrade: an album where every track with a known codec is lossy.
+///
+/// Keyed by the lead of the artist, not the name shown, so what was taken off
+/// the list stays off it however the library comes to show the artist.
 pub fn local_suggestions(albums: &[Album]) -> Vec<WantlistItemRow> {
     let mut records = Vec::new();
     for album in albums {
+        let key = norm_key("album", &album.title, &crate::hygiene::primary_artist(&album.artist));
         let owned = album.tracks.len();
         let total = album
             .tracks
@@ -154,7 +179,7 @@ pub fn local_suggestions(albums: &[Album]) -> Vec<WantlistItemRow> {
             .unwrap_or(0) as usize;
         if owned >= 2 && total > owned && total <= 50 {
             records.push(WantlistItemRow {
-                norm_key: format!("{}\u{0}gap", norm_key("album", &album.title, &album.artist)),
+                norm_key: format!("{key}\u{0}gap"),
                 kind: "album".to_string(),
                 title: album.title.clone(),
                 artist: album.artist.clone(),
@@ -177,10 +202,7 @@ pub fn local_suggestions(albums: &[Album]) -> Vec<WantlistItemRow> {
                 .map(|c| c.to_uppercase())
                 .unwrap_or_else(|| "lossy".to_string());
             records.push(WantlistItemRow {
-                norm_key: format!(
-                    "{}\u{0}upgrade",
-                    norm_key("album", &album.title, &album.artist)
-                ),
+                norm_key: format!("{key}\u{0}upgrade"),
                 kind: "album".to_string(),
                 title: album.title.clone(),
                 artist: album.artist.clone(),
@@ -619,7 +641,9 @@ fn refresh_new_releases_if_stale(db: &Db, ownership: &Ownership, tracks: &[Track
     }
     let mut plays: HashMap<String, usize> = HashMap::new();
     for track in tracks {
-        *plays.entry(track.artist.clone()).or_insert(0) += 1;
+        *plays
+            .entry(crate::artist_names::act(&track.artist).to_string())
+            .or_insert(0) += 1;
     }
     let mut top_artists: Vec<(String, usize)> = plays.into_iter().collect();
     top_artists.sort_by(|a, b| b.1.cmp(&a.1));
@@ -788,6 +812,61 @@ mod tests {
         assert!(!ownership.owns_track("Creep", "Radiohead"));
         assert!(ownership.has_artist("radiohead"));
         assert_eq!(ownership.owned_track_count("OK Computer", "Radiohead"), 1);
+    }
+
+    #[test]
+    fn an_act_with_a_joint_name_is_owned_under_the_whole_name_and_its_lead() {
+        let duo = album(
+            "Bookends",
+            "Simon & Garfunkel",
+            vec![track("America", "Simon & Garfunkel", "Bookends", 1, "FLAC")],
+        );
+        let guest = track("Monster", "Kanye West feat. Jay-Z", "Fantasy", 1, "FLAC");
+        let tracks = vec![duo.tracks[0].clone(), guest];
+        let ownership = Ownership::new(&[duo], &tracks);
+        for artist in ["Simon & Garfunkel", "Simon"] {
+            assert!(ownership.owns_album("Bookends", artist), "{artist}");
+            assert!(ownership.owns_track("America", artist), "{artist}");
+            assert!(ownership.has_artist(artist), "{artist}");
+        }
+        assert!(ownership.owns_track("Monster", "Kanye West"));
+        assert!(!ownership.owns_album("Bookends", "Garfunkel"));
+        assert!(!ownership.has_artist("Garfunkel"));
+    }
+
+    #[test]
+    fn a_suggestion_taken_off_under_the_short_name_stays_off() {
+        let shown = |artist: &str| {
+            let songs = vec![
+                track("One", "Simon & Garfunkel", "Bookends", 1, "MP3"),
+                track("Nine", "Simon & Garfunkel", "Bookends", 9, "MP3"),
+            ];
+            local_suggestions(&[album("Bookends", artist, songs)])
+        };
+        let keys = |rows: Vec<WantlistItemRow>| -> Vec<String> {
+            rows.into_iter().map(|row| row.norm_key).collect()
+        };
+        assert_eq!(keys(shown("Simon")), keys(shown("Simon & Garfunkel")));
+        assert_eq!(shown("Simon & Garfunkel")[0].artist, "Simon & Garfunkel");
+    }
+
+    #[test]
+    fn a_wanted_row_takes_the_name_the_library_shows_now() {
+        let temp = std::env::temp_dir().join(format!("flaccy-wl-names-{}.sqlite", std::process::id()));
+        let _ = std::fs::remove_file(&temp);
+        let db = Db::open(&temp).expect("db");
+        let songs = vec![
+            track("One", "Simon & Garfunkel", "Bookends", 1, "FLAC"),
+            track("Nine", "Simon & Garfunkel", "Bookends", 9, "FLAC"),
+        ];
+        for artist in ["Simon", "Simon & Garfunkel"] {
+            let rows = local_suggestions(&[album("Bookends", artist, songs.clone())]);
+            db.merge_wantlist_suggestions(&rows).expect("merge");
+            let wanted = db.fetch_wanted_items();
+            assert_eq!(wanted.len(), 1);
+            assert_eq!(wanted[0].artist, artist);
+        }
+        let _ = std::fs::remove_file(&temp);
     }
 
     #[test]

@@ -3,6 +3,15 @@ import MidgarCore
 import FlaccyCore
 import GRDB
 
+/// One release as the library shows it: the title and artist it is filed under, what is known about it, and its songs in
+/// album order.
+public struct GroupedAlbum: Sendable {
+    public let title: String
+    public let artist: String
+    public let info: AlbumInfoRecord?
+    public let tracks: [LightTrackRecord]
+}
+
 extension DatabaseManager {
 
     /// An album's metadata row, resolved field by field rather than row by row.
@@ -74,7 +83,7 @@ extension DatabaseManager {
     /// Only the two reads hold the database; grouping and ordering twelve
     /// thousand songs happens after it is released, so a launch's other reads
     /// (Home's covers among them) are not kept waiting behind the sort.
-    public func fetchAlbumsWithTracksLightweight() throws -> [(album: AlbumInfoRecord?, tracks: [LightTrackRecord])] {
+    public func fetchAlbumsWithTracksLightweight() throws -> [GroupedAlbum] {
         let (allTracks, albumInfoByKey) = try dbQueue.read { db in try Self.lightweightAlbumRows(db) }
         return Self.groupedAlbums(allTracks, albumInfoByKey: albumInfoByKey)
     }
@@ -122,9 +131,11 @@ extension DatabaseManager {
         return (allTracks, albumInfoByKey)
     }
 
+    /// Folds songs into the releases they are filed under, each shown under the title and artist most of its songs give it
+    /// (`ArtistNames.album`).
     static func groupedAlbums(
         _ allTracks: [LightTrackRecord], albumInfoByKey: [String: AlbumInfoRecord]
-    ) -> [(album: AlbumInfoRecord?, tracks: [LightTrackRecord])] {
+    ) -> [GroupedAlbum] {
         var groupKeys: [String: String] = [:]
         var order: [String] = []
         var map: [String: [LightTrackRecord]] = [:]
@@ -136,18 +147,10 @@ extension DatabaseManager {
             map[groupKey, default: []].append(track)
         }
 
-        var leads: [String: String] = [:]
-        func lead(_ credit: String) -> String {
-            if let known = leads[credit] { return known }
-            let primary = LibraryHygiene.primaryArtist(credit)
-            leads[credit] = primary
-            return primary
-        }
-
         return order.compactMap { groupKey in
             guard let tracks = map[groupKey], !tracks.isEmpty else { return nil }
-            let displayTitle = LibraryHygiene.releaseTitle(Self.majorityValue(tracks.map(\.albumTitle)))
-            let displayArtist = Self.majorityValue(tracks.map { lead($0.credit) })
+            let displayTitle = LibraryHygiene.releaseTitle(AlbumCredit.majority(of: tracks.map(\.albumTitle)))
+            let displayArtist = ArtistNames.album(credits: tracks.map(\.credit), performers: tracks.map(\.artist))
             let orderedTracks = TrackOrdering.ordered(
                 tracks,
                 number: { $0.trackNumber },
@@ -164,26 +167,16 @@ extension DatabaseManager {
             let albumInfo = Self.albumInfo(
                 title: displayTitle, credit: displayArtist, tracks: tracks, rows: albumInfoByKey
             )
-            return (album: albumInfo, tracks: orderedTracks)
+            return GroupedAlbum(title: displayTitle, artist: displayArtist, info: albumInfo, tracks: orderedTracks)
         }
-    }
-
-    private static func majorityValue(_ values: [String]) -> String {
-        var counts: [String: Int] = [:]
-        for value in values {
-            counts[value, default: 0] += 1
-        }
-        return counts.max { lhs, rhs in
-            if lhs.value != rhs.value { return lhs.value < rhs.value }
-            return lhs.key.count > rhs.key.count
-        }?.key ?? values[0]
     }
 
     /// Returns the larger of the enrichment cover and the embedded file artwork,
     /// since either source can be the low-resolution one for a given album.
-    /// When the exact title misses (common after edition grouping folds a
-    /// remaster into a deluxe card), falls back to the largest art among any
-    /// album that shares the consolidation key.
+    /// When the exact names miss, falls back to the largest art among the names
+    /// the release's songs are stored under: another edition's title, after
+    /// edition grouping folds a remaster into a deluxe card, or a performer with
+    /// guests, since a single by "Pitbull feat. Ke$ha" is shown as Pitbull's.
     public func fetchAlbumArtwork(title: String, artist: String) throws -> Data? {
         if let playlistId = PlaylistCover.playlistId(title: title, artist: artist) {
             return try playlistCover(id: playlistId)
@@ -195,29 +188,12 @@ extension DatabaseManager {
             if let exact = try Self.artworkPair(db: db, title: title, artist: artist) {
                 return exact
             }
-            let targetKey = LibraryHygiene.consolidationKey(
-                title: LibraryHygiene.releaseTitle(title), artist: artist
-            )
-            let titles = try String.fetchAll(
-                db,
-                sql: """
-                    SELECT DISTINCT albumTitle FROM tracks WHERE artist = ?
-                    UNION
-                    SELECT DISTINCT title FROM albumInfo WHERE artist = ?
-                    """,
-                arguments: [artist, artist]
-            )
             var best: Data?
-            for variantTitle in titles {
-                guard LibraryHygiene.consolidationKey(
-                    title: LibraryHygiene.releaseTitle(variantTitle), artist: artist
-                ) == targetKey else {
-                    continue
-                }
-                if let chosen = try Self.customCover(db: db, title: variantTitle, artist: artist) {
+            for stored in try Self.storedNames(db: db, title: title, artist: artist) {
+                if let chosen = try Self.customCover(db: db, title: stored.title, artist: stored.artist) {
                     return chosen
                 }
-                guard let candidate = try Self.artworkPair(db: db, title: variantTitle, artist: artist) else {
+                guard let candidate = try Self.artworkPair(db: db, title: stored.title, artist: stored.artist) else {
                     continue
                 }
                 if best.map({ candidate.count > $0.count }) ?? true {
@@ -228,10 +204,34 @@ extension DatabaseManager {
         }
     }
 
+    /// The titles and performers the songs of the release shown as `title` by `artist` are stored under. Every arm reads an
+    /// index alone, so a release without a cover costs next to nothing to ask about.
+    private static func storedNames(db: Database, title: String, artist: String) throws -> [AlbumKey] {
+        let release = LibraryHygiene.consolidationBaseTitle(LibraryHygiene.releaseTitle(title))
+        let act = ArtistNames.key(artist)
+        return try Row.fetchAll(
+            db,
+            sql: """
+                SELECT albumTitle AS title, artist FROM tracks WHERE artist = ?1
+                UNION
+                SELECT title, artist FROM albumInfo WHERE artist = ?1
+                UNION
+                SELECT albumTitle, artist FROM tracks WHERE albumTitle = ?2
+                """,
+            arguments: [artist, title]
+        ).compactMap { row in
+            let stored = AlbumKey(title: row["title"], artist: row["artist"])
+            guard ArtistNames.key(stored.artist) == act,
+                  LibraryHygiene.consolidationBaseTitle(LibraryHygiene.releaseTitle(stored.title)) == release else { return nil }
+            return stored
+        }
+    }
+
     /// The cover the person chose themselves, which outranks every embedded
     /// and downloaded one and is never written by enrichment. One chosen while a
     /// compilation was still filed under its busiest performer is stored under its
-    /// performers alone, so a release credit asks for theirs when it has none.
+    /// performers alone, so a release credit asks for theirs when it has none,
+    /// leaving out a performer whose own album of that title it may be for.
     private static func customCover(db: Database, title: String, artist: String) throws -> Data? {
         try Row.fetchOne(
             db,
@@ -239,7 +239,10 @@ extension DatabaseManager {
                 SELECT customCoverData FROM albumInfo
                 WHERE title = :title AND customCoverData IS NOT NULL AND (
                     artist = :artist
-                    OR artist IN (SELECT artist FROM tracks WHERE albumTitle = :title AND albumArtist = :artist)
+                    OR artist IN (
+                        SELECT artist FROM tracks WHERE albumTitle = :title
+                        GROUP BY artist HAVING MIN(COALESCE(albumArtist, '') = :artist)
+                    )
                 )
                 ORDER BY artist = :artist DESC LIMIT 1
                 """,

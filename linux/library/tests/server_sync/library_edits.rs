@@ -109,6 +109,39 @@ fn edits_made_before_linking_reach_the_server_and_an_albums_details_follow() {
     assert_eq!(genre.as_deref(), Some("Jazz"));
 }
 
+/// A phone on an older version names the album's artist by their lead alone, and the edit still lands on the whole name.
+#[test]
+fn an_albums_details_find_it_under_the_short_name_an_older_version_sends() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    for device in [&first, &second] {
+        device
+            .raw()
+            .execute("UPDATE tracks SET artist = 'Simon & Garfunkel', albumTitle = 'Bookends'", [])
+            .unwrap();
+    }
+    let mine = id_of(&first, "Song 1");
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    first
+        .db
+        .set_album_details(&[mine], "Bookends", "Simon", Some(Some("1968")), Some(None))
+        .unwrap();
+    first.sync();
+    second.sync();
+    let year: Option<String> = second
+        .raw()
+        .query_row(
+            "SELECT year FROM albumInfo WHERE title = 'Bookends' AND artist = 'Simon & Garfunkel'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(year.as_deref(), Some("1968"));
+}
+
 #[test]
 fn smart_playlists_follow_across_devices_and_a_delete_removes_them_everywhere() {
     let double = Double::start();

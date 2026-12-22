@@ -168,15 +168,19 @@ final class WantlistService {
 
     /// Gap: album where the highest track number exceeds the owned count.
     /// Upgrade: album where every track with a known codec is lossy.
+    ///
+    /// Keyed by the lead of the artist, not the name shown, so what was taken off the list stays off it however the
+    /// library comes to show the artist.
     nonisolated static func localSuggestions(albums: [Album]) -> [WantlistRecord] {
         var records: [WantlistRecord] = []
         let now = Date()
         for album in albums {
+            let key = normKey(kind: .album, title: album.title, artist: LibraryHygiene.primaryArtist(album.artist))
             let owned = album.tracks.count
             let total = album.tracks.map(\.trackNumber).max() ?? 0
             if owned >= 2, total > owned, total <= 50 {
                 records.append(WantlistRecord(
-                    normKey: normKey(kind: .album, title: album.title, artist: album.artist) + "\u{0}gap",
+                    normKey: key + "\u{0}gap",
                     kind: WantlistKind.album.rawValue, title: album.title, artist: album.artist,
                     imageURL: nil, state: WantlistState.wanted.rawValue, source: WantlistSource.gap.rawValue,
                     score: 800 + Double(owned) / Double(total) * 100,
@@ -189,7 +193,7 @@ final class WantlistService {
             if codecs.count == album.tracks.count, !album.tracks.isEmpty, album.tracks.allSatisfy({ !$0.isLossless }) {
                 let codec = codecs.first?.uppercased() ?? "lossy"
                 records.append(WantlistRecord(
-                    normKey: normKey(kind: .album, title: album.title, artist: album.artist) + "\u{0}upgrade",
+                    normKey: key + "\u{0}upgrade",
                     kind: WantlistKind.album.rawValue, title: album.title, artist: album.artist,
                     imageURL: nil, state: WantlistState.wanted.rawValue, source: WantlistSource.upgrade.rawValue,
                     score: 300,

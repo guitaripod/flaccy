@@ -224,11 +224,7 @@ extension SearchViewController: UICollectionViewDelegate {
                 self?.collectionView.zoomCover(at: self?.dataSource.indexPath(for: item))
             }
         case .artist(let artist, _):
-            let albums = libraryViewModel.albumsForArtist(artist.name)
-            navigationController?.pushViewController(
-                ArtistDetailViewController(artistName: artist.name, albums: albums.credited, appearsOn: albums.appearsOn),
-                animated: true
-            )
+            navigationController?.pushViewController(ArtistDetailViewController(artist: artist.name), animated: true)
         case .song(let track):
             let songs = Array(results.songs.prefix(Self.songLimit))
             AudioPlayer.shared.play(songs, startingAt: songs.firstIndex(of: track) ?? 0)

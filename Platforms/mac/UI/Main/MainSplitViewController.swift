@@ -265,7 +265,7 @@ final class InspectorHostViewController: NSViewController {
         let panel = BehindTheSongPanelViewController()
         panel.onOpenLyrics = { [weak self] in self?.onShowMode?(.lyrics) }
         panel.onOpenQueue = { [weak self] in self?.onShowMode?(.queue) }
-        panel.onOpenArtist = { name in LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(name)) }
+        panel.onOpenArtist = { name in LibraryNavigator.revealArtist(name) }
         return panel
     }()
     private let titleLabel = NSTextField(labelWithString: "")

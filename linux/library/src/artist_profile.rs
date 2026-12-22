@@ -7,7 +7,7 @@
 //!
 //! Every call blocks on the network, so the page runs them off the main thread.
 
-use crate::hygiene::artist_key;
+use crate::keys::normalize;
 use crate::pacing::{Gate, MUSICBRAINZ};
 use flaccy_shared::artist::lookup::{self, Outcome};
 use flaccy_shared::artist::profile::ArtistProfile;
@@ -347,7 +347,7 @@ impl Sources {
     fn record_path(&self, artist: &str, mbid: Option<&str>) -> PathBuf {
         let key = match mbid.filter(|id| !id.is_empty()) {
             Some(id) => format!("mbid:{}", id.to_lowercase()),
-            None => format!("name:{}", artist_key(artist)),
+            None => format!("name:{}", normalize(artist)),
         };
         let digest = hex::encode(Sha256::digest(key.as_bytes()));
         self.cache.join(format!("{digest}.json"))

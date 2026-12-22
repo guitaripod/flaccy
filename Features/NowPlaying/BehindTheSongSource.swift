@@ -23,6 +23,7 @@ nonisolated struct BehindTheSongArtist: Sendable, Equatable {
 nonisolated struct LibraryShelf: Sendable {
     let albums: [Album]
     let tracks: [Track]
+    let roster: ArtistRoster
 }
 
 /// Everything Behind the Song under the player shows for the song playing, gathered off the main actor.
@@ -141,8 +142,9 @@ final class BehindTheSongSource {
         if snapshot?.trackKey != Self.key(of: track) {
             publish(.placeholder(for: track, upNext: queue.tracks, upNextCount: queue.count, loved: loved))
         }
-        let album = Library.shared.album(holding: track)
-        let shelf = LibraryShelf(albums: Library.shared.albums, tracks: Library.shared.allTracks)
+        let library = Library.shared
+        let album = library.album(holding: track)
+        let shelf = LibraryShelf(albums: library.albums, tracks: library.allTracks, roster: library.artistRoster)
         loadTask = Task { [weak self] in
             let read = await Self.read(track: track, album: album, shelf: shelf, upNextCount: queue.count)
             guard let self, !Task.isCancelled, AudioPlayer.shared.currentTrack.map(Self.key) == read.trackKey else { return }
@@ -192,10 +194,10 @@ final class BehindTheSongSource {
               profileAskedFor != current.trackKey, let track = AudioPlayer.shared.currentTrack,
               Self.key(of: track) == current.trackKey else { return }
         profileAskedFor = current.trackKey
-        let records = Self.records(of: track.artist, in: Library.shared.albums)
+        let records = Self.records(of: notes.name, in: Library.shared.albums)
         let key = current.trackKey
         profileTask = Task { [weak self] in
-            let record = await ArtistProfileService.shared.profile(artist: track.artist, mbid: nil, records: records)
+            let record = await ArtistProfileService.shared.profile(artist: notes.name, mbid: nil, records: records)
             guard record.outcome == .found, let self, !Task.isCancelled, let current = self.snapshot,
                   current.trackKey == key, let notes = current.artistNotes else { return }
             self.publish(current.with(artist: notes.with(profile: record)))
@@ -257,24 +259,25 @@ final class BehindTheSongSource {
     nonisolated private static func artistNotes(for name: String, listening: ArtistListening, shelf: LibraryShelf) -> BehindTheSongArtist? {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
-        let key = LibraryHygiene.artistKey(trimmed)
-        let albums = shelf.albums.filter { LibraryHygiene.artistKey($0.artist) == key }
-        let songs = shelf.tracks.count { LibraryHygiene.artistKey($0.artist) == key }
+        let shown = shelf.roster.name(for: trimmed)
+        let key = ArtistNames.key(trimmed)
+        let albums = shelf.albums.filter { ArtistNames.key($0.artist) == key }
+        let songs = shelf.tracks.count { ArtistNames.key($0.artist) == key }
         let first = listening.first.map { ArtistListening.localYear($0.timestamp, calendar: .current) }
         let notes = BehindTheSongArtist(
-            name: trimmed, plays: listening.plays, rank: listening.rank, firstYear: first,
+            name: shown, plays: listening.plays, rank: listening.rank, firstYear: first,
             songs: songs, albums: albums.count, eyebrow: nil, lifeLine: nil, story: nil, mbid: nil
         )
-        guard let stored = ArtistProfileService.shared.stored(artist: trimmed, mbid: nil), stored.outcome == .found else {
+        guard let stored = ArtistProfileService.shared.stored(artist: shown, mbid: nil), stored.outcome == .found else {
             return notes
         }
         return notes.with(profile: stored)
     }
 
     nonisolated private static func records(of artist: String, in albums: [Album]) -> [String] {
-        let key = LibraryHygiene.artistKey(artist)
+        let key = ArtistNames.key(artist)
         return albums
-            .filter { LibraryHygiene.artistKey($0.artist) == key }
+            .filter { ArtistNames.key($0.artist) == key }
             .sorted { $0.tracks.count > $1.tracks.count }
             .map(\.title)
     }

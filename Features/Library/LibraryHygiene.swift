@@ -148,7 +148,23 @@ nonisolated extension LibraryHygiene {
         let canonicalTitle: String
         let canonicalArtist: String
         let variants: [AlbumVariant]
+        /// Every title and performer the variants' songs are stored under, which is how a merge finds their rows.
+        let storedAs: [AlbumVariant]
         var albumCount: Int { variants.count + 1 }
+
+        /// The rewrites that file the variants' songs under the canonical album. A performer spelled unlike its artist by
+        /// case or punctuation alone takes the artist's spelling; anyone else stays the song's own performer.
+        var retitles: [AlbumRetitle] {
+            let artist = normalize(canonicalArtist)
+            return storedAs.map { stored in
+                AlbumRetitle(
+                    fromTitle: stored.title,
+                    fromArtist: stored.artist,
+                    toTitle: canonicalTitle,
+                    toArtist: normalize(stored.artist) == artist ? canonicalArtist : stored.artist
+                )
+            }
+        }
     }
 
     /// Groups albums by artist + edition-normalized base title (exact equality,
@@ -171,10 +187,16 @@ nonisolated extension LibraryHygiene {
                 .filter { $0.title != canonical.title }
                 .filter { seen.insert($0.title).inserted }
                 .map { AlbumVariant(title: $0.title, artist: $0.artist) }
+            var stored = Set<AlbumVariant>()
+            let storedAs = variants
+                .filter { $0.title != canonical.title }
+                .flatMap { album in album.tracks.map { AlbumVariant(title: album.title, artist: $0.artist) } }
+                .filter { stored.insert($0).inserted }
             groups.append(ConsolidationGroup(
                 canonicalTitle: canonical.title,
                 canonicalArtist: canonical.artist,
-                variants: others
+                variants: others,
+                storedAs: storedAs
             ))
         }
         return groups
@@ -195,7 +217,8 @@ nonisolated extension LibraryHygiene {
     /// Fuses editions of the same release into one display album: the canonical
     /// title/artist, the union of every variant's tracks deduplicated by
     /// `duplicateKey` keeping the highest-fidelity copy, and the richest
-    /// available metadata. Mirrors Linux `hygiene::consolidate_albums`.
+    /// available metadata. Every song takes the canonical album title and keeps
+    /// its own performer. Mirrors Linux `hygiene::consolidate_albums`.
     static func consolidateAlbums(_ albums: [Album]) -> [Album] {
         var order: [String] = []
         var byKey: [String: [Album]] = [:]
@@ -214,9 +237,11 @@ nonisolated extension LibraryHygiene {
     /// Folds albums that show the same title and artist into one that keeps every track, so an
     /// `Album.id` names one album.
     ///
-    /// Home, Search and the artist page key their lists by `Album.id`, and UIKit raises an exception
-    /// for a list that holds one identifier twice. Groups are keyed by a folded title and credit while
-    /// an album shows both as they are spelled, so nothing before this step promises that.
+    /// Groups are keyed by the lead of the release credit while an album shows that credit without
+    /// its guests, so with editions grouping off two groups can look identical: "Lil Nas X" and
+    /// "Lil Nas X feat. Cardi B" are cut at different words and shown under the same name. Home,
+    /// Search and the artist page key their lists by `Album.id`, and UIKit raises an exception for
+    /// a list that holds one identifier twice.
     static func mergeSameNamedAlbums(_ albums: [Album]) -> [Album] {
         var order: [String] = []
         var byID: [String: [Album]] = [:]
@@ -281,7 +306,7 @@ nonisolated extension LibraryHygiene {
         }
         let merged = order.compactMap { key -> Track? in
             guard let track = best[key] else { return nil }
-            return track.relabeled(albumTitle: title, artist: artist)
+            return track.relabeled(albumTitle: title)
         }
         let tracks = TrackOrdering.ordered(
             merged,

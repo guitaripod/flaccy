@@ -253,7 +253,7 @@ enum TrackContextMenu {
     /// Opens the page of a song's artist with the albums they made and the ones they play on.
     static func openArtist(of track: Track, push: (UIViewController) -> Void) {
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        push(ArtistDetailViewController.page(of: track.artist))
+        push(ArtistDetailViewController(artist: track.artist))
     }
 
     private static func shareActions(for track: Track, in host: UIViewController & SonglinkShareable) -> [UIMenuElement] {

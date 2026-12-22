@@ -180,8 +180,8 @@ extension DatabaseManager {
         var songs: [SmartSong] = []
         songs.reserveCapacity(tracks.count)
         for group in groupedAlbums(tracks, albumInfoByKey: infos) {
-            let year = SmartSong.year(fromText: group.album?.year)
-            let genre = group.album?.genre.flatMap { $0.isEmpty ? nil : $0 }
+            let year = SmartSong.year(fromText: group.info?.year)
+            let genre = group.info?.genre.flatMap { $0.isEmpty ? nil : $0 }
             for track in group.tracks {
                 songs.append(SmartSong(
                     key: track.fileURL, title: track.title, artist: track.artist, album: track.albumTitle,

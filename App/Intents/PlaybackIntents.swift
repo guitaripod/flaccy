@@ -96,7 +96,7 @@ struct PlayAlbumIntent: AudioPlaybackIntent {
     func perform() async throws -> some IntentResult {
         IntentLibrary.note("Play Album")
         try IntentLibrary.requireListening()
-        guard let found = await IntentLibrary.albums().first(where: { $0.id == album.id }) else {
+        guard let found = AlbumLookup.album(identifiedBy: album.id, in: await IntentLibrary.albums()) else {
             throw IntentLibrary.fail(.nothingToPlay)
         }
         let context = PlaybackContext.derived(from: found.tracks.map { .init(album: $0.albumTitle, credit: $0.credit) })

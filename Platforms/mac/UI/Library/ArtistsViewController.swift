@@ -30,13 +30,11 @@ final class ArtistsViewController: NSViewController {
         if albumsByArtistKey == nil {
             var index = [String: [Album]]()
             for album in Library.shared.albums {
-                var keys = Set([LibraryHygiene.artistKey(album.artist)])
-                for track in album.tracks { keys.insert(LibraryHygiene.artistKey(track.artist)) }
-                for key in keys { index[key, default: []].append(album) }
+                for key in ArtistNames.keys(on: album) { index[key, default: []].append(album) }
             }
             albumsByArtistKey = index
         }
-        return albumsByArtistKey?[LibraryHygiene.artistKey(name)] ?? []
+        return albumsByArtistKey?[ArtistNames.key(name)] ?? []
     }
 
     override func loadView() {

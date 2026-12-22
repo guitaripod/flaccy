@@ -7,6 +7,7 @@ enum SyncMaterializer {
 
     static let lyricsPrefix = "lyr/"
     static let songGainPrefix = "gain/"
+    private static let matchingVersion = 2
 
     static func caller(_ db: Database) throws -> CoreCaller? {
         try SyncMeta.link(db).map { CoreCaller(user: $0.user, role: .member, device: $0.device) }
@@ -131,6 +132,8 @@ enum SyncMaterializer {
         return db.changesCount > 0
     }
 
+    /// What the library held when synced changes were last matched to its songs, after the version of the matching itself, so an
+    /// update that matches them differently does it over once.
     private static func tracksSignature(_ db: Database) throws -> String {
         let row = try Row.fetchOne(
             db,
@@ -140,7 +143,7 @@ enum SyncMaterializer {
         let newest: Int64 = row?["newest"] ?? 0
         let total: Int64 = row?["total"] ?? 0
         let revisions: Int64 = row?["revisions"] ?? 0
-        return "\(n):\(newest):\(total):\(revisions)"
+        return "\(matchingVersion)/\(n):\(newest):\(total):\(revisions)"
     }
 
     /// Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the

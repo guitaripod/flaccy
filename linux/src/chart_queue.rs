@@ -1,13 +1,13 @@
-use crate::library::{chart_key as key, Album, ChartKeys, Library, Track};
+use crate::library::{Album, ChartKeys, Library, Track};
 use std::collections::HashSet;
 
 const ENTRY_SEPARATOR: &str = " — ";
 
 /// Resolves the Stats top lists, whose entries are Last.fm-shaped names, back
 /// to what the library really holds so a chart can be played. Matching is
-/// case-, diacritic- and punctuation-insensitive, the same way as the Apple
-/// clients' `RecapLibraryIndex`; entries the library does not own are skipped,
-/// so a queue is whatever can play.
+/// case-, diacritic- and punctuation-insensitive and falls back to the lead of
+/// the credit, the same way as the Apple clients' `RecapLibraryIndex`; entries
+/// the library does not own are skipped, so a queue is whatever can play.
 pub struct ChartIndex<'a> {
     library: &'a Library,
     keys: &'a ChartKeys,
@@ -24,15 +24,15 @@ impl<'a> ChartIndex<'a> {
     /// The owned song behind a `"Title — Artist"` entry.
     pub fn track(&self, entry: &str) -> Option<&'a Track> {
         split_candidates(entry)
-            .find_map(|(title, artist)| self.keys.tracks.get(&key(title, artist)))
-            .map(|&at| &self.library.tracks[at])
+            .find_map(|(title, artist)| self.keys.track(title, artist))
+            .map(|at| &self.library.tracks[at])
     }
 
     /// The owned release behind an `"Album — Artist"` entry.
     pub fn album(&self, entry: &str) -> Option<&'a Album> {
         split_candidates(entry)
-            .find_map(|(title, artist)| self.keys.albums.get(&key(title, artist)))
-            .map(|&at| &self.library.albums[at])
+            .find_map(|(title, artist)| self.keys.album(title, artist))
+            .map(|at| &self.library.albums[at])
     }
 
     /// Whether the library holds anything by `artist`.
@@ -229,6 +229,29 @@ mod tests {
         let first = ChartIndex::new(&library);
         let second = ChartIndex::new(&library);
         assert!(std::ptr::eq(first.keys, second.keys));
+    }
+
+    #[test]
+    fn a_play_recorded_under_the_lead_alone_finds_its_song_and_release() {
+        let mut library = library();
+        let song = track("s/1.flac", "Mrs. Robinson", "Simon & Garfunkel", "Bookends");
+        let guest = track("k/1.flac", "Monster", "Kanye West feat. Jay-Z", "Fantasy");
+        library.albums.push(Album {
+            title: "Bookends".into(),
+            artist: "Simon & Garfunkel".into(),
+            year: None,
+            genre: None,
+            tracks: vec![song.clone()],
+        });
+        library.tracks.extend([song, guest]);
+        let index = ChartIndex::new(&library);
+        let found = |entry: &str| index.track(entry).map(|t| t.rel_path.as_str());
+        for artist in ["Simon", "Simon & Garfunkel", "Simon & Garfunkel feat. Percy Faith"] {
+            assert_eq!(found(&format!("Mrs. Robinson — {artist}")), Some("s/1.flac"), "{artist}");
+            assert!(index.album(&format!("Bookends — {artist}")).is_some(), "{artist}");
+        }
+        assert_eq!(found("Monster — Kanye West"), Some("k/1.flac"));
+        assert_eq!(found("Mrs. Robinson — Garfunkel"), None);
     }
 
     #[test]

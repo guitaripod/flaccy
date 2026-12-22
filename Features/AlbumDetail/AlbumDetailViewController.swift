@@ -339,6 +339,6 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
 
     func artistTapped() {
         impactLight.impactOccurred()
-        navigationController?.pushViewController(ArtistDetailViewController.page(of: album.artist), animated: true)
+        navigationController?.pushViewController(ArtistDetailViewController(artist: album.artist), animated: true)
     }
 }

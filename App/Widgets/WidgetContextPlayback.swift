@@ -19,14 +19,10 @@ enum WidgetContextPlayback {
         }
     }
 
-    /// An artist's station when the radio names one, Library Radio otherwise, the same split Home makes.
+    /// An artist's station when the radio names one, Library Radio otherwise, once the library it draws from is read.
     static func startRadio(id: String) async {
-        let tracks = await IntentLibrary.tracks()
-        let prefix = "artist:"
-        guard id.hasPrefix(prefix) else { return AudioPlayer.shared.playLibraryRadio() }
-        let key = String(id.dropFirst(prefix.count))
-        let seed = tracks.first { HomeKeys.fold($0.artist) == key }?.artist ?? key
-        AudioPlayer.shared.startStation(seedArtist: seed)
+        _ = await IntentLibrary.tracks()
+        AudioPlayer.shared.startRadio(context: id)
     }
 }
 

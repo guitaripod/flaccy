@@ -61,16 +61,16 @@ const STICKY_FADE: f64 = 70.0;
 ///
 /// Returns positions in `library.albums` rather than copies of the albums.
 pub fn artist_albums(library: &Library, artist: &str) -> (Vec<usize>, Vec<usize>) {
-    let key = crate::hygiene::artist_key(artist);
+    let key = crate::artist_names::key(artist);
     let mut credited = Vec::new();
     let mut appears_on = Vec::new();
     for (index, album) in library.albums.iter().enumerate() {
-        if crate::hygiene::artist_key(&album.artist) == key {
+        if crate::artist_names::key(&album.artist) == key {
             credited.push(index);
         } else if album
             .tracks
             .iter()
-            .any(|track| crate::hygiene::artist_key(&track.artist) == key)
+            .any(|track| crate::artist_names::key(&track.artist) == key)
         {
             appears_on.push(index);
         }
@@ -784,7 +784,6 @@ fn gather(page: &Rc<Page>, library: &Library) {
                 &library_artists,
             )
             .into_iter()
-            .filter(|(name, _)| !name.eq_ignore_ascii_case(&artist))
             .map(|(name, _)| name)
             .take(SIMILAR_LIMIT)
             .collect();
@@ -860,12 +859,12 @@ fn refresh_when_enriched(page: &Rc<Page>) {
 /// library albums, used when Last.fm has no top tags for the artist.
 fn library_genre_fallback(ui: &Rc<Ui>, artist: &str) -> Vec<String> {
     let library = ui.core.library.borrow().clone();
-    let key = crate::hygiene::artist_key(artist);
+    let key = crate::artist_names::key(artist);
     let mut seen = std::collections::HashSet::new();
     library
         .albums
         .iter()
-        .filter(|album| crate::hygiene::artist_key(&album.artist) == key)
+        .filter(|album| crate::artist_names::key(&album.artist) == key)
         .filter_map(|album| album.genre.clone())
         .filter(|genre| !genre.is_empty() && seen.insert(genre.to_lowercase()))
         .take(TAG_LIMIT)

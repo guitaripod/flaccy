@@ -122,8 +122,9 @@ public struct Track: Sendable, Hashable, Identifiable {
         hasher.combine(fileURL)
     }
 
-    public func relabeled(albumTitle: String, artist: String) -> Track {
-        guard albumTitle != self.albumTitle || artist != self.artist else { return self }
+    /// The song filed under another title of its release, still by its own performer.
+    public func relabeled(albumTitle: String) -> Track {
+        guard albumTitle != self.albumTitle else { return self }
         return Track(
             fileURL: fileURL,
             title: title,

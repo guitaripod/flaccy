@@ -106,14 +106,6 @@ fn make_activatable(widget: &impl IsA<gtk::Widget>, activate: impl Fn() + 'stati
     widget.add_controller(keys);
 }
 
-pub fn artist_station_name(context: &PlaybackContext) -> String {
-    context
-        .title
-        .strip_suffix(&format!(" {}", home_copy::RADIO))
-        .unwrap_or(&context.title)
-        .to_string()
-}
-
 /// Opens where a row or card leads: the album or playlist page, and for a
 /// mix or radio, which have no page of their own, plays it.
 pub fn open(ui: &Rc<Ui>, target: &Target, context: &PlaybackContext) {
@@ -133,10 +125,9 @@ pub fn play(ui: &Rc<Ui>, target: &Target, context: &PlaybackContext) {
                 .play_list_in(tracks.clone(), false, id, Some(context.clone()));
         }
         Target::Radio(radio) => {
-            if radio.id == home_copy::LIBRARY_RADIO_ID {
-                ui.core.start_library_radio();
-            } else {
-                ui.core.start_artist_station(&artist_station_name(radio));
+            match crate::home_data::radio_artist(radio) {
+                Some(artist) => ui.core.start_artist_station(&artist),
+                None => ui.core.start_library_radio(),
             }
         }
     }

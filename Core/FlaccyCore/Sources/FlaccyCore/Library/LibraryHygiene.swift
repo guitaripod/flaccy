@@ -1,5 +1,4 @@
 import Foundation
-import Synchronization
 
 /// The disc or side a release title names, and the number it takes in play
 /// order: "Score (Disc 2)" is number 2, "Score [Side B]" is number 2.
@@ -50,16 +49,10 @@ public enum LibraryHygiene {
     /// Mirrored in Rust as `keys::release_title`; both halves are pinned by the
     /// same cases.
     public static func releaseTitle(_ raw: String) -> String {
-        if let known = releaseTitles.withLock({ $0[raw] }) { return known }
-        let stripped = strippingDiscMarker(from: raw)
-        releaseTitles.withLock { known in
-            if known.count >= primaryArtistMemoLimit { known.removeAll(keepingCapacity: true) }
-            known[raw] = stripped
-        }
-        return stripped
+        releaseTitles(raw)
     }
 
-    private static let releaseTitles = Mutex<[String: String]>([:])
+    private static let releaseTitles = SpellingAnswers(strippingDiscMarker)
 
     private static func strippingDiscMarker(from raw: String) -> String {
         let title = raw.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -237,77 +230,17 @@ public enum LibraryHygiene {
         return false
     }
 
-    /// The lead artist of a possibly-collaborative credit: the portion before
-    /// the first multi-artist separator, with any trailing "feat."/"featuring"
-    /// clause stripped. Only splits on separators that unambiguously join
-    /// artists (";", "/", "×") so single names containing "&" or "," ("Corvid &
-    /// Crane", "Earth, Wind & Fire") are preserved.
+    /// The lead artist of a possibly-collaborative credit: the portion before the first word or mark that can join two
+    /// artists. It decides which credits belong together and is never a name to show: it reads "Simon" for Simon &
+    /// Garfunkel and "Earth, Wind" for Earth, Wind & Fire. `ArtistNames` holds the names a person reads.
     public static func primaryArtist(_ raw: String) -> String {
-        if let known = primaryArtists.withLock({ $0[raw] }) { return known }
-        let primary = splitPrimaryArtist(raw)
-        primaryArtists.withLock { known in
-            if known.count >= primaryArtistMemoLimit { known.removeAll(keepingCapacity: true) }
-            known[raw] = primary
-        }
-        return primary
+        leads(raw)
     }
 
-    /// The same credit is asked about once per song and once per play — a library of twelve
-    /// thousand songs and a history of a hundred and sixty thousand plays name a few thousand
-    /// artists — and each answer is seventeen case-insensitive searches, which was most of the
-    /// CPU an iPad spent settling album credits and building Recap at launch. The answer never
-    /// changes for a credit, so it is kept, up to a bound.
-    private static let primaryArtists = Mutex<[String: String]>([:])
-    private static let primaryArtistMemoLimit = 50_000
-
-    private static let artistSeparators = [";", " / ", " × ", " x ", " & ", " + ", " vs. ", " vs ", " feat. ", " feat ",
-                                           " ft. ", " ft ", " featuring ", " (feat.", " (ft.", " (featuring", " with "]
-
-    private static let asciiArtistSeparators: [[UInt8]] = artistSeparators
-        .filter { $0.utf8.allSatisfy { $0 < 0x80 } }
-        .map { Array($0.utf8) }
-
-    private static func splitPrimaryArtist(_ raw: String) -> String {
-        if let ascii = splitPrimaryArtistASCII(raw) { return ascii }
-        var name = raw
-        for separator in artistSeparators {
-            if let range = name.range(of: separator, options: [.caseInsensitive]) {
-                name = String(name[..<range.lowerBound])
-            }
-        }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? raw : trimmed
-    }
-
-    /// The full split's answer for a plain ASCII credit: each separator is looked for in a lowercased copy, which for
-    /// ASCII is exactly what the case-insensitive search matches, and the credit is cut at the same byte. Nil for a
-    /// credit with any other character, which takes the full path.
-    private static func splitPrimaryArtistASCII(_ raw: String) -> String? {
-        var bytes = Array(raw.utf8)
-        guard bytes.allSatisfy({ $0 < 0x80 }) else { return nil }
-        var lowered = bytes.map { (0x41...0x5A).contains($0) ? $0 + 0x20 : $0 }
-        for separator in asciiArtistSeparators {
-            guard let cut = firstOffset(of: separator, in: lowered) else { continue }
-            bytes.removeSubrange(cut...)
-            lowered.removeSubrange(cut...)
-        }
-        let trimmed = String(decoding: bytes, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? raw : trimmed
-    }
-
-    private static func firstOffset(of needle: [UInt8], in haystack: [UInt8]) -> Int? {
-        guard !needle.isEmpty, haystack.count >= needle.count else { return nil }
-        let first = needle[0]
-        for start in 0...(haystack.count - needle.count) where haystack[start] == first {
-            var matches = true
-            for offset in 1..<needle.count where haystack[start + offset] != needle[offset] {
-                matches = false
-                break
-            }
-            if matches { return start }
-        }
-        return nil
-    }
+    private static let leads = SpellingAnswers(CreditLead(cutAt: [
+        ";", " / ", " × ", " x ", " & ", " + ", " vs. ", " vs ", " feat. ", " feat ",
+        " ft. ", " ft ", " featuring ", " (feat.", " (ft.", " (featuring", " with ",
+    ]).cut)
 
     /// Aggressive artist grouping key: the lead artist, diacritic-folded and
     /// stripped of case, whitespace and punctuation, so "deadmau5"/"Deadmau5",
@@ -365,19 +298,12 @@ public enum LibraryHygiene {
         }
     }
 
-    /// An album's title is folded once per song on it by every duplicate pass, so the answer is kept per title, up to a
-    /// bound, as `primaryArtist` keeps credits.
+    /// The edition-free base title under the consolidation keyword set.
     public static func consolidationBaseTitle(_ raw: String) -> String {
-        if let known = consolidationBaseTitles.withLock({ $0[raw] }) { return known }
-        let base = baseTitle(raw, keywords: consolidationKeywords)
-        consolidationBaseTitles.withLock { known in
-            if known.count >= primaryArtistMemoLimit { known.removeAll(keepingCapacity: true) }
-            known[raw] = base
-        }
-        return base
+        consolidationBaseTitles(raw)
     }
 
-    private static let consolidationBaseTitles = Mutex<[String: String]>([:])
+    private static let consolidationBaseTitles = SpellingAnswers { baseTitle($0, keywords: consolidationKeywords) }
 
     public static func matchKey(title: String, artist: String, keywords: Set<String> = wantlistKeywords) -> String {
         normalize(artist) + "\u{0}" + baseTitle(title, keywords: keywords)

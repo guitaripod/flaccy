@@ -100,6 +100,32 @@ final class LibraryEditSyncTests: XCTestCase {
         XCTAssertEqual(row?["genre"] as String?, "Jazz")
     }
 
+    /// A device on an older version names an album's artist by their lead alone.
+    func testAnAlbumsDetailsFindItUnderTheShortNameAnOlderVersionSends() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        try reader.addTrack("Song", path: "elsewhere/song.flac")
+        for device in [author, reader] {
+            try await device.database.dbQueue.write {
+                try $0.execute(sql: "UPDATE tracks SET artist = 'Simon & Garfunkel', albumTitle = 'Bookends'")
+            }
+        }
+        _ = try await author.connect()
+        _ = try await reader.connect(code: "SECOND")
+        try author.database.setAlbumDetails(
+            trackIDs: [try id(mine)], displayTitle: "Bookends", displayArtist: "Simon", year: .some("1968"), genre: .some(nil)
+        )
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        let year = try reader.read {
+            try String.fetchOne($0, sql: "SELECT year FROM albumInfo WHERE title = 'Bookends' AND artist = 'Simon & Garfunkel'")
+        }
+        XCTAssertEqual(year, "1968")
+    }
+
     func testSmartPlaylistsFollowAcrossDevicesAndADeleteRemovesThemEverywhere() async throws {
         let server = FakeFlaccyServer()
         let author = try makeDevice(server)

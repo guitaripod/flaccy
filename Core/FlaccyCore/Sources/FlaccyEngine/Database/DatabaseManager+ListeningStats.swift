@@ -483,10 +483,4 @@ extension DatabaseManager {
             try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM tracks WHERE aiAnalyzed = 1") ?? 0
         }
     }
-
-    public func fetchLibraryArtists() throws -> Set<String> {
-        try dbQueue.read { db in
-            Set(try String.fetchAll(db, sql: "SELECT DISTINCT artist FROM tracks"))
-        }
-    }
 }

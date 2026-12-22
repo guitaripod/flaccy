@@ -64,17 +64,18 @@ nonisolated struct CarPlayCatalog: Sendable {
             trackCount: inputs.tracks.count,
             feed: feed,
             albums: albums,
-            artists: artists(albums: albums, tracks: inputs.tracks, collation: collation),
+            artists: artists(albums: albums, tracks: inputs.tracks, roster: inputs.roster, collation: collation),
             playlists: savedPlaylists(tracks: inputs.tracks, database: database) + smartPlaylists(tracks: inputs.tracks, database: database)
         )
     }
 
-    /// Every artist a song credits, each with the albums filed under that credit, newest first.
-    static func artists(albums: [Album], tracks: [Track], collation: LibraryCollation) -> [Artist] {
-        let byArtist = Dictionary(grouping: albums) { HomeKeys.fold($0.artist) }
-        let named = ArtistEntity.all(in: CleanLibrarySetting.uniquePool(tracks))
+    /// Every artist a song is credited to, each with the albums filed under them, newest first.
+    static func artists(albums: [Album], tracks: [Track], roster: ArtistRoster, collation: LibraryCollation) -> [Artist] {
+        let byArtist = Dictionary(grouping: albums) { ArtistNames.key($0.artist) }
+        let named = ArtistEntity.all(in: CleanLibrarySetting.uniquePool(tracks), roster: roster)
         let artists = named.map { entity in
-            Artist(id: entity.id, name: entity.name, albums: newestFirst(byArtist[entity.id] ?? [], collation: collation))
+            let theirs = byArtist[ArtistNames.key(entity.name)] ?? []
+            return Artist(id: entity.id, name: entity.name, albums: newestFirst(theirs, collation: collation))
         }
         return collation.sorted(artists) { [$0.name] }
     }

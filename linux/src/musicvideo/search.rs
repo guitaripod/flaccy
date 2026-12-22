@@ -22,11 +22,11 @@ pub enum SearchOutcome {
 /// merged in behind it so songs whose video isn't labelled still surface. Both
 /// go to one yt-dlp process, which saves a second interpreter start.
 pub fn search(title: &str, artist: &str) -> SearchOutcome {
-    let lead = crate::hygiene::primary_artist(artist);
+    let act = crate::artist_names::act(artist);
     let song = super::score::search_title(title);
     let queries = [
-        format!("{lead} {song} official music video"),
-        format!("{lead} {song}"),
+        format!("{act} {song} official music video"),
+        format!("{act} {song}"),
     ];
     match run_queries(&queries) {
         Ok(listings) => merge(listings),

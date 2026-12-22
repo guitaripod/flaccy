@@ -10,7 +10,6 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use flaccy_library::db::Db;
-use flaccy_library::hygiene;
 use flaccy_library::library::{self, disc_sections, TrackRow};
 use flaccy_library::listen_history::ListenKeyCache;
 use flaccy_server_core::model::SongRef;
@@ -154,7 +153,7 @@ impl Catalog {
             let id = ids::artist(name);
             let artist = by_id.entry(id.clone()).or_insert_with(|| Artist {
                 id,
-                name: hygiene::primary_artist(name),
+                name: library.artist_name(name),
                 albums: Vec::new(),
             });
             if !artist.albums.iter().any(|existing| existing == album_id) {

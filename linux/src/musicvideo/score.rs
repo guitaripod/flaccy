@@ -114,14 +114,13 @@ pub fn score(
     let video_title = normalize(&candidate.title);
     let channel = normalize(&candidate.channel);
     let wanted_title = normalize(&search_title(title));
-    let wanted_artist = normalize(&crate::hygiene::primary_artist(artist));
 
     let title_hit = phrase_score(&video_title, &wanted_title);
     if title_hit <= 0.0 {
         return 0.0;
     }
-    let uploader = channel_score(&channel, &wanted_artist);
-    let artist_named = f64::max(phrase_score(&video_title, &wanted_artist), uploader);
+    let (named, uploader) = artist_scores(&video_title, &channel, artist);
+    let artist_named = f64::max(named, uploader);
 
     let intent = if art_track(&video_title, &wanted_title, uploader) {
         (intent_score(&video_title, &channel) - ART_TRACK_PENALTY).max(0.0)
@@ -135,6 +134,19 @@ pub fn score(
         + 0.12 * reach_score(candidate.view_count, most_watched)
         + 0.06 * duration_score(duration, candidate.duration);
     raw.clamp(0.0, 1.0)
+}
+
+/// How well the video's title and its channel name the artist, each the better
+/// of two readings: the whole act ("Simon & Garfunkel" has a channel of that
+/// name) and its lead alone (a song by "Kanye West & Malik Yusef" is on Kanye
+/// West's).
+fn artist_scores(video_title: &str, channel: &str, artist: &str) -> (f64, f64) {
+    let act = crate::artist_names::act(artist);
+    [act, crate::hygiene::primary_artist_slice(artist)]
+        .into_iter()
+        .map(normalize)
+        .map(|wanted| (phrase_score(video_title, &wanted), channel_score(channel, &wanted)))
+        .fold((0.0, 0.0), |best, score| (f64::max(best.0, score.0), f64::max(best.1, score.1)))
 }
 
 /// An upload titled with nothing but the song's name on the artist's own
@@ -500,6 +512,18 @@ mod tests {
             let kept = search_title(title);
             assert!(kept.starts_with(title.split(' ').next().unwrap()), "{title} -> {kept}");
         }
+    }
+
+    #[test]
+    fn a_duo_is_matched_by_its_whole_name() {
+        let candidates = vec![
+            watched("Simon - Mrs. Robinson (cover)", "Simon", 242.0, 9_000),
+            watched("Simon & Garfunkel - Mrs. Robinson (Audio)", "Simon & Garfunkel", 242.0, 60_000_000),
+        ];
+        let ranked = rank("Mrs. Robinson", "Simon & Garfunkel", 242.0, &candidates);
+        assert_eq!(ranked[0].candidate.channel, "Simon & Garfunkel");
+        let solo = [watched("Kanye West - Song (Official Video)", "Kanye West", 200.0, 1_000_000)];
+        assert!(rank("Song", "Kanye West & Malik Yusef", 200.0, &solo)[0].score >= ACCEPT);
     }
 
     #[test]

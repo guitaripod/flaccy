@@ -1998,6 +1998,7 @@ impl AppCore {
 
     fn start_station(self: &Rc<Self>, seed_artist: String, seed_track: Option<Track>) {
         let library = self.library.borrow().clone();
+        let seed_artist = library.artist_name(&seed_artist);
         let pool = library.tracks.clone();
         let versions = library.song_versions_arc();
         let library_songs = pool.len();
@@ -2112,7 +2113,7 @@ impl AppCore {
         let seed_artist = self
             .player
             .station_seed()
-            .unwrap_or_else(|| current_track.artist.clone());
+            .unwrap_or_else(|| self.library.borrow().artist_name(&current_track.artist));
         self.autoplay_in_flight.set(true);
         crate::logger::info(
             "playback",

@@ -24,7 +24,7 @@ final class SongToAlbumUITests: XCTestCase {
         expandPlayer(in: app)
         choose("Go to Artist", in: app)
         XCTAssertTrue(app.buttons[ID.expand].waitForExistence(timeout: 10), "Go to Artist did not put the player away")
-        XCTAssertTrue(app.staticTexts["Meridian Wolde & Marisol Vane"].firstMatch.waitForExistence(timeout: 10), "Go to Artist did not open the artist")
+        XCTAssertTrue(app.staticTexts["Meridian Wolde"].firstMatch.waitForExistence(timeout: 10), "Go to Artist did not open the artist")
         XCTAssertTrue(app.staticTexts["Parallax Hours"].firstMatch.waitForExistence(timeout: 10), "The artist's page is missing the album the song is on")
 
         expandPlayer(in: app)

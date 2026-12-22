@@ -6,6 +6,7 @@
 
 use super::smart_playlists::SmartPlaylist;
 use super::track_edits::{apply_edit, apply_revert, write_album_details};
+use crate::hygiene::artist_key;
 use crate::server_sync::{self, recorder::Recorder, song_key_of};
 use flaccy_shared::library_edit_sync::{AlbumDetailsDocument, SmartPlaylistDocument, SongEditDocument};
 use flaccy_shared::smart_playlist::SmartPlaylistRules;
@@ -224,19 +225,24 @@ pub(crate) fn apply_synced_song_edit(
 
 /// Sets an album's year and genre as another device set them. Records nothing.
 /// Answers whether anything changed.
+///
+/// The album's songs are found by the key of its artist, not the spelling: a
+/// device on an older version names the artist by their lead alone, "Simon" for
+/// Simon & Garfunkel.
 pub(crate) fn apply_synced_album_details(conn: &Connection, document: &AlbumDetailsDocument) -> rusqlite::Result<bool> {
-    if album_details(conn, &document.title, &document.artist)?
-        .is_some_and(|(year, genre)| year == document.year && genre == document.genre)
-    {
-        return Ok(false);
-    }
-    let ids: Vec<i64> = {
-        let mut stmt = conn.prepare_cached(
-            "SELECT id FROM tracks WHERE albumTitle = ?1 AND (artist = ?2 OR albumArtist = ?2)",
-        )?;
-        let rows = stmt.query_map(params![document.title, document.artist], |row| row.get(0))?;
+    let artist = artist_key(&document.artist);
+    let songs: Vec<(i64, String, Option<String>)> = {
+        let mut stmt = conn.prepare_cached("SELECT id, artist, albumArtist FROM tracks WHERE albumTitle = ?1")?;
+        let rows = stmt.query_map(params![document.title], |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)))?;
         rows.collect::<rusqlite::Result<_>>()?
     };
+    let ids: Vec<i64> = songs
+        .into_iter()
+        .filter(|(_, performer, credit)| {
+            artist_key(performer) == artist || credit.as_deref().is_some_and(|credit| artist_key(credit) == artist)
+        })
+        .map(|(id, ..)| id)
+        .collect();
     write_album_details(
         conn,
         &ids,
@@ -244,8 +250,7 @@ pub(crate) fn apply_synced_album_details(conn: &Connection, document: &AlbumDeta
         &document.artist,
         Some(document.year.as_deref()),
         Some(document.genre.as_deref()),
-    )?;
-    Ok(true)
+    )
 }
 
 /// Creates, renames, re-rules or deletes the smart playlist another device

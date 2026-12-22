@@ -443,7 +443,7 @@ extension ArtistDetailViewController {
     /// The record a song's cover is cached under: its album's credit, which on a compilation is not the song's artist.
     func sleeve(of track: Track) -> (title: String, artist: String) {
         let album = (albums + appearsOn).first { $0.tracks.contains { $0.fileURL == track.fileURL } }
-        return (album?.title ?? track.albumTitle, album?.artist ?? track.artist)
+        return (album?.title ?? track.albumTitle, album?.artist ?? track.credit)
     }
 
     /// "2016 · Album · 12 songs".
@@ -460,8 +460,8 @@ extension ArtistDetailViewController {
 
     /// "3 albums" for a similar artist the library holds.
     func similarDetail(_ name: String) -> String? {
-        let key = LibraryHygiene.artistKey(name)
-        let count = Library.shared.albums.lazy.filter { LibraryHygiene.artistKey($0.artist) == key }.count
+        let key = ArtistNames.key(name)
+        let count = Library.shared.albums.count { ArtistNames.key($0.artist) == key }
         guard count > 0 else { return nil }
         return count == 1 ? String(localized: "1 album") : String(localized: "\(count) albums")
     }

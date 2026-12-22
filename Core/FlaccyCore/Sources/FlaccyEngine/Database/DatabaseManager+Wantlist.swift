@@ -22,6 +22,8 @@ extension DatabaseManager {
             for record in records {
                 if var existing = try WantlistRecord.filter(Column("normKey") == record.normKey).fetchOne(db) {
                     guard existing.state == WantlistState.wanted.rawValue else { continue }
+                    existing.title = record.title
+                    existing.artist = record.artist
                     existing.score = record.score
                     existing.reason = record.reason
                     existing.playCount = record.playCount

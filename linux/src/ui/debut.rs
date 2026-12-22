@@ -698,7 +698,11 @@ impl Mosaic {
             let mut seen = self.seen.borrow_mut();
             let mut queue = self.queue.borrow_mut();
             for album in &library.albums {
-                if seen.insert(album.key()) {
+                let hoisted = album
+                    .artwork_keys()
+                    .iter()
+                    .any(|(title, artist)| seen.contains(&hoisted_key(title, artist)));
+                if seen.insert(album.key()) && !hoisted {
                     queue.push_back((album.key(), album.title.clone(), album.artist.clone()));
                 }
             }
@@ -706,15 +710,15 @@ impl Mosaic {
         self.start_pump(ui);
     }
 
-    /// Act I's fuel: covers the tag pass has already written, keyed the way the
-    /// build will key them so the reload cannot tile the same album twice, and
-    /// looked up under the raw credit the row was written with.
+    /// Act I's fuel: covers the tag pass has already written, keyed the way
+    /// `enqueue_library` asks for them so the reload cannot tile the same album
+    /// twice, and looked up under the raw credit the row was written with.
     fn enqueue_hoisted(self: &Rc<Self>, ui: &Rc<Ui>, covers: &[(String, String)]) {
         {
             let mut seen = self.seen.borrow_mut();
             let mut queue = self.queue.borrow_mut();
             for (title, artist) in covers {
-                let key = format!("{}|{}", title, crate::hygiene::primary_artist(artist));
+                let key = hoisted_key(title, artist);
                 if seen.insert(key.clone()) {
                     queue.push_back((key, title.clone(), artist.clone()));
                 }
@@ -891,6 +895,12 @@ impl Mosaic {
             }
         });
     }
+}
+
+/// What a hoisted cover is remembered by: its album title under the act its
+/// song credits, which is what the build shows most albums under.
+fn hoisted_key(title: &str, artist: &str) -> String {
+    format!("{title}|{}", crate::artist_names::act(artist))
 }
 
 fn grid_side(count: usize) -> u32 {

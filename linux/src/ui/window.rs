@@ -2322,16 +2322,14 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
     if let Some(artist) = std::env::var("FLACCY_DEMO_ARTIST").ok() {
         let ui = Rc::clone(ui);
         glib::timeout_add_local(std::time::Duration::from_millis(700), move || {
-            let library = ui.core.library.borrow().clone();
-            let key = crate::hygiene::artist_key(&artist);
-            let Some(entry) = library
-                .artists
-                .iter()
-                .find(|a| crate::hygiene::artist_key(&a.name) == key)
-            else {
+            let name = {
+                let library = ui.core.library.borrow();
+                library.owns_artist(&artist).then(|| library.artist_name(&artist))
+            };
+            let Some(name) = name else {
                 return glib::ControlFlow::Continue;
             };
-            crate::ui::artist_page::push_artist_page(&ui, &entry.name);
+            crate::ui::artist_page::push_artist_page(&ui, &name);
             glib::ControlFlow::Break
         });
     }

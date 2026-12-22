@@ -69,12 +69,13 @@ final class ArtistDetailViewController: NSViewController {
     private let footer = NSTextField(wrappingLabelWithString: "")
     private let body = NSStackView()
 
-    init(artist: String, mbid: String? = nil) {
-        artistName = artist
+    /// The page of the artist `credit` names, under the name the library lists them by. A MusicBrainz id comes with the
+    /// name it belongs to, which is kept.
+    init(artist credit: String, mbid: String? = nil) {
+        artistName = mbid == nil ? Library.shared.artistName(for: credit) : credit
         seedMBID = mbid
-        let split = Self.split(artist)
-        library = ArtistPageLibrary(artist: artist, credited: split.credited, appearsOn: split.appearsOn)
-        record = ArtistProfileService.shared.stored(artist: artist, mbid: mbid)
+        library = ArtistPageLibrary(artist: artistName, among: Library.shared.albums)
+        record = ArtistProfileService.shared.stored(artist: artistName, mbid: mbid)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -84,21 +85,6 @@ final class ArtistDetailViewController: NSViewController {
         loading?.cancel()
         patience?.cancel()
         NotificationCenter.default.removeObserver(self)
-    }
-
-    /// An artist's albums split into those credited to them and those they play on.
-    static func split(_ name: String) -> (credited: [Album], appearsOn: [Album]) {
-        let key = LibraryHygiene.artistKey(name)
-        var credited: [Album] = []
-        var appearsOn: [Album] = []
-        for album in Library.shared.albums {
-            if LibraryHygiene.artistKey(album.artist) == key {
-                credited.append(album)
-            } else if album.tracks.contains(where: { LibraryHygiene.artistKey($0.artist) == key }) {
-                appearsOn.append(album)
-            }
-        }
-        return (credited, appearsOn)
     }
 
     override func loadView() {
@@ -278,8 +264,7 @@ final class ArtistDetailViewController: NSViewController {
     }
 
     @objc private func libraryChanged() {
-        let split = Self.split(artistName)
-        library = ArtistPageLibrary(artist: artistName, credited: split.credited, appearsOn: split.appearsOn)
+        library = ArtistPageLibrary(artist: artistName, among: Library.shared.albums)
         if let listening { songs.receive(mine: library.yourTop(listening)) }
         renderAll()
     }
@@ -588,8 +573,8 @@ final class ArtistDetailViewController: NSViewController {
     private func renderSimilar() {
         similarHeading.configure(title: String(localized: "Fans Also Like"))
         similarGrid.set(similar.map { name in
-            let key = LibraryHygiene.artistKey(name)
-            let count = Library.shared.albums.lazy.filter { LibraryHygiene.artistKey($0.artist) == key }.count
+            let key = ArtistNames.key(name)
+            let count = Library.shared.albums.count { ArtistNames.key($0.artist) == key }
             let detail: String? = count == 0 ? nil : (count == 1 ? String(localized: "1 album") : String(localized: "\(count) albums"))
             let portrait = MacArtistPortraitView(name: name, detail: detail, years: nil, searchesByName: true)
             portrait.onOpen = { [weak self] in self?.openArtist(name, mbid: nil) }

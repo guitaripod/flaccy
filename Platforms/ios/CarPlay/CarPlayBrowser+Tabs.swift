@@ -248,12 +248,7 @@ extension CarPlayBrowser {
     private func play(_ context: PlaybackContext) {
         switch context.kind {
         case .radio:
-            guard context.id.hasPrefix("artist:") else {
-                return startStation({ $0.playLibraryRadio() }, named: "Library Radio")
-            }
-            let key = String(context.id.dropFirst("artist:".count))
-            let seed = Library.shared.allTracks.first { HomeKeys.fold($0.artist) == key }?.artist ?? key
-            startStation({ $0.startStation(seedArtist: seed) }, named: "station \(seed)")
+            startStation({ $0.startRadio(context: context.id) }, named: "radio \(context.id)")
         case .mix:
             if let mix = catalog?.feed.mixes.first(where: { $0.id == context.id }) {
                 play(mix)

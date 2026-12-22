@@ -18,10 +18,12 @@ nonisolated final class AlbumLookupTests: XCTestCase {
         Album(title: title, artist: artist, artwork: nil, tracks: tracks, year: nil, genre: nil)
     }
 
-    func testASongByTwoArtistsLeadsToTheAlbumFiledUnderItsLead() {
+    func testASongByTwoArtistsLeadsToTheAlbumFiledUnderEitherSpellingOfThem() {
         let song = track("Eternity", by: "Noriko Matsueda & Takahito Eguchi", on: "Final Fantasy X-2 Original Soundtrack")
-        let release = album("Final Fantasy X-2 Original Soundtrack", by: "Noriko Matsueda", [song])
-        XCTAssertEqual(AlbumLookup.album(holding: song, in: [release]), release)
+        for artist in ["Noriko Matsueda", "Noriko Matsueda & Takahito Eguchi"] {
+            let release = album("Final Fantasy X-2 Original Soundtrack", by: artist, [song])
+            XCTAssertEqual(AlbumLookup.album(holding: song, in: [release]), release)
+        }
     }
 
     func testASongOnACompilationAndOneOnASecondDiscLeadToTheirAlbums() {
@@ -38,8 +40,9 @@ nonisolated final class AlbumLookupTests: XCTestCase {
             track("Cue \(index)", by: composer, on: "Score", credit: "Various Artists")
         }
         let duet = [track("Eternity", by: "Noriko Matsueda & Takahito Eguchi", on: "Duets")]
-        XCTAssertEqual(Library.filedArtist(of: score, lead: LibraryHygiene.primaryArtist), "Various Artists")
-        XCTAssertEqual(Library.filedArtist(of: duet, lead: LibraryHygiene.primaryArtist), "Noriko Matsueda")
+        let shown = { (tracks: [Track]) in ArtistNames.album(credits: tracks.map(\.credit), performers: tracks.map(\.artist)) }
+        XCTAssertEqual(shown(score), "Various Artists")
+        XCTAssertEqual(shown(duet), "Noriko Matsueda & Takahito Eguchi")
     }
 
     func testTheAlbumThatHoldsTheFileWinsOverOneOfTheSameName() {
@@ -47,6 +50,14 @@ nonisolated final class AlbumLookupTests: XCTestCase {
         let other = album("Greatest Hits", by: "ABBA", [track("Intro", by: "ABBA", on: "Greatest Hits", file: "a/intro")])
         let own = album("Greatest Hits", by: "Queen", [song])
         XCTAssertEqual(AlbumLookup.album(holding: song, in: [other, own]), own)
+    }
+
+    func testAnArtistsOwnRecordComesBeforeACompilationOfTheSameNameTheyAreOn() {
+        let guest = track("One", by: "Queen", on: "Hits", credit: "Various Artists", file: "various/one")
+        let compilation = album("Hits", by: "Various Artists", [guest])
+        let own = album("Hits", by: "Queen", [track("Two", by: "Queen feat. Guest", on: "Hits", file: "queen/two")])
+        XCTAssertEqual(AlbumLookup.album(titled: "HITS", by: ["Queen feat. Guest"], in: [compilation, own]), own)
+        XCTAssertEqual(AlbumLookup.album(holding: guest, in: [own, compilation]), compilation)
     }
 
     func testASongWhoseFileMovedIsFoundByItsNamesAndNeverOnAnotherArtistsAlbum() {

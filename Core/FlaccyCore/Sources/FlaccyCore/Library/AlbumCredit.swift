@@ -165,12 +165,20 @@ public enum AlbumCredit {
         "various", "variousartist", "variousartists", "va",
     ]
 
-    private static func majority(of values: [String]) -> String {
+    /// The most frequent of `values`, which is how a release settles on one spelling. Between equals the shorter wins,
+    /// then the first in code point order, so every launch and both clients settle on the same one.
+    public static func majority(of values: [String]) -> String {
         var counts: [String: Int] = [:]
         for value in values { counts[value, default: 0] += 1 }
-        return counts.max { lhs, rhs in
+        return majority(of: counts)
+    }
+
+    static func majority(of counts: [String: Int]) -> String {
+        counts.max { lhs, rhs in
             if lhs.value != rhs.value { return lhs.value < rhs.value }
-            return lhs.key.count > rhs.key.count
-        }?.key ?? values[0]
+            let lengths = (lhs.key.unicodeScalars.count, rhs.key.unicodeScalars.count)
+            if lengths.0 != lengths.1 { return lengths.0 > lengths.1 }
+            return rhs.key.utf8.lexicographicallyPrecedes(lhs.key.utf8)
+        }?.key ?? ""
     }
 }

@@ -73,7 +73,7 @@ enum MacTrackMenuFactory {
         }
         if options.includeGoToArtist {
             menu.addItem(ClosureMenuItem(title: String(localized: "Go to Artist"), systemImage: "music.microphone") {
-                LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(track.artist))
+                LibraryNavigator.revealArtist(track.artist)
             })
         }
         menu.addItem(ClosureMenuItem(title: String(localized: "View Lyrics"), systemImage: "quote.bubble") {

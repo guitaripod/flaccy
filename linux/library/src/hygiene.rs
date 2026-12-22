@@ -1,3 +1,4 @@
+use crate::db::AlbumRetitle;
 use crate::library::{Album, Track};
 use crate::keys::{base_title_with, normalize};
 use std::cmp::Ordering;
@@ -48,7 +49,7 @@ pub struct DuplicateGroup {
     pub play_count: i64,
 }
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Eq, Hash)]
 pub struct AlbumVariant {
     pub title: String,
     pub artist: String,
@@ -58,6 +59,31 @@ pub struct ConsolidationGroup {
     pub canonical_title: String,
     pub artist: String,
     pub variants: Vec<AlbumVariant>,
+    /// Every title and performer the variants' songs are stored under, which is
+    /// how a merge finds their rows.
+    stored_as: Vec<AlbumVariant>,
+}
+
+impl ConsolidationGroup {
+    /// The rewrites that file the variants' songs under the canonical album. A
+    /// performer spelled unlike its artist by case or punctuation alone takes
+    /// the artist's spelling; anyone else stays the song's own performer.
+    pub fn retitles(&self) -> Vec<AlbumRetitle> {
+        let artist = normalize(&self.artist);
+        self.stored_as
+            .iter()
+            .map(|stored| AlbumRetitle {
+                from_title: stored.title.clone(),
+                from_artist: stored.artist.clone(),
+                to_title: self.canonical_title.clone(),
+                to_artist: if normalize(&stored.artist) == artist {
+                    self.artist.clone()
+                } else {
+                    stored.artist.clone()
+                },
+            })
+            .collect()
+    }
 }
 
 /// The edition-free base title under the consolidation keyword set.
@@ -66,17 +92,18 @@ pub fn consolidation_base_title(title: &str) -> String {
 }
 
 /// The lead artist of a possibly-collaborative credit: the portion before the
-/// first unambiguous multi-artist separator (";", " / ", " × "), with any
-/// trailing "feat."/"featuring"/"vs" clause stripped. Single names containing
-/// "&" or "," ("Corvid & Crane") are preserved. Mirrors the macOS
-/// `LibraryHygiene.primaryArtist`.
+/// first word or mark that can join two artists. It decides which credits
+/// belong together and is never a name to show: it reads "Simon" for Simon &
+/// Garfunkel and "Earth, Wind" for Earth, Wind & Fire. `artist_names` holds the
+/// names a person reads. Mirrors `LibraryHygiene.primaryArtist`.
 pub fn primary_artist(raw: &str) -> String {
     primary_artist_slice(raw).to_string()
 }
 
-const ASCII_ARTIST_SEPARATORS: [&str; 16] = [
+const ARTIST_SEPARATORS: [&str; 17] = [
     ";",
     " / ",
+    " \u{00D7} ",
     " x ",
     " & ",
     " + ",
@@ -93,15 +120,20 @@ const ASCII_ARTIST_SEPARATORS: [&str; 16] = [
     " with ",
 ];
 
-const CROSS_ARTIST_SEPARATOR: &str = " \u{00D7} ";
-
 /// `primary_artist` without the allocation: the trimmed lead of `raw`, or all
 /// of it trimmed when the lead is empty.
 pub fn primary_artist_slice(raw: &str) -> &str {
+    credit_lead(raw, &ARTIST_SEPARATORS)
+}
+
+/// What stands in `raw` before the first of `separators`, trimmed and found
+/// without regard to case, or all of it trimmed when nothing does. Mirrors
+/// `CreditLead` in the Apple clients.
+pub(crate) fn credit_lead<'a>(raw: &'a str, separators: &[&str]) -> &'a str {
     let cut = if raw.is_ascii() {
-        ascii_separator_start(raw.as_bytes())
+        ascii_separator_start(raw.as_bytes(), separators)
     } else {
-        lowered_separator_start(raw)
+        lowered_separator_start(raw, separators)
     };
     let lead = raw[..cut].trim();
     if lead.is_empty() {
@@ -112,13 +144,13 @@ pub fn primary_artist_slice(raw: &str) -> &str {
 }
 
 /// Where the first separator begins in an all-ASCII credit, matched without
-/// regard to case and without lowercasing a copy. The "×" separator cannot
-/// occur in ASCII text.
-fn ascii_separator_start(raw: &[u8]) -> usize {
+/// regard to case and without lowercasing a copy. A separator with any other
+/// character never matches ASCII text.
+fn ascii_separator_start(raw: &[u8], separators: &[&str]) -> usize {
     (0..raw.len())
         .find(|&at| {
             matches!(raw[at], b';' | b' ' | b'(')
-                && ASCII_ARTIST_SEPARATORS.iter().any(|separator| {
+                && separators.iter().any(|separator| {
                     raw[at..]
                         .get(..separator.len())
                         .is_some_and(|window| window.eq_ignore_ascii_case(separator.as_bytes()))
@@ -131,19 +163,13 @@ fn ascii_separator_start(raw: &[u8]) -> usize {
 /// copy and mapped back to `raw`'s own offsets: a character whose lowercase
 /// has a different UTF-8 length (`İ`, `ẞ`, the Kelvin sign) must not shift
 /// the cut, or the slice lands mid-character.
-fn lowered_separator_start(raw: &str) -> usize {
+fn lowered_separator_start(raw: &str, separators: &[&str]) -> usize {
     let (lower, origins) = lowercase_with_origins(raw);
-    let mut cut = raw.len();
-    for separator in ASCII_ARTIST_SEPARATORS
+    separators
         .iter()
-        .copied()
-        .chain(std::iter::once(CROSS_ARTIST_SEPARATOR))
-    {
-        if let Some(index) = lower.find(separator) {
-            cut = cut.min(origins[index]);
-        }
-    }
-    cut
+        .filter_map(|separator| lower.find(separator).map(|index| origins[index]))
+        .min()
+        .unwrap_or(raw.len())
 }
 
 /// `raw` lowercased, with the byte offset in `raw` of the character each byte
@@ -320,10 +346,23 @@ pub fn consolidation_groups(albums: &[Album]) -> Vec<ConsolidationGroup> {
             })
             .collect();
         variants.sort_by(|a, b| a.title.cmp(&b.title));
+        let mut stored: HashSet<AlbumVariant> = HashSet::new();
+        let stored_as = members
+            .iter()
+            .filter(|album| album.title != canonical.title)
+            .flat_map(|album| {
+                album.tracks.iter().map(|track| AlbumVariant {
+                    title: album.title.clone(),
+                    artist: track.artist.clone(),
+                })
+            })
+            .filter(|row| stored.insert(row.clone()))
+            .collect();
         groups.push(ConsolidationGroup {
             canonical_title: canonical.title.clone(),
             artist: canonical.artist.clone(),
             variants,
+            stored_as,
         });
     }
     groups.sort_by(|a, b| {
@@ -336,7 +375,8 @@ pub fn consolidation_groups(albums: &[Album]) -> Vec<ConsolidationGroup> {
 
 /// Fuses editions of the same release into one display album: the canonical
 /// title/artist, the union of every variant's tracks deduplicated by `dup_key`
-/// keeping the highest-fidelity copy, and the richest available metadata. Uses
+/// keeping the highest-fidelity copy, and the richest available metadata. Every
+/// song takes the canonical album title and keeps its own performer. Uses
 /// the codec/bit-depth/sample-rate fidelity scalar (no filesystem access) so it
 /// is cheap enough to run inside every library load.
 pub fn consolidate_albums(albums: Vec<Album>) -> Vec<Album> {
@@ -418,7 +458,6 @@ fn merge_album_group(group: Vec<Album>) -> Album {
         .filter_map(|key| best.remove(&key))
         .map(|mut track| {
             track.album = title.clone();
-            track.artist = artist.clone();
             track
         })
         .collect();
@@ -1095,6 +1134,45 @@ mod tests {
         assert_eq!(song_a.bit_depth, Some(24));
         assert_eq!(song_a.sample_rate, Some(96000));
         assert_eq!(song_a.album, "Album (Deluxe Edition)");
+    }
+
+    #[test]
+    fn merged_editions_keep_each_songs_performer() {
+        let edition = |title: &str, performers: &[&str]| Album {
+            title: title.into(),
+            artist: "Mumford & Sons".into(),
+            year: None,
+            genre: None,
+            tracks: performers
+                .iter()
+                .enumerate()
+                .map(|(at, performer)| {
+                    track(&format!("Song {at}"), performer, title, at as i32 + 1, "flac")
+                })
+                .collect(),
+        };
+        let merged = consolidate_albums(vec![
+            edition("Babel", &["Mumford & Sons", "Mumford & Sons"]),
+            edition(
+                "Babel (Deluxe Edition)",
+                &[
+                    "Mumford & Sons",
+                    "Mumford & Sons",
+                    "Mumford & Sons feat. Jerry Douglas & Paul Simon",
+                ],
+            ),
+        ]);
+        assert_eq!(merged.len(), 1);
+        assert_eq!(merged[0].artist, "Mumford & Sons");
+        let performers: Vec<&str> = merged[0].tracks.iter().map(|t| t.artist.as_str()).collect();
+        assert_eq!(
+            performers,
+            [
+                "Mumford & Sons",
+                "Mumford & Sons",
+                "Mumford & Sons feat. Jerry Douglas & Paul Simon",
+            ]
+        );
     }
 
     fn song(

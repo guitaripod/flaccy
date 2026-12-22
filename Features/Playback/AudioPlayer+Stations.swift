@@ -2,6 +2,15 @@ import Foundation
 import MidgarCore
 import FlaccyCore
 
+extension AudioPlaying {
+
+    /// Starts the radio a context names: an artist's station, or Library Radio.
+    func startRadio(context id: String) {
+        guard let artist = AudioPlayer.radioArtist(ofContext: id) else { return playLibraryRadio() }
+        startStation(seedArtist: artist)
+    }
+}
+
 extension AudioPlayer {
 
     /// Builds a station of the seed artist's tracks plus similar-in-library artists
@@ -9,6 +18,7 @@ extension AudioPlayer {
     func startStation(seedArtist: String) {
         guard !isBuildingStation else { return }
         isBuildingStation = true
+        let seedArtist = Library.shared.artistName(for: seedArtist)
         let pool = Library.shared.allTracks
         MidgarLog.info("Building artist station for \(seedArtist) from \(pool.count) library tracks", category: .playback)
         Task.detached { [weak self] in
@@ -28,6 +38,7 @@ extension AudioPlayer {
     func startStation(seedTrack: Track) {
         guard !isBuildingStation else { return }
         isBuildingStation = true
+        let artist = Library.shared.artistName(for: seedTrack.artist)
         let pool = Library.shared.allTracks
         MidgarLog.info("Building track station for \(seedTrack.title) - \(seedTrack.artist)", category: .playback)
         Task.detached { [weak self] in
@@ -37,7 +48,7 @@ extension AudioPlayer {
             )
             guard let self else { return }
             await MainActor.run {
-                self.startBuiltStation(tracks, seedArtist: seedTrack.artist, context: Self.artistRadioContext(seedTrack.artist))
+                self.startBuiltStation(tracks, seedArtist: artist, context: Self.artistRadioContext(artist))
             }
         }
     }
@@ -86,8 +97,17 @@ extension AudioPlayer {
         PlaybackContext(kind: .mix, id: "crate-dig", title: String(localized: "Crate Dig"), subtitle: "")
     }
 
-    static func artistRadioContext(_ artist: String) -> PlaybackContext {
-        PlaybackContext(kind: .radio, id: "artist:" + HomeKeys.fold(artist), title: String(localized: "\(artist) Radio"), subtitle: "")
+    nonisolated private static let artistRadioPrefix = "artist:"
+
+    nonisolated static func artistRadioContext(_ artist: String) -> PlaybackContext {
+        PlaybackContext(
+            kind: .radio, id: artistRadioPrefix + HomeKeys.fold(artist), title: String(localized: "\(artist) Radio"), subtitle: ""
+        )
+    }
+
+    /// The artist whose radio a context `id` names, folded as the id keeps it, or nil for Library Radio.
+    nonisolated static func radioArtist(ofContext id: String) -> String? {
+        id.hasPrefix(artistRadioPrefix) ? String(id.dropFirst(artistRadioPrefix.count)) : nil
     }
 
     func startBuiltStation(_ tracks: [Track], seedArtist: String?, context: PlaybackContext? = nil) {

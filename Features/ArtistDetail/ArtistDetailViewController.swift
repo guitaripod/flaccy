@@ -41,12 +41,14 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     var appearsOn: [Album] { library.appearsOn }
     var profile: ArtistProfile? { record?.profile }
 
+    /// The page of the artist a credit names, under the name the library lists them by, with their records in it.
+    ///
     /// `mbid` seeds the MusicBrainz lookup when the page is opened from a member or a band on another page, so a
-    /// name shared by two artists still finds the right one.
-    init(artistName: String, albums: [Album], appearsOn: [Album] = [], mbid: String? = nil) {
-        self.artistName = artistName
-        self.seedMBID = mbid
-        library = ArtistPageLibrary(artist: artistName, credited: albums, appearsOn: appearsOn)
+    /// name shared by two artists still finds the right one. A name that comes with it is MusicBrainz's own and stays.
+    init(artist credit: String, mbid: String? = nil) {
+        artistName = mbid == nil ? Library.shared.artistName(for: credit) : credit
+        seedMBID = mbid
+        library = ArtistPageLibrary(artist: artistName, among: Library.shared.albums)
         super.init(nibName: nil, bundle: nil)
         record = ArtistProfileService.shared.stored(artist: artistName, mbid: mbid)
     }
@@ -229,10 +231,12 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     @objc func trackInfoChanged(_ notification: Notification) {
         guard let urls = notification.userInfo?[TrackInfoService.urlsKey] as? Set<URL> else { return }
         let shown = Set((albums + appearsOn).flatMap(\.tracks).map(\.fileURL))
-        let named = Library.shared.allTracks.contains { urls.contains($0.fileURL) && ($0.artist == artistName || $0.credit == artistName) }
+        let key = ArtistNames.key(artistName)
+        let named = Library.shared.allTracks.contains {
+            urls.contains($0.fileURL) && (ArtistNames.key($0.artist) == key || ArtistNames.key($0.credit) == key)
+        }
         guard named || !shown.isDisjoint(with: urls) else { return }
-        let split = Self.split(artistName)
-        library = ArtistPageLibrary(artist: artistName, credited: split.credited, appearsOn: split.appearsOn)
+        library = ArtistPageLibrary(artist: artistName, among: Library.shared.albums)
         if let listening { songs.receive(mine: library.yourTop(listening)) }
         applySnapshot(animated: false)
         reconfigure(where: { _ in true })
@@ -240,34 +244,6 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
 
     @objc func artworkChanged() {
         reconfigure(where: { _ in true })
-    }
-
-    /// An artist's page with the library's records of theirs. `mbid` names the MusicBrainz artist when it is known.
-    static func page(of name: String, mbid: String? = nil) -> ArtistDetailViewController {
-        let split = split(name)
-        return ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn, mbid: mbid)
-    }
-
-    /// An artist's albums split into those credited to them and those they play on, matched loosely so a member
-    /// named by MusicBrainz finds their records under the library's spelling.
-    static func split(_ name: String) -> (credited: [Album], appearsOn: [Album]) {
-        let key = LibraryHygiene.artistKey(name)
-        var credited: [Album] = []
-        var appearsOn: [Album] = []
-        for album in Library.shared.albums {
-            if LibraryHygiene.artistKey(album.artist) == key {
-                credited.append(album)
-            } else if album.tracks.contains(where: { LibraryHygiene.artistKey($0.artist) == key }) {
-                appearsOn.append(album)
-            }
-        }
-        return (credited, appearsOn)
-    }
-
-    /// An artist's songs as their page plays them: every album credited to them plus the songs they perform on
-    /// other albums, duplicates folded.
-    static func ownedTracks(of artistName: String, albums: [Album], appearsOn: [Album]) -> [Track] {
-        ArtistPageLibrary(artist: artistName, credited: albums, appearsOn: appearsOn).owned
     }
 
     func ownedTracks() -> [Track] { library.owned }

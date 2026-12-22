@@ -345,9 +345,7 @@ final class LibraryViewModel {
     nonisolated static func firstAlbumIndex(albums: [Album]) -> [String: Album] {
         var index = [String: Album]()
         for album in albums {
-            var keys = [artistMatchKey(album.artist)]
-            keys += album.tracks.map { artistMatchKey($0.artist) }
-            for key in keys where index[key] == nil { index[key] = album }
+            for key in ArtistNames.keys(on: album) where index[key] == nil { index[key] = album }
         }
         return index
     }
@@ -362,7 +360,7 @@ final class LibraryViewModel {
         if cachedFirstAlbumByArtist == nil {
             cachedFirstAlbumByArtist = Self.firstAlbumIndex(albums: library.albums)
         }
-        return cachedFirstAlbumByArtist?[Self.artistMatchKey(name)]
+        return cachedFirstAlbumByArtist?[ArtistNames.key(name)]
     }
 
     var cachedSortedAlbums: [Album]?

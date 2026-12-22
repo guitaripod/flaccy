@@ -77,9 +77,7 @@ enum LibraryWalkExercise {
 
         let artists = tabs.library.viewModel.artists
         for artist in artists {
-            let split = tabs.library.viewModel.albumsForArtist(artist.name)
-            let page = ArtistDetailViewController(artistName: artist.name, albums: split.credited, appearsOn: split.appearsOn)
-            navigation.pushViewController(page, animated: false)
+            navigation.pushViewController(ArtistDetailViewController(artist: artist.name), animated: false)
             await pause(0.15)
             navigation.popToRootViewController(animated: false)
         }
@@ -143,10 +141,7 @@ enum LibraryWalkExercise {
         case "artist":
             tabs.show(.library)
             guard let name = value.isEmpty ? tabs.library.viewModel.artists.first?.name : value else { return }
-            let split = tabs.library.viewModel.albumsForArtist(name)
-            navigation.pushViewController(
-                ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn), animated: false
-            )
+            navigation.pushViewController(ArtistDetailViewController(artist: name), animated: false)
         case "search":
             tabs.show(.search)
             tabs.search.demoSearch(query: value)

@@ -141,10 +141,11 @@ extension DatabaseManager {
         }
     }
 
-    /// `setAlbumDetails` inside the caller's transaction.
+    /// `setAlbumDetails` inside the caller's transaction. Answers whether a year or a genre changed.
+    @discardableResult
     static func writeAlbumDetails(
         trackIDs: [Int64], displayTitle: String, displayArtist: String, year: String??, genre: String??, in db: Database
-    ) throws {
+    ) throws -> Bool {
         var keys: [AlbumKey] = [AlbumKey(title: displayTitle, artist: displayArtist)]
         for id in trackIDs {
             guard let row = try Row.fetchOne(
@@ -156,6 +157,7 @@ extension DatabaseManager {
             keys.append(AlbumKey(title: title, artist: artist))
             if let credit, !credit.isEmpty { keys.append(AlbumKey(title: title, artist: credit)) }
         }
+        var changed = false
         for key in Set(keys) where !key.title.isEmpty {
             try db.execute(
                 sql: "INSERT OR IGNORE INTO albumInfo (title, artist) VALUES (?, ?)",
@@ -163,17 +165,20 @@ extension DatabaseManager {
             )
             if let year {
                 try db.execute(
-                    sql: "UPDATE albumInfo SET year = ? WHERE title = ? AND artist = ?",
+                    sql: "UPDATE albumInfo SET year = ?1 WHERE title = ?2 AND artist = ?3 AND year IS NOT ?1",
                     arguments: [year, key.title, key.artist]
                 )
+                changed = changed || db.changesCount > 0
             }
             if let genre {
                 try db.execute(
-                    sql: "UPDATE albumInfo SET genre = ? WHERE title = ? AND artist = ?",
+                    sql: "UPDATE albumInfo SET genre = ?1 WHERE title = ?2 AND artist = ?3 AND genre IS NOT ?1",
                     arguments: [genre, key.title, key.artist]
                 )
+                changed = changed || db.changesCount > 0
             }
         }
+        return changed
     }
 
     struct AlbumKey: Hashable {

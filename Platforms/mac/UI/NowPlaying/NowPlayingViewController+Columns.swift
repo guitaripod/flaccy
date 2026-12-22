@@ -41,7 +41,7 @@ extension NowPlayingViewController {
             togglePanel(.queue)
         }
         notesPanel.onOpenArtist = { [weak self] name in
-            LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(name))
+            LibraryNavigator.revealArtist(name)
             self?.closeTapped()
         }
     }

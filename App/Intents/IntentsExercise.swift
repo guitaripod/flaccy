@@ -157,12 +157,13 @@ enum IntentsExercise {
         let songs = scaleSongs
         let pool = await IntentLibrary.offMain { scalePool(from: real, count: songs) }
         let playlist = PlaylistEntityQuery.all().first.map { Int64($0.id) }
+        let roster = Library.shared.artistRoster
         let timings = await IntentLibrary.offMain { () -> [(String, Double)] in
             let clock = ContinuousClock()
             var results: [(String, Double)] = []
             var artists: [ArtistEntity] = []
             results.append(("deduplicate and shuffle", milliseconds(clock.measure { _ = CleanLibrarySetting.uniquePool(pool).shuffled() })))
-            results.append(("list artists", milliseconds(clock.measure { artists = ArtistEntity.all(in: pool) })))
+            results.append(("list artists", milliseconds(clock.measure { artists = ArtistEntity.all(in: pool, roster: roster) })))
             let id = artists.first?.id ?? ""
             results.append(("one artist's songs", milliseconds(clock.measure { _ = ArtistEntity.tracks(by: id, in: pool) })))
             if let playlist {

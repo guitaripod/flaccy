@@ -129,6 +129,7 @@ nonisolated struct HomePromoInputs: Sendable {
 nonisolated struct HomeFeedInputs: Sendable {
     let albums: [Album]
     let tracks: [Track]
+    let roster: ArtistRoster
     let isPlaying: Bool
     let queue: [Track]
     let currentIndex: Int
@@ -146,6 +147,7 @@ nonisolated struct HomeFeedInputs: Sendable {
         HomeFeedInputs(
             albums: library.albums,
             tracks: library.allTracks,
+            roster: library.artistRoster,
             isPlaying: player.isPlaying,
             queue: player.queue,
             currentIndex: player.currentIndex,
@@ -202,18 +204,19 @@ nonisolated enum HomeFeedBuilder {
         let history = prefetched ?? readHistory(now: inputs.now, calendar: inputs.calendar, database: database)
         clock.lap(prefetched == nil ? "history" : "prefetched")
         let index = AlbumIndex(albums: inputs.albums)
+        let names = ContextNames(index: index, roster: inputs.roster)
         let hasHistory = history.hasLivePlays
 
-        let resume = resumeCard(inputs, index: index)
+        let resume = resumeCard(inputs, names: names)
         let canResume = resume.map { $0.point.isResumable(now: inputs.now) } ?? false
         let mixes = hasHistory
             ? SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(inputs.tracks), tallies: history.tallies, now: inputs.now)
             : []
         clock.lap("mixes")
 
-        let playingKey = inputs.queue.isEmpty ? nil : inputs.context.key
+        let playingKey = inputs.queue.isEmpty ? nil : names.current(inputs.context).key
         let historyEntries = historyAlbums(history.recentAlbums, index: index)
-        let items = jumpBackIn(inputs, history: historyEntries, excluding: Set([playingKey].compactMap { $0 }), index: index, mixes: mixes, database: database)
+        let items = jumpBackIn(inputs, history: historyEntries, excluding: Set([playingKey].compactMap { $0 }), names: names, mixes: mixes, database: database)
         clock.lap("jump")
 
         let recentlyAdded = recentlyAddedAlbums(inputs, dateAdded: history.dateAddedByPath)
@@ -320,23 +323,60 @@ nonisolated enum HomeFeedBuilder {
             let foldedTitle = HomeKeys.fold(LibraryHygiene.releaseTitle(title))
             let candidates = byTitle[foldedTitle] ?? []
             if candidates.count == 1 { return candidates[0] }
-            let folded = HomeKeys.fold(artist)
-            return candidates.first { album in album.tracks.contains { HomeKeys.fold($0.artist) == folded } }
+            return AlbumLookup.album(titled: title, by: [artist], in: candidates)
         }
 
         func album(forKey key: String) -> Album? {
-            byKey[key]
+            if let exact = byKey[key] { return exact }
+            guard let separator = key.range(of: HomeKeys.separator) else { return nil }
+            let title = HomeKeys.fold(LibraryHygiene.releaseTitle(String(key[..<separator.lowerBound])))
+            return AlbumLookup.album(filedUnder: key, in: byTitle[title] ?? [])
         }
     }
 
-    nonisolated private static func resumeCard(_ inputs: HomeFeedInputs, index: AlbumIndex) -> HomeFeed.Resume? {
+    /// What the person started, as the library names it today. Albums and artist radios were saved under the lead of their
+    /// artist alone ("Bookends" by "Simon") while the library showed them so, and are one thing with what it shows now.
+    nonisolated struct ContextNames: Sendable {
+        let index: AlbumIndex
+        let roster: ArtistRoster
+
+        func current(_ context: PlaybackContext) -> PlaybackContext {
+            switch context.kind {
+            case .album:
+                return index.album(forKey: context.id).map(HomeFeedBuilder.albumContext) ?? context
+            case .radio:
+                guard let artist = AudioPlayer.radioArtist(ofContext: context.id),
+                      let name = roster.listedName(for: artist) else { return context }
+                return AudioPlayer.artistRadioContext(name)
+            case .playlist, .mix, .queue:
+                return context
+            }
+        }
+
+        func current(_ entries: [RecentContexts.Entry]) -> [RecentContexts.Entry] {
+            entries.map { RecentContexts.Entry(context: current($0.context), playedAt: $0.playedAt) }
+        }
+
+        /// What was taken off Jump Back In, each under the key it has today and the last time it was taken off.
+        func current(dismissed: [String: Date]) -> [String: Date] {
+            Dictionary(dismissed.map { (currentKey($0.key), $0.value) }, uniquingKeysWith: max)
+        }
+
+        private func currentKey(_ key: String) -> String {
+            let parts = key.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
+            guard parts.count == 2, let kind = PlaybackContext.Kind(rawValue: parts[0]) else { return key }
+            return current(PlaybackContext(kind: kind, id: parts[1], title: "", subtitle: "")).key
+        }
+    }
+
+    nonisolated private static func resumeCard(_ inputs: HomeFeedInputs, names: ContextNames) -> HomeFeed.Resume? {
         guard let point = inputs.resumePoint, inputs.queue.indices.contains(inputs.currentIndex) else { return nil }
         let track = inputs.queue[inputs.currentIndex]
         return HomeFeed.Resume(
-            context: inputs.context,
+            context: names.current(inputs.context),
             point: point,
             currentTrack: track,
-            album: index.album(title: track.albumTitle, artist: track.credit)
+            album: names.index.album(title: track.albumTitle, artist: track.credit)
         )
     }
 
@@ -363,16 +403,17 @@ nonisolated enum HomeFeedBuilder {
         _ inputs: HomeFeedInputs,
         history: [RecentContexts.Entry],
         excluding: Set<String>,
-        index: AlbumIndex,
+        names: ContextNames,
         mixes: [SuggestedPlaylist],
         database: DatabaseManager
     ) -> [HomeFeed.Item] {
         let picked = JumpBackIn.pick(
-            recents: inputs.recents, history: history, excluding: excluding, dismissed: inputs.dismissed, limit: 24
+            recents: names.current(inputs.recents), history: history, excluding: excluding,
+            dismissed: names.current(dismissed: inputs.dismissed), limit: 24
         )
         var items: [HomeFeed.Item] = []
         for context in picked where items.count < HomeComposer.jumpBackInLimit {
-            if let item = item(for: context, index: index, mixes: mixes, inputs: inputs, database: database) {
+            if let item = item(for: context, index: names.index, mixes: mixes, inputs: inputs, database: database) {
                 items.append(item)
             }
         }
@@ -430,9 +471,9 @@ nonisolated enum HomeFeedBuilder {
     }
 
     nonisolated private static func radioSeedAlbums(_ context: PlaybackContext, inputs: HomeFeedInputs, index: AlbumIndex) -> [Album] {
-        if context.id.hasPrefix("artist:") {
-            let artist = String(context.id.dropFirst("artist:".count))
-            let tracks = inputs.tracks.filter { HomeKeys.fold($0.artist) == artist || HomeKeys.fold($0.credit) == artist }
+        if let artist = AudioPlayer.radioArtist(ofContext: context.id) {
+            let key = ArtistNames.key(artist)
+            let tracks = inputs.tracks.filter { ArtistNames.key($0.artist) == key || ArtistNames.key($0.credit) == key }
             return coverAlbums(tracks, index: index)
         }
         return Array(inputs.albums.prefix(4))

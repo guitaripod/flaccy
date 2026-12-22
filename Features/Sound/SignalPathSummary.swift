@@ -158,14 +158,7 @@ nonisolated struct LibraryOverviewSummary: Hashable {
     /// Every artist the Artists tab lists: each album's credit and every performer on its songs,
     /// folded the way artist pages fold names, as Linux counts them.
     static func artistCount(in albums: [Album]) -> Int {
-        var keys = Set<String>()
-        for album in albums {
-            keys.insert(LibraryHygiene.artistKey(album.artist))
-            for track in album.tracks {
-                keys.insert(LibraryHygiene.artistKey(track.artist))
-            }
-        }
-        return keys.count
+        albums.reduce(into: Set<String>()) { $0.formUnion(ArtistNames.keys(on: $1)) }.count
     }
 
     /// The four biggest formats and the rest folded into one, each as a fraction of the library.

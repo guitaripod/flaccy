@@ -11,8 +11,9 @@ nonisolated struct AlbumEntity: AppEntity {
     let title: String
     let artist: String
 
-    init(album: Album) {
-        id = album.id
+    /// `id` stays the one a shortcut was saved with, so an album saved under an older name keeps its place in it.
+    init(album: Album, id: String? = nil) {
+        self.id = id ?? album.id
         title = album.title
         artist = album.artist
     }
@@ -26,8 +27,10 @@ nonisolated struct AlbumEntityQuery: EntityStringQuery {
     static let limit = 50
 
     func entities(for identifiers: [String]) async throws -> [AlbumEntity] {
-        let byID = Dictionary(await Self.all().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return identifiers.compactMap { byID[$0] }
+        let albums = await IntentLibrary.albums()
+        return await IntentLibrary.offMain {
+            identifiers.compactMap { id in AlbumLookup.album(identifiedBy: id, in: albums).map { AlbumEntity(album: $0, id: id) } }
+        }
     }
 
     func entities(matching string: String) async throws -> [AlbumEntity] {
@@ -44,12 +47,12 @@ nonisolated struct AlbumEntityQuery: EntityStringQuery {
     private static func all() async -> [AlbumEntity] {
         let albums = await IntentLibrary.albums()
         return await IntentLibrary.offMain {
-            albums.map(AlbumEntity.init(album:)).sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+            albums.map { AlbumEntity(album: $0) }.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
         }
     }
 }
 
-/// An artist as the credits on the person's own songs spell it, keyed by the folded name Home's stations use.
+/// An artist under the name the library lists them by, keyed by that name folded as Home's stations fold it.
 nonisolated struct ArtistEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Artist")
     static let defaultQuery = ArtistEntityQuery()
@@ -61,29 +64,19 @@ nonisolated struct ArtistEntity: AppEntity {
         DisplayRepresentation(title: "\(name)", image: .init(systemName: "music.mic"))
     }
 
-    /// The songs credited to the artist, folding each distinct spelling once rather than twice per song.
+    /// The songs credited to the artist or performed by them, guests or not.
     static func tracks(by id: String, in pool: [Track]) -> [Track] {
-        var folded: [String: String] = [:]
-        func key(_ name: String) -> String {
-            if let known = folded[name] { return known }
-            let key = HomeKeys.fold(name)
-            folded[name] = key
-            return key
-        }
-        return pool.filter { key($0.artist) == id || key($0.credit) == id }
+        let key = ArtistNames.key(id)
+        return pool.filter { ArtistNames.key($0.artist) == key || ArtistNames.key($0.credit) == key }
     }
 
-    /// Every artist credited on a song, each once, under the spelling its first song uses.
-    static func all(in pool: [Track]) -> [ArtistEntity] {
-        var spellings = Set<String>()
-        var seen = Set<String>()
-        var artists: [ArtistEntity] = []
-        for track in pool where spellings.insert(track.credit).inserted {
-            let key = HomeKeys.fold(track.credit)
-            guard !key.isEmpty, seen.insert(key).inserted else { continue }
-            artists.append(ArtistEntity(id: key, name: track.credit))
-        }
-        return artists.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    /// Every artist a song is credited to, each once.
+    static func all(in pool: [Track], roster: ArtistRoster) -> [ArtistEntity] {
+        let names = Set(Set(pool.map(\.credit)).map(roster.name(for:)))
+        return names
+            .map { ArtistEntity(id: HomeKeys.fold($0), name: $0) }
+            .filter { !$0.id.isEmpty }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 }
 
@@ -91,8 +84,8 @@ nonisolated struct ArtistEntityQuery: EntityStringQuery {
     static let limit = 50
 
     func entities(for identifiers: [String]) async throws -> [ArtistEntity] {
-        let byID = Dictionary(await Self.all().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return identifiers.compactMap { byID[$0] }
+        let roster = await IntentLibrary.roster()
+        return identifiers.compactMap { id in roster.listedName(for: id).map { ArtistEntity(id: id, name: $0) } }
     }
 
     func entities(matching string: String) async throws -> [ArtistEntity] {
@@ -104,8 +97,8 @@ nonisolated struct ArtistEntityQuery: EntityStringQuery {
     }
 
     private static func all() async -> [ArtistEntity] {
-        let pool = await IntentLibrary.tracks()
-        return await IntentLibrary.offMain { ArtistEntity.all(in: pool) }
+        let (pool, roster) = (await IntentLibrary.tracks(), await IntentLibrary.roster())
+        return await IntentLibrary.offMain { ArtistEntity.all(in: pool, roster: roster) }
     }
 }
 

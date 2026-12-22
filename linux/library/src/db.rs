@@ -1286,9 +1286,10 @@ impl Db {
 
     /// The cover to show for a release: the one the person chose, which
     /// outranks every embedded and downloaded cover, else the hoisted or
-    /// enriched one. A title that carries a disc marker falls back to every
-    /// title of the same release, so a release folded into one album from its
-    /// discs still finds the cover stored under each disc's title.
+    /// enriched one. When the exact names miss it falls back to the names the
+    /// release's songs are stored under: each disc's title for a release folded
+    /// into one album from its discs, or a performer with guests, since a single
+    /// by "Pitbull feat. Ke$ha" is shown as Pitbull's.
     pub fn fetch_album_artwork(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
         if let Some(playlist_id) = flaccy_shared::playlist_cover::playlist_id(title, artist) {
             return self.playlist_cover(playlist_id);
@@ -1313,38 +1314,44 @@ impl Db {
             .flatten()
     }
 
-    /// The best cover among the titles that name the same release as `title`:
-    /// a chosen cover wins outright, otherwise the largest stored one, matching
-    /// the Apple clients' fallback.
-    fn release_cover_row(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
-        let target = crate::hygiene::consolidation_key(
-            &crate::keys::release_title(title),
-            artist,
-        );
-        let candidates: Vec<String> = self
+    /// The titles and performers the songs of the release shown as `title` by
+    /// `artist` are stored under. Every arm reads an index alone, so a release
+    /// without a cover costs next to nothing to ask about.
+    fn stored_names(&self, title: &str, artist: &str) -> Option<Vec<(String, String)>> {
+        let base = |title: &str| {
+            crate::hygiene::consolidation_base_title(&crate::keys::release_title(title))
+        };
+        let (release, act) = (base(title), crate::artist_names::key(artist));
+        let stored = self
             .conn
             .prepare(
-                "SELECT DISTINCT albumTitle FROM tracks WHERE artist = ?1
+                "SELECT albumTitle, artist FROM tracks WHERE artist = ?1
                  UNION
-                 SELECT DISTINCT title FROM albumInfo WHERE artist = ?1",
+                 SELECT title, artist FROM albumInfo WHERE artist = ?1
+                 UNION
+                 SELECT albumTitle, artist FROM tracks WHERE albumTitle = ?2",
             )
             .ok()?
-            .query_map(params![artist], |row| row.get::<_, String>(0))
+            .query_map(params![artist, title], |row| Ok((row.get(0)?, row.get(1)?)))
             .ok()?
             .flatten()
-            .filter(|candidate| {
-                crate::hygiene::consolidation_key(
-                    &crate::keys::release_title(candidate),
-                    artist,
-                ) == target
+            .filter(|(title, artist): &(String, String)| {
+                crate::artist_names::key(artist) == act && base(title) == release
             })
             .collect();
+        Some(stored)
+    }
+
+    /// The best cover among the names the release is stored under: a chosen
+    /// cover wins outright, otherwise the largest stored one, matching the Apple
+    /// clients' fallback.
+    fn release_cover_row(&self, title: &str, artist: &str) -> Option<Vec<u8>> {
         let mut best: Option<Vec<u8>> = None;
-        for candidate in candidates {
+        for (title, artist) in self.stored_names(title, artist)? {
             let Ok(row) = self.conn.query_row(
                 "SELECT customCoverData, coverArtData FROM albumInfo
                  WHERE title = ?1 AND artist = ?2",
-                params![candidate, artist],
+                params![title, artist],
                 |row| {
                     Ok((
                         row.get::<_, Option<Vec<u8>>>(0)?,
@@ -1623,9 +1630,9 @@ impl Db {
         Ok(())
     }
 
-    /// Retitles every track of a variant pressing onto the canonical album,
-    /// converging the artist too so raw spellings that normalize-equal collapse
-    /// to one. Diff-based rescans never re-read existing rows, so this persists.
+    /// Retitles the songs one performer has on a variant pressing onto the
+    /// canonical album, under the spelling `to_artist` gives them. Diff-based
+    /// rescans never re-read existing rows, so this persists.
     pub fn rewrite_album_title(
         &self,
         from_title: &str,
@@ -3195,6 +3202,8 @@ impl Db {
                  (normKey, kind, title, artist, imageURL, state, source, score, reason, playCount, addedAt, acknowledged)
                  VALUES (?1, ?2, ?3, ?4, ?5, 'wanted', ?6, ?7, ?8, ?9, ?10, ?11)
                  ON CONFLICT(normKey) DO UPDATE SET
+                    title = excluded.title,
+                    artist = excluded.artist,
                     score = excluded.score,
                     reason = excluded.reason,
                     playCount = excluded.playCount,
@@ -4179,6 +4188,50 @@ mod cleanup_tests {
     }
 
     #[test]
+    fn an_act_with_a_joint_name_loads_under_its_whole_name() {
+        let temp = TempDb::open();
+        for (album, artist, songs) in [
+            ("Bookends", "Simon & Garfunkel", 3),
+            ("Graceland", "Paul Simon", 2),
+            ("I Am", "Earth, Wind & Fire", 2),
+            ("Late Registration", "Kanye West", 2),
+        ] {
+            for index in 0..songs {
+                insert_credited(&temp.db, &format!("{album}/{index:02}.flac"), artist, album, None);
+            }
+        }
+        insert_credited(
+            &temp.db,
+            "Late Registration/09.flac",
+            "Kanye West feat. Jamie Foxx",
+            "Late Registration",
+            None,
+        );
+
+        temp.db.resolve_album_credits();
+        let loaded = library::load(&temp.db, true);
+        let mut albums: Vec<(&str, &str)> = loaded
+            .albums
+            .iter()
+            .map(|album| (album.title.as_str(), album.artist.as_str()))
+            .collect();
+        albums.sort_unstable();
+        assert_eq!(
+            albums,
+            [
+                ("Bookends", "Simon & Garfunkel"),
+                ("Graceland", "Paul Simon"),
+                ("I Am", "Earth, Wind & Fire"),
+                ("Late Registration", "Kanye West"),
+            ]
+        );
+        let mut artists: Vec<&str> = loaded.artists.iter().map(|artist| artist.name.as_str()).collect();
+        artists.sort_unstable();
+        assert_eq!(artists, ["Earth, Wind & Fire", "Kanye West", "Paul Simon", "Simon & Garfunkel"]);
+        assert_eq!(loaded.artist_tracks("Kanye West").len(), 3);
+    }
+
+    #[test]
     fn loose_files_at_the_root_are_scoped_by_artist_not_by_folder() {
         let temp = TempDb::open();
         insert_credited(&temp.db, "a.flac", "Artist A", "Greatest Hits", None);
@@ -4395,14 +4448,7 @@ mod cleanup_tests {
     ) {
         let retitles = consolidations
             .iter()
-            .flat_map(|group| {
-                group.variants.iter().map(move |variant| AlbumRetitle {
-                    from_title: variant.title.clone(),
-                    from_artist: variant.artist.clone(),
-                    to_title: group.canonical_title.clone(),
-                    to_artist: group.artist.clone(),
-                })
-            })
+            .flat_map(ConsolidationGroup::retitles)
             .collect();
         let merges = consolidations
             .iter()
@@ -4429,6 +4475,40 @@ mod cleanup_tests {
             .flat_map(|group| group.losers.iter().map(|loser| loser.rel_path.clone()))
             .collect();
         (retitles, keeper_updates, merges, loser_rel_paths)
+    }
+
+    /// A merge files every song of the other edition under the album, a guest's included, and keeps who performs it.
+    #[test]
+    fn cleanup_merges_a_duos_editions_whole_and_keeps_each_performer() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        let duo = "Simon & Garfunkel";
+        let guest = "Simon & Garfunkel feat. Percy Faith";
+        for (path, title, artist, album) in [
+            ("standard/01.flac", "America", duo, "Bookends"),
+            ("standard/02.flac", "Overs", duo, "Bookends"),
+            ("standard/03.flac", "Fakin' It", duo, "Bookends"),
+            ("deluxe/04.flac", "Old Friends", "simon & garfunkel", "Bookends (Deluxe Edition)"),
+            ("deluxe/05.flac", "You Don't Know", guest, "Bookends (Deluxe Edition)"),
+        ] {
+            insert(db, path, title, artist, album, 1, 200.0, "flac", Some(16), Some(44100));
+        }
+        let raw = library::load(db, false);
+        let consolidations = hygiene::consolidation_groups(&raw.albums);
+        assert_eq!(consolidations.len(), 1);
+        assert_eq!(consolidations[0].artist, duo);
+        let (retitles, keepers, merges, losers) = plan_vectors(&consolidations, &[]);
+        db.apply_cleanup(&retitles, &keepers, &merges, &losers).expect("cleanup");
+
+        let stored: std::collections::BTreeMap<String, (String, String)> = db
+            .fetch_all_tracks()
+            .into_iter()
+            .map(|track| (track.rel_path, (track.album, track.artist)))
+            .collect();
+        for (path, performer) in [("standard/01.flac", duo), ("deluxe/04.flac", duo), ("deluxe/05.flac", guest)] {
+            assert_eq!(stored[path], ("Bookends".to_string(), performer.to_string()), "{path}");
+        }
+        assert!(hygiene::consolidation_groups(&library::load(db, false).albums).is_empty());
     }
 
     /// A server's songs keep the album the server files them under: fusing editions rewrites only the

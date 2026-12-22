@@ -1,3 +1,4 @@
+import FlaccyCore
 import Foundation
 
 /// Finds artists similar to a seed artist that already exist in the local
@@ -13,49 +14,31 @@ nonisolated final class SimilarArtistService: @unchecked Sendable {
 
     private init() {}
 
-    /// Similar-artist names present in the library, ordered by match strength.
-    /// With `cachedOnly`, only the lists already cached count and nothing is
-    /// fetched.
-    func similarArtistsInLibrary(toArtist artist: String, cachedOnly: Bool = false) async -> [(name: String, match: Double)] {
-        let similar = cachedOnly ? storedSimilar(artist: artist) : await cachedSimilar(artist: artist)
+    /// The similar artists the library holds, each once under the name it lists them by and never `artist` itself, best
+    /// match first.
+    func similarArtistsInLibrary(toArtist artist: String) async -> [(name: String, match: Double)] {
+        let similar = await similarArtists(toArtist: artist)
         guard !similar.isEmpty else { return [] }
+        let roster = await MainActor.run { Library.shared.artistRoster }
+        return Self.listed(similar, besides: artist, in: roster)
+    }
 
-        let libraryArtists = (try? db.fetchLibraryArtists()) ?? []
-        var byLowercased: [String: String] = [:]
-        for name in libraryArtists { byLowercased[name.lowercased()] = name }
-
+    static func listed(
+        _ similar: [(name: String, match: Double)], besides artist: String, in roster: ArtistRoster
+    ) -> [(name: String, match: Double)] {
+        var seen: Set = [ArtistNames.key(artist)]
         return similar.compactMap { entry in
-            guard let localName = byLowercased[entry.name.lowercased()] else { return nil }
-            return (name: localName, match: entry.match)
+            guard let name = roster.listedName(for: entry.name),
+                  seen.insert(ArtistNames.key(entry.name)).inserted else { return nil }
+            return (name: name, match: entry.match)
         }
     }
 
-    /// Albums by similar artists present in the library, ordered by match.
-    func similarInLibrary(toArtist artist: String) async -> [Album] {
-        let matches = await similarArtistsInLibrary(toArtist: artist)
-        guard !matches.isEmpty else { return [] }
-
-        var rank: [String: Double] = [:]
-        for match in matches { rank[match.name.lowercased()] = match.match }
-
-        let grouped = (try? db.fetchAlbumsWithTracksLightweight()) ?? []
-        var albums: [(album: Album, match: Double)] = []
-        for group in grouped {
-            guard let first = group.tracks.first,
-                  let weight = rank[first.artist.lowercased()] else { continue }
-            let tracks = group.tracks.map { Track.from(light: $0, artwork: nil) }
-            let album = Album(
-                title: first.albumTitle,
-                artist: first.artist,
-                artwork: nil,
-                tracks: tracks,
-                year: group.album?.year,
-                genre: group.album?.genre
-            )
-            albums.append((album, weight))
-        }
-        var seen = Set<String>()
-        return albums.sorted { $0.match > $1.match }.map(\.album).filter { seen.insert($0.id).inserted }
+    /// The artists Last.fm calls similar, in the library or not, best match first. With `cachedOnly`, only the lists
+    /// already cached count and nothing is fetched. A compilation is by nobody in particular, so nobody is similar.
+    func similarArtists(toArtist artist: String, cachedOnly: Bool = false) async -> [(name: String, match: Double)] {
+        guard artist != AlbumCredit.variousArtists else { return [] }
+        return cachedOnly ? storedSimilar(artist: artist) : await cachedSimilar(artist: artist)
     }
 
     private func storedSimilar(artist: String) -> [(name: String, match: Double)] {

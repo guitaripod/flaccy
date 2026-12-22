@@ -98,9 +98,7 @@ enum DemoMode {
     private static func seedDetailCache() async {
         var tags: [String: [String]] = [:]
         var popular: [String: [(name: String, playCount: Int, rank: Int)]] = [:]
-        var similar: [String: [Album]] = [:]
         let artists = Array(Set(ScreenshotSeeder.catalog.map(\.artist))).sorted()
-        let albums = Library.shared.albums
         for artist in artists {
             let owned = ScreenshotSeeder.catalog.filter { $0.artist == artist }
             tags[artist.lowercased()] = genreTags[owned.first?.genre ?? ""] ?? ["electronic"]
@@ -109,13 +107,8 @@ enum DemoMode {
             popular[artist.lowercased()] = ranked.prefix(5).enumerated().map {
                 (name: $0.element.1.title, playCount: ScreenshotSeeder.playCount(album: $0.element.0, track: $0.element.1) * 37, rank: $0.offset + 1)
             }
-            let genre = owned.first?.genre
-            similar[artist.lowercased()] = albums
-                .filter { $0.artist != artist && $0.genre == genre }
-                .sorted { $0.title < $1.title }
-                .prefix(4).map { $0 }
         }
-        await DetailEnrichmentCache.shared.seedDemo(tags: tags, popular: popular, similar: similar)
+        await DetailEnrichmentCache.shared.seedDemo(tags: tags, popular: popular)
     }
 
     /// Removes the audio files an earlier demo version wrote, so a renamed or
@@ -712,7 +705,7 @@ enum DemoRouter {
             nav.pushViewController(AlbumDetailViewController(album: album), animated: false)
         case "artist":
             let name = env["FLACCY_ARTIST"] ?? ScreenshotSeeder.heroArtist
-            nav.pushViewController(ArtistDetailViewController.page(of: name), animated: false)
+            nav.pushViewController(ArtistDetailViewController(artist: name), animated: false)
         case "playlist":
             let name = env["FLACCY_PLAYLIST"] ?? "Night Drive"
             guard let playlist = ((try? DatabaseManager.shared.fetchAllPlaylists()) ?? []).first(where: { $0.name == name }),

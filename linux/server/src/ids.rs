@@ -3,10 +3,11 @@
 //! A song is `s` and its row id, so a re-export, which revises the row in
 //! place, keeps it. An album or an artist is a prefix and the first 16 hex
 //! characters of a SHA-256 over the same normalized key the library groups by,
-//! so the id survives a retag that only changes case or punctuation. A playlist
+//! so the id survives a retag that only changes case or punctuation, and a
+//! change to the name it is shown under. A playlist
 //! is `pl-` and the id its sync entity has.
 
-use flaccy_library::{hygiene, keys};
+use flaccy_library::{artist_names, hygiene, keys};
 use sha2::{Digest, Sha256};
 
 const ALBUM_PREFIX: &str = "al-";
@@ -72,7 +73,7 @@ pub fn album(title: &str, credit: &str) -> String {
 
 /// The id of the artist credited as `name`.
 pub fn artist(name: &str) -> String {
-    format!("{ARTIST_PREFIX}{}", short_hash(&hygiene::artist_key(name)))
+    format!("{ARTIST_PREFIX}{}", short_hash(&artist_names::key(name)))
 }
 
 /// A fresh version 7 UUID in lowercase hyphenated form: 48 bits of Unix milliseconds, then random bits. The ids of the
@@ -154,6 +155,15 @@ mod tests {
             album("rough cuts", "the drill band")
         );
         assert_ne!(album("Rough Cuts", "Drill Band"), album("Smooth Cuts", "Drill Band"));
+    }
+
+    #[test]
+    fn an_artist_id_is_the_hash_of_the_lead_whatever_name_is_shown() {
+        let lead = |key: &str| format!("ar-{}", short_hash(key));
+        assert_eq!(artist("Simon & Garfunkel"), lead("simon"));
+        assert_eq!(artist("Simon & Garfunkel ft. Percy Faith"), lead("simon"));
+        assert_eq!(artist("Lil Nas X feat. Cardi B"), lead("lilnasx"));
+        assert_ne!(artist("!!!"), artist("???"));
     }
 
     #[test]

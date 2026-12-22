@@ -1,5 +1,6 @@
 mod app;
 mod apple_apps;
+pub(crate) use flaccy_library::artist_names;
 mod artwork_image;
 mod artwork_search;
 mod local_artwork;

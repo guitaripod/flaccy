@@ -309,15 +309,15 @@ extension LibraryViewModel {
         case .mostPlayed:
             let plays = playCounts ?? [:]
             return artists.sorted {
-                let c0 = plays[artistMatchKey($0.name)] ?? 0
-                let c1 = plays[artistMatchKey($1.name)] ?? 0
+                let c0 = plays[ArtistNames.key($0.name)] ?? 0
+                let c1 = plays[ArtistNames.key($1.name)] ?? 0
                 return c0 == c1 ? titleOrder($0.name, $1.name) : c0 > c1
             }
         case .recentlyPlayed:
             let played = lastPlayed ?? [:]
-            let hasPlay = artists.filter { played[artistMatchKey($0.name)] != nil }
-                .sorted { (played[artistMatchKey($0.name)] ?? .distantPast) > (played[artistMatchKey($1.name)] ?? .distantPast) }
-            let noPlay = artists.filter { played[artistMatchKey($0.name)] == nil }
+            let hasPlay = artists.filter { played[ArtistNames.key($0.name)] != nil }
+                .sorted { (played[ArtistNames.key($0.name)] ?? .distantPast) > (played[ArtistNames.key($1.name)] ?? .distantPast) }
+            let noPlay = artists.filter { played[ArtistNames.key($0.name)] == nil }
                 .sorted { titleOrder($0.name, $1.name) }
             return hasPlay + noPlay
         }
@@ -363,7 +363,7 @@ extension LibraryViewModel {
     }
 
     /// Total Last.fm scrobbles per artist for the current scrobble range,
-    /// keyed by lowercased artist name.
+    /// keyed by `ArtistNames.key`.
     func artistPlayCounts() -> [String: Int] {
         Self.artistPlayCounts(period: scrobbleRange)
     }
@@ -371,7 +371,7 @@ extension LibraryViewModel {
     nonisolated static func artistPlayCounts(period: ChartPeriod) -> [String: Int] {
         var map = [String: Int]()
         for entry in LastFMStatsService.shared.topArtists(period: period, limit: 1000) {
-            map[artistMatchKey(entry.name), default: 0] += entry.playCount
+            map[ArtistNames.key(entry.name), default: 0] += entry.playCount
         }
         return map
     }
@@ -384,7 +384,7 @@ extension LibraryViewModel {
         var map = [String: Date]()
         for entry in meta.values {
             guard let lastPlayed = entry.lastPlayed else { continue }
-            let key = artistMatchKey(entry.track.artist)
+            let key = ArtistNames.key(entry.track.artist)
             if let existing = map[key] {
                 if lastPlayed > existing { map[key] = lastPlayed }
             } else {
@@ -396,13 +396,15 @@ extension LibraryViewModel {
 
     var recentlyPlayedAlbums: [Album] {
         if let cached = cachedRecentAlbums { return cached }
-        let result: [Album]
-        do {
-            let recent = try DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)
-            result = AlbumLookup.albums(named: recent, in: library.albums)
-        } catch { result = [] }
+        let result = Self.recentlyPlayed(in: library.albums)
         cachedRecentAlbums = result
         return result
+    }
+
+    /// The albums of the songs played last, newest first.
+    nonisolated static func recentlyPlayed(in albums: [Album]) -> [Album] {
+        let played = (try? DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)) ?? []
+        return AlbumLookup.albums(named: played, in: albums)
     }
 
     var playlists: [PlaylistItem] {
@@ -446,28 +448,6 @@ extension LibraryViewModel {
         return result
     }
 
-    /// The Artists-tab grouping key for a possibly-collaborative credit. On the
-    /// desktop this folds "Artist feat. X" / "Artist;X" under the lead artist;
-    /// iOS keeps the raw credit unchanged.
-    nonisolated static func artistGroupKey(_ credit: String) -> String {
-        #if os(macOS)
-        return LibraryHygiene.primaryArtist(credit)
-        #else
-        return credit
-        #endif
-    }
-
-    /// The normalized key two credits must share to be the same artist. On the
-    /// desktop this folds collaborators, casing, diacritics and punctuation
-    /// together; iOS keeps the raw credit.
-    nonisolated static func artistMatchKey(_ credit: String) -> String {
-        #if os(macOS)
-        return LibraryHygiene.artistKey(credit)
-        #else
-        return credit
-        #endif
-    }
-
     /// The Artists tab, built from what people are credited with **and** what
     /// they perform.
     ///
@@ -477,19 +457,21 @@ extension LibraryViewModel {
     /// so an index of credits alone would erase all seven from the library that
     /// holds thirty-one of their tracks. Performances therefore count too,
     /// tracked separately so the tab can still say which albums are actually
-    /// theirs. Mirrors `build_artists` in the Linux client.
+    /// theirs. Credits that share an `ArtistNames.key` are one artist, under the
+    /// name the library's roster gives them. Mirrors `build_artists` in the
+    /// Linux client.
     var artists: [ArtistItem] {
-        Self.artists(albums: library.albums)
+        Self.artists(albums: library.albums, roster: library.artistRoster)
     }
 
-    nonisolated static func artists(albums: [Album]) -> [ArtistItem] {
+    nonisolated static func artists(albums: [Album], roster: ArtistRoster) -> [ArtistItem] {
         var seen = [String: ArtistItem]()
 
         func touch(_ credit: String, artwork: PlatformImage?, credited: Bool) {
-            let key = artistMatchKey(credit)
+            let key = ArtistNames.key(credit)
             guard var existing = seen[key] else {
                 seen[key] = ArtistItem(
-                    name: artistGroupKey(credit),
+                    name: roster.name(for: credit),
                     albumCount: credited ? 1 : 0,
                     appearanceCount: credited ? 0 : 1,
                     artwork: artwork
@@ -506,11 +488,11 @@ extension LibraryViewModel {
         }
 
         for album in albums {
-            let creditKey = artistMatchKey(album.artist)
+            let creditKey = ArtistNames.key(album.artist)
             touch(album.artist, artwork: album.artwork, credited: true)
             var performers: [String: String] = [:]
             for track in album.tracks {
-                let key = artistMatchKey(track.artist)
+                let key = ArtistNames.key(track.artist)
                 guard key != creditKey else { continue }
                 performers[key] = track.artist
             }

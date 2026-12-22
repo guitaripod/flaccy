@@ -70,6 +70,7 @@ nonisolated final class HomeRecentlyAddedTests: XCTestCase {
         let inputs = HomeFeedInputs(
             albums: albums,
             tracks: tracks,
+            roster: ArtistRoster(credits: tracks.map(\.artist)),
             isPlaying: false,
             queue: [],
             currentIndex: 0,

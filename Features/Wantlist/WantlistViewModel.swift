@@ -86,11 +86,12 @@ nonisolated struct WantlistOwnership: Sendable {
     init(albums: [Album], tracks: [Track]) {
         var byArtist: [String: [String]] = [:]
         for album in albums {
-            byArtist[Self.normalize(album.artist), default: []].append(Self.baseTitle(album.title))
+            let title = Self.baseTitle(album.title)
+            for name in Self.names(of: album.artist) { byArtist[name, default: []].append(title) }
         }
         albumTitlesByArtist = byArtist
-        trackKeys = Set(tracks.map { Self.normalize($0.artist) + "\u{0}" + Self.baseTitle($0.title) })
-        artists = Set(albums.map { Self.normalize($0.artist) })
+        trackKeys = Set(tracks.flatMap { Self.trackKeys(title: $0.title, artist: $0.artist) })
+        artists = Set(byArtist.keys)
         var counts: [String: Int] = [:]
         for track in tracks {
             counts[Self.matchKey(title: track.albumTitle, artist: track.artist), default: 0] += 1
@@ -103,7 +104,8 @@ nonisolated struct WantlistOwnership: Sendable {
     }
 
     func ownsAlbum(name: String, artist: String) -> Bool {
-        guard let owned = albumTitlesByArtist[Self.normalize(artist)] else { return false }
+        let owned = Self.names(of: artist).flatMap { albumTitlesByArtist[$0] ?? [] }
+        guard !owned.isEmpty else { return false }
         let base = Self.baseTitle(name)
         guard !base.isEmpty else { return true }
         return owned.contains { candidate in
@@ -114,11 +116,11 @@ nonisolated struct WantlistOwnership: Sendable {
     }
 
     func ownsTrack(title: String, artist: String) -> Bool {
-        trackKeys.contains(Self.normalize(artist) + "\u{0}" + Self.baseTitle(title))
+        !trackKeys.isDisjoint(with: Self.trackKeys(title: title, artist: artist))
     }
 
     func hasArtist(_ name: String) -> Bool {
-        artists.contains(Self.normalize(name))
+        !artists.isDisjoint(with: Self.names(of: name))
     }
 
     func ownedTrackCount(albumName: String, artist: String) -> Int {
@@ -129,8 +131,15 @@ nonisolated struct WantlistOwnership: Sendable {
         LibraryHygiene.baseTitle(raw)
     }
 
-    private static func normalize(_ value: String) -> String {
-        LibraryHygiene.normalize(value)
+    private static func trackKeys(title: String, artist: String) -> [String] {
+        let base = baseTitle(title)
+        return names(of: artist).map { $0 + "\u{0}" + base }
+    }
+
+    /// What a credit is owned under: its whole name, and the lead it shares with the same artist's other credits, since
+    /// Last.fm and the tags seldom agree on guests.
+    private static func names(of credit: String) -> Set<String> {
+        [LibraryHygiene.normalize(credit), LibraryHygiene.artistKey(credit)]
     }
 }
 
@@ -257,7 +266,7 @@ final class WantlistViewModel {
     private func topLocalArtists() -> [String] {
         var plays: [String: Int] = [:]
         for track in Library.shared.allTracks {
-            plays[track.artist, default: 0] += 1
+            plays[ArtistNames.act(track.artist), default: 0] += 1
         }
         return plays.sorted { $0.value > $1.value }.map(\.key)
     }

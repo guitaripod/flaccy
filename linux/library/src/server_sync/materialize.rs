@@ -312,13 +312,18 @@ pub(crate) fn caller(conn: &Connection) -> Result<Option<Caller>> {
     Ok(meta::link(conn)?.map(|link| Caller::member(&link.user, &link.device)))
 }
 
+/// Which version of the matching below last ran: an update that matches synced
+/// changes to songs differently raises it, so they are matched over once.
+const MATCHING_VERSION: u32 = 2;
+
+/// What the library held when synced changes were last matched to its songs.
 fn tracks_signature(conn: &Connection) -> Result<String> {
     let (count, newest, total, revisions): (i64, i64, i64, i64) = conn.query_row(
         "SELECT COUNT(*), COALESCE(MAX(id), 0), COALESCE(SUM(id), 0), COALESCE(SUM(revision), 0) FROM tracks",
         [],
         |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
     )?;
-    Ok(format!("{count}:{newest}:{total}:{revisions}"))
+    Ok(format!("{MATCHING_VERSION}/{count}:{newest}:{total}:{revisions}"))
 }
 
 fn base_ids(conn: &Connection, kind: &str) -> Result<Vec<String>> {

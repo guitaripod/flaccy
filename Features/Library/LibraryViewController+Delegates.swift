@@ -19,11 +19,7 @@ extension LibraryViewController: UICollectionViewDelegate {
             let queue = viewModel.visibleSongs
             AudioPlayer.shared.play(queue, startingAt: queue.firstIndex(of: track) ?? 0)
         case .artist(let artist):
-            let albums = viewModel.albumsForArtist(artist.name)
-            let vc = ArtistDetailViewController(
-                artistName: artist.name, albums: albums.credited, appearsOn: albums.appearsOn
-            )
-            navigationController?.pushViewController(vc, animated: true)
+            navigationController?.pushViewController(ArtistDetailViewController(artist: artist.name), animated: true)
         case .genre(let genre):
             let page = GenreDetailViewController(genreKey: genre.key, name: genre.name)
             navigationController?.pushViewController(page, animated: true)

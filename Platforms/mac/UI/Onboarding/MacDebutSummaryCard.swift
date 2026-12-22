@@ -190,15 +190,13 @@ nonisolated enum MacDebutSummaryBuilder {
 
     @MainActor
     static func build() async -> LibraryDebutSummary {
-        let albums = Library.shared.albums.map { (title: $0.title, artist: $0.artist, year: $0.year) }
+        let albums = Library.shared.albums
         return await Task.detached(priority: .userInitiated) {
             snapshot(of: albums)
         }.value
     }
 
-    private static func snapshot(
-        of albums: [(title: String, artist: String, year: String?)]
-    ) -> LibraryDebutSummary {
+    private static func snapshot(of albums: [Album]) -> LibraryDebutSummary {
         let records = (try? DatabaseManager.shared.fetchAllTracks()) ?? []
         let bitrates = records.compactMap(bitrate(of:))
         let covers = albums.count { album in
@@ -210,7 +208,7 @@ nonisolated enum MacDebutSummaryBuilder {
         return LibraryDebutSummary(
             trackCount: records.count,
             albumCount: albums.count,
-            artistCount: Set(albums.map(\.artist)).count,
+            artistCount: LibraryOverviewSummary.artistCount(in: albums),
             coversResolved: covers,
             albumsDated: albums.count { $0.year != nil },
             aiCleanedTracks: records.count { $0.aiAnalyzed },

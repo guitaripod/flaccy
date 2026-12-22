@@ -106,7 +106,7 @@ extension NowPlayingViewController {
 
     @objc func artistTapped() {
         guard let track = player.currentTrack else { return }
-        LibraryNavigator.revealArtist(LibraryHygiene.primaryArtist(track.artist))
+        LibraryNavigator.revealArtist(track.artist)
         closeTapped()
     }
 

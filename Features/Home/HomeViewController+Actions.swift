@@ -132,7 +132,7 @@ extension HomeViewController {
     func playContext(_ context: PlaybackContext, shuffled: Bool) {
         switch context.kind {
         case .radio:
-            startRadio(context)
+            player.startRadio(context: context.id)
         case .mix:
             if context.id == "crate-dig" {
                 player.playCrateDig()
@@ -155,16 +155,6 @@ extension HomeViewController {
     private func start(_ tracks: [Track], context: PlaybackContext, shuffled: Bool) {
         guard !tracks.isEmpty else { return }
         player.play(shuffled ? tracks.shuffled() : tracks, startingAt: 0, context: context)
-    }
-
-    private func startRadio(_ context: PlaybackContext) {
-        guard context.id.hasPrefix("artist:") else {
-            player.playLibraryRadio()
-            return
-        }
-        let key = String(context.id.dropFirst("artist:".count))
-        let seed = Library.shared.allTracks.first { HomeKeys.fold($0.artist) == key }?.artist ?? key
-        player.startStation(seedArtist: seed)
     }
 
     /// Opens the album or playlist a context names, out of the cover `item` shows when it was opened from one.

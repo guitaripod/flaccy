@@ -177,7 +177,7 @@ impl State {
                 .shown
                 .iter()
                 .map(|artist| {
-                    let cover = covers.get(&crate::hygiene::artist_key(&artist.name));
+                    let cover = covers.get(&crate::artist_names::key(&artist.name));
                     artist_tile(ui, artist, cover)
                 })
                 .collect();

@@ -27,8 +27,7 @@ enum ArtistPageExercise {
         let environment = ProcessInfo.processInfo.environment
         guard let name = environment["FLACCY_ARTIST"] ?? busiestArtist() else { return finish("the library names no artist") }
         tabs.show(.library)
-        let split = ArtistDetailViewController.split(name)
-        let page = ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn)
+        let page = ArtistDetailViewController(artist: name)
         tabs.libraryNavigation.pushViewController(page, animated: true)
         let opened = CACurrentMediaTime()
         check("the page settles its songs", await waitUntil(seconds: 10) { page.songs.answered })

@@ -20,7 +20,7 @@ nonisolated enum PlaylistSuggestionLoader {
         let similar = await withTaskGroup(of: (String, [PlaylistSuggestions.SimilarArtist]).self) { group in
             for seed in seeds {
                 group.addTask {
-                    let matches = await SimilarArtistService.shared.similarArtistsInLibrary(toArtist: seed, cachedOnly: cachedOnly)
+                    let matches = await SimilarArtistService.shared.similarArtists(toArtist: seed, cachedOnly: cachedOnly)
                     return (seed, matches.map { PlaylistSuggestions.SimilarArtist(name: $0.name, match: $0.match) })
                 }
             }

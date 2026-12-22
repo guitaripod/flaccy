@@ -120,8 +120,7 @@ extension LibraryViewModel {
                     map[LibraryViewModel.representativeTrackKey(for: album)] = track
                 }
             }
-            let pairs = (try? DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)) ?? []
-            return AlbumsWarmResult(representatives: map, recent: AlbumLookup.albums(named: pairs, in: albums))
+            return AlbumsWarmResult(representatives: map, recent: LibraryViewModel.recentlyPlayed(in: albums))
         }.value
         guard isCurrentWarm(.albums, generation: generation, token: token) else { return }
         cacheLock.withLock {
@@ -187,13 +186,14 @@ extension LibraryViewModel {
 
     private func warmArtists(generation: Int, token: Int) async {
         let albums = library.albums
+        let roster = library.artistRoster
         let meta = trackMeta
         let sort = artistSort
         let period = scrobbleRange
         let key = currentIndexKey(segment: .artists)
         let canIndex = searchQuery.isEmpty
         let result = await Task.detached(priority: .utility) { () -> ArtistsWarmResult in
-            let items = LibraryViewModel.artists(albums: albums)
+            let items = LibraryViewModel.artists(albums: albums, roster: roster)
             let playCounts = sort == .mostPlayed ? LibraryViewModel.artistPlayCounts(period: period) : nil
             let lastPlayed = sort == .recentlyPlayed ? LibraryViewModel.artistLastPlayedMap(meta: meta) : nil
             let sorted = LibraryViewModel.sortedArtists(items, sort: sort, playCounts: playCounts, lastPlayed: lastPlayed)

@@ -169,13 +169,10 @@ pub fn artist_shelf(library: &Library, artist: &str) -> Option<ArtistNotes> {
     if name.is_empty() {
         return None;
     }
-    let key = crate::hygiene::artist_key(name);
-    let entry = library
-        .artists
-        .iter()
-        .find(|entry| crate::hygiene::artist_key(&entry.name) == key);
+    let shown = library.artist_name(name);
+    let entry = library.artists.iter().find(|entry| entry.name == shown);
     Some(ArtistNotes {
-        name: name.to_string(),
+        name: shown.clone(),
         songs: entry.map_or(0, |entry| entry.track_count),
         albums: entry.map_or(0, |entry| entry.album_count),
         ..ArtistNotes::default()
@@ -185,11 +182,11 @@ pub fn artist_shelf(library: &Library, artist: &str) -> Option<ArtistNotes> {
 /// The artist's own records, the one with the most songs first, for telling
 /// namesakes apart.
 pub fn records(library: &Library, artist: &str) -> Vec<String> {
-    let key = crate::hygiene::artist_key(artist);
+    let key = crate::artist_names::key(artist);
     let mut credited: Vec<&Album> = library
         .albums
         .iter()
-        .filter(|album| crate::hygiene::artist_key(&album.artist) == key)
+        .filter(|album| crate::artist_names::key(&album.artist) == key)
         .collect();
     credited.sort_by_key(|album| std::cmp::Reverse(album.tracks.len()));
     credited

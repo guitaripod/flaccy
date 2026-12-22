@@ -218,27 +218,22 @@ pub fn leave_now_playing(ui: &Rc<Ui>) {
     }
 }
 
-/// Opens the artist page for any artist credit (feat. credits collapse to the
-/// lead artist). Toasts instead when the artist has nothing in the library —
+/// Opens the artist page for any artist credit, under the name the Artists
+/// list shows. Toasts instead when the artist has nothing in the library —
 /// reachable from Last.fm-sourced stats rows.
 pub fn goto_artist(ui: &Rc<Ui>, artist: &str) {
-    let lead = crate::hygiene::primary_artist(artist);
-    let known = {
+    let (name, known) = {
         let library = ui.core.library.borrow();
-        let key = crate::hygiene::artist_key(&lead);
-        library
-            .artists
-            .iter()
-            .any(|entry| crate::hygiene::artist_key(&entry.name) == key)
+        (library.artist_name(artist), library.owns_artist(artist))
     };
     if !known {
         ui.core.toast(&format!(
-            "“{lead}” has no songs in your library, so there is no artist page to open."
+            "“{name}” has no songs in your library, so there is no artist page to open."
         ));
         return;
     }
     leave_now_playing(ui);
-    artist_page::push_artist_page(ui, &lead);
+    artist_page::push_artist_page(ui, &name);
 }
 
 /// Opens the page of the album `album` by `artist`, as another device names the song it plays.
@@ -266,14 +261,7 @@ pub fn goto_album_of_track(ui: &Rc<Ui>, rel_path: &str) {
             .or_else(|| {
                 library
                     .track_by_rel_path(rel_path)
-                    .and_then(|track| {
-                        let credit = track
-                            .album_artist
-                            .as_deref()
-                            .filter(|credit| !credit.is_empty())
-                            .unwrap_or(&track.artist);
-                        library.album_named(&track.album, &[credit, &track.artist])
-                    })
+                    .and_then(|track| library.album_named(&track.album, &[track.credit(), &track.artist]))
                     .cloned()
             })
     };

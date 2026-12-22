@@ -7,6 +7,8 @@
 //! credit is decided from the tag when it is there and from the shape of the
 //! release when it is not.
 
+use std::collections::HashMap;
+
 /// The conventional credit for a release no single artist carries. Left
 /// untranslated on purpose: it is also the literal string taggers write into
 /// `ALBUMARTIST`, so a derived credit and a tagged one have to collide.
@@ -69,7 +71,7 @@ pub fn credit(members: &[Member]) -> String {
         return majority(tags.iter().map(String::as_str));
     }
 
-    let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+    let mut counts: HashMap<&str, usize> = HashMap::new();
     for member in members {
         *counts.entry(member.artist_key.as_str()).or_default() += 1;
     }
@@ -124,24 +126,29 @@ pub fn settled(tag: &str) -> String {
     }
 }
 
-fn majority<'a, I>(values: I) -> String
-where
-    I: Iterator<Item = &'a str>,
-{
-    let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
-    let mut first: Option<&str> = None;
+/// The most frequent of `values`, which is how a release settles on one
+/// spelling. Between equals the shorter wins, then the first in code point
+/// order, so every launch and both clients settle on the same one. Mirrors
+/// `AlbumCredit.majority`.
+pub fn majority<'a>(values: impl IntoIterator<Item = &'a str>) -> String {
+    let mut counts: HashMap<&str, usize> = HashMap::new();
     for value in values {
-        if first.is_none() {
-            first = Some(value);
-        }
         *counts.entry(value).or_default() += 1;
     }
+    most_frequent(&counts).to_string()
+}
+
+/// `majority` for values already counted.
+pub fn most_frequent<'a>(counts: &HashMap<&'a str, usize>) -> &'a str {
     counts
-        .into_iter()
-        .max_by(|(ka, ca), (kb, cb)| ca.cmp(cb).then_with(|| kb.len().cmp(&ka.len())))
-        .map(|(k, _)| k.to_string())
-        .or_else(|| first.map(str::to_string))
-        .unwrap_or_default()
+        .iter()
+        .max_by(|(left, count), (right, other)| {
+            count
+                .cmp(other)
+                .then_with(|| right.chars().count().cmp(&left.chars().count()))
+                .then_with(|| right.cmp(left))
+        })
+        .map_or("", |(value, _)| value)
 }
 
 #[cfg(test)]

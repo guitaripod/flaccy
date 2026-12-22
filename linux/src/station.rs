@@ -50,7 +50,7 @@ pub fn spaced_by_artist(tracks: Vec<Track>) -> Vec<Track> {
     let mut buckets: HashMap<String, Vec<Track>> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
     for track in tracks {
-        let key = track.artist.to_lowercase();
+        let key = crate::artist_names::key(&track.artist);
         if !buckets.contains_key(&key) {
             order.push(key.clone());
         }
@@ -98,7 +98,8 @@ pub fn spaced_by_artist(tracks: Vec<Track>) -> Vec<Track> {
 }
 
 /// Seed-artist station: the seed's own tracks (weight 1) plus tracks by
-/// similar-in-library artists, each weighted by the Last.fm match score.
+/// similar-in-library artists, each weighted by the Last.fm match score. A song
+/// belongs to the artist the library lists it under, guests or not.
 pub fn artist_station(
     seed_artist: &str,
     similar_in_library: &[(String, f64)],
@@ -107,15 +108,15 @@ pub fn artist_station(
     limit: usize,
 ) -> Vec<Track> {
     let mut weights: HashMap<String, f64> = HashMap::new();
-    weights.insert(seed_artist.to_lowercase(), 1.0);
     for (name, matched) in similar_in_library {
-        weights.insert(name.to_lowercase(), matched.clamp(0.1, 0.95));
+        weights.insert(crate::artist_names::key(name), matched.clamp(0.1, 0.95));
     }
+    weights.insert(crate::artist_names::key(seed_artist), 1.0);
     let candidates: Vec<Track> = pool
         .iter()
         .filter(|track| {
             !excluding.contains(&track.rel_path)
-                && weights.contains_key(&track.artist.to_lowercase())
+                && weights.contains_key(&crate::artist_names::key(&track.artist))
         })
         .cloned()
         .collect();
@@ -123,7 +124,7 @@ pub fn artist_station(
         return Vec::new();
     }
     let shuffled = weighted_shuffle(candidates, |track| {
-        *weights.get(&track.artist.to_lowercase()).unwrap_or(&0.1)
+        *weights.get(&crate::artist_names::key(&track.artist)).unwrap_or(&0.1)
     });
     let mut station = spaced_by_artist(shuffled.into_iter().take(limit * 2).collect());
     station.truncate(limit);
@@ -381,6 +382,21 @@ mod tests {
         let similar = vec![("Match".to_string(), 0.8)];
         let excluding = std::collections::HashSet::new();
         let station = artist_station("Seed", &similar, &pool, &excluding, 60);
+        assert_eq!(station.len(), 3);
+        assert!(station.iter().all(|t| t.artist != "Other"));
+    }
+
+    #[test]
+    fn an_artist_station_plays_songs_with_guests_and_keeps_a_joint_name_whole() {
+        let pool = vec![
+            track("s1", "Simon & Garfunkel"),
+            track("s2", "Simon & Garfunkel ft. Percy Faith"),
+            track("m1", "Mumford & Sons feat. Jerry Douglas"),
+            track("x1", "Other"),
+        ];
+        let similar = vec![("Mumford & Sons".to_string(), 0.8)];
+        let excluding = std::collections::HashSet::new();
+        let station = artist_station("Simon & Garfunkel", &similar, &pool, &excluding, 60);
         assert_eq!(station.len(), 3);
         assert!(station.iter().all(|t| t.artist != "Other"));
     }

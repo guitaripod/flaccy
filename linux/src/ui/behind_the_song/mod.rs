@@ -326,7 +326,7 @@ impl Panel {
         if read.lyrics.is_none() {
             self.fetch_lyrics(&track, read.key.clone());
         }
-        self.ask_profile(&track, read.key);
+        self.ask_profile(read.key);
     }
 
     /// Looks the lyrics up the way the lyrics panel does, and shows the card
@@ -383,21 +383,24 @@ impl Panel {
 
     /// Asks MusicBrainz and Wikipedia who the artist is, once per song while
     /// the notes are shown, when nothing is kept on disk yet.
-    fn ask_profile(self: &Rc<Self>, track: &Track, key: String) {
-        let records = {
+    fn ask_profile(self: &Rc<Self>, key: String) {
+        let (artist, records) = {
             let mut state = self.state.borrow_mut();
-            let wanted = state
+            let unknown = state
                 .artist
                 .as_ref()
-                .is_some_and(|notes| !notes.has_profile());
-            if !wanted || state.profile_asked.as_deref() == Some(key.as_str()) {
+                .filter(|notes| !notes.has_profile())
+                .map(|notes| notes.name.clone());
+            let Some(artist) = unknown else {
+                return;
+            };
+            if state.profile_asked.as_deref() == Some(key.as_str()) {
                 return;
             }
             state.profile_asked = Some(key.clone());
-            state.records.clone()
+            (artist, state.records.clone())
         };
         let (tx, rx) = async_channel::bounded(1);
-        let artist = track.artist.trim().to_string();
         let spawned = std::thread::Builder::new()
             .name("flaccy-behind-profile".into())
             .spawn(move || {
