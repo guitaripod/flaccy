@@ -75,6 +75,29 @@ pub fn alternatives(input: &str) -> Vec<String> {
     kept
 }
 
+/// Whether two addresses name the same place however they were typed: a host
+/// name ignores the case of its letters and the dot that may end it.
+pub fn is_same(one: &str, other: &str) -> bool {
+    match (normalize(one), normalize(other)) {
+        (Some(one), Some(other)) => with_plain_host(&one) == with_plain_host(&other),
+        _ => false,
+    }
+}
+
+/// The base URL with its host in small letters and without a dot at its end. A
+/// name and password before the host, and the path after it, stay as typed.
+fn with_plain_host(base: &str) -> String {
+    let Some((scheme, rest)) = base.split_once("://") else {
+        return base.to_string();
+    };
+    let (authority, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    let (login, place) = authority.split_at(authority.rfind('@').map_or(0, |at| at + 1));
+    let typed = split_authority(place).0;
+    let lowered = typed.to_lowercase();
+    let host = lowered.strip_suffix('.').filter(|host| !host.is_empty()).unwrap_or(&lowered);
+    format!("{scheme}://{login}{host}{}{path}", &place[typed.len()..])
+}
+
 /// The path itself, then each folder above it, down to none.
 fn folders_above(path: &str) -> Vec<&str> {
     let mut paths = vec![path];
@@ -131,7 +154,7 @@ fn strip_rest_suffix(path: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{alternatives, host, normalize};
+    use super::{alternatives, host, is_same, normalize};
 
     #[test]
     fn a_bare_address_at_home_is_tried_without_encryption_and_on_the_usual_ports() {
@@ -160,6 +183,18 @@ mod tests {
         assert!(alternatives("music.example.com").is_empty());
         assert_eq!(alternatives("music.example.com:4533/app"), ["https://music.example.com:4533"]);
         assert!(alternatives("").is_empty());
+    }
+
+    #[test]
+    fn a_place_is_the_same_however_its_host_was_typed() {
+        assert!(is_same("https://Nas.local:4533/Music/", "HTTPS://nas.LOCAL.:4533/Music/rest"));
+        assert!(is_same("Studio-PC.local", "https://studio-pc.local"));
+        assert!(is_same("http://[FD12::5]:4533", "http://[fd12::5]:4533"));
+        assert!(!is_same("https://nas.local/Music", "https://nas.local/music"));
+        assert!(!is_same("https://Ana:Pw@nas.local", "https://ana:pw@nas.local"));
+        assert!(!is_same("http://nas.local", "https://nas.local"));
+        assert!(!is_same("nas.local:4533", "nas.local"));
+        assert!(!is_same("", ""));
     }
 
     #[test]

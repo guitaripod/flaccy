@@ -51,6 +51,25 @@ public enum ServerAddress {
         return found.filter { seen.insert($0).inserted }.compactMap(URL.init(string:))
     }
 
+    /// Whether two addresses name the same place however they were typed: a host name ignores the case of its letters and
+    /// the dot that may end it.
+    public static func isSame(_ one: String, _ other: String) -> Bool {
+        guard let one = normalize(one)?.absoluteString, let other = normalize(other)?.absoluteString else { return false }
+        return withPlainHost(one) == withPlainHost(other)
+    }
+
+    /// The base URL with its host in small letters and without a dot at its end. A name and password before the host, and
+    /// the path after it, stay as typed.
+    private static func withPlainHost(_ base: String) -> String {
+        guard let start = base.range(of: "://")?.upperBound else { return base }
+        let authority = base[start...].prefix { $0 != "/" }
+        let place = authority.lastIndex(of: "@").map { authority[authority.index(after: $0)...] } ?? authority
+        let typed = split(String(place)).host
+        var host = typed.lowercased()
+        if host.count > 1, host.hasSuffix(".") { host.removeLast() }
+        return base[..<place.startIndex] + host + base[place.startIndex...].dropFirst(typed.count)
+    }
+
     /// Where Navidrome and Jellyfin listen unless told otherwise.
     private static let usualPorts = [4533, 8096]
 

@@ -141,7 +141,7 @@ mod tests {
         fixture.act_as_website();
         find(&bare(&fixture));
         let asked = fixture.requests();
-        assert!(asked.contains(&"/rest/ping?v=1.16.1&c=flaccy&f=json".to_string()), "{asked:?}");
+        assert!(asked.iter().any(|target| target == "/rest/ping?v=1.16.1&c=flaccy&f=json"), "{asked:?}");
         assert!(asked.iter().all(|target| !["u=", "t=", "s=", "p=", "apiKey="].iter().any(|name| target.contains(&format!("&{name}")) || target.contains(&format!("?{name}")))), "{asked:?}");
     }
 }

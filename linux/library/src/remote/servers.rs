@@ -92,7 +92,7 @@ impl Server {
     pub fn is_same_account(&self, other: &Self) -> bool {
         self.flaccy_server == other.flaccy_server
             && self.username == other.username
-            && server_address::normalize(&self.address) == server_address::normalize(&other.address)
+            && server_address::is_same(&self.address, &other.address)
     }
 
     /// Whether the server signs in with an API key.

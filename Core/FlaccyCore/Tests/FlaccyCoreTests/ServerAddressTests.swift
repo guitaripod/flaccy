@@ -60,6 +60,17 @@ final class ServerAddressTests: XCTestCase {
         XCTAssertEqual(alternatives(""), [])
     }
 
+    func testAPlaceIsTheSameHoweverItsHostWasTyped() {
+        XCTAssertTrue(ServerAddress.isSame("https://Nas.local:4533/Music/", "HTTPS://nas.LOCAL.:4533/Music/rest"))
+        XCTAssertTrue(ServerAddress.isSame("Studio-PC.local", "https://studio-pc.local"))
+        XCTAssertTrue(ServerAddress.isSame("http://[FD12::5]:4533", "http://[fd12::5]:4533"))
+        XCTAssertFalse(ServerAddress.isSame("https://nas.local/Music", "https://nas.local/music"))
+        XCTAssertFalse(ServerAddress.isSame("https://Ana:Pw@nas.local", "https://ana:pw@nas.local"))
+        XCTAssertFalse(ServerAddress.isSame("http://nas.local", "https://nas.local"))
+        XCTAssertFalse(ServerAddress.isSame("nas.local:4533", "nas.local"))
+        XCTAssertFalse(ServerAddress.isSame("", ""))
+    }
+
     func testSchemeIsCaseInsensitive() {
         XCTAssertEqual(normalized("HTTPS://h.example"), "https://h.example")
     }

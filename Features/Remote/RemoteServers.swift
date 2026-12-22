@@ -168,7 +168,7 @@ actor RemoteServers {
         address: String, name: String? = nil, authentication: RemoteAuthentication, serverType: String? = nil, pin: String? = nil
     ) async throws -> RemoteServerRecord {
         let base = try await base(from: address, isExact: serverType != nil)
-        let existing = try list().first { $0.baseURL == base.absoluteString && $0.username == authentication.username }
+        let existing = try list().first { ServerAddress.isSame($0.baseURL, base.absoluteString) && $0.username == authentication.username }
         let id = existing?.id ?? UUID().uuidString.lowercased()
         let probe = SubsonicClient(serverID: id, base: base, credentials: authentication.credentials, pin: pin)
         let hello = try await probe.ping()

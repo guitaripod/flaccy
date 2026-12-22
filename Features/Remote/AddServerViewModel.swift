@@ -38,6 +38,8 @@ final class AddServerViewModel {
     private(set) var testState: TestState = .idle
     private(set) var isAdding = false
     private var nameWasTyped = false
+    /// Which test the form waits for, so the answer to an earlier one changes nothing.
+    private var latestTest = 0
 
     /// Fills the form from a `flaccy://server` link: its address and key, signed in with the key.
     func apply(link: ServerLink) {
@@ -109,9 +111,11 @@ final class AddServerViewModel {
         case .failure(let problem):
             setTest(.failed(problem))
         case .success(let authentication):
+            latestTest += 1
+            let test = latestTest
             setTest(.testing)
             let outcome = await model.test(address: address, authentication: authentication)
-            guard testState == .testing else { return }
+            guard testState == .testing, test == latestTest else { return }
             switch outcome {
             case .success(let summary): setTest(.passed(adopt(summary)))
             case .failure(let failure): setTest(.failed(FormProblem(failure)))
@@ -137,6 +141,7 @@ final class AddServerViewModel {
             return nil
         case .success(let authentication):
             isAdding = true
+            latestTest += 1
             setTest(.testing)
             defer { isAdding = false }
             let typedName = name.trimmingCharacters(in: .whitespacesAndNewlines)

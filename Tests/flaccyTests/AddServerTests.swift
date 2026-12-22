@@ -122,6 +122,27 @@ nonisolated final class AddServerTests: XCTestCase {
         XCTAssertEqual(form.address, "music.example.com")
     }
 
+    @MainActor func testTheAnswerToAnEarlierTestSaysNothingAboutALaterOne() async throws {
+        let mayAnswer = DispatchSemaphore(value: 0)
+        let right = try await server(.navidrome) { _ in
+            mayAnswer.wait()
+            mayAnswer.signal()
+        }.port
+        let wrong = try await server(.website).port
+        let form = form("127.0.0.1:\(right)/app")
+        let first = Task { await form.test(using: RemoteServersViewModel()) }
+        while form.testState != .testing { await Task.yield() }
+
+        form.address = "http://127.0.0.1:\(wrong)"
+        await form.test(using: RemoteServersViewModel())
+        XCTAssertEqual(form.testState, .failed(.init(.notSubsonic(host: "127.0.0.1"))))
+        mayAnswer.signal()
+        await first.value
+
+        XCTAssertEqual(form.testState, .failed(.init(.notSubsonic(host: "127.0.0.1"))))
+        XCTAssertEqual(form.address, "http://127.0.0.1:\(wrong)")
+    }
+
     @MainActor func testAServerIsStoredOnceUnderTheAddressItWasFoundAt() async throws {
         let port = try await server(.navidrome).port
         let secrets = RemoteCredentialStore(backend: MemoryRemoteSecrets())
@@ -134,6 +155,16 @@ nonisolated final class AddServerTests: XCTestCase {
         XCTAssertEqual(stored.map(\.baseURL), ["http://127.0.0.1:\(port)"])
         XCTAssertEqual(first.id, second.id)
         XCTAssertEqual(secrets.secret(for: first.id), "new")
+    }
+
+    @MainActor func testAHostTypedInOtherLettersIsTheSameServer() async throws {
+        let port = try await server(.navidrome).port
+        let servers = RemoteServers(database: try emptyLibrary(), credentialStore: RemoteCredentialStore(backend: MemoryRemoteSecrets()))
+
+        let first = try await servers.add(address: "http://LocalHost:\(port)", authentication: .password(username: "ana", password: "pw"))
+        let second = try await servers.add(address: "http://localhost:\(port)", authentication: .password(username: "ana", password: "pw"))
+
+        XCTAssertEqual(first.id, second.id)
     }
 
     @MainActor func testAFormPutAwayWhileTheServerIsAskedAddsNothing() async throws {
