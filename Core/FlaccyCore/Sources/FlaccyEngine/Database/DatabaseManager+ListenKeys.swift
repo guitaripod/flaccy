@@ -86,6 +86,20 @@ extension DatabaseManager {
         return filled
     }
 
+    /// Gives the plays of an album whose title holds no letter or digit, such as "÷", the album key they were stored
+    /// without, so Stats and Recap count them. Plays still waiting for all their keys are left to `fillListenKeys`.
+    static func keyAlbumsTitledInSigns(_ db: Database) throws {
+        let titles = try String.fetchAll(
+            db, sql: "SELECT DISTINCT albumTitle FROM scrobbles WHERE titleKey <> '' AND albumKey = '' AND albumTitle <> ''"
+        )
+        for title in titles {
+            try db.execute(
+                sql: "UPDATE scrobbles SET albumKey = ? WHERE titleKey <> '' AND albumKey = '' AND albumTitle = ?",
+                arguments: [ListenHistory.albumKey(title), title]
+            )
+        }
+    }
+
     /// The sync state stored for a Last.fm account, nil before its first sync.
     public func listenSyncState(account: String) throws -> ListenHistory.SyncState? {
         try dbQueue.read { db in

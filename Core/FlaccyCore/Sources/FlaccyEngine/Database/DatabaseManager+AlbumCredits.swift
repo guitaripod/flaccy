@@ -66,13 +66,13 @@ extension DatabaseManager {
             if row["heldCredit"] as Int != 0 { held.insert(fileURL) }
             resolverRows.append(AlbumCredit.Row(
                 id: fileURL,
-                albumTitleKey: LibraryHygiene.normalize(LibraryHygiene.releaseTitle(albumTitle)),
+                albumTitleKey: LibraryHygiene.albumTitleKey(LibraryHygiene.releaseTitle(albumTitle)),
                 relativePath: fileURL,
                 serverAlbum: serverAlbum,
                 member: AlbumCredit.Member(
                     albumArtistTag: tag,
                     artistDisplay: artist,
-                    artistKey: LibraryHygiene.artistKey(artist)
+                    artistKey: ArtistNames.key(artist)
                 )
             ))
         }

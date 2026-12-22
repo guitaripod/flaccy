@@ -31,7 +31,9 @@ final class WantlistService {
     }
 
     nonisolated static func normKey(kind: WantlistKind, title: String, artist: String) -> String {
-        kind.rawValue + "\u{0}" + WantlistOwnership.matchKey(title: title, artist: artist)
+        kind.rawValue + "\u{0}" + (kind == .album
+            ? WantlistOwnership.albumMatchKey(title: title, artist: artist)
+            : WantlistOwnership.matchKey(title: title, artist: artist))
     }
 
     func wantedItems() -> [WantlistRecord] {

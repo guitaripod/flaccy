@@ -50,6 +50,32 @@ final class ListenHistoryDatabaseTests: XCTestCase {
         try XCTUnwrap(try db.fetchAllTracks().first { $0.fileURL == path }).playCount
     }
 
+    func testPlaysOfAnAlbumTitledInSignsAreGivenTheirAlbumKey() throws {
+        let queue = try DatabaseQueue(path: databasePath)
+        try queue.write { db in
+            for (index, play) in [
+                ("Perfect", "÷", "perfect"), ("Dive", "÷ (Deluxe)", "dive"), ("Shivers", "=", "shivers"), ("Loose", "", "loose"),
+                ("Waiting", "+", ""),
+            ].enumerated() {
+                try db.execute(
+                    sql: """
+                        INSERT INTO scrobbles
+                            (trackTitle, artist, albumTitle, timestamp, duration, submitted, titleKey, artistKey, albumKey)
+                        VALUES (?, 'Ed Sheeran', ?, ?, 0, 1, ?, ?, '')
+                        """,
+                    arguments: [
+                        play.0, play.1, Date(timeIntervalSince1970: 1_700_000_000 + Double(index)), play.2,
+                        play.2.isEmpty ? "" : "edsheeran",
+                    ]
+                )
+            }
+            try DatabaseManager.keyAlbumsTitledInSigns(db)
+        }
+        XCTAssertEqual(try storedKeys().map { $0[2] }, ["÷", "÷", "=", "", ""])
+        XCTAssertEqual(try db.fillListenKeys(), 1)
+        XCTAssertEqual(try storedKeys().map { $0[2] }, ["÷", "÷", "=", "", "+"])
+    }
+
     private func storedKeys() throws -> [[String]] {
         let queue = try DatabaseQueue(path: databasePath)
         return try queue.read { db in

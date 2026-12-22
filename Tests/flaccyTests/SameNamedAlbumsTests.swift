@@ -2,7 +2,8 @@ import XCTest
 @testable import flaccy
 
 /// Two groups that show the same title and artist become one album, so every list keyed by
-/// `Album.id` holds each identifier once; albums that differ in either stay apart.
+/// `Album.id` holds each identifier once; albums that differ in either stay apart, also when all
+/// that tells their titles apart is a sign.
 nonisolated final class SameNamedAlbumsTests: XCTestCase {
 
     private func track(_ title: String, album: String, artist: String = "The Beatles", disc: String, number: Int) -> Track {
@@ -41,6 +42,32 @@ nonisolated final class SameNamedAlbumsTests: XCTestCase {
         ])
         let result = LibraryHygiene.mergeSameNamedAlbums([original, remaster, cover])
         XCTAssertEqual(result.map(\.id), [original.id, remaster.id, cover.id])
+    }
+
+    /// Ed Sheeran's "+", "÷" and "=" hold no letter or digit: grouping editions showed them as one album, Clean Up
+    /// Library offered to write one title into them all, and owning one of them read as owning every one.
+    @MainActor func testAlbumsTitledInSignsStayApart() {
+        let albums = ["+", "÷", "÷ (Deluxe)", "=", "-"].enumerated().map { index, title in
+            album(title, artist: "Ed Sheeran", tracks: [
+                track("Song \(index)", album: title, artist: "Ed Sheeran", disc: "A", number: 1),
+            ])
+        }
+        XCTAssertEqual(LibraryHygiene.mergeSameNamedAlbums(albums).count, 5)
+        XCTAssertEqual(LibraryHygiene.consolidateAlbums(albums).map(\.title), ["+", "÷", "=", "-"])
+        XCTAssertEqual(LibraryHygiene.consolidationGroups(albums).map(\.canonicalTitle), ["÷"])
+
+        let ownership = WantlistOwnership(albums: [albums[2]], tracks: albums[2].tracks)
+        XCTAssertTrue(ownership.ownsAlbum(name: "÷", artist: "Ed Sheeran"))
+        XCTAssertFalse(ownership.ownsAlbum(name: "=", artist: "Ed Sheeran"))
+        XCTAssertEqual(ownership.ownedTrackCount(albumName: "÷", artist: "Ed Sheeran"), 1)
+        XCTAssertEqual(ownership.ownedTrackCount(albumName: "+", artist: "Ed Sheeran"), 0)
+        XCTAssertNotEqual(
+            WantlistService.normKey(kind: .album, title: "+", artist: "Ed Sheeran"),
+            WantlistService.normKey(kind: .album, title: "=", artist: "Ed Sheeran")
+        )
+        let cover = { OnlineArtworkSearch.score(candidateTitle: $0, candidateArtist: "Ed Sheeran", title: "÷", artist: "Ed Sheeran") }
+        XCTAssertEqual(cover("÷ (Deluxe)"), 1, accuracy: 0.0001)
+        XCTAssertEqual(cover("="), 0.3, accuracy: 0.0001)
     }
 
     @MainActor func testATrackWithAnInfiniteLengthReadsAsZero() {

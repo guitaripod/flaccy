@@ -84,6 +84,29 @@ impl Db {
         Ok(())
     }
 
+    /// Gives the plays of an album whose title holds no letter or digit, such
+    /// as "÷", the album key they were stored without, so Stats and Recap count
+    /// them. Plays still waiting for all their keys are left to
+    /// `fill_listen_keys`.
+    pub(crate) fn key_albums_titled_in_signs(&self) -> Result<(), rusqlite::Error> {
+        let titles: Vec<String> = self
+            .conn
+            .prepare(
+                "SELECT DISTINCT albumTitle FROM scrobbles
+                 WHERE titleKey <> '' AND albumKey = '' AND albumTitle <> ''",
+            )?
+            .query_map([], |row| row.get(0))?
+            .collect::<Result<_, _>>()?;
+        for title in titles {
+            self.conn.execute(
+                "UPDATE scrobbles SET albumKey = ?1
+                 WHERE titleKey <> '' AND albumKey = '' AND albumTitle = ?2",
+                params![crate::listen_history::album_listen_key(&title), title],
+            )?;
+        }
+        Ok(())
+    }
+
     /// Fills the listen keys of the scrobbles stored before the key columns
     /// existed, in one transaction, then builds the key indexes (after the
     /// fill, so it does not maintain them row by row), and answers how many
@@ -775,6 +798,40 @@ mod tests {
         db.save_listen_sync_state(&state).unwrap();
         assert_eq!(db.listen_sync_state("listener"), Some(state));
         assert_eq!(db.listen_sync_state("someone else"), None);
+    }
+
+    #[test]
+    fn plays_of_an_album_titled_in_signs_are_given_their_album_key() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        db.conn
+            .execute_batch(
+                "INSERT INTO scrobbles
+                     (trackTitle, artist, albumTitle, timestamp, duration, submitted, titleKey, artistKey, albumKey)
+                 VALUES
+                     ('Perfect', 'Ed Sheeran', '÷', '2024-01-01 00:00:00.000', 0, 1, 'perfect', 'edsheeran', ''),
+                     ('Dive', 'Ed Sheeran', '÷ (Deluxe)', '2024-01-02 00:00:00.000', 0, 1, 'dive', 'edsheeran', ''),
+                     ('Shivers', 'Ed Sheeran', '=', '2024-01-03 00:00:00.000', 0, 1, 'shivers', 'edsheeran', ''),
+                     ('Loose', 'Ed Sheeran', '', '2024-01-04 00:00:00.000', 0, 1, 'loose', 'edsheeran', ''),
+                     ('Waiting', 'Ed Sheeran', '+', '2024-01-05 00:00:00.000', 0, 1, '', '', '');",
+            )
+            .unwrap();
+        db.key_albums_titled_in_signs().unwrap();
+        let keys: Vec<String> = db
+            .conn
+            .prepare("SELECT albumKey FROM scrobbles ORDER BY timestamp")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(keys, ["÷", "÷", "=", "", ""]);
+        assert_eq!(db.fill_listen_keys().unwrap(), 1);
+        let waiting: String = db
+            .conn
+            .query_row("SELECT albumKey FROM scrobbles WHERE trackTitle = 'Waiting'", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(waiting, "+");
     }
 
     #[test]

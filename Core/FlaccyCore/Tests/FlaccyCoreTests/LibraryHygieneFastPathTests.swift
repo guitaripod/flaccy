@@ -23,7 +23,7 @@ final class LibraryHygieneFastPathTests: XCTestCase {
             XCTAssertEqual(LibraryHygiene.primaryArtist(text), Self.referencePrimaryArtist(text), "primaryArtist \(text)")
             XCTAssertEqual(
                 LibraryHygiene.consolidationBaseTitle(text),
-                Self.referenceBaseTitle(text, keywords: LibraryHygiene.consolidationKeywords),
+                Self.referenceAlbumTitle(text, keywords: LibraryHygiene.consolidationKeywords),
                 "consolidationBaseTitle \(text)"
             )
             for keywords in [LibraryHygiene.wantlistKeywords, LibraryHygiene.consolidationKeywords] {
@@ -66,6 +66,16 @@ final class LibraryHygieneFastPathTests: XCTestCase {
     }
 
     private static func referenceBaseTitle(_ raw: String, keywords: Set<String>) -> String {
+        referenceNormalize(referenceWithoutEdition(raw, keywords: keywords))
+    }
+
+    private static func referenceAlbumTitle(_ raw: String, keywords: Set<String>) -> String {
+        func signs(_ text: String) -> String { text.components(separatedBy: .whitespacesAndNewlines).joined() }
+        let title = referenceWithoutEdition(raw, keywords: keywords)
+        return [referenceNormalize(title), signs(title), referenceNormalize(raw), signs(raw)].first { !$0.isEmpty } ?? ""
+    }
+
+    private static func referenceWithoutEdition(_ raw: String, keywords: Set<String>) -> String {
         var title = referenceStrip(raw.lowercased(), keywords: keywords)
         for separator in [" - ", ": ", " – "] {
             if let range = title.range(of: separator),
@@ -73,7 +83,7 @@ final class LibraryHygieneFastPathTests: XCTestCase {
                 title = String(title[..<range.lowerBound])
             }
         }
-        return referenceNormalize(title)
+        return title
     }
 
     private static func referenceStrip(_ value: String, keywords: Set<String>) -> String {

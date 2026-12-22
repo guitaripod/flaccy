@@ -11,6 +11,31 @@ pub fn normalize(value: &str) -> String {
     out
 }
 
+/// What an album's title is compared by: its letters and digits, or the signs
+/// themselves when it has neither, so Ed Sheeran's "+", "÷" and "=" are three
+/// records and not one. A song's title never takes this key, because what plays
+/// are counted under does not change. Mirrors `LibraryHygiene.albumTitleKey`.
+pub fn album_title_key(title: &str) -> String {
+    let key = normalize(title);
+    if key.is_empty() {
+        title.chars().filter(|c| !c.is_whitespace()).collect()
+    } else {
+        key
+    }
+}
+
+/// What an album is compared by whatever its edition: the key of its title
+/// without the words that name one, or of the whole title when nothing else is
+/// left.
+pub fn album_base_title(raw: &str, keywords: &[&str]) -> String {
+    let key = album_title_key(&without_edition(raw, keywords));
+    if key.is_empty() {
+        album_title_key(raw)
+    } else {
+        key
+    }
+}
+
 /// A title tagged with its track number in front of it — "03 - Heartless",
 /// "01. Dark Fantasy", "(07) Song", "A2 - Song" — loses the number, which no
 /// video is titled with. A number that is the title or starts it without a
@@ -355,6 +380,11 @@ pub fn strip_decorated_brackets(value: &str, keywords: &[&str]) -> String {
 /// (full `EDITION_KEYWORDS`) and library consolidation (`CONSOLIDATION_KEYWORDS`)
 /// so the strip logic is never forked.
 pub fn base_title_with(raw: &str, keywords: &[&str]) -> String {
+    normalize(&without_edition(raw, keywords))
+}
+
+/// The lowercased title without the words that tell one edition from another.
+fn without_edition(raw: &str, keywords: &[&str]) -> String {
     let mut title = strip_decorated_brackets(&raw.to_lowercase(), keywords);
     for separator in [" - ", ": ", " – "] {
         if let Some(index) = title.find(separator) {
@@ -364,7 +394,7 @@ pub fn base_title_with(raw: &str, keywords: &[&str]) -> String {
             }
         }
     }
-    normalize(&title)
+    title
 }
 
 #[cfg(test)]
@@ -589,6 +619,38 @@ mod tests {
     fn without_track_number_keeps_numbers_that_are_the_title() {
         for title in ["99 Problems", "1979", "7 Rings", "2001", "Song"] {
             assert_eq!(without_track_number(title), title, "{title:?}");
+        }
+    }
+
+    /// The same cases as `testAnAlbumTitledInSignsHasAKeyOfItsOwn` in Swift.
+    #[test]
+    fn an_album_titled_in_signs_has_a_key_of_its_own() {
+        for (title, key) in [
+            ("OK Computer", "okcomputer"),
+            ("+", "+"),
+            ("÷", "÷"),
+            ("=", "="),
+            (" - ", "-"),
+            ("( )", "()"),
+            ("★", "★"),
+            ("x", "x"),
+            ("+4", "4"),
+            ("", ""),
+            ("  ", ""),
+        ] {
+            assert_eq!(album_title_key(title), key, "{title:?}");
+        }
+        let editions = ["deluxe", "edition", "tour", "remixes"];
+        for (title, key) in [
+            ("OK Computer (Deluxe Edition)", "okcomputer"),
+            ("÷ (Deluxe)", "÷"),
+            ("= (Tour Edition)", "="),
+            ("- (Deluxe)", "-"),
+            ("( )", "()"),
+            ("(Remixes)", "remixes"),
+            ("", ""),
+        ] {
+            assert_eq!(album_base_title(title, &editions), key, "{title:?}");
         }
     }
 

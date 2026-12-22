@@ -260,9 +260,34 @@ public enum LibraryHygiene {
         return String(result)
     }
 
+    /// What an album's title is compared by: its letters and digits, or the signs themselves when it has neither, so Ed
+    /// Sheeran's "+", "÷" and "=" are three records and not one. A song's title never takes this key, because what plays
+    /// are counted under does not change.
+    ///
+    /// Mirrored in Rust as `keys::album_title_key`; both halves are pinned by the same cases.
+    public static func albumTitleKey(_ title: String) -> String {
+        let key = normalize(title)
+        guard key.isEmpty else { return key }
+        var signs = String.UnicodeScalarView()
+        for scalar in title.unicodeScalars where !scalar.properties.isWhitespace { signs.append(scalar) }
+        return String(signs)
+    }
+
+    /// What an album is compared by whatever its edition: the key of its title without the words that name one, or of the
+    /// whole title when nothing else is left.
+    public static func albumBaseTitle(_ raw: String, keywords: Set<String> = wantlistKeywords) -> String {
+        let key = albumTitleKey(withoutEdition(raw, keywords: keywords))
+        return key.isEmpty ? albumTitleKey(raw) : key
+    }
+
     public static func baseTitle(_ raw: String, keywords: Set<String> = wantlistKeywords) -> String {
+        normalize(withoutEdition(raw, keywords: keywords))
+    }
+
+    /// The lowercased title without the words that tell one edition from another.
+    private static func withoutEdition(_ raw: String, keywords: Set<String>) -> String {
         let lowered = raw.lowercased()
-        guard mayCarryEdition(lowered) else { return normalize(lowered) }
+        guard mayCarryEdition(lowered) else { return lowered }
         var title = stripDecoratedBrackets(from: lowered, keywords: keywords)
         for separator in [" - ", ": ", " – "] {
             if let range = title.range(of: separator),
@@ -270,7 +295,7 @@ public enum LibraryHygiene {
                 title = String(title[..<range.lowerBound])
             }
         }
-        return normalize(title)
+        return title
     }
 
     /// The full fold's answer for plain ASCII text, the common case for tags, without Foundation's Unicode folding:
@@ -303,7 +328,7 @@ public enum LibraryHygiene {
         consolidationBaseTitles(raw)
     }
 
-    private static let consolidationBaseTitles = SpellingAnswers { baseTitle($0, keywords: consolidationKeywords) }
+    private static let consolidationBaseTitles = SpellingAnswers { albumBaseTitle($0, keywords: consolidationKeywords) }
 
     public static func matchKey(title: String, artist: String, keywords: Set<String> = wantlistKeywords) -> String {
         normalize(artist) + "\u{0}" + baseTitle(title, keywords: keywords)

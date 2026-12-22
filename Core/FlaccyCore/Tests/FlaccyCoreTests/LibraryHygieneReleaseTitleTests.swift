@@ -55,6 +55,23 @@ final class LibraryHygieneReleaseTitleTests: XCTestCase {
         XCTAssertEqual(LibraryHygiene.releaseTitle("Café del Mar [CD 2]"), "Café del Mar")
     }
 
+    func testAnAlbumTitledInSignsHasAKeyOfItsOwn() {
+        let keys = [
+            ("OK Computer", "okcomputer"), ("+", "+"), ("÷", "÷"), ("=", "="), (" - ", "-"), ("( )", "()"), ("★", "★"),
+            ("x", "x"), ("+4", "4"), ("", ""), ("  ", ""),
+        ]
+        for (title, key) in keys {
+            XCTAssertEqual(LibraryHygiene.albumTitleKey(title), key, title)
+        }
+        let bases = [
+            ("OK Computer (Deluxe Edition)", "okcomputer"), ("÷ (Deluxe)", "÷"), ("= (Tour Edition)", "="), ("- (Deluxe)", "-"),
+            ("( )", "()"), ("(Remixes)", "remixes"), ("", ""),
+        ]
+        for (title, key) in bases {
+            XCTAssertEqual(LibraryHygiene.albumBaseTitle(title, keywords: ["deluxe", "edition", "tour", "remixes"]), key, title)
+        }
+    }
+
     func testTheDiscMarkerIsReadFromEverySpelling() {
         let variants: [(String, Int)] = [
             ("Final Fantasy XIII-2 OST (Disc 1)", 1),

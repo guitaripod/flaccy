@@ -406,8 +406,8 @@ nonisolated enum OnlineArtworkSearch {
     /// worth far more than a substring, and the artist breaks ties between
     /// different records that share a name.
     static func score(candidateTitle: String, candidateArtist: String, title: String, artist: String) -> Double {
-        let wanted = LibraryHygiene.baseTitle(title)
-        let found = LibraryHygiene.baseTitle(candidateTitle)
+        let wanted = LibraryHygiene.albumBaseTitle(title)
+        let found = LibraryHygiene.albumBaseTitle(candidateTitle)
         var titleScore = 0.0
         if wanted == found {
             titleScore = 0.7

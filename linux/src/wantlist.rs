@@ -55,12 +55,27 @@ pub fn base_title(raw: &str) -> String {
     base_title_with(raw, &EDITION_KEYWORDS)
 }
 
+/// `base_title` for an album, which keeps the signs of a title that is nothing
+/// else ("÷").
+pub fn album_base_title(raw: &str) -> String {
+    flaccy_library::keys::album_base_title(raw, &EDITION_KEYWORDS)
+}
+
 pub fn match_key(title: &str, artist: &str) -> String {
     format!("{}\u{0}{}", normalize(artist), base_title(title))
 }
 
+fn album_match_key(title: &str, artist: &str) -> String {
+    format!("{}\u{0}{}", normalize(artist), album_base_title(title))
+}
+
 pub fn norm_key(kind: &str, title: &str, artist: &str) -> String {
-    format!("{}\u{0}{}", kind, match_key(title, artist))
+    let key = if kind == "album" {
+        album_match_key(title, artist)
+    } else {
+        match_key(title, artist)
+    };
+    format!("{kind}\u{0}{key}")
 }
 
 /// Edition-aware ownership index over the local library, matching iOS
@@ -77,7 +92,7 @@ impl Ownership {
     pub fn new(albums: &[Album], tracks: &[Track]) -> Self {
         let mut by_artist: HashMap<String, Vec<String>> = HashMap::new();
         for album in albums {
-            let title = base_title(&album.title);
+            let title = album_base_title(&album.title);
             for name in names_of(&album.artist) {
                 by_artist.entry(name).or_default().push(title.clone());
             }
@@ -90,7 +105,7 @@ impl Ownership {
         let mut counts: HashMap<String, i64> = HashMap::new();
         for track in tracks {
             *counts
-                .entry(match_key(&track.album, &track.artist))
+                .entry(album_match_key(&track.album, &track.artist))
                 .or_insert(0) += 1;
         }
         Self {
@@ -110,7 +125,7 @@ impl Ownership {
         if owned.is_empty() {
             return false;
         }
-        let base = base_title(name);
+        let base = album_base_title(name);
         if base.is_empty() {
             return true;
         }
@@ -133,7 +148,7 @@ impl Ownership {
 
     pub fn owned_track_count(&self, album_name: &str, artist: &str) -> i64 {
         self.track_count_by_album_key
-            .get(&match_key(album_name, artist))
+            .get(&album_match_key(album_name, artist))
             .copied()
             .unwrap_or(0)
     }
@@ -812,6 +827,20 @@ mod tests {
         assert!(!ownership.owns_track("Creep", "Radiohead"));
         assert!(ownership.has_artist("radiohead"));
         assert_eq!(ownership.owned_track_count("OK Computer", "Radiohead"), 1);
+    }
+
+    #[test]
+    fn an_album_titled_in_signs_is_owned_only_by_its_own_title() {
+        let owned = album("÷ (Deluxe)", "Ed Sheeran", vec![track("Dive", "Ed Sheeran", "÷ (Deluxe)", 1, "FLAC")]);
+        let tracks = owned.tracks.clone();
+        let ownership = Ownership::new(&[owned], &tracks);
+        assert!(ownership.owns_album("÷", "Ed Sheeran"));
+        assert!(!ownership.owns_album("=", "Ed Sheeran"));
+        assert!(!ownership.owns_album("x", "Ed Sheeran"));
+        assert_eq!(ownership.owned_track_count("÷", "Ed Sheeran"), 1);
+        assert_eq!(ownership.owned_track_count("+", "Ed Sheeran"), 0);
+        assert_ne!(norm_key("album", "+", "Ed Sheeran"), norm_key("album", "=", "Ed Sheeran"));
+        assert_eq!(norm_key("track", "?", "Artist"), "track\u{0}artist\u{0}");
     }
 
     #[test]

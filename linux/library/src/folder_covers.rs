@@ -111,15 +111,9 @@ fn wanted(db: &Db, pictures: &Pictures) -> Vec<Wanted> {
     wanted
 }
 
-/// The release a title names, as album credits are settled by, or the title
-/// itself when nothing in it is a letter or digit.
+/// The release a title names, as album credits are settled by.
 fn release_key(title: &str) -> String {
-    let key = keys::normalize(&keys::release_title(title));
-    if key.is_empty() {
-        title.to_string()
-    } else {
-        key
-    }
+    keys::album_title_key(&keys::release_title(title))
 }
 
 /// Reads the pictures on [`READERS`] threads and hands each to `consume` on this

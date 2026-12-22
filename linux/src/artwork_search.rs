@@ -1,5 +1,5 @@
 use crate::hygiene::artist_key;
-use crate::wantlist::base_title;
+use crate::wantlist::album_base_title;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::io::Read;
@@ -83,8 +83,8 @@ fn catalog_credit(artist: &str) -> &str {
 /// more than a substring, and the artist breaks ties between different records
 /// that share a name. Identical to `OnlineArtworkSearch.score`.
 pub fn score(candidate_title: &str, candidate_artist: &str, title: &str, artist: &str) -> f64 {
-    let wanted = base_title(title);
-    let found = base_title(candidate_title);
+    let wanted = album_base_title(title);
+    let found = album_base_title(candidate_title);
     let title_score = if wanted == found {
         0.7
     } else if !wanted.is_empty()
@@ -571,6 +571,13 @@ mod tests {
         assert!((stranger - 0.7).abs() < 1e-9, "title only");
         let unrelated = score("Other", "Cover Band", "Music Has the Right to Children", "Boards of Canada");
         assert!(unrelated.abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_title_in_signs_scores_only_against_itself() {
+        let cover = |candidate: &str| score(candidate, "Ed Sheeran", "÷", "Ed Sheeran");
+        assert!((cover("÷ (Deluxe)") - 1.0).abs() < 1e-9);
+        assert!((cover("=") - 0.3).abs() < 1e-9, "the artist alone");
     }
 
     #[test]

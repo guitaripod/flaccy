@@ -106,6 +106,22 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
         ])
     }
 
+    /// Ed Sheeran's "+", "÷" and "=" hold no letter or digit and once shared one empty key: the library showed them as one
+    /// album, and each could take another's cover.
+    func testAlbumsTitledInSignsStayApart() throws {
+        for album in ["+", "÷", "÷ (Deluxe)", "=", "-"] { try insert(album, ["Ed Sheeran", "Ed Sheeran"]) }
+        try db.resolveAlbumCredits()
+
+        let albums = try db.fetchAlbumsWithTracksLightweight()
+        XCTAssertEqual(Set(albums.map(\.title)), ["+", "÷", "÷ (Deluxe)", "=", "-"])
+        XCTAssertTrue(albums.allSatisfy { $0.tracks.count == 2 })
+
+        try db.saveAlbumCoverArtIfMissing(title: "+", artist: "Ed Sheeran", data: Data([1]))
+        XCTAssertNil(try db.fetchAlbumArtwork(title: "=", artist: "Ed Sheeran"))
+        try db.saveAlbumCoverArtIfMissing(title: "÷", artist: "Ed Sheeran", data: Data([2]))
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "÷ (Deluxe)", artist: "Ed Sheeran"), Data([2]))
+    }
+
     /// A cover is stored under each song's own performer, so an album shown under a name no song carries has to look there.
     func testAnAlbumShownWithoutItsGuestsFindsTheCoverItsSongsStored() throws {
         try insert("Timber", ["Pitbull feat. Ke$ha"])

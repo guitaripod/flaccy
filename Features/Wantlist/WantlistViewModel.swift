@@ -86,7 +86,7 @@ nonisolated struct WantlistOwnership: Sendable {
     init(albums: [Album], tracks: [Track]) {
         var byArtist: [String: [String]] = [:]
         for album in albums {
-            let title = Self.baseTitle(album.title)
+            let title = LibraryHygiene.albumBaseTitle(album.title)
             for name in Self.names(of: album.artist) { byArtist[name, default: []].append(title) }
         }
         albumTitlesByArtist = byArtist
@@ -94,7 +94,7 @@ nonisolated struct WantlistOwnership: Sendable {
         artists = Set(byArtist.keys)
         var counts: [String: Int] = [:]
         for track in tracks {
-            counts[Self.matchKey(title: track.albumTitle, artist: track.artist), default: 0] += 1
+            counts[Self.albumMatchKey(title: track.albumTitle, artist: track.artist), default: 0] += 1
         }
         trackCountByAlbumKey = counts
     }
@@ -103,10 +103,15 @@ nonisolated struct WantlistOwnership: Sendable {
         LibraryHygiene.matchKey(title: title, artist: artist)
     }
 
+    /// `matchKey` for an album, which keeps the signs of a title that is nothing else ("÷").
+    static func albumMatchKey(title: String, artist: String) -> String {
+        LibraryHygiene.normalize(artist) + "\u{0}" + LibraryHygiene.albumBaseTitle(title)
+    }
+
     func ownsAlbum(name: String, artist: String) -> Bool {
         let owned = Self.names(of: artist).flatMap { albumTitlesByArtist[$0] ?? [] }
         guard !owned.isEmpty else { return false }
-        let base = Self.baseTitle(name)
+        let base = LibraryHygiene.albumBaseTitle(name)
         guard !base.isEmpty else { return true }
         return owned.contains { candidate in
             candidate == base
@@ -124,15 +129,11 @@ nonisolated struct WantlistOwnership: Sendable {
     }
 
     func ownedTrackCount(albumName: String, artist: String) -> Int {
-        trackCountByAlbumKey[Self.matchKey(title: albumName, artist: artist)] ?? 0
-    }
-
-    private static func baseTitle(_ raw: String) -> String {
-        LibraryHygiene.baseTitle(raw)
+        trackCountByAlbumKey[Self.albumMatchKey(title: albumName, artist: artist)] ?? 0
     }
 
     private static func trackKeys(title: String, artist: String) -> [String] {
-        let base = baseTitle(title)
+        let base = LibraryHygiene.baseTitle(title)
         return names(of: artist).map { $0 + "\u{0}" + base }
     }
 

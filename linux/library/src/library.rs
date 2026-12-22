@@ -389,7 +389,7 @@ impl ArtistTrackIndex {
 struct KeyMemo {
     artist_keys: HashMap<String, String>,
     listed_keys: HashMap<String, String>,
-    normalized: HashMap<String, String>,
+    title_keys: HashMap<String, String>,
     release_titles: HashMap<String, String>,
 }
 
@@ -412,12 +412,12 @@ impl KeyMemo {
         &self.listed_keys[credit]
     }
 
-    fn normalize(&mut self, text: &str) -> &str {
-        if !self.normalized.contains_key(text) {
-            self.normalized
-                .insert(text.to_string(), crate::keys::normalize(text));
+    fn album_title_key(&mut self, title: &str) -> &str {
+        if !self.title_keys.contains_key(title) {
+            self.title_keys
+                .insert(title.to_string(), crate::keys::album_title_key(title));
         }
-        &self.normalized[text]
+        &self.title_keys[title]
     }
 
     fn release_title(&mut self, album: &str) -> &str {
@@ -913,7 +913,7 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
     let mut grouped: HashMap<String, Vec<Track>> = HashMap::new();
     for track in &tracks {
         let release_title = memo.release_title(&track.album).to_string();
-        let mut key = String::from(memo.normalize(&release_title));
+        let mut key = String::from(memo.album_title_key(&release_title));
         key.push('\u{0}');
         key.push_str(memo.artist_key(track.credit()));
         grouped.entry(key).or_default().push(track.clone());

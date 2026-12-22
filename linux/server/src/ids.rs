@@ -63,7 +63,7 @@ pub fn playlist(sync_id: &str) -> String {
 /// The key the library groups an album by: its normalized title and the
 /// normalized lead artist of its release credit.
 pub fn album_key(title: &str, credit: &str) -> String {
-    format!("{}\u{0}{}", keys::normalize(title), hygiene::artist_key(credit))
+    format!("{}\u{0}{}", keys::album_title_key(title), hygiene::artist_key(credit))
 }
 
 /// The id of the album grouped under `title` and `credit`.
@@ -155,6 +155,13 @@ mod tests {
             album("rough cuts", "the drill band")
         );
         assert_ne!(album("Rough Cuts", "Drill Band"), album("Smooth Cuts", "Drill Band"));
+    }
+
+    #[test]
+    fn albums_titled_in_signs_have_ids_of_their_own() {
+        let titles = ["+", "÷", "=", "-", "x"];
+        let ids: std::collections::HashSet<String> = titles.iter().map(|title| album(title, "Ed Sheeran")).collect();
+        assert_eq!(ids.len(), titles.len());
     }
 
     #[test]

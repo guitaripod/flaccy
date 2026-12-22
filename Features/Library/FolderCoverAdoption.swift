@@ -59,10 +59,9 @@ nonisolated struct FolderCoverAdoption: Sendable {
         return covers
     }
 
-    /// The release a title names, as album credits are settled by, or the title itself when nothing in it is a letter or digit.
+    /// The release a title names, as album credits are settled by.
     private static func releaseKey(_ albumTitle: String) -> String {
-        let key = LibraryHygiene.normalize(LibraryHygiene.releaseTitle(albumTitle))
-        return key.isEmpty ? albumTitle : key
+        LibraryHygiene.albumTitleKey(LibraryHygiene.releaseTitle(albumTitle))
     }
 
     private func read(_ path: String) -> CoverAdoption.Reading {

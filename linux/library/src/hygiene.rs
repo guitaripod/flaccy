@@ -97,7 +97,7 @@ impl ConsolidationGroup {
 
 /// The edition-free base title under the consolidation keyword set.
 pub fn consolidation_base_title(title: &str) -> String {
-    base_title_with(title, &CONSOLIDATION_KEYWORDS)
+    crate::keys::album_base_title(title, &CONSOLIDATION_KEYWORDS)
 }
 
 /// The lead artist of a possibly-collaborative credit: the portion before the

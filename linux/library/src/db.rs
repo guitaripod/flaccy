@@ -458,7 +458,7 @@ impl Db {
         let identity = DatabaseIdentity::of(path);
         if !identity.as_ref().is_some_and(DatabaseIdentity::is_migrated) {
             db.migrate()?;
-            db.backfill_enrichment_markers()?;
+            db.run_staged_backfills()?;
             if let Some(identity) = identity {
                 identity.mark_migrated();
             }
@@ -534,9 +534,9 @@ impl Db {
     /// `version = 0` — below `Scope::current_version` — so legacy exhausted and
     /// partial rows are due exactly once and legacy satisfied rows are left
     /// alone. Linux has no `aiBatch` scope (it never calls Groq), so that seed
-    /// is deliberately absent.
-    /// Stage 3 lets credited releases choose their adopted cover again.
-    fn backfill_enrichment_markers(&self) -> Result<(), rusqlite::Error> {
+    /// is deliberately absent. Stage 3 lets credited releases choose their
+    /// adopted cover again. Stage 4 keys the plays of albums titled in signs.
+    fn run_staged_backfills(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
             .query_row("PRAGMA user_version", [], |row| row.get(0))
@@ -561,6 +561,11 @@ impl Db {
         if version < 3 {
             self.conn.execute(FORGET_ADOPTED_COVERS_SQL, [])?;
             self.conn.pragma_update(None, "user_version", 3)?;
+        }
+
+        if version < 4 {
+            self.key_albums_titled_in_signs()?;
+            self.conn.pragma_update(None, "user_version", 4)?;
         }
         Ok(())
     }
@@ -1272,11 +1277,11 @@ impl Db {
             let scope = match (server_album, album_credit::release_scope(&rel_path)) {
                 (Some(release), _) => format!("\x02{release}"),
                 (None, Some(folder)) => folder.to_string(),
-                (None, None) => format!("\x01{}", crate::hygiene::artist_key(&artist)),
+                (None, None) => format!("\x01{}", crate::artist_names::key(&artist)),
             };
             let key = format!(
                 "{}\x00{}",
-                crate::keys::normalize(&crate::keys::release_title(&album)),
+                crate::keys::album_title_key(&crate::keys::release_title(&album)),
                 scope
             );
             clusters
@@ -1294,7 +1299,7 @@ impl Db {
                         album_credit::Member::new(
                             stored.as_deref(),
                             artist,
-                            &crate::hygiene::artist_key(artist),
+                            &crate::artist_names::key(artist),
                         )
                     })
                     .collect::<Vec<_>>(),
@@ -4388,7 +4393,7 @@ mod cleanup_tests {
         assert_eq!(temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS), Some(vec![1]));
 
         temp.db.conn.pragma_update(None, "user_version", 2).expect("an older database");
-        temp.db.backfill_enrichment_markers().expect("stage 3");
+        temp.db.run_staged_backfills().expect("stage 3");
         temp.db.resolve_album_credits();
 
         assert_eq!(temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS), Some(vec![7, 7, 7]));
@@ -4413,6 +4418,45 @@ mod cleanup_tests {
         temp.db.set_custom_cover(&[("Timber".into(), "Pitbull feat. Ke$ha".into())], &[7]).expect("the chosen cover");
         assert_eq!(temp.db.fetch_album_artwork("Timber", "Pitbull"), Some(vec![7]));
         assert_eq!(temp.db.fetch_album_artwork("Timber", "Kesha"), None);
+    }
+
+    /// Ed Sheeran's "+", "÷" and "=" hold no letter or digit and once shared one
+    /// empty key: the library showed them as one album, each could take
+    /// another's cover, and Clean Up Library offered to write one title into them
+    /// all. Mirrors `testAlbumsTitledInSignsStayApart`.
+    #[test]
+    fn albums_titled_in_signs_stay_apart() {
+        let temp = TempDb::open();
+        for (album, songs) in [("+", 2), ("÷", 1), ("÷ (Deluxe)", 3), ("=", 2), ("-", 1)] {
+            for song in 1..=songs {
+                insert_credited(&temp.db, &format!("{album}/{song}.flac"), "Ed Sheeran", album, None);
+            }
+        }
+        let loaded = |editions: bool| {
+            let mut albums: Vec<(String, usize)> = crate::library::load(&temp.db, editions)
+                .albums
+                .iter()
+                .map(|album| (album.title.clone(), album.tracks.len()))
+                .collect();
+            albums.sort();
+            albums
+        };
+        let named = |albums: &[(&str, usize)]| -> Vec<(String, usize)> {
+            albums.iter().map(|(title, songs)| (title.to_string(), *songs)).collect()
+        };
+        assert_eq!(loaded(false), named(&[("+", 2), ("-", 1), ("=", 2), ("÷", 1), ("÷ (Deluxe)", 3)]));
+        assert_eq!(loaded(true), named(&[("+", 2), ("-", 1), ("=", 2), ("÷ (Deluxe)", 4)]));
+        let merges = crate::hygiene::consolidation_groups(&crate::library::load(&temp.db, false).albums);
+        assert_eq!(
+            merges.iter().map(|group| group.canonical_title.as_str()).collect::<Vec<_>>(),
+            ["÷ (Deluxe)"],
+            "only the two editions of one record are offered as one"
+        );
+
+        temp.db.save_album_cover_if_missing("+", "Ed Sheeran", &[1]).expect("a cover");
+        assert_eq!(temp.db.fetch_album_artwork("=", "Ed Sheeran"), None);
+        temp.db.save_album_cover_if_missing("÷", "Ed Sheeran", &[2]).expect("a cover");
+        assert_eq!(temp.db.fetch_album_artwork("÷ (Deluxe)", "Ed Sheeran"), Some(vec![2]));
     }
 
     /// A cover enrichment fetches after the credits have already settled is

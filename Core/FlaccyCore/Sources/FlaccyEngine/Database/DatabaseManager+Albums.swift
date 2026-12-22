@@ -61,13 +61,7 @@ extension DatabaseManager {
     /// falls back to its own artist, which is the grouping that predates
     /// compilations.
     static func albumGroupingKey(albumTitle: String, credit: String) -> String {
-        func norm(_ s: String) -> String {
-            s.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
-                .components(separatedBy: CharacterSet.alphanumerics.inverted)
-                .filter { !$0.isEmpty }
-                .joined(separator: " ")
-        }
-        return "\(norm(LibraryHygiene.releaseTitle(albumTitle)))\u{0}\(LibraryHygiene.artistKey(credit))"
+        LibraryHygiene.albumTitleKey(LibraryHygiene.releaseTitle(albumTitle)) + "\u{0}" + LibraryHygiene.artistKey(credit)
     }
 
     /// Loads every album as a raw pressings-level group (exact album title +
