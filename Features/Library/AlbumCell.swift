@@ -18,7 +18,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
     private let metaLabel = UILabel()
-    private let qualityBadge = QualityBadgeView(size: .compact)
+    private let qualityBadge = QualityBadgeView(size: .compact, liesOnCover: true)
     private let lovedBadge = UIImageView()
     private var currentArtworkKey: String?
 

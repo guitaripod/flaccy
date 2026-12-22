@@ -10,7 +10,7 @@ final class TrackGridCell: UICollectionViewCell {
     private lazy var titleRow = TitleWithChipView(titleLabel: titleLabel)
     private let artistLabel = UILabel()
     private let downloadedMark = DownloadedMarkView()
-    private let qualityBadge = QualityBadgeView(size: .compact)
+    private let qualityBadge = QualityBadgeView(size: .compact, liesOnCover: true)
     private let lovedBadge = UIImageView()
     private var currentArtworkKey: String?
 

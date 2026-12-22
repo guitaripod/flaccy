@@ -3,7 +3,9 @@ import UIKit
 
 /// flaccy's audiophile signature: a compact pill spelling out a track's codec
 /// and bit-depth / sample-rate (e.g. "FLAC · 24/96"). Lossless formats get a
-/// subtle cyan accent tint; the pill hides itself when quality is unknown.
+/// subtle cyan accent tint; the pill hides itself when quality is unknown. One
+/// that lies on a cover brings its own dark ground, since a cover may be black
+/// under the light look's dark letters or white under the dark look's pale ones.
 final class QualityBadgeView: UIView {
 
     enum Size {
@@ -24,10 +26,14 @@ final class QualityBadgeView: UIView {
             : UIColor.black.withAlphaComponent(0.55)
     }
 
+    private static let coverGround = UIColor.black.withAlphaComponent(0.65)
+
     private let label = UILabel()
+    private let liesOnCover: Bool
     private var showsLossless = false
 
-    init(size: Size = .regular) {
+    init(size: Size = .regular, liesOnCover: Bool = false) {
+        self.liesOnCover = liesOnCover
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         layer.cornerCurve = .continuous
@@ -84,6 +90,13 @@ final class QualityBadgeView: UIView {
     }
 
     private func applyTint() {
+        guard !liesOnCover else {
+            let tint = showsLossless ? Self.losslessTint : UIColor.white.withAlphaComponent(0.85)
+            label.textColor = tint
+            layer.borderColor = tint.withAlphaComponent(showsLossless ? 0.5 : 0.25).cgColor
+            backgroundColor = Self.coverGround
+            return
+        }
         let tint = showsLossless ? Self.losslessDynamicTint : Self.lossyDynamicTint
         let resolved = tint.resolvedColor(with: traitCollection)
         label.textColor = resolved
