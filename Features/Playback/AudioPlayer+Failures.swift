@@ -1,0 +1,86 @@
+import FlaccyCore
+import Foundation
+import MidgarCore
+
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
+
+extension AudioPlayer {
+
+    /// Songs of a run fail faster than anyone could read, so the word waits until none has failed for this long and
+    /// then speaks for all of them.
+    private static let failureNoticeDelay: Duration = .milliseconds(600)
+
+    func songCouldNotPlay(_ track: Track, inARow count: Int) {
+        failureNotice?.cancel()
+        failureNotice = Task { [weak self] in
+            try? await Task.sleep(for: Self.failureNoticeDelay)
+            guard !Task.isCancelled, let self else { return }
+            let failure = await self.failure(of: track)
+            MidgarLog.failure(
+                .playback, failure.faultCode, "\(count) in a row could not play, the last at index \(self.currentIndex)", category: .playback
+            )
+            await self.explain(PlaybackFailureCopy.message(title: track.title, count: count, failure: failure))
+        }
+    }
+
+    /// Tells a file that is gone from one that cannot be decoded. The file is looked for off the main thread, since a
+    /// network drive that went away can take its time to say so.
+    private func failure(of track: Track) async -> PlaybackFailure {
+        if track.remoteSong != nil { return isWholeOnDevice(track) ? .unreadable : .unsent }
+        let path = track.fileURL.path
+        let isThere = await Task.detached { FileManager.default.fileExists(atPath: path) }.value
+        return isThere ? .unreadable : .missing
+    }
+
+    /// Shows why the music moved on, or once the app is next in front, why it stopped. Music that found its way by then
+    /// needs no explaining.
+    private func explain(_ message: String) async {
+        if Self.frontWindow == nil {
+            await Self.appComesForward()
+            guard !isPlaying else { return }
+        }
+        guard !Task.isCancelled, let window = Self.frontWindow else { return }
+        #if canImport(UIKit)
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        ToastView.show(message, in: window, style: .error)
+        #else
+        MacToast.show(message, style: .error, in: window)
+        #endif
+    }
+
+    #if canImport(UIKit)
+    /// The window the person is looking at, which a toast goes on to stand above any sheet.
+    static var frontWindow: UIWindow? {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .first { $0.activationState == .foregroundActive }?
+            .keyWindow
+    }
+
+    private static let comesForward = UIApplication.didBecomeActiveNotification
+    #else
+    static var frontWindow: NSWindow? { NSApp.keyWindow ?? NSApp.mainWindow }
+
+    private static let comesForward = NSApplication.didBecomeActiveNotification
+    #endif
+
+    private static func appComesForward() async {
+        for await _ in NotificationCenter.default.notifications(named: comesForward).map({ _ in }) { break }
+        try? await Task.sleep(for: .milliseconds(500))
+    }
+}
+
+private extension PlaybackFailure {
+
+    var faultCode: MidgarSignal.FaultCode {
+        switch self {
+        case .missing: .notFound
+        case .unreadable: .corrupt
+        case .unsent: .server
+        }
+    }
+}

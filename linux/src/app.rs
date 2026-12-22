@@ -155,7 +155,9 @@ impl AppCore {
         crate::logger::info("lifecycle", &format!("library root: {}", root.display()));
         let eq = EqEngine::new(Rc::clone(&hub));
         eq.shared().set_song_levels(db.song_gains().unwrap_or_default());
-        let player = Player::new(Rc::clone(&hub), root, eq.element(), Arc::clone(eq.shared()));
+        let equalizer = Rc::clone(&eq);
+        let dress = move |playbin: &gst::Element| playbin.set_property("audio-filter", equalizer.make_element());
+        let player = Player::new(Rc::clone(&hub), root, dress, Arc::clone(eq.shared()));
         player.set_volume(config.volume);
         player.set_song_times(db.song_times().unwrap_or_default());
         player.set_shuffle(config.shuffle);

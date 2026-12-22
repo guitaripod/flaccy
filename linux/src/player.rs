@@ -1,9 +1,16 @@
+mod failures;
+mod pipeline;
+#[cfg(test)]
+mod rig;
+
 use crate::eq::EqShared;
 use crate::events::{AppEvent, EventHub};
 use crate::library::Track;
+use failures::Failures;
+use pipeline::Pipeline;
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::song_times::SongTimes;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use gst::prelude::*;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
@@ -40,6 +47,9 @@ const REMOTE_STALL_THRESHOLD: Duration = Duration::from_secs(12);
 const STALL_RECOVERIES: u32 = 2;
 /// Position changes smaller than this are clock noise, not progress.
 const STALL_EPSILON: f64 = 0.02;
+/// How far from its end a song that stands still counts as over, when the
+/// pipeline will not say so because the song after it failed.
+const QUIET_END: f64 = 2.0;
 /// How close to a song's stop time a tick hands over to a one-shot timer that
 /// ends the song exactly there; a little over one tick.
 const STOP_LOOKAHEAD: Duration = Duration::from_millis(400);
@@ -83,7 +93,9 @@ struct Shared {
     current: usize,
     repeat: RepeatMode,
     shuffle: bool,
-    pending_advance: Option<Track>,
+    /// The songs the pipeline was given to follow this one without a gap. There
+    /// is more than one only when the next is shorter than what it reads ahead.
+    handed_over: VecDeque<Track>,
     root: PathBuf,
     station_seed: Option<String>,
     history_weights: std::collections::HashMap<String, f64>,
@@ -190,21 +202,22 @@ fn queue_window_range(
 }
 
 /// Resolves the queue index of a gapless-committed track after possible queue
-/// mutations, searching forward from the current position and wrapping so
+/// mutations, searching forward from the song at `after` and wrapping so
 /// duplicates resolve to the nearest upcoming occurrence.
-fn resolve_pending_index(shared: &Shared, track: &Track) -> Option<usize> {
+fn resolve_handed_over(shared: &Shared, after: usize, track: &Track) -> Option<usize> {
     let len = shared.queue.len();
     if len == 0 {
         return None;
     }
-    let start = (shared.current + 1) % len;
+    let start = (after + 1) % len;
     (0..len)
         .map(|offset| (start + offset) % len)
         .find(|&idx| shared.queue[idx].rel_path == track.rel_path)
 }
 
 pub struct Player {
-    playbin: gst::Element,
+    pipeline: Pipeline,
+    volume: Cell<f64>,
     shared: Arc<Mutex<Shared>>,
     song_levels: Arc<EqShared>,
     playing: Cell<bool>,
@@ -216,6 +229,18 @@ pub struct Player {
     /// The last position the stall watchdog saw move, and when.
     progress: Cell<Option<(f64, Instant)>>,
     stall_recoveries: Cell<u32>,
+    failures: RefCell<Failures>,
+    /// Where the song in hand waits when no pipeline holds it: it failed, its server is out of reach, or nobody has
+    /// pressed play since it took a deleted song's place.
+    parked: Cell<Option<f64>>,
+    /// Where the music was at the last tick. A pipeline that failed no longer says.
+    last_position: Cell<f64>,
+    /// The next song failed after the pipeline was given it, and the pipeline then ends this one without a word.
+    ends_quietly: Cell<bool>,
+    /// The pipeline was loaded and has not said yet that its song started.
+    awaits_start: Cell<bool>,
+    /// The song in hand was heard to move since the pipeline came to it.
+    sounds: Cell<bool>,
     /// Playback was paused because the audio server asked (a call, another
     /// app taking the device), so its all-clear may resume it.
     server_paused: Cell<bool>,
@@ -256,14 +281,23 @@ fn uri_for(root: &Path, track: &Track) -> Option<String> {
         .ok()
 }
 
+/// The song that follows the last one the pipeline was given.
 fn gapless_next_index(shared: &Shared) -> Option<usize> {
+    let last = shared
+        .handed_over
+        .iter()
+        .fold(shared.current, |index, track| resolve_handed_over(shared, index, track).unwrap_or(index));
+    next_index(shared, last)
+}
+
+fn next_index(shared: &Shared, index: usize) -> Option<usize> {
     if shared.queue.is_empty() {
         return None;
     }
     match shared.repeat {
-        RepeatMode::One => Some(shared.current),
+        RepeatMode::One => Some(index),
         _ => {
-            let next = shared.current + 1;
+            let next = index + 1;
             if next < shared.queue.len() {
                 Some(next)
             } else if shared.repeat == RepeatMode::All {
@@ -275,47 +309,39 @@ fn gapless_next_index(shared: &Shared) -> Option<usize> {
     }
 }
 
-/// Keeps the sound server from restoring a remembered volume onto Flaccy's
-/// stream. WirePlumber saves a stream's volume under the application name and
-/// puts it back on the next stream, so a muted stream from any other run of
-/// the app, a test instance included, made later songs start silent while the
-/// volume bar, which drives the player's own volume, still read full.
-fn opt_out_of_stream_restore(sink: &gst::Element) {
-    if sink.find_property("stream-properties").is_none() {
-        return;
+/// Picks the song the pipeline goes on with without a gap, once it has read the
+/// one before it to its end, and answers where that song is.
+fn hand_over_the_next(shared: &Mutex<Shared>, song_levels: &EqShared) -> Option<String> {
+    let mut guard = shared.lock().ok()?;
+    guard.drained = true;
+    if guard.scrubbing || guard.stop_at_end_of_track {
+        return None;
     }
-    let properties = gst::Structure::builder("props")
-        .field("state.restore-props", "false")
-        .build();
-    sink.set_property("stream-properties", &properties);
+    let track = guard.queue[gapless_next_index(&guard)?].clone();
+    if crate::remote::unplayable_message(&track.rel_path, &track.title).is_some() {
+        return None;
+    }
+    let uri = uri_for(&guard.root, &track)?;
+    song_levels.hand_over(&track.title, &track.artist);
+    guard.handed_over.push_back(track);
+    Some(uri)
 }
 
 impl Player {
+    /// `dress` gives a new playbin the stages its sound goes through.
     pub fn new(
         hub: Rc<EventHub>,
         root: PathBuf,
-        audio_filter: gst::Element,
+        dress: impl Fn(&gst::Element) + 'static,
         song_levels: Arc<EqShared>,
     ) -> Rc<Self> {
-        let playbin = gst::ElementFactory::make("playbin3")
-            .build()
-            .expect("playbin3 must be available");
-        playbin.set_property_from_str("flags", "audio+soft-volume");
-        playbin.set_property("audio-filter", &audio_filter);
-        playbin.connect("deep-element-added", false, |args| {
-            if let Ok(element) = args[2].get::<gst::Element>() {
-                opt_out_of_stream_restore(&element);
-            }
-            None
-        });
-
         let shared = Arc::new(Mutex::new(Shared {
             queue: Vec::new(),
             original: Vec::new(),
             current: 0,
             repeat: RepeatMode::Off,
             shuffle: false,
-            pending_advance: None,
+            handed_over: VecDeque::new(),
             root,
             station_seed: None,
             history_weights: std::collections::HashMap::new(),
@@ -324,37 +350,14 @@ impl Player {
             stop_at_end_of_track: false,
         }));
 
-        {
-            let shared = Arc::clone(&shared);
-            let song_levels = Arc::clone(&song_levels);
-            playbin.connect("about-to-finish", false, move |args| {
-                let Some(playbin) = args.first().and_then(|v| v.get::<gst::Element>().ok()) else {
-                    return None;
-                };
-                let Ok(mut guard) = shared.lock() else {
-                    return None;
-                };
-                guard.drained = true;
-                if guard.scrubbing || guard.stop_at_end_of_track {
-                    return None;
-                }
-                if let Some(next) = gapless_next_index(&guard) {
-                    let track = guard.queue[next].clone();
-                    if crate::remote::unplayable_message(&track.rel_path, &track.title).is_some() {
-                        return None;
-                    }
-                    if let Some(uri) = uri_for(&guard.root, &track) {
-                        song_levels.hand_over(&track.title, &track.artist);
-                        playbin.set_property("uri", &uri);
-                        guard.pending_advance = Some(track);
-                    }
-                }
-                None
-            });
-        }
+        let pipeline = {
+            let (shared, song_levels) = (Arc::clone(&shared), Arc::clone(&song_levels));
+            Pipeline::new(dress, move || hand_over_the_next(&shared, &song_levels))
+        };
 
         let player = Rc::new_cyclic(|weak_self| Self {
-            playbin: playbin.clone(),
+            pipeline,
+            volume: Cell::new(1.0),
             shared,
             song_levels,
             playing: Cell::new(false),
@@ -365,6 +368,12 @@ impl Player {
             seeks: RefCell::new(SeekQueue::default()),
             progress: Cell::new(None),
             stall_recoveries: Cell::new(0),
+            failures: RefCell::new(Failures::default()),
+            parked: Cell::new(None),
+            last_position: Cell::new(0.0),
+            ends_quietly: Cell::new(false),
+            awaits_start: Cell::new(false),
+            sounds: Cell::new(false),
             server_paused: Cell::new(false),
             song_times: RefCell::new(HashMap::new()),
             stop_armed: RefCell::new(None),
@@ -374,18 +383,24 @@ impl Player {
             redirect_held: Cell::new(false),
         });
 
+        player.listen();
+        player
+    }
+
+    /// Hears what the pipeline has to say: the one at launch, and each one that
+    /// takes the place of one that locked up.
+    fn listen(&self) {
+        let playbin = self.pipeline.playbin();
         let bus = playbin.bus().expect("playbin has a bus");
-        let guard = {
-            let player = Rc::clone(&player);
-            let playbin_weak = playbin.downgrade();
-            bus.add_watch_local(move |_, message| {
+        let playbin = playbin.downgrade();
+        let weak = self.weak_self.clone();
+        let watch = bus
+            .add_watch_local(move |_, message| {
                 use gst::MessageView;
-                let from_pipeline = || {
-                    playbin_weak
-                        .upgrade()
-                        .map(|pb| message.src().map(|src| *src == pb).unwrap_or(false))
-                        .unwrap_or(false)
+                let Some(player) = weak.upgrade() else {
+                    return glib::ControlFlow::Break;
                 };
+                let from_pipeline = || playbin.upgrade().is_some_and(|playbin| message.src().is_some_and(|src| *src == playbin));
                 match message.view() {
                     MessageView::StreamStart(_) => {
                         if from_pipeline() {
@@ -407,18 +422,14 @@ impl Player {
                             "playback",
                             &format!("pipeline error: {} ({:?})", gerror, err.debug()),
                         );
-                        player.report_playback_error(&gerror);
-                        player.stop();
+                        player.on_pipeline_error(message.src(), &gerror);
                     }
                     _ => {}
                 }
                 glib::ControlFlow::Continue
             })
-            .expect("bus watch")
-        };
-        *player.bus_watch.borrow_mut() = Some(guard);
-
-        player
+            .expect("bus watch");
+        self.bus_watch.replace(Some(watch));
     }
 
     pub fn set_root(&self, root: PathBuf) {
@@ -435,24 +446,40 @@ impl Player {
         }
     }
 
+    /// The first stream of a pipeline is the song it was opened with, each one
+    /// after that the next it was handed. A short song can have the next one
+    /// handed over before its own start is heard of here. Whatever starts in a
+    /// pipeline that failed further on only says that the song in hand is over.
     fn on_stream_start(&self) {
+        if self.awaits_start.replace(false) {
+            return;
+        }
+        if self.ends_quietly.get() {
+            self.on_eos();
+            return;
+        }
         let advanced = {
             let Ok(mut guard) = self.shared.lock() else {
                 return;
             };
-            guard.pending_advance.take().map(|track| {
+            guard.handed_over.pop_front().map(|track| {
                 let previous = guard.queue.get(guard.current).cloned();
-                if let Some(index) = resolve_pending_index(&guard, &track) {
+                if let Some(index) = resolve_handed_over(&guard, guard.current, &track) {
                     guard.current = index;
                 }
-                guard.drained = false;
+                guard.drained = !guard.handed_over.is_empty();
                 (previous, Some(track))
             })
         };
         if let Some((previous, current)) = advanced {
             self.disarm_stop();
-            if let Some(start) = current.as_ref().map(|track| self.times_of(track).start_ms).filter(|ms| *ms > 0) {
-                self.request_seek(start as f64 / 1000.0, SeekKind::Exact);
+            self.forget_song_failures();
+            self.sounds.set(false);
+            self.progress.set(None);
+            let start = current.as_ref().map(|track| self.start_of(track)).unwrap_or(0.0);
+            self.last_position.set(start);
+            if start > 0.0 {
+                self.request_seek(start, SeekKind::Exact);
             }
             if let Some(previous) = previous {
                 self.hub.emit(&AppEvent::NaturalEnd(previous));
@@ -469,32 +496,6 @@ impl Player {
         }
     }
 
-    /// Surfaces a failed pipeline as a toast, with a codec-specific hint for the
-    /// common missing-decoder case (AAC/M4A/ALAC need gst-libav, which the base
-    /// runtime deps don't pull in).
-    fn report_playback_error(&self, error: &glib::Error) {
-        let title = self
-            .current_track()
-            .map(|track| track.title)
-            .unwrap_or_else(|| "this track".to_string());
-        let remote_server = self
-            .current_track()
-            .and_then(|track| crate::remote::server_of(&track.rel_path))
-            .map(|id| crate::remote::server_name(&id));
-        let message = if let Some(server) = remote_server {
-            format!(
-                "Can't play “{title}” — {server} didn't deliver it ({error}). Check that the server is running and your network or Tailscale is up, then try again."
-            )
-        } else if error.matches(gst::CoreError::MissingPlugin) {
-            format!(
-                "Can't play “{title}” — a codec is missing. Install gst-libav (AAC/M4A/ALAC and more) and restart Flaccy."
-            )
-        } else {
-            format!("Can't play “{title}” — {error}")
-        };
-        self.hub.emit(&AppEvent::Toast(message));
-    }
-
     fn on_eos(&self) {
         if self.is_scrubbing() {
             crate::logger::info("playback", "reached the end mid-scrub; holding until release");
@@ -507,7 +508,7 @@ impl Player {
             let Ok(mut guard) = self.shared.lock() else {
                 return;
             };
-            guard.pending_advance = None;
+            guard.handed_over.clear();
             if guard.stop_at_end_of_track {
                 guard.stop_at_end_of_track = false;
                 (None, true)
@@ -517,7 +518,7 @@ impl Player {
         };
         if let Some(index) = next {
             crate::logger::info("playback", "EOS with queued next; continuing");
-            self.jump_to(index);
+            self.go_on_to(index);
             return;
         }
         self.clear_seeks();
@@ -526,11 +527,15 @@ impl Player {
         } else {
             crate::logger::info("playback", "queue exhausted (EOS)");
         }
-        let _ = self.playbin.set_state(gst::State::Paused);
-        let _ = self.playbin.seek_simple(
-            gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
-            gst::ClockTime::ZERO,
-        );
+        if self.ends_quietly.get() {
+            self.park(0.0);
+        } else {
+            let _ = self.pipeline.playbin().set_state(gst::State::Paused);
+            let _ = self.pipeline.playbin().seek_simple(
+                gst::SeekFlags::FLUSH | gst::SeekFlags::KEY_UNIT,
+                gst::ClockTime::ZERO,
+            );
+        }
         self.playing.set(false);
         self.eos_reset.set(true);
         self.hub.emit(&AppEvent::Seeked(0.0));
@@ -570,7 +575,7 @@ impl Player {
                 guard.queue = tracks;
                 guard.current = start.min(guard.queue.len() - 1);
             }
-            guard.pending_advance = None;
+            guard.handed_over.clear();
             guard.station_seed = seed;
             guard.queue[guard.current].clone()
         };
@@ -579,17 +584,14 @@ impl Player {
         self.queue_replaced();
     }
 
-    /// Stops the pipeline on a remote song whose server is out of reach and
+    /// Stops at `position` of a remote song whose server is out of reach and
     /// whose bytes are not on this computer, and says why. True when it did.
-    fn refuse_unplayable(&self, track: &Track) -> bool {
+    fn refuse_unplayable(&self, track: &Track, position: f64) -> bool {
         let Some(message) = crate::remote::unplayable_message(&track.rel_path, &track.title) else {
             return false;
         };
         crate::logger::warn("playback", &format!("{} is remote and offline", track.rel_path));
-        self.clear_seeks();
-        let _ = self.playbin.set_state(gst::State::Null);
-        self.playing.set(false);
-        self.progress.set(None);
+        self.park(position);
         self.hub.emit(&AppEvent::PlayingChanged(false));
         self.hub.emit(&AppEvent::Toast(message));
         true
@@ -638,7 +640,7 @@ impl Player {
             guard.original = tracks.clone();
             guard.queue = tracks;
             guard.current = start.min(guard.queue.len() - 1);
-            guard.pending_advance = None;
+            guard.handed_over.clear();
             guard.station_seed = None;
             guard.scrubbing = false;
             guard.queue[guard.current].clone()
@@ -646,75 +648,102 @@ impl Player {
         self.eos_reset.set(false);
         self.server_paused.set(false);
         self.stall_recoveries.set(0);
-        if self.refuse_unplayable(&track) {
+        self.forget_failures();
+        let elapsed = if elapsed > 0.0 { elapsed } else { self.start_of(&track) };
+        let place = clamp_seek(elapsed, track.duration);
+        if self.refuse_unplayable(&track, place) {
             self.hub.emit(&AppEvent::TrackChanged(Some(track)));
             self.queue_replaced();
             return false;
         }
         self.playing.set(play);
-        let elapsed = if elapsed > 0.0 {
-            elapsed
-        } else {
-            self.times_of(&track).start_ms as f64 / 1000.0
-        };
-        self.reopen_at(clamp_seek(elapsed, track.duration));
+        self.reopen_at(place);
         self.hub.emit(&AppEvent::PlayingChanged(play));
         self.hub.emit(&AppEvent::TrackChanged(Some(track)));
         self.queue_replaced();
         true
     }
 
+    /// Plays the song the person asked for, or says why it cannot.
     fn load_and_play(&self, track: &Track) {
-        if self.refuse_unplayable(track) {
-            return;
+        self.forget_failures();
+        let start = self.start_of(track);
+        if !self.refuse_unplayable(track, start) && !self.open(track) {
+            self.park(start);
         }
+    }
+
+    /// Gives `track` to the pipeline and plays it from where it starts. False
+    /// when there is nothing to open.
+    fn open(&self, track: &Track) -> bool {
         let uri = {
             let Ok(guard) = self.shared.lock() else {
-                return;
+                return false;
             };
             uri_for(&guard.root, track)
         };
         let Some(uri) = uri else {
             crate::logger::error("playback", &format!("no uri for {}", track.rel_path));
-            return;
+            return false;
         };
+        self.empty_pipeline();
         if let Ok(mut guard) = self.shared.lock() {
-            guard.drained = false;
             guard.scrubbing = false;
         }
-        self.clear_seeks();
-        self.disarm_stop();
-        let _ = self.playbin.set_state(gst::State::Null);
         self.song_levels.hand_over(&track.title, &track.artist);
-        self.playbin.set_property("uri", &uri);
-        let start = self.times_of(track).start_ms;
-        if start > 0 {
-            let _ = self.playbin.set_state(gst::State::Paused);
-            let target = start as f64 / 1000.0;
+        self.pipeline.playbin().set_property("uri", &uri);
+        let start = self.start_of(track);
+        self.last_position.set(start);
+        if start > 0.0 {
+            let _ = self.pipeline.playbin().set_state(gst::State::Paused);
             {
                 let mut queue = self.seeks.borrow_mut();
                 queue.waiting = Some(PendingSeek {
-                    target,
+                    target: start,
                     kind: SeekKind::Exact,
                     since: Instant::now(),
                 });
                 queue.resume = Some(true);
             }
-            self.hold_seeks_for_preroll(target);
+            self.hold_seeks_for_preroll(start);
         } else {
-            let _ = self.playbin.set_state(gst::State::Playing);
+            let _ = self.pipeline.playbin().set_state(gst::State::Playing);
             self.hold_seeks_for_preroll(0.0);
         }
         self.playing.set(true);
         self.eos_reset.set(false);
         self.server_paused.set(false);
-        self.progress.set(None);
         self.stall_recoveries.set(0);
+        self.forget_song_failures();
         self.hub.emit(&AppEvent::PlayingChanged(true));
         crate::logger::info(
             "playback",
             &format!("playing {} — {}", track.title, track.artist),
         );
+        true
+    }
+
+    /// Takes whatever the pipeline holds out of it, with everything that was
+    /// still to be done about it. The next song it had been given is taken back
+    /// only once the pipeline is empty, since it can be handed over until then.
+    fn empty_pipeline(&self) {
+        self.cancel_retry();
+        self.clear_seeks();
+        self.disarm_stop();
+        if !self.pipeline.empty() {
+            self.set_volume(self.volume.get());
+            self.listen();
+        }
+        if let Ok(mut guard) = self.shared.lock() {
+            guard.handed_over.clear();
+            guard.drained = false;
+        }
+        self.song_levels.take_back();
+        self.awaits_start.set(true);
+        self.sounds.set(false);
+        self.ends_quietly.set(false);
+        self.parked.set(None);
+        self.progress.set(None);
     }
 
     pub fn toggle_play_pause(&self) {
@@ -727,6 +756,10 @@ impl Player {
     /// the track never plays from its first second on the way.
     fn set_playing(&self, playing: bool) {
         if self.current_track().is_none() || self.playing.get() == playing {
+            return;
+        }
+        if let Some(position) = self.parked.get() {
+            self.set_parked_playing(position, playing);
             return;
         }
         let deferred = match self.seeks.borrow_mut().resume.as_mut() {
@@ -742,7 +775,7 @@ impl Player {
             } else {
                 gst::State::Paused
             };
-            let _ = self.playbin.set_state(state);
+            let _ = self.pipeline.playbin().set_state(state);
         }
         self.playing.set(playing);
         self.progress.set(None);
@@ -772,10 +805,8 @@ impl Player {
     }
 
     pub fn stop(&self) {
-        self.clear_seeks();
-        let _ = self.playbin.set_state(gst::State::Null);
-        self.playing.set(false);
-        self.progress.set(None);
+        let start = self.current_track().map(|track| self.start_of(&track)).unwrap_or(0.0);
+        self.park(start);
         self.hub.emit(&AppEvent::PlayingChanged(false));
     }
 
@@ -807,10 +838,7 @@ impl Player {
     }
 
     pub fn previous(&self) {
-        let start = self
-            .current_track()
-            .map(|track| self.times_of(&track).start_ms as f64 / 1000.0)
-            .unwrap_or(0.0);
+        let start = self.current_track().map(|track| self.start_of(&track)).unwrap_or(0.0);
         if self.position().unwrap_or(0.0) > start + 3.0 {
             self.seek(start);
             return;
@@ -855,6 +883,11 @@ impl Player {
             .get(&song_key_of(&track.title, &track.artist))
             .map(|times| times.within(duration_ms))
             .unwrap_or_default()
+    }
+
+    /// How many seconds into `track` it starts.
+    fn start_of(&self, track: &Track) -> f64 {
+        self.times_of(track).start_ms as f64 / 1000.0
     }
 
     /// Run on every playback tick: once the playing song is within a tick of
@@ -913,28 +946,39 @@ impl Player {
     }
 
     pub fn jump_to(&self, index: usize) {
-        let track = {
-            let Ok(mut guard) = self.shared.lock() else {
-                return;
-            };
-            if index >= guard.queue.len() {
-                return;
-            }
-            guard.current = index;
-            guard.pending_advance = None;
-            guard.queue[index].clone()
+        let Some(track) = self.make_current(index) else {
+            return;
         };
         self.load_and_play(&track);
         self.hub.emit(&AppEvent::TrackChanged(Some(track)));
         self.hub.emit(&AppEvent::QueueChanged);
     }
 
+    /// Puts the song at `index` in hand without playing it.
+    fn rest_on(&self, index: usize) {
+        let Some(track) = self.make_current(index) else {
+            return;
+        };
+        self.forget_failures();
+        self.park(self.start_of(&track));
+        self.hub.emit(&AppEvent::TrackChanged(Some(track)));
+        self.hub.emit(&AppEvent::QueueChanged);
+    }
+
+    fn make_current(&self, index: usize) -> Option<Track> {
+        let mut guard = self.shared.lock().ok()?;
+        let track = guard.queue.get(index).cloned()?;
+        guard.current = index;
+        guard.handed_over.clear();
+        Some(track)
+    }
+
     /// Purges deleted tracks from the queue after a library removal. If the
-    /// playing track was deleted, playback advances to the next survivor (or
-    /// stops when none remain); an already-primed gapless advance into a
-    /// deleted file is cancelled.
+    /// track in hand was deleted, the next survivor takes its place, playing
+    /// only when it was. A deleted song the pipeline was already given is taken
+    /// back by opening the current one again where it is.
     pub fn handle_deleted(&self, rel_paths: &std::collections::HashSet<String>) {
-        let (removed_any, current_deleted, replacement) = {
+        let (removed_any, current_deleted, replacement, takes_back) = {
             let Ok(mut guard) = self.shared.lock() else {
                 return;
             };
@@ -966,30 +1010,27 @@ impl Player {
                 .current
                 .saturating_sub(removed_before_current)
                 .min(guard.queue.len().saturating_sub(1));
-            if guard
-                .pending_advance
-                .as_ref()
-                .is_some_and(|track| rel_paths.contains(&track.rel_path))
-            {
-                guard.pending_advance = None;
-            }
+            let takes_back = guard.handed_over.iter().any(|track| rel_paths.contains(&track.rel_path));
             let replacement = if current_deleted && !guard.queue.is_empty() {
                 Some(guard.current)
             } else {
                 None
             };
-            (removed_any, current_deleted, replacement)
+            (removed_any, current_deleted, replacement, takes_back)
         };
         if current_deleted {
             match replacement {
-                Some(index) => self.jump_to(index),
+                Some(index) if self.playing.get() => self.jump_to(index),
+                Some(index) => self.rest_on(index),
                 None => {
                     self.stop();
                     self.hub.emit(&AppEvent::TrackChanged(None));
-                    self.queue_edited();
                 }
             }
-        } else if removed_any {
+        } else if takes_back {
+            self.reopen_current(false);
+        }
+        if removed_any {
             self.queue_edited();
         }
     }
@@ -1015,9 +1056,9 @@ impl Player {
                     changed_any = true;
                 }
             }
-            if let Some(pending) = shared.pending_advance.as_mut() {
-                if let Some(replacement) = replacements.get(&pending.rel_path) {
-                    *pending = replacement.clone();
+            for next in shared.handed_over.iter_mut() {
+                if let Some(replacement) = replacements.get(&next.rel_path) {
+                    *next = replacement.clone();
                 }
             }
             let playing = current_rel
@@ -1220,7 +1261,11 @@ impl Player {
             return;
         };
         self.disarm_stop();
-        self.request_seek(target, SeekKind::Exact);
+        if self.parked.get().is_some() {
+            self.parked.set(Some(target));
+        } else {
+            self.request_seek(target, SeekKind::Exact);
+        }
         self.hub.emit(&AppEvent::Seeked(target));
     }
 
@@ -1290,11 +1335,11 @@ impl Player {
         let (drained, queued) = self
             .shared
             .lock()
-            .map(|g| (g.drained, g.pending_advance.is_some()))
+            .map(|g| (g.drained, !g.handed_over.is_empty()))
             .unwrap_or((false, false));
         let spent = match kind {
             SeekKind::Exact => drained,
-            SeekKind::Scrub => queued,
+            SeekKind::Scrub => queued || self.ends_quietly.get(),
         };
         if spent && self.seeks.borrow().resume.is_none() {
             self.reopen_at(target);
@@ -1347,7 +1392,7 @@ impl Player {
             }
         };
         let position = gst::ClockTime::from_nseconds((seek.target * 1_000_000_000.0) as u64);
-        if self.playbin.seek_simple(flags, position).is_ok() {
+        if self.pipeline.playbin().seek_simple(flags, position).is_ok() {
             self.seeks.borrow_mut().settling = Some((seek.target, now));
             self.arm_seek_timer(SEEK_SETTLE_TIMEOUT);
         } else if now.duration_since(seek.since) < SEEK_SETTLE_TIMEOUT {
@@ -1362,7 +1407,7 @@ impl Player {
         }
         let resume = self.seeks.borrow_mut().resume.take();
         if resume == Some(true) {
-            let _ = self.playbin.set_state(gst::State::Playing);
+            let _ = self.pipeline.playbin().set_state(gst::State::Playing);
         }
         self.progress.set(None);
     }
@@ -1418,22 +1463,20 @@ impl Player {
             return;
         };
         let uri = {
-            let Ok(mut guard) = self.shared.lock() else {
+            let Ok(guard) = self.shared.lock() else {
                 return;
             };
-            guard.pending_advance = None;
-            guard.drained = false;
             uri_for(&guard.root, &track)
         };
         let Some(uri) = uri else {
             return;
         };
         let resume = self.playing.get();
-        self.clear_seeks();
-        let _ = self.playbin.set_state(gst::State::Null);
+        self.empty_pipeline();
+        self.last_position.set(target);
         self.song_levels.hand_over(&track.title, &track.artist);
-        self.playbin.set_property("uri", &uri);
-        let _ = self.playbin.set_state(gst::State::Paused);
+        self.pipeline.playbin().set_property("uri", &uri);
+        let _ = self.pipeline.playbin().set_state(gst::State::Paused);
         {
             let mut queue = self.seeks.borrow_mut();
             queue.waiting = Some(PendingSeek {
@@ -1444,7 +1487,6 @@ impl Player {
             queue.resume = Some(resume);
         }
         self.hold_seeks_for_preroll(target);
-        self.progress.set(None);
         crate::logger::info(
             "playback",
             &format!("reopened {} at {target:.1}s", track.title),
@@ -1470,7 +1512,7 @@ impl Player {
             self.progress.set(None);
             return;
         }
-        let (_, current, pending) = self.playbin.state(gst::ClockTime::ZERO);
+        let (_, current, pending) = self.pipeline.playbin().state(gst::ClockTime::ZERO);
         if current != gst::State::Playing || pending != gst::State::VoidPending {
             self.progress.set(None);
             return;
@@ -1478,19 +1520,37 @@ impl Player {
         let Some(position) = self.pipeline_position() else {
             return;
         };
+        if position > 0.0 {
+            self.last_position.set(position);
+        }
         let now = Instant::now();
         match self.progress.get() {
             Some((last, _)) if (position - last).abs() > STALL_EPSILON => {
                 self.stall_recoveries.set(0);
+                self.sounds.set(true);
+                self.heard(position - last);
                 self.progress.set(Some((position, now)));
             }
             Some((_, since)) => {
-                if now.duration_since(since) >= self.stall_threshold() {
+                if self.ended_quietly(position) {
+                    self.on_eos();
+                } else if now.duration_since(since) >= self.stall_threshold() {
                     self.recover_from_stall(position);
                 }
             }
             None => self.progress.set(Some((position, now))),
         }
+    }
+
+    /// Whether a song that stands still at `position` is over, though the
+    /// pipeline does not say so.
+    fn ended_quietly(&self, position: f64) -> bool {
+        let tagged = || self.current_track().map(|track| track.duration).filter(|duration| *duration > 0.0);
+        self.ends_quietly.get()
+            && self
+                .pipeline_duration()
+                .or_else(tagged)
+                .is_some_and(|duration| position > (duration - QUIET_END).max(duration / 2.0))
     }
 
     /// How long the playing track may stand still before it is reopened.
@@ -1505,8 +1565,14 @@ impl Player {
         }
     }
 
+    /// Reopens a song that stands still. One that had failed company in its
+    /// pipeline and stands still in the same place again has no more to play.
     fn recover_from_stall(&self, position: f64) {
         self.progress.set(None);
+        if self.ends_quietly.get() && self.failed_here_before(position) {
+            self.on_eos();
+            return;
+        }
         let attempt = self.stall_recoveries.get() + 1;
         self.stall_recoveries.set(attempt);
         if attempt > STALL_RECOVERIES {
@@ -1528,14 +1594,18 @@ impl Player {
     }
 
     pub fn set_volume(&self, volume: f64) {
-        self.playbin.set_property("volume", volume.clamp(0.0, 1.0));
+        let volume = volume.clamp(0.0, 1.0);
+        self.volume.set(volume);
+        self.pipeline.playbin().set_property("volume", volume);
     }
 
     /// Where playback is, or is about to be: while a seek is queued or still
     /// settling this is its target, so the transport, lyrics and MPRIS never
-    /// flick back to where the pipeline was before it lands.
+    /// flick back to where the pipeline was before it lands. A song no pipeline
+    /// holds is where it waits.
     pub fn position(&self) -> Option<f64> {
         self.seek_in_progress()
+            .or_else(|| self.parked.get())
             .or_else(|| self.pipeline_position())
     }
 
@@ -1548,7 +1618,8 @@ impl Player {
     }
 
     fn pipeline_position(&self) -> Option<f64> {
-        self.playbin
+        self.pipeline
+            .playbin()
             .query_position::<gst::ClockTime>()
             .map(|t| t.nseconds() as f64 / 1_000_000_000.0)
     }
@@ -1558,7 +1629,8 @@ impl Player {
     }
 
     fn pipeline_duration(&self) -> Option<f64> {
-        self.playbin
+        self.pipeline
+            .playbin()
             .query_duration::<gst::ClockTime>()
             .map(|t| t.nseconds() as f64 / 1_000_000_000.0)
     }
@@ -1748,7 +1820,7 @@ impl Player {
     }
 
     pub fn gst_state_is_playing(&self) -> bool {
-        let (_, state, _) = self.playbin.state(gst::ClockTime::from_mseconds(50));
+        let (_, state, _) = self.pipeline.playbin().state(gst::ClockTime::from_mseconds(50));
         state == gst::State::Playing
     }
 }

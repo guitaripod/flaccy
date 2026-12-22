@@ -94,6 +94,8 @@ final class AudioPlayer: AudioPlaying {
     let pathMonitor = NWPathMonitor()
 
     var isBuildingStation = false
+    /// The word about songs that could not play, on its way to the person.
+    var failureNotice: Task<Void, Never>?
     /// Sticky cover for the current track so pause/progress Now Playing refreshes
     /// never publish a dictionary without artwork (NSCache eviction / brief load
     /// races otherwise blank the lock-screen and Dynamic Island art).

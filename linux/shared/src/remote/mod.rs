@@ -11,6 +11,7 @@ pub mod cache_policy;
 pub mod catalog_diff;
 pub mod catalog_marker;
 pub mod download_quality;
+pub mod fetch_retry;
 pub mod local_network;
 pub mod remote_path;
 pub mod server_move;

@@ -660,6 +660,26 @@ mod tests {
     }
 
     #[test]
+    fn songs_handed_over_ahead_of_time_each_start_at_their_own_level() {
+        let rig = Rig::new(SampleFormat::F32);
+        rig.shared.set_song_level("Raised", "Artist", 60);
+        rig.shared.set_song_level("Lowered", "Artist", -60);
+        for title in ["Raised", "Untouched", "Lowered"] {
+            rig.shared.hand_over(title, "Artist");
+        }
+        let pad = rig.eq.static_pad("sink").expect("sink pad");
+        let level_at_the_next_start = || {
+            assert!(pad.send_event(gst::event::StreamStart::new("song")));
+            rig.shared.level_heard()
+        };
+        assert_eq!(level_at_the_next_start(), 60);
+        assert_eq!(level_at_the_next_start(), 0);
+        rig.shared.take_back();
+        rig.shared.hand_over("Raised", "Artist");
+        assert_eq!(level_at_the_next_start(), 60);
+    }
+
+    #[test]
     fn changing_the_playing_songs_level_glides_and_a_raised_song_never_clips() {
         let rig = Rig::new(SampleFormat::F32);
         rig.start_song("Song");

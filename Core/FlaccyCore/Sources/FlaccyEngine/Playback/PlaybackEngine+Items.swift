@@ -16,6 +16,8 @@ final class TrackPlayerItem: AVPlayerItem {
     /// The place an item that took over mid-song is on its way to, reported as the time until its seek lands.
     var opensAt: TimeInterval?
     var seeksToStartWhenReady = false
+    /// Set when the engine has dealt with this item failing, which AVFoundation reports in up to three ways.
+    var hasFailed = false
 
     init(asset: AVAsset, trackURL: URL) {
         self.trackURL = trackURL
@@ -114,8 +116,7 @@ extension PlaybackEngine {
                 }
             }
             guard observed.status == .failed else { return }
-            let reason = observed.error?.localizedDescription ?? "unknown"
-            DispatchQueue.main.async { self?.handleItemFailed(observed, reason: reason) }
+            DispatchQueue.main.async { self?.handleItemFailed(observed, error: observed.error) }
         }
     }
 
@@ -167,9 +168,11 @@ extension PlaybackEngine {
         }
     }
 
-    func loadTrack(at index: Int) {
+    /// Opens the song at `index` and plays it. `run` holds the songs ahead of it that could not play.
+    func loadTrack(at index: Int, after run: PlaybackFailureRun = PlaybackFailureRun()) {
         guard index >= 0, index < queue.count else { return }
         if playbackIsGated() { return }
+        failureRun = run
         failPendingSmoothSeek()
         currentIndex = index
         userPausedPlayback = false
@@ -273,7 +276,9 @@ extension PlaybackEngine {
         timeObserver = player?.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }
-                self.lastKnownPlaybackPosition = self.currentTime
+                let position = self.currentTime
+                self.failureRun.played(position - self.lastKnownPlaybackPosition)
+                self.lastKnownPlaybackPosition = position
                 self.host?.playbackDidProgress()
                 self.postOnMain(PlaybackEngine.playbackProgressDidChange)
             }
@@ -302,6 +307,7 @@ extension PlaybackEngine {
         player?.pause()
         isPlaying = false
         userPausedPlayback = true
+        lastKnownPlaybackPosition = position
 
         if position > 0 {
             item.skipStartTime()

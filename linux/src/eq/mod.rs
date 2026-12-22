@@ -24,7 +24,7 @@ use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::equalizer::profile::EqualizerBand;
 use flaccy_shared::equalizer::sound_check;
 use flaccy_shared::equalizer::spectrum::SpectrumAnalyzer;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicI64, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, Once};
 use std::time::Instant;
@@ -52,15 +52,16 @@ impl EqConfig {
 }
 
 /// The person's own song volumes, and which song each level belongs to: the
-/// one being heard, and the one handed to playbin that is heard from its
-/// stream start on.
+/// one being heard, and the ones handed to playbin, each heard from its stream
+/// start on. More than one waits when songs are shorter than what playbin
+/// reads ahead.
 #[derive(Default)]
 struct SongLevels {
     levels: HashMap<String, i32>,
     sound_check: HashMap<String, i32>,
     sound_check_on: bool,
     heard: Option<String>,
-    handed_over: Option<String>,
+    handed_over: VecDeque<String>,
 }
 
 struct AnalysisSlot {
@@ -180,7 +181,14 @@ impl EqShared {
     pub fn hand_over(&self, title: &str, artist: &str) {
         let key = song_key_of(title, artist);
         if let Ok(mut slot) = self.song_levels.lock() {
-            slot.handed_over = Some(key);
+            slot.handed_over.push_back(key);
+        }
+    }
+
+    /// Playbin was emptied, so the songs it was given are not going to start.
+    pub fn take_back(&self) {
+        if let Ok(mut slot) = self.song_levels.lock() {
+            slot.handed_over.clear();
         }
     }
 
@@ -198,11 +206,11 @@ impl EqShared {
         self.level_heard.load(Ordering::Relaxed)
     }
 
-    /// A stream started: the song handed over last is now the one heard. Answers
+    /// A stream started: the next song handed over is now the one heard. Answers
     /// its level, or `None` when no song was handed over since the last start.
     fn begin_song(&self) -> Option<i32> {
         let mut slot = self.song_levels.lock().ok()?;
-        let key = slot.handed_over.take()?;
+        let key = slot.handed_over.pop_front()?;
         let level = slot.level_of(Some(&key));
         slot.heard = Some(key);
         self.level_heard.store(level, Ordering::Relaxed);

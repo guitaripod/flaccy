@@ -67,7 +67,7 @@ pub struct RememberedOutput {
 pub struct EqEngine {
     hub: Rc<EventHub>,
     shared: Arc<EqShared>,
-    element: FlaccyEq,
+    element: RefCell<FlaccyEq>,
     store: EqualizerStore,
     state: RefCell<EqualizerState>,
     output: RefCell<Option<Output>>,
@@ -84,7 +84,7 @@ impl EqEngine {
     pub fn new(hub: Rc<EventHub>) -> Rc<Self> {
         super::register();
         let shared = EqShared::new();
-        let element = FlaccyEq::with_shared(Arc::clone(&shared));
+        let element = RefCell::new(FlaccyEq::with_shared(Arc::clone(&shared)));
         let store = EqualizerStore::new(store::default_path());
         let state = store.load();
         let engine = Rc::new(Self {
@@ -120,8 +120,11 @@ impl EqEngine {
         });
     }
 
-    pub fn element(&self) -> gst::Element {
-        self.element.clone().upcast()
+    /// A new stage for a new pipeline. What it does to the sound is in what all of them share.
+    pub fn make_element(&self) -> gst::Element {
+        let element = FlaccyEq::with_shared(Arc::clone(&self.shared));
+        self.element.replace(element.clone());
+        element.upcast()
     }
 
     pub fn shared(&self) -> &Arc<EqShared> {
@@ -448,7 +451,7 @@ impl EqEngine {
 
     /// Whether the element is currently a true passthrough.
     pub fn is_element_passthrough(&self) -> bool {
-        gst_base::prelude::BaseTransformExt::is_passthrough(&self.element)
+        gst_base::prelude::BaseTransformExt::is_passthrough(&*self.element.borrow())
     }
 
     fn is_streaming(&self) -> bool {

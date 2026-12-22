@@ -30,26 +30,17 @@ extension AudioPlayer {
         let message = String(localized: "New mix of \u{201C}\(track.title)\u{201D}")
         let actionTitle = String(localized: "Play from start")
         #if canImport(UIKit)
-        guard let host = Self.toastHost else { return }
+        guard let window = Self.frontWindow else { return }
         UINotificationFeedbackGenerator().notificationOccurred(.success)
-        ToastView.showAction(message, actionTitle: actionTitle, in: host, style: .info) {
+        ToastView.showAction(message, actionTitle: actionTitle, in: window, style: .info) {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             playFromStart()
         }
         #else
-        MacToast.showAction(message, actionTitle: actionTitle, style: .info, in: NSApp.keyWindow ?? NSApp.mainWindow) {
+        MacToast.showAction(message, actionTitle: actionTitle, style: .info, in: Self.frontWindow) {
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
             playFromStart()
         }
         #endif
     }
-
-    #if canImport(UIKit)
-    private static var toastHost: UIView? {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .first { $0.activationState == .foregroundActive }?
-            .keyWindow?.rootViewController?.view
-    }
-    #endif
 }

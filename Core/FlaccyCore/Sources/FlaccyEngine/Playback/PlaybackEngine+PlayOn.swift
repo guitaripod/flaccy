@@ -33,7 +33,6 @@ extension PlaybackEngine {
         shuffleEnabled = shuffle
         self.repeatMode = repeatMode
         rebuildPlayerPaused(at: position)
-        lastKnownPlaybackPosition = position
         if let track = currentTrack { host?.artworkIsNeeded(for: track) }
         postOnMain(PlaybackEngine.trackDidChange)
         postOnMain(PlaybackEngine.queueDidChange)

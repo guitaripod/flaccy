@@ -70,20 +70,19 @@ extension PlaybackEngine {
         }
     }
 
-    /// Whether music was cut off by another app and nobody has pressed play or pause since.
-    public var isAwaitingInterruptionEnd: Bool {
-        wasPlayingBeforeInterruption && !isPlaying
-    }
-
     /// Takes the sound back and plays on from where the interruption cut in. Answers false, and keeps
     /// waiting, when the system refuses the session (a call still in progress, for one).
     @discardableResult
     public func resumeAfterInterruption() -> Bool {
-        guard isAwaitingInterruptionEnd, let player, player.currentItem != nil else { return false }
+        guard isAwaitingInterruptionEnd, let player, playingItemHasFailed || player.currentItem != nil else { return false }
         guard host?.activateAudioSession() ?? false else { return false }
-        userPausedPlayback = false
-        player.play()
-        applyPlaybackState(true)
+        if playingItemHasFailed {
+            playFailedSong()
+        } else {
+            userPausedPlayback = false
+            player.play()
+            applyPlaybackState(true)
+        }
         MidgarLog.info("Resumed after interruption", category: .playback)
         return true
     }
@@ -128,13 +127,19 @@ extension PlaybackEngine {
     }
     #endif
 
-    /// Skips past an item that cannot finish decoding so one corrupt file never stalls the whole queue.
+    /// Whether music was cut off by another app and nobody has pressed play or pause since. Never on the Mac, which mixes
+    /// every app's sound.
+    public var isAwaitingInterruptionEnd: Bool {
+        wasPlayingBeforeInterruption && !isPlaying
+    }
+
+    /// Hears of a song that stopped before its end because no more of it could be read.
     @objc nonisolated func handleItemFailedToPlayToEnd(_ notification: Notification) {
         let failedItem = notification.object as? AVPlayerItem
-        let errorDescription = (notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error)?.localizedDescription ?? "unknown"
+        let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? any Error
         DispatchQueue.main.async { [weak self] in
             guard let self, let failedItem, failedItem === self.playingItem else { return }
-            self.recoverPlayingItem(reason: errorDescription)
+            self.recoverPlayingItem(from: error)
         }
     }
 }

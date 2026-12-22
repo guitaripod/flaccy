@@ -57,6 +57,8 @@ public protocol PlaybackEngineHost: AnyObject {
     func libraryTracks() -> [Track]
     /// Where the person set `track` to start and stop playing; nil plays it whole.
     func songTimes(for track: Track) -> SongTimes?
+    /// `track` cannot play and the music moved on, or stopped. It is the `count`th such song with nothing heard in between.
+    func songCouldNotPlay(_ track: Track, inARow count: Int)
 }
 
 extension PlaybackEngineHost {
@@ -64,4 +66,6 @@ extension PlaybackEngineHost {
     public func songTimes(for track: Track) -> SongTimes? { nil }
 
     public func isWholeOnDevice(_ track: Track) -> Bool { false }
+
+    public func songCouldNotPlay(_ track: Track, inARow count: Int) {}
 }

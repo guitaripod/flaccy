@@ -11,8 +11,8 @@ extension PlaybackEngine {
             flushPendingSmoothSeekIfReady()
             return
         }
-        if let failed = playingItem, failed.status == .failed {
-            recoverPlayingItem(reason: failed.error?.localizedDescription ?? "unknown")
+        if playingItemHasFailed || playingItemNeverOpened {
+            recoverPlayingItem(from: playingItem?.error)
             return
         }
         guard let item else {
@@ -74,6 +74,7 @@ extension PlaybackEngine {
         lastKnownPlaybackPosition = 0
         playingItemRecoveries = 0
         preloadedItemRecoveries = 0
+        failureRun = PlaybackFailureRun()
         applyStallPolicy()
 
         let track = queue[currentIndex]

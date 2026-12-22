@@ -35,6 +35,9 @@ public final class PlaybackEngine {
     /// with every new song.
     var playingItemRecoveries = 0
     var preloadedItemRecoveries = 0
+    /// The songs that could not play since one was last heard, and the file the first of them was to play from.
+    var failureRun = PlaybackFailureRun()
+    var failureRunStart: URL?
 
     var sleepTimer: Timer?
     public internal(set) var sleepTimerRemaining: TimeInterval?
@@ -102,8 +105,10 @@ public final class PlaybackEngine {
 
     /// Reads off `playingItem` rather than the queue player so the value never
     /// jumps to the preloaded next item during the auto-advance window, where
-    /// `player.currentItem` has already switched but bookkeeping hasn't.
+    /// `player.currentItem` has already switched but bookkeeping hasn't. A song that failed stays at the second it had
+    /// reached, whatever its item says now.
     public var currentTime: TimeInterval {
+        if playingItemHasFailed { return lastKnownPlaybackPosition }
         guard let item = playingItem ?? player?.currentItem else { return 0 }
         if let opensAt = (item as? TrackPlayerItem)?.opensAt { return opensAt }
         let t = CMTimeGetSeconds(item.currentTime())
@@ -220,6 +225,10 @@ public final class PlaybackEngine {
         }
         host?.playFeedback(.light)
         if !isPlaying, playbackIsGated() { return }
+        if !isPlaying, playingItemHasFailed {
+            playFailedSong()
+            return
+        }
         if !isPlaying, player.currentItem == nil, queue.indices.contains(currentIndex) {
             loadTrack(at: currentIndex)
             return
@@ -242,6 +251,7 @@ public final class PlaybackEngine {
                 host?.playFeedback(.selection)
                 loadTrack(at: 0)
             } else {
+                userPausedPlayback = true
                 player?.pause()
                 applyPlaybackState(false)
             }
@@ -282,6 +292,12 @@ public final class PlaybackEngine {
         let serial = smoothSeekSerial
         failPendingSmoothSeek()
         let target = CMTime(seconds: clampedSeekTarget(CMTimeGetSeconds(time)), preferredTimescale: 600)
+        if playingItemHasFailed {
+            lastKnownPlaybackPosition = CMTimeGetSeconds(target)
+            postOnMain(PlaybackEngine.playbackProgressDidChange)
+            Task { @MainActor in completion(true) }
+            return
+        }
         adoptWholeFile(openingAt: target)
         guard let player, let expectedItem = playingItem else {
             MidgarLog.notice("seekSmooth dropped: no playing item", category: .playback)

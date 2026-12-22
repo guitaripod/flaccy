@@ -37,6 +37,7 @@ pub mod lyrics;
 pub mod lyric_share;
 pub mod meaning;
 pub mod play_on;
+pub mod playback_failure;
 pub mod playlist_cover;
 pub mod playlist_editing;
 pub mod playlist_folders;
