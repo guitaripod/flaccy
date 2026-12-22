@@ -152,6 +152,37 @@ async fn search_finds_by_any_word_of_title_artist_or_album() {
 }
 
 #[tokio::test]
+async fn search_finds_names_written_with_signs_as_they_are_typed() {
+    let server = TestServer::new().await;
+    for (index, (artist, album, title)) in [
+        ("Ed Sheeran", "÷", "Perfect"),
+        ("Ed Sheeran", "=", "Shivers"),
+        ("Simon & Garfunkel", "Bookends", "America"),
+        ("U2", "Achtung Baby", "One"),
+        ("Blur", "13", "Someone"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        server.write_song(&format!("{index}/{title}.wav"), title, artist, album, 8000, index as i16 + 2);
+    }
+    server.scan();
+    let search = async |typed: &str| {
+        let query: String = typed.bytes().map(|byte| format!("%{byte:02X}")).collect();
+        server.json("search3", &format!("query={query}")).await.envelope.search_result3.unwrap()
+    };
+    for typed in ["simon and garfunkel", "simon & garfunkel", "garfunkel"] {
+        let found = search(typed).await;
+        assert_eq!(found.artist.unwrap()[0].name.as_deref(), Some("Simon & Garfunkel"), "{typed}");
+        assert_eq!(found.song.unwrap()[0].title, "America", "{typed}");
+    }
+    let by_sign: Vec<String> = search("÷").await.album.unwrap().into_iter().map(|album| album.name).collect();
+    assert_eq!(by_sign, ["÷"]);
+    let titles: Vec<String> = search("one").await.song.unwrap().into_iter().map(|song| song.title).collect();
+    assert_eq!(titles, ["One", "Someone"]);
+}
+
+#[tokio::test]
 async fn single_and_random_songs() {
     let server = TestServer::new().await;
     server.standard_library();

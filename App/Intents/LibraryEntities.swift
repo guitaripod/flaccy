@@ -34,10 +34,14 @@ nonisolated struct AlbumEntityQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [AlbumEntity] {
-        let found = await Self.all().filter {
-            $0.title.localizedStandardContains(string) || $0.artist.localizedStandardContains(string)
-        }
-        return Array(found.prefix(Self.limit))
+        let albums = await Self.all()
+        return await IntentLibrary.offMain { Array(Self.found(string, in: albums).prefix(Self.limit)) }
+    }
+
+    /// The albums a spoken or typed name finds, the best answers first.
+    static func found(_ name: String, in albums: [AlbumEntity]) -> [AlbumEntity] {
+        let query = LibrarySearch.Query(name)
+        return LibrarySearch.bestFirst(albums) { query.rank(name: $0.title, other: [$0.artist]) }
     }
 
     func suggestedEntities() async throws -> [AlbumEntity] {
@@ -89,7 +93,15 @@ nonisolated struct ArtistEntityQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [ArtistEntity] {
-        Array(await Self.all().filter { $0.name.localizedStandardContains(string) }.prefix(Self.limit))
+        let artists = await Self.all()
+        return await IntentLibrary.offMain { Array(Self.found(string, in: artists).prefix(Self.limit)) }
+    }
+
+    /// The artists a spoken or typed name finds, the best answers first: Siri
+    /// hears "AC DC" and "Simon and Garfunkel".
+    static func found(_ name: String, in artists: [ArtistEntity]) -> [ArtistEntity] {
+        let query = LibrarySearch.Query(name)
+        return LibrarySearch.bestFirst(artists) { query.rank(name: $0.name) }
     }
 
     func suggestedEntities() async throws -> [ArtistEntity] {
@@ -127,7 +139,8 @@ nonisolated struct PlaylistEntityQuery: EntityStringQuery {
     }
 
     func entities(matching string: String) async throws -> [PlaylistEntity] {
-        Self.all().filter { $0.name.localizedStandardContains(string) }
+        let query = LibrarySearch.Query(string)
+        return LibrarySearch.bestFirst(Self.all()) { query.rank(name: $0.name) }
     }
 
     func suggestedEntities() async throws -> [PlaylistEntity] {

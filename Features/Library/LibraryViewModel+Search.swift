@@ -24,14 +24,14 @@ extension LibraryViewModel {
         let words = LibrarySearch.Query(query)
         guard !words.isEmpty else { return SearchResults() }
         return SearchResults(
-            albums: Self.bestFirst(matchingAlbums(sortedAlbums, query: words)) {
+            albums: LibrarySearch.bestFirst(matchingAlbums(sortedAlbums, query: words)) {
                 words.rank(name: $0.title, other: [$0.artist])
             },
-            artists: Self.bestFirst(matchingArtists(sortedArtists, query: words)) { words.rank(name: $0.name) },
-            songs: Self.bestFirst(collapsingDuplicates(in: matchingSongs(sortedSongs, query: words))) {
+            artists: LibrarySearch.bestFirst(matchingArtists(sortedArtists, query: words)) { words.rank(name: $0.name) },
+            songs: LibrarySearch.bestFirst(collapsingDuplicates(in: matchingSongs(sortedSongs, query: words))) {
                 Self.songRank($0, for: words)
             },
-            playlists: Self.bestFirst(matchingPlaylists(playlists, query: words)) { words.rank(name: $0.name) }
+            playlists: LibrarySearch.bestFirst(matchingPlaylists(playlists, query: words)) { words.rank(name: $0.name) }
         )
     }
 
@@ -41,15 +41,6 @@ extension LibraryViewModel {
     private static func songRank(_ track: Track, for query: LibrarySearch.Query) -> LibrarySearch.Rank? {
         guard let rank = query.rank(name: track.title, other: [track.artist, track.albumTitle]) else { return nil }
         return rank > .prefix ? .elsewhere : rank
-    }
-
-    /// `rows` with the best answers first, keeping the order they came in
-    /// between rows that answer equally well.
-    private static func bestFirst<Row>(_ rows: [Row], rank: (Row) -> LibrarySearch.Rank?) -> [Row] {
-        rows.enumerated()
-            .map { (rank: rank($0.element) ?? .elsewhere, index: $0.offset, row: $0.element) }
-            .sorted { ($0.rank, $0.index) < ($1.rank, $1.index) }
-            .map(\.row)
     }
 
     func matchingAlbums(_ albums: [Album], query: LibrarySearch.Query) -> [Album] {

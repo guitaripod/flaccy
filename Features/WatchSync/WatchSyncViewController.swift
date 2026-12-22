@@ -215,9 +215,8 @@ final class WatchSyncViewController: UITableViewController {
             albums = allAlbums
             return
         }
-        albums = allAlbums.filter {
-            $0.title.localizedStandardContains(searchQuery) || $0.artist.localizedStandardContains(searchQuery)
-        }
+        let query = LibrarySearch.Query(searchQuery)
+        albums = allAlbums.filter { query.matches(fields: [$0.title, $0.artist]) }
     }
 
     private func refreshQualityEstimate() {

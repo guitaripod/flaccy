@@ -35,8 +35,8 @@ final class SettingsSearchResultsController: UITableViewController, UISearchResu
             aliases = []
         }
 
-        func matches(_ query: String) -> Bool {
-            ([title] + aliases).contains { $0.localizedStandardContains(query) } || (location?.localizedStandardContains(query) ?? false)
+        func matches(_ query: LibrarySearch.Query) -> Bool {
+            query.matches(fields: [title] + aliases + [location].compactMap(\.self))
         }
 
         /// The page a match lives on, named under it unless the match is the page itself.
@@ -67,7 +67,7 @@ final class SettingsSearchResultsController: UITableViewController, UISearchResu
     }
 
     func updateSearchResults(for searchController: UISearchController) {
-        let query = (searchController.searchBar.text ?? "").trimmingCharacters(in: .whitespaces)
+        let query = LibrarySearch.Query(searchController.searchBar.text ?? "")
         let entries = root?.searchEntries() ?? []
         results = query.isEmpty ? [] : entries.filter { $0.matches(query) }
         tableView.reloadData()

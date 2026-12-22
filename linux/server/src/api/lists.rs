@@ -2,7 +2,7 @@
 
 use std::cmp::Reverse;
 
-use flaccy_library::keys;
+use flaccy_shared::library_search::{Query, Rank};
 use rand::seq::{IndexedRandom, SliceRandom};
 use serde_json::{json, Value};
 
@@ -143,34 +143,38 @@ fn songs_object(listed: Vec<Value>) -> Value {
     }
 }
 
-fn search_terms(query: &str) -> Vec<String> {
-    query
-        .split_whitespace()
-        .map(|word| keys::normalize(word.trim_matches(|c| c == '"' || c == '*')))
-        .filter(|term| !term.is_empty())
-        .collect()
+/// What a client asks for, by the rules Flaccy's own search follows. Some put
+/// the words in quotes or end them in a wildcard, which ask for nothing.
+fn asked(query: &str) -> Query {
+    Query::new(&query.replace(['"', '*'], ""))
 }
 
-fn matches_all(terms: &[String], haystack: &str) -> bool {
-    let haystack = keys::normalize(haystack);
-    terms.iter().all(|term| haystack.contains(term.as_str()))
+/// The rows `query` finds, the best answers first and equally good ones in the
+/// catalog's order. An empty query lists every row.
+fn found<'a, T>(
+    rows: impl Iterator<Item = &'a T>,
+    query: &Query,
+    rank: impl Fn(&T) -> Option<Rank>,
+) -> Vec<&'a T> {
+    if query.is_empty() {
+        return rows.collect();
+    }
+    let mut found: Vec<(Rank, &T)> = rows.filter_map(|row| rank(row).map(|rank| (rank, row))).collect();
+    found.sort_by_key(|(rank, _)| *rank);
+    found.into_iter().map(|(_, row)| row).collect()
 }
 
 /// `search3`: artists, albums and songs matching `query`; an empty query lists
 /// everything. Each kind is paged by its own count and offset.
 pub(super) fn search(call: &Call<'_>) -> Fields {
-    let terms = search_terms(call.params.get("query").unwrap_or(""));
+    let query = asked(call.params.get("query").unwrap_or(""));
     let artist_page = (offset_of(call, "artistOffset"), page_size(call, "artistCount", DEFAULT_SEARCH_PAGE));
     let album_page = (offset_of(call, "albumOffset"), page_size(call, "albumCount", DEFAULT_SEARCH_PAGE));
     let song_page = (offset_of(call, "songOffset"), page_size(call, "songCount", DEFAULT_SEARCH_PAGE));
     let catalog = call.state.catalog();
 
     let artists: Vec<Value> = paged(
-        catalog
-            .artists()
-            .iter()
-            .filter(|artist| matches_all(&terms, &artist.name))
-            .collect(),
+        found(catalog.artists().iter(), &query, |artist| query.rank(&artist.name, &[])),
         artist_page.0,
         artist_page.1,
     )
@@ -178,11 +182,7 @@ pub(super) fn search(call: &Call<'_>) -> Fields {
     .map(super::model::artist_entry_value)
     .collect();
     let albums: Vec<Value> = paged(
-        catalog
-            .albums()
-            .iter()
-            .filter(|album| matches_all(&terms, &format!("{} {}", album.title, album.artist)))
-            .collect(),
+        found(catalog.albums().iter(), &query, |album| query.rank(&album.title, &[&album.artist])),
         album_page.0,
         album_page.1,
     )
@@ -190,10 +190,9 @@ pub(super) fn search(call: &Call<'_>) -> Fields {
     .map(|album| album_value(&catalog, &call.view, album))
     .collect();
     let songs: Vec<Value> = paged(
-        catalog
-            .songs_in_order()
-            .filter(|song| matches_all(&terms, &format!("{} {} {}", song.row.title, song.row.artist, song.row.album)))
-            .collect(),
+        found(catalog.songs_in_order(), &query, |song| {
+            query.rank(&song.row.title, &[&song.row.artist, &song.row.album])
+        }),
         song_page.0,
         song_page.1,
     )
@@ -247,18 +246,21 @@ mod tests {
     use super::*;
 
     #[test]
-    fn search_terms_drop_quotes_wildcards_and_punctuation() {
-        assert_eq!(search_terms("\"Drill Band\"*"), vec!["drill", "band"]);
-        assert!(search_terms("   ").is_empty());
-        assert!(search_terms("").is_empty());
+    fn quotes_and_wildcards_ask_for_nothing() {
+        assert_eq!(asked("\"Drill Band\"*"), asked("drill band"));
+        for nothing in ["", "   ", "\"\"", "*", "\"*\""] {
+            assert!(asked(nothing).is_empty(), "{nothing:?}");
+        }
     }
 
     #[test]
-    fn every_term_must_match_somewhere() {
-        let terms = search_terms("drill rough");
-        assert!(matches_all(&terms, "Rough Cuts by Drill Band"));
-        assert!(!matches_all(&terms, "Drill Band"));
-        assert!(matches_all(&[], "anything"));
+    fn the_best_answers_come_first_and_the_rest_keep_their_order() {
+        let titles = ["Someone", "One More Time", "Stone", "One", "Zero"];
+        let query = asked("one");
+        let answers = found(titles.iter(), &query, |title| query.rank(title, &[]));
+        assert_eq!(answers, [&"One", &"One More Time", &"Someone", &"Stone"]);
+        let everything = asked("");
+        assert_eq!(found(titles.iter(), &everything, |title| everything.rank(title, &[])).len(), titles.len());
     }
 
     #[test]
