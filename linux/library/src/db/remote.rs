@@ -71,7 +71,7 @@ impl Db {
     pub fn remote_catalog(&self, server: &str) -> Vec<CatalogSong> {
         let Ok(mut statement) = self.conn.prepare(
             "SELECT fileURL, remoteSize, duration, title, artist, albumTitle, trackNumber,
-                    audioFingerprint
+                    audioFingerprint, remoteDisc, remoteAlbumId
              FROM tracks WHERE remoteServer = ?1",
         ) else {
             return Vec::new();
@@ -89,6 +89,8 @@ impl Db {
                 artist: row.get(4)?,
                 album: row.get(5)?,
                 track: Some(track).filter(|track| *track > 0),
+                disc: row.get(8)?,
+                album_id: row.get(9)?,
                 fingerprint: row.get(7)?,
             })
         });

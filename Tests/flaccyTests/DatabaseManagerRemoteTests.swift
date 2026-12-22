@@ -71,7 +71,8 @@ nonisolated final class DatabaseManagerRemoteTests: XCTestCase {
         let local = try manager.fetchRemoteCatalogItems(serverID: "srv")
         let server = ["a", "b"].map { id in
             RemoteCatalogDiff.Item(
-                id: id, size: 1_000, duration: 20, title: "Song", artist: "Artist", album: "Album", track: 1, fingerprint: nil
+                id: id, size: 1_000, duration: 20, title: "Song", artist: "Artist", album: "Album", track: 1, albumID: "al1",
+                fingerprint: nil
             )
         }
 

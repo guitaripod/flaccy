@@ -118,7 +118,8 @@ extension DatabaseManager {
     public func fetchRemoteCatalogItems(serverID: String) throws -> [RemoteCatalogDiff.Item] {
         try dbQueue.read { db in
             let rows = try Row.fetchAll(db, sql: """
-                SELECT fileURL, remoteSize, duration, title, artist, albumTitle, trackNumber, discNumber, audioFingerprint
+                SELECT fileURL, remoteSize, duration, title, artist, albumTitle, trackNumber, discNumber, remoteAlbumId,
+                    audioFingerprint
                 FROM tracks WHERE remoteServer = ?
                 """, arguments: [serverID])
             return rows.compactMap { row in
@@ -133,6 +134,7 @@ extension DatabaseManager {
                     album: row["albumTitle"],
                     track: row["trackNumber"],
                     disc: row["discNumber"],
+                    albumID: row["remoteAlbumId"],
                     fingerprint: row["audioFingerprint"]
                 )
             }

@@ -13,11 +13,12 @@ final class RemoteCatalogDiffTests: XCTestCase {
         album: String? = "Album",
         track: Int? = 1,
         disc: Int? = nil,
+        albumID: String? = "al-1",
         fingerprint: String? = nil
     ) -> RemoteCatalogDiff.Item {
         RemoteCatalogDiff.Item(
             id: id, size: size, duration: duration, title: title, artist: artist, album: album, track: track,
-            disc: disc, fingerprint: fingerprint
+            disc: disc, albumID: albumID, fingerprint: fingerprint
         )
     }
 
@@ -50,6 +51,17 @@ final class RemoteCatalogDiffTests: XCTestCase {
     func testARowWithoutTheDiscTheServerNamesIsUpdated() {
         let result = RemoteCatalogDiff.diff(
             server: [item("a", disc: 2)], local: [item("a")]
+        )
+
+        XCTAssertEqual(result.updated, ["a"])
+        XCTAssertEqual(result.newVersions, [])
+    }
+
+    /// A server that files a soundtrack under one credit instead of one per performer gives its
+    /// songs a new album and nothing else, and the rows group by that album.
+    func testASongTheServerFilesUnderAnotherAlbumIsUpdated() {
+        let result = RemoteCatalogDiff.diff(
+            server: [item("a", albumID: "al-2")], local: [item("a")]
         )
 
         XCTAssertEqual(result.updated, ["a"])

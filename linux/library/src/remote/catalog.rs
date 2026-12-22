@@ -103,6 +103,8 @@ impl RemoteSong {
             artist: self.artist.clone(),
             album: self.album.clone(),
             track: Some(i64::from(self.track_number)).filter(|track| *track > 0),
+            disc: self.disc.map(i64::from),
+            album_id: self.album_id.clone(),
             fingerprint: self.fingerprint.clone(),
         }
     }

@@ -21,6 +21,11 @@ pub struct CatalogSong {
     pub artist: String,
     pub album: String,
     pub track: Option<i64>,
+    /// The disc the server puts the song on.
+    pub disc: Option<i64>,
+    /// The server's id of the album the song is on, which moves when the
+    /// server files the album under another credit.
+    pub album_id: Option<String>,
     pub fingerprint: Option<String>,
 }
 
@@ -72,12 +77,15 @@ fn audio_changed(local: &CatalogSong, server: &CatalogSong) -> bool {
     }
 }
 
-/// The tags a row shows: title, artist, album and track number.
+/// What a row shows and is filed under: title, artist, album, track number,
+/// disc and the server's album.
 fn metadata_changed(local: &CatalogSong, server: &CatalogSong) -> bool {
     local.title != server.title
         || local.artist != server.artist
         || local.album != server.album
         || local.track != server.track
+        || local.disc != server.disc
+        || local.album_id != server.album_id
 }
 
 #[cfg(test)]
@@ -93,6 +101,8 @@ mod tests {
             artist: "Artist".to_string(),
             album: "Album".to_string(),
             track: Some(1),
+            disc: None,
+            album_id: Some("al-1".to_string()),
             fingerprint: None,
         }
     }
@@ -102,6 +112,24 @@ mod tests {
             fingerprint: Some(fingerprint.to_string()),
             ..song(id)
         }
+    }
+
+    #[test]
+    fn an_album_the_server_files_elsewhere_is_an_update() {
+        let server = [CatalogSong {
+            album_id: Some("al-2".to_string()),
+            ..song("a")
+        }];
+        assert_eq!(diff(&server, &[song("a")]).updated, vec!["a"]);
+    }
+
+    #[test]
+    fn a_disc_the_server_starts_to_report_is_an_update() {
+        let server = [CatalogSong {
+            disc: Some(2),
+            ..song("a")
+        }];
+        assert_eq!(diff(&server, &[song("a")]).updated, vec!["a"]);
     }
 
     #[test]

@@ -4,8 +4,8 @@ import Foundation
 ///
 /// A song is a new version when its audio changed: when both sides carry a fingerprint, the
 /// fingerprints differ; otherwise the size differs or the duration moves by more than half a
-/// second. A song whose audio is unchanged but whose title, artist, album or track differs is
-/// `updated`. A new version is never also `updated`, and the fingerprint decides audio
+/// second. A song whose audio is unchanged but whose title, artist, album, track, disc or place
+/// on the server's albums differs is `updated`. A new version is never also `updated`, and the fingerprint decides audio
 /// identity even when the size changed.
 ///
 /// Mirrored in Rust as `linux/shared/src/remote/catalog_diff.rs`.
@@ -23,6 +23,9 @@ public enum RemoteCatalogDiff {
         /// The disc the server puts the song on; a row written before the client kept it has none,
         /// and that alone is a metadata change.
         public let disc: Int?
+        /// The server's id of the album the song is on, which moves when the server files the album
+        /// under another credit; the rows of one server group by it.
+        public let albumID: String?
         public let fingerprint: String?
 
         public init(
@@ -34,6 +37,7 @@ public enum RemoteCatalogDiff {
             album: String?,
             track: Int?,
             disc: Int? = nil,
+            albumID: String? = nil,
             fingerprint: String?
         ) {
             self.id = id
@@ -44,6 +48,7 @@ public enum RemoteCatalogDiff {
             self.album = album
             self.track = track
             self.disc = disc
+            self.albumID = albumID
             self.fingerprint = fingerprint
         }
     }
@@ -101,5 +106,6 @@ public enum RemoteCatalogDiff {
             || server.album != local.album
             || server.track != local.track
             || server.disc != local.disc
+            || server.albumID != local.albumID
     }
 }
