@@ -7,7 +7,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
-use axum::routing::get;
+use axum::http::StatusCode;
+use axum::routing::{get, post};
 use axum::Router;
 use flaccy_server::net::descriptors::raise_soft_limit;
 use flaccy_server::net::{serve, ConnectionLimits, Limits};
@@ -59,6 +60,7 @@ async fn start_on(bind: &str, limits: Limits) -> Running {
     let app = Router::new()
         .route("/flaccy/v1/hello", get(|| async { "hello" }))
         .route("/slow", get(slow))
+        .route("/refuse", post(|| async { StatusCode::PAYLOAD_TOO_LARGE }))
         .route("/ws", get(|upgrade: WebSocketUpgrade| async move { upgrade.on_upgrade(echo) }));
     let listener = TcpListener::bind(bind).await.unwrap();
     let address = listener.local_addr().unwrap();
@@ -192,6 +194,33 @@ async fn a_stalled_head_is_closed_at_its_deadline_and_a_kept_alive_connection_la
     let idle_since = Instant::now();
     assert!(is_closed_by_server(&mut kept, Duration::from_secs(3)).await);
     assert!(idle_since.elapsed() >= Duration::from_millis(1_000), "{:?}", idle_since.elapsed());
+    running.stop().await;
+}
+
+/// A device that is still sending reads the answer only once it is done, so it must be able to finish.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_body_refused_early_is_taken_to_its_end_so_its_answer_arrives() {
+    let running = start(Limits::default()).await;
+    let body = vec![7u8; 12 * 1024 * 1024];
+    let mut stream = connect_from(1, running.address, b"").await;
+    let head = format!("POST /refuse HTTP/1.1\r\nHost: arch\r\nContent-Length: {}\r\n\r\n", body.len());
+    stream.write_all(head.as_bytes()).await.unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    stream.write_all(&body).await.unwrap();
+    let mut raw = Vec::new();
+    tokio::time::timeout(Duration::from_secs(5), stream.read_to_end(&mut raw)).await.unwrap().unwrap();
+    assert!(String::from_utf8_lossy(&raw).starts_with("HTTP/1.1 413 "), "{}", String::from_utf8_lossy(&raw));
+    drop(stream);
+    running.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn an_answered_connection_is_let_go_at_once() {
+    let running = start(Limits::default()).await;
+    let mut stream = connect_from(1, running.address, b"GET /flaccy/v1/hello HTTP/1.1\r\nHost: arch\r\nConnection: close\r\n\r\n").await;
+    assert!(read_hello_response(&mut stream).await.starts_with("HTTP/1.1 200 OK"));
+    tokio::time::sleep(Duration::from_millis(300)).await;
+    assert_eq!(running.limits.held(), 0, "held for a device that keeps its end open");
     running.stop().await;
 }
 

@@ -43,6 +43,7 @@ struct Activity {
     head_started: Option<Instant>,
     last_active: Instant,
     exempt: bool,
+    body_refused: bool,
 }
 
 /// What one connection has been doing, for its deadlines.
@@ -60,6 +61,7 @@ impl Liveness {
                 head_started: Some(now),
                 last_active: now,
                 exempt: false,
+                body_refused: false,
             }),
         }
     }
@@ -95,6 +97,15 @@ impl Liveness {
 
     pub(super) fn upgraded(&self) {
         self.activity().exempt = true;
+    }
+
+    /// Whether the last request was refused while its body may still have been on its way.
+    pub(super) fn body_refused(&self, was_refused: bool) {
+        self.activity().body_refused = was_refused;
+    }
+
+    pub(super) fn has_refused_body(&self) -> bool {
+        self.activity().body_refused
     }
 
     fn is_evictable(&self) -> bool {
