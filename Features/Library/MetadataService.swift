@@ -104,6 +104,11 @@ enum MetadataService {
     /// and the scan reads eight files at once.
     nonisolated private static let scannedArtworkPixels: CGFloat = 1600
 
+    /// A picture as an album's cover is stored: a JPEG no larger than any screen draws, nil for data that is no picture.
+    nonisolated static func storedCover(from picture: Data) -> Data? {
+        AlbumArtworkCache.decode(picture, maxPixelSize: scannedArtworkPixels)?.jpegData(compressionQuality: 0.8)
+    }
+
     /// What a fresh read of the file says, shaped for refreshing its existing track row.
     nonisolated static func refresh(from url: URL) async -> TrackMetadataRefresh {
         let metadata = await extractMetadata(from: url)

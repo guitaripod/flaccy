@@ -314,8 +314,13 @@ and can fetch it. Playlist entries carry the same number.
 
 ## Covers, details and lyrics
 
-The server looks up, once for every device, what the music files do not say, and keeps it in the
-library database:
+An album whose files carry no picture takes the one lying beside its songs: `cover.jpg`,
+`folder.jpg`, `front.png` or any JPEG, PNG or WebP with cover or front in its name, up to 25 MB.
+A set in `CD1` and `CD2` folders may keep it in the folder around them. A picture in a folder
+where most songs belong to different albums is left alone. New pictures are found at the next scan.
+
+The server looks up, once for every device, what the music files and folders do not say, and keeps
+it in the library database:
 
 - a cover, year and genre for every album whose files lack them (MusicBrainz, then the Cover Art
   Archive, then Deezer for the cover), newest albums first;
@@ -333,8 +338,8 @@ about again after a month. `flaccy-server status` shows how far it has got:
     Lookups:      covers for 598 of 612 albums, photos of 250 of 300 artists, lyrics for 6,100 of 7,412 songs; 426 still to look up
 
 Only names travel: the artist, album and song title, and the song's length for lyrics. Set
-`online_lookups = false` in `config.toml` to turn this off; lyrics kept beside the songs and
-covers inside the files are still served.
+`online_lookups = false` in `config.toml` to turn this off; lyrics and covers kept
+beside the songs or inside the files are still served.
 
 ## Last.fm
 

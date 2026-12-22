@@ -198,6 +198,13 @@ pub struct NewTrack {
     pub fingerprint: Option<String>,
 }
 
+/// A song of the music folder with the names its cover is stored under.
+pub(crate) struct FolderSong {
+    pub path: String,
+    pub album: String,
+    pub artist: String,
+}
+
 /// The file `previousVersions` keeps for a track whose audio was replaced.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PreviousVersion {
@@ -1154,6 +1161,66 @@ impl Db {
             )?
             .execute(params![title, artist, data])?;
         Ok(())
+    }
+
+    /// The songs of the music folder with no cover stored under their names,
+    /// neither found nor chosen, in the order of their paths. A song without an
+    /// album title is left out: no row could hold a cover for it. Reads no
+    /// picture.
+    pub(crate) fn fetch_folder_songs_without_cover(&self) -> Vec<FolderSong> {
+        self.rows(
+            "SELECT t.fileURL, t.albumTitle, t.artist FROM tracks t
+             WHERE t.remoteServer IS NULL AND t.albumTitle <> '' AND NOT EXISTS (
+                 SELECT 1 FROM albumInfo i
+                 WHERE i.title = t.albumTitle AND i.artist = t.artist
+                   AND (i.coverArtData IS NOT NULL OR i.customCoverData IS NOT NULL)
+             )
+             ORDER BY t.fileURL",
+            [],
+            |row| Ok(FolderSong { path: row.get(0)?, album: row.get(1)?, artist: row.get(2)? }),
+        )
+    }
+
+    /// The path of every song of the music folder with the album title it is
+    /// filed under.
+    pub(crate) fn fetch_folder_album_titles(&self) -> Vec<(String, String)> {
+        self.rows(
+            "SELECT fileURL, albumTitle FROM tracks WHERE remoteServer IS NULL",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+    }
+
+    /// Album title and performer pairs led by the credits their releases are
+    /// shown under, each pair once.
+    pub(crate) fn with_credits(&self, names: Vec<(String, String)>) -> Vec<(String, String)> {
+        let mut shown: Vec<(String, String)> = Vec::new();
+        for (title, artist) in &names {
+            let credits: Vec<String> = self.rows(
+                "SELECT DISTINCT COALESCE(NULLIF(albumArtist, ''), artist) FROM tracks
+                 WHERE albumTitle = ?1 AND artist = ?2 AND remoteServer IS NULL",
+                params![title, artist],
+                |row| row.get(0),
+            );
+            shown.extend(credits.into_iter().map(|credit| (title.clone(), credit)));
+        }
+        shown.extend(names);
+        let mut seen = HashSet::new();
+        shown.retain(|pair| seen.insert(pair.clone()));
+        shown
+    }
+
+    /// The rows a query answers with, none when it cannot be asked.
+    fn rows<T, P, F>(&self, sql: &str, params: P, read: F) -> Vec<T>
+    where
+        P: rusqlite::Params,
+        F: FnMut(&rusqlite::Row<'_>) -> rusqlite::Result<T>,
+    {
+        let Ok(mut statement) = self.conn.prepare_cached(sql) else {
+            return Vec::new();
+        };
+        let rows = statement.query_map(params, read);
+        rows.map(|rows| rows.flatten().collect()).unwrap_or_default()
     }
 
     /// Settles `tracks.albumArtist` for every release in the library, which is

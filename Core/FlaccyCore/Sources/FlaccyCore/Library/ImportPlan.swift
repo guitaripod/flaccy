@@ -7,9 +7,11 @@ import Foundation
 /// picked folder keeps its own name as the top folder with its whole tree
 /// beneath it: album credits are resolved per containing folder, so flattening
 /// a compilation's folder into one directory would split it back into one
-/// album per performer. Lyrics sidecars travel with the music they sit beside
-/// and nothing else does. A file that already lives inside the library is
-/// counted, never copied into it a second time.
+/// album per performer. Lyrics sidecars travel with the music they sit beside,
+/// and so does the one picture of a folder that says it is the cover, where a
+/// song of the pick may use it (`FolderCovers`). Nothing else does. A file that
+/// already lives inside the library is counted, never copied into it a second
+/// time.
 ///
 /// Mirrored in Rust as `linux/shared/src/import_plan.rs`; both halves are
 /// pinned by tests asserting the same placements. Cloud placeholders are the
@@ -36,6 +38,8 @@ public enum ImportPlan {
     public enum Kind: Equatable, Sendable {
         case audio
         case lyrics
+        /// The front cover lying beside the music. It is never counted, and one that is already there stays.
+        case cover
     }
 
     public struct Item: Equatable, Sendable {
@@ -248,6 +252,7 @@ public enum ImportPlan {
         counter: Int,
         incoming: inout Incoming
     ) -> Placement? {
+        guard item.kind != .cover else { return .alreadyPresent }
         switch slot {
         case .free:
             return nil
@@ -334,13 +339,26 @@ public enum ImportPlan {
         }
 
         /// Counts a file the import leaves behind when the person would expect
-        /// music from it; anything else (covers, logs, cue sheets) is not worth naming.
+        /// music from it; anything else (scans, logs, cue sheets) is not worth naming.
         mutating func notePassedOver(_ pathExtension: String) {
             if ImportPlan.recognizedAudioExtensions.contains(pathExtension) {
                 unplayable[pathExtension, default: 0] += 1
             } else if ImportPlan.archiveExtensions.contains(pathExtension) {
                 archives += 1
             }
+        }
+
+        /// Files the cover among `pictures`, the images of the folder that lands at `components`, ahead of everything planned
+        /// from `start` on, so an import that is stopped has the picture of every album it began. It goes only where a song
+        /// planned from that folder down may use it.
+        mutating func addCover(among pictures: [String: Item], of components: [String], from start: Int) {
+            guard let name = ArtworkLocalRules.cover(among: Array(pictures.keys)), let cover = pictures[name] else { return }
+            let folder = components.joined(separator: "/")
+            let isUsed = items[start...].contains {
+                $0.kind == .audio && FolderCovers.places(forSongAt: $0.destination).contains(folder)
+            }
+            guard isUsed else { return }
+            items.insert(cover, at: start)
         }
 
         /// Whether a folder sits inside the library is decided once per folder
@@ -350,6 +368,14 @@ public enum ImportPlan {
             let canonical = ImportPlan.canonicalPath(folder)
             guard visited.insert(canonical).inserted else { return }
             let insideLibrary = ImportPlan.isInside(canonical, libraryRoot)
+            let start = items.count
+            var pictures: [String: Item] = [:]
+            func notePicture(_ file: URL, name: String, size: Int64?) {
+                guard !insideLibrary, ArtworkLocalRules.isCandidate(fileName: name),
+                      size ?? 0 <= Int64(ArtworkLocalRules.maximumFileBytes) else { return }
+                let destination = (components + [name]).joined(separator: "/")
+                pictures[name] = Item(source: file, destination: destination, kind: .cover, size: size)
+            }
             let keys: [URLResourceKey] = [.isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey]
             guard let children = try? fileManager.contentsOfDirectory(
                 at: folder, includingPropertiesForKeys: keys, options: []
@@ -357,6 +383,7 @@ public enum ImportPlan {
             for child in children.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
                 let name = child.lastPathComponent
                 if let realName = ImportPlan.materializedName(ofPlaceholder: name) {
+                    notePicture(folder.appendingPathComponent(realName), name: realName, size: nil)
                     add(
                         file: folder.appendingPathComponent(realName),
                         name: realName,
@@ -371,16 +398,19 @@ public enum ImportPlan {
                 if ImportPlan.isDirectory(child, fileManager: fileManager) {
                     walk(folder: child, components: components + [name])
                 } else {
+                    let size = ImportPlan.size(of: child)
+                    notePicture(child, name: name, size: size)
                     add(
                         file: child,
                         name: name,
                         components: components + [name],
-                        size: ImportPlan.size(of: child),
+                        size: size,
                         allowsLyrics: true,
                         insideLibrary: insideLibrary
                     )
                 }
             }
+            addCover(among: pictures, of: components, from: start)
         }
     }
 

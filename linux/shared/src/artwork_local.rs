@@ -2,7 +2,8 @@
 //!
 //! Which images lying next to a release's music files are worth offering as its
 //! cover, and in what order. File access stays with each client; this is the
-//! part that must not drift.
+//! part that must not drift. Which of them becomes a cover by itself is
+//! `folder_covers`.
 
 use std::collections::BTreeSet;
 
@@ -22,6 +23,7 @@ const BACK_WORDS: [&str; 8] = [
     "disc", "disk", "cd", "inlay", "booklet", "tray", "spine", "obi",
 ];
 const BACK_PREFIXES: [&str; 2] = ["back", "rear"];
+const NAMELESS_TIER: i32 = 20;
 
 fn split_name(file_name: &str) -> Option<(&str, &str)> {
     let dot = file_name.rfind('.')?;
@@ -60,6 +62,36 @@ pub fn rank(names: &[String]) -> Vec<String> {
         .take(MAXIMUM_IMAGES_PER_FOLDER)
         .map(|(_, name)| name.clone())
         .collect()
+}
+
+/// The one picture among `names` that says it is the front cover, as rippers
+/// and stores write it beside the music: `cover.jpg`, `folder.jpg`, `front.png`,
+/// `AlbumArt_{…}_Large.jpg`, or any name with cover or front in it. None when
+/// none does: a nameless scan, the back of the case or a photo of the band may
+/// be offered, never put up unasked.
+pub fn cover(names: &[String]) -> Option<String> {
+    rank(names).into_iter().next().filter(|name| tier(name) < NAMELESS_TIER)
+}
+
+/// Whether `picture` is a JPEG, PNG or WebP that is all there. Every decoder
+/// draws a file that is still being copied without a word, grey where the rest
+/// is missing, and a cover stored from it would stay that way.
+pub fn is_whole(picture: &[u8]) -> bool {
+    let last = |mark: &[u8], from: usize| picture[from..].windows(mark.len()).rposition(|bytes| bytes == mark);
+    if picture.starts_with(&[0xFF, 0xD8, 0xFF]) {
+        return last(&[0xFF, 0xDA], 0).is_some_and(|scan| last(&[0xFF, 0xD9], scan + 2).is_some());
+    }
+    if picture.starts_with(b"\x89PNG\r\n\x1a\n") {
+        return last(b"IEND", 0).is_some();
+    }
+    let Some(header) = picture.first_chunk::<12>() else {
+        return false;
+    };
+    if !header.starts_with(b"RIFF") || !header.ends_with(b"WEBP") {
+        return false;
+    }
+    let size = u32::from_le_bytes([header[4], header[5], header[6], header[7]]);
+    picture.len() as u64 >= 8 + u64::from(size)
 }
 
 /// The folders to look in for a release whose tracks sit at `relative_paths`
@@ -104,7 +136,7 @@ fn tier(file_name: &str) -> i32 {
     if FRONT_HINTS.iter().any(|hint| stem.contains(hint)) {
         return 10;
     }
-    20
+    NAMELESS_TIER
 }
 
 /// Windows Media Player's `AlbumArtSmall.jpg` and `AlbumArt_{id}_Small.jpg` and
@@ -274,5 +306,49 @@ mod tests {
             folders(&names(&["01.flac", "Album/02.flac"])),
             names(&["Album"])
         );
+    }
+
+    #[test]
+    fn l12_only_a_picture_that_says_it_is_the_cover_is_used_unasked() {
+        let used = [
+            (vec!["back.jpg", "folder.jpg", "Cover.PNG"], "Cover.PNG"),
+            (vec!["01 Song.flac", "Folder.jpg"], "Folder.jpg"),
+            (
+                vec!["AlbumArt_{4F2A}_Large.jpg", "AlbumArtSmall.jpg"],
+                "AlbumArt_{4F2A}_Large.jpg",
+            ),
+            (vec!["00-artist-title-front-2004.jpg"], "00-artist-title-front-2004.jpg"),
+        ];
+        for (list, cover_name) in used {
+            assert_eq!(cover(&names(&list)).as_deref(), Some(cover_name));
+        }
+        let left = [
+            vec![],
+            vec!["band.jpg"],
+            vec!["Back Cover.jpg", "CD1.jpg"],
+            vec!["AlbumArtSmall.jpg"],
+            vec!["cover.tiff"],
+            vec!["._cover.jpg"],
+        ];
+        for list in left {
+            assert_eq!(cover(&names(&list)), None, "{list:?}");
+        }
+    }
+
+    #[test]
+    fn l13_a_picture_is_whole_only_when_its_last_byte_is_there() {
+        let thumbnail = [0xFF, 0xD8, 0xFF, 0xDA, 0x01, 0xFF, 0xD9];
+        let scan = [0xFF, 0xDA, 0x00, 0x02, 0x11, 0xFF, 0x00, 0x22, 0xFF, 0xD9];
+        let jpeg = [&[0xFF, 0xD8, 0xFF, 0xE1][..], &thumbnail, &scan].concat();
+        let png = b"\x89PNG\r\n\x1a\n\x01\x02\x03\x04IEND\xAE\x42\x60\x82".to_vec();
+        let webp = b"RIFF\x08\0\0\0WEBP\x01\x02\x03\x04".to_vec();
+        for (picture, last_needed) in [(&jpeg, jpeg.len()), (&png, png.len() - 4), (&webp, webp.len())] {
+            assert!(is_whole(picture));
+            assert!(is_whole(&[picture, &[0, 0, 7][..]].concat()));
+            assert!(!is_whole(&picture[..last_needed - 1]));
+        }
+        for other in [&b""[..], b"not a picture", b"GIF89a and more bytes", &[0xFF, 0xD8, 0xFF], b"RIFF"] {
+            assert!(!is_whole(other));
+        }
     }
 }

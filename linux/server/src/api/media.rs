@@ -224,7 +224,7 @@ fn find_cover(call: &Call<'_>, id: &str) -> Result<Vec<u8>, ApiError> {
     let missing = || {
         ApiError::new(
             70,
-            format!("No cover picture exists for '{id}': neither the library nor the files of its album carry one. Add a cover to the album's files and the next scan will serve it"),
+            format!("No cover picture exists for '{id}': neither the library, the files of its album nor the folder they are in has one. Put a cover.jpg beside the songs or a picture in their tags, and the next scan serves it"),
         )
     };
     let root = call.state.music_root();

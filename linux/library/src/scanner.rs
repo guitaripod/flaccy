@@ -1,9 +1,11 @@
 use crate::db::{now_ms, Db, NewTrack};
 use crate::fingerprint;
+use crate::folder_covers::{self, CoverNames, Pictures};
 use crate::load_progress::{LoadPhase, LoadProgress};
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
 use lofty::prelude::*;
 use lofty::tag::ItemKey;
+use flaccy_shared::artwork_local;
 use flaccy_shared::track_revision::{self, Outcome};
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -36,6 +38,10 @@ pub enum ScanEvent {
     /// announced so the Debut's mosaic fills during the tag pass instead of
     /// waiting for the first build.
     CoversHoisted(Vec<(String, String)>),
+    /// Pictures lying beside the songs that just became covers, sent before
+    /// `Done`: for each, the names it is the cover of, the release's own credit
+    /// first.
+    FolderCovers(Vec<CoverNames>),
     Done {
         added: usize,
         removed: usize,
@@ -241,7 +247,7 @@ fn run_scan(
     let mut progress = LoadProgress::new(LoadPhase::FindingFiles);
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
 
-    let files = collect_audio_files(root);
+    let Listing { songs: files, pictures } = list_folder(root);
     progress.files_found = files.len();
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
     let disk_paths: HashSet<String> = files.iter().map(|path| relative_path(root, path)).collect();
@@ -324,6 +330,10 @@ fn run_scan(
             disk_paths.len()
         ),
     );
+    let covers = folder_covers::adopt(root, &db, &pictures);
+    if !covers.is_empty() {
+        let _ = tx.send_blocking(ScanEvent::FolderCovers(covers));
+    }
     release_scan_memory();
     Ok(ScanOutcome {
         added,
@@ -464,8 +474,16 @@ fn unreadable_folder(root: &Path) -> Option<String> {
     }
 }
 
-fn collect_audio_files(root: &Path) -> Vec<PathBuf> {
-    let mut result = Vec::new();
+/// What a walk of the music folder finds: its songs in the order of their
+/// paths, and the pictures that may be the cover of the songs around them.
+#[derive(Default)]
+struct Listing {
+    songs: Vec<PathBuf>,
+    pictures: Pictures,
+}
+
+fn list_folder(root: &Path) -> Listing {
+    let mut listing = Listing::default();
     let mut stack = vec![root.to_path_buf()];
     let mut visited: HashSet<PathBuf> = HashSet::new();
     while let Some(dir) = stack.pop() {
@@ -480,7 +498,8 @@ fn collect_audio_files(root: &Path) -> Vec<PathBuf> {
         for entry in entries.flatten() {
             let path = entry.path();
             let name = entry.file_name();
-            if name.to_string_lossy().starts_with('.') {
+            let name = name.to_string_lossy();
+            if name.starts_with('.') {
                 continue;
             }
             if path.is_dir() {
@@ -488,13 +507,15 @@ fn collect_audio_files(root: &Path) -> Vec<PathBuf> {
             } else if let Some(ext) = path.extension() {
                 let ext = ext.to_string_lossy().to_lowercase();
                 if SUPPORTED_EXTENSIONS.contains(&ext.as_str()) {
-                    result.push(path);
+                    listing.songs.push(path);
+                } else if dir != root && artwork_local::is_candidate(&name) {
+                    listing.pictures.entry(relative_path(root, &dir)).or_default().push(name.into_owned());
                 }
             }
         }
     }
-    result.sort();
-    result
+    listing.songs.sort();
+    listing
 }
 
 /// Preserves the on-disk byte form of the relative path: Linux filesystems are
@@ -925,7 +946,7 @@ mod tests {
             let db_path = dir.path().join("data/library.sqlite");
             let (added, completed) = scan(&root, &db_path);
             assert_eq!(added, 90);
-            let listed: Vec<String> = collect_audio_files(&root).iter().map(|path| relative_path(&root, path)).collect();
+            let listed: Vec<String> = list_folder(&root).songs.iter().map(|path| relative_path(&root, path)).collect();
             assert_eq!(paths_in_insertion_order(&db_path), listed);
             assert!(completed.windows(2).all(|pair| pair[0] <= pair[1]), "{completed:?}");
             assert_eq!(completed.last(), Some(&90));
@@ -939,7 +960,8 @@ mod tests {
             let (added, _) = scan(&root, &db_path);
             assert_eq!(added, 39);
             let paths = paths_in_insertion_order(&db_path);
-            let listed: Vec<String> = collect_audio_files(&root)
+            let listed: Vec<String> = list_folder(&root)
+                .songs
                 .iter()
                 .map(|path| relative_path(&root, path))
                 .filter(|path| path != "Artist 00/Album 00/000.wav")
@@ -1003,7 +1025,7 @@ mod tests {
             assert_eq!(db.fetch_all_tracks().len(), 5);
             assert!(db.fetch_stored_versions().values().all(|version| version.signature.is_none() && version.fingerprint.is_none()));
 
-            let files = collect_audio_files(&root);
+            let files = list_folder(&root).songs;
             let first = run_revision_pass(&root, &db, &files);
             assert_eq!((first.baseline, first.retagged, first.backlog, first.new_versions.len()), (5, 0, 0, 0));
             assert!(db.fetch_stored_versions().values().all(|version| version.signature.is_some() && version.fingerprint.is_some()));
@@ -1014,7 +1036,7 @@ mod tests {
         fn a_spent_budget_leaves_the_hashing_counted_for_the_next_scan() {
             let (_dir, root, db_path) = scanned_wavs(4);
             let db = Db::open(&db_path).unwrap();
-            let files = collect_audio_files(&root);
+            let files = list_folder(&root).songs;
 
             let none_done = run_revision_pass_until(&root, &db, &files, Some(Instant::now()));
             assert_eq!((none_done.baseline, none_done.backlog), (0, 4));
@@ -1067,7 +1089,7 @@ mod tests {
         }
 
         fn pass(fixture: &Fixture) -> RevisionReport {
-            let files = collect_audio_files(&fixture.root);
+            let files = list_folder(&fixture.root).songs;
             run_revision_pass(&fixture.root, &fixture.db, &files)
         }
 

@@ -254,6 +254,25 @@ async fn cover_art_serves_the_stored_cover_and_resizes_it_into_the_cache() {
 }
 
 #[tokio::test]
+async fn a_picture_put_beside_the_songs_is_served_after_the_next_scan_and_moves_the_last_one() {
+    let server = TestServer::new().await;
+    server.standard_library();
+    let album = server.album_id("Second Light").await;
+    let uri = format!("/rest/getCoverArt?{}&id={album}", TestServer::login());
+    assert!(server.get(&format!("{uri}&f=json")).await.text().contains("cover.jpg beside the songs"));
+    assert!(!server.scan().changed_songs());
+
+    let cover = png(40, 40);
+    std::fs::write(server.music().join("The Echo/Second Light/folder.png"), &cover).unwrap();
+    let summary = server.scan();
+
+    assert_eq!((summary.added, summary.covers, summary.changed_songs()), (0, 1, true));
+    assert!(summary.describe(6).contains("0 new versions, 1 cover found beside its songs, 6 songs"), "{}", summary.describe(6));
+    assert_eq!(server.get(&uri).await.body, cover);
+    assert!(!server.scan().changed_songs());
+}
+
+#[tokio::test]
 async fn every_requested_size_lands_in_one_of_five_cache_files() {
     let server = TestServer::new().await;
     server.standard_library();

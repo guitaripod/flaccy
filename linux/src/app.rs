@@ -2,6 +2,7 @@ use crate::config::{self, Config, Session};
 use crate::db::Db;
 use crate::eq::EqEngine;
 use crate::events::{AppEvent, EventHub, ScanFailure};
+use crate::folder_covers::CoverNames;
 use crate::home_state::{self, SavedSession, SavedTrack};
 use crate::library::{self, Library, Track};
 use crate::load_progress::{LoadPhase, LoadProgress};
@@ -668,6 +669,32 @@ impl AppCore {
         }
     }
 
+    /// Pictures lying beside the songs were stored under the names of those
+    /// songs, while a surface may have asked under the name their album is shown
+    /// by and been told it has no art, so both are asked again.
+    fn show_folder_covers(&self, covers: Vec<CoverNames>) {
+        let stored: HashSet<(&str, &str)> = covers
+            .iter()
+            .flatten()
+            .map(|(title, artist)| (title.as_str(), artist.as_str()))
+            .collect();
+        let shown: Vec<(String, String)> = self
+            .library
+            .borrow()
+            .albums
+            .iter()
+            .filter(|album| {
+                !stored.contains(&(album.title.as_str(), album.artist.as_str()))
+                    && album.tracks.iter().any(|track| stored.contains(&(track.album.as_str(), track.artist.as_str())))
+            })
+            .map(|album| (album.title.clone(), album.artist.clone()))
+            .collect();
+        self.refresh_answered_covers(&covers.concat());
+        self.refresh_answered_covers(&shown);
+        let firsts = covers.into_iter().filter_map(|names| names.into_iter().next()).collect();
+        self.hub.emit(&AppEvent::AlbumCoversHoisted(firsts));
+    }
+
     /// A cover the scan just stored may belong to an album some surface
     /// already asked for and was told had no art: only those albums are
     /// invalidated and repainted, so a first scan of thousands of albums
@@ -858,6 +885,7 @@ impl AppCore {
                         core.refresh_answered_covers(&covers);
                         core.hub.emit(&AppEvent::AlbumCoversHoisted(covers));
                     }
+                    ScanEvent::FolderCovers(covers) => core.show_folder_covers(covers),
                     ScanEvent::Done { added, removed } => {
                         core.end_listing_scan();
                         core.scanning.set(false);
@@ -2246,6 +2274,7 @@ impl AppCore {
                     DropImport::Finished {
                         outcome,
                         replaced,
+                        covers,
                         failures,
                     } => {
                         crate::logger::info(
@@ -2256,7 +2285,7 @@ impl AppCore {
                             ),
                         );
                         core.toast(&import_message(&outcome, replaced, &failures));
-                        if outcome.imported > 0 || replaced > 0 {
+                        if outcome.imported > 0 || replaced > 0 || covers > 0 {
                             core.rescan();
                         }
                         return;
@@ -2419,6 +2448,9 @@ enum DropImport {
     Finished {
         outcome: import_plan::Outcome,
         replaced: usize,
+        /// Pictures copied beside the songs, which the closing toast leaves
+        /// unsaid: the scan that follows makes covers of them.
+        covers: usize,
         failures: Vec<String>,
     },
 }
@@ -2477,6 +2509,7 @@ fn run_drop_import(
     let database = Db::open(&environment.db_path);
     let previous_root = versions::previous_root(&environment.db_path);
     let mut replaced = 0;
+    let mut covers = 0;
     let mut failures: Vec<String> = Vec::new();
     let mut last_report: Option<std::time::Instant> = None;
     for entry in &placed {
@@ -2501,11 +2534,16 @@ fn run_drop_import(
                 failures.push(err.clone());
             }
         }
-        if entry.item.kind != import_plan::Kind::Audio {
-            if result.is_ok() {
-                outcome.lyrics += 1;
+        match entry.item.kind {
+            import_plan::Kind::Audio => {}
+            import_plan::Kind::Lyrics => {
+                outcome.lyrics += usize::from(result.is_ok());
+                continue;
             }
-            continue;
+            import_plan::Kind::Cover => {
+                covers += usize::from(result.is_ok());
+                continue;
+            }
         }
         match result {
             Ok(true) => replaced += 1,
@@ -2522,6 +2560,7 @@ fn run_drop_import(
     let _ = tx.send_blocking(DropImport::Finished {
         outcome,
         replaced,
+        covers,
         failures,
     });
 }
@@ -2632,6 +2671,7 @@ mod tests {
                 outcome,
                 replaced,
                 failures,
+                ..
             } = event
             {
                 finished = Some((outcome, replaced, failures));
@@ -2682,6 +2722,32 @@ mod tests {
         let (second, replaced, _) = run(&[source], &environment, ReplaceChoice::Replace);
         assert_eq!((second.imported, second.skipped, second.failed, replaced), (0, 2, 0, 0));
         assert!(!root.join("Imported/Album/01_1.flac").exists());
+    }
+
+    #[test]
+    fn the_cover_beside_the_songs_travels_without_being_said() {
+        let temp = TempDir::new("dnd-cover");
+        let source = temp.path().join("src/Album");
+        let environment = environment(temp.path());
+        std::fs::create_dir_all(&source).expect("mkdir");
+        for name in ["01.flac", "cover.jpg", "back.jpg"] {
+            std::fs::write(source.join(name), name).expect("write");
+        }
+
+        let (tx, rx) = async_channel::unbounded();
+        run_drop_import(plan_drop_import(&[source], &environment.root), ReplaceChoice::Replace, &environment, &tx);
+        let mut finished = None;
+        while let Ok(event) = rx.try_recv() {
+            if let DropImport::Finished { outcome, covers, .. } = event {
+                finished = Some((outcome, covers));
+            }
+        }
+
+        let (outcome, covers) = finished.expect("the import reports its outcome");
+        assert_eq!((outcome.imported, outcome.lyrics, outcome.failed, covers), (1, 0, 0, 1));
+        assert_eq!(import_message(&outcome, 0, &[]), "Imported 1 item");
+        assert!(environment.root.join("Imported/Album/cover.jpg").exists());
+        assert!(!environment.root.join("Imported/Album/back.jpg").exists());
     }
 
     fn write_song(path: &std::path::Path, step: i16) {

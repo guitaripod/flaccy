@@ -97,7 +97,7 @@ final class WiFiTransferSession {
             token: token,
             stagingRoot: stagingRoot,
             page: Self.page(),
-            acceptedExtensions: Library.audioExtensions.union(ImportPlan.lyricsExtensions),
+            acceptedExtensions: Library.audioExtensions.union(ImportPlan.lyricsExtensions).union(ArtworkLocalRules.imageExtensions),
             onEvent: { [weak self] event in self?.handle(event) }
         )
         self.server = server
@@ -202,7 +202,7 @@ final class WiFiTransferSession {
         }.count
     }
 
-    /// Lyrics travel with the songs but are not songs, so they stay out of every count the screen shows.
+    /// Lyrics and covers travel with the songs but are not songs, so they stay out of every count the screen shows.
     private static func isSong(_ fileName: String) -> Bool {
         Library.audioExtensions.contains((fileName as NSString).pathExtension.lowercased())
     }
@@ -217,15 +217,18 @@ final class WiFiTransferSession {
         }
         let strings = (try? JSONSerialization.data(withJSONObject: WiFiTransferCopy.page, options: [.sortedKeys]))
             .flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-        let extensions = Library.audioExtensions.union(ImportPlan.lyricsExtensions).sorted()
-        let list = (try? JSONSerialization.data(withJSONObject: extensions)).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
         let language = Bundle.main.preferredLocalizations.first ?? "en"
         let html = template
             .replacingOccurrences(of: "__FLACCY_STRINGS__", with: scriptSafe(strings))
-            .replacingOccurrences(of: "__FLACCY_EXTENSIONS__", with: list)
+            .replacingOccurrences(of: "__FLACCY_EXTENSIONS__", with: list(Library.audioExtensions.union(ImportPlan.lyricsExtensions)))
+            .replacingOccurrences(of: "__FLACCY_PICTURES__", with: list(ArtworkLocalRules.imageExtensions))
             .replacingOccurrences(of: "__FLACCY_LANG__", with: language)
             .replacingOccurrences(of: "__FLACCY_DIR__", with: pageDirection(of: language))
         return Data(html.utf8)
+    }
+
+    private static func list(_ extensions: Set<String>) -> String {
+        (try? JSONSerialization.data(withJSONObject: extensions.sorted())).flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
     }
 
     /// The page's `dir`, so the browser on the computer lays it out the way the phone's language reads.

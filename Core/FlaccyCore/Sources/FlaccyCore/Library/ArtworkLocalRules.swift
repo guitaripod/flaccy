@@ -4,8 +4,8 @@ import Foundation
 /// its cover, and in what order. File access stays with each client; this is
 /// the part that must not drift: what counts as an image, which names are the
 /// front cover, which are scans of the back or thumbnails nobody wants, and
-/// which folders belong to a release. Mirrored in Rust as
-/// `linux/shared/src/artwork_local.rs`.
+/// which folders belong to a release. Which of them becomes a cover by itself
+/// is `FolderCovers`. Mirrored in Rust as `linux/shared/src/artwork_local.rs`.
 public enum ArtworkLocalRules {
 
     public static let imageExtensions: Set<String> = ["jpg", "jpeg", "png", "webp"]
@@ -20,6 +20,7 @@ public enum ArtworkLocalRules {
     private static let frontHints = ["cover", "front"]
     private static let backWords: Set<String> = ["disc", "disk", "cd", "inlay", "booklet", "tray", "spine", "obi"]
     private static let backPrefixes = ["back", "rear"]
+    private static let namelessTier = 20
 
     /// An image by extension, not hidden (this includes macOS `._name`
     /// resource forks on foreign volumes) and not a thumbnail.
@@ -41,6 +42,30 @@ public enum ArtworkLocalRules {
             return order == .orderedSame ? lhs.name < rhs.name : order == .orderedAscending
         }
         return Array(ordered.prefix(maximumImagesPerFolder).map(\.name))
+    }
+
+    /// The one picture among `names` that says it is the front cover, as rippers and stores write it beside the music:
+    /// `cover.jpg`, `folder.jpg`, `front.png`, `AlbumArt_{…}_Large.jpg`, or any name with cover or front in it. Nil when
+    /// none does: a nameless scan, the back of the case or a photo of the band may be offered, never put up unasked.
+    public static func cover(among names: [String]) -> String? {
+        guard let best = rank(names).first, tier(of: best) < namelessTier else { return nil }
+        return best
+    }
+
+    /// Whether `picture` is a JPEG, PNG or WebP that is all there. Every decoder draws a file that is still being copied
+    /// without a word, grey where the rest is missing, and a cover stored from it would stay that way.
+    public static func isWhole(_ picture: Data) -> Bool {
+        if picture.starts(with: [0xFF, 0xD8, 0xFF]) {
+            guard let scan = picture.range(of: Data([0xFF, 0xDA]), options: .backwards) else { return false }
+            return picture.range(of: Data([0xFF, 0xD9]), options: .backwards, in: scan.upperBound..<picture.endIndex) != nil
+        }
+        if picture.starts(with: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]) {
+            return picture.range(of: Data("IEND".utf8), options: .backwards) != nil
+        }
+        let header = [UInt8](picture.prefix(12))
+        guard header.count == 12, header.starts(with: Array("RIFF".utf8)), header.suffix(4) == ArraySlice("WEBP".utf8) else { return false }
+        let size = header[4..<8].reversed().reduce(0) { $0 << 8 | Int($1) }
+        return picture.count >= 8 + size
     }
 
     /// The folders to look in for a release whose tracks sit at
@@ -67,7 +92,7 @@ public enum ArtworkLocalRules {
         if stem.hasPrefix("albumart") { return 3 }
         if isBack(stem: stem) { return 90 }
         if frontHints.contains(where: { stem.contains($0) }) { return 10 }
-        return 20
+        return namelessTier
     }
 
     /// Windows Media Player's `AlbumArtSmall.jpg` and `AlbumArt_{id}_Small.jpg`

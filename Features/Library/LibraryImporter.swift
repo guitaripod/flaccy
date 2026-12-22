@@ -3,8 +3,8 @@ import MidgarCore
 import Foundation
 import os
 
-/// One audio or lyrics file to write into the library, and whether it takes
-/// the place of a file already there.
+/// One song, lyrics file or cover to write into the library, and whether it
+/// takes the place of a file already there.
 private nonisolated struct ImportJob: Sendable {
     let item: ImportPlan.Item
     let destination: String
@@ -88,7 +88,7 @@ nonisolated enum LibraryImporter {
                 do {
                     try write(job, to: target)
                     guard job.item.kind == .audio else {
-                        lyrics += 1
+                        if job.item.kind == .lyrics { lyrics += 1 }
                         continue
                     }
                     written[job.order] = job.destination

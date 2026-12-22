@@ -44,12 +44,20 @@ nonisolated struct StorageShortfall: Sendable, Equatable {
     let available: Int64
 }
 
-/// What one pass over the library folder found: whether the index changed, and
+/// What one walk over the library folder found: the paths of its songs, and the names of the pictures lying in each folder,
+/// by the folder's path, which `FolderCovers` picks covers from.
+nonisolated struct LibraryFolderListing: Sendable {
+    var songs: Set<String> = []
+    var pictures: [String: [String]] = [:]
+}
+
+/// What one pass over the library folder found: whether the index changed,
 /// the paths that are both on disk and already indexed, which the revision pass
-/// checks for a newer version of a song.
+/// checks for a newer version of a song, and the pictures beside the songs.
 nonisolated struct LibrarySyncResult: Sendable {
     let changed: Bool
     let indexedOnDisk: Set<String>
+    var pictures: [String: [String]] = [:]
 
     static let unchanged = LibrarySyncResult(changed: false, indexedOnDisk: [])
 }
@@ -259,13 +267,17 @@ final class Library: LibraryProviding {
     nonisolated private static let settleInterval: TimeInterval = 10
 
     nonisolated private enum FolderComparison: Sendable {
-        case inSync(indexedOnDisk: Set<String>)
+        case inSync(indexedOnDisk: Set<String>, pictures: [String: [String]])
         case changed(Set<String>)
         case settling
     }
 
     var revisionTask: Task<Void, Never>?
     var pendingRevisionPaths: Set<String>?
+
+    /// The pictures covers were last looked for among, and the pass that is looking.
+    var folderPictures: [String: [String]] = [:]
+    var folderCoverTask: Task<Void, Never>?
 
     func reload() async {
         if isReloading {
@@ -309,14 +321,16 @@ final class Library: LibraryProviding {
     /// that a reload could not settle is not reloaded again until it changes,
     /// and a file written a moment ago is left for the next look, since a copy
     /// still arriving would be indexed half read. `checkingVersions` also runs
-    /// the revision pass, for a song replaced in place.
+    /// the revision pass, for a song replaced in place. A picture put beside
+    /// songs that are already here is looked at for their cover.
     func rescanIfFolderChanged(checkingVersions: Bool) async {
         guard hasSettledFirstLoad, !isReloading else { return }
         switch await compareFolderWithIndex() {
         case .settling:
             return
-        case .inSync(let indexedOnDisk):
+        case .inSync(let indexedOnDisk, let pictures):
             unsettledFolderChange = []
+            if pictures != folderPictures { scheduleFolderCovers(pictures) }
             if checkingVersions { scheduleRevisionPass(for: indexedOnDisk) }
         case .changed(let paths):
             guard paths != unsettledFolderChange else { return }
@@ -328,7 +342,8 @@ final class Library: LibraryProviding {
 
     @concurrent
     nonisolated private func compareFolderWithIndex() async -> FolderComparison {
-        guard let diskPaths = audioPathsOnDisk() else { return .settling }
+        guard let listing = filesOnDisk() else { return .settling }
+        let diskPaths = listing.songs
         let knownPaths: Set<String>
         do {
             knownPaths = try db.fetchAllTrackRelativePaths()
@@ -339,7 +354,9 @@ final class Library: LibraryProviding {
         let added = diskPaths.subtracting(knownPaths)
         let removed = knownPaths.subtracting(diskPaths)
         guard !added.isEmpty || !removed.isEmpty else {
-            return .inSync(indexedOnDisk: diskPaths.subtracting(ScanJournal.quarantinedPaths()))
+            return .inSync(
+                indexedOnDisk: diskPaths.subtracting(ScanJournal.quarantinedPaths()), pictures: listing.pictures
+            )
         }
         guard !added.contains(where: wasWrittenJustNow) else { return .settling }
         return .changed(added.union(removed))
@@ -371,6 +388,7 @@ final class Library: LibraryProviding {
         let sync = await syncFilesWithDatabase()
         endListingScan()
         let syncChanged = sync.changed
+        if syncChanged { await adoptFolderCovers(sync.pictures, atMost: Self.folderCoversBeforeListing) }
 
         let rereads = syncChanged || finishedRemoval || (firstLoad && albums.isEmpty)
         if rereads || firstLoad {
@@ -390,7 +408,7 @@ final class Library: LibraryProviding {
         NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
         isLoading = false
 
-        Task { await EnrichmentCoordinator.shared.resume() }
+        scheduleFolderCovers(sync.pictures)
         LyricsPrecache.shared.refresh()
         if firstLoad {
             Task.detached(priority: .utility) {
@@ -508,7 +526,7 @@ final class Library: LibraryProviding {
         isLoading = false
         forgetIndexedLibrary()
 
-        Task { await EnrichmentCoordinator.shared.resume() }
+        scheduleFolderCovers(sync.pictures)
         LyricsPrecache.shared.refresh()
         scheduleRevisionPass(for: sync.indexedOnDisk)
     }
@@ -587,24 +605,29 @@ final class Library: LibraryProviding {
         await reload()
     }
 
-    /// Every audio file under the library root by relative path, or nil when
-    /// the folder cannot be walked. `found` hears the running count. A file
-    /// whose song already plays from a server and is on its way out of the
-    /// folder is not a song of the folder any more.
-    nonisolated private func audioPathsOnDisk(found: (Int) -> Void = { _ in }) -> Set<String>? {
+    /// Every song under the library root and the pictures lying in its folders,
+    /// or nil when the root cannot be walked. `found` hears the running count of
+    /// songs. A file whose song already plays from a server and is on its way out
+    /// of the folder is not a song of the folder any more.
+    nonisolated private func filesOnDisk(found: (Int) -> Void = { _ in }) -> LibraryFolderListing? {
         guard let enumerator = FileManager.default.enumerator(
             at: documentsDirectory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
         ) else { return nil }
         let leaving = (try? db.pendingServerMoveLocalPaths()) ?? []
-        var paths = Set<String>()
+        var listing = LibraryFolderListing()
         while let fileURL = enumerator.nextObject() as? URL {
-            guard Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) else { continue }
+            guard Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) else {
+                guard ArtworkLocalRules.isCandidate(fileName: fileURL.lastPathComponent) else { continue }
+                let folder = relativePath(for: fileURL.deletingLastPathComponent())
+                listing.pictures[folder, default: []].append(fileURL.lastPathComponent)
+                continue
+            }
             let path = relativePath(for: fileURL)
             guard !leaving.contains(path) else { continue }
-            paths.insert(path)
-            found(paths.count)
+            listing.songs.insert(path)
+            found(listing.songs.count)
         }
-        return paths
+        return listing
     }
 
     @discardableResult
@@ -619,11 +642,12 @@ final class Library: LibraryProviding {
             return .unchanged
         }
         #endif
-        guard let diskPaths = audioPathsOnDisk(found: { count in emitProgress { $0.filesFound = count } }) else {
+        guard let listing = filesOnDisk(found: { count in emitProgress { $0.filesFound = count } }) else {
             return .unchanged
         }
-        let filesOnDisk = diskPaths.count
-        emitProgress(force: true) { $0.filesFound = filesOnDisk }
+        let diskPaths = listing.songs
+        let songCount = diskPaths.count
+        emitProgress(force: true) { $0.filesFound = songCount }
 
         let knownPaths: Set<String>
         do {
@@ -649,7 +673,10 @@ final class Library: LibraryProviding {
                 $0.total = knownPaths.count
                 $0.tracksIndexed = knownPaths.count
             }
-            return LibrarySyncResult(changed: false, indexedOnDisk: indexedOnDisk.subtracting(ScanJournal.quarantinedPaths()))
+            return LibrarySyncResult(
+                changed: false, indexedOnDisk: indexedOnDisk.subtracting(ScanJournal.quarantinedPaths()),
+                pictures: listing.pictures
+            )
         }
 
         if !removedPaths.isEmpty {
@@ -737,7 +764,9 @@ final class Library: LibraryProviding {
         journal.close()
 
         MidgarLog.info("Sync: \(diskPaths.count) files on disk, \(newPaths.count) new, \(removedPaths.count) removed", category: .content)
-        return LibrarySyncResult(changed: true, indexedOnDisk: diskPaths.subtracting(journal.quarantined))
+        return LibrarySyncResult(
+            changed: true, indexedOnDisk: diskPaths.subtracting(journal.quarantined), pictures: listing.pictures
+        )
     }
 
     /// Reads one new file into a row: its tags within `tagReadLimit`, its
@@ -845,6 +874,10 @@ final class Library: LibraryProviding {
             ))
         }
         guard !covers.isEmpty else { return }
+        Self.announceHoisted(covers)
+    }
+
+    nonisolated static func announceHoisted(_ covers: [HoistedAlbumCover]) {
         NotificationCenter.default.post(
             name: Library.albumCoversHoisted, object: nil, userInfo: [CoverKey.covers: covers]
         )

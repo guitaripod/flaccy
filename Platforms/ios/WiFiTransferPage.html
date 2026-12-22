@@ -75,6 +75,7 @@ input[type=file] { display: none; }
 "use strict";
 const TEXT = __FLACCY_STRINGS__;
 const ACCEPTED = new Set(__FLACCY_EXTENSIONS__);
+const PICTURES = new Set(__FLACCY_PICTURES__);
 const BASE = location.pathname.endsWith("/") ? location.pathname : location.pathname + "/";
 
 for (const node of document.querySelectorAll("[data-text]")) node.textContent = TEXT[node.dataset.text] || "";
@@ -98,11 +99,13 @@ let sentBytes = 0;
 
 const extensionOf = (name) => (name.includes(".") ? name.split(".").pop().toLowerCase() : "");
 const isHidden = (path) => path.split("/").some((part) => part.startsWith("."));
+const isCover = (name) => PICTURES.has(extensionOf(name)) && /cover|front|folder|album|artwork|^art\./i.test(name);
+const travels = (name) => ACCEPTED.has(extensionOf(name)) || isCover(name);
 
 function enqueue(items, batch) {
   for (const { file, path } of items) {
     if (isHidden(path)) continue;
-    if (!ACCEPTED.has(extensionOf(file.name))) { skipped += 1; continue; }
+    if (!travels(file.name)) { skipped += 1; continue; }
     queue.push({ file, path, batch });
     total += 1;
     totalBytes += file.size;

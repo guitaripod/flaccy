@@ -9,6 +9,7 @@ pub mod artist_names;
 pub mod artist_profile;
 pub mod db;
 pub mod fingerprint;
+pub mod folder_covers;
 pub mod hygiene;
 pub mod keys;
 pub mod library;

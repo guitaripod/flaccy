@@ -76,4 +76,30 @@ final class ArtworkLocalRulesTests: XCTestCase {
     func testL11ATrackAtTheRootDoesNotHideItsSiblingsFolder() {
         XCTAssertEqual(ArtworkLocalRules.folders(forRelativePaths: ["01.flac", "Album/02.flac"]), ["Album"])
     }
+
+    func testL12OnlyAPictureThatSaysItIsTheCoverIsUsedUnasked() {
+        XCTAssertEqual(ArtworkLocalRules.cover(among: ["back.jpg", "folder.jpg", "Cover.PNG"]), "Cover.PNG")
+        XCTAssertEqual(ArtworkLocalRules.cover(among: ["01 Song.flac", "Folder.jpg"]), "Folder.jpg")
+        XCTAssertEqual(ArtworkLocalRules.cover(among: ["AlbumArt_{4F2A}_Large.jpg", "AlbumArtSmall.jpg"]), "AlbumArt_{4F2A}_Large.jpg")
+        XCTAssertEqual(ArtworkLocalRules.cover(among: ["00-artist-title-front-2004.jpg"]), "00-artist-title-front-2004.jpg")
+        for names in [[], ["band.jpg"], ["Back Cover.jpg", "CD1.jpg"], ["AlbumArtSmall.jpg"], ["cover.tiff"], ["._cover.jpg"]] {
+            XCTAssertNil(ArtworkLocalRules.cover(among: names), "\(names)")
+        }
+    }
+
+    func testL13APictureIsWholeOnlyWhenItsLastByteIsThere() {
+        let thumbnail: [UInt8] = [0xFF, 0xD8, 0xFF, 0xDA, 0x01, 0xFF, 0xD9]
+        let jpeg = [0xFF, 0xD8, 0xFF, 0xE1] + thumbnail + [0xFF, 0xDA, 0x00, 0x02, 0x11, 0xFF, 0x00, 0x22, 0xFF, 0xD9]
+        let png: [UInt8] = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4] + Array("IEND".utf8) + [0xAE, 0x42, 0x60, 0x82]
+        let webp: [UInt8] = Array("RIFF".utf8) + [8, 0, 0, 0] + Array("WEBP".utf8) + [1, 2, 3, 4]
+        for (picture, lastNeeded) in [(jpeg, jpeg.count), (png, png.count - 4), (webp, webp.count)] {
+            XCTAssertTrue(ArtworkLocalRules.isWhole(Data(picture)))
+            XCTAssertTrue(ArtworkLocalRules.isWhole(Data(picture + [0, 0, 7])))
+            XCTAssertFalse(ArtworkLocalRules.isWhole(Data(picture.prefix(lastNeeded - 1))))
+        }
+        XCTAssertTrue(ArtworkLocalRules.isWhole(Data([0] + jpeg).dropFirst()))
+        for other in [Data(), Data("not a picture".utf8), Data("GIF89a and more bytes".utf8), Data([0xFF, 0xD8, 0xFF]), Data("RIFF".utf8)] {
+            XCTAssertFalse(ArtworkLocalRules.isWhole(other))
+        }
+    }
 }

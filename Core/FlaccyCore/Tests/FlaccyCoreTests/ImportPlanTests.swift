@@ -65,8 +65,56 @@ final class ImportPlanTests: XCTestCase {
 
         let plan = plan([outside.appendingPathComponent("Album")])
 
-        XCTAssertEqual(destinations(plan), ["Album/song.LRC", "Album/song.elrc", "Album/song.flac"])
-        XCTAssertEqual(plan.items.map(\.kind), [.lyrics, .lyrics, .audio])
+        XCTAssertEqual(destinations(plan), ["Album/cover.jpg", "Album/song.LRC", "Album/song.elrc", "Album/song.flac"])
+        XCTAssertEqual(plan.items.map(\.kind), [.cover, .lyrics, .lyrics, .audio])
+    }
+
+    func testOnePictureAFolderTravelsAndOnlyTheCover() throws {
+        for name in ["01.flac", "back.jpg", "booklet 01.jpg", "folder.jpg", "front.png", "AlbumArtSmall.jpg"] {
+            try write("Album/\(name)", in: outside)
+        }
+        try write("Loose/02.flac", in: outside)
+        try write("Loose/holiday.jpg", in: outside)
+
+        let plan = plan([outside.appendingPathComponent("Album"), outside.appendingPathComponent("Loose")])
+
+        XCTAssertEqual(destinations(plan), ["Album/folder.jpg", "Album/01.flac", "Loose/02.flac"])
+    }
+
+    func testAPictureTravelsOnlyWhereASongOfThePickMayUseIt() throws {
+        for path in [
+            "Artist/folder.jpg", "Artist/Album/cover.jpg", "Artist/Album/01.flac",
+            "Artist/Set/cover.jpg", "Artist/Set/CD1/01.flac", "Artist/Scans/cover.jpg",
+        ] {
+            try write(path, in: outside)
+        }
+
+        XCTAssertEqual(
+            destinations(plan([outside.appendingPathComponent("Artist")])),
+            ["Artist/Album/cover.jpg", "Artist/Album/01.flac", "Artist/Set/cover.jpg", "Artist/Set/CD1/01.flac"]
+        )
+        XCTAssertEqual(plan([outside.appendingPathComponent("Artist/Album/cover.jpg")]).items, [])
+    }
+
+    func testACoverAlreadyThereStaysWhateverItsSize() throws {
+        try write("Album/01.flac", in: outside)
+        try write("Album/cover.jpg", in: outside, bytes: 9)
+        try write("Album/cover.jpg", in: library, bytes: 5)
+
+        let placed = ImportPlan.placements(for: plan([outside.appendingPathComponent("Album")]), in: library)
+
+        XCTAssertEqual(placed.map(\.placement), [.alreadyPresent, .copy(to: "Album/01.flac")])
+    }
+
+    func testACoverWaitingInICloudTravelsUnderItsRealName() throws {
+        try write("Album/01.flac", in: outside)
+        try write("Album/.cover.jpg.icloud", in: outside)
+
+        let plan = plan([outside.appendingPathComponent("Album")])
+
+        XCTAssertEqual(destinations(plan), ["Album/cover.jpg", "Album/01.flac"])
+        XCTAssertEqual(plan.items.first?.source.lastPathComponent, "cover.jpg")
+        XCTAssertNil(plan.items.first?.size)
     }
 
     func testFormatsThisClientCannotPlayAreCountedByExtension() throws {
@@ -76,7 +124,7 @@ final class ImportPlanTests: XCTestCase {
 
         let plan = plan([outside.appendingPathComponent("Album")])
 
-        XCTAssertEqual(destinations(plan), ["Album/01.flac"])
+        XCTAssertEqual(destinations(plan), ["Album/cover.jpg", "Album/01.flac"])
         XCTAssertEqual(plan.unplayable, ["ogg": 2, "opus": 1])
         XCTAssertEqual(plan.archives, 0)
     }

@@ -33,16 +33,24 @@ pub struct ScanSummary {
     pub retagged: bool,
     /// Whether a release moved to another credit, which gives its album another id.
     pub regrouped: bool,
+    /// Pictures lying beside the songs that became the covers of albums without one.
+    pub covers: usize,
     /// Songs whose audio still has to be fingerprinted by a later background scan.
     pub backlog: usize,
     pub failure: Option<String>,
 }
 
 impl ScanSummary {
-    /// Whether the scan changed what the library lists, so clients holding a copy have to fetch it again.
+    /// Whether the scan changed what the library lists, its covers included, so clients holding a copy have to
+    /// fetch it again.
     pub fn changed_songs(&self) -> bool {
         self.failure.is_none()
-            && (self.added > 0 || self.removed > 0 || self.new_versions > 0 || self.retagged || self.regrouped)
+            && (self.added > 0
+                || self.removed > 0
+                || self.new_versions > 0
+                || self.retagged
+                || self.regrouped
+                || self.covers > 0)
     }
 
     /// One line for the log and for `status`.
@@ -50,12 +58,17 @@ impl ScanSummary {
         match &self.failure {
             Some(failure) => format!("scan failed: {failure}"),
             None => format!(
-                "scan finished: {} added, {} removed, {} new versions{}{}, {songs} songs in the library{}",
+                "scan finished: {} added, {} removed, {} new versions{}{}{}, {songs} songs in the library{}",
                 self.added,
                 self.removed,
                 self.new_versions,
                 if self.retagged { ", tags refreshed" } else { "" },
                 if self.regrouped { ", albums regrouped" } else { "" },
+                match self.covers {
+                    0 => String::new(),
+                    1 => ", 1 cover found beside its songs".to_owned(),
+                    count => format!(", {count} covers found beside their songs"),
+                },
                 match self.backlog {
                     0 => String::new(),
                     left => format!("; {} still being fingerprinted in the background", crate::setup::grouped(left)),
@@ -122,6 +135,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
             }
             ScanEvent::Progress(progress) => reporter.observe(state, &progress),
             ScanEvent::CoversHoisted(_) => {}
+            ScanEvent::FolderCovers(covers) => summary.covers = covers.len(),
         }
     }
     summary.backlog = backlog.map_or(0, |left| left.load(Ordering::SeqCst));

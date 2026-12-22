@@ -6,8 +6,10 @@
 //! keeps its own name as the top folder with its whole tree beneath it,
 //! because album credits are resolved per containing folder and flattening a
 //! compilation's folder would split it back into one album per performer.
-//! Lyrics sidecars travel with the music and nothing else does. A file that
-//! already lives inside the library is counted, never copied in again.
+//! Lyrics sidecars travel with the music, and so does the one picture of a
+//! folder that says it is the cover, where a song of the pick may use it
+//! (`folder_covers`). Nothing else does. A file that already lives inside the
+//! library is counted, never copied in again.
 //!
 //! The Apple half also recognises iCloud placeholders; no Linux file system
 //! leaves them, so this half skips them like any other hidden file.
@@ -15,6 +17,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
+
+use crate::{artwork_local, folder_covers};
 
 pub const LYRICS_EXTENSIONS: [&str; 2] = ["lrc", "elrc"];
 
@@ -41,6 +45,9 @@ pub const ARCHIVE_EXTENSIONS: [&str; 1] = ["zip"];
 pub enum Kind {
     Audio,
     Lyrics,
+    /// The front cover lying beside the music. It is never counted, and one
+    /// that is already there stays.
+    Cover,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -349,6 +356,7 @@ fn place(
     loop {
         match slot(&candidate, import_root, claimed) {
             Slot::Free => return Placement::Copy(candidate),
+            _ if item.kind == Kind::Cover => return Placement::AlreadyPresent,
             Slot::Claimed(occupant) => {
                 if sizes_match(item.size, occupant) {
                     return Placement::AlreadyPresent;
@@ -504,12 +512,30 @@ impl Walk {
     }
 
     /// Counts a file the import leaves behind when the person would expect
-    /// music from it; anything else (covers, logs, cue sheets) is not worth naming.
+    /// music from it; anything else (scans, logs, cue sheets) is not worth naming.
     fn note_passed_over(&mut self, extension: String) {
         if RECOGNIZED_AUDIO_EXTENSIONS.contains(&extension.as_str()) {
             *self.unplayable.entry(extension).or_insert(0) += 1;
         } else if ARCHIVE_EXTENSIONS.contains(&extension.as_str()) {
             self.archives += 1;
+        }
+    }
+
+    /// Files the cover among `pictures`, the images of the folder that lands at
+    /// `components`, ahead of everything planned from `start` on, so an import
+    /// that is stopped has the picture of every album it began. It goes only
+    /// where a song planned from that folder down may use it.
+    fn add_cover(&mut self, mut pictures: HashMap<String, Item>, components: &[String], start: usize) {
+        let names: Vec<String> = pictures.keys().cloned().collect();
+        let Some(cover) = artwork_local::cover(&names).and_then(|name| pictures.remove(&name)) else {
+            return;
+        };
+        let folder = components.join("/");
+        let is_used = self.items[start..].iter().any(|item| {
+            item.kind == Kind::Audio && folder_covers::places(&item.destination).contains(&folder.as_str())
+        });
+        if is_used {
+            self.items.insert(start, cover);
         }
     }
 
@@ -535,6 +561,8 @@ impl Walk {
             })
             .collect();
         children.sort();
+        let start = self.items.len();
+        let mut pictures = HashMap::new();
         for (name, child) in children {
             if name.starts_with('.') {
                 continue;
@@ -543,17 +571,24 @@ impl Walk {
             nested.push(name.clone());
             if child.is_dir() {
                 self.walk(&child, &nested);
-            } else {
-                self.add(
-                    &child,
-                    &name,
-                    &nested,
-                    file_size(&child),
-                    true,
-                    inside_library,
-                );
+                continue;
             }
+            let size = file_size(&child);
+            if !inside_library
+                && artwork_local::is_candidate(&name)
+                && size.unwrap_or(0) <= artwork_local::MAXIMUM_FILE_BYTES
+            {
+                let picture = Item {
+                    source: child.clone(),
+                    destination: nested.join("/"),
+                    kind: Kind::Cover,
+                    size,
+                };
+                pictures.insert(name.clone(), picture);
+            }
+            self.add(&child, &name, &nested, size, true, inside_library);
         }
+        self.add_cover(pictures, components, start);
     }
 }
 
@@ -672,10 +707,67 @@ mod tests {
 
         assert_eq!(
             destinations(&plan),
-            vec!["Album/song.LRC", "Album/song.elrc", "Album/song.flac"]
+            vec!["Album/cover.jpg", "Album/song.LRC", "Album/song.elrc", "Album/song.flac"]
         );
         let kinds: Vec<Kind> = plan.items.iter().map(|i| i.kind).collect();
-        assert_eq!(kinds, vec![Kind::Lyrics, Kind::Lyrics, Kind::Audio]);
+        assert_eq!(kinds, vec![Kind::Cover, Kind::Lyrics, Kind::Lyrics, Kind::Audio]);
+    }
+
+    #[test]
+    fn one_picture_a_folder_travels_and_only_the_cover() {
+        let s = Sandbox::new();
+        for name in ["01.flac", "back.jpg", "booklet 01.jpg", "folder.jpg", "front.png", "AlbumArtSmall.jpg"] {
+            s.write(&s.outside, &format!("Album/{name}"), 4);
+        }
+        s.write(&s.outside, "Loose/02.flac", 4);
+        s.write(&s.outside, "Loose/holiday.jpg", 4);
+
+        let plan = s.plan(&[s.outside.join("Album"), s.outside.join("Loose")]);
+
+        assert_eq!(destinations(&plan), vec!["Album/folder.jpg", "Album/01.flac", "Loose/02.flac"]);
+    }
+
+    #[test]
+    fn a_picture_travels_only_where_a_song_of_the_pick_may_use_it() {
+        let s = Sandbox::new();
+        for path in [
+            "Artist/folder.jpg",
+            "Artist/Album/cover.jpg",
+            "Artist/Album/01.flac",
+            "Artist/Set/cover.jpg",
+            "Artist/Set/CD1/01.flac",
+            "Artist/Scans/cover.jpg",
+        ] {
+            s.write(&s.outside, path, 4);
+        }
+
+        let plan = s.plan(&[s.outside.join("Artist")]);
+
+        assert_eq!(
+            destinations(&plan),
+            vec![
+                "Artist/Album/cover.jpg",
+                "Artist/Album/01.flac",
+                "Artist/Set/cover.jpg",
+                "Artist/Set/CD1/01.flac",
+            ]
+        );
+        assert!(s.plan(&[s.outside.join("Artist/Album/cover.jpg")]).items.is_empty());
+    }
+
+    #[test]
+    fn a_cover_already_there_stays_whatever_its_size() {
+        let s = Sandbox::new();
+        s.write(&s.outside, "Album/01.flac", 4);
+        s.write(&s.outside, "Album/cover.jpg", 9);
+        s.write(&s.library, "Album/cover.jpg", 5);
+
+        let placed = placements(&s.plan(&[s.outside.join("Album")]), &s.library, None);
+
+        assert_eq!(
+            verdicts(&placed),
+            vec![Placement::AlreadyPresent, Placement::Copy("Album/01.flac".into())]
+        );
     }
 
     #[test]
@@ -957,7 +1049,7 @@ mod tests {
 
         let plan = s.plan(&[s.outside.join("Album")]);
 
-        assert_eq!(destinations(&plan), vec!["Album/01.flac"]);
+        assert_eq!(destinations(&plan), vec!["Album/cover.jpg", "Album/01.flac"]);
         let counted: Vec<(String, usize)> = plan.unplayable.into_iter().collect();
         assert_eq!(counted, vec![("ape".to_string(), 1), ("wma".to_string(), 2)]);
         assert_eq!(plan.archives, 0);

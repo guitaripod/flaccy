@@ -109,6 +109,7 @@ extension DebugDrive {
             try fileManager.copyItem(at: tracks[1].fileURL, to: folder.appendingPathComponent("CD2/01.flac"))
             try Data("[00:01.00]debug".utf8).write(to: folder.appendingPathComponent("CD1/01.lrc"))
             try Data([0xFF, 0xD8]).write(to: folder.appendingPathComponent("cover.jpg"))
+            try Data([0xFF, 0xD8]).write(to: folder.appendingPathComponent("back.jpg"))
             try Data([0]).write(to: folder.appendingPathComponent(".hidden.flac"))
         } catch {
             MidgarLog.error("DebugDrive: import staging failed: \(error.localizedDescription)", category: .general)
@@ -126,7 +127,8 @@ extension DebugDrive {
             ("CD1/01.flac kept its disc", fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/01.flac").path)),
             ("CD2/01.flac kept its disc", fileManager.fileExists(atPath: imported.appendingPathComponent("CD2/01.flac").path)),
             ("lyrics travelled", fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/01.lrc").path)),
-            ("artwork stayed behind", !fileManager.fileExists(atPath: imported.appendingPathComponent("cover.jpg").path)),
+            ("the cover travelled", fileManager.fileExists(atPath: imported.appendingPathComponent("cover.jpg").path)),
+            ("the scan of the back stayed behind", !fileManager.fileExists(atPath: imported.appendingPathComponent("back.jpg").path)),
             ("hidden file stayed behind", !fileManager.fileExists(atPath: imported.appendingPathComponent(".hidden.flac").path)),
             ("no second copy", !fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/01_1.flac").path)),
             ("no staging left", !fileManager.fileExists(atPath: imported.appendingPathComponent("CD1/.01.flac.flaccy-part").path)),
