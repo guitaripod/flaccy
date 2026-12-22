@@ -61,30 +61,40 @@ extension DatabaseManager {
         }
     }
 
-    /// The artist twin of `applyAlbumEnrichment`, with the same one-transaction
-    /// and fill-missing-only guarantees.
+    /// The artist twin of `applyAlbumEnrichment`, in one transaction as well. A
+    /// bio and an id fill in only what is missing, but a photo found replaces the
+    /// one kept, which an artist is only looked up beside when it may be somebody
+    /// else's. `hasNoImage` says every source answered and none has a photo of
+    /// them, so one kept from before goes. Returns whether the photo is another
+    /// one now, so a picture kept of the old one can go too.
+    @discardableResult
     public func applyArtistEnrichment(
         name: String,
         bio: String?,
         imageURL: String?,
+        hasNoImage: Bool,
         musicBrainzID: String?,
         record: EnrichmentRecord
-    ) throws {
+    ) throws -> Bool {
         try dbQueue.write { db in
+            let photo = "SELECT imageURL FROM artists WHERE name = ?"
+            let before = try String.fetchOne(db, sql: photo, arguments: [name])
             try db.execute(sql: """
                 INSERT INTO artists (name, bio, imageURL, musicBrainzID)
                 VALUES (:name, :bio, :imageURL, :musicBrainzID)
                 ON CONFLICT(name) DO UPDATE SET
                     bio = COALESCE(artists.bio, excluded.bio),
-                    imageURL = COALESCE(artists.imageURL, excluded.imageURL),
+                    imageURL = COALESCE(excluded.imageURL, CASE WHEN :hasNoImage THEN NULL ELSE artists.imageURL END),
                     musicBrainzID = COALESCE(artists.musicBrainzID, excluded.musicBrainzID)
                 """, arguments: [
                     "name": name,
                     "bio": bio,
                     "imageURL": imageURL,
+                    "hasNoImage": hasNoImage,
                     "musicBrainzID": musicBrainzID,
                 ])
             try Self.upsertEnrichmentRecord(record, in: db)
+            return try String.fetchOne(db, sql: photo, arguments: [name]) != before
         }
     }
 
@@ -137,6 +147,27 @@ extension DatabaseManager {
                 SELECT count(*)
                 \(Self.dueSource(for: scope))
                 """, arguments: Self.dueArguments(scope: scope, version: version, now: now, limit: nil)) ?? 0
+        }
+    }
+
+    /// How many of the library's albums or artists still lack a field their scope
+    /// needs and were not given up on, those waiting for another try included.
+    /// This is what a report calls in progress: counting only what is due now
+    /// would call an album complete the moment it is put off.
+    public func countUnfinished(scope: EnrichmentScope) throws -> Int {
+        try countDue(scope: scope, version: scope.currentVersion, now: EnrichmentPolicy.endOfTime)
+    }
+
+    /// When the first of what a busy source put off comes due, looking at what was
+    /// put off since `began`, the start of the pass that just ended.
+    public func nextDeferredEnrichment(since began: Date) throws -> Date? {
+        try dbQueue.read { db in
+            try Date.fetchOne(db, sql: """
+                SELECT min(nextEligibleAt) FROM enrichmentState
+                WHERE status = ? AND lastFailure = ? AND nextEligibleAt > ?
+                """, arguments: [
+                    EnrichmentStatus.partial.rawValue, EnrichmentFailure.rateLimited.rawValue, began,
+                ])
         }
     }
 

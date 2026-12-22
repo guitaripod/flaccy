@@ -536,7 +536,8 @@ impl Db {
     /// alone. Linux has no `aiBatch` scope (it never calls Groq), so that seed
     /// is deliberately absent. Stage 3 lets credited releases choose their
     /// adopted cover again. Stage 4 keys the plays and the wantlist rows of
-    /// albums titled in signs.
+    /// albums titled in signs. Stage 5 has every artist photo looked up again
+    /// that may be somebody else's.
     fn run_staged_backfills(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
@@ -568,6 +569,11 @@ impl Db {
             self.key_albums_titled_in_signs()?;
             self.key_wantlist_albums_titled_in_signs()?;
             self.conn.pragma_update(None, "user_version", 4)?;
+        }
+
+        if version < 5 {
+            self.conn.execute(job::DOUBT_PORTRAITS_SQL, [])?;
+            self.conn.pragma_update(None, "user_version", 5)?;
         }
         Ok(())
     }
@@ -3144,7 +3150,8 @@ impl Db {
     }
 
     /// The artist twin of `commit_album_enrichment`, with the same one-write
-    /// invariant.
+    /// invariant. When every source answered and none has a photo of them, one
+    /// kept from before is somebody else's or gone, so it goes.
     pub fn commit_artist_enrichment(
         &self,
         name: &str,
@@ -3155,6 +3162,9 @@ impl Db {
     ) -> Result<(), rusqlite::Error> {
         let tx = self.conn.unchecked_transaction()?;
         self.upsert_artist_info(name, bio, image_url, mbid)?;
+        if record.last_failure == Some(job::Failure::NotFound) && image_url.is_none() {
+            self.conn.execute("UPDATE artists SET imageURL = NULL WHERE name = ?1", params![name])?;
+        }
         self.upsert_enrichment_record(record)?;
         tx.commit()
     }
@@ -3503,6 +3513,22 @@ impl Db {
             )
             .unwrap_or(0)
             .max(0) as usize
+    }
+
+    /// How many of the library's albums or artists still lack a field their scope
+    /// needs and were not given up on, those waiting for another try included.
+    /// This is what a report calls in progress: counting only what is due now
+    /// would call an album complete the moment it is put off.
+    pub fn count_unfinished(&self, scope: Scope) -> usize {
+        self.count_due(scope, scope.current_version(), job::end_of_time())
+    }
+
+    /// When the first of what a busy source put off comes due, looking at what
+    /// was put off since `since`, the start of the pass that just ended.
+    pub fn next_deferred_enrichment(&self, since: DateTime<Utc>) -> Option<DateTime<Utc>> {
+        let arguments = named_params! { ":since": job::encode_timestamp(since) };
+        let due: Option<String> = self.conn.query_row(job::NEXT_DEFERRED_SQL, arguments, |row| row.get(0)).ok()?;
+        due.as_deref().and_then(job::decode_timestamp)
     }
 
     pub fn count_exhausted(&self, scope: Scope) -> usize {
@@ -5438,6 +5464,70 @@ mod cleanup_tests {
             1,
             "the report lists it"
         );
+    }
+
+    #[test]
+    fn a_photo_that_may_be_somebody_elses_is_looked_up_once_more_and_stays_until_the_answer() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        let deezer = "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg";
+        let kept = [("Alpha", Some(deezer)), ("Beta", Some("https://example.org/beta.jpg")), ("Gamma", Some(deezer)), ("Delta", None)];
+        for (index, (name, photo)) in kept.into_iter().enumerate() {
+            insert(db, &format!("{name}/01.flac"), "Song", name, "Album", index as i32 + 1, 100.0, "flac", Some(16), Some(44100));
+            db.upsert_artist_info(name, None, photo, None).expect("artist");
+            let mut record = EnrichmentRecord::new(Scope::Artist, job::key_artist(name));
+            record.version = 1;
+            record.status = if photo.is_some() { Status::Satisfied } else { Status::Exhausted };
+            record.fields = if photo.is_some() { Fields::ARTIST_IMAGE } else { Fields::NONE };
+            db.upsert_enrichment_record(&record).expect("record");
+        }
+        let due = || db.due_artist_names(Scope::Artist.current_version(), Utc::now(), 10);
+        assert_eq!(due(), ["Delta"]);
+        db.conn.execute(job::DOUBT_PORTRAITS_SQL, []).expect("doubt");
+        assert_eq!(due(), ["Alpha", "Delta", "Gamma"]);
+        assert_eq!(db.artist_image_url("Alpha").as_deref(), Some(deezer));
+
+        let settle = |name: &str, photo: Option<&str>, failure: Option<job::Failure>| {
+            let mut record = db.fetch_enrichment_record(Scope::Artist, &job::key_artist(name)).expect("record");
+            let found = if photo.is_some() { Fields::ARTIST_IMAGE } else { Fields::NONE };
+            job::apply(&mut record, Scope::Artist, found, failure, Utc::now());
+            db.commit_artist_enrichment(name, None, photo, None, &record).expect("commit");
+        };
+        settle("Alpha", None, Some(job::Failure::RateLimited));
+        assert_eq!(db.artist_image_url("Alpha").as_deref(), Some(deezer));
+        settle("Alpha", None, Some(job::Failure::NotFound));
+        assert_eq!(db.artist_image_url("Alpha"), None);
+        settle("Gamma", Some("https://example.org/gamma.jpg"), None);
+        assert_eq!(db.artist_image_url("Gamma").as_deref(), Some("https://example.org/gamma.jpg"));
+        assert_eq!(due(), ["Delta"]);
+    }
+
+    #[test]
+    fn what_a_busy_source_put_off_is_unfinished_and_says_when_to_look_again() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        for (file, album) in [("a/01.flac", "First"), ("b/01.flac", "Second"), ("c/01.flac", "Third")] {
+            insert(db, file, "Song", "Alpha", album, 1, 100.0, "flac", Some(16), Some(44100));
+        }
+        let began = job::decode_timestamp("2026-08-21T12:00:00Z").expect("a moment");
+        let version = Scope::Album.current_version();
+        assert_eq!(db.next_deferred_enrichment(began), None);
+        let attempt = |album: &str, failure, minutes: i64| {
+            let mut record = EnrichmentRecord::new(Scope::Album, job::key_album(album, "Alpha"));
+            job::apply(&mut record, Scope::Album, Fields::COVER, Some(failure), began + chrono::Duration::minutes(minutes));
+            db.upsert_enrichment_record(&record).expect("attempt");
+        };
+        attempt("First", job::Failure::RateLimited, 2);
+        attempt("Second", job::Failure::RateLimited, 1);
+        attempt("Third", job::Failure::NotFound, 0);
+        attempt("No longer here", job::Failure::RateLimited, -60);
+
+        assert_eq!(db.next_deferred_enrichment(began), Some(began + chrono::Duration::minutes(16)));
+        assert_eq!(db.count_due(Scope::Album, version, began), 0);
+        assert_eq!(db.count_unfinished(Scope::Album), 3);
+        seed_state(db, &job::key_album("Third", "Alpha"), Status::Exhausted, Fields::COVER, 4);
+        assert_eq!(db.count_unfinished(Scope::Album), 2);
+        assert_eq!(db.next_deferred_enrichment(began + chrono::Duration::minutes(30)), None);
     }
 
     #[test]

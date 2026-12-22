@@ -225,7 +225,6 @@ targets:
           - ArtistDetail/ArtistDetailViewController+Layout.swift
           - ArtistDetail/ArtistDetailViewController.swift
           - ArtistDetail/ArtistHeroCell.swift
-          - ArtistDetail/ArtistImageService.swift
           - ArtistDetail/ArtistListeningCell.swift
           - ArtistDetail/ArtistPageExercise.swift
           - ArtistDetail/ArtistPageCells.swift

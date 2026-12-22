@@ -16,6 +16,9 @@ actor ArtistPortraitService {
 
     static let shared = ArtistPortraitService()
 
+    /// How long after its last check an answer stays in the index.
+    private static let forgottenAfter: TimeInterval = 180 * 86_400
+
     private struct Entry: Codable {
         var url: String?
         var checkedAt: Date
@@ -41,6 +44,7 @@ actor ArtistPortraitService {
             do {
                 let found = ArtistProfileLookup.portraits(fromSparql: try await WikipediaClient().sparql(query))
                 for mbid in stale { entries[mbid] = Entry(url: found[mbid], checkedAt: now) }
+                entries = entries.filter { now.timeIntervalSince($0.value.checkedAt) < Self.forgottenAfter }
                 save()
                 MidgarLog.info("Member portraits: Wikidata has \(found.count) of \(stale.count)", category: .content)
             } catch {

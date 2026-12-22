@@ -414,7 +414,7 @@ private final class ArtistBubbleView: NSView {
         ])
 
         Task { [weak self] in
-            if let photo = await MacArtistImageService.shared.image(for: name) {
+            if let photo = await ArtistImageService.shared.image(for: name) {
                 self?.tile.showImage(photo)
             } else if let album = Library.shared.albums.first(where: { ArtistNames.key($0.artist) == ArtistNames.key(name) }) {
                 AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in

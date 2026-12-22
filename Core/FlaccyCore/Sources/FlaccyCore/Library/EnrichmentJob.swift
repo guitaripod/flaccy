@@ -5,12 +5,14 @@ import Foundation
 public enum EnrichmentScope: String, Codable, Sendable, CaseIterable {
     case album, artist, aiBatch
 
-    /// Bumping this revives `exhausted` and `partial` records for the scope
-    /// without touching entities that already have everything they need.
+    /// How often the way this scope is looked up has changed for the better:
+    /// bumping it revives `exhausted` and `partial` records without touching
+    /// entities that already have everything they need. Albums and artists are
+    /// at 2 since an answer has to be the album or artist asked about.
     public var currentVersion: Int {
         switch self {
-        case .album: return 1
-        case .artist: return 1
+        case .album: return 2
+        case .artist: return 2
         case .aiBatch: return 1
         }
     }
@@ -31,11 +33,33 @@ public enum EnrichmentStatus: Int, Codable, Sendable {
     case partial = 3
 }
 
-public enum EnrichmentFailure: String, Codable, Sendable {
+/// Why a source did not hand over what was asked of it.
+public enum EnrichmentFailure: String, Error, Codable, Sendable {
+    /// Nobody answered, or somebody on the way did: a dead connection, a
+    /// sign-in page.
     case transport
+
+    /// The source answered that it has nothing.
     case notFound
+
+    /// The source answered that it cannot serve this now: it is over its limit,
+    /// overloaded or broken. The connection is fine and asking later may help.
     case rateLimited
+
     case unauthorized
+
+    /// What an answer with the HTTP `status` says, nil when it carries what was
+    /// asked for. A service that is overloaded or broken still answered, so it
+    /// says nothing against the connection; a page that wants a sign-in (511) is
+    /// not the service at all.
+    public init?(status: Int) {
+        switch status {
+        case 200...299: return nil
+        case 400, 404, 410: self = .notFound
+        case 429, 500...510, 512...599: self = .rateLimited
+        default: self = .transport
+        }
+    }
 }
 
 public struct EnrichmentFields: OptionSet, Codable, Sendable, Equatable {
@@ -118,6 +142,81 @@ public enum EnrichmentPolicy {
     /// change would wait forever; the service gets a fixed breather instead.
     public static let serviceRetryInterval: TimeInterval = 15 * 60
 
+    /// How long an album or artist waits after a source was too busy for it,
+    /// without burning an attempt, and the longest that grows to.
+    public static let busyWaits: ClosedRange<TimeInterval> = (15 * 60)...(30 * 86_400)
+
+    /// How long `record` waits for a source that was too busy for it just now:
+    /// twice as long as the last time when it was then too. One that a country
+    /// blocks, or that is broken for a single album, never says that it has
+    /// nothing, so this is all that keeps it from being asked for good: once a
+    /// month in the end.
+    private static func busyWait(of record: EnrichmentRecord) -> TimeInterval {
+        guard record.lastFailure == .rateLimited, let asked = record.lastAttemptAt, let due = record.nextEligibleAt
+        else { return busyWaits.lowerBound }
+        return min(max(due.timeIntervalSince(asked) * 2, busyWaits.lowerBound), busyWaits.upperBound)
+    }
+
+    /// The least a job rests before it looks again at what was put off.
+    public static let deferralFloor: TimeInterval = 60
+
+    /// How long until a job looks again at what a busy source put off, the first
+    /// of which comes due at `due`. A pass starts only when the library changes
+    /// or the app opens, so without this a cover missed at a busy moment would
+    /// wait for one of those.
+    public static func deferralWait(until due: Date, now: Date) -> TimeInterval {
+        max(due.timeIntervalSince(now), deferralFloor)
+    }
+
+    /// How long the library may stand still once lookups start changing it. A
+    /// reload redraws every screen, so a pass that settles an album every second
+    /// waits for a quiet stretch, but never past the longest wait, so a long pass
+    /// still shows its progress.
+    public static let refreshQuiet: TimeInterval = 15
+    public static let refreshLongestWait: TimeInterval = 60
+
+    /// The same for songs that got new names, whose old ones are on screen and wrong.
+    public static let renamedRefreshQuiet: TimeInterval = 5
+    public static let renamedRefreshLongestWait: TimeInterval = 10
+
+    /// How long after a pass ends the last of what it found is shown.
+    public static let refreshAfterPass: TimeInterval = 1
+
+    /// When the library is next read again, given how long the first change it
+    /// has not shown has been `waiting`.
+    public static func refreshDelay(waiting: TimeInterval, renamed: Bool) -> TimeInterval {
+        let quiet = renamed ? renamedRefreshQuiet : refreshQuiet
+        let longest = renamed ? renamedRefreshLongestWait : refreshLongestWait
+        return min(quiet, max(0, longest - waiting))
+    }
+
+    /// A moment past every rung of the ladder. Counting what is due then counts
+    /// everything still without its fields that nobody gave up on, waiting or not.
+    public static let endOfTime = Date(timeIntervalSince1970: 253_402_214_400)
+
+    /// Last.fm's white star for artists it has no photo of, by the hash in its
+    /// address.
+    public static let lastFMPlaceholderHash = "2a96cbd8b46e442fc41c2b86b821562f"
+
+    /// Whether the photo at `url` settles an artist who is due to be looked up.
+    /// The star is no photo, and Deezer's may show somebody else: its first
+    /// answer to a name was once taken whoever that was, and an artist whose
+    /// Deezer photo was checked is settled and not due. A photo in doubt stays on
+    /// screen until the sources have answered about it.
+    public static func isPortraitCertain(_ url: String) -> Bool {
+        !url.contains(lastFMPlaceholderHash) && !url.contains("dzcdn.net/")
+    }
+
+    /// Asks once more about every artist whose photo is in doubt, the same test
+    /// as `isPortraitCertain(_:)`.
+    public static let doubtPortraitsSQL = """
+        UPDATE enrichmentState SET fields = fields & ~32
+        WHERE scope = 'artist' AND (fields & 32) <> 0 AND key IN (
+            SELECT flaccy_norm(name) FROM artists
+            WHERE imageURL LIKE '%dzcdn.net/%' OR imageURL LIKE '%\(lastFMPlaceholderHash)%'
+        )
+        """
+
     /// The proxy counts its daily allowance by UTC calendar day, so a spent
     /// allowance comes back at the next UTC midnight whatever the reader's time
     /// zone says. The cushion keeps the first request after it from landing on
@@ -154,6 +253,7 @@ public enum EnrichmentPolicy {
         failure: EnrichmentFailure?,
         now: Date
     ) {
+        let busyWait = busyWait(of: record)
         record.version = scope.currentVersion
         record.fields.formUnion(resolved)
         record.lastFailure = failure
@@ -167,7 +267,7 @@ public enum EnrichmentPolicy {
         case .rateLimited:
             record.status = .partial
             record.lastAttemptAt = now
-            record.nextEligibleAt = now.addingTimeInterval(15 * 60)
+            record.nextEligibleAt = now.addingTimeInterval(busyWait)
             return
         case .notFound, nil:
             record.attempts += 1
@@ -183,6 +283,71 @@ public enum EnrichmentPolicy {
         } else {
             record.status = .partial
             record.nextEligibleAt = now.addingTimeInterval(backoff[min(record.attempts - 1, backoff.count - 1)])
+        }
+    }
+}
+
+/// What the sources one attempt asked have said, so an album or artist is
+/// charged for exactly one outcome.
+public struct EnrichmentAttempt: Sendable, Equatable {
+
+    private var isAnswered = false
+    private var failures: Set<EnrichmentFailure> = []
+
+    public init() {}
+
+    /// What a source handed over, nil when it has nothing or did not say.
+    public mutating func hear<Value>(_ answer: Result<Value?, EnrichmentFailure>) -> Value? {
+        switch answer {
+        case .success(let value):
+            isAnswered = true
+            return value
+        case .failure(.notFound): isAnswered = true
+        case .failure(let failure): failures.insert(failure)
+        }
+        return nil
+    }
+
+    /// The one outcome of an attempt that leaves an entity with `fields`, nil
+    /// when it has what its `scope` requires. Only when nobody answered is the
+    /// connection at fault: a source that could not be reached while another
+    /// answered is in trouble by itself and defers the entity like a busy one,
+    /// or a listener whose country blocks one source would wait for a connection
+    /// they have. Only when every source answered has nobody what is missing.
+    public func verdict(on fields: EnrichmentFields, scope: EnrichmentScope) -> EnrichmentFailure? {
+        if fields.isSuperset(of: .required(for: scope)) { return nil }
+        if failures.contains(.rateLimited) || (isAnswered && !failures.isEmpty) { return .rateLimited }
+        return [.transport, .unauthorized].first(where: failures.contains) ?? .notFound
+    }
+}
+
+/// Leaves a service alone for a while once it was too busy for several
+/// questions in a row, each asked more than once. A job goes on with its other
+/// sources meanwhile, so covers keep coming at their own pace while MusicBrainz
+/// recovers, and the first question after the rest finds out whether it has.
+public struct BusyRest: Sendable, Equatable {
+
+    /// Questions in a row a service was too busy for before it is left alone.
+    public static let runBeforeResting = 3
+    public static let length: TimeInterval = 60
+
+    private var unanswered = 0
+    private var until: Date?
+
+    public init() {}
+
+    public func isResting(at now: Date) -> Bool {
+        until.map { now < $0 } ?? false
+    }
+
+    public mutating func answered() {
+        self = BusyRest()
+    }
+
+    public mutating func wasTooBusy(at now: Date) {
+        unanswered += 1
+        if unanswered >= Self.runBeforeResting {
+            until = now.addingTimeInterval(Self.length)
         }
     }
 }

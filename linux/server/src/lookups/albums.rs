@@ -53,8 +53,8 @@ pub struct Settled {
     pub found: bool,
     /// Something the library shows changed.
     pub changed: bool,
-    /// The sources could not be reached or refused, so nothing was learned.
-    pub failure: Option<Failure>,
+    /// Nobody could be asked, or what they said could not be kept.
+    pub in_vain: bool,
 }
 
 /// Every album and artist due for a lookup, newest albums first so what was
@@ -99,11 +99,9 @@ pub fn plan(state: &AppState) -> Plan {
             continue;
         }
         plan.artist_tally.total += 1;
-        if photos.contains(&artist.name) {
-            plan.artist_tally.found += 1;
-        }
         let record = db.fetch_enrichment_record(Scope::Artist, &job::key_artist(&artist.name));
-        if photos.contains(&artist.name) || !job::is_due(record.as_ref(), Scope::Artist, now) {
+        if !job::is_due(record.as_ref(), Scope::Artist, now) {
+            plan.artist_tally.found += usize::from(photos.contains(&artist.name));
             continue;
         }
         plan.artist_tally.waiting += 1;
@@ -137,7 +135,7 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
         let resolved = fields(&[(true, Fields::COVER), (true, Fields::YEAR), (album.genre_known, Fields::GENRE)]);
         job::apply(&mut record, Scope::Album, resolved, None, now);
         keep_album(db, album, &AlbumFound::default(), &record);
-        return Settled { found: true, changed: false, failure: None };
+        return Settled { found: true, ..Settled::default() };
     }
 
     let answer = sources.album(&album.artist, &album.title, !has_cover);
@@ -153,10 +151,10 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
         (album.genre_known || found.genre.is_some(), Fields::GENRE),
         (found.mbid.is_some(), Fields::MBID),
     ]);
-    let failure = verdict(&answer.failures, resolved, Scope::Album);
+    let failure = answer.attempt.verdict(resolved, Scope::Album);
     job::apply(&mut record, Scope::Album, resolved, failure, now);
     if !keep_album(db, album, &found, &record) {
-        return Settled { found: has_cover, changed: false, failure: Some(Failure::Transport) };
+        return Settled { found: has_cover, changed: false, in_vain: true };
     }
     let changed = found.year.is_some() || found.genre.is_some() || found.cover.is_some();
     if changed {
@@ -178,42 +176,36 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
             ),
         );
     }
-    Settled {
-        found: has_cover || found.cover.is_some(),
-        changed,
-        failure: failure.filter(|failure| matches!(failure, Failure::Transport | Failure::RateLimited)),
-    }
+    Settled { found: has_cover || found.cover.is_some(), changed, in_vain: failure == Some(Failure::Transport) }
 }
 
-/// Looks one artist's photo up and keeps it in the server's own table.
+/// Looks one artist's photo up and keeps it in the server's own table. A photo
+/// kept from before goes when every source answered and none has one.
 pub fn look_up_artist(state: &AppState, db: &Db, sources: &dyn LookupSources, artist: &ArtistJob) -> Settled {
     let now = Utc::now();
     let key = job::key_artist(&artist.name);
     let mut record = db
         .fetch_enrichment_record(Scope::Artist, &key)
         .unwrap_or_else(|| EnrichmentRecord::new(Scope::Artist, key));
-    let (photo, failures) = match sources.artist_photo(&artist.name) {
-        Ok(photo) => (photo.filter(|photo| cover::content_type(&photo.data).starts_with("image/")), Vec::new()),
-        Err(failure) => (None, vec![failure]),
-    };
-    if let Some(photo) = &photo {
-        if let Err(err) = state.0.store.save_artist_photo(&artist.name, &photo.data) {
+    let answer = sources.artist(&artist.name);
+    let photo = answer.photo.filter(|photo| cover::content_type(&photo.data).starts_with("image/"));
+    let resolved = fields(&[(photo.is_some(), Fields::ARTIST_IMAGE)]);
+    let failure = answer.attempt.verdict(resolved, Scope::Artist);
+    let kept = state.0.store.artist_photo(&artist.name);
+    let data = photo.as_ref().map(|photo| &photo.data);
+    let changed = failure.is_none_or(|failure| failure == Failure::NotFound) && data != kept.as_ref();
+    if changed {
+        if let Err(err) = state.0.store.keep_artist_photo(&artist.name, data.map(Vec::as_slice)) {
             logger::error("lookups", &format!("could not keep the photo of {}: {err}", artist.name));
-            return Settled { found: false, changed: false, failure: Some(Failure::Transport) };
+            return Settled { in_vain: true, ..Settled::default() };
         }
     }
-    let resolved = fields(&[(photo.is_some(), Fields::ARTIST_IMAGE)]);
-    let failure = verdict(&failures, resolved, Scope::Artist);
     job::apply(&mut record, Scope::Artist, resolved, failure, now);
     let url = photo.as_ref().map(|photo| photo.url.as_str());
     if let Err(err) = db.commit_artist_enrichment(&artist.name, None, url, None, &record) {
         logger::error("lookups", &format!("could not record the lookup of {}: {err}", artist.name));
     }
-    Settled {
-        found: photo.is_some(),
-        changed: photo.is_some(),
-        failure: failure.filter(|failure| matches!(failure, Failure::Transport | Failure::RateLimited)),
-    }
+    Settled { found: photo.is_some(), changed, in_vain: failure == Some(Failure::Transport) }
 }
 
 /// What a lookup adds to an album: only what its files did not say.
@@ -254,33 +246,4 @@ fn fields(pairs: &[(bool, Fields)]) -> Fields {
         }
     }
     fields
-}
-
-/// The failure an attempt is filed under: none when it found everything the
-/// scope needs, otherwise the most telling one, a refusal before a dead socket
-/// before a plain miss.
-fn verdict(failures: &[Failure], resolved: Fields, scope: Scope) -> Option<Failure> {
-    if resolved.contains(Fields::required(scope)) {
-        return None;
-    }
-    for wanted in [Failure::RateLimited, Failure::Transport, Failure::Unauthorized] {
-        if failures.contains(&wanted) {
-            return Some(wanted);
-        }
-    }
-    Some(Failure::NotFound)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn an_attempt_that_found_everything_is_no_failure_and_a_refusal_outranks_a_miss() {
-        let all = Fields(Fields::COVER.0 | Fields::YEAR.0);
-        assert_eq!(verdict(&[Failure::Transport], all, Scope::Album), None);
-        assert_eq!(verdict(&[Failure::NotFound, Failure::RateLimited], Fields::NONE, Scope::Album), Some(Failure::RateLimited));
-        assert_eq!(verdict(&[Failure::NotFound, Failure::Transport], Fields::NONE, Scope::Album), Some(Failure::Transport));
-        assert_eq!(verdict(&[], Fields::COVER, Scope::Album), Some(Failure::NotFound));
-    }
 }

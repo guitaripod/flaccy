@@ -363,7 +363,7 @@ final class ArtistDetailViewController: NSViewController {
     private func loadPhoto() {
         applyPalette(from: nil, key: "artist\u{0}\(artistName)")
         Task { [weak self] in
-            guard let name = self?.artistName, let image = await MacArtistImageService.shared.image(for: name), let self else { return }
+            guard let name = self?.artistName, let image = await ArtistImageService.shared.image(for: name), let self else { return }
             self.photo = image
             self.applyPalette(from: image, key: "artistphoto\u{0}\(name)")
             self.renderHero()

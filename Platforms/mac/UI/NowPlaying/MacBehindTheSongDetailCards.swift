@@ -145,7 +145,7 @@ final class MacBehindTheSongArtistCard: MacBehindTheSongCardView {
         portrait.imageScaling = .scaleNone
         portrait.contentTintColor = .tertiaryLabelColor
         imageTask = Task { [weak self] in
-            let image = await MacArtistImageService.shared.image(for: artist)
+            let image = await ArtistImageService.shared.image(for: artist)
             guard let self, !Task.isCancelled, self.shownArtist == artist, let image else { return }
             self.portrait.imageScaling = .scaleProportionallyUpOrDown
             self.portrait.image = image

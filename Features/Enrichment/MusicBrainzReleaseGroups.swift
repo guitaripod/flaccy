@@ -8,6 +8,8 @@ nonisolated struct MusicBrainzRelease: Sendable, Equatable {
     let releaseGroupID: String?
     let year: String?
     let genre: String?
+    /// Every name the artists it is credited to go by, in every script.
+    let artistNames: [String]
 }
 
 /// Picking an album's release group out of a MusicBrainz search, and telling
@@ -15,9 +17,6 @@ nonisolated struct MusicBrainzRelease: Sendable, Equatable {
 /// `linux/library/src/album_lookup.rs`, which flaccy-server and the Linux
 /// client share.
 nonisolated enum MusicBrainzReleaseGroups {
-
-    /// How many release groups a search weighs before giving up on a match.
-    static let searchLimit = 5
 
     /// MusicBrainz's list of genres (`/ws/2/genre/all?fmt=txt`), bundled from
     /// `linux/data/musicbrainz-genres.txt`. Its tags are free text ("1979",
@@ -34,43 +33,25 @@ nonisolated enum MusicBrainzReleaseGroups {
         )
     }()
 
-    /// The search for `album` by `artist`, each grouped under its own field.
-    static func query(artist: String, album: String) -> String {
-        "releasegroup:(\(luceneEscaped(album))) AND artist:(\(luceneEscaped(artist)))"
-    }
-
-    /// `text` with Lucene's operators escaped, so a title such as "Star Wars:
-    /// The Old Republic" or "M.I.A.M.I." is searched as words, not as a field
-    /// name or a wildcard.
-    static func luceneEscaped(_ text: String) -> String {
-        var escaped = ""
-        for character in text {
-            if #"+-&|!(){}[]^"~*?:\/"#.contains(character) {
-                escaped.append("\\")
-            }
-            escaped.append(character)
-        }
-        return escaped
-    }
-
-    /// The release group of a search answer that is `album`: the one whose
-    /// title agrees best, then the best scored, then the one with the most
-    /// releases (the album rather than a stray single of the same name). Its
-    /// year is its first release's, its genre the most-voted of its tags that
-    /// is a genre, and its id the release whose cover is asked for after the
+    /// The release group of a search answer that is `wanted`: the one that
+    /// agrees best, then the best scored, then the one with the most releases
+    /// (the album rather than a stray single of the same name). Its year is
+    /// its first release's, its genre the most-voted of its tags that is a
+    /// genre, and its id the release whose cover is asked for after the
     /// group's.
-    static func parse(_ json: [String: Any], album: String) -> MusicBrainzRelease? {
+    static func parse(_ json: [String: Any], wanted: CatalogMatch.Wanted) -> MusicBrainzRelease? {
         guard let groups = json["release-groups"] as? [[String: Any]] else { return nil }
-        var best: (rank: (Int, Int, Int), group: [String: Any], releaseID: String)?
+        var best: (rank: (CatalogMatch.Agreement, Int, Int), group: [String: Any], releaseID: String, credits: [String])?
         for group in groups {
+            let credits = MusicBrainzNames.credited(group["artist-credit"])
             guard let title = group["title"] as? String,
-                  let agreement = titleAgreement(album: album, candidate: title),
+                  let agreement = wanted.agreement(title: title, credits: credits),
                   let releases = group["releases"] as? [[String: Any]],
                   let releaseID = releases.first?["id"] as? String
             else { continue }
             let rank = (agreement, group["score"] as? Int ?? 0, releases.count)
             if let current = best, !(rank > current.rank) { continue }
-            best = (rank, group, releaseID)
+            best = (rank, group, releaseID, credits)
         }
         guard let best else { return nil }
         let date = best.group["first-release-date"] as? String ?? ""
@@ -80,22 +61,9 @@ nonisolated enum MusicBrainzReleaseGroups {
             id: best.releaseID,
             releaseGroupID: best.group["id"] as? String,
             year: year,
-            genre: mostVotedGenre(best.group["tags"] as? [[String: Any]] ?? [])
+            genre: mostVotedGenre(best.group["tags"] as? [[String: Any]] ?? []),
+            artistNames: best.credits
         )
-    }
-
-    /// How well a release group's title agrees with the album's: 2 when they
-    /// match once edition decoration is removed ("Hybrid Theory (20th
-    /// Anniversary Edition)"), 1 when they match once every bracket is removed
-    /// ("Sexy People (The Fiat Song)"), nil when they are different records
-    /// ("The Interview" is not "The Interview Sessions").
-    static func titleAgreement(album: String, candidate: String) -> Int? {
-        let cleaned = comparable(LyricsQuery.cleanTitle(album))
-        if !cleaned.isEmpty, cleaned == comparable(LyricsQuery.cleanTitle(candidate)) {
-            return 2
-        }
-        let bare = comparable(withoutBrackets(album))
-        return !bare.isEmpty && bare == comparable(withoutBrackets(candidate)) ? 1 : nil
     }
 
     private static func mostVotedGenre(_ tags: [[String: Any]]) -> String? {
@@ -109,29 +77,39 @@ nonisolated enum MusicBrainzReleaseGroups {
         }
         return kept?.name
     }
+}
 
-    /// Letters and digits alone, lowercased, without a trailing "EP" or
-    /// "Single", so punctuation, apostrophes and spacing never decide a match.
-    private static func comparable(_ title: String) -> String {
-        var words = title.lowercased()
-            .split(whereSeparator: { !$0.isLetter && !$0.isNumber })
-            .map(String.init)
-        if words.count > 1, let last = words.last, last == "ep" || last == "single" {
-            words.removeLast()
+/// The names MusicBrainz has for an artist, in every script and from every year.
+nonisolated enum MusicBrainzNames {
+
+    /// Every way an artist credit can be read: whole, as it is printed on the
+    /// record, then each of its artists by every name they have.
+    static func credited(_ credit: Any?) -> [String] {
+        let parts = credit as? [[String: Any]] ?? []
+        let printed = parts.map { ($0["name"] as? String ?? "") + ($0["joinphrase"] as? String ?? "") }.joined()
+        let names = parts.flatMap { part in
+            [part["name"] as? String].compactMap(\.self) + all(of: part["artist"] as? [String: Any] ?? [:])
         }
-        return words.joined()
+        return ([printed] + names).filter { !$0.isEmpty }
     }
 
-    private static func withoutBrackets(_ title: String) -> String {
-        var depth = 0
-        var kept = ""
-        for character in title {
-            switch character {
-            case "(", "[", "{": depth += 1
-            case ")", "]", "}": depth = max(0, depth - 1)
-            default: if depth == 0 { kept.append(character) }
-            }
-        }
-        return kept
+    /// Every name of the first artist in a search answer who goes by `artist`,
+    /// none when nobody there does.
+    static func found(in answer: [String: Any], goingBy artist: String) -> [String] {
+        (answer["artists"] as? [[String: Any]] ?? []).lazy.map(all)
+            .first { $0.contains { CatalogMatch.isSameArtist($0, artist) } } ?? []
+    }
+
+    /// Every name of one artist: their own, the one they are sorted under, said
+    /// in order, and each alias.
+    private static func all(of artist: [String: Any]) -> [String] {
+        let aliases = (artist["aliases"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }
+        return [artist["name"] as? String, (artist["sort-name"] as? String).map(saidInOrder)].compactMap(\.self) + aliases
+    }
+
+    /// "Utada, Hikaru" as it is said.
+    private static func saidInOrder(_ sortName: String) -> String {
+        let halves = sortName.components(separatedBy: ", ")
+        return halves.count == 2 ? "\(halves[1]) \(halves[0])" : sortName
     }
 }

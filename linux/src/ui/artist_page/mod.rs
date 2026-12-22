@@ -20,6 +20,7 @@ use crate::ui::{context, Ui};
 use adw::prelude::*;
 use flaccy_library::artist_listening::ArtistListening;
 use flaccy_library::artist_profile::ProfileRecord;
+use flaccy_library::catalog_match::is_somebody;
 use flaccy_library::song_work::SongVersions;
 use flaccy_shared::load_progress::group_digits;
 use gtk::{gdk, gio, glib, pango};
@@ -30,7 +31,6 @@ use std::sync::Arc;
 
 /// Last.fm's generic star placeholder, rejected by URL content hash exactly as
 /// the iOS ArtistImageService does.
-const LASTFM_PLACEHOLDER_HASH: &str = "2a96cbd8b46e442fc41c2b86b821562f";
 const BODY_MAX_WIDTH: i32 = 1480;
 const BODY_INSET: i32 = 40;
 const PHOTO_MAX_SIDE: u32 = 1600;
@@ -764,7 +764,7 @@ fn gather(page: &Rc<Page>, library: &Library) {
                     return;
                 }
             }
-            let client = crate::lastfm::LastFmClient::new(session_key);
+            let client = crate::lastfm::LastFmClient::new(session_key).filter(|_| is_somebody(&artist));
             let popular = client
                 .as_ref()
                 .and_then(|c| c.fetch_artist_top_tracks(&artist, POPULAR_FETCH).ok())
@@ -876,9 +876,8 @@ fn library_genre_fallback(ui: &Rc<Ui>, artist: &str) -> Vec<String> {
 pub(crate) fn artist_photo(db: &crate::db::Db, artist: &str, max_side: u32) -> Option<Photo> {
     let url = db
         .artist_image_url(artist)
-        .filter(|url| !url.contains(LASTFM_PLACEHOLDER_HASH))?;
-    let data = photo_bytes(&url)?;
-    decode_photo(&data, max_side)
+        .filter(|url| !url.contains(flaccy_shared::enrichment_job::LASTFM_PLACEHOLDER))?;
+    decode_photo(&photo_bytes(&url)?, max_side)
 }
 
 /// A picture decoded no larger than `max_side`, with its dominant colour.

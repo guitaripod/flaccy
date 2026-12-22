@@ -1,4 +1,6 @@
 use crate::app::AppCore;
+use flaccy_library::album_lookup::Sources;
+use flaccy_library::catalog_match::Wanted;
 use gtk::glib;
 use std::rc::Rc;
 use std::sync::Mutex;
@@ -276,58 +278,31 @@ fn display_name(key: &str) -> String {
     out
 }
 
-/// iTunes Search stands in for MusicKit as the seed. The Apple clients match
-/// on title ⊂ result and artist ⊂ result, then fall back to the first hit; the
-/// same here, with one more pass when the joined query finds nothing — long
-/// featured-artist strings and trailing ellipses defeat iTunes' term matcher,
-/// so retry on the bare title and prefer a result naming any of the artists.
+/// iTunes Search stands in for MusicKit as the seed. A link goes to other
+/// people, so it is only ever the song or album asked for: `Wanted` decides,
+/// as on the Apple clients. The title is asked alone last, because a long
+/// credit can defeat iTunes' term matcher.
 fn itunes_seed_id(title: &str, artist: &str, album: bool) -> Result<u64, LookupError> {
-    let entity = if album { "album" } else { "song" };
-    let id_key = if album { "collectionId" } else { "trackId" };
-    let name_key = if album { "collectionName" } else { "trackName" };
-    let clean_title = clean_term(title);
-    let clean_artist = clean_term(artist);
-    let title_lower = clean_title.to_lowercase();
-    let artist_tokens: Vec<String> = clean_artist
-        .split(|c: char| c == '&' || c == ',' || c == '/' || c == ';')
-        .map(|s| s.trim().to_lowercase())
-        .filter(|s| !s.is_empty())
-        .collect();
-    let score = |entry: &serde_json::Value| -> u8 {
-        let name = entry[name_key].as_str().unwrap_or("").to_lowercase();
-        let by = entry["artistName"].as_str().unwrap_or("").to_lowercase();
-        let name_exact = clean_term(&name) == title_lower;
-        let name_ok = name_exact || name.contains(&title_lower);
-        let artist_ok = artist_tokens.iter().any(|t| by.contains(t.as_str()));
-        match (name_exact, name_ok, artist_ok) {
-            (true, _, true) => 4,
-            (false, true, true) => 3,
-            (true, _, false) => 2,
-            (false, true, false) => 1,
-            _ => 0,
-        }
-    };
-    let queries = [format!("{clean_artist} {clean_title}"), clean_title.clone()];
-    for (pass, term) in queries.iter().enumerate() {
-        let results = itunes_search(term, entity)?;
-        let best = results
-            .iter()
-            .map(|e| (score(e), e))
-            .filter(|(s, _)| *s > 0 || pass == 0)
-            .max_by(|a, b| a.0.cmp(&b.0))
-            .map(|(_, e)| e);
-        if let Some(id) = best.and_then(|e| e[id_key].as_u64()) {
+    let [entity, id_key, name_key] =
+        if album { ["album", "collectionId", "collectionName"] } else { ["song", "trackId", "trackName"] };
+    let no_match = || LookupError::NoMatch(format!("no iTunes match for {artist} — {title}"));
+    let wanted = Wanted::new(title, artist).ok_or_else(no_match)?;
+    let sources = Sources::new(crate::enrichment::USER_AGENT);
+    for words in wanted.searches().into_iter().chain([wanted.plain_title()]) {
+        let results = itunes_search(&words, entity)?;
+        let found = sources
+            .matching(&wanted, &results, |entry| Some((entry[name_key].as_str()?, entry["artistName"].as_str()?)))
+            .map_err(|failure| LookupError::Unreachable(format!("MusicBrainz could not name the artist: {failure:?}")))?;
+        if let Some(id) = found.and_then(|entry| entry[id_key].as_u64()) {
             return Ok(id);
         }
     }
-    Err(LookupError::NoMatch(format!(
-        "no iTunes match for {artist} — {title}"
-    )))
+    Err(no_match())
 }
 
 fn itunes_search(term: &str, entity: &str) -> Result<Vec<serde_json::Value>, LookupError> {
     let url = format!(
-        "https://itunes.apple.com/search?term={}&entity={entity}&limit=10",
+        "https://itunes.apple.com/search?term={}&entity={entity}&limit=25",
         url_encode(term)
     );
     let response = agent()
@@ -340,21 +315,6 @@ fn itunes_search(term: &str, entity: &str) -> Result<Vec<serde_json::Value>, Loo
     let json: serde_json::Value = serde_json::from_str(&text)
         .map_err(|e| LookupError::Unreachable(format!("iTunes sent an unreadable answer: {e}")))?;
     Ok(json["results"].as_array().cloned().unwrap_or_default())
-}
-
-/// Strips the decorations iTunes' matcher chokes on: trailing ellipses and
-/// bracketed edition tags, plus feat. credits inside the artist string.
-fn clean_term(input: &str) -> String {
-    let mut s = input.trim().trim_end_matches(['.', '…']).trim().to_string();
-    for open in ['(', '['] {
-        if let Some(i) = s.find(open) {
-            let tail = s[i..].to_lowercase();
-            if tail.contains("feat") || tail.contains("remaster") || tail.contains("version") {
-                s.truncate(i);
-            }
-        }
-    }
-    s.trim().to_string()
 }
 
 fn url_encode(input: &str) -> String {
@@ -404,16 +364,5 @@ mod tests {
     fn shared_links_are_flaccy_pages() {
         assert_eq!(flaccy_link_url(389080531, false), "https://flaccy.midgarcorp.cc/s/389080531");
         assert_eq!(flaccy_link_url(389079814, true), "https://flaccy.midgarcorp.cc/a/389079814");
-    }
-
-    #[test]
-    fn cleans_terms_itunes_cannot_match() {
-        assert_eq!(clean_term("Silver For Monsters..."), "Silver For Monsters");
-        assert_eq!(clean_term("Lithium (Remastered 2021)"), "Lithium");
-        assert_eq!(clean_term("Hello (feat. X)"), "Hello");
-        assert_eq!(
-            clean_term("Live at Wembley (Disc 1)"),
-            "Live at Wembley (Disc 1)"
-        );
     }
 }

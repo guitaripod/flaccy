@@ -311,6 +311,22 @@ final class ArtistPageTests: XCTestCase {
         XCTAssertNil(ArtistProfileLookup.mbid(fromArtistSearch: Data("{\"error\":\"busy\"}".utf8), artist: "Nirvana"))
     }
 
+    func testD1bAnArtistIsFoundByANameTheyAreAlsoKnownBy() {
+        let groups = Data("""
+        {"release-groups":[{"score":100,"artist-credit":[{"name":"宇多田ヒカル","artist":
+            {"id":"utada","name":"宇多田ヒカル","aliases":[{"name":"Hikaru Utada"},{"name":"Utada"}]}}]}]}
+        """.utf8)
+        XCTAssertEqual(ArtistProfileLookup.mbid(fromReleaseGroups: groups, artist: "Hikaru Utada"), "utada")
+        XCTAssertNil(ArtistProfileLookup.mbid(fromReleaseGroups: groups, artist: "Ringo Sheena"))
+        let search = Data("""
+        {"artists":[{"id":"son","name":"[Hikaru Utada’s son]","score":100},
+            {"id":"utada","name":"宇多田ヒカル","score":74,"aliases":[{"name":"Hikaru Utada"}]},
+            {"id":"tribute","name":"Hikaru Utada","score":40}]}
+        """.utf8)
+        XCTAssertEqual(ArtistProfileLookup.mbid(fromArtistSearch: search, artist: "Hikaru Utada"), "utada")
+        XCTAssertNil(ArtistProfileLookup.mbid(fromArtistSearch: search, artist: "Hikaru"))
+    }
+
     func testD2WikipediaInThePersonsLanguageThenEnglish() throws {
         let sitelinks = try fixture("wikidata-nirvana-sitelinks")
         XCTAssertEqual(ArtistProfileLookup.wikipediaArticle(fromSitelinks: sitelinks, item: "Q11649", languages: ["fi", "en"])?.title, "Nirvana (yhtye)")
@@ -343,13 +359,18 @@ final class ArtistPageTests: XCTestCase {
 
     func testD3QueriesEscapeSearchSyntaxAndAnswersAgeByOutcome() {
         XCTAssertEqual(ArtistProfileLookup.releaseGroupQuery(artist: "AC/DC", album: "Back in Black (Live)"),
-                       "releasegroup:(Back in Black \\(Live\\)) AND artist:(AC\\/DC)")
-        XCTAssertEqual(ArtistProfileLookup.artistQuery("The \"Band\""), "artist:\"The \\\"Band\\\"\"")
+                       "releasegroup:(back in black \\(live\\)) AND artist:(ac\\/dc)")
+        XCTAssertEqual(ArtistProfileLookup.releaseGroupQuery(artist: "x", album: "a/\u{301}b"),
+                       "releasegroup:(a\\/\u{301}b) AND artist:(x)")
+        XCTAssertEqual(ArtistProfileLookup.artistQuery("The \"Band\""), "\"The \\\"Band\\\"\"")
         let start = Date(timeIntervalSince1970: 1_000_000)
         XCTAssertTrue(ArtistProfileLookup.isFresh(.found, fetchedAt: start, now: start.addingTimeInterval(29 * 86_400)))
         XCTAssertFalse(ArtistProfileLookup.isFresh(.found, fetchedAt: start, now: start.addingTimeInterval(31 * 86_400)))
         XCTAssertFalse(ArtistProfileLookup.isFresh(.missing, fetchedAt: start, now: start.addingTimeInterval(8 * 86_400)))
         XCTAssertFalse(ArtistProfileLookup.isFresh(.failed, fetchedAt: start, now: start.addingTimeInterval(3_601)))
         XCTAssertFalse(ArtistProfileLookup.isFresh(.found, fetchedAt: start, now: start.addingTimeInterval(-1)))
+        let stands = ArtistProfileLookup.foundUntilAnHour(from: start)
+        XCTAssertTrue(ArtistProfileLookup.isFresh(.found, fetchedAt: stands, now: start.addingTimeInterval(3_599)))
+        XCTAssertFalse(ArtistProfileLookup.isFresh(.found, fetchedAt: stands, now: start.addingTimeInterval(3_600)))
     }
 }

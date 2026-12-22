@@ -193,8 +193,12 @@ impl Store {
             .flatten()
     }
 
-    /// Keeps the photo of the artist named `name`, replacing an older one.
-    pub fn save_artist_photo(&self, name: &str, data: &[u8]) -> Result<(), rusqlite::Error> {
+    /// Keeps the photo of the artist named `name`, replacing an older one; with
+    /// none the older one goes.
+    pub fn keep_artist_photo(&self, name: &str, data: Option<&[u8]>) -> Result<(), rusqlite::Error> {
+        let Some(data) = data else {
+            return self.connection().execute("DELETE FROM artistPhotos WHERE name = ?1", params![name]).map(|_| ());
+        };
         self.connection()
             .execute(
                 "INSERT INTO artistPhotos (name, data, fetchedAt) VALUES (?1, ?2, ?3)

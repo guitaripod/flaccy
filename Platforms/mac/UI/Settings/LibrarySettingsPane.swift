@@ -33,6 +33,7 @@ final class LibrarySettingsPane: SettingsPane {
     var isWorking = false
     var restingActivity = ""
     var wasJobActive = false
+    var metadataRefresh: Task<Void, Never>?
     var knownAlbumCount = 0
 
     override func buildForm() {
@@ -209,17 +210,19 @@ final class LibrarySettingsPane: SettingsPane {
 
     /// Both streams are re-read from their live sources rather than from the
     /// notification, so a delivery that arrives out of order can only ever
-    /// repaint newer state.
+    /// repaint newer state. The job publishes four times a second at most, and
+    /// the counts are read again every other time.
     @objc func activityChanged() {
         renderActivity()
-        let job = EnrichmentCoordinator.shared.progress
-        if job.scope == .album, job.isActive {
-            applyMetadataCounts(inProgress: job.remaining, gaveUp: job.exhausted)
+        let isJobActive = EnrichmentCoordinator.shared.progress.isActive
+        if (isJobActive || wasJobActive) && metadataRefresh == nil {
+            metadataRefresh = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(0.5))
+                self?.metadataRefresh = nil
+                self?.refreshMetadata()
+            }
         }
-        if wasJobActive, !job.isActive {
-            refreshMetadata()
-        }
-        wasJobActive = job.isActive
+        wasJobActive = isJobActive
     }
 
     func refresh() {
@@ -316,7 +319,7 @@ final class LibrarySettingsPane: SettingsPane {
         Task.detached(priority: .utility) { [weak self] in
             let db = DatabaseManager.shared
             let scope = EnrichmentScope.album
-            let inProgress = (try? db.countDue(scope: scope, version: scope.currentVersion, now: Date())) ?? 0
+            let inProgress = (try? db.countUnfinished(scope: scope)) ?? 0
             let gaveUp = (try? db.countExhausted(scope: scope)) ?? 0
             let debut = try? db.libraryDebut()
             await MainActor.run { [weak self] in

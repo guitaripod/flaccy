@@ -92,7 +92,7 @@ enum DemoMode {
 
     private static func storePortrait(artist: String, from album: ScreenshotSeeder.DemoAlbum) {
         guard let data = CoverArtRenderer.render(album) else { return }
-        ImageCache.shared.store(data: data, forKey: "artist-photo|\(artist.lowercased())")
+        ImageCache.shared.store(data: data, forKey: ArtistImageService.cacheKey(for: artist))
     }
 
     private static func seedDetailCache() async {

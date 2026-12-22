@@ -19,10 +19,13 @@ pub enum Scope {
 impl Scope {
     pub const ALL: [Scope; 3] = [Scope::Album, Scope::Artist, Scope::AiBatch];
 
+    /// How often the way this scope is looked up has changed for the better: what
+    /// an older version gave up on is tried once more. Albums and artists are at
+    /// 2 since an answer has to be the album or artist asked about.
     pub fn current_version(self) -> i64 {
         match self {
-            Scope::Album => 1,
-            Scope::Artist => 1,
+            Scope::Album => 2,
+            Scope::Artist => 2,
             Scope::AiBatch => 1,
         }
     }
@@ -90,11 +93,17 @@ impl From<Status> for i64 {
     }
 }
 
+/// Why a source did not hand over what was asked of it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Failure {
+    /// Nobody answered, or somebody on the way did: a dead connection, a
+    /// sign-in page.
     Transport,
+    /// The source answered that it has nothing.
     NotFound,
+    /// The source answered that it cannot serve this now: it is over its limit,
+    /// overloaded or broken. The connection is fine and asking later may help.
     RateLimited,
     Unauthorized,
 }
@@ -106,6 +115,19 @@ impl Failure {
         Failure::RateLimited,
         Failure::Unauthorized,
     ];
+
+    /// What an answer with the HTTP `status` says, `None` when it carries what
+    /// was asked for. A service that is overloaded or broken still answered, so
+    /// it says nothing against the connection; a page that wants a sign-in (511)
+    /// is not the service at all.
+    pub fn of_status(status: u16) -> Option<Failure> {
+        match status {
+            200..=299 => None,
+            400 | 404 | 410 => Some(Failure::NotFound),
+            429 | 500..=510 | 512..=599 => Some(Failure::RateLimited),
+            _ => Some(Failure::Transport),
+        }
+    }
 
     pub fn as_str(self) -> &'static str {
         match self {
@@ -249,8 +271,56 @@ pub struct RecordColumns {
 /// 1 day, then 7, then 30, then terminal.
 pub const BACKOFF_SECONDS: [i64; 3] = [86_400, 7 * 86_400, 30 * 86_400];
 
-/// How long a rate-limited source is left alone, without burning an attempt.
+/// How long an album or artist waits after a source was too busy for it,
+/// without burning an attempt, and the longest that grows to.
 pub const RATE_LIMIT_DEFERRAL_SECONDS: i64 = 15 * 60;
+pub const LONGEST_RATE_LIMIT_DEFERRAL_SECONDS: i64 = 30 * 86_400;
+
+/// How long `record` waits for a source that was too busy for it just now: twice
+/// as long as the last time when it was then too. One that a country blocks, or
+/// that is broken for a single album, never says that it has nothing, so this
+/// is all that keeps it from being asked for good: once a month in the end.
+/// Mirrors `EnrichmentPolicy.busyWait(of:)`.
+fn busy_wait(record: &EnrichmentRecord) -> Duration {
+    let shortest = Duration::seconds(RATE_LIMIT_DEFERRAL_SECONDS);
+    match (record.last_failure, record.last_attempt_at, record.next_eligible_at) {
+        (Some(Failure::RateLimited), Some(asked), Some(due)) => {
+            ((due - asked) * 2).clamp(shortest, Duration::seconds(LONGEST_RATE_LIMIT_DEFERRAL_SECONDS))
+        }
+        _ => shortest,
+    }
+}
+
+/// The least a job rests before it looks again at what was put off.
+pub const DEFERRAL_FLOOR_SECONDS: i64 = 60;
+
+/// How long until a job looks again at what a busy source put off, the first of
+/// which comes due at `due`. A pass starts only when the library changes or the
+/// app opens, so without this a cover missed at a busy moment would wait for
+/// one of those. Mirrors `EnrichmentPolicy.deferralWait(until:now:)`.
+pub fn deferral_wait(due: DateTime<Utc>, now: DateTime<Utc>) -> std::time::Duration {
+    let wait = (due - now).max(Duration::seconds(DEFERRAL_FLOOR_SECONDS));
+    wait.to_std().unwrap_or_default()
+}
+
+/// How long the library may stand still once lookups start changing it. A reload
+/// redraws every page, so a pass that settles an album every second waits for a
+/// quiet stretch, but never past the longest wait, so a long pass still shows
+/// its progress. Mirrors `EnrichmentPolicy.refreshQuiet` and `refreshLongestWait`.
+pub const REFRESH_QUIET: std::time::Duration = std::time::Duration::from_secs(15);
+pub const REFRESH_LONGEST_WAIT: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// How long after a pass ends the last of what it found is shown. Mirrors
+/// `EnrichmentPolicy.refreshAfterPass`.
+pub const REFRESH_AFTER_PASS: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// When the library is next read again, given how long the first change it has
+/// not shown has been `waiting`. Mirrors `EnrichmentPolicy.refreshDelay`, whose
+/// shorter wait for songs that got new names has no use here: nothing on Linux
+/// renames them.
+pub fn refresh_delay(waiting: std::time::Duration) -> std::time::Duration {
+    REFRESH_QUIET.min(REFRESH_LONGEST_WAIT.saturating_sub(waiting))
+}
 
 /// Consecutive transport outcomes after which a pass stops guessing and parks
 /// until the route genuinely changes. Transport failures write nothing durable,
@@ -276,6 +346,107 @@ pub fn next_quota_reset(now: DateTime<Utc>) -> DateTime<Utc> {
         .map(|naive| Utc.from_utc_datetime(&naive))
         .unwrap_or(now + Duration::days(1));
     midnight + Duration::seconds(QUOTA_RESET_CUSHION_SECONDS)
+}
+
+/// Last.fm's white star for artists it has no photo of, by the hash in its
+/// address.
+pub const LASTFM_PLACEHOLDER: &str = "2a96cbd8b46e442fc41c2b86b821562f";
+
+/// Whether the photo at `url` settles an artist who is due to be looked up. The
+/// star is no photo, and Deezer's may show somebody else: its first answer to a
+/// name was once taken whoever that was, and an artist whose Deezer photo was
+/// checked is settled and not due. A photo in doubt stays on screen until the
+/// sources have answered about it. Mirrors `EnrichmentPolicy.isPortraitCertain(_:)`.
+pub fn is_portrait_certain(url: &str) -> bool {
+    !url.contains(LASTFM_PLACEHOLDER) && !url.contains("dzcdn.net/")
+}
+
+/// Asks once more about every artist whose photo is in doubt, the same test as
+/// [`is_portrait_certain`].
+pub const DOUBT_PORTRAITS_SQL: &str = "\
+UPDATE enrichmentState SET fields = fields & ~32
+WHERE scope = 'artist' AND (fields & 32) <> 0 AND key IN (
+    SELECT flaccy_norm(name) FROM artists
+    WHERE imageURL LIKE '%dzcdn.net/%' OR imageURL LIKE '%2a96cbd8b46e442fc41c2b86b821562f%'
+)";
+
+/// What the sources one attempt asked have said, so an album or artist is
+/// charged for exactly one outcome. Mirrors `EnrichmentAttempt` in FlaccyCore.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Attempt {
+    answered: bool,
+    rate_limited: bool,
+    transport: bool,
+    unauthorized: bool,
+}
+
+impl Attempt {
+    /// What a source handed over, `None` when it has nothing or did not say.
+    pub fn hear<T>(&mut self, answer: Result<Option<T>, Failure>) -> Option<T> {
+        match answer {
+            Ok(value) => {
+                self.answered = true;
+                return value;
+            }
+            Err(Failure::NotFound) => self.answered = true,
+            Err(Failure::RateLimited) => self.rate_limited = true,
+            Err(Failure::Transport) => self.transport = true,
+            Err(Failure::Unauthorized) => self.unauthorized = true,
+        }
+        None
+    }
+
+    /// The one outcome of an attempt that leaves an entity with `fields`, `None`
+    /// when it has what its `scope` requires. Only when nobody answered is the
+    /// connection at fault: a source that could not be reached while another
+    /// answered is in trouble by itself and defers the entity like a busy one,
+    /// or a listener whose country blocks one source would wait for a connection
+    /// they have. Only when every source answered has nobody what is missing.
+    pub fn verdict(&self, fields: Fields, scope: Scope) -> Option<Failure> {
+        if fields.contains(Fields::required(scope)) {
+            None
+        } else if self.rate_limited || (self.answered && (self.transport || self.unauthorized)) {
+            Some(Failure::RateLimited)
+        } else if self.transport {
+            Some(Failure::Transport)
+        } else if self.unauthorized {
+            Some(Failure::Unauthorized)
+        } else {
+            Some(Failure::NotFound)
+        }
+    }
+}
+
+/// Leaves a service alone for a while once it was too busy for several
+/// questions in a row, each asked more than once. A job goes on with its other
+/// sources meanwhile, so covers keep coming at their own pace while MusicBrainz
+/// recovers, and the first question after the rest finds out whether it has.
+/// Mirrors `BusyRest` in FlaccyCore.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BusyRest {
+    unanswered: u32,
+    until: Option<DateTime<Utc>>,
+}
+
+impl BusyRest {
+    /// Questions in a row a service was too busy for before it is left alone.
+    pub const AFTER: u32 = 3;
+    pub const SECONDS: i64 = 60;
+
+    pub fn is_resting(&self, now: DateTime<Utc>) -> bool {
+        self.until.is_some_and(|until| now < until)
+    }
+
+    pub fn answered(&mut self) {
+        *self = Self::default();
+    }
+
+    pub fn was_too_busy(&mut self, now: DateTime<Utc>) {
+        self.unanswered += 1;
+        if self.unanswered >= Self::AFTER {
+            self.until = Some(now + Duration::seconds(Self::SECONDS));
+        }
+    }
 }
 
 /// Satisfaction is re-derived from `fields` on every read rather than trusted
@@ -306,6 +477,7 @@ pub fn apply(
     failure: Option<Failure>,
     now: DateTime<Utc>,
 ) {
+    let busy_wait = busy_wait(record);
     record.version = scope.current_version();
     record.fields.form_union(resolved);
     record.last_failure = failure;
@@ -323,7 +495,7 @@ pub fn apply(
         Some(Failure::RateLimited) => {
             record.status = Status::Partial;
             record.last_attempt_at = Some(now);
-            record.next_eligible_at = Some(now + Duration::seconds(RATE_LIMIT_DEFERRAL_SECONDS));
+            record.next_eligible_at = Some(now + busy_wait);
             return;
         }
         Some(Failure::NotFound) | None => {
@@ -561,6 +733,21 @@ WHERE e.key IS NULL
      OR (e.status = 2 AND e.version < :version)
      OR (e.status = 3 AND (e.version < :version OR e.nextEligibleAt IS NULL OR e.nextEligibleAt <= :now))
       )";
+
+/// When the first of what a busy source put off comes due, `NULL` when nothing
+/// was put off since `:since`, the moment the last pass began. What was put off
+/// before that and is still there belongs to an album or artist the library no
+/// longer holds. Mirrors `DatabaseManager.nextDeferredEnrichment(since:)`.
+pub const NEXT_DEFERRED_SQL: &str = "\
+SELECT min(nextEligibleAt) FROM enrichmentState
+WHERE status = 3 AND lastFailure = 'rateLimited' AND nextEligibleAt > :since";
+
+/// A moment past every rung of the ladder. Counting what is due then counts
+/// everything still without its fields that nobody gave up on, waiting or not.
+/// Mirrors `EnrichmentPolicy.endOfTime`.
+pub fn end_of_time() -> DateTime<Utc> {
+    Utc.with_ymd_and_hms(9999, 12, 31, 0, 0, 0).single().unwrap_or(DateTime::<Utc>::MAX_UTC)
+}
 
 /// An AI retitle changes the key, so the renamed album becomes a new pending
 /// entity; this runs in the same transaction as the track delete.
@@ -919,6 +1106,111 @@ mod tests {
     }
 
     #[test]
+    fn a_source_that_stays_too_busy_is_asked_less_and_less_often_until_it_answers() {
+        let mut state = record(Status::Pending, Fields::NONE);
+        let mut at = now();
+        let mut fail = |state: &mut EnrichmentRecord, failure| {
+            apply(state, Scope::Album, Fields::NONE, Some(failure), at);
+            let wait = state.next_eligible_at.map(|due| (due - at).num_minutes());
+            at = state.next_eligible_at.unwrap_or(at) + Duration::minutes(3);
+            wait
+        };
+        for minutes in [15, 30, 60, 120, 240, 480, 960, 1920, 3840, 7680, 15_360, 30_720, 43_200, 43_200] {
+            assert_eq!(fail(&mut state, Failure::RateLimited), Some(minutes));
+        }
+        assert_eq!(state.attempts, 0);
+        assert_eq!(fail(&mut state, Failure::NotFound), Some(1440));
+        assert_eq!(fail(&mut state, Failure::RateLimited), Some(15));
+        assert_eq!(fail(&mut state, Failure::Transport), None);
+        assert_eq!(fail(&mut state, Failure::RateLimited), Some(15));
+    }
+
+    #[test]
+    fn only_silence_from_everybody_is_a_dead_connection_and_only_a_full_round_of_answers_a_miss() {
+        let verdict = |answers: &[Result<Option<()>, Failure>]| {
+            let mut attempt = Attempt::default();
+            answers.iter().for_each(|answer| {
+                attempt.hear(*answer);
+            });
+            attempt.verdict(Fields::COVER, Scope::Album)
+        };
+        assert_eq!(verdict(&[]), Some(Failure::NotFound));
+        assert_eq!(verdict(&[Ok(None), Err(Failure::NotFound), Ok(Some(()))]), Some(Failure::NotFound));
+        assert_eq!(verdict(&[Err(Failure::Transport), Err(Failure::Unauthorized)]), Some(Failure::Transport));
+        assert_eq!(verdict(&[Err(Failure::Unauthorized)]), Some(Failure::Unauthorized));
+        assert_eq!(verdict(&[Err(Failure::Transport), Err(Failure::RateLimited)]), Some(Failure::RateLimited));
+        for answered in [Ok(None), Ok(Some(())), Err(Failure::NotFound)] {
+            assert_eq!(verdict(&[Err(Failure::Transport), answered]), Some(Failure::RateLimited));
+            assert_eq!(verdict(&[answered, Err(Failure::Unauthorized)]), Some(Failure::RateLimited));
+        }
+        let mut attempt = Attempt::default();
+        assert_eq!(attempt.hear(Ok(Some(7))), Some(7));
+        assert_eq!(attempt.hear::<i32>(Err(Failure::RateLimited)), None);
+        assert_eq!(attempt.verdict(Fields(Fields::COVER.0 | Fields::YEAR.0), Scope::Album), None);
+    }
+
+    #[test]
+    fn a_busy_service_answered_and_a_sign_in_page_did_not() {
+        for status in [200, 204] {
+            assert_eq!(Failure::of_status(status), None);
+        }
+        for status in [400, 404, 410] {
+            assert_eq!(Failure::of_status(status), Some(Failure::NotFound));
+        }
+        for status in [429, 500, 502, 503, 504, 520] {
+            assert_eq!(Failure::of_status(status), Some(Failure::RateLimited));
+        }
+        for status in [302, 401, 403, 407, 511] {
+            assert_eq!(Failure::of_status(status), Some(Failure::Transport));
+        }
+    }
+
+    #[test]
+    fn a_photo_that_may_be_somebody_elses_settles_nobody() {
+        assert!(!is_portrait_certain("https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg"));
+        assert!(!is_portrait_certain(&format!("https://lastfm.freetls.fastly.net/i/u/300x300/{LASTFM_PLACEHOLDER}.png")));
+        assert!(is_portrait_certain("https://lastfm.freetls.fastly.net/i/u/300x300/abc.png"));
+        assert!(DOUBT_PORTRAITS_SQL.contains(LASTFM_PLACEHOLDER));
+        assert!(DOUBT_PORTRAITS_SQL.contains("dzcdn.net/"));
+    }
+
+    #[test]
+    fn a_service_rests_after_three_questions_it_was_too_busy_for() {
+        let mut service = BusyRest::default();
+        service.was_too_busy(now());
+        service.was_too_busy(now());
+        assert!(!service.is_resting(now()));
+        service.answered();
+        service.was_too_busy(now());
+        service.was_too_busy(now());
+        assert!(!service.is_resting(now()));
+        service.was_too_busy(now());
+        assert!(service.is_resting(now()));
+        assert!(service.is_resting(now() + Duration::seconds(59)));
+        let rested = now() + Duration::seconds(60);
+        assert!(!service.is_resting(rested));
+        service.was_too_busy(rested);
+        assert!(service.is_resting(rested));
+        service.answered();
+        assert!(!service.is_resting(rested));
+    }
+
+    #[test]
+    fn what_was_put_off_is_looked_at_again_when_it_is_due_and_no_sooner_than_a_minute() {
+        let seconds = |due: i64| deferral_wait(now() + Duration::seconds(due), now()).as_secs();
+        assert_eq!(seconds(900), 900);
+        assert_eq!(seconds(61), 61);
+        assert_eq!(seconds(3), 60);
+        assert_eq!(seconds(-3_600), 60);
+    }
+
+    #[test]
+    fn a_changed_library_is_shown_after_a_quiet_stretch_and_never_later_than_a_minute() {
+        let delay = |waiting: u64| refresh_delay(std::time::Duration::from_secs(waiting)).as_secs();
+        assert_eq!([0, 30, 45, 50, 60, 65].map(delay), [15, 15, 15, 10, 0, 0]);
+    }
+
+    #[test]
     fn not_found_backs_off_one_day_seven_days_thirty_days_then_exhausts() {
         let mut state = record(Status::Pending, Fields::NONE);
         let ladder = [Duration::days(1), Duration::days(7), Duration::days(30)];
@@ -1081,6 +1373,7 @@ mod tests {
     fn policy_constants_match_the_apple_clients() {
         assert_eq!(BACKOFF_SECONDS, [86_400, 7 * 86_400, 30 * 86_400]);
         assert_eq!(RATE_LIMIT_DEFERRAL_SECONDS, 15 * 60);
+        assert_eq!(LONGEST_RATE_LIMIT_DEFERRAL_SECONDS, 30 * 86_400);
         assert_eq!(TRANSPORT_FAILURES_BEFORE_WAITING, 5);
         assert_eq!(Scope::Album.max_attempts(), 4);
         assert_eq!(Scope::Artist.max_attempts(), 3);

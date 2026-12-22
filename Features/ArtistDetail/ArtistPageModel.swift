@@ -13,10 +13,18 @@ nonisolated enum ArtistPageArrival: Sendable {
     case profile(ArtistProfileRecord)
 }
 
-/// Starts every lookup an artist page needs at once and hands each answer over as it lands.
+/// Starts every lookup an artist page needs at once and hands each answer over as it lands. The page of a name that is
+/// nobody's, "Unknown Artist" or "Various Artists", is made of the library alone.
 nonisolated enum ArtistPageLoader {
     static let popularFetch = 40
     static let similarLimit = 12
+
+    private static var nothingKnown: [ArtistPageArrival] {
+        [
+            .popular([]), .tags([]), .similar([]), .lastFM(bio: nil, listeners: nil, plays: nil),
+            .profile(ArtistProfileRecord(outcome: .missing, fetchedAt: Date())),
+        ]
+    }
 
     static func arrivals(artist: String, mbid: String?, records: [String]) -> AsyncStream<ArtistPageArrival> {
         AsyncStream { continuation in
@@ -26,6 +34,10 @@ nonisolated enum ArtistPageLoader {
                         if let listening = try? DatabaseManager.shared.artistListening(artist: artist) {
                             continuation.yield(.listening(listening))
                         }
+                    }
+                    guard mbid != nil || CatalogMatch.isSomebody(artist) else {
+                        nothingKnown.forEach { continuation.yield($0) }
+                        return
                     }
                     group.addTask {
                         let popular = await DetailEnrichmentCache.shared.topTracks(artist: artist, limit: popularFetch)

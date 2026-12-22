@@ -510,6 +510,10 @@ extension DatabaseManager {
             try keyWantlistAlbumsTitledInSigns(db)
         }
 
+        migrator.registerMigration("v40") { db in
+            try db.execute(sql: EnrichmentPolicy.doubtPortraitsSQL)
+        }
+
         return migrator
     }
 }

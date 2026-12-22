@@ -1,6 +1,6 @@
 import Foundation
 
-/// Downloads artist photos over one ephemeral session shared by the iOS and Mac artist image services, with a 15 second request timeout and a 30 second resource timeout.
+/// Downloads artist photos over one ephemeral session, with a 15 second request timeout and a 30 second resource timeout.
 nonisolated struct ArtistImageClient: Sendable {
     private static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral

@@ -65,6 +65,8 @@ actor EnrichmentCoordinator {
     private var aiPause: AIPause?
     private var pauseResume: Task<Void, Never>?
 
+    private var deferredPass: Task<Void, Never>?
+
     private var isHeld = false
 
     private init() {}
@@ -74,6 +76,7 @@ actor EnrichmentCoordinator {
     func hold() {
         isHeld = true
         run?.cancel()
+        deferredPass?.cancel()
     }
 
     func release() {
@@ -147,6 +150,7 @@ actor EnrichmentCoordinator {
         } while rerunRequested && !Task.isCancelled
 
         let owedReport = pausedAIReport()
+        if let startedAt, !Task.isCancelled { armDeferredPass(since: startedAt) }
         run = nil
         startedAt = nil
         if let owedReport {
@@ -432,6 +436,28 @@ actor EnrichmentCoordinator {
         pauseResume = nil
         breaker.reset()
         log("AI pause over; resuming enrichment")
+        resume()
+    }
+
+    /// Looks again at what a busy source put off, once the first of it comes due.
+    /// A pass starts when the library changes or Flaccy opens, and neither may
+    /// come for hours after a first import that met MusicBrainz at a busy moment.
+    /// `began` is when the pass that just ended did.
+    private func armDeferredPass(since began: Date) {
+        deferredPass?.cancel()
+        deferredPass = nil
+        guard let due = try? DatabaseManager.shared.nextDeferredEnrichment(since: began) else { return }
+        let wait = EnrichmentPolicy.deferralWait(until: due, now: Date())
+        deferredPass = Task {
+            try? await Task.sleep(for: .seconds(wait))
+            guard !Task.isCancelled else { return }
+            await EnrichmentCoordinator.shared.lookAgain()
+        }
+    }
+
+    private func lookAgain() {
+        deferredPass = nil
+        log("Looking again at what a busy source put off")
         resume()
     }
 

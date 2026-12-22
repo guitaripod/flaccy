@@ -2,8 +2,8 @@
 //! cover, year and genre for each album, a photo of each artist and the lyrics
 //! of each song. Two lanes run for the life of the server, one for albums and
 //! artists (MusicBrainz, the Cover Art Archive, Deezer) and one for lyrics
-//! (LRCLIB), each at the pace its sources ask for, each resting after a run of
-//! failures, and each starting again when a scan adds music. What they find
+//! (LRCLIB), each at the pace its sources ask for, each resting once nobody
+//! answers, and each starting again when a scan adds music. What they find
 //! is kept in the library database and served by the calls the devices
 //! already make (`getCoverArt`, `getAlbum`, `getArtistInfo2`,
 //! `getLyricsBySongId`) and by `GET /flaccy/v1/library/lyrics`, so a Flaccy
@@ -20,14 +20,15 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
+use chrono::{DateTime, Utc};
 use flaccy_library::db::Db;
 use flaccy_library::logger;
-use flaccy_shared::enrichment_job::Failure;
+use flaccy_shared::enrichment_job::deferral_wait;
 use flaccy_shared::lyrics::LyricsFailure;
 
 pub use lyrics::{lyrics_for, LyricsAnswer};
 pub use progress::{LyricsTally, Progress, Snapshot, Tally};
-pub use sources::{AlbumAnswer, ArtistPhoto, LookupSources, PublicSources, SourcesHandle};
+pub use sources::{AlbumAnswer, ArtistAnswer, ArtistPhoto, LookupSources, PublicSources, SourcesHandle};
 
 use crate::state::AppState;
 
@@ -134,8 +135,8 @@ impl Breaker {
         self.trips = 0;
     }
 
-    /// Counts a failure; `Some` is how long to rest now. A source that asked to
-    /// slow down rests the lane at once.
+    /// Counts a failure; `Some` is how long to rest now. One that refused this
+    /// server rests the lane at once.
     fn failed(&mut self, refused: bool) -> Option<Duration> {
         self.in_a_row += 1;
         if !refused && self.in_a_row < TRIP_AFTER {
@@ -191,6 +192,7 @@ async fn keep_albums_looked_up(state: AppState) {
     let mut breaker = Breaker::default();
     loop {
         rebuilt.borrow_and_update();
+        let began = chrono::Utc::now();
         let planner = state.clone();
         let Some(plan) = blocking(move || albums::plan(&planner)).await else { return };
         let progress = state.0.lookups.progress();
@@ -220,7 +222,7 @@ async fn keep_albums_looked_up(state: AppState) {
                 unpublished = 0;
                 published_at = Instant::now();
             }
-            if let Some(pause) = note(&mut breaker, settled.failure) {
+            if let Some(pause) = note(&mut breaker, settled) {
                 rest(&state, "cover", pause).await;
             }
         }
@@ -231,7 +233,7 @@ async fn keep_albums_looked_up(state: AppState) {
             };
             progress.artist_settled(settled.found);
             unpublished += usize::from(settled.changed);
-            if let Some(pause) = note(&mut breaker, settled.failure) {
+            if let Some(pause) = note(&mut breaker, settled) {
                 rest(&state, "photo", pause).await;
             }
         }
@@ -243,21 +245,29 @@ async fn keep_albums_looked_up(state: AppState) {
             logger::info("lookups", &state.0.lookups.snapshot().describe());
         }
         progress.set_album_lane_working(false);
+        let deferred = blocking(move || locked(&db).next_deferred_enrichment(began)).await.flatten();
         tokio::select! {
             _ = rebuilt.changed() => {}
-            () = tokio::time::sleep(IDLE) => {}
+            () = tokio::time::sleep(until_next_look(deferred, chrono::Utc::now())) => {}
         }
     }
 }
 
-fn note(breaker: &mut Breaker, failure: Option<Failure>) -> Option<Duration> {
-    match failure {
-        None => {
-            breaker.succeeded();
-            None
-        }
-        Some(failure) => breaker.failed(failure == Failure::RateLimited),
+/// How long the album lane idles: until what a busy source put off comes due,
+/// `IDLE` when nothing was.
+fn until_next_look(deferred: Option<DateTime<Utc>>, now: DateTime<Utc>) -> Duration {
+    deferred.map_or(IDLE, |due| deferral_wait(due, now).min(IDLE))
+}
+
+/// Counts an attempt for the album lane, which rests only when a run of albums
+/// was asked about in vain. A source that is too busy rests by itself and its
+/// album is put off, so the lane goes on with what the others have.
+fn note(breaker: &mut Breaker, settled: albums::Settled) -> Option<Duration> {
+    if settled.in_vain {
+        return breaker.failed(false);
     }
+    breaker.succeeded();
+    None
 }
 
 /// Whether a lyrics failure is LRCLIB refusing this server, which rests the
@@ -339,6 +349,29 @@ mod tests {
             breaker.failed(true);
         }
         assert_eq!(breaker.failed(true), Some(LONGEST_REST));
+    }
+
+    #[test]
+    fn the_album_lane_rests_once_a_run_of_albums_was_asked_about_in_vain() {
+        let mut breaker = Breaker::default();
+        let in_vain = albums::Settled { in_vain: true, ..albums::Settled::default() };
+        for _ in 1..TRIP_AFTER {
+            assert_eq!(note(&mut breaker, in_vain), None);
+        }
+        assert_eq!(note(&mut breaker, albums::Settled::default()), None);
+        for _ in 1..TRIP_AFTER {
+            assert_eq!(note(&mut breaker, in_vain), None);
+        }
+        assert_eq!(note(&mut breaker, in_vain), Some(FIRST_REST));
+    }
+
+    #[test]
+    fn the_album_lane_wakes_for_what_was_put_off() {
+        let now = Utc::now();
+        assert_eq!(until_next_look(None, now), IDLE);
+        assert_eq!(until_next_look(Some(now + chrono::Duration::minutes(15)), now), Duration::from_secs(900));
+        assert_eq!(until_next_look(Some(now - chrono::Duration::minutes(5)), now), Duration::from_secs(60));
+        assert_eq!(until_next_look(Some(now + chrono::Duration::days(2)), now), IDLE);
     }
 
     #[test]

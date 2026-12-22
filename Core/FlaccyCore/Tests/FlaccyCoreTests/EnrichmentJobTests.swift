@@ -6,7 +6,7 @@ final class EnrichmentJobTests: XCTestCase {
     private let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
     private func albumRecord(
-        version: Int = 1,
+        version: Int = EnrichmentScope.album.currentVersion,
         status: EnrichmentStatus = .pending,
         fields: EnrichmentFields = [],
         attempts: Int = 0,
@@ -127,6 +127,123 @@ final class EnrichmentJobTests: XCTestCase {
         XCTAssertTrue(
             EnrichmentPolicy.isDue(record, scope: .album, now: now.addingTimeInterval(15 * 60))
         )
+    }
+
+    func testASourceThatStaysTooBusyIsAskedLessAndLessOftenUntilItAnswers() {
+        var record = albumRecord()
+        var at = now
+        func wait(after failure: EnrichmentFailure) -> TimeInterval? {
+            EnrichmentPolicy.apply(to: &record, scope: .album, resolved: [], failure: failure, now: at)
+            let minutes = record.nextEligibleAt.map { $0.timeIntervalSince(at) / 60 }
+            at = (record.nextEligibleAt ?? at).addingTimeInterval(180)
+            return minutes
+        }
+        let waits: [TimeInterval] = [
+            15, 30, 60, 120, 240, 480, 960, 1_920, 3_840, 7_680, 15_360, 30_720, 43_200, 43_200,
+        ]
+        for minutes in waits {
+            XCTAssertEqual(wait(after: .rateLimited), minutes)
+        }
+        XCTAssertEqual(record.attempts, 0)
+        XCTAssertEqual(wait(after: .notFound), 1_440)
+        XCTAssertEqual(wait(after: .rateLimited), 15)
+        XCTAssertNil(wait(after: .transport))
+        XCTAssertEqual(wait(after: .rateLimited), 15)
+    }
+
+    func testOnlySilenceFromEverybodyIsADeadConnectionAndOnlyAFullRoundOfAnswersAMiss() {
+        func verdict(_ answers: Result<Bool?, EnrichmentFailure>...) -> EnrichmentFailure? {
+            var attempt = EnrichmentAttempt()
+            for answer in answers { _ = attempt.hear(answer) }
+            return attempt.verdict(on: [.cover], scope: .album)
+        }
+        XCTAssertEqual(verdict(), .notFound)
+        XCTAssertEqual(verdict(.success(nil), .failure(.notFound), .success(true)), .notFound)
+        XCTAssertEqual(verdict(.failure(.transport), .failure(.unauthorized)), .transport)
+        XCTAssertEqual(verdict(.failure(.unauthorized)), .unauthorized)
+        XCTAssertEqual(verdict(.failure(.transport), .failure(.rateLimited)), .rateLimited)
+        for answered in [.success(nil), .success(true), .failure(.notFound)] as [Result<Bool?, EnrichmentFailure>] {
+            XCTAssertEqual(verdict(.failure(.transport), answered), .rateLimited)
+            XCTAssertEqual(verdict(answered, .failure(.unauthorized)), .rateLimited)
+        }
+        var attempt = EnrichmentAttempt()
+        XCTAssertEqual(attempt.hear(.success(7)), 7)
+        XCTAssertNil(attempt.hear(Result<Int?, EnrichmentFailure>.failure(.rateLimited)))
+        XCTAssertNil(attempt.verdict(on: [.cover, .year], scope: .album))
+    }
+
+    func testABusyServiceAnsweredAndASignInPageDidNot() {
+        for status in [200, 204] {
+            XCTAssertNil(EnrichmentFailure(status: status), "\(status)")
+        }
+        for status in [400, 404, 410] {
+            XCTAssertEqual(EnrichmentFailure(status: status), .notFound, "\(status)")
+        }
+        for status in [429, 500, 502, 503, 504, 520] {
+            XCTAssertEqual(EnrichmentFailure(status: status), .rateLimited, "\(status)")
+        }
+        for status in [302, 401, 403, 407, 511] {
+            XCTAssertEqual(EnrichmentFailure(status: status), .transport, "\(status)")
+        }
+    }
+
+    func testAPhotoThatMayBeSomebodyElsesSettlesNobody() {
+        let placeholder = EnrichmentPolicy.lastFMPlaceholderHash
+        XCTAssertFalse(EnrichmentPolicy.isPortraitCertain(
+            "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg"
+        ))
+        XCTAssertFalse(EnrichmentPolicy.isPortraitCertain(
+            "https://lastfm.freetls.fastly.net/i/u/300x300/\(placeholder).png"
+        ))
+        XCTAssertTrue(EnrichmentPolicy.isPortraitCertain("https://lastfm.freetls.fastly.net/i/u/300x300/abc.png"))
+        XCTAssertTrue(EnrichmentPolicy.doubtPortraitsSQL.contains(placeholder))
+        XCTAssertTrue(EnrichmentPolicy.doubtPortraitsSQL.contains("dzcdn.net/"))
+    }
+
+    func testAServiceRestsAfterThreeQuestionsItWasTooBusyFor() {
+        var service = BusyRest()
+        service.wasTooBusy(at: now)
+        service.wasTooBusy(at: now)
+        XCTAssertFalse(service.isResting(at: now))
+        service.answered()
+        service.wasTooBusy(at: now)
+        service.wasTooBusy(at: now)
+        XCTAssertFalse(service.isResting(at: now))
+        service.wasTooBusy(at: now)
+        XCTAssertTrue(service.isResting(at: now))
+        XCTAssertTrue(service.isResting(at: now.addingTimeInterval(59)))
+        let rested = now.addingTimeInterval(60)
+        XCTAssertFalse(service.isResting(at: rested))
+        service.wasTooBusy(at: rested)
+        XCTAssertTrue(service.isResting(at: rested))
+        service.answered()
+        XCTAssertFalse(service.isResting(at: rested))
+    }
+
+    func testWhatWasPutOffIsLookedAtAgainWhenItIsDueAndNoSoonerThanAMinute() {
+        func wait(_ due: TimeInterval) -> TimeInterval {
+            EnrichmentPolicy.deferralWait(until: now.addingTimeInterval(due), now: now)
+        }
+        XCTAssertEqual(wait(900), 900)
+        XCTAssertEqual(wait(61), 61)
+        XCTAssertEqual(wait(3), 60)
+        XCTAssertEqual(wait(-3_600), 60)
+    }
+
+    func testAChangedLibraryIsShownAfterAQuietStretchAndNeverLaterThanAMinute() {
+        func delays(_ waiting: [TimeInterval], renamed: Bool) -> [TimeInterval] {
+            waiting.map { EnrichmentPolicy.refreshDelay(waiting: $0, renamed: renamed) }
+        }
+        XCTAssertEqual(delays([0, 30, 45, 50, 60, 65], renamed: false), [15, 15, 15, 10, 0, 0])
+        XCTAssertEqual(delays([0, 5, 7, 10, 12], renamed: true), [5, 5, 3, 0, 0])
+    }
+
+    func testTheEndOfTimeIsPastEveryRungOfTheLadder() {
+        let waiting = albumRecord(status: .partial, attempts: 3, nextEligibleAt: now.addingTimeInterval(30 * 86_400))
+        XCTAssertFalse(EnrichmentPolicy.isDue(waiting, scope: .album, now: now))
+        XCTAssertTrue(EnrichmentPolicy.isDue(waiting, scope: .album, now: EnrichmentPolicy.endOfTime))
+        let givenUp = albumRecord(status: .exhausted, attempts: 4)
+        XCTAssertFalse(EnrichmentPolicy.isDue(givenUp, scope: .album, now: EnrichmentPolicy.endOfTime))
     }
 
     func testNotFoundBacksOffOneDaySevenDaysThirtyDaysThenExhausts() {

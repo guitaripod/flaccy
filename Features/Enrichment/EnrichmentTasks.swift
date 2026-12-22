@@ -217,13 +217,15 @@ nonisolated enum ArtistEnrichmentTask {
         EnrichmentPolicy.apply(to: &record, scope: .artist, resolved: fields, failure: failure, now: now)
 
         do {
-            try db.applyArtistEnrichment(
+            let isAnotherPhoto = try db.applyArtistEnrichment(
                 name: name,
                 bio: values.bio,
                 imageURL: values.imageURL,
+                hasNoImage: failure == .notFound,
                 musicBrainzID: values.musicBrainzID,
                 record: record
             )
+            if isAnotherPhoto { ArtistImageService.forgetPhoto(of: name) }
         } catch {
             MidgarLog.error(
                 "Artist enrichment write failed for \(name): \(error.localizedDescription)", category: .database
@@ -237,11 +239,13 @@ nonisolated enum ArtistEnrichmentTask {
         )
     }
 
+    /// A photo that may be somebody else's counts as missing until the sources
+    /// have answered about it.
     private static func present(name: String) -> EnrichmentFields {
         guard let artist = try? DatabaseManager.shared.fetchArtist(name: name) else { return [] }
         var fields: EnrichmentFields = []
         if artist.bio != nil { fields.insert(.artistBio) }
-        if artist.imageURL != nil { fields.insert(.artistImage) }
+        if let photo = artist.imageURL, EnrichmentPolicy.isPortraitCertain(photo) { fields.insert(.artistImage) }
         return fields
     }
 }

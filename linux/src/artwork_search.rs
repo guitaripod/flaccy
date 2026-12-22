@@ -1,10 +1,10 @@
 use crate::hygiene::artist_key;
 use crate::wantlist::album_base_title;
+use flaccy_library::pacing::MUSICBRAINZ;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::io::Read;
-use std::sync::Mutex;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 pub const MAXIMUM_BODY_BYTES: u64 = 25 * 1024 * 1024;
 const MAXIMUM_CANDIDATES: usize = 18;
@@ -13,11 +13,10 @@ const CONFIDENT_COUNT: usize = 3;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(30);
 const MAXIMUM_REDIRECTS: usize = 4;
-const MUSICBRAINZ_INTERVAL: Duration = Duration::from_millis(1100);
+/// How long a search waits for MusicBrainz once that asked to be left alone.
+const MUSICBRAINZ_PATIENCE: Duration = Duration::from_secs(10);
 const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
 const VARIOUS_ARTISTS: &str = "Various Artists";
-
-static LAST_MUSICBRAINZ: Mutex<Option<Instant>> = Mutex::new(None);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Candidate {
@@ -402,26 +401,9 @@ fn musicbrainz_candidates(request: &Request) -> Result<Vec<Candidate>, String> {
         "https://musicbrainz.org/ws/2/release-group/?query={}&fmt=json&limit=8",
         percent_encode(&request.musicbrainz_query())
     );
-    wait_for_musicbrainz();
+    MUSICBRAINZ.wait_turn(MUSICBRAINZ_PATIENCE).map_err(|_| "MusicBrainz asked to be left alone".to_string())?;
     let body = fetch_text(&url)?;
     Ok(parse_musicbrainz(&body, &request.title, &request.artist))
-}
-
-/// MusicBrainz allows one request a second per client.
-fn wait_for_musicbrainz() {
-    let wait = {
-        let Ok(mut last) = LAST_MUSICBRAINZ.lock() else {
-            return;
-        };
-        let wait = last
-            .map(|at| MUSICBRAINZ_INTERVAL.saturating_sub(at.elapsed()))
-            .unwrap_or(Duration::ZERO);
-        *last = Some(Instant::now() + wait);
-        wait
-    };
-    if !wait.is_zero() {
-        std::thread::sleep(wait);
-    }
 }
 
 fn percent_encode(text: &str) -> String {

@@ -6,11 +6,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use flaccy_library::lrclib::{Fetched, Remote, SongQuery};
-use flaccy_shared::enrichment_job::Failure;
+use flaccy_shared::enrichment_job::{Attempt, Failure, Scope};
 use flaccy_shared::lyrics::LyricsFailure;
 
 use super::TestServer;
-use crate::lookups::{self, AlbumAnswer, ArtistPhoto, LookupSources, SourcesHandle};
+use crate::lookups::{self, AlbumAnswer, ArtistAnswer, ArtistPhoto, LookupSources, SourcesHandle};
 
 const PHOTO_URL: &str = "https://cdn-images.dzcdn.net/images/artist/abc/1000x1000-000000-80-0-0.jpg";
 
@@ -23,10 +23,12 @@ fn png(side: u32) -> Vec<u8> {
 }
 
 /// Knows Rough Cuts and its band, has the words of Opening, knows Glow has
-/// none and cannot be reached about anything else.
+/// none and cannot be reached about anything else. What it says about an album or
+/// artist it does not know is `unknown`.
 #[derive(Default)]
 struct Internet {
     asked: Mutex<Vec<String>>,
+    unknown: Attempt,
 }
 
 impl Internet {
@@ -47,20 +49,21 @@ impl LookupSources for Internet {
     fn album(&self, artist: &str, title: &str, want_cover: bool) -> AlbumAnswer {
         self.note(format!("album {artist} / {title} cover={want_cover}"));
         if title != "Rough Cuts" {
-            return AlbumAnswer { failures: vec![Failure::NotFound], ..AlbumAnswer::default() };
+            return AlbumAnswer { attempt: self.unknown, ..AlbumAnswer::default() };
         }
         AlbumAnswer {
             year: Some("1999".into()),
             genre: Some("Shoegaze".into()),
             mbid: Some("0b5a8f1e-0000-4000-8000-000000000001".into()),
             cover: want_cover.then(|| png(6)),
-            failures: Vec::new(),
+            attempt: Attempt::default(),
         }
     }
 
-    fn artist_photo(&self, name: &str) -> Result<Option<ArtistPhoto>, Failure> {
+    fn artist(&self, name: &str) -> ArtistAnswer {
         self.note(format!("artist {name}"));
-        Ok((name == "Drill Band").then(|| ArtistPhoto { url: PHOTO_URL.into(), data: png(5) }))
+        let photo = (name == "Drill Band").then(|| ArtistPhoto { url: PHOTO_URL.into(), data: png(5) });
+        ArtistAnswer { photo, attempt: self.unknown }
     }
 
     fn lyrics(&self, song: &SongQuery) -> Remote {
@@ -79,7 +82,11 @@ impl LookupSources for Internet {
 }
 
 async fn looked_up() -> (TestServer, Arc<Internet>) {
-    let internet = Arc::new(Internet::default());
+    looked_up_by(Internet::default()).await
+}
+
+async fn looked_up_by(internet: Internet) -> (TestServer, Arc<Internet>) {
+    let internet = Arc::new(internet);
     let server = TestServer::with_lookups(SourcesHandle(internet.clone())).await;
     server.standard_library();
     (server, internet)
@@ -152,6 +159,39 @@ async fn an_artist_photo_is_kept_and_served_as_the_artist_cover() {
 
     let unknown = server.json("getArtistInfo2", &format!("id={}", crate::ids::artist("Zed"))).await;
     assert!(unknown.ok().raw["artistInfo2"].get("largeImageUrl").is_none());
+    lanes.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_photo_from_before_answers_were_checked_is_replaced_or_goes() {
+    let (server, internet) = looked_up().await;
+    for artist in ["Drill Band", "Zed"] {
+        server.state.0.store.keep_artist_photo(artist, Some(&png(9))).unwrap();
+    }
+    let lanes = run_lanes(&server, &internet).await;
+    assert_eq!(server.state.0.store.artist_photo("Drill Band"), Some(png(5)));
+    assert_eq!(server.state.0.store.artist_photo("Zed"), None);
+    let snapshot = server.state.0.lookups.snapshot();
+    assert_eq!((snapshot.artists.found, snapshot.artists.waiting), (1, 0), "{snapshot:?}");
+    lanes.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_busy_source_puts_an_album_off_and_an_artist_keeps_the_photo_they_have() {
+    let mut busy = Attempt::default();
+    busy.hear::<()>(Err(Failure::RateLimited));
+    let (server, internet) = looked_up_by(Internet { unknown: busy, ..Internet::default() }).await;
+    server.state.0.store.keep_artist_photo("Zed", Some(&png(9))).unwrap();
+    let lanes = run_lanes(&server, &internet).await;
+
+    let began = chrono::Utc::now() - chrono::Duration::hours(1);
+    let due = server.state.db().next_deferred_enrichment(began).expect("an album put off");
+    assert!(due > chrono::Utc::now(), "{due}");
+    assert_eq!(server.state.db().count_exhausted(Scope::Album), 0);
+    assert_eq!(server.state.0.store.artist_photo("Zed"), Some(png(9)));
+    let snapshot = server.state.0.lookups.snapshot();
+    assert_eq!((snapshot.albums.found, snapshot.artists.found), (1, 1), "what could be found was: {snapshot:?}");
+    assert_eq!(snapshot.resting_until_ms, None, "a busy source rests by itself, not the lane");
     lanes.abort();
 }
 

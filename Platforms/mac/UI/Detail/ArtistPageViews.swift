@@ -513,7 +513,7 @@ final class MacArtistPortraitView: NSView {
             }
         } else if searchesByName {
             Task { [weak tile] in
-                if let image = await MacArtistImageService.shared.image(for: name) { tile?.showImage(image) }
+                if let image = await ArtistImageService.shared.image(for: name) { tile?.showImage(image) }
             }
         }
         let nameLabel = NSTextField(wrappingLabelWithString: name)

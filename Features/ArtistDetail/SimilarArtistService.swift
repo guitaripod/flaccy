@@ -35,9 +35,10 @@ nonisolated final class SimilarArtistService: @unchecked Sendable {
     }
 
     /// The artists Last.fm calls similar, in the library or not, best match first. With `cachedOnly`, only the lists
-    /// already cached count and nothing is fetched. A compilation is by nobody in particular, so nobody is similar.
+    /// already cached count and nothing is fetched. Nobody is similar to a compilation's credit or to a name that
+    /// stands in for a missing one.
     func similarArtists(toArtist artist: String, cachedOnly: Bool = false) async -> [(name: String, match: Double)] {
-        guard artist != AlbumCredit.variousArtists else { return [] }
+        guard CatalogMatch.isSomebody(artist) else { return [] }
         return cachedOnly ? storedSimilar(artist: artist) : await cachedSimilar(artist: artist)
     }
 

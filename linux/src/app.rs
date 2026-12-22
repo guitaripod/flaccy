@@ -73,6 +73,10 @@ pub struct AppCore {
     /// Set when a pass is asked for while one is still draining, so a rescan
     /// mid-pass costs one flag instead of a second copy of the backlog.
     pub enrich_rerun: Cell<bool>,
+    /// When the latest pass was queued, and whether one is already set to look
+    /// again at what a busy source put off.
+    pub enrich_began: Cell<chrono::DateTime<chrono::Utc>>,
+    pub enrich_deferred: Cell<bool>,
     /// Raised by the workers after a run of transport failures, and cleared by
     /// a route change, a bounded timer or an explicit retry. Separate from
     /// `network_available` on purpose: GIO can call a captive portal
@@ -215,6 +219,8 @@ impl AppCore {
             network_available: Arc::new(AtomicBool::new(true)),
             enrich_in_flight: Cell::new(0),
             enrich_rerun: Cell::new(false),
+            enrich_began: Cell::new(chrono::Utc::now()),
+            enrich_deferred: Cell::new(false),
             network_suspect: Arc::new(AtomicBool::new(false)),
             building_albums: Cell::new(false),
             reload_in_flight: Cell::new(false),

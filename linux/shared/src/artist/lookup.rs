@@ -8,8 +8,6 @@ use crate::genres::key as fold;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// The lowest search score a name search accepts.
-pub const MINIMUM_ARTIST_SCORE: i64 = 90;
 /// The lowest score a release group must have for its credit to name the artist.
 pub const MINIMUM_RELEASE_GROUP_SCORE: i64 = 80;
 pub const FOUND_LIFETIME_SECONDS: i64 = 30 * 86_400;
@@ -34,24 +32,34 @@ pub fn is_fresh(outcome: Outcome, fetched_unix: i64, now_unix: i64) -> bool {
     now_unix >= fetched_unix && now_unix - fetched_unix < lifetime
 }
 
-/// The query for MusicBrainz's release-group search.
+/// The time to file a found answer under when the services did not answer now:
+/// it stands, and counts as fresh for as long as a failure does.
+pub fn found_until_an_hour_from(now_unix: i64) -> i64 {
+    now_unix - FOUND_LIFETIME_SECONDS + FAILED_LIFETIME_SECONDS
+}
+
+/// The query for MusicBrainz's release-group search: the record's title by the
+/// artist, each searched as text. Lowercased, because a capital "NOT" or "OR" is
+/// an operator there: "WE ARE NOT YOUR KIND" would leave out every title with
+/// "your" in it.
 pub fn release_group_query(artist: &str, album: &str) -> String {
     format!(
         "releasegroup:({}) AND artist:({})",
-        lucene_escaped(album),
-        lucene_escaped(artist)
+        lucene_escaped(&album.to_lowercase()),
+        lucene_escaped(&artist.to_lowercase())
     )
 }
 
-/// The query for MusicBrainz's artist search: the name as one phrase.
+/// The query for MusicBrainz's artist search: the name as one phrase, wherever
+/// an artist carries it. Asked for in the `artist` field alone it misses who
+/// goes by another name there: "Kanye West" finds a tribute band and not Ye,
+/// "Jay Chou" nobody.
 pub fn artist_query(name: &str) -> String {
-    format!(
-        "artist:\"{}\"",
-        name.replace('\\', "\\\\").replace('"', "\\\"")
-    )
+    format!("\"{}\"", name.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// The artist a release-group search answer credits under `artist`'s name.
+/// The artist a release-group search answer credits under `artist`'s name or
+/// one they are also known by.
 pub fn mbid_from_release_groups(text: &str, artist: &str) -> Option<String> {
     let answer: ReleaseGroupAnswer = serde_json::from_str(text).ok()?;
     let wanted = fold(artist);
@@ -66,9 +74,7 @@ pub fn mbid_from_release_groups(text: &str, artist: &str) -> Option<String> {
             let Some(found) = credit.artist.filter(|found| !found.id.is_empty()) else {
                 continue;
             };
-            if fold(&found.name) == wanted
-                || credit.name.as_deref().map(fold).as_deref() == Some(wanted.as_str())
-            {
+            if found.goes_by(&wanted) || credit.name.is_some_and(|name| fold(&name) == wanted) {
                 return Some(found.id);
             }
         }
@@ -77,29 +83,22 @@ pub fn mbid_from_release_groups(text: &str, artist: &str) -> Option<String> {
 }
 
 /// The best-scoring artist of a name search whose name or alias is `artist`'s.
+/// The best score of all may be somebody else's: "Hikaru Utada" finds her son
+/// before her, since her own name is written in Japanese there.
 pub fn mbid_from_artist_search(text: &str, artist: &str) -> Option<String> {
     let answer: ArtistSearchAnswer = serde_json::from_str(text).ok()?;
     let wanted = fold(artist);
     if wanted.is_empty() {
         return None;
     }
-    let mut best: Option<(String, i64)> = None;
+    let mut best: Option<Candidate> = None;
     for candidate in answer.artists.unwrap_or_default() {
-        let score = candidate.score.unwrap_or(0);
-        if score < MINIMUM_ARTIST_SCORE || candidate.id.is_empty() {
-            continue;
-        }
-        let matches = fold(&candidate.name) == wanted
-            || candidate
-                .aliases
-                .unwrap_or_default()
-                .iter()
-                .any(|alias| fold(&alias.name) == wanted);
-        if matches && best.as_ref().is_none_or(|(_, top)| score > *top) {
-            best = Some((candidate.id, score));
+        let is_better = best.as_ref().is_none_or(|best| candidate.score > best.score);
+        if is_better && !candidate.artist.id.is_empty() && candidate.artist.goes_by(&wanted) {
+            best = Some(candidate);
         }
     }
-    best.map(|(id, _)| id)
+    best.map(|candidate| candidate.artist.id)
 }
 
 /// The Wikipedia article Wikidata links for `item`, in the first of
@@ -345,6 +344,14 @@ struct Credit {
 struct Named {
     id: String,
     name: String,
+    aliases: Option<Vec<Alias>>,
+}
+
+impl Named {
+    /// Whether this artist is called `wanted`, a folded name, or also known by it.
+    fn goes_by(&self, wanted: &str) -> bool {
+        fold(&self.name) == wanted || self.aliases.iter().flatten().any(|alias| fold(&alias.name) == wanted)
+    }
 }
 
 #[derive(Deserialize)]
@@ -354,10 +361,9 @@ struct ArtistSearchAnswer {
 
 #[derive(Deserialize)]
 struct Candidate {
-    id: String,
-    name: String,
+    #[serde(flatten)]
+    artist: Named,
     score: Option<i64>,
-    aliases: Option<Vec<Alias>>,
 }
 
 #[derive(Deserialize)]
@@ -433,6 +439,19 @@ mod tests {
     }
 
     #[test]
+    fn d1b_an_artist_is_found_by_a_name_they_are_also_known_by() {
+        let groups = r#"{"release-groups":[{"score":100,"artist-credit":[{"name":"宇多田ヒカル","artist":
+            {"id":"utada","name":"宇多田ヒカル","aliases":[{"name":"Hikaru Utada"},{"name":"Utada"}]}}]}]}"#;
+        assert_eq!(mbid_from_release_groups(groups, "Hikaru Utada").as_deref(), Some("utada"));
+        assert_eq!(mbid_from_release_groups(groups, "Ringo Sheena"), None);
+        let search = r#"{"artists":[{"id":"son","name":"[Hikaru Utada’s son]","score":100},
+            {"id":"utada","name":"宇多田ヒカル","score":74,"aliases":[{"name":"Hikaru Utada"}]},
+            {"id":"tribute","name":"Hikaru Utada","score":40}]}"#;
+        assert_eq!(mbid_from_artist_search(search, "Hikaru Utada").as_deref(), Some("utada"));
+        assert_eq!(mbid_from_artist_search(search, "Hikaru"), None);
+    }
+
+    #[test]
     fn grokipedia_page_from_the_english_title() {
         assert_eq!(grokipedia_path("Nirvana (band)").as_deref(), Some("/page/Nirvana_(band)"));
         assert_eq!(grokipedia_path("Guns N' Roses").as_deref(), Some("/page/Guns_N'_Roses"));
@@ -505,9 +524,10 @@ mod tests {
     fn d3_queries_escape_search_syntax_and_answers_age_by_outcome() {
         assert_eq!(
             release_group_query("AC/DC", "Back in Black (Live)"),
-            r"releasegroup:(Back in Black \(Live\)) AND artist:(AC\/DC)"
+            r"releasegroup:(back in black \(live\)) AND artist:(ac\/dc)"
         );
-        assert_eq!(artist_query("The \"Band\""), r#"artist:"The \"Band\"""#);
+        assert_eq!(release_group_query("x", "a/\u{301}b"), "releasegroup:(a\\/\u{301}b) AND artist:(x)");
+        assert_eq!(artist_query("The \"Band\""), r#""The \"Band\"""#);
         let start = 1_000_000;
         assert!(is_fresh(Outcome::Found, start, start + 29 * 86_400));
         assert!(!is_fresh(Outcome::Found, start, start + 31 * 86_400));

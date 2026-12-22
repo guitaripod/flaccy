@@ -7,7 +7,7 @@ use std::sync::Arc;
 use flaccy_library::album_lookup::Sources;
 use flaccy_library::lrclib::{Lrclib, Remote, SongQuery};
 use flaccy_library::pacing::LRCLIB;
-use flaccy_shared::enrichment_job::Failure;
+use flaccy_shared::enrichment_job::Attempt;
 
 /// What the sources found for one album. Every field is only what they
 /// answered; keeping what the files already say is the caller's.
@@ -17,7 +17,14 @@ pub struct AlbumAnswer {
     pub genre: Option<String>,
     pub mbid: Option<String>,
     pub cover: Option<Vec<u8>>,
-    pub failures: Vec<Failure>,
+    pub attempt: Attempt,
+}
+
+/// What the sources found for one artist.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ArtistAnswer {
+    pub photo: Option<ArtistPhoto>,
+    pub attempt: Attempt,
 }
 
 /// A photo of an artist and where it came from.
@@ -32,8 +39,8 @@ pub trait LookupSources: Send + Sync {
     /// The year, genre and MusicBrainz id of `title` by `artist`, and a cover
     /// when `want_cover`.
     fn album(&self, artist: &str, title: &str, want_cover: bool) -> AlbumAnswer;
-    /// A photo of the artist named `name`, `Ok(None)` when no source has one.
-    fn artist_photo(&self, name: &str) -> Result<Option<ArtistPhoto>, Failure>;
+    /// A photo of the artist named `name`.
+    fn artist(&self, name: &str) -> ArtistAnswer;
     /// The lyrics of `song`.
     fn lyrics(&self, song: &SongQuery) -> Remote;
 }
@@ -80,46 +87,29 @@ impl Default for PublicSources {
 impl LookupSources for PublicSources {
     fn album(&self, artist: &str, title: &str, want_cover: bool) -> AlbumAnswer {
         let mut answer = AlbumAnswer::default();
-        match self.albums.musicbrainz_release(artist, title) {
-            Ok(Some(release)) => {
-                if want_cover {
-                    let candidates = release
-                        .release_group_id
-                        .iter()
-                        .map(|group| ("release-group", group.as_str()))
-                        .chain(std::iter::once(("release", release.id.as_str())));
-                    for (entity, id) in candidates {
-                        match self.albums.cover_art_archive(entity, id) {
-                            Ok(data) => {
-                                answer.cover = Some(data);
-                                break;
-                            }
-                            Err(failure) => answer.failures.push(failure),
-                        }
-                    }
-                }
-                answer.year = release.year;
-                answer.genre = release.genre;
-                answer.mbid = Some(release.id);
+        let mut artist_names = Vec::new();
+        if let Some(release) = answer.attempt.hear(self.albums.musicbrainz_release(artist, title)) {
+            if want_cover {
+                answer.cover = self.albums.release_cover(&release, &mut answer.attempt);
             }
-            Ok(None) => {}
-            Err(failure) => answer.failures.push(failure),
+            answer.year = release.year;
+            answer.genre = release.genre;
+            answer.mbid = Some(release.id);
+            artist_names = release.artist_names;
         }
         if want_cover && answer.cover.is_none() {
-            match self.albums.deezer_album_cover(artist, title) {
-                Ok(cover) => answer.cover = cover,
-                Err(failure) => answer.failures.push(failure),
-            }
+            answer.cover = answer.attempt.hear(self.albums.deezer_album_cover(artist, title, &artist_names));
         }
         answer
     }
 
-    fn artist_photo(&self, name: &str) -> Result<Option<ArtistPhoto>, Failure> {
-        let Some(url) = self.albums.deezer_artist_image(name)? else {
-            return Ok(None);
-        };
-        let data = self.albums.download(&url)?;
-        Ok(Some(ArtistPhoto { url, data }))
+    fn artist(&self, name: &str) -> ArtistAnswer {
+        let mut answer = ArtistAnswer::default();
+        if let Some(url) = answer.attempt.hear(self.albums.deezer_artist_image(name)) {
+            let data = answer.attempt.hear(self.albums.download(&url).map(Some));
+            answer.photo = data.map(|data| ArtistPhoto { url, data });
+        }
+        answer
     }
 
     fn lyrics(&self, song: &SongQuery) -> Remote {

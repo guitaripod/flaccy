@@ -3,7 +3,11 @@ use crate::db::Db;
 use crate::events::AppEvent;
 use crate::lastfm::LastFmClient;
 use flaccy_library::album_lookup::Sources;
-use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Failure, Fields, Scope};
+use flaccy_library::catalog_match::{is_somebody, Wanted};
+use flaccy_library::pacing::{Refusal, Service, LASTFM};
+use flaccy_shared::enrichment_job::{
+    self as job, refresh_delay, Attempt, EnrichmentRecord, Failure, Fields, Scope, REFRESH_AFTER_PASS,
+};
 use gtk::gio;
 use gtk::glib;
 use gtk::prelude::*;
@@ -11,10 +15,10 @@ use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
+pub const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
 const SIMILAR_FRESH_SECONDS: i64 = 30 * 86_400;
 const WORKER_COUNT: usize = 3;
 const QUEUE_LIMIT: usize = 100_000;
@@ -38,36 +42,10 @@ struct Outcome {
     changed: bool,
 }
 
-struct Throttle {
-    last: Option<Instant>,
-    interval: Duration,
-}
-
-impl Throttle {
-    fn new(interval: Duration) -> Self {
-        Self {
-            last: None,
-            interval,
-        }
-    }
-
-    fn wait(&mut self) {
-        if let Some(last) = self.last {
-            let elapsed = last.elapsed();
-            if elapsed < self.interval {
-                std::thread::sleep(self.interval - elapsed);
-            }
-        }
-        self.last = Some(Instant::now());
-    }
-}
-
-/// The two rate gates every worker shares. MusicBrainz insists on one request
-/// per second across the whole client, and everything else is paced at 200 ms
-/// so three threads never look like a scraper.
+/// How the workers ask Last.fm, and what their attempts say about the
+/// connection. The other services are asked by `Sources`.
 struct Gates {
-    general: Mutex<Throttle>,
-    musicbrainz: Mutex<Throttle>,
+    lastfm: Service,
     consecutive_transport: AtomicI64,
     network_suspect: Arc<AtomicBool>,
 }
@@ -75,8 +53,7 @@ struct Gates {
 impl Gates {
     fn new(network_suspect: Arc<AtomicBool>) -> Self {
         Self {
-            general: Mutex::new(Throttle::new(Duration::from_millis(200))),
-            musicbrainz: Mutex::new(Throttle::new(Duration::from_secs(1))),
+            lastfm: Service::new(&LASTFM),
             consecutive_transport: AtomicI64::new(0),
             network_suspect,
         }
@@ -102,50 +79,17 @@ impl Gates {
         self.consecutive_transport.store(0, Ordering::Relaxed);
     }
 
-    fn general(&self) {
-        self.general
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .wait();
-    }
-
-    fn musicbrainz(&self) {
-        self.musicbrainz
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-            .wait();
-    }
-}
-
-/// What the sources said when they failed to hand over the required fields.
-/// Only failures the sources never actually answered are recorded: a source
-/// that says "I don't have it" is information, and the absence of any recorded
-/// failure is what lets an entity walk the backoff ladder toward `exhausted`.
-#[derive(Default)]
-struct FailureLog {
-    transport: bool,
-    rate_limited: bool,
-}
-
-impl FailureLog {
-    fn note(&mut self, failure: Failure) {
-        match failure {
-            Failure::Transport | Failure::Unauthorized => self.transport = true,
-            Failure::RateLimited => self.rate_limited = true,
-            Failure::NotFound => {}
-        }
-    }
-
-    /// Transport outranks everything, because `exhausted` is terminal: an album
-    /// may only be written off when every source genuinely answered.
-    fn verdict(&self) -> Failure {
-        if self.transport {
-            Failure::Transport
-        } else if self.rate_limited {
-            Failure::RateLimited
-        } else {
-            Failure::NotFound
-        }
+    /// What Last.fm says to `question`, which asks it for `what`.
+    fn ask_lastfm<T>(&self, what: &str, question: impl Fn() -> Result<T, String>) -> Result<T, Failure> {
+        self.lastfm.put(|| {
+            question().map_err(|err| {
+                crate::logger::warn("enrichment", &format!("{what} failed: {err}"));
+                match classify_lastfm(&err) {
+                    Failure::RateLimited => Refusal::Busy(None),
+                    failure => Refusal::Failed(failure),
+                }
+            })
+        })
     }
 }
 
@@ -154,16 +98,18 @@ pub fn start(core: &Rc<AppCore>) {
     let (done_tx, done_rx) = async_channel::unbounded::<Outcome>();
     let gates = Arc::new(Gates::new(Arc::clone(&core.network_suspect)));
     let session_key = core.session.borrow().as_ref().map(|s| s.key.clone());
+    let sources = Arc::new(Sources::new(USER_AGENT));
     for index in 0..WORKER_COUNT {
         let db_path = core.db_path.clone();
         let session_key = session_key.clone();
+        let sources = Arc::clone(&sources);
         let gates = Arc::clone(&gates);
         let network = Arc::clone(&core.network_available);
         let rx = req_rx.clone();
         let tx = done_tx.clone();
         std::thread::Builder::new()
             .name(format!("flaccy-enrich-{index}"))
-            .spawn(move || enrich_worker(db_path, session_key, gates, network, rx, tx))
+            .spawn(move || enrich_worker(db_path, session_key, &sources, gates, network, rx, tx))
             .ok();
     }
     *core.enrich_tx.borrow_mut() = Some(req_tx);
@@ -234,28 +180,15 @@ fn drain_completions(core: &Rc<AppCore>, done_rx: async_channel::Receiver<Outcom
             }
             if core.enrich_in_flight.get() == 0 && !queue_is_draining(&core) {
                 reload.note_idle(&core);
+                schedule_deferred_pass(&core);
             }
         }
     });
 }
 
-/// How long the library may go without a reload after enrichment starts
-/// changing it: a reload fans out to every page, so a pass that changes an
-/// album every few seconds must not reload on each one.
-const RELOAD_QUIET: Duration = Duration::from_secs(15);
-const RELOAD_MAX_WAIT: Duration = Duration::from_secs(60);
-const RELOAD_IDLE_FLUSH: Duration = Duration::from_secs(1);
-
-/// When the next reload is due, given how long a change has been waiting: a
-/// quiet stretch after the latest change, but never past the cap measured from
-/// the first one, so a long pass still shows its progress.
-fn reload_delay(waiting_for: Duration) -> Duration {
-    RELOAD_QUIET.min(RELOAD_MAX_WAIT.saturating_sub(waiting_for))
-}
-
 /// Trailing debounce for the library reload enrichment owes the UI. The timer
-/// is re-armed by every change, bounded by `RELOAD_MAX_WAIT` from the first
-/// pending one, and the pass going idle flushes what is left almost at once.
+/// is re-armed by every change (`refresh_delay`), and the pass going idle
+/// flushes what is left almost at once.
 #[derive(Default)]
 struct ReloadDebounce {
     first_pending: Cell<Option<Instant>>,
@@ -266,12 +199,12 @@ impl ReloadDebounce {
     fn note_change(self: &Rc<Self>, core: &Rc<AppCore>) {
         let first = self.first_pending.get().unwrap_or_else(Instant::now);
         self.first_pending.set(Some(first));
-        self.arm(core, reload_delay(first.elapsed()));
+        self.arm(core, refresh_delay(first.elapsed()));
     }
 
     fn note_idle(self: &Rc<Self>, core: &Rc<AppCore>) {
         if let Some(first) = self.first_pending.get() {
-            self.arm(core, RELOAD_IDLE_FLUSH.min(reload_delay(first.elapsed())));
+            self.arm(core, REFRESH_AFTER_PASS.min(refresh_delay(first.elapsed())));
         }
     }
 
@@ -301,6 +234,24 @@ fn drain_rerun(core: &Rc<AppCore>) {
     }
     core.enrich_rerun.set(false);
     schedule_background_pass(core);
+}
+
+/// Looks again at what a busy source put off, once the first of it comes due. A
+/// pass starts when a scan settles or Flaccy opens, and neither may come for
+/// hours after a first import that met MusicBrainz at a busy moment.
+fn schedule_deferred_pass(core: &Rc<AppCore>) {
+    if core.enrich_deferred.get() {
+        return;
+    }
+    let Some(due) = core.db.next_deferred_enrichment(core.enrich_began.get()) else { return };
+    core.enrich_deferred.set(true);
+    let weak = Rc::downgrade(core);
+    glib::timeout_add_local_once(job::deferral_wait(due, chrono::Utc::now()), move || {
+        let Some(core) = weak.upgrade() else { return };
+        core.enrich_deferred.set(false);
+        crate::logger::info("enrichment", "looking again at what a busy source put off");
+        request_background_pass(&core);
+    });
 }
 
 /// Gives the parked workers a way out that does not depend on the route
@@ -415,6 +366,7 @@ fn queue_is_draining(core: &Rc<AppCore>) -> bool {
 pub fn schedule_background_pass(core: &Rc<AppCore>) {
     core.network_suspect.store(false, Ordering::Relaxed);
     let now = chrono::Utc::now();
+    core.enrich_began.set(now);
     let albums = core
         .db
         .due_album_keys(Scope::Album.current_version(), now, QUEUE_LIMIT);
@@ -436,12 +388,15 @@ pub fn schedule_background_pass(core: &Rc<AppCore>) {
                 artists.len()
             ),
         );
+    } else {
+        schedule_deferred_pass(core);
     }
 }
 
 fn enrich_worker(
     db_path: PathBuf,
     session_key: Option<String>,
+    sources: &Sources,
     gates: Arc<Gates>,
     network: Arc<AtomicBool>,
     rx: async_channel::Receiver<EnrichRequest>,
@@ -452,7 +407,6 @@ fn enrich_worker(
         return;
     };
     let client = LastFmClient::new(session_key);
-    let sources = Sources::new(USER_AGENT);
 
     while let Ok(request) = rx.recv_blocking() {
         if !wait_for_network(&network, &gates, &rx) {
@@ -460,7 +414,7 @@ fn enrich_worker(
         }
         let outcome = match request {
             EnrichRequest::Album { title, artist } => {
-                let changed = enrich_album(&db, client.as_ref(), &sources, &gates, &title, &artist);
+                let changed = enrich_album(&db, client.as_ref(), sources, &gates, &title, &artist);
                 Outcome {
                     title,
                     artist,
@@ -468,7 +422,7 @@ fn enrich_worker(
                 }
             }
             EnrichRequest::Artist { name } => {
-                let changed = enrich_artist(&db, client.as_ref(), &sources, &gates, &name);
+                let changed = enrich_artist(&db, client.as_ref(), sources, &gates, &name);
                 Outcome {
                     title: String::new(),
                     artist: name,
@@ -503,6 +457,8 @@ fn wait_for_network(
 /// Resolves one album and records the attempt. The idempotence predicate is the
 /// only gate: a settled, backing-off or terminal album returns without touching
 /// the network, which is what replaces the old per-process "already seen" set.
+/// Nobody is asked about an album filed under the names that stand in for
+/// missing ones.
 fn enrich_album(
     db: &Db,
     client: Option<&LastFmClient>,
@@ -531,72 +487,36 @@ fn enrich_album(
         return false;
     }
 
-    let mut failures = FailureLog::default();
+    let mut attempt = Attempt::default();
     let mut cover_url: Option<String> = None;
     let mut cover_data: Option<Vec<u8>> = None;
     let mut mbid: Option<String> = None;
     let mut year: Option<String> = None;
     let mut genre: Option<String> = None;
+    let mut artist_names: Vec<String> = Vec::new();
 
-    if let Some(client) = client {
-        gates.general();
-        match client.fetch_album_info(artist, title) {
-            Ok((url, id)) => {
-                cover_url = url;
-                mbid = id;
-            }
-            Err(err) => {
-                failures.note(classify_lastfm(&err));
-                crate::logger::warn(
-                    "enrichment",
-                    &format!("album.getInfo failed for {title}: {err}"),
-                );
-            }
-        }
+    let needs_lastfm = !has_cover || !record.fields.contains(Fields::MBID);
+    if let Some(client) = client.filter(|_| needs_lastfm && Wanted::new(title, artist).is_some()) {
+        let info = gates.ask_lastfm(&format!("album.getInfo for {title}"), || client.fetch_album_info(artist, title));
+        (cover_url, mbid) = attempt.hear(info.map(Some)).unwrap_or_default();
     }
 
-    if !has_cover {
-        if let Some(url) = &cover_url {
-            match sources.download(url) {
-                Ok(data) => cover_data = Some(data),
-                Err(failure) => failures.note(failure),
-            }
-        }
+    if let Some(url) = cover_url.as_ref().filter(|_| !has_cover) {
+        cover_data = attempt.hear(sources.download(url).map(Some));
     }
 
-    gates.musicbrainz();
-    match sources.musicbrainz_release(artist, title) {
-        Ok(Some(release)) => {
-            if !has_cover && cover_data.is_none() {
-                if let Some(group) = &release.release_group_id {
-                    match sources.cover_art_archive("release-group", group) {
-                        Ok(data) => cover_data = Some(data),
-                        Err(failure) => failures.note(failure),
-                    }
-                }
-            }
-            if !has_cover && cover_data.is_none() {
-                match sources.cover_art_archive("release", &release.id) {
-                    Ok(data) => cover_data = Some(data),
-                    Err(failure) => failures.note(failure),
-                }
-            }
-            year = release.year;
-            genre = release.genre;
-            if mbid.is_none() {
-                mbid = Some(release.id);
-            }
+    if let Some(release) = attempt.hear(sources.musicbrainz_release(artist, title)) {
+        if !has_cover && cover_data.is_none() {
+            cover_data = sources.release_cover(&release, &mut attempt);
         }
-        Ok(None) => {}
-        Err(failure) => failures.note(failure),
+        year = release.year;
+        genre = release.genre;
+        artist_names = release.artist_names;
+        mbid = mbid.or(Some(release.id));
     }
 
     if !has_cover && cover_data.is_none() {
-        match sources.deezer_album_cover(artist, title) {
-            Ok(Some(data)) => cover_data = Some(data),
-            Ok(None) => {}
-            Err(failure) => failures.note(failure),
-        }
+        cover_data = attempt.hear(sources.deezer_album_cover(artist, title, &artist_names));
     }
 
     let resolved = album_fields(
@@ -605,7 +525,7 @@ fn enrich_album(
         had_genre.is_some() || genre.is_some(),
         mbid.is_some(),
     );
-    let failure = verdict(&failures, resolved, Scope::Album);
+    let failure = attempt.verdict(resolved, Scope::Album);
     gates.note_verdict(failure);
     job::apply(&mut record, Scope::Album, resolved, failure, now);
 
@@ -638,7 +558,9 @@ fn enrich_album(
 }
 
 /// An artist is its own durable entity, so a photo and a bio are looked up once
-/// ever rather than once per launch for every artist the library credits.
+/// ever rather than once per launch for every artist the library credits. A
+/// photo that may be somebody else's counts as missing until the sources have
+/// answered about it.
 fn enrich_artist(db: &Db, client: Option<&LastFmClient>, sources: &Sources, gates: &Gates, name: &str) -> bool {
     let key = job::key_artist(name);
     let mut record = db
@@ -650,48 +572,31 @@ fn enrich_artist(db: &Db, client: Option<&LastFmClient>, sources: &Sources, gate
     }
 
     let had_bio = db.artist_bio(name).is_some();
-    let had_image = db.artist_image_url(name).is_some();
+    let had_image = db.artist_image_url(name).is_some_and(|url| job::is_portrait_certain(&url));
     if had_bio && had_image {
         settle_artist(db, &mut record, artist_fields(true, true, false), now, name);
         return false;
     }
 
-    let mut failures = FailureLog::default();
+    let mut attempt = Attempt::default();
     let mut bio: Option<String> = None;
     let mut image_url: Option<String> = None;
     let mut mbid: Option<String> = None;
 
-    if let Some(client) = client {
-        gates.general();
-        match client.fetch_artist_info(name) {
-            Ok((summary, lastfm_image, artist_mbid)) => {
-                bio = summary;
-                image_url = lastfm_image;
-                mbid = artist_mbid;
-            }
-            Err(err) => {
-                failures.note(classify_lastfm(&err));
-                crate::logger::warn(
-                    "enrichment",
-                    &format!("artist.getInfo failed for {name}: {err}"),
-                );
-            }
-        }
+    if let Some(client) = client.filter(|_| is_somebody(name)) {
+        let info = gates.ask_lastfm(&format!("artist.getInfo for {name}"), || client.fetch_artist_info(name));
+        (bio, image_url, mbid) = attempt.hear(info.map(Some)).unwrap_or_default();
+        image_url = image_url.filter(|url| !url.contains(job::LASTFM_PLACEHOLDER));
     }
 
-    gates.general();
-    match sources.deezer_artist_image(name) {
-        Ok(Some(url)) => image_url = Some(url),
-        Ok(None) => {}
-        Err(failure) => failures.note(failure),
-    }
+    image_url = attempt.hear(sources.deezer_artist_image(name)).or(image_url);
 
     let resolved = artist_fields(
         had_bio || bio.is_some(),
         had_image || image_url.is_some(),
         mbid.is_some(),
     );
-    let failure = verdict(&failures, resolved, Scope::Artist);
+    let failure = attempt.verdict(resolved, Scope::Artist);
     gates.note_verdict(failure);
     job::apply(&mut record, Scope::Artist, resolved, failure, now);
 
@@ -742,14 +647,6 @@ fn artist_fields(bio: bool, image: bool, mbid: bool) -> Fields {
     fields
 }
 
-fn verdict(failures: &FailureLog, resolved: Fields, scope: Scope) -> Option<Failure> {
-    if resolved.contains(Fields::required(scope)) {
-        None
-    } else {
-        Some(failures.verdict())
-    }
-}
-
 /// Records an album the database already satisfied, so it leaves the queue for
 /// good without a single request. This is the path that closes the "400 albums
 /// enriched daily" hole for libraries whose covers came from their own files.
@@ -790,12 +687,12 @@ fn settle_artist(
 }
 
 /// Last.fm's client collapses every failure into a message string. A parsed,
-/// well-formed negative names itself ("Album not found"); anything else is
-/// treated as transport, because writing an album off on a lie is recoverable
-/// only by Try Again.
+/// well-formed negative names itself ("Album not found") and a service that is
+/// down for now says to try again; anything else is treated as transport,
+/// because writing an album off on a lie is recoverable only by Try Again.
 fn classify_lastfm(message: &str) -> Failure {
     let lower = message.to_lowercase();
-    if lower.contains("rate limit") {
+    if lower.contains("rate limit") || lower.contains("try again") {
         return Failure::RateLimited;
     }
     if lower.contains("not found") || lower.contains("no album") || lower.contains("no artist") {
@@ -805,13 +702,18 @@ fn classify_lastfm(message: &str) -> Failure {
 }
 
 /// Blocking similar-artists lookup with the 30-day similarArtistCache window,
-/// kept to the artists the library lists. Runs on worker threads only.
+/// kept to the artists the library lists. Nobody is similar to a compilation's
+/// credit or to a name that stands in for a missing one. Runs on worker threads
+/// only.
 pub fn similar_in_library_blocking(
     db: &Db,
     client: Option<&LastFmClient>,
     seed_artist: &str,
     library_artists: &[String],
 ) -> Vec<(String, f64)> {
+    if !is_somebody(seed_artist) {
+        return Vec::new();
+    }
     let now = chrono::Utc::now().timestamp();
     let cached = db.similar_artists(seed_artist);
     let fresh = cached
@@ -880,8 +782,80 @@ fn listed(
 
 #[cfg(test)]
 mod tests {
-    use super::{listed, reload_delay, RELOAD_MAX_WAIT, RELOAD_QUIET};
-    use std::time::Duration;
+    use super::{classify_lastfm, enrich_artist, listed, Gates};
+    use crate::db::Db;
+    use flaccy_library::album_lookup::Sources;
+    use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Failure, Fields, Scope, Status};
+    use std::io::{BufRead, BufReader, Write};
+    use std::sync::atomic::AtomicBool;
+    use std::sync::Arc;
+
+    /// A server that gives each request the next of `answers`, all with status 200.
+    fn stand_in(answers: Vec<String>) -> String {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for answer in answers {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = BufReader::new(stream.try_clone().unwrap());
+                let mut line = String::new();
+                while request.read_line(&mut line).unwrap_or(0) > 2 {
+                    line.clear();
+                }
+                let length = answer.len();
+                let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n{answer}");
+            }
+        });
+        address
+    }
+
+    #[test]
+    fn a_photo_in_doubt_stays_and_stays_in_doubt_until_somebody_answers() {
+        const NAME: &str = "Amber Vale";
+        /// How often a source that is too busy is asked one question.
+        const QUESTIONS: usize = 5;
+        let photo = |hash: &str| format!("https://cdn-images.dzcdn.net/images/artist/{hash}/1000x1000-000000-80-0-0.jpg");
+        let dir = std::env::temp_dir().join(format!("flaccy-enrichment-doubt-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = Db::open(&dir.join("library.sqlite")).unwrap();
+        let mut record = EnrichmentRecord::new(Scope::Artist, job::key_artist(NAME));
+        record.fields = Fields::ARTIST_BIO;
+        db.commit_artist_enrichment(NAME, Some("A singer."), Some(&photo("old")), None, &record).unwrap();
+
+        let too_many = r#"{"error":{"type":"Exception","message":"Quota limit exceeded","code":4}}"#.to_string();
+        let mut answers = vec![too_many; QUESTIONS];
+        answers.push(format!(r#"{{"data":[{{"name":"{NAME}","picture_xl":"{}"}}]}}"#, photo("new")));
+        let deezer = stand_in(answers);
+        let sources = Sources::at("flaccy-tests", "http://127.0.0.1:9", "http://127.0.0.1:9", &deezer);
+        let gates = Gates::new(Arc::new(AtomicBool::new(false)));
+
+        assert!(!enrich_artist(&db, None, &sources, &gates, NAME));
+        assert_eq!(db.artist_image_url(NAME), Some(photo("old")));
+        let mut waiting = db.fetch_enrichment_record(Scope::Artist, &record.key).unwrap();
+        assert_eq!((waiting.status, waiting.last_failure), (Status::Partial, Some(Failure::RateLimited)));
+        assert!(!waiting.fields.contains(Fields::ARTIST_IMAGE));
+
+        waiting.next_eligible_at = Some(chrono::Utc::now() - chrono::Duration::seconds(1));
+        db.upsert_enrichment_record(&waiting).unwrap();
+        assert!(enrich_artist(&db, None, &sources, &gates, NAME));
+        assert_eq!(db.artist_image_url(NAME), Some(photo("new")));
+        assert_eq!(db.fetch_enrichment_record(Scope::Artist, &record.key).unwrap().status, Status::Satisfied);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn lastfm_says_in_words_whether_to_come_back() {
+        for busy in [
+            "Rate Limit Exceded - Your IP has made too many requests in a short period",
+            "album.getInfo: Operation failed - Most likely the backend service failed. Please try again.",
+            "album.getInfo: Service Offline - This service is temporarily offline. Try again later.",
+            "Last.fm answered 502, try again later",
+        ] {
+            assert_eq!(classify_lastfm(busy), Failure::RateLimited, "{busy}");
+        }
+        assert_eq!(classify_lastfm("album.getInfo: Album not found"), Failure::NotFound);
+        assert_eq!(classify_lastfm("Dns Failed: resolve dns name"), Failure::Transport);
+    }
 
     #[test]
     fn similar_artists_are_named_as_the_library_lists_them_and_each_once() {
@@ -897,18 +871,5 @@ mod tests {
             listed(similar, "Bob Dylan", &library),
             [("Nick Cave".to_string(), 0.8), ("Simon & Garfunkel".to_string(), 0.7)]
         );
-    }
-
-    #[test]
-    fn a_fresh_change_waits_the_full_quiet_stretch() {
-        assert_eq!(reload_delay(Duration::ZERO), RELOAD_QUIET);
-        assert_eq!(reload_delay(Duration::from_secs(30)), RELOAD_QUIET);
-    }
-
-    #[test]
-    fn the_wait_shrinks_so_the_first_change_is_never_held_past_the_cap() {
-        assert_eq!(reload_delay(Duration::from_secs(50)), Duration::from_secs(10));
-        assert_eq!(reload_delay(RELOAD_MAX_WAIT), Duration::ZERO);
-        assert_eq!(reload_delay(RELOAD_MAX_WAIT + Duration::from_secs(5)), Duration::ZERO);
     }
 }

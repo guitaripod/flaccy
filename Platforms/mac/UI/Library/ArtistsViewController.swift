@@ -364,7 +364,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         }
         photoTask?.cancel()
         photoTask = Task { [weak self] in
-            let photo = await MacArtistImageService.shared.image(for: name)
+            let photo = await ArtistImageService.shared.image(for: name)
             guard let self, !Task.isCancelled, self.currentArtist == name else { return }
             if let photo {
                 self.artworkTile.showImage(photo)

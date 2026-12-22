@@ -102,23 +102,6 @@ nonisolated struct LastFMTrackInfo: Sendable {
     let tags: [String]
 }
 
-actor RequestThrottle {
-    let minInterval: TimeInterval
-    var nextAvailable: Date = .distantPast
-
-    init(minInterval: TimeInterval) { self.minInterval = minInterval }
-
-    func acquire() async {
-        let now = Date()
-        let slot = max(now, nextAvailable)
-        nextAvailable = slot.addingTimeInterval(minInterval)
-        let delay = slot.timeIntervalSince(now)
-        if delay > 0 {
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-        }
-    }
-}
-
 nonisolated struct ArtistInfo: Sendable {
     let name: String
     let bio: String?

@@ -228,7 +228,7 @@ final class WantlistService {
         let wantedArtists = wantedItems().map(\.artist)
         var seen = Set<String>()
         let watchlist = (topArtists + wantedArtists)
-            .filter { seen.insert($0.lowercased()).inserted }
+            .filter { CatalogMatch.isSomebody($0) && seen.insert($0.lowercased()).inserted }
             .prefix(Self.releaseArtistLimit)
 
         var releases: [NewReleaseRecord] = []
@@ -263,30 +263,25 @@ final class WantlistService {
         return true
     }
 
+    /// The artist's own albums however iTunes spells their name. A record carries the name the library has for them, which
+    /// is what it owns their albums under.
     private nonisolated static func fetchITunesAlbums(artist: String) async -> [NewReleaseRecord]? {
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [
+        guard let results = await searchITunes([
             URLQueryItem(name: "term", value: artist),
             URLQueryItem(name: "entity", value: "album"),
             URLQueryItem(name: "attribute", value: "artistTerm"),
-            URLQueryItem(name: "limit", value: "25"),
-        ]
-        guard let url = components.url,
-              let (data, response) = try? await ITunesSearchClient().data(from: url),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let results = json["results"] as? [[String: Any]] else { return nil }
+        ]) else { return nil }
 
         let formatter = ISO8601DateFormatter()
         let now = Date()
         return results.compactMap { entry in
             guard let name = entry["collectionName"] as? String,
                   let resultArtist = entry["artistName"] as? String,
-                  resultArtist.caseInsensitiveCompare(artist) == .orderedSame,
+                  CatalogMatch.isSameArtist(resultArtist, artist),
                   let dateString = entry["releaseDate"] as? String,
                   let releaseDate = formatter.date(from: dateString) else { return nil }
             return NewReleaseRecord(
-                artist: resultArtist,
+                artist: artist,
                 albumTitle: name,
                 releaseDate: releaseDate,
                 imageURL: (entry["artworkUrl100"] as? String)?.replacingOccurrences(of: "100x100", with: "600x600"),
@@ -298,22 +293,30 @@ final class WantlistService {
 
     // MARK: Previews
 
+    /// A preview of the song itself, nil rather than one of a song it is easily taken for.
     nonisolated static func fetchPreviewURL(title: String, artist: String) async -> URL? {
-        var components = URLComponents(string: "https://itunes.apple.com/search")!
-        components.queryItems = [
-            URLQueryItem(name: "term", value: "\(artist) \(title)"),
-            URLQueryItem(name: "entity", value: "song"),
-            URLQueryItem(name: "limit", value: "5"),
-        ]
-        guard let url = components.url,
-              let (data, _) = try? await ITunesSearchClient().data(from: url),
-              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let results = json["results"] as? [[String: Any]] else { return nil }
-        let match = results.first {
-            ($0["artistName"] as? String)?.caseInsensitiveCompare(artist) == .orderedSame
-        } ?? results.first
-        guard let preview = match?["previewUrl"] as? String else { return nil }
-        return URL(string: preview)
+        guard let wanted = CatalogMatch.Wanted(title: title, artist: artist),
+              let words = wanted.searches.first,
+              let results = await searchITunes([
+                  URLQueryItem(name: "term", value: words),
+                  URLQueryItem(name: "entity", value: "song"),
+              ])
+        else { return nil }
+        let match = try? await MetadataSources.shared.matching(wanted, among: results) { entry in
+            guard let name = entry["trackName"] as? String, let credit = entry["artistName"] as? String else { return nil }
+            return (name, credit)
+        }
+        return (match?["previewUrl"] as? String).flatMap { URL(string: $0) }
+    }
+
+    /// The first 25 answers of an iTunes search, nil when it did not answer.
+    private nonisolated static func searchITunes(_ items: [URLQueryItem]) async -> [[String: Any]]? {
+        guard let url = URL("https://itunes.apple.com/search", query: items + [URLQueryItem(name: "limit", value: "25")]),
+              let (data, response) = try? await ITunesSearchClient().data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return json["results"] as? [[String: Any]]
     }
 }
 

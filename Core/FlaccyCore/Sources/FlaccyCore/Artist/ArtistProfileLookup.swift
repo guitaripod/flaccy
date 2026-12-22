@@ -5,8 +5,6 @@ import Foundation
 /// records and takes the artist MusicBrainz credits it to; only without a record does it search by name. Mirrors
 /// `linux/shared/src/artist/lookup.rs`.
 public enum ArtistProfileLookup {
-    /// The lowest search score a name search accepts.
-    public static let minimumArtistScore = 90
     /// The lowest score a release group must have for its credit to name the artist.
     public static let minimumReleaseGroupScore = 80
     /// How long a found profile is kept before it is asked for again.
@@ -32,17 +30,28 @@ public enum ArtistProfileLookup {
         return now.timeIntervalSince(fetchedAt) < lifetime && now >= fetchedAt
     }
 
+    /// The time to file a found answer under when the services did not answer now: it stands, and counts as fresh for as
+    /// long as a failure does.
+    public static func foundUntilAnHour(from now: Date) -> Date {
+        now.addingTimeInterval(failedLifetime - foundLifetime)
+    }
+
     /// The query for MusicBrainz's release-group search: the record's title by the artist, each searched as text.
+    /// Lowercased, because a capital "NOT" or "OR" is an operator there: "WE ARE NOT YOUR KIND" would leave out every
+    /// title with "your" in it.
     public static func releaseGroupQuery(artist: String, album: String) -> String {
-        "releasegroup:(\(luceneEscaped(album))) AND artist:(\(luceneEscaped(artist)))"
+        "releasegroup:(\(luceneEscaped(album.lowercased()))) AND artist:(\(luceneEscaped(artist.lowercased())))"
     }
 
-    /// The query for MusicBrainz's artist search: the name as one phrase.
+    /// The query for MusicBrainz's artist search: the name as one phrase, wherever an artist carries it. Asked for in the
+    /// `artist` field alone it misses who goes by another name there: "Kanye West" finds a tribute band and not Ye, "Jay
+    /// Chou" nobody.
     public static func artistQuery(_ name: String) -> String {
-        "artist:\"\(name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\""))\""
+        "\"\(name.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\""))\""
     }
 
-    /// The artist a release-group search answer credits under `artist`'s name, from the first group that scores well.
+    /// The artist a release-group search answer credits under `artist`'s name or one they are also known by, from the first
+    /// group that scores well.
     public static func mbid(fromReleaseGroups data: Data, artist: String) -> String? {
         guard let answer = try? JSONDecoder().decode(ReleaseGroupAnswer.self, from: data) else { return nil }
         let wanted = Genres.key(artist)
@@ -50,24 +59,21 @@ public enum ArtistProfileLookup {
         for group in answer.releaseGroups ?? [] where (group.score ?? 0) >= minimumReleaseGroupScore {
             for credit in group.artistCredit ?? [] {
                 guard let found = credit.artist, !found.id.isEmpty else { continue }
-                if Genres.key(found.name) == wanted || credit.name.map(Genres.key) == wanted { return found.id }
+                if found.goes(by: wanted) || credit.name.map(Genres.key) == wanted { return found.id }
             }
         }
         return nil
     }
 
-    /// The best-scoring artist of a name search whose name or one of whose aliases is `artist`'s.
+    /// The best-scoring artist of a name search whose name or one of whose aliases is `artist`'s. The best score of all may
+    /// be somebody else's: "Hikaru Utada" finds her son before her, since her own name is written in Japanese there.
     public static func mbid(fromArtistSearch data: Data, artist: String) -> String? {
         guard let answer = try? JSONDecoder().decode(ArtistSearchAnswer.self, from: data) else { return nil }
         let wanted = Genres.key(artist)
         guard !wanted.isEmpty else { return nil }
-        var best: (id: String, score: Int)?
-        for candidate in answer.artists ?? [] {
-            let score = candidate.score ?? 0
-            guard score >= minimumArtistScore, !candidate.id.isEmpty else { continue }
-            let names = [candidate.name] + (candidate.aliases ?? []).map(\.name)
-            guard names.contains(where: { Genres.key($0) == wanted }) else { continue }
-            if best.map({ score > $0.score }) ?? true { best = (candidate.id, score) }
+        var best: Named?
+        for candidate in answer.artists ?? [] where !candidate.id.isEmpty && candidate.goes(by: wanted) {
+            if best.map({ ($0.score ?? 0) < (candidate.score ?? 0) }) ?? true { best = candidate }
         }
         return best?.id
     }
@@ -165,14 +171,18 @@ public enum ArtistProfileLookup {
         }
     }
 
+    /// `text` with the search's own signs taken as text. It reads scalars, since a sign under a combining mark is another
+    /// `Character` and the same operator.
     static func luceneEscaped(_ text: String) -> String {
-        let special: Set<Character> = ["+", "-", "&", "|", "!", "(", ")", "{", "}", "[", "]", "^", "\"", "~", "*", "?", ":", "\\", "/"]
-        var escaped = ""
-        for character in text {
-            if special.contains(character) { escaped.append("\\") }
-            escaped.append(character)
+        let special: Set<Unicode.Scalar> = [
+            "+", "-", "&", "|", "!", "(", ")", "{", "}", "[", "]", "^", "\"", "~", "*", "?", ":", "\\", "/",
+        ]
+        var escaped = String.UnicodeScalarView()
+        for scalar in text.unicodeScalars {
+            if special.contains(scalar) { escaped.append("\\") }
+            escaped.append(scalar)
         }
-        return escaped
+        return String(escaped)
     }
 
     struct ReleaseGroupAnswer: Decodable {
@@ -201,21 +211,21 @@ public enum ArtistProfileLookup {
     struct Named: Decodable {
         var id: String
         var name: String
-    }
-
-    struct ArtistSearchAnswer: Decodable {
-        var artists: [Candidate]?
-
-        struct Candidate: Decodable {
-            var id: String
-            var name: String
-            var score: Int?
-            var aliases: [Alias]?
-        }
+        var score: Int?
+        var aliases: [Alias]?
 
         struct Alias: Decodable {
             var name: String
         }
+
+        /// Whether this artist is called `wanted`, a folded name, or also known by it.
+        func goes(by wanted: String) -> Bool {
+            Genres.key(name) == wanted || (aliases ?? []).contains { Genres.key($0.name) == wanted }
+        }
+    }
+
+    struct ArtistSearchAnswer: Decodable {
+        var artists: [Named]?
     }
 
     struct SitelinksAnswer: Decodable {

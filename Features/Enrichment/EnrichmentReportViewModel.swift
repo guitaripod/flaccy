@@ -38,7 +38,8 @@ nonisolated struct EnrichmentReportCounts: Sendable, Equatable {
 /// What the metadata report knows: how much of the library is settled, how much
 /// is still queued, and exactly which albums and artists no source could answer
 /// for. Every number is a `count(*)` over the same predicate the queue drains,
-/// so the report and the job can never disagree.
+/// so the report and the job can never disagree; what waits for another try is
+/// still in progress.
 ///
 /// UIKit-free on purpose — the Mac's Library settings pane needs the same three
 /// counts and the same Try Again, and a second copy of this arithmetic is
@@ -54,9 +55,10 @@ final class EnrichmentReportViewModel {
     /// `EnrichmentJobCopy.missingMetadata` refuses to word one.
     private nonisolated static let reportedScopes: [EnrichmentScope] = [.album, .artist]
 
-    /// How long a burst of job publishes has to go quiet before the counts are
-    /// re-read.
-    private static let jobDebounce: TimeInterval = 0.5
+    /// How often the counts are read again while the job publishes, which it does
+    /// up to four times a second for the length of a pass: `exhaustedEntities` is
+    /// a full table scan, and Settings holds one of these open too.
+    private static let jobInterval: Duration = .seconds(1)
 
     var onChange: (() -> Void)?
 
@@ -64,6 +66,7 @@ final class EnrichmentReportViewModel {
     private(set) var isRetrying = false
 
     private var refreshTask: Task<Void, Never>?
+    private var nextRefresh: Task<Void, Never>?
 
     var canRetry: Bool { counts.gaveUp > 0 && !isRetrying }
 
@@ -104,23 +107,21 @@ final class EnrichmentReportViewModel {
     }
 
     @objc private func jobProgressChanged() {
-        refresh(after: Self.jobDebounce)
+        guard nextRefresh == nil else { return }
+        nextRefresh = Task { [weak self] in
+            try? await Task.sleep(for: Self.jobInterval)
+            self?.nextRefresh = nil
+            self?.refresh()
+        }
     }
 
     /// Re-reads every count off the main thread. A refresh already in flight is
-    /// cancelled rather than queued, so a burst of job publishes costs one read
-    /// at the end of the burst instead of four a second for the length of a pass
-    /// — `exhaustedEntities` is a full table scan and Settings holds one of
-    /// these open too.
-    func refresh(after delay: TimeInterval = 0) {
+    /// cancelled rather than queued.
+    func refresh() {
         refreshTask?.cancel()
         let names = displayNames()
         let universe = names.albums.count + names.artists.count
         refreshTask = Task { [weak self] in
-            if delay > 0 {
-                try? await Task.sleep(for: .seconds(delay))
-                guard !Task.isCancelled else { return }
-            }
             let next = await Self.read(names: names, universe: universe)
             guard !Task.isCancelled else { return }
             guard let self, next != self.counts else { return }
@@ -169,13 +170,12 @@ final class EnrichmentReportViewModel {
 
     private nonisolated static func read(names: DisplayNames, universe: Int) async -> EnrichmentReportCounts {
         let db = DatabaseManager.shared
-        let now = Date()
         var inProgress = 0
         var gaveUp = 0
         var entities: [EnrichmentReportEntity] = []
 
         for scope in reportedScopes {
-            inProgress += (try? db.countDue(scope: scope, version: scope.currentVersion, now: now)) ?? 0
+            inProgress += (try? db.countUnfinished(scope: scope)) ?? 0
             let exhausted = (try? db.exhaustedEntities(scope: scope)) ?? []
             gaveUp += exhausted.count
             entities.append(contentsOf: exhausted.compactMap { entity(from: $0, names: names) })

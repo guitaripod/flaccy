@@ -321,7 +321,7 @@ nonisolated enum OnlineArtworkSearch {
             URLQueryItem(name: "fmt", value: "json"),
             URLQueryItem(name: "limit", value: "8"),
         ]
-        guard let url = components?.url,
+        guard let url = components?.url, (try? await RequestPacing.musicBrainz.turn()) != nil,
               let data = try? await fetcher.fetch(url, headers: ["User-Agent": userAgent, "Accept": "application/json"])
         else { return nil }
         return coverArchiveCandidates(from: data, title: title, artist: artist)

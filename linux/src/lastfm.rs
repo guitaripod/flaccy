@@ -307,7 +307,13 @@ impl LastFmClient {
         let response = Self::agent().get(&url).call();
         let text = match response {
             Ok(resp) => resp.into_string().map_err(|e| format!("{e}"))?,
-            Err(ureq::Error::Status(_, resp)) => resp.into_string().map_err(|e| format!("{e}"))?,
+            Err(ureq::Error::Status(status, resp)) => {
+                let text = resp.into_string().map_err(|e| format!("{e}"))?;
+                return serde_json::from_str(&text).map_err(|e| match status {
+                    500..=599 => format!("Last.fm answered {status}, try again later"),
+                    _ => format!("{e}"),
+                });
+            }
             Err(e) => return Err(format!("{e}")),
         };
         serde_json::from_str(&text).map_err(|e| format!("{e}"))

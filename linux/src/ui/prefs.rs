@@ -1287,7 +1287,7 @@ fn metadata_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     counts_row.add_suffix(&retry);
     group.add(&counts_row);
     let job = ui.core.job_progress();
-    render_metadata_counts(ui, &counts_row, &job);
+    render_metadata_counts(ui, &counts_row);
     retry.set_sensitive(can_retry_albums(ui, &job));
 
     {
@@ -1318,7 +1318,7 @@ fn metadata_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                 let AppEvent::EnrichmentProgress(job) = event else {
                     return;
                 };
-                render_metadata_counts(&ui, row, job);
+                render_metadata_counts(&ui, row);
                 retry.set_sensitive(can_retry_albums(&ui, job));
                 fill_gave_up(&ui, &gave_up, &listed);
             });
@@ -1424,25 +1424,17 @@ fn can_retry_albums(ui: &Rc<Ui>, job: &JobProgress) -> bool {
     job.activity != Activity::Running && ui.core.db.count_exhausted(Scope::Album) > 0
 }
 
-/// `Complete · In progress · Gave up`, where "complete" is what is left once the
-/// two counts the database can answer are taken off the entities the library
-/// actually holds — the report never invents a total of its own.
-fn render_metadata_counts(ui: &Rc<Ui>, row: &adw::ActionRow, job: &JobProgress) {
-    let total = {
-        let library = ui.core.library.borrow();
-        match job.scope {
-            Scope::Album => library.albums.len(),
-            Scope::Artist => library.artists.len(),
-            Scope::AiBatch => 0,
-        }
-    };
-    let complete = total.saturating_sub(job.remaining + job.exhausted);
-    row.set_title(&job_copy::report_counts(
-        complete,
-        job.remaining,
-        job.exhausted,
-    ));
-    row.set_subtitle(&job_copy::settled(job.remaining, job.exhausted));
+/// `Complete · In progress · Gave up` for the library's albums, as on the Mac,
+/// where "in progress" counts what waits for another try as well as what is due,
+/// and "complete" is what is left once the two counts the database can answer
+/// are taken off the albums the library actually holds: the report never invents
+/// a total of its own.
+fn render_metadata_counts(ui: &Rc<Ui>, row: &adw::ActionRow) {
+    let unfinished = ui.core.db.count_unfinished(Scope::Album);
+    let exhausted = ui.core.db.count_exhausted(Scope::Album);
+    let complete = ui.core.library.borrow().albums.len().saturating_sub(unfinished + exhausted);
+    row.set_title(&job_copy::report_counts(complete, unfinished, exhausted));
+    row.set_subtitle(&job_copy::settled(unfinished, exhausted));
 }
 
 const LASTFM_DISCONNECTED_DESCRIPTION: &str = "Optional. Scrobble your plays and bring your Last.fm history into Stats.";

@@ -6,25 +6,19 @@ import Security
 
 nonisolated extension LastFMService {
 
-    nonisolated static let readThrottle = RequestThrottle(minInterval: 0.25)
-
     nonisolated func throttledGET(params: [String: String]) async throws -> Data {
-        await Self.readThrottle.acquire()
+        try await RequestPacing.lastFM.turn()
         return try await performUnsignedGET(params: params)
     }
 
-    /// Performs a throttled read and classifies the outcome the way
-    /// `EnrichmentPolicy` needs it. `parse` runs on the decoded body inside this
-    /// call so the untyped JSON never leaves the function.
-    ///
-    /// Only a body that decoded as JSON can produce `.success`, because
-    /// `.success(nil)` is what eventually writes an album off as `.exhausted`.
-    /// A captive portal answering HTTP 200 with a login page is `.transport`,
-    /// which costs the album nothing.
+    /// Performs a read when its turn comes in `line` and classifies the outcome
+    /// the way `EnrichmentPolicy` needs it. `parse` runs on the decoded body
+    /// inside this call so the untyped JSON never leaves the function.
     nonisolated func classifiedRead<Value: Sendable>(
         params: [String: String],
+        in line: any RequestLine,
         parse: @Sendable ([String: Any]) -> Value?
-    ) async -> EnrichmentSourceOutcome<Value> {
+    ) async throws(EnrichmentFailure) -> Value? {
         var allParams = params
         allParams["format"] = "json"
 
@@ -32,47 +26,49 @@ nonisolated extension LastFMService {
         components.percentEncodedQuery = allParams
             .map { "\(percentEncode($0.key))=\(percentEncode($0.value))" }
             .joined(separator: "&")
-        guard let url = components.url else { return .failed(.transport) }
+        guard let url = components.url else { throw .transport }
 
-        await Self.readThrottle.acquire()
-
-        do {
-            let (data, response) = try await client.data(from: url)
-            guard let http = response as? HTTPURLResponse else { return .failed(.transport) }
-            if http.statusCode == 429 { return .failed(.rateLimited) }
-
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                return .failed(.transport)
-            }
-            if let code = Self.intValue(json["error"]) {
-                switch Self.verdict(forAPIError: code) {
-                case .answeredEmpty: return .empty
-                case .failed(let failure): return .failed(failure)
-                }
-            }
-            guard (200...299).contains(http.statusCode) else { return .failed(.transport) }
-            guard let value = parse(json) else { return .empty }
-            return .value(value)
+        let data: Data
+        do throws(EnrichmentFailure) {
+            data = try await line.answer(to: { try await client.data(from: url) }, refusal: Self.refusal)
         } catch {
-            return .failed(await EnrichmentFailureClassifier.classify(error))
+            guard error == .notFound else { throw error }
+            return nil
         }
+        return Self.object(data).flatMap(parse)
     }
 
-    nonisolated enum APIVerdict {
-        case answeredEmpty
-        case failed(EnrichmentFailure)
+    /// Why what Last.fm sent with `status` is no answer, nil when it is one. What
+    /// it says itself counts before the status it says it with.
+    ///
+    /// Only a body that is JSON can be an answer, because having nothing is what
+    /// eventually writes an album off as `.exhausted`. A captive portal answering
+    /// HTTP 200 with a login page is `.transport`, which costs the album nothing,
+    /// and a server error without a word from Last.fm is `.rateLimited`, which
+    /// says nothing against the connection.
+    nonisolated static func refusal(in data: Data, status: Int) -> EnrichmentFailure? {
+        let json = object(data)
+        if let code = intValue(json?["error"]) { return failure(forAPIError: code) }
+        let failure = EnrichmentFailure(status: status)
+        if failure == nil, json != nil { return nil }
+        return failure == .rateLimited ? .rateLimited : .transport
+    }
+
+    private nonisolated static func object(_ data: Data) -> [String: Any]? {
+        (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
     }
 
     /// Maps a Last.fm error code onto the enrichment vocabulary. Only code 6
     /// ("item not found") is the service genuinely answering that it has
     /// nothing; every other code is a condition that may clear on its own, so
-    /// it must not count towards the attempts an entity is allowed.
-    nonisolated static func verdict(forAPIError code: Int) -> APIVerdict {
+    /// it must not count towards the attempts an entity is allowed. Codes 8, 11
+    /// and 16 are Last.fm in trouble, and 29 is Flaccy over its limit.
+    nonisolated static func failure(forAPIError code: Int) -> EnrichmentFailure {
         switch code {
-        case 6: return .answeredEmpty
-        case 29: return .failed(.rateLimited)
-        case 4, 9, 10, 13, 26: return .failed(.unauthorized)
-        default: return .failed(.transport)
+        case 6: .notFound
+        case 8, 11, 16, 29: .rateLimited
+        case 4, 9, 10, 13, 26: .unauthorized
+        default: .transport
         }
     }
 

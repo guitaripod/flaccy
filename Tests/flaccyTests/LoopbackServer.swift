@@ -9,6 +9,7 @@ nonisolated final class LoopbackServer: @unchecked Sendable {
         var status = 200
         var type = "application/json"
         var body: String
+        var picture: Data?
 
         static let missing = Answer(status: 404, type: "text/html", body: "<html>404</html>")
     }
@@ -16,8 +17,18 @@ nonisolated final class LoopbackServer: @unchecked Sendable {
     private let listener: NWListener
     private let queue = DispatchQueue(label: "LoopbackServer")
     private let answer: @Sendable (URLComponents) -> Answer?
+    private let lock = NSLock()
+    private var heads: [String] = []
 
     var port: UInt16 { listener.port?.rawValue ?? 0 }
+
+    /// The line and headers of every request so far.
+    var requests: [String] { lock.withLock { heads } }
+
+    /// What every request so far asked for, unescaped.
+    var asked: [String] {
+        requests.compactMap { $0.split(separator: " ").dropFirst().first.flatMap { String($0).removingPercentEncoding } }
+    }
 
     init(answer: @escaping @Sendable (URLComponents) -> Answer?) throws {
         self.answer = answer
@@ -44,12 +55,13 @@ nonisolated final class LoopbackServer: @unchecked Sendable {
 
     private func serve(_ connection: NWConnection) {
         connection.start(queue: queue)
-        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [answer] data, _, _, _ in
+        connection.receive(minimumIncompleteLength: 1, maximumLength: 65_536) { [self] data, _, _, _ in
             guard let head = data.flatMap({ String(data: $0, encoding: .utf8) }), head.hasPrefix("GET "),
                   let target = head.split(separator: " ").dropFirst().first, let components = URLComponents(string: String(target))
             else { return connection.cancel() }
+            lock.withLock { heads.append(head) }
             let reply = answer(components) ?? .missing
-            let body = Data(reply.body.utf8)
+            let body = reply.picture ?? Data(reply.body.utf8)
             let top = "HTTP/1.1 \(reply.status) X\r\nContent-Type: \(reply.type)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             connection.send(content: Data(top.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }

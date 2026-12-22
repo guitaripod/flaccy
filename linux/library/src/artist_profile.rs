@@ -7,10 +7,13 @@
 //!
 //! Every call blocks on the network, so the page runs them off the main thread.
 
+use crate::catalog_match::is_somebody;
+use crate::disk_cache::mark_used;
 use crate::keys::normalize;
-use crate::pacing::{Gate, MUSICBRAINZ};
+use crate::pacing::{self, Gate, MUSICBRAINZ};
 use flaccy_shared::artist::lookup::{self, Outcome};
 use flaccy_shared::artist::profile::ArtistProfile;
+use flaccy_shared::enrichment_job::Failure;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -22,11 +25,13 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(12);
 const GATE_PATIENCE: Duration = Duration::from_secs(30);
 /// How many of an artist's records the lookup asks about before it searches by name.
 const RECORD_ATTEMPTS: usize = 2;
-const SEARCH_LIMIT: &str = "5";
+const SEARCH_LIMIT: &str = "10";
 const STORY_LANGUAGE: &str = "en";
 const PORTRAIT_FOUND_SECONDS: i64 = 30 * 86_400;
 const PORTRAIT_MISSING_SECONDS: i64 = 7 * 86_400;
 const MAX_PORTRAIT_BYTES: u64 = 8 << 20;
+/// How long after its last check an address stays in the index of portraits.
+const PORTRAIT_FORGOTTEN_SECONDS: i64 = 180 * 86_400;
 const PORTRAIT_INDEX: &str = "portraits.json";
 
 /// Where the answers are kept, under the user's cache directory.
@@ -77,6 +82,27 @@ impl ProfileRecord {
     fn is_current(&self, now_unix: i64) -> bool {
         lookup::is_fresh(self.outcome, self.fetched_unix, now_unix) && (self.story.is_none() || self.grokipedia_checked)
     }
+
+    /// This answer with what nobody could be asked about taken from the one
+    /// `known` before: the whole profile when MusicBrainz did not answer, the
+    /// story when Wikipedia did not. It is asked about again in an hour.
+    fn completed_from(self, known: Option<Self>, now_unix: i64) -> Self {
+        let Some(known) = known.filter(|known| known.outcome == Outcome::Found) else {
+            return self;
+        };
+        let again_in_an_hour = lookup::found_until_an_hour_from(now_unix);
+        match self.outcome {
+            Outcome::Failed => Self {
+                fetched_unix: again_in_an_hour,
+                ..known
+            },
+            Outcome::Found if self.fetched_unix == again_in_an_hour => Self {
+                story: known.story,
+                ..self
+            },
+            _ => self,
+        }
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -89,7 +115,7 @@ struct PortraitEntry {
 /// and the directory the answers are kept in.
 pub struct Sources {
     agent: ureq::Agent,
-    gate: Option<&'static Gate>,
+    gate: &'static Gate,
     musicbrainz: String,
     wikidata: String,
     sparql: String,
@@ -104,7 +130,7 @@ impl Sources {
     pub fn new(user_agent: &str) -> Self {
         Self::at(
             user_agent,
-            Some(&MUSICBRAINZ),
+            &MUSICBRAINZ,
             [
                 "https://musicbrainz.org",
                 "https://www.wikidata.org",
@@ -118,7 +144,7 @@ impl Sources {
 
     /// Services at other addresses (MusicBrainz, Wikidata, its query service,
     /// Wikipedia, Grokipedia), for tests.
-    pub fn at(user_agent: &str, gate: Option<&'static Gate>, bases: [&str; 5], cache: PathBuf) -> Self {
+    pub fn at(user_agent: &str, gate: &'static Gate, bases: [&str; 5], cache: PathBuf) -> Self {
         let [musicbrainz, wikidata, sparql, wikipedia, grokipedia] = bases.map(|base| base.trim_end_matches('/').to_string());
         Self {
             agent: ureq::AgentBuilder::new()
@@ -138,20 +164,26 @@ impl Sources {
     /// The answer kept for `artist` (or the MusicBrainz artist `mbid`), fresh
     /// or not, without asking anyone.
     pub fn stored(&self, artist: &str, mbid: Option<&str>) -> Option<ProfileRecord> {
-        let text = std::fs::read_to_string(self.record_path(artist, mbid)).ok()?;
+        let path = self.record_path(artist, mbid);
+        let text = std::fs::read_to_string(&path).ok()?;
+        mark_used(&path);
         serde_json::from_str(&text).ok()
     }
 
     /// The profile of `artist`, kept while it is fresh, else asked for and
     /// kept. `records` are titles of the artist's own records, the one with
-    /// the most songs first.
+    /// the most songs first. When nobody answers, what was known before stands
+    /// and is asked about again in an hour. MusicBrainz has an entry for
+    /// "Unknown Artist" too, which is nobody's.
     pub fn profile(&self, artist: &str, mbid: Option<&str>, records: &[String], now_unix: i64) -> ProfileRecord {
-        if let Some(stored) = self.stored(artist, mbid) {
-            if stored.is_current(now_unix) {
-                return stored;
-            }
+        if mbid.is_none() && !is_somebody(artist) {
+            return ProfileRecord::bare(Outcome::Missing, now_unix);
         }
-        let record = self.resolve(artist, mbid, records, now_unix);
+        let stored = self.stored(artist, mbid);
+        if let Some(stored) = stored.as_ref().filter(|stored| stored.is_current(now_unix)) {
+            return stored.clone();
+        }
+        let record = self.resolve(artist, mbid, records, now_unix).completed_from(stored, now_unix);
         self.keep(&self.record_path(artist, mbid), &record);
         record
     }
@@ -193,52 +225,55 @@ impl Sources {
         let story = self.story(&profile);
         ProfileRecord {
             outcome: Outcome::Found,
-            fetched_unix: now_unix,
+            fetched_unix: if story.is_ok() { now_unix } else { lookup::found_until_an_hour_from(now_unix) },
             profile: Some(profile),
-            story,
+            story: story.unwrap_or_default(),
             grokipedia_checked: true,
         }
     }
 
-    /// The English Wikipedia article Wikidata links the artist to.
-    fn story(&self, profile: &ArtistProfile) -> Option<ArtistStory> {
-        let item = profile.wikidata.as_deref()?;
-        let sitelinks = self
-            .text(
-                &format!("{}/w/api.php", self.wikidata),
-                &[("action", "wbgetentities"), ("ids", item), ("props", "sitelinks"), ("format", "json")],
-            )
-            .ok()?;
-        let (language, title) = lookup::wikipedia_article(&sitelinks, item, &[STORY_LANGUAGE])?;
-        let page = self
-            .text(
-                &format!("{}/w/api.php", self.wikipedia),
-                &[
-                    ("action", "query"),
-                    ("format", "json"),
-                    ("formatversion", "2"),
-                    ("prop", "extracts|info"),
-                    ("inprop", "url"),
-                    ("explaintext", "1"),
-                    ("exsectionformat", "wiki"),
-                    ("exintro", "1"),
-                    ("redirects", "1"),
-                    ("titles", &title),
-                ],
-            )
-            .ok()?;
-        let text = lookup::wikipedia_intro(&page)?;
+    /// The English Wikipedia article Wikidata links the artist to, `None` when
+    /// there is none and an error when either of them did not answer.
+    fn story(&self, profile: &ArtistProfile) -> Result<Option<ArtistStory>, ()> {
+        let Some(item) = profile.wikidata.as_deref() else {
+            return Ok(None);
+        };
+        let sitelinks = self.text(
+            &format!("{}/w/api.php", self.wikidata),
+            &[("action", "wbgetentities"), ("ids", item), ("props", "sitelinks"), ("format", "json")],
+        )?;
+        let Some((language, title)) = lookup::wikipedia_article(&sitelinks, item, &[STORY_LANGUAGE]) else {
+            return Ok(None);
+        };
+        let page = self.text(
+            &format!("{}/w/api.php", self.wikipedia),
+            &[
+                ("action", "query"),
+                ("format", "json"),
+                ("formatversion", "2"),
+                ("prop", "extracts|info"),
+                ("inprop", "url"),
+                ("explaintext", "1"),
+                ("exsectionformat", "wiki"),
+                ("exintro", "1"),
+                ("redirects", "1"),
+                ("titles", &title),
+            ],
+        )?;
+        let Some(text) = lookup::wikipedia_intro(&page) else {
+            return Ok(None);
+        };
         let url = serde_json::from_str::<serde_json::Value>(&page)
             .ok()
             .and_then(|value| value.pointer("/query/pages/0/fullurl")?.as_str().map(str::to_string))
             .unwrap_or_else(|| format!("{}/wiki/{}", self.wikipedia, title.replace(' ', "_")));
         let grokipedia = self.grokipedia_page(&title);
-        Some(ArtistStory {
+        Ok(Some(ArtistStory {
             text,
             language,
             url,
             grokipedia,
-        })
+        }))
     }
 
     /// The Grokipedia page filed under the English Wikipedia `title`, when a
@@ -282,6 +317,7 @@ impl Sources {
                         };
                         index.insert(id.to_string(), entry);
                     }
+                    index.retain(|_, entry| now_unix - entry.checked_unix < PORTRAIT_FORGOTTEN_SECONDS);
                     self.keep(&path, &index);
                 }
                 Err(()) => crate::logger::warn("artist", "member portraits: Wikidata did not answer"),
@@ -312,40 +348,31 @@ impl Sources {
         (!data.is_empty()).then_some(data)
     }
 
+    /// MusicBrainz's answer at `path`, asked again while it says it is too busy.
     fn musicbrainz_json(&self, path: &str, query: &[(&str, &str)]) -> Result<String, ()> {
-        if let Some(gate) = self.gate {
-            gate.wait_turn(GATE_PATIENCE).map_err(|_| ())?;
-        }
         let mut params = query.to_vec();
         params.push(("fmt", "json"));
         let url = format!("{}/ws/2/{path}", self.musicbrainz);
-        let result = self.text(&url, &params);
-        if result.is_err() {
-            crate::logger::warn("artist", &format!("profile: MusicBrainz did not answer {path}"));
-        }
-        result
+        let answer = pacing::ask(self.gate, GATE_PATIENCE, || self.request(&url, &params).call(), |response| {
+            response.into_string().map_err(|_| Failure::Transport)
+        });
+        answer.map_err(|_| crate::logger::warn("artist", &format!("profile: MusicBrainz did not answer {path}")))
     }
 
     fn text(&self, url: &str, query: &[(&str, &str)]) -> Result<String, ()> {
-        let mut request = self.agent.get(url);
-        for (key, value) in query {
-            request = request.query(key, value);
-        }
-        match request.call() {
-            Ok(response) => response.into_string().map_err(|_| ()),
-            Err(ureq::Error::Status(code @ (429 | 503), response)) => {
-                if let Some(gate) = self.gate {
-                    let asked = response
-                        .header("Retry-After")
-                        .and_then(|value| value.trim().parse::<u64>().ok())
-                        .unwrap_or(5);
-                    gate.throttled(Duration::from_secs(asked.clamp(1, 600)));
+        match self.request(url, query).call() {
+            Ok(response) => response.into_string().map_err(drop),
+            Err(error) => {
+                if let ureq::Error::Status(code, _) = error {
+                    crate::logger::warn("artist", &format!("{url} answered {code}"));
                 }
-                crate::logger::warn("artist", &format!("{url} answered {code}"));
                 Err(())
             }
-            Err(_) => Err(()),
         }
+    }
+
+    fn request(&self, url: &str, query: &[(&str, &str)]) -> ureq::Request {
+        query.iter().fold(self.agent.get(url), |request, (key, value)| request.query(key, value))
     }
 
     fn record_path(&self, artist: &str, mbid: Option<&str>) -> PathBuf {
@@ -437,7 +464,7 @@ mod tests {
     }
 
     fn sources(base: &str, cache: &std::path::Path) -> Sources {
-        Sources::at("flaccy-test", None, [base, base, base, base, base], cache.to_path_buf())
+        Sources::at("flaccy-test", &pacing::OPEN, [base, base, base, base, base], cache.to_path_buf())
     }
 
     fn scratch(name: &str) -> PathBuf {
@@ -495,6 +522,27 @@ mod tests {
     }
 
     #[test]
+    fn a_busy_musicbrainz_is_asked_again() {
+        let cache = scratch("busy");
+        let busy = || (503, String::new());
+        let (base, seen) = stub(vec![
+            busy(),
+            busy(),
+            (200, fixture!("search-release-group-nevermind").to_string()),
+            busy(),
+            (200, fixture!("artist-nirvana").to_string()),
+            (200, fixture!("wikidata-nirvana-sitelinks").to_string()),
+            (200, intro_answer()),
+            (200, String::new()),
+        ]);
+        let record = sources(&base, &cache).profile("Nirvana", None, &["Nevermind".to_string()], NOW);
+        assert_eq!(record.outcome, Outcome::Found);
+        assert!(record.story.is_some());
+        assert_eq!(seen.lock().unwrap().len(), 8);
+        let _ = std::fs::remove_dir_all(&cache);
+    }
+
+    #[test]
     fn a_server_error_is_a_failure_kept_only_an_hour() {
         let cache = scratch("failed");
         let (base, _) = stub(vec![(500, String::new()), (500, String::new())]);
@@ -503,6 +551,72 @@ mod tests {
         assert_eq!(record.outcome, Outcome::Failed);
         assert!(lookup::is_fresh(record.outcome, record.fetched_unix, NOW + 60));
         assert!(!lookup::is_fresh(record.outcome, record.fetched_unix, NOW + 3_600));
+        let _ = std::fs::remove_dir_all(&cache);
+    }
+
+    #[test]
+    fn what_was_known_stands_when_nobody_answers_and_is_asked_about_in_an_hour() {
+        let cache = scratch("stands");
+        let later = NOW + 31 * 86_400;
+        let (base, seen) = stub(vec![
+            (200, fixture!("search-release-group-nevermind").to_string()),
+            (200, fixture!("artist-nirvana").to_string()),
+            (200, fixture!("wikidata-nirvana-sitelinks").to_string()),
+            (200, intro_answer()),
+            (200, String::new()),
+            (500, String::new()),
+            (500, String::new()),
+        ]);
+        let sources = sources(&base, &cache);
+        let nevermind = ["Nevermind".to_string()];
+        let first = sources.profile("Nirvana", None, &nevermind, NOW);
+        assert!(first.story.is_some());
+        let second = sources.profile("Nirvana", None, &nevermind, later);
+        assert_eq!((second.outcome, &second.profile, &second.story), (Outcome::Found, &first.profile, &first.story));
+        assert!(second.is_current(later + 60));
+        assert!(!second.is_current(later + 3_600));
+        assert_eq!(seen.lock().unwrap().len(), 7);
+        let _ = std::fs::remove_dir_all(&cache);
+    }
+
+    #[test]
+    fn nobody_is_asked_about_a_name_that_stands_in_for_another() {
+        let cache = scratch("nobody");
+        let (base, seen) = stub(vec![(200, fixture!("artist-nirvana").to_string())]);
+        let sources = sources(&base, &cache);
+        for name in ["Unknown Artist", "Various Artists"] {
+            assert_eq!(sources.profile(name, None, &["Greatest Hits".to_string()], NOW).outcome, Outcome::Missing);
+        }
+        assert!(seen.lock().unwrap().is_empty());
+        assert!(!cache.exists());
+    }
+
+    #[test]
+    fn a_story_wikipedia_could_not_give_is_asked_for_again_in_an_hour() {
+        let cache = scratch("story");
+        let later = NOW + 31 * 86_400;
+        let (base, _) = stub(vec![
+            (200, fixture!("artist-nirvana").to_string()),
+            (503, String::new()),
+            (200, fixture!("artist-nirvana").to_string()),
+            (200, fixture!("wikidata-nirvana-sitelinks").to_string()),
+            (200, intro_answer()),
+            (200, String::new()),
+            (200, fixture!("artist-nirvana").to_string()),
+            (200, fixture!("wikidata-nirvana-sitelinks").to_string()),
+            (503, String::new()),
+        ]);
+        let sources = sources(&base, &cache);
+        let mbid = Some("5b11f4ce-a62d-471e-81fc-a69a8278c7da");
+        let first = sources.profile("Nirvana", mbid, &[], NOW);
+        assert_eq!((first.outcome, &first.story), (Outcome::Found, &None));
+        assert!(!first.is_current(NOW + 3_600));
+        let second = sources.profile("Nirvana", mbid, &[], NOW + 3_600);
+        assert!(second.story.is_some());
+        let third = sources.profile("Nirvana", mbid, &[], later);
+        assert_eq!(third.story, second.story);
+        assert!(third.is_current(later + 60));
+        assert!(!third.is_current(later + 3_600));
         let _ = std::fs::remove_dir_all(&cache);
     }
 

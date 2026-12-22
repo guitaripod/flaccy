@@ -2,7 +2,10 @@ use crate::app::AppCore;
 use crate::db::{Db, NewReleaseRow, WantlistItemRow};
 use crate::events::AppEvent;
 use crate::library::{Album, Track};
+use flaccy_library::album_lookup::Sources;
+use flaccy_library::catalog_match::{is_same_artist, is_somebody, Wanted};
 use gtk::glib;
+use rand::seq::SliceRandom;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -17,6 +20,8 @@ const RELEASE_TTL_SECONDS: i64 = 7 * 24 * 3600;
 const RELEASE_WINDOW_SECONDS: i64 = 120 * 24 * 3600;
 const RELEASE_ARTIST_LIMIT: usize = 15;
 const ITUNES_THROTTLE: Duration = Duration::from_secs(3);
+/// How many albums one refresh looks for artwork of.
+const ARTWORK_LOOKUPS: usize = 10;
 
 pub use flaccy_library::hygiene::WANTLIST_KEYWORDS;
 pub use flaccy_library::keys::{base_title_with, normalize};
@@ -278,8 +283,9 @@ fn itunes_encode(input: &str) -> String {
 }
 
 /// iTunes album search for one artist (attribute=artistTerm, limit 25), kept to
-/// exact case-insensitive artist matches, mapped to release rows with 600x600
-/// artwork (iOS fetchITunesAlbums).
+/// the artist's own however iTunes spells them, mapped to release rows with
+/// 600x600 artwork (iOS fetchITunesAlbums). A row carries the name the library
+/// has for the artist, which is what it owns their albums under.
 fn fetch_itunes_albums(artist: &str) -> Option<Vec<NewReleaseRow>> {
     let json = itunes_search(&[
         ("term", artist),
@@ -293,14 +299,13 @@ fn fetch_itunes_albums(artist: &str) -> Option<Vec<NewReleaseRow>> {
             .iter()
             .filter_map(|entry| {
                 let name = entry["collectionName"].as_str()?;
-                let result_artist = entry["artistName"].as_str()?;
-                if !result_artist.eq_ignore_ascii_case(artist) {
+                if !is_same_artist(entry["artistName"].as_str()?, artist) {
                     return None;
                 }
                 let date = entry["releaseDate"].as_str()?;
                 let release_unix = chrono::DateTime::parse_from_rfc3339(date).ok()?.timestamp();
                 Some(NewReleaseRow {
-                    artist: result_artist.to_string(),
+                    artist: artist.to_string(),
                     album: name.to_string(),
                     release_unix,
                     image_url: entry["artworkUrl100"]
@@ -313,27 +318,17 @@ fn fetch_itunes_albums(artist: &str) -> Option<Vec<NewReleaseRow>> {
     )
 }
 
-/// Resolves an artwork/store URL for a wantlist row that has none, via iTunes
-/// album search (throttled by the caller).
-fn fetch_itunes_artwork(title: &str, artist: &str) -> Option<(Option<String>, Option<String>)> {
-    let term = format!("{artist} {title}");
-    let json = itunes_search(&[("term", &term), ("entity", "album"), ("limit", "5")])?;
+/// The cover of a wantlist row that has none, from an iTunes album search
+/// (throttled by the caller); `None` rather than another album's.
+fn fetch_itunes_artwork(sources: &Sources, title: &str, artist: &str) -> Option<String> {
+    let wanted = Wanted::new(title, artist)?;
+    let term = wanted.searches().into_iter().next()?;
+    let json = itunes_search(&[("term", &term), ("entity", "album"), ("limit", "25")])?;
     let results = json["results"].as_array()?;
-    let matched = results
-        .iter()
-        .find(|entry| {
-            entry["artistName"]
-                .as_str()
-                .map(|a| a.eq_ignore_ascii_case(artist))
-                .unwrap_or(false)
-        })
-        .or_else(|| results.first())?;
-    Some((
-        matched["artworkUrl100"]
-            .as_str()
-            .map(|u| u.replace("100x100", "600x600")),
-        matched["collectionViewUrl"].as_str().map(String::from),
-    ))
+    let found = sources
+        .matching(&wanted, results, |entry| Some((entry["collectionName"].as_str()?, entry["artistName"].as_str()?)))
+        .ok()??;
+    found["artworkUrl100"].as_str().map(|url| url.replace("100x100", "600x600"))
 }
 
 struct RefreshOutcome {
@@ -592,27 +587,32 @@ fn discovery_suggestions(
     records
 }
 
-/// Fills missing artwork for wanted album rows via iTunes (3s/lookup throttle,
-/// max 10 lookups per refresh so a large wantlist never stalls the worker).
-fn backfill_artwork(db: &Db) {
-    let missing: Vec<WantlistItemRow> = db
-        .fetch_wanted_items()
+/// Ten of the wanted albums without artwork, others each time: with the same ten
+/// every time, ten that Apple does not have would keep the rest without theirs.
+fn short_of_artwork(wanted: Vec<WantlistItemRow>, rng: &mut impl rand::Rng) -> Vec<WantlistItemRow> {
+    let mut missing: Vec<WantlistItemRow> = wanted
         .into_iter()
         .filter(|item| item.kind == "album" && item.image_url.is_none())
-        .take(10)
         .collect();
+    missing.shuffle(rng);
+    missing.truncate(ARTWORK_LOOKUPS);
+    missing
+}
+
+/// Fills missing artwork for wanted album rows via iTunes, a few at a time so a
+/// large wantlist never stalls the worker.
+fn backfill_artwork(db: &Db) {
+    let missing = short_of_artwork(db.fetch_wanted_items(), &mut rand::rng());
+    let sources = Sources::new(crate::enrichment::USER_AGENT);
     for (index, item) in missing.iter().enumerate() {
         if index > 0 {
             std::thread::sleep(ITUNES_THROTTLE);
         }
-        let Some((image_url, _)) = fetch_itunes_artwork(&item.title, &item.artist) else {
+        let Some(image_url) = fetch_itunes_artwork(&sources, &item.title, &item.artist) else {
             continue;
         };
-        if image_url.is_none() {
-            continue;
-        }
         let mut updated = item.clone();
-        updated.image_url = image_url;
+        updated.image_url = Some(image_url);
         let _ = db.merge_wantlist_suggestions(&[updated]);
     }
 }
@@ -645,6 +645,7 @@ fn refresh_new_releases_if_stale(db: &Db, ownership: &Ownership, tracks: &[Track
         .into_iter()
         .map(|(name, _)| name)
         .chain(wanted_artists)
+        .filter(|name| is_somebody(name))
         .filter(|name| seen.insert(name.to_lowercase()))
         .take(RELEASE_ARTIST_LIMIT)
         .collect();
@@ -721,6 +722,34 @@ mod tests {
             file_modified_ms: None,
             disc_number: None,
         }
+    }
+
+    #[test]
+    fn every_wanted_album_without_artwork_gets_its_turn() {
+        use rand::SeedableRng;
+        let wanted = |kind: &str, title: String, image_url: Option<&str>| WantlistItemRow {
+            norm_key: norm_key(kind, &title, "Somebody"),
+            kind: kind.to_string(),
+            title,
+            artist: "Somebody".to_string(),
+            image_url: image_url.map(String::from),
+            source: "history".to_string(),
+            score: 1.0,
+            reason: String::new(),
+            play_count: 1,
+        };
+        let mut items: Vec<WantlistItemRow> = (0..30).map(|number| wanted("album", format!("Album {number}"), None)).collect();
+        items.push(wanted("album", "Pictured".to_string(), Some("https://example.com/cover.jpg")));
+        items.push(wanted("artist", "Somebody".to_string(), None));
+        let mut rng = rand::rngs::StdRng::seed_from_u64(7);
+        let mut seen = HashSet::new();
+        for _ in 0..40 {
+            let turn = short_of_artwork(items.clone(), &mut rng);
+            assert_eq!(turn.len(), ARTWORK_LOOKUPS);
+            seen.extend(turn.into_iter().map(|item| item.title));
+        }
+        assert_eq!(seen.len(), 30, "{seen:?}");
+        assert!(!seen.contains("Pictured") && !seen.contains("Somebody"));
     }
 
     fn album(title: &str, artist: &str, tracks: Vec<TrackRow>) -> Album {

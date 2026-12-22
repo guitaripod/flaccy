@@ -7,10 +7,9 @@ use std::sync::{Arc, Mutex};
 
 use flaccy_library::fingerprint::fixtures::{info_tags, tone, wav_bytes};
 use flaccy_library::lrclib::{Fetched, Remote, SongQuery};
-use flaccy_server::lookups::{AlbumAnswer, ArtistPhoto, LookupSources, SourcesHandle};
+use flaccy_server::lookups::{AlbumAnswer, ArtistAnswer, LookupSources, SourcesHandle};
 use flaccy_server::refresh::refresh_now;
 use flaccy_server::security::Role;
-use flaccy_shared::enrichment_job::Failure;
 use flaccy_shared::lyrics::LyricsFailure;
 use serde_json::json;
 
@@ -28,8 +27,8 @@ impl LookupSources for Internet {
         AlbumAnswer::default()
     }
 
-    fn artist_photo(&self, _name: &str) -> Result<Option<ArtistPhoto>, Failure> {
-        Ok(None)
+    fn artist(&self, _name: &str) -> ArtistAnswer {
+        ArtistAnswer::default()
     }
 
     fn lyrics(&self, song: &SongQuery) -> Remote {
