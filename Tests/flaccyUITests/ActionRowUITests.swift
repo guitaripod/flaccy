@@ -75,9 +75,7 @@ final class ActionRowUITests: XCTestCase {
     /// system's own bottom accessory: the queue opens and closes, and shuffle's
     /// value flips.
     @MainActor func testATapOnTheBottomRowReachesItsControl() throws {
-        let app = XCUIApplication()
-        app.launchArguments.append("--exercise-bottom-row")
-        app.launch()
+        let app = openPlayer()
         let queue = app.buttons[ID.queue]
         guard queue.waitForExistence(timeout: 20) else {
             print("UI BEFORE QUEUE:\n\(app.debugDescription)")
@@ -132,9 +130,7 @@ final class ActionRowUITests: XCTestCase {
     /// be a tap: half a second on shuffle must flip it, not open the row's
     /// rearrange mode and swallow the touch.
     @MainActor func testAHalfSecondPressOnAControlStillActivatesIt() throws {
-        let app = XCUIApplication()
-        app.launchArguments.append("--exercise-bottom-row")
-        app.launch()
+        let app = openPlayer()
         let shuffle = app.buttons[ID.shuffle]
         guard shuffle.waitForExistence(timeout: 20) else {
             print("UI BEFORE SHUFFLE:\n\(app.debugDescription)")
