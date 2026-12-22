@@ -19,14 +19,13 @@ final class ArtistsViewController: NSViewController {
     private var cancellables = Set<AnyCancellable>()
     private var albumsByArtistKey: [String: [Album]]?
 
-    /// Albums for an artist, resolved through a lazily built key→albums index
-    /// (rebuilt on library changes) instead of a per-cell linear scan over the
-    /// whole library. Preserves the library's album ordering within each artist.
+    /// What the library holds by an artist: their own records and their songs on everyone else's, which is what the tile
+    /// counts and its menu plays. Found through a lazily built key→albums index (rebuilt on library changes) instead of a
+    /// per-cell linear scan over the whole library.
     ///
-    /// Indexes performances as well as credits: a composer on a Various Artists
-    /// soundtrack is credited with no album at all, and an index of credits
-    /// alone would give their cell no artwork and their bulk menu no tracks.
-    private func albums(forArtist name: String) -> [Album] {
+    /// The index holds performances as well as credits: a composer on a Various Artists soundtrack is credited with no
+    /// album at all, and an index of credits alone would give their cell no artwork and their menu no songs.
+    private func holdings(of name: String) -> ArtistPageLibrary {
         if albumsByArtistKey == nil {
             var index = [String: [Album]]()
             for album in Library.shared.albums {
@@ -34,7 +33,7 @@ final class ArtistsViewController: NSViewController {
             }
             albumsByArtistKey = index
         }
-        return albumsByArtistKey?[ArtistNames.key(name)] ?? []
+        return ArtistPageLibrary(artist: name, among: albumsByArtistKey?[ArtistNames.key(name)] ?? [])
     }
 
     override func loadView() {
@@ -117,8 +116,9 @@ final class ArtistsViewController: NSViewController {
             )
             guard let gridItem = cell as? ArtistGridItem,
                   case .artist(let artist) = item else { return cell }
-            let albums = self?.albums(forArtist: artist.name) ?? []
-            gridItem.configure(name: artist.name, albums: albums)
+            guard let self else { return cell }
+            let holdings = self.holdings(of: artist.name)
+            gridItem.configure(name: artist.name, line: ArtistPageCopy.tileLine(holdings), cover: self.viewModel.firstAlbum(forArtist: artist.name))
             gridItem.onOpen = { [weak self] in self?.onOpenArtist?(artist.name) }
             gridItem.onMenu = { [weak self, weak gridItem] in
                 guard let self else { return nil }
@@ -128,7 +128,7 @@ final class ArtistsViewController: NSViewController {
                    selected.contains(indexPath) {
                     return self.bulkArtistMenu(for: self.selectedArtistNames())
                 }
-                return Self.artistMenu(name: artist.name, albums: albums, anchor: gridItem?.view)
+                return Self.artistMenu(name: artist.name, tracks: holdings.owned, anchor: gridItem?.view)
             }
             return cell
         }
@@ -234,7 +234,7 @@ final class ArtistsViewController: NSViewController {
     }
 
     private func bulkArtistMenu(for names: [String]) -> NSMenu {
-        let tracks = names.flatMap { name in albums(forArtist: name).flatMap(\.tracks) }
+        let tracks = names.flatMap { holdings(of: $0).owned }
         let menu = NSMenu()
         menu.addItem(ClosureMenuItem(title: String(localized: "Play \(names.count) Artists"), systemImage: "play.fill") {
             guard !tracks.isEmpty else { return }
@@ -250,9 +250,8 @@ final class ArtistsViewController: NSViewController {
         return menu
     }
 
-    private static func artistMenu(name: String, albums: [Album], anchor: NSView?) -> NSMenu {
+    private static func artistMenu(name: String, tracks: [Track], anchor: NSView?) -> NSMenu {
         let menu = NSMenu()
-        let tracks = albums.flatMap(\.tracks)
         menu.addItem(ClosureMenuItem(title: String(localized: "View Artist"), systemImage: "music.microphone") {
             LibraryNavigator.revealArtist(name)
         })
@@ -291,7 +290,7 @@ final class ArtistGridItem: NSCollectionViewItem {
     private let nameLabel = NSTextField(labelWithString: "")
     private let countLabel = NSTextField(labelWithString: "")
     private var currentArtist: String?
-    private var currentFirstAlbum: Album?
+    private var currentCover: Album?
     private var usesAlbumCover = false
     private var artworkObserver: ArtworkChangeObserver?
     private var photoTask: Task<Void, Never>?
@@ -309,6 +308,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         countLabel.font = .systemFont(ofSize: 11)
         countLabel.textColor = .secondaryLabelColor
         countLabel.alignment = .center
+        countLabel.lineBreakMode = .byTruncatingTail
 
         let labels = NSStackView(views: [nameLabel, countLabel])
         labels.orientation = .vertical
@@ -339,28 +339,27 @@ final class ArtistGridItem: NSCollectionViewItem {
     /// An artist with no photo wears their first album's cover; this reloads it
     /// after the person changed that cover, only on tiles that are wearing one.
     private func reloadAlbumCover() {
-        guard usesAlbumCover, let name = currentArtist, let first = currentFirstAlbum else { return }
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: first.title, artist: first.artist) { [weak self] image in
+        guard usesAlbumCover, let name = currentArtist, let cover = currentCover else { return }
+        AlbumArtworkCache.shared.loadThumbnail(forAlbum: cover.title, artist: cover.artist) { [weak self] image in
             guard let self, self.currentArtist == name, let image else { return }
             self.artworkTile.showImage(image)
         }
     }
 
-    func configure(name: String, albums: [Album]) {
+    func configure(name: String, line: String, cover: Album?) {
         currentArtist = name
-        currentFirstAlbum = albums.first
+        currentCover = cover
         usesAlbumCover = false
         if artworkObserver == nil {
             artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadAlbumCover() }
         }
         nameLabel.stringValue = name
         nameLabel.toolTip = name
-        let trackCount = albums.reduce(0) { $0 + $1.tracks.count }
-        countLabel.stringValue = String(localized: "\(albums.count) albums · \(trackCount) songs")
+        countLabel.stringValue = line
 
         artworkTile.showPlaceholder(seed: name, shimmering: true)
-        if let first = albums.first,
-           let thumbnail = AlbumArtworkCache.shared.thumbnail(forAlbum: first.title, artist: first.artist) {
+        if let cover,
+           let thumbnail = AlbumArtworkCache.shared.thumbnail(forAlbum: cover.title, artist: cover.artist) {
             artworkTile.showImage(thumbnail)
         }
         photoTask?.cancel()
@@ -369,9 +368,9 @@ final class ArtistGridItem: NSCollectionViewItem {
             guard let self, !Task.isCancelled, self.currentArtist == name else { return }
             if let photo {
                 self.artworkTile.showImage(photo)
-            } else if let first = albums.first {
+            } else if let cover {
                 self.usesAlbumCover = true
-                AlbumArtworkCache.shared.loadThumbnail(forAlbum: first.title, artist: first.artist) { [weak self] image in
+                AlbumArtworkCache.shared.loadThumbnail(forAlbum: cover.title, artist: cover.artist) { [weak self] image in
                     guard let self, self.currentArtist == name else { return }
                     if let image {
                         self.artworkTile.showImage(image)

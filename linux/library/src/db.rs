@@ -4395,6 +4395,26 @@ mod cleanup_tests {
         assert_eq!(temp.db.fetch_album_artwork("Found", album_credit::VARIOUS_ARTISTS), Some(vec![6]));
     }
 
+    /// A cover is stored under each song's own performer, so an album shown under
+    /// a name no song carries has to look there. Mirrors
+    /// `testAnAlbumShownWithoutItsGuestsFindsTheCoverItsSongsStored`.
+    #[test]
+    fn an_album_shown_without_its_guests_finds_the_cover_its_songs_stored() {
+        let temp = TempDb::open();
+        for (album, artist) in [("Timber", "Pitbull feat. Ke$ha"), ("Timber (Deluxe)", "Pitbull"), ("Timber II", "Pitbull")] {
+            insert_credited(&temp.db, &format!("{album}/1.flac"), artist, album, None);
+        }
+        temp.db.save_album_cover_if_missing("Timber II", "Pitbull", &[9, 9, 9, 9]).expect("another album's cover");
+        assert_eq!(temp.db.fetch_album_artwork("Timber", "Pitbull"), None);
+
+        temp.db.save_album_cover_if_missing("Timber", "Pitbull feat. Ke$ha", &[1, 2]).expect("the song's cover");
+        assert_eq!(temp.db.fetch_album_artwork("Timber", "Pitbull"), Some(vec![1, 2]));
+
+        temp.db.set_custom_cover(&[("Timber".into(), "Pitbull feat. Ke$ha".into())], &[7]).expect("the chosen cover");
+        assert_eq!(temp.db.fetch_album_artwork("Timber", "Pitbull"), Some(vec![7]));
+        assert_eq!(temp.db.fetch_album_artwork("Timber", "Kesha"), None);
+    }
+
     /// A cover enrichment fetches after the credits have already settled is
     /// still adopted: the pass that would carry it across writes no credit that
     /// run, and gating the adoption on that count left compilations permanently

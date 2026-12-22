@@ -342,8 +342,10 @@ final class LibraryViewModel {
         (track.isLossless ? 1 << 24 : 0) + (track.bitDepth ?? 0) * 100000 + (track.sampleRate ?? 0)
     }
 
+    /// The first album of everyone in the library: their own record when they have one, else the first they play on.
     nonisolated static func firstAlbumIndex(albums: [Album]) -> [String: Album] {
         var index = [String: Album]()
+        for album in albums where index[ArtistNames.key(album.artist)] == nil { index[ArtistNames.key(album.artist)] = album }
         for album in albums {
             for key in ArtistNames.keys(on: album) where index[key] == nil { index[key] = album }
         }

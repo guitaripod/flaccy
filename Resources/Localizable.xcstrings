@@ -23409,7 +23409,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · الأغاني: %2$lld"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23455,13 +23455,57 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنيتان"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld sange"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23483,13 +23527,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sange"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld Titel"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23511,13 +23575,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Titel"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Titel"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld songs"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23539,13 +23623,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg song"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg songs"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld canciones"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23567,13 +23671,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg canción"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg canciones"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld kappaletta"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23595,13 +23719,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappale"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg kappaletta"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld morceaux"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23623,13 +23767,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceau"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg morceaux"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld lagu"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23645,13 +23809,27 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lagu"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld lög"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23673,13 +23851,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lag"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg lög"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld brani"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23697,6 +23895,26 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg album"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brano"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg brani"
                     }
                   }
                 }
@@ -23719,7 +23937,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld sanger"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23737,6 +23955,26 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg album"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sang"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg sanger"
                     }
                   }
                 }
@@ -23819,7 +24057,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld músicas"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23841,13 +24079,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg música"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg músicas"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · Песен: %2$lld"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23881,13 +24139,45 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg песни"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg песен"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg песня"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg песни"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld låtar"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23909,13 +24199,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låt"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg låtar"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld เพลง"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23931,13 +24241,27 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg เพลง"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld parça"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23959,13 +24283,33 @@
                   }
                 }
               }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg parça"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg parça"
+                    }
+                  }
+                }
+              }
             }
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ · %2$lld bài hát"
+            "value": "%1$#@arg1@ · %2$#@arg2@"
           },
           "substitutions": {
             "arg1": {
@@ -23977,6 +24321,20 @@
                     "stringUnit": {
                       "state": "translated",
                       "value": "%arg album"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg bài hát"
                     }
                   }
                 }

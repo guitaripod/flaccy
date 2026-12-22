@@ -334,11 +334,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     stack.upcast()
 }
 
-/// Picks each artist's cover-source album — the one with the most tracks, so a
-/// stray single doesn't win over the artist's main record — keyed by artist
-/// name to the album's `(title, artist)` artwork-cache lookup pair.
+/// Picks each artist's cover-source album — a record of their own before one
+/// they only play on, then the one with the most tracks, so a stray single
+/// doesn't win over the artist's main record — keyed by artist name to the
+/// album's `(title, artist)` artwork-cache lookup pair.
 pub(crate) fn representative_covers(albums: &[Album]) -> HashMap<String, (String, String)> {
-    let mut best: HashMap<String, &Album> = HashMap::new();
+    let mut best: HashMap<String, (bool, &Album)> = HashMap::new();
     for album in albums {
         let credit_key = crate::artist_names::key(&album.artist);
         for key in std::iter::once(credit_key.clone()).chain(
@@ -347,17 +348,18 @@ pub(crate) fn representative_covers(albums: &[Album]) -> HashMap<String, (String
                 .iter()
                 .map(|track| crate::artist_names::key(&track.artist)),
         ) {
+            let is_own = key == credit_key;
             best.entry(key)
-                .and_modify(|current| {
-                    if album.tracks.len() > current.tracks.len() {
-                        *current = album;
+                .and_modify(|(was_own, current)| {
+                    if (is_own, album.tracks.len()) > (*was_own, current.tracks.len()) {
+                        (*was_own, *current) = (is_own, album);
                     }
                 })
-                .or_insert(album);
+                .or_insert((is_own, album));
         }
     }
     best.into_iter()
-        .map(|(artist, album)| (artist, (album.title.clone(), album.artist.clone())))
+        .map(|(artist, (_, album))| (artist, (album.title.clone(), album.artist.clone())))
         .collect()
 }
 
@@ -452,6 +454,50 @@ mod tests {
             play_count: plays,
             last_played: last,
         }
+    }
+
+    fn album(title: &str, artist: &str, performers: &[&str]) -> Album {
+        let tracks = performers.iter().map(|performer| crate::library::TrackRow {
+            id: 0,
+            rel_path: format!("{title}/{performer}.flac"),
+            title: "Song".to_string(),
+            artist: performer.to_string(),
+            album: title.to_string(),
+            album_artist: Some(artist.to_string()),
+            track_number: 1,
+            duration: 200.0,
+            codec: None,
+            bit_depth: None,
+            sample_rate: None,
+            channels: None,
+            loved: false,
+            play_count: 0,
+            date_added: 0,
+            last_played: None,
+            revision: 1,
+            revised_at: None,
+            file_modified_ms: None,
+            disc_number: None,
+        });
+        Album {
+            title: title.to_string(),
+            artist: artist.to_string(),
+            year: None,
+            genre: None,
+            tracks: tracks.collect(),
+        }
+    }
+
+    #[test]
+    fn an_artist_is_pictured_by_a_record_of_their_own_before_a_longer_compilation() {
+        let covers = representative_covers(&[
+            album("Bookends", "Simon & Garfunkel", &["Simon & Garfunkel"; 2]),
+            album("Now 40", "Various Artists", &["Oasis", "Blur", "Simon & Garfunkel", "Pulp"]),
+            album("Sounds of Silence", "Simon & Garfunkel", &["Simon & Garfunkel"; 3]),
+        ]);
+        let cover = |artist: &str| covers[&crate::artist_names::key(artist)].0.as_str();
+        assert_eq!(cover("Simon & Garfunkel"), "Sounds of Silence");
+        assert_eq!(cover("Oasis"), "Now 40");
     }
 
     fn names(artists: &[ArtistEntry]) -> Vec<&str> {

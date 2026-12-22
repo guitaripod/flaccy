@@ -42,8 +42,6 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         album("Midnatt", by: "Solveig", [track("Tide", by: "Solveig", on: "Midnatt")])
     }
 
-    // MARK: Finding an album
-
     func testASongLeadsToTheAlbumThatHoldsIt() {
         let library = [midnatt, compilation, bookends]
         XCTAssertEqual(AlbumLookup.album(holding: bookends.tracks[1], in: library)?.id, bookends.id)
@@ -100,7 +98,26 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         XCTAssertEqual(records.appearsOn.map(\.id), [compilation.id])
     }
 
-    // MARK: Home
+    func testAnArtistsTileCountsTheirRecordsAndOnlyTheirOwnSongs() {
+        let library = [compilation, bookends, midnatt]
+
+        let duo = ArtistPageLibrary(artist: "Simon & Garfunkel", among: library)
+        XCTAssertEqual(duo.owned.map(\.title), ["America", "Overs", "Scarborough Fair"])
+        XCTAssertEqual(ArtistPageCopy.tileLine(duo), "1 album \u{00B7} 3 songs")
+
+        let guest = ArtistPageLibrary(artist: "Oasis", among: library)
+        XCTAssertEqual(guest.owned.map(\.title), ["Wonderwall"])
+        XCTAssertEqual(ArtistPageCopy.tileLine(guest), "Appears on 1 album")
+
+        XCTAssertEqual(ArtistPageCopy.tileLine(ArtistPageLibrary(artist: "Solveig", among: library)), "1 album \u{00B7} 1 song")
+    }
+
+    func testAnArtistIsPicturedByTheirOwnRecordBeforeACompilation() {
+        let covers = LibraryViewModel.firstAlbumIndex(albums: [compilation, bookends])
+
+        XCTAssertEqual(covers[ArtistNames.key("Simon & Garfunkel")]?.id, bookends.id)
+        XCTAssertEqual(covers[ArtistNames.key("Oasis")]?.id, compilation.id)
+    }
 
     func testWhatWasStartedUnderTheShortNameIsOneThingToGoBackTo() {
         let library = [bookends, midnatt]
@@ -135,8 +152,6 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         }
     }
 
-    // MARK: Stations and similar artists
-
     func testSimilarArtistsAreNamedAsTheLibraryListsThemAndEachOnce() {
         let roster = ArtistRoster(credits: ["Simon & Garfunkel", "Nick Cave & The Bad Seeds", "Nick Cave & Warren Ellis", "Bob Dylan"])
         let listed = SimilarArtistService.listed(
@@ -164,8 +179,6 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         XCTAssertEqual(Set(station.map(\.title)), ["One", "Two", "Three"])
     }
 
-    // MARK: Lists of artists
-
     func testCarPlayAndShortcutsListAnArtistOnceWithTheirAlbums() {
         let library = [bookends, compilation, midnatt]
         let songs = library.flatMap(\.tracks)
@@ -180,8 +193,6 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         XCTAssertEqual(roster.listedName(for: HomeKeys.fold("Simon")), "Simon & Garfunkel", "a shortcut saved with the short name still finds them")
         XCTAssertEqual(ArtistEntity.tracks(by: HomeKeys.fold("Simon"), in: songs).count, 3)
     }
-
-    // MARK: Wantlist
 
     func testAnActWithAJointNameIsOwnedUnderTheWholeNameAndItsLead() {
         let guest = track("Monster", by: "Kanye West feat. Jay-Z", on: "Fantasy")
@@ -206,8 +217,6 @@ nonisolated final class ArtistNamingTests: XCTestCase {
         XCTAssertEqual(suggestions("Simon").map(\.normKey), suggestions("Simon & Garfunkel").map(\.normKey))
         XCTAssertEqual(suggestions("Simon & Garfunkel").map(\.artist), ["Simon & Garfunkel", "Simon & Garfunkel"])
     }
-
-    // MARK: Clean Up Library
 
     func testMergingEditionsKeepsEachSongsOwnPerformer() throws {
         let deluxe = album("Fantasy (Deluxe)", by: "Kanye West", [

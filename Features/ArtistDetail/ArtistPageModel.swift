@@ -280,6 +280,12 @@ nonisolated enum ArtistPageCopy {
         return parts.joined(separator: " \u{00B7} ")
     }
 
+    /// "2 albums · 31 songs" under an artist's tile, or "Appears on 3 albums" for someone with no record of their own.
+    static func tileLine(_ library: ArtistPageLibrary) -> String {
+        guard !library.credited.isEmpty else { return String(localized: "Appears on \(library.appearsOn.count) albums") }
+        return String(localized: "\(library.credited.count) albums \u{00B7} \(library.owned.count) songs")
+    }
+
     static func songs(_ count: Int) -> String {
         count == 1 ? String(localized: "1 song") : String(localized: "\(count) songs")
     }
