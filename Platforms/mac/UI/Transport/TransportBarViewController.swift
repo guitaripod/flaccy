@@ -92,6 +92,7 @@ final class TransportBarViewController: NSViewController {
 
         sleepCountdownLabel.font = .monospacedDigitSystemFont(ofSize: 10, weight: .semibold)
         sleepCountdownLabel.textColor = .secondaryLabelColor
+        sleepCountdownLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         sleepCountdownLabel.isHidden = true
 
         let rightCluster = NSStackView(views: [
@@ -122,16 +123,27 @@ final class TransportBarViewController: NSViewController {
             glass.trailingAnchor.constraint(equalTo: content.trailingAnchor),
             glass.bottomAnchor.constraint(equalTo: content.bottomAnchor),
 
-            card.widthAnchor.constraint(greaterThanOrEqualToConstant: 320),
-            trackText.widthAnchor.constraint(greaterThanOrEqualToConstant: 160),
             artworkContainer.widthAnchor.constraint(equalToConstant: 44),
             artworkContainer.heightAnchor.constraint(equalToConstant: 44),
             volumeSlider.widthAnchor.constraint(equalToConstant: 90),
             routePicker.widthAnchor.constraint(equalToConstant: 30),
             routePicker.heightAnchor.constraint(equalToConstant: 24),
-            scrubber.widthAnchor.constraint(greaterThanOrEqualToConstant: 200),
         ])
+        giveWay(card, atLeast: 178, preferably: 320)
+        giveWay(trackText, atLeast: 84, preferably: 160)
+        giveWay(scrubber, atLeast: 60, preferably: 200)
         view = content
+    }
+
+    /// Lets the song's card narrow before the buttons on either side of it do.
+    /// They come and go with a sleep timer, a song volume and other devices to
+    /// play on, and in the smallest window there is room for all of them only
+    /// once the card gives some up; buttons that shrink lie over each other.
+    private func giveWay(_ view: NSView, atLeast floor: CGFloat, preferably width: CGFloat) {
+        view.widthAnchor.constraint(greaterThanOrEqualToConstant: floor).isActive = true
+        let wish = view.widthAnchor.constraint(greaterThanOrEqualToConstant: width)
+        wish.priority = .defaultLow
+        wish.isActive = true
     }
 
     override func viewDidLoad() {
@@ -268,12 +280,18 @@ final class TransportBarViewController: NSViewController {
         }
     }
 
+    /// The song's title with its quality beside it. The title narrows first;
+    /// once it is down to a few letters the quality leaves the row, before any
+    /// button of the bar has to shrink.
     private func titleRow() -> NSView {
         let row = NSStackView(views: [titleLabel, badgeContainer])
         row.orientation = .horizontal
         row.spacing = 6
         row.alignment = .centerY
+        row.setVisibilityPriority(.detachOnlyIfNecessary, for: badgeContainer)
+        row.setClippingResistancePriority(.init(rawValue: 400), for: .horizontal)
         titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        titleLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 80).isActive = true
         return row
     }
 
