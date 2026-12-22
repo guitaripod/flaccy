@@ -35,6 +35,9 @@ final class LibraryStatusBanner: UIView {
 
     private(set) var isShowing = false
 
+    /// Whether the last thing said was about files being read.
+    private(set) var tellsOfALoad = false
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         clipsToBounds = true
@@ -103,8 +106,10 @@ final class LibraryStatusBanner: UIView {
     }
 
     func update(_ content: Content) {
+        tellsOfALoad = false
         switch content {
         case .load(let progress, let fraction):
+            tellsOfALoad = true
             renderLoad(progress, fraction: fraction)
         case .job(let progress):
             renderJob(progress)
@@ -112,6 +117,16 @@ final class LibraryStatusBanner: UIView {
             renderServer(progress)
         }
         isShowing = true
+    }
+
+    /// Says what the load is doing, or the job that follows it. Until that job
+    /// has something to say of its own, the finished load's last words stay.
+    func update(for state: LibraryViewModel.LibraryLoadState) {
+        if state.progress.isActive {
+            update(.load(state.progress, state.fraction))
+        } else if state.job.activity != .idle {
+            update(.job(state.job))
+        }
     }
 
     /// A server's catalog sync reads pages until it has every song, so it gets a bar only while

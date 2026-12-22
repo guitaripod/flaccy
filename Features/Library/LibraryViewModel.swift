@@ -48,9 +48,11 @@ final class LibraryViewModel {
     /// than `.idle`, because that is what the very next frame will be. Routing
     /// an idle phase here would take the Debut down for exactly one frame and
     /// raise it again, which is the flash this whole path exists to remove.
+    /// Once the first load has settled an idle library is only that, empty or
+    /// not: called opening, it would begin a Debut no load would ever end.
     var currentLoadState: LibraryLoadState {
         let load = library.loadProgress
-        latestLoad = load.isActive || !library.albums.isEmpty
+        latestLoad = load.isActive || library.hasSettledFirstLoad || !library.albums.isEmpty
             ? load
             : LibraryLoadProgress(phase: .openingLibrary)
         latestFraction = library.loadFraction
@@ -94,7 +96,7 @@ final class LibraryViewModel {
     var latestFraction: Double = 0
     var latestJob: EnrichmentJobProgress = .idle
     var finishingStartedAt: Date?
-    var heardFromJob = false
+    var jobWatch = LibraryDebutJobWatch()
     let debutTick = PassthroughSubject<Void, Never>()
     var debutTicker: Task<Void, Never>?
     lazy var debutCompleted: Bool = Self.readDebutCompleted()

@@ -253,10 +253,10 @@ final class HomeViewController: UIViewController {
     }
 
     private func render(loadState state: LibraryViewModel.LibraryLoadState) {
-        switch state.surface {
+        switch library.surfaceToDraw(for: state, line: showsStatusBanner ? statusBanner : nil) {
         case .ambient:
             if !showsStatusBanner { statusBanner.prepareForShow() }
-            statusBanner.update(state.progress.isActive ? .load(state.progress, state.fraction) : .job(state.job))
+            statusBanner.update(for: state)
             guard !showsStatusBanner else { return }
             showsStatusBanner = true
             reapply()
@@ -268,8 +268,8 @@ final class HomeViewController: UIViewController {
     }
 
     private func statusBannerTapped() {
-        if libraryViewModel.debutIsPending, library.isShowingDebut {
-            library.performWhenVisible { [library] in library.presentDebutSheet() }
+        if library.debutWaitsBehindItsLine {
+            library.presentDebutSheet(over: self)
         } else {
             navigationController?.pushViewController(EnrichmentReportViewController(), animated: true)
         }
@@ -293,10 +293,14 @@ final class HomeViewController: UIViewController {
             snapshot.appendSections([section])
             snapshot.appendItems(items, toSection: section)
         }
-        let existing = Set(dataSource.snapshot().itemIdentifiers)
-        snapshot.reconfigureItems(snapshot.itemIdentifiers.filter(existing.contains))
+        let shown = dataSource.snapshot().itemIdentifiers
+        snapshot.reconfigureItems(snapshot.itemIdentifiers.filter(Set(shown).contains))
         let animates = hasRendered && !UIAccessibility.isReduceMotionEnabled && view.window != nil
-        dataSource.apply(snapshot, animatingDifferences: animates)
+        if animates, Self.firstCard(of: shown) != Self.firstCard(of: snapshot.itemIdentifiers) {
+            turnPage(to: snapshot)
+        } else {
+            dataSource.apply(snapshot, animatingDifferences: animates)
+        }
         hasRendered = true
         collectionView.collectionViewLayout.invalidateLayout()
         backdrop.show(album: newModel.backdropAlbum)
@@ -306,6 +310,25 @@ final class HomeViewController: UIViewController {
             revealFirstFrame()
             firstFrameReady.signal()
         }
+    }
+
+    /// Fades from one page to another as a picture. The card on top is glass,
+    /// which has no half-transparent state: two of them fading on their own turn
+    /// grey over each other on the way.
+    private func turnPage(to snapshot: NSDiffableDataSourceSnapshot<HomeSectionID, HomeItem>) {
+        UIView.transition(
+            with: collectionView, duration: 0.35, options: [.transitionCrossDissolve, .allowUserInteraction]
+        ) {
+            UIView.performWithoutAnimation {
+                self.dataSource.apply(snapshot, animatingDifferences: false)
+                self.collectionView.layoutIfNeeded()
+            }
+        }
+    }
+
+    /// The card that says what this Home is for: bring in music, play it, or a plan.
+    private static func firstCard(of items: [HomeItem]) -> HomeItem? {
+        items.first { $0 != .runwayBanner && $0 != .statusBanner }
     }
 
     /// The sample album's button is the one place its download shows, so it

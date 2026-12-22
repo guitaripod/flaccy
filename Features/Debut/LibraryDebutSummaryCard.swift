@@ -88,7 +88,7 @@ final class LibraryDebutSummaryCard: UIView {
             SummaryStatCell(value: LibraryLoadPhaseCopy.number(summary.trackCount), label: LibraryDebutCopy.statLabel(.tracks)),
             SummaryStatCell(value: LibraryLoadPhaseCopy.number(summary.albumCount), label: LibraryDebutCopy.statLabel(.albums)),
             SummaryStatCell(value: LibraryLoadPhaseCopy.number(summary.artistCount), label: LibraryDebutCopy.statLabel(.artists)),
-            SummaryStatCell(value: Self.duration(summary.totalDurationSeconds), label: LibraryDebutCopy.statLabel(.duration)),
+            SummaryStatCell(value: LibraryDebutCopy.duration(summary.totalDurationSeconds), label: LibraryDebutCopy.statLabel(.duration)),
         ]
         let top = UIStackView(arrangedSubviews: [cells[0], cells[1]])
         let bottom = UIStackView(arrangedSubviews: [cells[2], cells[3]])
@@ -212,26 +212,6 @@ final class LibraryDebutSummaryCard: UIView {
     private static func losslessPercent(of summary: LibraryDebutSummary) -> Int {
         guard summary.trackCount > 0 else { return 0 }
         return Int((Double(summary.losslessTrackCount) / Double(summary.trackCount) * 100).rounded())
-    }
-
-    /// Days and hours for a real library, hours and minutes for a small one, so
-    /// a first launch with one album never reports an empty string where a
-    /// headline figure belongs.
-    private static func duration(_ seconds: Double) -> String {
-        let interval = max(0, seconds)
-        if let long = formatter(units: [.day, .hour]).string(from: interval), !long.isEmpty {
-            return long
-        }
-        return formatter(units: [.hour, .minute]).string(from: interval) ?? ""
-    }
-
-    private static func formatter(units: NSCalendar.Unit) -> DateComponentsFormatter {
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .full
-        formatter.allowedUnits = units
-        formatter.maximumUnitCount = 2
-        formatter.zeroFormattingBehavior = .dropAll
-        return formatter
     }
 }
 

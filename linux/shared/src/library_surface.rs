@@ -58,15 +58,18 @@ impl SurfaceRouter {
         Surface::None
     }
 
-    /// Called once the summary card is dismissed (or the build produced no
-    /// albums); the debut can never be re-entered for this launch.
-    /// True while the debut owns the screen but the library has become
-    /// browsable underneath it — the point at which the showpiece has to stop
-    /// being a wall and become something the reader opens when they want it.
+    /// True from the moment the debut goes up until it is released, so also
+    /// after it has stepped aside for a library that can be browsed. The
+    /// director is moved on for as long as this holds, whichever surface is
+    /// showing: moved on only under `Debut`, the show never reaches its end.
     pub fn debut_is_pending(&self) -> bool {
         self.debut_latched
     }
 
+    /// Called once the show is over, and when a build produced no albums. Only
+    /// a client that calls the debut completed keeps it away for good: after a
+    /// build with nothing to show, the next one of a still empty library raises
+    /// it again.
     pub fn release_debut(&mut self) {
         self.debut_latched = false;
     }
@@ -137,6 +140,23 @@ mod tests {
                 1.0
             ),
             Surface::None
+        );
+        assert!(router.debut_is_pending());
+    }
+
+    #[test]
+    fn a_build_with_nothing_to_show_leaves_the_next_one_its_debut() {
+        let mut router = SurfaceRouter::new();
+        let _ = router.route(&scanning(), &JobProgress::idle(), false, false, 0.0);
+        router.release_debut();
+        let idle = LoadProgress::default();
+        assert_eq!(
+            router.route(&idle, &JobProgress::idle(), false, false, 0.0),
+            Surface::None
+        );
+        assert_eq!(
+            router.route(&scanning(), &JobProgress::idle(), false, false, 0.0),
+            Surface::Debut
         );
         assert!(router.debut_is_pending());
     }

@@ -13,10 +13,7 @@ import UIKit
 /// two indicators for one bounded job is one too many.
 final class LibraryDebutView: UIView {
 
-    /// Called when the reader taps *Take me to my music*. The caller is expected
-    /// to answer with `morph(to:completion:)` — passing the album grid's
-    /// first-screen cell frames from `tileFrames()`, or an empty array for a
-    /// plain dissolve — and to remove this view in that completion.
+    /// Called when the reader taps *Take me to my music*.
     var onDismiss: (() -> Void)?
 
     var onShowPaywall: (() -> Void)?
@@ -224,12 +221,17 @@ final class LibraryDebutView: UIView {
     /// One snapshot, one repaint. Act I reads the bounded load, Act II reads the
     /// fraction-free job, and Act III is driven by `presentSummary(_:aiSkippedForEntitlement:)` instead —
     /// the summary is a fact from the database, not a phase of a stream.
-    func update(progress: LibraryLoadProgress, fraction: Double, job: EnrichmentJobProgress, act: LibraryDebutAct) {
+    /// `albumCount` is what the library holds, for the act that begins once the
+    /// load and its own tallies are over.
+    func update(
+        progress: LibraryLoadProgress, fraction: Double, job: EnrichmentJobProgress, act: LibraryDebutAct, albumCount: Int
+    ) {
         applyAct(act)
         switch act {
         case .indexing:
             renderIndexing(progress: progress, fraction: fraction)
         case .finishing:
+            statsRow.show(albumCount: albumCount)
             renderFinishing(job)
         case .summary, .done:
             break
@@ -405,41 +407,13 @@ final class LibraryDebutView: UIView {
         }
     }
 
-    /// The frames of every filled tile, in reading order, in this view's own
-    /// coordinate space — what the caller pairs with the album grid's
-    /// first-screen cells so the library the reader watched being built is
-    /// literally the library they land in.
-    func tileFrames() -> [CGRect] {
-        mosaic.tileFrames().map { convert($0, from: mosaic) }
-    }
-
-    /// Flies the mosaic onto `targets` (this view's coordinate space) while the
-    /// card falls away and the canvas dissolves, then hands back so the caller
-    /// can remove this view. An empty `targets` degrades to a plain dissolve.
-    func morph(to targets: [CGRect], completion: @escaping () -> Void) {
-        let converted = targets.map { mosaic.convert($0, from: self) }
-        dropCard()
+    /// Fades the wall off an app that turned out to have no music yet, and hands
+    /// back so the caller can remove it.
+    func dissolve(completion: @escaping () -> Void) {
         UIView.animate(withDuration: 0.34, delay: 0, options: [.beginFromCurrentState]) {
-            self.backgroundColor = .clear
-            self.backdrop.opacity = 0
-            self.scrim.alpha = 0
-            self.wordmark.alpha = 0
-        }
-        mosaic.morph(to: converted, completion: completion)
-    }
-
-    private func dropCard() {
-        guard let card else { return }
-        self.card = nil
-        guard !reduceMotion else {
-            card.removeFromSuperview()
-            return
-        }
-        UIView.animate(withDuration: Metrics.chromeFade, delay: 0, options: [.curveEaseIn]) {
-            card.alpha = 0
-            card.transform = CGAffineTransform(translationX: 0, y: Metrics.cardRise)
+            self.alpha = 0
         } completion: { _ in
-            card.removeFromSuperview()
+            completion()
         }
     }
 
@@ -447,11 +421,7 @@ final class LibraryDebutView: UIView {
         guard !isDismissing else { return }
         isDismissing = true
         UIImpactFeedbackGenerator(style: .soft).impactOccurred()
-        guard let onDismiss else {
-            morph(to: []) { [weak self] in self?.removeFromSuperview() }
-            return
-        }
-        onDismiss()
+        onDismiss?()
     }
 
     private func showPaywall() {
@@ -647,6 +617,10 @@ final class StatsRowView: UIView {
         files.setValue(progress.filesFound)
         tracks.setValue(progress.tracksIndexed)
         albums.setValue(progress.albumsBuilt)
+    }
+
+    func show(albumCount: Int) {
+        albums.setValue(albumCount)
     }
 }
 

@@ -34,6 +34,24 @@ final class LibraryDebutTests: XCTestCase {
         XCTAssertEqual(director.act, .done)
     }
 
+    /// A new Mac reads its own empty folder first; the folder its owner then chooses is the library the show is for.
+    func testABuildAfterOneThatFoundNothingBeginsTheShow() {
+        var director = LibraryDebutDirector()
+        director.advance(load: .idle, job: job(.idle), albumCount: 0, elapsedInFinishing: 0)
+        XCTAssertEqual(director.act, .done)
+        XCTAssertFalse(director.advance(load: .idle, job: job(.idle), albumCount: 0, elapsedInFinishing: 0))
+
+        XCTAssertTrue(
+            director.advance(load: LibraryLoadProgress(phase: .findingFiles), job: job(.idle), albumCount: 0,
+                             elapsedInFinishing: 0)
+        )
+        XCTAssertEqual(director.act, .indexing)
+        XCTAssertTrue(
+            director.advance(load: .idle, job: job(.running, remaining: 9), albumCount: 214, elapsedInFinishing: 0)
+        )
+        XCTAssertEqual(director.act, .finishing)
+    }
+
     func testActsNeverMoveBackwards() {
         var director = directorInFinishing()
         XCTAssertFalse(
@@ -64,10 +82,20 @@ final class LibraryDebutTests: XCTestCase {
         XCTAssertEqual(director.act, .finishing)
 
         XCTAssertTrue(
-            director.advance(load: .idle, job: job(.running, remaining: 0), albumCount: 214,
+            director.advance(load: .idle, job: job(.idle), albumCount: 214,
                              elapsedInFinishing: 4)
         )
         XCTAssertEqual(director.act, .summary)
+    }
+
+    /// The tag cleanup counts down to nothing a second into the job, before one cover has been looked up.
+    func testFinishingGoesOnBetweenTheStagesOfTheJob() {
+        var director = directorInFinishing()
+        XCTAssertFalse(
+            director.advance(load: .idle, job: job(.running, remaining: 0), albumCount: 214,
+                             elapsedInFinishing: 4)
+        )
+        XCTAssertEqual(director.act, .finishing)
     }
 
     func testFinishingHoldsUntilTheJobHasReportedOnce() {
@@ -83,6 +111,27 @@ final class LibraryDebutTests: XCTestCase {
                              elapsedInFinishing: 1, jobHeardFrom: true)
         )
         XCTAssertEqual(director.act, .summary)
+    }
+
+    func testAnIdleJobIsBelievedOnceItSpokeOrStayedSilentWithTheDiskRead() {
+        let start = Date(timeIntervalSince1970: 1_797_940_800)
+        func at(_ seconds: TimeInterval) -> Date { start.addingTimeInterval(seconds) }
+
+        var silent = LibraryDebutJobWatch()
+        XCTAssertFalse(silent.isWordFinal(isReadingDisk: false, now: at(0)))
+        XCTAssertFalse(silent.isWordFinal(isReadingDisk: false, now: at(1.9)))
+        XCTAssertTrue(silent.isWordFinal(isReadingDisk: false, now: at(2)))
+
+        var held = LibraryDebutJobWatch()
+        for second in stride(from: 0.0, through: 40, by: 1) {
+            held.jobReported()
+            XCTAssertFalse(held.isWordFinal(isReadingDisk: true, now: at(second)), "\(second)")
+        }
+        XCTAssertFalse(held.isWordFinal(isReadingDisk: false, now: at(41.9)))
+        var spoken = held
+        spoken.jobReported()
+        XCTAssertTrue(spoken.isWordFinal(isReadingDisk: false, now: at(41.9)))
+        XCTAssertTrue(held.isWordFinal(isReadingDisk: false, now: at(42)))
     }
 
     func testTheCurtainStillEndsFinishingWhenTheJobNeverReports() {

@@ -136,9 +136,7 @@ enum PerfWalkExercise {
         if root.presentedViewController != nil {
             root.dismiss(animated: false)
         }
-        if let tabs = root.children.compactMap({ $0 as? AppTabBarController }).first, tabs.library.isShowingDebut {
-            tabs.library.finishDebut()
-        }
+        root.children.compactMap { $0 as? AppTabBarController }.first?.library.finishDebut()
     }
 
     private static func scroll(_ scrollView: UIScrollView?) {

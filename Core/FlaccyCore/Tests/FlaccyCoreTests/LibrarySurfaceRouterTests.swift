@@ -120,6 +120,21 @@ final class LibrarySurfaceRouterTests: XCTestCase {
         )
     }
 
+    func testABuildWithNothingToShowLeavesTheNextOneItsDebut() {
+        var router = LibrarySurfaceRouter()
+        let empty = LibraryLoadProgress(phase: .findingFiles)
+        _ = router.route(load: empty, job: job(.idle), debutCompleted: false, hasLibrary: false, elapsed: 0)
+        router.releaseDebut()
+        XCTAssertEqual(
+            router.route(load: .idle, job: job(.idle), debutCompleted: false, hasLibrary: false, elapsed: 0), .none
+        )
+
+        XCTAssertEqual(
+            router.route(load: empty, job: job(.idle), debutCompleted: false, hasLibrary: false, elapsed: 0), .debut
+        )
+        XCTAssertTrue(router.debutIsPending)
+    }
+
     func testCompletedDebutIsNeverPresentedAgain() {
         var router = LibrarySurfaceRouter()
         let surface = router.route(

@@ -40,7 +40,7 @@ extension LibraryViewModel {
                     self.latestFraction = fraction
                 case .job(let progress):
                     self.latestJob = progress
-                    self.heardFromJob = true
+                    self.jobWatch.jobReported()
                 case .tick:
                     break
                 }
@@ -71,46 +71,56 @@ extension LibraryViewModel {
             hasLibrary: !library.albums.isEmpty,
             elapsed: latestJob.startedAt.map { Date().timeIntervalSince($0) } ?? 0
         )
-        advanceDebut(on: surface)
+        advanceDebut()
         return LibraryLoadState(
-            surface: surface, progress: latestLoad, fraction: latestFraction, job: latestJob
+            surface: surface == .debut && debutAct == .done ? .none : surface,
+            progress: latestLoad, fraction: latestFraction, job: latestJob
         )
     }
 
-    /// Moves the Debut's director forward, and keeps the tick alive only while
-    /// there is an act left to reach. Act III is terminal until the card is
-    /// dismissed, so the timer stops there rather than polling behind a card.
-    func advanceDebut(on surface: LibrarySurface) {
-        guard surface == .debut else {
+    /// Moves the Debut's director forward for as long as the Debut is pending,
+    /// which outlasts its time over the app: one that has stepped aside for a
+    /// library still has the job to count down behind its line, and an end to
+    /// reach. The tick lives only while there is an act left; Act III is
+    /// terminal until the card is dismissed, so it stops there.
+    ///
+    /// A build that found no album is let go of without being called complete:
+    /// the songs a new listener copies over once the app is open are the
+    /// library this is the debut of, and their build begins it again.
+    func advanceDebut() {
+        guard debutIsPending else {
             stopDebutTicking()
             return
         }
-        let elapsedInFinishing = finishingStartedAt.map { Date().timeIntervalSince($0) } ?? 0
+        let now = Date()
         debutDirector.advance(
             load: latestLoad,
             job: latestJob,
             albumCount: library.albums.count,
-            elapsedInFinishing: elapsedInFinishing,
-            jobHeardFrom: jobHasSpoken(elapsedInFinishing: elapsedInFinishing)
+            elapsedInFinishing: finishingStartedAt.map { now.timeIntervalSince($0) } ?? 0,
+            jobHeardFrom: jobWatch.isWordFinal(
+                isReadingDisk: debutDirector.act == .indexing || library.isReadingCovers, now: now
+            )
         )
         debutAct = debutDirector.act
-        if debutAct == .finishing, finishingStartedAt == nil { finishingStartedAt = Date() }
+        switch debutAct {
+        case .indexing:
+            finishingStartedAt = nil
+        case .finishing:
+            finishingStartedAt = finishingStartedAt ?? Date()
+        case .summary:
+            break
+        case .done:
+            surfaceRouter.releaseDebut()
+        }
         if debutAct < .summary { startDebutTicking() } else { stopDebutTicking() }
     }
 
-    /// Whether the director may believe a drained queue means the enrichment
-    /// job is over.
-    ///
-    /// The job's snapshot starts life `.idle` with nothing remaining, so the
-    /// first evaluation after Act I would otherwise skip the whole AI act
-    /// before the coordinator has even counted what is due. The floor keeps a
-    /// pass that never reports from stranding the act; the 90 s curtain
-    /// remains the ceiling either way.
-    func jobHasSpoken(elapsedInFinishing: TimeInterval) -> Bool {
-        heardFromJob || elapsedInFinishing >= Self.jobReportFloor
+    /// Whether the Debut has anything to show yet: a file the scan found, or an
+    /// album already on the shelf. A look at a folder that is still empty has not.
+    var debutHasSomethingToShow: Bool {
+        latestLoad.filesFound > 0 || !library.albums.isEmpty
     }
-
-    static let jobReportFloor: TimeInterval = 2
 
     func startDebutTicking() {
         guard debutTicker == nil else { return }
@@ -147,17 +157,20 @@ extension LibraryViewModel {
     /// summary is what makes the launch a debut rather than a scan, so it is
     /// persisted before the surface is released, not after.
     func completeDebut(with summary: LibraryDebutSummary) {
-        guard library.holdsOwnMusic else {
+        if library.holdsOwnMusic {
+            do {
+                try DatabaseManager.shared.saveLibraryDebut(summary)
+            } catch {
+                MidgarLog.error("Failed to record library debut: \(error.localizedDescription)", category: .database)
+            }
+        } else {
             MidgarLog.info("Debut over the sample album only; the person's own music keeps its Debut", category: .ui)
-            dismissDebut()
-            return
         }
-        do {
-            try DatabaseManager.shared.saveLibraryDebut(summary)
-        } catch {
-            MidgarLog.error("Failed to record library debut: \(error.localizedDescription)", category: .database)
-        }
-        dismissDebut()
+        surfaceRouter.releaseDebut()
+        debutCompleted = true
+        debutAct = .done
+        stopDebutTicking()
+        loadStatePublisher.send(routedState())
     }
 
     /// Whether this library has already had its Debut. The startup probe
@@ -170,15 +183,5 @@ extension LibraryViewModel {
     static func readDebutCompleted() -> Bool {
         if LibraryStartupProbe.hadIndexedLibrary { return true }
         return ((try? DatabaseManager.shared.libraryDebut()) ?? nil) != nil
-    }
-
-    /// Leaves the Debut without writing one — an empty first build has no
-    /// library to be the debut of, and must earn the showpiece next time.
-    func dismissDebut() {
-        surfaceRouter.releaseDebut()
-        debutCompleted = true
-        debutAct = .done
-        stopDebutTicking()
-        loadStatePublisher.send(routedState())
     }
 }

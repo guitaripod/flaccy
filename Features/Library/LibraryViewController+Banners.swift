@@ -52,8 +52,8 @@ extension LibraryViewController {
         statusBanner.accessibilityIdentifier = "library.statusBanner"
         statusBanner.onTap = { [weak self] in
             guard let self else { return }
-            if self.viewModel.debutIsPending, self.debutView != nil {
-                self.presentDebutSheet()
+            if self.debutWaitsBehindItsLine {
+                self.presentDebutSheet(over: self)
             } else {
                 self.navigationController?.pushViewController(EnrichmentReportViewController(), animated: true)
             }

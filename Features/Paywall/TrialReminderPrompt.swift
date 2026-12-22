@@ -27,7 +27,7 @@ enum TrialReminderPrompt {
               top.presentedViewController == nil,
               !(top is PaywallViewController),
               !(top is UIAlertController),
-              TrialRunwayPresenter.library(in: window)?.isShowingDebut != true
+              TrialRunwayPresenter.library(in: window)?.debutOwnsScreen != true
         else { return }
         present(from: top)
     }

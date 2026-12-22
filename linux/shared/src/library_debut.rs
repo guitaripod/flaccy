@@ -3,7 +3,9 @@
 //! The first build of a library is a once-per-library showpiece in three acts:
 //! the bounded load bar, then the fraction-free job countdown, then a summary
 //! card. It runs iff `libraryDebut.completedAt IS NULL` and the first build
-//! produced at least one album.
+//! produced at least one album. The iPhone and iPad show all three; on Linux
+//! and the Mac the library takes the screen at the end of the first, and the
+//! rest only settles the figures the settings keep.
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -60,7 +62,16 @@ impl DebutDirector {
         self.act
     }
 
-    /// Advances the act, never backwards. Returns true when the act changed.
+    /// Advances the act, never backwards while there is something to show.
+    /// Returns true when the act changed.
+    ///
+    /// A build that found no album is done with nothing shown, so the next one
+    /// begins the show: a new listener's first build is of an empty folder, and
+    /// the folder they choose after it is the library this is the debut of.
+    ///
+    /// Only an idle job is a finished one: it works through one kind of lookup
+    /// after another and counts each down to nothing, so a count of zero ends a
+    /// stage, not the job.
     pub fn advance(
         &mut self,
         load: &LoadProgress,
@@ -68,6 +79,10 @@ impl DebutDirector {
         album_count: usize,
         elapsed_in_finishing: f64,
     ) -> bool {
+        if self.act == DebutAct::Done && album_count == 0 && load.phase.blocks_library() {
+            self.act = DebutAct::Indexing;
+            return true;
+        }
         let next = Self::target(load, job, album_count, elapsed_in_finishing, self.act);
         if next <= self.act {
             return false;
@@ -93,7 +108,7 @@ impl DebutDirector {
             return DebutAct::Finishing;
         }
         if current == DebutAct::Finishing {
-            let drained = job.activity == Activity::Idle || job.remaining == 0;
+            let drained = job.activity == Activity::Idle;
             let curtain = elapsed_in_finishing >= CURTAIN_BUDGET;
             let blocked = job.activity == Activity::NeedsEntitlement
                 || job.activity == Activity::DailyLimit;
@@ -212,6 +227,22 @@ mod tests {
         assert_eq!(director.act(), DebutAct::Done);
     }
 
+    /// A new Mac reads its own empty folder first; the folder its owner then
+    /// chooses is the library the show is for.
+    #[test]
+    fn a_build_after_one_that_found_nothing_begins_the_show() {
+        let mut director = DebutDirector::new();
+        director.advance(&built(), &JobProgress::idle(), 0, 0.0);
+        assert_eq!(director.act(), DebutAct::Done);
+        assert!(!director.advance(&built(), &JobProgress::idle(), 0, 0.0));
+
+        let searching = LoadProgress::new(LoadPhase::FindingFiles);
+        assert!(director.advance(&searching, &JobProgress::idle(), 0, 0.0));
+        assert_eq!(director.act(), DebutAct::Indexing);
+        assert!(director.advance(&built(), &queued(9), 214, 0.0));
+        assert_eq!(director.act(), DebutAct::Finishing);
+    }
+
     #[test]
     fn acts_never_move_backwards() {
         let mut director = DebutDirector::new();
@@ -228,8 +259,16 @@ mod tests {
         let mut director = DebutDirector::new();
         director.advance(&built(), &queued(40), 214, 0.0);
         assert!(!director.advance(&built(), &queued(40), 214, 1.0));
-        assert!(director.advance(&built(), &queued(0), 214, 1.0));
+        assert!(director.advance(&built(), &JobProgress::idle(), 214, 1.0));
         assert_eq!(director.act(), DebutAct::Summary);
+    }
+
+    #[test]
+    fn finishing_goes_on_between_the_stages_of_the_job() {
+        let mut director = DebutDirector::new();
+        director.advance(&built(), &queued(40), 214, 0.0);
+        assert!(!director.advance(&built(), &queued(0), 214, 1.0));
+        assert_eq!(director.act(), DebutAct::Finishing);
     }
 
     #[test]

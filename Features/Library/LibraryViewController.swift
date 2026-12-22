@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 
 final class LibraryViewController: UIViewController, SonglinkShareable {
 
-    let viewModel = LibraryViewModel()
+    let viewModel: LibraryViewModel
     var collectionView: UICollectionView!
     var dataSource: UICollectionViewDiffableDataSource<Int, LibraryItem>!
     var keyboardFocus: ListKeyboardFocus?
@@ -59,22 +59,53 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         adoptedDebutHost ?? view
     }
 
-    /// Posted once the Debut is over for good — its summary read and the view
-    /// retired, or the showpiece skipped — so anything that waited on it, the
-    /// paywall above all, can go ahead. A demotion to the banner is not the end:
-    /// the summary sheet still raises itself later, and a paywall presented in
-    /// between would block it.
-    static let debutDidDismiss = Notification.Name("LibraryDebutDidDismiss")
+    /// Posted each time the Debut leaves the screen, so what waited behind it,
+    /// the paywall above all, can go ahead.
+    static let debutDidLeaveScreen = Notification.Name("LibraryDebutDidLeaveScreen")
 
-    /// True while the Debut still has something to show: full-screen, as the
-    /// raised sheet, or demoted behind the banner with its summary pending.
-    var isShowingDebut: Bool {
-        debutView != nil
+    /// Whether the Debut is what the person is looking at: over the whole app
+    /// or in the sheet its line opens. One that has stepped aside is not, and
+    /// holds nothing back.
+    var debutOwnsScreen: Bool {
+        debutCoversApp || debutSheet?.presentingViewController != nil
     }
 
-    var debutOwnsScreen: Bool {
-        if let debutView, debutView.superview === debutHost { return true }
-        return presentedViewController is LibraryDebutSheetController
+    /// Whether the Debut stands over the whole app, as it does in a launch that
+    /// opened with no library, for as long as there is none.
+    var debutCoversApp: Bool {
+        guard let debutView else { return false }
+        return debutView.superview === debutHost
+    }
+
+    /// What to draw for what the router asked for, on this screen and on Home.
+    /// `line` is that screen's own status line, or nil while it is not up.
+    ///
+    /// A Debut that begins in an app already open covers nothing, since
+    /// somebody may be reading or choosing something by then: its build is told
+    /// on the line, as any other is, from the first file it finds. The line
+    /// then stays through the beat between the last file and the first lookup.
+    /// Everything on the page hangs under it, and would jump up and down again
+    /// just as somebody sees their music for the first time.
+    func surfaceToDraw(
+        for state: LibraryViewModel.LibraryLoadState, line: LibraryStatusBanner?
+    ) -> LibrarySurface {
+        switch state.surface {
+        case .ambient:
+            return .ambient
+        case .debut:
+            guard !debutCoversApp else { return .debut }
+            return state.progress.isActive && state.progress.filesFound > 0 ? .ambient : .none
+        case .none:
+            guard viewModel.debutIsPending, viewModel.debutAct == .finishing else { return .none }
+            let jobHasBegun = state.job.activity == .running && state.job.remaining > 0
+            return jobHasBegun || line?.tellsOfALoad == true ? .ambient : .none
+        }
+    }
+
+    /// Whether the line that counts the job down opens the Debut rather than
+    /// the report of what was looked up.
+    var debutWaitsBehindItsLine: Bool {
+        viewModel.debutIsPending && debutView != nil
     }
     let emptyStateIconView = UIImageView(image: UIImage(systemName: "music.note.list"))
     let emptyStateLabel = UILabel()
@@ -222,6 +253,13 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
 
         return container
     }()
+
+    init(viewModel: LibraryViewModel = LibraryViewModel()) {
+        self.viewModel = viewModel
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
@@ -748,13 +786,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     func render(loadState state: LibraryViewModel.LibraryLoadState, animated: Bool = true) {
         updateDebut(with: state)
 
-        switch state.surface {
+        switch surfaceToDraw(for: state, line: statusBannerHeight.constant > 0 ? statusBanner : nil) {
         case .debut:
-            guard debutView != nil else {
-                viewModel.dismissDebut()
-                noteDebutFinished()
-                return
-            }
             showDebut()
             setStatusBanner(visible: false, animated: false)
         case .ambient:

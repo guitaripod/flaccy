@@ -108,7 +108,7 @@ extension LibraryViewController {
 extension LibraryViewController: UIAdaptivePresentationControllerDelegate {
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         guard presentationController.presentedViewController is LibraryDebutSheetController else { return }
-        noteDebutLeftScreen()
+        noteDebutSheetSwipedAway()
     }
 }
 

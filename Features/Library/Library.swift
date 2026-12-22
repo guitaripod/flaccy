@@ -116,7 +116,9 @@ protocol LibraryProviding: AnyObject {
     var artistRoster: ArtistRoster { get }
     var isLoading: Bool { get }
     var isScanning: Bool { get }
+    var isReadingCovers: Bool { get }
     var isRestoringIndexedLibrary: Bool { get }
+    var hasSettledFirstLoad: Bool { get }
     var isListingPartial: Bool { get }
     var loadProgress: LibraryLoadProgress { get }
     var loadFraction: Double { get }
@@ -285,9 +287,10 @@ final class Library: LibraryProviding {
     var revisionTask: Task<Void, Never>?
     var pendingRevisionPaths: Set<String>?
 
-    /// The pictures covers were last looked for among, and the pass that is looking.
+    /// The pictures covers were last looked for among, the pass that is looking, and whether the lookups online still wait for it.
     var folderPictures: [String: [String]] = [:]
     var folderCoverTask: Task<Void, Never>?
+    var isReadingCovers = false
 
     func reload() async {
         if isReloading {

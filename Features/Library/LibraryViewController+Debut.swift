@@ -16,18 +16,31 @@ extension LibraryViewController {
     func installDebutViewIfNeeded() {
         guard !LibraryStartupProbe.hadIndexedLibrary else { return }
         MidgarLog.info("Debut installed: no earlier launch recorded an indexed library", category: .content)
-        let debut = LibraryDebutView()
-        debut.translatesAutoresizingMaskIntoConstraints = false
-        debut.accessibilityIdentifier = "library.debut"
-        debut.alpha = 1
-        debut.onDismiss = { [weak self] in self?.finishDebut() }
-        debut.onShowPaywall = { [weak self] in
-            guard let self else { return }
-            PaywallViewController.presentSheet(from: self)
-        }
+        let debut = makeDebutView()
         pin(debut, to: debutHost)
         debutView = debut
         navigationController?.setNavigationBarHidden(true, animated: false)
+    }
+
+    /// Begins the Debut of a library whose songs came to an app already open,
+    /// after a first look that found none, as a computer's do. It starts where
+    /// any other goes once there is a library: behind its line.
+    private func beginDebutBehindItsLineIfDue() {
+        guard debutView == nil, viewModel.debutIsPending, viewModel.debutHasSomethingToShow else { return }
+        MidgarLog.info("Debut begun behind its line: the music came to an open app", category: .content)
+        debutView = makeDebutView()
+    }
+
+    private func makeDebutView() -> LibraryDebutView {
+        let debut = LibraryDebutView()
+        debut.translatesAutoresizingMaskIntoConstraints = false
+        debut.accessibilityIdentifier = "library.debut"
+        debut.onDismiss = { [weak self] in self?.finishDebut() }
+        debut.onShowPaywall = { [weak debut] in
+            guard let top = TrialRunwayPresenter.topmostViewController(in: debut?.window) else { return }
+            PaywallViewController.presentSheet(from: top, placement: .onboarding)
+        }
+        return debut
     }
 
     /// Takes the root container's view as the Debut's host.
@@ -56,24 +69,31 @@ extension LibraryViewController {
         ])
     }
 
-    /// The Debut has left the screen for now — demoted, or its sheet swiped
-    /// away — which frees the runway banner but ends nothing.
+    /// The Debut has left the screen, for now or for good, which frees whatever
+    /// waited behind it: the runway banner and a paywall somebody asked for.
     func noteDebutLeftScreen() {
         applyRunwayBannerVisibility(animated: true)
+        NotificationCenter.default.post(name: Self.debutDidLeaveScreen, object: self)
     }
 
-    /// Everything that waited for the Debut to be over runs from here.
-    func noteDebutFinished() {
-        NotificationCenter.default.post(name: Self.debutDidDismiss, object: self)
+    /// A sheet closed on the summary card has been read, and ends the Debut as
+    /// the card's own button does. Before the card it only goes back behind its
+    /// line.
+    func noteDebutSheetSwipedAway() {
+        guard debutSummary == nil else {
+            finishDebut()
+            return
+        }
+        noteDebutLeftScreen()
     }
 
     /// Takes the Debut off the screen the moment the library behind it is worth
     /// looking at, without throwing away what it still has to show. The view
     /// keeps living — the mosaic keeps filling, the countdown keeps counting —
-    /// but from here it is reached through the banner or raised once for the
-    /// summary, never left standing in the reader's way.
+    /// but from here it is only reached through its line, never left standing
+    /// in the reader's way.
     func demoteDebutToSheet() {
-        guard let debut = debutView, debut.superview === debutHost else { return }
+        guard let debut = debutView, debutCoversApp else { return }
         MidgarLog.info("Debut stepped aside for the loaded library", category: .content)
         debut.removeFromSuperview()
         navigationController?.setNavigationBarHidden(false, animated: true)
@@ -81,27 +101,30 @@ extension LibraryViewController {
     }
 
     /// Opens the Debut over whatever the reader is doing, on their say-so.
-    func presentDebutSheet() {
-        guard let debut = debutView, presentedViewController == nil else { return }
+    func presentDebutSheet(over presenter: UIViewController) {
+        guard let debut = debutView, presenter.presentedViewController == nil else { return }
         let sheet = LibraryDebutSheetController(debutView: debut)
         sheet.presentationController?.delegate = self
         debutSheet = sheet
-        present(sheet, animated: true)
+        presenter.present(sheet, animated: true)
     }
 
-    func dismissDebutSheet(completion: (() -> Void)? = nil) {
-        guard let sheet = debutSheet, presentedViewController === sheet else {
-            completion?()
+    private func dismissDebutSheet(completion: @escaping () -> Void) {
+        guard let presenter = debutSheet?.presentingViewController else {
+            completion()
             return
         }
-        debutSheet = nil
-        sheet.dismiss(animated: true, completion: completion)
+        presenter.dismiss(animated: true, completion: completion)
     }
 
     func updateDebut(with state: LibraryViewModel.LibraryLoadState) {
+        beginDebutBehindItsLineIfDue()
         guard let debutView else { return }
         let act = viewModel.debutAct
-        debutView.update(progress: state.progress, fraction: state.fraction, job: state.job, act: act)
+        debutView.update(
+            progress: state.progress, fraction: state.fraction, job: state.job, act: act,
+            albumCount: viewModel.library.albums.count
+        )
         feedDebutMosaic()
         guard renderedDebutAct != act else { return }
         renderedDebutAct = act
@@ -110,10 +133,12 @@ extension LibraryViewController {
 
     /// Pours the artwork the built library holds into the mosaic — the backstop
     /// for anything Act I's live feed missed, and the only source once the scan
-    /// found no new files to read.
+    /// found no new files to read. An album without a cover holds no place, and
+    /// is asked again once one is found for it.
     func feedDebutMosaic() {
         for album in viewModel.mosaicAlbums() where fedMosaicKeys.count < LibraryViewModel.mosaicCoverBudget {
-            guard !HoistedAlbumCover.isShown(album, among: fedMosaicKeys) else { continue }
+            guard !HoistedAlbumCover.isShown(album, among: fedMosaicKeys),
+                  !AlbumArtworkCache.shared.isKnownCoverless(album.title) else { continue }
             let tileKey = HoistedAlbumCover.tileKey(for: album)
             fedMosaicKeys.insert(tileKey)
             loadMosaicCover(albumTitle: album.title, artist: album.artist, tileKey: tileKey)
@@ -139,7 +164,11 @@ extension LibraryViewController {
     /// the same album twice.
     func loadMosaicCover(albumTitle: String, artist: String, tileKey: String) {
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: albumTitle, artist: artist) { [weak self] image in
-            guard let image, let debutView = self?.debutView else { return }
+            guard let self, let debutView else { return }
+            guard let image else {
+                fedMosaicKeys.remove(tileKey)
+                return
+            }
             debutView.insert(cover: image, forKey: tileKey)
         }
     }
@@ -154,73 +183,51 @@ extension LibraryViewController {
         case .indexing, .finishing:
             break
         case .summary:
-            if debutView?.superview !== debutHost { presentDebutSheet() }
-            presentDebutSummary()
+            concludeDebut()
         case .done:
-            viewModel.dismissDebut()
+            finishDebut()
         }
     }
 
-    func presentDebutSummary() {
+    /// Ends the show with what it built. Whoever is watching gets the card; it
+    /// never comes up by itself over a library already in use, so a Debut that
+    /// has stepped aside records its figures for Settings and is gone.
+    private func concludeDebut() {
         Task { [weak self] in
             guard let self else { return }
-            let summary = await self.viewModel.debutSummary()
-            self.debutSummary = summary
-            self.debutView?.presentSummary(
-                summary, aiSkippedForEntitlement: self.viewModel.aiSkippedForEntitlement
-            )
+            let summary = await viewModel.debutSummary()
+            debutSummary = summary
+            guard debutOwnsScreen else {
+                finishDebut()
+                return
+            }
+            debutView?.presentSummary(summary, aiSkippedForEntitlement: viewModel.aiSkippedForEntitlement)
         }
     }
 
-    /// Leaves the Debut for good, recording the summary the person just read so
-    /// no later launch can offer them the showpiece again, and flying the mosaic
-    /// onto the album grid it was a picture of all along.
+    /// Leaves the Debut. One with a summary leaves it for good, recording the
+    /// figures so no later launch can offer the showpiece again; one whose build
+    /// found no album fades from over the app and is begun again by the next.
     ///
-    /// The grid's frames are measured and the view is released *before* the
-    /// latch is dropped: releasing it raises the status banner, which would
-    /// otherwise shift the grid under tiles already in flight. Nilling the
-    /// property up front also makes `updateDebut` a no-op for the
-    /// duration, so no second crossfade competes with the morph — which leaves
-    /// the nav bar to be restored by hand.
+    /// Nilling the property up front makes `updateDebut` a no-op while the view
+    /// is on its way out.
     func finishDebut() {
         guard let debut = debutView else { return }
-        guard debut.superview === debutHost else {
-            debutView = nil
-            if let debutSummary {
-                viewModel.completeDebut(with: debutSummary)
-            } else {
-                viewModel.dismissDebut()
-            }
+        let coversApp = debutCoversApp
+        debutView = nil
+        if let debutSummary { viewModel.completeDebut(with: debutSummary) }
+        guard coversApp else {
             dismissDebutSheet { [weak self] in
                 debut.removeFromSuperview()
                 self?.retireDebutState()
             }
             return
         }
-        debutHost.layoutIfNeeded()
-        let gridIsOnScreen = view.window != nil
-        let targets = UIAccessibility.isReduceMotionEnabled || !gridIsOnScreen ? [] : albumGridTargetFrames(in: debut)
-        debutView = nil
-        debutHost.bringSubviewToFront(debut)
         navigationController?.setNavigationBarHidden(false, animated: false)
-        if let debutSummary {
-            viewModel.completeDebut(with: debutSummary)
-        } else {
-            viewModel.dismissDebut()
-        }
-        debut.morph(to: targets) { [weak self] in
+        debut.dissolve { [weak self] in
             debut.removeFromSuperview()
             self?.retireDebutState()
         }
-    }
-
-    /// The covers of the album grid's first screen, in the debut view's own
-    /// space, so each square tile lands on its counterpart's square cover rather
-    /// than being squeezed into the whole cell with its title and artist lines.
-    func albumGridTargetFrames(in space: UIView) -> [CGRect] {
-        collectionView.indexPathsForVisibleItems
-            .sorted()
-            .compactMap { (collectionView.cellForItem(at: $0) as? AlbumCell)?.artworkFrame(in: space) }
     }
 
     /// Drops everything the Debut was holding — thirty-six decoded covers, the
@@ -230,7 +237,6 @@ extension LibraryViewController {
         debutSummary = nil
         fedMosaicKeys.removeAll()
         noteDebutLeftScreen()
-        noteDebutFinished()
     }
 
     func showDebut() {
@@ -253,9 +259,7 @@ extension LibraryViewController {
 
     func showAmbient(_ state: LibraryViewModel.LibraryLoadState, animated: Bool) {
         if statusBannerHeight.constant == 0 { statusBanner.prepareForShow() }
-        statusBanner.update(
-            state.progress.isActive ? .load(state.progress, state.fraction) : .job(state.job)
-        )
+        statusBanner.update(for: state)
         setStatusBanner(visible: true, animated: animated)
     }
 }

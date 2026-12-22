@@ -316,18 +316,18 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         sidebar?.leave()
         guard let top = TrialRunwayPresenter.topmostViewController(in: window) else { return }
         guard !(top is PaywallViewController) else { return }
-        if let library = TrialRunwayPresenter.library(in: window), library.isShowingDebut {
-            deferPaywallUntilDebutDismisses()
+        if let library = TrialRunwayPresenter.library(in: window), library.debutOwnsScreen {
+            deferPaywallUntilDebutLeaves()
             return
         }
         PaywallViewController.presentSheet(from: top)
     }
 
-    private func deferPaywallUntilDebutDismisses() {
+    private func deferPaywallUntilDebutLeaves() {
         guard deferredPaywallObserver == nil else { return }
-        MidgarLog.info("Paywall deferred until the Debut dismisses", category: .purchases)
+        MidgarLog.info("Paywall deferred until the Debut leaves the screen", category: .purchases)
         deferredPaywallObserver = NotificationCenter.default.addObserver(
-            forName: LibraryViewController.debutDidDismiss, object: nil, queue: .main
+            forName: LibraryViewController.debutDidLeaveScreen, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self else { return }

@@ -55,15 +55,27 @@ nonisolated enum LibraryDebutCopy {
         }
     }
 
+    /// How long the library plays for, in the two largest units that say something and each cut off rather than rounded:
+    /// days and hours for a big one, minutes for one album, seconds for one short song.
+    static func duration(_ seconds: Double) -> String {
+        let length = seconds.isFinite ? max(0, seconds) : 0
+        let units: Set<Duration.UnitsFormatStyle.Unit> = switch length {
+        case 86_400...: [.days, .hours]
+        case 3_600...: [.hours, .minutes]
+        case 60...: [.minutes]
+        default: [.seconds]
+        }
+        return Duration.seconds(length).formatted(
+            .units(allowed: units, width: .wide, maximumUnitCount: 2, fractionalPart: .hide(rounded: .down))
+        )
+    }
+
     static func coversLine(coversResolved: Int, albumsDated: Int) -> String {
-        let covers = LibraryLoadPhaseCopy.number(coversResolved)
-        let dated = LibraryLoadPhaseCopy.number(albumsDated)
-        return String(localized: "\(covers) covers found · \(dated) albums dated")
+        String(localized: "\(coversResolved) covers found · \(albumsDated) albums dated")
     }
 
     static func aiLine(cleanedTracks: Int) -> String {
-        let cleaned = LibraryLoadPhaseCopy.number(cleanedTracks)
-        return String(localized: "\(cleaned) tracks cleaned up by Flaccy AI")
+        String(localized: "\(cleanedTracks) tracks cleaned up by Flaccy AI")
     }
 
     static func qualityLine(losslessPercent: Int, averageBitrate: Int) -> String {
@@ -84,11 +96,13 @@ nonisolated enum LibraryDebutCopy {
         String(localized: "See what's included")
     }
 
+    /// What Settings keeps of the first run. A library whose tags needed no help, or got none, is not told so in a zero.
     static func settingsSummary(builtOn: Date, trackCount: Int, aiCleanedTracks: Int) -> String {
         let day = LibraryLoadPhaseCopy.day(builtOn)
-        let tracks = LibraryLoadPhaseCopy.number(trackCount)
-        let cleaned = LibraryLoadPhaseCopy.number(aiCleanedTracks)
-        return String(localized: "Library built \(day) · \(tracks) tracks · \(cleaned) cleaned up by AI")
+        guard aiCleanedTracks > 0 else {
+            return String(localized: "Library built \(day) · \(trackCount) tracks")
+        }
+        return String(localized: "Library built \(day) · \(trackCount) tracks · \(aiCleanedTracks) cleaned up by AI")
     }
 
     /// The Debut is gated on one row in this library's database, so a reinstall

@@ -37,12 +37,17 @@ public struct LibrarySurfaceRouter: Sendable, Equatable {
         return .none
     }
 
-    /// True while the debut owns the screen but the library has become
-    /// browsable underneath it — the point at which the showpiece has to stop
-    /// being a wall and become something the reader opens when they want it.
+    /// True from the moment the debut goes up until it is released, so also
+    /// after it has stepped aside for a library that can be browsed: from there
+    /// it is no wall, only something the reader may open. The director is moved
+    /// on for as long as this holds, whichever surface is showing. Moved on only
+    /// under `.debut`, the show never reaches its end and holds back whatever
+    /// waits for it.
     public var debutIsPending: Bool { debutLatched }
 
-    /// Called once the summary card is dismissed (or the build produced no
-    /// albums); the debut can never be re-entered for this launch.
+    /// Called once the show is over, and when a build produced no albums. Only
+    /// a client that calls the debut completed keeps it away for good: after a
+    /// build with nothing to show, the next one of a still empty library raises
+    /// it again.
     public mutating func releaseDebut() { debutLatched = false }
 }

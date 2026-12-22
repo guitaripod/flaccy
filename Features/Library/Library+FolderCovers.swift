@@ -18,12 +18,14 @@ extension Library {
     func scheduleFolderCovers(_ pictures: [String: [String]]) {
         folderPictures = pictures
         folderCoverTask?.cancel()
+        isReadingCovers = true
         folderCoverTask = Task {
             let arriving = await adoptFolderCovers(pictures)
             guard !Task.isCancelled else { return }
             arriving.forEach { folderPictures[$0] = nil }
             await adoptEmbeddedCoversOnce()
             guard !Task.isCancelled else { return }
+            isReadingCovers = false
             await EnrichmentCoordinator.shared.resume()
         }
     }
