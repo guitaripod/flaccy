@@ -43,6 +43,20 @@ final class WatchAudioProfileTests: XCTestCase {
         XCTAssertEqual(WatchAudioProfile.high.estimatedBytes(durationSeconds: -5, sourceBytes: 123, sourceKind: .lossless), 123)
     }
 
+    func testWhatTheWatchCannotPlayIsEncodedAtEveryQuality() {
+        for profile in WatchAudioProfile.allCases {
+            XCTAssertTrue(profile.requiresEncoding(for: .converted))
+            XCTAssertEqual(profile.bitRate(for: .converted), profile.bitRate ?? 256_000)
+            for kind in [AudioSourceKind.lossless, .lossy, .unknown] {
+                XCTAssertEqual(profile.bitRate(for: kind), profile.bitRate)
+            }
+        }
+        XCTAssertEqual(
+            WatchAudioProfile.original.estimatedBytes(durationSeconds: 200, sourceBytes: 2_400_000, sourceKind: .converted),
+            200 * 32_000 + 40_000
+        )
+    }
+
     func testTranscodesFlag() {
         XCTAssertFalse(WatchAudioProfile.original.transcodes)
         XCTAssertTrue(WatchAudioProfile.compact.transcodes)
@@ -64,6 +78,9 @@ final class SyncStemTests: XCTestCase {
 
     func testFlacAndItsEncodedTwinShareAStem() {
         XCTAssertEqual(SyncStem.of("A/B/Song.flac"), SyncStem.of("A/B/Song.m4a"))
+        for pathExtension in ["ogg", "oga", "opus"] {
+            XCTAssertEqual(SyncStem.of("A/B/Song.\(pathExtension)"), SyncStem.of("A/B/Song.m4a"))
+        }
     }
 
     func testNoExtension() {
@@ -113,7 +130,9 @@ final class SyncStemTests: XCTestCase {
             XCTAssertEqual(SyncStem.kind(ofExtension: ext), .lossy, ext)
         }
         XCTAssertEqual(SyncStem.kind(ofExtension: "m4a"), .unknown)
-        XCTAssertEqual(SyncStem.kind(ofExtension: "ogg"), .unknown)
+        for ext in ["ogg", "oga", "opus", "OPUS"] {
+            XCTAssertEqual(SyncStem.kind(ofExtension: ext), .converted, ext)
+        }
         XCTAssertEqual(SyncStem.kind(ofExtension: ""), .unknown)
     }
 }

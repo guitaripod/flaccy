@@ -134,7 +134,12 @@ enum ImportOutcomeCopy {
     }
 
     private static var noMusicFound: String {
-        String(localized: "No music found there. Flaccy adds FLAC, ALAC, MP3, AAC, WAV and AIFF files.")
+        String(localized: "No music found there. Flaccy adds \(playableFormats) files.")
+    }
+
+    /// The formats this device plays as a sentence lists them, so none is promised where the system cannot decode it.
+    nonisolated static var playableFormats: String {
+        SongAsset.formatNames.formatted(.list(type: .and))
     }
 
     private static func archiveLead(_ count: Int) -> String {

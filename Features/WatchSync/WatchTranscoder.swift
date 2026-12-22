@@ -41,15 +41,14 @@ actor WatchTranscoder {
     }
 
     func prepare(source: URL, profile: WatchAudioProfile) async throws -> Prepared {
-        guard let bitRate = profile.bitRate,
-              profile.requiresEncoding(for: SyncStem.kind(ofExtension: source.pathExtension))
-        else { return try passthrough(source) }
+        let kind = SyncStem.kind(ofExtension: source.pathExtension)
+        guard let bitRate = profile.bitRate(for: kind), profile.requiresEncoding(for: kind) else { return try passthrough(source) }
         let destination = try cacheURL(for: source, bitRate: bitRate)
         if let hit = cachedResult(at: destination) { return hit }
 
         let inspection = try await Self.inspect(source)
         guard profile.requiresEncoding(for: inspection.kind),
-              !Self.isAlreadyLean(source, inspection: inspection, profileRate: bitRate)
+              kind == .converted || !Self.isAlreadyLean(source, inspection: inspection, profileRate: bitRate)
         else { return try passthrough(source) }
 
         try await acquireTurn(for: source)
@@ -60,7 +59,7 @@ actor WatchTranscoder {
         try FileManager.default.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
         try await encode(source: source, inspection: inspection, bitRate: bitRate, destination: destination)
         let encoded = try encodedResult(at: destination)
-        if let sourceBytes = Self.fileSize(of: source), encoded.bytes >= sourceBytes {
+        if kind != .converted, let sourceBytes = Self.fileSize(of: source), encoded.bytes >= sourceBytes {
             try? FileManager.default.removeItem(at: destination)
             MidgarLog.info("Watch transcode of \(source.lastPathComponent) was not smaller than the source; sending it as is", category: .connectivity)
             return try passthrough(source)
@@ -205,7 +204,7 @@ extension WatchTranscoder {
     nonisolated fileprivate static func inspect(_ source: URL) async throws -> Inspection {
         guard fileSize(of: source) != nil else { throw TranscodeError.unreadable }
         let byExtension = SyncStem.kind(ofExtension: source.pathExtension)
-        let asset = AVURLAsset(url: source)
+        let asset = SongAsset.reading(source)
         let tracks: [AVAssetTrack]
         let duration: TimeInterval
         do {
@@ -227,7 +226,7 @@ extension WatchTranscoder {
     }
 
     nonisolated private static func resolvedKind(byExtension: AudioSourceKind, formatID: AudioFormatID?) -> AudioSourceKind {
-        guard let formatID else { return byExtension }
+        guard byExtension != .converted, let formatID else { return byExtension }
         switch formatID {
         case kAudioFormatAppleLossless, kAudioFormatFLAC, kAudioFormatLinearPCM:
             return .lossless
@@ -387,7 +386,7 @@ extension WatchTranscoder {
         partial: URL,
         session: EncodeSession
     ) async throws {
-        let asset = AVURLAsset(url: source)
+        let asset = SongAsset.reading(source)
         let tracks = try await asset.loadTracks(withMediaType: .audio)
         guard let track = tracks.first else { throw TranscodeError.noAudioTrack }
         let tags = await TrackTags.read(from: source, asset: asset)

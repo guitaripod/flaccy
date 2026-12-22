@@ -5,6 +5,8 @@ public enum AudioSourceKind: Sendable, Equatable {
     case lossless
     case lossy
     case unknown
+    /// A file the watch app cannot play, encoded whatever the quality.
+    case converted
 }
 
 /// How faithfully a track is encoded for the wrist. The watch plays through
@@ -17,6 +19,12 @@ public enum WatchAudioProfile: String, CaseIterable, Codable, Sendable {
     case compact
 
     public static let standard: WatchAudioProfile = .high
+
+    /// Target AAC-LC bit rate in bits per second for `kind`; `nil` ships files untouched. What the watch cannot play has one
+    /// at every quality, the best there is where the rest goes over as it is.
+    public func bitRate(for kind: AudioSourceKind) -> Int? {
+        bitRate ?? (kind == .converted ? Self.high.bitRate : nil)
+    }
 
     /// Target AAC-LC bit rate in bits per second; `nil` ships files untouched.
     public var bitRate: Int? {
@@ -36,17 +44,19 @@ public enum WatchAudioProfile: String, CaseIterable, Codable, Sendable {
     /// Whether `kind` has to be encoded under this profile. Lossy sources
     /// always pass through: re-encoding them loses quality for no real saving.
     public func requiresEncoding(for kind: AudioSourceKind) -> Bool {
-        transcodes && kind != .lossy
+        kind == .converted || (transcodes && kind != .lossy)
     }
 
-    /// Estimated size on the watch, never more than the source itself.
+    /// Estimated size on the watch, never more than the source itself unless the source cannot go over as it is.
     public func estimatedBytes(
         durationSeconds: TimeInterval,
         sourceBytes: Int64,
         sourceKind: AudioSourceKind
     ) -> Int64 {
-        guard let bitRate, requiresEncoding(for: sourceKind), durationSeconds > 0 else { return sourceBytes }
+        guard let bitRate = bitRate(for: sourceKind), requiresEncoding(for: sourceKind), durationSeconds > 0
+        else { return sourceBytes }
         let payload = Int64((durationSeconds * Double(bitRate) / 8).rounded(.up))
-        return min(sourceBytes, payload + Self.containerAllowanceBytes)
+        let encoded = payload + Self.containerAllowanceBytes
+        return sourceKind == .converted ? encoded : min(sourceBytes, encoded)
     }
 }

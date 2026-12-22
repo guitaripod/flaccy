@@ -77,7 +77,7 @@ struct OpenedMusicTests {
             try write("01 Harbor.flac", in: album)
             try write("01 Harbor.lrc", in: album)
             try write("cover.jpg", in: album)
-            try write("03 Lantern.ogg", in: album)
+            try write("03 Lantern.ape", in: album)
             let outcome = await imported([album], into: library)
             #expect(outcome.landed.map(\.path) == ["Night Ferry/01 Harbor.flac", "Night Ferry/02 Tide.flac"])
         }
@@ -85,8 +85,16 @@ struct OpenedMusicTests {
 
     @Test func aFormatFlaccyDoesNotPlayLandsNowhere() async throws {
         try await withScratch { library, outside in
-            let song = try write("Lantern.ogg", in: outside)
+            let song = try write("Lantern.ape", in: outside)
             #expect(await imported([song], into: library).landed.isEmpty)
+        }
+    }
+
+    @Test func oggAndOpusLandWhereTheSystemPlaysThem() async throws {
+        try await withScratch { library, outside in
+            let songs = try ["Lantern.ogg", "Harbor.opus"].map { try write($0, in: outside) }
+            let landed = await imported(songs, into: library).landed.map(\.path).sorted()
+            #expect(landed == (SongAsset.playsOgg ? ["Harbor.opus", "Lantern.ogg"] : []))
         }
     }
 
@@ -100,11 +108,11 @@ struct OpenedMusicTests {
         try await withScratch { library, waiting in
             let inbox = library.appendingPathComponent("Inbox", isDirectory: true)
             let taken = try write("0/01 Harbor.flac", in: waiting)
-            let unplayable = try write("1/03 Lantern.ogg", in: waiting)
+            let unplayable = try write("1/03 Lantern.ape", in: waiting)
             let outcome = await imported([taken, unplayable], into: library)
             let returned = OpenedMusic.settle(waiting, after: outcome, handingBackTo: inbox)
-            #expect(returned.map(\.lastPathComponent) == ["03 Lantern.ogg"])
-            #expect(exists(inbox.appendingPathComponent("03 Lantern.ogg")))
+            #expect(returned.map(\.lastPathComponent) == ["03 Lantern.ape"])
+            #expect(exists(inbox.appendingPathComponent("03 Lantern.ape")))
             #expect(exists(library.appendingPathComponent("01 Harbor.flac")))
             #expect(!exists(waiting))
         }

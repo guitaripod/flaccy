@@ -71,7 +71,7 @@ public enum AudioMetadataReader {
         from url: URL,
         wantsArtwork: @Sendable (_ albumTitle: String?, _ artist: String?) -> Bool
     ) async -> Result {
-        let asset = AVURLAsset(url: url)
+        let asset = SongAsset.reading(url)
         let duration: TimeInterval
         let metadata: LoadedMetadata
 
@@ -142,6 +142,9 @@ public enum AudioMetadataReader {
                 case kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_LD: codec = "AAC"
                 case kAudioFormatMPEGLayer3: codec = "MP3"
                 case kAudioFormatLinearPCM: codec = "WAV"
+                case kAudioFormatOpus: codec = "OPUS"
+                case kAudioFormatFLAC: codec = "FLAC"
+                case vorbisFormatID: codec = "OGG"
                 default: break
                 }
             }
@@ -149,6 +152,9 @@ public enum AudioMetadataReader {
 
         return FormatInfo(codec: codec, bitDepth: bitDepth, sampleRate: sampleRate, channels: channels)
     }
+
+    /// `vorb`, which CoreAudio reads and declares no constant for.
+    private static let vorbisFormatID: AudioFormatID = 0x766F_7262
 
     private static func codecName(forExtension ext: String) -> String? {
         switch ext {

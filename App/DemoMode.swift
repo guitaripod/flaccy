@@ -902,7 +902,7 @@ enum DemoRouter {
     private static func demoImportReason(_ route: String) -> String? {
         switch route {
         case "import-help-formats":
-            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["ogg": 12, "opus": 2])).message
+            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["ape": 12, "wma": 2])).message
         case "import-help-zip":
             ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, archives: 1)).message
         default:

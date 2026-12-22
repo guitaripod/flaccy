@@ -24,7 +24,7 @@ nonisolated enum SoundCheckFile {
     /// cannot be decoded, and stops early with `CancellationError` when the task is cancelled.
     static func measure(_ url: URL) async throws -> SoundCheckMeasurement {
         guard let stamp = stamp(of: url) else { throw Failure.unreadable("missing") }
-        let asset = AVURLAsset(url: url)
+        let asset = SongAsset.reading(url)
         guard let track = try await asset.loadTracks(withMediaType: .audio).first else { throw Failure.noAudio }
         let reader = try AVAssetReader(asset: asset)
         let output = AVAssetReaderTrackOutput(track: track, outputSettings: [

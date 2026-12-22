@@ -41,7 +41,7 @@ enum WiFiTransferCopy {
             "or": String(localized: "or", comment: "Wi-Fi Transfer web page: between the drop zone and its buttons"),
             "chooseFolder": String(localized: "Choose a Folder", comment: "Wi-Fi Transfer web page: button"),
             "chooseFiles": String(localized: "Choose Files", comment: "Wi-Fi Transfer web page: button"),
-            "formats": String(localized: "FLAC, ALAC, WAV, AIFF, MP3 and AAC, plus .lrc lyrics. Anything else is skipped.", comment: "Wi-Fi Transfer web page: what can be sent"),
+            "formats": String(localized: "\(ImportOutcomeCopy.playableFormats), plus .lrc lyrics. Anything else is skipped.", comment: "Wi-Fi Transfer web page: what can be sent"),
             "keepOpen": (DeviceKind.isPad ? String(localized: "Keep Flaccy open on your iPad until everything has arrived.", comment: "Wi-Fi Transfer web page") : String(localized: "Keep Flaccy open on your iPhone until everything has arrived.", comment: "Wi-Fi Transfer web page")),
             "sending": String(localized: "Sending {count} of {total}…", comment: "Wi-Fi Transfer web page: progress; keep {count} and {total} as they are"),
             "sent": (DeviceKind.isPad ? String(localized: "Sent {count} of {total} to your iPad.", comment: "Wi-Fi Transfer web page: finished; keep {count} and {total} as they are") : String(localized: "Sent {count} of {total} to your iPhone.", comment: "Wi-Fi Transfer web page: finished; keep {count} and {total} as they are")),

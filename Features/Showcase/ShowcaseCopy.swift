@@ -74,7 +74,7 @@ nonisolated enum ShowcaseCopy {
                 id: "lossless",
                 symbol: "waveform",
                 title: String(localized: "Lossless, Untouched"),
-                detail: String(localized: "FLAC, ALAC, WAV, AIFF, MP3 and AAC, gapless, with the codec, bit depth and sample rate on every track.")
+                detail: String(localized: "\(ImportOutcomeCopy.playableFormats), gapless, with the codec, bit depth and sample rate on every track.")
             ),
             ShowcaseFeature(
                 id: "equalizer",

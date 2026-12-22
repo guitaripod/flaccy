@@ -131,7 +131,7 @@ struct FunnelSignalsTests {
         let h = harness()
         h.signals.noteImport(.empty)
         h.signals.noteImport(LibraryImportOutcome(imported: 0, skipped: 5, failed: 0))
-        h.signals.noteImport(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["ogg": 3]))
+        h.signals.noteImport(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["wma": 3]))
         h.signals.noteImport(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, archives: 1))
         #expect(h.spy.events == [
             step("import_nothing_found"), step("import_already_present"), step("import_unsupported"), step("import_archive"),

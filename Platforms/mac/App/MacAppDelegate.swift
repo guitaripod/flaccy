@@ -383,7 +383,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MidgarLog.notice("The chosen music folder holds no music", category: .content)
         let alert = NSAlert()
         alert.messageText = String(localized: "No music in \u{201C}\(folder.lastPathComponent)\u{201D}")
-        alert.informativeText = String(localized: "Flaccy plays FLAC, ALAC, MP3, AAC, WAV and AIFF files, and found none in this folder or the folders inside it. Choose the folder your music is in. Music from the Music app is in Music \u{203A} Music \u{203A} Media.")
+        alert.informativeText = String(localized: "Flaccy plays \(ImportOutcomeCopy.playableFormats) files, and found none in this folder or the folders inside it. Choose the folder your music is in. Music from the Music app is in Music \u{203A} Music \u{203A} Media.")
         alert.addButton(withTitle: String(localized: "Choose Another Folder\u{2026}"))
         alert.addButton(withTitle: String(localized: "OK"))
         alert.beginSheetModal(for: window) { [weak self] response in

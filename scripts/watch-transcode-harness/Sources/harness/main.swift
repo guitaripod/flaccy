@@ -66,6 +66,7 @@ func runHarness() async {
         await Scenarios.releaseAndPurge(other, root: root)
     }
     if let tiny { await Scenarios.fallsBackWhenOutputWouldBeBigger(tiny, root: root) }
+    await Scenarios.oggIsAlwaysEncoded(root: root)
     await Scenarios.failureLeavesNothing(root: root)
 
     print("TABLE label profile reduction avg-kbps speed")

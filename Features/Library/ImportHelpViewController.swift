@@ -165,7 +165,7 @@ final class ImportHelpViewController: UIViewController {
 
     private func makeLead() -> UIView {
         let label = UILabel()
-        label.text = String(localized: "Flaccy plays music files you own: FLAC, ALAC, MP3, AAC, WAV and AIFF. Where is yours?")
+        label.text = String(localized: "Flaccy plays music files you own: \(ImportOutcomeCopy.playableFormats). Where is yours?")
         label.font = .preferredFont(forTextStyle: .subheadline)
         label.textColor = .flaccySecondaryLabel
         label.adjustsFontForContentSizeCategory = true

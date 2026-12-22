@@ -154,9 +154,7 @@ final class Library: LibraryProviding {
 
     /// Every format the Apple clients index and import; the Mac's drop target
     /// filters on the same set.
-    nonisolated static let audioExtensions: Set<String> = [
-        "flac", "m4a", "aac", "alac", "mp3", "wav", "aiff", "aif", "caf",
-    ]
+    nonisolated static let audioExtensions = SongAsset.fileExtensions
     nonisolated static let didUpdateNotification = Notification.Name("LibraryDidUpdate")
     nonisolated static let loadingStateChanged = Notification.Name("LibraryLoadingStateChanged")
     nonisolated static let progressDidChange = Notification.Name("LibraryLoadProgressChanged")

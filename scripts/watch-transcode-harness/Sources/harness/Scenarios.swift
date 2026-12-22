@@ -122,6 +122,32 @@ enum Scenarios {
         )
     }
 
+    /// The watch lists no Ogg file, so one is encoded even under Original and even where the copy comes out larger.
+    static func oggIsAlwaysEncoded(root: URL) async {
+        guard SongAsset.playsOgg else { return Reporter.skip("ogg", "this Mac does not decode Ogg") }
+        let transcoder = WatchTranscoder(cacheDirectory: freshDirectory(root, "ogg"))
+        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .appendingPathComponent("../../../../Core/FlaccyCore/Tests/FlaccyCoreTests/Fixtures").standardizedFileURL
+        for name in ["small.ogg", "small.opus"] {
+            let source = fixtures.appendingPathComponent(name)
+            for profile in WatchAudioProfile.allCases {
+                guard let result = try? await transcoder.prepare(source: source, profile: profile),
+                      let facts = try? await Inspector.facts(of: result.url)
+                else {
+                    Reporter.check(false, "ogg/\(name)/\(profile.rawValue)", "encode failed")
+                    continue
+                }
+                let title = await Inspector.tags(of: result.url)["TITLE"]
+                Reporter.check(
+                    result.wasEncoded && result.destinationExtension == "m4a" && facts.formatID == kAudioFormatMPEG4AAC
+                        && abs(facts.duration - 1.5) < 0.05 && title == "Älä unohda",
+                    "ogg/\(name)/\(profile.rawValue)",
+                    "encoded=\(result.wasEncoded) duration=\(facts.duration) title=\(title ?? "nil")"
+                )
+            }
+        }
+    }
+
     static func failureLeavesNothing(root: URL) async {
         let directory = freshDirectory(root, "failure")
         let transcoder = WatchTranscoder(cacheDirectory: directory)

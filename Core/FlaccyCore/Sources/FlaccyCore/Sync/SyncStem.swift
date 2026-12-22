@@ -9,11 +9,17 @@ public enum SyncStem {
 
     public static let encodedExtension = "m4a"
 
+    /// Ogg files, which the phone plays from iOS 18.4 on and the watch app does not list: they are encoded for the watch at
+    /// every quality.
+    public static let convertedExtensions: Set<String> = ["ogg", "oga", "opus"]
+
     /// The canonical relative path without a recognised audio extension.
     public static func of(_ path: String) -> String {
         let canonical = canonicalSyncPath(path)
         let url = URL(fileURLWithPath: canonical)
-        guard LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) else { return canonical }
+        let pathExtension = url.pathExtension.lowercased()
+        guard LibraryScanner.supportedExtensions.contains(pathExtension) || convertedExtensions.contains(pathExtension)
+        else { return canonical }
         return String(canonical.dropLast(url.pathExtension.count + 1))
     }
 
@@ -28,6 +34,7 @@ public enum SyncStem {
         switch fileExtension.lowercased() {
         case "flac", "alac", "wav", "aiff", "aif", "caf": .lossless
         case "mp3", "aac": .lossy
+        case let other where convertedExtensions.contains(other): .converted
         default: .unknown
         }
     }

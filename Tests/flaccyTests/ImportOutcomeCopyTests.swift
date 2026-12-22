@@ -21,8 +21,8 @@ struct ImportOutcomeCopyTests {
         let report = ImportOutcomeCopy.report(outcome(lyrics: 3))
         #expect(report.message == "Added 3 lyrics files")
         #expect(!report.isDeadEnd && !report.isNoOp)
-        #expect(ImportOutcomeCopy.report(outcome(unplayable: ["ogg": 2], lyrics: 1)).message
-            == "Added 1 lyrics file · 2 OGG files weren't added: Flaccy can't play them.")
+        #expect(ImportOutcomeCopy.report(outcome(unplayable: ["wma": 2], lyrics: 1)).message
+            == "Added 1 lyrics file · 2 WMA files weren't added: Flaccy can't play them.")
     }
 
     @Test func aFailureBesideReplacementsCountsTheFailuresAlone() {
@@ -33,13 +33,15 @@ struct ImportOutcomeCopyTests {
 
     @Test func aPickWithNoMusicSaysWhatFlaccyAdds() {
         let report = ImportOutcomeCopy.report(.empty)
-        #expect(report.message == "No music found there. Flaccy adds FLAC, ALAC, MP3, AAC, WAV and AIFF files.")
+        #expect(report.message == (SongAsset.playsOgg
+            ? "No music found there. Flaccy adds FLAC, ALAC, MP3, AAC, Ogg, Opus, WAV, and AIFF files."
+            : "No music found there. Flaccy adds FLAC, ALAC, MP3, AAC, WAV, and AIFF files."))
         #expect(report.isDeadEnd && report.isNoOp && !report.isFailure)
     }
 
     @Test func aPickInFormatsFlaccyCannotPlayNamesThem() {
-        #expect(ImportOutcomeCopy.report(outcome(unplayable: ["ogg": 1])).message
-            == "Flaccy can't play OGG files, so this one wasn't added.")
+        #expect(ImportOutcomeCopy.report(outcome(unplayable: ["wma": 1])).message
+            == "Flaccy can't play WMA files, so this one wasn't added.")
         let several = ImportOutcomeCopy.report(outcome(unplayable: ["wv": 2, "ape": 3, "dsf": 9]))
         #expect(several.message == "Flaccy can't play APE, DSF, or WV files, so these 14 weren't added.")
         #expect(several.isDeadEnd)

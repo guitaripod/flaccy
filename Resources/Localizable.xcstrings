@@ -20418,6 +20418,136 @@
         }
       }
     },
+    "%@, gapless, with the codec, bit depth and sample rate on every track.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صيغ %@، بلا فواصل، مع الترميز وعمق البت ومعدل العينة لكل مقطع."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, uden pauser, med codec, bitdybde og samplefrekvens på hvert nummer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, lückenlos, mit Codec, Bittiefe und Abtastrate bei jedem Titel."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, sin pausas, con el códec, la profundidad de bits y la frecuencia de muestreo de cada pista."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, saumattomasti, ja jokaisen raidan koodekki, bittisyvyys ja näytteenottotaajuus näkyvissä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, sans coupure, avec le codec, la profondeur de bits et la fréquence d'échantillonnage de chaque piste."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, tanpa jeda, dengan codec, kedalaman bit, dan laju sampel pada setiap lagu."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, án bila, með kóðun, bitadýpt og sýnatíðni á hverju lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, senza interruzioni, con codec, profondità di bit e frequenza di campionamento su ogni brano."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@に対応し、ギャップレス再生。全トラックでコーデック、ビット深度、サンプルレートを表示します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@를 지원하며 갭리스 재생을 제공하고, 모든 트랙에 코덱, 비트 심도, 샘플 레이트를 표시해요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, sømløst, med kodek, bitdybde og samplingsfrekvens på hvert spor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, bez przerw, z kodekiem, głębią bitów i próbkowaniem przy każdym utworze."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, com reprodução sem intervalos e com codec, profundidade de bits e taxa de amostragem em cada faixa."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, без пауз, с кодеком, разрядностью и частотой дискретизации у каждого трека."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, utan glapp, med codec, bitdjup och samplingsfrekvens på varje spår."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ เล่นต่อเนื่องไม่มีช่องว่าง พร้อมแสดงโคเดก ความลึกบิต และอัตราสุ่มสัญญาณของทุกแทร็ก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kesintisiz; her parçada kodek, bit derinliği ve örnekleme hızı."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, phát liền mạch, với codec, độ sâu bit và tần số lấy mẫu trên mọi bản nhạc."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 %@，无缝播放，并在每首曲目上显示编解码器、位深和采样率。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援 %@，無縫播放，並在每首曲目顯示編碼格式、位元深度和取樣率。"
+          }
+        }
+      }
+    },
     "%@, picked by %@": {
       "localizations": {
         "ar": {
@@ -20544,6 +20674,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@，依%@挑選"
+          }
+        }
+      }
+    },
+    "%@, plus .lrc lyrics. Anything else is skipped.": {
+      "comment": "Wi-Fi Transfer web page: what can be sent",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صيغ %@، إضافةً إلى كلمات .lrc. يتم تخطي أي ملف آخر."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ samt .lrc-sangtekster. Alt andet springes over."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sowie .lrc-Songtexte. Alles andere wird übersprungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, además de letras .lrc. Lo demás se omite."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sekä .lrc-sanoitukset. Muut tiedostot ohitetaan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, ainsi que les paroles .lrc. Le reste est ignoré."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, serta lirik .lrc. Berkas lain akan dilewati."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, auk .lrc-textaskráa. Öllu öðru er sleppt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, più i testi .lrc. Tutto il resto viene saltato."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@、および.lrc歌詞に対応。それ以外はスキップされます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 및 .lrc 가사. 그 밖의 파일은 건너뜁니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, samt .lrc-sangtekster. Alt annet hoppes over."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ oraz teksty .lrc. Wszystko inne jest pomijane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, além de letras .lrc. O resto é ignorado."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, а также тексты .lrc. Всё остальное пропускается."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, samt .lrc-låttexter. Allt annat hoppas över."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รองรับ %@ รวมถึงเนื้อเพลง .lrc ไฟล์อื่นจะถูกข้าม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ile .lrc şarkı sözleri. Diğer her şey atlanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, cùng lời bài hát .lrc. Các tệp khác sẽ bị bỏ qua."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支持 %@，以及 .lrc 歌词。其他文件会被跳过。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援 %@，以及 .lrc 歌詞。其他檔案會略過。"
           }
         }
       }
@@ -143395,267 +143656,6 @@
         }
       }
     },
-    "FLAC, ALAC, WAV, AIFF, MP3 and AAC, gapless, with the codec, bit depth and sample rate on every track.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صيغ FLAC وALAC وWAV وAIFF وMP3 وAAC، بلا فواصل، مع الترميز وعمق البت ومعدل العينة لكل مقطع."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC, uden pauser, med codec, bitdybde og samplefrekvens på hvert nummer."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 und AAC, lückenlos, mit Codec, Bittiefe und Abtastrate bei jedem Titel."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 y AAC, sin pausas, con el códec, la profundidad de bits y la frecuencia de muestreo de cada pista."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 ja AAC, saumattomasti, ja jokaisen raidan koodekki, bittisyvyys ja näytteenottotaajuus näkyvissä."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 et AAC, sans coupure, avec le codec, la profondeur de bits et la fréquence d'échantillonnage de chaque piste."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3, dan AAC, tanpa jeda, dengan codec, kedalaman bit, dan laju sampel pada setiap lagu."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC, án bila, með kóðun, bitadýpt og sýnatíðni á hverju lagi."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 e AAC, senza interruzioni, con codec, profondità di bit e frequenza di campionamento su ogni brano."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC、ALAC、WAV、AIFF、MP3、AACに対応し、ギャップレス再生。全トラックでコーデック、ビット深度、サンプルレートを表示します。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3, AAC를 지원하며 갭리스 재생을 제공하고, 모든 트랙에 코덱, 비트 심도, 샘플 레이트를 표시해요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC, sømløst, med kodek, bitdybde og samplingsfrekvens på hvert spor."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 i AAC, bez przerw, z kodekiem, głębią bitów i próbkowaniem przy każdym utworze."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 e AAC, com reprodução sem intervalos e com codec, profundidade de bits e taxa de amostragem em cada faixa."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 и AAC, без пауз, с кодеком, разрядностью и частотой дискретизации у каждого трека."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 och AAC, utan glapp, med codec, bitdjup och samplingsfrekvens på varje spår."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 และ AAC เล่นต่อเนื่องไม่มีช่องว่าง พร้อมแสดงโคเดก ความลึกบิต และอัตราสุ่มสัญญาณของทุกแทร็ก"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 ve AAC kesintisiz; her parçada kodek, bit derinliği ve örnekleme hızı."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 và AAC, phát liền mạch, với codec, độ sâu bit và tần số lấy mẫu trên mọi bản nhạc."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持 FLAC、ALAC、WAV、AIFF、MP3 和 AAC，无缝播放，并在每首曲目上显示编解码器、位深和采样率。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支援 FLAC、ALAC、WAV、AIFF、MP3 和 AAC，無縫播放，並在每首曲目顯示編碼格式、位元深度和取樣率。"
-          }
-        }
-      }
-    },
-    "FLAC, ALAC, WAV, AIFF, MP3 and AAC, plus .lrc lyrics. Anything else is skipped.": {
-      "comment": "Wi-Fi Transfer web page: what can be sent",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "صيغ FLAC وALAC وWAV وAIFF وMP3 وAAC، إضافةً إلى كلمات .lrc. يتم تخطي أي ملف آخر."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC samt .lrc-sangtekster. Alt andet springes over."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 und AAC sowie .lrc-Songtexte. Alles andere wird übersprungen."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 y AAC, además de letras .lrc. Lo demás se omite."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 ja AAC sekä .lrc-sanoitukset. Muut tiedostot ohitetaan."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 et AAC, ainsi que les paroles .lrc. Le reste est ignoré."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3, dan AAC, serta lirik .lrc. Berkas lain akan dilewati."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC, auk .lrc-textaskráa. Öllu öðru er sleppt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 e AAC, più i testi .lrc. Tutto il resto viene saltato."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC、ALAC、WAV、AIFF、MP3、AAC、および.lrc歌詞に対応。それ以外はスキップされます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3, AAC 및 .lrc 가사. 그 밖의 파일은 건너뜁니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 og AAC, samt .lrc-sangtekster. Alt annet hoppes over."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 i AAC oraz teksty .lrc. Wszystko inne jest pomijane."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 e AAC, além de letras .lrc. O resto é ignorado."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 и AAC, а также тексты .lrc. Всё остальное пропускается."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 och AAC, samt .lrc-låttexter. Allt annat hoppas över."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "รองรับ FLAC, ALAC, WAV, AIFF, MP3 และ AAC รวมถึงเนื้อเพลง .lrc ไฟล์อื่นจะถูกข้าม"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 ve AAC ile .lrc şarkı sözleri. Diğer her şey atlanır."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FLAC, ALAC, WAV, AIFF, MP3 và AAC, cùng lời bài hát .lrc. Các tệp khác sẽ bị bỏ qua."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支持 FLAC、ALAC、WAV、AIFF、MP3 和 AAC，以及 .lrc 歌词。其他文件会被跳过。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "支援 FLAC、ALAC、WAV、AIFF、MP3 和 AAC，以及 .lrc 歌詞。其他檔案會略過。"
-          }
-        }
-      }
-    },
     "FLACCY LIFETIME": {
       "localizations": {
         "ar": {
@@ -154093,268 +154093,262 @@
         }
       }
     },
-    "Flaccy plays FLAC, ALAC, MP3, AAC, WAV and AIFF files, and found none in this folder or the folders inside it. Choose the folder your music is in. Music from the Music app is in Music › Music › Media.": {
+    "Flaccy plays %@ files, and found none in this folder or the folders inside it. Choose the folder your music is in. Music from the Music app is in Music › Music › Media.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشغّل Flaccy ملفات FLAC وALAC وMP3 وAAC وWAV وAIFF، ولم يعثر على أي منها في هذا المجلد أو في المجلدات الموجودة داخله. اختر المجلد الذي توجد فيه موسيقاك. الموسيقى من تطبيق الموسيقى موجودة في Music › Music › Media."
+            "value": "يشغّل Flaccy ملفات %@، ولم يعثر على أي منها في هذا المجلد أو في المجلدات الموجودة داخله. اختر المجلد الذي توجد فيه موسيقاك. الموسيقى من تطبيق الموسيقى موجودة في Music › Music › Media."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spiller FLAC-, ALAC-, MP3-, AAC-, WAV- og AIFF-filer, men har ikke fundet nogen i denne mappe eller i undermapperne. Vælg den mappe, din musik ligger i. Musik fra Musik-appen ligger under Musik › Musik › Medier."
+            "value": "Flaccy spiller filer i formaterne %@, men har ikke fundet nogen i denne mappe eller i undermapperne. Vælg den mappe, din musik ligger i. Musik fra Musik-appen ligger under Musik › Musik › Medier."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spielt FLAC-, ALAC-, MP3-, AAC-, WAV- und AIFF-Dateien ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flaccy plays FLAC, ALAC, MP3, AAC, WAV and AIFF files, and found none in this folder or the folders inside it. Choose the folder your music is in. Music from the Music app is in Music › Music › Media."
+            "value": "Flaccy spielt Dateien in den Formaten %@ ab, hat in diesem Ordner und seinen Unterordnern aber keine gefunden. Wähle den Ordner, in dem deine Musik liegt. Musik aus der App „Musik“ liegt unter Musik › Music › Media."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy reproduce archivos FLAC, ALAC, MP3, AAC, WAV y AIFF, pero no encontró ninguno en esta carpeta ni en las carpetas que contiene. Elige la carpeta donde está tu música. La música de la app Music está en Music › Music › Media."
+            "value": "Flaccy reproduce archivos %@, pero no encontró ninguno en esta carpeta ni en las carpetas que contiene. Elige la carpeta donde está tu música. La música de la app Music está en Music › Music › Media."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy toistaa FLAC-, ALAC-, MP3-, AAC-, WAV- ja AIFF-tiedostoja, mutta ei löytänyt yhtään tästä kansiosta eikä sen alikansioista. Valitse kansio, jossa musiikkisi on. Musiikki Music-sovelluksesta löytyy kohdasta Music › Music › Media."
+            "value": "Flaccy toistaa tiedostoja näissä muodoissa: %@. Tästä kansiosta ja sen alikansioista ei löytynyt yhtään. Valitse kansio, jossa musiikkisi on. Musiikki Music-sovelluksesta löytyy kohdasta Music › Music › Media."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy lit les fichiers FLAC, ALAC, MP3, AAC, WAV et AIFF, mais n’en a trouvé aucun dans ce dossier ni dans ses sous-dossiers. Choisissez le dossier où se trouve votre musique. La musique de l’app Music se trouve dans Music › Music › Media."
+            "value": "Flaccy lit les fichiers %@, mais n’en a trouvé aucun dans ce dossier ni dans ses sous-dossiers. Choisissez le dossier où se trouve votre musique. La musique de l’app Music se trouve dans Music › Music › Media."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy memutar file FLAC, ALAC, MP3, AAC, WAV dan AIFF, tetapi tidak menemukan satu pun di folder ini atau folder di dalamnya. Pilih folder tempat musik Anda berada. Musik dari app Musik ada di Music › Music › Media."
+            "value": "Flaccy memutar file %@, tetapi tidak menemukan satu pun di folder ini atau folder di dalamnya. Pilih folder tempat musik Anda berada. Musik dari app Musik ada di Music › Music › Media."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spilar FLAC-, ALAC-, MP3-, AAC-, WAV- og AIFF-skrár, en fann engar í þessari möppu eða í möppunum inni í henni. Veldu möppuna sem tónlistin þín er í. Tónlist úr Tónlist-appinu er í Music › Music › Media."
+            "value": "Flaccy spilar skrár á sniðunum %@, en fann engar í þessari möppu eða í möppunum inni í henni. Veldu möppuna sem tónlistin þín er í. Tónlist úr Tónlist-appinu er í Music › Music › Media."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy riproduce file FLAC, ALAC, MP3, AAC, WAV e AIFF, ma in questa cartella e nelle cartelle al suo interno non ne ha trovato nessuno. Scegli la cartella in cui si trova la tua musica. La musica dell’app Music si trova in Music › Music › Media."
+            "value": "Flaccy riproduce file %@, ma in questa cartella e nelle cartelle al suo interno non ne ha trovato nessuno. Scegli la cartella in cui si trova la tua musica. La musica dell’app Music si trova in Music › Music › Media."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy は FLAC、ALAC、MP3、AAC、WAV、AIFF を再生しますが、このフォルダとその中のフォルダには対象ファイルが見つかりませんでした。音楽が入っているフォルダを選んでください。Music アプリの音楽は Music › Music › Media にあります。"
+            "value": "Flaccy は %@ を再生しますが、このフォルダとその中のフォルダには対象ファイルが見つかりませんでした。音楽が入っているフォルダを選んでください。Music アプリの音楽は Music › Music › Media にあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 FLAC, ALAC, MP3, AAC, WAV, AIFF 파일을 재생하지만 이 폴더와 그 안의 폴더에서는 하나도 찾지 못했습니다. 음악이 들어 있는 폴더를 선택하세요. Music 앱의 음악은 Music › Music › Media에 있습니다."
+            "value": "Flaccy는 %@ 파일을 재생하지만 이 폴더와 그 안의 폴더에서는 하나도 찾지 못했습니다. 음악이 들어 있는 폴더를 선택하세요. Music 앱의 음악은 Music › Music › Media에 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spiller av FLAC-, ALAC-, MP3-, AAC-, WAV- og AIFF-filer, men fant ingen i denne mappen eller i undermappene. Velg mappen musikken din ligger i. Musikk fra Musikk-appen ligger under Musikk › Musikk › Media."
+            "value": "Flaccy spiller av filer i formatene %@, men fant ingen i denne mappen eller i undermappene. Velg mappen musikken din ligger i. Musikk fra Musikk-appen ligger under Musikk › Musikk › Media."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy odtwarza pliki FLAC, ALAC, MP3, AAC, WAV i AIFF, ale nie znalazł żadnego w tym folderze ani w folderach w nim. Wybierz folder, w którym jest twoja muzyka. Muzyka z aplikacji Music znajduje się w Music › Music › Media."
+            "value": "Flaccy odtwarza pliki %@, ale nie znalazł żadnego w tym folderze ani w folderach w nim. Wybierz folder, w którym jest twoja muzyka. Muzyka z aplikacji Music znajduje się w Music › Music › Media."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy toca arquivos FLAC, ALAC, MP3, AAC, WAV e AIFF, mas não encontrou nenhum nesta pasta nem nas pastas dentro dela. Escolha a pasta onde está sua música. A música do app Music está em Music › Music › Media."
+            "value": "O Flaccy toca arquivos %@, mas não encontrou nenhum nesta pasta nem nas pastas dentro dela. Escolha a pasta onde está sua música. A música do app Music está em Music › Music › Media."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy воспроизводит файлы FLAC, ALAC, MP3, AAC, WAV и AIFF, но в этой папке и вложенных в неё папках ни одного не нашёл. Выберите папку, в которой находится ваша музыка. Музыка из приложения «Музыка» находится в Music › Music › Media."
+            "value": "Flaccy воспроизводит файлы %@, но в этой папке и вложенных в неё папках ни одного не нашёл. Выберите папку, в которой находится ваша музыка. Музыка из приложения «Музыка» находится в Music › Music › Media."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spelar upp FLAC-, ALAC-, MP3-, AAC-, WAV- och AIFF-filer, men hittade inga i den här mappen eller i mapparna inuti den. Välj mappen där din musik finns. Musik från appen Musik finns i Music › Music › Media."
+            "value": "Flaccy spelar upp filer i formaten %@, men hittade inga i den här mappen eller i mapparna inuti den. Välj mappen där din musik finns. Musik från appen Musik finns i Music › Music › Media."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy เล่นไฟล์ FLAC, ALAC, MP3, AAC, WAV และ AIFF แต่ไม่พบไฟล์ในโฟลเดอร์นี้หรือโฟลเดอร์ย่อย เลือกโฟลเดอร์ที่เก็บเพลง เพลงจากแอป Music อยู่ที่ Music › Music › Media"
+            "value": "Flaccy เล่นไฟล์ %@ แต่ไม่พบไฟล์ในโฟลเดอร์นี้หรือโฟลเดอร์ย่อย เลือกโฟลเดอร์ที่เก็บเพลง เพลงจากแอป Music อยู่ที่ Music › Music › Media"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy FLAC, ALAC, MP3, AAC, WAV ve AIFF dosyalarını çalar; ancak bu klasörde ve içindeki klasörlerde hiç bulamadı. Müziğinizin bulunduğu klasörü seçin. Müzik uygulamasındaki müzikler Music › Music › Media içindedir."
+            "value": "Flaccy %@ dosyalarını çalar; ancak bu klasörde ve içindeki klasörlerde hiç bulamadı. Müziğinizin bulunduğu klasörü seçin. Müzik uygulamasındaki müzikler Music › Music › Media içindedir."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy phát các tệp FLAC, ALAC, MP3, AAC, WAV và AIFF, nhưng không tìm thấy tệp nào trong thư mục này hay các thư mục bên trong. Hãy chọn thư mục chứa nhạc của bạn. Nhạc từ app Music nằm trong Music › Music › Media."
+            "value": "Flaccy phát các tệp %@, nhưng không tìm thấy tệp nào trong thư mục này hay các thư mục bên trong. Hãy chọn thư mục chứa nhạc của bạn. Nhạc từ app Music nằm trong Music › Music › Media."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 可以播放 FLAC、ALAC、MP3、AAC、WAV 和 AIFF 文件，但在此文件夹及其子文件夹中没有找到任何此类文件。请选择存放音乐的文件夹。Music App 中的音乐位于 Music › Music › Media。"
+            "value": "Flaccy 可以播放 %@ 文件，但在此文件夹及其子文件夹中没有找到任何此类文件。请选择存放音乐的文件夹。Music App 中的音乐位于 Music › Music › Media。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 可以播放 FLAC、ALAC、MP3、AAC、WAV 和 AIFF 檔案，但在此資料夾及其子資料夾中沒有找到任何此類檔案。請選擇存放音樂的資料夾。Music App 中的音樂位於 Music › Music › Media。"
+            "value": "Flaccy 可以播放 %@ 檔案，但在此資料夾及其子資料夾中沒有找到任何此類檔案。請選擇存放音樂的資料夾。Music App 中的音樂位於 Music › Music › Media。"
           }
         }
       }
     },
-    "Flaccy plays music files you own: FLAC, ALAC, MP3, AAC, WAV and AIFF. Where is yours?": {
+    "Flaccy plays music files you own: %@. Where is yours?": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يشغّل Flaccy ملفات الموسيقى التي تملكها: FLAC وALAC وMP3 وAAC وWAV وAIFF. أين ملفاتك؟"
+            "value": "يشغّل Flaccy ملفات الموسيقى التي تملكها: %@. أين ملفاتك؟"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy afspiller musikfiler, du ejer: FLAC, ALAC, MP3, AAC, WAV og AIFF. Hvor er dine?"
+            "value": "Flaccy afspiller musikfiler, du ejer: %@. Hvor er dine?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spielt Musikdateien ab, die dir gehören: FLAC, ALAC, MP3, AAC, WAV und AIFF. Wo sind deine?"
+            "value": "Flaccy spielt Musikdateien ab, die dir gehören: %@. Wo sind deine?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy reproduce los archivos de música que tienes: FLAC, ALAC, MP3, AAC, WAV y AIFF. ¿Dónde están los tuyos?"
+            "value": "Flaccy reproduce los archivos de música que tienes: %@. ¿Dónde están los tuyos?"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy toistaa omistamiasi musiikkitiedostoja: FLAC, ALAC, MP3, AAC, WAV ja AIFF. Missä sinun musiikkisi on?"
+            "value": "Flaccy toistaa omistamiasi musiikkitiedostoja: %@. Missä sinun musiikkisi on?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy lit les fichiers musicaux que vous possédez : FLAC, ALAC, MP3, AAC, WAV et AIFF. Où sont les vôtres ?"
+            "value": "Flaccy lit les fichiers musicaux que vous possédez : %@. Où sont les vôtres ?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy memutar file musik milik Anda: FLAC, ALAC, MP3, AAC, WAV dan AIFF. Di mana file Anda?"
+            "value": "Flaccy memutar file musik milik Anda: %@. Di mana file Anda?"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spilar tónlistarskrár sem þú átt: FLAC, ALAC, MP3, AAC, WAV og AIFF. Hvar eru þínar?"
+            "value": "Flaccy spilar tónlistarskrár sem þú átt: %@. Hvar eru þínar?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy riproduce i file musicali che possiedi: FLAC, ALAC, MP3, AAC, WAV e AIFF. Dove sono i tuoi?"
+            "value": "Flaccy riproduce i file musicali che possiedi: %@. Dove sono i tuoi?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccyは、お持ちの音楽ファイル（FLAC、ALAC、MP3、AAC、WAV、AIFF）を再生します。音楽はどこにありますか？"
+            "value": "Flaccyは、お持ちの音楽ファイル（%@）を再生します。音楽はどこにありますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy는 내가 소유한 음악 파일을 재생합니다: FLAC, ALAC, MP3, AAC, WAV, AIFF. 음악은 어디에 있나요?"
+            "value": "Flaccy는 내가 소유한 음악 파일을 재생합니다: %@. 음악은 어디에 있나요?"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spiller av musikkfiler du eier: FLAC, ALAC, MP3, AAC, WAV og AIFF. Hvor er dine?"
+            "value": "Flaccy spiller av musikkfiler du eier: %@. Hvor er dine?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy odtwarza pliki muzyczne, które posiadasz: FLAC, ALAC, MP3, AAC, WAV i AIFF. Gdzie są twoje?"
+            "value": "Flaccy odtwarza pliki muzyczne, które posiadasz: %@. Gdzie są twoje?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy reproduz arquivos de música que você possui: FLAC, ALAC, MP3, AAC, WAV e AIFF. Onde estão os seus?"
+            "value": "O Flaccy reproduz arquivos de música que você possui: %@. Onde estão os seus?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy воспроизводит файлы музыки, которые у вас есть: FLAC, ALAC, MP3, AAC, WAV и AIFF. Где ваши?"
+            "value": "Flaccy воспроизводит файлы музыки, которые у вас есть: %@. Где ваши?"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy spelar musikfiler du äger: FLAC, ALAC, MP3, AAC, WAV och AIFF. Var finns dina?"
+            "value": "Flaccy spelar musikfiler du äger: %@. Var finns dina?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy เล่นไฟล์เพลงที่คุณมี: FLAC, ALAC, MP3, AAC, WAV และ AIFF ไฟล์เพลงของคุณอยู่ที่ไหน"
+            "value": "Flaccy เล่นไฟล์เพลงที่คุณมี: %@ ไฟล์เพลงของคุณอยู่ที่ไหน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy size ait müzik dosyalarını çalar: FLAC, ALAC, MP3, AAC, WAV ve AIFF. Sizinkiler nerede?"
+            "value": "Flaccy size ait müzik dosyalarını çalar: %@. Sizinkiler nerede?"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy phát các tệp nhạc bạn sở hữu: FLAC, ALAC, MP3, AAC, WAV và AIFF. Nhạc của bạn ở đâu?"
+            "value": "Flaccy phát các tệp nhạc bạn sở hữu: %@. Nhạc của bạn ở đâu?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 播放你拥有的音乐文件：FLAC、ALAC、MP3、AAC、WAV 和 AIFF。你的音乐在哪里？"
+            "value": "Flaccy 播放你拥有的音乐文件：%@。你的音乐在哪里？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 播放你擁有的音樂檔案：FLAC、ALAC、MP3、AAC、WAV 和 AIFF。你的音樂在哪裡？"
+            "value": "Flaccy 播放你擁有的音樂檔案：%@。你的音樂在哪裡？"
           }
         }
       }
@@ -214898,132 +214892,132 @@
         }
       }
     },
-    "No music found there. Flaccy adds FLAC, ALAC, MP3, AAC, WAV and AIFF files.": {
+    "No music found there. Flaccy adds %@ files.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُعثر هناك على موسيقى. يضيف Flaccy ملفات FLAC وALAC وMP3 وAAC وWAV وAIFF."
+            "value": "لم يُعثر هناك على موسيقى. يضيف Flaccy ملفات %@."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der blev ikke fundet musik dér. Flaccy tilføjer FLAC-, ALAC-, MP3-, AAC-, WAV- og AIFF-filer."
+            "value": "Der blev ikke fundet musik dér. Flaccy tilføjer filer i formaterne %@."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dort wurde keine Musik gefunden. Flaccy fügt Dateien in den Formaten FLAC, ALAC, MP3, AAC, WAV und AIFF hinzu."
+            "value": "Dort wurde keine Musik gefunden. Flaccy fügt Dateien in den Formaten %@ hinzu."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se encontró música allí. Flaccy añade archivos FLAC, ALAC, MP3, AAC, WAV y AIFF."
+            "value": "No se encontró música allí. Flaccy añade archivos %@."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sieltä ei löytynyt musiikkia. Flaccy lisää FLAC-, ALAC-, MP3-, AAC-, WAV- ja AIFF-tiedostoja."
+            "value": "Sieltä ei löytynyt musiikkia. Flaccy lisää tiedostoja näissä muodoissa: %@."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune musique trouvée à cet emplacement. Flaccy ajoute les fichiers FLAC, ALAC, MP3, AAC, WAV et AIFF."
+            "value": "Aucune musique trouvée à cet emplacement. Flaccy ajoute les fichiers %@."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada musik yang ditemukan di sana. Flaccy menambahkan file FLAC, ALAC, MP3, AAC, WAV, dan AIFF."
+            "value": "Tidak ada musik yang ditemukan di sana. Flaccy menambahkan file %@."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engin tónlist fannst þar. Flaccy bætir við FLAC, ALAC, MP3, AAC, WAV og AIFF skrám."
+            "value": "Engin tónlist fannst þar. Flaccy bætir við %@ skrám."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna musica trovata lì. Flaccy aggiunge file FLAC, ALAC, MP3, AAC, WAV e AIFF."
+            "value": "Nessuna musica trovata lì. Flaccy aggiunge file %@."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "そこには音楽が見つかりませんでした。Flaccyが追加できるのは、FLAC、ALAC、MP3、AAC、WAV、AIFFのファイルです。"
+            "value": "そこには音楽が見つかりませんでした。Flaccyが追加できるのは、%@のファイルです。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "거기에서 음악을 찾지 못했습니다. Flaccy는 FLAC, ALAC, MP3, AAC, WAV, AIFF 파일을 추가합니다."
+            "value": "거기에서 음악을 찾지 못했습니다. Flaccy는 %@ 파일을 추가합니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fant ingen musikk der. Flaccy legger til filer i FLAC, ALAC, MP3, AAC, WAV og AIFF."
+            "value": "Fant ingen musikk der. Flaccy legger til filer i %@."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie znaleziono tam muzyki. Flaccy dodaje pliki FLAC, ALAC, MP3, AAC, WAV i AIFF."
+            "value": "Nie znaleziono tam muzyki. Flaccy dodaje pliki %@."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhuma música foi encontrada ali. O Flaccy adiciona arquivos FLAC, ALAC, MP3, AAC, WAV e AIFF."
+            "value": "Nenhuma música foi encontrada ali. O Flaccy adiciona arquivos %@."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Музыка там не найдена. Flaccy добавляет файлы FLAC, ALAC, MP3, AAC, WAV и AIFF."
+            "value": "Музыка там не найдена. Flaccy добавляет файлы %@."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ingen musik hittades där. Flaccy lägger till FLAC-, ALAC-, MP3-, AAC-, WAV- och AIFF-filer."
+            "value": "Ingen musik hittades där. Flaccy lägger till filer i formaten %@."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบเพลงที่นั่น Flaccy เพิ่มไฟล์ FLAC, ALAC, MP3, AAC, WAV และ AIFF ได้"
+            "value": "ไม่พบเพลงที่นั่น Flaccy เพิ่มไฟล์ %@ ได้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orada müzik bulunamadı. Flaccy şu dosyaları ekler: FLAC, ALAC, MP3, AAC, WAV ve AIFF."
+            "value": "Orada müzik bulunamadı. Flaccy şu dosyaları ekler: %@."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không tìm thấy nhạc ở đó. Flaccy thêm các tệp FLAC, ALAC, MP3, AAC, WAV và AIFF."
+            "value": "Không tìm thấy nhạc ở đó. Flaccy thêm các tệp %@."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "那里没有找到音乐。Flaccy 可添加 FLAC、ALAC、MP3、AAC、WAV 和 AIFF 文件。"
+            "value": "那里没有找到音乐。Flaccy 可添加 %@ 文件。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "那裡沒有找到音樂。Flaccy 可加入 FLAC、ALAC、MP3、AAC、WAV 和 AIFF 檔案。"
+            "value": "那裡沒有找到音樂。Flaccy 可加入 %@ 檔案。"
           }
         }
       }
