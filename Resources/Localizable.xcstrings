@@ -21387,133 +21387,133 @@
         }
       }
     },
-    "%@, plus .lrc lyrics. Anything else is skipped.": {
+    "%@, plus .lrc lyrics and album covers. Anything else is skipped.": {
       "comment": "Wi-Fi Transfer web page: what can be sent",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صيغ %@، إضافةً إلى كلمات .lrc. يتم تخطي أي ملف آخر."
+            "value": "صيغ %@، إضافةً إلى كلمات .lrc وأغلفة الألبومات. يتم تخطي أي ملف آخر."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ samt .lrc-sangtekster. Alt andet springes over."
+            "value": "%@ samt .lrc-sangtekster og albumcovere. Alt andet springes over."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sowie .lrc-Songtexte. Alles andere wird übersprungen."
+            "value": "%@ sowie .lrc-Songtexte und Albumcover. Alles andere wird übersprungen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, además de letras .lrc. Lo demás se omite."
+            "value": "%@, además de letras .lrc y portadas de álbum. Lo demás se omite."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sekä .lrc-sanoitukset. Muut tiedostot ohitetaan."
+            "value": "%@ sekä .lrc-sanoitukset ja albumien kansikuvat. Muut tiedostot ohitetaan."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, ainsi que les paroles .lrc. Le reste est ignoré."
+            "value": "%@, ainsi que les paroles .lrc et les pochettes d'album. Le reste est ignoré."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, serta lirik .lrc. Berkas lain akan dilewati."
+            "value": "%@, serta lirik .lrc dan sampul album. Berkas lain akan dilewati."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, auk .lrc-textaskráa. Öllu öðru er sleppt."
+            "value": "%@, auk .lrc-textaskráa og plötuumslaga. Öllu öðru er sleppt."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, più i testi .lrc. Tutto il resto viene saltato."
+            "value": "%@, più i testi .lrc e le copertine degli album. Tutto il resto viene saltato."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@、および.lrc歌詞に対応。それ以外はスキップされます。"
+            "value": "%@、および.lrc歌詞とアルバムカバーに対応。それ以外はスキップされます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 및 .lrc 가사. 그 밖의 파일은 건너뜁니다."
+            "value": "%@ 및 .lrc 가사, 앨범 커버. 그 밖의 파일은 건너뜁니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, samt .lrc-sangtekster. Alt annet hoppes over."
+            "value": "%@, samt .lrc-sangtekster og albumomslag. Alt annet hoppes over."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ oraz teksty .lrc. Wszystko inne jest pomijane."
+            "value": "%@ oraz teksty .lrc i okładki albumów. Wszystko inne jest pomijane."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, além de letras .lrc. O resto é ignorado."
+            "value": "%@, além de letras .lrc e capas de álbum. O resto é ignorado."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, а также тексты .lrc. Всё остальное пропускается."
+            "value": "%@, а также тексты .lrc и обложки альбомов. Всё остальное пропускается."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, samt .lrc-låttexter. Allt annat hoppas över."
+            "value": "%@, samt .lrc-låttexter och albumomslag. Allt annat hoppas över."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รองรับ %@ รวมถึงเนื้อเพลง .lrc ไฟล์อื่นจะถูกข้าม"
+            "value": "รองรับ %@ รวมถึงเนื้อเพลง .lrc และปกอัลบั้ม ไฟล์อื่นจะถูกข้าม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ile .lrc şarkı sözleri. Diğer her şey atlanır."
+            "value": "%@ ile .lrc şarkı sözleri ve albüm kapakları. Diğer her şey atlanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, cùng lời bài hát .lrc. Các tệp khác sẽ bị bỏ qua."
+            "value": "%@, cùng lời bài hát .lrc và ảnh bìa album. Các tệp khác sẽ bị bỏ qua."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "支持 %@，以及 .lrc 歌词。其他文件会被跳过。"
+            "value": "支持 %@，以及 .lrc 歌词和专辑封面。其他文件会被跳过。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "支援 %@，以及 .lrc 歌詞。其他檔案會略過。"
+            "value": "支援 %@，以及 .lrc 歌詞和專輯封面。其他檔案會略過。"
           }
         }
       }
