@@ -84,7 +84,8 @@ pub struct AppCore {
     pub network_suspect: Arc<AtomicBool>,
     /// Whether the reload now in flight is closing out an album build, so the
     /// determinate 100% is emitted for a scan and not for every reload.
-    building_albums: Cell<bool>,
+    /// What the scan that has just ended counted, while its albums are built.
+    building_albums: Cell<Option<LoadProgress>>,
     reload_in_flight: Cell<bool>,
     reload_pending: Cell<bool>,
     rescan_requested: Cell<bool>,
@@ -222,7 +223,7 @@ impl AppCore {
             enrich_began: Cell::new(chrono::Utc::now()),
             enrich_deferred: Cell::new(false),
             network_suspect: Arc::new(AtomicBool::new(false)),
-            building_albums: Cell::new(false),
+            building_albums: Cell::new(None),
             reload_in_flight: Cell::new(false),
             reload_pending: Cell::new(false),
             rescan_requested: Cell::new(false),
@@ -432,17 +433,16 @@ impl AppCore {
     /// applies the result on the main loop, so a large library never stalls
     /// the UI. Overlapping requests coalesce into one trailing reload.
     ///
-    /// The read is the `OpeningLibrary` phase of the shared load bar — the
-    /// 0.05 slice every client mirrors — and it always ends by publishing
-    /// `Idle`, so a phase stream that starts is a phase stream that finishes.
+    /// The read is the `OpeningLibrary` phase of the shared load bar (the 0.05
+    /// slice every client mirrors), or `BuildingAlbums` after a scan. The last
+    /// read of a row always ends by publishing `Idle`, so a phase stream that
+    /// starts is a phase stream that finishes.
     pub fn reload_library(self: &Rc<Self>) {
         if self.reload_in_flight.replace(true) {
             self.reload_pending.set(true);
             return;
         }
-        self.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(
-            LoadPhase::OpeningLibrary,
-        )));
+        self.hub.emit(&AppEvent::ScanProgress(self.reload_phase()));
         let db_path = self.db_path.clone();
         let clean_library = self.config.borrow().clean_library;
         let (tx, rx) = async_channel::bounded::<(Library, Vec<(String, f64)>)>(1);
@@ -469,7 +469,7 @@ impl AppCore {
             core.reload_in_flight.set(false);
             let Ok((library, weights)) = received else {
                 crate::logger::error("library", "reload failed: the library database could not be opened");
-                core.building_albums.set(false);
+                core.building_albums.set(None);
                 core.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
                 core.give_up_first_load();
                 return;
@@ -490,16 +490,34 @@ impl AppCore {
             core.first_load_settled.set(true);
             core.refresh_previous_versions();
             core.record_library_debut();
-            if core.building_albums.replace(false) {
-                core.emit_build_completed();
+            let read_again = core.reload_pending.replace(false);
+            if !read_again {
+                if core.building_albums.take().is_some() {
+                    core.emit_build_completed();
+                }
+                core.hub
+                    .emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
             }
-            core.hub
-                .emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
             core.hub.emit(&AppEvent::LibraryReloaded);
-            if core.reload_pending.replace(false) {
+            if read_again {
                 core.reload_library();
             }
         });
+    }
+
+    /// What a read of the library is to the person watching: their shelves
+    /// being built, with the counts of the scan that has just read every file,
+    /// or a library they already have being opened.
+    fn reload_phase(&self) -> LoadProgress {
+        match self.building_albums.get() {
+            Some(counted) => LoadProgress {
+                phase: LoadPhase::BuildingAlbums,
+                files_found: counted.files_found.max(counted.total),
+                tracks_indexed: counted.tracks_indexed,
+                ..LoadProgress::default()
+            },
+            None => LoadProgress::new(LoadPhase::OpeningLibrary),
+        }
     }
 
     /// Shows a first scan's songs while it is still reading tags, so a large
@@ -582,8 +600,8 @@ impl AppCore {
     /// clients' `LibraryStartupProbe.markIndexed()`, which fires at the same
     /// point in the first build: a library that has been indexed once has had
     /// its Debut, so quitting mid-show does not replay the showpiece on the
-    /// next launch. `Stage::finish` overwrites the row with what the reader
-    /// actually saw, so the build-time figures are a floor, not the report.
+    /// next launch. `Stage::finish` counts again once the job is done, so the
+    /// build-time figures are a floor, not the report.
     fn record_library_debut(&self) {
         if self.library.borrow().albums.is_empty() || self.db.library_debut().is_some() {
             return;
@@ -603,10 +621,10 @@ impl AppCore {
         }
     }
 
-    /// The figures the summary card reports, computed from the library and the
-    /// database as they stand right now — so a card raised at Act III counts
-    /// every cover and year the job fetched during Act II, not just what the
-    /// scan hoisted out of embedded tags. Bitrate is derived from the PCM shape
+    /// The figures of the first run, computed from the library and the database
+    /// as they stand right now, so counted at its end they hold every cover and
+    /// year the job fetched, not just what the scan hoisted out of embedded
+    /// tags. Bitrate is derived from the PCM shape
     /// the tags actually carry, averaged over the tracks that declare one;
     /// Linux never calls Groq, so `ai_cleaned_tracks` is always zero here.
     pub fn current_debut_summary(&self) -> DebutSummary {
@@ -862,9 +880,11 @@ impl AppCore {
         scanner::spawn_scan(self.music_root(), self.db_path.clone(), tx);
         let core = Rc::clone(self);
         glib::spawn_future_local(async move {
+            let mut counted = LoadProgress::default();
             while let Ok(event) = rx.recv().await {
                 match event {
                     ScanEvent::Progress(progress) => {
+                        counted = progress;
                         let reading = progress.phase == LoadPhase::ReadingTags;
                         core.hub.emit(&AppEvent::ScanProgress(progress));
                         if reading {
@@ -880,13 +900,7 @@ impl AppCore {
                         core.end_listing_scan();
                         core.scanning.set(false);
                         if added > 0 || removed > 0 {
-                            let indexed = core.library.borrow().tracks.len();
-                            core.building_albums.set(true);
-                            core.hub.emit(&AppEvent::ScanProgress(LoadProgress {
-                                phase: LoadPhase::BuildingAlbums,
-                                tracks_indexed: indexed,
-                                ..LoadProgress::default()
-                            }));
+                            core.building_albums.set(Some(counted));
                             core.reload_library();
                         } else {
                             core.emit_build_completed();
@@ -2766,7 +2780,7 @@ mod tests {
         std::fs::write(source.join("01.flac"), b"x").expect("write");
         std::fs::write(source.join("02.flac"), b"yy").expect("write");
         let environment = environment(temp.path());
-        let planned = plan_drop_import(&[source.clone()], &environment.root);
+        let planned = plan_drop_import(std::slice::from_ref(&source), &environment.root);
         std::fs::remove_file(source.join("01.flac")).expect("remove");
 
         let (tx, rx) = async_channel::unbounded();

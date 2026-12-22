@@ -564,11 +564,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     stack.upcast()
 }
 
-/// Turns the welcome into a live scan report while a *rescan* is running: the
-/// stage, what it means, and the running counts — instead of telling someone
-/// their library is empty while it is still being read. A first scan is the
-/// Debut's, not this one's. When the scan ends the welcome comes back, naming
-/// the folder as it is now, or why it could not be read.
+/// Turns the welcome into a live scan report while a scan is running: the
+/// stage, what it means, and the running counts, instead of telling someone
+/// their library is empty while it is still being read. Home shows a first scan
+/// this way; on the albums page the Debut stands in front of it. When the scan
+/// ends the welcome comes back, naming the folder as it is now, or why it could
+/// not be read.
 fn attach_scan_status(ui: &Rc<Ui>, empty: &adw::StatusPage, actions: &gtk::Box) {
     let idle_title = empty.title().to_string();
     let idle_icon = empty.icon_name().map(|name| name.to_string());

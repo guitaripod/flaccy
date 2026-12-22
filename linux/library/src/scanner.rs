@@ -289,15 +289,6 @@ fn run_scan(
     let mut batch = InsertBatch::new(&db);
 
     read_in_order(root, &to_add, &taken_covers, |index, rel, track| {
-        if index % 25 == 0 || index + 1 == total {
-            progress.completed = index + 1;
-            progress.tracks_indexed = already_indexed + added;
-            let _ = tx.send_blocking(ScanEvent::Progress(progress));
-            if !hoisted.is_empty() {
-                batch.commit();
-                let _ = tx.send_blocking(ScanEvent::CoversHoisted(std::mem::take(&mut hoisted)));
-            }
-        }
         match track {
             Some(track) => {
                 let cover = track.artwork.is_some() && !track.album.is_empty();
@@ -314,11 +305,17 @@ fn run_scan(
                 crate::logger::warn("library", &format!("skipped unreadable audio: {rel}"));
             }
         }
+        if index % 25 == 0 || index + 1 == total {
+            progress.completed = index + 1;
+            progress.tracks_indexed = already_indexed + added;
+            let _ = tx.send_blocking(ScanEvent::Progress(progress));
+            if !hoisted.is_empty() {
+                batch.commit();
+                let _ = tx.send_blocking(ScanEvent::CoversHoisted(std::mem::take(&mut hoisted)));
+            }
+        }
     });
     batch.commit();
-    if !hoisted.is_empty() {
-        let _ = tx.send_blocking(ScanEvent::CoversHoisted(hoisted));
-    }
 
     let removed = db
         .delete_tracks_not_in(&disk_paths)

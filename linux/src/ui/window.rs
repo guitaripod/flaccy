@@ -1,10 +1,11 @@
 use crate::app::AppCore;
 use crate::config;
 use crate::events::{AppEvent, ScanFailure};
-use crate::load_progress::LoadPhase;
+use crate::load_progress::{group_digits, LoadPhase};
 use crate::ui::{self, toasts, Ui};
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{copy as job_copy, Activity};
+use flaccy_shared::home_copy::song_count;
 use flaccy_shared::track_revision::copy;
 use gtk::glib;
 use gtk::{gdk, gio};
@@ -638,8 +639,8 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
             }
             if let AppEvent::ScanFinished { added, removed, failure } = event {
                 let library_empty = toast_core.library.borrow().tracks.is_empty();
-                if let Some(toast) = scan_toast(*added, *removed, failure.as_ref(), library_empty, &toast_core.music_root()) {
-                    toasts::show(overlay, toast);
+                if let Some(message) = scan_message(*added, *removed, failure.as_ref(), library_empty, &toast_core.music_root()) {
+                    toasts::show(overlay, toasts::toast(&message));
                 }
             }
         });
@@ -2550,17 +2551,19 @@ fn demo_window_size() -> Option<(i32, i32)> {
 /// What the end of a scan says: a failure with its cause and the fix, the counts when something changed, nothing for an
 /// empty library (its page already says where the music goes), a missing folder (an unplugged drive) by name, and a short
 /// "up to date" otherwise.
-fn scan_toast(
+fn scan_message(
     added: usize,
     removed: usize,
     failure: Option<&ScanFailure>,
     library_empty: bool,
     folder: &std::path::Path,
-) -> Option<adw::Toast> {
+) -> Option<String> {
     let message = match failure {
         Some(ScanFailure::Folder(cause)) => format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."),
         Some(ScanFailure::Library(cause)) => format!("Couldn't update the library: {cause}. Restart Flaccy to try again."),
-        None if added > 0 || removed > 0 => format!("Library updated · {added} added · {removed} removed"),
+        None if added > 0 && removed > 0 => format!("{} added · {} removed", song_count(added), group_digits(removed)),
+        None if added > 0 => format!("{} added", song_count(added)),
+        None if removed > 0 => format!("{} removed", song_count(removed)),
         None if library_empty => return None,
         None if !folder.is_dir() => format!(
             "Can't find {}. Reconnect its drive, or choose another music folder in Preferences.",
@@ -2568,5 +2571,28 @@ fn scan_toast(
         ),
         None => "Library up to date".to_owned(),
     };
-    Some(toasts::toast(&message))
+    Some(message)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    fn said(added: usize, removed: usize) -> Option<String> {
+        scan_message(added, removed, None, false, Path::new("/"))
+    }
+
+    #[test]
+    fn a_scan_says_only_what_changed() {
+        assert_eq!(said(1_500, 0).as_deref(), Some("1\u{202f}500 songs added"));
+        assert_eq!(said(0, 1).as_deref(), Some("1 song removed"));
+        assert_eq!(said(12, 3).as_deref(), Some("12 songs added · 3 removed"));
+        assert_eq!(said(0, 0).as_deref(), Some("Library up to date"));
+    }
+
+    #[test]
+    fn an_empty_library_is_left_to_its_own_page() {
+        assert_eq!(scan_message(0, 0, None, true, Path::new("/")), None);
+    }
 }

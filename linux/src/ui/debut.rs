@@ -1,10 +1,9 @@
 use crate::events::AppEvent;
-use crate::library::Album;
 use crate::load_progress::{group_digits, LoadProgress};
 use crate::ui::{FrameDriver, Ui};
 use adw::prelude::*;
-use flaccy_shared::enrichment_job::{copy as job_copy, JobProgress};
-use flaccy_shared::library_debut::{copy as debut_copy, DebutAct, DebutDirector, DebutSummary};
+use flaccy_shared::enrichment_job::JobProgress;
+use flaccy_shared::library_debut::{copy as debut_copy, DebutAct, DebutDirector};
 use flaccy_shared::library_surface::{Surface, SurfaceRouter};
 use gtk::glib::BoxedAnyObject;
 use gtk::{cairo, gdk, gio, glib};
@@ -32,31 +31,28 @@ const CROSSFADE_SECONDS: f64 = 0.35;
 const MAX_TILES: usize = 36;
 /// The grid the page opens on, before a single tag has been read.
 const OPENING_TILES: usize = 16;
-const TILE_SIZE: i32 = 72;
-const TILE_RADIUS: f64 = 10.0;
+/// Small enough for the page to fit a window of the default height with all six
+/// rows up.
+const TILE_SIZE: i32 = 48;
+const TILE_RADIUS: f64 = 8.0;
 /// How often the mosaic takes one more album off the queue while it is still
 /// filling. Twenty of these is the ~900 ms recycle beat once it is full.
 const PUMP_INTERVAL: Duration = Duration::from_millis(45);
 const PUMP_TICKS_PER_ROTATION: u32 = 20;
-/// Act II dims the mosaic so a tile the job has just repaired can come back to
-/// full strength on its own.
-const ACT_II_DIM: f64 = 0.55;
-/// Act III's one choreographed settle: every tile drops in from six pixels up,
-/// twelve milliseconds apart.
-const ACT_III_LIFT: f64 = 6.0;
-const ACT_III_STAGGER: f64 = 0.012;
 const COVER_REQUEST_SIZE: u32 = 96;
 
-/// Stages the once-per-library Debut as a third page of the albums stack.
+/// Stages the once-per-library Debut as a third page of the albums stack: the
+/// library being read, for as long as there is nothing to browse. The page goes
+/// with the first albums. What is left of the Debut has no page: it waits for
+/// the job to finish looking up covers and years, and then brings the figures
+/// Preferences keeps of the first run up to date.
 ///
 /// The gate is read exactly once, here, at startup. `AppCore::record_library_debut`
-/// writes the `libraryDebut` row the moment the first build yields an album —
-/// while the show is still running — so a client that re-read the row mid-launch
-/// would pull its own curtain down halfway through. Every later launch finds the
+/// writes the `libraryDebut` row the moment the first build yields an album,
+/// long before the job is done, so a client that re-read the row mid-launch
+/// would end the Debut before its figures were in. Every later launch finds the
 /// row and adds nothing to the hierarchy at all: no page, no mosaic, no frame
-/// clock, no summary card, ever again. The row's *figures* are not read back
-/// here: `present_summary` recomputes them at Act III and `finish` writes what
-/// the reader actually saw over the build-time floor.
+/// clock.
 pub fn install(
     ui: &Rc<Ui>,
     stack: &gtk::Stack,
@@ -85,7 +81,6 @@ pub fn install(
         finished: Cell::new(false),
         finishing_since: Cell::new(None),
         curtain_ticking: Cell::new(false),
-        presented_summary: RefCell::new(None),
         mosaic,
         widgets,
     });
@@ -101,9 +96,7 @@ pub fn install(
 struct Widgets {
     headline: gtk::Label,
     explanation: gtk::Label,
-    status: gtk::Stack,
     progress: gtk::ProgressBar,
-    countdown: gtk::Label,
     files: gtk::Label,
     tracks: gtk::Label,
     albums: gtk::Label,
@@ -114,7 +107,7 @@ struct Stage {
     /// Weak on purpose: the hub subscription is pruned by the page's death, and
     /// a stage that held its own page alive would keep that subscription — and
     /// itself — forever.
-    page: glib::WeakRef<gtk::Box>,
+    page: glib::WeakRef<gtk::ScrolledWindow>,
     stack: glib::WeakRef<gtk::Stack>,
     presenting: Rc<Cell<bool>>,
     rebuild: Rc<dyn Fn()>,
@@ -127,9 +120,6 @@ struct Stage {
     finished: Cell<bool>,
     finishing_since: Cell<Option<Instant>>,
     curtain_ticking: Cell<bool>,
-    /// The figures the card actually showed, held until dismissal so the row
-    /// that survives the Debut is the one the reader read.
-    presented_summary: RefCell<Option<DebutSummary>>,
     mosaic: Rc<Mosaic>,
     widgets: Widgets,
 }
@@ -137,16 +127,13 @@ struct Stage {
 impl Stage {
     fn on_event(self: &Rc<Self>, event: &AppEvent) {
         match event {
-            AppEvent::ScanProgress(load) => {
-                self.load.set(*load);
-                self.mosaic.ensure_slots(slots_for(load));
-            }
+            AppEvent::ScanProgress(load) => self.load.set(*load),
             AppEvent::EnrichmentProgress(job) => *self.job.borrow_mut() = job.clone(),
             AppEvent::ScanFinished { .. } => self.scan_settled.set(true),
-            AppEvent::LibraryReloaded => self.mosaic.enqueue_library(&self.ui),
-            AppEvent::AlbumCoversHoisted(covers) => self.mosaic.enqueue_hoisted(&self.ui, covers),
-            AppEvent::AlbumEnriched { title, artist } => {
-                self.mosaic.repaired(&self.ui, title, artist)
+            AppEvent::LibraryReloaded => {}
+            AppEvent::AlbumCoversHoisted(covers) if self.presenting.get() => {
+                self.mosaic.enqueue(&self.ui, covers);
+                return;
             }
             _ => return,
         }
@@ -154,8 +141,9 @@ impl Stage {
     }
 
     /// One routing decision and one act advance per event, in that order: the
-    /// router says whether the Debut holds the page at all, and only then does
-    /// the director get to move the act forward.
+    /// router says whether the Debut holds the page, and the director moves the
+    /// act forward for as long as the Debut is pending. That outlasts its time
+    /// on the page, which ends as soon as there is an album to browse.
     fn sync(self: &Rc<Self>) {
         if self.finished.get() {
             return;
@@ -166,27 +154,32 @@ impl Stage {
         let mut router = self.router.get();
         let surface = router.route(&load, &job, false, album_count > 0, self.job_elapsed(&job));
         self.router.set(router);
-
-        let wanted = surface == Surface::Debut;
-        if self.presenting.replace(wanted) != wanted {
-            (self.rebuild)();
+        self.show_page(surface == Surface::Debut);
+        if !router.debut_is_pending() {
+            return;
         }
+        if self.ready_to_advance(&load) {
+            let mut director = self.director.get();
+            let advanced = director.advance(&load, &job, album_count, self.finishing_elapsed());
+            self.director.set(director);
+            if advanced {
+                self.enter(director.act());
+            }
+        }
+        if self.presenting.get() {
+            self.render(&load);
+        }
+    }
+
+    /// Puts the page up, or takes it down together with the covers it holds.
+    fn show_page(&self, wanted: bool) {
+        if self.presenting.replace(wanted) == wanted {
+            return;
+        }
+        (self.rebuild)();
         if !wanted {
-            return;
+            self.mosaic.clear();
         }
-        if !self.ready_to_advance(&load) {
-            self.render(&load, &job);
-            return;
-        }
-
-        let mut director = self.director.get();
-        let advanced = director.advance(&load, &job, album_count, self.finishing_elapsed());
-        let act = director.act();
-        self.director.set(director);
-        if advanced {
-            self.enter(act);
-        }
-        self.render(&load, &job);
     }
 
     /// Two things have to be true before the act may leave Act I, and neither is
@@ -194,9 +187,10 @@ impl Stage {
     /// an empty library *before* it scans the disk, so an unguarded director
     /// would see "no phase blocking, no albums" and call the whole thing done
     /// before the first file was found; and the countdown starts life idle, so
-    /// an unprimed job would drain Act II the instant it began. The first miss
+    /// an unprimed job would be over the instant Act II began. The first miss
     /// waits for `ScanFinished`, the second re-reads the countdown from the
-    /// database once and lets the resulting event drive the advance.
+    /// database once for each build and lets the resulting event drive the
+    /// advance.
     fn ready_to_advance(self: &Rc<Self>, load: &LoadProgress) -> bool {
         if !self.scan_settled.get() {
             return false;
@@ -215,23 +209,19 @@ impl Stage {
 
     fn enter(self: &Rc<Self>, act: DebutAct) {
         match act {
+            DebutAct::Indexing => self.job_primed.set(false),
             DebutAct::Finishing => {
                 self.finishing_since.set(Some(Instant::now()));
-                self.mosaic.dim(ACT_II_DIM);
                 self.start_curtain();
             }
-            DebutAct::Summary => {
-                self.mosaic.settle();
-                self.present_summary();
-            }
-            DebutAct::Done => self.finish(),
-            DebutAct::Indexing => {}
+            DebutAct::Summary => self.finish(),
+            DebutAct::Done => self.wait_for_music(),
         }
     }
 
     /// The curtain budget is a wall-clock deadline, so it needs a clock of its
-    /// own: a job that stops publishing must not be able to hold a new user's
-    /// library hostage just by going quiet.
+    /// own: a job that goes quiet must not be able to keep the first run from
+    /// ending.
     fn start_curtain(self: &Rc<Self>) {
         if self.curtain_ticking.replace(true) {
             return;
@@ -250,100 +240,46 @@ impl Stage {
         });
     }
 
-    fn render(&self, load: &LoadProgress, job: &JobProgress) {
+    fn render(&self, load: &LoadProgress) {
+        self.mosaic.ensure_slots(slots_for(load));
         let widgets = &self.widgets;
         widgets
             .files
             .set_label(&group_digits(load.files_found.max(load.total)));
         widgets.tracks.set_label(&group_digits(load.tracks_indexed));
-        widgets.albums.set_label(&group_digits(
-            self.ui
-                .core
-                .library
-                .borrow()
-                .albums
-                .len()
-                .max(load.albums_built),
-        ));
-
-        if self.director.get().act() == DebutAct::Indexing {
-            widgets.headline.set_label(load.phase.headline());
-            widgets.explanation.set_label(load.phase.explanation());
-            if load.is_determinate() {
-                widgets.progress.set_fraction(load.fraction_completed());
-            } else {
-                widgets.progress.pulse();
-            }
-            widgets.status.set_visible_child_name("bar");
-            return;
+        widgets.albums.set_label(&group_digits(load.albums_built));
+        widgets.headline.set_label(load.phase.headline());
+        widgets.explanation.set_label(load.phase.explanation());
+        if load.is_determinate() {
+            widgets.progress.set_fraction(load.fraction_completed());
+        } else {
+            widgets.progress.pulse();
         }
-        widgets.headline.set_label(debut_copy::ARTWORK_HEADLINE);
-        widgets
-            .explanation
-            .set_label(debut_copy::ARTWORK_EXPLANATION);
-        widgets
-            .countdown
-            .set_label(&job_copy::ambient(job).unwrap_or_default());
-        widgets.status.set_visible_child_name("countdown");
     }
 
-    /// The summary card rises over the mosaic rather than replacing it — the
-    /// library the reader watched being built is still moving underneath.
-    ///
-    /// The figures are computed here, at Act III, the way iOS recomputes them
-    /// on entry: the build-time row was written before the job ran, so reading
-    /// it back would report a cover and date tally that Act II has since moved.
-    fn present_summary(self: &Rc<Self>) {
-        let summary = self.ui.core.current_debut_summary();
-        *self.presented_summary.borrow_mut() = Some(summary.clone());
-        let (content, primary) = build_summary_card(&summary);
-        let dialog = adw::Dialog::builder()
-            .content_width(440)
-            .child(&content)
-            .build();
-        {
-            let dialog = dialog.clone();
-            primary.connect_clicked(move |_| {
-                dialog.close();
-            });
-        }
-        {
-            let stage = Rc::clone(self);
-            dialog.connect_closed(move |_| stage.finish());
-        }
-        dialog.present(Some(&self.ui.window));
-    }
-
-    /// Hands the page back to the album grid for good. Whatever the job had not
-    /// finished carries on silently on the header's ambient line.
-    fn finish(self: &Rc<Self>) {
-        if self.finished.replace(true) {
-            return;
-        }
-        self.persist_presented_summary();
+    /// A build that found no album had nothing to show, so the page steps aside
+    /// for the welcome, and the next build of the still empty library raises it
+    /// again: the folder a new listener chooses is the library this is for.
+    fn wait_for_music(&self) {
         let mut router = self.router.get();
         router.release_debut();
         self.router.set(router);
-        self.presenting.set(false);
-        (self.rebuild)();
-        self.mosaic.retire();
+        self.show_page(false);
+    }
+
+    /// Ends the Debut for good. Its figures are counted again, since the build
+    /// wrote them before the job had found a single cover, and whatever the job
+    /// has not finished carries on on the header's ambient line.
+    fn finish(&self) {
+        self.finished.set(true);
+        let summary = self.ui.core.current_debut_summary();
+        if let Err(err) = self.ui.core.db.save_library_debut(&summary) {
+            crate::logger::error("database", &format!("libraryDebut update failed: {err}"));
+        }
         if let (Some(stack), Some(page)) = (self.stack.upgrade(), self.page.upgrade()) {
             stack.remove(&page);
         }
         crate::logger::info("library", "library debut finished");
-    }
-
-    /// Writes the card's own figures over the build-time row, mirroring iOS's
-    /// `completeDebut(with:)` from `onDismiss`. A Debut that ended without ever
-    /// raising a card — an album-less build going straight to `Done` — leaves
-    /// the row exactly as the build wrote it.
-    fn persist_presented_summary(&self) {
-        let Some(summary) = self.presented_summary.borrow().clone() else {
-            return;
-        };
-        if let Err(err) = self.ui.core.db.save_library_debut(&summary) {
-            crate::logger::error("database", &format!("libraryDebut update failed: {err}"));
-        }
     }
 
     fn job_elapsed(&self, job: &JobProgress) -> f64 {
@@ -371,7 +307,9 @@ fn slots_for(load: &LoadProgress) -> usize {
         .min(MAX_TILES)
 }
 
-fn build_page(mosaic: &Rc<Mosaic>) -> (gtk::Box, Widgets) {
+/// The page scrolls where the window is too short for it: it would otherwise
+/// set the window's least height and push the player off its foot.
+fn build_page(mosaic: &Rc<Mosaic>) -> (gtk::ScrolledWindow, Widgets) {
     let wordmark = gtk::Label::new(Some("flaccy"));
     wordmark.add_css_class("caption");
     wordmark.set_opacity(0.4);
@@ -388,18 +326,10 @@ fn build_page(mosaic: &Rc<Mosaic>) -> (gtk::Box, Widgets) {
         .build();
     explanation.add_css_class("dim");
 
-    let progress = gtk::ProgressBar::builder().width_request(320).build();
-    progress.set_valign(gtk::Align::Center);
-    let countdown = gtk::Label::new(None);
-    countdown.add_css_class("caption");
-    countdown.add_css_class("dim");
-
-    let status = gtk::Stack::builder()
-        .transition_type(gtk::StackTransitionType::Crossfade)
+    let progress = gtk::ProgressBar::builder()
+        .width_request(320)
         .halign(gtk::Align::Center)
         .build();
-    status.add_named(&progress, Some("bar"));
-    status.add_named(&countdown, Some("countdown"));
 
     let (files_tile, files) = tally_tile("Files");
     let (tracks_tile, tracks) = tally_tile(debut_copy::STAT_TRACKS);
@@ -414,31 +344,30 @@ fn build_page(mosaic: &Rc<Mosaic>) -> (gtk::Box, Widgets) {
     tallies.append(&tracks_tile);
     tallies.append(&albums_tile);
 
-    let page = gtk::Box::builder()
+    let content = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
-        .spacing(18)
+        .spacing(14)
         .halign(gtk::Align::Center)
         .valign(gtk::Align::Center)
-        .margin_top(32)
-        .margin_bottom(32)
+        .margin_top(20)
+        .margin_bottom(20)
         .margin_start(24)
         .margin_end(24)
         .build();
-    page.append(&wordmark);
-    page.append(&mosaic.holder);
-    page.append(&headline);
-    page.append(&explanation);
-    page.append(&tallies);
-    page.append(&status);
+    content.append(&wordmark);
+    content.append(&mosaic.holder);
+    content.append(&headline);
+    content.append(&explanation);
+    content.append(&tallies);
+    content.append(&progress);
+    let page = gtk::ScrolledWindow::builder().child(&content).build();
 
     (
         page,
         Widgets {
             headline,
             explanation,
-            status,
             progress,
-            countdown,
             files,
             tracks,
             albums,
@@ -463,112 +392,8 @@ fn tally_tile(caption: &str) -> (gtk::Box, gtk::Label) {
     (tile, value)
 }
 
-/// Act III's card. The paywall line, the AI tally and the secondary "See what's
-/// included" are deliberately absent here: the Linux client is GPL, ships no
-/// purchase, and never calls Groq, so all three would be reporting something
-/// that does not exist on this platform.
-fn build_summary_card(summary: &DebutSummary) -> (gtk::Widget, gtk::Button) {
-    let content = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(18)
-        .margin_top(28)
-        .margin_bottom(28)
-        .margin_start(28)
-        .margin_end(28)
-        .build();
-
-    let title = gtk::Label::builder()
-        .label(debut_copy::CARD_TITLE)
-        .xalign(0.0)
-        .wrap(true)
-        .build();
-    title.add_css_class("title-1");
-    content.append(&title);
-
-    let stats = gtk::Grid::builder()
-        .row_spacing(10)
-        .column_spacing(10)
-        .column_homogeneous(true)
-        .build();
-    let cells = [
-        (group_digits(summary.track_count), debut_copy::STAT_TRACKS),
-        (group_digits(summary.album_count), debut_copy::STAT_ALBUMS),
-        (group_digits(summary.artist_count), debut_copy::STAT_ARTISTS),
-        (
-            format_library_duration(summary.total_duration_seconds),
-            debut_copy::STAT_DURATION,
-        ),
-    ];
-    for (index, (value, caption)) in cells.iter().enumerate() {
-        let (tile, label) = tally_tile(caption);
-        label.set_label(value);
-        stats.attach(&tile, (index % 2) as i32, (index / 2) as i32, 1, 1);
-    }
-    content.append(&stats);
-
-    for line in [
-        debut_copy::card_line_covers(summary.covers_resolved, summary.albums_dated),
-        debut_copy::card_line_quality(lossless_percent(summary), summary.average_bitrate),
-    ] {
-        let label = gtk::Label::builder()
-            .label(line.as_str())
-            .xalign(0.0)
-            .wrap(true)
-            .build();
-        label.add_css_class("dim");
-        content.append(&label);
-    }
-
-    let primary = gtk::Button::with_label(debut_copy::CARD_PRIMARY);
-    primary.add_css_class("pill");
-    primary.add_css_class("suggested-action");
-    content.append(&primary);
-
-    (content.upcast(), primary)
-}
-
-fn lossless_percent(summary: &DebutSummary) -> usize {
-    if summary.track_count == 0 {
-        return 0;
-    }
-    summary.lossless_track_count * 100 / summary.track_count
-}
-
-/// The card's "Of music" value: days and hours for a real library, hours and
-/// minutes for a small one, minutes for a handful of tracks. Whole units only —
-/// nobody reads seconds at library scale.
-fn format_library_duration(seconds: f64) -> String {
-    let total = seconds.max(0.0).round() as u64;
-    let days = total / 86_400;
-    let hours = (total % 86_400) / 3_600;
-    let minutes = (total % 3_600) / 60;
-    if days > 0 {
-        return format!(
-            "{} {}",
-            unit(days, "day", "days"),
-            unit(hours, "hour", "hours")
-        );
-    }
-    if hours > 0 {
-        return format!(
-            "{} {}",
-            unit(hours, "hour", "hours"),
-            unit(minutes, "minute", "minutes")
-        );
-    }
-    unit(minutes, "minute", "minutes")
-}
-
-fn unit(value: u64, singular: &str, plural: &str) -> String {
-    if value == 1 {
-        format!("1 {singular}")
-    } else {
-        format!("{} {plural}", group_digits(value as usize))
-    }
-}
-
 /// The live artwork mosaic. Tiles are Cairo-painted rather than composed from
-/// `gtk::Picture`s because every one of them is being scaled, nudged, lifted and
+/// `gtk::Picture`s because every one of them is being scaled, nudged and
 /// crossfaded at once off a single frame clock, and a widget tree cannot express
 /// that without a transform per child.
 struct Mosaic {
@@ -582,9 +407,8 @@ struct Mosaic {
     /// differ during the tag pass, where a track's credit ("A feat. B") is not
     /// yet the album's derived artist.
     queue: RefCell<VecDeque<(String, String, String)>>,
-    /// Every album ever queued. The library is reloaded every few seconds while
-    /// enrichment lands covers, and without this each reload would re-queue the
-    /// whole library behind the handful of albums that actually changed.
+    /// Every album queued so far: the scan announces covers by song, and an
+    /// album takes one tile however many guests its songs credit.
     seen: RefCell<HashSet<String>>,
     cursor: Cell<usize>,
     pumping: Cell<bool>,
@@ -638,6 +462,7 @@ impl Mosaic {
             .single_click_activate(false)
             .can_focus(false)
             .build();
+        grid.add_css_class("debut-mosaic");
         let holder = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
             .vscrollbar_policy(gtk::PolicyType::Never)
@@ -690,33 +515,11 @@ impl Mosaic {
         }
     }
 
-    /// Takes every album the library now holds that the mosaic has not already
-    /// claimed. Cover lookups go through the shared `ArtworkCache`, so the
-    /// mosaic costs one decode per album and shares it with the album grid.
-    fn enqueue_library(self: &Rc<Self>, ui: &Rc<Ui>) {
-        {
-            let library = ui.core.library.borrow();
-            let mut seen = self.seen.borrow_mut();
-            let mut queue = self.queue.borrow_mut();
-            for album in &library.albums {
-                let key = tile_key(&album.title, &album.artist);
-                if seen.contains(&key) {
-                    continue;
-                }
-                let hoisted = is_tiled_by_a_song(album, &seen);
-                seen.insert(key.clone());
-                if !hoisted {
-                    queue.push_back((key, album.title.clone(), album.artist.clone()));
-                }
-            }
-        }
-        self.start_pump(ui);
-    }
-
-    /// Act I's fuel: covers the tag pass has already written, keyed the way
-    /// `enqueue_library` asks for them so the reload cannot tile the same album
-    /// twice, and looked up under the raw credit the row was written with.
-    fn enqueue_hoisted(self: &Rc<Self>, ui: &Rc<Ui>, covers: &[(String, String)]) {
+    /// Queues the covers the tag pass has just stored, which are looked up under
+    /// the raw credit their row was written with. Lookups go through the shared
+    /// `ArtworkCache`, so the mosaic costs one decode per album and shares it
+    /// with the album grid.
+    fn enqueue(self: &Rc<Self>, ui: &Rc<Ui>, covers: &[(String, String)]) {
         {
             let mut seen = self.seen.borrow_mut();
             let mut queue = self.queue.borrow_mut();
@@ -810,44 +613,7 @@ impl Mosaic {
             });
     }
 
-    /// Act II's one piece of choreography: the album the job just repaired comes
-    /// back to full strength while the rest of the mosaic stays dimmed.
-    fn repaired(self: &Rc<Self>, ui: &Rc<Ui>, title: &str, artist: &str) {
-        let key = tile_key(title, artist);
-        let slot = self.keyed.borrow().get(&key).copied();
-        let Some(index) = slot else {
-            self.queue
-                .borrow_mut()
-                .push_front((key, title.to_string(), artist.to_string()));
-            self.start_pump(ui);
-            return;
-        };
-        let Some(tile) = self.tiles.borrow().get(index).cloned() else {
-            return;
-        };
-        tile.alpha_target.set(1.0);
-        self.request_cover(ui, &tile, title, artist);
-        self.wake();
-    }
-
-    fn dim(self: &Rc<Self>, alpha: f64) {
-        for tile in self.tiles.borrow().iter() {
-            tile.alpha_target.set(alpha);
-        }
-        self.wake();
-    }
-
-    fn settle(self: &Rc<Self>) {
-        for (index, tile) in self.tiles.borrow().iter().enumerate() {
-            tile.alpha_target.set(1.0);
-            tile.lift.set(-ACT_III_LIFT);
-            tile.lift_velocity.set(0.0);
-            tile.lift_delay.set(index as f64 * ACT_III_STAGGER);
-        }
-        self.wake();
-    }
-
-    fn retire(&self) {
+    fn clear(&self) {
         self.driver.stop();
         self.queue.borrow_mut().clear();
         self.seen.borrow_mut().clear();
@@ -907,22 +673,6 @@ fn tile_key(title: &str, artist: &str) -> String {
     format!("{title}|{}", crate::hygiene::artist_key(artist))
 }
 
-/// Whether the cover of one of the album's own songs is already among `tiles`.
-/// The scan announces covers by song, before anything knows that a disc or a
-/// performer belongs to a set or a compilation. Songs in a row that would give
-/// the same key are asked about once.
-fn is_tiled_by_a_song(album: &Album, tiles: &HashSet<String>) -> bool {
-    let mut asked = ("", "");
-    album.tracks.iter().any(|track| {
-        let song = (track.album.as_str(), track.artist.as_str());
-        if song == asked {
-            return false;
-        }
-        asked = song;
-        tiles.contains(&tile_key(song.0, song.1))
-    })
-}
-
 fn grid_side(count: usize) -> u32 {
     if count <= 16 {
         4
@@ -950,11 +700,7 @@ struct Tile {
     scale_velocity: Cell<f64>,
     nudge: Cell<(f64, f64)>,
     nudge_velocity: Cell<(f64, f64)>,
-    lift: Cell<f64>,
-    lift_velocity: Cell<f64>,
-    lift_delay: Cell<f64>,
     alpha: Cell<f64>,
-    alpha_target: Cell<f64>,
     fade: Cell<f64>,
     area: RefCell<glib::WeakRef<gtk::DrawingArea>>,
 }
@@ -970,11 +716,7 @@ impl Tile {
             scale_velocity: Cell::new(0.0),
             nudge: Cell::new((0.0, 0.0)),
             nudge_velocity: Cell::new((0.0, 0.0)),
-            lift: Cell::new(0.0),
-            lift_velocity: Cell::new(0.0),
-            lift_delay: Cell::new(0.0),
             alpha: Cell::new(0.0),
-            alpha_target: Cell::new(1.0),
             fade: Cell::new(1.0),
             area: RefCell::new(glib::WeakRef::new()),
         }
@@ -1022,18 +764,6 @@ impl Tile {
         self.nudge_velocity.set((vx, vy));
         settled &= at_rest(x, 0.0, vx) && at_rest(y, 0.0, vy);
 
-        let delay = self.lift_delay.get();
-        if delay > 0.0 {
-            self.lift_delay.set((delay - delta).max(0.0));
-            settled = false;
-        } else {
-            let (lift, lift_velocity) =
-                spring(self.lift.get(), self.lift_velocity.get(), 0.0, delta);
-            self.lift.set(lift);
-            self.lift_velocity.set(lift_velocity);
-            settled &= at_rest(lift, 0.0, lift_velocity);
-        }
-
         settled &= self.advance_fades(delta);
         settled
     }
@@ -1042,17 +772,10 @@ impl Tile {
         let step = delta / CROSSFADE_SECONDS;
         let mut settled = true;
 
-        let (alpha, target) = (self.alpha.get(), self.alpha_target.get());
-        if (alpha - target).abs() > 0.002 {
-            let next = if alpha < target {
-                (alpha + step).min(target)
-            } else {
-                (alpha - step).max(target)
-            };
-            self.alpha.set(next);
+        let alpha = self.alpha.get();
+        if alpha < 1.0 {
+            self.alpha.set((alpha + step).min(1.0));
             settled = false;
-        } else {
-            self.alpha.set(target);
         }
 
         let fade = self.fade.get();
@@ -1074,9 +797,6 @@ impl Tile {
         self.scale_velocity.set(0.0);
         self.nudge.set((0.0, 0.0));
         self.nudge_velocity.set((0.0, 0.0));
-        self.lift.set(0.0);
-        self.lift_velocity.set(0.0);
-        self.lift_delay.set(0.0);
         self.advance_fades(delta)
     }
 
@@ -1088,10 +808,7 @@ impl Tile {
         }
         let (nudge_x, nudge_y) = self.nudge.get();
         let _ = cr.save();
-        cr.translate(
-            width / 2.0 + nudge_x,
-            height / 2.0 + nudge_y + self.lift.get(),
-        );
+        cr.translate(width / 2.0 + nudge_x, height / 2.0 + nudge_y);
         cr.scale(self.scale.get(), self.scale.get());
         cr.translate(-side / 2.0, -side / 2.0);
         rounded_rect(cr, side, TILE_RADIUS);

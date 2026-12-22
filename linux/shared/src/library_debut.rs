@@ -122,66 +122,35 @@ impl DebutDirector {
     }
 }
 
-/// Every user-visible debut string, matching the Apple `LibraryDebutCopy` deck
-/// word for word.
+/// What the Linux client says of the first run, in the words of the Apple
+/// clients' `LibraryDebutCopy`.
 pub mod copy {
     use crate::load_progress::group_digits;
 
-    pub const AI_HEADLINE: &str = "Cleaning up your tags";
-    pub const AI_EXPLANATION: &str =
-        "Flaccy's AI turns scrambled filenames into real titles, artists and albums.";
-    pub const ARTWORK_HEADLINE: &str = "Finding your covers";
-    pub const ARTWORK_EXPLANATION: &str = "Looking up artwork, years and genres for every album.";
-    pub const TRIAL_CHIP: &str = "AI · included in your 7-day trial";
-    pub const AI_SKIPPED_HEADLINE: &str = "Tag cleanup skipped — your trial has ended";
-    pub const AI_SKIPPED_BUTTON: &str = "Turn on AI cleanup";
-    pub const CARD_TITLE: &str = "Your library is ready.";
     pub const STAT_TRACKS: &str = "Tracks";
     pub const STAT_ALBUMS: &str = "Albums";
-    pub const STAT_ARTISTS: &str = "Artists";
-    pub const STAT_DURATION: &str = "Of music";
-    pub const CARD_PAYWALL_LINE: &str =
-        "Tag cleanup is powered by Flaccy AI — included in Flaccy Lifetime.";
-    pub const CARD_PRIMARY: &str = "Take me to my music";
-    pub const CARD_SECONDARY: &str = "See what's included";
     pub const SETTINGS_CAVEAT_FOOTER: &str =
         "The setup summary belongs to this library. Reinstalling or resetting builds a new one.";
-    pub const WATCH_CARD_TITLE: &str = "Ready.";
 
-    pub fn card_line_covers(covers: usize, dated: usize) -> String {
+    fn counted(count: usize, one: &str, many: &str) -> String {
         format!(
-            "{} covers found · {} albums dated",
-            group_digits(covers),
-            group_digits(dated)
+            "{} {}",
+            group_digits(count),
+            if count == 1 { one } else { many }
         )
     }
 
-    pub fn card_line_ai(tracks: usize) -> String {
-        format!("{} tracks cleaned up by Flaccy AI", group_digits(tracks))
-    }
-
-    pub fn card_line_quality(lossless_percent: usize, average_bitrate: usize) -> String {
-        format!(
-            "{}% lossless · {} kbps average",
-            group_digits(lossless_percent),
-            group_digits(average_bitrate)
-        )
-    }
-
+    /// What Settings keeps of the first run. A library whose tags needed no
+    /// help, or got none, is not told so in a zero.
     pub fn settings_permanent_line(built: &str, tracks: usize, cleaned: usize) -> String {
-        format!(
-            "Library built {built} · {} tracks · {} cleaned up by AI",
-            group_digits(tracks),
-            group_digits(cleaned)
-        )
-    }
-
-    pub fn watch_card_detail(tracks: usize, albums: usize) -> String {
-        format!(
-            "{} tracks · {} albums on your wrist",
-            group_digits(tracks),
-            group_digits(albums)
-        )
+        let built = format!(
+            "Library built {built} · {}",
+            counted(tracks, "track", "tracks")
+        );
+        if cleaned == 0 {
+            return built;
+        }
+        format!("{built} · {} cleaned up by AI", group_digits(cleaned))
     }
 }
 
@@ -311,18 +280,14 @@ mod tests {
     }
 
     #[test]
-    fn card_lines_read_as_the_copy_deck() {
+    fn the_line_settings_keeps_leaves_out_a_cleanup_that_never_ran() {
         assert_eq!(
-            copy::card_line_covers(191, 168),
-            "191 covers found · 168 albums dated"
+            copy::settings_permanent_line("22 Dec", 1402, 0),
+            "Library built 22 Dec · 1\u{202f}402 tracks"
         );
         assert_eq!(
-            copy::card_line_ai(1402),
-            "1\u{202f}402 tracks cleaned up by Flaccy AI"
-        );
-        assert_eq!(
-            copy::card_line_quality(92, 1984),
-            "92% lossless · 1\u{202f}984 kbps average"
+            copy::settings_permanent_line("22 Dec", 1, 1),
+            "Library built 22 Dec · 1 track · 1 cleaned up by AI"
         );
     }
 

@@ -123,7 +123,7 @@ pub fn song_count(count: usize) -> String {
     if count == 1 {
         "1 song".to_string()
     } else {
-        format!("{count} songs")
+        format!("{} songs", group_digits(count))
     }
 }
 
@@ -438,5 +438,6 @@ mod tests {
         assert_eq!(MORE_MIXES_PLACEHOLDER, "More mixes appear as you listen");
         assert_eq!(queue_title(), "Your Queue");
         assert_eq!(song_count(5), "5 songs");
+        assert_eq!(song_count(1_500), "1\u{202f}500 songs");
     }
 }

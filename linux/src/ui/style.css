@@ -344,6 +344,8 @@
    background-color directly and are unaffected. */
 .album-grid,
 .album-grid:backdrop,
+.debut-mosaic,
+.debut-mosaic:backdrop,
 .side-panel,
 .side-panel:backdrop,
 .side-panel scrolledwindow,
@@ -545,6 +547,12 @@ menubutton.lyrics-note > button {
 
 .album-grid > child:hover,
 .album-grid > child:selected {
+  background: none;
+}
+
+.debut-mosaic > child,
+.debut-mosaic > child:hover {
+  padding: 3px;
   background: none;
 }
 
