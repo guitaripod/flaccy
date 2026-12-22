@@ -78,9 +78,7 @@ impl Cause {
             Self::Unreadable => {
                 "This music is damaged or in a format this computer can't play. Try another copy of it.".to_string()
             }
-            Self::NoCodec => {
-                "A codec is missing. Install gst-libav (AAC, M4A, ALAC and more) and restart Flaccy.".to_string()
-            }
+            Self::NoCodec => crate::codecs::remedy(),
             Self::Unsent(server) => format!(
                 "{server} didn't answer. Check that it is running and that this computer is on the same network or Tailscale."
             ),
@@ -683,13 +681,14 @@ mod tests {
 
     #[test]
     fn a_run_of_songs_is_counted_and_each_cause_says_what_to_do() {
+        gst::init().unwrap();
         assert_eq!(
             notice("Song", 1, &Cause::Unsent("Homelab".into())),
             "Couldn't play “Song”.\nHomelab didn't answer. Check that it is running and that this computer is on the same network or Tailscale."
         );
         assert_eq!(
             notice("Song", 4, &Cause::NoCodec),
-            "Couldn't play 4 songs.\nA codec is missing. Install gst-libav (AAC, M4A, ALAC and more) and restart Flaccy."
+            format!("Couldn't play 4 songs.\n{}", crate::codecs::remedy())
         );
     }
 }

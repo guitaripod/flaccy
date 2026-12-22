@@ -19,6 +19,16 @@ refresh_caches() {
   done
 }
 
+### Names the GStreamer packages this system lacks and the music they play, as the Flaccy just installed finds them.
+name_missing_codecs() {
+  local findings
+  findings="$("$BIN_DIR/flaccy" --doctor 2>/dev/null)" && return 0
+  [[ "$findings" == *Missing:* ]] || return 0
+  echo
+  echo "Some music cannot play yet:"
+  sed -n '/^Missing:/,$p' <<<"$findings"
+}
+
 if [[ "${1:-}" == "--uninstall" ]]; then
   rm -f "$BIN_DIR/flaccy" "$APP_DIR/$APP_ID.desktop"
   for size in "${SIZES[@]}"; do
@@ -65,3 +75,4 @@ refresh_caches
 echo "installed: $BIN_DIR/flaccy"
 echo "desktop entry: $APP_DIR/$APP_ID.desktop"
 echo "icons: $ICON_BASE/{16..512}/apps/$APP_ID.png"
+name_missing_codecs

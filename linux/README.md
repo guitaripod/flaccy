@@ -24,10 +24,10 @@ curl -fsSL https://raw.githubusercontent.com/guitaripod/flaccy/master/linux/get-
 Installs to `~/.local` (no sudo). x86_64, glibc ≥ 2.39, GTK ≥ 4.18 and libadwaita ≥ 1.7: Ubuntu 25.04+, Fedora 42+, Debian 13+, current Arch. Ubuntu 24.04 LTS, Linux Mint 22, Pop!_OS 24.04 and Fedora 41 ship an older libadwaita that Flaccy cannot start on, and the installer stops there instead of installing. On musl-based distros, build from source. Requires system GTK4, libadwaita, and GStreamer:
 
 - Arch: `sudo pacman -S gtk4 libadwaita gstreamer gst-plugins-base gst-plugins-good gst-libav`
-- Debian/Ubuntu: `sudo apt install libgtk-4-1 libadwaita-1-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`
-- Fedora: `sudo dnf install gtk4 libadwaita gstreamer1 gstreamer1-plugins-base gstreamer1-plugins-good gstreamer1-libav`
+- Debian/Ubuntu: `sudo apt install libgtk-4-1 libadwaita-1-0 libgstreamer-gl1.0-0 gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-libav`
+- Fedora: `sudo dnf install gtk4 libadwaita gstreamer1 gstreamer1-plugins-base gstreamer1-plugins-good gstreamer1-plugin-libav`
 
-`gst-libav` supplies the AAC/M4A/ALAC (and other ffmpeg-backed) decoders — without it, FLAC and MP3 play but AAC/M4A files won't. Flaccy names the missing codec in a toast if you hit one. Optional: `ffmpeg` for Share Lyrics video export.
+`gst-libav` plays AAC, M4A, ALAC and AIFF. Without it those songs are passed over, and Flaccy names the package to install. `flaccy --doctor` lists what is missing with the command that brings it, and the installer runs it for you. Optional: `ffmpeg` for Share Lyrics video export.
 
 ### Arch (AUR)
 

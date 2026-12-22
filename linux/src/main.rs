@@ -7,6 +7,7 @@ mod artwork_search;
 mod local_artwork;
 mod chart_card;
 mod chart_queue;
+mod codecs;
 mod config;
 pub(crate) use flaccy_library::db;
 mod downloads;
@@ -66,7 +67,18 @@ use gtk::glib;
 const APP_ID: &str = "cc.midgarcorp.Flaccy";
 const DEMO_APP_ID: &str = "cc.midgarcorp.Flaccy.Demo";
 
+fn app_id() -> &'static str {
+    if config::demo_mode() { DEMO_APP_ID } else { APP_ID }
+}
+
 fn main() -> glib::ExitCode {
+    if std::env::args().any(|arg| arg == "--version") {
+        println!("flaccy {}", env!("CARGO_PKG_VERSION"));
+        return glib::ExitCode::SUCCESS;
+    }
+    if std::env::args().any(|arg| arg == "--doctor") {
+        return codecs::report();
+    }
     let smoke = std::env::args().any(|arg| arg == "--smoke");
     if std::env::args().any(|arg| arg == "--demo") {
         std::env::set_var("FLACCY_DEMO", "1");
@@ -83,15 +95,15 @@ fn main() -> glib::ExitCode {
     );
     if let Err(err) = gst::init() {
         logger::error("playback", &format!("gstreamer init failed: {err}"));
-        return glib::ExitCode::FAILURE;
+        return cannot_start(smoke, codecs::Obstacle::Engine(err.to_string()));
     }
     eq::register();
-    if gst::ElementFactory::find("playbin3").is_none() {
-        logger::error(
-            "playback",
-            "GStreamer playbin3 element is missing; install gst-plugins-base (playback plugin)",
-        );
-        return glib::ExitCode::FAILURE;
+    let missing = codecs::missing();
+    if !missing.is_empty() {
+        logger::warn("playback", &format!("GStreamer lacks {missing:?}: {}", codecs::remedy()));
+    }
+    if missing.contains(&codecs::Part::Base) {
+        return cannot_start(smoke, codecs::Obstacle::NoPlayer);
     }
     if !lastfm::keys_available() {
         logger::warn("auth", "built without Last.fm keys; scrobbling UI hidden");
@@ -101,13 +113,8 @@ fn main() -> glib::ExitCode {
         return run_headless_import();
     }
 
-    let app_id = if config::demo_mode() {
-        DEMO_APP_ID
-    } else {
-        APP_ID
-    };
     let application = adw::Application::builder()
-        .application_id(app_id)
+        .application_id(app_id())
         .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
         .build();
     application.connect_activate(move |app| app::activate(app, smoke));
@@ -122,6 +129,14 @@ fn main() -> glib::ExitCode {
         .filter(|arg| arg != "--smoke" && arg != "--demo")
         .collect();
     application.run_with_args(&args)
+}
+
+/// Ends a start that cannot play anything, with a window that says why unless this is only a check of the start itself.
+fn cannot_start(smoke: bool, obstacle: codecs::Obstacle) -> glib::ExitCode {
+    if smoke {
+        return glib::ExitCode::FAILURE;
+    }
+    codecs::explain(app_id(), obstacle)
 }
 
 /// Brings the authenticated user's Last.fm history into the local database
