@@ -298,9 +298,15 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         guard !dockVisible else { return }
         dockVisible = true
         miniPlayer.isHidden = false
+        cardShadowView.alpha = 1
         if state == .dock {
+            refreshCardVisibility()
             miniPlayer.alpha = 0
-            UIView.animate(withDuration: 0.3) { self.miniPlayer.alpha = 1 }
+            cardShadowView.alpha = 0
+            UIView.animate(withDuration: 0.3) {
+                self.miniPlayer.alpha = 1
+                self.cardShadowView.alpha = 1
+            }
         }
         updateOverlayCapture()
     }
@@ -310,8 +316,11 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         dockVisible = false
         UIView.animate(withDuration: 0.2, animations: {
             self.miniPlayer.alpha = 0
+            if self.state == .dock { self.cardShadowView.alpha = 0 }
         }, completion: { _ in
-            if !self.dockVisible { self.miniPlayer.isHidden = true }
+            guard !self.dockVisible else { return }
+            self.miniPlayer.isHidden = true
+            if self.state == .dock { self.refreshCardVisibility() }
         })
         updateOverlayCapture()
     }
@@ -630,6 +639,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         recomputeGeometry()
         cardView.isHidden = false
         cardShadowView.isHidden = false
+        cardShadowView.alpha = 1
         npc.endActionRowEditing()
         thresholdGenerator.prepare()
         lockInGenerator.prepare()
@@ -715,9 +725,10 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
 
     /// With the dock living in the tab accessory the card exists only for the
     /// length of a morph: shown the moment one begins, handed back when the
-    /// player has settled at the dock.
+    /// player has settled at the dock. With nothing to play there is no dock
+    /// either, and the card would be a shadow with nothing in it.
     private func refreshCardVisibility() {
-        let resting = usesExternalDock && state == .dock && !isPaneMode
+        let resting = state == .dock && !isPaneMode && (usesExternalDock || !dockVisible)
         cardView.isHidden = resting
         cardShadowView.isHidden = resting
         onExternalDockPresence?(externalDockPresence(at: currentT))
