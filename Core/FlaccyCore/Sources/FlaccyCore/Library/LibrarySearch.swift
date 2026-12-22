@@ -53,7 +53,7 @@ public enum LibrarySearch {
 
     /// Every field in every way it can be read, or the signs themselves for a
     /// name made of nothing else ("÷", "!!!"), which would otherwise fold away.
-    private static func folded(_ fields: [String]) -> Bytes {
+    static func folded(_ fields: [String]) -> Bytes {
         var out = Bytes()
         var folded = Folded()
         for (index, field) in fields.enumerated() {
@@ -408,7 +408,7 @@ public enum LibrarySearch {
         }
     }
 
-    private static func isAlphanumeric(_ scalar: Unicode.Scalar) -> Bool {
+    static func isAlphanumeric(_ scalar: Unicode.Scalar) -> Bool {
         if scalar.properties.isAlphabetic { return true }
         switch scalar.properties.generalCategory {
         case .decimalNumber, .letterNumber, .otherNumber: return true
@@ -448,7 +448,7 @@ public enum LibrarySearch {
 
     /// A folded name without the "and"s that join its words: "guns roses". One
     /// that begins or ends it joins nothing and stays.
-    private static func withoutAnds(_ name: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
+    static func withoutAnds(_ name: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
         let words = name.split(separator: space, omittingEmptySubsequences: false)
         let kept = words.enumerated().filter { index, word in
             index == 0 || index == words.count - 1 || !writtenAnds.contains { word.elementsEqual($0) }

@@ -556,7 +556,7 @@ impl Query {
 
 /// A folded name without the "and"s that join its words: "guns roses". One
 /// that begins or ends it joins nothing and stays.
-fn without_ands(name: &str) -> String {
+pub fn without_ands(name: &str) -> String {
     let words: Vec<&str> = name.split(' ').collect();
     let joins = |at: usize| at > 0 && at + 1 < words.len() && is_written_and(words[at]);
     let kept: Vec<&str> = (0..words.len()).filter(|&at| !joins(at)).map(|at| words[at]).collect();
