@@ -13,7 +13,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
     var zoomCover: UIView? { artworkView }
 
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let shimmerLayer = CAGradientLayer()
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
@@ -46,7 +46,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
         artworkView.contentMode = .scaleAspectFill
         artworkView.clipsToBounds = true
         artworkView.shapeAsCover(radius: 10, shadowHost: artworkContainer)
-        artworkView.backgroundColor = .flaccyTertiaryFill
+        artworkView.backgroundColor = .flaccySecondaryBackground
         artworkView.tintColor = .flaccyTertiaryLabel
         artworkView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 32, weight: .ultraLight)
         artworkView.translatesAutoresizingMaskIntoConstraints = false

@@ -221,12 +221,6 @@ extension NowPlayingViewController {
         artworkView.tintColor = UIColor.white.withAlphaComponent(0.35)
         artworkView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 48, weight: .ultraLight)
         artworkView.translatesAutoresizingMaskIntoConstraints = false
-        // Image pixel size must not participate in layout — otherwise non-square
-        // covers grow the card and bounce the controls on every track change.
-        for axis: NSLayoutConstraint.Axis in [.horizontal, .vertical] {
-            artworkView.setContentHuggingPriority(.fittingSizeLevel, for: axis)
-            artworkView.setContentCompressionResistancePriority(.fittingSizeLevel, for: axis)
-        }
         artworkContainer.addSubview(artworkView)
         artworkContainer.isAccessibilityElement = true
         artworkContainer.accessibilityIdentifier = "nowplaying.artwork"

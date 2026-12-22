@@ -4,13 +4,14 @@ import UIKit
 
 /// Keeps one cover in the shape the worn theme gives covers, whatever size it
 /// is laid out at: it watches the cover's bounds, since a round cover's radius
-/// is half its side and a cell is sized long after it is made.
+/// is half its side and a cell is sized long after it is made, and where the
+/// cover lies, since layout sets that after the size and the shadow lies there.
 @MainActor
 final class CoverShaper: NSObject {
 
     private weak var cover: UIView?
     private weak var shadowHost: UIView?
-    private var observation: NSKeyValueObservation?
+    private var observations: [NSKeyValueObservation] = []
 
     /// The radius the cover has when the theme leaves covers rounded.
     var radius: CGFloat {
@@ -27,8 +28,13 @@ final class CoverShaper: NSObject {
         self.radius = radius
         self.shadowHost = shadowHost
         super.init()
-        observation = cover.layer.observe(\.bounds) { [weak self] _, _ in
+        observations = [cover.layer.observe(\.bounds) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.shape() }
+        }]
+        if shadowHost != nil {
+            observations.append(cover.layer.observe(\.position) { [weak self] _, _ in
+                MainActor.assumeIsolated { self?.shape() }
+            })
         }
         shape()
     }

@@ -11,7 +11,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
 
     let backdropView = NowPlayingBackdropView()
     let scrimLayer = CAGradientLayer()
-    let artworkView = UIImageView()
+    let artworkView = CoverImageView()
     let artworkContainer = UIView()
     let titleMarquee = MarqueeLabel()
     let loveButton = LoveButton(pointSize: 22)

@@ -184,6 +184,7 @@ targets:
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
           - UI/CollapsingHeaderView.swift
+          - UI/CoverImageView.swift
           - UI/CoverZoom.swift
           - UI/DownloadedMarkView.swift
           - UI/FilterChipsView.swift

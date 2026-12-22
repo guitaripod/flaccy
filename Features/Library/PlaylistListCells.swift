@@ -356,8 +356,6 @@ extension PlaylistFolderHeaderView: UIContextMenuInteractionDelegate {
 final class StackedArtworkMosaicView: UIView {
 
     private let contentContainer = UIView()
-    private let cornerRadius: CGFloat
-    private let showsShadow: Bool
     private let placeholderPointSize: CGFloat
 
     var artworkLabel: String? {
@@ -368,8 +366,6 @@ final class StackedArtworkMosaicView: UIView {
     var artworkElement: UIView { contentContainer }
 
     init(cornerRadius: CGFloat = 20, showsShadow: Bool = true, placeholderPointSize: CGFloat = 56) {
-        self.cornerRadius = cornerRadius
-        self.showsShadow = showsShadow
         self.placeholderPointSize = placeholderPointSize
         super.init(frame: .zero)
         if showsShadow {
@@ -398,13 +394,6 @@ final class StackedArtworkMosaicView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        if showsShadow {
-            layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: cornerRadius).cgPath
-        }
-    }
 
     func setCovers(_ covers: [UIImage]) {
         contentContainer.subviews.forEach { $0.removeFromSuperview() }

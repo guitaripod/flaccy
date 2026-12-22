@@ -5,7 +5,7 @@ import UIKit
 final class TrackGridCell: UICollectionViewCell {
 
     private let artworkContainer = UIView()
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let titleLabel = UILabel()
     private lazy var titleRow = TitleWithChipView(titleLabel: titleLabel)
     private let artistLabel = UILabel()
@@ -25,9 +25,8 @@ final class TrackGridCell: UICollectionViewCell {
 
         artworkView.contentMode = .scaleAspectFill
         artworkView.clipsToBounds = true
-        artworkView.shapeAsCover(radius: 10)
-        artworkView.layer.cornerCurve = .continuous
-        artworkView.backgroundColor = .flaccyTertiaryFill
+        artworkView.shapeAsCover(radius: 10, shadowHost: artworkContainer)
+        artworkView.backgroundColor = .flaccySecondaryBackground
         artworkView.tintColor = .flaccyTertiaryLabel
         artworkView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 28, weight: .ultraLight)
         artworkView.translatesAutoresizingMaskIntoConstraints = false
@@ -110,11 +109,6 @@ final class TrackGridCell: UICollectionViewCell {
                 self.contentView.transform = transform
             }.startAnimation()
         }
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        artworkContainer.layer.shadowPath = UIBezierPath(roundedRect: artworkView.frame, cornerRadius: 10).cgPath
     }
 
     func configure(with track: Track, loved: Bool) {
