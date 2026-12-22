@@ -283,14 +283,18 @@ final class ServerSetupStepCard: UIView {
         return badge
     }
 
+    /// The command in a box that copies it. It may be typed by hand on a computer beside the phone, so it breaks at its
+    /// words and slashes, grows with the text size, and reads from the left in every language.
     private func makeCommandRow(_ command: String) -> UIView {
         let label = UILabel()
         label.text = command
-        label.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
+        label.font = UIFontMetrics(forTextStyle: .footnote)
+            .scaledFont(for: .monospacedSystemFont(ofSize: 13, weight: .regular))
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccyLabel
         label.numberOfLines = 0
-        label.lineBreakMode = .byCharWrapping
+        label.lineBreakMode = .byWordWrapping
+        label.textAlignment = .left
 
         let icon = UIImageView(image: UIImage(
             systemName: "doc.on.doc", withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)

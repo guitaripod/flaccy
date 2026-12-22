@@ -306551,7 +306551,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يطبع setup رمز QR ورابط flaccy://. يدخل جهاز آخر برمز جديد من:"
+            "value": "يطبع setup رمز QR ورابط flaccy://‎. يدخل جهاز آخر برمز جديد من:"
           }
         },
         "da": {
@@ -306681,7 +306681,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعرض setup رمز QR ورابط flaccy://. لجهاز آخر، افتح Flaccy Server من قائمة ابدأ: يعرض رمزًا جديدًا."
+            "value": "يعرض setup رمز QR ورابط flaccy://‎. لجهاز آخر، افتح Flaccy Server من قائمة ابدأ: يعرض رمزًا جديدًا."
           }
         },
         "da": {
@@ -350726,7 +350726,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يطبع الخادم رمز QR ورابط flaccy://. على Mac، ينشئ إضافة جهاز… في الإعدادات رمزًا جديدًا."
+            "value": "يطبع الخادم رمز QR ورابط flaccy://‎. على Mac، ينشئ إضافة جهاز… في الإعدادات رمزًا جديدًا."
           }
         },
         "da": {
