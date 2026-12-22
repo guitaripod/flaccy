@@ -148,9 +148,16 @@ nonisolated extension LibraryHygiene {
         let canonicalTitle: String
         let canonicalArtist: String
         let variants: [AlbumVariant]
-        /// Every title and performer the variants' songs are stored under, which is how a merge finds their rows.
-        let storedAs: [AlbumVariant]
+        /// What the variants' songs are stored under, which is how a merge finds their rows.
+        let storedAs: [StoredRelease]
         var albumCount: Int { variants.count + 1 }
+
+        /// A title, performer and release credit that songs share.
+        struct StoredRelease: Sendable, Hashable {
+            let title: String
+            let performer: String
+            let credit: String
+        }
 
         /// The rewrites that file the variants' songs under the canonical album. A performer spelled unlike its artist by
         /// case or punctuation alone takes the artist's spelling; anyone else stays the song's own performer.
@@ -159,9 +166,10 @@ nonisolated extension LibraryHygiene {
             return storedAs.map { stored in
                 AlbumRetitle(
                     fromTitle: stored.title,
-                    fromArtist: stored.artist,
+                    fromArtist: stored.performer,
+                    fromCredit: stored.credit,
                     toTitle: canonicalTitle,
-                    toArtist: normalize(stored.artist) == artist ? canonicalArtist : stored.artist
+                    toArtist: normalize(stored.performer) == artist ? canonicalArtist : stored.performer
                 )
             }
         }
@@ -187,10 +195,12 @@ nonisolated extension LibraryHygiene {
                 .filter { $0.title != canonical.title }
                 .filter { seen.insert($0.title).inserted }
                 .map { AlbumVariant(title: $0.title, artist: $0.artist) }
-            var stored = Set<AlbumVariant>()
+            var stored = Set<ConsolidationGroup.StoredRelease>()
             let storedAs = variants
                 .filter { $0.title != canonical.title }
-                .flatMap { album in album.tracks.map { AlbumVariant(title: album.title, artist: $0.artist) } }
+                .flatMap { album in
+                    album.tracks.map { ConsolidationGroup.StoredRelease(title: album.title, performer: $0.artist, credit: $0.credit) }
+                }
                 .filter { stored.insert($0).inserted }
             groups.append(ConsolidationGroup(
                 canonicalTitle: canonical.title,

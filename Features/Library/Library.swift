@@ -66,21 +66,27 @@ nonisolated enum LibraryImportProgress: Sendable, Equatable {
 ///
 /// It carries both spellings on purpose. `albumTitle`/`artist` are the raw tag
 /// values the `albumInfo` row was written under, so an artwork lookup hits its
-/// exact-match arm; `tileKey` is the identity the album model will eventually
-/// have, so the mosaic dedupes this tile against the post-build pass.
+/// exact-match arm; `tileKey` is what the mosaic knows the album by, so this
+/// tile is deduped against the post-build pass.
 nonisolated struct HoistedAlbumCover: Sendable, Hashable {
     let albumTitle: String
     let artist: String
     let tileKey: String
 
+    /// The title and the lead of the credit, which is what albums are grouped by: songs of one album that credit different
+    /// guests share the tile, and so does the album built from them, whatever name it is shown under.
     static func tileKey(albumTitle: String, credit: String) -> String {
-        "\(albumTitle)|\(ArtistNames.act(credit))"
+        "\(albumTitle)|\(LibraryHygiene.artistKey(credit))"
     }
 
-    /// Whether one of `tiles` already shows `album`. An album built from several credits can be named otherwise than the
-    /// song its cover came out of, so every song is asked.
+    static func tileKey(for album: Album) -> String {
+        tileKey(albumTitle: album.title, credit: album.artist)
+    }
+
+    /// Whether one of `tiles` already shows `album`. A disc's own title is not the title of the album built from it, so every
+    /// song is asked.
     static func isShown(_ album: Album, among tiles: Set<String>) -> Bool {
-        tiles.contains(album.id)
+        tiles.contains(tileKey(for: album))
             || album.tracks.contains { tiles.contains(tileKey(albumTitle: $0.albumTitle, credit: $0.credit)) }
     }
 }

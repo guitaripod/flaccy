@@ -1,4 +1,5 @@
 use crate::events::AppEvent;
+use crate::library::Album;
 use crate::load_progress::{group_digits, LoadProgress};
 use crate::ui::{FrameDriver, Ui};
 use adw::prelude::*;
@@ -698,12 +699,14 @@ impl Mosaic {
             let mut seen = self.seen.borrow_mut();
             let mut queue = self.queue.borrow_mut();
             for album in &library.albums {
-                let hoisted = album
-                    .artwork_keys()
-                    .iter()
-                    .any(|(title, artist)| seen.contains(&hoisted_key(title, artist)));
-                if seen.insert(album.key()) && !hoisted {
-                    queue.push_back((album.key(), album.title.clone(), album.artist.clone()));
+                let key = tile_key(&album.title, &album.artist);
+                if seen.contains(&key) {
+                    continue;
+                }
+                let hoisted = is_tiled_by_a_song(album, &seen);
+                seen.insert(key.clone());
+                if !hoisted {
+                    queue.push_back((key, album.title.clone(), album.artist.clone()));
                 }
             }
         }
@@ -718,7 +721,7 @@ impl Mosaic {
             let mut seen = self.seen.borrow_mut();
             let mut queue = self.queue.borrow_mut();
             for (title, artist) in covers {
-                let key = hoisted_key(title, artist);
+                let key = tile_key(title, artist);
                 if seen.insert(key.clone()) {
                     queue.push_back((key, title.clone(), artist.clone()));
                 }
@@ -810,7 +813,7 @@ impl Mosaic {
     /// Act II's one piece of choreography: the album the job just repaired comes
     /// back to full strength while the rest of the mosaic stays dimmed.
     fn repaired(self: &Rc<Self>, ui: &Rc<Ui>, title: &str, artist: &str) {
-        let key = format!("{title}|{artist}");
+        let key = tile_key(title, artist);
         let slot = self.keyed.borrow().get(&key).copied();
         let Some(index) = slot else {
             self.queue
@@ -897,10 +900,27 @@ impl Mosaic {
     }
 }
 
-/// What a hoisted cover is remembered by: its album title under the act its
-/// song credits, which is what the build shows most albums under.
-fn hoisted_key(title: &str, artist: &str) -> String {
-    format!("{title}|{}", crate::artist_names::act(artist))
+/// What a cover in the mosaic is remembered by: the album's title and the lead
+/// of its credit, which is what albums are grouped by, so songs of one album
+/// that credit different guests share the tile.
+fn tile_key(title: &str, artist: &str) -> String {
+    format!("{title}|{}", crate::hygiene::artist_key(artist))
+}
+
+/// Whether the cover of one of the album's own songs is already among `tiles`.
+/// The scan announces covers by song, before anything knows that a disc or a
+/// performer belongs to a set or a compilation. Songs in a row that would give
+/// the same key are asked about once.
+fn is_tiled_by_a_song(album: &Album, tiles: &HashSet<String>) -> bool {
+    let mut asked = ("", "");
+    album.tracks.iter().any(|track| {
+        let song = (track.album.as_str(), track.artist.as_str());
+        if song == asked {
+            return false;
+        }
+        asked = song;
+        tiles.contains(&tile_key(song.0, song.1))
+    })
 }
 
 fn grid_side(count: usize) -> u32 {

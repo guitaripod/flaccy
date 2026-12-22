@@ -59,9 +59,17 @@ pub struct ConsolidationGroup {
     pub canonical_title: String,
     pub artist: String,
     pub variants: Vec<AlbumVariant>,
-    /// Every title and performer the variants' songs are stored under, which is
-    /// how a merge finds their rows.
-    stored_as: Vec<AlbumVariant>,
+    /// What the variants' songs are stored under, which is how a merge finds
+    /// their rows.
+    stored_as: Vec<StoredRelease>,
+}
+
+/// A title, performer and release credit that songs share.
+#[derive(Clone, PartialEq, Eq, Hash)]
+struct StoredRelease {
+    title: String,
+    performer: String,
+    credit: String,
 }
 
 impl ConsolidationGroup {
@@ -74,12 +82,13 @@ impl ConsolidationGroup {
             .iter()
             .map(|stored| AlbumRetitle {
                 from_title: stored.title.clone(),
-                from_artist: stored.artist.clone(),
+                from_artist: stored.performer.clone(),
+                from_credit: stored.credit.clone(),
                 to_title: self.canonical_title.clone(),
-                to_artist: if normalize(&stored.artist) == artist {
+                to_artist: if normalize(&stored.performer) == artist {
                     self.artist.clone()
                 } else {
-                    stored.artist.clone()
+                    stored.performer.clone()
                 },
             })
             .collect()
@@ -346,14 +355,15 @@ pub fn consolidation_groups(albums: &[Album]) -> Vec<ConsolidationGroup> {
             })
             .collect();
         variants.sort_by(|a, b| a.title.cmp(&b.title));
-        let mut stored: HashSet<AlbumVariant> = HashSet::new();
+        let mut stored: HashSet<StoredRelease> = HashSet::new();
         let stored_as = members
             .iter()
             .filter(|album| album.title != canonical.title)
             .flat_map(|album| {
-                album.tracks.iter().map(|track| AlbumVariant {
+                album.tracks.iter().map(|track| StoredRelease {
                     title: album.title.clone(),
-                    artist: track.artist.clone(),
+                    performer: track.artist.clone(),
+                    credit: track.credit().to_string(),
                 })
             })
             .filter(|row| stored.insert(row.clone()))

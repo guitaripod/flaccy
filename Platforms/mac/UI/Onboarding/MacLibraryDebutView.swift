@@ -322,7 +322,7 @@ private final class MacLibraryMosaicView: NSView {
     /// the tiles the tag pass already filled by their shared key.
     func absorb(_ albums: [Album]) {
         for album in albums {
-            let key = album.id
+            let key = HoistedAlbumCover.tileKey(for: album)
             guard requested.count < Metrics.requestLimit, !HoistedAlbumCover.isShown(album, among: requested) else { continue }
             requested.insert(key)
             if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {

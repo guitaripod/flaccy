@@ -28,11 +28,12 @@ final class HygieneDatabaseTests: XCTestCase {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    private func insert(_ path: String, remote: Bool) throws {
+    private func insert(_ path: String, remote: Bool, credit: String? = nil) throws {
         var record = TrackRecord(
             fileURL: path, title: "Opening", artist: "Aurora Band", albumTitle: deluxe, trackNumber: 1, duration: 200,
             dateAdded: Date(timeIntervalSince1970: 1_700_000_000), playCount: 0, aiAnalyzed: false, codec: "FLAC"
         )
+        record.albumArtist = credit
         if remote {
             record.remoteServer = server
             record.remoteSuffix = "flac"
@@ -48,13 +49,29 @@ final class HygieneDatabaseTests: XCTestCase {
         let serverPath = RemoteTrackPath(serverID: server, songID: "s1").path
         try insert("aurora-deluxe/01.flac", remote: false)
         try insert(serverPath, remote: true)
+        try moveTheDeluxeEdition()
+        XCTAssertEqual(try album(of: "aurora-deluxe/01.flac"), "Aurora")
+        XCTAssertEqual(try album(of: serverPath), deluxe)
+    }
+
+    func testEditionRetitlesLeaveACompilationOfTheSameNameAlone() throws {
+        try insert("aurora-deluxe/01.flac", remote: false)
+        try insert("aurora-deluxe/02.flac", remote: false, credit: "Aurora Band")
+        try insert("sampler/07.flac", remote: false, credit: AlbumCredit.variousArtists)
+        try moveTheDeluxeEdition()
+        XCTAssertEqual(try album(of: "aurora-deluxe/01.flac"), "Aurora")
+        XCTAssertEqual(try album(of: "aurora-deluxe/02.flac"), "Aurora")
+        XCTAssertEqual(try album(of: "sampler/07.flac"), deluxe)
+    }
+
+    private func moveTheDeluxeEdition() throws {
         try db.applyHygiene(
-            retitles: [AlbumRetitle(fromTitle: deluxe, fromArtist: "Aurora Band", toTitle: "Aurora", toArtist: "Aurora Band")],
+            retitles: [AlbumRetitle(
+                fromTitle: deluxe, fromArtist: "Aurora Band", fromCredit: "Aurora Band", toTitle: "Aurora", toArtist: "Aurora Band"
+            )],
             keeperUpdates: [],
             albumInfoMerges: [],
             loserRelativePaths: []
         )
-        XCTAssertEqual(try album(of: "aurora-deluxe/01.flac"), "Aurora")
-        XCTAssertEqual(try album(of: serverPath), deluxe)
     }
 }

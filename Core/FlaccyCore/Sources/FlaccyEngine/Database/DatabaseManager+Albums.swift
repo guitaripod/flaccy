@@ -230,21 +230,28 @@ extension DatabaseManager {
     /// The cover the person chose themselves, which outranks every embedded
     /// and downloaded one and is never written by enrichment. One chosen while a
     /// compilation was still filed under its busiest performer is stored under its
-    /// performers alone, so a release credit asks for theirs when it has none,
-    /// leaving out a performer whose own album of that title it may be for.
+    /// performers alone, so a release credit asks for theirs when it has none: the
+    /// one over the most songs, leaving out a performer whose own album of that
+    /// title it may be for. The row is found first, so one picture is read however
+    /// many performers carry a copy.
     private static func customCover(db: Database, title: String, artist: String) throws -> Data? {
         try Row.fetchOne(
             db,
             sql: """
-                SELECT customCoverData FROM albumInfo
-                WHERE title = :title AND customCoverData IS NOT NULL AND (
-                    artist = :artist
-                    OR artist IN (
-                        SELECT artist FROM tracks WHERE albumTitle = :title
-                        GROUP BY artist HAVING MIN(COALESCE(albumArtist, '') = :artist)
+                SELECT customCoverData FROM albumInfo WHERE id = (
+                    SELECT chosen.id FROM albumInfo chosen
+                    WHERE chosen.title = :title AND chosen.customCoverData IS NOT NULL AND (
+                        chosen.artist = :artist
+                        OR chosen.artist IN (
+                            SELECT artist FROM tracks WHERE albumTitle = :title
+                            GROUP BY artist HAVING MIN(COALESCE(albumArtist, '') = :artist)
+                        )
                     )
+                    ORDER BY chosen.artist = :artist DESC, (
+                        SELECT COUNT(*) FROM tracks WHERE albumTitle = :title AND artist = chosen.artist
+                    ) DESC, chosen.id
+                    LIMIT 1
                 )
-                ORDER BY artist = :artist DESC LIMIT 1
                 """,
             arguments: ["title": title, "artist": artist]
         )?["customCoverData"]

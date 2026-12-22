@@ -123,9 +123,11 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
     }
 
     /// Albums were shown under their most frequent performer, so a cover chosen for a compilation is stored under its
-    /// performers. It shows on the compilation, and one chosen for a performer's own album of the same title does not.
+    /// performers. It shows on the compilation, the one over the most songs where theirs differ, and one chosen for a
+    /// performer's own album of the same title does not.
     func testACoverChosenForACompilationFollowsItToItsCredit() throws {
         try insert("Score", ["Composer A", "Composer B", "Composer C"])
+        try insert("Mix", ["Oasis", "Blur", "Blur", "Pulp", "Suede"])
         try insert("Hits", ["Oasis", "Blur", "Queen"])
         try db.insertTrack(TrackRecord(
             fileURL: "Queen/Hits/1.flac", title: "Own", artist: "Queen", albumTitle: "Hits", trackNumber: 1, duration: 100,
@@ -135,6 +137,10 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
 
         try db.saveCustomCover(Data([4, 2]), forKeys: [(title: "Score", artist: "Composer A"), (title: "Score", artist: "Composer B")])
         XCTAssertEqual(try db.fetchAlbumArtwork(title: "Score", artist: AlbumCredit.variousArtists), Data([4, 2]))
+
+        try db.saveCustomCover(Data([1]), forKeys: [(title: "Mix", artist: "Oasis")])
+        try db.saveCustomCover(Data([2]), forKeys: [(title: "Mix", artist: "Blur")])
+        XCTAssertEqual(try db.fetchAlbumArtwork(title: "Mix", artist: AlbumCredit.variousArtists), Data([2]))
 
         try db.saveCustomCover(Data([7]), forKeys: [(title: "Hits", artist: "Queen")])
         XCTAssertNil(try db.fetchAlbumArtwork(title: "Hits", artist: AlbumCredit.variousArtists))

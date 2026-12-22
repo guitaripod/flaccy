@@ -324,9 +324,12 @@ pub struct MusicVideoRow {
     pub match_version: i64,
 }
 
+/// Moves the songs one performer has on one release to another album. The
+/// release credit keeps a compilation that happens to share the title out of it.
 pub struct AlbumRetitle {
     pub from_title: String,
     pub from_artist: String,
+    pub from_credit: String,
     pub to_title: String,
     pub to_artist: String,
 }
@@ -1631,18 +1634,19 @@ impl Db {
     }
 
     /// Retitles the songs one performer has on a variant pressing onto the
-    /// canonical album, under the spelling `to_artist` gives them. Diff-based
+    /// canonical album, under the spelling the retitle gives them. Diff-based
     /// rescans never re-read existing rows, so this persists.
-    pub fn rewrite_album_title(
-        &self,
-        from_title: &str,
-        from_artist: &str,
-        to_title: &str,
-        to_artist: &str,
-    ) -> Result<usize, rusqlite::Error> {
+    fn rewrite_album_title(&self, retitle: &AlbumRetitle) -> Result<usize, rusqlite::Error> {
         self.conn.execute(
-            "UPDATE tracks SET albumTitle = ?1, artist = ?2 WHERE albumTitle = ?3 AND artist = ?4 AND remoteServer IS NULL",
-            params![to_title, to_artist, from_title, from_artist],
+            "UPDATE tracks SET albumTitle = ?1, artist = ?2
+             WHERE albumTitle = ?3 AND artist = ?4 AND COALESCE(NULLIF(albumArtist, ''), artist) = ?5 AND remoteServer IS NULL",
+            params![
+                retitle.to_title,
+                retitle.to_artist,
+                retitle.from_title,
+                retitle.from_artist,
+                retitle.from_credit
+            ],
         )
     }
 
@@ -1712,12 +1716,7 @@ impl Db {
             )?;
         }
         for retitle in retitles {
-            self.rewrite_album_title(
-                &retitle.from_title,
-                &retitle.from_artist,
-                &retitle.to_title,
-                &retitle.to_artist,
-            )?;
+            self.rewrite_album_title(retitle)?;
         }
         for update in keeper_updates {
             self.set_play_count(&update.rel_path, update.play_count)?;
@@ -4514,18 +4513,26 @@ mod cleanup_tests {
     /// A server's songs keep the album the server files them under: fusing editions rewrites only the
     /// songs in the music folder, since the next sync would undo a rewrite of a server's row anyway.
     #[test]
-    fn cleanup_retitles_leave_server_songs_alone() {
+    fn cleanup_retitles_leave_server_songs_and_a_compilation_of_the_same_name_alone() {
         let temp = TempDb::open();
         let db = &temp.db;
         let deluxe = "Aurora (Deluxe Edition)";
-        insert(db, "aurora-deluxe/01.flac", "Opening", "Aurora Band", deluxe, 1, 200.0, "flac", Some(16), Some(44100));
-        insert(db, "remote://home/s1", "Opening", "Aurora Band", deluxe, 1, 200.0, "flac", Some(16), Some(44100));
-        db.conn
-            .execute("UPDATE tracks SET remoteServer = 'home' WHERE fileURL = 'remote://home/s1'", [])
-            .expect("mark the server row");
+        for path in ["aurora-deluxe/01.flac", "aurora-deluxe/02.flac", "sampler/07.flac", "remote://home/s1"] {
+            insert(db, path, "Opening", "Aurora Band", deluxe, 1, 200.0, "flac", Some(16), Some(44100));
+        }
+        for (column, value, path) in [
+            ("remoteServer", "home", "remote://home/s1"),
+            ("albumArtist", "Aurora Band", "aurora-deluxe/02.flac"),
+            ("albumArtist", "Various Artists", "sampler/07.flac"),
+        ] {
+            db.conn
+                .execute(&format!("UPDATE tracks SET {column} = ?1 WHERE fileURL = ?2"), [value, path])
+                .expect("mark the row");
+        }
         let retitles = [AlbumRetitle {
             from_title: deluxe.into(),
             from_artist: "Aurora Band".into(),
+            from_credit: "Aurora Band".into(),
             to_title: "Aurora".into(),
             to_artist: "Aurora Band".into(),
         }];
@@ -4536,6 +4543,8 @@ mod cleanup_tests {
                 .expect("row")
         };
         assert_eq!(album("aurora-deluxe/01.flac"), "Aurora");
+        assert_eq!(album("aurora-deluxe/02.flac"), "Aurora");
+        assert_eq!(album("sampler/07.flac"), deluxe);
         assert_eq!(album("remote://home/s1"), deluxe);
     }
 

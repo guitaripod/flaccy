@@ -101,7 +101,7 @@ nonisolated final class DatabaseManagerCustomCoverTests: XCTestCase {
         try manager.saveCustomCover(custom, forKeys: [("Album (Deluxe)", "X")])
 
         try manager.applyHygiene(
-            retitles: [AlbumRetitle(fromTitle: "Album (Deluxe)", fromArtist: "X", toTitle: "Album", toArtist: "X")],
+            retitles: [AlbumRetitle(fromTitle: "Album (Deluxe)", fromArtist: "X", fromCredit: "X", toTitle: "Album", toArtist: "X")],
             keeperUpdates: [],
             albumInfoMerges: [AlbumInfoMerge(
                 canonicalTitle: "Album", canonicalArtist: "X",

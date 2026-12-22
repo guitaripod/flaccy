@@ -114,8 +114,9 @@ extension LibraryViewController {
     func feedDebutMosaic() {
         for album in viewModel.mosaicAlbums() where fedMosaicKeys.count < LibraryViewModel.mosaicCoverBudget {
             guard !HoistedAlbumCover.isShown(album, among: fedMosaicKeys) else { continue }
-            fedMosaicKeys.insert(album.id)
-            loadMosaicCover(albumTitle: album.title, artist: album.artist, tileKey: album.id)
+            let tileKey = HoistedAlbumCover.tileKey(for: album)
+            fedMosaicKeys.insert(tileKey)
+            loadMosaicCover(albumTitle: album.title, artist: album.artist, tileKey: tileKey)
         }
     }
 
@@ -133,9 +134,9 @@ extension LibraryViewController {
         }
     }
 
-    /// Decodes one cover off the main thread and places it under the identity the
-    /// album model will carry, so the live feed and the post-build pass cannot
-    /// tile the same album twice.
+    /// Decodes one cover off the main thread and places it under the key both the
+    /// live feed and the post-build pass know the album by, so they cannot tile
+    /// the same album twice.
     func loadMosaicCover(albumTitle: String, artist: String, tileKey: String) {
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: albumTitle, artist: artist) { [weak self] image in
             guard let image, let debutView = self?.debutView else { return }
