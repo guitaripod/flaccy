@@ -90,6 +90,7 @@ fn record_from_row(row: &Row<'_>) -> rusqlite::Result<SyncRecord> {
             last_sync_at: row.get(4)?,
             last_settle_at: row.get(5)?,
             backfill_complete: row.get(6)?,
+            history_checked: false,
         },
         total_pages: row.get(7)?,
         stored: row.get(8)?,
