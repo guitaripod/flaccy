@@ -399,9 +399,7 @@ extension LibraryViewModel {
         let result: [Album]
         do {
             let recent = try DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)
-            result = recent.compactMap { pair in
-                library.albums.first { $0.title == pair.albumTitle && $0.artist == pair.artist }
-            }
+            result = AlbumLookup.albums(named: recent, in: library.albums)
         } catch { result = [] }
         cachedRecentAlbums = result
         return result

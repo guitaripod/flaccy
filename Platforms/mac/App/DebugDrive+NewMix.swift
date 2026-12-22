@@ -16,7 +16,7 @@ extension DebugDrive {
             AudioPlayer.shared.volume = 0.02
             AudioPlayer.shared.play([track], startingAt: 0)
             try? await Task.sleep(for: .seconds(2))
-            LibraryNavigator.revealAlbum(title: track.albumTitle, artist: track.artist)
+            LibraryNavigator.revealAlbum(of: track, in: window)
             await driveDetailPage(window: window)
             try? await Task.sleep(for: .seconds(2))
             capture(window: window, name: "flaccy-new-mix-album")

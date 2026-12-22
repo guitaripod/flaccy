@@ -68,7 +68,7 @@ enum MacTrackMenuFactory {
 
         if options.includeGoToAlbum {
             menu.addItem(ClosureMenuItem(title: String(localized: "Go to Album"), systemImage: "square.stack") {
-                LibraryNavigator.revealAlbum(title: track.albumTitle, artist: track.artist)
+                LibraryNavigator.revealAlbum(of: track, in: window)
             })
         }
         if options.includeGoToArtist {

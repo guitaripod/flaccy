@@ -95,9 +95,35 @@ enum LibraryWalkExercise {
         await pause(1)
         navigation.popToRootViewController(animated: false)
 
+        guard everySongLeadsToItsAlbum() else { return }
         MidgarLog.info("LIBRARY WALK PASSED: \(albums.count) album pages, \(artists.count) artist pages", category: .general)
         await end(on: ProcessInfo.processInfo.environment["FLACCY_WALK_END"], tabs: tabs, player: player)
     }
+
+    /// Whether each song finds the album that holds it, and finds an album again by its names alone, as a song whose
+    /// file moved must. Reads at most `songsChecked` songs spread over the library and logs the longest look.
+    private static func everySongLeadsToItsAlbum() -> Bool {
+        let library = Library.shared
+        let songs = library.allTracks
+        var longest = Duration.zero
+        var lost: [String] = []
+        for index in stride(from: 0, to: songs.count, by: max(1, songs.count / songsChecked)) {
+            let song = songs[index]
+            var found: Album?
+            longest = max(longest, ContinuousClock().measure { found = library.album(holding: song) })
+            let holds = found?.tracks.contains { $0.fileURL == song.fileURL } ?? false
+            let named = AlbumLookup.album(titled: song.albumTitle, by: [song.credit, song.artist], in: library.albums)
+            if !holds || named == nil { lost.append("\(song.title) by \(song.artist) on \(song.albumTitle)") }
+        }
+        guard lost.isEmpty else {
+            MidgarLog.error("LIBRARY WALK FAILED: \(lost.count) songs lead to no album, such as \(lost.prefix(3).joined(separator: "; "))", category: .general)
+            return false
+        }
+        MidgarLog.info("LibraryWalk: every song leads to its album, the longest look took \(longest)", category: .general)
+        return true
+    }
+
+    private static let songsChecked = 1_000
 
     /// Leaves the app on the screen `FLACCY_WALK_END` names, for a capture after the walk.
     private static func end(on screen: String?, tabs: AppTabBarController, player: PlayerContainerViewController) async {

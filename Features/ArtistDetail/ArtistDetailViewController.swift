@@ -242,6 +242,12 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         reconfigure(where: { _ in true })
     }
 
+    /// An artist's page with the library's records of theirs. `mbid` names the MusicBrainz artist when it is known.
+    static func page(of name: String, mbid: String? = nil) -> ArtistDetailViewController {
+        let split = split(name)
+        return ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn, mbid: mbid)
+    }
+
     /// An artist's albums split into those credited to them and those they play on, matched loosely so a member
     /// named by MusicBrainz finds their records under the library's spelling.
     static func split(_ name: String) -> (credited: [Album], appearsOn: [Album]) {

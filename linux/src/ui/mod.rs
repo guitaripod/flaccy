@@ -243,7 +243,7 @@ pub fn goto_artist(ui: &Rc<Ui>, artist: &str) {
 
 /// Opens the page of the album `album` by `artist`, as another device names the song it plays.
 pub fn goto_album_named(ui: &Rc<Ui>, album: &str, artist: &str) {
-    let found = ui.core.library.borrow().album_by_key(&format!("{album}|{artist}")).cloned();
+    let found = ui.core.library.borrow().album_named(album, &[artist]).cloned();
     match found {
         Some(found) => {
             leave_now_playing(ui);
@@ -254,7 +254,7 @@ pub fn goto_album_named(ui: &Rc<Ui>, album: &str, artist: &str) {
 }
 
 /// Opens the album detail page for the album containing `rel_path`, falling
-/// back to a title|artist key match for tracks that just left the library.
+/// back to the song's names for one whose copy was folded into a better one.
 pub fn goto_album_of_track(ui: &Rc<Ui>, rel_path: &str) {
     let album = {
         let library = ui.core.library.borrow();
@@ -267,7 +267,12 @@ pub fn goto_album_of_track(ui: &Rc<Ui>, rel_path: &str) {
                 library
                     .track_by_rel_path(rel_path)
                     .and_then(|track| {
-                        library.album_by_key(&format!("{}|{}", track.album, track.artist))
+                        let credit = track
+                            .album_artist
+                            .as_deref()
+                            .filter(|credit| !credit.is_empty())
+                            .unwrap_or(&track.artist);
+                        library.album_named(&track.album, &[credit, &track.artist])
                     })
                     .cloned()
             })

@@ -336,8 +336,6 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
 
     func artistTapped() {
         impactLight.impactOccurred()
-        let artistAlbums = Library.shared.albums.filter { $0.artist == album.artist }
-        let vc = ArtistDetailViewController(artistName: album.artist, albums: artistAlbums)
-        navigationController?.pushViewController(vc, animated: true)
+        navigationController?.pushViewController(ArtistDetailViewController.page(of: album.artist), animated: true)
     }
 }

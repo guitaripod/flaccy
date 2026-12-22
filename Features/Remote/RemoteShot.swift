@@ -54,7 +54,7 @@ enum RemoteShot {
     private static func openAlbum(nav: UINavigationController, server: RemoteServerRecord) async {
         let remote = Library.shared.allTracks.filter { $0.remoteSong?.serverID == server.id }
         guard let first = remote.first(where: \.isDownloadedRemote),
-              let album = Library.shared.albums.first(where: { $0.title == first.albumTitle && $0.artist == first.artist })
+              let album = Library.shared.album(holding: first)
         else { return RemoteShotSeed.fail("no downloaded album to open") }
         nav.pushViewController(AlbumDetailViewController(album: album), animated: false)
         try? await Task.sleep(for: .seconds(2))

@@ -207,10 +207,8 @@ extension CarPlayBrowser {
     }
 
     func openPlayingAlbum() {
-        guard let track = player.currentTrack else { return }
-        let album = catalog?.albums.first { $0.tracks.contains { $0.fileURL == track.fileURL } }
-            ?? catalog?.albums.first { $0.title == track.albumTitle && $0.artist == track.credit }
-        guard let album else { return }
+        guard let track = player.currentTrack, let catalog,
+              let album = AlbumLookup.album(holding: track, in: catalog.albums) else { return }
         openAlbum(album)
     }
 

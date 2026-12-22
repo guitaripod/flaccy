@@ -213,22 +213,17 @@ enum TrackContextMenu {
     ) -> [UIMenuElement] {
         var actions: [UIMenuElement] = []
 
-        if !context.hideGoToAlbum,
-           let album = Library.shared.albums.first(where: { $0.title == track.albumTitle && $0.artist == track.artist }) {
-            actions.append(UIAction(title: String(localized: "Go to Album"), image: UIImage(systemName: "square.stack")) { _ in
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                push(AlbumDetailViewController(album: album))
+        if !context.hideGoToAlbum {
+            actions.append(UIAction(title: String(localized: "Go to Album"), image: UIImage(systemName: "square.stack")) { [weak host] _ in
+                guard let host else { return }
+                openAlbum(of: track, in: host, push: push)
             })
         }
 
         if !context.hideGoToArtist {
-            let artistAlbums = Library.shared.albums.filter { $0.artist == track.artist }
-            if !artistAlbums.isEmpty {
-                actions.append(UIAction(title: String(localized: "Go to Artist"), image: UIImage(systemName: "music.microphone")) { _ in
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    push(ArtistDetailViewController(artistName: track.artist, albums: artistAlbums))
-                })
-            }
+            actions.append(UIAction(title: String(localized: "Go to Artist"), image: UIImage(systemName: "music.microphone")) { _ in
+                openArtist(of: track, push: push)
+            })
         }
 
         if !context.hideLyrics {
@@ -239,6 +234,26 @@ enum TrackContextMenu {
             })
         }
         return actions
+    }
+
+    /// Opens the album a song is filed under, or says the song has left the library, the one way a song has no album.
+    static func openAlbum(of track: Track, in host: UIViewController, push: (UIViewController) -> Void) {
+        guard let album = Library.shared.album(holding: track) else {
+            UINotificationFeedbackGenerator().notificationOccurred(.error)
+            ToastView.show(
+                String(localized: "This song is no longer in your library. Refresh the library to update the list."),
+                in: host.view, style: .error
+            )
+            return
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        push(AlbumDetailViewController(album: album))
+    }
+
+    /// Opens the page of a song's artist with the albums they made and the ones they play on.
+    static func openArtist(of track: Track, push: (UIViewController) -> Void) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        push(ArtistDetailViewController.page(of: track.artist))
     }
 
     private static func shareActions(for track: Track, in host: UIViewController & SonglinkShareable) -> [UIMenuElement] {

@@ -143,19 +143,12 @@ extension NowPlayingViewController {
 
     func navigateToArtist() {
         guard let track = AudioPlayer.shared.currentTrack else { return }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        let artistAlbums = Library.shared.albums.filter { $0.artist == track.artist }
-        dismissAndPush(ArtistDetailViewController(artistName: track.artist, albums: artistAlbums))
+        TrackContextMenu.openArtist(of: track, push: dismissAndPush)
     }
 
     func navigateToAlbum() {
-        guard let track = AudioPlayer.shared.currentTrack,
-              let album = Library.shared.albums.first(where: {
-                  $0.title == track.albumTitle && $0.artist == track.artist
-              })
-        else { return }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        dismissAndPush(AlbumDetailViewController(album: album))
+        guard let track = AudioPlayer.shared.currentTrack else { return }
+        TrackContextMenu.openAlbum(of: track, in: self, push: dismissAndPush)
     }
 
     func dismissAndPush(_ viewController: UIViewController) {

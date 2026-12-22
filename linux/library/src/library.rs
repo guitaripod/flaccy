@@ -418,6 +418,47 @@ impl Library {
         self.albums.iter().find(|a| a.key_matches(key))
     }
 
+    /// The album called `title` that one of `artists` made or plays on: spelled exactly so, else the same release
+    /// under another spelling, else another edition of it. An album shows its title without a disc marker and the
+    /// lead of the artist most of its songs are by, so the names a song carries often spell neither. Mirrors
+    /// `AlbumLookup` on the Apple clients.
+    pub fn album_named(&self, title: &str, artists: &[&str]) -> Option<&Album> {
+        if let Some(exact) = self
+            .albums
+            .iter()
+            .find(|album| album.title == title && artists.contains(&album.artist.as_str()))
+        {
+            return Some(exact);
+        }
+        let keys: HashSet<String> = artists
+            .iter()
+            .map(|artist| crate::hygiene::artist_key(artist))
+            .collect();
+        let release = |title: &str| crate::keys::release_title(title).trim().to_lowercase();
+        self.album_spelled(title, &keys, release)
+            .or_else(|| self.album_spelled(title, &keys, crate::hygiene::consolidation_base_title))
+    }
+
+    /// The first album whose title and `title` read the same through `spelling`, by one of `artist_keys`.
+    fn album_spelled(
+        &self,
+        title: &str,
+        artist_keys: &HashSet<String>,
+        spelling: impl Fn(&str) -> String,
+    ) -> Option<&Album> {
+        let wanted = spelling(title);
+        let is_theirs = |name: &str| artist_keys.contains(&crate::hygiene::artist_key(name));
+        self.albums
+            .iter()
+            .filter(|album| !wanted.is_empty() && spelling(&album.title) == wanted)
+            .find(|album| {
+                is_theirs(&album.artist)
+                    || album.tracks.iter().any(|track| {
+                        is_theirs(&track.artist) || track.album_artist.as_deref().is_some_and(is_theirs)
+                    })
+            })
+    }
+
     /// Every library track `artist` is on (feat. credits collapse to the lead
     /// artist), in album order: the albums credited to them in full, plus the
     /// individual tracks they perform on somebody else's record.
@@ -1594,6 +1635,26 @@ mod artist_index_tests {
         assert_eq!(durations.len(), 1);
         assert_eq!(durations.get(&crate::recap::track_key("SONG", "ARTIST")), Some(&200));
         assert!(Arc::ptr_eq(&durations, &library.track_durations()));
+    }
+
+    #[test]
+    fn a_song_finds_its_album_however_the_album_spells_its_names() {
+        let mut library = Library::empty();
+        library.albums = vec![
+            album("Abbey Road", "George Benson", vec![track("c/1", "George Benson")]),
+            album("Abbey Road", "The Beatles", vec![track("b/1", "The Beatles")]),
+            album("Score", "Noriko Matsueda", vec![track("s/1", "Someone Else")]),
+            album("Mellon", "The Band", vec![track("m/1", "The Band")]),
+            album("...", "!!!", vec![track("p/1", "!!!")]),
+        ];
+        let named = |title: &str, artist: &str| library.album_named(title, &[artist]).map(|found| found.key());
+        assert_eq!(named("Score", "Noriko Matsueda & Takahito Eguchi").as_deref(), Some("Score|Noriko Matsueda"));
+        assert_eq!(named("Score", "Someone Else").as_deref(), Some("Score|Noriko Matsueda"));
+        assert_eq!(named("Mellon (Disc 2)", "The Band").as_deref(), Some("Mellon|The Band"));
+        assert_eq!(named("Abbey Road", "The Beatles feat. Guest").as_deref(), Some("Abbey Road|The Beatles"));
+        assert_eq!(named("Abbey Road (2019 Remaster)", "The Beatles").as_deref(), Some("Abbey Road|The Beatles"));
+        assert_eq!(named("Abbey Road", "Nobody"), None);
+        assert_eq!(named("???", "!!!"), None);
     }
 
     #[test]

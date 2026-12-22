@@ -28,6 +28,15 @@ enum ScreenshotSeeder {
     /// Seeds the library but not the listening history, for a Home with nothing played yet.
     static let noHistoryArgument = "--no-history"
 
+    /// Credits the hero song to two artists while its album stays under the first, as many soundtracks and duets are
+    /// tagged. Never on for a screenshot.
+    static let collaborationArgument = "--seed-collaboration"
+
+    private static func performers(of track: DemoTrack, on album: DemoAlbum) -> String {
+        let isShared = track.title == heroTrack && CommandLine.arguments.contains(collaborationArgument)
+        return isShared ? "\(album.artist) & Marisol Vane" : album.artist
+    }
+
     /// Captures the once-per-library Debut. It re-runs the fictional seed and
     /// then clears `libraryDebut`, so the showpiece is presentable again on a
     /// simulator that has already been through it. Nothing here ever reads a
@@ -317,7 +326,7 @@ enum ScreenshotSeeder {
                 let record = TrackRecord(
                     fileURL: path,
                     title: track.title,
-                    artist: album.artist,
+                    artist: performers(of: track, on: album),
                     albumTitle: album.title,
                     albumArtist: album.artist,
                     trackNumber: track.number,

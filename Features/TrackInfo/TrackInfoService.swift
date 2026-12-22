@@ -58,7 +58,7 @@ enum TrackInfoService {
         let ids = tracks.compactMap(\.dbID)
         let snapshots = try await Task.detached { try DatabaseManager.shared.trackInfo(trackIDs: ids) }.value
         guard !snapshots.isEmpty else { throw Failure.notInLibrary }
-        let release = album ?? tracks.first.flatMap(Self.album(containing:))
+        let release = album ?? tracks.first.flatMap { Library.shared.album(holding: $0) }
         let single = tracks.count == 1 ? tracks.first : nil
         let form = TrackInfoForm(
             songs: snapshots.map(\.values), year: release?.year, genre: release?.genre,
@@ -163,11 +163,6 @@ enum TrackInfoService {
             "Get Info could not update tags in \(failure.path): \(failure.error)",
             category: .content
         )
-    }
-
-    /// The album a song is filed under in the library as it stands.
-    static func album(containing track: Track) -> Album? {
-        Library.shared.albums.first { album in album.tracks.contains { $0.fileURL == track.fileURL } }
     }
 
     /// The album that holds most of `tracks` after an edit, which is where a page showing them should go next.

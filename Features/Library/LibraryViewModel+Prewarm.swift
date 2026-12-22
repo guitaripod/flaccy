@@ -121,10 +121,7 @@ extension LibraryViewModel {
                 }
             }
             let pairs = (try? DatabaseManager.shared.fetchRecentlyPlayedAlbums(limit: 6)) ?? []
-            let recent = pairs.compactMap { pair in
-                albums.first { $0.title == pair.albumTitle && $0.artist == pair.artist }
-            }
-            return AlbumsWarmResult(representatives: map, recent: recent)
+            return AlbumsWarmResult(representatives: map, recent: AlbumLookup.albums(named: pairs, in: albums))
         }.value
         guard isCurrentWarm(.albums, generation: generation, token: token) else { return }
         cacheLock.withLock {

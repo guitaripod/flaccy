@@ -712,8 +712,7 @@ enum DemoRouter {
             nav.pushViewController(AlbumDetailViewController(album: album), animated: false)
         case "artist":
             let name = env["FLACCY_ARTIST"] ?? ScreenshotSeeder.heroArtist
-            let albums = Library.shared.albums.filter { $0.artist == name }
-            nav.pushViewController(ArtistDetailViewController(artistName: name, albums: albums), animated: false)
+            nav.pushViewController(ArtistDetailViewController.page(of: name), animated: false)
         case "playlist":
             let name = env["FLACCY_PLAYLIST"] ?? "Night Drive"
             guard let playlist = ((try? DatabaseManager.shared.fetchAllPlaylists()) ?? []).first(where: { $0.name == name }),
@@ -733,7 +732,7 @@ enum DemoRouter {
             player.expand()
             if (window.rootViewController as? RootContainerViewController)?.isSplit == true,
                let track = AudioPlayer.shared.currentTrack,
-               let album = Library.shared.albums.first(where: { $0.title == track.albumTitle && $0.artist == track.artist }) {
+               let album = Library.shared.album(holding: track) {
                 nav.pushViewController(AlbumDetailViewController(album: album), animated: false)
             }
         case "now-playing-edit":

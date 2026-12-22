@@ -198,7 +198,7 @@ final class FlaccySidebar: NSObject {
     /// An album from the shelf, opened on the tab in front as the Library opens one.
     private func openAlbum(_ shelved: FlaccySidebarOutline.Album) {
         guard let tabs else { return }
-        guard let album = Library.shared.albums.first(where: { $0.title == shelved.title && $0.artist == shelved.artist }) else {
+        guard let album = AlbumLookup.album(titled: shelved.title, by: [shelved.artist], in: Library.shared.albums) else {
             return MidgarLog.notice("Sidebar album is no longer in the library", category: .ui)
         }
         tabs.pushOnSelected(AlbumDetailViewController(album: album))

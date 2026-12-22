@@ -284,6 +284,7 @@ extension NowPlayingViewController {
         titleMarquee.addInteraction(UIContextMenuInteraction(delegate: self))
         titleMarquee.isUserInteractionEnabled = true
         titleMarquee.accessibilityTraits = .button
+        titleMarquee.accessibilityIdentifier = "nowplaying.title"
         titleMarquee.accessibilityHint = String(localized: "Shows the album")
         titleMarquee.addGestureRecognizer(
             UITapGestureRecognizer(target: self, action: #selector(albumNavigationTapped))

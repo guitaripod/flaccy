@@ -127,8 +127,7 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
     /// Opens another artist's page: a member, a band a person plays in, or one fans also like. The library's
     /// records of theirs come with it, and MusicBrainz's id when it is known.
     func openArtist(_ name: String, mbid: String?) {
-        let split = Self.split(name)
-        push(ArtistDetailViewController(artistName: name, albums: split.credited, appearsOn: split.appearsOn, mbid: mbid))
+        push(Self.page(of: name, mbid: mbid))
     }
 
     func open(_ url: URL) {

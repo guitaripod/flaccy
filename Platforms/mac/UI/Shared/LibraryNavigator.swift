@@ -31,6 +31,18 @@ enum LibraryNavigator {
         NotificationCenter.default.post(name: .flaccyRevealAlbum, object: nil, userInfo: info)
     }
 
+    /// Reveals the album a song is filed under, or says the song has left the library.
+    static func revealAlbum(of track: Track, in window: NSWindow?) {
+        guard let album = Library.shared.album(holding: track) else {
+            MacToast.show(
+                String(localized: "This song is no longer in your library. Refresh the library to update the list."),
+                style: .error, in: window
+            )
+            return
+        }
+        revealAlbum(title: album.title, artist: album.artist)
+    }
+
     /// Opens an artist's page; `mbid` names the MusicBrainz artist when it is known.
     static func revealArtist(_ name: String, mbid: String? = nil) {
         var info: [String: Any] = [Key.artist: name]

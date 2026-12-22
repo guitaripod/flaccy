@@ -141,7 +141,7 @@ final class BehindTheSongSource {
         if snapshot?.trackKey != Self.key(of: track) {
             publish(.placeholder(for: track, upNext: queue.tracks, upNextCount: queue.count, loved: loved))
         }
-        let album = TrackInfoService.album(containing: track)
+        let album = Library.shared.album(holding: track)
         let shelf = LibraryShelf(albums: Library.shared.albums, tracks: Library.shared.allTracks)
         loadTask = Task { [weak self] in
             let read = await Self.read(track: track, album: album, shelf: shelf, upNextCount: queue.count)

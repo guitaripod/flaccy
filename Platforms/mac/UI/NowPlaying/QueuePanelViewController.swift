@@ -376,7 +376,7 @@ extension QueuePanelViewController: NSMenuDelegate {
     @objc private func menuGoToAlbum(_ sender: NSMenuItem) {
         guard sender.tag < player.queue.count else { return }
         let track = player.queue[sender.tag]
-        LibraryNavigator.revealAlbum(title: track.albumTitle, artist: track.artist)
+        LibraryNavigator.revealAlbum(of: track, in: view.window)
     }
 }
 

@@ -40,7 +40,7 @@ enum NewMixShot {
             try? DatabaseManager.shared.addTracksToPlaylist(playlistId: id, trackFileURLs: paths)
             nav.pushViewController(PlaylistDetailViewController(playlistId: id, playlistName: playlist.name), animated: false)
         default:
-            guard let album = Library.shared.albums.first(where: { $0.title == track.albumTitle }) else { return }
+            guard let album = Library.shared.album(holding: track) else { return }
             nav.pushViewController(AlbumDetailViewController(album: album), animated: false)
         }
     }
