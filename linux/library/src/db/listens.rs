@@ -110,12 +110,13 @@ impl Db {
     /// Fills the listen keys of the scrobbles stored before the key columns
     /// existed, in one transaction, then builds the key indexes (after the
     /// fill, so it does not maintain them row by row), and answers how many
-    /// it filled. Rows
-    /// still waiting are the ones with an empty title key and a title, found
-    /// through the key index, so asking again once they are filled costs one
-    /// index seek. Run off the main thread: a first fill of a long history
-    /// takes a few hundred milliseconds. Concurrent callers in one process
-    /// wait for the first instead of filling twice.
+    /// got a key. Rows still waiting are the ones with an empty title key and
+    /// a title, found through the key index, so asking again once they are
+    /// filled costs one index seek. A song titled in signs alone keeps an
+    /// empty title key, so its plays are looked at every time and count only
+    /// when a key of theirs changes. Run off the main thread: a first fill of
+    /// a long history takes a few hundred milliseconds. Concurrent callers in
+    /// one process wait for the first instead of filling twice.
     pub fn fill_listen_keys(&self) -> Result<usize, rusqlite::Error> {
         static FILLING: std::sync::Mutex<()> = std::sync::Mutex::new(());
         let _filling = FILLING.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -148,15 +149,15 @@ impl Db {
             let tx = self.conn.unchecked_transaction()?;
             {
                 let mut update = tx.prepare_cached(
-                    "UPDATE scrobbles SET titleKey = ?1, artistKey = ?2, albumKey = ?3 WHERE id = ?4",
+                    "UPDATE scrobbles SET titleKey = ?1, artistKey = ?2, albumKey = ?3
+                     WHERE id = ?4 AND (titleKey <> ?1 OR artistKey <> ?2 OR albumKey <> ?3)",
                 )?;
                 for (id, title, artist, album) in &rows {
                     let keys = cache.keys(title, artist, album);
-                    update.execute(params![keys.title, keys.artist, keys.album, id])?;
+                    filled += update.execute(params![keys.title, keys.artist, keys.album, id])?;
                 }
             }
             tx.commit()?;
-            filled += rows.len();
             if rows.len() < LISTEN_KEY_FILL_CHUNK {
                 return Ok(filled);
             }
@@ -841,19 +842,22 @@ mod tests {
         db.conn
             .execute(
                 "INSERT INTO scrobbles (trackTitle, artist, albumTitle, timestamp, duration, submitted)
-                 VALUES ('Song (Remastered)', 'Beyoncé', 'Lemonade', '2024-01-01 00:00:00.000', 0, 1)",
+                 VALUES ('Song (Remastered)', 'Beyoncé', 'Lemonade', '2024-01-01 00:00:00.000', 0, 1),
+                        ('!!!!!!!', 'Billie Eilish', 'WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?', '2024-01-02 00:00:00.000', 0, 1)",
                 [],
             )
             .unwrap();
-        assert_eq!(db.fill_listen_keys().unwrap(), 1);
-        assert_eq!(db.fill_listen_keys().unwrap(), 0);
-        let keys: (String, String, String) = db
+        assert_eq!(db.fill_listen_keys().unwrap(), 2);
+        assert_eq!(db.fill_listen_keys().unwrap(), 0, "a song titled in signs has no title key to wait for");
+        let keys: Vec<[String; 3]> = db
             .conn
-            .query_row("SELECT titleKey, artistKey, albumKey FROM scrobbles", [], |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-            })
+            .prepare("SELECT titleKey, artistKey, albumKey FROM scrobbles ORDER BY timestamp")
+            .unwrap()
+            .query_map([], |row| Ok([row.get(0)?, row.get(1)?, row.get(2)?]))
+            .unwrap()
+            .collect::<Result<_, _>>()
             .unwrap();
-        assert_eq!(keys, ("song".to_string(), "beyonce".to_string(), "lemonade".to_string()));
+        assert_eq!(keys, [["song", "beyonce", "lemonade"], ["", "billieeilish", "whenweallfallasleepwheredowego"]]);
     }
 }
 

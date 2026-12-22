@@ -39,17 +39,19 @@ extension DatabaseManager {
     /// Fills the listen keys of the scrobbles stored before the key columns
     /// existed, a chunk per write, then builds the key indexes (after the
     /// fill, so they are not maintained row by row) and returns how many rows
-    /// it filled. Rows still waiting have an empty title key and a title,
+    /// got a key. Rows still waiting have an empty title key and a title,
     /// found through the key index once it exists, so asking again costs one
-    /// seek. Call it off the main actor: a first fill of a long history takes
-    /// a second or so.
+    /// seek. A song titled in signs alone keeps an empty title key, so its
+    /// plays are looked at every time and count only when a key of theirs
+    /// changes. Call it off the main actor: a first fill of a long history
+    /// takes a second or so.
     @discardableResult
     public func fillListenKeys() throws -> Int {
         var memo = ListenKeyMemo()
         var filled = 0
         var afterID = Int64.min
         while true {
-            let chunk = try dbQueue.write { db -> Int in
+            let chunk = try dbQueue.write { db -> (read: Int, changed: Int) in
                 let rows = try Row.fetchAll(
                     db,
                     sql: """
@@ -62,17 +64,22 @@ extension DatabaseManager {
                     afterID = last["id"]
                 }
                 let update = try db.cachedStatement(
-                    sql: "UPDATE scrobbles SET titleKey = ?, artistKey = ?, albumKey = ? WHERE id = ?"
+                    sql: """
+                        UPDATE scrobbles SET titleKey = ?1, artistKey = ?2, albumKey = ?3
+                        WHERE id = ?4 AND (titleKey <> ?1 OR artistKey <> ?2 OR albumKey <> ?3)
+                        """
                 )
+                var changed = 0
                 for row in rows {
                     let id: Int64 = row["id"]
                     let keys = memo.keys(title: row["trackTitle"], artist: row["artist"], album: row["albumTitle"])
                     try update.execute(arguments: [keys.title, keys.artist, keys.album, id])
+                    changed += db.changesCount
                 }
-                return rows.count
+                return (rows.count, changed)
             }
-            filled += chunk
-            if chunk < Self.listenKeyFillChunk { break }
+            filled += chunk.changed
+            if chunk.read < Self.listenKeyFillChunk { break }
         }
         try dbQueue.write { db in
             try db.execute(sql: """

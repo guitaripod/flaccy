@@ -95,16 +95,20 @@ final class ListenHistoryDatabaseTests: XCTestCase {
             try db.execute(sql: """
                 INSERT INTO scrobbles (trackTitle, artist, albumTitle, timestamp, duration, submitted)
                 VALUES ('Song (Remastered)', 'Beyoncé', 'Lemonade', '2024-01-01 00:00:00.000', 0, 1),
-                       ('Song - 2011 Remaster', 'BEYONCE', 'Lemonade (Deluxe Edition)', '2024-01-02 00:00:00.000', 0, 1)
+                       ('Song - 2011 Remaster', 'BEYONCE', 'Lemonade (Deluxe Edition)', '2024-01-02 00:00:00.000', 0, 1),
+                       ('!!!!!!!', 'Billie Eilish', 'WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?', '2024-01-03 00:00:00.000', 0, 1)
                 """)
         }
         try queue.close()
 
         db = try DatabaseManager(path: databasePath)
-        XCTAssertEqual(try db.fillListenKeys(), 2)
-        XCTAssertEqual(try db.fillListenKeys(), 0)
+        XCTAssertEqual(try db.fillListenKeys(), 3)
+        XCTAssertEqual(try db.fillListenKeys(), 0, "a song titled in signs has no title key to wait for")
 
-        XCTAssertEqual(try storedKeys(), [["song", "beyonce", "lemonade"], ["song", "beyonce", "lemonade"]])
+        XCTAssertEqual(try storedKeys(), [
+            ["song", "beyonce", "lemonade"], ["song", "beyonce", "lemonade"],
+            ["", "billieeilish", "whenweallfallasleepwheredowego"],
+        ])
     }
 
     func testEveryInsertPathStoresTheKeys() throws {
