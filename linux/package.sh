@@ -8,6 +8,25 @@ OUT_DIR="/tmp/flaccy-release"
 PKG="flaccy-linux-x86_64"
 TARBALL="$PKG.tar.gz"
 
+### Whether this machine is the one that builds, so nothing has to go through ssh.
+builds_here() {
+  [[ "${REMOTE#*@}" == "$(uname -n)" ]]
+}
+
+### Runs the script on stdin on the build machine, with the Last.fm key it compiles in.
+on_build_host() {
+  if builds_here; then
+    FLACCY_LASTFM_KEY="$FLACCY_LASTFM_KEY" bash -s
+  else
+    ssh "$REMOTE" "FLACCY_LASTFM_KEY='$FLACCY_LASTFM_KEY' bash -s"
+  fi
+}
+
+### A path on the build machine, counted from its home folder, as rsync takes it.
+at_build_host() {
+  if builds_here; then (cd "$HOME" && realpath -m "$1"); else echo "$REMOTE:$1"; fi
+}
+
 KEYS_FILE="${FLACCY_KEYS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/flaccy/build-keys.env}"
 if [[ -z "${FLACCY_LASTFM_KEY:-}" ]] && [[ -f "$KEYS_FILE" ]]; then
   set -a
@@ -29,10 +48,10 @@ rsync -a --delete --exclude target \
   "$HERE/Cargo.toml" "$HERE/Cargo.lock" "$HERE/src" "$HERE/shared" "$HERE/library" "$HERE/server" \
   "$HERE/server-core" "$HERE/server-core-ffi" "$HERE/server-embed-ffi" "$HERE/soak" "$HERE/data" \
   "$HERE/install.sh" "$HERE/README.md" "$HERE/LICENSE" \
-  "$REMOTE:$REMOTE_DIR/"
+  "$(at_build_host "$REMOTE_DIR")/"
 
 echo "Building release on $REMOTE..."
-ssh "$REMOTE" "FLACCY_LASTFM_KEY='$FLACCY_LASTFM_KEY' bash -s" <<'REMOTE_BUILD'
+on_build_host <<'REMOTE_BUILD'
 set -euo pipefail
 cd ~/Dev/flaccy-linux
 cargo build --release
@@ -48,7 +67,7 @@ sha256sum flaccy-linux-x86_64.tar.gz
 REMOTE_BUILD
 
 mkdir -p "$OUT_DIR"
-scp "$REMOTE:/tmp/flaccy-pkg/$TARBALL" "$REMOTE:/tmp/flaccy-pkg/$TARBALL.sha256" "$OUT_DIR/"
+rsync -a "$(at_build_host "/tmp/flaccy-pkg/$TARBALL")" "$(at_build_host "/tmp/flaccy-pkg/$TARBALL.sha256")" "$OUT_DIR/"
 echo "Artifacts in $OUT_DIR:"
 ls -l "$OUT_DIR"
 cat "$OUT_DIR/$TARBALL.sha256"
