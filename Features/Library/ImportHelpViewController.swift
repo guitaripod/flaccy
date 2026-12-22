@@ -1,14 +1,17 @@
 import MidgarCore
 import UIKit
 
-/// What a person sees when Add Music left them with nothing: they closed the Files picker with an empty library, or
-/// what they picked held no music Flaccy can add. It names the reason when there is one, then the places music
-/// usually is and the way in from each, so the next tap gets music in instead of another empty pick.
+/// What a person sees when Add Music left them with nothing: they closed the Files picker with an empty library, what
+/// they picked held no music Flaccy can add, or none of it could be copied. It names the reason when there is one, then
+/// the places music usually is and the way in from each, so the next tap gets music in instead of another empty pick. A
+/// pick that failed is offered only the ways around what stopped it: for a full device, the ways to play music that
+/// take none of its space.
 final class ImportHelpViewController: UIViewController {
 
     enum Action {
         case chooseFiles
         case wifiTransfer
+        case flaccyServer
         case musicServer
         case sample
     }
@@ -23,15 +26,15 @@ final class ImportHelpViewController: UIViewController {
 
     var onAction: ((Action) -> Void)?
 
-    private let reason: String?
+    private let report: ImportOutcomeCopy.Report?
     private let offersSample: Bool
     private let impact = UIImpactFeedbackGenerator(style: .light)
 
     /// Once a launch is enough for the picker closing on an empty library; a pick that found nothing always says so.
     private(set) static var offeredAfterCancel = false
 
-    init(reason: String?, offersSample: Bool) {
-        self.reason = reason
+    init(report: ImportOutcomeCopy.Report?, offersSample: Bool) {
+        self.report = report
         self.offersSample = offersSample
         super.init(nibName: nil, bundle: nil)
     }
@@ -46,8 +49,10 @@ final class ImportHelpViewController: UIViewController {
     }
 
     /// The help in a sheet that opens at half height, with its own Done.
-    static func sheet(reason: String?, offersSample: Bool, onAction: @escaping (Action) -> Void) -> UINavigationController {
-        let help = ImportHelpViewController(reason: reason, offersSample: offersSample)
+    static func sheet(
+        report: ImportOutcomeCopy.Report?, offersSample: Bool, onAction: @escaping (Action) -> Void
+    ) -> UINavigationController {
+        let help = ImportHelpViewController(report: report, offersSample: offersSample)
         help.onAction = onAction
         let navigation = UINavigationController(rootViewController: help)
         navigation.modalPresentationStyle = .pageSheet
@@ -56,43 +61,73 @@ final class ImportHelpViewController: UIViewController {
         return navigation
     }
 
+    /// Whether the person is still looking for their music, rather than holding a pick that failed on its way in.
+    private var isLookingForMusic: Bool {
+        report?.deadEnd != .noSpace && report?.deadEnd != .notCopied
+    }
+
     private var places: [Place] {
-        [
-            Place(
-                symbol: "laptopcomputer",
-                title: WelcomeCopy.computerTitle,
-                detail: WelcomeCopy.computerDetail,
-                action: .wifiTransfer,
-                identifier: "importHelp.computer"
-            ),
-            Place(
-                symbol: "doc.zipper",
-                title: String(localized: "In a zip you downloaded"),
-                detail: String(localized: "Tap the zip in the Files app to unzip it, then choose the folder it makes."),
-                action: nil,
-                identifier: "importHelp.zip"
-            ),
-            Place(
-                symbol: "server.rack",
-                title: WelcomeCopy.serverTitle,
-                detail: WelcomeCopy.serverDetail,
-                action: .musicServer,
-                identifier: "importHelp.server"
-            ),
-            Place(
-                symbol: "dot.radiowaves.left.and.right",
-                title: String(localized: "In a streaming app"),
-                detail: String(localized: "Songs from Apple Music, Spotify and other streaming services are locked to their app, so no other player can add them. Flaccy plays music files you own."),
-                action: nil,
-                identifier: "importHelp.streaming"
-            ),
-        ]
+        switch report?.deadEnd {
+        case .noSpace: [Self.flaccyServer, Self.musicServer]
+        case .notCopied: [Self.computer, Self.musicServer]
+        case .nothingToAdd, nil: [Self.computer, Self.zip, Self.musicServer, Self.streaming]
+        }
+    }
+
+    private static var computer: Place {
+        Place(
+            symbol: "laptopcomputer",
+            title: WelcomeCopy.computerTitle,
+            detail: WelcomeCopy.computerDetail,
+            action: .wifiTransfer,
+            identifier: "importHelp.computer"
+        )
+    }
+
+    private static var zip: Place {
+        Place(
+            symbol: "doc.zipper",
+            title: String(localized: "In a zip you downloaded"),
+            detail: String(localized: "Tap the zip in the Files app to unzip it, then choose the folder it makes."),
+            action: nil,
+            identifier: "importHelp.zip"
+        )
+    }
+
+    private static var flaccyServer: Place {
+        Place(
+            symbol: "music.note.house.fill",
+            title: WelcomeCopy.pitchSpaceTitle,
+            detail: WelcomeCopy.pitchLead,
+            action: .flaccyServer,
+            identifier: "importHelp.flaccyServer"
+        )
+    }
+
+    private static var musicServer: Place {
+        Place(
+            symbol: "server.rack",
+            title: WelcomeCopy.serverTitle,
+            detail: WelcomeCopy.serverDetail,
+            action: .musicServer,
+            identifier: "importHelp.server"
+        )
+    }
+
+    private static var streaming: Place {
+        Place(
+            symbol: "dot.radiowaves.left.and.right",
+            title: String(localized: "In a streaming app"),
+            detail: String(localized: "Songs from Apple Music, Spotify and other streaming services are locked to their app, so no other player can add them. Flaccy plays music files you own."),
+            action: nil,
+            identifier: "importHelp.streaming"
+        )
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyGroupedBackground
-        navigationItem.title = reason == nil ? String(localized: "Can't Find Your Music?") : String(localized: "Nothing Was Added")
+        navigationItem.title = report == nil ? String(localized: "Can't Find Your Music?") : String(localized: "Nothing Was Added")
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .done, primaryAction: UIAction { [weak self] _ in
@@ -101,13 +136,13 @@ final class ImportHelpViewController: UIViewController {
             }
         )
         buildContent()
-        MidgarLog.info("Import help opened\(reason == nil ? " after the picker closed" : " after a pick that added nothing")", category: .ui)
+        MidgarLog.info("Import help opened \(report?.deadEnd.map { "after a pick that added nothing: \($0)" } ?? "after the picker closed")", category: .ui)
     }
 
     private func buildContent() {
         var rows: [UIView] = []
-        if let reason { rows.append(makeReasonCard(reason)) }
-        rows.append(makeLead())
+        if let report { rows.append(makeReasonCard(report)) }
+        if isLookingForMusic { rows.append(makeLead()) }
         rows += places.map(makePlaceCard)
         let stack = UIStackView(arrangedSubviews: rows)
         stack.axis = .vertical
@@ -140,25 +175,31 @@ final class ImportHelpViewController: UIViewController {
         ])
     }
 
-    private func makeReasonCard(_ reason: String) -> UIView {
+    /// What went wrong and what to do about it, a line each.
+    private func makeReasonCard(_ report: ImportOutcomeCopy.Report) -> UIView {
         let icon = UIImageView(image: UIImage(systemName: "exclamationmark.circle.fill"))
         icon.tintColor = .systemOrange
         icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
         icon.setContentHuggingPriority(.required, for: .horizontal)
         icon.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let label = UILabel()
-        label.text = reason
-        label.font = .preferredFont(forTextStyle: .subheadline)
-        label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 0
+        let lines = UIStackView(arrangedSubviews: report.parts.map { part in
+            let label = UILabel()
+            label.text = part
+            label.font = .preferredFont(forTextStyle: .subheadline)
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 0
+            return label
+        })
+        lines.axis = .vertical
+        lines.spacing = 6
 
-        let row = UIStackView(arrangedSubviews: [icon, label])
+        let row = UIStackView(arrangedSubviews: [icon, lines])
         row.spacing = 12
         row.alignment = .firstBaseline
         let card = wrapInCard(row, color: UIColor.systemOrange.withAlphaComponent(0.12))
         card.isAccessibilityElement = true
-        card.accessibilityLabel = reason
+        card.accessibilityLabel = report.reason
         card.accessibilityIdentifier = "importHelp.reason"
         return card
     }
@@ -268,7 +309,7 @@ final class ImportHelpViewController: UIViewController {
         let stack = UIStackView(arrangedSubviews: [chooseFiles])
         stack.axis = .vertical
         stack.spacing = 6
-        if offersSample {
+        if offersSample, isLookingForMusic {
             var sample = UIButton.Configuration.plain()
             sample.title = WelcomeCopy.sample
             sample.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in

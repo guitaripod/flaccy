@@ -31,7 +31,9 @@ nonisolated final class ImportStop: Sendable {
 
 /// Copies picked files and folders into the library root. `ImportPlan` decides
 /// every destination up front, so a folder keeps its tree, a file already there
-/// is skipped, and an import cut short resumes by simply being run again.
+/// is skipped, and an import cut short resumes by simply being run again. A
+/// disk that fills up ends the import at once, since every song after it would
+/// fail the same way.
 /// A newer version of a song already in the library is only written over it
 /// after the person agreed, and the file it replaces is kept.
 nonisolated enum LibraryImporter {
@@ -74,6 +76,7 @@ nonisolated enum LibraryImporter {
             var imported = 0
             var replaced = 0
             var failed = 0
+            var failure: ImportFailure?
             var stopped = 0
             var lyrics = 0
             var written: [Int: String] = [:]
@@ -104,8 +107,15 @@ nonisolated enum LibraryImporter {
                         "Import failed for \(job.destination)\(job.replacesExisting ? " (the current version was kept)" : ""): \(error.localizedDescription)",
                         category: .content
                     )
+                    let cause = ImportFailure(error)
+                    guard cause != .noSpace else {
+                        failed += jobs[index...].filter { $0.item.kind == .audio }.count
+                        failure = cause
+                        break
+                    }
                     guard job.item.kind == .audio else { continue }
                     failed += 1
+                    failure = cause.outweighing(failure)
                 }
                 let done = imported + replaced + failed
                 reporter.report(.copying(done: done, total: total), force: done == total)
@@ -116,7 +126,7 @@ nonisolated enum LibraryImporter {
                 category: .content
             )
             return LibraryImportOutcome(
-                imported: imported, skipped: skipped, failed: failed, replaced: replaced,
+                imported: imported, skipped: skipped, failed: failed, failure: failed > 0 ? failure : nil, replaced: replaced,
                 unplayable: plan.unplayable, archives: plan.archives, stopped: stopped, lyrics: lyrics,
                 landed: inside + landed(placed, written: written)
             )

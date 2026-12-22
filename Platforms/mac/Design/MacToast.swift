@@ -131,7 +131,7 @@ enum MacToast {
                 finish(report.message, style: report.isFailure ? .error : (report.isNoOp ? .info : .success))
                 return
             }
-            explainDeadEnd(report.message)
+            explainDeadEnd(report.reason)
         }
 
         /// A pick that added nothing says why at a length a one-line toast would cut off, in a sheet the person reads

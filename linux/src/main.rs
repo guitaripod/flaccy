@@ -16,6 +16,7 @@ mod filters;
 pub(crate) use flaccy_library::fingerprint;
 pub(crate) use flaccy_library::folder_covers;
 mod frame_stats;
+mod free_space;
 mod home_data;
 mod home_state;
 pub(crate) use flaccy_library::hygiene;

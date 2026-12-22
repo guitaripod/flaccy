@@ -822,8 +822,8 @@ enum DemoRouter {
             presentSheet(UINavigationController(rootViewController: ServerSetupGuideViewController()), from: tabs)
         case "computer-guide":
             presentSheet(UINavigationController(rootViewController: ComputerTransferGuideViewController()), from: tabs)
-        case "import-help", "import-help-formats", "import-help-zip":
-            tabs.present(ImportHelpViewController.sheet(reason: demoImportReason(route), offersSample: true) { _ in }, animated: false)
+        case "import-help", "import-help-formats", "import-help-zip", "import-help-space", "import-help-failed":
+            tabs.present(ImportHelpViewController.sheet(report: demoImportReport(route), offersSample: true) { _ in }, animated: false)
         default: break
         }
         scrollSheetIfAsked(over: tabs)
@@ -899,12 +899,18 @@ enum DemoRouter {
     }
 
     /// The sentence a real pick would have produced, so the help is captured with the copy people see.
-    private static func demoImportReason(_ route: String) -> String? {
+    private static func demoImportReport(_ route: String) -> ImportOutcomeCopy.Report? {
         switch route {
         case "import-help-formats":
-            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["ape": 12, "wma": 2])).message
+            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, unplayable: ["ape": 12, "wma": 2]))
         case "import-help-zip":
-            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, archives: 1)).message
+            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 0, archives: 1))
+        case "import-help-space":
+            ImportOutcomeCopy.report(LibraryImportOutcome(
+                imported: 0, skipped: 0, failed: 0, shortfall: StorageShortfall(needed: 82_400_000_000, available: 6_100_000_000)
+            ))
+        case "import-help-failed":
+            ImportOutcomeCopy.report(LibraryImportOutcome(imported: 0, skipped: 0, failed: 12, failure: .unreachable))
         default:
             nil
         }

@@ -722,7 +722,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         present(sheet, animated: true)
     }
 
-    private func presentServerGuide() {
+    func presentServerGuide() {
         ServerSetupGuideViewController.presentClosable(from: self)
     }
 

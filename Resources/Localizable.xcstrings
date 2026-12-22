@@ -1974,6 +1974,137 @@
         }
       }
     },
+    "%@ Add the same songs again to try once more.": {
+      "comment": "The placeholder is the system's own full sentence on why a file could not be copied.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ أضف الأغاني نفسها مرة أخرى لإعادة المحاولة."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Tilføj de samme sange igen for at prøve en gang til."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Füge dieselben Titel erneut hinzu, um es noch einmal zu versuchen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Vuelve a añadir las mismas canciones para intentarlo otra vez."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Yritä uudelleen lisäämällä samat kappaleet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Ajoutez à nouveau les mêmes morceaux pour réessayer."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Tambahkan lagu yang sama lagi untuk mencoba sekali lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Bættu sömu lögunum við aftur til að reyna einu sinni enn."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Aggiungi di nuovo gli stessi brani per riprovare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 同じ曲をもう一度追加すると、再試行できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 같은 곡을 다시 추가하면 한 번 더 시도합니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Legg til de samme sangene igjen for å prøve en gang til."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Dodaj ponownie te same utwory, aby spróbować jeszcze raz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Adicione as mesmas músicas novamente para tentar outra vez."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Добавьте те же песни ещё раз, чтобы повторить попытку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Lägg till samma låtar igen för att försöka en gång till."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ เพิ่มเพลงเดิมอีกครั้งเพื่อลองใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Bir kez daha denemek için aynı parçaları yeniden ekleyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Thêm lại chính các bài hát đó để thử lần nữa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 再次添加相同的歌曲即可重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 再次加入相同的歌曲即可重試。"
+          }
+        }
+      }
+    },
     "%@ Radio": {
       "localizations": {
         "ar": {
@@ -160365,6 +160496,136 @@
         }
       }
     },
+    "Free up some space or add fewer songs, then try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حرّر بعض المساحة أو أضف عددًا أقل من الأغاني، ثم حاول مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigør lidt plads, eller tilføj færre sange, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib etwas Speicherplatz frei oder füge weniger Titel hinzu und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libera espacio o añade menos canciones y vuelve a intentarlo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vapauta tilaa tai lisää vähemmän kappaleita ja yritä sitten uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libérez de l’espace ou ajoutez moins de morceaux, puis réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosongkan sebagian ruang atau tambahkan lebih sedikit lagu, lalu coba lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Losaðu um pláss eða bættu færri lögum við og reyndu svo aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libera un po’ di spazio o aggiungi meno brani, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空き容量を増やすか、追加する曲を減らして、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "공간을 확보하거나 곡 수를 줄여 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigjør litt plass eller legg til færre sanger, og prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwolnij trochę miejsca albo dodaj mniej utworów i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Libere espaço ou adicione menos músicas e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Освободите место или добавьте меньше песен и попробуйте снова."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frigör lite utrymme eller lägg till färre låtar och försök igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มพื้นที่ว่างหรือเพิ่มเพลงให้น้อยลง แล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Biraz alan açın veya daha az parça ekleyin, ardından yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giải phóng bớt dung lượng hoặc thêm ít bài hát hơn, rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请腾出一些空间或减少添加的歌曲，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請騰出一些空間或減少加入的歌曲，然後再試一次。"
+          }
+        }
+      }
+    },
     "Free, open source and private": {
       "localizations": {
         "ar": {
@@ -232116,6 +232377,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "在電腦上打開此位址："
+          }
+        }
+      }
+    },
+    "Once converted to FLAC or MP3, this music plays in Flaccy.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بعد تحويلها إلى FLAC أو MP3، تعمل هذه الموسيقى في Flaccy."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når musikken er konverteret til FLAC eller MP3, kan den afspilles i Flaccy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In FLAC oder MP3 umgewandelt, läuft diese Musik in Flaccy."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una vez convertida a FLAC o MP3, esta música se reproduce en Flaccy."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kun tämä musiikki on muunnettu FLAC- tai MP3-muotoon, se soi Flaccyssa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois convertie en FLAC ou en MP3, cette musique est lisible dans Flaccy."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setelah dikonversi ke FLAC atau MP3, musik ini dapat diputar di Flaccy."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þegar búið er að umbreyta þessari tónlist í FLAC eða MP3 spilast hún í Flaccy."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una volta convertita in FLAC o MP3, questa musica si può ascoltare in Flaccy."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLACまたはMP3に変換すると、この音楽をFlaccyで再生できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLAC 또는 MP3로 변환하면 이 음악을 Flaccy에서 재생할 수 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Når musikken er konvertert til FLAC eller MP3, kan den spilles i Flaccy."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Po przekonwertowaniu na FLAC lub MP3 ta muzyka zagra we Flaccy."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de convertida para FLAC ou MP3, esta música toca no Flaccy."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После преобразования в FLAC или MP3 эта музыка будет играть в Flaccy."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "När musiken har konverterats till FLAC eller MP3 går den att spela i Flaccy."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เมื่อแปลงเป็น FLAC หรือ MP3 แล้ว เพลงเหล่านี้จะเล่นใน Flaccy ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "FLAC veya MP3 biçimine dönüştürüldüğünde bu müzik Flaccy'de çalar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau khi chuyển sang FLAC hoặc MP3, nhạc này sẽ phát được trong Flaccy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "转换为 FLAC 或 MP3 后，这些音乐即可在 Flaccy 中播放。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轉換為 FLAC 或 MP3 後，這些音樂即可在 Flaccy 中播放。"
           }
         }
       }
@@ -343589,6 +343980,136 @@
         }
       }
     },
+    "The iCloud folder, network share or drive they are on didn't answer. Check the connection, then add the same songs again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يستجب مجلد iCloud أو المشاركة على الشبكة أو القرص الذي توجد عليه. تحقق من الاتصال، ثم أضف الأغاني نفسها مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den iCloud-mappe, netværksdeling eller disk, de ligger på, svarede ikke. Tjek forbindelsen, og tilføj så de samme sange igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der iCloud-Ordner, die Netzwerkfreigabe oder das Laufwerk, auf dem sie liegen, hat nicht geantwortet. Prüfe die Verbindung und füge dann dieselben Titel erneut hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La carpeta de iCloud, el recurso de red o la unidad donde están no respondió. Comprueba la conexión y vuelve a añadir las mismas canciones."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-kansio, verkkojako tai asema, jolla ne ovat, ei vastannut. Tarkista yhteys ja lisää sitten samat kappaleet uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dossier iCloud, le partage réseau ou le disque où ils se trouvent n’a pas répondu. Vérifiez la connexion, puis ajoutez à nouveau les mêmes morceaux."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder iCloud, berbagi jaringan, atau drive tempatnya berada tidak merespons. Periksa koneksi, lalu tambahkan lagu yang sama lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-mappan, netdeilingin eða drifið sem þau eru á svaraði ekki. Athugaðu tenginguna og bættu svo sömu lögunum við aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cartella iCloud, la condivisione di rete o l’unità in cui si trovano non ha risposto. Controlla la connessione, poi aggiungi di nuovo gli stessi brani."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "曲があるiCloudフォルダ、ネットワーク共有、またはドライブが応答しませんでした。接続を確認してから、同じ曲をもう一度追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "곡이 있는 iCloud 폴더, 네트워크 공유 또는 드라이브가 응답하지 않았습니다. 연결을 확인한 뒤 같은 곡을 다시 추가하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-mappen, nettverksressursen eller disken de ligger på, svarte ikke. Sjekk tilkoblingen, og legg så til de samme sangene igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Folder iCloud, udział sieciowy lub dysk, na którym się znajdują, nie odpowiada. Sprawdź połączenie, a potem dodaj ponownie te same utwory."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pasta do iCloud, o compartilhamento de rede ou a unidade onde estão não respondeu. Verifique a conexão e adicione as mesmas músicas novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Папка iCloud, сетевая папка или диск, где они лежат, не отвечает. Проверьте подключение и добавьте те же песни ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud-mappen, nätverksresursen eller disken de ligger på svarade inte. Kontrollera anslutningen och lägg sedan till samma låtar igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โฟลเดอร์ iCloud โฟลเดอร์แชร์บนเครือข่าย หรือไดรฟ์ที่เก็บเพลงไม่ตอบสนอง ตรวจสอบการเชื่อมต่อ แล้วเพิ่มเพลงเดิมอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulundukları iCloud klasörü, ağ paylaşımı veya sürücü yanıt vermedi. Bağlantıyı kontrol edin, ardından aynı parçaları yeniden ekleyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thư mục iCloud, thư mục chia sẻ trên mạng hoặc ổ đĩa chứa chúng không phản hồi. Hãy kiểm tra kết nối, rồi thêm lại chính các bài hát đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲所在的 iCloud 文件夹、网络共享或驱动器没有响应。请检查连接，然后再次添加相同的歌曲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "歌曲所在的 iCloud 資料夾、網路共享或磁碟沒有回應。請檢查連線，然後再次加入相同的歌曲。"
+          }
+        }
+      }
+    },
     "The limit needs a number of 1 or more.": {
       "localizations": {
         "ar": {
@@ -348007,6 +348528,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "那些你一再回頭聽的歌"
+          }
+        }
+      }
+    },
+    "The space ran out. Free some up, then add the same songs again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نفدت المساحة. حرّر بعضها، ثم أضف الأغاني نفسها مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der er ikke mere plads. Frigør lidt, og tilføj så de samme sange igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Speicherplatz ist voll. Gib etwas frei und füge dann dieselben Titel erneut hinzu."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se agotó el espacio. Libera un poco y vuelve a añadir las mismas canciones."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tila loppui. Vapauta tilaa ja lisää sitten samat kappaleet uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’espace est épuisé. Libérez-en un peu, puis ajoutez à nouveau les mêmes morceaux."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruang habis. Kosongkan sebagian, lalu tambahkan lagu yang sama lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plássið kláraðist. Losaðu um pláss og bættu svo sömu lögunum við aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo spazio è finito. Liberane un po’, poi aggiungi di nuovo gli stessi brani."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空き容量がなくなりました。空きを増やしてから、同じ曲をもう一度追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "저장 공간이 다 찼습니다. 공간을 확보한 뒤 같은 곡을 다시 추가하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det er tomt for plass. Frigjør litt, og legg så til de samme sangene igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skończyło się miejsce. Zwolnij trochę, a potem dodaj ponownie te same utwory."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O espaço acabou. Libere um pouco e adicione as mesmas músicas novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место закончилось. Освободите немного и добавьте те же песни ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utrymmet tog slut. Frigör lite och lägg sedan till samma låtar igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พื้นที่เต็มแล้ว เพิ่มพื้นที่ว่าง แล้วเพิ่มเพลงเดิมอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alan doldu. Biraz yer açın, ardından aynı parçaları yeniden ekleyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hết dung lượng. Hãy giải phóng bớt, rồi thêm lại chính các bài hát đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空间已用完。请腾出一些空间，然后再次添加相同的歌曲。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "空間已用完。請騰出一些空間，然後再次加入相同的歌曲。"
           }
         }
       }

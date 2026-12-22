@@ -9,6 +9,7 @@ use crate::load_progress::{LoadPhase, LoadProgress};
 use crate::player::{Player, RepeatMode};
 use crate::scanner::{self, ScanEvent};
 use crate::ui;
+use crate::ui::prefs_sound::format_decimal_bytes;
 use crate::versions;
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{Activity, JobProgress, Scope};
@@ -16,6 +17,7 @@ use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::home::{self, ContextKind, PlaybackContext, RecentContexts};
 use flaccy_shared::home_copy;
+use flaccy_shared::import_failure::ImportFailure;
 use flaccy_shared::import_plan;
 use flaccy_shared::library_debut::DebutSummary;
 use flaccy_shared::live_listing::LiveListingPace;
@@ -2255,6 +2257,7 @@ impl AppCore {
         let environment = ImportEnvironment {
             root: self.music_root(),
             db_path: self.db_path.clone(),
+            free_space: crate::free_space::at,
         };
         let (tx, rx) = async_channel::unbounded::<DropImport>();
         std::thread::Builder::new()
@@ -2438,6 +2441,7 @@ impl PlannedImport {
 struct ImportEnvironment {
     root: PathBuf,
     db_path: PathBuf,
+    free_space: fn(&std::path::Path) -> Option<u64>,
 }
 
 enum DropImport {
@@ -2472,7 +2476,9 @@ fn plan_drop_import(paths: &[PathBuf], root: &std::path::Path) -> PlannedImport 
 /// its destination so an interrupted copy never leaves a truncated song under
 /// the real name for the next import to mistake for a different file; a
 /// replacement goes through `versions::replace_in_place`, which keeps the song
-/// it replaces.
+/// it replaces. An import that would not fit is refused before a byte moves,
+/// and a disk that fills up all the same ends it at once, since every song
+/// after it would fail the same way.
 fn run_drop_import(
     planned: PlannedImport,
     choice: ReplaceChoice,
@@ -2504,20 +2510,41 @@ fn run_drop_import(
                 .count(),
         unplayable: planned.unplayable,
         archives: planned.archives,
+        shortfall: import_plan::Shortfall::of(&placed, (environment.free_space)(&environment.root)),
         ..Default::default()
     };
+    if let Some(shortfall) = outcome.shortfall {
+        crate::logger::warn(
+            "library",
+            &format!(
+                "import refused: needs {} bytes, {} available",
+                shortfall.needed, shortfall.available
+            ),
+        );
+        let _ = tx.send_blocking(DropImport::Finished {
+            outcome,
+            replaced: 0,
+            covers: 0,
+            failures: Vec::new(),
+        });
+        return;
+    }
     let database = Db::open(&environment.db_path);
     let previous_root = versions::previous_root(&environment.db_path);
     let mut replaced = 0;
     let mut covers = 0;
     let mut failures: Vec<String> = Vec::new();
     let mut last_report: Option<std::time::Instant> = None;
-    for entry in &placed {
+    for (index, entry) in placed.iter().enumerate() {
+        let mut cause = None;
         let result: Result<bool, String> = match &entry.placement {
             import_plan::Placement::Copy(destination) => {
                 copy_without_clobbering(&entry.item.source, &import_root.join(destination))
                     .map(|()| false)
-                    .map_err(|err| err.to_string())
+                    .map_err(|err| {
+                        cause = Some(ImportFailure::of(&err));
+                        err.to_string()
+                    })
             }
             import_plan::Placement::Replace(destination) => {
                 replace_existing(&database, environment, &previous_root, destination, &entry.item.source)
@@ -2534,6 +2561,15 @@ fn run_drop_import(
                 failures.push(err.clone());
             }
         }
+        if cause == Some(ImportFailure::NoSpace) {
+            outcome.failed += placed[index..]
+                .iter()
+                .filter(is_audio)
+                .filter(|p| p.placement != import_plan::Placement::AlreadyPresent)
+                .count();
+            outcome.failure = cause;
+            break;
+        }
         match entry.item.kind {
             import_plan::Kind::Audio => {}
             import_plan::Kind::Lyrics => {
@@ -2548,7 +2584,12 @@ fn run_drop_import(
         match result {
             Ok(true) => replaced += 1,
             Ok(false) => outcome.imported += 1,
-            Err(_) => outcome.failed += 1,
+            Err(_) => {
+                outcome.failed += 1;
+                if let Some(cause) = cause {
+                    outcome.failure = Some(cause.outweighing(outcome.failure.take()));
+                }
+            }
         }
         let done = outcome.imported + replaced + outcome.failed;
         let due = last_report.is_none_or(|at| at.elapsed() >= Duration::from_millis(150));
@@ -2592,9 +2633,15 @@ fn replace_existing(
 }
 
 /// The toast that closes an import: the shared sentence, the songs replaced by
-/// newer versions, what the pick passed over, and the first replacement that
-/// could not be made. In the order the Apple clients say them.
+/// newer versions, why songs failed, what the pick passed over, and the first
+/// replacement that could not be made. In the order the Apple clients say them.
 fn import_message(outcome: &import_plan::Outcome, replaced: usize, failures: &[String]) -> String {
+    if let Some(shortfall) = outcome.shortfall {
+        return import_plan::shortfall_report(
+            &format_decimal_bytes(shortfall.needed),
+            &format_decimal_bytes(shortfall.available),
+        );
+    }
     let counted = outcome.imported > 0 || outcome.skipped > 0 || outcome.failed > 0;
     let mut parts: Vec<String> = Vec::new();
     if replaced == 0 {
@@ -2608,6 +2655,7 @@ fn import_message(outcome: &import_plan::Outcome, replaced: usize, failures: &[S
         parts.push(copy::fill(copy::REPLACED_COUNT, &[&replaced.to_string()]));
     }
     if replaced > 0 {
+        parts.extend(import_plan::failure_note(outcome));
         parts.extend(import_plan::passed_over_notes(outcome));
     }
     if let Some(first) = failures.first() {
@@ -2696,7 +2744,51 @@ mod tests {
         ImportEnvironment {
             root,
             db_path: temp.join("data/library.sqlite"),
+            free_space: |_| None,
         }
+    }
+
+    #[test]
+    fn an_import_that_does_not_fit_is_refused_before_a_byte_moves() {
+        let temp = TempDir::new("dnd-full");
+        let source = temp.path().join("src/Album");
+        std::fs::create_dir_all(&source).expect("mkdir");
+        std::fs::write(source.join("01.flac"), [0; 2_000]).expect("write");
+        let mut environment = environment(temp.path());
+        environment.free_space = |_| Some(999);
+
+        let (outcome, replaced, failures) = run(std::slice::from_ref(&source), &environment, ReplaceChoice::Replace);
+        assert_eq!((outcome.imported, outcome.failed, replaced, failures.len()), (0, 0, 0, 0));
+        assert_eq!(
+            import_message(&outcome, 0, &[]),
+            "Not enough space — this import needs 2 KB, only 999 bytes is free. · Free up some space or add fewer songs, then try again."
+        );
+        assert!(!environment.root.join("Imported").exists());
+
+        environment.free_space = |_| Some(2_000);
+        let (outcome, ..) = run(&[source], &environment, ReplaceChoice::Replace);
+        assert_eq!((outcome.imported, outcome.shortfall), (1, None));
+    }
+
+    #[test]
+    fn a_song_that_went_away_says_so_and_the_rest_come_in() {
+        let temp = TempDir::new("dnd-gone");
+        let source = temp.path().join("src/Album");
+        std::fs::create_dir_all(&source).expect("mkdir");
+        std::fs::write(source.join("01.flac"), b"x").expect("write");
+        std::fs::write(source.join("02.flac"), b"yy").expect("write");
+        let environment = environment(temp.path());
+        let planned = plan_drop_import(&[source.clone()], &environment.root);
+        std::fs::remove_file(source.join("01.flac")).expect("remove");
+
+        let (tx, rx) = async_channel::unbounded();
+        run_drop_import(planned, ReplaceChoice::Replace, &environment, &tx);
+        let (outcome, replaced, failures) = drain(&rx);
+        assert_eq!((outcome.imported, outcome.failed), (1, 1));
+        assert_eq!(
+            import_message(&outcome, replaced, &failures),
+            "Imported 1, 1 failed to copy · The network share or drive they are on didn't answer. Check the connection, then add the same songs again."
+        );
     }
 
     #[test]

@@ -13,6 +13,8 @@ nonisolated struct LibraryImportOutcome: Sendable, Equatable {
     let skipped: Int
     let failed: Int
     var shortfall: StorageShortfall? = nil
+    /// Why the songs in `failed` could not be copied: one cause, the one the person can do most about.
+    var failure: ImportFailure? = nil
     var replaced: Int = 0
     /// Audio files passed over because the app does not play their format, by lowercased extension.
     var unplayable: [String: Int] = [:]

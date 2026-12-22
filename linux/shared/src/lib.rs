@@ -25,6 +25,7 @@ pub mod genres;
 pub mod flow_geometry;
 pub mod home;
 pub mod home_copy;
+pub mod import_failure;
 pub mod import_plan;
 pub mod library_debut;
 pub mod library_edit_sync;

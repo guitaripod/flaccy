@@ -18,6 +18,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use crate::import_failure::ImportFailure;
 use crate::{artwork_local, folder_covers};
 
 pub const LYRICS_EXTENSIONS: [&str; 2] = ["lrc", "elrc"];
@@ -101,10 +102,37 @@ pub struct Outcome {
     pub imported: usize,
     pub skipped: usize,
     pub failed: usize,
+    /// Why the songs in `failed` could not be copied: one cause, the one the
+    /// person can do most about.
+    pub failure: Option<ImportFailure>,
+    pub shortfall: Option<Shortfall>,
     pub unplayable: BTreeMap<String, usize>,
     pub archives: usize,
     /// Lyrics sidecars written, which a pick of nothing but lyrics brings in on their own.
     pub lyrics: usize,
+}
+
+/// An import refused before a byte moved, because what it would copy does not
+/// fit in the space that is free, both in bytes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Shortfall {
+    pub needed: u64,
+    pub available: u64,
+}
+
+impl Shortfall {
+    /// `None` when the songs fit or the disk does not say what is free. A song
+    /// that replaces another counts in full, because its new bytes land before
+    /// the old file moves out of the way.
+    pub fn of(placed: &[Placed], available: Option<u64>) -> Option<Self> {
+        let available = available?;
+        let needed: u64 = placed
+            .iter()
+            .filter(|entry| entry.placement != Placement::AlreadyPresent)
+            .filter_map(|entry| entry.item.size)
+            .sum();
+        (needed > available).then_some(Self { needed, available })
+    }
 }
 
 /// Walks every picked source. Hidden files and folders are skipped, a folder
@@ -183,9 +211,10 @@ pub fn placements(
 }
 
 /// The sentence the Apple clients' `ImportOutcomeCopy.report` shows, word for
-/// word in its English form apart from the formats Linux plays and how it says
-/// to unpack a zip, and whether it reports a failure. When the pick brought in
-/// nothing and found nothing already there, it leads with why.
+/// word in its English form apart from the formats Linux plays, how it says to
+/// unpack a zip and that no iCloud folder reaches it, and whether it reports a
+/// failure. When the pick brought in nothing and found nothing already there,
+/// it leads with why. An import refused for space has `shortfall_report`.
 pub fn report(outcome: &Outcome) -> (String, bool) {
     if outcome.imported == 0 && outcome.skipped == 0 && outcome.failed == 0 {
         if outcome.lyrics > 0 {
@@ -197,8 +226,35 @@ pub fn report(outcome: &Outcome) -> (String, bool) {
     }
     let (counted, failure) = counted_report(outcome);
     let mut parts = vec![counted];
+    parts.extend(failure_note(outcome));
     parts.extend(passed_over_notes(outcome));
     (parts.join(" · "), failure)
+}
+
+/// The report of an import that would not have fitted, with both sizes as the
+/// client writes them.
+pub fn shortfall_report(needed: &str, available: &str) -> String {
+    format!(
+        "Not enough space — this import needs {needed}, only {available} is free. · Free up some space or add fewer songs, then try again."
+    )
+}
+
+/// What kept the songs that failed from being copied, and what to do about it.
+pub fn failure_note(outcome: &Outcome) -> Option<String> {
+    let failure = outcome.failure.as_ref().filter(|_| outcome.failed > 0)?;
+    Some(match failure {
+        ImportFailure::NoSpace => {
+            "The space ran out. Free some up, then add the same songs again.".to_string()
+        }
+        ImportFailure::Unreachable => {
+            "The network share or drive they are on didn't answer. Check the connection, then add the same songs again."
+                .to_string()
+        }
+        ImportFailure::Other(reason) => format!(
+            "{}. Add the same songs again to try once more.",
+            reason.trim_end_matches('.')
+        ),
+    })
 }
 
 /// The sentence for what was imported, already there or failed, without the
@@ -268,6 +324,9 @@ pub fn passed_over_notes(outcome: &Outcome) -> Vec<String> {
     notes
 }
 
+/// The way in for music in a format this client does not play.
+const CONVERT_NOTE: &str = "Once converted to FLAC or MP3, this music plays in Flaccy.";
+
 const NO_MUSIC_FOUND: &str =
     "No music found there. Flaccy adds FLAC, MP3, M4A, Ogg, Opus, WAV and AIFF files.";
 
@@ -282,8 +341,12 @@ fn passed_over_lead(outcome: &Outcome) -> String {
             format!("Flaccy can't play {formats} files, so these {unplayable} weren't added.")
         });
     }
-    if outcome.unplayable.contains_key(PROTECTED_EXTENSION) {
+    let protected = outcome.unplayable.get(PROTECTED_EXTENSION).copied().unwrap_or(0);
+    if protected > 0 {
         parts.push(PROTECTED_NOTE.to_string());
+    }
+    if unplayable > protected {
+        parts.push(CONVERT_NOTE.to_string());
     }
     if outcome.archives > 0 {
         parts.push(if unplayable > 0 {
@@ -936,13 +999,14 @@ mod tests {
         assert_eq!(
             report(&passed_over(&[("ogg", 1)], 0)),
             (
-                "Flaccy can't play OGG files, so this one wasn't added.".to_string(),
+                "Flaccy can't play OGG files, so this one wasn't added. · Once converted to FLAC or MP3, this music plays in Flaccy."
+                    .to_string(),
                 false
             )
         );
         assert_eq!(
             report(&passed_over(&[("wv", 2), ("ape", 3), ("dsf", 9)], 0)).0,
-            "Flaccy can't play APE, DSF, or WV files, so these 14 weren't added."
+            "Flaccy can't play APE, DSF, or WV files, so these 14 weren't added. · Once converted to FLAC or MP3, this music plays in Flaccy."
         );
     }
 
@@ -972,8 +1036,73 @@ mod tests {
         );
         assert_eq!(
             report(&passed_over(&[("wma", 2)], 1)).0,
-            "Flaccy can't play WMA files, so these 2 weren't added. · 1 zip archive wasn't opened: unzip it first."
+            "Flaccy can't play WMA files, so these 2 weren't added. · Once converted to FLAC or MP3, this music plays in Flaccy. · 1 zip archive wasn't opened: unzip it first."
         );
+    }
+
+    fn failed(imported: usize, failed: usize, failure: ImportFailure) -> Outcome {
+        Outcome {
+            imported,
+            failed,
+            failure: Some(failure),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn songs_that_failed_say_why_and_what_to_do() {
+        assert_eq!(
+            report(&failed(0, 2, ImportFailure::Unreachable)),
+            (
+                "Import failed — the files couldn't be copied. · The network share or drive they are on didn't answer. Check the connection, then add the same songs again."
+                    .to_string(),
+                true
+            )
+        );
+        assert_eq!(
+            report(&failed(0, 3, ImportFailure::NoSpace)).0,
+            "Import failed — the files couldn't be copied. · The space ran out. Free some up, then add the same songs again."
+        );
+        let mut mixed = failed(9, 1, ImportFailure::Other("Permission denied (os error 13)".into()));
+        mixed.unplayable.insert("wma".into(), 1);
+        assert_eq!(
+            report(&mixed).0,
+            "Imported 9, 1 failed to copy · Permission denied (os error 13). Add the same songs again to try once more. · 1 WMA file wasn't added: Flaccy can't play it."
+        );
+        assert_eq!(report(&failed(9, 0, ImportFailure::NoSpace)).0, "Imported 9 items");
+    }
+
+    #[test]
+    fn an_import_that_does_not_fit_says_how_to_make_it_fit() {
+        assert_eq!(
+            shortfall_report("12 GB", "3 GB"),
+            "Not enough space — this import needs 12 GB, only 3 GB is free. · Free up some space or add fewer songs, then try again."
+        );
+    }
+
+    #[test]
+    fn only_what_would_be_written_counts_against_the_free_space() {
+        let entry = |size: Option<u64>, placement: Placement| Placed {
+            item: Item {
+                source: PathBuf::from("/elsewhere/a.flac"),
+                destination: "a.flac".into(),
+                kind: Kind::Audio,
+                size,
+            },
+            placement,
+        };
+        let placed = [
+            entry(Some(60), Placement::Copy("a.flac".into())),
+            entry(Some(50), Placement::Replace("b.flac".into())),
+            entry(Some(900), Placement::AlreadyPresent),
+            entry(None, Placement::Copy("c.flac".into())),
+        ];
+        assert_eq!(
+            Shortfall::of(&placed, Some(109)),
+            Some(Shortfall { needed: 110, available: 109 })
+        );
+        assert_eq!(Shortfall::of(&placed, Some(110)), None);
+        assert_eq!(Shortfall::of(&placed, None), None);
     }
 
     #[test]

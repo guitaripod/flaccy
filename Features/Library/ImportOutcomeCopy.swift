@@ -7,12 +7,24 @@ import Foundation
 enum ImportOutcomeCopy {
 
     struct Report {
-        let message: String
+        let parts: [String]
         let isFailure: Bool
         let isNoOp: Bool
-        /// Nothing came in and nothing was already there: the person is left with no music from this pick, so the
-        /// client offers the ways music does get in.
-        var isDeadEnd = false
+        var deadEnd: DeadEnd? = nil
+
+        /// The whole report as the one line of a toast.
+        var message: String { parts.joined(separator: " · ") }
+        /// The same report with a line for each part, where there is room to read it.
+        var reason: String { parts.joined(separator: "\n") }
+        var isDeadEnd: Bool { deadEnd != nil }
+    }
+
+    /// Why nothing came in of a pick that held nothing the library already had. The person is left with no music from
+    /// it, so the client says what kept it out and offers the ways in that still work.
+    enum DeadEnd {
+        case nothingToAdd
+        case notCopied
+        case noSpace
     }
 
     static var scanning: String {
@@ -40,9 +52,9 @@ enum ImportOutcomeCopy {
         var isNoOp = outcome.replaced == 0 && outcome.imported == 0
         if counted {
             let report = outcome.replaced > 0 && outcome.imported == 0 && outcome.failed > 0
-                ? Report(message: String(localized: "\(outcome.failed) failed to copy"), isFailure: true, isNoOp: false)
+                ? Report(parts: [String(localized: "\(outcome.failed) failed to copy")], isFailure: true, isNoOp: false)
                 : countedReport(outcome)
-            parts.append(report.message)
+            parts += report.parts
             isFailure = report.isFailure
             isNoOp = isNoOp && report.isNoOp
         }
@@ -52,38 +64,62 @@ enum ImportOutcomeCopy {
         if outcome.stopped > 0 {
             parts.append(stoppedNote(outcome.stopped))
         }
+        if outcome.failed > 0, let failure = outcome.failure { parts.append(failureNote(failure)) }
         parts += passedOverNotes(outcome)
-        return Report(message: joined(parts), isFailure: isFailure, isNoOp: isNoOp)
+        return Report(parts: parts, isFailure: isFailure, isNoOp: isNoOp, deadEnd: deadEnd(ofFailed: outcome))
+    }
+
+    /// Every song failed and nothing else came of the pick.
+    private static func deadEnd(ofFailed outcome: LibraryImportOutcome) -> DeadEnd? {
+        guard outcome.failed > 0, outcome.imported == 0, outcome.replaced == 0, outcome.skipped == 0,
+              outcome.stopped == 0, outcome.lyrics == 0
+        else { return nil }
+        return outcome.failure == .noSpace ? .noSpace : .notCopied
+    }
+
+    /// What kept the songs that failed from being copied, and what to do about it.
+    private static func failureNote(_ failure: ImportFailure) -> String {
+        switch failure {
+        case .noSpace:
+            String(localized: "The space ran out. Free some up, then add the same songs again.")
+        case .unreachable:
+            String(localized: "The iCloud folder, network share or drive they are on didn't answer. Check the connection, then add the same songs again.")
+        case .other(let reason):
+            String(localized: "\(reason) Add the same songs again to try once more.")
+        }
     }
 
     private static func shortfallReport(_ shortfall: StorageShortfall) -> Report {
         let needed = ByteCountFormatter.string(fromByteCount: shortfall.needed, countStyle: .file)
         let available = ByteCountFormatter.string(fromByteCount: shortfall.available, countStyle: .file)
         return Report(
-            message: String(localized: "Not enough space — this import needs \(needed), only \(available) is free."),
-            isFailure: true, isNoOp: false
+            parts: [
+                String(localized: "Not enough space — this import needs \(needed), only \(available) is free."),
+                String(localized: "Free up some space or add fewer songs, then try again."),
+            ],
+            isFailure: true, isNoOp: false, deadEnd: .noSpace
         )
     }
 
     private static func countedReport(_ outcome: LibraryImportOutcome) -> Report {
         switch (outcome.imported, outcome.skipped, outcome.failed) {
         case (0, 0, 0):
-            return Report(message: noMusicFound, isFailure: false, isNoOp: true)
+            return Report(parts: [noMusicFound], isFailure: false, isNoOp: true)
         case (0, let skipped, 0):
             return Report(
-                message: skipped == 1
+                parts: [skipped == 1
                     ? String(localized: "Already in your library.")
-                    : String(localized: "All \(skipped) items are already in your library."),
+                    : String(localized: "All \(skipped) items are already in your library.")],
                 isFailure: false, isNoOp: true
             )
         case (0, _, _):
-            return Report(message: String(localized: "Import failed — the files couldn't be copied."), isFailure: true, isNoOp: false)
+            return Report(parts: [String(localized: "Import failed — the files couldn't be copied.")], isFailure: true, isNoOp: false)
         case (let imported, 0, 0):
-            return Report(message: String(localized: "Imported \(imported) items"), isFailure: false, isNoOp: false)
+            return Report(parts: [String(localized: "Imported \(imported) items")], isFailure: false, isNoOp: false)
         case (let imported, let skipped, 0):
-            return Report(message: String(localized: "Imported \(imported), \(skipped) already in your library"), isFailure: false, isNoOp: false)
+            return Report(parts: [String(localized: "Imported \(imported), \(skipped) already in your library")], isFailure: false, isNoOp: false)
         case (let imported, _, let failed):
-            return Report(message: String(localized: "Imported \(imported), \(failed) failed to copy"), isFailure: true, isNoOp: false)
+            return Report(parts: [String(localized: "Imported \(imported), \(failed) failed to copy")], isFailure: true, isNoOp: false)
         }
     }
 
@@ -92,7 +128,7 @@ enum ImportOutcomeCopy {
         let added = outcome.lyrics == 1
             ? String(localized: "Added 1 lyrics file")
             : String(localized: "Added \(outcome.lyrics) lyrics files")
-        return Report(message: joined([added] + passedOverNotes(outcome)), isFailure: false, isNoOp: false)
+        return Report(parts: [added] + passedOverNotes(outcome), isFailure: false, isNoOp: false)
     }
 
     /// The pick held no music this app can take, so the report leads with why: formats it cannot play, music still
@@ -106,12 +142,14 @@ enum ImportOutcomeCopy {
                 ? String(localized: "Flaccy can't play \(formats) files, so this one wasn't added.")
                 : String(localized: "Flaccy can't play \(formats) files, so these \(unplayable) weren't added."))
         }
-        if outcome.unplayable[ImportPlan.protectedExtension] != nil { parts.append(protectedNote) }
+        let protected = outcome.unplayable[ImportPlan.protectedExtension] ?? 0
+        if protected > 0 { parts.append(protectedNote) }
+        if unplayable > protected { parts.append(String(localized: "Once converted to FLAC or MP3, this music plays in Flaccy.")) }
         if outcome.archives > 0 {
             parts.append(unplayable > 0 ? archiveNote(outcome.archives) : archiveLead(outcome.archives))
         }
         if parts.isEmpty { parts.append(noMusicFound) }
-        return Report(message: joined(parts), isFailure: false, isNoOp: true, isDeadEnd: true)
+        return Report(parts: parts, isFailure: false, isNoOp: true, deadEnd: .nothingToAdd)
     }
 
     private static func passedOverNotes(_ outcome: LibraryImportOutcome) -> [String] {
@@ -169,9 +207,5 @@ enum ImportOutcomeCopy {
     /// The extensions as people see them on their files, in a stable order.
     private static func formatNames(_ unplayable: [String: Int]) -> [String] {
         unplayable.keys.sorted().map { $0.uppercased() }
-    }
-
-    private static func joined(_ parts: [String]) -> String {
-        parts.joined(separator: " · ")
     }
 }

@@ -155,7 +155,7 @@ extension LibraryViewController: UIDocumentPickerDelegate {
         FunnelSignals.shared.notePickerCancelled()
         guard !libraryHoldsOwnMusic, !ImportHelpViewController.offeredAfterCancel else { return }
         ImportHelpViewController.noteOfferedAfterCancel()
-        presentImportHelp(reason: nil)
+        presentImportHelp(explaining: nil)
     }
 
     /// Imports files picked in Files or dropped on the window, reporting
@@ -192,12 +192,14 @@ extension LibraryViewController: UIDocumentPickerDelegate {
         }
         guard libraryHoldsOwnMusic else {
             toast.dismiss()
-            presentImportHelp(reason: report.message)
+            presentImportHelp(explaining: report)
             return
         }
         toast.dismiss()
-        ToastView.showAction(report.message, actionTitle: String(localized: "Help"), in: host, style: .info) { [weak self] in
-            self?.presentImportHelp(reason: report.message)
+        ToastView.showAction(
+            report.message, actionTitle: String(localized: "Help"), in: host, style: report.isFailure ? .error : .info
+        ) { [weak self] in
+            self?.presentImportHelp(explaining: report)
         }
     }
 
@@ -217,19 +219,19 @@ extension LibraryViewController: UIDocumentPickerDelegate {
 
     /// Opens the help over the Library, bringing the Library forward first when an iPad drop finished elsewhere, so
     /// every way in it offers starts from where music lands.
-    func presentImportHelp(reason: String?) {
-        performWhenVisible { [weak self] in self?.showImportHelpSheet(reason: reason) }
+    func presentImportHelp(explaining report: ImportOutcomeCopy.Report?) {
+        performWhenVisible { [weak self] in self?.showImportHelpSheet(explaining: report) }
     }
 
     /// Presents over whatever already sits on the Library, once a sheet on its way out (the Files picker) has gone.
-    private func showImportHelpSheet(reason: String?) {
+    private func showImportHelpSheet(explaining report: ImportOutcomeCopy.Report?) {
         var host: UIViewController = self
         while let presented = host.presentedViewController {
             guard !presented.isBeingDismissed else {
                 if let transition = presented.transitionCoordinator {
-                    transition.animate(alongsideTransition: nil) { [weak self] _ in self?.showImportHelpSheet(reason: reason) }
+                    transition.animate(alongsideTransition: nil) { [weak self] _ in self?.showImportHelpSheet(explaining: report) }
                 } else {
-                    DispatchQueue.main.async { [weak self] in self?.showImportHelpSheet(reason: reason) }
+                    DispatchQueue.main.async { [weak self] in self?.showImportHelpSheet(explaining: report) }
                 }
                 return
             }
@@ -238,7 +240,7 @@ extension LibraryViewController: UIDocumentPickerDelegate {
         let offersSample = !SampleMusicService.shared.isDownloading && !Library.shared.allTracks.contains {
             SampleMusicService.isSample($0.fileURL)
         }
-        let help = ImportHelpViewController.sheet(reason: reason, offersSample: offersSample) { [weak self] action in
+        let help = ImportHelpViewController.sheet(report: report, offersSample: offersSample) { [weak self] action in
             self?.carryOut(action)
         }
         host.present(help, animated: true)
@@ -254,6 +256,7 @@ extension LibraryViewController: UIDocumentPickerDelegate {
         switch action {
         case .chooseFiles: importTapped()
         case .wifiTransfer: presentWiFiTransfer()
+        case .flaccyServer: presentServerGuide()
         case .musicServer: AddServerViewController.present(from: self, servers: RemoteServersViewModel())
         case .sample: sampleMusicTapped()
         }
