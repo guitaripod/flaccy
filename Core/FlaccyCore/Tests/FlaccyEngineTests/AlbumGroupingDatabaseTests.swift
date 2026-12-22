@@ -160,6 +160,55 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
         XCTAssertNil(try db.fetchAlbumArtwork(title: "Timber", artist: "Kesha"))
     }
 
+    private func store(
+        _ title: String, by artist: String, cover: Data? = nil, year: String? = nil, genre: String? = nil
+    ) throws {
+        try db.dbQueue.write { db in
+            try AlbumInfoRecord(title: title, artist: artist, coverArtData: cover, year: year, genre: genre).insert(db)
+        }
+    }
+
+    /// The album shown as `title`: its artist, year, genre and cover.
+    private func shown(_ title: String) throws -> [String?] {
+        let album = try XCTUnwrap(try db.fetchAlbumsWithTracksLightweight().first { $0.title == title })
+        let cover = try db.fetchAlbumArtwork(title: album.title, artist: album.artist)
+        return [album.artist, album.info?.year, album.info?.genre, cover.map { "\(Array($0))" }]
+    }
+
+    /// Mirrored in Rust as `what_was_found_under_a_cut_name_dresses_the_release_under_its_whole_one`.
+    func testWhatWasFoundUnderACutNameDressesTheReleaseUnderItsWholeOne() throws {
+        try insert("Lulu", ["Lou Reed & Metallica"])
+        try insert("Hours (Disc 1)", ["Skrillex & Damian Marley"])
+        try insert("Hours (Disc 2)", ["Skrillex & Damian Marley"])
+        try insert("Montero", ["Lil Nas X feat. Cardi B"])
+        try store("Lulu", by: "Lou Reed", cover: Data([1, 2]), year: "2011", genre: "Metal")
+        try store("Hours", by: "Skrillex", year: "2012")
+        try store("Montero", by: "Lil Nas", year: "2021", genre: "Rap")
+        XCTAssertEqual(try shown("Lulu"), ["Lou Reed & Metallica", nil, nil, nil])
+
+        try db.dbQueue.write { try DatabaseManager.handFactsToWholeNames($0) }
+
+        XCTAssertEqual(try shown("Lulu"), ["Lou Reed & Metallica", "2011", "Metal", "[1, 2]"])
+        XCTAssertEqual(try shown("Hours"), ["Skrillex & Damian Marley", "2012", nil, nil])
+        XCTAssertEqual(try shown("Montero"), ["Lil Nas X", "2021", "Rap", nil])
+    }
+
+    /// Mirrored in Rust as `what_a_release_knows_under_its_whole_name_stays`.
+    func testWhatAReleaseKnowsUnderItsWholeNameStays() throws {
+        try insert("Lulu", ["Lou Reed & Metallica"])
+        try insert("Berlin", ["Lou Reed"])
+        try store("Lulu", by: "Lou Reed", cover: Data([1, 2]), year: "1999", genre: "Metal")
+        try store("Lulu", by: "Lou Reed & Metallica", cover: Data([3]), year: "2011")
+        try store("Berlin", by: "Lou Reed", cover: Data([4]), year: "1973")
+
+        try db.dbQueue.write { try DatabaseManager.handFactsToWholeNames($0) }
+        try db.dbQueue.write { try DatabaseManager.handFactsToWholeNames($0) }
+
+        XCTAssertEqual(try shown("Lulu"), ["Lou Reed & Metallica", "2011", "Metal", "[3]"])
+        XCTAssertEqual(try shown("Berlin"), ["Lou Reed", "1973", nil, "[4]"])
+        XCTAssertEqual(try db.dbQueue.read { try AlbumInfoRecord.fetchCount($0) }, 3)
+    }
+
     /// Albums were shown under their most frequent performer, so a cover chosen for a compilation is stored under its
     /// performers. It shows on the compilation, the one over the most songs where theirs differ, and one chosen for a
     /// performer's own album of the same title does not.

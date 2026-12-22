@@ -514,6 +514,10 @@ extension DatabaseManager {
             try db.execute(sql: EnrichmentPolicy.doubtPortraitsSQL)
         }
 
+        migrator.registerMigration("v41") { db in
+            try handFactsToWholeNames(db)
+        }
+
         return migrator
     }
 }

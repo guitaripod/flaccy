@@ -98,6 +98,7 @@ mod remote;
 mod smart_playlists;
 mod sound_check;
 mod track_edits;
+mod whole_names;
 
 pub(crate) use playlist_playhead::apply_remote as apply_remote_playhead;
 mod video_cache;
@@ -529,7 +530,8 @@ impl Db {
     /// is deliberately absent. Stage 3 lets credited releases choose their
     /// adopted cover again. Stage 4 keys the plays and the wantlist rows of
     /// albums titled in signs. Stage 5 has every artist photo looked up again
-    /// that may be somebody else's.
+    /// that may be somebody else's. Stage 6 hands what was looked up for a
+    /// release by two artists to the name it is shown under now.
     fn run_staged_backfills(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
@@ -566,6 +568,11 @@ impl Db {
         if version < 5 {
             self.conn.execute(job::DOUBT_PORTRAITS_SQL, [])?;
             self.conn.pragma_update(None, "user_version", 5)?;
+        }
+
+        if version < 6 {
+            self.hand_facts_to_whole_names()?;
+            self.conn.pragma_update(None, "user_version", 6)?;
         }
         Ok(())
     }
@@ -4168,7 +4175,7 @@ mod cleanup_tests {
         .expect("insert track");
     }
 
-    fn insert_credited(db: &Db, rel_path: &str, artist: &str, album: &str, tag: Option<&str>) {
+    pub(super) fn insert_credited(db: &Db, rel_path: &str, artist: &str, album: &str, tag: Option<&str>) {
         db.insert_track(&NewTrack {
             rel_path: rel_path.to_string(),
             title: rel_path.to_string(),
