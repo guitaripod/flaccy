@@ -57,10 +57,6 @@ struct FunnelSignalsTests {
         RecorderSpy.Event(name: "funnel.step", props: ["step": .string(name)])
     }
 
-    private func checkout(_ outcome: String, _ product: String) -> RecorderSpy.Event {
-        RecorderSpy.Event(name: "paywall.checkout", props: ["outcome": .string(outcome), "product": .string(product)])
-    }
-
     @Test func yearlyOfferedAfterACancelIsAStep() {
         let h = harness()
         h.signals.noteCheaperPlanOffered()
@@ -163,23 +159,6 @@ struct FunnelSignalsTests {
         #expect(h.spy.events == [step("picker_cancelled"), step("add_music_opened"), step("wifi_transfer_opened")])
     }
 
-    @Test func aCheckoutRecordsItsStartAndEachOutcomeWithTheProduct() {
-        let h = harness()
-        let product = "com.midgarcorp.flaccy.lifetime"
-        h.signals.noteCheckoutStarted(product: product)
-        h.signals.noteCheckoutFinished(.purchased, product: product)
-        h.signals.noteCheckoutFinished(.pending, product: product)
-        h.signals.noteCheckoutFinished(.cancelled, product: product)
-        h.signals.noteCheckoutFailed(product: product)
-        #expect(h.spy.events == [
-            checkout("started", product),
-            checkout("purchased", product),
-            checkout("pending", product),
-            checkout("cancelled", product),
-            checkout("failed", product),
-        ])
-    }
-
     @Test func theTrialDayOverrideSilencesEveryStepAndLeavesTheOnceFlagsUnset() {
         let h = harness(suppressed: true)
         h.signals.noteSamplePlayed()
@@ -188,10 +167,6 @@ struct FunnelSignalsTests {
         h.signals.noteTrialStarted()
         h.signals.noteFolderChosen()
         h.signals.noteImport(LibraryImportOutcome(imported: 1, skipped: 0, failed: 0))
-        h.signals.noteCheckoutStarted(product: "p")
-        h.signals.noteCheckoutFinished(.cancelled, product: "p")
-        h.signals.noteCheckoutFinished(.purchased, product: "p")
-        h.signals.noteCheckoutFailed(product: "p")
         #expect(h.spy.events.isEmpty)
         #expect(!h.defaults.bool(forKey: FunnelSignals.libraryFilledKey))
         #expect(!h.defaults.bool(forKey: FunnelSignals.playedSampleKey))

@@ -574,19 +574,6 @@ final class PurchaseManager {
     /// Buys the offer's product with the confirmation sheet anchored to `anchor`,
     /// the paywall's scene or window.
     func purchase(_ offer: PurchaseOffer, confirmIn anchor: PurchaseAnchor?) async throws -> PurchaseOutcome {
-        let productID = offer.storeProduct.id
-        FunnelSignals.shared.noteCheckoutStarted(product: productID)
-        do {
-            let outcome = try await performPurchase(offer, confirmIn: anchor)
-            FunnelSignals.shared.noteCheckoutFinished(outcome, product: productID)
-            return outcome
-        } catch {
-            FunnelSignals.shared.noteCheckoutFailed(product: productID)
-            throw error
-        }
-    }
-
-    private func performPurchase(_ offer: PurchaseOffer, confirmIn anchor: PurchaseAnchor?) async throws -> PurchaseOutcome {
         guard let store else { throw PurchaseFailure.other }
         let productID = offer.storeProduct.id
         let result: MidgarPurchaseResult

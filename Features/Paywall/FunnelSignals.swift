@@ -17,12 +17,11 @@ nonisolated struct MidgarFunnelRecorder: FunnelSignalRecording {
 }
 
 /// Records each person's walk towards a purchase as anonymous counts: the first-run steps as `funnel.step`, which the
-/// registry makes once per install, and the checkout of a plan as `paywall.checkout`. The trial lives in the Keychain and both paywalls are our own views, so
-/// without this the signals only hear from the people who paid. `paywall.view` and `paywall.purchase` are recorded
-/// elsewhere (`PurchaseManager.notePaywallShown`, `MidgarStore`); a checkout still ends as purchased here, since every outcome
-/// of a started checkout is counted and the `checkouts_agree` check compares the purchased ones with `paywall.purchase`.
+/// registry makes once per install. The trial lives in the Keychain, so without this the signals only hear from the
+/// people who paid. `paywall.view` is recorded by `PurchaseManager.notePaywallShown`, and every checkout and purchase by
+/// `MidgarStore`.
 ///
-/// The `--trial-day` clock is a fiction, so nothing it produces is recorded.
+/// The `--trial-day` clock is a fiction, so none of the steps it produces are recorded.
 final class FunnelSignals {
 
     typealias Step = MidgarSignal.FunnelStep
@@ -147,32 +146,10 @@ final class FunnelSignals {
         return steps
     }
 
-    func noteCheckoutStarted(product: String) {
-        recordCheckout(.started, product: product)
-    }
-
-    func noteCheckoutFinished(_ outcome: PurchaseManager.PurchaseOutcome, product: String) {
-        switch outcome {
-        case .purchased: recordCheckout(.purchased, product: product)
-        case .pending: recordCheckout(.pending, product: product)
-        case .cancelled: recordCheckout(.cancelled, product: product)
-        }
-    }
-
-    func noteCheckoutFailed(product: String) {
-        recordCheckout(.failed, product: product)
-    }
-
     private func record(_ step: Step) {
         guard !isSuppressed() else { return }
         MidgarLog.debug("Funnel step \(step.rawValue)", category: .purchases)
         recorder.send(.funnelStep(step: step))
-    }
-
-    private func recordCheckout(_ outcome: MidgarSignal.Outcome, product: String) {
-        guard !isSuppressed() else { return }
-        MidgarLog.debug("Funnel checkout \(outcome.rawValue) \(product)", category: .purchases)
-        recorder.send(.paywallCheckout(outcome: outcome, product: product))
     }
 
     /// A launch before first unlock reads an empty library, because the database and the files are still protected;
