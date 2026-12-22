@@ -1,7 +1,5 @@
+use flaccy_library::embedded_picture;
 use flaccy_shared::artwork_local;
-use lofty::file::TaggedFileExt;
-use lofty::picture::PictureType;
-use lofty::probe::Probe;
 use std::collections::hash_map::DefaultHasher;
 use std::collections::HashSet;
 use std::hash::{Hash, Hasher};
@@ -99,7 +97,7 @@ pub fn embedded_images(root: &Path, tracks: &[(String, i32)]) -> Vec<LocalCover>
         if covers.len() >= MAXIMUM_EMBEDDED {
             break;
         }
-        let Some(bytes) = embedded_picture(&root.join(relative)) else {
+        let Some(bytes) = embedded_picture::read(&root.join(relative)) else {
             continue;
         };
         if !seen.insert(content_hash(&bytes)) {
@@ -119,16 +117,6 @@ pub fn embedded_images(root: &Path, tracks: &[(String, i32)]) -> Vec<LocalCover>
     covers
 }
 
-fn embedded_picture(path: &Path) -> Option<Vec<u8>> {
-    let tagged = Probe::open(path).ok()?.read().ok()?;
-    let tag = tagged.primary_tag().or_else(|| tagged.first_tag())?;
-    tag.pictures()
-        .iter()
-        .find(|picture| picture.pic_type() == PictureType::CoverFront)
-        .or_else(|| tag.pictures().first())
-        .map(|picture| picture.data().to_vec())
-}
-
 pub fn content_hash(bytes: &[u8]) -> u64 {
     let mut hasher = DefaultHasher::new();
     bytes.hash(&mut hasher);
@@ -140,7 +128,7 @@ mod tests {
     use super::*;
     use image::{ImageFormat, Rgba, RgbaImage};
     use lofty::config::WriteOptions;
-    use lofty::picture::{MimeType, Picture};
+    use lofty::picture::{MimeType, Picture, PictureType};
     use lofty::prelude::*;
     use lofty::tag::{Tag, TagType};
     use std::io::Cursor;

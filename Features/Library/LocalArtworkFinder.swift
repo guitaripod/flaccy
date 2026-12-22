@@ -122,7 +122,10 @@ nonisolated enum LocalArtworkFinder {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// A FLAC or Ogg file is asked itself: AVFoundation offers its front cover and nothing else.
     private static func embeddedPictures(in fileURL: URL) async -> [Data] {
+        let own = EmbeddedPicture.all(in: fileURL)
+        guard own.isEmpty else { return own }
         let asset = AVURLAsset(url: fileURL)
         guard let metadata = try? await asset.load(.metadata) else { return [] }
         var pictures: [Data] = []

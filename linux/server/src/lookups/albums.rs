@@ -9,7 +9,7 @@ use std::path::PathBuf;
 
 use chrono::Utc;
 use flaccy_library::db::Db;
-use flaccy_library::logger;
+use flaccy_library::{embedded_picture, logger};
 use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Failure, Fields, Scope};
 
 use super::progress::Tally;
@@ -119,7 +119,7 @@ fn has_cover(db: &Db, art_keys: &[(String, String)], first_song: Option<&std::pa
     art_keys
         .iter()
         .any(|(title, artist)| db.album_info_status(title, artist).is_some_and(|status| status.has_cover))
-        || first_song.is_some_and(|path| cover::embedded_picture(path).is_some())
+        || first_song.is_some_and(|path| embedded_picture::read(path).is_some())
 }
 
 /// Looks one album up and keeps what was found. An album that already has a

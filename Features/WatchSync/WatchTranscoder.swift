@@ -566,7 +566,7 @@ nonisolated private struct TrackTags {
         if album == nil { album = Self.nonEmpty(reader.albumTitle) }
         if albumArtist == nil { albumArtist = Self.nonEmpty(reader.albumArtist) }
         if trackNumber == nil, reader.trackNumber > 0 { trackNumber = reader.trackNumber }
-        if artwork == nil { artwork = reader.artworkData }
+        artwork = reader.artworkData ?? artwork
     }
 
     private static func nonEmpty(_ value: String?) -> String? {

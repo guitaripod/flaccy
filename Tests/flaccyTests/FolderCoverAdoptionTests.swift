@@ -6,7 +6,7 @@ import Testing
 import UIKit
 @testable import flaccy
 
-/// The pictures lying beside the songs of a real folder become the covers of a real database.
+/// The pictures lying beside the songs of a real folder, and those inside them, become the covers of a real database.
 struct FolderCoverAdoptionTests {
 
     /// A library folder with its database, and what the screens were told of.
@@ -49,9 +49,15 @@ struct FolderCoverAdoptionTests {
             let pictures = Dictionary(grouping: paths.filter(ArtworkLocalRules.isCandidate(fileName:))) {
                 ($0 as NSString).deletingLastPathComponent
             }.mapValues { $0.map { ($0 as NSString).lastPathComponent } }
-            return await FolderCoverAdoption(database: database, root: root) { [told] covers in
-                told.withLock { $0 += covers }
-            }.run(pictures, atMost: limit)
+            return await FolderCoverAdoption(adoption: adoption, root: root).run(pictures, atMost: limit)
+        }
+
+        func adoptFromInsideTheSongs() async -> Bool {
+            await EmbeddedCoverAdoption(adoption: adoption, root: root).run()
+        }
+
+        private var adoption: CoverAdoption {
+            CoverAdoption(database: database) { [told] covers in told.withLock { $0 += covers } }
         }
 
         func hue(of album: String, by artist: String = "North Window") throws -> CGFloat? {
@@ -68,6 +74,14 @@ struct FolderCoverAdoptionTests {
             UIColor(hue: hue, saturation: 1, brightness: 1, alpha: 1).setFill()
             $0.fill(CGRect(x: 0, y: 0, width: side, height: side))
         }
+    }
+
+    /// As much of a FLAC file as is read of it, with `picture` marked as something other than a cover.
+    private static func flac(holding picture: Data?) -> Data {
+        func number(_ value: Int) -> Data { Data(withUnsafeBytes(of: UInt32(value).bigEndian, Array.init)) }
+        func block(_ type: UInt8, _ content: Data) -> Data { Data([type]) + number(content.count).dropFirst() + content }
+        let cover = picture.map { number(0) + number(10) + Data("image/jpeg".utf8) + Data(count: 20) + number($0.count) + $0 }
+        return Data("fLaC".utf8) + block(0, Data(count: 34)) + (cover.map { block(6, $0) } ?? Data()) + block(0x81, Data(count: 8))
     }
 
     private static func hue(of image: UIImage) -> CGFloat? {
@@ -151,6 +165,21 @@ struct FolderCoverAdoptionTests {
         #expect(await shelf.adopt().isEmpty)
         expect(try shelf.hue(of: "Arriving"), 0.3)
         #expect(try shelf.hue(of: "Damaged") == nil)
+    }
+
+    @Test func anAlbumReadByAnEarlierBuildTakesThePictureInsideOneOfItsSongs() async throws {
+        let shelf = try Shelf()
+        for song in ["01.flac", "02.flac"] { try shelf.song("Paper Boats/\(song)", album: "Paper Boats") }
+        try shelf.put(Self.flac(holding: nil), at: "Paper Boats/01.flac")
+        try shelf.put(Self.flac(holding: Self.picture(hue: 0.3)), at: "Paper Boats/02.flac")
+        try shelf.song("Found/01.flac", album: "Found", picture: Self.picture(hue: 0.6))
+        try shelf.put(Self.flac(holding: Self.picture(hue: 0.3)), at: "Found/01.flac")
+        try shelf.song("Bare/01.flac", album: "Bare")
+        #expect(await shelf.adoptFromInsideTheSongs())
+        expect(try shelf.hue(of: "Paper Boats"), 0.3)
+        expect(try shelf.hue(of: "Found"), 0.6)
+        #expect(try shelf.hue(of: "Bare") == nil)
+        #expect(shelf.announced.map(\.albumTitle) == ["Paper Boats"])
     }
 
     @Test func onlyAsManyPicturesAreReadAsAskedForInTheOrderOfTheSongs() async throws {

@@ -1019,7 +1019,6 @@ dependencies = [
  "if-addrs",
  "image",
  "libc",
- "lofty",
  "md-5",
  "mimalloc",
  "notify",

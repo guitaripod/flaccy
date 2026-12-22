@@ -95,7 +95,7 @@ public enum AudioMetadataReader {
         let albumTitle = texts[2]
         let artist = texts[1]
         let trackNumber = await trackTask
-        let artwork = wantsArtwork(albumTitle, artist) ? await artworkData(from: metadata.items) : nil
+        let artwork = wantsArtwork(albumTitle, artist) ? await artworkData(from: metadata.items, of: url) : nil
 
         return Result(
             title: texts[0].map { TrackTitle.display($0, trackNumber: trackNumber) },
@@ -273,10 +273,27 @@ public enum AudioMetadataReader {
         return 0
     }
 
-    private static func artworkData(from metadata: [AVMetadataItem]) async -> Data? {
+    /// The song's cover among the pictures AVFoundation offers, or the one it keeps to itself (`EmbeddedPicture`).
+    private static func artworkData(from metadata: [AVMetadataItem], of url: URL) async -> Data? {
         let items = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: .commonIdentifierArtwork)
-        guard let item = items.first else { return nil }
-        return try? await item.load(.dataValue)
+        var kinds: [Int] = []
+        for item in items { kinds.append(items.count > 1 ? await pictureKind(of: item) : EmbeddedPicture.Kind.frontCover) }
+        guard let cover = EmbeddedPicture.cover(ofKinds: kinds) else { return EmbeddedPicture.cover(in: url) }
+        return try? await items[cover].load(.dataValue)
+    }
+
+    /// What an ID3 picture is of, which AVFoundation tells by the name the ID3 standard gives it. The pictures of every other
+    /// format come without one and with the cover first.
+    private static func pictureKind(of item: AVMetadataItem) async -> Int {
+        guard let extra = try? await item.load(.extraAttributes),
+              let name = extra[AVMetadataExtraAttributeKey(rawValue: "pictureType")] as? String else { return EmbeddedPicture.Kind.frontCover }
+        return switch name {
+        case "Cover (front)": EmbeddedPicture.Kind.frontCover
+        case "Other": EmbeddedPicture.Kind.other
+        case "Cover (back)": EmbeddedPicture.Kind.backCover
+        case _ where name.contains("file icon"): EmbeddedPicture.Kind.icon
+        default: EmbeddedPicture.Kind.leaflet
+        }
     }
 }
 

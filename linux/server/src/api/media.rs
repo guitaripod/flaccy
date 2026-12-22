@@ -7,6 +7,7 @@ use axum::http::request::Parts;
 use axum::http::{header, HeaderMap, HeaderName, HeaderValue, Method, Request, StatusCode};
 use axum::response::Response;
 use chrono::{DateTime, Utc};
+use flaccy_library::embedded_picture;
 use tower::ServiceExt;
 use tower_http::services::ServeFile;
 
@@ -267,7 +268,7 @@ fn find_cover(call: &Call<'_>, id: &str) -> Result<Vec<u8>, ApiError> {
             .find_map(|(title, artist)| db.fetch_album_artwork(title, artist))
     };
     stored
-        .or_else(|| paths.iter().find_map(|path| cover::embedded_picture(path)))
+        .or_else(|| paths.iter().find_map(|path| embedded_picture::read(path)))
         .ok_or_else(missing)
 }
 

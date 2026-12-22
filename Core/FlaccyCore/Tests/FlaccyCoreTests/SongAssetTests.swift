@@ -30,6 +30,16 @@ final class SongAssetTests: XCTestCase {
         }
     }
 
+    /// The FLAC file's one picture says it is something other than a cover, and the MP3 holds the back of the case before the
+    /// front. AVFoundation keeps the first to itself and offers the others in the order they come.
+    func testTheCoverIsFoundWhateverThePicturesSayAndWhateverTheirOrder() async throws {
+        for (name, bytes) in [("other-picture.flac", 327), ("two-pictures.mp3", 287)] {
+            let song = await AudioMetadataReader.read(from: fixture(name))
+            XCTAssertEqual(song.albumTitle, "Paper Boats", name)
+            XCTAssertEqual(song.artworkData?.count, bytes, name)
+        }
+    }
+
     private func fixture(_ name: String) -> URL {
         URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/\(name)")
     }

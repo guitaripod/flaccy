@@ -604,11 +604,7 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
                 return None;
             }
         }
-        let picture = t
-            .pictures()
-            .iter()
-            .find(|p| p.pic_type() == lofty::picture::PictureType::CoverFront)
-            .or_else(|| t.pictures().first())?;
+        let picture = crate::embedded_picture::cover(t.pictures())?;
         if let Some(taken) = covers {
             if let Ok(mut taken) = taken.lock() {
                 taken.insert(key);

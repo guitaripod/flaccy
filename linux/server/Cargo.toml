@@ -33,7 +33,6 @@ chrono = "0.4"
 notify = "6"
 qrcode = { version = "0.14", default-features = false }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
-lofty = "0.22"
 rusqlite = { version = "0.32", features = ["bundled", "backup"] }
 base64 = "0.22"
 rpassword = "7"

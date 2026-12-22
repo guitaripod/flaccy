@@ -383,7 +383,10 @@ final class Library: LibraryProviding {
         }
 
         emitProgress(force: true) { $0.phase = .findingFiles }
-        if albums.isEmpty { listingScan = LiveListingPace(began: .now) }
+        if albums.isEmpty {
+            listingScan = LiveListingPace(began: .now)
+            noteEmbeddedCoversNeedNoLook()
+        }
         await ServerMoveService.shared.finishMovedFiles()
         let sync = await syncFilesWithDatabase()
         endListingScan()

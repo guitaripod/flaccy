@@ -1,4 +1,4 @@
-//! Cover pictures: the stored album cover, the one embedded in a file, and
+//! Cover pictures as they are served: what a picture is, how large, and
 //! resized copies cached on disk.
 
 use std::fs;
@@ -7,8 +7,6 @@ use std::path::{Path, PathBuf};
 
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageReader, Limits};
-use lofty::file::TaggedFileExt;
-use lofty::picture::PictureType;
 use tokio::sync::Semaphore;
 
 use crate::ids;
@@ -28,17 +26,6 @@ pub fn content_type(bytes: &[u8]) -> &'static str {
     } else {
         "application/octet-stream"
     }
-}
-
-/// The front cover embedded in the audio file at `path`, else its first picture.
-pub fn embedded_picture(path: &Path) -> Option<Vec<u8>> {
-    let tagged = lofty::probe::Probe::open(path).ok()?.read().ok()?;
-    let tag = tagged.primary_tag().or_else(|| tagged.first_tag())?;
-    tag.pictures()
-        .iter()
-        .find(|picture| picture.pic_type() == PictureType::CoverFront)
-        .or_else(|| tag.pictures().first())
-        .map(|picture| picture.data().to_vec())
 }
 
 /// The widest or tallest side an uploaded or resized picture may have.
