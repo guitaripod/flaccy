@@ -9,21 +9,20 @@ use std::time::{Duration, Instant};
 const BIG_SONGS: u32 = 5_000;
 const ALBUM_PADDING: usize = 450;
 
+/// The server this workspace built with this test's profile, or its debug build.
+/// Cargo keeps a test two folders below its profile's, and four since 1.103, so
+/// every folder above the test is looked at, the nearest first.
 fn binary() -> PathBuf {
     if let Ok(path) = std::env::var("FLACCY_SERVER_BIN") {
         return PathBuf::from(path);
     }
+    let program = format!("flaccy-server{}", std::env::consts::EXE_SUFFIX);
     let exe = std::env::current_exe().unwrap();
-    let profile = exe.parent().unwrap().parent().unwrap();
-    let same_profile = profile.join("flaccy-server");
-    if same_profile.exists() {
-        return same_profile;
-    }
-    profile
-        .parent()
-        .unwrap()
-        .join("debug")
-        .join("flaccy-server")
+    exe.ancestors()
+        .skip(1)
+        .flat_map(|folder| [folder.join(&program), folder.join("debug").join(&program)])
+        .find(|path| path.is_file())
+        .unwrap_or_else(|| exe.with_file_name(&program))
 }
 
 struct RealServer {
