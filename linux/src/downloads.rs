@@ -447,9 +447,7 @@ fn download(
     };
 
     let home = root.join(LIBRARY_SUBDIR);
-    let temp = dirs::cache_dir()
-        .unwrap_or_default()
-        .join("flaccy/downloads");
+    let temp = crate::caches::downloads().path().to_path_buf();
     let _ = std::fs::create_dir_all(&home);
     let _ = std::fs::create_dir_all(&temp);
 

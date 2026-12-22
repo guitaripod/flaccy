@@ -8,6 +8,7 @@ pub mod artist_listening;
 pub mod artist_names;
 pub mod artist_profile;
 pub mod db;
+pub mod disk_cache;
 pub mod embedded_picture;
 pub mod fingerprint;
 pub mod folder_covers;

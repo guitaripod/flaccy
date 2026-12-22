@@ -241,7 +241,7 @@ final class LyricShareSession {
 
     /// Where the finished video or image is written before it is shared.
     func exportURL(fileExtension: String) -> URL {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("LyricShare", isDirectory: true)
+        let directory = DiskCaches.lyricShares.url
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory.appendingPathComponent(
             LyricShareNaming.fileName(title: title, artist: artist, fileExtension: fileExtension))

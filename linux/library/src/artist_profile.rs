@@ -29,6 +29,14 @@ const PORTRAIT_MISSING_SECONDS: i64 = 7 * 86_400;
 const MAX_PORTRAIT_BYTES: u64 = 8 << 20;
 const PORTRAIT_INDEX: &str = "portraits.json";
 
+/// Where the answers are kept, under the user's cache directory.
+pub fn cache_folder() -> PathBuf {
+    dirs::cache_dir()
+        .unwrap_or_else(std::env::temp_dir)
+        .join("flaccy")
+        .join("artist-profiles")
+}
+
 /// The opening of a Wikipedia article about an artist, and the Grokipedia
 /// page about them when Grokipedia has one.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -94,10 +102,6 @@ impl Sources {
     /// The public services, asked as `user_agent`, answers kept under the
     /// user's cache directory.
     pub fn new(user_agent: &str) -> Self {
-        let cache = dirs::cache_dir()
-            .unwrap_or_else(std::env::temp_dir)
-            .join("flaccy")
-            .join("artist-profiles");
         Self::at(
             user_agent,
             Some(&MUSICBRAINZ),
@@ -108,7 +112,7 @@ impl Sources {
                 "https://en.wikipedia.org",
                 "https://grokipedia.com",
             ],
-            cache,
+            cache_folder(),
         )
     }
 

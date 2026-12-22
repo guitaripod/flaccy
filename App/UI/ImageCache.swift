@@ -9,13 +9,11 @@ import AppKit
 #endif
 
 /// A disk and memory image cache. The memory half is an `NSCache` and every disk write goes through `ioQueue`, so the
-/// cache is safe to use from any thread.
+/// cache is safe to use from any thread. `DiskCaches` bounds the disk half.
 nonisolated final class ImageCache: @unchecked Sendable {
 
     static let shared = ImageCache()
 
-    nonisolated private static let maxDiskCacheBytes = 100 * 1024 * 1024
-    nonisolated private static let maxDiskCacheAge: TimeInterval = 90 * 24 * 60 * 60
     #if os(macOS)
     nonisolated private static let maxPixelSize: CGFloat = 1024
     #else
@@ -23,7 +21,7 @@ nonisolated final class ImageCache: @unchecked Sendable {
     #endif
 
     private let memoryCache = NSCache<NSString, PlatformImage>()
-    private let diskCacheURL: URL
+    private let diskCacheURL = DiskCaches.images.url
     private let fileManager = FileManager.default
     private let ioQueue = DispatchQueue(label: "com.midgarcorp.flaccy.imagecache", qos: .utility)
     private let readQueue = DispatchQueue(
@@ -35,20 +33,12 @@ nonisolated final class ImageCache: @unchecked Sendable {
     private init() {
         memoryCache.totalCostLimit = 50 * 1024 * 1024
 
-        let caches = fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        diskCacheURL = caches.appendingPathComponent("flaccy-images", isDirectory: true)
-
         if !fileManager.fileExists(atPath: diskCacheURL.path) {
             do {
                 try fileManager.createDirectory(at: diskCacheURL, withIntermediateDirectories: true)
             } catch {
                 MidgarLog.error("Failed to create image cache directory: \(error.localizedDescription)", category: .content)
             }
-        }
-
-        let cacheDirectory = diskCacheURL
-        ioQueue.async {
-            Self.pruneDiskCache(at: cacheDirectory)
         }
     }
 
@@ -102,15 +92,17 @@ nonisolated final class ImageCache: @unchecked Sendable {
         return diskImage
     }
 
-    /// Refreshes the file's modification date on a disk-cache hit so the
-    /// age-based prune measures real use instead of the original write time —
-    /// otherwise images displayed daily still expire at the 90-day mark.
+    /// Marks the file as used on a disk-cache hit, so an image displayed daily
+    /// does not expire by the day it was written.
     private func touchDiskFile(_ url: URL) {
-        ioQueue.async {
-            try? FileManager.default.setAttributes(
-                [.modificationDate: Date()], ofItemAtPath: url.path
-            )
-        }
+        ioQueue.async { CacheFolder.markUsed(url) }
+    }
+
+    /// Lets go of the image under `key`, in memory and on disk.
+    func remove(forKey key: String) {
+        memoryCache.removeObject(forKey: key as NSString)
+        let filePath = diskPath(forKey: key)
+        ioQueue.async { try? FileManager.default.removeItem(at: filePath) }
     }
 
     func store(_ image: PlatformImage, forKey key: String) {
@@ -226,53 +218,5 @@ nonisolated final class ImageCache: @unchecked Sendable {
             : NSSize(width: width, height: height)
         return NSImage(cgImage: scaled, size: size)
         #endif
-    }
-
-    /// Bounds the disk tier once per launch: evicts least-recently-used files until the
-    /// directory fits within `maxDiskCacheBytes`, and drops anything untouched for
-    /// longer than `maxDiskCacheAge`.
-    private nonisolated static func pruneDiskCache(at directory: URL) {
-        let fileManager = FileManager.default
-        let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .contentAccessDateKey]
-        guard let files = try? fileManager.contentsOfDirectory(
-            at: directory,
-            includingPropertiesForKeys: Array(keys),
-            options: .skipsHiddenFiles
-        ) else { return }
-
-        let now = Date()
-        let entries = files
-            .compactMap { url -> (url: URL, size: Int, lastUsed: Date)? in
-                guard let values = try? url.resourceValues(forKeys: keys) else { return nil }
-                let lastUsed = max(
-                    values.contentAccessDate ?? .distantPast,
-                    values.contentModificationDate ?? .distantPast
-                )
-                return (url, values.fileSize ?? 0, lastUsed)
-            }
-            .sorted { $0.lastUsed < $1.lastUsed }
-
-        var totalSize = entries.reduce(0) { $0 + $1.size }
-        var removedCount = 0
-        for entry in entries {
-            let expired = now.timeIntervalSince(entry.lastUsed) > maxDiskCacheAge
-            guard totalSize > maxDiskCacheBytes || expired else { break }
-            do {
-                try fileManager.removeItem(at: entry.url)
-                totalSize -= entry.size
-                removedCount += 1
-            } catch {
-                Task { @MainActor in
-                    MidgarLog.error("Failed to prune image cache file: \(error.localizedDescription)", category: .content)
-                }
-            }
-        }
-
-        if removedCount > 0 {
-            let summary = "Pruned \(removedCount) image cache files, \(totalSize) bytes remain"
-            Task { @MainActor in
-                MidgarLog.info(summary, category: .content)
-            }
-        }
     }
 }

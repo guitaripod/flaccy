@@ -877,7 +877,7 @@ pub(crate) fn artist_photo(db: &crate::db::Db, artist: &str, max_side: u32) -> O
     let url = db
         .artist_image_url(artist)
         .filter(|url| !url.contains(LASTFM_PLACEHOLDER_HASH))?;
-    let data = photo_bytes(artist, &url)?;
+    let data = photo_bytes(&url)?;
     decode_photo(&data, max_side)
 }
 
@@ -901,11 +901,12 @@ fn decode_photo(data: &[u8], max_side: u32) -> Option<Photo> {
     })
 }
 
-fn photo_bytes(artist: &str, url: &str) -> Option<Vec<u8>> {
-    let cache_dir = dirs::cache_dir()?.join("flaccy").join("artists");
-    let _ = std::fs::create_dir_all(&cache_dir);
-    let cache_path = cache_dir.join(format!("{:016x}", crate::palette::fnv1a_64(artist)));
-    if let Ok(data) = std::fs::read(&cache_path) {
+/// The picture at `url`, from the cache or downloaded into it. What arrives and
+/// is no picture, such as a sign-in page, is not kept.
+fn photo_bytes(url: &str) -> Option<Vec<u8>> {
+    let photos = crate::caches::artist_photos();
+    let name = format!("{:016x}", crate::palette::fnv1a_64(url));
+    if let Some(data) = photos.read(&name) {
         return Some(data);
     }
     let response = ureq::AgentBuilder::new()
@@ -921,10 +922,8 @@ fn photo_bytes(artist: &str, url: &str) -> Option<Vec<u8>> {
         .take(10 * 1024 * 1024)
         .read_to_end(&mut data)
         .ok()?;
-    if data.is_empty() {
-        return None;
-    }
-    let _ = std::fs::write(&cache_path, &data);
+    image::guess_format(&data).ok()?;
+    let _ = photos.keep(&name, &data);
     Some(data)
 }
 

@@ -20,7 +20,7 @@ final class ChartCardActivityItem: NSObject, UIActivityItemSource {
 
     /// Writes `png` to a fresh file under the share folder, or nothing when the disk refuses it.
     static func write(_ png: Data, named name: String) -> URL? {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("FlaccyShare", isDirectory: true)
+        let folder = DiskCaches.sharedFiles.url
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(name)
         do {

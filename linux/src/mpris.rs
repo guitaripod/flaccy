@@ -2,6 +2,7 @@ use crate::app::AppCore;
 use crate::db::Db;
 use crate::events::AppEvent;
 use crate::library::Track;
+use flaccy_library::disk_cache::mark_used;
 use gtk::glib;
 use mpris_server::zbus::zvariant::ObjectPath;
 use mpris_server::{LoopStatus, Metadata, PlaybackStatus, Player, Time};
@@ -263,36 +264,20 @@ fn accepts_position(seconds: f64, duration: f64) -> bool {
 /// chose gets a new URL and the shell cannot keep showing the old one; files
 /// left by earlier covers of the same album are removed.
 fn export_artwork(db_path: &std::path::Path, album_title: &str, artist: &str) -> Option<PathBuf> {
-    let cache_dir = dirs::cache_dir()?.join("flaccy").join("mpris");
-    std::fs::create_dir_all(&cache_dir).ok()?;
+    let covers = crate::caches::desktop_covers();
     let data = Db::open(db_path)
         .ok()?
         .fetch_album_artwork(album_title, artist)?;
     let album = crate::palette::fnv1a_64(&format!("{album_title}|{artist}"));
     let prefix = format!("{album:016x}-");
-    let path = cache_dir.join(format!("{prefix}{:016x}.img", content_hash(&data)));
+    let name = format!("{prefix}{:016x}.img", content_hash(&data));
+    let path = covers.path().join(&name);
     if path.exists() {
+        mark_used(&path);
         return Some(path);
     }
-    remove_stale_exports(&cache_dir, &prefix);
-    write_atomically(&cache_dir, &path, &data)?;
-    Some(path)
-}
-
-/// Writes through a dot-prefixed temporary name and renames it into place, so
-/// two exports of the same album running at once never leave a half-written
-/// file at the URL the shell is about to read, and the stale-export sweep, which
-/// matches only the album prefix, never removes a file still being written.
-fn write_atomically(directory: &std::path::Path, path: &std::path::Path, data: &[u8]) -> Option<()> {
-    static SEQUENCE: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-    let unique = SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    let staging = directory.join(format!(".export-{}-{unique}.tmp", std::process::id()));
-    std::fs::write(&staging, data).ok()?;
-    if std::fs::rename(&staging, path).is_err() {
-        let _ = std::fs::remove_file(&staging);
-        return None;
-    }
-    Some(())
+    remove_stale_exports(covers.path(), &prefix);
+    covers.keep(&name, &data).ok()
 }
 
 fn content_hash(data: &[u8]) -> u64 {
@@ -315,7 +300,7 @@ fn remove_stale_exports(directory: &std::path::Path, prefix: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::{accepts_position, content_hash, remove_stale_exports, write_atomically};
+    use super::{accepts_position, content_hash, remove_stale_exports};
 
     #[test]
     fn a_new_cover_gets_a_new_file_name_and_the_old_export_is_removed() {
@@ -328,18 +313,6 @@ mod tests {
         remove_stale_exports(&dir, "00aa-");
         assert!(!dir.join("00aa-0001.img").exists());
         assert!(dir.join("00bb-0001.img").exists(), "other albums keep theirs");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn an_export_lands_whole_and_leaves_no_staging_file() {
-        let dir = std::env::temp_dir().join(format!("flaccy-mpris-atomic-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).expect("dir");
-        let target = dir.join("00aa-0001.img");
-        write_atomically(&dir, &target, b"cover").expect("written");
-        write_atomically(&dir, &target, b"cover").expect("rewritten");
-        assert_eq!(std::fs::read(&target).expect("read"), b"cover");
-        assert_eq!(std::fs::read_dir(&dir).expect("list").count(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 

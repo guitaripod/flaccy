@@ -44,6 +44,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         WidgetShelfPublisher.shared.start()
         ServerSyncBackgroundRefresh.register()
         ServerSyncLifecycle.shared.launched()
+        DiskCaches.keepTidy()
 
         if !Self.isScanBench {
             Task {

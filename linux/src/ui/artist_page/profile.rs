@@ -608,14 +608,13 @@ pub(super) fn gather(page: &Rc<Page>, library: &Library, credited: &[usize]) {
 
 /// A member's portrait from the XDG cache, or from Wikimedia Commons into it.
 fn portrait_bytes(sources: &artist_profile::Sources, url: &str) -> Option<Vec<u8>> {
-    let cache_dir = dirs::cache_dir()?.join("flaccy").join("member-portraits");
-    let cache_path = cache_dir.join(format!("{:016x}", crate::palette::fnv1a_64(url)));
-    if let Ok(data) = std::fs::read(&cache_path) {
+    let portraits = crate::caches::member_portraits();
+    let name = format!("{:016x}", crate::palette::fnv1a_64(url));
+    if let Some(data) = portraits.read(&name) {
         return Some(data);
     }
     let data = sources.commons_file(url)?;
-    let _ = std::fs::create_dir_all(&cache_dir);
-    let _ = std::fs::write(&cache_path, &data);
+    let _ = portraits.keep(&name, &data);
     Some(data)
 }
 

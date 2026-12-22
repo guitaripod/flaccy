@@ -310,7 +310,7 @@ final class ChartShareSheetController: NSViewController {
     /// The card as a PNG file under a readable name, so the sharing services receive the lossless picture.
     private func cardFile() -> URL? {
         guard let png = currentCard?.pngData() else { return nil }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("FlaccyShare", isDirectory: true)
+        let folder = DiskCaches.sharedFiles.url
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(ChartShareText.fileName(kind: kind, period: period))
         do {

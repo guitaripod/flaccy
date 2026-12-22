@@ -29,7 +29,7 @@ enum PlaylistSharing {
     }
 
     static func writeFile(_ contents: String, name: String, kind: String) -> URL? {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("FlaccyShare", isDirectory: true)
+        let folder = DiskCaches.sharedFiles.url
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appendingPathComponent(PlaylistShare.fileName(name: name, kind: kind))
         guard let data = contents.data(using: .utf8) else { return nil }

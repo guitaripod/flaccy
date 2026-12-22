@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageReader, Limits};
+use flaccy_library::disk_cache::mark_used;
 use tokio::sync::Semaphore;
 
 use crate::ids;
@@ -123,6 +124,7 @@ pub async fn resized(cache_dir: PathBuf, cover_id: String, size: u32, source: Ve
     let digest = ids::sha256_hex(&source)[..16].to_owned();
     let cached = cache_dir.join(format!("{cover_id}-{size}-{digest}.jpg"));
     if let Ok(bytes) = tokio::fs::read(&cached).await {
+        mark_used(&cached);
         return (bytes, "image/jpeg");
     }
     let Ok(_permit) = RESIZE_PERMITS.acquire().await else {

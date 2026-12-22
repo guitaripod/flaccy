@@ -273,6 +273,21 @@ async fn a_picture_put_beside_the_songs_is_served_after_the_next_scan_and_moves_
 }
 
 #[tokio::test]
+async fn a_resized_cover_nobody_asks_for_goes_and_one_in_use_stays() {
+    let server = TestServer::new().await;
+    let covers = server.state.0.config.covers_dir();
+    std::fs::create_dir_all(&covers).unwrap();
+    let days_ago = |days: u64| std::time::SystemTime::now() - std::time::Duration::from_secs(days * 24 * 60 * 60);
+    for (name, days) in [("al-old-64-a.jpg", 91), ("al-used-64-b.jpg", 89)] {
+        std::fs::write(covers.join(name), b"cover").unwrap();
+        std::fs::File::open(covers.join(name)).unwrap().set_modified(days_ago(days)).unwrap();
+    }
+    crate::maintenance::tidy_once(&server.state).await;
+    let left: Vec<_> = std::fs::read_dir(&covers).unwrap().flatten().map(|entry| entry.file_name()).collect();
+    assert_eq!(left, ["al-used-64-b.jpg"]);
+}
+
+#[tokio::test]
 async fn every_requested_size_lands_in_one_of_five_cache_files() {
     let server = TestServer::new().await;
     server.standard_library();

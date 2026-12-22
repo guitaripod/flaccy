@@ -794,6 +794,7 @@ impl AppCore {
         crate::musicvideo::start(self);
         crate::precache::start(self);
         crate::sound_check::start(self);
+        crate::caches::keep_tidy();
         self.wire_autoplay();
         self.rescan();
         self.start_remote();

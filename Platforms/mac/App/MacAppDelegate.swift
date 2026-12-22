@@ -53,6 +53,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         SoundCheckStore.shared.start()
         PlaylistPlayheadRecorder.shared.start()
         SongVersions.shared.start()
+        DiskCaches.keepTidy()
         installPlayOnNotices()
         #if !LEGACY_MAC_HANDOFF
         WidgetShelfPublisher.shared.start()
