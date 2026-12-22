@@ -37,6 +37,8 @@ public protocol PlaybackEngineHost: AnyObject {
     func isPlaybackGated() -> Bool
     func attachEqualizer(to item: AVPlayerItem, for track: Track)
     func remoteAsset(for track: Track) -> AVURLAsset
+    /// Whether a song on a server is whole on this device, so `remoteAsset` would open its file rather than a stream.
+    func isWholeOnDevice(_ track: Track) -> Bool
     /// Makes the app's audio session the active one. False when the system refuses it.
     @discardableResult
     func activateAudioSession() -> Bool
@@ -60,4 +62,6 @@ public protocol PlaybackEngineHost: AnyObject {
 extension PlaybackEngineHost {
 
     public func songTimes(for track: Track) -> SongTimes? { nil }
+
+    public func isWholeOnDevice(_ track: Track) -> Bool { false }
 }

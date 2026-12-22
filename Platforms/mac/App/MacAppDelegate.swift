@@ -70,6 +70,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         }
         EqualizerExercise.runIfRequested()
         SongVolumeExercise.runIfRequested()
+        SeekExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
         GenresExercise.runIfRequested()

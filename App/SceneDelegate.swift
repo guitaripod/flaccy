@@ -94,6 +94,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         WatchRemoteExercise.runIfRequested()
         EqualizerExercise.runIfRequested()
         SongVolumeExercise.runIfRequested()
+        SeekExercise.runIfRequested()
         TrackInfoExercise.runIfRequested()
         SmartPlaylistExercise.runIfRequested()
         GenresExercise.runIfRequested()

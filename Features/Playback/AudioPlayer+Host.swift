@@ -36,12 +36,16 @@ extension AudioPlayer: PlaybackEngineHost {
     /// A song on a server plays from its cached file once that is whole, and streams through the
     /// resource loader until then; either way the equalizer attaches to the item like any other.
     func remoteAsset(for track: Track) -> AVURLAsset {
-        guard let song = track.remoteSong else { return AVURLAsset(url: track.fileURL) }
+        guard let song = track.remoteSong else { return SongAsset.file(at: track.fileURL) }
         let route = RemoteAssetRoute.route(for: song, completeFile: RemoteStreamCache.shared.completeFileURL(for: song))
         switch route {
-        case .file(let url): return AVURLAsset(url: url, options: RemoteAudioType.assetOptions(forSuffix: url.pathExtension))
+        case .file(let url): return SongAsset.file(at: url)
         case .stream: return RemoteResourceLoader.shared.makeAsset(for: song)
         }
+    }
+
+    func isWholeOnDevice(_ track: Track) -> Bool {
+        track.remoteSong.flatMap { RemoteStreamCache.shared.completeFileURL(for: $0) } != nil
     }
 
     @discardableResult

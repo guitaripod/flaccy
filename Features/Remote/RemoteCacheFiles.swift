@@ -111,9 +111,10 @@ nonisolated enum RemoteAudioType {
         }
     }
 
-    /// The options an asset of this suffix is opened with. An Ogg file carries no length in its header, and
-    /// AVFoundation's guess from the bit rate runs minutes long, so a seek near the guessed end falls off the song
-    /// and the queue jumps ahead; asking for precise timing makes it read the real length.
+    /// The options a stream of this suffix is opened with; a whole file opens through `SongAsset`. An Ogg file carries
+    /// no length in its header, and AVFoundation's guess from the bit rate runs minutes long, so a seek near the
+    /// guessed end falls off the song and the queue jumps ahead; asking for precise timing makes it read the real
+    /// length. The other formats stay quick: a precise seek in a stream waits for every byte up to its place.
     static func assetOptions(forSuffix suffix: String?) -> [String: Any]? {
         identifier(forSuffix: suffix) == "org.xiph.ogg-audio" ? [AVURLAssetPreferPreciseDurationAndTimingKey: true] : nil
     }

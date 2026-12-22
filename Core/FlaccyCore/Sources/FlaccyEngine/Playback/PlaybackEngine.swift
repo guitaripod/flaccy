@@ -105,6 +105,7 @@ public final class PlaybackEngine {
     /// `player.currentItem` has already switched but bookkeeping hasn't.
     public var currentTime: TimeInterval {
         guard let item = playingItem ?? player?.currentItem else { return 0 }
+        if let opensAt = (item as? TrackPlayerItem)?.opensAt { return opensAt }
         let t = CMTimeGetSeconds(item.currentTime())
         return t.isFinite && t >= 0 ? t : 0
     }
@@ -280,12 +281,13 @@ public final class PlaybackEngine {
         smoothSeekSerial += 1
         let serial = smoothSeekSerial
         failPendingSmoothSeek()
+        let target = CMTime(seconds: clampedSeekTarget(CMTimeGetSeconds(time)), preferredTimescale: 600)
+        adoptWholeFile(openingAt: target)
         guard let player, let expectedItem = playingItem else {
             MidgarLog.notice("seekSmooth dropped: no playing item", category: .playback)
             Task { @MainActor in completion(false) }
             return
         }
-        let target = CMTime(seconds: clampedSeekTarget(CMTimeGetSeconds(time)), preferredTimescale: 600)
         if player.currentItem === expectedItem {
             performSmoothSeek(
                 serial: serial, player: player, target: target, tolerance: tolerance, completion: completion
@@ -307,8 +309,11 @@ public final class PlaybackEngine {
         MidgarLog.debug(
             "seekSmooth start serial=\(serial) target=\(CMTimeGetSeconds(target))", category: .playback
         )
+        let item = player.currentItem
+        if let item { prepare(item, forSeekTo: target) }
         player.seek(to: target, toleranceBefore: tolerance, toleranceAfter: tolerance) { [weak self] finished in
             Task { @MainActor in
+                if self?.smoothSeekSerial == serial { (item as? TrackPlayerItem)?.opensAt = nil }
                 if finished {
                     self?.host?.playbackStateDidUpdate()
                     self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
@@ -403,6 +408,6 @@ public final class PlaybackEngine {
     func clampedSeekTarget(_ time: TimeInterval) -> TimeInterval {
         let total = duration
         guard total > 0 else { return max(0, time) }
-        return min(max(0, time), max(0, total - 0.25))
+        return min(max(0, time), max(0, total - Self.seekEndMargin))
     }
 }

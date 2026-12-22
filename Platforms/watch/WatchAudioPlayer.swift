@@ -218,7 +218,7 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
         removeObservers()
         pendingResumePosition = nil
 
-        let item = AVPlayerItem(url: track.fileURL(in: documentsDirectory))
+        let item = AVPlayerItem(asset: SongAsset.file(at: track.fileURL(in: documentsDirectory)))
         applyLevel(to: item, of: track)
         let start = position > 0 ? 0 : songTimes(of: track).startSeconds
         applyStop(to: item, of: track)
@@ -325,7 +325,7 @@ final class WatchAudioPlayer: AudioPlaybackEngine {
             return
         }
         guard let nextTrack = playbackQueue.item(at: nextIndex) else { return }
-        let nextItem = AVPlayerItem(url: nextTrack.fileURL(in: documentsDirectory))
+        let nextItem = AVPlayerItem(asset: SongAsset.file(at: nextTrack.fileURL(in: documentsDirectory)))
         applyLevel(to: nextItem, of: nextTrack)
         applyStop(to: nextItem, of: nextTrack)
         if player?.canInsert(nextItem, after: player?.items().last) == true {

@@ -11,6 +11,10 @@ final class TrackPlayerItem: AVPlayerItem {
     var durationObservation: NSKeyValueObservation?
     /// Where the song starts, which the item seeks to once it can play unless something asked for another place first.
     var startTime: CMTime = .zero
+    /// Where the person set the song to stop; invalid plays it to its end.
+    var stopTime: CMTime = .invalid
+    /// The place an item that took over mid-song is on its way to, reported as the time until its seek lands.
+    var opensAt: TimeInterval?
     var seeksToStartWhenReady = false
 
     init(asset: AVAsset, trackURL: URL) {
@@ -42,7 +46,7 @@ extension PlaybackEngine {
         if RemoteTrackPath.isRemote(assetURL: track.fileURL), let host {
             asset = host.remoteAsset(for: track)
         } else {
-            asset = AVURLAsset(url: track.fileURL)
+            asset = SongAsset.file(at: track.fileURL)
         }
         let item = TrackPlayerItem(asset: asset, trackURL: track.fileURL)
         host?.attachEqualizer(to: item, for: track)
@@ -68,7 +72,8 @@ extension PlaybackEngine {
     /// Makes `item` start and stop where the person set the song to; empty times play it whole.
     func applySongTimes(_ times: SongTimes?, of track: Track, to item: TrackPlayerItem) {
         let window = (times ?? SongTimes()).within(durationMs: Int(track.duration * 1000))
-        item.forwardPlaybackEndTime = window.stopMs.map { CMTime(value: CMTimeValue($0), timescale: 1000) } ?? .invalid
+        item.stopTime = window.stopMs.map { CMTime(value: CMTimeValue($0), timescale: 1000) } ?? .invalid
+        item.forwardPlaybackEndTime = item.stopTime
         let start = CMTime(value: CMTimeValue(window.startMs), timescale: 1000)
         let moved = item.startTime != start
         item.startTime = start
@@ -78,7 +83,7 @@ extension PlaybackEngine {
     /// Where the playing item starts and stops, in seconds; nil stop plays it to its end.
     public var playingWindow: (start: TimeInterval, stop: TimeInterval?) {
         guard let item = playingItem else { return (0, nil) }
-        let stop = item.forwardPlaybackEndTime
+        let stop = (item as? TrackPlayerItem)?.stopTime ?? .invalid
         return (CMTimeGetSeconds(item.songStartTime), stop.isValid ? CMTimeGetSeconds(stop) : nil)
     }
 
