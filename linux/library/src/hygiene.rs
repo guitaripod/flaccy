@@ -5,7 +5,38 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-/// The consolidation keyword set = the wantlist `EDITION_KEYWORDS` minus
+/// The words that make a bracket or a suffix name an edition or a version of
+/// a record, so that owning one is owning what the wantlist would suggest.
+/// Mirrors `LibraryHygiene.wantlistKeywords`.
+pub const WANTLIST_KEYWORDS: [&str; 25] = [
+    "deluxe",
+    "edition",
+    "remaster",
+    "bonus",
+    "expanded",
+    "anniversary",
+    "special",
+    "extended",
+    "complete",
+    "reissue",
+    "version",
+    "collector",
+    "platinum",
+    "legacy",
+    "super",
+    "tour",
+    "feat",
+    "ft.",
+    "with",
+    "explicit",
+    "clean",
+    "mono",
+    "stereo",
+    "single",
+    "ep",
+];
+
+/// The consolidation keyword set = `WANTLIST_KEYWORDS` minus
 /// {single, ep, with, feat, ft., version}, plus the past-tense/plural edition
 /// forms the exact-word matcher would otherwise miss ("Remastered",
 /// "Remixes"). Dropping single/version keeps genuinely distinct records apart

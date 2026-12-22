@@ -535,7 +535,8 @@ impl Db {
     /// partial rows are due exactly once and legacy satisfied rows are left
     /// alone. Linux has no `aiBatch` scope (it never calls Groq), so that seed
     /// is deliberately absent. Stage 3 lets credited releases choose their
-    /// adopted cover again. Stage 4 keys the plays of albums titled in signs.
+    /// adopted cover again. Stage 4 keys the plays and the wantlist rows of
+    /// albums titled in signs.
     fn run_staged_backfills(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
@@ -565,6 +566,7 @@ impl Db {
 
         if version < 4 {
             self.key_albums_titled_in_signs()?;
+            self.key_wantlist_albums_titled_in_signs()?;
             self.conn.pragma_update(None, "user_version", 4)?;
         }
         Ok(())
@@ -3298,6 +3300,29 @@ impl Db {
         Ok(())
     }
 
+    /// Gives the wantlist's albums titled in signs, such as "÷", the title half
+    /// their key was stored without, so one taken off the list stays off it.
+    fn key_wantlist_albums_titled_in_signs(&self) -> Result<(), rusqlite::Error> {
+        let rows: Vec<(String, String)> = self
+            .conn
+            .prepare("SELECT normKey, title FROM wantlist WHERE kind = 'album'")?
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<_, _>>()?;
+        for (key, title) in rows {
+            let mut parts: Vec<&str> = key.split('\u{0}').collect();
+            if parts.get(2) != Some(&"") {
+                continue;
+            }
+            let title = crate::keys::album_base_title(&title, &crate::hygiene::WANTLIST_KEYWORDS);
+            parts[2] = &title;
+            self.conn.execute(
+                "UPDATE OR IGNORE wantlist SET normKey = ?1 WHERE normKey = ?2",
+                params![parts.join("\u{0}"), key],
+            )?;
+        }
+        Ok(())
+    }
+
     pub fn set_wantlist_state(&self, norm_key: &str, state: &str) -> Result<(), rusqlite::Error> {
         let resolved_at = if state == "wanted" {
             None
@@ -4418,6 +4443,49 @@ mod cleanup_tests {
         temp.db.set_custom_cover(&[("Timber".into(), "Pitbull feat. Ke$ha".into())], &[7]).expect("the chosen cover");
         assert_eq!(temp.db.fetch_album_artwork("Timber", "Pitbull"), Some(vec![7]));
         assert_eq!(temp.db.fetch_album_artwork("Timber", "Kesha"), None);
+    }
+
+    /// Mirrors `testAnAlbumTitledInSignsStaysOffTheWantlistOnceItWasTakenOff`.
+    #[test]
+    fn an_album_titled_in_signs_stays_off_the_wantlist_once_it_was_taken_off() {
+        let temp = TempDb::open();
+        let stored = [
+            ("album\u{0}edsheeran\u{0}\u{0}gap", "÷ (Deluxe)"),
+            ("album\u{0}sigurros\u{0}", "( )"),
+            ("album\u{0}edsheeran\u{0}x\u{0}gap", "x"),
+            ("album\u{0}nobody\u{0}", ""),
+            ("album\u{0}edsheeran\u{0}\u{0}top", "+ (Acoustic Version)"),
+        ];
+        for (key, title) in stored {
+            temp.db
+                .conn
+                .execute(
+                    "INSERT INTO wantlist (normKey, kind, title, artist, state, source, addedAt)
+                     VALUES (?1, 'album', ?2, '', 'dismissed', 'gap', '2026-01-01 00:00:00.000')",
+                    params![key, title],
+                )
+                .expect("a row");
+        }
+        temp.db.key_wantlist_albums_titled_in_signs().expect("keys");
+        let keys: Vec<String> = temp
+            .db
+            .conn
+            .prepare("SELECT normKey FROM wantlist ORDER BY id")
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .collect::<Result<_, _>>()
+            .unwrap();
+        assert_eq!(
+            keys,
+            [
+                "album\u{0}edsheeran\u{0}÷\u{0}gap",
+                "album\u{0}sigurros\u{0}()",
+                "album\u{0}edsheeran\u{0}x\u{0}gap",
+                "album\u{0}nobody\u{0}",
+                "album\u{0}edsheeran\u{0}+\u{0}top",
+            ]
+        );
     }
 
     /// Ed Sheeran's "+", "÷" and "=" hold no letter or digit and once shared one

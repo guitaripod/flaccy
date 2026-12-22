@@ -507,6 +507,7 @@ extension DatabaseManager {
 
         migrator.registerMigration("v39") { db in
             try keyAlbumsTitledInSigns(db)
+            try keyWantlistAlbumsTitledInSigns(db)
         }
 
         return migrator

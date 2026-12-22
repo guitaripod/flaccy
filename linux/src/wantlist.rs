@@ -18,47 +18,20 @@ const RELEASE_WINDOW_SECONDS: i64 = 120 * 24 * 3600;
 const RELEASE_ARTIST_LIMIT: usize = 15;
 const ITUNES_THROTTLE: Duration = Duration::from_secs(3);
 
-pub const EDITION_KEYWORDS: [&str; 25] = [
-    "deluxe",
-    "edition",
-    "remaster",
-    "bonus",
-    "expanded",
-    "anniversary",
-    "special",
-    "extended",
-    "complete",
-    "reissue",
-    "version",
-    "collector",
-    "platinum",
-    "legacy",
-    "super",
-    "tour",
-    "feat",
-    "ft.",
-    "with",
-    "explicit",
-    "clean",
-    "mono",
-    "stereo",
-    "single",
-    "ep",
-];
-
+pub use flaccy_library::hygiene::WANTLIST_KEYWORDS;
 pub use flaccy_library::keys::{base_title_with, normalize};
 
 /// Reduces a title to its edition-free base: decorated brackets removed, then
 /// dash/colon suffixes dropped when they carry an edition keyword, then fully
 /// normalized (iOS WantlistOwnership.baseTitle). The wantlist keyword set.
 pub fn base_title(raw: &str) -> String {
-    base_title_with(raw, &EDITION_KEYWORDS)
+    base_title_with(raw, &WANTLIST_KEYWORDS)
 }
 
 /// `base_title` for an album, which keeps the signs of a title that is nothing
 /// else ("÷").
 pub fn album_base_title(raw: &str) -> String {
-    flaccy_library::keys::album_base_title(raw, &EDITION_KEYWORDS)
+    flaccy_library::keys::album_base_title(raw, &WANTLIST_KEYWORDS)
 }
 
 pub fn match_key(title: &str, artist: &str) -> String {

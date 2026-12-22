@@ -36,6 +36,21 @@ extension DatabaseManager {
         }
     }
 
+    /// Gives the wantlist's albums titled in signs, such as "÷", the title half their key was stored without, so one taken
+    /// off the list stays off it.
+    static func keyWantlistAlbumsTitledInSigns(_ db: Database) throws {
+        for row in try Row.fetchAll(db, sql: "SELECT normKey, title FROM wantlist WHERE kind = 'album'") {
+            let key: String = row["normKey"]
+            var parts = key.split(separator: "\u{0}", omittingEmptySubsequences: false).map(String.init)
+            guard parts.count > 2, parts[2].isEmpty else { continue }
+            parts[2] = LibraryHygiene.albumBaseTitle(row["title"])
+            try db.execute(
+                sql: "UPDATE OR IGNORE wantlist SET normKey = ? WHERE normKey = ?",
+                arguments: [parts.joined(separator: "\u{0}"), key]
+            )
+        }
+    }
+
     public func updateWantlistState(normKey: String, state: String, resolvedAt: Date?) throws {
         try dbQueue.write { db in
             try db.execute(

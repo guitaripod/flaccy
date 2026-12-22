@@ -377,7 +377,7 @@ pub fn strip_decorated_brackets(value: &str, keywords: &[&str]) -> String {
 }
 
 /// The keyword-parametrized base-title reduction backing both the wantlist
-/// (full `EDITION_KEYWORDS`) and library consolidation (`CONSOLIDATION_KEYWORDS`)
+/// (`WANTLIST_KEYWORDS`) and library consolidation (`CONSOLIDATION_KEYWORDS`)
 /// so the strip logic is never forked.
 pub fn base_title_with(raw: &str, keywords: &[&str]) -> String {
     normalize(&without_edition(raw, keywords))

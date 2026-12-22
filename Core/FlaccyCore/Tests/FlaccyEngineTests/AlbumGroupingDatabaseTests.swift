@@ -122,6 +122,28 @@ final class AlbumGroupingDatabaseTests: XCTestCase {
         XCTAssertEqual(try db.fetchAlbumArtwork(title: "÷ (Deluxe)", artist: "Ed Sheeran"), Data([2]))
     }
 
+    /// A row stored before such titles had a key is found under the one it is asked for by now.
+    func testAnAlbumTitledInSignsStaysOffTheWantlistOnceItWasTakenOff() throws {
+        let nul = "\u{0}"
+        let stored = [
+            ("album\(nul)edsheeran\(nul)\(nul)gap", "÷ (Deluxe)"), ("album\(nul)sigurros\(nul)", "( )"),
+            ("album\(nul)edsheeran\(nul)x\(nul)gap", "x"), ("album\(nul)nobody\(nul)", ""),
+            ("album\(nul)edsheeran\(nul)\(nul)top", "+ (Acoustic Version)"),
+        ]
+        try db.mergeWantlistSuggestions(stored.map { key, title in
+            WantlistRecord(
+                normKey: key, kind: "album", title: title, artist: "", imageURL: nil, state: "dismissed", source: "gap",
+                score: 0, reason: "", playCount: 0, addedAt: Date(), resolvedAt: nil, acknowledged: true
+            )
+        })
+        try db.dbQueue.write { try DatabaseManager.keyWantlistAlbumsTitledInSigns($0) }
+
+        XCTAssertEqual(Set(try db.fetchWantlist(states: ["dismissed"]).map(\.normKey)), [
+            "album\(nul)edsheeran\(nul)÷\(nul)gap", "album\(nul)sigurros\(nul)()",
+            "album\(nul)edsheeran\(nul)x\(nul)gap", "album\(nul)nobody\(nul)", "album\(nul)edsheeran\(nul)+\(nul)top",
+        ])
+    }
+
     /// A cover is stored under each song's own performer, so an album shown under a name no song carries has to look there.
     func testAnAlbumShownWithoutItsGuestsFindsTheCoverItsSongsStored() throws {
         try insert("Timber", ["Pitbull feat. Ke$ha"])
