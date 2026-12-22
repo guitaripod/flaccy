@@ -16,7 +16,8 @@ use std::time::{Duration, Instant};
 type Job = Box<dyn FnOnce() + Send>;
 
 /// Runs `body` after the ones before it, on the thread they all share: glib's timers belong to the one default main
-/// loop, and what they hold to the thread that made them.
+/// loop, and what they hold to the thread that made them. A failure is said again on the thread of the test it belongs
+/// to, since what that shared thread prints is kept with the first test that used it.
 fn on_the_main_loop(body: impl FnOnce() + Send + 'static) {
     static JOBS: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
     let jobs = JOBS.get_or_init(|| {
@@ -30,7 +31,10 @@ fn on_the_main_loop(body: impl FnOnce() + Send + 'static) {
     });
     jobs.lock().expect("the queue of tests").send(job).expect("the thread of tests");
     if let Err(panic) = outcome.recv().expect("an outcome") {
-        resume_unwind(panic);
+        match panic.downcast_ref::<String>() {
+            Some(said) => panic!("{said}"),
+            None => resume_unwind(panic),
+        }
     }
 }
 
@@ -136,10 +140,28 @@ impl Rig {
     pub(super) fn wait(&self, what: &str, done: impl Fn(&Rig) -> bool) {
         let started = Instant::now();
         while !done(self) {
-            assert!(started.elapsed() < Duration::from_secs(15), "waited too long for {what}");
+            assert!(started.elapsed() < Duration::from_secs(15), "waited too long for {what}: {}", self.describe());
             self.context.iteration(false);
             std::thread::sleep(Duration::from_millis(1));
         }
+    }
+
+    /// What the player holds, for the words of a test that waited in vain.
+    fn describe(&self) -> String {
+        let player = &self.player;
+        let title = player.current_track().map(|track| track.title);
+        let (_, state, pending) = player.pipeline.playbin().state(gst::ClockTime::ZERO);
+        let handed_over = player.shared.lock().map(|shared| shared.handed_over.len()).unwrap_or_default();
+        format!(
+            "{title:?} in hand, playing {}, parked at {:?}, position {:.2}, pipeline {state:?} on its way to {pending:?}, \
+             {handed_over} given ahead, {} left behind, started {:?}, said {:?}",
+            player.is_playing(),
+            player.parked.get(),
+            self.position(),
+            player.pipeline.left_behind.get(),
+            self.started.borrow(),
+            self.toasts.borrow(),
+        )
     }
 
     pub(super) fn settle(&self) {

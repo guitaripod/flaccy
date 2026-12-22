@@ -30,8 +30,8 @@ const SEEK_SPACING: Duration = Duration::from_millis(70);
 /// A flushing seek that has not prerolled by now is presumed lost, so a newer
 /// target is never stranded behind it.
 const SEEK_SETTLE_TIMEOUT: Duration = Duration::from_millis(1500);
-/// How soon a seek the pipeline refused (still prerolling a fresh track) is
-/// offered again.
+/// How soon a seek the pipeline refused (still prerolling a fresh track, which
+/// a sleeping disk or a slow server draws out) is offered again.
 const SEEK_RETRY: Duration = Duration::from_millis(100);
 /// How far short of the end a seek may land, so a scrub released at 100% plays
 /// the last moment out instead of slamming end-of-stream mid-gesture.
@@ -42,6 +42,9 @@ const STALL_THRESHOLD: Duration = Duration::from_millis(2500);
 /// How long a song streamed from a server may sit on one position before the
 /// same reopen: the network is allowed to be slow where a disk is not.
 const REMOTE_STALL_THRESHOLD: Duration = Duration::from_secs(12);
+/// How long a song in the music folder may take to get going before it is
+/// opened again. A disk that sleeps needs a few seconds to wake.
+const OPENING_THRESHOLD: Duration = Duration::from_millis(if cfg!(test) { 2_500 } else { 6_000 });
 /// Reopens attempted in a row before the watchdog stands down until playback
 /// moves again on its own, so slow storage never turns into a reopen loop.
 const STALL_RECOVERIES: u32 = 2;
@@ -1395,7 +1398,7 @@ impl Player {
         if self.pipeline.playbin().seek_simple(flags, position).is_ok() {
             self.seeks.borrow_mut().settling = Some((seek.target, now));
             self.arm_seek_timer(SEEK_SETTLE_TIMEOUT);
-        } else if now.duration_since(seek.since) < SEEK_SETTLE_TIMEOUT {
+        } else if now.duration_since(seek.since) < SEEK_SETTLE_TIMEOUT || self.pipeline.is_opening() {
             self.seeks.borrow_mut().waiting.get_or_insert(seek);
             self.arm_seek_timer(SEEK_RETRY);
             return;
@@ -1504,16 +1507,44 @@ impl Player {
         self.reopen_at(target);
     }
 
-    /// The stall watchdog, run on every playback tick. A pipeline that says it
-    /// is playing but has not moved for `STALL_THRESHOLD` is reopened where it
-    /// stopped — the only thing that revives a wedged audio stream.
+    /// The stall watchdog, run on every playback tick.
     pub fn check_progress(&self) {
-        if !self.playing.get() || self.seek_in_progress().is_some() || self.is_scrubbing() {
+        if !self.playing.get() || self.parked.get().is_some() || self.is_scrubbing() {
+            self.progress.set(None);
+        } else if self.pipeline.is_going() {
+            self.check_movement();
+        } else {
+            self.check_opening();
+        }
+    }
+
+    /// A song from the music folder that does not get going is opened again
+    /// where it was to start. One that streams says so itself when nothing
+    /// comes.
+    fn check_opening(&self) {
+        if self.streams() {
             self.progress.set(None);
             return;
         }
-        let (_, current, pending) = self.pipeline.playbin().state(gst::ClockTime::ZERO);
-        if current != gst::State::Playing || pending != gst::State::VoidPending {
+        let position = self.seek_in_progress().unwrap_or(self.last_position.get());
+        let since = self.progress.get().map(|(_, since)| since).unwrap_or_else(Instant::now);
+        self.progress.set(Some((position, since)));
+        if since.elapsed() < OPENING_THRESHOLD {
+            return;
+        }
+        if self.ends_quietly.get() && self.failed_here_before(position) {
+            self.leave_unopened(position);
+        } else {
+            self.recover_from_stall(position);
+        }
+    }
+
+    /// A pipeline that says it is playing but has not moved for
+    /// `STALL_THRESHOLD` is reopened where it stopped, the only thing that
+    /// revives a wedged audio stream. A song that had failed company in its
+    /// pipeline and stands still in the same place again has no more to play.
+    fn check_movement(&self) {
+        if self.seek_in_progress().is_some() {
             self.progress.set(None);
             return;
         }
@@ -1535,7 +1566,11 @@ impl Player {
                 if self.ended_quietly(position) {
                     self.on_eos();
                 } else if now.duration_since(since) >= self.stall_threshold() {
-                    self.recover_from_stall(position);
+                    if self.ends_quietly.get() && self.failed_here_before(position) {
+                        self.on_eos();
+                    } else {
+                        self.recover_from_stall(position);
+                    }
                 }
             }
             None => self.progress.set(Some((position, now))),
@@ -1555,24 +1590,21 @@ impl Player {
 
     /// How long the playing track may stand still before it is reopened.
     fn stall_threshold(&self) -> Duration {
-        let remote = self
-            .current_track()
-            .is_some_and(|track| crate::remote::is_remote(&track.rel_path));
-        if remote {
+        if self.streams() {
             REMOTE_STALL_THRESHOLD
         } else {
             STALL_THRESHOLD
         }
     }
 
-    /// Reopens a song that stands still. One that had failed company in its
-    /// pipeline and stands still in the same place again has no more to play.
+    /// Whether the song in hand comes from a server.
+    fn streams(&self) -> bool {
+        self.current_track().is_some_and(|track| crate::remote::is_remote(&track.rel_path))
+    }
+
+    /// Reopens a song that stands still.
     fn recover_from_stall(&self, position: f64) {
         self.progress.set(None);
-        if self.ends_quietly.get() && self.failed_here_before(position) {
-            self.on_eos();
-            return;
-        }
         let attempt = self.stall_recoveries.get() + 1;
         self.stall_recoveries.set(attempt);
         if attempt > STALL_RECOVERIES {

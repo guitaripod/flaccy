@@ -24,7 +24,7 @@ const SAME_PLACE: f64 = 5.0;
 const TOLD_RETRY: u32 = 3;
 /// Songs of a run fail faster than anyone could read, so the word waits until none has failed for this long and then
 /// speaks for all of them.
-pub(super) const NOTICE_DELAY: Duration = Duration::from_millis(if cfg!(test) { 100 } else { 600 });
+pub(super) const NOTICE_DELAY: Duration = Duration::from_millis(if cfg!(test) { 400 } else { 600 });
 
 /// The songs that failed in a row, and what is still to be done about them.
 #[derive(Default)]
@@ -247,6 +247,13 @@ impl Player {
         let retry = self.failures.borrow_mut().retry.take();
         if let Some(retry) = retry {
             retry.remove();
+        }
+    }
+
+    /// Leaves a song that again did not get going beside one that failed. Not a second of it was heard, so it did not end.
+    pub(super) fn leave_unopened(&self, position: f64) {
+        if let Some(track) = self.current_track() {
+            self.leave_song(&track, position, Cause::Unreadable);
         }
     }
 
@@ -512,7 +519,7 @@ mod tests {
     #[test]
     fn the_song_before_a_bad_one_plays_to_its_end() {
         Rig::run("next-bad", |rig| {
-            let queue = vec![rig.song("First", 1.5), rig.damaged("Noise"), track("Gone", 3.0), rig.song("Last", 3.0)];
+            let queue = vec![rig.song("First", 2.5), rig.damaged("Noise"), track("Gone", 3.0), rig.song("Last", 3.0)];
             rig.player.play_queue(queue, 0);
             rig.wait("the pipeline to be told", |rig| rig.player.ends_quietly.get());
             assert_eq!(rig.playing().as_deref(), Some("First"));
@@ -523,7 +530,7 @@ mod tests {
                 }
                 rig.plays("Last")
             });
-            assert!(furthest.get() > 1.4, "the first song was cut at {}", furthest.get());
+            assert!(furthest.get() > 2.4, "the first song was cut at {}", furthest.get());
             assert_eq!(*rig.ended.borrow(), ["First"]);
             rig.settle();
             assert_eq!(rig.toasts.borrow().len(), 1);
