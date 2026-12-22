@@ -10,7 +10,8 @@ use crate::runner::{RunError, Runner};
 pub const NOT_RUNNING_MESSAGE: &str = "Tailscale isn't running on this machine. Flaccy Server reaches your devices through it. Install it from tailscale.com/download, sign in, then run this again.";
 
 const ENVIRONMENT_VARIABLE: &str = "FLACCY_SERVER_TAILSCALE";
-const COMMANDS: [&str; 2] = ["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale"];
+const COMMANDS: [&str; 3] =
+    ["tailscale", "/Applications/Tailscale.app/Contents/MacOS/Tailscale", r"C:\Program Files\Tailscale\tailscale.exe"];
 const RUNNING: &str = "Running";
 
 /// This machine as the tailnet knows it.

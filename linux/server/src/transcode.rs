@@ -8,6 +8,7 @@ use std::time::Duration;
 use axum::body::Body;
 use axum::http::{header, HeaderValue, StatusCode};
 use axum::response::Response;
+use flaccy_library::os;
 use tokio::process::Command;
 use tokio::sync::{Semaphore, SemaphorePermit};
 use tokio_util::io::ReaderStream;
@@ -132,7 +133,7 @@ pub async fn stream(
     let Some(slot) = slot_within(&CONVERSION_SLOTS, QUEUE_WAIT).await else {
         return Ok(busy_response());
     };
-    let mut command = Command::new(program);
+    let mut command = Command::from(os::background_command(program));
     command.args(["-nostdin", "-v", "error"]);
     if let Some(offset) = offset_seconds.filter(|offset| *offset > 0) {
         command.args(["-ss", &offset.to_string()]);
@@ -209,7 +210,7 @@ fn conversion_storage_error(err: std::io::Error) -> ApiError {
 fn spawn_error(err: std::io::Error) -> ApiError {
     if err.kind() == std::io::ErrorKind::NotFound {
         ApiError::generic(
-            "Converting a song needs ffmpeg and it is not installed on the server. Install ffmpeg (for example `pacman -S ffmpeg` or `apt install ffmpeg`) and make sure it is on the PATH of flaccy-server, or ask for format=raw to get the original file",
+            "Converting a song needs ffmpeg and it is not installed on the server. Install ffmpeg (for example `apt install ffmpeg`, `brew install ffmpeg` or `winget install ffmpeg`) and make sure it is on the PATH of flaccy-server, or ask for format=raw to get the original file",
         )
     } else {
         ApiError::generic(format!(

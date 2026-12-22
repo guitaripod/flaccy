@@ -1,6 +1,7 @@
 //! Keeping the library current: a scan and revision pass at start and again,
 //! three seconds after the last change, whenever the music folder changes.
 
+use std::ffi::OsStr;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -9,6 +10,7 @@ use std::time::{Duration, Instant};
 use flaccy_library::db::Db;
 use flaccy_library::logger;
 use flaccy_library::scanner::{spawn_scan_with, ScanEvent, ScanOptions};
+use flaccy_shared::system_folders::is_system_folder;
 use notify::{EventKind, RecursiveMode, Watcher};
 use tokio::sync::mpsc;
 
@@ -226,9 +228,10 @@ pub async fn keep_current(state: AppState) {
 fn watch_folder(state: &AppState, sender: mpsc::UnboundedSender<()>) -> Option<notify::RecommendedWatcher> {
     let data_dir = state.0.config.data_dir();
     let root = state.music_root().to_path_buf();
+    let watched = root.clone();
     let handler = move |event: notify::Result<notify::Event>| {
         if let Ok(event) = event {
-            if is_content_change(&event, &data_dir) {
+            if is_content_change(&event, &watched, &data_dir) {
                 let _ = sender.send(());
             }
         }
@@ -253,14 +256,43 @@ fn watch_folder(state: &AppState, sender: mpsc::UnboundedSender<()>) -> Option<n
     Some(watcher)
 }
 
-fn is_content_change(event: &notify::Event, data_dir: &Path) -> bool {
+/// Whether a scan could find something new after `event`. Scans pass by what is hidden and what a system keeps for itself,
+/// and a network drive writes its thumbnails and its recycle bin all day.
+fn is_content_change(event: &notify::Event, root: &Path, data_dir: &Path) -> bool {
     if matches!(event.kind, EventKind::Access(_) | EventKind::Other) {
         return false;
     }
+    let is_passed_by = |part: &OsStr| {
+        let part = part.to_string_lossy();
+        part.starts_with('.') || is_system_folder(&part)
+    };
     event.paths.iter().any(|path| {
-        let hidden = path
-            .file_name()
-            .is_some_and(|name| name.to_string_lossy().starts_with('.'));
-        !hidden && !path.starts_with(data_dir)
+        let inside = path.strip_prefix(root).ok().or_else(|| path.file_name().map(Path::new));
+        !path.starts_with(data_dir) && !inside.is_some_and(|inside| inside.iter().any(is_passed_by))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn matters(path: &str) -> bool {
+        let event = notify::Event::new(EventKind::Any).add_path(path.into());
+        is_content_change(&event, Path::new("/srv/.media/music"), Path::new("/srv/.media/music/server-data"))
+    }
+
+    #[test]
+    fn only_what_a_scan_reads_starts_one() {
+        assert!(matters("/srv/.media/music/Album/01.flac"));
+        assert!(matters("/srv/.media/music/Album"));
+        for passed_by in ["Album/.01.flac.part", ".cache/01.flac", "#recycle/Album/01.flac", "Album/@eaDir/01.flac@SynoEAStream", "server-data/state.sqlite-wal"] {
+            assert!(!matters(&format!("/srv/.media/music/{passed_by}")), "{passed_by}");
+        }
+    }
+
+    #[test]
+    fn a_path_told_under_another_name_of_the_folder_is_judged_by_its_own() {
+        assert!(matters("/private/srv/.media/music/Album/01.flac"));
+        assert!(!matters("/private/srv/.media/music/Album/.DS_Store"));
+    }
 }

@@ -2,12 +2,10 @@
 
 mod common;
 
-use std::os::unix::fs::PermissionsExt;
-
 use flaccy_server::sync::Store;
 use serde_json::json;
 
-use common::{member, mutation, request, song, TempDir};
+use common::{assert_private, member, mutation, request, song, TempDir};
 
 #[tokio::test(flavor = "multi_thread")]
 async fn state_counters_and_progress_survive_a_restart() {
@@ -39,8 +37,7 @@ async fn the_state_file_is_private_and_records_its_schema() {
     let dir = TempDir::new("private");
     let path = dir.file("state.sqlite");
     let store = Store::open(&path, "inc".to_owned()).await.unwrap();
-    let mode = std::fs::metadata(&path).unwrap().permissions().mode() & 0o777;
-    assert_eq!(mode, 0o600);
+    assert_private(&path);
     store.close().await.unwrap();
     let connection = rusqlite::Connection::open(&path).unwrap();
     let version: i64 = connection.query_row("SELECT MAX(version) FROM schema_migrations", [], |row| row.get(0)).unwrap();

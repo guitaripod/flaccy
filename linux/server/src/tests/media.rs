@@ -280,7 +280,7 @@ async fn a_resized_cover_nobody_asks_for_goes_and_one_in_use_stays() {
     let days_ago = |days: u64| std::time::SystemTime::now() - std::time::Duration::from_secs(days * 24 * 60 * 60);
     for (name, days) in [("al-old-64-a.jpg", 91), ("al-used-64-b.jpg", 89)] {
         std::fs::write(covers.join(name), b"cover").unwrap();
-        std::fs::File::open(covers.join(name)).unwrap().set_modified(days_ago(days)).unwrap();
+        std::fs::File::options().append(true).open(covers.join(name)).unwrap().set_modified(days_ago(days)).unwrap();
     }
     crate::maintenance::tidy_once(&server.state).await;
     let left: Vec<_> = std::fs::read_dir(&covers).unwrap().flatten().map(|entry| entry.file_name()).collect();

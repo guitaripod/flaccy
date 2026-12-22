@@ -1,7 +1,7 @@
 //! Connection limits over real sockets: a flood of stalled connections neither starves a device nor outlives its deadline.
 
 use std::net::SocketAddr;
-#[cfg(not(target_os = "linux"))]
+#[cfg(target_os = "macos")]
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -78,9 +78,9 @@ async fn start_on(bind: &str, limits: Limits) -> Running {
     Running { address, limits: held, stop: Some(stop), task }
 }
 
-/// The loopback address the many connections of the per-source test come from. Only Linux has 127.0.0.2; elsewhere
-/// they share 127.0.0.1 with the hello request, so the test lets them go before asking.
-const HOLDING_SOURCE: u8 = if cfg!(target_os = "linux") { 2 } else { 1 };
+/// The loopback address the many connections of the per-source test come from. A Mac has no 127.0.0.2; there they share
+/// 127.0.0.1 with the hello request, so the test lets them go before asking.
+const HOLDING_SOURCE: u8 = if cfg!(target_os = "macos") { 1 } else { 2 };
 
 async fn connect_from(source: u8, to: SocketAddr, first_bytes: &[u8]) -> TcpStream {
     let socket = TcpSocket::new_v4().unwrap();
@@ -115,7 +115,7 @@ async fn read_hello_response(stream: &mut TcpStream) -> String {
 }
 
 #[tokio::test(flavor = "multi_thread")]
-#[cfg(target_os = "linux")]
+#[cfg(not(target_os = "macos"))]
 async fn seven_hundred_stalled_sockets_leave_hello_answering() {
     let running = start(Limits::default()).await;
     let mut stalled = Vec::new();
@@ -132,9 +132,9 @@ async fn seven_hundred_stalled_sockets_leave_hello_answering() {
     running.stop().await;
 }
 
-/// Off Linux the loopback has no 127.0.0.2 to 127.0.0.13, so one source floods and another, over IPv6, asks: the
-/// server listens on both families, and the flooding source's cap is lifted so the whole house fills.
-#[cfg(not(target_os = "linux"))]
+/// A Mac's loopback has no 127.0.0.2 to 127.0.0.13, so one source floods and another, over IPv6, asks: the server
+/// listens on both families, and the flooding source's cap is lifted so the whole house fills.
+#[cfg(target_os = "macos")]
 #[tokio::test(flavor = "multi_thread")]
 async fn seven_hundred_stalled_sockets_from_one_source_leave_another_source_answering() {
     let running = start_on("[::]:0", Limits { max_per_source: 1_000, ..Limits::default() }).await;

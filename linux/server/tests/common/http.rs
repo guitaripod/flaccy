@@ -71,6 +71,8 @@ fn parse(raw: &[u8]) -> Reply {
     Reply { status, headers, body }
 }
 
+/// Sends a request and reads the answer while its body is still going out, since a server that refuses a body early
+/// closes the connection, and Windows then drops an answer nobody has read yet.
 pub async fn send(address: SocketAddr, method: &str, path: &str, headers: &[(&str, &str)], body: &[u8]) -> Reply {
     let mut head = format!("{method} {path} HTTP/1.1\r\nConnection: close\r\n");
     if !headers.iter().any(|(name, _)| name.eq_ignore_ascii_case("host")) {
@@ -82,9 +84,10 @@ pub async fn send(address: SocketAddr, method: &str, path: &str, headers: &[(&st
     head.push_str(&format!("Content-Length: {}\r\n\r\n", body.len()));
     let mut stream = TcpStream::connect(address).await.unwrap();
     stream.write_all(head.as_bytes()).await.unwrap();
-    let _ = stream.write_all(body).await;
     let mut raw = Vec::new();
-    let _ = tokio::time::timeout(IO_TIMEOUT, stream.read_to_end(&mut raw)).await.unwrap();
+    let (mut answers, mut asks) = stream.split();
+    let (read, _) = tokio::join!(tokio::time::timeout(IO_TIMEOUT, answers.read_to_end(&mut raw)), asks.write_all(body));
+    let _ = read.unwrap();
     parse(&raw)
 }
 

@@ -5,7 +5,8 @@
 //! QR code and link that enroll the first device. Without Tailscale the server
 //! shares on this network only. Running it again keeps the configuration and only
 //! offers a new code, turning on sharing on this network when nothing else could
-//! reach the server.
+//! reach the server. On Windows it also asks to open the firewall, before the
+//! server first listens (see [`crate::firewall`]).
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -16,14 +17,16 @@ use flaccy_library::logger;
 use crate::admin::enrollment_link;
 use crate::command::qr_text;
 use crate::config::{Config, ConfigError};
+use crate::firewall::{self, Firewall};
 use crate::hosting::certificate_names;
 use crate::lan_identity::LanIdentity;
+use crate::lock::DataDirLock;
 use crate::native::machine_name;
 use crate::net::lan;
 use crate::reach::{self, LocalReach};
 use crate::probe::{self, PortState};
 use crate::refresh;
-use crate::runner::{Runner, SystemRunner};
+use crate::runner::{RunError, Runner, SystemRunner};
 use crate::security::{self, Role, User};
 use crate::service::{self, Installed, Platform, ServiceError, ServiceHome, ServiceSpec};
 use crate::state::AppState;
@@ -31,9 +34,8 @@ use crate::tailscale::{self, Tailnet, Tailscale, NOT_RUNNING_MESSAGE};
 use crate::terminal::{StdTerminal, Terminal};
 
 const DEFAULT_PORT: u16 = 4545;
-const DEFAULT_MUSIC: &str = "~/Music";
 const CODE_LIFETIME: Duration = Duration::from_secs(10 * 60);
-const READY_WAIT: Duration = Duration::from_secs(30);
+pub(crate) const READY_WAIT: Duration = Duration::from_secs(30);
 const MUSIC_ATTEMPTS: usize = 3;
 const SCAN_REPORT_EVERY: Duration = Duration::from_secs(3);
 const TAILSCALE_DOWNLOAD: &str = "tailscale.com/download";
@@ -43,7 +45,7 @@ const TAILSCALE_DOWNLOAD: &str = "tailscale.com/download";
 pub struct SetupArgs {
     /// Take every default and ask nothing.
     ///
-    /// Music folder defaults to ~/Music, the account name to your login name, the port to 4545. Sharing on this network follows the usual question, unless `--no-lan` is set.
+    /// Music folder defaults to the Music folder of your account, the account name to your login name, the port to 4545. Sharing on this network follows the usual question, unless `--no-lan` is set.
     #[arg(long)]
     pub yes: bool,
     /// Music folder, instead of asking. Ignored when a configuration file already exists.
@@ -145,7 +147,8 @@ pub async fn execute(environment: &SetupEnvironment<'_>, terminal: &mut dyn Term
     let pin = local_pin(&config)?;
     announce_local(terminal, &config, pin.as_deref());
     let (security, owner) = choose_owner(&config, terminal, &args).await?;
-    let installed = start_server(environment, terminal, &config, turned_on).await;
+    open_firewall(environment, terminal);
+    let installed = start_server(environment, terminal, &config, turned_on).await?;
     keep_running(environment, terminal, installed.as_ref());
     show_enrollment(terminal, &config, tailnet.as_ref(), pin.as_deref(), &security, &owner).await
 }
@@ -284,6 +287,9 @@ async fn create_config(
     args: &SetupArgs,
     tailnet_up: bool,
 ) -> Result<Config, String> {
+    if terminal.is_interactive() {
+        terminal.say("Press Enter for the answer in brackets, or type your own.");
+    }
     let music = choose_music(terminal, args)?;
     let port = args.port.unwrap_or(DEFAULT_PORT);
     check_port(environment, port).await?;
@@ -310,8 +316,8 @@ fn choose_music(terminal: &mut dyn Terminal, args: &SetupArgs) -> Result<PathBuf
     }
     let mut last = String::new();
     for _ in 0..MUSIC_ATTEMPTS {
-        let answer = terminal.ask("Where is your music?", DEFAULT_MUSIC);
-        match existing_folder(Path::new(&answer)) {
+        let answer = terminal.ask("Where is your music?", &default_music());
+        match existing_folder(&typed_folder(&answer)) {
             Ok(folder) => return Ok(folder),
             Err(message) if terminal.is_interactive() => {
                 terminal.say(&message);
@@ -321,6 +327,37 @@ fn choose_music(terminal: &mut dyn Terminal, args: &SetupArgs) -> Result<PathBuf
         }
     }
     Err(last)
+}
+
+/// The system's own Music folder, whatever this language calls it, or `~/Music` when there is none.
+fn default_music() -> String {
+    let folder = dirs::audio_dir().filter(|folder| folder.is_dir());
+    let home = dirs::home_dir().filter(|_| !cfg!(windows));
+    match (folder, home) {
+        (Some(folder), Some(home)) => folder.strip_prefix(&home).map_or_else(
+            |_| folder.display().to_string(),
+            |inside| Path::new("~").join(inside).display().to_string(),
+        ),
+        (Some(folder), None) => folder.display().to_string(),
+        (None, _) => Path::new("~").join("Music").display().to_string(),
+    }
+}
+
+/// The folder a person typed, pasted or dragged in: Explorer copies a path between quotes, and a folder dropped into a
+/// terminal on a Mac or Linux has a backslash before each space.
+fn typed_folder(answer: &str) -> PathBuf {
+    let answer = answer.trim();
+    let quoted = ['"', '\''].into_iter().find_map(|mark| answer.strip_prefix(mark)?.strip_suffix(mark));
+    let folder = PathBuf::from(quoted.unwrap_or(answer));
+    if cfg!(windows) || quoted.is_some() || expand_home(&folder).is_dir() {
+        return folder;
+    }
+    let mut letters = answer.chars();
+    let mut plain = String::new();
+    while let Some(letter) = letters.next() {
+        plain.extend(if letter == '\\' { letters.next() } else { Some(letter) });
+    }
+    PathBuf::from(plain)
 }
 
 fn expand_home(path: &Path) -> PathBuf {
@@ -343,12 +380,16 @@ fn existing_folder(path: &Path) -> Result<PathBuf, String> {
     }
 }
 
+/// Stops the setup before it writes anything when nothing can listen on `port`.
 async fn check_port(environment: &SetupEnvironment<'_>, port: u16) -> Result<(), String> {
-    match probe::port_state(port, environment.runner).await? {
-        PortState::Free => Ok(()),
-        PortState::Flaccy => Err(format!("Port {port} is in use by flaccy-server. Use --port, or stop that program.")),
-        PortState::Taken(holder) => Err(format!("Port {port} is in use by {holder}. Use --port, or stop that program.")),
-    }
+    let state = probe::port_state(port, environment.runner).await;
+    let holder = match state.map_err(|problem| format!("{problem}. Run `flaccy-server setup --port` with {}.", probe::OTHER_PORTS))? {
+        PortState::Free => return Ok(()),
+        PortState::Flaccy => "another Flaccy Server".to_owned(),
+        PortState::Taken(holder) => holder,
+    };
+    let next = port.checked_add(1).unwrap_or(DEFAULT_PORT);
+    Err(format!("Port {port} is in use by {holder}. Run `flaccy-server setup --port {next}`, or stop that program and run this again."))
 }
 
 fn write_config(path: &Path, music: &Path, port: u16, lan: bool, data_dir: Option<&Path>) -> Result<(), String> {
@@ -466,15 +507,55 @@ fn existing_owner(users: Vec<User>, wanted: Option<&str>) -> Result<User, String
     users.into_iter().nth(admin).ok_or_else(|| "This server has no users.".to_owned())
 }
 
-async fn start_server(environment: &SetupEnvironment<'_>, terminal: &mut dyn Terminal, config: &Config, changed: bool) -> Option<Installed> {
+/// Lets other devices through Windows Firewall, which Windows lets only an administrator allow. A server that shares
+/// over Tailscale alone needs the rule too: without one Windows asks about the program itself when it first listens, and
+/// a person who closes that question has it blocked, which wins over the rule Tailscale keeps.
+fn open_firewall(environment: &SetupEnvironment<'_>, terminal: &mut dyn Terminal) {
+    let (runner, executable) = (environment.runner, &environment.executable);
+    if environment.platform != Platform::Windows || firewall::state(runner, executable) == Firewall::Open {
+        return;
+    }
+    if !terminal.confirm("Windows Firewall keeps your other devices out. Let them reach Flaccy Server? Windows asks you to allow it.", true) {
+        return explain_firewall(terminal, executable, "skipped");
+    }
+    match firewall::open(runner, executable) {
+        Ok(()) => terminal.say("Letting your devices through Windows Firewall... done."),
+        Err(RunError::NotFound) => explain_firewall(terminal, executable, "not done"),
+        Err(RunError::Failed(reason)) => explain_firewall(terminal, executable, &format!("not done, {reason}")),
+    }
+}
+
+fn explain_firewall(terminal: &mut dyn Terminal, executable: &Path, outcome: &str) {
+    terminal.say(&format!("Letting your devices through Windows Firewall... {outcome}."));
+    terminal.say("  Until it lets them in, no other device can connect. Run this again to be asked once more, or have an administrator run:");
+    for line in firewall::by_hand(executable) {
+        terminal.say(&format!("  {line}"));
+    }
+}
+
+/// Installs what keeps the server running and starts it, unless it runs already. A server that answers on the port while
+/// nothing uses this one's data folder belongs to somebody else on this computer, or to another app.
+async fn start_server(
+    environment: &SetupEnvironment<'_>,
+    terminal: &mut dyn Terminal,
+    config: &Config,
+    changed: bool,
+) -> Result<Option<Installed>, String> {
     let port = config.port;
     terminal.write(&format!("Starting the server on port {port}... "));
     if probe::hello(port).await.is_some() {
+        if DataDirLock::is_free(&config.data_dir()) {
+            terminal.say("not started.");
+            return Err(format!(
+                "Another Flaccy Server answers on port {port}: one that another account on this computer runs, or an app. Stop it, or set another `port` in {}, then run this again.",
+                environment.config_path.display()
+            ));
+        }
         terminal.say("already running.");
         if changed {
-            terminal.say("  Restart it so it shares on this network: `systemctl --user restart flaccy-server` on Linux, or quit and start `flaccy-server serve` again.");
+            terminal.say("  Restart it so it shares on this network: `flaccy-server service restart`, or quit and start `flaccy-server serve` again if you run that yourself.");
         }
-        return None;
+        return Ok(None);
     }
     let spec = ServiceSpec {
         executable: environment.executable.clone(),
@@ -485,11 +566,11 @@ async fn start_server(environment: &SetupEnvironment<'_>, terminal: &mut dyn Ter
     match service::install(environment.platform, environment.runner, &home, &spec) {
         Ok(installed) => {
             report_readiness(terminal, config, environment.platform, probe::wait_for_hello(port, environment.ready_wait).await);
-            Some(installed)
+            Ok(Some(installed))
         }
         Err(error) => {
             report_not_started(terminal, &error);
-            None
+            Ok(None)
         }
     }
 }
@@ -501,9 +582,21 @@ fn report_readiness(terminal: &mut dyn Terminal, config: &Config, platform: Plat
         if platform == Platform::MacOs {
             terminal.say("  If macOS asks whether flaccy-server may accept incoming network connections, choose Allow; until then your other devices cannot reach it.");
         }
+        if let Some(line) = about_sleep(platform) {
+            terminal.say(line);
+        }
     } else {
         terminal.say("started, but not answering yet.");
         terminal.say(&format!("  Its log is {}.", config.data_dir().join("flaccy.log").display()));
+    }
+}
+
+/// When a computer that sleeps can be reached, and that the server starts by itself.
+fn about_sleep(platform: Platform) -> Option<&'static str> {
+    match platform {
+        Platform::MacOs => Some("  It starts by itself when you log in, and this Mac stays awake while a device plays from it. A Mac that sleeps cannot be reached."),
+        Platform::Windows => Some("  It starts by itself when you sign in, and this PC stays awake while a device plays from it. A PC that sleeps cannot be reached."),
+        Platform::Linux | Platform::Other => None,
     }
 }
 

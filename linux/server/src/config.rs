@@ -90,9 +90,9 @@ impl std::fmt::Display for ConfigError {
         match self {
             Self::Missing(path) => write!(
                 formatter,
-                "There is no configuration file at {path}.\nCreate it with the folder your music lives in:\n\n  mkdir -p {dir}\n  printf 'music_folder = \"/path/to/your/music\"\\n' > {path}\n\n`address` (default {DEFAULT_ADDRESS}), `port` (default {DEFAULT_PORT}) and `data_dir` (default {data}) are optional. Then run `flaccy-server password set` and `flaccy-server serve`.",
+                "There is no configuration file at {path}.\n{how}\n\n`address` (default {DEFAULT_ADDRESS}), `port` (default {DEFAULT_PORT}) and `data_dir` (default {data}) are optional. Then run `flaccy-server password set` and `flaccy-server serve`.",
                 path = path.display(),
-                dir = path.parent().unwrap_or(Path::new(".")).display(),
+                how = how_to_create(path, cfg!(windows)),
                 data = Config::default_data_dir().display()
             ),
             Self::Unreadable(path, cause) => write!(
@@ -106,17 +106,33 @@ impl std::fmt::Display for ConfigError {
             ),
             Self::Invalid(path, cause) => write!(
                 formatter,
-                "The configuration file {} is not valid: {cause}. Fix the line it names; `music_folder` must be a quoted path.",
-                path.display()
+                "The configuration file {} is not valid: {cause}. Fix the line it names; `music_folder` must be a quoted path{}.",
+                path.display(),
+                if cfg!(windows) { WINDOWS_QUOTES } else { "" }
             ),
         }
     }
 }
 
+const WINDOWS_QUOTES: &str = r", in single quotes when it holds a backslash: `music_folder = 'D:\Music'`";
+
+/// How to make the configuration file by hand on this system.
+fn how_to_create(path: &Path, is_windows: bool) -> String {
+    if is_windows {
+        return "`flaccy-server setup` makes it and asks where your music is. By hand, it needs one line, in single quotes:\n\n  music_folder = 'D:\\Music'".to_owned();
+    }
+    format!(
+        "Create it with the folder your music lives in:\n\n  mkdir -p {dir}\n  printf 'music_folder = \"/path/to/your/music\"\\n' > {path}",
+        path = path.display(),
+        dir = path.parent().unwrap_or(Path::new(".")).display()
+    )
+}
+
 impl std::error::Error for ConfigError {}
 
 impl Config {
-    /// `~/.config/flaccy-server/config.toml` on Linux, `~/Library/Application Support/flaccy-server/config.toml` on a Mac.
+    /// `~/.config/flaccy-server/config.toml` on Linux, `~/Library/Application Support/flaccy-server/config.toml` on a Mac,
+    /// `%APPDATA%\flaccy-server\config.toml` on Windows.
     pub fn default_path() -> PathBuf {
         dirs::config_dir()
             .unwrap_or_else(|| PathBuf::from("."))
@@ -143,9 +159,10 @@ impl Config {
         Ok(config)
     }
 
-    /// `~/.local/share/flaccy-server` on Linux, `~/Library/Application Support/flaccy-server` on a Mac.
+    /// `~/.local/share/flaccy-server` on Linux, `~/Library/Application Support/flaccy-server` on a Mac,
+    /// `%LOCALAPPDATA%\flaccy-server` on Windows, where `%APPDATA%` may be copied to a company's servers at every sign-out.
     pub fn default_data_dir() -> PathBuf {
-        dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("flaccy-server")
+        dirs::data_local_dir().unwrap_or_else(|| PathBuf::from(".")).join("flaccy-server")
     }
 
     /// Where the database, credentials, covers and log live.
@@ -245,6 +262,14 @@ mod tests {
         let text = error.to_string();
         assert!(matches!(error, ConfigError::Missing(_)));
         assert!(text.contains("music_folder") && text.contains("password set"));
+    }
+
+    #[test]
+    fn windows_is_told_about_setup_and_single_quotes() {
+        let text = how_to_create(Path::new("C:\\config.toml"), true);
+        assert!(text.contains("flaccy-server setup") && text.contains("music_folder = 'D:\\Music'") && !text.contains("mkdir"), "{text}");
+        assert!(toml::from_str::<Config>("music_folder = 'D:\\Music'").is_ok());
+        assert!(how_to_create(Path::new("/home/me/config.toml"), false).contains("mkdir -p /home/me"));
     }
 
     #[test]

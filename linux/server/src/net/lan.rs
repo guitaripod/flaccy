@@ -6,12 +6,14 @@
 //! [`crate::lan_identity`], so a device token never crosses Wi-Fi in clear text.
 
 use std::io;
-use std::net::{IpAddr, SocketAddr};
+use std::net::{IpAddr, Ipv4Addr, SocketAddr, UdpSocket};
 use std::path::Path;
 
+use flaccy_library::os;
 use flaccy_shared::remote::local_network::{is_bindable_local_network, is_local_network};
 
-use super::tailnet;
+use super::{mdns, tailnet};
+use crate::native::machine_name;
 
 const BONJOUR_SUFFIX: &str = ".local";
 const AVAHI_SOCKETS: [&str; 2] = ["/run/avahi-daemon/socket", "/var/run/avahi-daemon/socket"];
@@ -23,6 +25,16 @@ const VIRTUAL_INTERFACE_PREFIXES: &[&str] = &[
     "incusbr", "zt", "wg", "tun", "tap", "tailscale", "utun", "ppp", "ipsec", "nordlynx", "proton", "mullvad", "cscotun",
     "gpd", "ham", "bridge", "awdl", "llw", "anpi", "vmenet",
 ];
+
+/// The same on Windows, where an adapter goes by the name a person reads in the network settings, compared in lower case.
+const VIRTUAL_ADAPTER_PREFIXES: &[&str] = &[
+    "vethernet", "vmware", "virtualbox", "tailscale", "wireguard", "openvpn", "tap-windows", "nordlynx", "nordvpn", "protonvpn",
+    "mullvad", "expressvpn", "surfshark", "zerotier", "hamachi", "radmin", "npcap", "bluetooth", "local area connection*",
+];
+/// A Hyper-V switch. One that is bridged to the network card takes the card's address over.
+const SWITCH_PREFIX: &str = "vethernet";
+/// An address nobody has. A socket pointed at it sends nothing and learns which of this computer's addresses it would use.
+const ELSEWHERE: (Ipv4Addr, u16) = (Ipv4Addr::new(192, 0, 2, 1), 9);
 
 /// What one look at the interfaces found.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -39,9 +51,17 @@ pub fn discover(lan: bool) -> io::Result<Found> {
 /// The addresses a device elsewhere could use: the tailnet's, on whatever interface Tailscale made, and every address of
 /// the real interfaces. `doctor` reads the same list, so it names the addresses the server binds.
 pub fn reachable_addresses(interfaces: &[if_addrs::Interface]) -> Vec<IpAddr> {
+    let outward = if cfg!(windows) { outward_address() } else { None };
     interfaces
         .iter()
-        .filter(|interface| tailnet::is_tailnet(interface.ip()) || !is_virtual_interface(&interface.name))
+        .filter(|interface| {
+            let is_real = if cfg!(windows) {
+                !is_virtual_adapter(&interface.name, outward == Some(interface.ip()))
+            } else {
+                !is_virtual_interface(&interface.name)
+            };
+            is_real || tailnet::is_tailnet(interface.ip())
+        })
         .map(if_addrs::Interface::ip)
         .collect()
 }
@@ -49,6 +69,20 @@ pub fn reachable_addresses(interfaces: &[if_addrs::Interface]) -> Vec<IpAddr> {
 /// Whether an interface name belongs to a container, virtual machine, VPN or peer link rather than the network a person is on.
 pub fn is_virtual_interface(name: &str) -> bool {
     VIRTUAL_INTERFACE_PREFIXES.iter().any(|prefix| name.starts_with(prefix))
+}
+
+/// The same for the name of a Windows adapter; `leads_out` when it carries the default route.
+fn is_virtual_adapter(name: &str, leads_out: bool) -> bool {
+    let name = name.to_lowercase();
+    let is_bridged_switch = leads_out && name.starts_with(SWITCH_PREFIX);
+    !is_bridged_switch && VIRTUAL_ADAPTER_PREFIXES.iter().any(|prefix| name.starts_with(prefix))
+}
+
+/// The address of this computer that carries the default route.
+fn outward_address() -> Option<IpAddr> {
+    let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)).ok()?;
+    socket.connect(ELSEWHERE).ok()?;
+    socket.local_addr().ok().map(|address| address.ip()).filter(|address| !address.is_unspecified())
 }
 
 /// `local` with the addresses of the interface that carries the default route first, so a link names the address
@@ -64,8 +98,13 @@ pub fn by_preference(local: Vec<IpAddr>) -> Vec<IpAddr> {
     first.into_iter().chain(rest).collect()
 }
 
-/// The interface the default route leaves through: `/proc/net/route` on Linux, `route -n get default` on a Mac.
+/// The interface the default route leaves through: `/proc/net/route` on Linux, `route -n get default` on a Mac, the one
+/// with the outward address on Windows.
 fn default_route_interface() -> Option<String> {
+    if cfg!(windows) {
+        let outward = outward_address()?;
+        return if_addrs::get_if_addrs().ok()?.into_iter().find(|candidate| candidate.ip() == outward).map(|found| found.name);
+    }
     if cfg!(target_os = "linux") {
         return default_route_in(&std::fs::read_to_string(LINUX_ROUTES).ok()?);
     }
@@ -148,12 +187,20 @@ pub fn bonjour_name(machine_name: &str) -> Option<String> {
     valid.then(|| format!("{label}{BONJOUR_SUFFIX}"))
 }
 
-/// The name this machine answers to over Bonjour, without `.local`: the Mac's LocalHostName, or the name avahi publishes on
-/// Linux, which avahi renames (`arch-2`) when another machine already holds the host name. `None` when nothing answers for
+/// The name this machine answers to over Bonjour, without `.local`: the Mac's LocalHostName, the name avahi publishes on
+/// Linux, which avahi renames (`arch-2`) when another machine already holds the host name, or the computer's own name on
+/// Windows when a question for it is answered. `None` when nothing answers for
 /// this machine over Bonjour, so devices are given its IP address instead.
 pub fn local_host_name() -> Option<String> {
     if cfg!(target_os = "macos") {
         return command_output("/usr/sbin/scutil", &["--get", "LocalHostName"]).filter(|name| !name.is_empty());
+    }
+    if cfg!(windows) {
+        let IpAddr::V4(address) = outward_address()? else {
+            return None;
+        };
+        let name = machine_name();
+        return mdns::answers(name, address).then(|| name.to_owned());
     }
     if !AVAHI_SOCKETS.iter().any(|socket| Path::new(socket).exists()) {
         return None;
@@ -170,7 +217,7 @@ fn avahi_host_name(reply: &str) -> Option<String> {
 }
 
 fn command_output(program: &str, arguments: &[&str]) -> Option<String> {
-    let output = std::process::Command::new(program).args(arguments).output().ok()?;
+    let output = os::background_command(program).args(arguments).output().ok()?;
     output.status.success().then(|| String::from_utf8_lossy(&output.stdout).trim().to_owned())
 }
 
@@ -234,6 +281,35 @@ mod tests {
         }
         for name in ["enp7s0", "eth0", "wlan0", "wlp2s0", "en0", "en1"] {
             assert!(!is_virtual_interface(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn windows_adapters_of_virtual_machines_and_vpns_are_virtual() {
+        for name in [
+            "vEthernet (WSL (Hyper-V firewall))",
+            "vEthernet (Default Switch)",
+            "VMware Network Adapter VMnet8",
+            "VirtualBox Host-Only Network",
+            "Tailscale",
+            "Local Area Connection* 2",
+            "Bluetooth Network Connection",
+            "NordLynx",
+        ] {
+            assert!(is_virtual_adapter(name, false), "{name}");
+        }
+        for name in ["Ethernet", "Ethernet 2", "Wi-Fi", "WLAN", "Local Area Connection", "Ethernet (Kabel)"] {
+            assert!(!is_virtual_adapter(name, false), "{name}");
+        }
+        assert!(!is_virtual_adapter("vEthernet (External)", true), "a switch bridged to the network card");
+        assert!(is_virtual_adapter("NordLynx", true), "a VPN that carries everything is still no way in");
+    }
+
+    #[test]
+    fn the_outward_address_is_one_of_this_computers_own() {
+        if let Some(address) = outward_address() {
+            let own: Vec<IpAddr> = if_addrs::get_if_addrs().unwrap().iter().map(if_addrs::Interface::ip).collect();
+            assert!(own.contains(&address), "{address} in {own:?}");
         }
     }
 

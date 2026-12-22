@@ -47,6 +47,28 @@ pub trait Terminal {
     }
 }
 
+/// Whether the window was opened for this program alone, as Explorer does on a double click. It closes with the program,
+/// and takes what was said with it.
+#[cfg(windows)]
+pub fn is_own_window() -> bool {
+    use windows_sys::Win32::System::Console::GetConsoleProcessList;
+    let mut programs = [0u32; 2];
+    std::io::stdin().is_terminal() && unsafe { GetConsoleProcessList(programs.as_mut_ptr(), programs.len() as u32) } == 1
+}
+
+/// Every other system runs a command line program in a terminal that stays.
+#[cfg(not(windows))]
+pub fn is_own_window() -> bool {
+    false
+}
+
+/// Keeps the window open until the person has read it.
+pub fn wait_before_closing(terminal: &mut dyn Terminal) {
+    terminal.say("");
+    terminal.write("Press Enter to close this window.");
+    let _ = terminal.read_line();
+}
+
 /// Standard output and input.
 pub struct StdTerminal {
     interactive: bool,

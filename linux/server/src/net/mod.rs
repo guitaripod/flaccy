@@ -14,6 +14,7 @@ pub mod hosts;
 pub mod lan;
 pub mod limits;
 pub mod listen;
+pub mod mdns;
 pub mod names;
 pub mod serve;
 pub mod tailnet;

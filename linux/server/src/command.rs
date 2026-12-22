@@ -1,7 +1,7 @@
 //! The command line: serve, scan, password, keys, status, healthcheck, enroll, users, devices and the audit trail.
 
 use std::io::BufRead;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
@@ -22,17 +22,20 @@ use crate::hosting::{self, ffmpeg_program, Settings, CONFIG_FILE_PORT_ADVICE};
 use crate::lock::DataDirLock;
 use crate::refresh;
 use crate::restore;
-use crate::setup::{self, SetupArgs};
+use crate::runner::SystemRunner;
+use crate::service::{self, Platform, ServiceAction, ServiceError, ServiceHome, ServiceSpec};
+use crate::setup::{self, SetupArgs, READY_WAIT};
 use crate::shutdown::StopSignal;
 use crate::state::{AppState, OpenOptions};
+use crate::terminal::{self, StdTerminal};
 
 /// Exit code for a missing or unreadable configuration.
-const EXIT_NO_CONFIG: i32 = 2;
+pub(crate) const EXIT_NO_CONFIG: i32 = 2;
 const EXIT_FAILED: i32 = 1;
 
 /// Headless music server for one folder. Flaccy on iPhone, iPad, Mac and Linux connects to it, and so does any Subsonic app.
 ///
-/// With no command, this is `serve`.
+/// With no command, this is `serve`. Opened with a double click on Windows, before it is set up, it is `setup`.
 ///
 /// Connect a phone, iPad or computer that has Flaccy with `flaccy-server enroll --user marcus`. That prints a QR code in this terminal and a flaccy:// link. There is no window to open. Scan the QR in the app, or open the link on the device and tap Connect. The code works once.
 ///
@@ -49,7 +52,7 @@ Examples:
   flaccy-server doctor
   flaccy-server status")]
 pub struct Cli {
-    /// Configuration file instead of ~/.config/flaccy-server/config.toml (on a Mac, ~/Library/Application Support/flaccy-server/config.toml). Applies to every command.
+    /// Configuration file instead of ~/.config/flaccy-server/config.toml (on a Mac, ~/Library/Application Support/flaccy-server/config.toml; on Windows, %APPDATA%\flaccy-server\config.toml). Applies to every command.
     #[arg(long, global = true, env = "FLACCY_SERVER_CONFIG")]
     pub config: Option<PathBuf>,
     #[command(subcommand)]
@@ -87,6 +90,18 @@ Examples:
     ///
     /// This is what the service runs, and what you get when no command is given. Listens on this machine's Tailscale addresses and on loopback, unless `address` in the configuration says otherwise. Do not run a second copy against the same data folder.
     Serve,
+    /// Start, stop or restart the server that `setup` keeps running, or remove it.
+    ///
+    /// The same on every system: a systemd user unit on Linux, a launchd agent on a Mac, a startup app on Windows. Restart it after a change in the configuration file. A server from the .deb or .rpm runs for the whole system instead; control that one with `sudo systemctl`.
+    #[command(arg_required_else_help = true)]
+    #[command(after_help = "\
+Examples:
+  flaccy-server service restart
+  flaccy-server service remove")]
+    Service {
+        #[command(subcommand)]
+        action: ServiceAction,
+    },
     /// Index the music folder once, then exit.
     ///
     /// Reads tags and runs one revision pass. A running `serve` already rescans when the folder changes; use this to index without leaving a server up. Songs can play before the fingerprint pass finishes.
@@ -103,9 +118,9 @@ Examples:
         #[arg(long)]
         json: bool,
     },
-    /// Check Tailscale, the network, the clock, the disk, ffmpeg, databases, backups and devices.
+    /// Check Tailscale, the network, the firewall on Windows, the clock, the disk, ffmpeg, databases, backups and devices.
     ///
-    /// One line per check. A failed line names what is wrong and the command that fixes it. Order: Tailscale, where the server listens, the clock, the disk, ffmpeg, the databases, the last backup, enrolled devices, Last.fm. Exit 0 when every check passed, 1 when one failed.
+    /// One line per check. A failed line names what is wrong and the command that fixes it. Order: Tailscale, where the server listens, the firewall on Windows, the clock, the disk, ffmpeg, the databases, the last backup, enrolled devices, Last.fm. Exit 0 when every check passed, 1 when one failed.
     #[command(after_help = "\
 Examples:
   flaccy-server doctor")]
@@ -277,10 +292,39 @@ Examples:
 /// Runs the command and returns the process exit code.
 pub async fn run(cli: Cli) -> i32 {
     let config_is_explicit = cli.config.is_some();
-    let path = cli.config.unwrap_or_else(Config::default_path);
-    let command = cli.command.unwrap_or(Command::Serve);
+    let path = cli.config.map_or_else(Config::default_path, |path| std::path::absolute(&path).unwrap_or(path));
+    match cli.command {
+        None | Some(Command::Setup(_)) if terminal::is_own_window() => run_opened(cli.command, path, config_is_explicit).await,
+        command => run_command(command.unwrap_or(Command::Serve), path, config_is_explicit).await,
+    }
+}
+
+/// Runs what a double click or a shortcut asks for, and keeps the window open when there is something to read in it.
+async fn run_opened(asked: Option<Command>, path: PathBuf, config_is_explicit: bool) -> i32 {
+    let command = asked.unwrap_or_else(|| opened_command(&path));
+    let is_setup = matches!(command, Command::Setup(_));
+    let code = run_command(command, path, config_is_explicit).await;
+    if is_setup || code != 0 {
+        terminal::wait_before_closing(&mut StdTerminal::detect(false));
+    }
+    code
+}
+
+/// The setup before there is a configuration, the server from then on.
+fn opened_command(config: &Path) -> Command {
+    if config.exists() {
+        Command::Serve
+    } else {
+        Command::Setup(SetupArgs::default())
+    }
+}
+
+async fn run_command(command: Command, path: PathBuf, config_is_explicit: bool) -> i32 {
     if let Command::Setup(args) = command {
         return setup::run(&path, config_is_explicit, args).await;
+    }
+    if let Command::Service { action } = command {
+        return control_service(&path, config_is_explicit, action).await;
     }
     let config = match Config::load(&path) {
         Ok(config) => config,
@@ -308,7 +352,7 @@ pub async fn run(cli: Cli) -> i32 {
         Command::Restore { file } => restore::command(&config, &file).await,
         Command::Export(args) => export::command(&config, args).await,
         Command::Doctor => return doctor::run(&config, &path).await,
-        Command::Setup(_) => Err("`setup` runs before the configuration is read.".to_owned()),
+        Command::Setup(_) | Command::Service { .. } => Err("This command runs before the configuration is read.".to_owned()),
     };
     match outcome {
         Ok(()) => 0,
@@ -319,9 +363,69 @@ pub async fn run(cli: Cli) -> i32 {
     }
 }
 
+async fn control_service(path: &Path, config_is_explicit: bool, action: ServiceAction) -> i32 {
+    let home = ServiceHome::current();
+    let spec = ServiceSpec::for_this_program(config_is_explicit.then(|| path.to_path_buf()), &home);
+    let control = || service::control(Platform::current(), &SystemRunner, &home, &spec, action);
+    match controlled(path, config_is_explicit, action, READY_WAIT, control).await {
+        Ok(done) => {
+            println!("{done}");
+            0
+        }
+        Err(message) => {
+            eprintln!("{message}");
+            EXIT_FAILED
+        }
+    }
+}
+
+/// Runs `control` and answers what to tell the person. A server that would not start again is not stopped: its
+/// configuration is read first. A started one counts once it answers, within `wait`.
+async fn controlled(
+    path: &Path,
+    config_is_explicit: bool,
+    action: ServiceAction,
+    wait: Duration,
+    control: impl FnOnce() -> Result<&'static str, ServiceError>,
+) -> Result<&'static str, String> {
+    let config = match action {
+        ServiceAction::Start | ServiceAction::Restart => config_to_run(path, config_is_explicit)?,
+        ServiceAction::Stop | ServiceAction::Remove => None,
+    };
+    let done = control().map_err(|error| error.to_string())?;
+    match config {
+        Some(config) if !answers_within(&config, wait).await => Err(format!(
+            "The server was started, but it does not answer on port {} yet. `flaccy-server doctor` says what is wrong, and its log is {}.",
+            config.port,
+            config.data_dir().join("flaccy.log").display()
+        )),
+        _ => Ok(done),
+    }
+}
+
+/// The configuration the server will read. `None` when there is none at the usual place, since `setup --config` may have
+/// told it of another.
+fn config_to_run(path: &Path, config_is_explicit: bool) -> Result<Option<Config>, String> {
+    match Config::load(path) {
+        Ok(config) => Ok(Some(config)),
+        Err(ConfigError::Missing(_)) if !config_is_explicit => Ok(None),
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+/// Runs the server. Why it stopped also goes to its log, for a server that nobody watches.
 async fn serve(config: Config) -> Result<(), String> {
-    let _data_dir_lock = DataDirLock::acquire(&config.data_dir()).map_err(|error| error.to_string())?;
     logger::init(&config.data_dir());
+    let outcome = serve_alone(config).await;
+    if let Err(message) = &outcome {
+        logger::silence_console();
+        logger::error("server", message);
+    }
+    outcome
+}
+
+async fn serve_alone(config: Config) -> Result<(), String> {
+    let _data_dir_lock = DataDirLock::acquire(&config.data_dir()).map_err(|error| error.to_string())?;
     let stop = StopSignal::new();
     tokio::spawn(raise_on_stop_request(stop.clone()));
     let settings = Settings { open: OpenOptions { ffmpeg: Some(ffmpeg_program()), ..OpenOptions::default() }, warn_without_account: true, port_advice: CONFIG_FILE_PORT_ADVICE };
@@ -334,17 +438,32 @@ async fn raise_on_stop_request(stop: StopSignal) {
     stop.raise();
 }
 
+#[cfg(unix)]
 async fn wait_for_stop_request() {
-    #[cfg(unix)]
-    {
-        use tokio::signal::unix::{signal, SignalKind};
-        if let Ok(mut terminate) = signal(SignalKind::terminate()) {
-            tokio::select! {
-                _ = tokio::signal::ctrl_c() => {}
-                _ = terminate.recv() => {}
-            }
-            return;
+    use tokio::signal::unix::{signal, SignalKind};
+    if let Ok(mut terminate) = signal(SignalKind::terminate()) {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = terminate.recv() => {}
         }
+        return;
+    }
+    let _ = tokio::signal::ctrl_c().await;
+}
+
+/// Ctrl+C and Ctrl+Break, the terminal's close button, signing out and shutting down.
+#[cfg(windows)]
+async fn wait_for_stop_request() {
+    use tokio::signal::windows::{ctrl_break, ctrl_close, ctrl_logoff, ctrl_shutdown};
+    if let (Ok(mut broken), Ok(mut closed), Ok(mut signed_out), Ok(mut shut_down)) = (ctrl_break(), ctrl_close(), ctrl_logoff(), ctrl_shutdown()) {
+        tokio::select! {
+            _ = tokio::signal::ctrl_c() => {}
+            _ = broken.recv() => {}
+            _ = closed.recv() => {}
+            _ = signed_out.recv() => {}
+            _ = shut_down.recv() => {}
+        }
+        return;
     }
     let _ = tokio::signal::ctrl_c().await;
 }
@@ -477,6 +596,17 @@ pub(crate) fn qr_text(link: &str) -> Result<String, String> {
 }
 
 const HEALTHCHECK_TIMEOUT: Duration = Duration::from_secs(5);
+const ANSWER_POLL: Duration = Duration::from_millis(300);
+
+async fn answers_within(config: &Config, wait: Duration) -> bool {
+    let address = probe_address(config);
+    let answered = async {
+        while ask_for_ping(&address).await.is_err() {
+            tokio::time::sleep(ANSWER_POLL).await;
+        }
+    };
+    tokio::time::timeout(wait, answered).await.is_ok()
+}
 
 async fn healthcheck(config: &Config) -> Result<(), String> {
     let address = probe_address(config);
@@ -596,7 +726,7 @@ mod tests {
             "flaccy-server doctor",
 
         ]);
-        for name in ["setup", "enroll", "serve", "scan", "status", "doctor", "healthcheck", "user", "device", "password", "key", "backup", "restore", "export", "audit", "lastfm"] {
+        for name in ["setup", "enroll", "serve", "service", "scan", "status", "doctor", "healthcheck", "user", "device", "password", "key", "backup", "restore", "export", "audit", "lastfm"] {
             assert!(help.contains(name), "command list missing {name}:\n{help}");
         }
     }
@@ -621,6 +751,58 @@ mod tests {
         assert_has(&long_help(&["key"]), &["Flaccy apps use enroll", "not a device name", "one-time code"]);
         assert_has(&long_help(&["password"]), &["Flaccy apps use enroll", "not an account from `user list`"]);
         assert_has(&long_help(&["setup"]), &["--no-lan", "this network"]);
+    }
+
+    #[test]
+    fn a_double_click_sets_up_first_and_serves_from_then_on() {
+        let config = std::env::temp_dir().join(format!("flaccy-opened-{}.toml", std::process::id()));
+        let _ = std::fs::remove_file(&config);
+        assert!(matches!(opened_command(&config), Command::Setup(_)));
+        std::fs::write(&config, "music_folder = \"/music\"\n").unwrap();
+        assert!(matches!(opened_command(&config), Command::Serve));
+        std::fs::remove_file(&config).unwrap();
+    }
+
+    struct ConfigFile(PathBuf);
+
+    impl ConfigFile {
+        fn new(label: &str, text: &str) -> Self {
+            let path = std::env::temp_dir().join(format!("flaccy-service-{label}-{}.toml", std::process::id()));
+            std::fs::write(&path, text).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for ConfigFile {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_file(&self.0);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_server_nobody_could_start_again_is_not_stopped() {
+        let broken = ConfigFile::new("broken", "music_folder = \n");
+        let untouched = || -> Result<&'static str, ServiceError> { panic!("the server was touched") };
+        let error = controlled(&broken.0, false, ServiceAction::Restart, Duration::ZERO, untouched).await.unwrap_err();
+        assert!(error.contains(&broken.0.display().to_string()), "{error}");
+        let absent = broken.0.with_extension("absent");
+        assert!(controlled(&absent, true, ServiceAction::Start, Duration::ZERO, untouched).await.is_err());
+        assert_eq!(controlled(&absent, false, ServiceAction::Start, Duration::ZERO, || Ok("Started.")).await.unwrap(), "Started.");
+        assert_eq!(controlled(&broken.0, true, ServiceAction::Stop, Duration::ZERO, || Ok("Stopped.")).await.unwrap(), "Stopped.");
+    }
+
+    #[tokio::test]
+    async fn a_start_counts_once_the_server_answers() {
+        let port = crate::probe::fake::flaccy_server().await;
+        let answering = ConfigFile::new("answering", &format!("music_folder = \"/m\"\nport = {port}\n"));
+        let restart = |config: PathBuf, wait| async move { controlled(&config, false, ServiceAction::Restart, wait, || Ok("Restarted.")).await };
+        assert_eq!(restart(answering.0.clone(), Duration::from_secs(5)).await.unwrap(), "Restarted.");
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let silent = ConfigFile::new("silent", &format!("music_folder = \"/m\"\nport = {closed}\n"));
+        let error = restart(silent.0.clone(), Duration::from_millis(50)).await.unwrap_err();
+        assert!(error.contains(&format!("does not answer on port {closed}")) && error.contains("flaccy-server doctor"), "{error}");
+        let refused = controlled(&answering.0, false, ServiceAction::Start, Duration::ZERO, || Err(ServiceError::Manager("no".to_owned()))).await;
+        assert_eq!(refused.unwrap_err(), "no");
     }
 
     #[test]

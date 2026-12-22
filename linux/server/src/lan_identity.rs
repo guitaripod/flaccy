@@ -12,6 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 
 use chrono::{Datelike, Duration, Utc};
+use flaccy_library::os;
 use flaccy_library::remote::certificate_pin;
 use rcgen::{CertificateParams, DnType, ExtendedKeyUsagePurpose, KeyPair};
 use tokio_rustls::rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
@@ -108,7 +109,7 @@ fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     fs::create_dir_all(folder)?;
     let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
     let temporary = path.with_extension(format!("der.{}.{sequence}.part", std::process::id()));
-    let published = open_private(&temporary)
+    let published = os::create_private(&temporary)
         .and_then(|mut file| {
             file.write_all(bytes)?;
             file.sync_all()
@@ -116,17 +117,6 @@ fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         .and_then(|()| fs::hard_link(&temporary, path));
     let _ = fs::remove_file(&temporary);
     published
-}
-
-#[cfg(unix)]
-fn open_private(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(path)
-}
-
-#[cfg(not(unix))]
-fn open_private(path: &Path) -> std::io::Result<fs::File> {
-    fs::OpenOptions::new().write(true).create(true).truncate(true).open(path)
 }
 
 fn issue(key: &KeyPair, names: &[String]) -> Result<CertificateDer<'static>, String> {

@@ -22,7 +22,7 @@ impl Sandbox {
     }
 
     fn config(&self, extra: &str) -> Config {
-        let text = format!("music_folder = \"{0}\"\ndata_dir = \"{0}/data\"\n{extra}", self.root.display());
+        let text = format!("music_folder = '{0}'\ndata_dir = '{0}/data'\n{extra}", self.root.display());
         toml::from_str(&text).unwrap()
     }
 }
@@ -34,7 +34,14 @@ impl Drop for Sandbox {
 }
 
 fn environment(runner: &dyn Runner) -> DoctorEnvironment<'_> {
-    DoctorEnvironment { config_path: PathBuf::from("/x/config.toml"), runner, platform: Platform::Linux, ffmpeg: "ffmpeg".to_owned(), now_ms: NOW_MS }
+    DoctorEnvironment {
+        config_path: PathBuf::from("/x/config.toml"),
+        runner,
+        platform: Platform::Linux,
+        executable: PathBuf::from("flaccy-server"),
+        ffmpeg: "ffmpeg".to_owned(),
+        now_ms: NOW_MS,
+    }
 }
 
 fn tailnet() -> Tailnet {
@@ -99,6 +106,26 @@ fn the_network_line_waits_for_the_first_start_then_names_the_address() {
 }
 
 #[test]
+fn the_firewall_is_judged_on_windows_only() {
+    let sandbox = Sandbox::new("firewall");
+    let shared = sandbox.config("lan = true\n");
+    let tailnet_only = sandbox.config("lan = false\n");
+    let blocked = FakeRunner::default().on("powershell", FakeRunner::ok("profiles 4\nguarded 4\nrule 1 4\nrule 0 4\n"));
+    assert!(firewall_check(&shared, &environment(&blocked)).is_none());
+    let judged = |config, runner| firewall_check(config, &DoctorEnvironment { platform: Platform::Windows, ..environment(runner) }).unwrap();
+    let on_windows = |runner| judged(&shared, runner);
+    let line = on_windows(&blocked).line();
+    assert!(line.starts_with("✗ Firewall: Windows Firewall blocks Flaccy Server") && line.contains("flaccy-server setup"), "{line}");
+    let bare = FakeRunner::default().on("powershell", FakeRunner::ok("profiles 2\nguarded 2\n"));
+    assert!(on_windows(&bare).failed() && on_windows(&bare).line().contains("has no rule"));
+    assert!(!judged(&tailnet_only, &bare).failed(), "Tailscale has a rule of its own");
+    assert!(judged(&tailnet_only, &blocked).failed(), "a refusal wins over it");
+    let open = FakeRunner::default().on("powershell", FakeRunner::ok("profiles 2\nguarded 2\nrule 1 2\n"));
+    assert!(!on_windows(&open).failed());
+    assert!(!on_windows(&FakeRunner::default()).failed(), "a silent Windows is a note");
+}
+
+#[test]
 fn a_clock_over_an_hour_behind_the_stored_changes_fails() {
     let sandbox = Sandbox::new("clock");
     let config = sandbox.config("");
@@ -122,6 +149,7 @@ fn network_drives_fail_and_sd_cards_only_warn() {
     assert_eq!(medium_check(data, &Medium::Local).line(), "✓ Disk: /mnt/media/flaccy is on a local disk");
 }
 
+#[cfg(not(windows))]
 #[test]
 fn little_free_space_fails_and_plenty_passes() {
     let sandbox = Sandbox::new("space");
@@ -159,7 +187,7 @@ fn integrity_is_checked_on_both_databases() {
 #[test]
 fn backups_are_fresh_stale_missing_or_off() {
     let sandbox = Sandbox::new("backups");
-    let config = sandbox.config(&format!("backup_dir = \"{}/backups\"\n", sandbox.root.display()));
+    let config = sandbox.config(&format!("backup_dir = '{}/backups'\n", sandbox.root.display()));
     let dir = config.backup_dir().unwrap();
     assert_eq!(backup_check(&config, NOW_MS).line(), "! Backups: no backups yet");
     std::fs::create_dir_all(&dir).unwrap();
@@ -200,7 +228,22 @@ async fn bind_fails_without_a_tailnet_address_and_names_a_down_server() {
     let nothing = bind_check(&config, &environment, vec!["192.168.1.5".parse().unwrap()]).await;
     assert!(nothing.failed() && nothing.line().contains("no Tailscale address") && nothing.line().contains("lan = true"), "{}", nothing.line());
     let down = bind_check(&config, &environment, vec!["100.91.211.44".parse().unwrap()]).await;
-    assert!(down.failed() && down.line().contains(&format!("not answering on port {port}")) && down.line().contains("systemctl --user start"), "{}", down.line());
+    assert!(down.failed() && down.line().contains(&format!("not answering on port {port}")) && down.line().contains("flaccy-server service start"), "{}", down.line());
+}
+
+#[tokio::test]
+async fn an_answer_from_another_server_is_not_taken_for_this_one() {
+    let sandbox = Sandbox::new("foreign");
+    let port = probe::fake::flaccy_server().await;
+    let config = sandbox.config(&format!("port = {port}\n"));
+    let runner = FakeRunner::default();
+    let environment = environment(&runner);
+    let tailnet = || vec!["100.91.211.44".parse().unwrap()];
+    let foreign = bind_check(&config, &environment, tailnet()).await;
+    assert!(foreign.failed() && foreign.line().contains("another Flaccy Server answers") && foreign.line().contains("config.toml"), "{}", foreign.line());
+    let _running = DataDirLock::acquire(&config.data_dir()).unwrap();
+    let own = bind_check(&config, &environment, tailnet()).await;
+    assert_eq!(own.line(), format!("✓ Bind: serving on 127.0.0.1:{port}, 100.91.211.44:{port}"));
 }
 
 #[tokio::test]

@@ -33,6 +33,14 @@ impl Drop for TempDir {
     }
 }
 
+/// Fails unless only its owner may read `path`. Windows has no such mode: there the folder around it is private.
+pub fn assert_private(path: &Path) {
+    let facts = std::fs::metadata(path).unwrap();
+    #[cfg(unix)]
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&facts.permissions()) & 0o777, 0o600, "{}", path.display());
+    assert!(facts.is_file());
+}
+
 use flaccy_server::security::{DeviceId, Principal, Role, UserId};
 use flaccy_server_core::song::song_key;
 use flaccy_server_core::stamp::Stamp;

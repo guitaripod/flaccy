@@ -5,7 +5,6 @@ mod common;
 mod fake;
 
 use std::io::Cursor;
-use std::os::unix::fs::PermissionsExt;
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Once};
 use std::time::Duration;
@@ -246,8 +245,7 @@ async fn the_relay_submits_an_opensubsonic_play_once_and_never_the_other_sources
     rig.record(Source::Opensubsonic, 1, NOW_S - 500).await;
     let lines = rig.connect().await;
     assert!(lines.iter().any(|line| line.contains("token") && line.contains("last.fm/api/auth")), "the authorisation page is shown");
-    let mode = std::fs::metadata(rig.dir.file("security.sqlite")).unwrap().permissions().mode() & 0o777;
-    assert_eq!(mode, 0o600);
+    common::assert_private(&rig.dir.file("security.sqlite"));
     let session = rig.security.lastfm_session(&rig.user.id).await.unwrap().unwrap();
     assert_eq!((session.username.as_str(), session.session_key.as_str()), (ACCOUNT, SESSION_KEY));
 
@@ -366,7 +364,7 @@ impl Rig {
 
 async fn app_state(dir: &TempDir, fake: &Fake) -> AppState {
     let text = format!(
-        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\nlastfm_api_url = \"{}\"\nlastfm_sign_url = \"{}\"\nport = 4999\nonline_lookups = false\n",
+        "music_folder = '{}'\ndata_dir = '{}'\nlastfm_api_key = \"{API_KEY}\"\nlastfm_api_url = \"{}\"\nlastfm_sign_url = \"{}\"\nport = 4999\nonline_lookups = false\n",
         dir.path().display(),
         dir.file("data").display(),
         fake.api_url(),
@@ -431,7 +429,7 @@ async fn the_running_server_syncs_relays_and_sends_now_playing_on_its_own() {
 async fn doctor_reports_a_paused_relay_a_stuck_history_and_stays_silent_when_nothing_is_set() {
     let rig = Rig::new(Vec::new()).await;
     let config_text = format!(
-        "music_folder = \"{}\"\ndata_dir = \"{}\"\nlastfm_api_key = \"{API_KEY}\"\nonline_lookups = false\n",
+        "music_folder = '{}'\ndata_dir = '{}'\nlastfm_api_key = \"{API_KEY}\"\nonline_lookups = false\n",
         rig.dir.path().display(),
         rig.dir.path().display()
     );

@@ -7,9 +7,11 @@ use flaccy_library::logger;
 use super::limits::Limits;
 
 const HEADROOM: u64 = 512;
+#[cfg(unix)]
 const WANTED_SOFT_LIMIT: u64 = 10_240;
 
 /// The soft limit to ask for: `wanted` held under the hard limit, and never below the one in force.
+#[cfg(any(unix, test))]
 fn raised_target(soft: u64, hard: u64, wanted: u64) -> u64 {
     wanted.min(hard).max(soft)
 }

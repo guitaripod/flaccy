@@ -88,7 +88,8 @@ struct ListenLine<'a> {
     track_metadata: TrackMetadata<'a>,
 }
 
-/// A file name made of `raw` that no common file system refuses: path separators and the characters Windows bans become `_`.
+/// A file name made of `raw` that no common file system refuses: path separators and the characters Windows bans become
+/// `_`, and a name Windows keeps for a device, whatever follows its first dot, gets one in front.
 pub fn safe_file_name(raw: &str) -> String {
     let cleaned: String = raw
         .chars()
@@ -98,9 +99,21 @@ pub fn safe_file_name(raw: &str) -> String {
     let trimmed = cleaned.trim_matches(|c: char| c.is_whitespace() || c == '.');
     if trimmed.is_empty() {
         "untitled".to_owned()
+    } else if names_a_device(trimmed) {
+        format!("_{trimmed}")
     } else {
         trimmed.to_owned()
     }
+}
+
+/// `CON`, `PRN`, `AUX`, `NUL`, `COM1` and `LPT1` with their numbers: Windows opens a device under these names, not a file.
+fn names_a_device(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or(name).trim_end().to_uppercase();
+    let is_port = |kind: &str| {
+        let number = stem.strip_prefix(kind).map(|number| number.chars().collect::<Vec<_>>());
+        matches!(number.as_deref(), Some(['0'..='9' | '¹' | '²' | '³']))
+    };
+    matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL") || is_port("COM") || is_port("LPT")
 }
 
 fn failed(what: &str, path: &Path, error: impl std::fmt::Display) -> String {
@@ -352,6 +365,8 @@ mod tests {
         assert_eq!(safe_file_name("  .hidden.  "), "hidden");
         assert_eq!(safe_file_name(""), "untitled");
         assert_eq!(safe_file_name("???"), "___");
+        assert_eq!(["Aux", "con.fuse", "NUL ", "lpt3", "COM²"].map(safe_file_name), ["_Aux", "_con.fuse", "_NUL", "_lpt3", "_COM²"]);
+        assert_eq!(["Auxiliary", "Icon", "COM10", "Comé", "CON-fusion"].map(safe_file_name), ["Auxiliary", "Icon", "COM10", "Comé", "CON-fusion"]);
         assert_eq!(safe_file_name("夜に駆ける – ヨルシカ"), "夜に駆ける – ヨルシカ");
         assert_eq!(safe_file_name(&"x".repeat(300)).chars().count(), MAX_NAME_CHARS);
     }

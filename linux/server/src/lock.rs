@@ -2,13 +2,18 @@
 //!
 //! The lock is an advisory `flock` on `server.lock`, so the operating system
 //! drops it when the process ends, however it ends. The holder writes its
-//! process id into the file for the error message of whoever is refused.
+//! process id into the file for the error message of whoever is refused; on
+//! Windows, where nobody else can read a locked file, into `server.pid`.
 
 use std::fs::{File, OpenOptions, TryLockError};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 
 const LOCK_FILE: &str = "server.lock";
+#[cfg(windows)]
+const HOLDER_FILE: &str = "server.pid";
+#[cfg(not(windows))]
+const HOLDER_FILE: &str = LOCK_FILE;
 
 /// Why the lock could not be taken.
 #[derive(Debug)]
@@ -68,18 +73,26 @@ impl DataDirLock {
         let path = dir.join(LOCK_FILE);
         let io_error = |error: std::io::Error| LockError::Io { path: path.clone(), message: error.to_string() };
         std::fs::create_dir_all(dir).map_err(io_error)?;
-        let mut file = open_lock_file(&path).map_err(io_error)?;
+        let file = open_private(&path).map_err(io_error)?;
         match file.try_lock() {
             Ok(()) => {}
-            Err(TryLockError::WouldBlock) => return Err(LockError::Held { dir: dir.to_path_buf(), pid: holder_pid(&path) }),
+            Err(TryLockError::WouldBlock) => return Err(LockError::Held { dir: dir.to_path_buf(), pid: holder_pid(&dir.join(HOLDER_FILE)) }),
             Err(TryLockError::Error(error)) => return Err(io_error(error)),
         }
-        write_pid(&mut file).map_err(io_error)?;
+        write_pid(&dir.join(HOLDER_FILE)).map_err(io_error)?;
         Ok(Self { _file: file })
+    }
+
+    /// Whether no server uses `dir` now. A folder this account may not look into counts as used.
+    pub fn is_free(dir: &Path) -> bool {
+        match OpenOptions::new().read(true).write(true).open(dir.join(LOCK_FILE)) {
+            Ok(file) => file.try_lock().is_ok(),
+            Err(error) => error.kind() == std::io::ErrorKind::NotFound,
+        }
     }
 }
 
-fn open_lock_file(path: &Path) -> std::io::Result<File> {
+fn open_private(path: &Path) -> std::io::Result<File> {
     let mut options = OpenOptions::new();
     options.read(true).write(true).create(true).truncate(false);
     #[cfg(unix)]
@@ -90,7 +103,8 @@ fn open_lock_file(path: &Path) -> std::io::Result<File> {
     options.open(path)
 }
 
-fn write_pid(file: &mut File) -> std::io::Result<()> {
+fn write_pid(path: &Path) -> std::io::Result<()> {
+    let mut file = open_private(path)?;
     file.set_len(0)?;
     file.seek(SeekFrom::Start(0))?;
     write!(file, "{}", std::process::id())?;
@@ -122,7 +136,9 @@ mod tests {
         let text = refused.to_string();
         assert!(text.starts_with("Another Flaccy Server is already using "), "{text}");
         assert!(text.contains(&format!("(pid {})", std::process::id())), "{text}");
+        assert!(!DataDirLock::is_free(&dir));
         drop(first);
+        assert!(DataDirLock::is_free(&dir));
         assert!(DataDirLock::acquire(&dir).is_ok(), "dropping the lock frees it");
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -130,6 +146,7 @@ mod tests {
     #[test]
     fn the_folder_is_created_when_missing() {
         let dir = scratch("create").join("nested");
+        assert!(DataDirLock::is_free(&dir) && !dir.exists(), "asking makes nothing");
         let lock = DataDirLock::acquire(&dir).unwrap();
         assert!(dir.join(LOCK_FILE).is_file());
         drop(lock);

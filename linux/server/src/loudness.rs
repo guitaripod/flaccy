@@ -10,11 +10,11 @@
 
 use crate::state::AppState;
 use flaccy_library::db::SoundCheckMeasurement;
-use flaccy_library::logger;
+use flaccy_library::{logger, os};
 use flaccy_shared::equalizer::loudness::{LoudnessMeter, LoudnessResult};
 use std::io::Read;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::{Child, Stdio};
 use std::time::{Duration, Instant, UNIX_EPOCH};
 
 /// How long the task rests after a pass before it looks again when no rescan wakes it sooner.
@@ -165,7 +165,7 @@ pub enum MeasureError {
 /// Decodes `path` to 32-bit float at `rate` and `channels` through `program`
 /// and measures every sample.
 pub fn measure(program: &str, path: &Path, rate: u32, channels: u32) -> Result<LoudnessResult, MeasureError> {
-    let mut child = Command::new(program)
+    let mut child = os::background_command(program)
         .args(["-nostdin", "-v", "error", "-i"])
         .arg(path)
         .args(["-map", "0:a:0", "-vn", "-f", "f32le", "-c:a", "pcm_f32le"])
@@ -178,7 +178,7 @@ pub fn measure(program: &str, path: &Path, rate: u32, channels: u32) -> Result<L
             std::io::ErrorKind::NotFound => MeasureError::MissingProgram,
             _ => MeasureError::Failed(err.to_string()),
         })?;
-    lower_priority(child.id());
+    lower_priority(&child);
     let mut stdout = child.stdout.take().ok_or_else(|| MeasureError::Failed("no output pipe".into()))?;
     let mut meter = LoudnessMeter::new(f64::from(rate), channels as usize);
     let frame_bytes = 4 * channels as usize;
@@ -217,11 +217,14 @@ pub fn measure(program: &str, path: &Path, rate: u32, channels: u32) -> Result<L
 }
 
 /// Puts the decoder at the lowest scheduling priority, so measuring never competes with streaming.
-fn lower_priority(pid: u32) {
+fn lower_priority(child: &Child) {
     #[cfg(unix)]
     unsafe {
-        libc::setpriority(libc::PRIO_PROCESS, pid as libc::id_t, 19);
+        libc::setpriority(libc::PRIO_PROCESS, child.id() as libc::id_t, 19);
     }
-    #[cfg(not(unix))]
-    let _ = pid;
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Threading::{SetPriorityClass, IDLE_PRIORITY_CLASS};
+        SetPriorityClass(std::os::windows::io::AsRawHandle::as_raw_handle(child), IDLE_PRIORITY_CLASS);
+    }
 }

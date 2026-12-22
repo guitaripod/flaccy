@@ -28,7 +28,7 @@ impl Layout {
         std::fs::create_dir_all(&music).unwrap();
         let config = dir.file("config.toml");
         let data = dir.file("data");
-        let text = format!("music_folder = \"{}\"\ndata_dir = \"{}\"\nport = {port}\nonline_lookups = false\n", music.display(), data.display());
+        let text = format!("music_folder = '{}'\ndata_dir = '{}'\nport = {port}\nonline_lookups = false\n", music.display(), data.display());
         std::fs::write(&config, text).unwrap();
         Self { config, data, address: SocketAddr::from(([127, 0, 0, 1], port)) }
     }
@@ -61,7 +61,10 @@ impl Layout {
             .stdin(Stdio::null())
             .stdout(Stdio::null())
             .stderr(Stdio::null());
+        #[cfg(unix)]
         unblock_all_signals(&mut command);
+        #[cfg(windows)]
+        std::os::windows::process::CommandExt::creation_flags(&mut command, windows_sys::Win32::System::Threading::CREATE_NEW_PROCESS_GROUP);
         let child = command.spawn().unwrap();
         let mut server = ChildServer { child: Some(child), address: self.address };
         server.wait_until_ready();
@@ -83,6 +86,7 @@ impl Layout {
     }
 }
 
+#[cfg(unix)]
 /// Gives the child an empty signal mask, because a test runner started from a sandboxed shell can pass on a mask that blocks SIGTERM and SIGINT for good.
 fn unblock_all_signals(command: &mut Command) {
     use std::os::unix::process::CommandExt;
@@ -131,8 +135,20 @@ impl ChildServer {
         stream.write_all(request.as_bytes()).is_ok() && stream.read_to_string(&mut reply).is_ok() && reply.starts_with("HTTP/1.1 200")
     }
 
+    #[cfg(unix)]
     pub fn signal(&self, name: &str) -> bool {
         Command::new("kill").arg(format!("-{name}")).arg(self.pid().to_string()).status().map(|status| status.success()).unwrap_or(false)
+    }
+
+    /// `KILL` ends the server on the spot, as on Unix; any other name is Ctrl+Break, the one request to stop that Windows
+    /// passes to a process group of its own.
+    #[cfg(windows)]
+    pub fn signal(&self, name: &str) -> bool {
+        use windows_sys::Win32::System::Console::{GenerateConsoleCtrlEvent, CTRL_BREAK_EVENT};
+        if name == "KILL" {
+            return Command::new("taskkill").args(["/f", "/pid", &self.pid().to_string()]).output().is_ok_and(|output| output.status.success());
+        }
+        unsafe { GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, self.pid()) != 0 }
     }
 
     pub fn wait_exit(&mut self, timeout: Duration) -> Option<ExitStatus> {

@@ -1,14 +1,19 @@
 //! `flaccy-server doctor`: one line per check, `✓` or `✗` with the fix, in the order of `docs/server/UX.md`:
-//! Tailscale, bind, this network (with `lan = true`), clock, disk, ffmpeg, database, last backup, clients.
+//! Tailscale, bind, this network (with `lan = true`), the firewall on Windows, clock, disk, ffmpeg, database, last backup,
+//! clients.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use flaccy_library::os;
 use rusqlite::{Connection, OpenFlags};
 
 use crate::config::Config;
+use crate::firewall::{self, Firewall};
 use crate::lan_identity::LanIdentity;
+use crate::lock::DataDirLock;
+use crate::hosting;
 use crate::net::lan;
 use crate::reach;
 use crate::probe::{self, PortState};
@@ -87,6 +92,8 @@ pub struct DoctorEnvironment<'a> {
     pub runner: &'a dyn Runner,
     /// The service manager, for the hint when the server is down.
     pub platform: Platform,
+    /// This program, which the firewall knows by its path.
+    pub executable: PathBuf,
     /// The program that converts audio.
     pub ffmpeg: String,
     /// Unix milliseconds now.
@@ -104,7 +111,8 @@ pub async fn run(config: &Config, config_path: &Path) -> i32 {
         config_path: config_path.to_path_buf(),
         runner: &runner,
         platform: Platform::current(),
-        ffmpeg: std::env::var("FLACCY_SERVER_FFMPEG").unwrap_or_else(|_| "ffmpeg".to_owned()),
+        executable: std::env::current_exe().unwrap_or_else(|_| PathBuf::from("flaccy-server")),
+        ffmpeg: hosting::ffmpeg_program(),
         now_ms: unix_ms(SystemTime::now()),
     };
     let mut terminal = StdTerminal::quiet();
@@ -132,6 +140,7 @@ pub async fn diagnose(config: &Config, environment: &DoctorEnvironment<'_>) -> V
     let bind = bind_check(config, environment, interfaces.clone()).await;
     let mut checks = vec![tailscale_check, bind];
     checks.extend(network_check(config, &interfaces));
+    checks.extend(firewall_check(config, environment));
     checks.push(clock_check(config, environment.now_ms));
     checks.extend(disk_checks(config, environment.runner));
     checks.push(ffmpeg_check(environment));
@@ -174,8 +183,7 @@ pub fn tailscale_check(found: &Tailscale, lan: bool) -> Check {
 
 fn start_hint(platform: Platform) -> &'static str {
     match platform {
-        Platform::Linux => "Start it with `systemctl --user start flaccy-server`, or run `flaccy-server serve`",
-        Platform::MacOs => "Start it with `launchctl kickstart gui/$(id -u)/cc.midgarcorp.flaccy-server`, or run `flaccy-server serve`",
+        Platform::Linux | Platform::MacOs | Platform::Windows => "Start it with `flaccy-server service start`, or run `flaccy-server serve`",
         Platform::Other => "Run `flaccy-server serve`",
     }
 }
@@ -213,6 +221,13 @@ pub async fn bind_check(config: &Config, environment: &DoctorEnvironment<'_>, in
     }
     let shown = if easy { listed(&addresses, port) } else { config.listen_address() };
     if probe::hello(port).await.is_some() {
+        if DataDirLock::is_free(&config.data_dir()) {
+            return Check::fail(
+                "Bind",
+                format!("this server is not running, and another Flaccy Server answers on port {port}"),
+                format!("Stop that one, or set another `port` in {}", environment.config_path.display()),
+            );
+        }
         return Check::pass("Bind", format!("serving on {shown}"));
     }
     match probe::port_state(port, environment.runner).await {
@@ -222,7 +237,7 @@ pub async fn bind_check(config: &Config, environment: &DoctorEnvironment<'_>, in
             "Stop that program, or set another `port` in the configuration file",
         ),
         Ok(_) => Check::fail("Bind", format!("the server is not answering on port {port}"), start_hint(environment.platform)),
-        Err(message) => Check::fail("Bind", message.trim_end_matches('.'), "Set a `port` above 1024 in the configuration file"),
+        Err(problem) => Check::fail("Bind", problem, format!("Set `port` to {} in the configuration file", probe::OTHER_PORTS)),
     }
 }
 
@@ -250,6 +265,24 @@ fn network_check(config: &Config, interfaces: &[IpAddr]) -> Option<Check> {
     Some(match reach::local_reach(&bound, &name, answers, &pin) {
         Some(local) => Check::pass("Network", format!("devices on this network connect to {} over TLS", local.url)),
         None => Check::fail("Network", "this machine has no local network address", "Join a network, then run `flaccy-server doctor` again"),
+    })
+}
+
+/// On Windows, whether its firewall lets the other devices in. Tailscale keeps a rule of its own for what arrives through
+/// it, so a server that shares nowhere else needs none, though one that refuses the program still wins over it.
+fn firewall_check(config: &Config, environment: &DoctorEnvironment<'_>) -> Option<Check> {
+    if environment.platform != Platform::Windows {
+        return None;
+    }
+    let fix = "Run `flaccy-server setup` again and let it open the firewall; it keeps everything else as it is";
+    Some(match firewall::state(environment.runner, &environment.executable) {
+        Firewall::Open => Check::pass("Firewall", "Windows lets your other devices reach the server"),
+        Firewall::Blocked => Check::fail("Firewall", "Windows Firewall blocks Flaccy Server, so no other device can reach it", fix),
+        Firewall::NoRule if !config.shares_on_local_network() => {
+            Check::note("Firewall", "Windows Firewall has no rule for Flaccy Server; your devices come in through the one Tailscale keeps")
+        }
+        Firewall::NoRule => Check::fail("Firewall", "Windows Firewall has no rule that lets other devices reach the server", fix),
+        Firewall::Unknown => Check::note("Firewall", "Windows did not say whether other devices may reach the server"),
     })
 }
 
@@ -282,7 +315,7 @@ pub fn clock_check(config: &Config, now_ms: i64) -> Check {
         return Check::fail(
             "Clock",
             format!("this machine's clock is {} behind the newest change the server stored, so sync refuses writes", minutes_text(behind)),
-            "Set the time right: `timedatectl set-ntp true` on Linux, Date & Time in System Settings on a Mac",
+            "Set the time right: `timedatectl set-ntp true` on Linux, Date & Time in System Settings on a Mac, Date & time in Settings on Windows",
         );
     }
     Check::pass("Clock", "not behind the changes the server holds")
@@ -292,6 +325,28 @@ fn nearest_existing(path: &Path) -> PathBuf {
     path.ancestors().find(|candidate| candidate.exists()).unwrap_or(Path::new("/")).to_path_buf()
 }
 
+#[cfg(windows)]
+fn medium_here(path: &Path, _runner: &dyn Runner) -> Medium {
+    storage::drive_of(path)
+}
+
+#[cfg(not(windows))]
+fn medium_here(path: &Path, runner: &dyn Runner) -> Medium {
+    storage::medium_of(path, &mount_table(runner))
+}
+
+#[cfg(windows)]
+fn room_here(path: &Path, _runner: &dyn Runner) -> Option<u64> {
+    storage::room_at(path)
+}
+
+#[cfg(not(windows))]
+fn room_here(path: &Path, runner: &dyn Runner) -> Option<u64> {
+    let output = runner.run("df", &["-Pk", &path.display().to_string()]).ok()?;
+    storage::available_bytes(&output.stdout)
+}
+
+#[cfg(not(windows))]
 fn mount_table(runner: &dyn Runner) -> Vec<storage::Mount> {
     if let Ok(text) = std::fs::read_to_string("/proc/mounts") {
         return storage::parse_proc_mounts(&text);
@@ -303,8 +358,8 @@ fn mount_table(runner: &dyn Runner) -> Vec<storage::Mount> {
 pub fn disk_checks(config: &Config, runner: &dyn Runner) -> Vec<Check> {
     let data = config.data_dir();
     let existing = nearest_existing(&data);
-    let resolved = existing.canonicalize().unwrap_or(existing.clone());
-    vec![medium_check(&data, &storage::medium_of(&resolved, &mount_table(runner))), room_check(&data, &existing, runner)]
+    let resolved = os::canonical(&existing).unwrap_or(existing.clone());
+    vec![medium_check(&data, &medium_here(&resolved, runner)), room_check(&data, &existing, runner)]
 }
 
 /// The line about where the data folder lives.
@@ -322,8 +377,7 @@ pub fn medium_check(data: &Path, medium: &Medium) -> Check {
 }
 
 fn room_check(data: &Path, existing: &Path, runner: &dyn Runner) -> Check {
-    let output = runner.run("df", &["-Pk", &existing.display().to_string()]).ok();
-    let Some(free) = output.and_then(|output| storage::available_bytes(&output.stdout)) else {
+    let Some(free) = room_here(existing, runner) else {
         return Check::note("Disk space", format!("could not read how much room {} has", data.display()));
     };
     if free < MIN_FREE_BYTES {
@@ -347,7 +401,13 @@ pub fn ffmpeg_check(environment: &DoctorEnvironment<'_>) -> Check {
         _ => Check::fail(
             "ffmpeg",
             "is not installed or does not run",
-            "Install it (`pacman -S ffmpeg`, `apt install ffmpeg` or `brew install ffmpeg`) to convert songs for clients and measure their loudness for Sound Check; playing the original files works without it",
+            format!(
+                "Install it ({}) to convert songs for clients and measure their loudness for Sound Check; playing the original files works without it",
+                match environment.platform {
+                    Platform::Windows => "`winget install Gyan.FFmpeg`, then `flaccy-server service restart` in a new window",
+                    _ => "`pacman -S ffmpeg`, `apt install ffmpeg` or `brew install ffmpeg`",
+                }
+            ),
         ),
     }
 }

@@ -153,7 +153,7 @@ async fn new_incarnation(security_path: &Path) -> Result<String, String> {
 fn lock_refusal(error: LockError, dir: &Path) -> String {
     match error {
         LockError::Held { pid, .. } => format!(
-            "A Flaccy Server is running on {} ({}), so nothing was restored. Stop it first (for the service: `systemctl --user stop flaccy-server`), run the restore again, then start it.",
+            "A Flaccy Server is running on {} ({}), so nothing was restored. Stop it first (`flaccy-server service stop`), run the restore again, then `flaccy-server service start`.",
             dir.display(),
             pid.map_or("pid unknown".to_owned(), |pid| format!("pid {pid}"))
         ),

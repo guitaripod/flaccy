@@ -1,4 +1,5 @@
-//! Telling local disks from network drives and SD cards, and how much room is left, from mount tables and `df`.
+//! Telling local disks from network drives and SD cards, and how much room is left: from mount tables and `df`, or from
+//! Windows itself.
 
 use std::path::{Path, PathBuf};
 
@@ -95,6 +96,46 @@ pub fn medium_of(path: &Path, mounts: &[Mount]) -> Medium {
     }
 }
 
+/// What `path` sits on, as Windows sees its drive.
+#[cfg(windows)]
+pub fn drive_of(path: &Path) -> Medium {
+    use std::path::{Component, Prefix};
+
+    use flaccy_library::os;
+    use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
+
+    const UNKNOWN: u32 = 0;
+    const NO_ROOT: u32 = 1;
+    const REMOTE: u32 = 4;
+
+    match path.components().next() {
+        Some(Component::Prefix(prefix)) => match prefix.kind() {
+            Prefix::UNC(..) | Prefix::VerbatimUNC(..) => Medium::Network("a shared folder".to_owned()),
+            Prefix::Disk(letter) | Prefix::VerbatimDisk(letter) => {
+                let root = format!("{}:\\", letter as char);
+                match unsafe { GetDriveTypeW(os::wide(&root).as_ptr()) } {
+                    REMOTE => Medium::Network(format!("{root} is mapped")),
+                    UNKNOWN | NO_ROOT => Medium::Unknown,
+                    _ => Medium::Local,
+                }
+            }
+            _ => Medium::Unknown,
+        },
+        _ => Medium::Unknown,
+    }
+}
+
+/// The space Windows lets this person fill where `path` is, in bytes.
+#[cfg(windows)]
+pub fn room_at(path: &Path) -> Option<u64> {
+    use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
+    let mut free = 0;
+    let is_read = unsafe {
+        GetDiskFreeSpaceExW(flaccy_library::os::wide(path).as_ptr(), &mut free, std::ptr::null_mut(), std::ptr::null_mut())
+    } != 0;
+    is_read.then_some(free)
+}
+
 /// The space available in the output of `df -Pk <path>`, in bytes.
 pub fn available_bytes(df_output: &str) -> Option<u64> {
     let line = df_output.lines().filter(|line| !line.trim().is_empty()).nth(1)?;
@@ -105,6 +146,14 @@ pub fn available_bytes(df_output: &str) -> Option<u64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_tells_its_drives_from_shared_folders() {
+        assert_eq!(drive_of(&std::env::temp_dir()), Medium::Local);
+        assert_eq!(drive_of(Path::new(r"\\nas\music\flaccy")), Medium::Network("a shared folder".to_owned()));
+        assert!(room_at(&std::env::temp_dir()).is_some_and(|bytes| bytes > 0));
+    }
 
     const PROC_MOUNTS: &str = concat!(
         "/dev/nvme0n1p2 / ext4 rw,relatime 0 0\n",

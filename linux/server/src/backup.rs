@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use chrono::{DateTime, Local, SecondsFormat, Utc};
+use flaccy_library::os;
 use rusqlite::backup::{Backup, StepResult};
 use rusqlite::{Connection, OpenFlags};
 
@@ -130,14 +131,16 @@ pub(crate) fn verify_integrity(path: &Path) -> Result<(), String> {
 
 /// Flushes a file's contents to disk.
 pub(crate) fn sync_file(path: &Path) -> Result<(), String> {
-    std::fs::File::open(path)
-        .and_then(|file| file.sync_all())
-        .map_err(|error| format!("Could not flush {} to disk: {error}.", path.display()))
+    os::sync_file(path).map_err(|error| flush_refusal(path, &error))
+}
+
+fn flush_refusal(path: &Path, error: &std::io::Error) -> String {
+    format!("Could not flush {} to disk: {error}.", path.display())
 }
 
 /// Flushes a folder's entries, so a rename inside it survives a power cut.
 pub(crate) fn sync_folder(dir: &Path) -> Result<(), String> {
-    sync_file(dir)
+    os::sync_folder(dir).map_err(|error| flush_refusal(dir, &error))
 }
 
 fn partial_path(dir: &Path, name: &str) -> PathBuf {
@@ -364,6 +367,7 @@ mod tests {
         verify_integrity(&target).unwrap();
         let copied: i64 = Connection::open(&target).unwrap().query_row("SELECT COUNT(*) FROM rows", [], |row| row.get(0)).unwrap();
         assert!(copied >= 4000);
+        drop(writer);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

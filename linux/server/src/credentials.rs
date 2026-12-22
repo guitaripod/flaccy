@@ -5,11 +5,11 @@
 //! their SHA-256 is stored, and the key itself is shown once when it is made.
 
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::SystemTime;
 
+use flaccy_library::os;
 use md5::{Digest, Md5};
 use rand::RngCore;
 use serde::{Deserialize, Serialize};
@@ -172,22 +172,11 @@ pub fn save(path: &Path, credentials: &Credentials) -> Result<(), String> {
         })
 }
 
-#[cfg(unix)]
 fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    use std::os::unix::fs::OpenOptionsExt;
     let _ = fs::remove_file(path);
-    let mut file = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path)?;
-    file.write_all(bytes)?;
+    let mut file = os::create_private(path)?;
+    std::io::Write::write_all(&mut file, bytes)?;
     file.sync_all()
-}
-
-#[cfg(not(unix))]
-fn write_private(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    fs::write(path, bytes)
 }
 
 /// The credentials file as the running server sees it, re-read whenever the

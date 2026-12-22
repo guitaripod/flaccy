@@ -1,8 +1,15 @@
-//! Keeping the server running without a terminal: a systemd user unit on Linux, a launchd agent on macOS.
+//! Keeping the server running without a terminal: a systemd user unit on Linux, a launchd agent on macOS, a startup
+//! app on Windows.
 
 use std::path::{Path, PathBuf};
 
+use clap::Subcommand;
+
 use crate::runner::{RunError, Runner};
+
+mod startup_app;
+
+pub use startup_app::SERVER_PROGRAM;
 
 /// The unit's file name, and what `setup` calls the service.
 pub const UNIT_NAME: &str = "flaccy-server.service";
@@ -20,6 +27,8 @@ pub enum Platform {
     Linux,
     /// launchd agents.
     MacOs,
+    /// The apps that start when a person signs in.
+    Windows,
     /// Nothing to install into.
     Other,
 }
@@ -30,6 +39,7 @@ impl Platform {
         match std::env::consts::OS {
             "linux" => Self::Linux,
             "macos" => Self::MacOs,
+            "windows" => Self::Windows,
             _ => Self::Other,
         }
     }
@@ -55,12 +65,38 @@ pub struct ServiceHome {
     pub home: PathBuf,
 }
 
+impl ServiceSpec {
+    /// This program, with `config` when the default file is not the one to use.
+    pub fn for_this_program(config: Option<PathBuf>, home: &ServiceHome) -> Self {
+        Self {
+            executable: std::env::current_exe().unwrap_or_else(|_| PathBuf::from("flaccy-server")),
+            config,
+            log: home.home.join("Library").join("Logs").join("flaccy-server.log"),
+        }
+    }
+}
+
+impl ServiceHome {
+    /// The current user's folders.
+    pub fn current() -> Self {
+        Self { config_dir: dirs::config_dir().unwrap_or_default(), home: dirs::home_dir().unwrap_or_default() }
+    }
+
+    fn unit_path(&self) -> PathBuf {
+        self.config_dir.join("systemd").join("user").join(UNIT_NAME)
+    }
+
+    fn agent_path(&self) -> PathBuf {
+        self.home.join("Library").join("LaunchAgents").join(format!("{LAUNCHD_LABEL}.plist"))
+    }
+}
+
 /// What was installed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Installed {
-    /// The service's name for the person: `flaccy-server.service` or the launchd label.
+    /// The service's name for the person: `flaccy-server.service`, the launchd label or the startup app's name.
     pub name: String,
-    /// The unit or plist file.
+    /// The unit, the plist or the program that starts the server.
     pub file: PathBuf,
 }
 
@@ -136,12 +172,17 @@ fn write_changed(path: &Path, content: &str) -> Result<bool, ServiceError> {
 }
 
 fn step(runner: &dyn Runner, program: &str, args: &[&str]) -> Result<(), ServiceError> {
+    step_or(runner, program, args, "Run `flaccy-server serve` yourself, or fix that and run setup again.")
+}
+
+/// Runs one command of the service manager; when it refuses, the error ends with `advice`.
+fn step_or(runner: &dyn Runner, program: &str, args: &[&str], advice: &str) -> Result<(), ServiceError> {
     let shown = format!("{program} {}", args.join(" "));
     match runner.run(program, args) {
         Ok(output) if output.success => Ok(()),
         Ok(output) => {
-            let reason = output.stderr.lines().next().unwrap_or("it failed").trim().to_owned();
-            Err(ServiceError::Manager(format!("`{shown}` failed: {reason}. Run `flaccy-server serve` yourself, or fix that and run setup again.")))
+            let reason = output.stderr.lines().next().unwrap_or("it failed").trim().trim_end_matches('.').to_owned();
+            Err(ServiceError::Manager(format!("`{shown}` failed: {reason}. {advice}")))
         }
         Err(RunError::NotFound) => Err(ServiceError::Unsupported(format!("{program} is not installed, so the server cannot be kept running for you; run `flaccy-server serve`"))),
         Err(RunError::Failed(reason)) => Err(ServiceError::Manager(format!("`{shown}` did not run: {reason}."))),
@@ -150,7 +191,7 @@ fn step(runner: &dyn Runner, program: &str, args: &[&str]) -> Result<(), Service
 
 /// Writes the unit, enables it and starts it; restarts it when it replaced an older unit that was running.
 pub fn install_systemd(runner: &dyn Runner, home: &ServiceHome, spec: &ServiceSpec) -> Result<Installed, ServiceError> {
-    let file = home.config_dir.join("systemd").join("user").join(UNIT_NAME);
+    let file = home.unit_path();
     let replaced = write_changed(&file, &unit_file(spec))?;
     step(runner, "systemctl", &["--user", "daemon-reload"])?;
     step(runner, "systemctl", &["--user", "enable", "--now", UNIT_NAME])?;
@@ -162,15 +203,9 @@ pub fn install_systemd(runner: &dyn Runner, home: &ServiceHome, spec: &ServiceSp
 
 /// Writes the agent and starts it.
 pub fn install_launchd(runner: &dyn Runner, home: &ServiceHome, spec: &ServiceSpec) -> Result<Installed, ServiceError> {
-    let file = home.home.join("Library").join("LaunchAgents").join(format!("{LAUNCHD_LABEL}.plist"));
+    let file = home.agent_path();
     write_changed(&file, &plist_file(spec))?;
-    let uid = runner
-        .run("id", &["-u"])
-        .ok()
-        .map(|output| output.stdout.trim().to_owned())
-        .filter(|uid| !uid.is_empty() && uid.bytes().all(|b| b.is_ascii_digit()))
-        .ok_or_else(|| ServiceError::Manager("Could not find your user id with `id -u`; run `flaccy-server serve` yourself.".to_owned()))?;
-    let domain = format!("gui/{uid}");
+    let domain = launchd_domain(runner)?;
     let target = format!("{domain}/{LAUNCHD_LABEL}");
     let _ = runner.run("launchctl", &["bootout", &target]);
     step(runner, "launchctl", &["bootstrap", &domain, &file.display().to_string()])?;
@@ -178,12 +213,105 @@ pub fn install_launchd(runner: &dyn Runner, home: &ServiceHome, spec: &ServiceSp
     Ok(Installed { name: LAUNCHD_LABEL.to_owned(), file })
 }
 
+/// The launchd domain of the person's own session: `gui/<user id>`.
+fn launchd_domain(runner: &dyn Runner) -> Result<String, ServiceError> {
+    runner
+        .run("id", &["-u"])
+        .ok()
+        .map(|output| output.stdout.trim().to_owned())
+        .filter(|uid| !uid.is_empty() && uid.bytes().all(|b| b.is_ascii_digit()))
+        .map(|uid| format!("gui/{uid}"))
+        .ok_or_else(|| ServiceError::Manager("Could not find your user id with `id -u`; run `flaccy-server serve` yourself.".to_owned()))
+}
+
 /// Installs and starts the service for `platform`.
 pub fn install(platform: Platform, runner: &dyn Runner, home: &ServiceHome, spec: &ServiceSpec) -> Result<Installed, ServiceError> {
     match platform {
         Platform::Linux => install_systemd(runner, home, spec),
         Platform::MacOs => install_launchd(runner, home, spec),
+        Platform::Windows => startup_app::install(runner, spec),
         Platform::Other => Err(ServiceError::Unsupported(UNSUPPORTED_MESSAGE.to_owned())),
+    }
+}
+
+/// `flaccy-server service ...`
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Subcommand)]
+pub enum ServiceAction {
+    /// Start the server that `setup` installed.
+    Start,
+    /// Stop it until you sign in again, or until `start`.
+    Stop,
+    /// Stop it and start it again, for a change in the configuration file.
+    Restart,
+    /// Stop it for good. Your music, the configuration and the data folder stay.
+    Remove,
+}
+
+/// Starts, stops, restarts or removes the service `setup` installed, and says what happened.
+pub fn control(
+    platform: Platform,
+    runner: &dyn Runner,
+    home: &ServiceHome,
+    spec: &ServiceSpec,
+    action: ServiceAction,
+) -> Result<&'static str, ServiceError> {
+    match platform {
+        Platform::Linux => control_systemd(runner, home, action)?,
+        Platform::MacOs => control_launchd(runner, home, action)?,
+        Platform::Windows => startup_app::control(runner, startup_app::listed(), spec, action)?,
+        Platform::Other => return Err(ServiceError::Unsupported(UNSUPPORTED_MESSAGE.to_owned())),
+    }
+    Ok(match action {
+        ServiceAction::Start => "Started.",
+        ServiceAction::Stop => "Stopped. It starts again when you sign in; `flaccy-server service remove` ends that.",
+        ServiceAction::Restart => "Restarted.",
+        ServiceAction::Remove => "Removed. Your music, the configuration and the data folder stay where they are; `flaccy-server setup` brings the server back.",
+    })
+}
+
+const SYSTEM_SERVICE_ADVICE: &str = "A server from the .deb or .rpm runs for the whole system: control it with `sudo systemctl`. Without either, `flaccy-server setup` installs it.";
+
+fn control_systemd(runner: &dyn Runner, home: &ServiceHome, action: ServiceAction) -> Result<(), ServiceError> {
+    let systemctl = |arguments: &[&str]| step_or(runner, "systemctl", &[&["--user"], arguments].concat(), SYSTEM_SERVICE_ADVICE);
+    match action {
+        ServiceAction::Start => systemctl(&["start", UNIT_NAME]),
+        ServiceAction::Stop => systemctl(&["stop", UNIT_NAME]),
+        ServiceAction::Restart => systemctl(&["restart", UNIT_NAME]),
+        ServiceAction::Remove => {
+            systemctl(&["disable", "--now", UNIT_NAME])?;
+            remove_file(&home.unit_path())?;
+            systemctl(&["daemon-reload"])
+        }
+    }
+}
+
+fn control_launchd(runner: &dyn Runner, home: &ServiceHome, action: ServiceAction) -> Result<(), ServiceError> {
+    let file = home.agent_path();
+    if !file.exists() {
+        return Err(ServiceError::Manager("The server is not installed to run by itself on this Mac; `flaccy-server setup` does that.".to_owned()));
+    }
+    let domain = launchd_domain(runner)?;
+    let target = format!("{domain}/{LAUNCHD_LABEL}");
+    if matches!(action, ServiceAction::Start | ServiceAction::Restart) {
+        let _ = runner.run("launchctl", &["bootstrap", &domain, &file.display().to_string()]);
+    }
+    match action {
+        ServiceAction::Start => step(runner, "launchctl", &["kickstart", &target]),
+        ServiceAction::Restart => step(runner, "launchctl", &["kickstart", "-k", &target]),
+        ServiceAction::Stop => step(runner, "launchctl", &["bootout", &target]),
+        ServiceAction::Remove => {
+            let _ = runner.run("launchctl", &["bootout", &target]);
+            remove_file(&file)
+        }
+    }
+}
+
+fn remove_file(path: &Path) -> Result<(), ServiceError> {
+    match std::fs::remove_file(path) {
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(ServiceError::Manager(format!("Could not remove {}: {error}. Delete it yourself.", path.display())))
+        }
+        _ => Ok(()),
     }
 }
 
@@ -283,6 +411,50 @@ mod tests {
         assert_eq!(calls[1], "launchctl bootout gui/501/cc.midgarcorp.flaccy-server");
         assert!(calls[2].starts_with("launchctl bootstrap gui/501 ") && calls[2].ends_with(".plist"));
         assert_eq!(calls[3], "launchctl kickstart -k gui/501/cc.midgarcorp.flaccy-server");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn an_installed_unit_is_controlled_and_removed_through_systemctl() {
+        let root = scratch("control-systemd");
+        let runner = FakeRunner::default().on("systemctl", FakeRunner::ok(""));
+        let installed = install(Platform::Linux, &runner, &home(&root), &spec(None)).unwrap();
+        runner.calls.borrow_mut().clear();
+        for action in [ServiceAction::Start, ServiceAction::Restart, ServiceAction::Stop, ServiceAction::Remove] {
+            control(Platform::Linux, &runner, &home(&root), &spec(None), action).unwrap();
+        }
+        assert_eq!(
+            runner.calls.borrow().as_slice(),
+            [
+                "systemctl --user start flaccy-server.service",
+                "systemctl --user restart flaccy-server.service",
+                "systemctl --user stop flaccy-server.service",
+                "systemctl --user disable --now flaccy-server.service",
+                "systemctl --user daemon-reload",
+            ]
+        );
+        assert!(!installed.file.exists());
+        let system_wide = FakeRunner::default().on("systemctl", FakeRunner::fails("Unit flaccy-server.service not loaded.\n"));
+        let error = control(Platform::Linux, &system_wide, &home(&root), &spec(None), ServiceAction::Restart).unwrap_err();
+        assert!(error.to_string().contains("not loaded. A server from the .deb or .rpm"), "{error}");
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn an_installed_agent_is_loaded_before_it_starts_and_deleted_when_removed() {
+        let root = scratch("control-launchd");
+        let runner = FakeRunner::default().on("id -u", FakeRunner::ok("501\n")).on("launchctl", FakeRunner::ok(""));
+        let missing = control(Platform::MacOs, &runner, &home(&root), &spec(None), ServiceAction::Restart).unwrap_err();
+        assert!(missing.to_string().contains("flaccy-server setup"), "{missing}");
+        let installed = install(Platform::MacOs, &runner, &home(&root), &spec(None)).unwrap();
+        runner.calls.borrow_mut().clear();
+        control(Platform::MacOs, &runner, &home(&root), &spec(None), ServiceAction::Restart).unwrap();
+        control(Platform::MacOs, &runner, &home(&root), &spec(None), ServiceAction::Remove).unwrap();
+        let calls = runner.calls.borrow();
+        assert!(calls[1].starts_with("launchctl bootstrap gui/501 "), "{calls:?}");
+        assert_eq!(calls[2], "launchctl kickstart -k gui/501/cc.midgarcorp.flaccy-server");
+        assert_eq!(calls[4], "launchctl bootout gui/501/cc.midgarcorp.flaccy-server");
+        assert!(!installed.file.exists());
         std::fs::remove_dir_all(root).unwrap();
     }
 

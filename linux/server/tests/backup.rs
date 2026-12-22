@@ -2,7 +2,6 @@
 
 mod common;
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use chrono::Local;
@@ -59,7 +58,7 @@ async fn a_backup_is_a_verified_private_copy_without_secrets_in_the_state_file()
     assert!(set.security.path.file_name().unwrap().to_string_lossy().starts_with("security-"));
     assert_eq!(files_in(&out).len(), 2, "no partial or journal file stays: {:?}", files_in(&out));
     for file in [&set.state, &set.security] {
-        assert_eq!(std::fs::metadata(&file.path).unwrap().permissions().mode() & 0o777, 0o600);
+        common::assert_private(&file.path);
         assert_eq!(std::fs::metadata(&file.path).unwrap().len(), file.bytes);
     }
     assert_eq!(count(&set.state.path, "SELECT COUNT(*) FROM loves WHERE loved = 1"), 3);

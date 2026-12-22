@@ -136,9 +136,9 @@ async fn m3u8_writes_one_safe_file_per_playlist_with_paths_a_player_can_follow()
     assert_eq!(lines[0], "#EXTM3U");
     assert_eq!(lines[1], format!("#PLAYLIST:{PLAYLIST}"));
     assert_eq!(lines[2], "#EXTINF:216,Ólafur Arnalds - Saman");
-    assert_eq!(lines[3], to_music.join("Ólafur Arnalds/Island Songs/Saman.flac").to_string_lossy());
+    assert_eq!(lines[3], to_music.join("Ólafur Arnalds").join("Island Songs").join("Saman.flac").to_string_lossy());
     assert_eq!(lines[4], "#EXTINF:216,Björk - Hyperballad");
-    assert_eq!(lines[5], to_music.join("Björk/Post/04 Hyperballad.flac").to_string_lossy());
+    assert_eq!(lines[5], to_music.join("Björk").join("Post").join("04 Hyperballad.flac").to_string_lossy());
     assert_eq!(lines[6], "# Nobody - Not Here Tonight (not in this library)");
     assert_eq!(lines.len(), 7);
     assert_eq!(read(&exported.files[1]).lines().count(), 2, "an empty playlist is a header only");

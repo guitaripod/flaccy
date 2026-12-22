@@ -66,9 +66,16 @@ pub(crate) fn certificate_names(config: &Config) -> Vec<String> {
     std::iter::once("localhost".to_owned()).chain(lan::bonjour_name(&name)).collect()
 }
 
-/// The program that converts audio: `FLACCY_SERVER_FFMPEG`, else `ffmpeg` from the `PATH`.
+/// The program that converts audio: `FLACCY_SERVER_FFMPEG`, else the one winget installed, else `ffmpeg` from the `PATH`.
 pub(crate) fn ffmpeg_program() -> String {
-    std::env::var(FFMPEG_VARIABLE).unwrap_or_else(|_| DEFAULT_FFMPEG.to_owned())
+    std::env::var(FFMPEG_VARIABLE).ok().or_else(ffmpeg_from_winget).unwrap_or_else(|| DEFAULT_FFMPEG.to_owned())
+}
+
+/// Where winget puts ffmpeg on Windows. A server that starts at sign-in has the `PATH` of that moment, so it would not
+/// find a program installed since.
+fn ffmpeg_from_winget() -> Option<String> {
+    let link = dirs::data_local_dir().filter(|_| cfg!(windows))?.join(r"Microsoft\WinGet\Links\ffmpeg.exe");
+    link.is_file().then(|| link.display().to_string())
 }
 
 /// Opens the state, runs the background tasks and serves until `stop` is raised, then closes the databases.

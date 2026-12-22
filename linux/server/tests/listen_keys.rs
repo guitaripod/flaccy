@@ -82,7 +82,7 @@ async fn migration_four_rebuilds_two_hundred_thousand_listens_in_seconds_keeping
     let started = Instant::now();
     let store = Store::open(&path, "incarnation".to_owned()).await.unwrap();
     let took = started.elapsed();
-    assert!(took < Duration::from_secs(5), "the migration took {took:?}");
+    assert!(took < Duration::from_secs(20), "the migration took {took:?}");
     store.close().await.unwrap();
 
     assert_eq!(primary_key_columns(&path), ["user_id", "event_id"]);

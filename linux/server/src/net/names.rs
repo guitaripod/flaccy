@@ -1,23 +1,30 @@
 //! The names this machine answers to: its host name, the short form, and the
-//! aliases `/etc/hosts` gives it.
+//! aliases the hosts file gives it.
 
 use std::collections::HashSet;
+use std::path::PathBuf;
 use std::sync::OnceLock;
 
 use crate::native::machine_name;
 
-const HOSTS_FILE: &str = "/etc/hosts";
+/// `/etc/hosts`, or where Windows keeps the same file.
+fn hosts_file() -> PathBuf {
+    match std::env::var_os("SystemRoot").filter(|_| cfg!(windows)) {
+        Some(windows) => PathBuf::from(windows).join(r"System32\drivers\etc\hosts"),
+        None => PathBuf::from("/etc/hosts"),
+    }
+}
 
 /// Lower-cased names of this machine, found once.
 pub fn own_names() -> &'static HashSet<String> {
     static NAMES: OnceLock<HashSet<String>> = OnceLock::new();
     NAMES.get_or_init(|| {
-        let hosts_file = std::fs::read_to_string(HOSTS_FILE).unwrap_or_default();
+        let hosts_file = std::fs::read_to_string(hosts_file()).unwrap_or_default();
         names_from(machine_name(), &hosts_file)
     })
 }
 
-/// `hostname`, its first label, and every name on an `/etc/hosts` line that mentions `hostname`.
+/// `hostname`, its first label, and every name on a line of the hosts file that mentions `hostname`.
 fn names_from(hostname: &str, hosts_file: &str) -> HashSet<String> {
     let hostname = hostname.trim().trim_end_matches('.').to_ascii_lowercase();
     let mut names = HashSet::new();

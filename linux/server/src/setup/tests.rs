@@ -1,6 +1,6 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
 use super::*;
@@ -55,8 +55,16 @@ fn working_runner() -> FakeRunner {
         .on("loginctl enable-linger", FakeRunner::ok(""))
 }
 
+/// A port nobody listens on, from below the ones a system hands out itself, so no other test's server gets it meanwhile.
 async fn free_port() -> u16 {
-    TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap().port()
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+    loop {
+        let place = std::process::id() % 100 * 100 + NEXT.fetch_add(1, Ordering::Relaxed) % 100;
+        let port = 20_000 + place as u16;
+        if TcpListener::bind(("127.0.0.1", port)).await.is_ok() {
+            return port;
+        }
+    }
 }
 
 #[test]
@@ -139,8 +147,24 @@ async fn a_taken_port_names_its_holder() {
     let environment = sandbox.environment(&runner, Platform::Linux);
     let mut terminal = ScriptedTerminal::silent();
     let error = execute(&environment, &mut terminal, sandbox.args(port)).await.unwrap_err();
-    assert_eq!(error, format!("Port {port} is in use by navidrome. Use --port, or stop that program."));
+    assert_eq!(error, format!("Port {port} is in use by navidrome. Run `flaccy-server setup --port {}`, or stop that program and run this again.", port + 1));
     assert!(!environment.config_path.exists());
+}
+
+#[tokio::test]
+async fn a_port_another_flaccy_server_has_is_not_taken_for_this_one() {
+    let sandbox = Sandbox::new("foreign");
+    let runner = working_runner();
+    let environment = sandbox.environment(&runner, Platform::Linux);
+    let port = probe::fake::flaccy_server().await;
+    let first = execute(&environment, &mut ScriptedTerminal::silent(), sandbox.args(port)).await.unwrap_err();
+    assert!(first.starts_with(&format!("Port {port} is in use by another Flaccy Server. Run `flaccy-server setup --port ")), "{first}");
+    write_config(&environment.config_path, &sandbox.root.join("music"), port, false, environment.data_dir.as_deref()).unwrap();
+    let mut terminal = ScriptedTerminal::silent();
+    let error = execute(&environment, &mut terminal, sandbox.args(port)).await.unwrap_err();
+    assert!(error.contains(&format!("answers on port {port}")) && error.contains("another account") && error.contains("config.toml"), "{error}");
+    assert!(terminal.output.ends_with("... not started.\n") && !terminal.output.contains("flaccy://"), "{}", terminal.output);
+    assert!(!runner.calls.borrow().iter().any(|call| call.starts_with("systemctl")));
 }
 
 #[tokio::test]
@@ -210,17 +234,8 @@ async fn a_server_already_answering_is_left_running() {
     let sandbox = Sandbox::new("running");
     let runner = working_runner();
     let environment = sandbox.environment(&runner, Platform::Linux);
-    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let port = listener.local_addr().unwrap().port();
-    tokio::spawn(async move {
-        while let Ok((mut stream, _)) = listener.accept().await {
-            let mut buffer = [0u8; 512];
-            let _ = stream.read(&mut buffer).await;
-            let body = r#"{"protocol":[1]}"#;
-            let reply = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len());
-            let _ = stream.write_all(reply.as_bytes()).await;
-        }
-    });
+    let port = probe::fake::flaccy_server().await;
+    let _running = DataDirLock::acquire(&sandbox.root.join("data")).unwrap();
     write_config(&environment.config_path, &sandbox.root.join("music"), port, false, environment.data_dir.as_deref()).unwrap();
     let mut terminal = ScriptedTerminal::silent();
     execute(&environment, &mut terminal, sandbox.args(port)).await.unwrap();
@@ -228,14 +243,96 @@ async fn a_server_already_answering_is_left_running() {
     assert!(!runner.calls.borrow().iter().any(|call| call.starts_with("systemctl")));
 }
 
+fn windows_runner(firewall: &str) -> FakeRunner {
+    working_runner()
+        .on("powershell", FakeRunner::ok(firewall))
+        .on("reg add", FakeRunner::ok(""))
+        .on("taskkill", FakeRunner::fails("not found"))
+        .on("start", FakeRunner::ok(""))
+        .on("administrator cmd.exe", FakeRunner::ok(""))
+}
+
+/// A PC whose programs are unpacked in the sandbox.
+fn windows_environment<'a>(sandbox: &Sandbox, runner: &'a FakeRunner) -> SetupEnvironment<'a> {
+    std::fs::write(sandbox.root.join("flaccy-serverw.exe"), b"").unwrap();
+    SetupEnvironment { executable: sandbox.root.join(service::SERVER_PROGRAM), ..sandbox.environment(runner, Platform::Windows) }
+}
+
+#[tokio::test]
+async fn windows_opens_its_firewall_before_the_server_first_listens() {
+    let sandbox = Sandbox::new("firewall");
+    let runner = windows_runner("profiles 4\nguarded 4\n");
+    let environment = windows_environment(&sandbox, &runner);
+    let mut terminal = ScriptedTerminal::silent();
+    execute(&environment, &mut terminal, sandbox.args(free_port().await)).await.unwrap();
+    assert!(terminal.output.contains("Letting your devices through Windows Firewall... done."), "{}", terminal.output);
+    assert!(terminal.output.contains("flaccy://server?url="), "{}", terminal.output);
+    let calls = runner.calls.borrow();
+    let at = |beginning: &str| calls.iter().position(|call| call.starts_with(beginning)).unwrap_or_else(|| panic!("no {beginning}: {calls:?}"));
+    assert!(at("administrator cmd.exe") < at("start "), "{calls:?}");
+    assert!(at("reg add HKCU") < at("start "), "{calls:?}");
+}
+
+#[tokio::test]
+async fn a_firewall_nobody_opened_leaves_the_way_to_do_it() {
+    let sandbox = Sandbox::new("refused");
+    let runner = windows_runner("profiles 4\nguarded 4\nrule 0 4\n").on("administrator cmd.exe", Err(RunError::Failed("it was not allowed".to_owned())));
+    let environment = windows_environment(&sandbox, &runner);
+    let mut terminal = ScriptedTerminal::silent();
+    execute(&environment, &mut terminal, sandbox.args(free_port().await)).await.unwrap();
+    let out = &terminal.output;
+    assert!(out.contains("Letting your devices through Windows Firewall... not done, it was not allowed."), "{out}");
+    assert!(out.contains("netsh advfirewall firewall delete rule name=all") && out.contains("netsh advfirewall firewall add rule"), "{out}");
+    let mut declined = ScriptedTerminal::interactive(&["n"]);
+    open_firewall(&environment, &mut declined);
+    assert!(declined.output.contains("Windows Firewall... skipped."), "{}", declined.output);
+}
+
+#[test]
+fn an_open_firewall_and_other_systems_are_not_asked_about() {
+    let sandbox = Sandbox::new("open");
+    let runner = windows_runner("profiles 2\nguarded 2\nrule 1 2\n");
+    let mut terminal = ScriptedTerminal::silent();
+    open_firewall(&windows_environment(&sandbox, &runner), &mut terminal);
+    open_firewall(&sandbox.environment(&runner, Platform::Linux), &mut terminal);
+    assert_eq!(terminal.output, "");
+    assert!(!runner.calls.borrow().iter().any(|call| call.starts_with("administrator")));
+}
+
+#[test]
+fn a_folder_reads_as_it_was_typed_copied_or_dropped_in() {
+    let sandbox = Sandbox::new("typed");
+    let folder = sandbox.root.join("My Music (FLAC)");
+    std::fs::create_dir(&folder).unwrap();
+    let shown = folder.display().to_string();
+    assert_eq!(typed_folder(&format!(" {shown} ")), folder);
+    assert_eq!(typed_folder(&format!("\"{shown}\"")), folder);
+    assert_eq!(typed_folder(&format!("'{shown}'")), folder);
+    assert_eq!(typed_folder("\"").as_os_str(), "\"");
+    if cfg!(not(windows)) {
+        let dropped = shown.replace(' ', "\\ ").replace('(', "\\(").replace(')', "\\)");
+        assert_eq!(typed_folder(&dropped), folder);
+        let odd = sandbox.root.join("back\\slash");
+        std::fs::create_dir(&odd).unwrap();
+        assert_eq!(typed_folder(&odd.display().to_string()), odd, "a backslash in a real name stays");
+    }
+}
+
+#[test]
+fn the_default_folder_exists_or_is_named_music() {
+    let folder = default_music();
+    assert!(expand_home(Path::new(&folder)).is_dir() || folder.ends_with("Music"), "{folder}");
+}
+
 #[tokio::test]
 async fn a_system_without_a_service_manager_says_so_and_still_enrolls() {
-    let sandbox = Sandbox::new("windows");
+    let sandbox = Sandbox::new("other");
     let runner = working_runner();
     let environment = sandbox.environment(&runner, Platform::Other);
     let mut terminal = ScriptedTerminal::silent();
     execute(&environment, &mut terminal, sandbox.args(free_port().await)).await.unwrap();
     assert!(terminal.output.contains("Service install is not available on this system yet; run `flaccy-server serve`."), "{}", terminal.output);
+    assert!(!terminal.output.contains("Press Enter"), "nobody is there to press it");
     assert!(terminal.output.contains("flaccy://server?url="));
     assert!(!terminal.output.contains("Keeping it running"));
 }
@@ -249,9 +346,9 @@ async fn an_interactive_run_asks_the_questions_in_order() {
     let args = SetupArgs { yes: false, music: None, name: None, port: Some(free_port().await), no_lan: false };
     execute(&environment, &mut terminal, args).await.unwrap();
     let out = &terminal.output;
-    assert!(out.contains("Where is your music? [~/Music] "), "{out}");
+    assert!(out.contains(&format!("Press Enter for the answer in brackets, or type your own.\nWhere is your music? [{}] ", default_music())), "{out}");
     assert!(out.contains("Also share with devices on this network that don't use Tailscale? [Y/n] "), "{out}");
-    assert!(out.contains("Your name on this server? [marcus] "), "{out}");
+    assert!(out.contains(&format!("Your name on this server? [{}] ", default_name())), "{out}");
     assert!(!out.contains("This network: "), "{out}");
     assert!(std::fs::read_to_string(&environment.config_path).unwrap().contains("lan = false"));
     assert!(out.contains("Keep it running after you log out? [Y/n] "), "{out}");
@@ -259,7 +356,7 @@ async fn an_interactive_run_asks_the_questions_in_order() {
 }
 
 #[test]
-fn a_ready_server_says_where_the_music_shows_up_and_a_mac_adds_the_firewall_hint() {
+fn a_ready_server_says_where_the_music_shows_up_and_each_system_adds_what_it_needs() {
     let sandbox = Sandbox::new("readiness");
     let config = Config {
         music_folder: sandbox.root.join("music"),
@@ -278,10 +375,13 @@ fn a_ready_server_says_where_the_music_shows_up_and_a_mac_adds_the_firewall_hint
     let mut mac = ScriptedTerminal::silent();
     report_readiness(&mut mac, &config, Platform::MacOs, true);
     assert!(mac.output.contains("ready.") && mac.output.contains("shows up in Flaccy as it is found"), "{}", mac.output);
-    assert!(mac.output.contains("choose Allow"), "{}", mac.output);
+    assert!(mac.output.contains("choose Allow") && mac.output.contains("this Mac stays awake"), "{}", mac.output);
+    let mut windows = ScriptedTerminal::silent();
+    report_readiness(&mut windows, &config, Platform::Windows, true);
+    assert!(windows.output.contains("this PC stays awake") && !windows.output.contains("choose Allow"), "{}", windows.output);
     let mut linux = ScriptedTerminal::silent();
     report_readiness(&mut linux, &config, Platform::Linux, true);
-    assert!(linux.output.contains("shows up in Flaccy as it is found") && !linux.output.contains("Allow"), "{}", linux.output);
+    assert!(linux.output.contains("shows up in Flaccy as it is found") && !linux.output.contains("Allow") && !linux.output.contains("awake"), "{}", linux.output);
     let mut waiting = ScriptedTerminal::silent();
     report_readiness(&mut waiting, &config, Platform::MacOs, false);
     assert!(waiting.output.contains("started, but not answering yet.") && !waiting.output.contains("Allow"), "{}", waiting.output);

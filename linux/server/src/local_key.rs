@@ -7,6 +7,8 @@ use std::fs;
 use std::io::Write;
 use std::path::Path;
 
+use flaccy_library::os;
+
 pub const FILE_NAME: &str = "local-key";
 
 /// The key in `data_dir`, made on first use. Answers `None` when the file
@@ -21,7 +23,7 @@ pub fn ensure(data_dir: &Path) -> Option<String> {
         }
     }
     let key = crate::ids::hex(&crate::security::keys::random_bytes::<32>().ok()?);
-    if let Ok(mut file) = open_private(&path) {
+    if let Ok(mut file) = os::create_private(&path) {
         if file.write_all(key.as_bytes()).is_ok() {
             return Some(key);
         }
@@ -44,22 +46,6 @@ pub fn matches(expected: &str, presented: &str) -> bool {
 
 fn is_key(text: &str) -> bool {
     text.len() == 64 && text.bytes().all(|byte| byte.is_ascii_hexdigit())
-}
-
-#[cfg(unix)]
-fn open_private(path: &Path) -> std::io::Result<fs::File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    fs::OpenOptions::new()
-        .write(true)
-        .create(true)
-        .truncate(true)
-        .mode(0o600)
-        .open(path)
-}
-
-#[cfg(not(unix))]
-fn open_private(path: &Path) -> std::io::Result<fs::File> {
-    fs::File::create(path)
 }
 
 #[cfg(test)]

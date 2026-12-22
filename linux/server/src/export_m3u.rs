@@ -6,6 +6,7 @@ use std::path::{Component, Path, PathBuf};
 
 use flaccy_library::db::Db;
 use flaccy_library::listen_history::{artist_listen_key, title_key};
+use flaccy_library::os;
 use flaccy_server_core::song::song_key;
 use rusqlite::Connection;
 use serde_json::Value;
@@ -134,8 +135,8 @@ fn write_entries(connection: &Connection, writer: &mut impl Write, playlist: &st
 /// Writes `<playlist name>.m3u8` into `out` for each live playlist the user owns.
 pub fn export_playlists(state: &Path, subject: &Subject, out: &Path, resolver: &Resolver) -> Result<Exported, String> {
     let connection = open_state(state)?;
-    let base = std::fs::canonicalize(out).unwrap_or_else(|_| out.to_path_buf());
-    let resolver = Resolver { root: std::fs::canonicalize(&resolver.root).unwrap_or_else(|_| resolver.root.clone()), ..resolver.clone() };
+    let base = os::canonical(out).unwrap_or_else(|_| out.to_path_buf());
+    let resolver = Resolver { root: os::canonical(&resolver.root).unwrap_or_else(|_| resolver.root.clone()), ..resolver.clone() };
     let mut playlists = connection
         .prepare("SELECT id, name FROM playlists WHERE owner = ?1 AND alive = 1 ORDER BY created_at, id")
         .map_err(|error| format!("The playlist query failed: {error}."))?;
