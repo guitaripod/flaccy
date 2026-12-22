@@ -396,7 +396,7 @@ public enum ImportPlan {
                 }
                 guard !name.hasPrefix(".") else { continue }
                 if ImportPlan.isDirectory(child, fileManager: fileManager) {
-                    walk(folder: child, components: components + [name])
+                    if !SystemFolders.contains(name) { walk(folder: child, components: components + [name]) }
                 } else {
                     let size = ImportPlan.size(of: child)
                     notePicture(child, name: name, size: size)

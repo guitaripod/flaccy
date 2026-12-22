@@ -55,6 +55,7 @@ pub mod smart_playlist;
 pub mod song_listening;
 pub mod song_times;
 pub mod synced_settings;
+pub mod system_folders;
 pub mod track_info;
 pub mod track_page_layout;
 pub mod track_revision;

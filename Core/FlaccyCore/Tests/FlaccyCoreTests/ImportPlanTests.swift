@@ -197,6 +197,15 @@ final class ImportPlanTests: XCTestCase {
         XCTAssertEqual(destinations(plan([outside.appendingPathComponent("Album")])), ["Album/b.flac"])
     }
 
+    func testFoldersASystemKeepsForItselfAreNotWalked() throws {
+        try write("Music/$RECYCLE.BIN/S-1-5-21/$RAB12.flac", in: outside)
+        try write("Music/#recycle/Album/a.flac", in: outside)
+        try write("Music/Album/@eaDir/b.flac/thumb.mp3", in: outside)
+        try write("Music/Album/b.flac", in: outside)
+
+        XCTAssertEqual(destinations(plan([outside.appendingPathComponent("Music")])), ["Music/Album/b.flac"])
+    }
+
     func testALyricsFilePickedOnItsOwnIsNotImported() throws {
         let lyrics = try write("song.lrc", in: outside)
 

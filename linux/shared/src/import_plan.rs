@@ -19,6 +19,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use crate::import_failure::ImportFailure;
+use crate::system_folders::is_system_folder;
 use crate::{artwork_local, folder_covers};
 
 pub const LYRICS_EXTENSIONS: [&str; 2] = ["lrc", "elrc"];
@@ -639,7 +640,9 @@ impl Walk {
             nested.push(name.clone());
             let facts = fs::metadata(&child).ok();
             if facts.as_ref().is_some_and(fs::Metadata::is_dir) {
-                self.walk(&child, &nested);
+                if !is_system_folder(&name) {
+                    self.walk(&child, &nested);
+                }
                 continue;
             }
             if facts.as_ref().is_some_and(|facts| !facts.is_file()) {
@@ -851,6 +854,20 @@ mod tests {
         assert_eq!(
             destinations(&s.plan(&[s.outside.join("Album")])),
             vec!["Album/b.flac"]
+        );
+    }
+
+    #[test]
+    fn folders_a_system_keeps_for_itself_are_not_walked() {
+        let s = Sandbox::new();
+        s.write(&s.outside, "Music/$RECYCLE.BIN/S-1-5-21/$RAB12.flac", 4);
+        s.write(&s.outside, "Music/#recycle/Album/a.flac", 4);
+        s.write(&s.outside, "Music/Album/@eaDir/b.flac/thumb.mp3", 4);
+        s.write(&s.outside, "Music/Album/b.flac", 4);
+
+        assert_eq!(
+            destinations(&s.plan(&[s.outside.join("Music")])),
+            vec!["Music/Album/b.flac"]
         );
     }
 

@@ -6,6 +6,7 @@ use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
 use lofty::prelude::*;
 use lofty::tag::ItemKey;
 use flaccy_shared::artwork_local;
+use flaccy_shared::system_folders::is_system_folder;
 use flaccy_shared::track_revision::{self, Outcome};
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -481,7 +482,8 @@ struct Listing {
 
 /// What the folder holds. A link to nothing stays listed, as a song on a drive
 /// that is not connected; a pipe or a device named like a song is not one, and
-/// reading it may never end.
+/// reading it may never end. What a system keeps for itself, such as the
+/// recycle bin of a network drive, holds nothing to play.
 fn list_folder(root: &Path) -> Listing {
     let mut listing = Listing::default();
     let mut stack = vec![root.to_path_buf()];
@@ -503,7 +505,9 @@ fn list_folder(root: &Path) -> Listing {
             }
             let facts = path.metadata().ok();
             if facts.as_ref().is_some_and(std::fs::Metadata::is_dir) {
-                stack.push(path);
+                if !name.to_str().is_some_and(is_system_folder) {
+                    stack.push(path);
+                }
             } else if facts.is_some_and(|facts| !facts.is_file()) {
                 continue;
             } else if let Some(ext) = path.extension() {
@@ -948,6 +952,17 @@ mod tests {
             assert_eq!(paths_in_insertion_order(&db_path), listed);
             assert!(completed.windows(2).all(|pair| pair[0] <= pair[1]), "{completed:?}");
             assert_eq!(completed.last(), Some(&90));
+        }
+
+        #[test]
+        fn a_song_in_the_recycle_bin_of_a_drive_is_not_in_the_library() {
+            let (dir, root) = library_of(3);
+            for thrown_away in ["$RECYCLE.BIN/S-1-5-21", "#recycle/Album 00", "Artist 00/@eaDir"] {
+                let folder = root.join(thrown_away);
+                std::fs::create_dir_all(&folder).unwrap();
+                std::fs::copy(&list_folder(&root).songs[0], folder.join("song.wav")).unwrap();
+            }
+            assert_eq!(scan(&root, &dir.path().join("data/library.sqlite")).0, 3);
         }
 
         #[test]

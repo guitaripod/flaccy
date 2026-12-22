@@ -623,7 +623,7 @@ final class Library: LibraryProviding {
     }
 
     /// Every song under the library root and the pictures lying in its folders,
-    /// or nil when the root cannot be walked. `found` hears the running count of
+    /// or nil when the root cannot be walked. Folders a system keeps for itself are passed by. `found` hears the running count of
     /// songs. A file whose song already plays from a server and is on its way out
     /// of the folder is not a song of the folder any more.
     nonisolated private func filesOnDisk(found: (Int) -> Void = { _ in }) -> LibraryFolderListing? {
@@ -634,6 +634,7 @@ final class Library: LibraryProviding {
         var listing = LibraryFolderListing()
         while let fileURL = enumerator.nextObject() as? URL {
             guard Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) else {
+                if SystemFolders.contains(fileURL.lastPathComponent) { enumerator.skipDescendants() }
                 guard ArtworkLocalRules.isCandidate(fileName: fileURL.lastPathComponent) else { continue }
                 let folder = relativePath(for: fileURL.deletingLastPathComponent())
                 listing.pictures[folder, default: []].append(fileURL.lastPathComponent)
