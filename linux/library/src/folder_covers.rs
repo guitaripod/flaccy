@@ -335,20 +335,34 @@ mod tests {
         assert_eq!(fixture.scan().len(), 1);
     }
 
-    /// A pipe has no end to read to, and a name in an older encoding than UTF-8 names no file once it is made text.
+    /// A pipe has no end to read to.
     #[cfg(unix)]
     #[test]
-    fn a_pipe_or_an_unreadable_name_does_not_stand_in_front_of_the_cover() {
+    fn a_pipe_does_not_stand_in_front_of_the_cover() {
         use std::os::unix::ffi::OsStrExt;
         let fixture = Fixture::new();
         fixture.song("Album/01.wav", "Ada Verse", "Album");
         fixture.write("Album/folder.png", &picture(50, 50, 9, ImageFormat::Png));
-        let album = fixture.root.join("Album");
-        std::fs::write(album.join(std::ffi::OsStr::from_bytes(b"cover \xe9.jpg")), b"another").unwrap();
         for name in ["cover.jpg", "02.wav"] {
-            let pipe = std::ffi::CString::new(album.join(name).as_os_str().as_bytes()).unwrap();
+            let pipe = std::ffi::CString::new(fixture.root.join("Album").join(name).as_os_str().as_bytes()).unwrap();
             assert_eq!(unsafe { libc::mkfifo(pipe.as_ptr(), 0o600) }, 0);
         }
+
+        assert_eq!(fixture.scan().len(), 1);
+        assert!(fixture.db().fetch_album_artwork("Album", "Ada Verse").is_some());
+    }
+
+    /// A name in an older encoding than UTF-8 names no file once it is made text. Only Linux keeps such a name: macOS
+    /// refuses to write it.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn an_unreadable_name_does_not_stand_in_front_of_the_cover() {
+        use std::os::unix::ffi::OsStrExt;
+        let fixture = Fixture::new();
+        fixture.song("Album/01.wav", "Ada Verse", "Album");
+        fixture.write("Album/folder.png", &picture(50, 50, 9, ImageFormat::Png));
+        let unreadable = fixture.root.join("Album").join(std::ffi::OsStr::from_bytes(b"cover \xe9.jpg"));
+        std::fs::write(unreadable, b"another").unwrap();
 
         assert_eq!(fixture.scan().len(), 1);
         assert!(fixture.db().fetch_album_artwork("Album", "Ada Verse").is_some());
