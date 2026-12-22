@@ -500,7 +500,20 @@ mod tests {
             pipeline.add_many([&source, &eq_element, &sink]).expect("add");
             gst::Element::link_many([&source, &eq_element, &sink]).expect("link");
             pipeline.set_state(gst::State::Playing).expect("playing");
-            Self { pipeline, source, sink, eq, shared, format, version: 0 }
+            let rig = Self { pipeline, source, sink, eq, shared, format, version: 0 };
+            rig.wait_for_the_sources_own_start();
+            rig
+        }
+
+        /// The source starts a stream of its own on its own thread, and one
+        /// that comes late would take the first song a test hands over.
+        fn wait_for_the_sources_own_start(&self) {
+            let pad = self.eq.static_pad("src").expect("src pad");
+            let began = std::time::Instant::now();
+            while pad.sticky_event::<gst::event::StreamStart>(0).is_none() {
+                assert!(began.elapsed().as_secs() < 20, "the source never started");
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
         }
 
         fn engage(&mut self, engaged: bool) {

@@ -121,6 +121,19 @@ enum SeekKind {
     Exact,
 }
 
+/// What the stall watchdog last saw of the song in hand, and when.
+#[derive(Clone, Copy, Default)]
+enum Watch {
+    /// Nothing that still counts.
+    #[default]
+    Afresh,
+    /// The song is on its way to its first sound at this place, and has been
+    /// since then.
+    Opening(f64, Instant),
+    /// The music came to this place then.
+    Playing(f64, Instant),
+}
+
 #[derive(Clone, Copy)]
 struct PendingSeek {
     target: f64,
@@ -229,8 +242,7 @@ pub struct Player {
     bus_watch: RefCell<Option<gst::bus::BusWatchGuard>>,
     weak_self: Weak<Player>,
     seeks: RefCell<SeekQueue>,
-    /// The last position the stall watchdog saw move, and when.
-    progress: Cell<Option<(f64, Instant)>>,
+    watch: Cell<Watch>,
     stall_recoveries: Cell<u32>,
     failures: RefCell<Failures>,
     /// Where the song in hand waits when no pipeline holds it: it failed, its server is out of reach, or nobody has
@@ -369,7 +381,7 @@ impl Player {
             bus_watch: RefCell::new(None),
             weak_self: weak_self.clone(),
             seeks: RefCell::new(SeekQueue::default()),
-            progress: Cell::new(None),
+            watch: Cell::default(),
             stall_recoveries: Cell::new(0),
             failures: RefCell::new(Failures::default()),
             parked: Cell::new(None),
@@ -478,7 +490,7 @@ impl Player {
             self.disarm_stop();
             self.forget_song_failures();
             self.sounds.set(false);
-            self.progress.set(None);
+            self.watch.set(Watch::Afresh);
             let start = current.as_ref().map(|track| self.start_of(track)).unwrap_or(0.0);
             self.last_position.set(start);
             if start > 0.0 {
@@ -746,7 +758,7 @@ impl Player {
         self.sounds.set(false);
         self.ends_quietly.set(false);
         self.parked.set(None);
-        self.progress.set(None);
+        self.watch.set(Watch::Afresh);
     }
 
     pub fn toggle_play_pause(&self) {
@@ -781,7 +793,7 @@ impl Player {
             let _ = self.pipeline.playbin().set_state(state);
         }
         self.playing.set(playing);
-        self.progress.set(None);
+        self.watch.set(Watch::Afresh);
         self.hub.emit(&AppEvent::PlayingChanged(playing));
         if playing && self.eos_reset.replace(false) {
             self.hub.emit(&AppEvent::TrackChanged(self.current_track()));
@@ -1412,7 +1424,7 @@ impl Player {
         if resume == Some(true) {
             let _ = self.pipeline.playbin().set_state(gst::State::Playing);
         }
-        self.progress.set(None);
+        self.watch.set(Watch::Afresh);
     }
 
     fn arm_seek_timer(&self, after: Duration) {
@@ -1454,7 +1466,7 @@ impl Player {
         if let Some(timer) = timer {
             timer.remove();
         }
-        self.progress.set(None);
+        self.watch.set(Watch::Afresh);
         self.pump_seeks();
     }
 
@@ -1510,7 +1522,7 @@ impl Player {
     /// The stall watchdog, run on every playback tick.
     pub fn check_progress(&self) {
         if !self.playing.get() || self.parked.get().is_some() || self.is_scrubbing() {
-            self.progress.set(None);
+            self.watch.set(Watch::Afresh);
         } else if self.pipeline.is_going() {
             self.check_movement();
         } else {
@@ -1523,12 +1535,15 @@ impl Player {
     /// comes.
     fn check_opening(&self) {
         if self.streams() {
-            self.progress.set(None);
+            self.watch.set(Watch::Afresh);
             return;
         }
         let position = self.seek_in_progress().unwrap_or(self.last_position.get());
-        let since = self.progress.get().map(|(_, since)| since).unwrap_or_else(Instant::now);
-        self.progress.set(Some((position, since)));
+        let since = match self.watch.get() {
+            Watch::Opening(_, since) => since,
+            Watch::Afresh | Watch::Playing(..) => Instant::now(),
+        };
+        self.watch.set(Watch::Opening(position, since));
         if since.elapsed() < OPENING_THRESHOLD {
             return;
         }
@@ -1545,7 +1560,7 @@ impl Player {
     /// pipeline and stands still in the same place again has no more to play.
     fn check_movement(&self) {
         if self.seek_in_progress().is_some() {
-            self.progress.set(None);
+            self.watch.set(Watch::Afresh);
             return;
         }
         let Some(position) = self.pipeline_position() else {
@@ -1555,14 +1570,14 @@ impl Player {
             self.last_position.set(position);
         }
         let now = Instant::now();
-        match self.progress.get() {
-            Some((last, _)) if (position - last).abs() > STALL_EPSILON => {
+        match self.watch.get() {
+            Watch::Opening(last, _) | Watch::Playing(last, _) if (position - last).abs() > STALL_EPSILON => {
                 self.stall_recoveries.set(0);
                 self.sounds.set(true);
                 self.heard(position - last);
-                self.progress.set(Some((position, now)));
+                self.watch.set(Watch::Playing(position, now));
             }
-            Some((_, since)) => {
+            Watch::Playing(_, since) => {
                 if self.ended_quietly(position) {
                     self.on_eos();
                 } else if now.duration_since(since) >= self.stall_threshold() {
@@ -1573,7 +1588,7 @@ impl Player {
                     }
                 }
             }
-            None => self.progress.set(Some((position, now))),
+            Watch::Afresh | Watch::Opening(..) => self.watch.set(Watch::Playing(position, now)),
         }
     }
 
@@ -1604,7 +1619,7 @@ impl Player {
 
     /// Reopens a song that stands still.
     fn recover_from_stall(&self, position: f64) {
-        self.progress.set(None);
+        self.watch.set(Watch::Afresh);
         let attempt = self.stall_recoveries.get() + 1;
         self.stall_recoveries.set(attempt);
         if attempt > STALL_RECOVERIES {

@@ -179,6 +179,7 @@ fn opt_out_of_stream_restore(sink: &gst::Element) {
 #[cfg(test)]
 mod tests {
     use super::super::rig::{track, Rig};
+    use super::super::Watch;
     use super::*;
     use gtk::glib;
     use std::sync::atomic::AtomicU32;
@@ -281,6 +282,20 @@ mod tests {
             assert_eq!(rig.position(), 12.0);
             rig.wait("the song", |rig| rig.plays("Only") && rig.position() > 12.1);
             assert!(rig.position() < 14.0);
+        });
+    }
+
+    #[test]
+    fn the_time_a_song_took_to_open_does_not_count_as_standing_still() {
+        Rig::run("slow-start", |rig| {
+            rig.player.play_queue(vec![rig.song("Only", 30.0)], 0);
+            rig.wait("the song", |rig| rig.plays("Only"));
+            let opened = rig.player.pipeline.playbin();
+            rig.player.watch.set(Watch::Opening(rig.position(), Instant::now() - Duration::from_secs(5)));
+            rig.player.check_progress();
+            assert_eq!(rig.player.stall_recoveries.get(), 0);
+            assert!(rig.player.seeks.borrow().settling.is_none());
+            assert!(rig.player.pipeline.is_going() && rig.player.pipeline.playbin() == opened);
         });
     }
 

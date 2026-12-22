@@ -20,6 +20,8 @@ use std::time::Duration;
 const FILE_RETRIES: u32 = 1;
 /// A song that fails again within this many seconds of where it failed before is not getting better.
 const SAME_PLACE: f64 = 5.0;
+/// One that streams is, once it gave this much more: its connection dropped again, and it goes on from there.
+const SAME_PLACE_IN_A_STREAM: f64 = 1.0;
 /// The try of a stream that is said aloud; the ones before it pass before anyone wonders.
 const TOLD_RETRY: u32 = 3;
 /// Songs of a run fail faster than anyone could read, so the word waits until none has failed for this long and then
@@ -189,11 +191,12 @@ impl Player {
     }
 
     fn retry_or_leave(&self, track: &Track, position: f64, cause: Cause) {
-        let failures = self.count_failure(position);
-        let delay = if cause.can_pass() {
-            fetch_retry::delay(failures)
+        let (failures, delay) = if cause.can_pass() {
+            let failures = self.count_failure(position, SAME_PLACE_IN_A_STREAM);
+            (failures, fetch_retry::delay(failures))
         } else {
-            (failures <= FILE_RETRIES).then_some(Duration::ZERO)
+            let failures = self.count_failure(position, SAME_PLACE);
+            (failures, (failures <= FILE_RETRIES).then_some(Duration::ZERO))
         };
         let Some(delay) = delay else {
             self.leave_song(track, position, cause);
@@ -208,13 +211,13 @@ impl Player {
 
     /// Counts a song that stands still at `position` as failing there, and says whether it had before.
     pub(super) fn failed_here_before(&self, position: f64) -> bool {
-        self.count_failure(position) > FILE_RETRIES
+        self.count_failure(position, SAME_PLACE) > FILE_RETRIES
     }
 
-    /// How many times in a row the song in hand has failed around `position`.
-    fn count_failure(&self, position: f64) -> u32 {
+    /// How many times in a row the song in hand has failed within `same_place` seconds of `position`.
+    fn count_failure(&self, position: f64, same_place: f64) -> u32 {
         let mut failures = self.failures.borrow_mut();
-        if (position - failures.failed_at).abs() > SAME_PLACE {
+        if (position - failures.failed_at).abs() > same_place {
             failures.count = 0;
         }
         failures.failed_at = position;
@@ -637,6 +640,18 @@ mod tests {
             assert_eq!(rig.position(), 0.0);
             rig.player.toggle_play_pause();
             rig.wait("the third song", |rig| rig.plays("Third"));
+        });
+    }
+
+    #[test]
+    fn a_stream_that_moves_on_between_two_drops_is_never_given_up() {
+        Rig::run("drops", |rig| {
+            let count = |same_place: f64, places: &[f64]| -> Vec<u32> {
+                rig.player.forget_failures();
+                places.iter().map(|place| rig.player.count_failure(*place, same_place)).collect()
+            };
+            assert_eq!(count(SAME_PLACE_IN_A_STREAM, &[3.0, 3.0, 3.4, 6.0, 9.0, 12.0]), [1, 2, 3, 1, 1, 1]);
+            assert_eq!(count(SAME_PLACE, &[3.0, 6.0, 9.0, 20.0]), [1, 2, 3, 1]);
         });
     }
 
