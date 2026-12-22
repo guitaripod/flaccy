@@ -1,5 +1,6 @@
+import AudioToolbox
+import AVFoundation
 import FlaccyCore
-import Foundation
 import MidgarCore
 
 #if canImport(UIKit)
@@ -14,12 +15,13 @@ extension AudioPlayer {
     /// then speaks for all of them.
     private static let failureNoticeDelay: Duration = .milliseconds(600)
 
-    func songCouldNotPlay(_ track: Track, inARow count: Int) {
+    func songCouldNotPlay(_ track: Track, inARow count: Int, error: (any Error)?) {
         failureNotice?.cancel()
         failureNotice = Task { [weak self] in
             try? await Task.sleep(for: Self.failureNoticeDelay)
             guard !Task.isCancelled, let self else { return }
-            let failure = await self.failure(of: track)
+            let failure = await self.failure(of: track, error: error)
+            guard !Task.isCancelled else { return }
             MidgarLog.failure(
                 .playback, failure.faultCode, "\(count) in a row could not play, the last at index \(self.currentIndex)", category: .playback
             )
@@ -29,8 +31,10 @@ extension AudioPlayer {
 
     /// Tells a file that is gone from one that cannot be decoded. The file is looked for off the main thread, since a
     /// network drive that went away can take its time to say so.
-    private func failure(of track: Track) async -> PlaybackFailure {
-        if track.remoteSong != nil { return isWholeOnDevice(track) ? .unreadable : .unsent }
+    private func failure(of track: Track, error: (any Error)?) async -> PlaybackFailure {
+        if track.remoteSong != nil {
+            return isWholeOnDevice(track) || PlaybackFailure.isInTheMusic(error) ? .unreadable : .unsent
+        }
         let path = track.fileURL.path
         let isThere = await Task.detached { FileManager.default.fileExists(atPath: path) }.value
         return isThere ? .unreadable : .missing
@@ -74,9 +78,33 @@ extension AudioPlayer {
     }
 }
 
-private extension PlaybackFailure {
+extension PlaybackFailure {
 
-    var faultCode: MidgarSignal.FaultCode {
+    /// What AVFoundation answers once it has a song's bytes and cannot make music of them.
+    private static let undecodable: Set<AVError.Code> = [
+        .decodeFailed, .decoderNotFound, .failedToLoadMediaData, .fileFailedToParse, .fileFormatNotRecognized,
+        .formatUnsupported, .incompatibleAsset, .invalidSourceMedia, .noSourceTrack, .operationNotSupportedForAsset,
+        .undecodableMediaData,
+    ]
+
+    /// What the audio toolbox says of such bytes where AVFoundation calls the failure unknown. Running out of memory is
+    /// how it puts a FLAC with a hole in it.
+    private static let undecodableStatuses: Set<OSStatus> = [
+        kAudioFileUnsupportedFileTypeError, kAudioFileUnsupportedDataFormatError, kAudioFileInvalidChunkError,
+        kAudioFileInvalidPacketOffsetError, kAudioFileInvalidFileError, kAudioCodecBadDataError,
+        kAudioCodecUnsupportedFormatError, kAudio_MemFullError,
+    ]
+
+    /// Whether `error` says that the music itself is at fault, rather than whatever should have brought it: a connection
+    /// that failed arrives as an error of the URL loading system, or as an unknown one without a status of the toolbox.
+    static func isInTheMusic(_ error: (any Error)?) -> Bool {
+        guard let error = error as? AVError else { return false }
+        guard error.code == .unknown else { return undecodable.contains(error.code) }
+        guard let cause = error.userInfo[NSUnderlyingErrorKey] as? NSError, cause.domain == NSOSStatusErrorDomain else { return false }
+        return undecodableStatuses.contains(OSStatus(clamping: cause.code))
+    }
+
+    fileprivate var faultCode: MidgarSignal.FaultCode {
         switch self {
         case .missing: .notFound
         case .unreadable: .corrupt

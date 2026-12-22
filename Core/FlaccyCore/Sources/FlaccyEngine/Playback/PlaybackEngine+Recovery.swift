@@ -47,7 +47,7 @@ extension PlaybackEngine {
         let recoveries = RemoteTrackPath.isRemote(assetURL: track.fileURL) ? RemoteFetchRetry.itemRecoveries : Self.fileRecoveries
         guard playingItemRecoveries < recoveries else {
             MidgarLog.error("Item at index \(currentIndex) cannot play (\(reason))", category: .playback)
-            leaveFailedSong(track)
+            leaveFailedSong(track, error: error)
             return
         }
         playingItemRecoveries += 1
@@ -60,14 +60,14 @@ extension PlaybackEngine {
     }
 
     /// Goes on from a song that cannot play to the next one, or stops where the run of such songs began.
-    private func leaveFailedSong(_ track: Track) {
+    private func leaveFailedSong(_ track: Track, error: (any Error)?) {
         host?.trackWillBeSkipped()
         var run = failureRun
         let next = run.songFailed(
             at: currentIndex, position: lastKnownPlaybackPosition, queueCount: queue.count, repeatsAll: repeatMode == .all
         )
         if run.count == 1 { failureRunStart = track.fileURL }
-        host?.songCouldNotPlay(track, inARow: run.count)
+        host?.songCouldNotPlay(track, inARow: run.count, error: error)
         if let next { loadTrack(at: next, after: run) }
         if playingItemHasFailed { stop(after: run) }
     }

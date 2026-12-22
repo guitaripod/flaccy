@@ -265,21 +265,33 @@ public final class PlaybackEngine {
         let start = playingItem?.songStartTime ?? .zero
         if currentTime > CMTimeGetSeconds(start) + 3 {
             host?.playFeedback(.selection)
-            player?.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
-                Task { @MainActor in
-                    self?.host?.playbackStateDidUpdate()
-                    self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
-                }
-            }
+            startOver(from: start)
             return
         }
         host?.trackWillBeSkipped()
         guard currentIndex > 0 else {
-            player?.seek(to: start)
+            startOver(from: start)
             return
         }
         host?.playFeedback(.selection)
         loadTrack(at: currentIndex - 1)
+    }
+
+    /// Goes back to where the playing song begins. One that failed has no item left that could move, so its place does,
+    /// which is where the next press on play carries on from.
+    private func startOver(from start: CMTime) {
+        guard !playingItemHasFailed else {
+            lastKnownPlaybackPosition = CMTimeGetSeconds(start)
+            host?.playbackStateDidUpdate()
+            postOnMain(PlaybackEngine.playbackProgressDidChange)
+            return
+        }
+        player?.seek(to: start, toleranceBefore: .zero, toleranceAfter: .zero) { [weak self] _ in
+            Task { @MainActor in
+                self?.host?.playbackStateDidUpdate()
+                self?.postOnMain(PlaybackEngine.playbackProgressDidChange)
+            }
+        }
     }
 
     public func seek(to time: TimeInterval) {

@@ -65,6 +65,59 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
         XCTAssertEqual(engine.failureRun, PlaybackFailureRun())
     }
 
+    @MainActor func testPreviousOnASongThatFailedGoesToItsStartAndThenToTheOneBefore() async throws {
+        engine.setQueueForExercise([try song("Before"), track("Gone")], currentIndex: 1)
+        engine.rebuildPlayerPaused(at: 42)
+        await settle()
+
+        engine.previousTrack()
+        XCTAssertEqual(engine.currentTime, 0)
+        XCTAssertEqual(engine.currentIndex, 1)
+
+        engine.previousTrack()
+        await wait { self.engine.currentIndex == 0 && self.engine.currentTime > 0.2 }
+        XCTAssertEqual(host.started, ["Before"])
+        XCTAssertEqual(host.failures, [])
+    }
+
+    @MainActor func testASongOnAServerIsDamagedOnlyWhenItsBytesAreThere() async throws {
+        for suffix in ["flac", "mp3", "m4a", "wav"] {
+            let damaged = await error(loading: suffix, sending: Data(repeating: 0x5A, count: 40_000))
+            XCTAssertTrue(PlaybackFailure.isInTheMusic(damaged), "\(suffix): \(String(describing: damaged))")
+            let silent = await error(loading: suffix, sending: nil)
+            XCTAssertNotNil(silent)
+            XCTAssertFalse(PlaybackFailure.isInTheMusic(silent), "\(suffix): \(String(describing: silent))")
+        }
+        XCTAssertFalse(PlaybackFailure.isInTheMusic(URLError(.networkConnectionLost)))
+        XCTAssertFalse(PlaybackFailure.isInTheMusic(nil))
+    }
+
+    /// The pairs a player gave for a FLAC with a hole in it, an AAC file whose sound breaks off, an MP3 that is a web
+    /// page, a file that is gone and a server out of reach.
+    @MainActor func testAnUnknownFailureIsTheMusicsOnlyWhenTheAudioToolboxSaysSo() {
+        func failure(_ code: AVError.Code, _ domain: String, _ status: Int) -> AVError {
+            AVError(code, userInfo: [NSUnderlyingErrorKey: NSError(domain: domain, code: status)])
+        }
+        XCTAssertTrue(PlaybackFailure.isInTheMusic(failure(.unknown, NSOSStatusErrorDomain, -108)))
+        XCTAssertTrue(PlaybackFailure.isInTheMusic(failure(.decodeFailed, NSOSStatusErrorDomain, 1_650_549_857)))
+        XCTAssertTrue(PlaybackFailure.isInTheMusic(failure(.failedToLoadMediaData, NSOSStatusErrorDomain, -12_873)))
+        XCTAssertFalse(PlaybackFailure.isInTheMusic(failure(.unknown, NSOSStatusErrorDomain, -17_913)))
+        XCTAssertFalse(PlaybackFailure.isInTheMusic(failure(.unknown, NSPOSIXErrorDomain, 1)))
+        XCTAssertFalse(PlaybackFailure.isInTheMusic(AVError(.unknown)))
+    }
+
+    /// What a player says about a streamed song whose server sends `bytes`, or for nil does not answer.
+    @MainActor private func error(loading suffix: String, sending bytes: Data?) async -> (any Error)? {
+        let loader = ScriptedLoader(type: RemoteAudioType.identifier(forSuffix: suffix), bytes: bytes)
+        let asset = AVURLAsset(url: RemoteTrackPath(serverID: "server", songID: "one").assetURL)
+        asset.resourceLoader.setDelegate(loader, queue: .main)
+        let item = AVPlayerItem(asset: asset)
+        let player = AVPlayer(playerItem: item)
+        player.play()
+        await wait { item.status == .failed }
+        return withExtendedLifetime(loader) { item.error }
+    }
+
     @MainActor func testAQueueWithNothingToPlayStopsWhereItBeganEvenOnRepeat() async throws {
         engine.cycleRepeatMode()
         XCTAssertEqual(engine.repeatMode, .all)
@@ -196,7 +249,38 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
             Track.from(record: record, artwork: nil)
         }
         func libraryTracks() -> [Track] { [] }
-        func songCouldNotPlay(_ track: Track, inARow count: Int) { failures.append("\(track.title) \(count)") }
+        func songCouldNotPlay(_ track: Track, inARow count: Int, error: (any Error)?) { failures.append("\(track.title) \(count)") }
+    }
+
+    /// Answers a player's requests like a server that has `bytes` for a song, or for nil like one out of reach.
+    private final class ScriptedLoader: NSObject, AVAssetResourceLoaderDelegate {
+        private let type: String
+        private let bytes: Data?
+
+        init(type: String, bytes: Data?) {
+            self.type = type
+            self.bytes = bytes
+        }
+
+        func resourceLoader(
+            _ resourceLoader: AVAssetResourceLoader,
+            shouldWaitForLoadingOfRequestedResource loadingRequest: AVAssetResourceLoadingRequest
+        ) -> Bool {
+            guard let bytes else {
+                loadingRequest.finishLoading(with: RemoteFailure.unreachable(host: "server"))
+                return true
+            }
+            loadingRequest.contentInformationRequest?.contentType = type
+            loadingRequest.contentInformationRequest?.contentLength = Int64(bytes.count)
+            loadingRequest.contentInformationRequest?.isByteRangeAccessSupported = true
+            if let request = loadingRequest.dataRequest {
+                let start = min(Int(request.requestedOffset), bytes.count)
+                let end = request.requestsAllDataToEndOfResource ? bytes.count : min(start + request.requestedLength, bytes.count)
+                request.respond(with: bytes[start..<end])
+            }
+            loadingRequest.finishLoading()
+            return true
+        }
     }
 }
 
