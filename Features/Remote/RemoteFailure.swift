@@ -13,6 +13,12 @@ nonisolated enum RemoteFailure: Error, Equatable, Sendable {
     case wrongAPIKey(host: String)
     case tokenAuthUnsupported(host: String)
     case notSubsonic(host: String)
+    /// A Jellyfin server without Subfin, the plugin that lets Subsonic apps play it.
+    case jellyfinWithoutSubfin(host: String)
+    /// Subfin refused the sign-in: it gives each app a name and password of its own on the page at `link`.
+    case subfinSignIn(host: String, link: URL)
+    /// Local Network is off for Flaccy in this device's Settings.
+    case localNetworkOff(host: String)
     case httpStatus(Int, host: String)
     case server(code: Int, message: String)
     case storage
@@ -52,6 +58,30 @@ nonisolated enum RemoteFailure: Error, Equatable, Sendable {
     }
 }
 
+extension RemoteFailure {
+
+    /// Where the step a failure asks for is taken, offered as a link under its words.
+    nonisolated struct Help: Equatable, Sendable {
+        let title: String
+        let url: URL
+    }
+
+    private static let subfinGuide = URL(string: "https://github.com/williamkray/subfin-plugin#installation")
+
+    var help: Help? {
+        switch self {
+        case .jellyfinWithoutSubfin:
+            Self.subfinGuide.map { Help(title: String(localized: "How to Add Subfin to Jellyfin"), url: $0) }
+        case .subfinSignIn(_, let link):
+            Help(title: String(localized: "Link This Device in Jellyfin"), url: link)
+        case .localNetworkOff:
+            LocalNetworkAccess.settingsURL.map { Help(title: String(localized: "Open Settings"), url: $0) }
+        default:
+            nil
+        }
+    }
+}
+
 extension RemoteFailure: LocalizedError {
 
     var errorDescription: String? {
@@ -72,6 +102,12 @@ extension RemoteFailure: LocalizedError {
             String(localized: "\(host) doesn\u{2019}t accept password sign-in from apps. Use an API key instead: create one in the server\u{2019}s settings and enter it here.")
         case .notSubsonic(let host):
             String(localized: "\(host) answered, but it isn\u{2019}t a Subsonic or OpenSubsonic server. Check the address and the port, then try again.")
+        case .jellyfinWithoutSubfin(let host):
+            String(localized: "\(host) is a Jellyfin server. Flaccy plays it through Subfin, a free Jellyfin plugin it doesn\u{2019}t have yet. Add Subfin in Jellyfin\u{2019}s Dashboard, link this device on its page, then sign in here with the username and password it gives you.")
+        case .subfinSignIn(let host, _):
+            String(localized: "\(host) refused the username or password. Jellyfin\u{2019}s Subfin plugin has its own, not the ones you sign in to Jellyfin with. Link this device on its page, then use the username and password it shows.")
+        case .localNetworkOff(let host):
+            String(localized: "Flaccy isn\u{2019}t allowed to use your local network, so it can\u{2019}t reach \(host). Turn on Local Network for Flaccy in Settings, then try again.")
         case .httpStatus(let code, let host):
             String(localized: "\(host) answered with an HTTP \(code) error. A proxy in front of the server, or the server itself, is failing. Try again in a moment, or check the server\u{2019}s log.")
         case .server(let code, let message):

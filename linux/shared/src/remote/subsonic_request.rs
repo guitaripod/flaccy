@@ -40,6 +40,17 @@ pub fn url(
             pairs.push(query_pair("s", salt));
         }
     }
+    url_with(base, method, pairs)
+}
+
+/// The URL of one API method with nobody signed in. A music server answers it by
+/// asking who is calling, which is enough to recognise one before a name, a
+/// password or a key is sent to it.
+pub fn unsigned_url(base: &str, method: &str) -> String {
+    url_with(base, method, Vec::new())
+}
+
+fn url_with(base: &str, method: &str, mut pairs: Vec<String>) -> String {
     pairs.push(query_pair("v", API_VERSION));
     pairs.push(query_pair("c", CLIENT_NAME));
     pairs.push(query_pair("f", "json"));
@@ -74,6 +85,14 @@ mod tests {
                 &fake_md5
             ),
             "https://h.example/rest/ping?u=ana&t=md5%28pws1%29&s=s1&v=1.16.1&c=flaccy&f=json"
+        );
+    }
+
+    #[test]
+    fn an_unsigned_request_names_nobody() {
+        assert_eq!(
+            unsigned_url("http://nas:4533/nd", "ping"),
+            "http://nas:4533/nd/rest/ping?v=1.16.1&c=flaccy&f=json"
         );
     }
 

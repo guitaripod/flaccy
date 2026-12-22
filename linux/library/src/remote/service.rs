@@ -7,13 +7,14 @@
 
 use super::cache::Store;
 use super::client::{Client, RemoteError, ServerInfo, ServerLyrics};
+use super::finder::{self, Found};
 use super::manager::{CacheEvent, ClientLookup, Manager, MetaLookup};
 use super::proxy::Proxy;
 use super::redact::redact;
 use super::servers::{Server, ServerStore};
 use super::sync::{self, SyncReport};
 use crate::db::{Db, MissingCover};
-use flaccy_shared::remote::remote_path;
+use flaccy_shared::remote::{remote_path, server_address};
 use flaccy_shared::remote::catalog_marker::CatalogMarker;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -218,6 +219,23 @@ impl Remote {
         Client::new(server)?.test()
     }
 
+    /// Signs in to the server a person means by the address they typed, and
+    /// returns it with the address it was found at. When no music server is found,
+    /// signing in at the address itself says why; nobody is signed in to another
+    /// place that turned out to be none.
+    pub fn connect(mut server: Server) -> Result<(Server, ServerInfo), RemoteError> {
+        match finder::find(&server.address) {
+            Some(Found::Subsonic(address)) => server.address = address,
+            Some(Found::Jellyfin(address)) => return Err(RemoteError::JellyfinWithoutSubfin { host: host_of(&address) }),
+            Some(Found::Website(address)) if server_address::normalize(&server.address).as_ref() != Some(&address) => {
+                return Err(RemoteError::NotOpenSubsonic { host: host_of(&address) });
+            }
+            Some(Found::Website(_)) | None => {}
+        }
+        let info = Self::test(&server)?;
+        Ok((server, info))
+    }
+
     fn persist(&self, servers: &[Server]) -> Result<(), String> {
         self.store.save(servers).map_err(|error| {
             format!(
@@ -228,10 +246,14 @@ impl Remote {
         })
     }
 
-    /// Saves a new server.
+    /// Saves a new server. One already saved under the same address and username takes the new name and sign-in instead
+    /// of a second copy, so its songs are in the library once.
     pub fn add_server(&self, server: Server) -> Result<(), String> {
         let mut servers = self.servers();
-        servers.push(server);
+        match servers.iter_mut().find(|known| known.is_same_account(&server)) {
+            Some(known) => *known = Server { id: known.id.clone(), ..server },
+            None => servers.push(server),
+        }
         self.persist(&servers)?;
         refresh_clients(&self.clients, &servers);
         *self.servers.write().unwrap_or_else(|poisoned| poisoned.into_inner()) = servers;
@@ -455,7 +477,7 @@ impl Remote {
                 continue;
             }
             let outcome = client.call("ping", &[]);
-            self.note_refusal(&server.id, matches!(outcome, Err(RemoteError::WrongCredentials { .. })));
+            self.note_refusal(&server.id, outcome.as_ref().is_err_and(RemoteError::is_refused_sign_in));
             let reachable = !outcome.is_err_and(|error| error.is_unusable());
             self.manager.set_reachable(&server.id, reachable);
         }
@@ -621,6 +643,10 @@ fn refresh_clients(clients: &Arc<RwLock<HashMap<String, Client>>>, servers: &[Se
             ),
         }
     }
+}
+
+fn host_of(address: &str) -> String {
+    server_address::host(address).unwrap_or(address).to_string()
 }
 
 fn looks_like_image(bytes: &[u8]) -> bool {

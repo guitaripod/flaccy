@@ -30,6 +30,13 @@ final class SubsonicRequestTests: XCTestCase {
         XCTAssertEqual(url, "https://h.example/rest/ping?u=ana&t=md5%28pws1%29&s=s1&v=1.16.1&c=flaccy&f=json")
     }
 
+    func testAnUnsignedRequestNamesNobody() {
+        XCTAssertEqual(
+            SubsonicRequest.unsigned(base: URL(string: "http://nas:4533/nd")!, method: "ping").absoluteString,
+            "http://nas:4533/nd/rest/ping?v=1.16.1&c=flaccy&f=json"
+        )
+    }
+
     func testAPIKeyAuthEncodesParametersAndKeepsThePathPrefix() {
         let url = build(
             base: "https://h.example/nd",

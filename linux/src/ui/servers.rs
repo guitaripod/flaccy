@@ -2,8 +2,10 @@ use crate::config::{REMOTE_CACHE_CAP_MAX_GB, REMOTE_CACHE_CAP_MIN_GB};
 use crate::events::AppEvent;
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_library::remote::client::{RemoteError, ServerInfo};
 use flaccy_library::remote::servers::Server;
 use flaccy_library::remote::service::Remote;
+use flaccy_shared::remote::server_address;
 use gtk::glib;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -26,7 +28,7 @@ pub fn page(ui: &Rc<Ui>) -> adw::PreferencesPage {
 fn servers_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder()
         .title("Servers")
-        .description("Play a library from an OpenSubsonic server such as Navidrome. Its songs join your library next to the ones on this computer.")
+        .description("Play a library from a Subsonic or OpenSubsonic server such as Navidrome. Its songs join your library next to the ones on this computer.")
         .build();
     let refresh_all = gtk::Button::builder()
         .child(
@@ -214,155 +216,225 @@ pub struct Prefill {
     pub api_key: String,
 }
 
-pub fn present_add(ui: &Rc<Ui>, prefill: &Prefill) {
-    let dialog = adw::Dialog::builder()
-        .title("Add Server")
-        .content_width(460)
-        .build();
-    let group = adw::PreferencesGroup::new();
-    let address = adw::EntryRow::builder().title("Address").build();
-    address.set_input_purpose(gtk::InputPurpose::Url);
-    let name = adw::EntryRow::builder().title("Name (optional)").build();
-    let username = adw::EntryRow::builder().title("Username").build();
-    let password = adw::PasswordEntryRow::builder().title("Password").build();
-    let api_key = adw::PasswordEntryRow::builder()
-        .title("API key (instead of a password)")
-        .build();
-    address.set_text(&prefill.address);
-    name.set_text(&prefill.name);
-    api_key.set_text(&prefill.api_key);
-    for row in [&address, &name, &username] {
-        group.add(row);
+/// How the Add Server dialog says something: still at it, done, or why not.
+#[derive(Clone, Copy)]
+enum Tone {
+    Working,
+    Good,
+    Bad,
+}
+
+impl Tone {
+    const ALL: [Tone; 3] = [Tone::Working, Tone::Good, Tone::Bad];
+
+    fn css_class(self) -> &'static str {
+        match self {
+            Tone::Working => "dim",
+            Tone::Good => "success",
+            Tone::Bad => "error",
+        }
     }
-    group.add(&password);
-    group.add(&api_key);
+}
 
-    let status = gtk::Label::builder()
-        .wrap(true)
-        .xalign(0.0)
-        .visible(false)
-        .selectable(true)
-        .build();
-    let test = gtk::Button::with_label("Test");
-    let add = gtk::Button::with_label("Add Server");
-    add.add_css_class("suggested-action");
-    let buttons = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(8)
-        .halign(gtk::Align::End)
-        .build();
-    buttons.append(&test);
-    buttons.append(&add);
+/// The Add Server dialog: what the person typed, and what Test and Add do with it.
+struct AddForm {
+    address: adw::EntryRow,
+    name: adw::EntryRow,
+    username: adw::EntryRow,
+    password: adw::PasswordEntryRow,
+    api_key: adw::PasswordEntryRow,
+    status: gtk::Label,
+    help: gtk::LinkButton,
+    test: gtk::Button,
+    add: gtk::Button,
+}
 
-    let body = gtk::Box::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .spacing(14)
-        .margin_top(12)
-        .margin_bottom(18)
-        .margin_start(18)
-        .margin_end(18)
-        .build();
-    body.append(&group);
-    body.append(&status);
-    body.append(&buttons);
+impl AddForm {
+    fn new(prefill: &Prefill) -> Self {
+        let address = adw::EntryRow::builder().title("Address").text(&prefill.address).build();
+        address.set_input_purpose(gtk::InputPurpose::Url);
+        let status = gtk::Label::builder().wrap(true).xalign(0.0).visible(false).selectable(true).build();
+        let help = gtk::LinkButton::builder().uri("").halign(gtk::Align::Start).visible(false).build();
+        help.add_css_class("flush-link");
+        let add = gtk::Button::with_label("Add Server");
+        add.add_css_class("suggested-action");
+        Self {
+            address,
+            name: adw::EntryRow::builder().title("Name (optional)").text(&prefill.name).build(),
+            username: adw::EntryRow::builder().title("Username").build(),
+            password: adw::PasswordEntryRow::builder().title("Password").build(),
+            api_key: adw::PasswordEntryRow::builder().title("API key (instead of a password)").text(&prefill.api_key).build(),
+            status,
+            help,
+            test: gtk::Button::with_label("Test"),
+            add,
+        }
+    }
+
+    fn body(&self) -> gtk::Box {
+        let group = adw::PreferencesGroup::new();
+        for row in [&self.address, &self.name, &self.username] {
+            group.add(row);
+        }
+        group.add(&self.password);
+        group.add(&self.api_key);
+        let buttons = gtk::Box::builder().spacing(8).halign(gtk::Align::End).build();
+        buttons.append(&self.test);
+        buttons.append(&self.add);
+        let body = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(14)
+            .margin_top(12)
+            .margin_bottom(18)
+            .margin_start(18)
+            .margin_end(18)
+            .build();
+        body.append(&group);
+        body.append(&self.status);
+        body.append(&self.help);
+        body.append(&buttons);
+        body
+    }
+
+    /// The server the fields describe, named after its host until the person gives it a name.
+    fn server(&self) -> Result<Server, String> {
+        let typed = self.address.text();
+        let host = server_address::normalize(&typed).and_then(|address| server_address::host(&address).map(str::to_string));
+        let Some(host) = host else {
+            return Err(RemoteError::BadAddress.message());
+        };
+        let name = self.name.text();
+        let name = if name.trim().is_empty() { host.as_str() } else { name.trim() };
+        let (username, password, key) = (self.username.text(), self.password.text(), self.api_key.text());
+        let has_key = !key.trim().is_empty();
+        if !has_key && (username.trim().is_empty() || password.is_empty()) {
+            return Err("Type the username and the password, then try again.".into());
+        }
+        let secret = if has_key { key } else { password };
+        Ok(Server::new(name, &typed, &username, &secret, has_key))
+    }
+
+    /// Finds the server the fields describe and signs in to it, away from the interface. One that answers goes to `then`
+    /// and its address into the field, unless the person has changed that meanwhile; otherwise the dialog says why not.
+    /// Closing the dialog drops the form, and with it whatever was to be done with the answer.
+    fn connect(self: &Rc<Self>, then: impl FnOnce(&Self, Server, ServerInfo) + 'static) {
+        let server = match self.server() {
+            Ok(server) => server,
+            Err(message) => return self.show(&message, Tone::Bad),
+        };
+        self.show("Testing the connection…", Tone::Working);
+        self.set_busy(true);
+        let typed = self.address.text();
+        let (tx, rx) = async_channel::bounded(1);
+        std::thread::Builder::new()
+            .name("flaccy-remote-test".into())
+            .spawn(move || {
+                let _ = tx.send_blocking(Remote::connect(server));
+            })
+            .ok();
+        let form = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let Ok(result) = rx.recv().await else { return };
+            let Some(form) = form.upgrade() else { return };
+            form.set_busy(false);
+            match result {
+                Ok((server, info)) => {
+                    let is_elsewhere = server_address::normalize(&typed).as_ref() != Some(&server.address);
+                    if is_elsewhere && form.address.text() == typed {
+                        form.address.set_text(&server.address);
+                    }
+                    then(&form, server, info);
+                }
+                Err(error) => form.show_failure(&error),
+            }
+        });
+    }
+
+    fn set_busy(&self, busy: bool) {
+        self.test.set_sensitive(!busy);
+        self.add.set_sensitive(!busy);
+    }
+
+    fn show(&self, message: &str, tone: Tone) {
+        self.status.set_label(message);
+        self.status.set_visible(true);
+        for other in Tone::ALL {
+            self.status.remove_css_class(other.css_class());
+        }
+        self.status.add_css_class(tone.css_class());
+        self.help.set_visible(false);
+    }
+
+    fn show_failure(&self, error: &RemoteError) {
+        self.show(&error.message(), Tone::Bad);
+        if let Some(help) = error.help() {
+            self.help.set_uri(&help.url);
+            self.help.set_label(help.title);
+            self.help.set_visible(true);
+        }
+    }
+}
+
+pub fn present_add(ui: &Rc<Ui>, prefill: &Prefill) {
+    open_add(ui, prefill);
+}
+
+/// Opens the Add Server dialog for a picture, with `address|username|password` typed in and Test clicked.
+pub fn present_add_tested(ui: &Rc<Ui>, spec: &str) {
+    let mut given = spec.split('|').map(str::to_string);
+    let mut next = || given.next().unwrap_or_default();
+    let form = open_add(ui, &Prefill { address: next(), ..Prefill::default() });
+    form.username.set_text(&next());
+    form.password.set_text(&next());
+    form.test.emit_clicked();
+}
+
+/// Shows the Add Server dialog. The dialog owns its form and lets it go when it closes; the buttons only borrow it.
+fn open_add(ui: &Rc<Ui>, prefill: &Prefill) -> Rc<AddForm> {
+    let form = Rc::new(AddForm::new(prefill));
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&body));
-    dialog.set_child(Some(&toolbar));
+    toolbar.set_content(Some(&form.body()));
+    let dialog = adw::Dialog::builder().title("Add Server").content_width(460).child(&toolbar).build();
 
-    let read_server = {
-        let (address, name, username, password, api_key) = (
-            address.clone(),
-            name.clone(),
-            username.clone(),
-            password.clone(),
-            api_key.clone(),
-        );
-        Rc::new(move || -> Result<Server, String> {
-            let typed = address.text().to_string();
-            let Some(normal) = flaccy_shared::remote::server_address::normalize(&typed) else {
-                return Err("The server address can't be used. Type it like https://music.example.com or http://192.168.1.5:4533 and try again.".to_string());
-            };
-            let key = api_key.text().to_string();
-            let secret = if key.trim().is_empty() { password.text().to_string() } else { key.clone() };
-            let label = name.text().trim().to_string();
-            let label = if label.is_empty() {
-                normal.split_once("://").map(|(_, host)| host.to_string()).unwrap_or(normal.clone())
-            } else {
-                label
-            };
-            Ok(Server::new(&label, &normal, &username.text(), &secret, !key.trim().is_empty()))
-        })
-    };
-
+    on_click(&form, &form.test, |form| {
+        form.connect(|form, server, info| form.show(&format!("Connected to {} at {}.", info.summary(), server.address), Tone::Good));
+    });
     {
-        let read_server = Rc::clone(&read_server);
-        let status = status.clone();
-        let test_button = test.clone();
-        test.connect_clicked(move |_| {
-            let server = match read_server() {
-                Ok(server) => server,
-                Err(message) => {
-                    show_status(&status, &message, false);
-                    return;
-                }
+        let ui = Rc::clone(ui);
+        let dialog = dialog.downgrade();
+        on_click(&form, &form.add, move |form| {
+            let Some(remote) = crate::remote::handle().cloned() else {
+                return form.show("Servers are unavailable because Flaccy's local playback proxy didn't start. Restart Flaccy and try again.", Tone::Bad);
             };
-            show_status(&status, "Testing the connection…", true);
-            test_button.set_sensitive(false);
-            let (tx, rx) = async_channel::bounded(1);
-            std::thread::Builder::new()
-                .name("flaccy-remote-test".into())
-                .spawn(move || {
-                    let _ = tx.send_blocking(Remote::test(&server));
-                })
-                .ok();
-            let status = status.clone();
-            let test_button = test_button.clone();
-            glib::spawn_future_local(async move {
-                let Ok(result) = rx.recv().await else { return };
-                test_button.set_sensitive(true);
-                match result {
-                    Ok(info) => show_status(&status, &format!("Connected to {}.", info.summary()), true),
-                    Err(error) => show_status(&status, &error.message(), false),
+            let (ui, dialog) = (Rc::clone(&ui), dialog.clone());
+            form.connect(move |form, server, _| {
+                let name = server.name.clone();
+                if let Err(message) = remote.add_server(server) {
+                    return form.show(&message, Tone::Bad);
                 }
+                crate::logger::info("remote", &format!("server {name} added"));
+                if let Some(dialog) = dialog.upgrade() {
+                    dialog.close();
+                }
+                ui.core.toast(&format!("Added {name}. Pulling its songs…"));
+                ui.core.sync_remote_servers(true);
             });
         });
     }
-    {
-        let ui = Rc::clone(ui);
-        let dialog = dialog.clone();
-        let status = status.clone();
-        add.connect_clicked(move |_| {
-            let server = match read_server() {
-                Ok(server) => server,
-                Err(message) => {
-                    show_status(&status, &message, false);
-                    return;
-                }
-            };
-            let Some(remote) = crate::remote::handle() else {
-                show_status(&status, "Servers are unavailable because Flaccy's local playback proxy didn't start. Restart Flaccy and try again.", false);
-                return;
-            };
-            if let Err(message) = remote.add_server(server.clone()) {
-                show_status(&status, &message, false);
-                return;
-            }
-            crate::logger::info("remote", &format!("server {} added", server.name));
-            dialog.close();
-            ui.core.toast(&format!("Added {}. Pulling its songs…", server.name));
-            ui.core.sync_remote_servers(true);
-        });
-    }
+    let owner = RefCell::new(Some(Rc::clone(&form)));
+    dialog.connect_closed(move |_| drop(owner.take()));
     dialog.present(Some(&ui.window));
+    form
 }
 
-fn show_status(label: &gtk::Label, message: &str, neutral: bool) {
-    label.set_label(message);
-    label.set_visible(true);
-    label.remove_css_class("error");
-    label.remove_css_class("success");
-    label.add_css_class(if neutral { "success" } else { "error" });
+fn on_click(form: &Rc<AddForm>, button: &gtk::Button, act: impl Fn(&Rc<AddForm>) + 'static) {
+    let form = Rc::downgrade(form);
+    button.connect_clicked(move |_| {
+        if let Some(form) = form.upgrade() {
+            act(&form);
+        }
+    });
 }
 
 fn present_rename(ui: &Rc<Ui>, server: &Server) {

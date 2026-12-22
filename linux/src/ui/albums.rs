@@ -667,7 +667,7 @@ pub(crate) fn build_empty_state(ui: &Rc<Ui>) -> adw::StatusPage {
     }
     empty_actions.append(&server_button);
     let subsonic_button = welcome_button("Add a Music Server…", false);
-    subsonic_button.set_tooltip_text(Some("Navidrome, Jellyfin or another Subsonic server"));
+    subsonic_button.set_tooltip_text(Some("Navidrome, Jellyfin (with its Subfin plugin) or another Subsonic server"));
     {
         let ui = Rc::clone(ui);
         subsonic_button.connect_clicked(move |_| super::servers::present_add(&ui, &super::servers::Prefill::default()));

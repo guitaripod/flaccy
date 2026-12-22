@@ -8,6 +8,7 @@ nonisolated struct FailureCopy: Equatable, Sendable {
     enum Action: Equatable, Sendable {
         case tryAgain
         case openTailscale
+        case openSettings
         case addAsRegularServer
         case openAppStore
         case dismiss
@@ -31,6 +32,10 @@ nonisolated struct FailureCopy: Equatable, Sendable {
             title = String(localized: "Can't reach \(server)")
             body = String(localized: "Check that \(server) is on and on the same Wi-Fi as this device, or that Tailscale is on for both. Then try again.")
             buttons = [Button(title: Self.tryAgain, action: .tryAgain), Button(title: Self.openTailscale, action: .openTailscale)]
+        case .localNetworkOff(let server):
+            title = String(localized: "Local Network is off for Flaccy")
+            body = String(localized: "Flaccy needs it to reach \(server) over your Wi-Fi. Turn it on in Settings, then try again.")
+            buttons = [Button(title: String(localized: "Open Settings"), action: .openSettings), Button(title: Self.tryAgain, action: .tryAgain)]
         case .nameNotFound(let server):
             title = String(localized: "Can't find \(server)")
             body = String(localized: "Check the address shown on \(server), or scan its code again.")

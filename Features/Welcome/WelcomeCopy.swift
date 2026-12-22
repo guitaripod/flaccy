@@ -9,12 +9,12 @@ nonisolated enum WelcomeCopy {
 
     static var computerTitle: String { String(localized: "On my computer") }
     static var computerDetail: String {
-        String(localized: "Send it over Wi-Fi from the computer's web browser, or stream all of it with Flaccy Server. Both free.")
+        String(localized: "Send it over Wi-Fi from the computer's web browser, or stream all of it with Flaccy Server. Both are free to set up.")
     }
     static var filesTitle: String { (DeviceKind.isPad ? String(localized: "On this iPad or in Files") : String(localized: "On this iPhone or in Files")) }
     static var filesDetail: String { String(localized: "Add songs and folders from Files, iCloud Drive or a USB drive.") }
     static var serverTitle: String { String(localized: "On a music server") }
-    static var serverDetail: String { String(localized: "Connect Navidrome, Jellyfin or another Subsonic server.") }
+    static var serverDetail: String { String(localized: "Connect Navidrome, Jellyfin (with its Subfin plugin) or another Subsonic server.") }
 
     static var sample: String { String(localized: "Just looking? Play the free sample album") }
     static var notNow: String { String(localized: "Not Now") }

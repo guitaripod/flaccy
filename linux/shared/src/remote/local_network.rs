@@ -9,6 +9,20 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 const TAILNET_V6_PREFIX: [u16; 3] = [0xfd7a, 0x115c, 0xa1e0];
 const LOCAL_SUFFIX: &str = ".local";
+const TAILNET_SUFFIX: &str = ".ts.net";
+const HOME_SUFFIXES: [&str; 5] = [LOCAL_SUFFIX, ".lan", ".home", ".internal", ".home.arpa"];
+
+/// Where a host as typed can only be, going by its address or its name alone.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Place {
+    /// The network at home: a local address, or a name no public server can
+    /// have, such as `nas` or `nas.lan`.
+    LocalNetwork,
+    /// The person's tailnet: 100.64/10, fd7a:115c:a1e0::/48 or a name in `.ts.net`.
+    Tailnet,
+    ThisDevice,
+    Anywhere,
+}
 
 /// True for 10/8, 172.16/12, 192.168/16, 169.254/16, fc00::/7 and fe80::/10, except
 /// Tailscale's fd7a:115c:a1e0::/48. An IPv4-mapped IPv6 address counts as the address it wraps.
@@ -39,6 +53,40 @@ pub fn is_local_host(host: &str) -> bool {
     }
     let lowered = trimmed.to_ascii_lowercase();
     lowered.len() > LOCAL_SUFFIX.len() && lowered.ends_with(LOCAL_SUFFIX)
+}
+
+/// Where a host as typed can only be.
+pub fn place(host: &str) -> Place {
+    if is_local_host(host) {
+        return Place::LocalNetwork;
+    }
+    let name = host.trim().trim_end_matches('.').to_lowercase();
+    let literal = name.trim_start_matches('[').trim_end_matches(']');
+    match literal.split('%').next().unwrap_or(literal).parse::<IpAddr>() {
+        Ok(ip) if ip.is_loopback() => Place::ThisDevice,
+        Ok(IpAddr::V4(v4)) if is_tailnet_v4(v4) => Place::Tailnet,
+        Ok(IpAddr::V6(v6)) if is_tailnet_v6(v6) => Place::Tailnet,
+        Ok(_) => Place::Anywhere,
+        Err(_) => place_of_name(&name),
+    }
+}
+
+fn place_of_name(name: &str) -> Place {
+    let is_under = |suffix: &str| name.len() > suffix.len() && name.ends_with(suffix);
+    let is_bare_name = !name.contains('.') && !name.chars().all(char::is_numeric);
+    if name == "localhost" {
+        Place::ThisDevice
+    } else if is_under(TAILNET_SUFFIX) {
+        Place::Tailnet
+    } else if is_bare_name || HOME_SUFFIXES.iter().any(|suffix| is_under(suffix)) {
+        Place::LocalNetwork
+    } else {
+        Place::Anywhere
+    }
+}
+
+fn is_tailnet_v4(ip: Ipv4Addr) -> bool {
+    ip.octets()[0] == 100 && ip.octets()[1] & 0xc0 == 64
 }
 
 fn is_local_v4(ip: Ipv4Addr) -> bool {
@@ -115,6 +163,27 @@ mod tests {
         assert!(!is_local_host("010.0.0.1"));
         assert!(!is_local_host("::ffff:192.168.001.5"));
         assert!(!is_local_host("192.168.1.256"));
+    }
+
+    #[test]
+    fn a_host_tells_where_it_can_only_be() {
+        let places: [(Place, &[&str]); 4] = [
+            (Place::LocalNetwork, &["192.168.1.5", "nas.local", "nas", "NAS.", "nas.lan", "nas.home.arpa", "[fe80::1%en0]"]),
+            (Place::Tailnet, &["100.64.0.1", "100.127.9.9", "fd7a:115c:a1e0::5", "arch.tail1234.ts.net"]),
+            (Place::ThisDevice, &["127.0.0.1", "[::1]", "LocalHost"]),
+            (
+                Place::Anywhere,
+                &[
+                    "", ".", ".lan", ".ts.net", "8.8.8.8", "100.128.0.1", "2001:db8::1", "music.example.com", "3232235781",
+                    "lan.example.com",
+                ],
+            ),
+        ];
+        for (expected, hosts) in places {
+            for host in hosts {
+                assert_eq!(place(host), expected, "{host}");
+            }
+        }
     }
 
     #[test]

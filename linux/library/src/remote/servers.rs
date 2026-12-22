@@ -2,6 +2,7 @@
 //! configuration. The file holds credentials, so it is written with mode 0600
 //! and a [`Server`] never prints them.
 
+use flaccy_shared::remote::server_address;
 use flaccy_shared::remote::subsonic_request::Credentials;
 use serde::{Deserialize, Serialize};
 use std::fmt;
@@ -85,6 +86,13 @@ impl Server {
                 password: self.password.clone().unwrap_or_default(),
             },
         }
+    }
+
+    /// Whether both name the same account of the same server, however the address was typed.
+    pub fn is_same_account(&self, other: &Self) -> bool {
+        self.flaccy_server == other.flaccy_server
+            && self.username == other.username
+            && server_address::normalize(&self.address) == server_address::normalize(&other.address)
     }
 
     /// Whether the server signs in with an API key.

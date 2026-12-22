@@ -123,8 +123,7 @@ final class RemoteServersViewModel {
         do {
             return .success(try await RemoteServers.shared.test(address: address, authentication: authentication))
         } catch {
-            let host = ServerAddress.normalize(address)?.host ?? address
-            return .failure(RemoteFailure.from(error, host: host))
+            return .failure(await Self.failure(from: error, address: address))
         }
     }
 
@@ -132,9 +131,17 @@ final class RemoteServersViewModel {
         do {
             return .success(try await RemoteServers.shared.add(address: address, name: name, authentication: authentication))
         } catch {
-            let host = ServerAddress.normalize(address)?.host ?? address
-            return .failure(RemoteFailure.from(error, host: host))
+            return .failure(await Self.failure(from: error, address: address))
         }
+    }
+
+    /// The failure to show for a server being added. One out of reach is told apart from this device keeping Flaccy off the
+    /// local network.
+    private static func failure(from error: Error, address: String) async -> RemoteFailure {
+        let base = ServerAddress.normalize(address)
+        let failure = RemoteFailure.from(error, host: base?.host ?? address)
+        guard case .unreachable(let host) = failure, let base, await LocalNetworkAccess.isDenied(toReach: base) else { return failure }
+        return .localNetworkOff(host: host)
     }
 
     func clearCache() async -> Int64 {

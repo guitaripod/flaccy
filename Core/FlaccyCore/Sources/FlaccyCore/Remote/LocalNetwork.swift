@@ -16,6 +16,8 @@ public enum LocalNetwork {
 
     private static let tailnetPrefix: [UInt8] = [0xfd, 0x7a, 0x11, 0x5c, 0xa1, 0xe0]
     private static let bonjourSuffix = ".local"
+    private static let tailnetSuffix = ".ts.net"
+    private static let homeSuffixes = [bonjourSuffix, ".lan", ".home", ".internal", ".home.arpa"]
 
     /// True for 10/8, 172.16/12, 192.168/16, 169.254/16, fc00::/7 and fe80::/10, except Tailscale's fd7a:115c:a1e0::/48.
     /// An IPv4-mapped IPv6 address counts as the address it wraps, and an IPv6 zone (`%en0`) is ignored.
@@ -44,6 +46,39 @@ public enum LocalNetwork {
         }
         let lowered = trimmed.lowercased()
         return lowered.count > bonjourSuffix.count && lowered.hasSuffix(bonjourSuffix)
+    }
+
+    /// Where a host as typed can only be, going by its address or its name alone.
+    public enum Place: Sendable {
+        /// The network at home: a local address, or a name no public server can have, such as `nas` or `nas.lan`.
+        case localNetwork
+        /// The person's tailnet: 100.64/10, fd7a:115c:a1e0::/48 or a name in `.ts.net`.
+        case tailnet
+        case thisDevice
+        case anywhere
+    }
+
+    public static func place(of host: String) -> Place {
+        if isLocalHost(host) { return .localNetwork }
+        var name = host.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        while name.hasSuffix(".") { name.removeLast() }
+        let literal = unzoned(name.trimmingCharacters(in: CharacterSet(charactersIn: "[]")))
+        if let octets = ipv4Octets(literal) {
+            if octets[0] == 127 { return .thisDevice }
+            return octets[0] == 100 && octets[1] & 0xC0 == 64 ? .tailnet : .anywhere
+        }
+        if let bytes = ipv6Bytes(literal) {
+            if bytes.last == 1, bytes.dropLast().allSatisfy({ $0 == 0 }) { return .thisDevice }
+            return Array(bytes.prefix(6)) == tailnetPrefix ? .tailnet : .anywhere
+        }
+        if name == "localhost" { return .thisDevice }
+        if isName(name, under: tailnetSuffix) { return .tailnet }
+        guard name.contains(".") else { return name.isEmpty || name.allSatisfy(\.isNumber) ? .anywhere : .localNetwork }
+        return homeSuffixes.contains { isName(name, under: $0) } ? .localNetwork : .anywhere
+    }
+
+    private static func isName(_ name: String, under suffix: String) -> Bool {
+        name.count > suffix.count && name.hasSuffix(suffix)
     }
 
     /// Whether `text` is a bare IPv6 address, which a URL needs in brackets.

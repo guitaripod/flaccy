@@ -36,11 +36,13 @@ nonisolated enum RemoteAuthentication: Sendable, Equatable {
     }
 }
 
-/// What a server says it is, worded for the Add Server sheet: "Navidrome 0.64.2 · OpenSubsonic".
+/// What a server says it is, worded for the Add Server sheet: "Navidrome 0.64.2 · OpenSubsonic", and the address it was
+/// found at, which can differ from the one typed.
 nonisolated struct RemoteServerSummary: Sendable, Equatable {
     let type: String?
     let version: String?
     let isOpenSubsonic: Bool
+    let base: URL
 
     var text: String {
         let family = isOpenSubsonic ? "OpenSubsonic" : "Subsonic"
@@ -67,11 +69,15 @@ actor RemoteServers {
 
     private let database: DatabaseManager
     private let credentialStore: RemoteCredentialStore
+    private let finder: MusicServerFinder
     private var clients: [String: SubsonicClient] = [:]
 
-    init(database: DatabaseManager = .shared, credentialStore: RemoteCredentialStore = .shared) {
+    init(
+        database: DatabaseManager = .shared, credentialStore: RemoteCredentialStore = .shared, finder: MusicServerFinder = MusicServerFinder()
+    ) {
         self.database = database
         self.credentialStore = credentialStore
+        self.finder = finder
     }
 
     func list() throws -> [RemoteServerRecord] {
@@ -107,15 +113,30 @@ actor RemoteServers {
         return client
     }
 
-    /// Asks a server who it is without saving anything: the address is normalized, the server is
-    /// pinged and its OpenSubsonic extensions read. Throws the `RemoteFailure` the Add Server sheet shows.
+    /// Where to sign in for an address: at the music server found from what a person typed, or at the address itself when
+    /// none is, so that signing in there says why, or when it `isExact` because the server gave it. Nobody is signed in to
+    /// another place that turned out to be no music server.
+    private func base(from address: String, isExact: Bool = false) async throws -> URL {
+        guard let typed = ServerAddress.normalize(address) else { throw RemoteFailure.invalidAddress }
+        guard !isExact else { return typed }
+        switch await finder.find(from: address) {
+        case .subsonic(let found): return found
+        case .jellyfin(let found): throw RemoteFailure.jellyfinWithoutSubfin(host: found.host ?? found.absoluteString)
+        case .website(let found) where found != typed: throw RemoteFailure.notSubsonic(host: found.host ?? found.absoluteString)
+        case .website, nil: return typed
+        }
+    }
+
+    /// Asks a server who it is without saving anything: the server is found from the address, pinged, and its
+    /// OpenSubsonic extensions read. Throws the `RemoteFailure` the Add Server sheet shows.
     func test(address: String, authentication: RemoteAuthentication) async throws -> RemoteServerSummary {
-        guard let base = ServerAddress.normalize(address) else { throw RemoteFailure.invalidAddress }
+        let base = try await base(from: address)
         let probe = SubsonicClient(serverID: "test", base: base, credentials: authentication.credentials)
         let hello = try await probe.ping()
         let extensions = try await probe.extensions()
         return RemoteServerSummary(
-            type: hello.type, version: hello.serverVersion, isOpenSubsonic: hello.openSubsonic == true || !extensions.isEmpty
+            type: hello.type, version: hello.serverVersion, isOpenSubsonic: hello.openSubsonic == true || !extensions.isEmpty,
+            base: base
         )
     }
 
@@ -137,20 +158,22 @@ actor RemoteServers {
         }
     }
 
-    /// Adds a server after proving it answers: normalizes the address, pings it, reads its
+    /// Adds a server after proving it answers: finds it from the address, pings it, reads its
     /// OpenSubsonic extensions, and only then stores the row and the secret. A server already
     /// added under the same address and user gets the new secret instead of a second copy.
+    /// A `serverType` means the server gave its own address, which is taken as it is.
     /// The catalog sync starts on its own; await `RemoteCatalogSync.sync` to wait for it.
     @discardableResult
     func add(
         address: String, name: String? = nil, authentication: RemoteAuthentication, serverType: String? = nil, pin: String? = nil
     ) async throws -> RemoteServerRecord {
-        guard let base = ServerAddress.normalize(address) else { throw RemoteFailure.invalidAddress }
+        let base = try await base(from: address, isExact: serverType != nil)
         let existing = try list().first { $0.baseURL == base.absoluteString && $0.username == authentication.username }
         let id = existing?.id ?? UUID().uuidString.lowercased()
         let probe = SubsonicClient(serverID: id, base: base, credentials: authentication.credentials, pin: pin)
         let hello = try await probe.ping()
         let extensions = try await probe.extensions()
+        try Task.checkCancellation()
         try credentialStore.setSecret(authentication.secret, for: id)
         var record = existing ?? RemoteServerRecord(
             id: id,

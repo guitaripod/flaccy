@@ -8,10 +8,12 @@ import Foundation
 /// added as "Home Server", synced, with its first album downloaded. Launch with `--shot-remote <screen>`
 /// (and `--skip-keychain` on an unsigned Mac build); the drivers log `REMOTE SHOT READY: <screen>`
 /// when the screen is on display and `REMOTE SHOT FAILED: <why>` when the seed did not work.
+/// `add-server-form` adds nothing first: the Add Server form tests that address and shows what became of it.
 @MainActor
 enum RemoteShotSeed {
 
     static let argument = "--shot-remote"
+    static let unaddedForm = "add-server-form"
     static let serverName = "Home Server"
 
     static var requestedScreen: String? {
@@ -22,7 +24,7 @@ enum RemoteShotSeed {
 
     /// Adds, syncs and downloads; returns the server, or nil after logging why not.
     static func prepare() async -> RemoteServerRecord? {
-        if CommandLine.arguments.contains("--skip-keychain") { RemoteCredentialStore.shared.useMemoryBackend() }
+        useMemoryKeychainIfAsked()
         try? await Task.sleep(for: .seconds(3))
         let parts = (ProcessInfo.processInfo.environment[RemoteExercise.environmentKey] ?? "").components(separatedBy: "|")
         guard parts.count == 3 else {
@@ -52,6 +54,10 @@ enum RemoteShotSeed {
             fail(error.localizedDescription)
             return nil
         }
+    }
+
+    static func useMemoryKeychainIfAsked() {
+        if CommandLine.arguments.contains("--skip-keychain") { RemoteCredentialStore.shared.useMemoryBackend() }
     }
 
     static func fail(_ reason: String) {

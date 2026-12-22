@@ -4,13 +4,14 @@ import FlaccyCore
 import UIKit
 
 /// Opens the iPhone screens for remote libraries for a picture: launch with `--shot-remote <screen>`
-/// and `FLACCY_EXERCISE_REMOTE`, where the screen is `servers`, `add-server`, `library` or `album`.
+/// and `FLACCY_EXERCISE_REMOTE`, where the screen is `servers`, `add-server`, `add-server-form`, `library` or `album`.
 @MainActor
 enum RemoteShot {
 
     static func runIfRequested(tabs: AppTabBarController) {
         guard let screen = RemoteShotSeed.requestedScreen else { return }
         Task {
+            guard screen != RemoteShotSeed.unaddedForm else { return await openUnaddedForm(tabs: tabs) }
             guard let server = await RemoteShotSeed.prepare() else { return }
             tabs.show(.library)
             let nav = tabs.libraryNavigation
@@ -22,6 +23,14 @@ enum RemoteShot {
             }
             RemoteShotSeed.ready(screen)
         }
+    }
+
+    private static func openUnaddedForm(tabs: AppTabBarController) async {
+        RemoteShotSeed.useMemoryKeychainIfAsked()
+        try? await Task.sleep(for: .seconds(3))
+        tabs.show(.library)
+        await openAddServer(from: tabs.libraryNavigation)
+        RemoteShotSeed.ready(RemoteShotSeed.unaddedForm)
     }
 
     private static func openServers(from nav: UINavigationController) async {

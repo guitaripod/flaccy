@@ -10,6 +10,7 @@ pub mod cache;
 pub mod catalog;
 pub mod certificate_pin;
 pub mod client;
+pub mod finder;
 pub mod manager;
 pub mod pinned_tls;
 pub mod proxy;

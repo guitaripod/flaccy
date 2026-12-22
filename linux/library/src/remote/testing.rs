@@ -30,6 +30,11 @@ struct State {
     reject: AtomicBool,
     plain: AtomicBool,
     empty_search: AtomicBool,
+    jellyfin: AtomicBool,
+    website: AtomicBool,
+    encrypted: AtomicBool,
+    subfin: AtomicBool,
+    requests: Mutex<Vec<String>>,
     converts: AtomicBool,
     flaccy: Mutex<Option<FlaccyFixture>>,
     bearers: Mutex<Vec<String>>,
@@ -120,6 +125,32 @@ impl FixtureServer {
 
     pub fn answer_plain_subsonic(&self) {
         self.state.plain.store(true, Ordering::SeqCst);
+    }
+
+    /// Answers as a Jellyfin without the plugin that speaks Subsonic: its own
+    /// public facts, and a missing page for everything else.
+    pub fn act_as_jellyfin(&self) {
+        self.state.jellyfin.store(true, Ordering::SeqCst);
+    }
+
+    /// Answers every path with a page, as a site that is no music server does.
+    pub fn act_as_website(&self) {
+        self.state.website.store(true, Ordering::SeqCst);
+    }
+
+    /// Turns every request away as a port that expects encryption does.
+    pub fn expect_encryption(&self) {
+        self.state.encrypted.store(true, Ordering::SeqCst);
+    }
+
+    /// Refuses every sign-in as Jellyfin's Subfin plugin does, naming itself.
+    pub fn refuse_as_subfin(&self) {
+        self.state.subfin.store(true, Ordering::SeqCst);
+    }
+
+    /// The path and query of every request so far.
+    pub fn requests(&self) -> Vec<String> {
+        self.state.requests.lock().unwrap().clone()
     }
 
     /// Answers `stream` with `format=aac` as a stand-in AAC body, `aac:<id>`.
@@ -258,11 +289,24 @@ fn answer(state: &Arc<State>, stream: TcpStream) -> std::io::Result<()> {
     let mut parts = request_line.split_whitespace();
     let method = parts.next().unwrap_or_default().to_string();
     let target = parts.next().unwrap_or_default().to_string();
+    state.requests.lock().unwrap().push(target.clone());
     let (path, query) = target.split_once('?').unwrap_or((&target, ""));
     let params = parse_query(query);
     let mut out = stream;
-    if path.starts_with("/not-subsonic") {
+    if path.starts_with("/not-subsonic") || state.website.load(Ordering::SeqCst) {
         return reply(&mut out, 200, "text/html", b"<html>hello</html>", &[]);
+    }
+    if state.encrypted.load(Ordering::SeqCst) {
+        return reply(&mut out, 400, "text/plain", b"Client sent an HTTP request to an HTTPS server.", &[]);
+    }
+    if path.starts_with("/app/") {
+        return reply(&mut out, 404, "text/plain", b"404 page not found", &[]);
+    }
+    if state.jellyfin.load(Ordering::SeqCst) {
+        return match path {
+            "/System/Info/Public" => reply(&mut out, 200, "application/json", JELLYFIN_INFO, &[]),
+            _ => reply(&mut out, 404, "text/html", b"<html>404</html>", &[]),
+        };
     }
     if let Some(native) = path.strip_prefix("/flaccy/v1") {
         return flaccy_answer(state, &mut out, native, &params, &headers);
@@ -326,6 +370,12 @@ fn json_answer(state: &Arc<State>, method: &str, params: &HashMap<String, String
         }
         json!({ "subsonic-response": base })
     };
+    if !params.contains_key("u") && !params.contains_key("apiKey") {
+        return json!({"subsonic-response": {"status":"failed","version":"1.16.1","type":"navidrome","error":{"code":10,"message":"missing parameter: 'u'"}}});
+    }
+    if state.subfin.load(Ordering::SeqCst) {
+        return json!({"subsonic-response": {"status":"failed","version":"1.16.1","type":"subfin-plugin","openSubsonic":true,"error":{"code":40,"message":"Wrong username or password."}}});
+    }
     if state.reject.load(Ordering::SeqCst) {
         return json!({"subsonic-response": {"status":"failed","version":"1.16.1","error":{"code":40,"message":"Wrong username or password"}}});
     }
@@ -476,6 +526,8 @@ fn parse_query(query: &str) -> HashMap<String, String> {
         .filter_map(|(name, value)| Some((crate::remote::decode_segment(name)?, crate::remote::decode_segment(value)?)))
         .collect()
 }
+
+const JELLYFIN_INFO: &[u8] = br#"{"ServerName":"nas","Version":"12.0.1","ProductName":"Jellyfin Server","Id":"1"}"#;
 
 const TINY_PNG: &[u8] = &[
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,

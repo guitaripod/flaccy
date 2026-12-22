@@ -79,6 +79,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
             [label(String(localized: "Address")), addressField],
             [label(String(localized: "Code")), codeField],
         ])
+        grid.rowAlignment = .firstBaseline
         grid.rowSpacing = 10
         grid.columnSpacing = 12
         grid.column(at: 0).xPlacement = .trailing
@@ -314,6 +315,8 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
             retry(after: copy.failure)
         case .openTailscale:
             Tailscale.open()
+        case .openSettings:
+            if let url = LocalNetworkAccess.settingsURL { NSWorkspace.shared.open(url) }
         case .addAsRegularServer:
             let address = model.address
             dismiss(nil)

@@ -20,6 +20,8 @@ const READ_TIMEOUT: Duration = Duration::from_secs(30);
 const CONVERSION_TIMEOUT: Duration = Duration::from_secs(180);
 const MAX_BODY_BYTES: u64 = 64 * 1024 * 1024;
 const SALT_LENGTH: usize = 16;
+const SUBFIN_TYPE: &str = "subfin-plugin";
+const SUBFIN_GUIDE_URL: &str = "https://github.com/williamkray/subfin-plugin#installation";
 
 /// The `hello` feature of a Flaccy Server that looks up covers, details and lyrics for every device.
 pub const LOOKUPS_FEATURE: &str = "lookups";
@@ -90,12 +92,33 @@ pub enum RemoteError {
     KeyChanged { host: String },
     WrongCredentials { host: String, api_key: bool },
     NotOpenSubsonic { host: String },
+    /// A Jellyfin server without Subfin, the plugin that lets Subsonic apps play it.
+    JellyfinWithoutSubfin { host: String },
+    /// Subfin refused the sign-in: it gives each app a name and password of its own on the page at `link`.
+    SubfinSignIn { host: String, link: String },
     Rejected { host: String, cause: String },
     Incomplete { host: String, cause: String },
     RangeRefused { host: String },
 }
 
+/// Where the step an error asks for is taken, offered as a link under its words.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Help {
+    pub title: &'static str,
+    pub url: String,
+}
+
 impl RemoteError {
+    pub fn help(&self) -> Option<Help> {
+        match self {
+            Self::JellyfinWithoutSubfin { .. } => {
+                Some(Help { title: "How to Add Subfin to Jellyfin", url: SUBFIN_GUIDE_URL.to_string() })
+            }
+            Self::SubfinSignIn { link, .. } => Some(Help { title: "Link This Computer in Jellyfin", url: link.clone() }),
+            _ => None,
+        }
+    }
+
     /// The full sentence for a toast or a status row: what failed, the cause and
     /// the next step.
     pub fn message(&self) -> String {
@@ -115,7 +138,13 @@ impl RemoteError {
                 format!("{host} rejected the {secret}. Check it in Preferences, then try again.")
             }
             Self::NotOpenSubsonic { host } => format!(
-                "{host} answered, but it isn't an OpenSubsonic server. Check the address, including any path such as /navidrome, and try again."
+                "{host} answered, but it isn't a Subsonic or OpenSubsonic server. Check the address, including any path such as /navidrome, and try again."
+            ),
+            Self::JellyfinWithoutSubfin { host } => format!(
+                "{host} is a Jellyfin server. Flaccy plays it through Subfin, a free Jellyfin plugin it doesn't have yet. Add Subfin in Jellyfin's Dashboard, link this computer on its page, then sign in here with the username and password it gives you."
+            ),
+            Self::SubfinSignIn { host, .. } => format!(
+                "{host} refused the username or password. Jellyfin's Subfin plugin has its own, not the ones you sign in to Jellyfin with. Link this computer on its page, then use the username and password it shows."
             ),
             Self::Rejected { host, cause } => format!(
                 "{host} refused the request: {cause}. Check the server's log, then try again."
@@ -142,7 +171,12 @@ impl RemoteError {
 impl RemoteError {
     /// Whether the server cannot serve songs right now: it is out of reach, or it refused the credentials, so an expired or revoked key looks like an outage with a way out rather than a working server.
     pub fn is_unusable(&self) -> bool {
-        self.is_connection_failure() || matches!(self, Self::WrongCredentials { .. })
+        self.is_connection_failure() || self.is_refused_sign_in()
+    }
+
+    /// Whether the server is there and turned the name, password or key away.
+    pub fn is_refused_sign_in(&self) -> bool {
+        matches!(self, Self::WrongCredentials { .. } | Self::SubfinSignIn { .. })
     }
 }
 
@@ -161,10 +195,12 @@ pub struct ServerInfo {
 }
 
 impl ServerInfo {
-    /// "navidrome 0.64.2", the way the Servers page shows a passed test.
+    /// "Navidrome 0.64.2", the way the Servers page shows a passed test.
     pub fn summary(&self) -> String {
         let version = self.server_version.split(' ').next().unwrap_or_default();
-        format!("{} {}", self.server_type, version).trim().to_string()
+        let mut name = self.server_type.chars();
+        let initial = name.next().map(|initial| initial.to_uppercase().to_string()).unwrap_or_default();
+        format!("{initial}{} {version}", name.as_str()).trim().to_string()
     }
 }
 
@@ -307,6 +343,9 @@ impl Client {
         let host = self.host.clone();
         match envelope.failure() {
             None => Ok(envelope),
+            Some(SubsonicFailure::WrongCredentials) if envelope.server_type.as_deref() == Some(SUBFIN_TYPE) => {
+                Err(RemoteError::SubfinSignIn { host, link: format!("{}/subfin/", self.base) })
+            }
             Some(
                 SubsonicFailure::WrongCredentials
                 | SubsonicFailure::InvalidApiKey
@@ -379,14 +418,9 @@ impl Client {
     }
 
     /// Tests the connection the way the Servers page does: a ping, then the
-    /// list of OpenSubsonic extensions.
+    /// list of OpenSubsonic extensions, which a plain Subsonic server has none of.
     pub fn test(&self) -> Result<ServerInfo, RemoteError> {
         let ping = self.call("ping", &[])?;
-        if ping.open_subsonic != Some(true) {
-            return Err(RemoteError::NotOpenSubsonic {
-                host: self.host.clone(),
-            });
-        }
         let extensions = self
             .call("getOpenSubsonicExtensions", &[])
             .map(|envelope| {
@@ -399,7 +433,7 @@ impl Client {
             })
             .unwrap_or_default();
         Ok(ServerInfo {
-            server_type: ping.server_type.unwrap_or_else(|| "OpenSubsonic".to_string()),
+            server_type: ping.server_type.unwrap_or_else(|| "Subsonic".to_string()),
             server_version: ping.server_version.unwrap_or_default(),
             extensions,
         })
@@ -685,7 +719,7 @@ mod tests {
         let server = Server::new("Fixture", &fixture.address(), "ana", "pw", false);
         let info = Client::new(&server).unwrap().test().unwrap();
         assert_eq!(info.server_type, "navidrome");
-        assert_eq!(info.summary(), "navidrome 0.64.2");
+        assert_eq!(info.summary(), "Navidrome 0.64.2");
         assert!(info.extensions.contains(&"songLyrics".to_string()));
     }
 
@@ -708,11 +742,23 @@ mod tests {
     }
 
     #[test]
-    fn a_server_that_is_not_opensubsonic_says_so() {
+    fn a_plain_subsonic_server_passes_the_test() {
         let fixture = FixtureServer::start();
         fixture.answer_plain_subsonic();
         let server = Server::new("Fixture", &fixture.address(), "ana", "pw", false);
+        let info = Client::new(&server).unwrap().test().unwrap();
+        assert_eq!(info.summary(), "Subsonic");
+        assert!(info.extensions.is_empty());
+    }
+
+    #[test]
+    fn a_jellyfin_password_typed_for_its_plugin_leads_to_the_plugins_page() {
+        let fixture = FixtureServer::start();
+        fixture.refuse_as_subfin();
+        let server = Server::new("Fixture", &fixture.address(), "ana", "pw", false);
         let error = Client::new(&server).unwrap().test().unwrap_err();
-        assert!(matches!(error, RemoteError::NotOpenSubsonic { .. }));
+        assert!(error.is_refused_sign_in() && error.is_unusable());
+        assert!(error.message().contains("Subfin"));
+        assert_eq!(error.help().unwrap().url, format!("{}/subfin/", fixture.address()));
     }
 }

@@ -43,6 +43,45 @@ fn add_fixture_server(rig: &Rig) -> String {
     id
 }
 
+#[test]
+fn a_server_is_connected_where_it_is_found_and_saved_once() {
+    let rig = rig("connect");
+    let page = format!("{}/app/#/album/all", rig.fixture.address().replace("http://", ""));
+    let typed = Server::new("Fixture", &page, "ana", "pw", false);
+
+    let (server, info) = Remote::connect(typed).unwrap();
+    assert_eq!(server.address, rig.fixture.address());
+    assert_eq!(info.summary(), "Navidrome 0.64.2");
+
+    rig.remote.add_server(server.clone()).unwrap();
+    rig.remote.add_server(Server::new("Renamed", &format!("{}/", rig.fixture.address()), "ana", "new", false)).unwrap();
+    let saved = rig.remote.servers();
+    assert_eq!(saved.len(), 1);
+    assert_eq!((saved[0].id.as_str(), saved[0].name.as_str(), saved[0].password.as_deref()), (server.id.as_str(), "Renamed", Some("new")));
+
+    rig.remote.add_server(Server::new("Other", &rig.fixture.address(), "bob", "pw", false)).unwrap();
+    assert_eq!(rig.remote.servers().len(), 2);
+}
+
+#[test]
+fn a_website_found_where_no_music_server_is_gets_no_sign_in() {
+    let rig = rig("website");
+    rig.fixture.act_as_website();
+    let bare = rig.fixture.address().replace("http://", "");
+    let refused = Remote::connect(Server::new("Nas", &bare, "ana", "hunter2", false)).err().unwrap();
+    assert!(matches!(refused, RemoteError::NotOpenSubsonic { .. }), "{refused:?}");
+    assert!(rig.fixture.requests().iter().all(|target| !target.contains("u=ana")));
+}
+
+#[test]
+fn a_jellyfin_without_its_plugin_is_refused_with_the_way_to_add_it() {
+    let rig = rig("jellyfin");
+    rig.fixture.act_as_jellyfin();
+    let error = Remote::connect(Server::new("Fixture", &rig.fixture.address(), "ana", "pw", false)).unwrap_err();
+    assert_eq!(error, RemoteError::JellyfinWithoutSubfin { host: "127.0.0.1".to_string() });
+    assert!(error.help().is_some());
+}
+
 fn seed_songs(rig: &Rig, count: usize) {
     for index in 0..count {
         let id = format!("song-{index}");

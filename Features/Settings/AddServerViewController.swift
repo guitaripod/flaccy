@@ -23,6 +23,7 @@ final class AddServerViewController: UITableViewController {
         case name
         case test
         case status
+        case help
     }
 
     var onAdded: ((RemoteServerRecord) -> Void)?
@@ -33,6 +34,7 @@ final class AddServerViewController: UITableViewController {
     private let selection = UISelectionFeedbackGenerator()
     private let notification = UINotificationFeedbackGenerator()
     private var addButton: UIBarButtonItem!
+    private var adding: Task<Void, Never>?
 
     init(servers: RemoteServersViewModel, link: ServerLink? = nil, address: String? = nil) {
         self.servers = servers
@@ -81,8 +83,23 @@ final class AddServerViewController: UITableViewController {
         applySnapshot(animated: false)
     }
 
+    /// A sheet put away while its server is still being checked adds nothing.
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if navigationController?.isBeingDismissed ?? isBeingDismissed { adding?.cancel() }
+    }
+
     private var signInRows: [Row] {
         form.kind == .password ? [.authKind, .username, .password] : [.authKind, .apiKey]
+    }
+
+    private var actionRows: [Row] {
+        help == nil ? [.test, .status] : [.test, .status, .help]
+    }
+
+    private var help: RemoteFailure.Help? {
+        guard case .failed(let problem) = form.testState else { return nil }
+        return problem.help
     }
 
     private func applySnapshot(animated: Bool) {
@@ -91,19 +108,18 @@ final class AddServerViewController: UITableViewController {
         snapshot.appendItems([.address, .scan], toSection: .address)
         snapshot.appendItems(signInRows, toSection: .signIn)
         snapshot.appendItems([.name], toSection: .name)
-        snapshot.appendItems([.test, .status], toSection: .actions)
+        snapshot.appendItems(actionRows, toSection: .actions)
         dataSource.apply(snapshot, animatingDifferences: animated)
     }
 
     private func formChanged() {
         guard isViewLoaded else { return }
-        let current = dataSource.snapshot().itemIdentifiers(inSection: .signIn)
-        if current != signInRows {
+        let current = dataSource.snapshot()
+        if current.itemIdentifiers(inSection: .signIn) != signInRows || current.itemIdentifiers(inSection: .actions) != actionRows {
             applySnapshot(animated: true)
         }
         var snapshot = dataSource.snapshot()
-        let status = snapshot.itemIdentifiers.filter { $0 == .status || $0 == .test }
-        snapshot.reconfigureItems(status)
+        snapshot.reconfigureItems(actionRows)
         if let nameRow = snapshot.itemIdentifiers.first(where: { $0 == .name }), !isEditing(.name) {
             snapshot.reconfigureItems([nameRow])
         }
@@ -132,7 +148,9 @@ final class AddServerViewController: UITableViewController {
             } onChange: { [weak self] text in
                 self?.form.address = text
             } onEnd: { [weak self] in
-                self?.form.suggestName()
+                guard let self else { return }
+                form.suggestName()
+                LocalNetworkAccess.requestIfNeeded(toReach: form.address)
             }
         case .username:
             return fieldCell(in: tableView, at: indexPath, title: String(localized: "Username"), value: form.username,
@@ -186,6 +204,16 @@ final class AddServerViewController: UITableViewController {
             cell.accessibilityIdentifier = "addServer.status"
             cell.accessibilityTraits = .staticText
             return cell
+        case .help:
+            let cell = tableView.dequeueReusableCell(withIdentifier: "ActionCell", for: indexPath)
+            var content = UIListContentConfiguration.cell()
+            content.text = help?.title
+            content.image = UIImage(systemName: "arrow.up.forward.app")
+            content.textProperties.color = .tintColor
+            cell.contentConfiguration = content
+            cell.accessibilityIdentifier = "addServer.help"
+            cell.accessibilityTraits = .link
+            return cell
         }
     }
 
@@ -205,8 +233,8 @@ final class AddServerViewController: UITableViewController {
             content.image = UIImage(systemName: "checkmark.circle.fill")
             content.imageProperties.tintColor = .systemGreen
             content.textProperties.color = .flaccyLabel
-        case .failed(let message):
-            content.text = message
+        case .failed(let problem):
+            content.text = problem.message
             content.image = UIImage(systemName: "exclamationmark.triangle.fill")
             content.imageProperties.tintColor = .systemRed
             content.textProperties.color = .flaccyLabel
@@ -254,7 +282,7 @@ final class AddServerViewController: UITableViewController {
 
     override func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .scan: true
+        case .scan, .help: true
         case .test: form.testState != .testing
         default: false
         }
@@ -265,8 +293,15 @@ final class AddServerViewController: UITableViewController {
         switch dataSource.itemIdentifier(for: indexPath) {
         case .scan: scanTapped()
         case .test: testTapped()
+        case .help: helpTapped()
         default: break
         }
+    }
+
+    private func helpTapped() {
+        guard let help else { return }
+        selection.selectionChanged()
+        UIApplication.shared.open(help.url)
     }
 
     private func scanTapped() {
@@ -325,12 +360,12 @@ final class AddServerViewController: UITableViewController {
     private func addTapped() {
         view.endEditing(true)
         selection.selectionChanged()
-        Task {
+        adding = Task {
             if let record = await form.add(using: servers) {
                 notification.notificationOccurred(.success)
                 onAdded?(record)
                 dismiss(animated: true)
-            } else {
+            } else if !Task.isCancelled {
                 notification.notificationOccurred(.error)
             }
         }

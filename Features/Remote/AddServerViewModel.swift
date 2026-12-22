@@ -23,7 +23,7 @@ final class AddServerViewModel {
         case idle
         case testing
         case passed(String)
-        case failed(String)
+        case failed(FormProblem)
     }
 
     var onChange: (() -> Void)?
@@ -78,8 +78,20 @@ final class AddServerViewModel {
         }
     }
 
+    /// What keeps the form from being tested or added: the words, and where the next step is taken when that is not here.
     struct FormProblem: Error, Equatable {
         let message: String
+        let help: RemoteFailure.Help?
+
+        init(message: String) {
+            self.message = message
+            help = nil
+        }
+
+        init(_ failure: RemoteFailure) {
+            message = failure.errorDescription ?? ""
+            help = failure.help
+        }
 
         static var missingAddress: FormProblem {
             FormProblem(message: String(localized: "Type the server\u{2019}s address, then try again."))
@@ -95,14 +107,24 @@ final class AddServerViewModel {
     func test(using model: RemoteServersViewModel) async {
         switch authentication() {
         case .failure(let problem):
-            setTest(.failed(problem.message))
+            setTest(.failed(problem))
         case .success(let authentication):
             setTest(.testing)
-            switch await model.test(address: address, authentication: authentication) {
-            case .success(let summary): setTest(.passed(summary.text))
-            case .failure(let failure): setTest(.failed(failure.errorDescription ?? ""))
+            let outcome = await model.test(address: address, authentication: authentication)
+            guard testState == .testing else { return }
+            switch outcome {
+            case .success(let summary): setTest(.passed(adopt(summary)))
+            case .failure(let failure): setTest(.failed(FormProblem(failure)))
             }
         }
+    }
+
+    /// The words of a passed test. A server found somewhere else than the address typed is named with that place, which
+    /// becomes the form's address.
+    private func adopt(_ summary: RemoteServerSummary) -> String {
+        guard summary.base != ServerAddress.normalize(address) else { return summary.text }
+        address = summary.base.absoluteString
+        return summary.text + "\n" + String(localized: "Found at \(address)")
     }
 
     /// Saves the server and starts its first sync. Returns the saved server, or nil after the
@@ -111,7 +133,7 @@ final class AddServerViewModel {
         guard !isAdding else { return nil }
         switch authentication() {
         case .failure(let problem):
-            setTest(.failed(problem.message))
+            setTest(.failed(problem))
             return nil
         case .success(let authentication):
             isAdding = true
@@ -122,7 +144,7 @@ final class AddServerViewModel {
             case .success(let record):
                 return record
             case .failure(let failure):
-                setTest(.failed(failure.errorDescription ?? ""))
+                setTest(.failed(FormProblem(failure)))
                 return nil
             }
         }

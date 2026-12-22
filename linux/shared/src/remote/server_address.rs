@@ -5,6 +5,11 @@
 //! port, and an optional path prefix for a server behind a reverse proxy. A
 //! trailing `/rest` is dropped because the request builder adds it.
 
+use super::local_network::{self, Place};
+
+/// Where Navidrome and Jellyfin listen unless told otherwise.
+const USUAL_PORTS: [u16; 2] = [4533, 8096];
+
 /// The base URL for a typed server address, or `None` when it cannot be used.
 pub fn normalize(input: &str) -> Option<String> {
     let trimmed = input.trim();
@@ -31,6 +36,62 @@ pub fn normalize(input: &str) -> Option<String> {
     }
     let path = strip_rest_suffix(path.trim_end_matches('/'));
     Some(format!("{scheme}://{authority}{path}"))
+}
+
+/// Where else the server may answer when nothing at the typed address is one,
+/// in the order worth looking.
+///
+/// An address copied from the browser leads to a page of the server, so the
+/// folders above it are tried. A server at home rarely has a certificate, so an
+/// address typed without a scheme is tried without encryption when it names a
+/// machine of the person's own, and one without a port on the ports Navidrome
+/// and Jellyfin listen on. A server out on the internet is never tried without
+/// encryption unless the person typed `http://`.
+pub fn alternatives(input: &str) -> Vec<String> {
+    let Some(typed) = normalize(input) else {
+        return Vec::new();
+    };
+    let Some((scheme, rest)) = typed.split_once("://") else {
+        return Vec::new();
+    };
+    let (authority, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+    let (host, has_port) = split_authority(authority);
+    let is_own = local_network::place(host) != Place::Anywhere;
+    let is_bare = !input.contains("://");
+    let schemes = if is_bare && is_own { vec!["http", scheme] } else { vec![scheme] };
+    let mut found: Vec<String> = Vec::new();
+    for scheme in schemes {
+        found.extend(folders_above(path).iter().map(|path| format!("{scheme}://{authority}{path}")));
+    }
+    if is_own && !has_port && (is_bare || scheme == "http") {
+        found.extend(USUAL_PORTS.iter().map(|port| format!("http://{authority}:{port}")));
+    }
+    let mut kept: Vec<String> = Vec::new();
+    for address in found {
+        if address != typed && !kept.contains(&address) {
+            kept.push(address);
+        }
+    }
+    kept
+}
+
+/// The path itself, then each folder above it, down to none.
+fn folders_above(path: &str) -> Vec<&str> {
+    let mut paths = vec![path];
+    while let Some(slash) = paths.last().and_then(|path| path.rfind('/')) {
+        paths.push(&path[..slash]);
+    }
+    paths
+}
+
+/// The host of `host:port` and whether a port follows it; the colons inside an
+/// IPv6 literal's brackets are its own.
+fn split_authority(authority: &str) -> (&str, bool) {
+    let end = authority.rfind(']').unwrap_or(0);
+    match authority[end..].rfind(':') {
+        Some(colon) => (&authority[..end + colon], true),
+        None => (authority, false),
+    }
 }
 
 /// The host a base URL names, without the brackets of an IPv6 literal; `None` when it names none.
@@ -70,7 +131,36 @@ fn strip_rest_suffix(path: &str) -> &str {
 
 #[cfg(test)]
 mod tests {
-    use super::{host, normalize};
+    use super::{alternatives, host, normalize};
+
+    #[test]
+    fn a_bare_address_at_home_is_tried_without_encryption_and_on_the_usual_ports() {
+        assert_eq!(alternatives("192.168.1.20:4533"), ["http://192.168.1.20:4533"]);
+        assert_eq!(alternatives(" nas "), ["http://nas", "http://nas:4533", "http://nas:8096"]);
+        assert_eq!(alternatives("http://nas.local"), ["http://nas.local:4533", "http://nas.local:8096"]);
+        assert_eq!(alternatives("[fd12::5]:4533"), ["http://[fd12::5]:4533"]);
+        assert!(alternatives("https://nas.local").is_empty());
+    }
+
+    #[test]
+    fn an_address_copied_from_the_browser_leads_to_the_server_above_it() {
+        assert_eq!(alternatives("http://nas:4533/app/#/album/all?view=grid"), ["http://nas:4533"]);
+        assert_eq!(
+            alternatives("https://h.example/navidrome/app/"),
+            ["https://h.example/navidrome", "https://h.example"]
+        );
+        assert_eq!(
+            alternatives("nas:4533/app"),
+            ["http://nas:4533/app", "http://nas:4533", "https://nas:4533"]
+        );
+    }
+
+    #[test]
+    fn a_server_on_the_internet_is_never_tried_without_encryption() {
+        assert!(alternatives("music.example.com").is_empty());
+        assert_eq!(alternatives("music.example.com:4533/app"), ["https://music.example.com:4533"]);
+        assert!(alternatives("").is_empty());
+    }
 
     #[test]
     fn the_host_of_a_base_url_drops_scheme_port_path_and_brackets() {

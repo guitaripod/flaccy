@@ -2355,6 +2355,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
             ui::prefs::present(&ui);
         });
     }
+    if let Ok(spec) = std::env::var("FLACCY_DEMO_ADD_SERVER") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
+            ui::servers::present_add_tested(&ui, &spec);
+        });
+    }
     if std::env::var_os("FLACCY_DEMO_SONG_VERSIONS").is_some() {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(5000), move || {

@@ -65,6 +65,7 @@ Opened on its own (not pushed from the setup guide) and until it connects, the s
 | Situation | Title | Body | Buttons |
 |---|---|---|---|
 | Unreachable, timeout | Can't reach arch | Check that arch is on and on the same Wi-Fi as this device, or that Tailscale is on for both. Then try again. | Try again, Open Tailscale (iPhone, Mac) |
+| Unreachable or not found while Local Network is off for Flaccy (iPhone, iPad, Mac) | Local Network is off for Flaccy | Flaccy needs it to reach arch over your Wi-Fi. Turn it on in Settings, then try again. | Open Settings, Try again |
 | Name not found | Can't find arch | Check the address shown on arch, or scan its code again. | Try again |
 | Code refused | That code didn't work | A code works once and lasts 10 minutes. Make a new one on arch and try again. | Try again |
 | Key changed | arch has a new security key | It doesn't match the key from when this device was added, so nothing was sent. If arch was reinstalled or moved, remove it and add it again with a new code. | OK |
@@ -123,7 +124,7 @@ A new Flaccy with no music and no server opens on a welcome (`Features/Welcome`)
 |---|---|
 | **On my computer** (first, highlighted) | **Send Music over Wi-Fi** (Wi-Fi Transfer from the computer's browser), whose footer "Rather stream your whole library without copying it?" opens **Connect Your Computer**: two numbered steps. 1 Start Flaccy Server: on a Mac, Settings › Servers › Share this Mac's library; on Linux or a NAS, install and run `flaccy-server setup`; a button sends the setup guide (midgarcorp.cc/flaccy/server) to the computer by AirDrop, Messages or Mail. 2 **Scan the Code** ("Keep this iPhone on the same Wi-Fi"), which opens the camera inside Add Flaccy Server; scanning connects at once, and Done closes the welcome on a library that already shows the server's music. "Type the Address Instead" opens the same screen without the camera. Then, unnumbered, **Away from home?** with **Get Tailscale**. Showing the guide asks iOS for local network access, so the permission alert is answered before the first scan |
 | **On this iPhone or in Files** | Closes the welcome and opens the Files picker |
-| **On a music server** | Closes the welcome and opens Add Server (Navidrome, Jellyfin, Subsonic) |
+| **On a music server** | Closes the welcome and opens Add Server (Navidrome, Jellyfin with its Subfin plugin, Subsonic) |
 | *Just looking? Play the free sample album* | Closes the welcome and downloads the sample |
 | **Not Now** | Closes the welcome; Home's get-started card stays |
 

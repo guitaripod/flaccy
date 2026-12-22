@@ -2339,6 +2339,11 @@ button.artist-sticky-play {
   color: @accent_color;
 }
 
+button.flush-link {
+  padding: 2px 0;
+  min-height: 0;
+}
+
 .behind-card-lyrics .behind-link {
   color: inherit;
 }

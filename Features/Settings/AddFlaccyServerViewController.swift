@@ -394,6 +394,8 @@ final class AddFlaccyServerViewController: UITableViewController {
             retry(after: copy.failure)
         case .openTailscale:
             Self.openTailscale()
+        case .openSettings:
+            if let url = LocalNetworkAccess.settingsURL { UIApplication.shared.open(url) }
         case .addAsRegularServer:
             openRegularServerSheet(link: nil, address: model.address)
         case .openAppStore:

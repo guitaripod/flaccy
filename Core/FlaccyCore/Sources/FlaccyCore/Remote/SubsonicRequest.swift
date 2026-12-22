@@ -22,8 +22,18 @@ public enum SubsonicRequest {
         salt: String,
         md5Hex: (String) -> String
     ) -> URL {
-        var query = parameters.map { encoded($0.0) + "=" + encoded($0.1) }
-        query.append(contentsOf: authentication(credentials: credentials, salt: salt, md5Hex: md5Hex))
+        let pairs = parameters.map { encoded($0.0) + "=" + encoded($0.1) }
+        return url(base: base, method: method, pairs: pairs + authentication(credentials: credentials, salt: salt, md5Hex: md5Hex))
+    }
+
+    /// The REST URL for `method` with nobody signed in. A music server answers it by asking who is calling, which is enough
+    /// to recognise one before a name, a password or a key is sent to it.
+    public static func unsigned(base: URL, method: String) -> URL {
+        url(base: base, method: method, pairs: [])
+    }
+
+    private static func url(base: URL, method: String, pairs: [String]) -> URL {
+        var query = pairs
         query.append("v=" + apiVersion)
         query.append("c=" + clientName)
         query.append("f=json")

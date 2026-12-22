@@ -6,11 +6,12 @@ import FlaccyCore
 extension DebugDrive {
 
     /// Opens the Mac screens for remote libraries for a picture: launch with `--shot-remote <screen>`
-    /// and `FLACCY_EXERCISE_REMOTE`, where the screen is `servers`, `add-server`, `songs` or
-    /// `nowplaying-light`. The pictures land in the app's temporary folder.
+    /// and `FLACCY_EXERCISE_REMOTE`, where the screen is `servers`, `add-server`, `add-server-form`, `songs`
+    /// or `nowplaying-light`. The pictures land in the app's temporary folder.
     static func runRemoteShotIfRequested(window: NSWindow?) {
         guard let screen = RemoteShotSeed.requestedScreen else { return }
         Task {
+            guard screen != RemoteShotSeed.unaddedForm else { return await shotUnaddedForm() }
             guard let server = await RemoteShotSeed.prepare() else { return }
             switch screen {
             case "songs": await shotSongs(window: window, server: server)
@@ -20,6 +21,13 @@ extension DebugDrive {
             }
             RemoteShotSeed.ready(screen)
         }
+    }
+
+    private static func shotUnaddedForm() async {
+        RemoteShotSeed.useMemoryKeychainIfAsked()
+        try? await Task.sleep(for: .seconds(3))
+        await shotServers(addServer: true)
+        RemoteShotSeed.ready(RemoteShotSeed.unaddedForm)
     }
 
     private static func shotServers(addServer: Bool) async {

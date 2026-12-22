@@ -19,6 +19,11 @@ nonisolated final class FailureCopyTests: XCTestCase {
                 buttons: [("Try again", .tryAgain), ("Open Tailscale", .openTailscale)]
             ),
             Row(
+                failure: .localNetworkOff(server: "arch"), title: "Local Network is off for Flaccy",
+                body: "Flaccy needs it to reach arch over your Wi-Fi. Turn it on in Settings, then try again.",
+                buttons: [("Open Settings", .openSettings), ("Try again", .tryAgain)]
+            ),
+            Row(
                 failure: .nameNotFound(server: "arch"), title: "Can't find arch",
                 body: "Check the address shown on arch, or scan its code again.",
                 buttons: [("Try again", .tryAgain)]

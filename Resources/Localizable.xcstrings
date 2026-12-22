@@ -7335,6 +7335,137 @@
         }
       }
     },
+    "%@ is a Jellyfin server. Flaccy plays it through Subfin, a free Jellyfin plugin it doesn’t have yet. Add Subfin in Jellyfin’s Dashboard, link this device on its page, then sign in here with the username and password it gives you.": {
+      "comment": "%@ is the server's host name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ خادم Jellyfin. يشغّله Flaccy عبر Subfin، وهي إضافة مجانية لـ Jellyfin غير مثبّتة عليه بعد. أضِف Subfin من لوحة تحكم Jellyfin، واربط هذا الجهاز من صفحتها، ثم سجّل الدخول هنا باسم المستخدم وكلمة المرور اللذين تعطيك إياهما."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er en Jellyfin-server. Flaccy afspiller den via Subfin, et gratis plugin til Jellyfin, som den ikke har endnu. Tilføj Subfin i Jellyfins kontrolpanel, tilknyt denne enhed på pluginets side, og log ind her med det brugernavn og den adgangskode, du får."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist ein Jellyfin-Server. Flaccy spielt ihn über Subfin ab, ein kostenloses Jellyfin-Plugin, das dort noch fehlt. Füge Subfin im Dashboard von Jellyfin hinzu, verknüpfe dieses Gerät auf der Seite des Plugins und melde dich hier mit dem Benutzernamen und dem Passwort an, die du dort bekommst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ es un servidor Jellyfin. Flaccy lo reproduce a través de Subfin, un plugin gratuito de Jellyfin que aún no tiene. Añade Subfin en el panel de control de Jellyfin, vincula este dispositivo en su página e inicia sesión aquí con el nombre de usuario y la contraseña que te dé."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ on Jellyfin-palvelin. Flaccy toistaa sen Subfinin kautta. Se on Jellyfinin ilmainen lisäosa, jota palvelimessa ei vielä ole. Lisää Subfin Jellyfinin hallintapaneelissa, liitä tämä laite lisäosan sivulla ja kirjaudu sitten täällä sen antamalla käyttäjätunnuksella ja salasanalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est un serveur Jellyfin. Flaccy le lit grâce à Subfin, un plugin Jellyfin gratuit qui n’y est pas encore installé. Ajoutez Subfin dans le tableau de bord de Jellyfin, associez cet appareil sur la page du plugin, puis connectez-vous ici avec le nom d’utilisateur et le mot de passe qu’il vous donne."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ adalah server Jellyfin. Flaccy memutarnya lewat Subfin, plugin Jellyfin gratis yang belum terpasang di sana. Tambahkan Subfin di Dasbor Jellyfin, tautkan perangkat ini di halamannya, lalu masuk di sini dengan nama pengguna dan kata sandi yang diberikan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er Jellyfin-netþjónn. Flaccy spilar hann í gegnum Subfin, ókeypis viðbót fyrir Jellyfin sem er ekki uppsett þar enn. Bættu Subfin við á stjórnborði Jellyfin, tengdu þetta tæki á síðu viðbótarinnar og skráðu þig svo inn hér með notandanafninu og lykilorðinu sem þú færð þar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è un server Jellyfin. Flaccy lo riproduce tramite Subfin, un plugin gratuito di Jellyfin che non ha ancora. Aggiungi Subfin nella dashboard di Jellyfin, collega questo dispositivo dalla sua pagina, poi accedi qui con il nome utente e la password che ti fornisce."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ は Jellyfin サーバーです。Flaccy は無料の Jellyfin プラグイン「Subfin」を通じて再生しますが、このサーバーにはまだ入っていません。Jellyfin のダッシュボードで Subfin を追加し、プラグインのページでこのデバイスをリンクしてから、表示されたユーザー名とパスワードでここにサインインしてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@은(는) Jellyfin 서버입니다. Flaccy는 무료 Jellyfin 플러그인인 Subfin을 통해 재생하는데, 이 서버에는 아직 없습니다. Jellyfin 대시보드에서 Subfin을 추가하고 플러그인 페이지에서 이 기기를 연결한 다음, 거기서 받은 사용자 이름과 비밀번호로 여기에 로그인하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ er en Jellyfin-server. Flaccy spiller den via Subfin, et gratis tillegg til Jellyfin som den ikke har ennå. Legg til Subfin i kontrollpanelet i Jellyfin, koble til denne enheten på siden til tillegget, og logg inn her med brukernavnet og passordet du får."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ to serwer Jellyfin. Flaccy odtwarza go przez Subfin, bezpłatną wtyczkę do Jellyfin, której jeszcze tam nie ma. Dodaj Subfin w panelu Jellyfin, połącz to urządzenie na stronie wtyczki, a potem zaloguj się tutaj otrzymaną nazwą użytkownika i hasłem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ é um servidor Jellyfin. O Flaccy o reproduz pelo Subfin, um plugin gratuito do Jellyfin que ele ainda não tem. Adicione o Subfin no painel do Jellyfin, vincule este dispositivo na página do plugin e inicie a sessão aqui com o nome de usuário e a senha que ele fornecer."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ — сервер Jellyfin. Flaccy воспроизводит его через Subfin, бесплатный плагин для Jellyfin, которого там ещё нет. Добавьте Subfin в панели управления Jellyfin, привяжите это устройство на странице плагина, а затем войдите здесь с полученными именем пользователя и паролем."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ är en Jellyfin-server. Flaccy spelar den via Subfin, ett gratis tillägg till Jellyfin som den inte har ännu. Lägg till Subfin i Jellyfins kontrollpanel, länka den här enheten på tilläggets sida och logga sedan in här med användarnamnet och lösenordet du får."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ เป็นเซิร์ฟเวอร์ Jellyfin Flaccy เล่นเพลงจากเซิร์ฟเวอร์นี้ผ่าน Subfin ซึ่งเป็นปลั๊กอินฟรีของ Jellyfin ที่ยังไม่ได้ติดตั้ง เพิ่ม Subfin ในแดชบอร์ดของ Jellyfin ลิงก์อุปกรณ์นี้ในหน้าของปลั๊กอิน แล้วลงชื่อเข้าใช้ที่นี่ด้วยชื่อผู้ใช้และรหัสผ่านที่ได้รับ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bir Jellyfin sunucusu. Flaccy onu, sunucuda henüz bulunmayan ücretsiz bir Jellyfin eklentisi olan Subfin üzerinden çalar. Jellyfin panosunda Subfin’i ekleyin, eklentinin sayfasında bu aygıtı bağlayın, ardından size verdiği kullanıcı adı ve parolayla burada oturum açın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ là máy chủ Jellyfin. Flaccy phát nhạc từ đó qua Subfin, một plugin Jellyfin miễn phí mà máy chủ này chưa có. Hãy thêm Subfin trong Bảng điều khiển của Jellyfin, liên kết thiết bị này trên trang của plugin, rồi đăng nhập tại đây bằng tên người dùng và mật khẩu nhận được."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 是 Jellyfin 服务器。Flaccy 需要通过免费的 Jellyfin 插件 Subfin 播放，而此服务器尚未安装。请在 Jellyfin 的控制台中添加 Subfin，在插件页面上关联此设备，然后用它提供的用户名和密码在这里登录。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 是 Jellyfin 伺服器。Flaccy 需要透過免費的 Jellyfin 外掛程式 Subfin 播放，而此伺服器尚未安裝。請在 Jellyfin 的控制台中加入 Subfin，在外掛程式頁面上連結此裝置，然後用它提供的使用者名稱和密碼在這裡登入。"
+          }
+        }
+      }
+    },
     "%@ is already loved.": {
       "comment": "Shown by Siri after the Love This Song shortcut when the playing song (%@ = song title) was loved before",
       "localizations": {
@@ -13603,6 +13734,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 拒絕了使用者名稱或密碼。請檢查兩者後再試一次。"
+          }
+        }
+      }
+    },
+    "%@ refused the username or password. Jellyfin’s Subfin plugin has its own, not the ones you sign in to Jellyfin with. Link this device on its page, then use the username and password it shows.": {
+      "comment": "%@ is the server's host name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رفض %@ اسم المستخدم أو كلمة المرور. لإضافة Subfin في Jellyfin بيانات خاصة بها، غير التي تسجّل بها الدخول إلى Jellyfin. اربط هذا الجهاز من صفحتها، ثم استخدم اسم المستخدم وكلمة المرور الظاهرين فيها."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ afviste brugernavnet eller adgangskoden. Jellyfin-pluginet Subfin har sine egne, ikke dem, du logger ind på Jellyfin med. Tilknyt denne enhed på pluginets side, og brug det brugernavn og den adgangskode, den viser."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat den Benutzernamen oder das Passwort abgelehnt. Das Jellyfin-Plugin Subfin hat eigene, nicht die, mit denen du dich bei Jellyfin anmeldest. Verknüpfe dieses Gerät auf der Seite des Plugins und verwende dann den Benutzernamen und das Passwort, die sie anzeigt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ rechazó el nombre de usuario o la contraseña. El plugin Subfin de Jellyfin tiene los suyos, distintos de los que usas para entrar en Jellyfin. Vincula este dispositivo en su página y usa el nombre de usuario y la contraseña que muestra."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hylkäsi käyttäjätunnuksen tai salasanan. Jellyfinin Subfin-lisäosalla on omat tunnuksensa, eivät ne, joilla kirjaudut Jellyfiniin. Liitä tämä laite lisäosan sivulla ja käytä sitten sen näyttämää käyttäjätunnusta ja salasanaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ a refusé le nom d’utilisateur ou le mot de passe. Le plugin Subfin de Jellyfin a les siens, différents de ceux avec lesquels vous vous connectez à Jellyfin. Associez cet appareil sur sa page, puis utilisez le nom d’utilisateur et le mot de passe affichés."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ menolak nama pengguna atau kata sandi. Plugin Subfin di Jellyfin punya miliknya sendiri, bukan yang Anda pakai untuk masuk ke Jellyfin. Tautkan perangkat ini di halamannya, lalu gunakan nama pengguna dan kata sandi yang ditampilkan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hafnaði notandanafninu eða lykilorðinu. Subfin-viðbót Jellyfin er með sín eigin, ekki þau sem þú skráir þig inn á Jellyfin með. Tengdu þetta tæki á síðu viðbótarinnar og notaðu svo notandanafnið og lykilorðið sem hún sýnir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ha rifiutato il nome utente o la password. Il plugin Subfin di Jellyfin ha i suoi, diversi da quelli con cui accedi a Jellyfin. Collega questo dispositivo dalla sua pagina, poi usa il nome utente e la password che mostra."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ がユーザー名またはパスワードを受け付けませんでした。Jellyfin の Subfin プラグインには、Jellyfin のサインインとは別の専用のものがあります。プラグインのページでこのデバイスをリンクし、表示されたユーザー名とパスワードを使ってください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 사용자 이름 또는 비밀번호를 거부했습니다. Jellyfin의 Subfin 플러그인은 Jellyfin에 로그인할 때 쓰는 것과 다른 전용 정보를 사용합니다. 플러그인 페이지에서 이 기기를 연결한 다음, 표시되는 사용자 이름과 비밀번호를 사용하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ avviste brukernavnet eller passordet. Jellyfin-tillegget Subfin har sine egne, ikke de du logger inn på Jellyfin med. Koble til denne enheten på siden til tillegget, og bruk brukernavnet og passordet den viser."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ odrzucił nazwę użytkownika lub hasło. Wtyczka Subfin w Jellyfin ma własne dane, inne niż te do logowania w Jellyfin. Połącz to urządzenie na jej stronie, a potem użyj wyświetlonej nazwy użytkownika i hasła."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ recusou o nome de usuário ou a senha. O plugin Subfin do Jellyfin tem os próprios, diferentes dos que você usa para entrar no Jellyfin. Vincule este dispositivo na página dele e use o nome de usuário e a senha que ela mostrar."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ отклонил имя пользователя или пароль. У плагина Subfin для Jellyfin они свои, не те, с которыми вы входите в Jellyfin. Привяжите это устройство на странице плагина и используйте показанные там имя пользователя и пароль."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ avvisade användarnamnet eller lösenordet. Jellyfins tillägg Subfin har egna, inte de du loggar in på Jellyfin med. Länka den här enheten på tilläggets sida och använd sedan användarnamnet och lösenordet som visas där."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ไม่ยอมรับชื่อผู้ใช้หรือรหัสผ่าน ปลั๊กอิน Subfin ของ Jellyfin มีชื่อผู้ใช้และรหัสผ่านของตัวเอง ไม่ใช่ชุดที่คุณใช้เข้า Jellyfin ลิงก์อุปกรณ์นี้ในหน้าของปลั๊กอิน แล้วใช้ชื่อผู้ใช้และรหัสผ่านที่แสดง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kullanıcı adını ya da parolayı reddetti. Jellyfin’in Subfin eklentisinin kendi bilgileri vardır; Jellyfin’e girerken kullandıklarınız değil. Eklentinin sayfasında bu aygıtı bağlayın, ardından gösterdiği kullanıcı adını ve parolayı kullanın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ đã từ chối tên người dùng hoặc mật khẩu. Plugin Subfin của Jellyfin dùng thông tin riêng, không phải thông tin bạn dùng để đăng nhập Jellyfin. Hãy liên kết thiết bị này trên trang của plugin, rồi dùng tên người dùng và mật khẩu hiển thị ở đó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 拒绝了用户名或密码。Jellyfin 的 Subfin 插件有自己的一套，不是你登录 Jellyfin 时用的那些。请在插件页面上关联此设备，然后使用它显示的用户名和密码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 拒絕了使用者名稱或密碼。Jellyfin 的 Subfin 外掛程式有自己的一組，不是你登入 Jellyfin 時用的那組。請在外掛程式頁面上連結此裝置，然後使用它顯示的使用者名稱和密碼。"
           }
         }
       }
@@ -104180,132 +104442,132 @@
         }
       }
     },
-    "Connect Navidrome, Jellyfin or another Subsonic server.": {
+    "Connect Navidrome, Jellyfin (with its Subfin plugin) or another Subsonic server.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اربط Navidrome أو Jellyfin أو أي خادم Subsonic آخر."
+            "value": "اربط Navidrome أو Jellyfin (مع إضافة Subfin) أو أي خادم Subsonic آخر."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forbind Navidrome, Jellyfin eller en anden Subsonic-server."
+            "value": "Forbind Navidrome, Jellyfin (med pluginet Subfin) eller en anden Subsonic-server."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbinde Navidrome, Jellyfin oder einen anderen Subsonic-Server."
+            "value": "Verbinde Navidrome, Jellyfin (mit dem Plugin Subfin) oder einen anderen Subsonic-Server."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecta Navidrome, Jellyfin u otro servidor Subsonic."
+            "value": "Conecta Navidrome, Jellyfin (con el plugin Subfin) u otro servidor Subsonic."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yhdistä Navidrome, Jellyfin tai muu Subsonic-palvelin."
+            "value": "Yhdistä Navidrome, Jellyfin (Subfin-lisäosan kanssa) tai muu Subsonic-palvelin."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connectez Navidrome, Jellyfin ou un autre serveur Subsonic."
+            "value": "Connectez Navidrome, Jellyfin (avec le plugin Subfin) ou un autre serveur Subsonic."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hubungkan Navidrome, Jellyfin, atau server Subsonic lainnya."
+            "value": "Hubungkan Navidrome, Jellyfin (dengan plugin Subfin), atau server Subsonic lainnya."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tengdu Navidrome, Jellyfin eða annan Subsonic-netþjón."
+            "value": "Tengdu Navidrome, Jellyfin (með viðbótinni Subfin) eða annan Subsonic-netþjón."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Collega Navidrome, Jellyfin o un altro server Subsonic."
+            "value": "Collega Navidrome, Jellyfin (con il plugin Subfin) o un altro server Subsonic."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome、Jellyfin、その他のSubsonicサーバーに接続します。"
+            "value": "Navidrome、Jellyfin（Subfinプラグインが必要）、その他のSubsonicサーバーに接続します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin 또는 다른 Subsonic 서버를 연결하세요."
+            "value": "Navidrome, Jellyfin(Subfin 플러그인 필요) 또는 다른 Subsonic 서버를 연결하세요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koble til Navidrome, Jellyfin eller en annen Subsonic-server."
+            "value": "Koble til Navidrome, Jellyfin (med tillegget Subfin) eller en annen Subsonic-server."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Połącz Navidrome, Jellyfin lub inny serwer Subsonic."
+            "value": "Połącz Navidrome, Jellyfin (z wtyczką Subfin) lub inny serwer Subsonic."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conecte Navidrome, Jellyfin ou outro servidor Subsonic."
+            "value": "Conecte Navidrome, Jellyfin (com o plugin Subfin) ou outro servidor Subsonic."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Подключите Navidrome, Jellyfin или другой сервер Subsonic."
+            "value": "Подключите Navidrome, Jellyfin (с плагином Subfin) или другой сервер Subsonic."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anslut Navidrome, Jellyfin eller en annan Subsonic-server."
+            "value": "Anslut Navidrome, Jellyfin (med tillägget Subfin) eller en annan Subsonic-server."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เชื่อมต่อ Navidrome, Jellyfin หรือเซิร์ฟเวอร์ Subsonic อื่น"
+            "value": "เชื่อมต่อ Navidrome, Jellyfin (ที่มีปลั๊กอิน Subfin) หรือเซิร์ฟเวอร์ Subsonic อื่น"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin ya da başka bir Subsonic sunucusuna bağlanın."
+            "value": "Navidrome, Jellyfin (Subfin eklentisiyle) ya da başka bir Subsonic sunucusuna bağlanın."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kết nối Navidrome, Jellyfin hoặc máy chủ Subsonic khác."
+            "value": "Kết nối Navidrome, Jellyfin (có plugin Subfin) hoặc máy chủ Subsonic khác."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "连接 Navidrome、Jellyfin 或其他 Subsonic 服务器。"
+            "value": "连接 Navidrome、Jellyfin（需安装 Subfin 插件）或其他 Subsonic 服务器。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "連接 Navidrome、Jellyfin 或其他 Subsonic 伺服器。"
+            "value": "連接 Navidrome、Jellyfin（需安裝 Subfin 外掛程式）或其他 Subsonic 伺服器。"
           }
         }
       }
@@ -156464,6 +156726,137 @@
         }
       }
     },
+    "Flaccy isn’t allowed to use your local network, so it can’t reach %@. Turn on Local Network for Flaccy in Settings, then try again.": {
+      "comment": "%@ is the server's host name. Local Network is the name of the switch in Settings.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يُسمح لـ Flaccy باستخدام شبكتك المحلية، لذلك لا يستطيع الوصول إلى %@. فعّل «الشبكة المحلية» لـ Flaccy في الإعدادات، ثم حاول مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy har ikke lov til at bruge dit lokale netværk og kan derfor ikke nå %@. Slå Lokalt netværk til for Flaccy i Indstillinger, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy darf dein lokales Netzwerk nicht verwenden und kann %@ deshalb nicht erreichen. Aktiviere „Lokales Netzwerk“ für Flaccy in den Einstellungen und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy no tiene permiso para usar tu red local, así que no puede conectar con %@. Activa Red local para Flaccy en Ajustes y vuelve a intentarlo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccylla ei ole lupaa käyttää lähiverkkoasi, joten se ei tavoita kohdetta %@. Laita Lähiverkko päälle Flaccylle Asetuksissa ja yritä sitten uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy n’est pas autorisé à utiliser votre réseau local et ne peut donc pas joindre %@. Activez Réseau local pour Flaccy dans Réglages, puis réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy tidak diizinkan memakai jaringan lokal Anda, jadi tidak dapat terhubung ke %@. Nyalakan Jaringan Lokal untuk Flaccy di Pengaturan, lalu coba lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy hefur ekki leyfi til að nota staðarnetið þitt og nær því ekki sambandi við %@. Kveiktu á „Local Network“ fyrir Flaccy í stillingum tækisins og reyndu svo aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy non è autorizzato a usare la tua rete locale, quindi non riesce a raggiungere %@. Attiva Rete locale per Flaccy in Impostazioni, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy にローカルネットワークの使用が許可されていないため、%@ に接続できません。「設定」で Flaccy の「ローカルネットワーク」をオンにして、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy가 로컬 네트워크를 사용할 수 없어 %@에 연결할 수 없습니다. 설정에서 Flaccy의 로컬 네트워크를 켠 뒤 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy har ikke lov til å bruke det lokale nettverket ditt og kan derfor ikke nå %@. Slå på Lokalt nettverk for Flaccy i Innstillinger, og prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy nie ma zgody na korzystanie z Twojej sieci lokalnej, więc nie może połączyć się z %@. Włącz opcję Sieć lokalna dla Flaccy w Ustawieniach, a potem spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy não tem permissão para usar sua rede local, então não consegue acessar %@. Ative Rede Local para o Flaccy em Ajustes e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy не разрешено использовать вашу локальную сеть, поэтому подключиться к %@ не удаётся. Включите «Локальная сеть» для Flaccy в Настройках и повторите попытку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy får inte använda ditt lokala nätverk och kan därför inte nå %@. Slå på Lokalt nätverk för Flaccy i Inställningar och försök sedan igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy ไม่ได้รับอนุญาตให้ใช้เครือข่ายในพื้นที่ของคุณ จึงเชื่อมต่อกับ %@ ไม่ได้ เปิด “เครือข่ายในพื้นที่” สำหรับ Flaccy ในการตั้งค่า แล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy’nin yerel ağınızı kullanma izni yok, bu yüzden %@ ile bağlantı kuramıyor. Ayarlar’da Flaccy için Yerel Ağ’ı açın, ardından yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy không được phép dùng mạng cục bộ của bạn nên không thể kết nối với %@. Hãy bật Mạng cục bộ cho Flaccy trong Cài đặt, rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 未获准使用你的本地网络，因此无法连接到 %@。请在“设置”中为 Flaccy 打开“本地网络”，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 未獲准使用你的區域網路，因此無法連線到 %@。請在「設定」中為 Flaccy 開啟「區域網路」，然後再試一次。"
+          }
+        }
+      }
+    },
     "Flaccy lists one copy of each song. Tap a copy to play it. Swipe a copy on this device to delete its file; copies on a server stay there.": {
       "localizations": {
         "ar": {
@@ -156850,6 +157243,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy 需要存取 Apple Music 才能使用其封面。"
+          }
+        }
+      }
+    },
+    "Flaccy needs it to reach %@ over your Wi-Fi. Turn it on in Settings, then try again.": {
+      "comment": "Said under “Local Network is off for Flaccy”. %@ is the server's name.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتاج إليها Flaccy للوصول إلى %@ عبر شبكة Wi-Fi لديك. فعّلها في الإعدادات، ثم حاول مرة أخرى."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy skal bruge det for at nå %@ via dit Wi-Fi. Slå det til i Indstillinger, og prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy braucht es, um %@ über dein WLAN zu erreichen. Aktiviere es in den Einstellungen und versuche es erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy la necesita para conectar con %@ por tu Wi-Fi. Actívala en Ajustes y vuelve a intentarlo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy tarvitsee sitä, jotta se tavoittaa kohteen %@ Wi-Fi-verkossasi. Laita se päälle Asetuksissa ja yritä sitten uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy en a besoin pour joindre %@ sur votre Wi-Fi. Activez-le dans Réglages, puis réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy memerlukannya untuk terhubung ke %@ lewat Wi-Fi Anda. Nyalakan di Pengaturan, lalu coba lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy þarf það til að ná sambandi við %@ á Wi-Fi-netinu þínu. Kveiktu á því í stillingum tækisins og reyndu svo aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serve a Flaccy per raggiungere %@ tramite il tuo Wi-Fi. Attivala in Impostazioni, poi riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi 経由で %@ に接続するために必要です。「設定」でオンにして、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi로 %@에 연결하려면 필요합니다. 설정에서 켠 뒤 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy trenger det for å nå %@ via Wi-Fi-nettet ditt. Slå det på i Innstillinger, og prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy potrzebuje jej, aby połączyć się z %@ przez Twoje Wi-Fi. Włącz ją w Ustawieniach, a potem spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy precisa dela para acessar %@ pelo seu Wi-Fi. Ative-a em Ajustes e tente novamente."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy нужен этот доступ, чтобы подключаться к %@ по вашей сети Wi-Fi. Включите его в Настройках и повторите попытку."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy behöver det för att nå %@ via ditt Wi-Fi. Slå på det i Inställningar och försök sedan igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy ต้องใช้เพื่อเชื่อมต่อกับ %@ ผ่าน Wi-Fi ของคุณ เปิดในการตั้งค่า แล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy, %@ ile Wi-Fi’niz üzerinden bağlantı kurmak için buna ihtiyaç duyar. Ayarlar’da açın, ardından yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy cần quyền này để kết nối với %@ qua Wi-Fi của bạn. Hãy bật trong Cài đặt, rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 需要它才能通过你的 Wi-Fi 连接到 %@。请在“设置”中打开，然后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 需要它才能透過你的 Wi-Fi 連線到 %@。請在「設定」中開啟，然後再試一次。"
           }
         }
       }
@@ -160102,6 +160626,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "快轉 15 秒"
+          }
+        }
+      }
+    },
+    "Found at %@": {
+      "comment": "%@ is the address a music server answered at, such as http://nas:4533, when it differs from the one typed.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عُثر عليه في %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundet på %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gefunden unter %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado en %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löytyi osoitteesta %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trouvé à l’adresse %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ditemukan di %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fannst á %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trovato all’indirizzo %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ で見つかりました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에서 찾았습니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funnet på %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Znaleziono pod adresem %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encontrado em %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Найден по адресу %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hittades på %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พบที่ %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulunduğu adres: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm thấy tại %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %@ 找到"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在 %@ 找到"
           }
         }
       }
@@ -172755,6 +173410,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "藍牙、AAC 和無損檔案究竟如何影響你聽到的聲音。"
+          }
+        }
+      }
+    },
+    "How to Add Subfin to Jellyfin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كيفية إضافة Subfin إلى Jellyfin"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sådan føjer du Subfin til Jellyfin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So fügst du Subfin zu Jellyfin hinzu"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cómo añadir Subfin a Jellyfin"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Näin lisäät Subfinin Jellyfiniin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comment ajouter Subfin à Jellyfin"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cara Menambahkan Subfin ke Jellyfin"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hvernig á að bæta Subfin við Jellyfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Come aggiungere Subfin a Jellyfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin に Subfin を追加する方法"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin에 Subfin을 추가하는 방법"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slik legger du til Subfin i Jellyfin"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jak dodać Subfin do Jellyfin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como adicionar o Subfin ao Jellyfin"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как добавить Subfin в Jellyfin"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Så lägger du till Subfin i Jellyfin"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วิธีเพิ่ม Subfin ใน Jellyfin"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin’e Subfin Nasıl Eklenir"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cách thêm Subfin vào Jellyfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如何将 Subfin 添加到 Jellyfin"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如何將 Subfin 加入 Jellyfin"
           }
         }
       }
@@ -188120,6 +188905,136 @@
         }
       }
     },
+    "Link This Device in Jellyfin": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ربط هذا الجهاز في Jellyfin"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tilknyt denne enhed i Jellyfin"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät in Jellyfin verknüpfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular este dispositivo en Jellyfin"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liitä tämä laite Jellyfinissä"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Associer cet appareil dans Jellyfin"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tautkan Perangkat Ini di Jellyfin"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengja þetta tæki í Jellyfin"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collega questo dispositivo in Jellyfin"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin でこのデバイスをリンク"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jellyfin에서 이 기기 연결"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koble til denne enheten i Jellyfin"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Połącz to urządzenie w Jellyfin"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vincular Este Dispositivo no Jellyfin"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привязать это устройство в Jellyfin"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länka den här enheten i Jellyfin"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลิงก์อุปกรณ์นี้ใน Jellyfin"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu Aygıtı Jellyfin’de Bağla"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liên kết thiết bị này trong Jellyfin"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Jellyfin 中关联此设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Jellyfin 中連結此裝置"
+          }
+        }
+      }
+    },
     "Link copied": {
       "localizations": {
         "ar": {
@@ -190990,6 +191905,137 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在載入熱門曲目…"
+          }
+        }
+      }
+    },
+    "Local Network is off for Flaccy": {
+      "comment": "Local Network is the name of the switch in Settings.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«الشبكة المحلية» متوقفة لـ Flaccy"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalt netværk er slået fra for Flaccy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Lokales Netzwerk“ ist für Flaccy deaktiviert"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red local está desactivada para Flaccy"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lähiverkko on pois päältä Flaccylta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau local est désactivé pour Flaccy"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jaringan Lokal nonaktif untuk Flaccy"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slökkt er á „Local Network“ fyrir Flaccy"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rete locale è disattivata per Flaccy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy の「ローカルネットワーク」がオフです"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy의 로컬 네트워크가 꺼져 있습니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalt nettverk er av for Flaccy"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sieć lokalna jest wyłączona dla Flaccy"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rede Local está desativada para o Flaccy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Локальная сеть» выключена для Flaccy"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokalt nätverk är av för Flaccy"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“เครือข่ายในพื้นที่” ปิดอยู่สำหรับ Flaccy"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel Ağ, Flaccy için kapalı"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mạng cục bộ đang tắt đối với Flaccy"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 的“本地网络”已关闭"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 的「區域網路」已關閉"
           }
         }
       }
@@ -210703,132 +211749,132 @@
         }
       }
     },
-    "Navidrome, Jellyfin and other Subsonic servers, with downloads for when you are offline.": {
+    "Navidrome, Jellyfin with its Subfin plugin and other Subsonic servers, with downloads for when you are offline.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome وJellyfin وخوادم Subsonic الأخرى، مع التنزيلات لوقت عدم الاتصال."
+            "value": "Navidrome وJellyfin مع إضافة Subfin وخوادم Subsonic الأخرى، مع التنزيلات لوقت عدم الاتصال."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin og andre Subsonic-servere, med downloads til når du er offline."
+            "value": "Navidrome, Jellyfin med pluginet Subfin og andre Subsonic-servere, med downloads til når du er offline."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin und andere Subsonic-Server, mit Downloads für Zeiten ohne Verbindung."
+            "value": "Navidrome, Jellyfin mit dem Plugin Subfin und andere Subsonic-Server, mit Downloads für Zeiten ohne Verbindung."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin y otros servidores Subsonic, con descargas para cuando no tengas conexión."
+            "value": "Navidrome, Jellyfin con el plugin Subfin y otros servidores Subsonic, con descargas para cuando no tengas conexión."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin ja muut Subsonic-palvelimet, ladattavat kappaleet offline-käyttöön."
+            "value": "Navidrome, Jellyfin Subfin-lisäosalla ja muut Subsonic-palvelimet, ladattavat kappaleet offline-käyttöön."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin et autres serveurs Subsonic, avec téléchargements pour quand vous êtes hors ligne."
+            "value": "Navidrome, Jellyfin avec le plugin Subfin et autres serveurs Subsonic, avec téléchargements pour quand vous êtes hors ligne."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin, dan server Subsonic lainnya, dengan unduhan untuk saat Anda luring."
+            "value": "Navidrome, Jellyfin dengan plugin Subfin, dan server Subsonic lainnya, dengan unduhan untuk saat Anda luring."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin og aðrir Subsonic-þjónar, með niðurhali fyrir þegar þú ert án nettengingar."
+            "value": "Navidrome, Jellyfin með viðbótinni Subfin og aðrir Subsonic-þjónar, með niðurhali fyrir þegar þú ert án nettengingar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin e altri server Subsonic, con download per quando sei offline."
+            "value": "Navidrome, Jellyfin con il plugin Subfin e altri server Subsonic, con download per quando sei offline."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome、Jellyfin、その他のSubsonicサーバーに対応し、オフライン時のためにダウンロードもできます。"
+            "value": "Navidrome、Jellyfin（Subfinプラグイン使用）、その他のSubsonicサーバーに対応し、オフライン時のためにダウンロードもできます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin 및 기타 Subsonic 서버를 지원하며, 오프라인일 때를 위해 다운로드도 할 수 있어요."
+            "value": "Navidrome, Jellyfin(Subfin 플러그인 사용) 및 기타 Subsonic 서버를 지원하며, 오프라인일 때를 위해 다운로드도 할 수 있어요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin og andre Subsonic-servere, med nedlastinger for når du er frakoblet."
+            "value": "Navidrome, Jellyfin med tillegget Subfin og andre Subsonic-servere, med nedlastinger for når du er frakoblet."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin i inne serwery Subsonic, z pobieraniem do słuchania offline."
+            "value": "Navidrome, Jellyfin z wtyczką Subfin i inne serwery Subsonic, z pobieraniem do słuchania offline."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin e outros servidores Subsonic, com downloads para quando você estiver offline."
+            "value": "Navidrome, Jellyfin com o plugin Subfin e outros servidores Subsonic, com downloads para quando você estiver offline."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin и другие серверы Subsonic, с загрузками для работы без сети."
+            "value": "Navidrome, Jellyfin с плагином Subfin и другие серверы Subsonic, с загрузками для работы без сети."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin och andra Subsonic-servrar, med nedladdningar för när du är offline."
+            "value": "Navidrome, Jellyfin med tillägget Subfin och andra Subsonic-servrar, med nedladdningar för när du är offline."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin และเซิร์ฟเวอร์ Subsonic อื่น พร้อมดาวน์โหลดสำหรับใช้ตอนออฟไลน์"
+            "value": "Navidrome, Jellyfin ที่มีปลั๊กอิน Subfin และเซิร์ฟเวอร์ Subsonic อื่น พร้อมดาวน์โหลดสำหรับใช้ตอนออฟไลน์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin ve diğer Subsonic sunucuları; çevrimdışıyken kullanmak için indirmelerle."
+            "value": "Navidrome, Subfin eklentili Jellyfin ve diğer Subsonic sunucuları; çevrimdışıyken kullanmak için indirmelerle."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome, Jellyfin và các máy chủ Subsonic khác, kèm tải về để nghe khi ngoại tuyến."
+            "value": "Navidrome, Jellyfin có plugin Subfin và các máy chủ Subsonic khác, kèm tải về để nghe khi ngoại tuyến."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "支持 Navidrome、Jellyfin 及其他 Subsonic 服务器，离线时可以使用已下载的内容。"
+            "value": "支持 Navidrome、安装了 Subfin 插件的 Jellyfin 及其他 Subsonic 服务器，离线时可以使用已下载的内容。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "支援 Navidrome、Jellyfin 及其他 Subsonic 伺服器，離線時可使用已下載的內容。"
+            "value": "支援 Navidrome、安裝了 Subfin 外掛程式的 Jellyfin 及其他 Subsonic 伺服器，離線時可使用已下載的內容。"
           }
         }
       }
@@ -298660,132 +299706,132 @@
         }
       }
     },
-    "Send it over Wi-Fi from the computer's web browser, or stream all of it with Flaccy Server. Both free.": {
+    "Send it over Wi-Fi from the computer's web browser, or stream all of it with Flaccy Server. Both are free to set up.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أرسلها عبر Wi-Fi من متصفح الكمبيوتر، أو بثّ مكتبتك كاملة عبر Flaccy Server. الخياران مجانيان."
+            "value": "أرسلها عبر Wi-Fi من متصفح الكمبيوتر، أو بثّ مكتبتك كاملة عبر Flaccy Server. إعداد الطريقتين مجاني."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send den over Wi-Fi fra computerens webbrowser, eller stream det hele med Flaccy Server. Begge dele er gratis."
+            "value": "Send den over Wi-Fi fra computerens webbrowser, eller stream det hele med Flaccy Server. Begge dele er gratis at sætte op."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sende sie per WLAN aus dem Webbrowser des Computers oder streame alles mit Flaccy Server. Beides kostenlos."
+            "value": "Sende sie per WLAN aus dem Webbrowser des Computers oder streame alles mit Flaccy Server. Beides lässt sich kostenlos einrichten."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envíala por Wi-Fi desde el navegador del ordenador o escúchala entera en streaming con Flaccy Server. Ambas opciones son gratis."
+            "value": "Envíala por Wi-Fi desde el navegador del ordenador o escúchala entera en streaming con Flaccy Server. Ambas opciones se configuran gratis."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lähetä se Wi-Fi-yhteydellä tietokoneen selaimesta tai suoratoista kaikki Flaccy Serverin kautta. Molemmat ovat ilmaisia."
+            "value": "Lähetä se Wi-Fi-yhteydellä tietokoneen selaimesta tai suoratoista kaikki Flaccy Serverin kautta. Molempien käyttöönotto on ilmaista."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoyez-la par Wi-Fi depuis le navigateur de l'ordinateur, ou diffusez-la en entier avec Flaccy Server. Les deux sont gratuits."
+            "value": "Envoyez-la par Wi-Fi depuis le navigateur de l'ordinateur, ou diffusez-la en entier avec Flaccy Server. Les deux s'installent gratuitement."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kirim lewat Wi-Fi dari browser web komputer, atau streaming semuanya dengan Flaccy Server. Keduanya gratis."
+            "value": "Kirim lewat Wi-Fi dari browser web komputer, atau streaming semuanya dengan Flaccy Server. Keduanya gratis disiapkan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sendu hana yfir Wi-Fi úr vafra tölvunnar, eða streymdu allri tónlistinni með Flaccy Server. Hvort tveggja er ókeypis."
+            "value": "Sendu hana yfir Wi-Fi úr vafra tölvunnar, eða streymdu allri tónlistinni með Flaccy Server. Hvort tveggja er ókeypis í uppsetningu."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inviala via Wi-Fi dal browser del computer, oppure ascoltala tutta in streaming con Flaccy Server. Entrambi gratis."
+            "value": "Inviala via Wi-Fi dal browser del computer, oppure ascoltala tutta in streaming con Flaccy Server. Entrambi si configurano gratis."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "コンピュータのWebブラウザからWi-Fiで転送するか、Flaccy Serverですべてをストリーミング。どちらも無料です。"
+            "value": "コンピュータのWebブラウザからWi-Fiで転送するか、Flaccy Serverですべてをストリーミング。どちらも無料で設定できます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "컴퓨터의 웹 브라우저에서 Wi-Fi로 보내거나, Flaccy Server로 전부 스트리밍하세요. 둘 다 무료입니다."
+            "value": "컴퓨터의 웹 브라우저에서 Wi-Fi로 보내거나, Flaccy Server로 전부 스트리밍하세요. 둘 다 무료로 설정할 수 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Send den over Wi-Fi fra datamaskinens nettleser, eller strøm alt med Flaccy Server. Begge er gratis."
+            "value": "Send den over Wi-Fi fra datamaskinens nettleser, eller strøm alt med Flaccy Server. Begge er gratis å sette opp."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wyślij ją przez Wi-Fi z przeglądarki na komputerze albo strumieniuj całość przez Flaccy Server. Oba sposoby są darmowe."
+            "value": "Wyślij ją przez Wi-Fi z przeglądarki na komputerze albo strumieniuj całość przez Flaccy Server. Oba sposoby skonfigurujesz za darmo."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envie por Wi-Fi pelo navegador do computador ou transmita tudo com o Flaccy Server. Ambos grátis."
+            "value": "Envie por Wi-Fi pelo navegador do computador ou transmita tudo com o Flaccy Server. Os dois são grátis para configurar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отправьте её по Wi-Fi из веб-браузера компьютера или слушайте всю музыку по сети через Flaccy Server. Оба способа бесплатны."
+            "value": "Отправьте её по Wi-Fi из веб-браузера компьютера или слушайте всю музыку по сети через Flaccy Server. Настройка обоих способов бесплатна."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skicka över Wi-Fi från datorns webbläsare, eller streama allt med Flaccy Server. Båda är gratis."
+            "value": "Skicka över Wi-Fi från datorns webbläsare, eller streama allt med Flaccy Server. Båda är gratis att ställa in."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ส่งผ่าน Wi-Fi จากเว็บเบราว์เซอร์ของคอมพิวเตอร์ หรือสตรีมทั้งหมดด้วย Flaccy Server ทั้งสองวิธีใช้ได้ฟรี"
+            "value": "ส่งผ่าน Wi-Fi จากเว็บเบราว์เซอร์ของคอมพิวเตอร์ หรือสตรีมทั้งหมดด้วย Flaccy Server ทั้งสองวิธีตั้งค่าได้ฟรี"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgisayarın web tarayıcısından Wi-Fi üzerinden gönderin ya da hepsini Flaccy Server ile akış olarak dinleyin. İkisi de ücretsiz."
+            "value": "Bilgisayarın web tarayıcısından Wi-Fi üzerinden gönderin ya da hepsini Flaccy Server ile akış olarak dinleyin. İkisinin de kurulumu ücretsiz."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gửi qua Wi-Fi từ trình duyệt web của máy tính, hoặc phát trực tuyến toàn bộ bằng Flaccy Server. Cả hai đều miễn phí."
+            "value": "Gửi qua Wi-Fi từ trình duyệt web của máy tính, hoặc phát trực tuyến toàn bộ bằng Flaccy Server. Cả hai đều miễn phí thiết lập."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "通过电脑的网页浏览器用 Wi-Fi 传过来，或用 Flaccy Server 串流全部音乐。两种方式都免费。"
+            "value": "通过电脑的网页浏览器用 Wi-Fi 传过来，或用 Flaccy Server 串流全部音乐。两种方式的设置都免费。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "透過電腦的網頁瀏覽器用 Wi-Fi 傳過來，或用 Flaccy Server 串流全部音樂。兩種方式都免費。"
+            "value": "透過電腦的網頁瀏覽器用 Wi-Fi 傳過來，或用 Flaccy Server 串流全部音樂。兩種方式的設定都免費。"
           }
         }
       }

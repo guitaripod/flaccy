@@ -164,7 +164,7 @@ nonisolated enum ShowcaseCopy {
                 id: "musicServers",
                 symbol: "server.rack",
                 title: String(localized: "Music Servers"),
-                detail: String(localized: "Navidrome, Jellyfin and other Subsonic servers, with downloads for when you are offline.")
+                detail: String(localized: "Navidrome, Jellyfin with its Subfin plugin and other Subsonic servers, with downloads for when you are offline.")
             ),
             ShowcaseFeature(
                 id: "devices",

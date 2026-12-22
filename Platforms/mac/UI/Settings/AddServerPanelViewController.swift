@@ -20,6 +20,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
     private let nameField = NSTextField()
     private let statusLabel = NSTextField(wrappingLabelWithString: "")
     private let statusIcon = NSImageView()
+    private let helpButton = NSButton(title: "", target: nil, action: nil)
     private let spinner = NSProgressIndicator()
     private let pasteButton = NSButton(title: String(localized: "Paste Link"), target: nil, action: nil)
     private let testButton = NSButton(title: String(localized: "Test"), target: nil, action: nil)
@@ -29,6 +30,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
     private var usernameRow: NSGridRow!
     private var passwordRow: NSGridRow!
     private var apiKeyRow: NSGridRow!
+    private var adding: Task<Void, Never>?
 
     init(servers: RemoteServersViewModel, link: ServerLink? = nil, address: String? = nil) {
         self.servers = servers
@@ -68,6 +70,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
             [label(String(localized: "API Key")), apiKeyField],
             [label(String(localized: "Name")), nameField],
         ])
+        grid.rowAlignment = .firstBaseline
         grid.rowSpacing = 10
         grid.columnSpacing = 12
         grid.column(at: 0).xPlacement = .trailing
@@ -82,7 +85,16 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
-        let status = NSStackView(views: [statusIcon, spinner, statusLabel])
+        helpButton.target = self
+        helpButton.action = #selector(helpTapped)
+        helpButton.bezelStyle = .rounded
+        helpButton.controlSize = .small
+        helpButton.setAccessibilityIdentifier("addServer.help")
+        let words = NSStackView(views: [statusLabel, helpButton])
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 8
+        let status = NSStackView(views: [statusIcon, spinner, words])
         status.orientation = .horizontal
         status.alignment = .top
         status.spacing = 6
@@ -131,6 +143,12 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         render()
     }
 
+    /// A panel put away while its server is still being checked adds nothing.
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        adding?.cancel()
+    }
+
     private func label(_ text: String) -> NSTextField {
         let field = NSTextField(labelWithString: text)
         field.font = .systemFont(ofSize: 13)
@@ -165,7 +183,9 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         statusIcon.isHidden = true
         spinner.isHidden = form.testState != .testing
         spinner.stopAnimation(nil)
+        helpButton.isHidden = true
         statusLabel.textColor = .labelColor
+        if addressField.currentEditor() == nil { addressField.stringValue = form.address }
         switch form.testState {
         case .idle:
             statusLabel.stringValue = ""
@@ -178,8 +198,10 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
             statusIcon.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
             statusIcon.contentTintColor = .systemGreen
             statusIcon.isHidden = false
-        case .failed(let message):
-            statusLabel.stringValue = message
+        case .failed(let problem):
+            statusLabel.stringValue = problem.message
+            helpButton.title = problem.help?.title ?? ""
+            helpButton.isHidden = problem.help == nil
             statusIcon.image = NSImage(systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
             statusIcon.contentTintColor = .systemRed
             statusIcon.isHidden = false
@@ -202,6 +224,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         guard notification.object as? NSTextField === addressField else { return }
         form.suggestName()
         nameField.stringValue = form.name
+        LocalNetworkAccess.requestIfNeeded(toReach: form.address)
     }
 
     @objc private func kindChanged() {
@@ -230,9 +253,15 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         form.username = username
         form.password = password
         syncFields()
+        view.window?.makeFirstResponder(nil)
         await form.test(using: servers)
     }
     #endif
+
+    @objc private func helpTapped() {
+        guard case .failed(let problem) = form.testState, let help = problem.help else { return }
+        NSWorkspace.shared.open(help.url)
+    }
 
     @objc private func testTapped() {
         view.window?.makeFirstResponder(nil)
@@ -245,7 +274,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
 
     @objc private func addTapped() {
         view.window?.makeFirstResponder(nil)
-        Task { [weak self] in
+        adding = Task { [weak self] in
             guard let self else { return }
             if let record = await self.form.add(using: self.servers) {
                 self.onAdded?(record)

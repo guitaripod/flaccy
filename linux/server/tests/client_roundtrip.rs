@@ -122,7 +122,7 @@ async fn a_re_export_on_the_server_reaches_the_client_as_revision_two_of_the_sam
         let remote = Arc::clone(&remote);
         let server_id = server_id.clone();
         tokio::task::spawn_blocking(move || {
-            Remote::test(&server).expect("the password signs in");
+            let (server, _) = Remote::connect(server).expect("the server is found and the password signs in");
             remote.add_server(server).unwrap();
             remote.sync(&server_id, &|_| {}).unwrap()
         })

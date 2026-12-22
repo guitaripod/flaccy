@@ -3,6 +3,9 @@ import Foundation
 /// The rows of the failure table of docs/server/UX.md section 3, with the server name each one is about.
 public enum ServerSetupFailure: Hashable, Sendable {
     case unreachable(server: String)
+    /// Local Network is off for Flaccy in this device's Settings, which the app finds out after `unreachable` or
+    /// `nameNotFound`; no error of the server's or the network's says so.
+    case localNetworkOff(server: String)
     case nameNotFound(server: String)
     case codeRefused(server: String)
     case tooManyTries

@@ -40,6 +40,18 @@ final class LocalNetworkTests: XCTestCase {
         XCTAssertFalse(LocalNetwork.isIPv6Literal("arch.local"))
     }
 
+    func testAHostTellsWhereItCanOnlyBe() {
+        let places: [(LocalNetwork.Place, [String])] = [
+            (.localNetwork, ["192.168.1.5", "nas.local", "nas", "NAS.", "nas.lan", "nas.home.arpa", "[fe80::1%en0]"]),
+            (.tailnet, ["100.64.0.1", "100.127.9.9", "fd7a:115c:a1e0::5", "arch.tail1234.ts.net"]),
+            (.thisDevice, ["127.0.0.1", "[::1]", "LocalHost"]),
+            (.anywhere, ["", ".", ".lan", ".ts.net", "8.8.8.8", "100.128.0.1", "2001:db8::1", "music.example.com", "3232235781", "lan.example.com"]),
+        ]
+        for (place, hosts) in places {
+            for host in hosts { XCTAssertEqual(LocalNetwork.place(of: host), place, host) }
+        }
+    }
+
     func testLocalHostsAreLocalIPsAndBonjourNames() {
         XCTAssertTrue(LocalNetwork.isLocalHost("192.168.1.5"))
         XCTAssertTrue(LocalNetwork.isLocalHost("[fd12::5]"))

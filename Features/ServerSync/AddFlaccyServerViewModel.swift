@@ -53,6 +53,7 @@ final class AddFlaccyServerViewModel {
     private let flow: ServerSetupFlow
     private let followUp: any ServerSetupFollowUp
     private let deviceName: String
+    private let isLocalNetworkOff: @Sendable (URL) async -> Bool
     private var linkName: String?
     private var linkPin: String?
     private var linkAlternates: [URL] = []
@@ -60,11 +61,13 @@ final class AddFlaccyServerViewModel {
     init(
         gateway: any ServerSetupGateway = FlaccyServerSetupGateway(),
         followUp: any ServerSetupFollowUp = FlaccyServerSetupFollowUp(),
-        deviceName: String = ServerSyncService.deviceName
+        deviceName: String = ServerSyncService.deviceName,
+        isLocalNetworkOff: @escaping @Sendable (URL) async -> Bool = { await LocalNetworkAccess.isDenied(toReach: $0) }
     ) {
         flow = ServerSetupFlow(gateway: gateway)
         self.followUp = followUp
         self.deviceName = deviceName
+        self.isLocalNetworkOff = isLocalNetworkOff
     }
 
     var isConnected: Bool {
@@ -105,10 +108,20 @@ final class AddFlaccyServerViewModel {
         )
         switch result {
         case .failed(let failure):
-            state = .failed(FailureCopy(failure))
+            state = .failed(FailureCopy(await explained(failure, at: input.baseURL)))
         case .connected(let connection):
             let libraryAdded = await followUp.finish(connection)
             state = .connected(Connected(serverName: connection.serverName, libraryAdded: libraryAdded))
+        }
+    }
+
+    /// The failure as it is, or, for a server out of reach, that this device keeps Flaccy off the local network.
+    private func explained(_ failure: ServerSetupFailure, at url: URL) async -> ServerSetupFailure {
+        switch failure {
+        case .unreachable(let server), .nameNotFound(let server):
+            await isLocalNetworkOff(url) ? .localNetworkOff(server: server) : failure
+        default:
+            failure
         }
     }
 

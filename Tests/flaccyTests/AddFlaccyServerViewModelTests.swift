@@ -43,8 +43,10 @@ nonisolated final class AddFlaccyServerViewModelTests: XCTestCase {
         }
     }
 
-    @MainActor private func makeModel(_ gateway: FakeGateway = FakeGateway(), followUp: FakeFollowUp = FakeFollowUp()) -> AddFlaccyServerViewModel {
-        AddFlaccyServerViewModel(gateway: gateway, followUp: followUp, deviceName: "iPhone")
+    @MainActor private func makeModel(
+        _ gateway: FakeGateway = FakeGateway(), followUp: FakeFollowUp = FakeFollowUp(), isLocalNetworkOff: Bool = false
+    ) -> AddFlaccyServerViewModel {
+        AddFlaccyServerViewModel(gateway: gateway, followUp: followUp, deviceName: "iPhone", isLocalNetworkOff: { _ in isLocalNetworkOff })
     }
 
     @MainActor func testALinkFillsTheFieldsAndNeverConnects() async throws {
@@ -135,6 +137,25 @@ nonisolated final class AddFlaccyServerViewModelTests: XCTestCase {
                 XCTAssertEqual(model.state, .failed(FailureCopy(failure)), "\(error), probing: \(probing)")
                 XCTAssertEqual(followUp.finished, 0)
             }
+        }
+    }
+
+    @MainActor func testAServerOutOfReachWhileLocalNetworkIsOffSaysSo() async {
+        let table: [(ServerSyncError, ServerSetupFailure)] = [
+            (.offline("denied"), .localNetworkOff(server: "arch")),
+            (.nameNotFound, .localNetworkOff(server: "arch")),
+            (.notAFlaccyServer, .notAFlaccyServer(server: "arch")),
+        ]
+        for (error, failure) in table {
+            let gateway = FakeGateway()
+            await gateway.failHello(with: error)
+            let model = makeModel(gateway, isLocalNetworkOff: true)
+            model.address = "arch"
+            model.code = "ABCD"
+
+            await model.connect()
+
+            XCTAssertEqual(model.state, .failed(FailureCopy(failure)), "\(error)")
         }
     }
 

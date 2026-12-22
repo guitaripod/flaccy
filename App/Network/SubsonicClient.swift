@@ -122,6 +122,7 @@ actor SubsonicClient {
 
     private static let requestTimeout: TimeInterval = 30
     private static let conversionTimeout: TimeInterval = 180
+    private static let subfinType = "subfin-plugin"
     private static let songPageParameters: [(String, String)] = [
         ("query", ""), ("artistCount", "0"), ("albumCount", "0"),
     ]
@@ -360,15 +361,18 @@ actor SubsonicClient {
         do {
             envelope = try SubsonicResponse.decode(data)
         } catch {
-            if let status = (response as? HTTPURLResponse)?.statusCode, !(200..<300).contains(status) {
+            switch (response as? HTTPURLResponse)?.statusCode {
+            case .some(let status) where !(200..<300).contains(status) && status != 404 && status != 405:
                 throw RemoteFailure.httpStatus(status, host: host)
+            default:
+                throw RemoteFailure.notSubsonic(host: host)
             }
-            throw RemoteFailure.notSubsonic(host: host)
         }
-        if let failure = envelope.failure {
-            throw RemoteFailure(subsonic: failure, code: envelope.error?.code, message: envelope.error?.message, host: host)
+        guard let failure = envelope.failure else { return envelope }
+        if failure == .wrongCredentials, envelope.type == Self.subfinType {
+            throw RemoteFailure.subfinSignIn(host: host, link: base.appending(path: "subfin/"))
         }
-        return envelope
+        throw RemoteFailure(subsonic: failure, code: envelope.error?.code, message: envelope.error?.message, host: host)
     }
 
     private func perform(_ request: URLRequest) async throws -> (Data, URLResponse) {
