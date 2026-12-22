@@ -100,6 +100,14 @@ pub struct ScrobbleEntry {
     pub duration: i64,
 }
 
+/// Why Last.fm hands over no session.
+#[derive(Debug, PartialEq, Eq)]
+pub enum SessionRefusal {
+    /// Nobody approved Flaccy in the browser yet. The token stays good.
+    NotApproved,
+    Failed(String),
+}
+
 pub enum BatchOutcome {
     Retryable { code: i64, message: String },
     Submitted(Vec<i64>),
@@ -128,10 +136,7 @@ impl LastFmClient {
             .send_json(serde_json::json!({ "params": params }));
         let json: serde_json::Value = match response {
             Ok(resp) => resp.into_json().map_err(|e| format!("{e}"))?,
-            Err(ureq::Error::Status(code, _)) => {
-                return Err(format!("signing failed (HTTP {code})"));
-            }
-            Err(e) => return Err(format!("{e}")),
+            Err(e) => return Err(format!("signing failed ({})", unanswered(e))),
         };
         json["api_sig"]
             .as_str()
@@ -152,9 +157,23 @@ impl LastFmClient {
     }
 
     fn signed_get(&self, params: BTreeMap<String, String>) -> Result<serde_json::Value, String> {
-        let url = format!("{}?{}", BASE_URL, self.signed_query(&params)?);
-        let response = Self::agent().get(&url).call().map_err(|e| format!("{e}"))?;
-        let text = response.into_string().map_err(|e| format!("{e}"))?;
+        Self::read(&format!("{}?{}", BASE_URL, self.signed_query(&params)?))
+    }
+
+    /// What Last.fm says to a GET of `url`, its refusals included: it words
+    /// those in JSON under an HTTP error.
+    fn read(url: &str) -> Result<serde_json::Value, String> {
+        let text = match Self::agent().get(url).call() {
+            Ok(resp) => resp.into_string().map_err(|e| format!("{e}"))?,
+            Err(ureq::Error::Status(status, resp)) => {
+                let text = resp.into_string().map_err(|e| format!("{e}"))?;
+                return serde_json::from_str(&text).map_err(|e| match status {
+                    500..=599 => format!("Last.fm answered {status}, try again later"),
+                    _ => format!("{e}"),
+                });
+            }
+            Err(e) => return Err(unanswered(e)),
+        };
         serde_json::from_str(&text).map_err(|e| format!("{e}"))
     }
 
@@ -174,7 +193,7 @@ impl LastFmClient {
                 Err(ureq::Error::Status(_, resp)) => {
                     resp.into_string().map_err(|e| format!("{e}"))?
                 }
-                Err(e) => return Err(format!("{e}")),
+                Err(e) => return Err(unanswered(e)),
             };
             let json: serde_json::Value =
                 serde_json::from_str(&text).map_err(|e| format!("{e}"))?;
@@ -202,15 +221,11 @@ impl LastFmClient {
             .ok_or_else(|| format!("no token in response: {json}"))
     }
 
-    pub fn get_session(&self, token: &str) -> Result<(String, String), String> {
+    /// The session key and account name behind a token the person approved.
+    pub fn get_session(&self, token: &str) -> Result<(String, String), SessionRefusal> {
         let mut params = self.base_params("auth.getSession");
         params.insert("token".to_string(), token.to_string());
-        let json = self.signed_get(params)?;
-        let session = &json["session"];
-        match (session["key"].as_str(), session["name"].as_str()) {
-            (Some(key), Some(name)) => Ok((key.to_string(), name.to_string())),
-            _ => Err(format!("auth.getSession failed: {json}")),
-        }
+        session_in(&self.signed_get(params).map_err(SessionRefusal::Failed)?)
     }
 
     pub fn update_now_playing(&self, title: &str, artist: &str, album: &str, duration: i64) {
@@ -303,20 +318,7 @@ impl LastFmClient {
             .map(|(k, v)| format!("{}={}", percent_encode(k), percent_encode(v)))
             .collect();
         query.push("format=json".to_string());
-        let url = format!("{}?{}", BASE_URL, query.join("&"));
-        let response = Self::agent().get(&url).call();
-        let text = match response {
-            Ok(resp) => resp.into_string().map_err(|e| format!("{e}"))?,
-            Err(ureq::Error::Status(status, resp)) => {
-                let text = resp.into_string().map_err(|e| format!("{e}"))?;
-                return serde_json::from_str(&text).map_err(|e| match status {
-                    500..=599 => format!("Last.fm answered {status}, try again later"),
-                    _ => format!("{e}"),
-                });
-            }
-            Err(e) => return Err(format!("{e}")),
-        };
-        serde_json::from_str(&text).map_err(|e| format!("{e}"))
+        Self::read(&format!("{}?{}", BASE_URL, query.join("&")))
     }
 
     /// album.getInfo → (largest image URL, musicBrainzID).
@@ -742,6 +744,36 @@ fn ignored_code(entry: &serde_json::Value) -> i64 {
         .unwrap_or(0)
 }
 
+/// The session in an answer to `auth.getSession`. Code 14 is a token nobody
+/// has approved.
+fn session_in(json: &serde_json::Value) -> Result<(String, String), SessionRefusal> {
+    let session = &json["session"];
+    match (session["key"].as_str(), session["name"].as_str(), json["error"].as_i64()) {
+        (Some(key), Some(name), _) => Ok((key.to_string(), name.to_string())),
+        (_, _, Some(14)) => Err(SessionRefusal::NotApproved),
+        (_, _, code) => Err(SessionRefusal::Failed(format!(
+            "error {}: {}",
+            code.unwrap_or(0),
+            json["message"].as_str().unwrap_or("no session in the answer")
+        ))),
+    }
+}
+
+/// Why a request got no answer, for the log and the person. The HTTP library
+/// puts the whole address in its own text, the API key and a session's token
+/// included, so only what happened is taken from it.
+fn unanswered(error: ureq::Error) -> String {
+    let transport = match error {
+        ureq::Error::Status(status, _) => return format!("HTTP {status}"),
+        ureq::Error::Transport(transport) => transport,
+    };
+    let source = std::error::Error::source(&transport).map(ToString::to_string);
+    [transport.message().map(str::to_string), source]
+        .into_iter()
+        .flatten()
+        .fold(transport.kind().to_string(), |text, more| format!("{text}: {more}"))
+}
+
 pub fn auth_url(api_key: &str, token: &str) -> String {
     format!("https://www.last.fm/api/auth/?api_key={api_key}&token={token}")
 }
@@ -770,6 +802,42 @@ mod tests {
         assert_eq!(percent_encode("a+b&c=d"), "a%2Bb%26c%3Dd");
         assert_eq!(percent_encode("hello world"), "hello%20world");
         assert_eq!(percent_encode("a.b-c_d~e"), "a.b-c_d~e");
+    }
+
+    #[test]
+    fn a_request_without_an_answer_is_told_without_its_address() {
+        let closed = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap().port();
+        let url = format!("http://127.0.0.1:{closed}/2.0/?api_key=0123abcd&sk=4567ef&token=89ab");
+        let error = ureq::get(&url).call().unwrap_err();
+        assert!(error.to_string().contains("0123abcd"));
+        let told = unanswered(error);
+        assert!(told.starts_with("Connection Failed"), "{told}");
+        for secret in ["0123abcd", "4567ef", "89ab", "api_key"] {
+            assert!(!told.contains(secret), "{told}");
+        }
+        let refused = ureq::Response::new(503, "Service Unavailable", "").unwrap();
+        assert_eq!(unanswered(ureq::Error::Status(503, refused)), "HTTP 503");
+    }
+
+    #[test]
+    fn a_token_nobody_approved_yet_is_told_apart_from_a_failed_sign_in() {
+        let answer = |text: &str| session_in(&serde_json::from_str(text).unwrap());
+        assert_eq!(
+            answer(r#"{"session":{"name":"listener","key":"abc","subscriber":0}}"#),
+            Ok(("abc".to_string(), "listener".to_string()))
+        );
+        assert_eq!(
+            answer(r#"{"message":"Unauthorized Token - This token has not been authorized","error":14}"#),
+            Err(SessionRefusal::NotApproved)
+        );
+        assert_eq!(
+            answer(r#"{"message":"Invalid API key","error":10}"#),
+            Err(SessionRefusal::Failed("error 10: Invalid API key".to_string()))
+        );
+        assert_eq!(
+            answer("{}"),
+            Err(SessionRefusal::Failed("error 0: no session in the answer".to_string()))
+        );
     }
 
     #[test]

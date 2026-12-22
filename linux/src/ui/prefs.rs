@@ -1,7 +1,7 @@
 use crate::config::{self, Session};
 use crate::events::AppEvent;
 use crate::history_sync::group_thousands;
-use crate::lastfm::{self, LastFmClient};
+use crate::lastfm::{self, LastFmClient, SessionRefusal};
 use crate::meaning;
 use crate::musicvideo;
 use crate::ui::{ui_scale, Ui};
@@ -1439,6 +1439,53 @@ fn render_metadata_counts(ui: &Rc<Ui>, row: &adw::ActionRow) {
 
 const LASTFM_DISCONNECTED_DESCRIPTION: &str = "Optional. Scrobble your plays and bring your Last.fm history into Stats.";
 
+/// Where signing in to Last.fm stands while no account is connected.
+#[derive(Default)]
+struct SignIn {
+    /// What the person approves in the browser, kept until Last.fm hands over a
+    /// session for it.
+    token: Option<String>,
+    /// Why the last step did not work, said until the next one begins.
+    problem: Option<&'static str>,
+    /// A step is waiting for an answer.
+    asking: bool,
+}
+
+impl SignIn {
+    const NOT_STARTED: &'static str =
+        "Couldn’t start the sign-in: Last.fm or Flaccy’s signing service didn’t answer. Check your connection and try again.";
+    const NO_BROWSER: &'static str =
+        "Couldn’t open your browser, so nothing was approved. Set a default browser and try again.";
+    const NOT_APPROVED: &'static str =
+        "Last.fm says Flaccy isn’t approved yet. Approve it in your browser, then confirm here.";
+    const NOT_CONFIRMED: &'static str =
+        "Last.fm didn’t confirm the sign-in, so you’re not connected. Check your connection and try again.";
+
+    /// The row's title and subtitle and what its button says.
+    fn copy(&self) -> (&'static str, &'static str, &'static str) {
+        let (title, subtitle, action) = match self.token {
+            Some(_) => (
+                "Waiting for authorization…",
+                "Approve Flaccy in your browser, then confirm here",
+                "I’ve Authorized",
+            ),
+            None => ("Not Connected", "Authorize Flaccy with your Last.fm account", "Connect…"),
+        };
+        (title, self.problem.unwrap_or(subtitle), action)
+    }
+
+    /// A step begins: what the last one said is over.
+    fn ask(&mut self) {
+        self.problem = None;
+        self.asking = true;
+    }
+
+    /// The step ended with `token` to approve, and with `problem` when it did not work.
+    fn answered(&mut self, token: Option<String>, problem: Option<&'static str>) {
+        *self = Self { token, problem, asking: false };
+    }
+}
+
 fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title("Last.fm").build();
 
@@ -1450,7 +1497,7 @@ fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let sync_row = history_sync_row(ui);
     group.add(&sync_row);
 
-    let pending_token: Rc<RefCell<Option<String>>> = Rc::new(RefCell::new(None));
+    let sign_in = Rc::new(RefCell::new(SignIn::default()));
 
     let refresh: Rc<dyn Fn()> = {
         let ui = Rc::clone(ui);
@@ -1458,11 +1505,12 @@ fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         let row = row.clone();
         let sync_row = sync_row.clone();
         let button = button.clone();
-        let pending_token = Rc::clone(&pending_token);
+        let sign_in = Rc::clone(&sign_in);
         Rc::new(move || {
             let session = ui.core.session.borrow().clone();
             group.set_description(session.is_none().then_some(LASTFM_DISCONNECTED_DESCRIPTION));
             sync_row.set_visible(session.is_some());
+            button.set_sensitive(!sign_in.borrow().asking);
             match session {
                 Some(session) => {
                     row.set_title(&format!("Connected as {}", session.username));
@@ -1472,15 +1520,10 @@ fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                     button.add_css_class("destructive-action");
                 }
                 None => {
-                    if pending_token.borrow().is_some() {
-                        row.set_title("Waiting for authorization…");
-                        row.set_subtitle("Approve flaccy in your browser, then confirm here");
-                        button.set_label("I've Authorized");
-                    } else {
-                        row.set_title("Not Connected");
-                        row.set_subtitle("Authorize flaccy with your Last.fm account");
-                        button.set_label("Connect…");
-                    }
+                    let (title, subtitle, action) = sign_in.borrow().copy();
+                    row.set_title(title);
+                    row.set_subtitle(subtitle);
+                    button.set_label(action);
                     button.remove_css_class("destructive-action");
                     button.add_css_class("suggested-action");
                 }
@@ -1491,7 +1534,7 @@ fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 
     {
         let ui = Rc::clone(ui);
-        let pending_token = Rc::clone(&pending_token);
+        let sign_in = Rc::clone(&sign_in);
         let refresh = Rc::clone(&refresh);
         button.connect_clicked(move |_| {
             let connected = ui.core.session.borrow().is_some();
@@ -1499,14 +1542,14 @@ fn lastfm_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                 *ui.core.session.borrow_mut() = None;
                 config::delete_session();
                 crate::scrobbler::disconnect_cleanup(&ui.core);
-                *pending_token.borrow_mut() = None;
+                *sign_in.borrow_mut() = SignIn::default();
                 refresh();
                 return;
             }
-            let token = pending_token.borrow().clone();
+            let token = sign_in.borrow().token.clone();
             match token {
-                None => begin_auth(&ui, &pending_token, &refresh),
-                Some(token) => finish_auth(&ui, token, &pending_token, &refresh),
+                None => begin_auth(&ui, &sign_in, &refresh),
+                Some(token) => finish_auth(&ui, token, &sign_in, &refresh),
             }
         });
     }
@@ -1568,30 +1611,34 @@ fn history_sync_row(ui: &Rc<Ui>) -> adw::ActionRow {
     row
 }
 
-fn begin_auth(ui: &Rc<Ui>, pending_token: &Rc<RefCell<Option<String>>>, refresh: &Rc<dyn Fn()>) {
+fn begin_auth(ui: &Rc<Ui>, sign_in: &Rc<RefCell<SignIn>>, refresh: &Rc<dyn Fn()>) {
     let Some(client) = LastFmClient::new(None) else {
         return;
     };
+    sign_in.borrow_mut().ask();
+    refresh();
     let (tx, rx) = async_channel::bounded::<Result<String, String>>(1);
     std::thread::spawn(move || {
         let _ = tx.send_blocking(client.get_token());
     });
     let ui = Rc::clone(ui);
-    let pending_token = Rc::clone(pending_token);
+    let sign_in = Rc::clone(sign_in);
     let refresh = Rc::clone(refresh);
     glib::spawn_future_local(async move {
         match rx.recv().await {
             Ok(Ok(token)) => {
                 let key = lastfm::api_key().unwrap_or("");
                 let url = lastfm::auth_url(key, &token);
-                *pending_token.borrow_mut() = Some(token);
+                sign_in.borrow_mut().answered(Some(token), None);
                 refresh();
                 gtk::UriLauncher::new(&url).launch(
                     Some(&ui.window),
                     None::<&gio::Cancellable>,
-                    |result| {
+                    move |result| {
                         if let Err(err) = result {
                             crate::logger::warn("auth", &format!("browser launch failed: {err}"));
+                            sign_in.borrow_mut().answered(None, Some(SignIn::NO_BROWSER));
+                            refresh();
                         }
                     },
                 );
@@ -1599,6 +1646,8 @@ fn begin_auth(ui: &Rc<Ui>, pending_token: &Rc<RefCell<Option<String>>>, refresh:
             }
             Ok(Err(err)) => {
                 crate::logger::error("auth", &format!("auth.getToken failed: {err}"));
+                sign_in.borrow_mut().answered(None, Some(SignIn::NOT_STARTED));
+                refresh();
             }
             Err(_) => {}
         }
@@ -1608,18 +1657,21 @@ fn begin_auth(ui: &Rc<Ui>, pending_token: &Rc<RefCell<Option<String>>>, refresh:
 fn finish_auth(
     ui: &Rc<Ui>,
     token: String,
-    pending_token: &Rc<RefCell<Option<String>>>,
+    sign_in: &Rc<RefCell<SignIn>>,
     refresh: &Rc<dyn Fn()>,
 ) {
     let Some(client) = LastFmClient::new(None) else {
         return;
     };
-    let (tx, rx) = async_channel::bounded::<Result<(String, String), String>>(1);
+    sign_in.borrow_mut().ask();
+    refresh();
+    let (tx, rx) = async_channel::bounded::<Result<(String, String), SessionRefusal>>(1);
+    let asked = token.clone();
     std::thread::spawn(move || {
-        let _ = tx.send_blocking(client.get_session(&token));
+        let _ = tx.send_blocking(client.get_session(&asked));
     });
     let ui = Rc::clone(ui);
-    let pending_token = Rc::clone(pending_token);
+    let sign_in = Rc::clone(sign_in);
     let refresh = Rc::clone(refresh);
     glib::spawn_future_local(async move {
         match rx.recv().await {
@@ -1630,15 +1682,20 @@ fn finish_auth(
                 };
                 config::save_session(&session);
                 *ui.core.session.borrow_mut() = Some(session);
-                *pending_token.borrow_mut() = None;
+                *sign_in.borrow_mut() = SignIn::default();
                 crate::logger::info("auth", &format!("last.fm connected as {username}"));
                 ui.core.hub.emit(&AppEvent::LastFmChanged);
                 crate::scrobbler::startup_maintenance(&ui.core);
                 refresh();
             }
-            Ok(Err(err)) => {
+            Ok(Err(SessionRefusal::NotApproved)) => {
+                crate::logger::info("auth", "last.fm says the token is not approved yet");
+                sign_in.borrow_mut().answered(Some(token), Some(SignIn::NOT_APPROVED));
+                refresh();
+            }
+            Ok(Err(SessionRefusal::Failed(err))) => {
                 crate::logger::error("auth", &format!("auth.getSession failed: {err}"));
-                *pending_token.borrow_mut() = None;
+                sign_in.borrow_mut().answered(None, Some(SignIn::NOT_CONFIRMED));
                 refresh();
             }
             Err(_) => {}
