@@ -234435,132 +234435,262 @@
         }
       }
     },
-    "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux or a NAS runs flaccy-server setup.": {
+    "On the PC that stays on, open PowerShell from the Start menu and run this line. It installs Flaccy Server, finds your music and starts by itself whenever you sign in.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "على الحاسوب الذي يحتوي موسيقاك: يشغّل Flaccy لـ Mac المشاركة في الإعدادات › الخوادم، ويشغّل Linux أو NAS الأمر flaccy-server setup."
+            "value": "على الحاسوب الذي يبقى قيد التشغيل، افتح PowerShell من قائمة ابدأ ونفّذ هذا السطر. يثبّت Flaccy Server ويعثر على موسيقاك ويبدأ من تلقاء نفسه كلما سجّلت الدخول."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "På computeren med din musik: Flaccy til Mac slår deling til i Indstillinger › Servere, og Linux eller en NAS kører flaccy-server setup."
+            "value": "Åbn PowerShell fra menuen Start på den pc, der står tændt, og kør denne linje. Den installerer Flaccy Server, finder din musik og starter af sig selv, hver gang du logger på."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf dem Computer mit deiner Musik: Flaccy für Mac schaltet die Freigabe unter Einstellungen › Server ein, Linux und NAS führen flaccy-server setup aus."
+            "value": "Öffne auf dem PC, der eingeschaltet bleibt, PowerShell im Startmenü und führe diese Zeile aus. Sie installiert Flaccy Server, findet deine Musik, und der Server startet bei jeder Anmeldung von selbst."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En el ordenador que guarda tu música: Flaccy para Mac activa el uso compartido en Ajustes › Servidores, y Linux o un NAS ejecuta flaccy-server setup."
+            "value": "En el PC que permanece encendido, abre PowerShell desde el menú Inicio y ejecuta esta línea. Instala Flaccy Server, encuentra tu música y se inicia solo cada vez que inicias sesión."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musiikkisi tietokoneella: Flaccy Macille kytkee jaon päälle kohdassa Asetukset › Palvelimet, ja Linux tai NAS ajaa komennon flaccy-server setup."
+            "value": "Avaa PowerShell Käynnistä-valikosta PC:llä, joka pysyy päällä, ja aja tämä rivi. Se asentaa Flaccy Serverin, löytää musiikkisi ja käynnistyy itsestään aina, kun kirjaudut sisään."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur l'ordinateur qui contient votre musique : Flaccy pour Mac active le partage dans Réglages › Serveurs, et Linux ou un NAS lance flaccy-server setup."
+            "value": "Sur le PC qui reste allumé, ouvrez PowerShell depuis le menu Démarrer et exécutez cette ligne. Elle installe Flaccy Server, trouve votre musique, et le serveur démarre tout seul à chaque ouverture de session."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di komputer yang menyimpan musik Anda: Flaccy untuk Mac menyalakan berbagi di Pengaturan › Server, sedangkan Linux atau NAS menjalankan flaccy-server setup."
+            "value": "Di PC yang selalu menyala, buka PowerShell dari menu Mulai dan jalankan baris ini. Baris ini memasang Flaccy Server, menemukan musik Anda, dan server mulai sendiri setiap kali Anda masuk."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Á tölvunni með tónlistina þína: Flaccy fyrir Mac kveikir á deilingu í Stillingar › Netþjónar, og Linux eða NAS keyra flaccy-server setup."
+            "value": "Opnaðu PowerShell í Start-valmyndinni á tölvunni sem stendur á og keyrðu þessa línu. Hún setur upp Flaccy Server, finnur tónlistina þína og þjónninn ræsist sjálfur í hvert sinn sem þú skráir þig inn."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sul computer che contiene la tua musica: Flaccy per Mac attiva la condivisione in Impostazioni › Server, mentre Linux o un NAS esegue flaccy-server setup."
+            "value": "Sul PC che resta acceso, apri PowerShell dal menu Start ed esegui questa riga. Installa Flaccy Server, trova la tua musica e si avvia da solo a ogni accesso."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音楽があるコンピュータで:Flaccy for Macは「設定 › サーバ」で共有をオンにし、LinuxやNASでは flaccy-server setup を実行します。"
+            "value": "電源を切らないPCのスタートメニューからPowerShellを開き、この行を実行します。Flaccy Serverがインストールされ、音楽が見つかり、サインインするたびに自動で起動します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "음악이 있는 컴퓨터에서: Flaccy for Mac은 설정 › 서버에서 공유를 켜고, Linux나 NAS는 flaccy-server setup을 실행합니다."
+            "value": "계속 켜 두는 PC의 시작 메뉴에서 PowerShell을 열고 이 줄을 실행하세요. Flaccy Server를 설치하고 음악을 찾으며, 로그인할 때마다 저절로 시작됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "På datamaskinen med musikken din: Flaccy for Mac slår på deling i Innstillinger › Servere, og Linux eller en NAS kjører flaccy-server setup."
+            "value": "Åpne PowerShell fra Start-menyen på PC-en som står på, og kjør denne linjen. Den installerer Flaccy Server, finner musikken din og starter av seg selv hver gang du logger på."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na komputerze z muzyką: Flaccy dla Maca włącza udostępnianie w Ustawienia › Serwery, a Linux lub NAS uruchamia flaccy-server setup."
+            "value": "Na komputerze z Windows, który pozostaje włączony, otwórz PowerShell z menu Start i uruchom ten wiersz. Zainstaluje Flaccy Server, znajdzie Twoją muzykę, a serwer uruchomi się sam przy każdym logowaniu."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No computador que guarda sua música: o Flaccy para Mac ativa o compartilhamento em Ajustes › Servidores, e o Linux ou um NAS executa flaccy-server setup."
+            "value": "No PC que fica ligado, abra o PowerShell pelo menu Iniciar e execute esta linha. Ela instala o Flaccy Server, encontra sua música, e o servidor inicia sozinho sempre que você entra."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На компьютере с музыкой: Flaccy для Mac включает общий доступ в «Настройки › Серверы», а Linux или NAS выполняет flaccy-server setup."
+            "value": "На ПК, который остаётся включённым, откройте PowerShell из меню «Пуск» и выполните эту строку. Она установит Flaccy Server и найдёт вашу музыку, а сервер будет запускаться сам при каждом входе в систему."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "På datorn med din musik: Flaccy för Mac slår på delning i Inställningar › Servrar, och Linux eller en NAS kör flaccy-server setup."
+            "value": "Öppna PowerShell från Start-menyn på datorn som står på och kör den här raden. Den installerar Flaccy Server, hittar din musik och startar av sig själv varje gång du loggar in."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บนคอมพิวเตอร์ที่เก็บเพลงของคุณ: Flaccy สำหรับ Mac เปิดการแชร์ในการตั้งค่า › เซิร์ฟเวอร์ ส่วน Linux หรือ NAS รันคำสั่ง flaccy-server setup"
+            "value": "บนพีซีที่เปิดทิ้งไว้ ให้เปิด PowerShell จากเมนูเริ่ม แล้วรันบรรทัดนี้ ระบบจะติดตั้ง Flaccy Server ค้นหาเพลงของคุณ และเริ่มทำงานเองทุกครั้งที่คุณลงชื่อเข้าใช้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Müziğinizin olduğu bilgisayarda: Mac için Flaccy, Ayarlar › Sunucular bölümünde paylaşımı açar; Linux veya NAS ise flaccy-server setup komutunu çalıştırır."
+            "value": "Açık kalan bilgisayarda Başlat menüsünden PowerShell'i açın ve bu satırı çalıştırın. Flaccy Server'ı kurar, müziğinizi bulur ve her oturum açtığınızda kendiliğinden başlar."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trên máy tính chứa nhạc của bạn: Flaccy cho Mac bật chia sẻ trong Cài đặt › Máy chủ, còn Linux hoặc NAS chạy flaccy-server setup."
+            "value": "Trên PC luôn bật, hãy mở PowerShell từ menu Bắt đầu và chạy dòng này. Dòng này cài Flaccy Server, tìm nhạc của bạn và máy chủ tự khởi động mỗi khi bạn đăng nhập."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在存有音乐的电脑上：Mac 版 Flaccy 在“设置 › 服务器”中开启共享，Linux 或 NAS 运行 flaccy-server setup。"
+            "value": "在常开的电脑上从“开始”菜单打开 PowerShell，运行这一行。它会安装 Flaccy Server、找到你的音乐，并在你每次登录时自动启动。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在存放音樂的電腦上：Mac 版 Flaccy 在「設定 › 伺服器」中開啟共享，Linux 或 NAS 執行 flaccy-server setup。"
+            "value": "在保持開機的電腦上從「開始」功能表開啟 PowerShell，執行這一行。它會安裝 Flaccy Server、找到你的音樂，並在你每次登入時自動啟動。"
+          }
+        }
+      }
+    },
+    "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux runs flaccy-server setup. On Windows or a NAS, run the line that midgarcorp.cc/flaccy/server shows.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "على الحاسوب الذي يحتوي موسيقاك: يشغّل Flaccy لـ Mac المشاركة في الإعدادات › الخوادم، ويشغّل Linux الأمر flaccy-server setup. وعلى Windows أو NAS نفّذ السطر الذي تعرضه الصفحة midgarcorp.cc/flaccy/server."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På computeren med din musik: Flaccy til Mac slår deling til i Indstillinger › Servere, og Linux kører flaccy-server setup. På Windows eller en NAS kører du den linje, der står på midgarcorp.cc/flaccy/server."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Computer mit deiner Musik: Flaccy für Mac schaltet die Freigabe unter Einstellungen › Server ein, Linux führt flaccy-server setup aus. Unter Windows oder auf einem NAS führst du die Zeile aus, die auf midgarcorp.cc/flaccy/server steht."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el ordenador que guarda tu música: Flaccy para Mac activa el uso compartido en Ajustes › Servidores, y Linux ejecuta flaccy-server setup. En Windows o en un NAS, ejecuta la línea que aparece en midgarcorp.cc/flaccy/server."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiikkisi tietokoneella: Flaccy Macille kytkee jaon päälle kohdassa Asetukset › Palvelimet, ja Linux ajaa komennon flaccy-server setup. Windowsissa tai NASissa aja rivi, joka on osoitteessa midgarcorp.cc/flaccy/server."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'ordinateur qui contient votre musique : Flaccy pour Mac active le partage dans Réglages › Serveurs, et Linux lance flaccy-server setup. Sous Windows ou sur un NAS, exécutez la ligne indiquée sur midgarcorp.cc/flaccy/server."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di komputer yang menyimpan musik Anda: Flaccy untuk Mac menyalakan berbagi di Pengaturan › Server, dan Linux menjalankan flaccy-server setup. Di Windows atau NAS, jalankan baris yang ada di midgarcorp.cc/flaccy/server."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Á tölvunni með tónlistina þína: Flaccy fyrir Mac kveikir á deilingu í Stillingar › Netþjónar, og Linux keyrir flaccy-server setup. Á Windows eða NAS keyrir þú línuna sem er á midgarcorp.cc/flaccy/server."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sul computer che contiene la tua musica: Flaccy per Mac attiva la condivisione in Impostazioni › Server, mentre Linux esegue flaccy-server setup. Su Windows o su un NAS, esegui la riga che trovi su midgarcorp.cc/flaccy/server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽があるコンピュータで:Flaccy for Macは「設定 › サーバ」で共有をオンにし、Linuxでは flaccy-server setup を実行します。WindowsやNASでは、midgarcorp.cc/flaccy/server にある行を実行します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악이 있는 컴퓨터에서: Flaccy for Mac은 설정 › 서버에서 공유를 켜고, Linux는 flaccy-server setup을 실행합니다. Windows나 NAS에서는 midgarcorp.cc/flaccy/server에 있는 줄을 실행하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På datamaskinen med musikken din: Flaccy for Mac slår på deling i Innstillinger › Servere, og Linux kjører flaccy-server setup. På Windows eller en NAS kjører du linjen som står på midgarcorp.cc/flaccy/server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na komputerze z muzyką: Flaccy dla Maca włącza udostępnianie w Ustawienia › Serwery, a Linux uruchamia flaccy-server setup. W Windows lub na serwerze NAS uruchom wiersz podany na midgarcorp.cc/flaccy/server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No computador que guarda sua música: o Flaccy para Mac ativa o compartilhamento em Ajustes › Servidores, e o Linux executa flaccy-server setup. No Windows ou em um NAS, execute a linha que está em midgarcorp.cc/flaccy/server."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На компьютере с музыкой: Flaccy для Mac включает общий доступ в «Настройки › Серверы», а Linux выполняет flaccy-server setup. В Windows или на NAS выполните строку со страницы midgarcorp.cc/flaccy/server."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "På datorn med din musik: Flaccy för Mac slår på delning i Inställningar › Servrar, och Linux kör flaccy-server setup. På Windows eller en NAS kör du raden som står på midgarcorp.cc/flaccy/server."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "บนคอมพิวเตอร์ที่เก็บเพลงของคุณ: Flaccy สำหรับ Mac เปิดการแชร์ในการตั้งค่า › เซิร์ฟเวอร์ และ Linux รันคำสั่ง flaccy-server setup ส่วนบน Windows หรือ NAS ให้รันบรรทัดที่แสดงใน midgarcorp.cc/flaccy/server"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müziğinizin olduğu bilgisayarda: Mac için Flaccy, Ayarlar › Sunucular bölümünde paylaşımı açar; Linux ise flaccy-server setup komutunu çalıştırır. Windows'ta veya NAS'ta midgarcorp.cc/flaccy/server sayfasındaki satırı çalıştırın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên máy tính chứa nhạc của bạn: Flaccy cho Mac bật chia sẻ trong Cài đặt › Máy chủ, còn Linux chạy flaccy-server setup. Trên Windows hoặc NAS, hãy chạy dòng có trên trang midgarcorp.cc/flaccy/server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存有音乐的电脑上：Mac 版 Flaccy 在“设置 › 服务器”中开启共享，Linux 运行 flaccy-server setup。在 Windows 或 NAS 上，请运行 midgarcorp.cc/flaccy/server 页面上的那一行。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在存放音樂的電腦上：Mac 版 Flaccy 在「設定 › 伺服器」中開啟共享，Linux 執行 flaccy-server setup。在 Windows 或 NAS 上，請執行 midgarcorp.cc/flaccy/server 頁面上的那一行。"
           }
         }
       }
@@ -306542,6 +306672,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "setup 會列印 QR 碼和 flaccy:// 連結。其他裝置可透過以下指令取得新代碼加入："
+          }
+        }
+      }
+    },
+    "Setup shows a QR code and a flaccy:// link. For another device, open Flaccy Server in the Start menu: it shows a new code.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يعرض setup رمز QR ورابط flaccy://. لجهاز آخر، افتح Flaccy Server من قائمة ابدأ: يعرض رمزًا جديدًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup viser en QR-kode og et flaccy://-link. Åbn Flaccy Server i menuen Start for at tilføje en enhed mere: Den viser en ny kode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup zeigt einen QR-Code und einen flaccy://-Link. Öffne für ein weiteres Gerät Flaccy Server im Startmenü: Es zeigt einen neuen Code."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup muestra un código QR y un enlace flaccy://. Para otro dispositivo, abre Flaccy Server en el menú Inicio: muestra un código nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup näyttää QR-koodin ja flaccy://-linkin. Kun lisäät toisen laitteen, avaa Flaccy Server Käynnistä-valikosta: se näyttää uuden koodin."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup affiche un code QR et un lien flaccy://. Pour un autre appareil, ouvrez Flaccy Server dans le menu Démarrer : il affiche un nouveau code."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup menampilkan kode QR dan tautan flaccy://. Untuk perangkat lain, buka Flaccy Server di menu Mulai: kode baru akan ditampilkan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup sýnir QR-kóða og flaccy:// hlekk. Fyrir annað tæki skaltu opna Flaccy Server í Start-valmyndinni: þar birtist nýr kóði."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setup mostra un codice QR e un link flaccy://. Per un altro dispositivo, apri Flaccy Server dal menu Start: mostra un nuovo codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setupはQRコードとflaccy://リンクを表示します。別のデバイスを追加するには、スタートメニューでFlaccy Serverを開くと、新しいコードが表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup은 QR 코드와 flaccy:// 링크를 보여 줍니다. 다른 기기를 추가하려면 시작 메뉴에서 Flaccy Server를 여세요. 새 코드가 나타납니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup viser en QR-kode og en flaccy://-lenke. Åpne Flaccy Server i Start-menyen for å legge til en enhet til: Den viser en ny kode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup pokazuje kod QR i link flaccy://. Aby dodać kolejne urządzenie, otwórz Flaccy Server w menu Start: pokaże nowy kod."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O setup mostra um código QR e um link flaccy://. Para outro dispositivo, abra o Flaccy Server no menu Iniciar: ele mostra um código novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup показывает QR-код и ссылку flaccy://. Чтобы добавить другое устройство, откройте Flaccy Server в меню «Пуск»: появится новый код."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup visar en QR-kod och en flaccy://-länk. Öppna Flaccy Server i Start-menyn för att lägga till en enhet till: Den visar en ny kod."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup จะแสดงคิวอาร์โค้ดและลิงก์ flaccy:// หากต้องการเพิ่มอุปกรณ์อื่น ให้เปิด Flaccy Server ในเมนูเริ่ม แล้วรหัสใหม่จะแสดงขึ้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup bir QR kodu ve flaccy:// bağlantısı gösterir. Başka bir cihaz için Başlat menüsünde Flaccy Server'ı açın: Yeni bir kod gösterir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup hiển thị mã QR và liên kết flaccy://. Để thêm thiết bị khác, hãy mở Flaccy Server trong menu Bắt đầu: một mã mới sẽ hiện ra."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup 会显示二维码和 flaccy:// 链接。要添加其他设备，请在“开始”菜单中打开 Flaccy Server，它会显示新代码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "setup 會顯示 QR 碼和 flaccy:// 連結。要加入其他裝置，請在「開始」功能表中開啟 Flaccy Server，它會顯示新代碼。"
           }
         }
       }
@@ -381183,6 +381443,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "視窗光暈"
+          }
+        }
+      }
+    },
+    "Windows": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows"
           }
         }
       }

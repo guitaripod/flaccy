@@ -6,12 +6,14 @@ nonisolated enum ServerSetupCopy {
 
     enum Platform: Int, CaseIterable {
         case mac
+        case windows
         case linux
         case nas
 
         var title: String {
             switch self {
             case .mac: String(localized: "Mac")
+            case .windows: String(localized: "Windows")
             case .linux: String(localized: "Linux")
             case .nas: String(localized: "NAS")
             }
@@ -21,6 +23,8 @@ nonisolated enum ServerSetupCopy {
             switch self {
             case .mac:
                 String(localized: "Open Flaccy on the Mac, choose Settings › Servers and turn on Share this Mac's library. Nothing to install.")
+            case .windows:
+                String(localized: "On the PC that stays on, open PowerShell from the Start menu and run this line. It installs Flaccy Server, finds your music and starts by itself whenever you sign in.")
             case .linux:
                 String(localized: "On the computer that stays on, install Flaccy Server from the full guide, then run setup. It finds your music, scans it and keeps running after you log out.")
             case .nas:
@@ -31,6 +35,7 @@ nonisolated enum ServerSetupCopy {
         var stepOneCommand: String? {
             switch self {
             case .mac: nil
+            case .windows: "irm https://midgarcorp.cc/flaccy/server.ps1 | iex"
             case .linux: "flaccy-server setup"
             case .nas: "docker compose up -d"
             }
@@ -40,6 +45,8 @@ nonisolated enum ServerSetupCopy {
             switch self {
             case .mac:
                 String(localized: "The Mac shows a code the moment sharing is on. Press Add a Device… for a fresh one that lets in one iPhone or iPad.")
+            case .windows:
+                String(localized: "Setup shows a QR code and a flaccy:// link. For another device, open Flaccy Server in the Start menu: it shows a new code.")
             case .linux:
                 String(localized: "Setup prints a QR code and a flaccy:// link. Another device gets in with a new code from:")
             case .nas:
@@ -49,7 +56,7 @@ nonisolated enum ServerSetupCopy {
 
         var stepTwoCommand: String? {
             switch self {
-            case .mac: nil
+            case .mac, .windows: nil
             case .linux, .nas: "flaccy-server enroll"
             }
         }

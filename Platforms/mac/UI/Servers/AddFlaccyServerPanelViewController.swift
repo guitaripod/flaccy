@@ -49,7 +49,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         rail.show([
             MacSetupRail.Step(
                 title: String(localized: "Start Flaccy Server"),
-                detail: String(localized: "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux or a NAS runs flaccy-server setup."),
+                detail: String(localized: "On the computer that holds your music: Flaccy for Mac turns sharing on in Settings › Servers, and Linux runs flaccy-server setup. On Windows or a NAS, run the line that midgarcorp.cc/flaccy/server shows."),
                 state: .waiting
             ),
             MacSetupRail.Step(
