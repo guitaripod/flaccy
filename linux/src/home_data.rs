@@ -207,6 +207,7 @@ pub struct Fetched {
 pub fn fetch(
     db_path: &Path,
     pool: Vec<Track>,
+    shelf: crate::suggested::Shelf,
     previous_mixes: Vec<SuggestedPlaylist>,
     with_mixes: bool,
     now: i64,
@@ -237,7 +238,7 @@ pub fn fetch(
         })
         .collect();
     let mixes = if with_mixes {
-        crate::suggested::build(&pool, &db.fetch_all_scrobble_rows(), now, offset)
+        crate::suggested::build(&pool, &shelf, &db.fetch_all_scrobble_rows(), now, offset)
     } else {
         previous_mixes
     };

@@ -40,10 +40,79 @@ nonisolated final class SuggestedMixesTests: XCTestCase {
     /// Siri and Shortcuts name a mix by the id Home gives it, so a mix Home builds under a new id would be
     /// one the Play a Mix action can never start.
     func testEveryMixHomeBuildsIsOneSiriCanName() throws {
-        let built = SuggestedPlaylistService.build(pool: try shelf(), now: evening, database: db)
+        let songs = try shelf()
+        let built = SuggestedPlaylistService.build(pool: songs, albums: albums(of: songs), now: evening, database: db)
         XCTAssertFalse(built.isEmpty)
         for mix in built {
             XCTAssertNotNil(FlaccyMix(rawValue: mix.id), "Play a Mix has no case for \(mix.id)")
+        }
+    }
+
+    /// "Full album" has to be one: songs with guests, songs another album also holds and both discs, in the album's order.
+    func testTonightsSpinIsTheWholeAlbumInItsOrder() throws {
+        let shown = [
+            song("Opener", by: "Pitbull", number: 1), song("Timber", by: "Pitbull feat. Ke$ha", number: 2),
+            song("Closer", by: "Pitbull", number: 3), song("Encore", by: "Pitbull ft. Ne-Yo", number: 1, disc: 2),
+            song("Outro", by: "Pitbull", number: 2, disc: 2),
+        ]
+        let album = Album(title: "Meltdown", artist: "Pitbull", artwork: nil, tracks: shown, year: nil, genre: nil)
+        try play(shown[0], at: evening.addingTimeInterval(-200 * 86_400))
+        let hits = song("Timber", by: "Pitbull feat. Ke$ha", number: 1, on: "Hits")
+        let mixes = SuggestedPlaylistService.build(pool: [shown[4], hits, shown[0]], albums: [album], now: evening, database: db)
+
+        let spin = try XCTUnwrap(mixes.first { $0.id == "tonights-spin" })
+        XCTAssertEqual(spin.title, "Meltdown")
+        XCTAssertTrue(spin.subtitle.hasSuffix("Pitbull"), spin.subtitle)
+        XCTAssertEqual(spin.tracks.map(\.title), shown.map(\.title))
+    }
+
+    func testACompilationCanBeTonightsSpinUntilOneOfItsSongsIsPlayed() throws {
+        let shown = (1...6).map { song("Song \($0)", by: "Artist \($0)", number: $0) }
+        let album = Album(title: "Now 40", artist: AlbumCredit.variousArtists, artwork: nil, tracks: shown, year: nil, genre: nil)
+        try play(shown[2], at: evening.addingTimeInterval(-200 * 86_400))
+        func spin() -> SuggestedPlaylist? {
+            SuggestedPlaylistService.build(pool: shown, albums: [album], now: evening, database: db).first { $0.id == "tonights-spin" }
+        }
+        XCTAssertEqual(spin()?.tracks.count, 6)
+        XCTAssertTrue(spin()?.subtitle.hasSuffix(AlbumCredit.variousArtists) ?? false)
+
+        try play(shown[4], at: evening.addingTimeInterval(-86_400))
+        XCTAssertNil(spin())
+    }
+
+    /// The same three songs on this device and on a server are three songs, not an album of six.
+    func testCopiesOfASongDoNotMakeAnAlbum() throws {
+        let songs = (1...3).flatMap { number in
+            [song("Song \(number)", by: "Artist", number: number), song("Song \(number)", by: "Artist", number: number, on: "Copy")]
+        }
+        let album = Album(title: "Single", artist: "Artist", artwork: nil, tracks: songs, year: nil, genre: nil)
+        try play(songs[0], at: evening.addingTimeInterval(-200 * 86_400))
+        let mixes = SuggestedPlaylistService.build(pool: songs, albums: [album], now: evening, database: db)
+        XCTAssertFalse(mixes.contains { $0.id == "tonights-spin" })
+    }
+
+    private func song(_ title: String, by artist: String, number: Int, disc: Int = 1, on album: String = "Meltdown") -> Track {
+        Track(
+            fileURL: LibraryPaths.root.appendingPathComponent("\(album)/CD\(disc)/\(number) \(title).flac", isDirectory: false),
+            title: title, artist: artist, albumTitle: album, albumArtist: nil,
+            trackNumber: number, duration: 200, artwork: nil, dbID: Int64(disc * 100 + number),
+            codec: "FLAC", bitDepth: 16, sampleRate: 44_100, channels: 2
+        )
+    }
+
+    private func play(_ song: Track, at date: Date) throws {
+        try db.insertScrobble(ScrobbleRecord(
+            id: nil, trackTitle: song.title, artist: song.artist, albumTitle: song.albumTitle, timestamp: date, duration: 200,
+            submitted: true
+        ))
+    }
+
+    private func albums(of pool: [Track]) -> [Album] {
+        Dictionary(grouping: pool, by: \.albumTitle).map { title, tracks in
+            Album(
+                title: title, artist: tracks[0].artist, artwork: nil, tracks: tracks.sorted { $0.trackNumber < $1.trackNumber },
+                year: nil, genre: nil
+            )
         }
     }
 
@@ -53,7 +122,7 @@ nonisolated final class SuggestedMixesTests: XCTestCase {
     }
 
     private func picks(_ pool: [Track], at now: Date) -> Picks {
-        let mixes = SuggestedPlaylistService.build(pool: pool, now: now, database: db)
+        let mixes = SuggestedPlaylistService.build(pool: pool, albums: albums(of: pool), now: now, database: db)
         let spin = mixes.first { $0.id == "tonights-spin" }
         let dig = mixes.first { $0.id == "crate-dig" }
         XCTAssertNotNil(spin)

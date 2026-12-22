@@ -210,7 +210,9 @@ nonisolated enum HomeFeedBuilder {
         let resume = resumeCard(inputs, names: names)
         let canResume = resume.map { $0.point.isResumable(now: inputs.now) } ?? false
         let mixes = hasHistory
-            ? SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(inputs.tracks), tallies: history.tallies, now: inputs.now)
+            ? SuggestedPlaylistService.build(
+                pool: CleanLibrarySetting.uniquePool(inputs.tracks), albums: inputs.albums, tallies: history.tallies, now: inputs.now
+            )
             : []
         clock.lap("mixes")
 

@@ -239,11 +239,11 @@ extension LibraryViewModel {
             await SongVersions.shared.waitUntilBuilt()
             guard isCurrentWarm(.playlists, generation: generation, token: token) else { return }
         }
-        let tracks = library.allTracks
+        let (tracks, albums) = (library.allTracks, library.albums)
         let fetch = Task.detached(priority: .utility) { () -> PlaylistsWarmResult in
             let playlists = LibraryViewModel.fetchPlaylists()
             let folders = LibraryViewModel.fetchPlaylistFolders()
-            let suggestions = SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(tracks))
+            let suggestions = SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(tracks), albums: albums)
             return PlaylistsWarmResult(playlists: playlists, folders: folders, suggestions: suggestions)
         }
         let smart = await SmartPlaylistLibrary.items()

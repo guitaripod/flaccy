@@ -1,11 +1,12 @@
 use crate::db::ScrobbleRow;
-use crate::library::Track;
+use crate::library::{Album, Track};
 use crate::station;
 use flaccy_shared::day_order;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const MAX_TRACKS: usize = 50;
 const MIN_TRACKS: usize = 8;
+const MIN_ALBUM_SONGS: usize = 5;
 
 #[derive(Clone)]
 pub struct SuggestedPlaylist {
@@ -17,12 +18,72 @@ pub struct SuggestedPlaylist {
     pub tracks: Vec<Track>,
 }
 
+/// An album as the main thread hands it to the worker that builds the mixes:
+/// its songs named by path, so no song is copied there a second time.
+pub struct AlbumPaths {
+    title: String,
+    artist: String,
+    songs: Vec<String>,
+}
+
+pub fn album_paths(albums: &[Album]) -> Vec<AlbumPaths> {
+    albums
+        .iter()
+        .map(|album| AlbumPaths {
+            title: album.title.clone(),
+            artist: album.artist.clone(),
+            songs: album.tracks.iter().map(|track| track.rel_path.clone()).collect(),
+        })
+        .collect()
+}
+
+/// The library's albums for Tonight's Spin, and whether each of their songs
+/// plays once, as Clean Library shows them.
+pub struct Shelf {
+    albums: Vec<Album>,
+    each_song_once: bool,
+}
+
+impl Shelf {
+    /// The albums `paths` name, filled from `library`, which holds every song.
+    pub fn new(paths: Vec<AlbumPaths>, library: &[Track], each_song_once: bool) -> Self {
+        let by_path: HashMap<&str, &Track> = library
+            .iter()
+            .map(|track| (track.rel_path.as_str(), track))
+            .collect();
+        let albums = paths
+            .into_iter()
+            .map(|album| Album {
+                title: album.title,
+                artist: album.artist,
+                year: None,
+                genre: None,
+                tracks: album
+                    .songs
+                    .iter()
+                    .filter_map(|path| by_path.get(path.as_str()).copied().cloned())
+                    .collect(),
+            })
+            .collect();
+        Self {
+            albums,
+            each_song_once,
+        }
+    }
+}
+
 /// Port of the iOS SuggestedPlaylistService: Heavy Rotation, Crate Dig,
 /// On Repeat, Rediscover, and Tonight's Spin from local scrobble history
 /// intersected with the tracks the user actually owns. `offset` is the local
 /// UTC offset in seconds, which decides the listening day Tonight's Spin and
 /// Crate Dig hold for.
-pub fn build(pool: &[Track], rows: &[ScrobbleRow], now_unix: i64, offset: i32) -> Vec<SuggestedPlaylist> {
+pub fn build(
+    pool: &[Track],
+    shelf: &Shelf,
+    rows: &[ScrobbleRow],
+    now_unix: i64,
+    offset: i32,
+) -> Vec<SuggestedPlaylist> {
     if pool.is_empty() || rows.is_empty() {
         return Vec::new();
     }
@@ -67,7 +128,7 @@ pub fn build(pool: &[Track], rows: &[ScrobbleRow], now_unix: i64, offset: i32) -
     if let Some(rediscover) = rediscover(&pool_by_key, &all_counts, &recent_counts) {
         suggestions.push(rediscover);
     }
-    if let Some(spin) = tonights_spin(pool, &all_counts, &recent_counts, day) {
+    if let Some(spin) = tonights_spin(shelf, &all_counts, &recent_counts, day) {
         suggestions.push(spin);
     }
     suggestions
@@ -212,86 +273,65 @@ fn crate_dig(pool: &[Track], all_counts: &HashMap<String, i64>, day: i64) -> Opt
 /// One full album you own but haven't spun recently, picked in the day's order
 /// so the suggestion holds for the evening on every rebuild of Home and only
 /// moves on when the day does or the album stops qualifying.
+///
+/// It is an album of the library, songs with guests, compilations and every
+/// disc included, and plays as its page does: a full album made of the songs
+/// one performer has on it, or of what the other mixes' pool keeps of it, would
+/// leave songs out.
 fn tonights_spin(
-    pool: &[Track],
+    shelf: &Shelf,
     all_counts: &HashMap<String, i64>,
     recent_counts: &HashMap<String, i64>,
     day: i64,
 ) -> Option<SuggestedPlaylist> {
-    let mut albums: HashMap<String, Vec<Track>> = HashMap::new();
-    for track in pool {
-        let k = format!(
-            "{}\u{0}{}",
-            track.album.to_lowercase(),
-            track.artist.to_lowercase()
-        );
-        albums.entry(k).or_default().push(track.clone());
-    }
-
-    let mut candidates: Vec<(Vec<Track>, f64, String, String)> = Vec::new();
-    for group in albums.values() {
-        if group.len() < 5 {
+    let mut candidates: Vec<(&Album, f64)> = Vec::new();
+    for album in &shelf.albums {
+        if album.tracks.len() < MIN_ALBUM_SONGS {
             continue;
         }
-        let mut ordered = group.clone();
-        ordered.sort_by(|a, b| {
-            a.track_number
-                .cmp(&b.track_number)
-                .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
-        });
-        let album_plays: i64 = ordered
+        let songs: HashSet<String> = album
+            .tracks
             .iter()
-            .map(|t| {
-                all_counts
-                    .get(&station::track_key(&t.title, &t.artist))
-                    .copied()
-                    .unwrap_or(0)
-            })
-            .sum();
-        let recent_plays: i64 = ordered
-            .iter()
-            .map(|t| {
-                recent_counts
-                    .get(&station::track_key(&t.title, &t.artist))
-                    .copied()
-                    .unwrap_or(0)
-            })
-            .sum();
-        if recent_plays > 0 {
+            .map(|track| station::track_key(&track.title, &track.artist))
+            .collect();
+        let played = |counts: &HashMap<String, i64>| -> i64 {
+            songs.iter().filter_map(|song| counts.get(song)).sum()
+        };
+        if songs.len() < MIN_ALBUM_SONGS || played(recent_counts) > 0 {
             continue;
         }
-        let history_boost = if album_plays > 0 {
-            (1.0 + album_plays as f64).log2()
+        let plays = played(all_counts);
+        let history_boost = if plays > 0 {
+            (1.0 + plays as f64).log2()
         } else {
             0.35
         };
-        let weight = history_boost * ordered.len() as f64;
-        let title = ordered[0].album.clone();
-        let artist = ordered[0].artist.clone();
-        candidates.push((ordered, weight, title, artist));
-    }
-    if candidates.is_empty() {
-        return None;
+        candidates.push((album, history_boost * songs.len() as f64));
     }
 
     let ranked = day_order::ordered(
         candidates,
         day,
-        |candidate| format!("{}\u{0}{}", candidate.2.to_lowercase(), candidate.3.to_lowercase()),
-        |candidate| candidate.1,
+        |(album, _)| format!("{}\u{0}{}", album.title.to_lowercase(), album.artist.to_lowercase()),
+        |(_, weight)| *weight,
     );
-    let pick = ranked.into_iter().next()?;
-    let subtitle = if pick.3.is_empty() {
+    let (pick, _) = ranked.into_iter().next()?;
+    let subtitle = if pick.artist.is_empty() {
         "Full album night".to_string()
     } else {
-        format!("Full album · {}", pick.3)
+        format!("Full album · {}", pick.artist)
+    };
+    let tracks = if shelf.each_song_once {
+        crate::hygiene::each_song_once(pick).tracks
+    } else {
+        pick.tracks.clone()
     };
     Some(SuggestedPlaylist {
         id: "tonights-spin",
-        title: pick.2,
+        title: pick.title.clone(),
         subtitle,
         icon_name: "flaccy-disc-symbolic",
-        tracks: pick.0,
+        tracks,
     })
 }
 
@@ -336,10 +376,34 @@ mod tests {
 
     const NOW: i64 = 1_800_000_000;
 
+    fn albums_of(pool: &[Track]) -> Shelf {
+        let mut albums: Vec<Album> = Vec::new();
+        for track in pool {
+            match albums.iter_mut().find(|album| album.title == track.album) {
+                Some(album) => album.tracks.push(track.clone()),
+                None => albums.push(Album {
+                    title: track.album.clone(),
+                    artist: track.artist.clone(),
+                    year: None,
+                    genre: None,
+                    tracks: vec![track.clone()],
+                }),
+            }
+        }
+        for album in &mut albums {
+            album.tracks.sort_by_key(|track| track.track_number);
+        }
+        Shelf::new(album_paths(&albums), pool, true)
+    }
+
+    fn mixes(pool: &[Track], rows: &[ScrobbleRow], at: i64) -> Vec<SuggestedPlaylist> {
+        build(pool, &albums_of(pool), rows, at, 0)
+    }
+
     #[test]
     fn empty_inputs_produce_nothing() {
-        assert!(build(&[], &[], NOW, 0).is_empty());
-        assert!(build(&[track("t", "a")], &[], NOW, 0).is_empty());
+        assert!(mixes(&[], &[], NOW).is_empty());
+        assert!(mixes(&[track("t", "a")], &[], NOW).is_empty());
     }
 
     #[test]
@@ -355,7 +419,7 @@ mod tests {
                 rows.push(row(&t.title, &t.artist, NOW - 86_400));
             }
         }
-        let result = build(&pool, &rows, NOW, 0);
+        let result = mixes(&pool, &rows, NOW);
         let heavy = result
             .iter()
             .find(|p| p.id == "heavy-rotation")
@@ -375,7 +439,7 @@ mod tests {
         for t in &pool {
             rows.push(row(&t.title, &t.artist, NOW - 200 * 86_400));
         }
-        let result = build(&pool, &rows, NOW, 0);
+        let result = mixes(&pool, &rows, NOW);
         let heavy = result
             .iter()
             .find(|p| p.id == "heavy-rotation")
@@ -392,7 +456,7 @@ mod tests {
         for t in &pool {
             rows.push(row(&t.title, &t.artist, NOW - 86_400));
         }
-        let result = build(&pool, &rows, NOW, 0);
+        let result = mixes(&pool, &rows, NOW);
         let repeat = result
             .iter()
             .find(|p| p.id == "on-repeat")
@@ -418,7 +482,7 @@ mod tests {
         for _ in 0..5 {
             rows.push(row(&fresh.title, &fresh.artist, NOW - 86_400));
         }
-        let result = build(&pool, &rows, NOW, 0);
+        let result = mixes(&pool, &rows, NOW);
         let rediscover = result
             .iter()
             .find(|p| p.id == "rediscover")
@@ -453,13 +517,91 @@ mod tests {
     }
 
     fn day_picks(pool: &[Track], rows: &[ScrobbleRow], at: i64) -> (String, Vec<String>) {
-        let mixes = build(pool, rows, at, 0);
+        let mixes = mixes(pool, rows, at);
         let spin = mixes.iter().find(|mix| mix.id == "tonights-spin").expect("tonight's spin");
         let dig = mixes.iter().find(|mix| mix.id == "crate-dig").expect("crate dig");
         (
             spin.title.clone(),
             dig.tracks.iter().map(|song| song.rel_path.clone()).collect(),
         )
+    }
+
+    fn song(title: &str, artist: &str, number: i32, disc: i32, album: &str) -> Track {
+        Track {
+            album: album.to_string(),
+            track_number: number,
+            disc_number: Some(disc),
+            rel_path: format!("{album}/CD{disc}/{number} {title}.flac"),
+            ..track(title, artist)
+        }
+    }
+
+    fn whole(title: &str, artist: &str, tracks: Vec<Track>) -> Album {
+        Album {
+            title: title.to_string(),
+            artist: artist.to_string(),
+            year: None,
+            genre: None,
+            tracks,
+        }
+    }
+
+    fn spin(pool: &[Track], album: &Album, rows: &[ScrobbleRow]) -> Option<SuggestedPlaylist> {
+        let shelf = Shelf::new(album_paths(std::slice::from_ref(album)), &album.tracks, true);
+        build(pool, &shelf, rows, NOW, 0)
+            .into_iter()
+            .find(|mix| mix.id == "tonights-spin")
+    }
+
+    /// "Full album" has to be one: songs with guests, songs another album also
+    /// holds and both discs, in the album's order.
+    #[test]
+    fn tonights_spin_is_the_whole_album_in_its_order() {
+        let shown = vec![
+            song("Opener", "Pitbull", 1, 1, "Meltdown"),
+            song("Timber", "Pitbull feat. Ke$ha", 2, 1, "Meltdown"),
+            song("Closer", "Pitbull", 3, 1, "Meltdown"),
+            song("Encore", "Pitbull ft. Ne-Yo", 1, 2, "Meltdown"),
+            song("Outro", "Pitbull", 2, 2, "Meltdown"),
+        ];
+        let album = whole("Meltdown", "Pitbull", shown.clone());
+        let rows = [row("Opener", "Pitbull", NOW - 200 * 86_400)];
+        let hits = song("Timber", "Pitbull feat. Ke$ha", 1, 1, "Hits");
+        let pool = [shown[4].clone(), hits, shown[0].clone()];
+        let spin = spin(&pool, &album, &rows).expect("tonight's spin");
+        assert_eq!((spin.title.as_str(), spin.subtitle.as_str()), ("Meltdown", "Full album · Pitbull"));
+        let titles = |songs: &[Track]| songs.iter().map(|song| song.title.clone()).collect::<Vec<_>>();
+        assert_eq!(titles(&spin.tracks), titles(&shown));
+    }
+
+    #[test]
+    fn a_compilation_can_be_tonights_spin_until_one_of_its_songs_is_played() {
+        let shown: Vec<Track> = (1..=6)
+            .map(|n| song(&format!("Song {n}"), &format!("Artist {n}"), n, 1, "Now 40"))
+            .collect();
+        let album = whole("Now 40", "Various Artists", shown.clone());
+        let mut rows = vec![row("Song 3", "Artist 3", NOW - 200 * 86_400)];
+        let found = spin(&shown, &album, &rows).expect("tonight's spin");
+        assert_eq!(found.tracks.len(), 6);
+        assert_eq!(found.subtitle, "Full album · Various Artists");
+        rows.push(row("Song 5", "Artist 5", NOW - 86_400));
+        assert!(spin(&shown, &album, &rows).is_none());
+    }
+
+    /// The same three songs in the music folder and on a server are three
+    /// songs, not an album of six.
+    #[test]
+    fn copies_of_a_song_do_not_make_an_album() {
+        let songs: Vec<Track> = (1..=3)
+            .flat_map(|n| {
+                [
+                    song(&format!("Song {n}"), "Artist", n, 1, "Single"),
+                    song(&format!("Song {n}"), "Artist", n, 2, "Single"),
+                ]
+            })
+            .collect();
+        let rows = [row("Song 1", "Artist", NOW - 200 * 86_400)];
+        assert!(spin(&songs, &whole("Single", "Artist", songs.clone()), &rows).is_none());
     }
 
     #[test]

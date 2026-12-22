@@ -56,7 +56,7 @@ enum IntentsExercise {
 
     private static func exerciseMixes() async {
         let pool = CleanLibrarySetting.uniquePool(await IntentLibrary.tracks())
-        let built = Set(SuggestedPlaylistService.build(pool: pool).map(\.id))
+        let built = Set(SuggestedPlaylistService.build(pool: pool, albums: await IntentLibrary.albums()).map(\.id))
         for mix in FlaccyMix.allCases {
             if mix == .libraryRadio || built.contains(mix.rawValue) {
                 await check("Play a Mix starts \(mix.rawValue)") {

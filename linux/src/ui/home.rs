@@ -179,10 +179,10 @@ impl State {
             return;
         }
         let library = self.ui.core.library.borrow().clone();
-        let pool = if with_mixes {
-            library.tracks.clone()
+        let (songs, albums) = if with_mixes {
+            (library.tracks.clone(), crate::suggested::album_paths(&library.albums))
         } else {
-            Vec::new()
+            (Vec::new(), Vec::new())
         };
         let previous = self.fetched.borrow().mixes.clone();
         let hide_duplicates = self.ui.core.config.borrow().clean_library;
@@ -194,14 +194,15 @@ impl State {
         std::thread::Builder::new()
             .name("flaccy-home".into())
             .spawn(move || {
+                let shelf = crate::suggested::Shelf::new(albums, &songs, hide_duplicates);
                 let pool = crate::station::station_pool(
-                    pool,
+                    songs,
                     hide_duplicates && with_mixes,
                     &[],
                     &versions,
                 );
                 let _ = tx.send_blocking(home_data::fetch(
-                    &db_path, pool, previous, with_mixes, now, offset,
+                    &db_path, pool, shelf, previous, with_mixes, now, offset,
                 ));
             })
             .ok();

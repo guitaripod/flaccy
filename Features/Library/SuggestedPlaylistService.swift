@@ -19,7 +19,8 @@ nonisolated struct SuggestedPlaylist: Hashable, Sendable {
 
 /// Derives a handful of ready-to-play playlists by intersecting the user's
 /// local play history with the tracks they actually own. Pure and off-main;
-/// the caller snapshots `Library.shared.allTracks` and hands it in. Each
+/// the caller snapshots `Library.shared.allTracks`, and its albums for the mix
+/// that is one whole album, and hands them in. Each
 /// song's listen key is folded once per build, `keys[i]` being `pool[i]`'s,
 /// and each play's is read as stored: Home rebuilds the mixes on every change
 /// it shows, so this has to stay cheap on a library of thousands.
@@ -27,20 +28,23 @@ nonisolated enum SuggestedPlaylistService {
 
     private static let maxTracks = 50
     private static let minTracks = 8
+    private static let minAlbumSongs = 5
 
-    static func build(pool: [Track], now: Date = Date(), database: DatabaseManager = .shared) -> [SuggestedPlaylist] {
+    static func build(
+        pool: [Track], albums: [Album], now: Date = Date(), database: DatabaseManager = .shared
+    ) -> [SuggestedPlaylist] {
         guard !pool.isEmpty, let tallies = try? database.playTallies(since: tallyWindows(now: now)) else { return [] }
-        return build(pool: pool, tallies: tallies, now: now)
+        return build(pool: pool, albums: albums, tallies: tallies, now: now)
     }
 
-    /// The windows `build(pool:tallies:now:)` expects its tallies counted
+    /// The windows `build(pool:albums:tallies:now:)` expects its tallies counted
     /// since: the last ninety days, then the last thirty.
     static func tallyWindows(now: Date) -> [Date] {
         [now.addingTimeInterval(-90 * 86400), now.addingTimeInterval(-30 * 86400)]
     }
 
     /// The mixes from tallies already read for `tallyWindows(now:)`.
-    static func build(pool: [Track], tallies: PlayTallies, now: Date) -> [SuggestedPlaylist] {
+    static func build(pool: [Track], albums: [Album], tallies: PlayTallies, now: Date) -> [SuggestedPlaylist] {
         guard !pool.isEmpty, !tallies.total.isEmpty, tallies.since.count == 2 else { return [] }
 
         let keys = pool.map { key($0.title, $0.artist) }
@@ -70,7 +74,7 @@ nonisolated enum SuggestedPlaylistService {
         if let rediscover = rediscover(poolByKey: poolByKey, allCounts: allCounts, recentCounts: recentCounts) {
             suggestions.append(rediscover)
         }
-        if let spin = tonightsSpin(pool: pool, keys: keys, allCounts: allCounts, recentCounts: recentCounts, day: day) {
+        if let spin = tonightsSpin(albums: albums, allCounts: allCounts, recentCounts: recentCounts, day: day) {
             suggestions.append(spin)
         }
         return suggestions
@@ -101,43 +105,34 @@ nonisolated enum SuggestedPlaylistService {
     /// Picked in the day's order, so the suggestion holds for the evening on
     /// every rebuild of Home and only moves on when the day does or the album
     /// stops qualifying.
+    ///
+    /// It is an album of the library, songs with guests, compilations and every
+    /// disc included, and plays as its page does: a full album made of the songs
+    /// one performer has on it, or of what the other mixes' pool keeps of it,
+    /// would leave songs out.
     private static func tonightsSpin(
-        pool: [Track], keys: [String], allCounts: [String: Int], recentCounts: [String: Int], day: Int64
+        albums: [Album], allCounts: [String: Int], recentCounts: [String: Int], day: Int64
     ) -> SuggestedPlaylist? {
-        var albums: [String: [Int]] = [:]
-        for (index, track) in pool.enumerated() {
-            let k = "\(track.albumTitle.lowercased())\u{0}\(track.artist.lowercased())"
-            albums[k, default: []].append(index)
+        let candidates = albums.compactMap { album -> (album: Album, weight: Double)? in
+            guard album.tracks.count >= minAlbumSongs else { return nil }
+            let songs = Set(album.tracks.map { key($0.title, $0.artist) })
+            guard songs.count >= minAlbumSongs, songs.allSatisfy({ (recentCounts[$0] ?? 0) == 0 }) else { return nil }
+            let plays = songs.reduce(0) { $0 + (allCounts[$1] ?? 0) }
+            let historyBoost = plays > 0 ? log2(1.0 + Double(plays)) : 0.35
+            return (album, historyBoost * Double(songs.count))
         }
-
-        var candidates: [(tracks: [Track], weight: Double, title: String, artist: String)] = []
-        for members in albums.values {
-            guard members.count >= 5 else { continue }
-            let recentPlays = members.reduce(0) { $0 + (recentCounts[keys[$1]] ?? 0) }
-            guard recentPlays == 0 else { continue }
-            let albumPlays = members.reduce(0) { $0 + (allCounts[keys[$1]] ?? 0) }
-            let ordered = members.map { pool[$0] }.sorted {
-                if $0.trackNumber != $1.trackNumber { return $0.trackNumber < $1.trackNumber }
-                return $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
-            }
-            let historyBoost = albumPlays > 0 ? log2(1.0 + Double(albumPlays)) : 0.35
-            let weight = historyBoost * Double(ordered.count)
-            candidates.append((ordered, weight, ordered[0].albumTitle, ordered[0].artist))
-        }
-        guard !candidates.isEmpty else { return nil }
-
         let ranked = DayStableOrder.ordered(
             candidates, day: day,
-            name: { "\($0.title.lowercased())\u{0}\($0.artist.lowercased())" },
+            name: { "\($0.album.title.lowercased())\u{0}\($0.album.artist.lowercased())" },
             weight: \.weight
         )
-        guard let pick = ranked.first else { return nil }
+        guard let pick = ranked.first?.album else { return nil }
         let subtitle = pick.artist.isEmpty
             ? String(localized: "Full album night")
             : String(localized: "Full album · \(pick.artist)")
         return SuggestedPlaylist(
             id: "tonights-spin", title: pick.title,
-            subtitle: subtitle, systemImage: "record.circle", tracks: pick.tracks
+            subtitle: subtitle, systemImage: "record.circle", tracks: CleanLibrarySetting.eachSongOnce(in: pick).tracks
         )
     }
 

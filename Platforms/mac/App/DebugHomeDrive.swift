@@ -139,7 +139,7 @@ enum DebugHomeDrive {
             store.record(context, at: now.addingTimeInterval(-3 * 3_600))
         }
         let pool = CleanLibrarySetting.uniquePool(Library.shared.allTracks)
-        if let mix = SuggestedPlaylistService.build(pool: pool).first {
+        if let mix = SuggestedPlaylistService.build(pool: pool, albums: Library.shared.albums).first {
             store.record(MacHomeActions.context(for: mix), at: now.addingTimeInterval(-5 * 3_600))
         }
         store.record(AudioPlayer.libraryRadioContext, at: now.addingTimeInterval(-9 * 3_600))

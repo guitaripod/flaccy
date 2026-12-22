@@ -34,8 +34,9 @@ struct PlayMixIntent: AudioPlaybackIntent {
             IntentLibrary.player.playLibraryRadio()
             return .result()
         }
+        let albums = await IntentLibrary.albums()
         let mixes = await Task.detached {
-            SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(pool))
+            SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(pool), albums: albums)
         }.value
         guard let built = mixes.first(where: { $0.id == mix.rawValue }) else { throw IntentLibrary.fail(.mixNotReady) }
         let context = PlaybackContext(kind: .mix, id: built.id, title: built.title, subtitle: built.subtitle)

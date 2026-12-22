@@ -228,9 +228,9 @@ extension LibraryViewModel {
               !suggestionsLoading,
               segmentWarmTasks[.playlists] == nil else { return }
         suggestionsLoading = true
-        let pool = library.allTracks
+        let (pool, albums) = (library.allTracks, library.albums)
         Task.detached(priority: .utility) { [weak self] in
-            let suggestions = SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(pool))
+            let suggestions = SuggestedPlaylistService.build(pool: CleanLibrarySetting.uniquePool(pool), albums: albums)
             await MainActor.run {
                 guard let self else { return }
                 self.cachedSuggestions = suggestions
