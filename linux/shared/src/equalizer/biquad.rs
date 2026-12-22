@@ -325,7 +325,7 @@ mod tests {
 
     #[test]
     fn a_pass_filter_is_three_decibels_down_at_its_corner_when_q_is_maximally_flat() {
-        let c = BiquadMath::coefficients(FilterType::HighPass, 100.0, 0.0, 0.7071, 48_000.0);
+        let c = BiquadMath::coefficients(FilterType::HighPass, 100.0, 0.0, std::f64::consts::FRAC_1_SQRT_2, 48_000.0);
         let heard = BiquadMath::magnitude_decibels(c, 100.0, 48_000.0);
         assert!((heard - -3.01).abs() <= 0.02, "{heard}");
     }
