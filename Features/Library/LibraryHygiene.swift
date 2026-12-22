@@ -214,10 +214,9 @@ nonisolated extension LibraryHygiene {
     /// Folds albums that show the same title and artist into one that keeps every track, so an
     /// `Album.id` names one album.
     ///
-    /// Groups are keyed by the release credit while an album shows its performers' majority
-    /// artist, so with editions grouping off two groups can look identical (one disc tagged
-    /// "The Beatles", the other "Beatles"). Home, Search and the artist page key their lists by
-    /// `Album.id`, and UIKit raises an exception for a list that holds one identifier twice.
+    /// Home, Search and the artist page key their lists by `Album.id`, and UIKit raises an exception
+    /// for a list that holds one identifier twice. Groups are keyed by a folded title and credit while
+    /// an album shows both as they are spelled, so nothing before this step promises that.
     static func mergeSameNamedAlbums(_ albums: [Album]) -> [Album] {
         var order: [String] = []
         var byID: [String: [Album]] = [:]

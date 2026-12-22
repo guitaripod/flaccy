@@ -81,6 +81,37 @@ nonisolated final class DatabaseManagerRemoteTests: XCTestCase {
         XCTAssertTrue(diff.inserted.isEmpty && diff.updated.isEmpty && diff.newVersions.isEmpty && diff.removed.isEmpty)
     }
 
+    /// The server used to file a soundtrack under each of its composers, so its songs move to one album and
+    /// take that album's cover, once per release and only where the credit is not the performer.
+    func testOnlySongsTheServerMovedToAnotherAlbumAskForTheirReleasesCover() throws {
+        func item(_ id: String, on album: String?) -> RemoteCatalogDiff.Item {
+            RemoteCatalogDiff.Item(
+                id: id, size: 1, duration: 1, title: id, artist: "A", album: "Score", track: 1, albumID: album, fingerprint: nil
+            )
+        }
+        XCTAssertEqual(
+            RemoteCatalogSync.songsOnAnotherAlbum(
+                server: [item("moved", on: "new"), item("same", on: "x"), item("fresh", on: "new")],
+                local: [item("moved", on: "old"), item("same", on: "x"), item("gone", on: "y")]
+            ),
+            ["moved"]
+        )
+
+        func song(by artist: String, credit: String?) -> RemoteSongFacts {
+            RemoteSongFacts(
+                title: "Cue", artist: artist, albumTitle: "Score", albumArtist: credit, trackNumber: 1, duration: 20,
+                suffix: "flac", size: 1, coverArt: "al-1", albumId: "al-1", codec: nil, bitDepth: nil, sampleRate: nil,
+                channels: nil, fingerprint: nil, created: nil
+            )
+        }
+        let covers = RemoteCatalogSync.creditedCovers(of: [
+            song(by: "A", credit: "Various Artists"), song(by: "B", credit: "Various Artists"),
+            song(by: "Solo", credit: "Solo"), song(by: "Untagged", credit: nil),
+        ])
+        XCTAssertEqual(covers.map(\.artist), ["Various Artists"])
+        XCTAssertEqual(covers.map(\.coverArt), ["al-1"])
+    }
+
     func testStarsPlayCountsAndLastPlayFollowTheServer() throws {
         let manager = try makeManager()
         try manager.applyRemoteCatalog(change(inserts: ["a", "b"]))

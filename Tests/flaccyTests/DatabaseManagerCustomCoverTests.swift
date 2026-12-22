@@ -53,6 +53,12 @@ nonisolated final class DatabaseManagerCustomCoverTests: XCTestCase {
             record: EnrichmentRecord(scope: .album, key: EnrichmentKey.album(title: "Album", artist: "X"))
         )
         XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Album", artist: "X"), custom)
+
+        let served = Data(repeating: 0x88, count: 8_192)
+        try manager.replaceAlbumCoverArt(title: "Album", artist: "X", data: served)
+        XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Album", artist: "X"), custom)
+        try manager.clearCustomCover(forKeys: [("Album", "X")])
+        XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Album", artist: "X"), served)
     }
 
     func testACreditedReleaseKeepsTheCoverChosenForIt() throws {
@@ -70,6 +76,23 @@ nonisolated final class DatabaseManagerCustomCoverTests: XCTestCase {
         for key in keys {
             XCTAssertEqual(try manager.fetchAlbumArtwork(title: key.title, artist: key.artist), custom, key.artist)
         }
+    }
+
+    func testACoverChosenUnderThePerformersShowsOnTheReleaseTheyAreCreditedWith() throws {
+        for (index, artist) in ["Composer A", "Composer B"].enumerated() {
+            try insert(path: "Score/\(index).flac", artist: artist, album: "Score", artwork: embedded)
+        }
+        try manager.saveCustomCover(custom, forKeys: [("Score", "Composer A"), ("Score", "Composer B")])
+        try manager.saveCustomCover(custom, forKeys: [("Other Score", "Composer A")])
+        try manager.resolveAlbumCredits()
+
+        let credit = AlbumCredit.variousArtists
+        XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Score", artist: credit), custom)
+        XCTAssertNil(try manager.fetchAlbumArtwork(title: "Other Score", artist: credit))
+
+        let chosen = Data(repeating: 0xD2, count: 1_024)
+        try manager.saveCustomCover(chosen, forKeys: [("Score", credit)])
+        XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Score", artist: credit), chosen)
     }
 
     func testMergingAnEditionIntoItsCanonicalAlbumCarriesTheChosenCover() throws {

@@ -174,6 +174,39 @@ fn a_sync_stores_the_album_cover_once() {
 }
 
 #[test]
+fn a_release_the_server_files_under_one_credit_takes_the_cover_the_server_shows_for_it() {
+    let rig = rig("refiled-covers");
+    let list = |credit: Option<&str>| {
+        rig.fixture.clear_catalog();
+        for (index, performer) in ["Uematsu", "Hamauzu"].into_iter().enumerate() {
+            let id = format!("song-{index}");
+            rig.fixture.put(&id, song_bytes(1_200_000, index as u8));
+            let mut child = child_json(&id, &format!("Title {index}"), "Score", index as i64 + 1, 1_200_000);
+            child["artist"] = serde_json::json!(performer);
+            child["albumId"] = serde_json::json!(format!("al-{}", credit.unwrap_or(performer)));
+            child["displayAlbumArtist"] = serde_json::json!(credit.unwrap_or(performer));
+            rig.fixture.add_child(child);
+        }
+    };
+    list(None);
+    let id = add_fixture_server(&rig);
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    let db = Db::open(&rig.base.join("data/library.sqlite")).unwrap();
+    db.replace_album_cover("Score", "Various Artists", b"another album's cover").unwrap();
+    let asked = rig.fixture.cover_requests();
+
+    list(Some("Various Artists"));
+    let report = rig.remote.sync(&id, &|_| {}).unwrap();
+    assert_eq!(report.refiled_covers.len(), 1);
+    assert_eq!(rig.fixture.cover_requests(), asked + 1);
+    let kept = db.fetch_album_artwork("Score", "Various Artists").unwrap();
+    assert_eq!(kept, db.fetch_album_artwork("Score", "Uematsu").unwrap());
+
+    assert!(rig.remote.sync(&id, &|_| {}).unwrap().refiled_covers.is_empty());
+    assert_eq!(rig.fixture.cover_requests(), asked + 1);
+}
+
+#[test]
 fn a_new_version_drops_the_cached_bytes_and_reports_the_song() {
     let rig = rig("newversion");
     seed_songs(&rig, 1);

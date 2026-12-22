@@ -229,12 +229,21 @@ extension DatabaseManager {
     }
 
     /// The cover the person chose themselves, which outranks every embedded
-    /// and downloaded one and is never written by enrichment.
+    /// and downloaded one and is never written by enrichment. One chosen while a
+    /// compilation was still filed under its busiest performer is stored under its
+    /// performers alone, so a release credit asks for theirs when it has none.
     private static func customCover(db: Database, title: String, artist: String) throws -> Data? {
         try Row.fetchOne(
             db,
-            sql: "SELECT customCoverData FROM albumInfo WHERE title = ? AND artist = ? AND customCoverData IS NOT NULL",
-            arguments: [title, artist]
+            sql: """
+                SELECT customCoverData FROM albumInfo
+                WHERE title = :title AND customCoverData IS NOT NULL AND (
+                    artist = :artist
+                    OR artist IN (SELECT artist FROM tracks WHERE albumTitle = :title AND albumArtist = :artist)
+                )
+                ORDER BY artist = :artist DESC LIMIT 1
+                """,
+            arguments: ["title": title, "artist": artist]
         )?["customCoverData"]
     }
 

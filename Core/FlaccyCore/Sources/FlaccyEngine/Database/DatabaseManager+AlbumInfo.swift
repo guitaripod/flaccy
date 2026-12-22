@@ -46,6 +46,16 @@ extension DatabaseManager {
         }
     }
 
+    /// Keeps `data` as the album's cover in place of the one it had. A cover the person chose still outranks it.
+    public func replaceAlbumCoverArt(title: String, artist: String, data: Data) throws {
+        try dbQueue.write { db in
+            try db.execute(sql: """
+                INSERT INTO albumInfo (title, artist, coverArtData) VALUES (?, ?, ?)
+                ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData
+                """, arguments: [title, artist, data])
+        }
+    }
+
     static func saveAlbumCoverArtIfMissing(title: String, artist: String, data: Data, in db: Database) throws {
         try db.execute(sql: """
             INSERT INTO albumInfo (title, artist, coverArtData) VALUES (?, ?, ?)

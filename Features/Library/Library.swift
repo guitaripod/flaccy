@@ -933,7 +933,7 @@ final class Library: LibraryProviding {
             }
             guard !tracks.isEmpty else { continue }
             let title = LibraryHygiene.releaseTitle(Self.majorityValue(tracks.map(\.albumTitle)))
-            let artist = Self.majorityValue(tracks.map { lead($0.artist) })
+            let artist = Self.filedArtist(of: tracks, lead: lead)
             loadedAlbums.append(Album(
                 title: title,
                 artist: artist,
@@ -952,6 +952,12 @@ final class Library: LibraryProviding {
 
     private func logLibraryState() {
         MidgarLog.info("Library: \(albums.count) albums, \(allTracks.count) tracks", category: .content)
+    }
+
+    /// Who an album is filed under: the lead of its release credit, so a soundtrack by twenty composers reads
+    /// "Various Artists" instead of whoever wrote the most of it, as `library::load` files it on Linux.
+    nonisolated static func filedArtist(of tracks: [Track], lead: (String) -> String) -> String {
+        majorityValue(tracks.map { lead($0.credit) })
     }
 
     nonisolated private static func majorityValue(_ values: [String]) -> String {

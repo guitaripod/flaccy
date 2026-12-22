@@ -3,7 +3,7 @@ import Foundation
 
 /// Finds the album a song or a play belongs to.
 ///
-/// An album shows its release title without a disc marker and the lead of the artist most of its songs are by, so the
+/// An album shows its release title without a disc marker and the lead of its release credit, so the
 /// album title and artist a song carries often spell neither: "Noriko Matsueda & Takahito Eguchi" plays on an album
 /// filed under "Noriko Matsueda", and "Mellon Collie (Disc 2)" on "Mellon Collie". Comparing a song's own names with
 /// an album's therefore loses albums the library holds; every way from a song to its album asks here instead.

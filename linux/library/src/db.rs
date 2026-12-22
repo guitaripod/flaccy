@@ -22,33 +22,68 @@ use std::path::{Path, PathBuf};
 /// already on disk. Year and genre need no equivalent: `library::load` already
 /// falls back to a member's metadata row, and enrichment deliberately keeps
 /// asking Last.fm under the performing artist, which is the name it can answer.
-/// Releases whose credited row already has a cover are left out before the
-/// `MIN` reads a single BLOB, so an adoption pass costs what it adopts. The
-/// pairs, not the tracks: SQLite's aggregate keeps its input in the temp store,
-/// which this connection puts in RAM, so joining each of a release's tracks to
-/// its cover held one copy of the picture per track — a 1,139-track soundtrack
-/// with a 500 KB cover in every file spent 570 MB here.
+/// Of the covers the performers hold it takes the one most of them share, then
+/// the one over the most songs: the art in the files is the same for everyone,
+/// while a cover looked up for one performer of a soundtrack is often another
+/// record's. Covers are told apart by their length, which SQLite reads without
+/// the BLOB, so an adoption pass reads only the covers it adopts: a
+/// 1,139-track soundtrack with a 500 KB cover in every file once spent 570 MB
+/// here. Releases whose credited row already has a cover are left out.
 const ADOPT_COVERS_FOR_CREDITED_RELEASES_SQL: &str = "
     INSERT INTO albumInfo (title, artist, coverArtData)
-    SELECT pair.albumTitle, pair.albumArtist, MIN(ai.coverArtData)
+    SELECT pick.albumTitle, pick.albumArtist, chosen.coverArtData
     FROM (
-        SELECT DISTINCT albumTitle, albumArtist, artist
-        FROM tracks
-        WHERE albumArtist IS NOT NULL
-          AND albumArtist <> ''
-          AND albumArtist <> artist
-    ) AS pair
-    JOIN albumInfo ai ON ai.title = pair.albumTitle AND ai.artist = pair.artist
-    WHERE ai.coverArtData IS NOT NULL
-      AND NOT EXISTS (
-          SELECT 1 FROM albumInfo credited
-          WHERE credited.title = pair.albumTitle
-            AND credited.artist = pair.albumArtist
-            AND credited.coverArtData IS NOT NULL
-      )
-    GROUP BY pair.albumTitle, pair.albumArtist
+        SELECT shared.*, ROW_NUMBER() OVER (
+            PARTITION BY shared.albumTitle, shared.albumArtist
+            ORDER BY shared.performers DESC, shared.songs DESC, shared.infoId
+        ) AS place
+        FROM (
+            SELECT pair.albumTitle, pair.albumArtist, MIN(ai.id) AS infoId,
+                   COUNT(*) AS performers, SUM(pair.songs) AS songs
+            FROM (
+                SELECT albumTitle, albumArtist, artist, COUNT(*) AS songs
+                FROM tracks
+                WHERE albumArtist IS NOT NULL
+                  AND albumArtist <> ''
+                  AND albumArtist <> artist
+                GROUP BY albumTitle, albumArtist, artist
+            ) AS pair
+            JOIN albumInfo ai ON ai.title = pair.albumTitle AND ai.artist = pair.artist
+            WHERE ai.coverArtData IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM albumInfo credited
+                  WHERE credited.title = pair.albumTitle
+                    AND credited.artist = pair.albumArtist
+                    AND credited.coverArtData IS NOT NULL
+              )
+            GROUP BY pair.albumTitle, pair.albumArtist, LENGTH(ai.coverArtData)
+        ) AS shared
+    ) AS pick
+    JOIN albumInfo chosen ON chosen.id = pick.infoId
+    WHERE pick.place = 1
     ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData
     WHERE albumInfo.coverArtData IS NULL";
+
+/// Takes back every cover a credited release adopted from a performer, for the
+/// next pass to choose again. Adoption took an arbitrary one until 2026-12-22,
+/// so Final Fantasy VII Remake wore whatever a lookup had found for one of its
+/// composers.
+const FORGET_ADOPTED_COVERS_SQL: &str = "
+    UPDATE albumInfo SET coverArtData = NULL
+    WHERE id IN (
+        SELECT credited.id
+        FROM (
+            SELECT DISTINCT albumTitle, albumArtist, artist
+            FROM tracks
+            WHERE albumArtist IS NOT NULL
+              AND albumArtist <> ''
+              AND albumArtist <> artist
+        ) AS pair
+        JOIN albumInfo credited ON credited.title = pair.albumTitle AND credited.artist = pair.albumArtist
+        JOIN albumInfo own ON own.title = pair.albumTitle AND own.artist = pair.artist
+        WHERE LENGTH(own.coverArtData) = LENGTH(credited.coverArtData)
+          AND own.coverArtData = credited.coverArtData
+    )";
 
 mod library_edit_sync;
 pub(crate) use library_edit_sync::{
@@ -490,6 +525,7 @@ impl Db {
     /// partial rows are due exactly once and legacy satisfied rows are left
     /// alone. Linux has no `aiBatch` scope (it never calls Groq), so that seed
     /// is deliberately absent.
+    /// Stage 3 lets credited releases choose their adopted cover again.
     fn backfill_enrichment_markers(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
@@ -510,6 +546,11 @@ impl Db {
             self.conn.execute(job::SEED_ALBUM_STATE_SQL, [])?;
             self.conn.execute(job::SEED_ARTIST_STATE_SQL, [])?;
             self.conn.pragma_update(None, "user_version", 2)?;
+        }
+
+        if version < 3 {
+            self.conn.execute(FORGET_ADOPTED_COVERS_SQL, [])?;
+            self.conn.pragma_update(None, "user_version", 3)?;
         }
         Ok(())
     }
@@ -1094,6 +1135,19 @@ impl Db {
                  VALUES (?1, ?2, ?3)
                  ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData
                  WHERE albumInfo.coverArtData IS NULL",
+            )?
+            .execute(params![title, artist, data])?;
+        Ok(())
+    }
+
+    /// Keeps `data` as the album's cover in place of the one it had. A cover
+    /// the person chose still outranks it.
+    pub fn replace_album_cover(&self, title: &str, artist: &str, data: &[u8]) -> Result<(), rusqlite::Error> {
+        self.conn
+            .prepare_cached(
+                "INSERT INTO albumInfo (title, artist, coverArtData)
+                 VALUES (?1, ?2, ?3)
+                 ON CONFLICT(title, artist) DO UPDATE SET coverArtData = excluded.coverArtData",
             )?
             .execute(params![title, artist, data])?;
         Ok(())
@@ -4181,6 +4235,45 @@ mod cleanup_tests {
             temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS),
             Some(vec![1, 2, 3])
         );
+    }
+
+    fn score_by_four(db: &Db, covers: [&[u8]; 4]) {
+        for (index, cover) in covers.iter().enumerate() {
+            let artist = format!("Composer {index}");
+            insert_credited(db, &format!("Score/{index}.flac"), &artist, "Score", None);
+            db.save_album_cover_if_missing("Score", &artist, cover).expect("cover");
+        }
+    }
+
+    #[test]
+    fn a_credited_release_takes_the_cover_most_of_its_performers_share() {
+        let temp = TempDb::open();
+        score_by_four(&temp.db, [&[1], &[7, 7, 7], &[2, 2], &[7, 7, 7]]);
+        temp.db.resolve_album_credits();
+        assert_eq!(
+            temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS),
+            Some(vec![7, 7, 7])
+        );
+    }
+
+    #[test]
+    fn a_cover_adopted_before_the_choice_was_by_share_is_chosen_again_and_a_found_one_is_kept() {
+        let temp = TempDb::open();
+        score_by_four(&temp.db, [&[1], &[7, 7, 7], &[2, 2], &[7, 7, 7]]);
+        insert_credited(&temp.db, "Found/1.flac", "Composer 0", "Found", None);
+        insert_credited(&temp.db, "Found/2.flac", "Composer 1", "Found", None);
+        temp.db.save_album_cover_if_missing("Found", "Composer 0", &[5]).expect("cover");
+        temp.db.save_album_cover_if_missing("Score", album_credit::VARIOUS_ARTISTS, &[1]).expect("adopted");
+        temp.db.save_album_cover_if_missing("Found", album_credit::VARIOUS_ARTISTS, &[6]).expect("found");
+        temp.db.resolve_album_credits();
+        assert_eq!(temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS), Some(vec![1]));
+
+        temp.db.conn.pragma_update(None, "user_version", 2).expect("an older database");
+        temp.db.backfill_enrichment_markers().expect("stage 3");
+        temp.db.resolve_album_credits();
+
+        assert_eq!(temp.db.fetch_album_artwork("Score", album_credit::VARIOUS_ARTISTS), Some(vec![7, 7, 7]));
+        assert_eq!(temp.db.fetch_album_artwork("Found", album_credit::VARIOUS_ARTISTS), Some(vec![6]));
     }
 
     /// A cover enrichment fetches after the credits have already settled is

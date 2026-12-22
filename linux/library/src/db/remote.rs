@@ -36,7 +36,7 @@ pub struct RemoteSongMeta {
     pub title: String,
 }
 
-/// An album of a server whose cover is not stored yet.
+/// An album of a server whose cover is still to be fetched.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MissingCover {
     pub album: String,

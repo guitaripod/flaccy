@@ -12,7 +12,7 @@ use super::proxy::Proxy;
 use super::redact::redact;
 use super::servers::{Server, ServerStore};
 use super::sync::{self, SyncReport};
-use crate::db::Db;
+use crate::db::{Db, MissingCover};
 use flaccy_shared::remote::remote_path;
 use flaccy_shared::remote::catalog_marker::CatalogMarker;
 use std::collections::{HashMap, HashSet};
@@ -24,6 +24,9 @@ const COVER_SIZE: u32 = 600;
 const COVER_PARALLELISM: usize = 4;
 const PING_INTERVAL: Duration = Duration::from_secs(60);
 const REFUSED_PING_EVERY: u64 = 10;
+
+/// Keeps a downloaded cover under an album's title and artist.
+type StoreCover = fn(&Db, &str, &str, &[u8]) -> Result<(), rusqlite::Error>;
 
 /// Where the remote library keeps things.
 #[derive(Clone, Debug)]
@@ -331,7 +334,8 @@ impl Remote {
         if server.flaccy_server {
             self.note_lookups(&db, &client, server);
         }
-        self.fetch_missing_covers(&client, &server.id);
+        self.fetch_covers(&client, db.albums_missing_remote_covers(&server.id), Db::save_album_cover_if_missing);
+        self.fetch_covers(&client, report.refiled_covers.clone(), Db::replace_album_cover);
         self.remember_marker(&server.id, marker);
         Ok(report)
     }
@@ -407,13 +411,12 @@ impl Remote {
         });
     }
 
-    fn fetch_missing_covers(&self, client: &Client, server: &str) {
-        let Ok(db) = Db::open(&self.paths.db_path) else { return };
-        let missing = db.albums_missing_remote_covers(server);
-        if missing.is_empty() {
+    /// Downloads `wanted` a few at a time, keeps each with `store` and tells the listener which arrived.
+    fn fetch_covers(&self, client: &Client, wanted: Vec<MissingCover>, store: StoreCover) {
+        if wanted.is_empty() {
             return;
         }
-        let queue = Mutex::new(missing.into_iter());
+        let queue = Mutex::new(wanted.into_iter());
         let saved: Mutex<Vec<(String, String)>> = Mutex::new(Vec::new());
         std::thread::scope(|scope| {
             for _ in 0..COVER_PARALLELISM {
@@ -426,7 +429,7 @@ impl Remote {
                         if !looks_like_image(&bytes) {
                             continue;
                         }
-                        if db.save_album_cover_if_missing(&cover.album, &cover.artist, &bytes).is_ok() {
+                        if store(&db, &cover.album, &cover.artist, &bytes).is_ok() {
                             saved.lock().unwrap_or_else(|p| p.into_inner()).push((cover.album, cover.artist));
                         }
                     }

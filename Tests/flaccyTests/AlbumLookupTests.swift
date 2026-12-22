@@ -1,3 +1,4 @@
+import FlaccyCore
 import XCTest
 @testable import flaccy
 
@@ -30,6 +31,15 @@ nonisolated final class AlbumLookupTests: XCTestCase {
         let mellon = album("Mellon", by: "The Band", [track("Tonight", by: "The Band", on: "Mellon (Disc 1)"), second])
         XCTAssertEqual(AlbumLookup.album(holding: guest, in: [score, mellon]), score)
         XCTAssertEqual(AlbumLookup.album(holding: second, in: [score, mellon]), mellon)
+    }
+
+    func testAnAlbumIsFiledUnderItsReleaseCreditAndNotItsBusiestPerformer() {
+        let score = ["Shotaro Shima", "Shotaro Shima", "Masashi Hamauzu"].enumerated().map { index, composer in
+            track("Cue \(index)", by: composer, on: "Score", credit: "Various Artists")
+        }
+        let duet = [track("Eternity", by: "Noriko Matsueda & Takahito Eguchi", on: "Duets")]
+        XCTAssertEqual(Library.filedArtist(of: score, lead: LibraryHygiene.primaryArtist), "Various Artists")
+        XCTAssertEqual(Library.filedArtist(of: duet, lead: LibraryHygiene.primaryArtist), "Noriko Matsueda")
     }
 
     func testTheAlbumThatHoldsTheFileWinsOverOneOfTheSameName() {

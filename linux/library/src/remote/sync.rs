@@ -8,11 +8,11 @@
 
 use super::catalog::RemoteSong;
 use super::client::{Client, RemoteError};
-use crate::db::{ApplyReport, Db, SoundCheckMeasurement};
+use crate::db::{ApplyReport, Db, MissingCover, SoundCheckMeasurement};
 use flaccy_shared::remote::catalog_diff::{self, CatalogSong};
 use flaccy_shared::remote::remote_path;
 use flaccy_shared::remote::subsonic_response::Child;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -104,6 +104,8 @@ fn fetch_by_albums(client: &Client, on_progress: Progress<'_>) -> Result<Vec<Chi
 pub struct SyncReport {
     pub songs: usize,
     pub applied: ApplyReport,
+    /// Covers to fetch again because the server filed their songs under another album.
+    pub refiled_covers: Vec<MissingCover>,
 }
 
 /// Why a catalog could not be applied.
@@ -158,8 +160,30 @@ pub fn apply(db: &Db, server: &str, children: &[Child]) -> Result<(Vec<RemoteSon
     let report = SyncReport {
         songs: songs.len(),
         applied,
+        refiled_covers: refiled_covers(&songs, &local),
     };
     Ok((songs, report))
+}
+
+/// The covers of the releases the server moved songs to since the last sync, each filed under a credit its
+/// performers do not carry. Such a release otherwise adopts a cover from its performers, and theirs can date from
+/// when the server listed each of them as an album of its own.
+fn refiled_covers(songs: &[RemoteSong], local: &[CatalogSong]) -> Vec<MissingCover> {
+    let known: HashMap<&str, Option<&str>> = local.iter().map(|song| (song.id.as_str(), song.album_id.as_deref())).collect();
+    let mut seen = HashSet::new();
+    songs
+        .iter()
+        .filter(|song| known.get(song.id.as_str()).is_some_and(|album| *album != song.album_id.as_deref()))
+        .filter_map(|song| {
+            let credit = song.album_artist.as_ref().filter(|credit| **credit != song.artist)?;
+            let cover_art = song.cover_art.as_ref()?;
+            seen.insert((&song.album, credit)).then(|| MissingCover {
+                album: song.album.clone(),
+                artist: credit.clone(),
+                cover_art: cover_art.clone(),
+            })
+        })
+        .collect()
 }
 
 /// One song of each album the server gives a year or genre for, as `(library path, year, genre)`, so the

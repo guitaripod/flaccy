@@ -21,10 +21,13 @@ actor RemoteCatalogSync {
     static let staleAfter: TimeInterval = 6 * 3_600
     static let changeProbeGap: TimeInterval = 30
     private static let markersKey = "remoteCatalogMarkers"
-    private static let creditRepairKey = "remoteCreditRepair.v1"
+    private static let creditRepairKey = "remoteCreditRepair.v2"
     static let pageSize = 500
     static let albumParallelism = 4
     static let coverSize = 600
+
+    /// A cover to ask the server for by `coverArt` and to keep under the album's title and artist.
+    typealias WantedCover = (title: String, artist: String, coverArt: String)
 
     private var running: [String: Task<RemoteSyncReport, Error>] = [:]
     /// Per running sync, the songs the library already lists: those it held when the sync began and those a page has shown since.
@@ -181,7 +184,6 @@ actor RemoteCatalogSync {
             now: started
         )
         try database.applyRemoteCatalog(change)
-        if repairingCredits { Self.markCreditsRepaired(serverID: serverID) }
         await adoptLoudness(of: songs, serverID: serverID)
         adoptAlbumDetails(of: songs, serverID: serverID)
         let touched = (updated + diff.newVersions + diff.removed).map { RemoteTrackPath(serverID: serverID, songID: $0).path }
@@ -197,7 +199,12 @@ actor RemoteCatalogSync {
             await noteLookups(client: client, record: record)
         }
         let coversAdded = await fetchMissingCovers(client: client, songs: songs.map(Self.facts(from:)))
-        await publishLibraryChange(covers: coversAdded)
+        let refiled = repairingCredits ? Set(byID.keys) : Self.songsOnAnotherAlbum(server: server, local: local)
+        let coversReplaced = await fetchCreditedCovers(
+            client: client, songs: songs.filter { refiled.contains($0.id) }.map(Self.facts(from:))
+        )
+        if repairingCredits { Self.markCreditsRepaired(serverID: serverID) }
+        await publishLibraryChange(covers: coversAdded + coversReplaced)
         if !diff.newVersions.isEmpty {
             await announceRevisions(diff.newVersions.map { RemoteTrackPath(serverID: serverID, songID: $0).path })
         }
@@ -217,6 +224,8 @@ actor RemoteCatalogSync {
     /// `remote://<server>` folder for one release and wrote a single majority album artist over every
     /// release on the server sharing an album title, and the catalog diff never compares album
     /// artist, so only a refresh of every row puts each song's own tag back for the pass to resolve.
+    /// The second round (v2) picks up the albums a server regrouped while the diff did not compare
+    /// the server's album either, with their covers.
     private static func creditsRepaired(serverID: String) -> Bool {
         (UserDefaults.standard.stringArray(forKey: creditRepairKey) ?? []).contains(serverID)
     }
@@ -367,7 +376,7 @@ actor RemoteCatalogSync {
     /// Fetches the cover of every album the library has no cover for, once per album, a few at a time.
     private func fetchMissingCovers(client: SubsonicClient, songs: [RemoteSongFacts]) async -> [(title: String, artist: String)] {
         let database = DatabaseManager.shared
-        var wanted: [String: (title: String, artist: String, coverArt: String)] = [:]
+        var wanted: [String: WantedCover] = [:]
         for song in songs {
             guard let coverArt = song.coverArt, !song.albumTitle.isEmpty else { continue }
             let key = song.albumTitle + "\u{0}" + song.artist
@@ -375,15 +384,50 @@ actor RemoteCatalogSync {
             let hasCover = (try? database.fetchAlbumInfoStatus(title: song.albumTitle, artist: song.artist).hasCover) ?? false
             if !hasCover { wanted[key] = (song.albumTitle, song.artist, coverArt) }
         }
+        return await fetchCovers(Array(wanted.values), client: client) { album, data in
+            try database.saveAlbumCoverArtIfMissing(title: album.title, artist: album.artist, data: data)
+        }
+    }
+
+    /// Gives each release filed under a credit its performers do not carry the cover its server shows for it. Such a
+    /// release otherwise adopts a cover from its performers, and theirs can date from when the server listed each of
+    /// them as an album of its own.
+    private func fetchCreditedCovers(client: SubsonicClient, songs: [RemoteSongFacts]) async -> [(title: String, artist: String)] {
+        let database = DatabaseManager.shared
+        return await fetchCovers(Self.creditedCovers(of: songs), client: client) { album, data in
+            try database.replaceAlbumCoverArt(title: album.title, artist: album.artist, data: data)
+        }
+    }
+
+    nonisolated static func creditedCovers(of songs: [RemoteSongFacts]) -> [WantedCover] {
+        var seen = Set<String>()
+        return songs.compactMap { song in
+            guard let coverArt = song.coverArt, let credit = song.albumArtist, credit != song.artist, !song.albumTitle.isEmpty,
+                  seen.insert(song.albumTitle + "\u{0}" + credit).inserted
+            else { return nil }
+            return (song.albumTitle, credit, coverArt)
+        }
+    }
+
+    /// The songs the server lists on another album than their rows do.
+    nonisolated static func songsOnAnotherAlbum(server: [RemoteCatalogDiff.Item], local: [RemoteCatalogDiff.Item]) -> Set<String> {
+        let known = Dictionary(local.map { ($0.id, $0.albumID) }, uniquingKeysWith: { first, _ in first })
+        return Set(server.filter { song in known[song.id].map { $0 != song.albumID } ?? false }.map(\.id))
+    }
+
+    /// Downloads `wanted` a few at a time and hands each to `store`; returns those it stored.
+    private func fetchCovers(
+        _ wanted: [WantedCover], client: SubsonicClient, store: @escaping @Sendable (WantedCover, Data) throws -> Void
+    ) async -> [(title: String, artist: String)] {
         var added: [(title: String, artist: String)] = []
         await withTaskGroup(of: (title: String, artist: String)?.self) { group in
-            var pending = wanted.values.makeIterator()
+            var pending = wanted.makeIterator()
             func addNext(_ group: inout TaskGroup<(title: String, artist: String)?>) -> Bool {
                 guard let album = pending.next() else { return false }
                 group.addTask {
                     guard let data = try? await client.coverArt(id: album.coverArt, size: Self.coverSize) else { return nil }
                     do {
-                        try database.saveAlbumCoverArtIfMissing(title: album.title, artist: album.artist, data: data)
+                        try store(album, data)
                         return (album.title, album.artist)
                     } catch {
                         RemoteLog.error("Could not store a cover: \(error.localizedDescription)")

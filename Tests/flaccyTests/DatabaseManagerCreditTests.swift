@@ -68,6 +68,42 @@ nonisolated final class DatabaseManagerCreditTests: XCTestCase {
         XCTAssertTrue(status.hasCover, "the credited release adopted its member's cover")
     }
 
+    func testACreditedReleaseTakesTheCoverMostOfItsPerformersShare() throws {
+        let manager = try makeManager()
+        let covers = [Data([1]), Data([7, 7, 7]), Data([2, 2]), Data([7, 7, 7])]
+        for (index, cover) in covers.enumerated() {
+            try insert(manager, path: "Score/\(index).flac", artist: "Composer \(index)", album: "Score")
+            try manager.saveAlbumCoverArtIfMissing(title: "Score", artist: "Composer \(index)", data: cover)
+        }
+        try manager.resolveAlbumCredits()
+        XCTAssertEqual(try manager.fetchAlbumArtwork(title: "Score", artist: AlbumCredit.variousArtists), Data([7, 7, 7]))
+    }
+
+    func testACoverAdoptedBeforeTheChoiceWasByShareIsChosenAgainAndAFoundOneIsKept() throws {
+        let path = directory.appendingPathComponent("library.sqlite").path
+        var manager: DatabaseManager? = try DatabaseManager(path: path)
+        let covers = [Data([1]), Data([7, 7, 7]), Data([2, 2]), Data([7, 7, 7])]
+        for (index, cover) in covers.enumerated() {
+            for album in ["Score", "Found"] {
+                try insert(XCTUnwrap(manager), path: "\(album)/\(index).flac", artist: "Composer \(index)", album: album)
+                try manager?.saveAlbumCoverArtIfMissing(title: album, artist: "Composer \(index)", data: cover)
+            }
+        }
+        let credit = AlbumCredit.variousArtists
+        try manager?.saveAlbumCoverArtIfMissing(title: "Score", artist: credit, data: Data([1]))
+        try manager?.saveAlbumCoverArtIfMissing(title: "Found", artist: credit, data: Data([6]))
+        try manager?.resolveAlbumCredits()
+        manager = nil
+        try DatabaseQueue(path: path).write { db in
+            try db.execute(sql: "DELETE FROM grdb_migrations WHERE identifier = 'v38'")
+        }
+
+        let updated = try DatabaseManager(path: path)
+        try updated.resolveAlbumCredits()
+        XCTAssertEqual(try updated.fetchAlbumArtwork(title: "Score", artist: credit), Data([7, 7, 7]))
+        XCTAssertEqual(try updated.fetchAlbumArtwork(title: "Found", artist: credit), Data([6]))
+    }
+
     private func makeManager() throws -> DatabaseManager {
         try DatabaseManager(path: directory.appendingPathComponent("library.sqlite").path)
     }

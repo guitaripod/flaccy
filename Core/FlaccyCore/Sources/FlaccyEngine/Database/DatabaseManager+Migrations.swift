@@ -501,6 +501,10 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v38") { db in
+            try db.execute(sql: forgetAdoptedCoversSQL)
+        }
+
         return migrator
     }
 }
