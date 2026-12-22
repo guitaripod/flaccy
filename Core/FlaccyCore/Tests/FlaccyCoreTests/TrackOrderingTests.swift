@@ -14,7 +14,7 @@ final class TrackOrderingTests: XCTestCase {
     }
 
     private func sections(_ rows: [Row]) -> [DiscSection<Row>]? {
-        TrackOrdering.sections(rows, path: { $0.path })
+        TrackOrdering.sections(rows, number: { $0.number }, path: { $0.path })
     }
 
     func testMultiDiscOrdersByPathNotAlphabeticalTitle() {
@@ -100,6 +100,25 @@ final class TrackOrderingTests: XCTestCase {
         XCTAssertNil(sections(rows))
     }
 
+    func testAThreeDigitPrefixThatAgreesWithTheTrackNumberNamesTheDisc() {
+        let rows = ordered([
+            Row(path: "VA-Score/201-b-boulevard.flac", number: 1, title: "Boulevard"),
+            Row(path: "VA-Score/102-a-city.flac", number: 2, title: "City"),
+            Row(path: "VA-Score/101-a-prelude.flac", number: 1, title: "Prelude"),
+            Row(path: "VA-Score/801-2_kings-reunion.flac", number: 1, title: "Reunion"),
+        ])
+        XCTAssertEqual(sections(rows)?.map(\.label), ["Disc 1", "Disc 2", "Disc 8"])
+        XCTAssertEqual(sections(rows)?.map(\.items.count), [2, 1, 1])
+    }
+
+    func testAReleaseNumberedStraightPastAHundredHasNoDiscs() {
+        XCTAssertNil(sections([
+            Row(path: "Complete/199-a.flac", number: 199, title: "A"),
+            Row(path: "Complete/200-b.flac", number: 200, title: "B"),
+            Row(path: "Complete/201-c.flac", number: 201, title: "C"),
+        ]))
+    }
+
     func testTitlePrefixDashDoesNotMatchDisc() {
         XCTAssertNil(TrackOrdering.discLabel("03-title.flac"))
     }
@@ -118,7 +137,7 @@ final class TrackOrderingTests: XCTestCase {
     }
 
     private func serverSongSections(_ songs: [ServerSong]) -> [DiscSection<ServerSong>]? {
-        TrackOrdering.sections(songs, path: { $0.path }, disc: { $0.disc })
+        TrackOrdering.sections(songs, number: { $0.number }, path: { $0.path }, disc: { $0.disc })
     }
 
     /// A release on a Flaccy Server carries its discs in the song's own field, not in a path:

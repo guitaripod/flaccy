@@ -247,6 +247,7 @@ final class AlbumDetailViewController: NSViewController {
     private func discSections(of sorted: [Track]) -> [TrackPageSection]? {
         guard let sections = TrackOrdering.sections(
             sorted,
+            number: { $0.trackNumber },
             path: { LibraryPathResolver.relativePath(for: $0.fileURL) },
             disc: { $0.discNumber }
         ) else { return nil }

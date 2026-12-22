@@ -250,7 +250,7 @@ final class TrackEditsDatabaseTests: XCTestCase {
 
         let tracks = try XCTUnwrap(db.fetchAlbumsWithTracksLightweight().first?.tracks)
         XCTAssertEqual(tracks.map(\.title), ["A", "B", "C"])
-        let sections = TrackOrdering.sections(tracks, path: { $0.fileURL }, disc: { $0.discNumber })
+        let sections = TrackOrdering.sections(tracks, number: { $0.trackNumber }, path: { $0.fileURL }, disc: { $0.discNumber })
         XCTAssertEqual(sections?.map(\.label), ["Disc 1", "Disc 2"])
     }
 }

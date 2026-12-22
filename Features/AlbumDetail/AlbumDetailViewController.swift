@@ -283,7 +283,10 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
 
     func applySnapshot() {
         discSections = TrackOrdering.sections(
-            album.tracks, path: { LibraryPaths.relativePath(of: $0.fileURL) }, disc: { $0.discNumber }
+            album.tracks,
+            number: { $0.trackNumber },
+            path: { LibraryPaths.relativePath(of: $0.fileURL) },
+            disc: { $0.discNumber }
         ) ?? [DiscSection(label: "", items: album.tracks)]
         var snapshot = NSDiffableDataSourceSnapshot<Int, Track>()
         for (index, section) in discSections.enumerated() {

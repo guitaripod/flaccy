@@ -628,7 +628,22 @@ fn track_disc_label(track: &Track) -> Option<String> {
     if flaccy_shared::remote::remote_path::is_remote(&track.rel_path) {
         return None;
     }
-    disc_label(&track.rel_path)
+    disc_from_running_number(&track.rel_path, track.track_number).or_else(|| disc_label(&track.rel_path))
+}
+
+/// The disc a three-digit prefix names when it runs disc and track together:
+/// `203-title` is disc 2 when the song's own track number is 3. The number has
+/// to agree, so the 203rd file of a release numbered straight through stays
+/// off a disc.
+fn disc_from_running_number(rel_path: &str, track_number: i32) -> Option<String> {
+    let file = rel_path.rsplit('/').next().unwrap_or(rel_path);
+    let prefix: String = file.chars().take_while(char::is_ascii_digit).collect();
+    if prefix.len() != 3 {
+        return None;
+    }
+    let number: i32 = prefix.parse().ok()?;
+    let disc = number / 100;
+    (disc > 0 && track_number > 0 && number % 100 == track_number).then(|| format!("Disc {disc}"))
 }
 
 /// Reads the disc/side marker from a track's file path: a leading vinyl side
@@ -1358,6 +1373,30 @@ mod sort_tests {
         let sections = disc_sections(&tracks).expect("multi-disc");
         let labels: Vec<&str> = sections.iter().map(|s| s.label.as_str()).collect();
         assert_eq!(labels, vec!["Disc 1", "Disc 2"]);
+    }
+
+    #[test]
+    fn a_three_digit_prefix_that_agrees_with_the_track_number_names_the_disc() {
+        let mut tracks = vec![
+            track("VA-Score/201-b-boulevard.flac", 1, "Boulevard"),
+            track("VA-Score/102-a-city.flac", 2, "City"),
+            track("VA-Score/101-a-prelude.flac", 1, "Prelude"),
+            track("VA-Score/801-2_kings-reunion.flac", 1, "Reunion"),
+        ];
+        sort_album_tracks(&mut tracks);
+        let sections = disc_sections(&tracks).expect("three discs");
+        let read: Vec<(&str, usize)> = sections.iter().map(|s| (s.label.as_str(), s.tracks.len())).collect();
+        assert_eq!(read, vec![("Disc 1", 2), ("Disc 2", 1), ("Disc 8", 1)]);
+    }
+
+    #[test]
+    fn a_release_numbered_straight_past_a_hundred_has_no_discs() {
+        let tracks = vec![
+            track("Complete/199-a.flac", 199, "A"),
+            track("Complete/200-b.flac", 200, "B"),
+            track("Complete/201-c.flac", 201, "C"),
+        ];
+        assert!(disc_sections(&tracks).is_none());
     }
 
     #[test]

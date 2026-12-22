@@ -107,12 +107,12 @@ public enum TrackOrdering {
     /// the caller renders one plain list — a normal album shouldn't sprout
     /// headers.
     public static func sections<T>(
-        _ items: [T], path: (T) -> String, disc: (T) -> Int? = { _ in nil }
+        _ items: [T], number: (T) -> Int, path: (T) -> String, disc: (T) -> Int? = { _ in nil }
     ) -> [DiscSection<T>]? {
         var labels: [String] = []
         labels.reserveCapacity(items.count)
         for item in items {
-            guard let label = discLabel(path(item), discNumber: disc(item)) else { return nil }
+            guard let label = discLabel(path(item), number: number(item), discNumber: disc(item)) else { return nil }
             labels.append(label)
         }
         if Set(labels).count < 2 { return nil }
@@ -146,20 +146,28 @@ public enum TrackOrdering {
         return false
     }
 
-    /// Reads the disc/side marker from a file path: a leading vinyl side letter
-    /// (`a1` → "Side A"), a `disc-track` numeric prefix (`1-05` → "Disc 1"), or
-    /// a `CD2`/`Disc 3` parent folder. Title prefixes like `03-title` do not
-    /// match because the character after the dash is not a digit.
     /// The disc or side an item sits on: the disc a server reported for its song or the person set in Get Info,
     /// else what the file's path says, which is `track_disc_label` in `linux/library/src/library.rs`.
-    static func discLabel(_ relPath: String, discNumber: Int?) -> String? {
+    static func discLabel(_ relPath: String, number: Int, discNumber: Int?) -> String? {
         if let discNumber { return "Disc \(discNumber)" }
         if RemoteTrackPath(path: relPath) != nil { return nil }
-        return discLabel(relPath)
+        return discFromRunningNumber(relPath, number: number) ?? discLabel(relPath)
     }
 
-    /// Reads the disc/side marker a file path carries: a leading vinyl side letter, a
-    /// `disc-track` numeric prefix, or a `Disc N`/`CD N` parent folder.
+    /// The disc a three-digit prefix names when it runs disc and track together: `203-title` is
+    /// disc 2 when the song's own track number is 3. The number has to agree, so the 203rd file of
+    /// a release numbered straight through stays off a disc.
+    private static func discFromRunningNumber(_ relPath: String, number: Int) -> String? {
+        let file = relPath.split(separator: "/").last ?? ""
+        let prefix = file.unicodeScalars.prefix(while: isAsciiDigit)
+        guard prefix.count == 3, let running = Int(String(prefix)) else { return nil }
+        let disc = running / 100
+        return disc > 0 && number > 0 && running % 100 == number ? "Disc \(disc)" : nil
+    }
+
+    /// Reads the disc/side marker a file path carries: a leading vinyl side letter (`a1` → "Side A"), a
+    /// `disc-track` numeric prefix (`1-05` → "Disc 1"), or a `CD2`/`Disc 3` parent folder. Title prefixes
+    /// like `03-title` do not match because the character after the dash is not a digit.
     static func discLabel(_ relPath: String) -> String? {
         let file: String
         if let slash = relPath.lastIndex(of: "/") {
