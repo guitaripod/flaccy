@@ -27,6 +27,29 @@ pub fn bind_adaptive_grid_columns(grid: &gtk::GridView, tile_width: i32) {
     });
 }
 
+/// Holds `picture` at `side` square. A picture asks for the size of what it
+/// shows, so a cover left to itself takes all the width its column has and a
+/// photo a thousand points, where a placeholder stays as small as was asked.
+pub fn squared(picture: &gtk::Picture, side: i32) -> adw::Clamp {
+    let tall = adw::Clamp::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .maximum_size(side)
+        .tightening_threshold(side)
+        .child(picture)
+        .build();
+    adw::Clamp::builder()
+        .maximum_size(side)
+        .tightening_threshold(side)
+        .child(&tall)
+        .build()
+}
+
+/// The picture `squared` holds in `square`.
+pub fn picture_in(square: &gtk::Widget) -> Option<gtk::Picture> {
+    let tall = square.downcast_ref::<adw::Clamp>()?.child().and_downcast::<adw::Clamp>()?;
+    tall.child().and_downcast::<gtk::Picture>()
+}
+
 /// Takes a scroller back to its first row. A grid inside it is told to show
 /// item 0 as well, since a grid keeps its anchor item in place when its rows
 /// change and would otherwise undo a bare scroll to the top.

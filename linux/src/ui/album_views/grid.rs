@@ -1,5 +1,6 @@
 use super::{item_card, request_size, still_bound, AlbumCard, AlbumView, Shelf, ShownCovers};
 use crate::theme::AlbumsView;
+use crate::ui::controls;
 use adw::prelude::*;
 use gtk::{glib, pango};
 use std::cell::Cell;
@@ -42,11 +43,10 @@ fn grid_tile(cover: i32) -> gtk::Box {
         .width_request(cover)
         .height_request(cover)
         .content_fit(gtk::ContentFit::Cover)
-        .hexpand(true)
         .build();
     picture.set_overflow(gtk::Overflow::Hidden);
     picture.add_css_class("cover");
-    cell.append(&picture);
+    cell.append(&controls::squared(&picture, cover));
 
     let chars = (cover / 9).max(10);
     let title = gtk::Label::builder()
@@ -71,11 +71,11 @@ fn grid_tile(cover: i32) -> gtk::Box {
 }
 
 fn grid_parts(cell: &gtk::Widget) -> Option<TileParts> {
-    let picture = cell.first_child().and_downcast::<gtk::Picture>()?;
-    let title = picture.next_sibling().and_downcast::<gtk::Label>()?;
+    let square = cell.first_child()?;
+    let title = square.next_sibling().and_downcast::<gtk::Label>()?;
     let subtitle = title.next_sibling().and_downcast::<gtk::Label>()?;
     Some(TileParts {
-        picture,
+        picture: controls::picture_in(&square)?,
         title,
         subtitle,
     })
@@ -274,7 +274,7 @@ pub fn build(shelf: &Rc<Shelf>, cover: i32, wall: bool) -> Grid {
         grid.add_css_class("album-wall");
         fit_wall(&grid, &covers, &side, cover);
     } else {
-        crate::ui::controls::bind_adaptive_grid_columns(&grid, cover + TILE_PADDING);
+        controls::bind_adaptive_grid_columns(&grid, cover + TILE_PADDING);
     }
     {
         let shelf = Rc::clone(shelf);
@@ -309,7 +309,7 @@ impl AlbumView for Grid {
     }
 
     fn scroll_to_top(&self) {
-        crate::ui::controls::scroll_list_to_top(&self.scroll);
+        controls::scroll_list_to_top(&self.scroll);
     }
 
     fn place(&self) -> f64 {

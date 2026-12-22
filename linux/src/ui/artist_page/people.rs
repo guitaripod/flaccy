@@ -105,25 +105,6 @@ fn portrait_tile(
     button.upcast()
 }
 
-/// Holds `picture` at `side` square: a picture asks for its texture's own
-/// size, which for a photo is a thousand points.
-fn pinned(picture: &gtk::Picture, side: i32) -> adw::Clamp {
-    let tall = adw::Clamp::builder()
-        .orientation(gtk::Orientation::Vertical)
-        .maximum_size(side)
-        .tightening_threshold(side)
-        .child(picture)
-        .build();
-    adw::Clamp::builder()
-        .maximum_size(side)
-        .tightening_threshold(side)
-        .child(&tall)
-        .hexpand(false)
-        .valign(gtk::Align::Start)
-        .visible(false)
-        .build()
-}
-
 /// "4.1M", "312K", "980".
 pub fn compact(value: u64) -> String {
     let scaled = |divisor: f64, unit: &str| {
@@ -171,7 +152,10 @@ impl About {
             .build();
         photo.set_overflow(gtk::Overflow::Hidden);
         photo.add_css_class("artist-about-photo");
-        let photo_host = pinned(&photo, ABOUT_PHOTO);
+        let photo_host = crate::ui::controls::squared(&photo, ABOUT_PHOTO);
+        photo_host.set_hexpand(false);
+        photo_host.set_valign(gtk::Align::Start);
+        photo_host.set_visible(false);
         widget.append(&photo_host);
 
         let column = gtk::Box::builder()
