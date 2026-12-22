@@ -140,7 +140,7 @@ final class TransportBarViewController: NSViewController {
         refreshEverything()
         playOnChanged()
         MacSongVolumePresenter.register(anchor: volumeSlider)
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadArtwork() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
     }
 
     deinit {
@@ -456,8 +456,8 @@ final class TransportBarViewController: NSViewController {
 
     /// Asks the cache again for the playing track's cover after the person
     /// changed it, keeping the old picture up until the new one arrives.
-    private func reloadArtwork() {
-        guard let track = player.currentTrack else { return }
+    private func coverChanged(_ change: CoverChange) {
+        guard let track = player.currentTrack, change.concerns(track.albumTitle) else { return }
         let key = "\(track.albumTitle)\u{0}\(track.artist)"
         currentArtworkKey = key
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in

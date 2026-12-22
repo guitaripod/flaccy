@@ -57,7 +57,7 @@ final class MacHomeCoverView: NSView {
             layer?.shadowRadius = 18
             layer?.shadowOffset = CGSize(width: 0, height: -8)
         }
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadTiles() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         setAccessibilityElement(false)
     }
 
@@ -112,6 +112,12 @@ final class MacHomeCoverView: NSView {
         needsLayout = true
         layoutSubtreeIfNeeded()
         reloadTiles()
+    }
+
+    private func coverChanged(_ change: CoverChange) {
+        guard let subject else { return }
+        let titles = subject.albums.prefix(4).map(\.title) + [subject.playlistID.map(PlaylistCover.title(forPlaylist:))].compactMap(\.self)
+        if titles.contains(where: change.concerns) { reloadTiles() }
     }
 
     /// Asks the cache for every tile again and puts each picture on its tile
@@ -234,7 +240,10 @@ final class MacHomeBackdropView: NSView {
         fade.startPoint = CGPoint(x: 0.5, y: 1)
         fade.endPoint = CGPoint(x: 0.5, y: 0)
         layer?.mask = fade
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reload() }
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, let album, change.concerns(album.title) else { return }
+            reload()
+        }
         restyle()
         setAccessibilityElement(false)
     }

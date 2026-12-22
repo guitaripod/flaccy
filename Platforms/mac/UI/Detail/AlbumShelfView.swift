@@ -84,7 +84,7 @@ final class AlbumShelfCard: NSView {
     init(album: Album, subtitle: String? = nil) {
         self.album = album
         super.init(frame: .zero)
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadCover() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
 
         tile.cornerRadius = 10
         tile.translatesAutoresizingMaskIntoConstraints = false
@@ -139,7 +139,8 @@ final class AlbumShelfCard: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    private func reloadCover() {
+    private func coverChanged(_ change: CoverChange) {
+        guard change.concerns(album.title) else { return }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self else { return }
             if let image {

@@ -88,23 +88,3 @@ nonisolated enum ArtworkInputReader {
         pasteboard.string(forType: .string).flatMap(input(fromText:))
     }
 }
-
-/// Keeps a surface listening for a changed cover for exactly as long as it
-/// holds this object, so a view that goes away never leaves an observer behind.
-@MainActor
-final class ArtworkChangeObserver {
-
-    private var token: NSObjectProtocol?
-
-    init(_ handler: @escaping @MainActor () -> Void) {
-        token = NotificationCenter.default.addObserver(
-            forName: AlbumArtworkCache.didChangeNotification, object: nil, queue: .main
-        ) { _ in
-            MainActor.assumeIsolated { handler() }
-        }
-    }
-
-    isolated deinit {
-        if let token { NotificationCenter.default.removeObserver(token) }
-    }
-}

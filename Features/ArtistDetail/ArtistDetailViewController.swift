@@ -91,7 +91,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         applySnapshot()
         fetchPhoto()
         load()
-        NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(trackInfoChanged(_:)), name: TrackInfoService.didChange, object: nil)
     }
 
@@ -120,8 +120,14 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     func setupBackdrop() {
         backdropView.frame = view.bounds
         view.addSubview(backdropView)
-        let cover = signatureAlbum.flatMap { $0.artwork ?? AlbumArtworkCache.shared.thumbnail(forAlbum: $0.title, artist: $0.artist) }
-        applyPalette(from: cover, key: "artist\0\(artistName.lowercased())", animated: false)
+        let album = signatureAlbum
+        let cover = album.flatMap { $0.artwork ?? AlbumArtworkCache.shared.thumbnail(forAlbum: $0.title, artist: $0.artist) }
+        applyPalette(from: cover, key: Self.paletteKey(album), animated: false)
+    }
+
+    /// The colours of a record's sleeve are filed under the record, so they go when its cover is changed.
+    private static func paletteKey(_ album: Album?) -> String {
+        album.map { "\($0.title)\0\($0.artist)" } ?? ""
     }
 
     /// The record that stands for the artist when there is no photo: the favourite, else the newest, else any.
@@ -242,8 +248,14 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         reconfigure(where: { _ in true })
     }
 
-    @objc func artworkChanged() {
-        reconfigure(where: { _ in true })
+    /// Puts a cover that was found or changed in the hero, and the page in its colours, when it is the one standing in for a
+    /// photo. Every other cover on the page follows its own album.
+    @objc private func artworkChanged(_ notification: Notification) {
+        guard photo == nil, let album = signatureAlbum, CoverChange(notification).concerns(album.title) else { return }
+        AlbumArtworkCache.shared.loadArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
+            guard let self, photo == nil else { return }
+            applyPalette(from: image, key: Self.paletteKey(album), animated: true)
+        }
     }
 
     func ownedTracks() -> [Track] { library.owned }

@@ -36,8 +36,8 @@ final class MacStatusStripView: NSView {
 
     init() {
         super.init(frame: .zero)
-        artworkObserver = ArtworkChangeObserver { [weak self] in
-            guard let self, let title = self.coverTitle else { return }
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, let title = self.coverTitle, change.concerns(title) else { return }
             self.coverKey = nil
             self.showCover(forTitle: title)
         }

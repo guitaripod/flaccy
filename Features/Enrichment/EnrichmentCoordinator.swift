@@ -15,14 +15,8 @@ actor EnrichmentCoordinator {
 
     static let progressDidChange = Notification.Name("EnrichmentJobProgressChanged")
 
-    /// Posted when one album gained metadata, so a surface can repaint that one
-    /// tile instead of reloading the library under the reader.
-    static let albumDidEnrich = Notification.Name("EnrichmentAlbumDidEnrich")
-
     enum ProgressKey {
         static let progress = "progress"
-        static let title = "title"
-        static let artist = "artist"
     }
 
     /// How many entities are in flight at once on an unmetered connection.
@@ -124,7 +118,7 @@ actor EnrichmentCoordinator {
         let outcome = await EnrichmentTasks.run(.album(title: title, artist: artist), force: force)
         guard outcome.changedLibrary else { return false }
         MidgarLog.info("Enriched on request: \(artist) — \(title)", category: .content)
-        announce(title: title, artist: artist)
+        await EnrichmentRefresh.shared.note(outcome, of: .album(title: title, artist: artist))
         return true
     }
 
@@ -159,6 +153,7 @@ actor EnrichmentCoordinator {
             publish(.idle)
         }
         flushPublish()
+        await EnrichmentRefresh.shared.passEnded()
     }
 
     /// What a pass that ended with the AI scope still asleep owes the reader: the
@@ -256,9 +251,7 @@ actor EnrichmentCoordinator {
                     completedThisRun += 1
                     left = max(0, left - 1)
                 }
-                if outcome.changedLibrary, case .album(let title, let artist)? = byKey[outcome.key] {
-                    announce(title: title, artist: artist)
-                }
+                if let entity = byKey[outcome.key] { await EnrichmentRefresh.shared.note(outcome, of: entity) }
                 if outcome.interruption == .unavailableInRegion {
                     stop = true
                     continue
@@ -341,15 +334,6 @@ actor EnrichmentCoordinator {
     private static func directory(of relativePath: String) -> String {
         let components = relativePath.split(separator: "/")
         return components.count > 1 ? components.dropLast().joined(separator: "/") : ""
-    }
-
-    private nonisolated func announce(title: String, artist: String) {
-        Task { @MainActor in
-            NotificationCenter.default.post(
-                name: Self.albumDidEnrich, object: nil,
-                userInfo: [ProgressKey.title: title, ProgressKey.artist: artist]
-            )
-        }
     }
 
     private func running(

@@ -143,17 +143,17 @@ final class AudioPlayer: AudioPlaying {
             self, selector: #selector(handleLovedTracksDidChange), name: LovedTracksService.didChange, object: nil
         )
         NotificationCenter.default.addObserver(
-            self, selector: #selector(handleArtworkDidChange), name: AlbumArtworkCache.didChangeNotification, object: nil
+            self, selector: #selector(handleArtworkDidChange(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleTracksRevised(_:)), name: Library.tracksRevised, object: nil
         )
     }
 
-    /// Reloads the lock-screen and Control Center cover when the person swaps
-    /// the artwork of the album that is playing.
-    @objc func handleArtworkDidChange() {
-        guard let track = currentTrack else { return }
+    /// Reloads the lock-screen and Control Center cover when one is found for
+    /// the album that is playing, or the person swaps it.
+    @objc private func handleArtworkDidChange(_ notification: Notification) {
+        guard let track = currentTrack, CoverChange(notification).concerns(track.albumTitle) else { return }
         nowPlayingArtworkKey = nil
         ensureArtworkLoaded(for: track)
     }

@@ -231,7 +231,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         barFoot?.apply(to: navigationController, on: self)
         guard viewModel.currentSegment == .playlists else { return }
         playlistAlbumIndex.invalidate()
-        reconfigureVisibleArtwork()
+        reconfigureVisibleItems()
         viewModel.reloadSmartPlaylists()
     }
 

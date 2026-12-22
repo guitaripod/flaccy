@@ -4,8 +4,13 @@ import FlaccyCore
 import UIKit
 import UniformTypeIdentifiers
 
+/// A list row that may lead with an album's cover.
 final class ListArtworkCell: UICollectionViewListCell, CoverZoomSource {
-    var currentArtworkKey: String?
+
+    private static let coverSide = CGSize(width: 44, height: 44)
+
+    private lazy var cover = CoverFeed { [weak self] image in self?.redraw(with: image) }
+    private var standIn: String?
 
     /// The list content draws its cover in an image view of its own.
     var zoomCover: UIView? {
@@ -22,7 +27,34 @@ final class ListArtworkCell: UICollectionViewListCell, CoverZoomSource {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        currentArtworkKey = nil
+        cover.stop()
+    }
+
+    /// Draws `content` behind the cover of `album`, or behind the symbol `standIn` while and when there is none.
+    func show(_ content: UIListContentConfiguration, coverOf album: (title: String, artist: String)?, standIn: String) {
+        self.standIn = standIn
+        if album == nil { cover.stop() }
+        draw(content, with: album.flatMap { cover.follow(title: $0.title, artist: $0.artist) })
+    }
+
+    /// Draws `content` alone.
+    func show(_ content: UIListContentConfiguration) {
+        cover.stop()
+        contentConfiguration = content
+    }
+
+    private func redraw(with image: UIImage?) {
+        guard let content = contentConfiguration as? UIListContentConfiguration else { return }
+        draw(content, with: image)
+    }
+
+    private func draw(_ content: UIListContentConfiguration, with image: UIImage?) {
+        var content = content
+        content.imageProperties.maximumSize = Self.coverSide
+        content.imageProperties.reservedLayoutSize = Self.coverSide
+        content.image = image ?? standIn.flatMap(UIImage.init(systemName:))
+        content.imageProperties.tintColor = image == nil ? .flaccyTertiaryLabel : nil
+        contentConfiguration = content
     }
 }
 
@@ -116,17 +148,25 @@ final class PlaylistAlbumIndex {
 /// A playlist row's leading cover: the picture the person chose, else the
 /// playlist's first album, with a music-note placeholder while empty. Loads
 /// are generation-checked, so a cell that was reused while one was in flight
-/// never receives it.
+/// never receives it. A cover found or changed while the row is on show is
+/// looked for again.
 final class PlaylistThumbnailView: UIView {
 
     static let side = CGSize(width: 44, height: 44)
 
     private let artworkView = UIImageView()
     private let placeholderView = UIImageView()
-    var generation = 0
+    private var generation = 0
+    private var titles: [String] = []
+    private var lookAgain: (() -> Void)?
+    private var artworkObserver: ArtworkChangeObserver?
 
     override init(frame: CGRect) {
         super.init(frame: CGRect(origin: .zero, size: Self.side))
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, titles.contains(where: change.concerns) else { return }
+            lookAgain?()
+        }
         isAccessibilityElement = false
         clipsToBounds = true
         backgroundColor = .flaccyTertiaryFill
@@ -165,11 +205,15 @@ final class PlaylistThumbnailView: UIView {
 
     func reset() {
         generation += 1
+        titles = []
+        lookAgain = nil
         show(nil)
     }
 
     func loadAlbum(_ albums: [(title: String, artist: String)]) {
         generation += 1
+        titles = []
+        lookAgain = { [weak self] in self?.loadAlbum(albums) }
         loadAlbumThumbnail(PlaylistCover.singleAlbum(albums), generation: generation)
     }
 
@@ -177,6 +221,8 @@ final class PlaylistThumbnailView: UIView {
         generation += 1
         let current = generation
         let coverTitle = PlaylistCover.title(forPlaylist: playlistId)
+        titles = [coverTitle]
+        lookAgain = { [weak self] in self?.load(playlistId: playlistId, index: index) }
         if let custom = AlbumArtworkCache.shared.thumbnail(forAlbum: coverTitle, artist: PlaylistCover.artist) {
             show(custom)
             return
@@ -220,6 +266,7 @@ final class PlaylistThumbnailView: UIView {
             show(nil)
             return
         }
+        titles.append(key.title)
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: key.title, artist: key.artist) { [weak self] image in
             guard let self, self.generation == current else { return }
             self.show(image)

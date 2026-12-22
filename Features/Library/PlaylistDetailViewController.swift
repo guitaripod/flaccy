@@ -119,7 +119,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
-        center.addObserver(self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil)
+        center.addObserver(self, selector: #selector(artworkChanged(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil)
         center.addObserver(self, selector: #selector(libraryRevised), name: Library.tracksRevised, object: nil)
         center.addObserver(self, selector: #selector(libraryRevised), name: RemoteAvailability.didChange, object: nil)
         center.addObserver(self, selector: #selector(suggestionsSettingChanged), name: PlaylistSuggestionsSetting.didChange, object: nil)
@@ -670,9 +670,12 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         }
     }
 
+    private var mosaicAlbums: [(title: String, artist: String)] {
+        PlaylistCover.mosaicAlbums(rows.compactMap(\.track).map { (title: $0.albumTitle, artist: $0.artist) })
+    }
+
     private func updateMosaicIfAlbumsChanged() {
-        let keys = PlaylistCover.mosaicAlbums(rows.compactMap(\.track).map { (title: $0.albumTitle, artist: $0.artist) })
-            .map { $0.title + "\u{0}" + $0.artist }
+        let keys = mosaicAlbums.map { $0.title + "\u{0}" + $0.artist }
         guard keys != mosaicAlbumKeys || !hasLoadedOnce else { return }
         mosaicAlbumKeys = keys
         updateMosaic()
@@ -698,7 +701,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     }
 
     private func updateAutomaticMosaic(generation: Int) {
-        let albumKeys = PlaylistCover.mosaicAlbums(rows.compactMap(\.track).map { (title: $0.albumTitle, artist: $0.artist) })
+        let albumKeys = mosaicAlbums
         guard !albumKeys.isEmpty else {
             applyMosaicCovers([], isCustom: false)
             return
@@ -784,8 +787,11 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     }
 
     /// Repaints the cover and the menu after a picture was chosen or cleared,
-    /// here or in the playlists list.
-    @objc private func artworkChanged() {
+    /// here or in the playlists list, or one of the mosaic's covers was found.
+    @objc private func artworkChanged(_ notification: Notification) {
+        let change = CoverChange(notification)
+        let titles = [PlaylistCover.title(forPlaylist: playlistId)] + mosaicAlbums.map(\.title)
+        guard titles.contains(where: change.concerns) else { return }
         updateMosaic()
         updateBarItems()
     }

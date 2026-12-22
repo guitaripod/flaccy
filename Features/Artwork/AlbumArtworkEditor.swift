@@ -122,22 +122,15 @@ nonisolated enum AlbumArtworkEditor {
     static func save(_ data: Data, for album: Album) throws {
         let keys = keys(for: album)
         try DatabaseManager.shared.saveCustomCover(data, forKeys: keys)
-        refreshSurfaces(for: keys)
+        AlbumArtworkCache.shared.invalidate(keys: keys)
         MidgarLog.info("Custom cover saved for \(album.title) (\(data.count / 1024) KB)", category: .content)
     }
 
     static func reset(_ album: Album) throws {
         let keys = keys(for: album)
         try DatabaseManager.shared.clearCustomCover(forKeys: keys)
-        refreshSurfaces(for: keys)
-        MidgarLog.info("Custom cover cleared for \(album.title)", category: .content)
-    }
-
-    private static func refreshSurfaces(for keys: [(title: String, artist: String)]) {
-        for key in keys {
-            ArtworkPaletteExtractor.invalidate(title: key.title, artist: key.artist)
-        }
         AlbumArtworkCache.shared.invalidate(keys: keys)
+        MidgarLog.info("Custom cover cleared for \(album.title)", category: .content)
     }
 }
 

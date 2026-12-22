@@ -72,7 +72,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(lovedChanged), name: LovedTracksService.didChange, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(tracksRevised), name: Library.tracksRevised, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(tracksRevised), name: RemoteAvailability.didChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(historyDidChange), name: ListenHistorySync.didChange, object: nil)
@@ -164,7 +164,8 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         }
     }
 
-    @objc func artworkChanged() {
+    @objc private func artworkChanged(_ notification: Notification) {
+        guard CoverChange(notification).concerns(album.title) else { return }
         AlbumArtworkCache.shared.loadArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self else { return }
             guard let image else {

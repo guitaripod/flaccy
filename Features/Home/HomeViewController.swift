@@ -235,10 +235,6 @@ final class HomeViewController: UIViewController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.refreshGetStartedCell() }
             .store(in: &cancellables)
-        NotificationCenter.default.publisher(for: AlbumArtworkCache.didChangeNotification)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.viewModel.refresh() }
-            .store(in: &cancellables)
     }
 
     func setRunwayBanner(visible: Bool) {

@@ -10,7 +10,7 @@ final class ArtistSongCell: UICollectionViewCell {
     private let titleLabel = UILabel()
     private let albumLabel = UILabel()
     private let playsLabel = UILabel()
-    private var artworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.artworkView.image = image }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -70,7 +70,7 @@ final class ArtistSongCell: UICollectionViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        artworkKey = nil
+        cover.stop()
         artworkView.image = nil
     }
 
@@ -83,18 +83,7 @@ final class ArtistSongCell: UICollectionViewCell {
         playsLabel.text = plays > 0 ? ArtistPageCopy.plays(plays) : nil
         playsLabel.isHidden = plays <= 0
         accessibilityLabel = [track.title, track.albumTitle, playsLabel.text].compactMap { $0 }.joined(separator: ", ")
-        let key = sleeve.title + "|" + sleeve.artist
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: sleeve.title, artist: sleeve.artist) {
-            artworkKey = nil
-            artworkView.image = cached
-            return
-        }
-        artworkKey = key
-        artworkView.image = nil
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: sleeve.title, artist: sleeve.artist) { [weak self] image in
-            guard let self, self.artworkKey == key else { return }
-            self.artworkView.image = image
-        }
+        artworkView.image = cover.follow(title: sleeve.title, artist: sleeve.artist)
     }
 }
 
@@ -107,7 +96,7 @@ final class ArtistFeatureCell: UICollectionViewCell, CoverZoomSource {
     private let eyebrowLabel = UILabel()
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
-    private var artworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.coverView.fadeIn(image) }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -165,18 +154,7 @@ final class ArtistFeatureCell: UICollectionViewCell, CoverZoomSource {
         titleLabel.text = album.title
         detailLabel.text = detail
         accessibilityLabel = "\(eyebrow): \(album.title), \(detail)"
-        if let image = album.artwork ?? AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {
-            artworkKey = nil
-            coverView.image = image
-            return
-        }
-        let key = album.id
-        artworkKey = key
-        coverView.image = nil
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-            guard let self, self.artworkKey == key else { return }
-            self.coverView.fadeIn(image)
-        }
+        coverView.image = cover.follow(title: album.title, artist: album.artist) ?? album.artwork
     }
 }
 

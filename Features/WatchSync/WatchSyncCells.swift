@@ -500,7 +500,7 @@ final class WatchSyncAlbumCell: UITableViewCell {
     private let pillButton = UIButton(type: .system)
     private var rowStack: UIStackView?
     private var pillWidthConstraints: [NSLayoutConstraint] = []
-    private var currentArtworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image) }
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -512,7 +512,7 @@ final class WatchSyncAlbumCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        currentArtworkKey = nil
+        cover.stop()
         artworkView.image = nil
         ring.setProgress(0, animated: false)
         showAccessory(.icon(name: "circle", tint: .clear))
@@ -621,7 +621,7 @@ final class WatchSyncAlbumCell: UITableViewCell {
         statusLabel.text = presentation.statusText
         statusLabel.textColor = presentation.statusColor
         rowStack?.alpha = presentation.isDimmed ? 0.55 : 1
-        loadArtwork(for: album)
+        showCover(cover.follow(title: album.title, artist: album.artist) ?? album.artwork)
         showAccessory(presentation.accessory)
 
         isAccessibilityElement = true
@@ -667,28 +667,8 @@ final class WatchSyncAlbumCell: UITableViewCell {
         }
     }
 
-    private func loadArtwork(for album: Album) {
-        let artworkKey = album.id
-        guard currentArtworkKey != artworkKey else { return }
-        currentArtworkKey = artworkKey
-        if let art = album.artwork ?? AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {
-            setArtwork(art)
-        } else {
-            setPlaceholder()
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-                guard let self, let image, self.currentArtworkKey == artworkKey else { return }
-                self.setArtwork(image)
-            }
-        }
-    }
-
-    private func setArtwork(_ image: UIImage) {
-        artworkView.contentMode = .scaleAspectFill
-        artworkView.image = image
-    }
-
-    private func setPlaceholder() {
-        artworkView.contentMode = .center
-        artworkView.image = UIImage(systemName: "music.note")
+    private func showCover(_ image: UIImage?) {
+        artworkView.contentMode = image == nil ? .center : .scaleAspectFill
+        artworkView.image = image ?? UIImage(systemName: "music.note")
     }
 }

@@ -45,11 +45,7 @@ nonisolated enum ArtworkPaletteExtractor {
         init(_ palette: ArtworkPalette) { self.palette = palette }
     }
 
-    static func invalidate(title: String, artist: String) {
-        cache.removeObject(forKey: "\(title)\0\(artist)" as NSString)
-        cache.removeObject(forKey: "np-\(title)\0\(artist)" as NSString)
-    }
-
+    /// The colours are kept under `cacheKey` until a cover is changed for another, since they may be that one's.
     @MainActor
     static func palette(
         for image: PlatformImage?,
@@ -57,7 +53,8 @@ nonisolated enum ArtworkPaletteExtractor {
         fallbackSeed: String,
         completion: @escaping @MainActor (ArtworkPalette) -> Void
     ) {
-        if let cached = cache.object(forKey: cacheKey as NSString) {
+        let key = "\(AlbumArtworkCache.shared.replacements)\0\(cacheKey)"
+        if let cached = cache.object(forKey: key as NSString) {
             completion(cached.palette)
             return
         }
@@ -68,7 +65,7 @@ nonisolated enum ArtworkPaletteExtractor {
         }
         queue.async {
             let palette = extract(from: image) ?? fallbackPalette(seed: fallbackSeed)
-            cache.setObject(Box(palette), forKey: cacheKey as NSString)
+            cache.setObject(Box(palette), forKey: key as NSString)
             DispatchQueue.main.async { MainActor.assumeIsolated { completion(palette) } }
         }
     }

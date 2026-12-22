@@ -231,7 +231,7 @@ final class MiniPlayerView: UIView {
             self, selector: #selector(sleepTimerDidUpdate), name: AudioPlayer.sleepTimerDidUpdate, object: nil
         )
         NotificationCenter.default.addObserver(
-            self, selector: #selector(artworkDidChange), name: AlbumArtworkCache.didChangeNotification, object: nil
+            self, selector: #selector(artworkDidChange(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(sceneDidActivate), name: UIScene.didActivateNotification, object: nil
@@ -471,8 +471,8 @@ final class MiniPlayerView: UIView {
             : [.layerMinXMinYCorner, .layerMinXMaxYCorner]
     }
 
-    @objc private func artworkDidChange() {
-        guard let track = AudioPlayer.shared.currentTrack else { return }
+    @objc private func artworkDidChange(_ notification: Notification) {
+        guard let track = AudioPlayer.shared.currentTrack, CoverChange(notification).concerns(track.albumTitle) else { return }
         configure(with: track, isPlaying: AudioPlayer.shared.isPlaying)
     }
 

@@ -115,6 +115,7 @@ protocol LibraryProviding: AnyObject {
     var allTracks: [Track] { get }
     var artistRoster: ArtistRoster { get }
     var isLoading: Bool { get }
+    var isScanning: Bool { get }
     var isRestoringIndexedLibrary: Bool { get }
     var isListingPartial: Bool { get }
     var loadProgress: LibraryLoadProgress { get }
@@ -260,6 +261,13 @@ final class Library: LibraryProviding {
 
     private var isReloading = false
     private var reloadPending = false
+
+    /// Whether files and rows are being brought level, when a read of the rows alone may find them halfway.
+    var isScanning: Bool { isReloading || isLoading }
+
+    /// How many reads of the database have begun, and which of them is on show.
+    private var readsBegun = 0
+    private var readShown = 0
     private var importsRunning = 0
 
     var isImporting: Bool { importsRunning > 0 }
@@ -434,11 +442,12 @@ final class Library: LibraryProviding {
         guard let pace = listingScan, !isListingInFlight, pace.isDue(at: .now) else { return }
         isListingInFlight = true
         let generation = listingGeneration
+        let read = beginRead()
         let loaded = try? await fetchAlbumsFromDatabase(resolvingCredits: false)
         isListingInFlight = false
         guard let loaded, !loaded.albums.isEmpty, generation == listingGeneration, listingScan != nil else { return }
         listingScan?.noteListed(at: .now)
-        adopt(loaded)
+        adopt(loaded, from: read)
         isListingPartial = true
         hasSettledFirstLoad = true
         MidgarLog.info("Listing while scanning: \(albums.count) albums, \(allTracks.count) tracks", category: .content)
@@ -888,16 +897,25 @@ final class Library: LibraryProviding {
         )
     }
 
+    private func beginRead() -> Int {
+        readsBegun += 1
+        return readsBegun
+    }
+
     private func loadFromDatabase(resolvingCredits: Bool = true) async {
+        let read = beginRead()
         do {
-            adopt(try await fetchAlbumsFromDatabase(resolvingCredits: resolvingCredits))
+            adopt(try await fetchAlbumsFromDatabase(resolvingCredits: resolvingCredits), from: read)
             recordIndexedLibrary()
         } catch {
             MidgarLog.error("Load from DB failed: \(error.localizedDescription)", category: .database)
         }
     }
 
-    private func adopt(_ listing: Listing) {
+    /// Puts what `read` found on show, unless a read that began later got there first and knows better.
+    private func adopt(_ listing: Listing, from read: Int) {
+        guard read > readShown else { return }
+        readShown = read
         albums = listing.albums
         allTracks = listing.albums.flatMap(\.tracks)
         artistRoster = listing.roster
@@ -922,53 +940,6 @@ final class Library: LibraryProviding {
     private func recordIndexedLibrary() {
         guard holdsOwnMusic else { return }
         LibraryStartupProbe.markIndexed()
-    }
-
-
-    /// The figures the Debut's summary card reports, read from the database and
-    /// the model the person just watched being built rather than from counters
-    /// the scan kept — a scan that restarted must not make the card lie.
-    func debutSummary() async -> LibraryDebutSummary {
-        await Self.buildDebutSummary(albums: albums, tracks: allTracks)
-    }
-
-    @concurrent
-    nonisolated private static func buildDebutSummary(
-        albums: [Album], tracks: [Track]
-    ) async -> LibraryDebutSummary {
-        let db = DatabaseManager.shared
-        var coversResolved = 0
-        var albumsDated = 0
-        for album in albums {
-            guard let status = try? db.fetchAlbumInfoStatus(title: album.title, artist: album.artist) else { continue }
-            if status.hasCover { coversResolved += 1 }
-            if status.year != nil { albumsDated += 1 }
-        }
-
-        let aiCleanedTracks = ((try? db.fetchAllTracks()) ?? []).count { $0.aiAnalyzed }
-        let bitrates = tracks.compactMap(bitrate(of:))
-
-        return LibraryDebutSummary(
-            trackCount: tracks.count,
-            albumCount: albums.count,
-            artistCount: LibraryOverviewSummary.artistCount(in: albums),
-            coversResolved: coversResolved,
-            albumsDated: albumsDated,
-            aiCleanedTracks: aiCleanedTracks,
-            losslessTrackCount: tracks.count(where: \.isLossless),
-            averageBitrate: bitrates.isEmpty ? 0 : bitrates.reduce(0, +) / bitrates.count,
-            totalDurationSeconds: tracks.reduce(0) { $0 + $1.duration },
-            completedAt: Date()
-        )
-    }
-
-    /// A track's uncompressed stream rate in kbps, which is what a lossless
-    /// library's average is actually made of. Nil when the tags did not carry
-    /// enough to say, so an unknown file lowers no average.
-    nonisolated private static func bitrate(of track: Track) -> Int? {
-        guard let sampleRate = track.sampleRate, let bitDepth = track.bitDepth else { return nil }
-        let channels = track.channels ?? 2
-        return sampleRate * bitDepth * channels / 1000
     }
 
     /// What one read of the database shows: the albums, and the name each artist in them is listed under.

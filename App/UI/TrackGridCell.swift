@@ -12,7 +12,7 @@ final class TrackGridCell: UICollectionViewCell {
     private let downloadedMark = DownloadedMarkView()
     private let qualityBadge = QualityBadgeView(size: .compact, liesOnCover: true)
     private let lovedBadge = UIImageView()
-    private var currentArtworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image) }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -122,27 +122,17 @@ final class TrackGridCell: UICollectionViewCell {
         contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
         qualityBadge.configure(with: track)
         lovedBadge.isHidden = !loved
+        showCover(cover.follow(title: track.albumTitle, artist: track.artist))
+    }
 
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist) {
-            artworkView.contentMode = .scaleAspectFill
-            artworkView.image = cached
-            currentArtworkKey = nil
-        } else {
-            artworkView.contentMode = .center
-            artworkView.image = UIImage(systemName: "music.note")
-            let key = "\(track.albumTitle)|\(track.artist)"
-            currentArtworkKey = key
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
-                guard let self, self.currentArtworkKey == key, let image else { return }
-                self.artworkView.contentMode = .scaleAspectFill
-                self.artworkView.image = image
-            }
-        }
+    private func showCover(_ image: UIImage?) {
+        artworkView.contentMode = image == nil ? .center : .scaleAspectFill
+        artworkView.image = image ?? UIImage(systemName: "music.note")
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        currentArtworkKey = nil
+        cover.stop()
         artworkView.image = nil
         titleLabel.text = nil
         artistLabel.text = nil

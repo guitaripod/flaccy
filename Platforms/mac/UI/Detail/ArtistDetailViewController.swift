@@ -225,9 +225,10 @@ final class ArtistDetailViewController: NSViewController {
         super.viewDidLoad()
         NotificationCenter.default.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scrollView.contentView)
-        artworkObserver = ArtworkChangeObserver { [weak self] in
-            self?.loadSleeve()
-            self?.renderAll()
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, (library.credited + library.appearsOn).contains(where: { change.concerns($0.title) }) else { return }
+            loadSleeve()
+            renderAll()
         }
         loadSleeve()
         loadPhoto()

@@ -6,11 +6,6 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
     private let artworkContainer = UIView()
 
-    /// Where the square cover sits, in `space`'s coordinates, for a tile that has to land on it.
-    func artworkFrame(in space: UIView) -> CGRect {
-        artworkContainer.convert(artworkContainer.bounds, to: space)
-    }
-
     var zoomCover: UIView? { artworkView }
 
     private let artworkView = CoverImageView()
@@ -20,7 +15,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
     private let metaLabel = UILabel()
     private let qualityBadge = QualityBadgeView(size: .compact, liesOnCover: true)
     private let lovedBadge = UIImageView()
-    private var currentArtworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.receive(image) }
 
     /// A tile of the wall: the cover alone, square, edge to edge, with its
     /// title read out instead of shown.
@@ -131,28 +126,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
     func configure(with album: Album) {
         titleLabel.text = album.title
         artistLabel.text = album.artist
-
-        if let artwork = album.artwork {
-            currentArtworkKey = nil
-            applyArtwork(artwork)
-        } else if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {
-            currentArtworkKey = nil
-            applyArtwork(cached)
-        } else {
-            let key = "\(album.title)|\(album.artist)"
-            currentArtworkKey = key
-            beginSkeleton()
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-                guard let self, self.currentArtworkKey == key else { return }
-                if let image {
-                    self.endSkeleton()
-                    self.artworkView.contentMode = .scaleAspectFill
-                    self.artworkView.fadeIn(image)
-                } else {
-                    self.showPlaceholder()
-                }
-            }
-        }
+        showCover(of: album)
 
         var metaParts: [String] = []
         if let year = album.year, !year.isEmpty { metaParts.append(year) }
@@ -165,7 +139,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        currentArtworkKey = nil
+        cover.stop()
         endSkeleton()
         artworkView.image = nil
         titleLabel.text = nil
@@ -218,6 +192,24 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
             lovedBadge.trailingAnchor.constraint(equalTo: artworkView.trailingAnchor, constant: -6),
             lovedBadge.bottomAnchor.constraint(equalTo: artworkView.bottomAnchor, constant: -6),
         ])
+    }
+
+    private func showCover(of album: Album) {
+        if let image = cover.follow(title: album.title, artist: album.artist) ?? album.artwork {
+            applyArtwork(image)
+        } else if cover.isReading {
+            beginSkeleton()
+        } else {
+            showPlaceholder()
+        }
+    }
+
+    /// Fades in a cover that was read, or found since; an album without one wears the music note.
+    private func receive(_ image: UIImage?) {
+        guard let image else { return showPlaceholder() }
+        endSkeleton()
+        artworkView.contentMode = .scaleAspectFill
+        artworkView.fadeIn(image)
     }
 
     private func applyArtwork(_ image: UIImage) {

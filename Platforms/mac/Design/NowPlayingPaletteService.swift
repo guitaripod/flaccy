@@ -24,9 +24,10 @@ final class NowPlayingPaletteService: NSObject {
         NotificationCenter.default.addObserver(
             self, selector: #selector(trackChanged), name: AudioPlayer.trackDidChange, object: nil
         )
-        artworkObserver = ArtworkChangeObserver { [weak self] in
-            self?.currentKey = nil
-            self?.refresh()
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, let track = AudioPlayer.shared.currentTrack, change.concerns(track.albumTitle) else { return }
+            currentKey = nil
+            refresh()
         }
         refresh()
     }

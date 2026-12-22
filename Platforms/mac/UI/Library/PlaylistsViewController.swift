@@ -163,13 +163,21 @@ final class PlaylistsViewController: NSViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reload() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         reload()
     }
 
     isolated deinit {
         NotificationCenter.default.removeObserver(self)
         searchDebounce?.cancel()
+    }
+
+    /// Reads the playlists again when one of them was given a picture or lost
+    /// it; the covers of its albums are followed by its mosaic.
+    private func coverChanged(_ change: CoverChange) {
+        let ids = allEntries.compactMap(\.record?.id)
+        guard ids.contains(where: { change.concerns(PlaylistCover.title(forPlaylist: $0)) }) else { return }
+        reload()
     }
 
     /// The library-path join and per-playlist track fetches run off the main

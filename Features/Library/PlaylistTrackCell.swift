@@ -18,7 +18,7 @@ final class PlaylistTrackCell: UITableViewCell {
     private let barsView = NowPlayingBarsView()
     private let barsBackdrop = UIView()
     private let addButton = UIButton(type: .system)
-    private var artworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image) }
 
     var onAdd: (() -> Void)?
 
@@ -105,7 +105,7 @@ final class PlaylistTrackCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        artworkKey = nil
+        cover.stop()
         onAdd = nil
         artworkView.image = nil
     }
@@ -135,7 +135,7 @@ final class PlaylistTrackCell: UITableViewCell {
         )
         accessibilityValue = isCurrent ? String(localized: "Now playing") : nil
         accessibilityTraits = isCurrent ? [.button, .selected] : .button
-        loadArtwork(for: track)
+        showCover(cover.follow(title: track.albumTitle, artist: track.artist))
     }
 
     /// A song the playlist still names but the library no longer has: its
@@ -154,7 +154,7 @@ final class PlaylistTrackCell: UITableViewCell {
         barsBackdrop.isHidden = true
         barsView.setAnimating(false)
         contentView.alpha = 0.45
-        artworkKey = nil
+        cover.stop()
         artworkView.contentMode = .center
         artworkView.image = UIImage(systemName: "questionmark")
         accessibilityLabel = "\(titleLabel.text ?? ""), \(PlaylistCopy.missingSong)"
@@ -162,24 +162,8 @@ final class PlaylistTrackCell: UITableViewCell {
         accessibilityTraits = .staticText
     }
 
-    private func loadArtwork(for track: Track) {
-        let key = track.albumTitle + "\u{0}" + track.artist
-        guard key != artworkKey || artworkView.image == nil else { return }
-        artworkKey = key
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist) {
-            showArtwork(cached)
-            return
-        }
-        artworkView.contentMode = .center
-        artworkView.image = UIImage(systemName: "music.note")
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
-            guard let self, self.artworkKey == key, let image else { return }
-            self.showArtwork(image)
-        }
-    }
-
-    private func showArtwork(_ image: UIImage) {
-        artworkView.contentMode = .scaleAspectFill
-        artworkView.image = image
+    private func showCover(_ image: UIImage?) {
+        artworkView.contentMode = image == nil ? .center : .scaleAspectFill
+        artworkView.image = image ?? UIImage(systemName: "music.note")
     }
 }

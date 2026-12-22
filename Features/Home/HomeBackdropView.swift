@@ -4,7 +4,7 @@ import UIKit
 
 /// The hero's cover, enlarged and blurred once, fading into the page by about
 /// 640 pt. The blur is rendered a single time per cover and cached, never per
-/// frame.
+/// frame, and again when the cover is found or changed.
 final class HomeBackdropView: UIView {
 
     static let fadeHeight: CGFloat = 640
@@ -21,11 +21,18 @@ final class HomeBackdropView: UIView {
 
     private let imageView = UIImageView()
     private let fade = CAGradientLayer()
+    private var album: Album?
     private var shownKey: String?
     private var token = UUID()
+    private var artworkObserver: ArtworkChangeObserver?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        artworkObserver = ArtworkChangeObserver { [weak self] change in
+            guard let self, let album, change.concerns(album.title) else { return }
+            shownKey = nil
+            show(album: album)
+        }
         isUserInteractionEnabled = false
         isAccessibilityElement = false
         imageView.contentMode = .scaleAspectFill
@@ -55,13 +62,14 @@ final class HomeBackdropView: UIView {
 
     /// Tints the page with `album`'s cover, or clears it with nil.
     func show(album: Album?) {
+        self.album = album
         guard let album else {
             shownKey = nil
             token = UUID()
             UIView.animate(withDuration: 0.3) { self.imageView.alpha = 0 }
             return
         }
-        let key = album.id
+        let key = "\(AlbumArtworkCache.shared.replacements)\0\(album.id)"
         guard key != shownKey else { return }
         shownKey = key
         let current = UUID()

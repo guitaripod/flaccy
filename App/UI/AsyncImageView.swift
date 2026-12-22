@@ -75,9 +75,27 @@ final class AsyncImageView: UIImageView {
         negativeCache.setObject(NSNumber(value: true), forKey: key as NSString)
     }
 
-    nonisolated static func albumKey(title: String, artist: String) -> String {
-        "album:\(title)\u{0}\(artist)"
+    /// Whether the album filed under `key` was looked for in vain, with no cover found for it since.
+    nonisolated private static func isKnownMiss(_ key: String, title: String) -> Bool {
+        negativeCache.object(forKey: key as NSString) != nil && AlbumArtworkCache.shared.isKnownCoverless(title)
     }
+
+    /// Carries how many covers have been changed for another, so no copy kept here outlives the cover it was made of.
+    nonisolated static func albumKey(title: String, artist: String) -> String {
+        "album:\(AlbumArtworkCache.shared.replacements)\u{0}\(title)\u{0}\(artist)"
+    }
+
+    private struct AlbumRequest {
+        let title: String
+        let artist: String
+        let remoteURL: String?
+        let placeholder: UIImage?
+        let remoteFallback: RecapArtworkQuery?
+    }
+
+    /// The album on show, asked for again when a cover is found for it or another takes its place.
+    private var albumRequest: AlbumRequest?
+    private var artworkObserver: ArtworkChangeObserver?
 
     nonisolated static let decodeQueue = DispatchQueue(
         label: "com.midgarcorp.flaccy.recap.decode",
@@ -109,10 +127,15 @@ final class AsyncImageView: UIImageView {
     /// Loads a remote image. Reads the shared thumbnail cache synchronously first —
     /// so a prewarmed or previously-loaded URL sets immediately with no placeholder
     /// flash, no re-download, and no token churn on reconfigure — and only falls to
-    /// the async download for a genuine cache miss. `alsoCache` mirrors the result
-    /// into a second key (an album key) so an album that resolved via a remote URL
-    /// is later found by its synchronous album-key read.
-    func setRemote(_ urlString: String?, placeholder: UIImage?, alsoCache extraKey: String? = nil) {
+    /// the async download for a genuine cache miss.
+    func setRemote(_ urlString: String?, placeholder: UIImage?) {
+        albumRequest = nil
+        loadRemote(urlString, placeholder: placeholder, alsoCache: nil)
+    }
+
+    /// `extraKey` mirrors the result into a second key (an album key) so an album
+    /// that resolved via a remote URL is later found by its synchronous album-key read.
+    private func loadRemote(_ urlString: String?, placeholder: UIImage?, alsoCache extraKey: String?) {
         guard let urlString, let url = URL(string: urlString) else {
             token = UUID(); setPlaceholder(placeholder); endShimmer(); return
         }
@@ -155,15 +178,34 @@ final class AsyncImageView: UIImageView {
     /// Loads cover art, preferring the local library, then any supplied remote URL,
     /// then a lazy Last.fm lookup (`remoteFallback`) for non-local entries, before
     /// finally settling on the SF Symbol placeholder.
-    /// Loads cover art, preferring the local library, then any supplied remote URL,
-    /// then a lazy Last.fm lookup (`remoteFallback`) for non-local entries, before
-    /// finally settling on the SF Symbol placeholder.
     ///
     /// Reads the shared thumbnail cache synchronously first: once the artwork has
     /// been prewarmed (or previously loaded) this sets the image immediately with no
     /// placeholder flash and no async work, and a known-miss shows the placeholder
     /// at once. The async resolve path runs only for a genuine cache miss.
     func setAlbum(title: String, artist: String, remoteURL: String?, placeholder: UIImage?, remoteFallback: RecapArtworkQuery? = nil) {
+        let request = AlbumRequest(
+            title: title, artist: artist, remoteURL: remoteURL, placeholder: placeholder, remoteFallback: remoteFallback
+        )
+        albumRequest = request
+        if artworkObserver == nil {
+            artworkObserver = ArtworkChangeObserver { [weak self] change in
+                guard let self, let albumRequest, change.concerns(albumRequest.title) else { return }
+                Self.forgetStandIn(for: albumRequest)
+                loadAlbum(albumRequest, isShown: true)
+            }
+        }
+        loadAlbum(request, isShown: false)
+    }
+
+    /// Drops the picture from the web that stood in for a cover the library did not have.
+    private static func forgetStandIn(for request: AlbumRequest) {
+        thumbnailCache.removeObject(forKey: albumKey(title: request.title, artist: request.artist) as NSString)
+    }
+
+    /// An album that `isShown` keeps the picture it has until there is a new answer.
+    private func loadAlbum(_ request: AlbumRequest, isShown: Bool) {
+        let (title, artist, placeholder) = (request.title, request.artist, request.placeholder)
         let thumbKey = Self.albumKey(title: title, artist: artist)
         if let thumb = Self.thumbnailCache.object(forKey: thumbKey as NSString) {
             token = UUID()
@@ -171,14 +213,16 @@ final class AsyncImageView: UIImageView {
             endShimmer()
             return
         }
-        if Self.negativeCache.object(forKey: thumbKey as NSString) != nil {
+        if Self.isKnownMiss(thumbKey, title: title) {
             token = UUID(); setPlaceholder(placeholder); endShimmer(); return
         }
 
         let current = UUID()
         token = current
-        setPlaceholder(placeholder)
-        beginShimmer()
+        if !isShown {
+            setPlaceholder(placeholder)
+            beginShimmer()
+        }
         if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: title, artist: artist) {
             Self.decodeQueue.async { [weak self] in
                 guard let self, let thumb = Self.prepared(cached) else { return }
@@ -190,10 +234,11 @@ final class AsyncImageView: UIImageView {
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: title, artist: artist) { [weak self] image in
             guard let self, self.token == current else { return }
             guard let image else {
-                MidgarLog.debug("Recap art miss \(title) / \(artist), remote=\(remoteURL != nil), fallback=\(remoteFallback != nil)", category: .content)
-                if let remoteURL {
-                    self.setRemote(remoteURL, placeholder: placeholder, alsoCache: thumbKey)
-                } else if let remoteFallback {
+                MidgarLog.debug("Recap art miss \(title) / \(artist), remote=\(request.remoteURL != nil), fallback=\(request.remoteFallback != nil)", category: .content)
+                self.setPlaceholder(placeholder)
+                if let remoteURL = request.remoteURL {
+                    self.loadRemote(remoteURL, placeholder: placeholder, alsoCache: thumbKey)
+                } else if let remoteFallback = request.remoteFallback {
                     self.resolveRemote(remoteFallback, placeholder: placeholder, albumKey: thumbKey, token: current)
                 } else {
                     Self.markMiss(thumbKey)
@@ -214,7 +259,7 @@ final class AsyncImageView: UIImageView {
             await MainActor.run {
                 guard let self, self.token == current else { return }
                 guard let url else { Self.markMiss(albumKey); self.endShimmer(); return }
-                self.setRemote(url, placeholder: placeholder, alsoCache: albumKey)
+                self.loadRemote(url, placeholder: placeholder, alsoCache: albumKey)
             }
         }
     }
@@ -327,7 +372,7 @@ final class AsyncImageView: UIImageView {
     ) async -> Bool {
         let thumbKey = albumKey(title: title, artist: artist)
         if thumbnailCache.object(forKey: thumbKey as NSString) != nil { return true }
-        if negativeCache.object(forKey: thumbKey as NSString) != nil { return false }
+        if isKnownMiss(thumbKey, title: title) { return false }
         if Task.isCancelled { return false }
 
         if let local = await loadLocalArtwork(title: title, artist: artist),

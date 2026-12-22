@@ -20,8 +20,6 @@ final class LibraryMosaicView: UIView {
         static let neighbourNudge: CGFloat = 2
         static let settleRise: CGFloat = 6
         static let settleStagger: TimeInterval = 0.012
-        static let morphDuration: TimeInterval = 0.55
-        static let morphBounce: CGFloat = 0.15
         static let pendingLimit = 24
     }
 
@@ -126,40 +124,6 @@ final class LibraryMosaicView: UIView {
         }
     }
 
-    /// The frames of every filled tile, in reading order, in this view's own
-    /// coordinate space — what Act III's morph pairs with the album grid's
-    /// first-screen cells.
-    func tileFrames() -> [CGRect] {
-        filledTiles().map(\.frame)
-    }
-
-    /// Flies the filled tiles from the grid onto the frames the album grid is
-    /// about to occupy, so the library the reader watched being built is
-    /// literally the library they land in.
-    func morph(to targets: [CGRect], completion: @escaping () -> Void) {
-        let tiles = filledTiles()
-        guard !reduceMotion, !targets.isEmpty, !tiles.isEmpty else {
-            UIView.animate(withDuration: 0.24, animations: { self.alpha = 0 }, completion: { _ in completion() })
-            return
-        }
-        rotationTimer?.invalidate()
-        rotationTimer = nil
-        UIView.animate(springDuration: Metrics.morphDuration, bounce: Metrics.morphBounce) {
-            for (index, tile) in tiles.enumerated() {
-                guard index < targets.count else {
-                    tile.alpha = 0
-                    continue
-                }
-                tile.transform = .identity
-                tile.bounds = CGRect(origin: .zero, size: targets[index].size)
-                tile.center = CGPoint(x: targets[index].midX, y: targets[index].midY)
-                tile.alpha = 1
-            }
-        } completion: { _ in
-            completion()
-        }
-    }
-
     /// Act II dims the grid so the tiles the job repairs can light back up one
     /// at a time; tiles are dimmed individually rather than through the view's
     /// own alpha, which is what lets a single one return to full strength.
@@ -191,12 +155,6 @@ final class LibraryMosaicView: UIView {
             tile.transform = CGAffineTransform(scaleX: 1.06, y: 1.06)
         } completion: { _ in
             UIView.animate(withDuration: 0.24) { tile.transform = .identity }
-        }
-    }
-
-    private func filledTiles() -> [MosaicTileView] {
-        tiles.filter(\.hasCover).sorted {
-            $0.frame.minY == $1.frame.minY ? $0.frame.minX < $1.frame.minX : $0.frame.minY < $1.frame.minY
         }
     }
 

@@ -201,7 +201,7 @@ extension DatabaseManager {
     /// The titles and performers the songs of the release shown as `title` by `artist` are stored under. Every arm reads an
     /// index alone, so a release without a cover costs next to nothing to ask about.
     private static func storedNames(db: Database, title: String, artist: String) throws -> [AlbumKey] {
-        let release = LibraryHygiene.consolidationBaseTitle(LibraryHygiene.releaseTitle(title))
+        let release = CoverChange.release(title)
         let act = ArtistNames.key(artist)
         return try Row.fetchAll(
             db,
@@ -215,8 +215,7 @@ extension DatabaseManager {
             arguments: [artist, title]
         ).compactMap { row in
             let stored = AlbumKey(title: row["title"], artist: row["artist"])
-            guard ArtistNames.key(stored.artist) == act,
-                  LibraryHygiene.consolidationBaseTitle(LibraryHygiene.releaseTitle(stored.title)) == release else { return nil }
+            guard ArtistNames.key(stored.artist) == act, CoverChange.release(stored.title) == release else { return nil }
             return stored
         }
     }

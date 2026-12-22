@@ -23,6 +23,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
     private var recordsToken: AnyDatabaseCancellable?
     private var coverKeys: [String] = []
     private var coverGeneration = 0
+    private var artworkObserver: ArtworkChangeObserver?
     private let mosaicView = StackedArtworkMosaicView()
     private let eyebrowLabel = UILabel()
     private let nameLabel = UILabel()
@@ -53,6 +54,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.tracksRevised, object: nil)
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
     }
 
     deinit {
@@ -275,8 +277,18 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         navigationItem.rightBarButtonItems = [more, edit]
     }
 
+    private var mosaicAlbums: [(title: String, artist: String)] {
+        PlaylistCover.mosaicAlbums(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+    }
+
+    private func coverChanged(_ change: CoverChange) {
+        guard mosaicAlbums.contains(where: { change.concerns($0.title) }) else { return }
+        coverKeys = []
+        updateCoverIfAlbumsChanged()
+    }
+
     private func updateCoverIfAlbumsChanged() {
-        let albums = PlaylistCover.mosaicAlbums(tracks.map { (title: $0.albumTitle, artist: $0.artist) })
+        let albums = mosaicAlbums
         let keys = albums.map { $0.title + "\u{0}" + $0.artist }
         guard keys != coverKeys else { return }
         coverKeys = keys

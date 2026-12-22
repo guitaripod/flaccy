@@ -7,15 +7,18 @@ final class HomeArtView: UIView {
 
     private let mosaic: StackedArtworkMosaicView
     private let symbolView = UIImageView()
-    private var shownAlbumIDs: [String] = []
+    private var shownAlbums: [Album] = []
     private var shownGlyph: String?
+    private var shownCovers: [UIImage] = []
     private var token = UUID()
+    private var artworkObserver: ArtworkChangeObserver?
 
     init(cornerRadius: CGFloat, showsShadow: Bool = false, placeholderPointSize: CGFloat = 28) {
         mosaic = StackedArtworkMosaicView(
             cornerRadius: cornerRadius, showsShadow: showsShadow, placeholderPointSize: placeholderPointSize
         )
         super.init(frame: .zero)
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         mosaic.isAccessibilityElement = false
         mosaic.artworkElement.isAccessibilityElement = false
         mosaic.translatesAutoresizingMaskIntoConstraints = false
@@ -47,19 +50,17 @@ final class HomeArtView: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     /// The square of covers while it shows any, for a page that grows out of it.
-    var zoomCover: UIView? { shownAlbumIDs.isEmpty ? nil : mosaic.artworkElement }
+    var zoomCover: UIView? { shownAlbums.isEmpty ? nil : mosaic.artworkElement }
 
     /// Shows `albums`' covers, or `glyph` on a tinted square when there are
     /// none to show. Asking for what is already on screen changes nothing.
     func show(albums: [Album], glyph: String? = nil) {
-        let ids = albums.map(\.id)
-        guard ids != shownAlbumIDs || glyph != shownGlyph else { return }
-        shownAlbumIDs = ids
+        guard albums.map(\.id) != shownAlbums.map(\.id) || glyph != shownGlyph else { return }
+        shownAlbums = albums
         shownGlyph = glyph
         token = UUID()
-        let current = token
         guard !albums.isEmpty else {
-            mosaic.setCovers([])
+            setCovers([])
             symbolView.isHidden = glyph == nil
             if let glyph {
                 let size = max(bounds.height, 56) * 0.34
@@ -72,13 +73,26 @@ final class HomeArtView: UIView {
         symbolView.isHidden = true
         let first = albums.map { AlbumArtworkCache.shared.thumbnail(forAlbum: $0.title, artist: $0.artist) }
         if first.allSatisfy({ $0 != nil }) {
-            mosaic.setCovers(first.compactMap { $0 })
+            setCovers(first.compactMap { $0 })
             return
         }
-        loadCovers(of: albums, token: current)
+        loadCovers(of: albums)
     }
 
-    private func loadCovers(of albums: [Album], token current: UUID) {
+    private func coverChanged(_ change: CoverChange) {
+        guard shownAlbums.contains(where: { change.concerns($0.title) }) else { return }
+        token = UUID()
+        loadCovers(of: shownAlbums)
+    }
+
+    private func setCovers(_ covers: [UIImage]) {
+        guard !covers.elementsEqual(shownCovers, by: ===) else { return }
+        shownCovers = covers
+        mosaic.setCovers(covers)
+    }
+
+    private func loadCovers(of albums: [Album]) {
+        let current = token
         let group = DispatchGroup()
         var loaded = [Int: UIImage]()
         for (index, album) in albums.enumerated() {
@@ -90,15 +104,15 @@ final class HomeArtView: UIView {
         }
         group.notify(queue: .main) { [weak self] in
             guard let self, self.token == current else { return }
-            self.mosaic.setCovers(loaded.keys.sorted().compactMap { loaded[$0] })
+            self.setCovers(loaded.keys.sorted().compactMap { loaded[$0] })
         }
     }
 
     func reset() {
         token = UUID()
-        shownAlbumIDs = []
+        shownAlbums = []
         shownGlyph = nil
-        mosaic.setCovers([])
+        setCovers([])
         symbolView.isHidden = true
     }
 }

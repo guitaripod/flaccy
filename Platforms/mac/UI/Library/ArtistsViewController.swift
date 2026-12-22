@@ -337,9 +337,9 @@ final class ArtistGridItem: NSCollectionViewItem {
     }
 
     /// An artist with no photo wears their first album's cover; this reloads it
-    /// after the person changed that cover, only on tiles that are wearing one.
-    private func reloadAlbumCover() {
-        guard usesAlbumCover, let name = currentArtist, let cover = currentCover else { return }
+    /// when that cover was found or changed, only on tiles that are wearing one.
+    private func coverChanged(_ change: CoverChange) {
+        guard usesAlbumCover, let name = currentArtist, let cover = currentCover, change.concerns(cover.title) else { return }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: cover.title, artist: cover.artist) { [weak self] image in
             guard let self, self.currentArtist == name, let image else { return }
             self.artworkTile.showImage(image)
@@ -351,7 +351,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         currentCover = cover
         usesAlbumCover = false
         if artworkObserver == nil {
-            artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadAlbumCover() }
+            artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         }
         nameLabel.stringValue = name
         nameLabel.toolTip = name

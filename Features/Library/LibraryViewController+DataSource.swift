@@ -37,25 +37,7 @@ extension LibraryViewController {
         content.secondaryText = subtitle
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.cornerRadius = ThemeShape.coverRadius(cornerRadius, side: 44)
-        content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
-        content.imageProperties.reservedLayoutSize = CGSize(width: 44, height: 44)
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: albumTitle, artist: artist) {
-            content.image = cached
-            cell.currentArtworkKey = nil
-        } else {
-            content.image = UIImage(systemName: "music.note")
-            content.imageProperties.tintColor = .flaccyTertiaryLabel
-            let artKey = "\(albumTitle)|\(artist)"
-            cell.currentArtworkKey = artKey
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: albumTitle, artist: artist) { [weak cell] image in
-                guard let cell, cell.currentArtworkKey == artKey, let image,
-                      var updated = cell.contentConfiguration as? UIListContentConfiguration else { return }
-                updated.image = image
-                updated.imageProperties.tintColor = nil
-                cell.contentConfiguration = updated
-            }
-        }
-        cell.contentConfiguration = content
+        cell.show(content, coverOf: (albumTitle, artist), standIn: "music.note")
     }
 
     func configureDataSource() {
@@ -89,8 +71,7 @@ extension LibraryViewController {
             content.secondaryText = album.artist
             content.secondaryTextProperties.color = .flaccySecondaryLabel
             content.textProperties.font = .scaled(.subheadline, size: 15, weight: .regular)
-            cell.contentConfiguration = content
-            cell.currentArtworkKey = nil
+            cell.show(content)
             cell.accessories = self?.badgeAccessories(
                 qualityTrack: self?.viewModel.representativeTrack(for: album),
                 loved: self?.viewModel.isLovedAlbum(album) ?? false
@@ -109,8 +90,7 @@ extension LibraryViewController {
             content.secondaryText = track.artist
             content.secondaryTextProperties.color = .flaccySecondaryLabel
             content.textProperties.font = .scaled(.subheadline, size: 15, weight: .regular)
-            cell.contentConfiguration = content
-            cell.currentArtworkKey = nil
+            cell.show(content)
             cell.accessories = self?.badgeAccessories(
                 qualityTrack: track, loved: LovedTracksService.shared.isLoved(track: track),
                 scrobbleCount: self?.viewModel.scrobbleCount(for: track),
@@ -131,33 +111,8 @@ extension LibraryViewController {
                 : String(localized: "Appears on \(artist.appearanceCount) albums")
             content.secondaryTextProperties.color = .flaccySecondaryLabel
             content.imageProperties.cornerRadius = 22
-            content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
-            content.imageProperties.reservedLayoutSize = CGSize(width: 44, height: 44)
-
             let firstAlbum = self?.viewModel.firstAlbum(forArtist: artist.name)
-            let cachedArt: UIImage? = firstAlbum.flatMap { AlbumArtworkCache.shared.thumbnail(forAlbum: $0.title, artist: $0.artist) }
-
-            if let cachedArt {
-                content.image = cachedArt
-                cell.currentArtworkKey = nil
-            } else {
-                content.image = UIImage(systemName: "person.crop.circle.fill")
-                content.imageProperties.tintColor = .flaccyTertiaryLabel
-                if let firstAlbum {
-                    let artKey = "\(firstAlbum.title)|\(firstAlbum.artist)|\(artist.name)"
-                    cell.currentArtworkKey = artKey
-                    AlbumArtworkCache.shared.loadThumbnail(forAlbum: firstAlbum.title, artist: firstAlbum.artist) { [weak cell] image in
-                        guard let cell, cell.currentArtworkKey == artKey, let image,
-                              var updated = cell.contentConfiguration as? UIListContentConfiguration else { return }
-                        updated.image = image
-                        updated.imageProperties.tintColor = nil
-                        cell.contentConfiguration = updated
-                    }
-                } else {
-                    cell.currentArtworkKey = nil
-                }
-            }
-            cell.contentConfiguration = content
+            cell.show(content, coverOf: firstAlbum.map { ($0.title, $0.artist) }, standIn: "person.crop.circle.fill")
             cell.accessories = [.disclosureIndicator()]
         }
 

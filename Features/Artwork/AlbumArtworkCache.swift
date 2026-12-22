@@ -1,3 +1,4 @@
+import FlaccyCore
 import ImageIO
 
 #if canImport(UIKit)
@@ -15,7 +16,9 @@ nonisolated final class AlbumArtworkCache: @unchecked Sendable {
 
     static let shared = AlbumArtworkCache()
 
+    /// Posted when covers were found or changed; `CoverChange(_:)` reads which.
     static let didChangeNotification = Notification.Name("AlbumArtworkDidChange")
+    fileprivate static let changeKey = "change"
 
     private static let thumbnailMaxPixelSize: CGFloat = 480
     private static let nowPlayingMaxPixelSize: CGFloat = 800
@@ -23,12 +26,28 @@ nonisolated final class AlbumArtworkCache: @unchecked Sendable {
 
     private let memoryCache = NSCache<NSString, PlatformImage>()
     private let loadQueue = DispatchQueue(label: "com.midgarcorp.flaccy.artwork", qos: .userInitiated, attributes: .concurrent)
-    private var pending = Set<String>()
-    private var completionsByKey = [String: [(PlatformImage?) -> Void]]()
-    private let pendingLock = NSLock()
-    private var epoch = 0
+    private let lock = NSLock()
 
-    private init() {
+    /// The covers being read, each with the release it belongs to, and those of them that changed since the reading began.
+    private var pending = [String: String]()
+    private var outdated = Set<String>()
+    private var completionsByKey = [String: [(PlatformImage?) -> Void]]()
+
+    /// The releases somebody asked about and was told have no cover.
+    private var coverless = Set<String>()
+
+    /// How often each release's cover was changed for another. A picture is kept under that number too, so none of those kept
+    /// under any of the release's names is shown again.
+    private var changesByRelease = [String: Int]()
+    private var replaced = 0
+
+    private let stored: @Sendable (_ title: String, _ artist: String) -> Data?
+
+    /// `stored` is where the covers are kept: the library's database, or a stand-in under test.
+    init(stored: @escaping @Sendable (_ title: String, _ artist: String) -> Data? = {
+        try? DatabaseManager.shared.fetchAlbumArtwork(title: $0, artist: $1)
+    }) {
+        self.stored = stored
         memoryCache.countLimit = 600
         memoryCache.totalCostLimit = 100 * 1024 * 1024
     }
@@ -65,36 +84,54 @@ nonisolated final class AlbumArtworkCache: @unchecked Sendable {
         load(title: title, artist: artist, tier: .full, completion: nil)
     }
 
-    /// Forgets both decoded tiers for each release and tells every surface to
-    /// ask again. A decode already in flight when this runs belongs to an older
-    /// epoch and is not allowed to put its stale image back.
+    /// Forgets what was decoded of these covers, under whichever name their release is shown, and tells every surface to ask
+    /// again.
     func invalidate(keys: [(title: String, artist: String)]) {
-        pendingLock.lock()
-        epoch += 1
-        pendingLock.unlock()
-        for key in keys {
-            for tier in Tier.allCases {
-                memoryCache.removeObject(forKey: cacheKey(title: key.title, artist: key.artist, tier: tier) as NSString)
-            }
+        let change = CoverChange(titles: keys.map(\.title))
+        let releases = Set(keys.map { CoverChange.release($0.title) })
+        lock.withLock {
+            for release in releases { changesByRelease[release, default: 0] += 1 }
+            noteChange(change)
+            replaced += 1
         }
-        if Thread.isMainThread {
-            Self.postDidChange()
-        } else {
-            DispatchQueue.main.async { Self.postDidChange() }
+        announce(change)
+    }
+
+    /// Tells the surfaces that these albums, which had no cover, have one now. Only a cover somebody asked for in vain is
+    /// news: a first pass finds hundreds, most of them for albums nobody has scrolled to yet.
+    func coversFound(for albums: [(title: String, artist: String)]) {
+        let change = CoverChange(titles: albums.map(\.title))
+        guard lock.withLock({ noteChange(change) }) else { return }
+        announce(change)
+    }
+
+    /// Whether the last answer about `title` was that it has no cover, with none found since.
+    func isKnownCoverless(_ title: String) -> Bool {
+        lock.withLock { coverless.contains(CoverChange.release(title)) }
+    }
+
+    /// How many times a cover was changed for another, for a cache that keeps copies of its own.
+    var replacements: Int { lock.withLock { replaced } }
+
+    /// Has the covers `change` concerns read again when they are being read right now, and no longer taken for missing.
+    /// Answers whether somebody was told that one of them is. Called with the lock held.
+    @discardableResult
+    private func noteChange(_ change: CoverChange) -> Bool {
+        for (key, release) in pending where change.includes(release: release) { outdated.insert(key) }
+        let known = coverless.count
+        coverless = coverless.filter { !change.includes(release: $0) }
+        return coverless.count < known
+    }
+
+    private func announce(_ change: CoverChange) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { self.announce(change) }
+            return
         }
+        NotificationCenter.default.post(name: Self.didChangeNotification, object: nil, userInfo: [Self.changeKey: change])
     }
 
-    private static func postDidChange() {
-        NotificationCenter.default.post(name: didChangeNotification, object: nil)
-    }
-
-    private func currentEpoch() -> Int {
-        pendingLock.lock()
-        defer { pendingLock.unlock() }
-        return epoch
-    }
-
-    private enum Tier: CaseIterable {
+    private enum Tier {
         case thumbnail
         case nowPlaying
         case full
@@ -124,39 +161,48 @@ nonisolated final class AlbumArtworkCache: @unchecked Sendable {
             return
         }
 
-        pendingLock.lock()
-        if pending.contains(key) {
+        let isBeingRead = lock.withLock {
             if let completion { completionsByKey[key, default: []].append(completion) }
-            pendingLock.unlock()
-            return
+            guard pending[key] == nil else { return true }
+            pending[key] = CoverChange.release(title)
+            return false
         }
-        pending.insert(key)
-        if let completion { completionsByKey[key] = [completion] }
-        pendingLock.unlock()
+        guard !isBeingRead else { return }
 
         loadQueue.async { [weak self] in
             guard let self else { return }
-
-            let startedAtEpoch = self.currentEpoch()
             var image: PlatformImage?
-            if let data = try? DatabaseManager.shared.fetchAlbumArtwork(title: title, artist: artist) {
-                image = tier == .thumbnail
-                    ? Self.decodeSquare(data, maxPixelSize: tier.maxPixelSize)
-                    : Self.decode(data, maxPixelSize: tier.maxPixelSize)
-                if let image, startedAtEpoch == self.currentEpoch() {
-                    self.memoryCache.setObject(image, forKey: key as NSString, cost: image.memoryCost)
-                }
+            var callbacks: [(PlatformImage?) -> Void]?
+            while callbacks == nil {
+                image = read(title: title, artist: artist, tier: tier)
+                callbacks = settle(key, with: image)
             }
-
-            self.pendingLock.lock()
-            let callbacks = self.completionsByKey.removeValue(forKey: key) ?? []
-            self.pending.remove(key)
-            self.pendingLock.unlock()
-
-            guard !callbacks.isEmpty else { return }
+            guard let callbacks, !callbacks.isEmpty else { return }
             DispatchQueue.main.async {
-                for cb in callbacks { cb(image) }
+                for callback in callbacks { callback(image) }
             }
+        }
+    }
+
+    private func read(title: String, artist: String, tier: Tier) -> PlatformImage? {
+        guard let data = stored(title, artist) else { return nil }
+        return tier == .thumbnail
+            ? Self.decodeSquare(data, maxPixelSize: tier.maxPixelSize)
+            : Self.decode(data, maxPixelSize: tier.maxPixelSize)
+    }
+
+    /// Keeps what was read under `key` and returns who asked for it, or nil when the cover changed while it was being read,
+    /// which the reading may have missed.
+    private func settle(_ key: String, with image: PlatformImage?) -> [(PlatformImage?) -> Void]? {
+        lock.withLock {
+            guard outdated.remove(key) == nil else { return nil }
+            if let image {
+                memoryCache.setObject(image, forKey: key as NSString, cost: image.memoryCost)
+            } else if let release = pending[key] {
+                coverless.insert(release)
+            }
+            pending[key] = nil
+            return completionsByKey.removeValue(forKey: key) ?? []
         }
     }
 
@@ -192,12 +238,22 @@ nonisolated final class AlbumArtworkCache: @unchecked Sendable {
         return PlatformImage(cgImage: cropped)
     }
 
-    private static func albumKey(title: String, artist: String) -> String {
-        "\(title)\0\(artist)"
+    private func cacheKey(title: String, artist: String, tier: Tier) -> String {
+        "\(tier.cachePrefix)\(changes(of: title))\0\(title)\0\(artist)"
     }
 
-    private func cacheKey(title: String, artist: String, tier: Tier) -> String {
-        "\(tier.cachePrefix)\0\(title)\0\(artist)"
+    private func changes(of title: String) -> Int {
+        guard lock.withLock({ !changesByRelease.isEmpty }) else { return 0 }
+        let release = CoverChange.release(title)
+        return lock.withLock { changesByRelease[release, default: 0] }
+    }
+}
+
+nonisolated extension CoverChange {
+
+    /// What `didChangeNotification` tells of; everything, when it names nothing.
+    init(_ notification: Notification) {
+        self = notification.userInfo?[AlbumArtworkCache.changeKey] as? CoverChange ?? .anywhere
     }
 }
 

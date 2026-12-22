@@ -44,11 +44,6 @@ extension LibraryViewController {
             .sink { [weak self] state in self?.render(loadState: state) }
             .store(in: &cancellables)
 
-        NotificationCenter.default.publisher(for: AlbumArtworkCache.didChangeNotification)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.reconfigureVisibleArtwork() }
-            .store(in: &cancellables)
-
         NotificationCenter.default.publisher(for: Library.albumCoversHoisted)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] notification in self?.absorbHoistedCovers(notification) }
@@ -56,7 +51,7 @@ extension LibraryViewController {
 
         NotificationCenter.default.publisher(for: RemoteAvailability.didChange)
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.reconfigureVisibleArtwork() }
+            .sink { [weak self] _ in self?.reconfigureVisibleItems() }
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: RemoteSyncStatus.didChange)
@@ -85,9 +80,9 @@ extension LibraryViewController {
         return snapshot.numberOfItems > 200
     }
 
-    /// Repaints the artwork of every visible card and row after a cover was
-    /// changed, which the cache has already forgotten.
-    func reconfigureVisibleArtwork() {
+    /// Draws every visible card and row again after something they show, but
+    /// the list does not hold, has changed.
+    func reconfigureVisibleItems() {
         let affected = collectionView.indexPathsForVisibleItems.compactMap { dataSource.itemIdentifier(for: $0) }
         guard !affected.isEmpty else { return }
         var snapshot = dataSource.snapshot()

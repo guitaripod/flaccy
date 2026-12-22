@@ -19,8 +19,7 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
     private let badgeContainer = NSView()
     private let lovedHeart = NSImageView()
     private var currentAlbumID: String?
-    private var currentAlbum: Album?
-    private var artworkObserver: ArtworkChangeObserver?
+    private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image, isReading: false) }
     private var isHovering = false
     private var isDropTargeted = false
     private let labels = NSStackView()
@@ -168,12 +167,7 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
     }
 
     func configure(with album: Album, loved: Bool) {
-        let albumID = album.id
-        currentAlbumID = albumID
-        currentAlbum = album
-        if artworkObserver == nil {
-            artworkObserver = ArtworkChangeObserver { [weak self] in self?.refreshArtwork() }
-        }
+        currentAlbumID = album.id
         titleLabel.stringValue = album.title
         artistLabel.stringValue = album.artist
         titleLabel.toolTip = album.title
@@ -184,33 +178,15 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
         badgeContainer.isHidden = badge == nil
         lovedHeart.isHidden = !loved
 
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: album.title, artist: album.artist) {
-            artworkTile.showImage(cached)
-            return
-        }
-        artworkTile.showPlaceholder(seed: albumID, shimmering: true)
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-            guard let self, self.currentAlbumID == albumID else { return }
-            if let image {
-                self.artworkTile.showImage(image)
-            } else {
-                self.artworkTile.stopShimmer()
-            }
-        }
+        let image = cover.follow(title: album.title, artist: album.artist)
+        showCover(image, isReading: cover.isReading)
     }
 
-    /// Reloads this tile's cover after the person changed one, leaving the old
-    /// picture up until the new one has decoded. Only a tile showing an album
-    /// pays for it, and every other album's thumbnail is still in the cache.
-    private func refreshArtwork() {
-        guard let album = currentAlbum, let albumID = currentAlbumID else { return }
-        AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
-            guard let self, self.currentAlbumID == albumID else { return }
-            if let image {
-                self.artworkTile.showImage(image)
-            } else {
-                self.artworkTile.showPlaceholder(seed: albumID, shimmering: false)
-            }
+    private func showCover(_ image: NSImage?, isReading: Bool) {
+        if let image {
+            artworkTile.showImage(image)
+        } else {
+            artworkTile.showPlaceholder(seed: currentAlbumID ?? "", shimmering: isReading)
         }
     }
 
@@ -240,7 +216,7 @@ final class AlbumGridItem: NSCollectionViewItem, AlbumCollectionItem {
     override func prepareForReuse() {
         super.prepareForReuse()
         currentAlbumID = nil
-        currentAlbum = nil
+        cover.stop()
         isDropTargeted = false
         isHovering = false
         applyScale(1)

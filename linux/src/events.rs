@@ -105,10 +105,10 @@ pub enum AppEvent {
     ArtistEnriched {
         name: String,
     },
-    /// The person chose a cover for this (title, artist) or went back to the
-    /// original. Sent once per key the cover is stored under, after the
-    /// artwork cache has dropped everything it held for that key, so every
-    /// surface that asks again gets the new picture.
+    /// The cover shown for this (title, artist) was found, chosen or replaced.
+    /// Sent once per name its album can be asked for under, after the artwork
+    /// cache has dropped everything it held for that name, so every surface
+    /// that asks again gets the new picture.
     AlbumArtworkChanged {
         title: String,
         artist: String,

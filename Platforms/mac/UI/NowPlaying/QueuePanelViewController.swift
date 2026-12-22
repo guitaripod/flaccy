@@ -484,7 +484,7 @@ final class QueueTrackCellView: NSView {
     init() {
         super.init(frame: .zero)
         wantsLayer = true
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadArtwork() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
 
         card.wantsLayer = true
         card.layer?.themedCornerRadius = 10
@@ -591,8 +591,8 @@ final class QueueTrackCellView: NSView {
 
     /// Asks the cache again for this row's cover after the person changed one,
     /// keeping the old picture up until the new one arrives.
-    private func reloadArtwork() {
-        guard let track = artworkTrack, let key = artworkKey else { return }
+    private func coverChanged(_ change: CoverChange) {
+        guard let track = artworkTrack, let key = artworkKey, change.concerns(track.albumTitle) else { return }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
             guard let self, self.artworkKey == key else { return }
             if let image {

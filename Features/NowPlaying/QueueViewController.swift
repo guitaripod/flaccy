@@ -44,7 +44,6 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         NotificationCenter.default.addObserver(self, selector: #selector(playbackStateDidChange), name: AudioPlayer.playbackStateDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateUpNextSummary), name: AudioPlayer.playbackProgressDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: LovedTracksService.didChange, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(reload), name: AlbumArtworkCache.didChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: Library.tracksRevised, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: RemoteAvailability.didChange, object: nil)
     }
@@ -745,7 +744,7 @@ final class QueueTrackCell: UITableViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    private var currentArtworkKey: String?
+    private lazy var cover = CoverFeed { [weak self] image in self?.showCover(image) }
 
     func configure(with track: Track, style: Style) {
         trackTitleLabel.text = track.title
@@ -754,7 +753,7 @@ final class QueueTrackCell: UITableViewCell {
         let downloaded = track.isDownloadedRemote
         titleRow.setNewMix(newMix)
         titleRow.setDownloaded(downloaded)
-        loadArtwork(for: track)
+        showCover(cover.follow(title: track.albumTitle, artist: track.artist) ?? track.artwork)
 
         let loved = LovedTracksService.shared.isLoved(track: track)
         lovedIndicator.isHidden = !loved
@@ -802,30 +801,14 @@ final class QueueTrackCell: UITableViewCell {
         accessibilityValue = playing ? String(localized: "Now playing") : String(localized: "Paused")
     }
 
-    private func loadArtwork(for track: Track) {
-        let requestedKey = track.albumTitle + "\u{0}" + track.artist
-        currentArtworkKey = requestedKey
-
-        let cached = track.artwork
-            ?? AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist)
-
-        if let artwork = cached {
-            artworkView.contentMode = .scaleAspectFill
-            artworkView.image = artwork
-        } else {
-            artworkView.contentMode = .center
-            artworkView.image = UIImage(systemName: "music.note")
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak self] image in
-                guard let self, let image, self.currentArtworkKey == requestedKey else { return }
-                self.artworkView.contentMode = .scaleAspectFill
-                self.artworkView.image = image
-            }
-        }
+    private func showCover(_ image: UIImage?) {
+        artworkView.contentMode = image == nil ? .center : .scaleAspectFill
+        artworkView.image = image ?? UIImage(systemName: "music.note")
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        currentArtworkKey = nil
+        cover.stop()
         artworkView.image = nil
         lovedIndicator.isHidden = true
         highlightView.isHidden = true

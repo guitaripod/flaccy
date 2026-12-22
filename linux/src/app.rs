@@ -662,14 +662,20 @@ impl AppCore {
         }));
     }
 
-    /// Everything that shows an album's cover starts asking again: the cache
-    /// forgets each key first, so no surface can be handed the old picture,
-    /// then one event per key tells the live ones to repaint.
-    pub fn album_artwork_changed(&self, keys: &[(String, String)]) {
-        for (title, artist) in keys {
+    /// Everything that shows the albums these covers belong to starts asking
+    /// again, under whichever name it asked.
+    pub fn album_artwork_changed(&self, covers: &[(String, String)]) {
+        let names = self.library.borrow().cover_names(covers);
+        self.repaint_covers(&names);
+    }
+
+    /// The cache forgets each name first, so no surface can be handed the old
+    /// picture, then one event per name tells the live ones to repaint.
+    fn repaint_covers(&self, names: &[(String, String)]) {
+        for (title, artist) in names {
             self.artwork.invalidate(title, artist);
         }
-        for (title, artist) in keys {
+        for (title, artist) in names {
             self.hub.emit(&AppEvent::AlbumArtworkChanged {
                 title: title.clone(),
                 artist: artist.clone(),
@@ -677,28 +683,8 @@ impl AppCore {
         }
     }
 
-    /// Pictures lying beside the songs were stored under the names of those
-    /// songs, while a surface may have asked under the name their album is shown
-    /// by and been told it has no art, so both are asked again.
     fn show_folder_covers(&self, covers: Vec<CoverNames>) {
-        let stored: HashSet<(&str, &str)> = covers
-            .iter()
-            .flatten()
-            .map(|(title, artist)| (title.as_str(), artist.as_str()))
-            .collect();
-        let shown: Vec<(String, String)> = self
-            .library
-            .borrow()
-            .albums
-            .iter()
-            .filter(|album| {
-                !stored.contains(&(album.title.as_str(), album.artist.as_str()))
-                    && album.tracks.iter().any(|track| stored.contains(&(track.album.as_str(), track.artist.as_str())))
-            })
-            .map(|album| (album.title.clone(), album.artist.clone()))
-            .collect();
         self.refresh_answered_covers(&covers.concat());
-        self.refresh_answered_covers(&shown);
         let firsts = covers.into_iter().filter_map(|names| names.into_iter().next()).collect();
         self.hub.emit(&AppEvent::AlbumCoversHoisted(firsts));
     }
@@ -707,15 +693,10 @@ impl AppCore {
     /// already asked for and was told had no art: only those albums are
     /// invalidated and repainted, so a first scan of thousands of albums
     /// does not fan an event out per album.
-    fn refresh_answered_covers(&self, keys: &[(String, String)]) {
-        let answered: Vec<(String, String)> = keys
-            .iter()
-            .filter(|(title, artist)| self.artwork.has_answered(title, artist))
-            .cloned()
-            .collect();
-        if !answered.is_empty() {
-            self.album_artwork_changed(&answered);
-        }
+    fn refresh_answered_covers(&self, covers: &[(String, String)]) {
+        let mut names = self.library.borrow().cover_names(covers);
+        names.retain(|(title, artist)| self.artwork.has_answered(title, artist));
+        self.repaint_covers(&names);
     }
 
     pub fn toast(&self, message: &str) {

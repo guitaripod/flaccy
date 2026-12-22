@@ -135,7 +135,7 @@ final class AlbumDetailViewController: NSViewController {
             self, selector: #selector(historyDidChange), name: ListenHistorySync.didChange, object: nil
         )
         configureCoverOverlay()
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.refreshArtwork() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         populate()
         loadArtworkAndPalette()
         similarRow.load(artist: album.artist)
@@ -311,7 +311,8 @@ final class AlbumDetailViewController: NSViewController {
     /// Repaints the cover and the colours derived from it after the person
     /// changed it, keeping the old picture up until the new one has decoded so
     /// the header never flashes its placeholder.
-    private func refreshArtwork() {
+    private func coverChanged(_ change: CoverChange) {
+        guard change.concerns(album.title) else { return }
         let expected = album.id
         AlbumArtworkCache.shared.loadNowPlayingArtwork(forAlbum: album.title, artist: album.artist) { [weak self] image in
             guard let self, self.album.id == expected else { return }

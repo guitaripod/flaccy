@@ -66,7 +66,7 @@ final class NowPlayingViewModel {
             self, selector: #selector(progressChanged), name: AudioPlayer.playbackProgressDidChange, object: nil
         )
         NotificationCenter.default.addObserver(
-            self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil
+            self, selector: #selector(artworkChanged(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil
         )
     }
 
@@ -164,7 +164,8 @@ final class NowPlayingViewModel {
         statePublisher.send(buildState())
     }
 
-    @objc private func artworkChanged() {
+    @objc private func artworkChanged(_ notification: Notification) {
+        guard let track = audioPlayer.currentTrack, CoverChange(notification).concerns(track.albumTitle) else { return }
         coverlessArtworkKey = nil
         stateChanged()
     }

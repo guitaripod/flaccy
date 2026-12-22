@@ -34,7 +34,8 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     private var tracksByURL: [URL: Track] = [:]
     private var collectionView: FoldAwareCollectionView!
     private var dataSource: UICollectionViewDiffableDataSource<Section, Item>!
-    private var coverKeys: [String] = []
+    private var headerCovers: [GenreItem.Cover]?
+    private var artworkObserver: ArtworkChangeObserver?
     private var coverGeneration = 0
     private var covers: [UIImage] = []
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
@@ -62,7 +63,7 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         center.addObserver(self, selector: #selector(libraryChanged), name: SongVersions.didChange, object: nil)
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
-        center.addObserver(self, selector: #selector(artworkChanged), name: AlbumArtworkCache.didChangeNotification, object: nil)
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         MidgarLog.info("Genre page opened: \(name), \(albums.count) albums, \(tracks.count) songs", category: .ui)
     }
 
@@ -98,9 +99,12 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
-    @objc private func artworkChanged() {
-        coverKeys = []
-        reload()
+    /// Puts the header's mosaic together again when it shows a cover that was found or changed; every other cover on the page
+    /// follows its own album.
+    private func coverChanged(_ change: CoverChange) {
+        guard let shown = headerCovers, shown.contains(where: { change.concerns($0.title) }) else { return }
+        headerCovers = nil
+        loadCovers(shown)
     }
 
     private func vanished() {
@@ -247,25 +251,7 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         content.secondaryTextProperties.numberOfLines = 1
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.cornerRadius = ThemeShape.coverRadius(4, side: 44)
-        content.imageProperties.maximumSize = CGSize(width: 44, height: 44)
-        content.imageProperties.reservedLayoutSize = CGSize(width: 44, height: 44)
-        let key = "\(track.albumTitle)|\(track.artist)"
-        if let cached = AlbumArtworkCache.shared.thumbnail(forAlbum: track.albumTitle, artist: track.artist) {
-            content.image = cached
-            cell.currentArtworkKey = nil
-        } else {
-            content.image = UIImage(systemName: "music.note")
-            content.imageProperties.tintColor = .flaccyTertiaryLabel
-            cell.currentArtworkKey = key
-            AlbumArtworkCache.shared.loadThumbnail(forAlbum: track.albumTitle, artist: track.artist) { [weak cell] image in
-                guard let cell, cell.currentArtworkKey == key, let image,
-                      var updated = cell.contentConfiguration as? UIListContentConfiguration else { return }
-                updated.image = image
-                updated.imageProperties.tintColor = nil
-                cell.contentConfiguration = updated
-            }
-        }
-        cell.contentConfiguration = content
+        cell.show(content, coverOf: (track.albumTitle, track.artist), standIn: "music.note")
         cell.contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
         var accessories: [UICellAccessory] = []
         let player = AudioPlayer.shared
@@ -312,9 +298,8 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
 
     /// Loads the mosaic's covers once per change of the albums it shows.
     private func loadCovers(_ wanted: [GenreItem.Cover]) {
-        let keys = wanted.map { $0.title + "\u{0}" + $0.artist }
-        guard keys != coverKeys else { return }
-        coverKeys = keys
+        guard wanted != headerCovers else { return }
+        headerCovers = wanted
         coverGeneration += 1
         let generation = coverGeneration
         var loaded = [Int: UIImage]()

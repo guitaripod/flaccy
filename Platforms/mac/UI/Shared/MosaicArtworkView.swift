@@ -31,7 +31,7 @@ final class MosaicArtworkView: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.artworkDidChange() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         wantsLayer = true
         shapeAsCover(radius: 8)
         layer?.cornerCurve = .continuous
@@ -82,9 +82,11 @@ final class MosaicArtworkView: NSView {
         resolveCustomCover(known: hasCustomCover, animated: !changed)
     }
 
-    private func artworkDidChange() {
-        if playlistId != nil { resolveCustomCover(known: nil, animated: true) }
-        guard !lastAlbums.isEmpty else { return }
+    private func coverChanged(_ change: CoverChange) {
+        if let playlistId, change.concerns(PlaylistCover.title(forPlaylist: playlistId)) {
+            resolveCustomCover(known: nil, animated: true)
+        }
+        guard lastAlbums.contains(where: { change.concerns($0.title) }) else { return }
         currentKey = nil
         renderMosaic(albums: lastAlbums, fallbackSeed: lastSeed)
     }

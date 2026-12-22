@@ -13,7 +13,7 @@ final class RemoteArtworkView: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        artworkObserver = ArtworkChangeObserver { [weak self] in self?.reloadLocal() }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         wantsLayer = true
         layer?.themedCornerRadius = 8
         layer?.cornerCurve = .continuous
@@ -79,10 +79,10 @@ final class RemoteArtworkView: NSView {
         loadRemote(remoteURL, token: token)
     }
 
-    /// Asks the local cache again after the person changed a cover, leaving
-    /// whatever is showing in place when the library has nothing for this one.
-    private func reloadLocal() {
-        guard let localKey else { return }
+    /// Asks the local cache again when this album's cover was found or changed,
+    /// leaving whatever is showing in place when the library has nothing for it.
+    private func coverChanged(_ change: CoverChange) {
+        guard let localKey, change.concerns(localKey.album) else { return }
         let token = loadToken
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: localKey.album, artist: localKey.artist) { [weak self] image in
             guard let self, self.loadToken == token, let image else { return }

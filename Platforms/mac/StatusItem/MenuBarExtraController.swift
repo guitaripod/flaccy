@@ -25,8 +25,8 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
         NotificationCenter.default.addObserver(
             self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil
         )
-        artworkObserver = ArtworkChangeObserver {
-            guard let track = AudioPlayer.shared.currentTrack else { return }
+        artworkObserver = ArtworkChangeObserver { change in
+            guard let track = AudioPlayer.shared.currentTrack, change.concerns(track.albumTitle) else { return }
             AlbumArtworkCache.shared.preloadThumbnail(forAlbum: track.albumTitle, artist: track.artist)
         }
     }

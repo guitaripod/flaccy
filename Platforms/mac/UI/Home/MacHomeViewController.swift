@@ -204,7 +204,6 @@ final class MacHomeViewController: NSViewController {
             RecentContextStore.didChange,
             HomeLayoutStore.didChange,
             PurchaseManager.stateDidChange,
-            AlbumArtworkCache.didChangeNotification,
             NSApplication.didBecomeActiveNotification,
         ] + HomeLaunchGate.openingNotifications
         for name in names {

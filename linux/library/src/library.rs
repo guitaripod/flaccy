@@ -512,6 +512,28 @@ impl Library {
             .or_else(|| self.album_spelled(title, &keys, crate::hygiene::consolidation_base_title))
     }
 
+    /// `covers` and every other name the albums they belong to are asked for under: a cover is stored under the names one
+    /// song carries, while its album is shown under its own and each of its songs under theirs.
+    pub fn cover_names(&self, covers: &[(String, String)]) -> Vec<(String, String)> {
+        let stored: HashSet<(&str, &str)> =
+            covers.iter().map(|(title, artist)| (title.as_str(), artist.as_str())).collect();
+        let is_theirs = |album: &&Album| {
+            stored.contains(&(album.title.as_str(), album.artist.as_str()))
+                || album
+                    .tracks
+                    .chunk_by(|one, next| one.artist == next.artist && one.album == next.album)
+                    .any(|alike| stored.contains(&(alike[0].album.as_str(), alike[0].artist.as_str())))
+        };
+        let mut names = covers.to_vec();
+        let mut seen: HashSet<(String, String)> = names.iter().cloned().collect();
+        for name in self.albums.iter().filter(is_theirs).flat_map(Album::artwork_keys) {
+            if seen.insert(name.clone()) {
+                names.push(name);
+            }
+        }
+        names
+    }
+
     /// The album whose title and `title` read the same through `spelling`: the first one of `artist_keys` made, else
     /// the first one they play on.
     fn album_spelled(
@@ -921,7 +943,7 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
 
     let mut albums: Vec<Album> = grouped
         .into_values()
-        .filter_map(|mut group| {
+        .map(|mut group| {
             let title =
                 crate::keys::release_title(&majority(group.iter().map(|t| t.album.as_str())));
             let artist = crate::artist_names::album(
@@ -930,13 +952,13 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
             );
             sort_album_tracks(&mut group);
             let (year, genre) = album_meta_for(&meta, &title, &artist, &group);
-            Some(Album {
+            Album {
                 title,
                 artist,
                 year,
                 genre,
                 tracks: group,
-            })
+            }
         })
         .collect();
     if group_album_editions {
@@ -1189,6 +1211,36 @@ mod artwork_key_tests {
             genre: None,
             tracks,
         }
+    }
+
+    fn names(pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+        pairs.iter().map(|(title, artist)| (title.to_string(), artist.to_string())).collect()
+    }
+
+    #[test]
+    fn a_cover_is_told_under_every_name_its_album_is_asked_for_by() {
+        let library = Library {
+            albums: vec![
+                album("The Score", "Fugees", vec![
+                    track("The Score (Disc 1)", "Fugees"),
+                    track("The Score (Disc 1)", "Fugees"),
+                    track("The Score (Disc 2)", "Fugees feat. Omega"),
+                ]),
+                album("Score", "Various Artists", vec![track("Score", "Composer A"), track("Score", "Composer B")]),
+                album("The Score", "Epik High", vec![track("The Score", "Epik High")]),
+            ],
+            ..Library::empty()
+        };
+        assert_eq!(
+            library.cover_names(&names(&[("The Score (Disc 2)", "Fugees feat. Omega")])),
+            names(&[("The Score (Disc 2)", "Fugees feat. Omega"), ("The Score", "Fugees"), ("The Score (Disc 1)", "Fugees")])
+        );
+        assert_eq!(
+            library.cover_names(&names(&[("Score", "Various Artists")])),
+            names(&[("Score", "Various Artists"), ("Score", "Composer A"), ("Score", "Composer B")])
+        );
+        assert_eq!(library.cover_names(&names(&[("Gone", "Nobody")])), names(&[("Gone", "Nobody")]));
+        assert!(library.cover_names(&[]).is_empty());
     }
 
     #[test]

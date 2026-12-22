@@ -32,6 +32,8 @@ final class WidgetShelfPublisher {
     private var pendingControls = false
     private var lastReload = Date.distantPast
     private var artworkKey: String?
+    private var artworkObserver: ArtworkChangeObserver?
+    private var recentEntries: [(context: PlaybackContext, albums: [Album])] = []
     private var recentsGeneration = 0
 
     private static let publishDelay: Duration = .milliseconds(250)
@@ -52,7 +54,20 @@ final class WidgetShelfPublisher {
                 MainActor.assumeIsolated { self?.schedulePublish() }
             })
         }
+        artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
         publishNow()
+    }
+
+    /// Draws a cover that was found or changed. Its file goes by the album's name, which is still the same, so the shelf
+    /// drops the old one first.
+    private func coverChanged(_ change: CoverChange) {
+        if let track = AudioPlayer.shared.currentTrack, change.concerns(track.albumTitle) {
+            artworkKey = nil
+            shelf.nowPlaying?.artworkFile = nil
+            publishNow()
+        }
+        guard recentEntries.contains(where: { $0.albums.contains { change.concerns($0.title) } }) else { return }
+        adopt(jumpBackIn: recentEntries, redrawing: change)
     }
 
     /// Writes what the player shows right now, without waiting for the burst a change sets off to settle.
@@ -87,20 +102,24 @@ final class WidgetShelfPublisher {
         flushReloads()
     }
 
-    /// Takes the entries Home's Jump Back In shows, newest first, with the albums behind each one's cover.
-    func adopt(jumpBackIn entries: [(context: PlaybackContext, albums: [Album])]) {
+    /// Takes the entries Home's Jump Back In shows, newest first, with the albums behind each one's cover. The pictures
+    /// holding a cover `redrawing` names are put together again.
+    func adopt(jumpBackIn entries: [(context: PlaybackContext, albums: [Album])], redrawing change: CoverChange? = nil) {
         recentsGeneration += 1
         let generation = recentsGeneration
-        let picked = Array(entries.prefix(Self.recentLimit))
+        recentEntries = Array(entries.prefix(Self.recentLimit))
         Task {
             var recents: [WidgetShelf.Recent] = []
-            for entry in picked {
-                recents.append(await recent(for: entry.context, albums: entry.albums))
+            for entry in recentEntries {
+                let isStale = entry.albums.contains { change?.concerns($0.title) ?? false }
+                recents.append(await recent(for: entry.context, albums: entry.albums, isStale: isStale))
             }
             guard generation == recentsGeneration else { return }
             var next = shelf
             next.recents = recents
+            let isRedrawn = change != nil && recents == shelf.recents
             commit(next)
+            if isRedrawn { requestReload([WidgetKind.recents], controls: false) }
             pruneArtwork()
         }
     }
@@ -191,14 +210,14 @@ final class WidgetShelfPublisher {
         pruneArtwork()
     }
 
-    private func recent(for context: PlaybackContext, albums: [Album]) async -> WidgetShelf.Recent {
+    private func recent(for context: PlaybackContext, albums: [Album], isStale: Bool) async -> WidgetShelf.Recent {
         let covers = albums.count >= 4 ? Array(albums.prefix(4)) : Array(albums.prefix(1))
         let custom = context.kind == .playlist ? Int64(context.id).flatMap { try? DatabaseManager.shared.playlistCover(id: $0) } : nil
         let identity = [context.key] + covers.map { Self.albumKey(title: $0.title, artist: $0.artist) }
             + [custom.map { SHA256.hash(data: $0).description } ?? ""]
         let name = Self.fileName("recent", identity.joined(separator: "\u{1E}"))
         var file: String?
-        if Self.fileExists(name) {
+        if !isStale, Self.fileExists(name) {
             file = name
         } else {
             var images: [CGImage] = []
