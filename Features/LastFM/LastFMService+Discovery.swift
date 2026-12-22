@@ -25,7 +25,7 @@ nonisolated extension LastFMService {
                 return (name: name, match: match)
             }
         } catch {
-            MidgarLog.error("Fetch similar artists failed: \(error.localizedDescription)", category: .content)
+            Self.logFailure(of: "Fetch similar artists", error)
             return []
         }
     }
@@ -60,7 +60,7 @@ nonisolated extension LastFMService {
                 tags: tags
             )
         } catch {
-            MidgarLog.error("Fetch track info failed: \(error.localizedDescription)", category: .content)
+            Self.logFailure(of: "Fetch track info", error)
             return nil
         }
     }
@@ -84,7 +84,7 @@ nonisolated extension LastFMService {
                 return (name: name, playCount: Self.intValue(entry["playcount"]) ?? 0, rank: rank)
             }
         } catch {
-            MidgarLog.error("Fetch artist top tracks failed: \(error.localizedDescription)", category: .content)
+            Self.logFailure(of: "Fetch artist top tracks", error)
             return []
         }
     }
@@ -114,7 +114,7 @@ nonisolated extension LastFMService {
                 )
             }
         } catch {
-            MidgarLog.error("Fetch artist top albums failed: \(error.localizedDescription)", category: .content)
+            Self.logFailure(of: "Fetch artist top albums", error)
             return []
         }
     }
@@ -133,7 +133,7 @@ nonisolated extension LastFMService {
             else { return [] }
             return Self.asArray(top["tag"]).compactMap { $0["name"] as? String }
         } catch {
-            MidgarLog.error("Fetch artist top tags failed: \(error.localizedDescription)", category: .content)
+            Self.logFailure(of: "Fetch artist top tags", error)
             return []
         }
     }

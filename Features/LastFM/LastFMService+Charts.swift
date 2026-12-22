@@ -40,7 +40,7 @@ nonisolated extension LastFMService {
                 return ChartTrack(rank: rank, name: name, artistName: artistName, playCount: playCount)
             }
         } catch {
-            MidgarLog.error("Chart fetch failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Chart fetch", error, category: .sync)
             return []
         }
     }
@@ -65,7 +65,7 @@ nonisolated extension LastFMService {
                 return ChartArtist(rank: rank, name: name, playCount: Self.intValue(entry["playcount"]) ?? 0)
             }
         } catch {
-            MidgarLog.error("Fetch top artists failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch top artists", error, category: .sync)
             return []
         }
     }
@@ -97,7 +97,7 @@ nonisolated extension LastFMService {
                 )
             }
         } catch {
-            MidgarLog.error("Fetch top albums failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch top albums", error, category: .sync)
             return []
         }
     }
@@ -119,7 +119,7 @@ nonisolated extension LastFMService {
                 return (fromUts: from, toUts: to)
             }
         } catch {
-            MidgarLog.error("Fetch weekly chart list failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch weekly chart list", error, category: .sync)
             return []
         }
     }
@@ -144,7 +144,7 @@ nonisolated extension LastFMService {
                 return ChartArtist(rank: rank, name: name, playCount: Self.intValue(entry["playcount"]) ?? 0)
             }
         } catch {
-            MidgarLog.error("Fetch weekly artist chart failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch weekly artist chart", error, category: .sync)
             return []
         }
     }
@@ -171,7 +171,7 @@ nonisolated extension LastFMService {
                 return ChartTrack(rank: rank, name: name, artistName: artistName, playCount: Self.intValue(entry["playcount"]) ?? 0)
             }
         } catch {
-            MidgarLog.error("Fetch weekly track chart failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch weekly track chart", error, category: .sync)
             return []
         }
     }
@@ -198,7 +198,7 @@ nonisolated extension LastFMService {
                 return ChartAlbum(rank: rank, name: name, artistName: artistName, playCount: Self.intValue(entry["playcount"]) ?? 0, imageURL: nil)
             }
         } catch {
-            MidgarLog.error("Fetch weekly album chart failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch weekly album chart", error, category: .sync)
             return []
         }
     }

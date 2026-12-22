@@ -32,7 +32,7 @@ nonisolated extension LastFMService {
             }
             return (tracks, totalPages)
         } catch {
-            MidgarLog.error("Fetch loved tracks failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch loved tracks", error, category: .sync)
             return ([], 0)
         }
     }
@@ -61,7 +61,7 @@ nonisolated extension LastFMService {
                 country: (dict["country"] as? String).flatMap { $0.isEmpty ? nil : $0 }
             )
         } catch {
-            MidgarLog.error("Fetch user info failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Fetch user info", error, category: .sync)
             return nil
         }
     }
@@ -129,7 +129,7 @@ nonisolated extension LastFMService {
             else { return 0 }
             return Self.intValue((recent["@attr"] as? [String: Any])?["total"]) ?? 0
         } catch {
-            MidgarLog.error("Scrobble count failed: \(error.localizedDescription)", category: .sync)
+            Self.logFailure(of: "Scrobble count", error, category: .sync)
             return 0
         }
     }

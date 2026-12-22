@@ -10,7 +10,7 @@ nonisolated extension LastFMService {
         do {
             return try await classifiedAlbumInfo(artist: artist, album: album)
         } catch {
-            MidgarLog.error("Fetch album info failed: \(error.rawValue)", category: .content)
+            Self.logFailure(of: "Fetch album info", error)
             return nil
         }
     }
@@ -19,7 +19,7 @@ nonisolated extension LastFMService {
         do {
             return try await classifiedArtistInfo(artist: artist)
         } catch {
-            MidgarLog.error("Fetch artist info failed: \(error.rawValue)", category: .content)
+            Self.logFailure(of: "Fetch artist info", error)
             return nil
         }
     }

@@ -62,6 +62,19 @@ public enum EnrichmentFailure: String, Error, Codable, Sendable {
     }
 }
 
+extension EnrichmentFailure: LocalizedError {
+
+    /// What the source did, in words for the log.
+    public var errorDescription: String? {
+        switch self {
+        case .transport: "the source could not be reached"
+        case .notFound: "the source has nothing"
+        case .rateLimited: "the source is busy or in trouble"
+        case .unauthorized: "the source refused the request"
+        }
+    }
+}
+
 public struct EnrichmentFields: OptionSet, Codable, Sendable, Equatable {
     public let rawValue: Int
     public init(rawValue: Int) { self.rawValue = rawValue }

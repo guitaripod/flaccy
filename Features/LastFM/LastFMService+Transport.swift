@@ -11,6 +11,13 @@ nonisolated extension LastFMService {
         return try await performUnsignedGET(params: params)
     }
 
+    /// Says in the log why a lookup came back with nothing. One that was cancelled, as a page's are when it closes, did
+    /// not fail.
+    nonisolated static func logFailure(of lookup: String, _ error: any Error, category: MidgarLog.Category = .content) {
+        guard !Task.isCancelled else { return }
+        MidgarLog.error("\(lookup) failed: \(error.localizedDescription)", category: category)
+    }
+
     /// Performs a read when its turn comes in `line` and classifies the outcome
     /// the way `EnrichmentPolicy` needs it. `parse` runs on the decoded body
     /// inside this call so the untyped JSON never leaves the function.
