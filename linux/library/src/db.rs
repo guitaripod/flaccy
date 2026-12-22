@@ -1,4 +1,5 @@
 use crate::library::TrackRow;
+use crate::os::FileIdentity;
 use crate::server_sync;
 use chrono::{DateTime, NaiveDateTime, Utc};
 use flaccy_shared::album_credit;
@@ -133,28 +134,19 @@ pub struct Db {
 static MIGRATED_DATABASES: std::sync::Mutex<Vec<DatabaseIdentity>> =
     std::sync::Mutex::new(Vec::new());
 
-/// A database file as this process has seen it: its path plus the device,
-/// inode and creation time of what sits there now, so a file deleted and
-/// recreated at the same path (a recovery rename, a reset, a test) is migrated
-/// again instead of being taken for the one already prepared.
+/// A database file as this process has seen it: its path plus which file sits
+/// there now, so one deleted and recreated at the same path (a recovery rename,
+/// a reset, a test) is migrated again instead of being taken for the one already
+/// prepared.
 #[derive(Clone, PartialEq, Eq)]
 struct DatabaseIdentity {
     path: PathBuf,
-    device: u64,
-    inode: u64,
-    created: Option<std::time::SystemTime>,
+    file: FileIdentity,
 }
 
 impl DatabaseIdentity {
     fn of(path: &Path) -> Option<Self> {
-        use std::os::unix::fs::MetadataExt;
-        let metadata = std::fs::metadata(path).ok()?;
-        Some(Self {
-            path: path.to_path_buf(),
-            device: metadata.dev(),
-            inode: metadata.ino(),
-            created: metadata.created().ok(),
-        })
+        Some(Self { path: path.to_path_buf(), file: FileIdentity::of(path)? })
     }
 
     fn is_migrated(&self) -> bool {
@@ -6083,6 +6075,7 @@ mod cleanup_tests {
         let _ = std::fs::remove_dir_all(&dir);
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_library_that_cannot_be_opened_is_left_where_it_is() {
         use std::os::unix::fs::PermissionsExt;

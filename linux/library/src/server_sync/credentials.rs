@@ -1,5 +1,5 @@
+use crate::os;
 use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 /// Where this device's server token lives: a file readable by its owner only, beside `servers.toml`. The token is never stored in the database and never printed.
@@ -32,15 +32,10 @@ impl TokenStore {
             std::fs::create_dir_all(parent)?;
         }
         let staging = self.path.with_extension("tmp");
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(0o600)
-            .open(&staging)?;
-        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+        let mut file = os::create_private(&staging)?;
         file.write_all(token.as_bytes())?;
         file.sync_all()?;
+        drop(file);
         std::fs::rename(&staging, &self.path)
     }
 
@@ -63,11 +58,11 @@ mod tests {
         let store = TokenStore::new(dir.join("sync-token"));
         store.save("tok").unwrap();
         assert_eq!(store.load().as_deref(), Some("tok"));
-        let mode = std::fs::metadata(store.path())
-            .unwrap()
-            .permissions()
-            .mode();
-        assert_eq!(mode & 0o777, 0o600);
+        #[cfg(unix)]
+        {
+            let mode = std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(store.path()).unwrap().permissions());
+            assert_eq!(mode & 0o777, 0o600);
+        }
         store.clear().unwrap();
         assert_eq!(store.load(), None);
         let _ = std::fs::remove_dir_all(dir);

@@ -2,6 +2,7 @@ use crate::db::{now_ms, Db, NewTrack};
 use crate::fingerprint;
 use crate::folder_covers::{self, CoverNames, Pictures};
 use crate::load_progress::{LoadPhase, LoadProgress};
+use crate::os;
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
 use lofty::prelude::*;
 use lofty::tag::ItemKey;
@@ -345,7 +346,7 @@ fn run_scan(
 /// arenas for the rest of the session even though the library wants none of
 /// them: a 1,139-file first import sat at 895 MB with only 330 MB in use.
 fn release_scan_memory() {
-    #[cfg(target_env = "gnu")]
+    #[cfg(all(target_os = "linux", target_env = "gnu"))]
     {
         extern "C" {
             fn malloc_trim(pad: usize) -> i32;
@@ -530,7 +531,7 @@ fn list_folder(root: &Path) -> Listing {
 /// NFD-named libraries copied from a Mac.
 pub(crate) fn relative_path(root: &Path, path: &Path) -> String {
     path.strip_prefix(root)
-        .map(|p| p.to_string_lossy().to_string())
+        .map(os::library_path)
         .unwrap_or_else(|_| {
             path.file_name()
                 .unwrap_or_default()

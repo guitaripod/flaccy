@@ -2,12 +2,12 @@
 //! configuration. The file holds credentials, so it is written with mode 0600
 //! and a [`Server`] never prints them.
 
+use crate::os;
 use flaccy_shared::remote::server_address;
 use flaccy_shared::remote::subsonic_request::Credentials;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 /// One OpenSubsonic server and how to sign in to it. An API key wins over a
@@ -149,15 +149,10 @@ impl ServerStore {
         })
         .map_err(|err| std::io::Error::new(std::io::ErrorKind::InvalidData, err.to_string()))?;
         let staging = self.path.with_extension("toml.tmp");
-        let mut file = std::fs::OpenOptions::new()
-            .write(true)
-            .create(true)
-            .truncate(true)
-            .mode(0o600)
-            .open(&staging)?;
-        file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+        let mut file = os::create_private(&staging)?;
         file.write_all(text.as_bytes())?;
         file.sync_all()?;
+        drop(file);
         std::fs::rename(&staging, &self.path)
     }
 }
@@ -172,8 +167,10 @@ mod tests {
         dir
     }
 
+    #[cfg(unix)]
     #[test]
     fn the_credential_file_is_private_to_its_owner() {
+        use std::os::unix::fs::PermissionsExt;
         let dir = scratch("mode");
         let store = ServerStore::new(dir.join("servers.toml"));
         store

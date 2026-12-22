@@ -96,8 +96,10 @@ fn adding_a_server_saves_it_privately_and_removing_it_clears_everything() {
     seed_songs(&rig, 2);
     let id = add_fixture_server(&rig);
     let file = rig.base.join("config/servers.toml");
-    let mode = std::os::unix::fs::PermissionsExt::mode(&std::fs::metadata(&file).unwrap().permissions());
-    assert_eq!(mode & 0o777, 0o600);
+    let facts = std::fs::metadata(&file).unwrap();
+    #[cfg(unix)]
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&facts.permissions()) & 0o777, 0o600);
+    assert!(facts.is_file());
 
     let report = rig.remote.sync(&id, &|_| {}).unwrap();
     assert_eq!(report.applied.inserted, 2);

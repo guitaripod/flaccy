@@ -948,6 +948,7 @@ mod tests {
         );
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_device_named_like_a_song_or_a_cover_is_passed_over() {
         let s = Sandbox::new();
@@ -959,6 +960,7 @@ mod tests {
         assert_eq!(destinations(&plan), vec!["Album/01.flac"]);
     }
 
+    #[cfg(unix)]
     #[test]
     fn a_folder_reached_twice_through_a_symlink_is_walked_once() {
         let s = Sandbox::new();

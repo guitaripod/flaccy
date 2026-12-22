@@ -168,7 +168,7 @@ mod tests {
             collect(self.0.path(), SystemTime::now(), &mut found);
             let mut names: Vec<String> = found
                 .iter()
-                .map(|entry| entry.path.strip_prefix(self.0.path()).unwrap().to_string_lossy().into_owned())
+                .map(|entry| crate::os::library_path(entry.path.strip_prefix(self.0.path()).unwrap()))
                 .collect();
             names.sort();
             names
@@ -182,7 +182,7 @@ mod tests {
     }
 
     fn date(path: &Path, modified: SystemTime) {
-        File::open(path).unwrap().set_modified(modified).unwrap();
+        File::options().append(true).open(path).unwrap().set_modified(modified).unwrap();
     }
 
     #[test]

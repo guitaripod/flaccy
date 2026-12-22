@@ -419,7 +419,7 @@ fn append_block_length(payload: &[u8], output: &mut Vec<u8>) -> Result<(), FlacT
 
 /// Mirrored by the tests in `Core/FlaccyCore/Tests/FlaccyCoreTests/FlacTagTests.swift`:
 /// same fixtures, same golden output bytes.
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
     use super::*;
     use std::os::unix::fs::PermissionsExt;

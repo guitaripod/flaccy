@@ -129,12 +129,10 @@ fn the_device_token_never_reaches_the_database() {
         let bytes = std::fs::read(device.dir.join(name)).unwrap_or_default();
         assert!(!String::from_utf8_lossy(&bytes).contains(&token), "{name}");
     }
-    let mode = std::os::unix::fs::PermissionsExt::mode(
-        &std::fs::metadata(device.dir.join("sync-token"))
-            .unwrap()
-            .permissions(),
-    );
-    assert_eq!(mode & 0o777, 0o600);
+    let facts = std::fs::metadata(device.dir.join("sync-token")).unwrap();
+    #[cfg(unix)]
+    assert_eq!(std::os::unix::fs::PermissionsExt::mode(&facts.permissions()) & 0o777, 0o600);
+    assert!(facts.is_file());
 }
 
 #[test]

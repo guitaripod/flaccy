@@ -11,13 +11,13 @@ use super::cache::{Location, Sidecar, Store};
 use super::client::{Client, RemoteError, Streamed};
 use super::redact::redact;
 use crate::db::RemoteSongMeta;
+use crate::os;
 use flaccy_shared::remote::download_quality::{self, DownloadQuality};
 use flaccy_shared::remote::remote_path;
 use std::collections::{HashMap, HashSet};
 use std::fs::{File, OpenOptions};
 use std::io::Read;
 use std::ops::Range;
-use std::os::unix::fs::FileExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -123,7 +123,7 @@ impl Entry {
     /// Reads exactly `buffer.len()` bytes at `offset`; the range must be held.
     pub fn read_at(&self, buffer: &mut [u8], offset: u64) -> std::io::Result<()> {
         let file = Arc::clone(&self.lock().file);
-        file.read_exact_at(buffer, offset)
+        os::read_exact_at(&file, buffer, offset)
     }
 
     /// Marks the entry as being read, so eviction passes it by, until the
@@ -528,7 +528,7 @@ impl Manager {
                     }))
                 }
             };
-            file.write_all_at(&buffer[..read], position)
+            os::write_all_at(&file, &buffer[..read], position)
                 .map_err(|error| FetchError::Disk(error.to_string()))?;
             entry.lock().sidecar.ranges.insert(position..position + read as u64);
             position += read as u64;

@@ -79,7 +79,8 @@ mod tests {
 
     #[test]
     fn a_full_disk_is_named() {
-        assert_eq!(ImportFailure::of(&Error::from_raw_os_error(28)), NoSpace);
+        let disk_full = if cfg!(windows) { 112 } else { 28 };
+        assert_eq!(ImportFailure::of(&Error::from_raw_os_error(disk_full)), NoSpace);
         assert_eq!(ImportFailure::of(&Error::from(ErrorKind::QuotaExceeded)), NoSpace);
     }
 

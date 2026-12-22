@@ -25,6 +25,7 @@ pub mod sink;
 pub mod transport;
 
 mod base;
+mod bell;
 mod covers;
 mod error;
 pub(crate) mod ids;

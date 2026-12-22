@@ -998,6 +998,7 @@ dependencies = [
  "toml 0.8.23",
  "tungstenite 0.28.0",
  "ureq",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

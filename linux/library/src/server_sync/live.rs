@@ -1,13 +1,12 @@
 //! The client of the live channel (`docs/server/PROTOCOL.md` section 9): a blocking WebSocket on a thread of its own that tells the sync worker when another device changed something, so a change shows within a second instead of at the next poll. Pokes go to the worker; presence, commands and the server's refusals go on as [`LiveEvent::Frame`] for Play On (section 9.1), which sends its own frames through a [`LiveOutbox`]. It never talks to the interface.
 
+use super::bell::Bell;
 use crate::logger;
 use crate::remote::pinned_tls::PinnedTls;
 use rustls::ClientConfig;
 use std::collections::VecDeque;
-use std::io::{ErrorKind, Read, Write};
+use std::io::ErrorKind;
 use std::net::{TcpStream, ToSocketAddrs};
-use std::os::fd::AsRawFd;
-use std::os::unix::net::UnixStream;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -22,7 +21,6 @@ const PATH: &str = "/flaccy/v1/live";
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(8);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(8);
 const READ_SLICE: Duration = Duration::from_secs(1);
-const QUEUE_CHECK_MS: i32 = 40;
 const SILENCE_LIMIT: Duration = Duration::from_secs(90);
 const STABLE_AFTER: Duration = Duration::from_secs(30);
 const BACKOFF_BASE: Duration = Duration::from_secs(1);
@@ -54,16 +52,13 @@ pub enum LiveEvent {
 /// wakes only once a second to check that the server is still there.
 pub struct LiveOutbox {
     waiting: Mutex<VecDeque<String>>,
-    bell: Option<(UnixStream, UnixStream)>,
+    bell: Bell,
 }
 
 impl LiveOutbox {
     /// A new, empty outbox to share between Play On and the channel.
     pub fn new() -> Arc<LiveOutbox> {
-        let bell = UnixStream::pair().ok().filter(|(ring, hear)| {
-            ring.set_nonblocking(true).is_ok() && hear.set_nonblocking(true).is_ok()
-        });
-        Arc::new(LiveOutbox { waiting: Mutex::new(VecDeque::new()), bell })
+        Arc::new(LiveOutbox { waiting: Mutex::new(VecDeque::new()), bell: Bell::new() })
     }
 
     /// Queues a frame for the open channel and wakes its thread.
@@ -71,10 +66,7 @@ impl LiveOutbox {
         if let Ok(mut waiting) = self.waiting.lock() {
             waiting.push_back(frame);
         }
-        if let Some((ring, _)) = &self.bell {
-            let mut ring: &UnixStream = ring;
-            let _ = ring.write(&[1]);
-        }
+        self.bell.ring();
     }
 
     /// Drops every frame not yet sent: a channel that closed or opened again starts from what Play On says next.
@@ -87,28 +79,6 @@ impl LiveOutbox {
     fn take(&self) -> Vec<String> {
         self.waiting.lock().map(|mut waiting| waiting.drain(..).collect()).unwrap_or_default()
     }
-
-    /// Sleeps until the socket has something to read, a frame is queued, or `timeout` passes.
-    fn wait(&self, socket: &TcpStream, timeout: Duration) {
-        let hear = self.bell.as_ref().map(|(_, hear)| hear);
-        let mut watched = [
-            libc::pollfd { fd: socket.as_raw_fd(), events: libc::POLLIN, revents: 0 },
-            libc::pollfd { fd: hear.map_or(-1, AsRawFd::as_raw_fd), events: libc::POLLIN, revents: 0 },
-        ];
-        let millis = if hear.is_some() { timeout.as_millis().min(i32::MAX as u128) as i32 } else { QUEUE_CHECK_MS };
-        poll(&mut watched, millis);
-        if let Some(hear) = hear {
-            let mut hear: &UnixStream = hear;
-            let mut rung = [0u8; 64];
-            while matches!(hear.read(&mut rung), Ok(count) if count > 0) {}
-        }
-    }
-}
-
-/// Waits for either descriptor to be readable. Sound for any input: the array outlives the call, its length is what is passed,
-/// and `poll` skips a negative descriptor.
-fn poll(watched: &mut [libc::pollfd; 2], millis: i32) {
-    unsafe { libc::poll(watched.as_mut_ptr(), watched.len() as libc::nfds_t, millis) };
 }
 
 /// What a frame from the server says.
@@ -379,7 +349,7 @@ fn read_frames(socket: &mut Socket, stream: &TcpStream, channel: &Channel) -> En
             logger::info(LOG, "live channel silent; reconnecting");
             return Ending::Lost { was_up_for: None };
         }
-        channel.outbox.wait(stream, READ_SLICE);
+        channel.outbox.bell.wait(stream, READ_SLICE);
     }
 }
 

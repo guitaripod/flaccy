@@ -336,6 +336,7 @@ mod tests {
     }
 
     /// A pipe has no end to read to, and a name in an older encoding than UTF-8 names no file once it is made text.
+    #[cfg(unix)]
     #[test]
     fn a_pipe_or_an_unreadable_name_does_not_stand_in_front_of_the_cover() {
         use std::os::unix::ffi::OsStrExt;
