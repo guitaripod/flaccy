@@ -112,8 +112,8 @@ public enum AudioMetadataReader {
         )
     }
 
-    /// Extracts codec/bit-depth/sample-rate/channels. FLAC bit depth is parsed
-    /// from the STREAMINFO block; other formats read from the source file format.
+    /// Extracts codec/bit-depth/sample-rate/channels. FLAC says all four in its STREAMINFO block and an Ogg file the three
+    /// that apply in its first packet; every other format is read from the source file format.
     /// Returns nil components on any parse failure and never crashes.
     public static func readFormat(from url: URL) -> FormatInfo {
         let ext = url.pathExtension.lowercased()
@@ -129,9 +129,13 @@ public enum AudioMetadataReader {
                 channels = stream.channels
                 bitDepth = stream.bitsPerSample
             }
+        } else if SyncStem.convertedExtensions.contains(ext), let stream = OggStreamInfo(of: url) {
+            codec = stream.codec
+            sampleRate = stream.sampleRate
+            channels = stream.channels
         }
 
-        if let file = try? AVAudioFile(forReading: url) {
+        if codec == nil || sampleRate == nil || channels == nil, let file = try? AVAudioFile(forReading: url) {
             let asbd = file.fileFormat.streamDescription.pointee
             if sampleRate == nil, asbd.mSampleRate > 0 { sampleRate = Int(asbd.mSampleRate) }
             if channels == nil, asbd.mChannelsPerFrame > 0 { channels = Int(asbd.mChannelsPerFrame) }
@@ -142,9 +146,7 @@ public enum AudioMetadataReader {
                 case kAudioFormatMPEG4AAC, kAudioFormatMPEG4AAC_HE, kAudioFormatMPEG4AAC_LD: codec = "AAC"
                 case kAudioFormatMPEGLayer3: codec = "MP3"
                 case kAudioFormatLinearPCM: codec = "WAV"
-                case kAudioFormatOpus: codec = "OPUS"
                 case kAudioFormatFLAC: codec = "FLAC"
-                case vorbisFormatID: codec = "OGG"
                 default: break
                 }
             }
@@ -152,9 +154,6 @@ public enum AudioMetadataReader {
 
         return FormatInfo(codec: codec, bitDepth: bitDepth, sampleRate: sampleRate, channels: channels)
     }
-
-    /// `vorb`, which CoreAudio reads and declares no constant for.
-    private static let vorbisFormatID: AudioFormatID = 0x766F_7262
 
     private static func codecName(forExtension ext: String) -> String? {
         switch ext {

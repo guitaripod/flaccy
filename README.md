@@ -16,7 +16,7 @@
   <img src="screenshot.png" alt="flaccy" width="100%">
 </p>
 
-Point flaccy at your music. It plays FLAC, ALAC, WAV, AIFF, MP3 and AAC gaplessly, and Ogg Vorbis and Opus too from iOS 18.4 and macOS 15.4 on, cleans up messy folder and file names with an AI pass (through the flaccy-api proxy, no key needed), and fills in artwork and metadata from Last.fm and Apple Music. No account, no upload, no streaming subscription.
+Point flaccy at your music. It plays FLAC, ALAC, WAV, AIFF, MP3 and AAC gaplessly, and Ogg Vorbis and Opus too on current iOS and macOS, cleans up messy folder and file names with an AI pass (through the flaccy-api proxy, no key needed), and fills in artwork and metadata from Last.fm and Apple Music. No account, no upload, no streaming subscription.
 
 ## Platforms
 

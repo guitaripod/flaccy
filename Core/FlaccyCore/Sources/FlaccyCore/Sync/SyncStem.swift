@@ -9,8 +9,8 @@ public enum SyncStem {
 
     public static let encodedExtension = "m4a"
 
-    /// Ogg files, which the phone plays from iOS 18.4 on and the watch app does not list: they are encoded for the watch at
-    /// every quality.
+    /// Ogg files, which a phone plays where `SongAsset.playsOgg` says so and the watch app does not list: they are encoded for
+    /// the watch at every quality.
     public static let convertedExtensions: Set<String> = ["ogg", "oga", "opus"]
 
     /// The canonical relative path without a recognised audio extension.

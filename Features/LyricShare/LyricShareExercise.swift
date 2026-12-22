@@ -55,7 +55,7 @@ enum LyricShareExercise {
         let started = Date()
         let audio: LyricShareClipAudio
         do {
-            audio = try await Task.detached { try LyricShareAudio.load(url: source, window: window) }.value
+            audio = try await Task.detached { try await LyricShareAudio.load(url: source, window: window) }.value
         } catch {
             report("the audio is read (\(error))", false)
             return

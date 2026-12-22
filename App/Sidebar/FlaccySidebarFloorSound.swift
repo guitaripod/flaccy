@@ -56,6 +56,7 @@ final class FlaccySidebarFloorSound {
         return file
     }
 
+    /// Asks for the stretch at `start`, once. A place that could not be read is asked for again only when the song has moved on.
     private func read(_ file: URL, from start: Double) {
         if let readingFrom, abs(readingFrom - start) < Self.lookAhead { return }
         reading?.cancel()
@@ -66,10 +67,10 @@ final class FlaccySidebarFloorSound {
             let stretch = await reader.read(file, from: start, seconds: Self.stretchLength)
             guard !Task.isCancelled, let self else { return }
             self.reading = nil
-            self.readingFrom = nil
             guard let stretch else {
                 return MidgarLog.notice("Sidebar floor could not read \(file.lastPathComponent) at \(Int(start)) s", category: .ui)
             }
+            self.readingFrom = nil
             if self.heard == nil, stretch.holds(AudioPlayer.shared.currentTime + Self.lead) {
                 self.heard = stretch
                 MidgarLog.debug(
@@ -111,31 +112,19 @@ nonisolated struct FlaccySidebarFloorStretch: Sendable {
     }
 }
 
-/// Reads stretches of one song's file off the main thread, keeping it open from one stretch to the next.
+/// Reads stretches of one song's file off the main thread, keeping it open from one stretch to the next. A song only the player
+/// reads, which on an iPhone is one in Vorbis, is opened anew for each.
 actor FlaccySidebarFloorReader {
     private var file: AVAudioFile?
     private var url: URL?
 
     /// `seconds` of the file from `start` as bands, analysed from a moment earlier so the first frames are already
     /// smoothed like the rest. Nil when the file cannot be read there.
-    func read(_ url: URL, from start: Double, seconds: Double) -> FlaccySidebarFloorStretch? {
-        guard let file = open(url) else { return nil }
-        let rate = file.processingFormat.sampleRate
+    func read(_ url: URL, from start: Double, seconds: Double) async -> FlaccySidebarFloorStretch? {
         let fps = FlaccySidebarFloorStretch.framesPerSecond
         let lead = min(Self.warmUpFrames, max(Int(start * Double(fps)), 0))
         let from = max(start, 0) - Double(lead) / Double(fps)
-        let first = AVAudioFramePosition((from * rate).rounded(.down))
-        guard rate > 0, first >= 0, first < file.length else { return nil }
-        let wanted = AVAudioFrameCount(min(((seconds + Double(lead) / Double(fps)) * rate).rounded(.up), Double(file.length - first)))
-        guard wanted > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: wanted) else { return nil }
-        do {
-            file.framePosition = first
-            try file.read(into: buffer, frameCount: wanted)
-        } catch {
-            MidgarLog.notice("Sidebar floor read failed: \(error.localizedDescription)", category: .ui)
-            return nil
-        }
-        let mono = Self.mono(buffer)
+        guard let (mono, rate) = await sound(of: url, from: from, seconds: seconds + Double(lead) / Double(fps)) else { return nil }
         let frames = Int(Double(mono.count) / rate * Double(fps))
         guard frames > lead else { return nil }
         let whole = LyricShareSpectrum.analyze(mono: mono, sampleRate: rate, frames: frames, fps: fps)
@@ -148,8 +137,34 @@ actor FlaccySidebarFloorReader {
         url = nil
     }
 
+    private func sound(of url: URL, from start: Double, seconds: Double) async -> (mono: [Float], rate: Double)? {
+        do {
+            let buffer = if let file = open(url) {
+                try Self.stretch(of: file, from: start, seconds: seconds)
+            } else {
+                try await SongStretch.decode(url, from: start, seconds: seconds)
+            }
+            return (Self.mono(buffer), buffer.format.sampleRate)
+        } catch {
+            MidgarLog.notice("Sidebar floor read failed: \(error.localizedDescription)", category: .ui)
+            return nil
+        }
+    }
+
+    private static func stretch(of file: AVAudioFile, from start: Double, seconds: Double) throws -> AVAudioPCMBuffer {
+        let rate = file.processingFormat.sampleRate
+        let first = AVAudioFramePosition((start * rate).rounded(.down))
+        guard first >= 0, first < file.length else { throw SongStretch.Failure.outOfRange }
+        let wanted = AVAudioFrameCount(min((seconds * rate).rounded(.up), Double(file.length - first)))
+        guard wanted > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: wanted)
+        else { throw SongStretch.Failure.outOfRange }
+        file.framePosition = first
+        try file.read(into: buffer, frameCount: wanted)
+        return buffer
+    }
+
     private func open(_ wanted: URL) -> AVAudioFile? {
-        if url == wanted, let file { return file }
+        if url == wanted { return file }
         file = try? AVAudioFile(forReading: wanted)
         url = wanted
         return file

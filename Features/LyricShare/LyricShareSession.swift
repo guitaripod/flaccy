@@ -195,7 +195,7 @@ final class LyricShareSession {
         }
         return await Task.detached(priority: .userInitiated) { () -> Result<LoadedClip, LyricShareAudioFailure> in
             do {
-                let audio = try LyricShareAudio.load(url: file, window: window)
+                let audio = try await LyricShareAudio.load(url: file, window: window)
                 let analysis = LyricShareSpectrum.analyze(
                     mono: audio.mono, sampleRate: audio.sampleRate,
                     frames: LyricShareClip.frameCount(window), fps: LyricShareClip.fps)

@@ -37,13 +37,14 @@ nonisolated enum LyricShareAudio {
 
     /// Reads the window's stretch of the file, mixes it to stereo at the
     /// target rate and applies the clip's fades.
-    static func load(url: URL, window: LyricShareWindow) throws -> LyricShareClipAudio {
-        let file: AVAudioFile
-        do {
-            file = try AVAudioFile(forReading: url)
-        } catch {
-            throw LyricShareAudioFailure.unreadable(error.localizedDescription)
+    static func load(url: URL, window: LyricShareWindow) async throws -> LyricShareClipAudio {
+        guard let file = try? AVAudioFile(forReading: url) else {
+            return try clip(from: await stretch(ofSongOnlyThePlayerReads: url, window: window))
         }
+        return try clip(from: stretch(of: file, window: window))
+    }
+
+    private static func stretch(of file: AVAudioFile, window: LyricShareWindow) throws -> AVAudioPCMBuffer {
         let source = file.processingFormat
         let rate = source.sampleRate
         let startFrame = AVAudioFramePosition((window.audioStart * rate).rounded(.down))
@@ -58,6 +59,23 @@ nonisolated enum LyricShareAudio {
         } catch {
             throw LyricShareAudioFailure.unreadable(error.localizedDescription)
         }
+        return input
+    }
+
+    /// Vorbis on an iPhone, whose file reader does not know it.
+    private static func stretch(ofSongOnlyThePlayerReads url: URL, window: LyricShareWindow) async throws -> sending AVAudioPCMBuffer {
+        do {
+            return try await SongStretch.decode(url, from: window.audioStart, seconds: window.duration)
+        } catch SongStretch.Failure.outOfRange {
+            throw LyricShareAudioFailure.outOfRange
+        } catch {
+            throw LyricShareAudioFailure.unreadable(error.localizedDescription)
+        }
+    }
+
+    private static func clip(from input: AVAudioPCMBuffer) throws -> LyricShareClipAudio {
+        let source = input.format
+        let rate = source.sampleRate
         let target = targetRate(for: rate)
         let channels: AVAudioChannelCount = source.channelCount >= 2 ? 2 : 1
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: target, channels: channels, interleaved: false),

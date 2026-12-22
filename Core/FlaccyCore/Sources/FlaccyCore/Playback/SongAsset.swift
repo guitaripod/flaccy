@@ -17,7 +17,8 @@ public enum SongAsset {
     public static let fileExtensions: Set<String> =
         LibraryScanner.supportedExtensions.union(playsOgg ? SyncStem.convertedExtensions : [])
 
-    /// Vorbis and Opus in an Ogg file, which the system decodes from iOS 18.4 and macOS 15.4 on.
+    /// Vorbis and Opus in an Ogg file, as iOS 27 and macOS 27 decode them. The system is asked, because an earlier one may open
+    /// such a song without decoding it: on iOS 18.7 Vorbis runs from start to end in silence and Opus comes without its tags.
     public static let playsOgg = ["vorbis", "opus"].allSatisfy {
         AVURLAsset.isPlayableExtendedMIMEType("audio/ogg; codecs=\"\($0)\"")
     }
