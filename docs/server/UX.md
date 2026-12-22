@@ -11,11 +11,12 @@ The experience contract for every client (iPhone, Mac, Linux) and the server's o
 
 ## 2. The server's terminal
 
-`flaccy-server setup` is a conversation, not a form. Defaults are in brackets and Return accepts them.
+`flaccy-server setup` is a conversation, not a form. Defaults are in brackets and Return accepts them, which the first setup says before it asks.
 
 ```
 Flaccy Server 1.0
 
+Press Enter for the answer in brackets, or type your own.
 Where is your music? [~/Music]
   Found 7,412 songs in 612 albums.
 
@@ -40,9 +41,12 @@ The code works once and expires in 10 minutes. Make another with `flaccy-server 
 
 - No Tailscale: no question about this network (it is the only way in), and `Tailscale: not installed. Devices on this network connect directly; add Tailscale (tailscale.com/download) to listen away from home.` (`installed but not connected (<reason>)` when it is there but signed out). Only `--no-lan` without Tailscale stops with `Tailscale isn't running on this machine. Flaccy Server reaches your devices through it. Install it from tailscale.com/download, sign in, then run this again.`
 - An existing setup with neither Tailscale nor this network asks `Tailscale isn't running here. Share with devices on this network instead? [Y/n]` and adds `lan = true`.
-- Port taken: `Port 4545 is in use by <process>. Use --port, or stop that program.`
+- Port taken: ``Port 4545 is in use by <process>. Run `flaccy-server setup --port 4546`, or stop that program and run this again.`` When a later setup finds another Flaccy Server on its port (another account's on the same computer, or an app's), it says so and shows no code, which would let devices into the wrong one; `doctor` tells the two apart as well.
 - Folder empty: `That folder has no music yet. Flaccy Server will pick files up as you add them.`
-- `flaccy-server doctor` prints one line per check (`✓` or `✗` plus the fix), in the order Tailscale, bind, clock, disk, ffmpeg, database, last backup, clients.
+- `flaccy-server doctor` prints one line per check (`✓` or `✗` plus the fix), in the order Tailscale, bind, firewall (Windows), clock, disk, ffmpeg, database, last backup, clients.
+- `flaccy-server service start|stop|restart|remove` drives what setup installed, with the same words on every system, and setup, `doctor` and `restore` name these commands. A start or restart reports success once the server answers; a configuration that cannot be read is told before a running server is stopped.
+- Windows: one line in PowerShell installs it, `irm https://midgarcorp.cc/flaccy/server.ps1 | iex`, and goes straight into setup. Before the server first listens setup asks `Windows Firewall keeps your other devices out. Let them reach Flaccy Server? Windows asks you to allow it. [Y/n]`, because Windows' own question, closed or answered by someone who is not an administrator, blocks the program for good. A refusal prints the two commands an administrator can run. Nothing opens a window: the server starts with the person's sign-in and shows in Task Manager and Settings as Flaccy Server. **Flaccy Server** in the Start menu runs setup again, which keeps everything and shows a code for another device; its window waits for Enter, and so does the one a double click on the unpacked program opens.
+- On a Mac and on Windows setup says that the computer stays awake while a device plays from it, and that one that sleeps cannot be reached.
 
 ## 3. Adding a server in the app
 

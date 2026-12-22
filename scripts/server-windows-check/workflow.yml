@@ -1,0 +1,87 @@
+name: Windows check
+on:
+  push:
+    branches: [windows-check]
+permissions:
+  contents: read
+env:
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_PROFILE_TEST_DEBUG: 0
+  CARGO_TERM_COLOR: never
+jobs:
+  suites:
+    if: ${{ !contains(github.event.head_commit.message, '[install only]') && !contains(github.event.head_commit.message, '[published]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: shared
+            packages: -p flaccy-shared -p flaccy-server-core
+          - name: library
+            packages: -p flaccy-library
+          - name: server
+            packages: -p flaccy-server --features flaccy-server/windowless
+    name: suite ${{ matrix.name }}
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add x86_64-pc-windows-gnu
+      - name: Test
+        shell: bash
+        run: cargo test --no-fail-fast --target x86_64-pc-windows-gnu ${{ matrix.packages }} --manifest-path linux/Cargo.toml
+  install:
+    if: ${{ !contains(github.event.head_commit.message, '[published]') }}
+    name: install
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg
+        shell: pwsh
+        run: choco install ffmpeg -y --no-progress | Select-Object -Last 5
+      - name: What the installer says
+        if: always()
+        timeout-minutes: 4
+        shell: pwsh
+        run: ./check/check.ps1 -Part words
+      - name: Windows PowerShell
+        if: always()
+        timeout-minutes: 6
+        shell: pwsh
+        run: ./check/check.ps1 -Part powershell
+      - name: PowerShell 7
+        if: always()
+        timeout-minutes: 6
+        shell: pwsh
+        run: ./check/check.ps1 -Part pwsh
+      - name: An account with foreign letters
+        if: always()
+        timeout-minutes: 8
+        shell: pwsh
+        run: ./check/check.ps1 -Part foreign
+      - name: A double click
+        if: always()
+        timeout-minutes: 3
+        shell: pwsh
+        run: ./check/check.ps1 -Part opened
+      - name: Windows Defender
+        if: always()
+        timeout-minutes: 6
+        shell: pwsh
+        run: ./check/check.ps1 -Part defender
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install
+          path: check/out
+  published:
+    if: ${{ contains(github.event.head_commit.message, '[published]') }}
+    name: published
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: The command the website gives
+        shell: pwsh
+        run: ./check/check.ps1 -Part published

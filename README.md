@@ -27,7 +27,7 @@ Point flaccy at your music. It plays FLAC, ALAC, WAV, AIFF, MP3 and AAC gaplessl
 | **iPad** | The same app with a sidebar, Now Playing and Up Next in a column beside it, keyboard shortcuts, the menu bar, pointer support and drag and drop; one purchase with iPhone | [App Store](https://apps.apple.com/app/id6787493695) |
 | **Mac** | Native AppKit app with Liquid Glass, folder watching and a menu bar player; one purchase covers iPhone, iPad, Watch and Mac | [Mac App Store](https://apps.apple.com/app/id6787493695) |
 | **Linux** | Native GTK4/libadwaita app with GStreamer, MPRIS and the same library, lyrics and equalizer; free | `yay -S flaccy-bin` or `curl -fsSL https://raw.githubusercontent.com/guitaripod/flaccy/master/linux/get-flaccy.sh \| sh` |
-| **Flaccy Server** | Free, GPL home server for the computer that holds your music, reached over Tailscale | [Setup guide](https://midgarcorp.cc/flaccy/server): `yay -S flaccy-server-bin`, `brew install guitaripod/tap/flaccy-server`, `.deb`/`.rpm`, Docker, or Share this Mac's library in Flaccy for Mac |
+| **Flaccy Server** | Free, GPL home server for the computer that holds your music, reached over Tailscale | [Setup guide](https://midgarcorp.cc/flaccy/server): `irm https://midgarcorp.cc/flaccy/server.ps1 \| iex` on Windows, `brew install guitaripod/tap/flaccy-server`, `yay -S flaccy-server-bin`, `.deb`/`.rpm`, Docker, or Share this Mac's library in Flaccy for Mac |
 
 ## Features
 

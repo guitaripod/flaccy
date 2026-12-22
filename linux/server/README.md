@@ -22,13 +22,15 @@ The short way: install flaccy-server (below), then run
 
 It asks where your music is, scans it (counting the songs as it goes), asks whether devices on this
 network may connect directly (always yes without Tailscale; `--no-lan` keeps it to Tailscale),
-starts the server as a service (a systemd user unit on Linux, a launchd agent on a Mac), and prints
-a QR code for the iPhone and a link to paste into Flaccy on a Mac or Linux. `--yes` takes every
+starts the server as a service (a systemd user unit on Linux, a launchd agent on a Mac, a startup app
+on Windows, where it first asks to open the firewall), and prints a QR code for the iPhone and a link
+to paste into Flaccy on a Mac or Linux. `--yes` takes every
 default and asks nothing; `--music PATH`, `--name NAME` and `--port N` answer the questions up
 front. Run it again at any time: it keeps your setup and only prints a new code, and on a machine
 where neither Tailscale nor this network would reach the server it offers to share on this network.
-`flaccy-server doctor` checks Tailscale, the network, the clock, the disk, ffmpeg, the databases,
-backups and the enrolled devices, one line each, and exits 1 when something needs fixing.
+`flaccy-server doctor` checks Tailscale, the network, the firewall on Windows, the clock, the disk,
+ffmpeg, the databases, backups and the enrolled devices, one line each, and exits 1 when something
+needs fixing.
 
 The same steps by hand:
 
@@ -83,6 +85,22 @@ Run the commands below as `sudo -u flaccy flaccy-server --config /etc/flaccy-ser
 Any other Linux (x86_64 or aarch64, any libc): download `flaccy-server-<version>-linux-<arch>.tar.gz`
 from the same release. The binary is fully static; copy it somewhere on your `PATH`.
 
+Windows 10 and 11 (64-bit): open PowerShell from the Start menu, as yourself and not as an administrator, and run
+
+    irm https://midgarcorp.cc/flaccy/server.ps1 | iex
+
+It downloads the newest `flaccy-server-<version>-windows-x86_64.zip` from the same releases, checks it
+against `SHA256SUMS`, puts the programs in `%LOCALAPPDATA%\Programs\Flaccy Server`, adds that folder to
+your `Path`, lists Flaccy Server in the Start menu and under Installed apps in Settings, and runs
+`flaccy-server setup`. Run it again to update; Settings, or `uninstall.ps1` in that folder, removes it
+and leaves the music, the configuration and the data. Before running it you can set
+`$env:FLACCY_SERVER_SETUP = "yes"` to take every default or `"none"` to only install, and
+`$env:FLACCY_SERVER_VERSION = "1.7.0"` to choose the version.
+Unpacking the zip somewhere yourself works too: a double click on `flaccy-server.exe` runs the setup the
+first time, and the server in a window of its own from then on. The installer, run later, takes over from it.
+The programs are not signed, so a copy downloaded with a browser asks "Windows protected your PC" first
+(More info, Run anyway), and Smart App Control, where it is on, refuses them.
+
 Docker, with the music folder mounted at `/music`:
 
     docker run -d -p 4545:4545 -e FLACCY_ADDRESS=0.0.0.0 -v /path/to/music:/music:ro -v flaccy-data:/data ghcr.io/guitaripod/flaccy-server
@@ -97,13 +115,16 @@ image runs Easy mode and listens only on loopback and the container's Tailscale 
 which puts `flaccy-server` in `~/.cargo/bin`, where the bundled user unit expects it.
 
 Converting a song to another format, and measuring loudness for Sound Check, need `ffmpeg` on the
-`PATH` of the server. Playing the original file does not. Three conversions run at once; a request that
+`PATH` of the server (on Windows `winget install Gyan.FFmpeg`, then `flaccy-server service restart` in a
+new window). Playing the original file does not. Three conversions run at once; a request that
 finds them all busy for 20 seconds is answered `503` with `Retry-After`.
 
 ## Configure
 
 The configuration lives at `~/.config/flaccy-server/config.toml` (on a Mac,
-`~/Library/Application Support/flaccy-server/config.toml`):
+`~/Library/Application Support/flaccy-server/config.toml`; on Windows,
+`%APPDATA%\flaccy-server\config.toml`, where a path goes between single quotes, as in
+`music_folder = 'D:\Music'`, because a double-quoted one needs every backslash twice):
 
     music_folder = "/home/you/Music"
     address = "127.0.0.1"
@@ -119,10 +140,11 @@ The configuration lives at `~/.config/flaccy-server/config.toml` (on a Mac,
 
 Only `music_folder` is required. `address` defaults to `127.0.0.1`, `port` to
 `4545` and `data_dir` to `~/.local/share/flaccy-server` (on a Mac,
-`~/Library/Application Support/flaccy-server`), which holds the library
+`~/Library/Application Support/flaccy-server`; on Windows, `%LOCALAPPDATA%\flaccy-server`), which holds the library
 database (`library.sqlite`), the users, devices and audit trail (`security.sqlite`),
 the sync state (`state.sqlite`), the credentials file, the cover cache and
-`flaccy.log`.
+`flaccy.log`. It also holds the server's keys, so on Windows choose a folder that no other account may
+open: a file there is as private as its folder.
 
 `mode` is `"easy"`, the default and the only mode in this release; `"household"` is
 refused when the file loads. In easy mode `address` is superseded by the tailnet
@@ -139,7 +161,8 @@ around a key it makes once (`lan-key.der` in the data folder, mode 0600). Device
 they are added, so keep the file with the data folder when you move the server, or every device has
 to be added again. Tailscale and loopback connections stay plain HTTP on the same port. Enrollment
 links name this network's address by Bonjour name when the machine has one (macOS always; Linux
-while avahi runs, using the name avahi actually publishes), with the IP as the fallback; set
+while avahi runs, using the name avahi actually publishes; Windows when it answers for its own name,
+which the server asks it first), with the IP as the fallback; set
 `lan_name` (without `.local`) to choose the name. `flaccy-server doctor` prints the address devices
 are given.
 
@@ -263,6 +286,11 @@ Restart the server.
     cp apps/flaccy/linux/server/flaccy-server.service ~/.config/systemd/user/
     systemctl --user enable --now flaccy-server
 
+`flaccy-server service start`, `stop`, `restart` and `remove` drive what `setup` installed, on every system.
+A start or restart says so only once the server answers, and a mistake in the configuration is told before
+the running server is stopped. `remove` keeps the music, the configuration and the data, and `setup` brings
+the server back.
+
 The unit restarts the server after a failure and runs `flaccy-server serve`
 from `~/.cargo/bin`. Edit `ExecStart` if the binary lives elsewhere. It sets `LimitNOFILE=65536`;
 without it the server logs a warning at start when the open-files limit is below what 512
@@ -281,13 +309,24 @@ By default a user service stops when you log out. `setup` offers to keep it runn
 On a Mac `setup` writes `~/Library/LaunchAgents/cc.midgarcorp.flaccy-server.plist` and starts it
 with `launchctl`. The first time another device connects, macOS asks whether `flaccy-server` may accept
 incoming network connections: choose Allow, because until then other devices time out while this Mac
-still reaches the server on loopback. On Windows `setup` says it cannot install a service and you run
-`flaccy-server serve` yourself.
+still reaches the server on loopback.
+
+On Windows `setup` lists the server among the apps that start when you sign in (Settings, Apps, Startup),
+since a service would need an administrator. `flaccy-serverw.exe` runs it without a window and starts it
+again when it fails; it ends when you sign out. Windows Firewall lets other devices in only after an
+administrator allows it, which `setup` asks for before the server first listens. The rule admits this
+network and your tailnet. Closing that question, or Windows' own, leaves the devices out:
+`flaccy-server doctor` says so, and `flaccy-server setup` asks again.
+
+A Mac and a Windows PC stay awake while a device plays from them: every song sent asks for as long as it
+lasts and five minutes more, and the screen may still switch off. A computer that sleeps cannot be
+reached. On Linux nothing holds the machine awake; a server that sleeps by itself needs its own setting.
 
 While running, the server tidies itself once a day: it drops the stored results of mutations
 older than 30 days (and beyond the newest 1,000 per device), empties the write-ahead logs and
 refreshes the query statistics. A stop request (SIGTERM or Ctrl-C) closes the live sockets, lets
-requests in flight finish and closes the databases.
+requests in flight finish and closes the databases. A folder a system keeps for itself is never
+read: the recycle bins and snapshots of Windows, Synology, QNAP and other NAS systems, and `lost+found`.
 
 ## The live channel
 
@@ -370,8 +409,8 @@ says why, and `lastfm connect` again resumes it.
 The server answers Subsonic error codes. Find the code your client shows:
 
 - **0**: something failed that has no code of its own. For a conversion
-  message that names ffmpeg, install it (`pacman -S ffmpeg` or
-  `apt install ffmpeg`), make sure it is on the server's `PATH`, or ask the
+  message that names ffmpeg, install it (`pacman -S ffmpeg`,
+  `apt install ffmpeg` or `winget install Gyan.FFmpeg`), make sure it is on the server's `PATH`, or ask the
   client for the original file (`format=raw`).
 - **10**: the request left out a parameter. Usually the client is missing its
   user name, password, token or API key; check what the client has saved.

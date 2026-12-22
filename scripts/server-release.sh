@@ -12,6 +12,9 @@ ARCHES=(x86_64 aarch64)
 MAC_HOST="${FLACCY_SERVER_MAC_HOST:-macbook}"
 readonly MAC_BUILD_DIR="Dev/builds/flaccy-server-release"
 MAC_TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
+readonly WINDOWS_TARGET="x86_64-pc-windows-gnu"
+readonly WINDOWS_TOOLS="x86_64-w64-mingw32"
+WINDOWS_PROGRAMS=(flaccy-server.exe flaccy-serverw.exe)
 MIRROR_REPO="guitaripod/flaccy"
 MIRROR_URL="git@github.com:$MIRROR_REPO.git"
 TAP_REPO="guitaripod/homebrew-tap"
@@ -46,11 +49,13 @@ Commands:
   build      Static musl tarballs for x86_64 and aarch64, each with a .sha256 file
   macos      Runs the Rust tests on the Mac, then release binaries for aarch64 and x86_64 macOS, built over ssh,
              ad-hoc signed, packed as flaccy-server-<version>-macos-{arm64,x86_64}.tar.gz
+  windows    Release programs for 64-bit Windows, built here with mingw-w64 and packed as
+             flaccy-server-<version>-windows-x86_64.zip, which packaging/windows/install.ps1 downloads
   docker     Build ghcr.io/guitaripod/flaccy-server:<version> and :latest
   deb        .deb packages for x86_64 and aarch64
   rpm        .rpm packages for x86_64 and aarch64
   checksums  SHA256SUMS, plus the PKGBUILD and Homebrew formula filled in with the release
-  all        build, deb, rpm, docker, checksums (run macos first when the formula is needed)
+  all        build, deb, rpm, windows, docker, checksums (run macos first when the formula is needed)
   publish    The whole release: --version X.Y.Z [--publish | --dry-run] [--only STEP]
              [--docker-fallback]. Dry-run is the default and changes nothing anywhere.
              Steps: verify-tree verify-artifacts release-notes push-monorepo push-subtree
@@ -321,6 +326,78 @@ cmd_macos() {
     record_built_from macos
 }
 
+windows_archive_name() {
+    echo "flaccy-server-$VERSION-windows-x86_64.zip"
+}
+
+prepare_windows_toolchain() {
+    require_tool cargo "Install Rust from https://rustup.rs."
+    require_tool python3 "Install Python 3."
+    require_tool file "Install it with your package manager (pacman -S file)."
+    require_tool "$WINDOWS_TOOLS-gcc" "Install it with your package manager (pacman -S mingw-w64-gcc)."
+    require_tool "$WINDOWS_TOOLS-objdump" "Install it with your package manager (pacman -S mingw-w64-binutils)."
+    if command -v rustup >/dev/null 2>&1; then
+        export RUSTUP_TOOLCHAIN="${RUSTUP_TOOLCHAIN:-$TOOLCHAIN}"
+        rustup -q target add --toolchain "$RUSTUP_TOOLCHAIN" "$WINDOWS_TARGET"
+    fi
+}
+
+### Names the libraries a program needs that no Windows brings, such as the libgcc and winpthread of mingw-w64.
+foreign_windows_libraries() {
+    "$WINDOWS_TOOLS-objdump" -p "$1" | sed -n 's/^\tDLL Name: //p' | tr '[:upper:]' '[:lower:]' | sort -u \
+        | grep -vxE '(api-ms-win-[a-z0-9-]+|advapi32|bcrypt|bcryptprimitives|combase|crypt32|iphlpapi|kernel32|ntdll|ole32|oleaut32|psapi|shell32|user32|userenv|ws2_32)\.dll' || true
+}
+
+### Checks what kind of program this is, that it carries its icon and name, and that it starts on a bare Windows.
+verify_windows_program() {
+    local program="$1" kind="$2" described foreign
+    described="$(file -b "$program")"
+    [[ "$described" == *"PE32+"*"($kind)"*"x86-64"* ]] || die "$(basename "$program") is not a 64-bit $kind program: $described"
+    "$WINDOWS_TOOLS-objdump" -h "$program" | grep -c ' \.rsrc ' >/dev/null || die "$(basename "$program") has no icon and no name; see linux/server/build.rs"
+    foreign="$(foreign_windows_libraries "$program")"
+    [[ -z "$foreign" ]] || die "$(basename "$program") needs ${foreign//$'\n'/, }, which Windows does not have"
+    say "$(basename "$program"): $described, $(du -h "$program" | cut -f 1), needs only what Windows brings"
+}
+
+### Asks the server for its version under Wine, in a prefix of its own and without a window.
+run_windows_version_check() {
+    local reported
+    if ! command -v wine >/dev/null 2>&1; then
+        say "Wine is not installed, so the Windows programs were not started here"
+        return 0
+    fi
+    reported="$(env -u DISPLAY -u WAYLAND_DISPLAY WINEPREFIX="$(work_dir)/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree=;mshtml=;winemenubuilder.exe=" \
+        wine "$1" --version 2>/dev/null | tr -d '\r')" || true
+    [[ "$reported" == *"$VERSION"* ]] || die "under Wine flaccy-server.exe reports '$reported', not $VERSION"
+    say "under Wine: $reported"
+}
+
+### Packs files into a flat zip, which Explorer unpacks into a folder of its name, with the date of the commit.
+write_zip() {
+    python3 -I - "$OUT_DIR/$1" "$(git -C "$APP_DIR" log -1 --format=%ct)" "${@:2}" <<'EOF'
+import os, sys, time, zipfile
+archive, moment, files = sys.argv[1], time.gmtime(int(sys.argv[2]))[:6], sys.argv[3:]
+with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as packed:
+    for path in sorted(files, key=os.path.basename):
+        with open(path, "rb") as file:
+            packed.writestr(zipfile.ZipInfo(os.path.basename(path), moment), file.read(), zipfile.ZIP_DEFLATED, 9)
+EOF
+    (cd "$OUT_DIR" && sha256sum "$1" > "$1.sha256" && cat "$1.sha256")
+}
+
+cmd_windows() {
+    prepare_windows_toolchain
+    local built="$CARGO_TARGET_DIR/$WINDOWS_TARGET/release"
+    say "building ${WINDOWS_PROGRAMS[*]}"
+    (cd "$LINUX_DIR" && cargo build --release --locked -p flaccy-server --features windowless --target "$WINDOWS_TARGET")
+    verify_windows_program "$built/flaccy-server.exe" console
+    verify_windows_program "$built/flaccy-serverw.exe" GUI
+    run_windows_version_check "$built/flaccy-server.exe"
+    write_zip "$(windows_archive_name)" "${WINDOWS_PROGRAMS[@]/#/$built/}" \
+        "$PACKAGING_DIR/windows/uninstall.ps1" "$SERVER_DIR/README.md" "$LINUX_DIR/LICENSE"
+    record_built_from windows
+}
+
 cmd_build() {
     prepare_toolchain
     local arch
@@ -390,7 +467,7 @@ render_template() {
 }
 
 cmd_checksums() {
-    (cd "$OUT_DIR" && sha256sum -- *.tar.gz *.deb *.rpm 2>/dev/null > SHA256SUMS) || true
+    (cd "$OUT_DIR" && sha256sum -- *.tar.gz *.deb *.rpm *.zip 2>/dev/null > SHA256SUMS) || true
     [[ -s "$OUT_DIR/SHA256SUMS" ]] || die "no artifacts in $OUT_DIR to checksum; run build first"
     render_template "$PACKAGING_DIR/PKGBUILD"
     render_template "$PACKAGING_DIR/homebrew/flaccy-server.rb"
@@ -401,6 +478,7 @@ cmd_all() {
     cmd_build
     cmd_deb
     cmd_rpm
+    cmd_windows
     cmd_docker
     cmd_checksums
 }
@@ -495,6 +573,7 @@ release_asset_names() {
     for arch in "${ARCHES[@]}"; do
         echo "flaccy-server-$VERSION-1.$arch.rpm"
     done
+    windows_archive_name
     echo SHA256SUMS
 }
 
@@ -555,7 +634,7 @@ step_verify_tree() {
 check_built_from() {
     local tree kind recorded
     tree="$(source_tree)"
-    for kind in build deb rpm macos; do
+    for kind in build deb rpm macos windows; do
         recorded="$(recorded_source_tree "$kind")"
         [[ "$recorded" == "$tree" ]] || problem "$kind artifacts were built from ${recorded:-an unknown tree}, linux/ at HEAD is ${tree:0:12}; rebuild from the release commit"
     done
@@ -971,7 +1050,7 @@ main() {
     shift
     case "$SUBCOMMAND" in
         -h | --help | help) usage; exit 0 ;;
-        build | macos | docker | deb | rpm | checksums | all | publish) ;;
+        build | macos | windows | docker | deb | rpm | checksums | all | publish) ;;
         *) usage >&2; die "unknown command $SUBCOMMAND" ;;
     esac
     parse_options "$@"
