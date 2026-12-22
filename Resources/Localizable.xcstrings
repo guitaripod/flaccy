@@ -2796,7 +2796,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a répondu par une erreur HTTP %lld. Un proxy placé devant le serveur, ou le serveur lui-même, est en panne. Réessaie dans un instant ou consulte le journal du serveur."
+            "value": "%@ a répondu par une erreur HTTP %lld. Un proxy placé devant le serveur, ou le serveur lui-même, est en panne. Réessayez dans un instant ou consultez le journal du serveur."
           }
         },
         "id": {
@@ -2926,7 +2926,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a répondu, mais ce n’est pas un serveur Subsonic ou OpenSubsonic. Vérifie l’adresse et le port, puis réessaie."
+            "value": "%@ a répondu, mais ce n’est pas un serveur Subsonic ou OpenSubsonic. Vérifiez l’adresse et le port, puis réessayez."
           }
         },
         "id": {
@@ -5012,7 +5012,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ n’accepte pas la connexion par mot de passe depuis des apps. Utilise plutôt une clé d’API : crée-en une dans les réglages du serveur et saisis-la ici."
+            "value": "%@ n’accepte pas la connexion par mot de passe depuis des apps. Utilisez plutôt une clé d’API : créez-en une dans les réglages du serveur et saisissez-la ici."
           }
         },
         "id": {
@@ -5142,7 +5142,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ne cherche ni pochettes ni paroles. Mets online_lookups = true dans son config.toml pour qu’il les trouve pour tous tes appareils."
+            "value": "%@ ne cherche ni pochettes ni paroles. Mettez online_lookups = true dans son config.toml pour qu’il les trouve pour tous vos appareils."
           }
         },
         "id": {
@@ -6194,7 +6194,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a une nouvelle clé de sécurité. Supprime-le et ajoute-le de nouveau pour continuer la synchronisation."
+            "value": "%@ a une nouvelle clé de sécurité. Supprimez-le et ajoutez-le de nouveau pour continuer la synchronisation."
           }
         },
         "id": {
@@ -10894,7 +10894,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ les a cherchés une seule fois pour tous tes appareils."
+            "value": "%@ les a cherchés une seule fois pour tous vos appareils."
           }
         },
         "id": {
@@ -13513,7 +13513,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a refusé la clé d’API. Crée une nouvelle clé dans les réglages du serveur, puis réessaie."
+            "value": "%@ a refusé la clé d’API. Créez une nouvelle clé dans les réglages du serveur, puis réessayez."
           }
         },
         "id": {
@@ -13643,7 +13643,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a refusé le nom d’utilisateur ou le mot de passe. Vérifie les deux, puis réessaie."
+            "value": "%@ a refusé le nom d’utilisateur ou le mot de passe. Vérifiez les deux, puis réessayez."
           }
         },
         "id": {
@@ -43168,13 +43168,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg morceau est sur ta Watch."
+                      "value": "%arg morceau est sur votre Watch."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg morceaux sont sur ta Watch."
+                      "value": "%arg morceaux sont sur votre Watch."
                     }
                   }
                 }
@@ -45360,13 +45360,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg morceau en file d’attente. Il s’enverra quand ta Watch sera à proximité."
+                      "value": "%arg morceau en file d’attente. Il s’enverra quand votre Watch sera à proximité."
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg morceaux en file d’attente. Ils s’enverront quand ta Watch sera à proximité."
+                      "value": "%arg morceaux en file d’attente. Ils s’enverront quand votre Watch sera à proximité."
                     }
                   }
                 }
@@ -57007,7 +57007,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 morceau est sur ta Watch"
+            "value": "1 morceau est sur votre Watch"
           }
         },
         "id": {
@@ -58177,7 +58177,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 morceau en file d’attente. Il s’enverra quand ta Watch sera à proximité"
+            "value": "1 morceau en file d’attente. Il s’enverra quand votre Watch sera à proximité"
           }
         },
         "id": {
@@ -61697,7 +61697,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un code ne fonctionne qu’une fois et reste valable 10 minutes. Crée-en un nouveau sur %@ et réessaie."
+            "value": "Un code ne fonctionne qu’une fois et reste valable 10 minutes. Créez-en un nouveau sur %@ et réessayez."
           }
         },
         "id": {
@@ -62353,7 +62353,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un aperçu de ton Récap"
+            "value": "Un aperçu de votre Récap"
           }
         },
         "id": {
@@ -63133,7 +63133,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un serveur a besoin d’un nom. Saisis-en un, puis réessaie."
+            "value": "Un serveur a besoin d’un nom. Saisissez-en un, puis réessayez."
           }
         },
         "id": {
@@ -69059,7 +69059,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajouter Flaccy à ta Watch"
+            "value": "Ajouter Flaccy à votre Watch"
           }
         },
         "id": {
@@ -82524,7 +82524,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà en route vers ta Watch"
+            "value": "Déjà en route vers votre Watch"
           }
         },
         "id": {
@@ -82654,7 +82654,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà sur ta Watch"
+            "value": "Déjà sur votre Watch"
           }
         },
         "id": {
@@ -95664,7 +95664,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie que %@ est allumé et sur le même Wi-Fi que cet appareil, ou que Tailscale est activé sur les deux. Réessaie ensuite."
+            "value": "Vérifiez que %@ est allumé et sur le même Wi-Fi que cet appareil, ou que Tailscale est activé sur les deux. Réessayez ensuite."
           }
         },
         "id": {
@@ -95800,7 +95800,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérifie l’adresse affichée sur %@, ou scanne de nouveau son code."
+            "value": "Vérifiez l’adresse affichée sur %@, ou scannez de nouveau son code."
           }
         },
         "id": {
@@ -96320,7 +96320,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vérification de ton Apple Watch"
+            "value": "Vérification de votre Apple Watch"
           }
         },
         "id": {
@@ -98816,7 +98816,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choisis ton dossier de musique une dernière fois. macOS demande l’autorisation séparément pour chaque app."
+            "value": "Choisissez votre dossier de musique une dernière fois. macOS demande l’autorisation séparément pour chaque app."
           }
         },
         "id": {
@@ -104965,7 +104965,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecte ton Flaccy Server"
+            "value": "Connectez votre Flaccy Server"
           }
         },
         "id": {
@@ -106407,7 +106407,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion à ta Watch"
+            "value": "Connexion à votre Watch"
           }
         },
         "id": {
@@ -106537,7 +106537,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion à ta Watch…"
+            "value": "Connexion à votre Watch…"
           }
         },
         "id": {
@@ -112937,7 +112937,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de télécharger cette pochette. Vérifie ta connexion et essaie-en une autre."
+            "value": "Impossible de télécharger cette pochette. Vérifiez votre connexion et essayez-en une autre."
           }
         },
         "id": {
@@ -120102,7 +120102,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'enregistrer la pochette. Réessaie."
+            "value": "Impossible d'enregistrer la pochette. Réessayez."
           }
         },
         "id": {
@@ -122315,7 +122315,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de joindre ta Watch. Réessaie dans un instant"
+            "value": "Impossible de joindre votre Watch. Réessayez dans un instant"
           }
         },
         "id": {
@@ -134394,7 +134394,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapote deux fois pour savoir pourquoi ce n’est pas disponible"
+            "value": "Touchez deux fois pour savoir pourquoi ce n’est pas disponible"
           }
         },
         "id": {
@@ -134524,7 +134524,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapote deux fois pour retirer de ton Apple Watch"
+            "value": "Touchez deux fois pour retirer de votre Apple Watch"
           }
         },
         "id": {
@@ -134654,7 +134654,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapote deux fois pour voir comment configurer ton Apple Watch"
+            "value": "Touchez deux fois pour voir comment configurer votre Apple Watch"
           }
         },
         "id": {
@@ -134784,7 +134784,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapote deux fois pour renvoyer les morceaux en échec"
+            "value": "Touchez deux fois pour renvoyer les morceaux en échec"
           }
         },
         "id": {
@@ -134914,7 +134914,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tapote deux fois pour envoyer sur ton Apple Watch"
+            "value": "Touchez deux fois pour envoyer sur votre Apple Watch"
           }
         },
         "id": {
@@ -139371,7 +139371,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chaque morceau reste une fois dans la playlist, à sa première position. Tes fichiers ne sont pas supprimés."
+            "value": "Chaque morceau reste une fois dans la playlist, à sa première position. Vos fichiers ne sont pas supprimés."
           }
         },
         "id": {
@@ -149672,7 +149672,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouve Flaccy dans « Apps disponibles »"
+            "value": "Trouvez Flaccy dans « Apps disponibles »"
           }
         },
         "id": {
@@ -152550,7 +152550,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’est pas sur ta Watch"
+            "value": "Flaccy n’est pas sur votre Watch"
           }
         },
         "id": {
@@ -154896,7 +154896,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy ne parvient pas à joindre %@. Le serveur n’a pas répondu. Vérifie qu’il est démarré et que cet appareil est sur le même réseau ou sur Tailscale, puis réessaie."
+            "value": "Flaccy ne parvient pas à joindre %@. Le serveur n’a pas répondu. Vérifiez qu’il est démarré et que cet appareil est sur le même réseau ou sur Tailscale, puis réessayez."
           }
         },
         "id": {
@@ -155026,7 +155026,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy ne peut pas utiliser l’appareil photo. Autorise-le dans Réglages, ou saisis plutôt l’adresse et la clé du serveur."
+            "value": "Flaccy ne peut pas utiliser l’appareil photo. Autorisez-le dans Réglages, ou saisissez plutôt l’adresse et la clé du serveur."
           }
         },
         "id": {
@@ -155552,7 +155552,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’a pas pu établir de connexion sécurisée avec %@. Son certificat n’est pas approuvé. Utilise l’adresse http:// du serveur sur ton propre réseau, ou donne-lui un certificat valide, puis réessaie."
+            "value": "Flaccy n’a pas pu établir de connexion sécurisée avec %@. Son certificat n’est pas approuvé. Utilisez l’adresse http:// du serveur sur votre propre réseau, ou donnez-lui un certificat valide, puis réessayez."
           }
         },
         "id": {
@@ -155682,7 +155682,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’a pas pu enregistrer le morceau sur cet appareil. Libère de l’espace, puis réessaie."
+            "value": "Flaccy n’a pas pu enregistrer le morceau sur cet appareil. Libérez de l’espace, puis réessayez."
           }
         },
         "id": {
@@ -155812,7 +155812,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’a pas pu enregistrer l’identifiant dans le trousseau de cet appareil. Déverrouille l’appareil, puis réessaie."
+            "value": "Flaccy n’a pas pu enregistrer l’identifiant dans le trousseau de cet appareil. Déverrouillez l’appareil, puis réessayez."
           }
         },
         "id": {
@@ -158291,7 +158291,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy envoie de la musique à un Apple Watch associé à cet iPhone."
+            "value": "Flaccy envoie de la musique à une Apple Watch associée à cet iPhone."
           }
         },
         "id": {
@@ -158421,7 +158421,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy envoie la musique à sa propre app sur ton Apple Watch. L’installation prend environ une minute."
+            "value": "Flaccy envoie la musique à sa propre app sur votre Apple Watch. L’installation prend environ une minute."
           }
         },
         "id": {
@@ -158551,7 +158551,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy n’est toujours pas sur ta Watch. L’installation peut prendre une minute, réessaie bientôt."
+            "value": "Flaccy n’est toujours pas sur votre Watch. L’installation peut prendre une minute, réessayez bientôt."
           }
         },
         "id": {
@@ -163506,7 +163506,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "D'après ton historique d'écoute"
+            "value": "D'après votre historique d'écoute"
           }
         },
         "id": {
@@ -166763,7 +166763,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion à ton Apple Watch…"
+            "value": "Connexion à votre Apple Watch…"
           }
         },
         "id": {
@@ -178299,7 +178299,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installe Flaccy depuis « Apps disponibles » s’il n’est pas encore sur ta Watch"
+            "value": "Installez Flaccy depuis « Apps disponibles » s’il n’est pas encore sur votre Watch"
           }
         },
         "id": {
@@ -192857,7 +192857,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trouvé pour toi"
+            "value": "Trouvé pour vous"
           }
         },
         "id": {
@@ -193897,7 +193897,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recherche à nouveau ton Apple Watch"
+            "value": "Recherche à nouveau votre Apple Watch"
           }
         },
         "id": {
@@ -209499,7 +209499,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La musique se joue depuis l’app Flaccy sur ta Watch, et elle n’y est pas encore installée."
+            "value": "La musique se joue depuis l’app Flaccy sur votre Watch, et elle n’y est pas encore installée."
           }
         },
         "id": {
@@ -212402,7 +212402,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy doit être sur ta Watch"
+            "value": "Flaccy doit être sur votre Watch"
           }
         },
         "id": {
@@ -212532,7 +212532,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nécessite un Apple Watch"
+            "value": "Nécessite une Apple Watch"
           }
         },
         "id": {
@@ -219352,7 +219352,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune pochette correspondante trouvée en ligne. Essaie plutôt Photos ou Fichiers."
+            "value": "Aucune pochette correspondante trouvée en ligne. Essayez plutôt Photos ou Fichiers."
           }
         },
         "id": {
@@ -221439,7 +221439,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucun serveur pour l’instant. Ajoute-en un pour lire sa bibliothèque ici."
+            "value": "Aucun serveur pour l’instant. Ajoutez-en un pour lire sa bibliothèque ici."
           }
         },
         "id": {
@@ -226652,7 +226652,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien sur ta Watch"
+            "value": "Rien sur votre Watch"
           }
         },
         "id": {
@@ -233034,7 +233034,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur l’ordinateur qui contient ta musique, lance %@, ou choisis Ajouter un appareil dans Flaccy sur un Mac. Puis scanne le code affiché."
+            "value": "Sur l’ordinateur qui contient votre musique, lancez %@, ou choisissez Ajouter un appareil dans Flaccy sur un Mac. Puis scannez le code affiché."
           }
         },
         "id": {
@@ -238122,7 +238122,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvre l’app Watch sur ton iPhone"
+            "value": "Ouvrez l’app Watch sur votre iPhone"
           }
         },
         "id": {
@@ -243600,7 +243600,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associe ton Apple Watch"
+            "value": "Associez votre Apple Watch"
           }
         },
         "id": {
@@ -243860,7 +243860,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Associe un Apple Watch à cet iPhone pour lui envoyer de la musique."
+            "value": "Associez une Apple Watch à cet iPhone pour lui envoyer de la musique."
           }
         },
         "id": {
@@ -252013,7 +252013,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lis une bibliothèque depuis ton propre serveur musical, comme Navidrome ou Flaccy Server. Ses morceaux rejoignent ta bibliothèque à côté de ceux de cet appareil."
+            "value": "Lisez une bibliothèque depuis votre propre serveur musical, comme Navidrome ou Flaccy Server. Ses morceaux rejoignent votre bibliothèque à côté de ceux de cet appareil."
           }
         },
         "id": {
@@ -262632,7 +262632,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dirige l’appareil photo vers le code QR affiché par ton Flaccy Server."
+            "value": "Dirigez l’appareil photo vers le code QR affiché par votre Flaccy Server."
           }
         },
         "id": {
@@ -269641,7 +269641,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En file d’attente. Il s’enverra quand ta Watch sera à proximité"
+            "value": "En file d’attente. Il s’enverra quand votre Watch sera à proximité"
           }
         },
         "id": {
@@ -269771,7 +269771,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En file d’attente. Il s’enverra quand ta Watch sera à proximité."
+            "value": "En file d’attente. Il s’enverra quand votre Watch sera à proximité."
           }
         },
         "id": {
@@ -281952,7 +281952,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a été retiré de tes téléchargements."
+            "value": "%@ a été retiré de vos téléchargements."
           }
         },
         "id": {
@@ -283376,7 +283376,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” et %@ ont été retirés de ta bibliothèque."
+            "value": "“%@” et %@ ont été retirés de votre bibliothèque."
           }
         },
         "id": {
@@ -283506,7 +283506,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supprime les morceaux en cache et conserve tes téléchargements"
+            "value": "Supprime les morceaux en cache et conserve vos téléchargements"
           }
         },
         "id": {
@@ -283766,7 +283766,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suppression de toute la musique de ta Watch"
+            "value": "Suppression de toute la musique de votre Watch"
           }
         },
         "id": {
@@ -284026,7 +284026,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suppression de « %@ » de ta Watch"
+            "value": "Suppression de « %@ » de votre Watch"
           }
         },
         "id": {
@@ -301025,13 +301025,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Envoi de %arg morceau sur ta Watch"
+                      "value": "Envoi de %arg morceau sur votre Watch"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Envoi de %arg morceaux sur ta Watch"
+                      "value": "Envoi de %arg morceaux sur votre Watch"
                     }
                   }
                 }
@@ -302020,7 +302020,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoi de 1 morceau sur ta Watch"
+            "value": "Envoi de 1 morceau sur votre Watch"
           }
         },
         "id": {
@@ -313889,7 +313889,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche les étapes pour installer Flaccy sur ton Apple Watch"
+            "value": "Affiche les étapes pour installer Flaccy sur votre Apple Watch"
           }
         },
         "id": {
@@ -322948,7 +322948,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les morceaux écoutés en streaming seront à nouveau récupérés sur le serveur la prochaine fois que tu les écouteras. Les morceaux téléchargés ne sont pas touchés."
+            "value": "Les morceaux écoutés en streaming seront à nouveau récupérés sur le serveur la prochaine fois que vous les écouterez. Les morceaux téléchargés ne sont pas touchés."
           }
         },
         "id": {
@@ -328695,7 +328695,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion à ta Watch en cours. Réessaie dans un instant"
+            "value": "Connexion à votre Watch en cours. Réessayez dans un instant"
           }
         },
         "id": {
@@ -331557,7 +331557,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écoute en streaming depuis Flaccy Server, Navidrome ou un autre serveur Subsonic."
+            "value": "Écoutez en streaming depuis Flaccy Server, Navidrome ou un autre serveur Subsonic."
           }
         },
         "id": {
@@ -338993,7 +338993,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche « Installer » et attends une minute"
+            "value": "Touchez « Installer » et attendez une minute"
           }
         },
         "id": {
@@ -339123,7 +339123,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche « Associer une nouvelle Watch » et suis les étapes"
+            "value": "Touchez « Associer une nouvelle Watch » et suivez les étapes"
           }
         },
         "id": {
@@ -340690,7 +340690,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce code n’est pas un lien Flaccy Server. Scanne le code QR affiché par flaccy-server key add --url."
+            "value": "Ce code n’est pas un lien Flaccy Server. Scannez le code QR affiché par flaccy-server key add --url."
           }
         },
         "id": {
@@ -341488,7 +341488,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce n’est pas un code de Flaccy Server. Scanne le code de « Ajouter un appareil » sur ton Mac, ou celui affiché par ton serveur."
+            "value": "Ce n’est pas un code de Flaccy Server. Scannez le code de « Ajouter un appareil » sur votre Mac, ou celui affiché par votre serveur."
           }
         },
         "id": {
@@ -342009,7 +342009,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette adresse de serveur est illisible. Saisis-la sous la forme music.example.com ou http://192.168.1.20:4533, puis réessaie."
+            "value": "Cette adresse de serveur est illisible. Saisissez-la sous la forme music.example.com ou http://192.168.1.20:4533, puis réessayez."
           }
         },
         "id": {
@@ -343711,7 +343711,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le presse-papiers ne contient pas de lien Flaccy Server. Copie le lien flaccy://server affiché par le serveur, puis réessaie."
+            "value": "Le presse-papiers ne contient pas de lien Flaccy Server. Copiez le lien flaccy://server affiché par le serveur, puis réessayez."
           }
         },
         "id": {
@@ -344769,7 +344769,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le téléchargement a été interrompu. Réessaie."
+            "value": "Le téléchargement a été interrompu. Réessayez."
           }
         },
         "id": {
@@ -347239,7 +347239,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nouveau Flaccy fonctionne sur ton iPhone, ton Mac et ton Apple Watch avec un seul achat. Ta bibliothèque, tes playlists et Pro te suivent."
+            "value": "Le nouveau Flaccy fonctionne sur votre iPhone, votre Mac et votre Apple Watch avec un seul achat. Votre bibliothèque, vos playlists et Pro vous suivent."
           }
         },
         "id": {
@@ -349060,7 +349060,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur a signalé l’erreur %lld : %@. Vérifie ses réglages, puis réessaie."
+            "value": "Le serveur a signalé l’erreur %lld : %@. Vérifiez ses réglages, puis réessayez."
           }
         },
         "id": {
@@ -351792,7 +351792,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il n’y a aucune musique à retirer de ta Watch"
+            "value": "Il n’y a aucune musique à retirer de votre Watch"
           }
         },
         "id": {
@@ -354564,7 +354564,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cet appareil n’a pas de caméra pour scanner. Saisis plutôt l’adresse et la clé du serveur."
+            "value": "Cet appareil n’a pas de caméra pour scanner. Saisissez plutôt l’adresse et la clé du serveur."
           }
         },
         "id": {
@@ -356819,7 +356819,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cela retire %@ de ta bibliothèque et de toutes les playlists, et supprime les copies en cache ou téléchargées sur cet appareil. Le serveur lui-même n’est pas modifié."
+            "value": "Cela retire %@ de votre bibliothèque et de toutes les playlists, et supprime les copies en cache ou téléchargées sur cet appareil. Le serveur lui-même n’est pas modifié."
           }
         },
         "id": {
@@ -357209,7 +357209,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ce morceau n’est plus dans ta bibliothèque. Actualise la bibliothèque pour mettre la liste à jour."
+            "value": "Ce morceau n’est plus dans votre bibliothèque. Actualisez la bibliothèque pour mettre la liste à jour."
           }
         },
         "id": {
@@ -365130,7 +365130,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisis la clé d’API, puis réessaie."
+            "value": "Saisissez la clé d’API, puis réessayez."
           }
         },
         "id": {
@@ -365520,7 +365520,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisis l’adresse du serveur, puis réessaie."
+            "value": "Saisissez l’adresse du serveur, puis réessayez."
           }
         },
         "id": {
@@ -365650,7 +365650,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Saisis le nom d’utilisateur et le mot de passe, puis réessaie."
+            "value": "Saisissez le nom d’utilisateur et le mot de passe, puis réessayez."
           }
         },
         "id": {
@@ -368640,7 +368640,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mets à jour %@ pour qu’il trouve pochettes et paroles une seule fois pour tous tes appareils."
+            "value": "Mettez à jour %@ pour qu’il trouve pochettes et paroles une seule fois pour tous vos appareils."
           }
         },
         "id": {
@@ -373782,7 +373782,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attente de ton Apple Watch"
+            "value": "En attente de votre Apple Watch"
           }
         },
         "id": {
@@ -374178,7 +374178,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attente de ton Apple Watch"
+            "value": "En attente de votre Apple Watch"
           }
         },
         "id": {
@@ -374568,7 +374568,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En attente d’envoi  ·  démarre quand ta Watch est à proximité"
+            "value": "En attente d’envoi  ·  démarre quand votre Watch est à proximité"
           }
         },
         "id": {
@@ -384446,7 +384446,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton Apple Watch est prêt."
+            "value": "Votre Apple Watch est prête."
           }
         },
         "id": {
@@ -384576,7 +384576,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton Apple Watch est prêt. Choisis un album à envoyer"
+            "value": "Votre Apple Watch est prête. Choisissez un album à envoyer"
           }
         },
         "id": {
@@ -386918,7 +386918,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta Watch n’a pas encore répondu. Ouvre Flaccy sur la Watch pour la réveiller."
+            "value": "Votre Watch n’a pas encore répondu. Ouvrez Flaccy sur la Watch pour la réveiller."
           }
         },
         "id": {
@@ -387048,7 +387048,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta Watch n’a pas encore répondu. Lève le poignet ou ouvre Flaccy dessus."
+            "value": "Votre Watch n’a pas encore répondu. Levez le poignet ou ouvrez Flaccy dessus."
           }
         },
         "id": {
@@ -387178,7 +387178,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta Watch n’est pas à proximité, est en veille, ou Flaccy n’y est pas ouvert. Lève le poignet ou ouvre Flaccy sur la Watch."
+            "value": "Votre Watch n’est pas à proximité, est en veille, ou Flaccy n’y est pas ouvert. Levez le poignet ou ouvrez Flaccy sur la Watch."
           }
         },
         "id": {
@@ -387828,7 +387828,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ton choix est enregistré et s’applique à l’envoi de la musique. Ton Apple Watch joue via Bluetooth, qui compresse déjà le son : les fichiers sans perte prennent plusieurs fois plus de place, sans gain audible."
+            "value": "Votre choix est enregistré et s’applique à l’envoi de la musique. Votre Apple Watch joue via Bluetooth, qui compresse déjà le son : les fichiers sans perte prennent plusieurs fois plus de place, sans gain audible."
           }
         },
         "id": {
@@ -390966,7 +390966,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ta musique est sur ta Watch"
+            "value": "Votre musique est sur votre Watch"
           }
         },
         "id": {
@@ -401682,7 +401682,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” n’est pas téléchargé et %@ est injoignable. Connecte-toi à Internet ou à Tailscale, puis réessaie."
+            "value": "“%@” n’est pas téléchargé et %@ est injoignable. Connectez-vous à Internet ou à Tailscale, puis réessayez."
           }
         },
         "id": {

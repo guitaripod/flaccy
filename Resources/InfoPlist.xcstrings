@@ -42,7 +42,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy scanne le code QR affiché par ton Flaccy Server, pour que tu n’aies pas à saisir son adresse ni sa clé."
+            "value": "Flaccy scanne le code QR affiché par votre Flaccy Server, pour que vous n’ayez pas à saisir son adresse ni sa clé."
           }
         },
         "id": {
@@ -178,7 +178,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy se connecte au serveur de musique de ton réseau domestique."
+            "value": "Flaccy se connecte au serveur de musique de votre réseau domestique."
           }
         },
         "id": {
