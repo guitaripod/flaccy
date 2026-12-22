@@ -202,6 +202,7 @@ extension SettingsViewController {
         case usageCounts(status: String)
         case privacyPolicy
         case termsOfUse
+        case bugBoard(detail: String?)
         case support
         case rate
     }

@@ -1,6 +1,7 @@
 import AppKit
 import FlaccyCore
 import MidgarCore
+import MidgarUI
 import ObjectiveC
 
 /// The theme the Mac app is wearing: which one, with which colors and
@@ -122,6 +123,9 @@ final class MacTheme {
         NotificationCenter.default.addObserver(
             self, selector: #selector(windowCameForward(_:)), name: NSWindow.didBecomeMainNotification, object: nil
         )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(dressMidgar), name: NSColor.systemColorsDidChangeNotification, object: nil
+        )
     }
 
     @objc private func windowCameForward(_ notification: Notification) {
@@ -141,6 +145,14 @@ final class MacTheme {
         ThemeShape.wear(look)
         let shaped = look.corners != ThemePack.cornersStandard || look.covers != .rounded || !look.shadows
         MacThemeHooks.wear(dressing: !isSystemLook || !faces.isSystem || shaped, faces: faces, epoch: epoch)
+        dressMidgar()
+    }
+
+    /// Gives the screens MidgarUI draws the look's accent, which is the Mac's
+    /// own under Flaccy's theme, so it is asked for again when the person
+    /// picks another one in System Settings.
+    @objc private func dressMidgar() {
+        MidgarTheme.install(MidgarTheme(accent: MidgarColor(MacThemedColor.accent.fresh())))
     }
 
     /// Holds the app in the mode a theme is drawn for, and lets the system

@@ -1,5 +1,6 @@
 import AuthenticationServices
 import Combine
+import MidgarBoardUI
 import MidgarCore
 import FlaccyCore
 import StoreKit
@@ -80,6 +81,9 @@ final class SettingsViewController: UITableViewController {
         refreshSongVolumeCount()
 
         NotificationCenter.default.addObserver(
+            self, selector: #selector(bugBoardDidChange), name: MidgarBugBoard.didChange, object: nil
+        )
+        NotificationCenter.default.addObserver(
             self, selector: #selector(purchaseStateChanged),
             name: PurchaseManager.stateDidChange, object: nil
         )
@@ -87,6 +91,10 @@ final class SettingsViewController: UITableViewController {
             self, selector: #selector(purchaseStateChanged),
             name: PurchaseManager.entitlementsDidLoad, object: nil
         )
+    }
+
+    @objc private func bugBoardDidChange() {
+        applySnapshot(animated: false)
     }
 
     static func registerCells(in tableView: UITableView) {
@@ -327,7 +335,7 @@ final class SettingsViewController: UITableViewController {
             ]),
             (.rootLibrary, library),
             (.rootServices, [.page(.lastFM, value: LastFMService.shared.isAuthenticated ? LastFMService.shared.username : nil)]),
-            (.rootSupport, [.support, .rate, .page(.about, value: nil)]),
+            (.rootSupport, [.bugBoard(detail: MidgarBugBoard.detail), .support, .rate, .page(.about, value: nil)]),
             (.midgar, [.midgarEntry]),
         ]
     }
@@ -451,6 +459,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Server Cache"), in: .servers),
             Entry(Page.lastFM.title, in: .lastFM),
             Entry(String(localized: "History Sync"), in: .lastFM),
+            Entry(MidgarBugBoard.title, symbolName: "ladybug.fill", tint: .systemRed, row: .bugBoard(detail: MidgarBugBoard.detail)),
             Entry(String(localized: "Contact Support"), symbolName: "envelope.fill", tint: .systemGreen, row: .support),
             Entry(MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID).title, symbolName: "star.fill", tint: .systemYellow, row: .rate),
             Entry(Page.about.title, in: .about),
@@ -586,6 +595,7 @@ final class SettingsViewController: UITableViewController {
             navigationController?.pushViewController(MidgarUsageCountsViewController(), animated: true)
         case .privacyPolicy: UIApplication.shared.open(LegalLinks.privacyURL)
         case .termsOfUse: UIApplication.shared.open(LegalLinks.termsURL)
+        case .bugBoard: MidgarBugBoard.open(from: presenter)
         case .support: handleSupportTap()
         case .rate: UIApplication.shared.open(MidgarSettingsRow.writeReviewURL(appStoreID: FlaccyMidgar.appStoreID))
         case .importFiles: handleImportTap()

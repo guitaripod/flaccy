@@ -1,4 +1,5 @@
 import AuthenticationServices
+import MidgarBoardUI
 import MidgarCore
 import FlaccyCore
 import StoreKit
@@ -155,6 +156,15 @@ extension SettingsViewController {
             content.text = String(localized: "Terms of Use")
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityLabel = String(localized: "Terms of Use")
+
+        case .bugBoard(let detail):
+            content.image = RowIcon.image(systemName: "ladybug.fill", tint: .systemRed)
+            content.text = MidgarBugBoard.title
+            content.secondaryText = detail
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityLabel = MidgarBugBoard.title
+            cell.accessibilityValue = detail
+            cell.accessibilityIdentifier = "settings.bugBoard"
 
         case .support:
             content.image = RowIcon.image(systemName: "envelope.fill", tint: .systemGreen)

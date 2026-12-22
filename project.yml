@@ -73,6 +73,8 @@ targets:
       - package: FlaccyServerCore
       - package: GRDB
       - package: MidgarKit
+        product: MidgarBoardUI
+      - package: MidgarKit
         product: MidgarCore
       - package: MidgarKit
         product: MidgarCommerce
@@ -458,6 +460,8 @@ targets:
         embed: true
       - package: GRDB
       - package: MidgarKit
+        product: MidgarBoardUI
+      - package: MidgarKit
         product: MidgarCore
       - package: MidgarKit
         product: MidgarCommerce
@@ -517,6 +521,8 @@ targets:
       - package: FlaccyCore
         product: FlaccyEngine
       - package: GRDB
+      - package: MidgarKit
+        product: MidgarBoardUI
       - package: MidgarKit
         product: MidgarCore
       - package: MidgarKit

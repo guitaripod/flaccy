@@ -1,4 +1,5 @@
 import AppKit
+import MidgarBoardUI
 import MidgarCore
 import AuthenticationServices
 import Combine
@@ -11,6 +12,8 @@ import UserNotifications
 
 /// About: version, licenses, legal links.
 final class AboutSettingsPane: SettingsPane {
+
+    private let boardNews = NSTextField(labelWithString: "")
 
     override func buildForm() {
         let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
@@ -44,10 +47,18 @@ final class AboutSettingsPane: SettingsPane {
         privacy.bezelStyle = .rounded
         let terms = NSButton(title: String(localized: "Terms of Use"), target: self, action: #selector(openTerms))
         terms.bezelStyle = .rounded
+        let board = NSButton(title: "\(MidgarBugBoard.title)…", target: self, action: #selector(openBugBoard))
+        board.bezelStyle = .rounded
+        board.setAccessibilityIdentifier("settings.bugBoard")
         let support = NSButton(title: String(localized: "Contact Support"), target: self, action: #selector(openSupport))
         support.bezelStyle = .rounded
         support.toolTip = MidgarSupport.address
-        addRow([privacy, terms, support], spacing: 10)
+        boardNews.font = .systemFont(ofSize: 12)
+        boardNews.textColor = .secondaryLabelColor
+        addRow([privacy, terms], spacing: 10)
+        addRow([board, support, boardNews], spacing: 10)
+        showBoardNews()
+        NotificationCenter.default.addObserver(self, selector: #selector(showBoardNews), name: MidgarBugBoard.didChange, object: nil)
 
         let usage = NSButton(title: "\(MidgarUsageCounts.title)…", target: self, action: #selector(openUsageCounts))
         usage.bezelStyle = .rounded
@@ -67,6 +78,16 @@ final class AboutSettingsPane: SettingsPane {
 
     @objc func openTerms() {
         NSWorkspace.shared.open(LegalLinks.termsURL)
+    }
+
+    @objc func openBugBoard() {
+        MidgarBugBoard.open()
+    }
+
+    /// Says beside its button that an answer waits on the board, and nothing while none does.
+    @objc private func showBoardNews() {
+        boardNews.stringValue = MidgarBugBoard.detail ?? ""
+        boardNews.isHidden = boardNews.stringValue.isEmpty
     }
 
     /// Opens the Mac App Store on Flaccy's Write a Review sheet, so anyone can rate it whenever they like.
