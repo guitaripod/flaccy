@@ -75,12 +75,11 @@ final class WatchLibraryStore {
 
         guard gen == generation, !Task.isCancelled else { return }
         let catalog = WatchCatalogStore.shared.catalog
-        let credited = LibraryScanner.resolvingCredits(catalog.applyingDetails(to: withSampleCovers(items)))
-        allTracks = credited.sorted { lhs, rhs in
-            lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
-        }
-        albums = LibraryScanner.albums(from: credited)
-        playlists = catalog.resolvedPlaylists(in: credited).map(WatchPlaylist.init)
+        let listing = await Self.listing(of: withSampleCovers(items), catalog: catalog)
+        guard gen == generation, !Task.isCancelled else { return }
+        allTracks = listing.tracks
+        albums = listing.albums
+        playlists = catalog.resolvedPlaylists(in: allTracks).map(WatchPlaylist.init)
         genreTags = Self.genreTags(of: albums, catalog: catalog)
         newestAlbum = await Self.newestReceivedAlbum(in: albums, directory: documentsDirectory)
         guard gen == generation, !Task.isCancelled else { return }
@@ -88,6 +87,17 @@ final class WatchLibraryStore {
         loadFraction = tracker.displayFraction
         loadProgress = tracker.finish()
         MidgarLog.info("Watch library: \(albums.count) albums, \(items.count) tracks", category: .watch)
+    }
+
+    /// The songs by title and the albums they make, with the phone's details laid over them. Worked out off the main thread,
+    /// where the first sort of a launch asks the locale for its whole alphabet.
+    nonisolated private static func listing(
+        of items: [MediaItem], catalog: WatchCatalog
+    ) async -> (tracks: [MediaItem], albums: [MediaAlbum]) {
+        await Task.detached(priority: .userInitiated) {
+            let credited = LibraryScanner.resolvingCredits(catalog.applyingDetails(to: items))
+            return (LibraryCollation.current.sorted(credited) { [$0.title] }, LibraryScanner.albums(from: credited))
+        }.value
     }
 
     /// How recently an album must have arrived to be offered as New.

@@ -14,16 +14,15 @@ struct GenreShelf: Identifiable, Hashable {
     static func shelves(from albums: [MediaAlbum], tags: [String: String]) -> [GenreShelf] {
         guard !tags.isEmpty else { return [] }
         let tagged = albums.map { Genres.Album(tag: tags[$0.id], artists: [$0.artist]) }
-        return Genres.group(tagged)
+        let shelves = Genres.group(tagged)
             .map { group in
                 GenreShelf(
                     key: group.key,
                     name: group.name,
-                    albums: group.members.map { albums[$0] }
-                        .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+                    albums: LibraryCollation.current.sorted(group.members.map { albums[$0] }) { [$0.title] }
                 )
             }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        return LibraryCollation.current.sorted(shelves) { [$0.name, $0.key] }
     }
 }
 

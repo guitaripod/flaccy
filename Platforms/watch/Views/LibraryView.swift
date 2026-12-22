@@ -112,7 +112,7 @@ struct LibraryView: View {
                     BrowseRow(
                         symbol: "music.mic",
                         title: "Artists",
-                        detail: WatchFormat.artists(ArtistGroup.groups(from: albums).count)
+                        detail: WatchFormat.artists(MediaArtist.artists(of: albums).count)
                     )
                 }
                 .buttonStyle(.plain)

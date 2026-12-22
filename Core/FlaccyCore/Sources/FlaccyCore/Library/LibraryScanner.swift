@@ -96,19 +96,17 @@ public enum LibraryScanner {
     /// database, so the derived half of a credit — the part that makes an
     /// untagged compilation one album instead of seven — has to be recomputed
     /// here or the wrist would disagree with the phone about what an album is.
-    /// Folding is deliberately light: the watch has no `LibraryHygiene`, and a
-    /// case-folded credit is enough to cluster a release whose files sit in one
-    /// folder.
+    /// The keys are the ones the phone's database settles credits by.
     public static func resolvingCredits(_ items: [MediaItem]) -> [MediaItem] {
         let rows = items.map { item in
             AlbumCredit.Row(
                 id: item.relativePath,
-                albumTitleKey: LibraryHygiene.releaseTitle(item.albumTitle).lowercased(),
+                albumTitleKey: LibraryHygiene.albumTitleKey(LibraryHygiene.releaseTitle(item.albumTitle)),
                 relativePath: item.relativePath,
                 member: AlbumCredit.Member(
                     albumArtistTag: item.albumArtist,
                     artistDisplay: item.artist,
-                    artistKey: item.artist.lowercased()
+                    artistKey: ArtistNames.key(item.artist)
                 )
             )
         }
@@ -133,16 +131,16 @@ public enum LibraryScanner {
     /// Grouping runs on the release credit, not the performing artist, so a
     /// compilation arrives on the watch as one album rather than one album per
     /// performer, and on the title with its trailing disc marker dropped, so a
-    /// multi-disc release is one album rather than one per disc. Items whose
+    /// multi-disc release is one album rather than one per disc. An album is
+    /// shown under the name the phone shows (`ArtistNames.album`). Items whose
     /// credit has not been settled — anything sent before the phone resolved
     /// them — fall back to their own artist, which is the grouping that predates
     /// compilations.
     public static func albums(from items: [MediaItem]) -> [MediaAlbum] {
         let grouped = Dictionary(grouping: items) {
-            "\(LibraryHygiene.releaseTitle($0.albumTitle))|\($0.credit)"
+            LibraryHygiene.albumTitleKey(LibraryHygiene.releaseTitle($0.albumTitle)) + "\u{0}" + ArtistNames.key($0.credit)
         }
-        let albums: [MediaAlbum] = grouped.values.compactMap { group in
-            guard let first = group.first else { return nil }
+        let albums = grouped.values.map { group in
             let sorted = TrackOrdering.ordered(
                 group,
                 number: { $0.trackNumber },
@@ -151,20 +149,12 @@ public enum LibraryScanner {
                 disc: { LibraryHygiene.discMarker(inAlbumTitle: $0.albumTitle)?.number }
             )
             return MediaAlbum(
-                title: LibraryHygiene.releaseTitle(first.albumTitle),
-                artist: first.credit,
+                title: LibraryHygiene.releaseTitle(AlbumCredit.majority(of: group.map(\.albumTitle))),
+                artist: ArtistNames.album(credits: group.map(\.credit), performers: group.map(\.artist)),
                 items: sorted
             )
         }
-        return albums.sorted(by: Self.albumOrder)
-    }
-
-    private static func albumOrder(_ lhs: MediaAlbum, _ rhs: MediaAlbum) -> Bool {
-        let artistComparison = lhs.artist.localizedCaseInsensitiveCompare(rhs.artist)
-        if artistComparison != .orderedSame {
-            return artistComparison == .orderedAscending
-        }
-        return lhs.title.localizedCaseInsensitiveCompare(rhs.title) == .orderedAscending
+        return LibraryCollation.current.sorted(albums) { [$0.artist, $0.title] }
     }
 
     /// Relative paths of every supported audio file under `directory`.

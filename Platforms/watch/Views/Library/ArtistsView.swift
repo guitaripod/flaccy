@@ -1,25 +1,6 @@
 import FlaccyCore
 import SwiftUI
 
-/// An artist as the library knows them: the release credit on one or more
-/// albums. Derived on demand from the albums, so it can never disagree with
-/// them about who is on the watch.
-struct ArtistGroup: Identifiable, Hashable {
-
-    let name: String
-    let albums: [MediaAlbum]
-
-    var id: String { name }
-
-    static func groups(from albums: [MediaAlbum]) -> [ArtistGroup] {
-        Dictionary(grouping: albums, by: \.artist)
-            .map { name, albums in
-                ArtistGroup(name: name, albums: albums.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending })
-            }
-            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-    }
-}
-
 struct ArtistsView: View {
 
     @Environment(WatchLibraryStore.self) private var store
@@ -28,17 +9,17 @@ struct ArtistsView: View {
     let onOpen: (Route) -> Void
 
     var body: some View {
-        let groups = ArtistGroup.groups(from: pending.visible(store.albums))
+        let artists = MediaArtist.artists(of: pending.visible(store.albums))
         Group {
-            if groups.isEmpty {
+            if artists.isEmpty {
                 ContentUnavailableView {
                     Label("No Artists", systemImage: "music.mic")
                 }
             } else {
                 List {
-                    ForEach(groups) { group in
-                        Button { onOpen(.artist(group.name)) } label: {
-                            ArtistRow(group: group)
+                    ForEach(artists) { artist in
+                        Button { onOpen(.artist(artist.name)) } label: {
+                            ArtistRow(artist: artist)
                         }
                         .buttonStyle(.plain)
                     }
@@ -54,19 +35,19 @@ struct ArtistRow: View {
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    let group: ArtistGroup
+    let artist: MediaArtist
 
     var body: some View {
         HStack(spacing: 10) {
             if !typeSize.isAccessibilitySize {
-                ArtworkView(data: group.albums.lazy.compactMap(\.artworkData).first, seed: group.name, cornerRadius: 20)
+                ArtworkView(data: artist.albums.lazy.compactMap(\.artworkData).first, seed: artist.name, cornerRadius: 20)
                     .frame(width: 40, height: 40)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(group.name)
+                Text(artist.name)
                     .font(.headline)
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
-                Text(WatchFormat.albums(group.albums.count))
+                Text(WatchFormat.albums(artist.albums.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -78,8 +59,8 @@ struct ArtistRow: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: group.name))
-        .accessibilityValue(Text(verbatim: WatchFormat.albums(group.albums.count)))
+        .accessibilityLabel(Text(verbatim: artist.name))
+        .accessibilityValue(Text(verbatim: WatchFormat.albums(artist.albums.count)))
     }
 }
 
@@ -93,7 +74,7 @@ struct ArtistAlbumsView: View {
     let onOpen: (Route) -> Void
 
     var body: some View {
-        let albums = ArtistGroup.groups(from: pending.visible(store.albums)).first { $0.name == artist }?.albums ?? []
+        let albums = MediaArtist.named(artist, in: pending.visible(store.albums))?.albums ?? []
         List {
             ForEach(albums) { album in
                 AlbumListRow(album: album) { onOpen(.album(album)) }

@@ -203,6 +203,40 @@ final class AlbumCreditResolveTests: XCTestCase {
         XCTAssertEqual(albums.first?.items.count, 4)
     }
 
+    private func songs(_ album: String, by artists: [String]) -> [MediaItem] {
+        artists.enumerated().map { index, artist in
+            MediaItem(
+                relativePath: "\(album)/\(index).flac", title: "\(album) \(index)", artist: artist, albumTitle: album,
+                trackNumber: index + 1, duration: 100
+            )
+        }
+    }
+
+    func testTheWatchShowsAnUntaggedAlbumFullOfGuestsUnderItsArtist() {
+        let items = songs("Planet Pit", by: ["Pitbull feat. Ne-Yo", "Pitbull feat. Chris Brown", "Pitbull", "Pitbull ft. Marc Anthony"])
+        let albums = LibraryScanner.albums(from: LibraryScanner.resolvingCredits(items))
+        XCTAssertEqual(albums.map(\.artist), ["Pitbull"])
+        XCTAssertEqual(albums.first?.items.count, 4)
+    }
+
+    func testTheWatchListsEveryArtistOnceUnderTheirWholeName() {
+        let library = LibraryScanner.albums(from: LibraryScanner.resolvingCredits(
+            songs("Bookends", by: ["Simon & Garfunkel", "Simon & Garfunkel"])
+                + songs("Bridge", by: ["Simon & Garfunkel feat. Percy Faith"])
+                + songs("Montero", by: ["Lil Nas X", "Lil Nas X feat. Cardi B"])
+                + songs("Panini", by: ["Lil Nas X feat. Cardi B"])
+                + songs("+", by: ["Ed Sheeran"])
+                + songs("=", by: ["Ed Sheeran"])
+        ))
+        XCTAssertEqual(Set(library.map(\.id)).count, 6)
+
+        let artists = MediaArtist.artists(of: library)
+        XCTAssertEqual(artists.map(\.name), ["Ed Sheeran", "Lil Nas X", "Simon & Garfunkel"])
+        XCTAssertEqual(artists.map { $0.albums.map(\.title) }, [["+", "="], ["Montero", "Panini"], ["Bookends", "Bridge"]])
+        XCTAssertEqual(MediaArtist.named("Simon", in: library)?.name, "Simon & Garfunkel")
+        XCTAssertNil(MediaArtist.named("Garfunkel", in: library))
+    }
+
     func testTheWatchGroupsTheDiscsOfOneReleaseAsOneAlbum() {
         let items = (1...4).flatMap { disc in
             (1...3).map { number in
