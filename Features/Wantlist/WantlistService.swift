@@ -49,6 +49,7 @@ final class WantlistService {
         }
     }
 
+    /// Puts something on the list because the person asked, also when it had been taken off or was Flaccy's own suggestion.
     func addManual(kind: WantlistKind, title: String, artist: String, imageURL: String?) {
         let record = WantlistRecord(
             normKey: Self.normKey(kind: kind, title: title, artist: artist),
@@ -57,9 +58,14 @@ final class WantlistService {
             score: 1000, reason: String(localized: "Added by you"), playCount: 0, addedAt: Date(),
             resolvedAt: nil, acknowledged: true
         )
-        merge(suggestions: [record])
-        NotificationCenter.default.post(name: Self.didChange, object: nil)
-        MidgarLog.info("Wantlist manual add: \(title) — \(artist)", category: .content)
+        do {
+            try database.wantByHand(record)
+            refreshUnseenCount()
+            NotificationCenter.default.post(name: Self.didChange, object: nil)
+            MidgarLog.info("Wantlist manual add: \(title) — \(artist)", category: .content)
+        } catch {
+            MidgarLog.error("Wantlist manual add failed: \(error.localizedDescription)", category: .database)
+        }
     }
 
     func setState(_ state: WantlistState, normKey: String) {

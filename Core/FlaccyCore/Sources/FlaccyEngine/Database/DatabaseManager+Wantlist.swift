@@ -36,6 +36,19 @@ extension DatabaseManager {
         }
     }
 
+    /// Puts `record` on the list because the person asked for it: over a suggestion of the same thing, and also when they had
+    /// taken it off before.
+    public func wantByHand(_ record: WantlistRecord) throws {
+        try dbQueue.write { db in
+            guard var existing = try WantlistRecord.filter(Column("normKey") == record.normKey).fetchOne(db) else { return try record.insert(db) }
+            let known = (id: existing.id, imageURL: existing.imageURL)
+            existing = record
+            existing.id = known.id
+            existing.imageURL = record.imageURL ?? known.imageURL
+            try existing.update(db)
+        }
+    }
+
     /// Gives the wantlist's albums titled in signs, such as "÷", the title half their key was stored without, so one taken
     /// off the list stays off it.
     static func keyWantlistAlbumsTitledInSigns(_ db: Database) throws {
