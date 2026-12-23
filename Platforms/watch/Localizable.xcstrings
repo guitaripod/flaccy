@@ -9026,7 +9026,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-oprydning kræver Flaccy Lifetime"
+            "value": "AI-oprydning kræver Flaccy Livstid"
           }
         },
         "de": {
@@ -9044,7 +9044,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekoälysiivous vaatii elinikäisen Flaccy-version"
+            "value": "Tekoälysiivous vaatii elinikäisen Flaccyn"
           }
         },
         "fr": {
@@ -9062,7 +9062,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsun með gervigreind krefst Flaccy Lifetime"
+            "value": "Hreinsun með gervigreind krefst Flaccy Ævilangt"
           }
         },
         "it": {
@@ -9086,13 +9086,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-opprydding krever Flaccy Lifetime"
+            "value": "KI-opprydding krever Flaccy Livstid"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie przez AI wymaga Flaccy Lifetime"
+            "value": "Czyszczenie przez AI wymaga dostępu dożywotniego"
           }
         },
         "pt-BR": {
@@ -9104,13 +9104,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для очистки ИИ нужен Flaccy Навсегда"
+            "value": "Для очистки с ИИ нужна покупка «Навсегда»"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-rensning kräver Flaccy Lifetime"
+            "value": "AI-rensning kräver Flaccy Livstid"
           }
         },
         "th": {
@@ -22270,7 +22270,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tag-oprydningen kører på Flaccy AI – inkluderet i Flaccy Lifetime."
+            "value": "Tag-oprydningen kører på Flaccy AI – inkluderet i Flaccy Livstid."
           }
         },
         "de": {
@@ -22288,7 +22288,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunnisteiden siivous toimii Flaccy AI:n avulla ja sisältyy elinikäiseen Flaccy-versioon."
+            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy elinikäiseen Flaccyyn."
           }
         },
         "fr": {
@@ -22306,7 +22306,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsun merkja er knúin af Flaccy AI – innifalin í Flaccy Lifetime."
+            "value": "Hreinsun merkja er knúin af Flaccy AI – innifalin í Flaccy Ævilangt."
           }
         },
         "it": {
@@ -22330,13 +22330,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taggopprydding drevet av Flaccy AI – inkludert i Flaccy Lifetime."
+            "value": "Taggopprydding drevet av Flaccy AI – inkludert i Flaccy Livstid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie Flaccy Lifetime."
+            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie dostępu dożywotniego."
           }
         },
         "pt-BR": {
@@ -22348,13 +22348,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Очистку тегов обеспечивает ИИ Flaccy — входит в Flaccy Навсегда."
+            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в покупку «Навсегда»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taggrensningen drivs av Flaccy AI – ingår i Flaccy Lifetime."
+            "value": "Taggrensningen drivs av Flaccy AI – ingår i Flaccy Livstid."
           }
         },
         "th": {

@@ -66638,7 +66638,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekoälysiivous vaatii Flaccy Lifetime -ostoksen"
+            "value": "Tekoälysiivous vaatii elinikäisen Flaccyn"
           }
         },
         "fr": {
@@ -66680,13 +66680,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-opprydding krever Flaccy Lifetime"
+            "value": "KI-opprydding krever Flaccy Livstid"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie przez AI wymaga Flaccy Lifetime"
+            "value": "Czyszczenie przez AI wymaga dostępu dożywotniego"
           }
         },
         "pt-BR": {
@@ -66698,7 +66698,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для очистки с ИИ нужна Flaccy Lifetime"
+            "value": "Для очистки с ИИ нужна покупка «Навсегда»"
           }
         },
         "sv": {
@@ -132371,7 +132371,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "At beskrive en lyd bruger Flaccys AI, som følger med Flaccy Lifetime."
+            "value": "At beskrive en lyd bruger Flaccys AI, som følger med Flaccy Livstid."
           }
         },
         "de": {
@@ -132383,13 +132383,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describir un sonido usa la IA de Flaccy, que viene con Flaccy Lifetime."
+            "value": "Describir un sonido usa la IA de Flaccy, que viene con Flaccy de por vida."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Äänen kuvailu käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Lifetimeen."
+            "value": "Äänen kuvailu käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
           }
         },
         "fr": {
@@ -132407,55 +132407,55 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Að lýsa hljóði notar gervigreind Flaccy, sem fylgir Flaccy Lifetime."
+            "value": "Að lýsa hljóði notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descrivere un suono usa l’IA di Flaccy, inclusa in Flaccy Lifetime."
+            "value": "Descrivere un suono usa l’IA di Flaccy, inclusa in Flaccy a vita."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サウンドの説明にはFlaccyのAIを使用します。このAIはFlaccy Lifetimeに含まれています。"
+            "value": "サウンドの説明にはFlaccyのAIを使用します。このAIはFlaccy 買い切りに含まれています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소리를 설명하려면 Flaccy의 AI를 사용하며, 이 AI는 Flaccy Lifetime에 포함됩니다."
+            "value": "소리를 설명하려면 Flaccy의 AI를 사용하며, 이 AI는 Flaccy 평생 이용에 포함됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å beskrive en lyd bruker Flaccys KI, som følger med Flaccy Lifetime."
+            "value": "Å beskrive en lyd bruker Flaccys KI, som følger med Flaccy Livstid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opisywanie brzmienia korzysta z AI Flaccy, która jest częścią Flaccy Lifetime."
+            "value": "Opisywanie brzmienia korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descrever um som usa a IA do Flaccy, que vem com o Flaccy Lifetime."
+            "value": "Descrever um som usa a IA do Flaccy, que vem com o Flaccy Vitalício."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Описание звука использует ИИ Flaccy, который входит в Flaccy Lifetime."
+            "value": "Описание звука использует ИИ Flaccy, который входит в покупку «Навсегда»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att beskriva ett ljud använder Flaccys AI, som ingår i Flaccy Lifetime."
+            "value": "Att beskriva ett ljud använder Flaccys AI, som ingår i Flaccy Livstid."
           }
         },
         "th": {
@@ -132479,13 +132479,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "描述声音要用到 Flaccy 的 AI，它包含在 Flaccy Lifetime 中。"
+            "value": "描述声音要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "描述聲音要用到 Flaccy 的 AI，它包含在 Flaccy Lifetime 中。"
+            "value": "描述聲音要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
           }
         }
       }
@@ -147567,7 +147567,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forklaring af sangtekster bruger Flaccys AI, som følger med Flaccy Lifetime."
+            "value": "Forklaring af sangtekster bruger Flaccys AI, som følger med Flaccy Livstid."
           }
         },
         "de": {
@@ -147585,7 +147585,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sanoitusten selittäminen käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Lifetimeen."
+            "value": "Sanoitusten selittäminen käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
           }
         },
         "fr": {
@@ -147603,7 +147603,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Útskýring texta notar gervigreind Flaccy, sem fylgir Flaccy Lifetime."
+            "value": "Útskýring texta notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
           }
         },
         "it": {
@@ -147627,13 +147627,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å forklare sangtekster bruker Flaccys KI, som følger med Flaccy Lifetime."
+            "value": "Å forklare sangtekster bruker Flaccys KI, som følger med Flaccy Livstid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wyjaśnianie tekstów korzysta z AI Flaccy, która jest częścią Flaccy Lifetime."
+            "value": "Wyjaśnianie tekstów korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
           }
         },
         "pt-BR": {
@@ -147645,13 +147645,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Объяснение текстов песен использует ИИ Flaccy, который входит в Flaccy Lifetime."
+            "value": "Объяснение текстов песен использует ИИ Flaccy, который входит в покупку «Навсегда»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att förklara låttexter använder Flaccys AI, som ingår i Flaccy Lifetime."
+            "value": "Att förklara låttexter använder Flaccys AI, som ingår i Flaccy Livstid."
           }
         },
         "th": {
@@ -148861,13 +148861,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY مدى الحياة"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY LIVSTID"
           }
         },
         "de": {
@@ -148885,7 +148885,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "ELINIKÄINEN FLACCY"
           }
         },
         "fr": {
@@ -148903,7 +148903,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY ÆVILANGT"
           }
         },
         "it": {
@@ -148927,13 +148927,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY LIVSTID"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY DOŻYWOTNI"
+            "value": "FLACCY DOŻYWOTNIO"
           }
         },
         "pt-BR": {
@@ -148945,19 +148945,19 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY НАВСЕГДА"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY LIVSTID"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY LIFETIME"
+            "value": "FLACCY ตลอดชีพ"
           }
         },
         "tr": {
@@ -154345,7 +154345,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy Livstid"
           }
         },
         "de": {
@@ -154363,7 +154363,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Elinikäinen Flaccy"
           }
         },
         "fr": {
@@ -154381,7 +154381,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy Ævilangt"
           }
         },
         "it": {
@@ -154405,13 +154405,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy Livstid"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy dożywotnio"
           }
         },
         "pt-BR": {
@@ -154423,13 +154423,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy навсегда"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Lifetime"
+            "value": "Flaccy Livstid"
           }
         },
         "th": {
@@ -167579,7 +167579,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uzyskaj Flaccy Lifetime"
+            "value": "Uzyskaj dostęp dożywotni do Flaccy"
           }
         },
         "pt-BR": {
@@ -191264,7 +191264,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "평생"
+            "value": "평생 이용"
           }
         },
         "nb": {
@@ -191318,13 +191318,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久"
+            "value": "永久版"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久"
+            "value": "永久版"
           }
         }
       }
@@ -191654,7 +191654,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "평생 · 웰컴백"
+            "value": "평생 이용 · 웰컴백"
           }
         },
         "nb": {
@@ -191708,13 +191708,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久 · 欢迎回归"
+            "value": "永久版 · 欢迎回归"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久 · 歡迎回歸"
+            "value": "永久版 · 歡迎回歸"
           }
         }
       }
@@ -203242,7 +203242,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "At lave playlister bruger Flaccys AI, som følger med Flaccy Lifetime."
+            "value": "At lave playlister bruger Flaccys AI, som følger med Flaccy Livstid."
           }
         },
         "de": {
@@ -203254,13 +203254,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crear playlists usa la IA de Flaccy, que viene con Flaccy Lifetime."
+            "value": "Crear playlists usa la IA de Flaccy, que viene con Flaccy de por vida."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soittolistojen tekeminen käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Lifetimeen."
+            "value": "Soittolistojen tekeminen käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
           }
         },
         "fr": {
@@ -203278,55 +203278,55 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerð spilunarlista notar gervigreind Flaccy, sem fylgir Flaccy Lifetime."
+            "value": "Gerð spilunarlista notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creare playlist usa l’IA di Flaccy, inclusa in Flaccy Lifetime."
+            "value": "Creare playlist usa l’IA di Flaccy, inclusa in Flaccy a vita."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレイリストの作成にはFlaccyのAIを使用します。このAIはFlaccy Lifetimeに含まれています。"
+            "value": "プレイリストの作成にはFlaccyのAIを使用します。このAIはFlaccy 買い切りに含まれています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생목록 만들기에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Lifetime에 포함됩니다."
+            "value": "재생목록 만들기에는 Flaccy의 AI가 쓰이며, AI는 Flaccy 평생 이용에 포함됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å lage spillelister bruker Flaccys KI, som følger med Flaccy Lifetime."
+            "value": "Å lage spillelister bruker Flaccys KI, som følger med Flaccy Livstid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tworzenie playlist korzysta z AI Flaccy, która jest częścią Flaccy Lifetime."
+            "value": "Tworzenie playlist korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criar playlists usa a IA do Flaccy, que vem com o Flaccy Lifetime."
+            "value": "Criar playlists usa a IA do Flaccy, que vem com o Flaccy Vitalício."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создание плейлистов использует ИИ Flaccy, который входит в Flaccy Lifetime."
+            "value": "Создание плейлистов использует ИИ Flaccy, который входит в покупку «Навсегда»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att skapa spellistor använder Flaccys AI, som ingår i Flaccy Lifetime."
+            "value": "Att skapa spellistor använder Flaccys AI, som ingår i Flaccy Livstid."
           }
         },
         "th": {
@@ -203350,13 +203350,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "制作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy Lifetime 中。"
+            "value": "制作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "製作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy Lifetime 中。"
+            "value": "製作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
           }
         }
       }
@@ -341465,7 +341465,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oprydning af tags er drevet af Flaccy AI og er inkluderet i Flaccy Lifetime."
+            "value": "Oprydning af tags er drevet af Flaccy AI og er inkluderet i Flaccy Livstid."
           }
         },
         "de": {
@@ -341483,7 +341483,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy Flaccy Lifetimeen."
+            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy elinikäiseen Flaccyyn."
           }
         },
         "fr": {
@@ -341525,13 +341525,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagg-opprydding er drevet av Flaccy AI – inkludert i Flaccy Lifetime."
+            "value": "Tagg-opprydding er drevet av Flaccy AI – inkludert i Flaccy Livstid."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie Flaccy Lifetime."
+            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie dostępu dożywotniego."
           }
         },
         "pt-BR": {
@@ -341543,7 +341543,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в Flaccy Lifetime."
+            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в покупку «Навсегда»."
           }
         },
         "sv": {
@@ -369836,7 +369836,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avaa Flaccy elinikäinen"
+            "value": "Avaa elinikäinen Flaccy"
           }
         },
         "fr": {
@@ -369884,7 +369884,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odblokuj Flaccy Lifetime"
+            "value": "Odblokuj dostęp dożywotni do Flaccy"
           }
         },
         "pt-BR": {
@@ -369896,7 +369896,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разблокировать Flaccy Lifetime"
+            "value": "Разблокировать Flaccy навсегда"
           }
         },
         "sv": {
@@ -370262,7 +370262,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "평생 잠금 해제 · %@"
+            "value": "평생 이용 잠금 해제 · %@"
           }
         },
         "nb": {
@@ -370280,7 +370280,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Desbloquear vitalício · %@"
+            "value": "Liberar vitalício · %@"
           }
         },
         "ru": {
