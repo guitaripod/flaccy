@@ -9,6 +9,7 @@ pub mod artist_names;
 pub mod artist_profile;
 pub mod catalog_match;
 pub mod db;
+pub mod discover;
 pub mod disk_cache;
 pub mod embedded_picture;
 pub mod fingerprint;
