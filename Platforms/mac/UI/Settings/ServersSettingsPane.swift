@@ -14,7 +14,7 @@ final class ServersSettingsPane: SettingsPane {
     private let cacheLimitStepper = NSStepper()
     private let downloadQualityPopUp = NSPopUpButton(frame: .zero, pullsDown: false)
     private let cacheUsageLabel = NSTextField(labelWithString: "")
-    private var rowsOnScreen: [RemoteServerRow] = []
+    private var rowsOnScreen: [RemoteServerRow]?
 
     override func makeRootView() -> NSView {
         let drop = LinkDropView()
@@ -101,7 +101,7 @@ final class ServersSettingsPane: SettingsPane {
         cacheUsageLabel.stringValue = model.cacheCaption.isEmpty ? "\u{2026}" : model.cacheCaption
         nudge.isHidden = !FlaccyServerNudge.isVisible(serverCount: model.rows.count)
         guard model.rows != rowsOnScreen else { return }
-        announceFlaccyStatusChange(from: rowsOnScreen, to: model.rows)
+        announceFlaccyStatusChange(from: rowsOnScreen ?? [], to: model.rows)
         rowsOnScreen = model.rows
         listStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
         if model.rows.isEmpty {

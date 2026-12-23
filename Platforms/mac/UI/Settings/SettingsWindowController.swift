@@ -366,7 +366,7 @@ final class SettingsGroupBox: NSView {
     private var rows: [(row: NSView, line: NSBox?)] = []
     private var watchers: [NSKeyValueObservation] = []
 
-    init(rows: [NSView], joinedToPrevious: (NSView) -> Bool) {
+    init(rows: [NSView], spansPlate: (NSView) -> Bool, joinedToPrevious: (NSView) -> Bool) {
         super.init(frame: .zero)
         let stack = NSStackView()
         stack.orientation = .vertical
@@ -383,6 +383,7 @@ final class SettingsGroupBox: NSView {
                 line = hairline
             }
             stack.addArrangedSubview(row)
+            if spansPlate(row) { row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
             self.rows.append((row, line))
             watchers.append(row.observe(\.isHidden) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.followHiddenRows() }
@@ -439,9 +440,10 @@ class SettingsPane: NSViewController {
     private static let separatorIdentifier = NSUserInterfaceItemIdentifier("settings.separator")
     private static let explanationIdentifier = NSUserInterfaceItemIdentifier("settings.explanation")
 
-    static let fullWidthInset = 2 * (margin + SettingsGroupBox.inset)
-
     let formStack = NSStackView()
+
+    /// The rows that reach from one end of their plate to the other.
+    private var fullWidthRows: [NSView] = []
 
     func makeRootView() -> NSView {
         NSView()
@@ -494,7 +496,9 @@ class SettingsPane: NSViewController {
         var rows: [NSView] = []
         func closeGroup() {
             guard !rows.isEmpty else { return }
-            let box = SettingsGroupBox(rows: rows) { $0.identifier == Self.explanationIdentifier }
+            let box = SettingsGroupBox(
+                rows: rows, spansPlate: { row in self.fullWidthRows.contains { $0 === row } },
+                joinedToPrevious: { $0.identifier == Self.explanationIdentifier })
             formStack.addArrangedSubview(box)
             box.widthAnchor.constraint(equalTo: formStack.widthAnchor, constant: -2 * Self.margin).isActive = true
             rows = []
@@ -548,8 +552,10 @@ class SettingsPane: NSViewController {
         return row
     }
 
+    /// Adds a row as wide as its plate. The plate ties it to its own width once the form is gathered: a constraint to
+    /// the form would be gone by then, since a view that leaves its parent loses every one that refers to it.
     func addFullWidth(_ view: NSView) {
         formStack.addArrangedSubview(view)
-        view.widthAnchor.constraint(equalTo: formStack.widthAnchor, constant: -Self.fullWidthInset).isActive = true
+        fullWidthRows.append(view)
     }
 }

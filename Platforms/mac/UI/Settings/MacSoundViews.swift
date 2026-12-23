@@ -37,13 +37,14 @@ final class MacSignalPathView: NSView {
         layer?.borderWidth = 1
         setAccessibilityIdentifier("settings.signalPath")
 
-        verdictDot.translatesAutoresizingMaskIntoConstraints = false
-        verdictLabel.font = .systemFont(ofSize: 13)
+        let verdictFont = NSFont.systemFont(ofSize: 13)
+        verdictLabel.font = verdictFont
         verdictLabel.textColor = .labelColor
-        let verdict = NSStackView(views: [verdictDot, verdictLabel])
-        verdict.orientation = .horizontal
-        verdict.alignment = .firstBaseline
-        verdict.spacing = 8
+        let verdict = NSView()
+        for part in [verdictDot, verdictLabel] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            verdict.addSubview(part)
+        }
 
         let divider = NSBox()
         divider.boxType = .separator
@@ -64,7 +65,13 @@ final class MacSignalPathView: NSView {
             divider.widthAnchor.constraint(equalTo: stack.widthAnchor),
             verdictDot.widthAnchor.constraint(equalToConstant: 8),
             verdictDot.heightAnchor.constraint(equalToConstant: 8),
-            verdictLabel.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -16),
+            verdictDot.leadingAnchor.constraint(equalTo: verdict.leadingAnchor),
+            verdictDot.centerYAnchor.constraint(equalTo: verdictLabel.firstBaselineAnchor, constant: -verdictFont.capHeight / 2),
+            verdictLabel.leadingAnchor.constraint(equalTo: verdictDot.trailingAnchor, constant: 8),
+            verdictLabel.topAnchor.constraint(equalTo: verdict.topAnchor),
+            verdictLabel.trailingAnchor.constraint(equalTo: verdict.trailingAnchor),
+            verdictLabel.bottomAnchor.constraint(equalTo: verdict.bottomAnchor),
+            verdict.widthAnchor.constraint(equalTo: stack.widthAnchor),
         ])
     }
 

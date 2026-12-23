@@ -132,6 +132,7 @@ final class NotificationsSettingsPane: SettingsPane {
         } else {
             nextDeliveryLabel.stringValue = ""
         }
+        nextDeliveryLabel.isHidden = nextDeliveryLabel.stringValue.isEmpty
     }
 
     @objc func frequencyChanged() {

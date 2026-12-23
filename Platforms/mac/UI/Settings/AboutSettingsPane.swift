@@ -34,8 +34,7 @@ final class AboutSettingsPane: SettingsPane {
         header.orientation = .vertical
         header.alignment = .centerX
         header.spacing = 6
-        formStack.addArrangedSubview(header)
-        header.widthAnchor.constraint(equalTo: formStack.widthAnchor, constant: -Self.fullWidthInset).isActive = true
+        addFullWidth(header)
 
         formStack.addArrangedSubview(separator())
         addFullWidth(explanation(String(localized: "Built with GRDB (SQLite), lyrics from lrclib.net, universal links by flaccy.link, and scrobbling via the Last.fm API.")))

@@ -126,6 +126,7 @@ final class MacHomeCustomizeViewController: NSViewController {
         let row = table.row(for: sender)
         guard layout.order.indices.contains(row) else { return }
         layout = layout.setting(layout.order[row], visible: sender.state == .on)
+        (table.view(atColumn: 0, row: row, makeIfNecessary: false) as? MacHomeCustomizeRow)?.isShown = sender.state == .on
         refreshRestore()
     }
 
@@ -151,6 +152,7 @@ extension MacHomeCustomizeViewController: NSTableViewDataSource, NSTableViewDele
         let section = layout.order[row]
         let view = MacHomeCustomizeRow()
         view.configure(section: section, visible: layout.isVisible(section), target: self, action: #selector(visibilityChanged(_:)))
+        view.isLast = row == layout.order.count - 1
         return view
     }
 
@@ -190,6 +192,17 @@ final class MacHomeCustomizeRow: NSView {
     private let checkbox = NSButton(checkboxWithTitle: "", target: nil, action: nil)
     private let title = NSTextField(labelWithString: "")
     private let subtitle = NSTextField(labelWithString: "")
+    private let separator = NSBox()
+
+    /// The list's own edge closes the last row, so it draws no line of its own.
+    var isLast = false {
+        didSet { separator.isHidden = isLast }
+    }
+
+    /// Whether Home shows the section, whose name is dimmed while it does not.
+    var isShown = true {
+        didSet { title.textColor = isShown ? .labelColor : .secondaryLabelColor }
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -209,7 +222,6 @@ final class MacHomeCustomizeRow: NSView {
         grip.contentTintColor = .flaccyTertiaryLabel
         grip.translatesAutoresizingMaskIntoConstraints = false
 
-        let separator = NSBox()
         separator.boxType = .separator
         separator.translatesAutoresizingMaskIntoConstraints = false
 
@@ -237,6 +249,6 @@ final class MacHomeCustomizeRow: NSView {
         checkbox.target = target
         checkbox.action = action
         checkbox.setAccessibilityLabel(HomeCopy.title(for: section))
-        title.textColor = visible ? .labelColor : .secondaryLabelColor
+        isShown = visible
     }
 }
