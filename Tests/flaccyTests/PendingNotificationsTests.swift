@@ -45,6 +45,7 @@ nonisolated final class PendingNotificationsTests: XCTestCase {
         XCTAssertTrue(answered.isNoted)
     }
 
+    /// Safe to share: every read and write of `noted` holds the lock.
     private final class Answer: @unchecked Sendable {
         private let lock = NSLock()
         private var noted = false
