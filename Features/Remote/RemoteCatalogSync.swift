@@ -381,7 +381,7 @@ actor RemoteCatalogSync {
             guard let coverArt = song.coverArt, !song.albumTitle.isEmpty else { continue }
             let key = song.albumTitle + "\u{0}" + song.artist
             guard wanted[key] == nil else { continue }
-            let hasCover = (try? database.fetchAlbumInfoStatus(title: song.albumTitle, artist: song.artist).hasCover) ?? false
+            let hasCover = (try? database.hasAlbumCover(title: song.albumTitle, artist: song.artist)) ?? false
             if !hasCover { wanted[key] = (song.albumTitle, song.artist, coverArt) }
         }
         return await fetchCovers(Array(wanted.values), client: client) { album, data in

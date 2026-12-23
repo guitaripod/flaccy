@@ -22,6 +22,7 @@ use crate::state::AppState;
 pub struct AlbumJob {
     pub title: String,
     pub artist: String,
+    /// Known as well when somebody said the album has none.
     pub year_known: bool,
     pub genre_known: bool,
     pub first_song: Option<PathBuf>,
@@ -82,11 +83,12 @@ pub fn plan(state: &AppState) -> Plan {
             continue;
         }
         plan.album_tally.waiting += 1;
+        let known = db.album_info_status(&album.title, &album.artist);
         plan.albums.push(AlbumJob {
             title: album.title.clone(),
             artist: album.artist.clone(),
-            year_known: album.year.is_some(),
-            genre_known: album.genre.is_some(),
+            year_known: album.year.is_some() || known.as_ref().is_some_and(|known| known.year_known),
+            genre_known: album.genre.is_some() || known.is_some_and(|known| known.genre_known),
             first_song,
             art_keys: album.art_keys.clone(),
             cover_counted: has_cover,
@@ -116,13 +118,13 @@ pub fn plan(state: &AppState) -> Plan {
 fn has_cover(db: &Db, art_keys: &[(String, String)], first_song: Option<&std::path::Path>) -> bool {
     art_keys
         .iter()
-        .any(|(title, artist)| db.album_info_status(title, artist).is_some_and(|status| status.has_cover))
+        .any(|(title, artist)| db.has_album_cover(title, artist))
         || first_song.is_some_and(|path| embedded_picture::read(path).is_some())
 }
 
 /// Looks one album up and keeps what was found. An album that already has a
-/// cover (stored, or embedded in its files) and a year is settled without a
-/// single request.
+/// cover (stored, or embedded in its files) and a year, and whose genre is known
+/// or was asked about before, is settled without a single request.
 pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> Settled {
     let now = Utc::now();
     let key = job::key_album(&album.title, &album.artist);
@@ -131,9 +133,14 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
         .unwrap_or_else(|| EnrichmentRecord::new(Scope::Album, key));
     let has_cover = has_cover(db, &album.art_keys, album.first_song.as_deref());
 
-    if has_cover && album.year_known {
-        let resolved = fields(&[(true, Fields::COVER), (true, Fields::YEAR), (album.genre_known, Fields::GENRE)]);
-        job::apply(&mut record, Scope::Album, resolved, None, now);
+    let known = fields(&[
+        (has_cover, Fields::COVER),
+        (album.year_known, Fields::YEAR),
+        (album.genre_known, Fields::GENRE),
+    ])
+    .union(record.fields.genre_asked());
+    if known.settled().contains(Fields::required(Scope::Album)) {
+        job::apply(&mut record, Scope::Album, known, None, now);
         keep_album(db, album, &AlbumFound::default(), &record);
         return Settled { found: true, ..Settled::default() };
     }
@@ -145,12 +152,12 @@ pub fn look_up_album(db: &Db, sources: &dyn LookupSources, album: &AlbumJob) -> 
         cover: answer.cover.filter(|data| cover::content_type(data).starts_with("image/")),
         mbid: answer.mbid,
     };
-    let resolved = fields(&[
-        (has_cover || found.cover.is_some(), Fields::COVER),
-        (album.year_known || found.year.is_some(), Fields::YEAR),
-        (album.genre_known || found.genre.is_some(), Fields::GENRE),
+    let resolved = known.union(fields(&[
+        (found.cover.is_some(), Fields::COVER),
+        (found.year.is_some(), Fields::YEAR),
+        (found.genre.is_some(), Fields::GENRE),
         (found.mbid.is_some(), Fields::MBID),
-    ]);
+    ]));
     let failure = answer.attempt.verdict(resolved, Scope::Album);
     job::apply(&mut record, Scope::Album, resolved, failure, now);
     if !keep_album(db, album, &found, &record) {

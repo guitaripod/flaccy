@@ -21,14 +21,18 @@ final class SongBytes {
     /// `count` bytes from `offset` on, or nil when the file ends before them or they are more than a picture could need.
     func bytes(at offset: Int, count: Int) -> [UInt8]? {
         guard count <= ArtworkLocalRules.maximumFileBytes else { return nil }
+        let bytes = bytes(at: offset, upTo: count)
+        return bytes.count == count ? bytes : nil
+    }
+
+    /// Up to `count` bytes from `offset` on, fewer only where the file ends.
+    func bytes(at offset: Int, upTo count: Int) -> [UInt8] {
         if offset < pieceStart || offset + count > pieceStart + piece.count {
             guard (try? handle.seek(toOffset: UInt64(offset))) != nil,
-                  let read = try? handle.read(upToCount: max(count, Self.pieceLength)) else { return nil }
+                  let read = try? handle.read(upToCount: max(count, Self.pieceLength)) else { return [] }
             piece = [UInt8](read)
             pieceStart = offset
         }
-        let start = offset - pieceStart
-        guard start + count <= piece.count else { return nil }
-        return Array(piece[start..<(start + count)])
+        return Array(piece.dropFirst(offset - pieceStart).prefix(count))
     }
 }

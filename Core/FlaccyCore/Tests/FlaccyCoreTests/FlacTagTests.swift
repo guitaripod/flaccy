@@ -206,6 +206,23 @@ final class FlacTagTests: XCTestCase {
         XCTAssertEqual(FlacTag.comments(in: removedArtist)["X-CUSTOM"], ["Keep=Me"])
     }
 
+    func testAChangedDateReachesTheOriginalOneAndAClearedOneTakesEveryDateAlong() throws {
+        let dated = flacWithRawCommentPayload(vorbisComment(vendor: vendor, comments: [
+            "originalyear=1973", "TITLE=old", "DATE=2011-01-31", "ORIGINALDATE=1973-03-01", "YEAR=2011", "Release Date=2011-01-31",
+        ]))
+        let changed = try FlacTag.applying([.date: "1975"], to: dated)
+        XCTAssertEqual(FlacTag.comments(in: changed), [
+            "ORIGINALYEAR": ["1975"], "TITLE": ["old"], "DATE": ["1975"], "ORIGINALDATE": ["1975"],
+            "YEAR": ["2011"], "RELEASE DATE": ["2011-01-31"],
+        ])
+        XCTAssertNotNil(changed.range(of: Data("ORIGINALYEAR=1975\u{9}\0\0\0TITLE=old\u{9}\0\0\0DATE=1975".utf8)))
+
+        let cleared = try FlacTag.applying([.date: nil as String?], to: dated)
+        XCTAssertEqual(FlacTag.comments(in: cleared), ["TITLE": ["old"]])
+        let untouched = try FlacTag.applying([.genre: "Rock"], to: dated)
+        XCTAssertEqual(FlacTag.comments(in: untouched)["ORIGINALDATE"], ["1973-03-01"])
+    }
+
     func testNoCommentBlockGainsOneWithLastFlagMoved() throws {
         let updated = try FlacTag.applying([.date: "2026", .title: "Song"], to: bareFlac)
         XCTAssertEqual(hex(updated), bareAddHex)

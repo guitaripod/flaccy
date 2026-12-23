@@ -103,7 +103,8 @@ public struct SongEditDocument: Equatable, Sendable {
 
 /// An album's year and genre as the person set them, under `pref/album/<key>` where the key is the song key of the
 /// album's title and artist as the album page shows them. The document names the album, because a key cannot be
-/// read back. A nil detail is one the person cleared.
+/// read back. An empty text is a detail they cleared, nil one that the device behind the document does not know. Until
+/// Flaccy 2.4.1 a cleared detail was written as nil too.
 public struct AlbumDetailsDocument: Equatable, Sendable {
 
     public static let scalarPrefix = "pref/album/"
@@ -136,9 +137,10 @@ public struct AlbumDetailsDocument: Equatable, Sendable {
 
     public init?(json: ServerJSON) {
         guard let title = json["title"]?.string, !title.isEmpty, let artist = json["artist"]?.string else { return nil }
-        let year = json["year"]?.string.map(TrackInfoRules.cleanedText).flatMap { $0.isEmpty ? nil : $0 }
-        let genre = json["genre"]?.string.map(TrackInfoRules.cleanedText).flatMap { $0.isEmpty ? nil : $0 }
-        self.init(title: title, artist: artist, year: year, genre: genre)
+        self.init(
+            title: title, artist: artist,
+            year: json["year"]?.string.map(TrackInfoRules.cleanedText), genre: json["genre"]?.string.map(TrackInfoRules.cleanedText)
+        )
     }
 }
 

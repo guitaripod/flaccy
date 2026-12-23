@@ -109,6 +109,37 @@ fn edits_made_before_linking_reach_the_server_and_an_albums_details_follow() {
     assert_eq!(genre.as_deref(), Some("Jazz"));
 }
 
+/// A year set where nobody knows the genre leaves the genre the other device has, and a genre cleared by hand goes
+/// everywhere, whatever the songs' own tags say.
+#[test]
+fn a_detail_travels_when_it_was_set_or_cleared_and_not_when_it_is_only_unknown() {
+    let double = Double::start();
+    let library = songs(1);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    second.raw().execute("UPDATE tracks SET taggedYear = '2001', taggedGenre = 'Soul'", []).unwrap();
+    let mine = id_of(&first, "Song 1");
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    let shown = |device: &Device| {
+        let library = flaccy_library::library::load(&device.db, false);
+        (library.albums[0].year.clone(), library.albums[0].genre.clone())
+    };
+    let text = |text: &str| Some(text.to_owned());
+    assert_eq!(shown(&second), (text("2001"), text("Soul")));
+
+    first.db.set_album_details(&[mine], "The Album", "The Artist", Some(Some("1999")), None).unwrap();
+    first.sync();
+    second.sync();
+    assert_eq!(shown(&first), (text("1999"), None));
+    assert_eq!(shown(&second), (text("1999"), text("Soul")));
+
+    first.db.set_album_details(&[mine], "The Album", "The Artist", None, Some(None)).unwrap();
+    first.sync();
+    second.sync();
+    assert_eq!(shown(&second), (text("1999"), None));
+}
+
 /// A phone on an older version names the album's artist by their lead alone, and the edit still lands on the whole name.
 #[test]
 fn an_albums_details_find_it_under_the_short_name_an_older_version_sends() {

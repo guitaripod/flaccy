@@ -7,6 +7,7 @@ use std::time::{Duration, Instant};
 
 use flaccy_library::logger;
 use flaccy_shared::load_progress::{LoadPhase, LoadProgress};
+use tokio::sync::watch;
 
 use crate::setup::grouped;
 use crate::state::AppState;
@@ -38,6 +39,7 @@ pub struct ScanProgress {
     read: AtomicUsize,
     total: AtomicUsize,
     indexed: AtomicUsize,
+    details_read: watch::Sender<bool>,
 }
 
 impl ScanProgress {
@@ -58,6 +60,18 @@ impl ScanProgress {
 
     pub fn finish(&self) {
         self.scanning.store(false, Ordering::Relaxed);
+    }
+
+    /// Lets those in who wait for `details_read`.
+    pub fn note_details_read(&self) {
+        self.details_read.send_replace(true);
+    }
+
+    /// Waits until a scan of this run has asked the songs' own tags for what they
+    /// say about their albums, or has ended with none left to ask.
+    pub async fn details_read(&self) {
+        let mut read = self.details_read.subscribe();
+        let _ = read.wait_for(|is_read| *is_read).await;
     }
 
     pub fn snapshot(&self) -> ScanSnapshot {

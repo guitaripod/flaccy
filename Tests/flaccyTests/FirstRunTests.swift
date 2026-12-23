@@ -258,6 +258,7 @@ private final class StandInLibrary: LibraryProviding {
     func reloadFromDatabase() async {}
     func deleteTracks(_ tracks: [Track]) async {}
     func settleRevisions() async {}
+    func settleDiskReading() async -> Bool { true }
     func version(of track: Track) -> TrackVersion? { nil }
     func withReloadsHeld<T: Sendable>(_ work: () async -> T) async -> T { await work() }
 

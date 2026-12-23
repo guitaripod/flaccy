@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use axum::body::Body;
 use axum::http::{HeaderMap, Method, Request, StatusCode};
 use axum::Router;
-use flaccy_library::fingerprint::fixtures::{info_tags, tone, wav_bytes};
+use flaccy_library::fingerprint::fixtures::{info_fields, info_tags, tone, wav_bytes};
 use flaccy_shared::remote::subsonic_response::{Envelope, Root};
 use serde_json::Value;
 use tower::ServiceExt;
@@ -166,6 +166,14 @@ impl TestServer {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         let tags = info_tags(title, artist, album);
         std::fs::write(path, wav_bytes(&tone(samples, step), Some(&tags))).unwrap();
+    }
+
+    /// Writes a song whose tags name a year and a genre as well.
+    pub fn write_dated_song(&self, rel: &str, artist: &str, album: &str, year: &str, genre: &str) {
+        let path = self.music().join(rel);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        let tags = info_fields(&[(b"INAM", rel), (b"IART", artist), (b"IPRD", album), (b"ICRD", year), (b"IGNR", genre)]);
+        std::fs::write(path, wav_bytes(&tone(8000, rel.len() as i16), Some(&tags))).unwrap();
     }
 
     pub fn standard_library(&self) {

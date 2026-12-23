@@ -80,18 +80,37 @@ extension DatabaseManager {
 
     /// Reports what an album is still missing without touching `coverArtData`,
     /// so deciding whether to enrich a thousand albums never pulls a thousand
-    /// JPEGs through SQLite.
-    public func fetchAlbumInfoStatus(title: String, artist: String) throws -> (hasCover: Bool, year: String?, genre: String?, mbid: String?) {
+    /// JPEGs through SQLite: its own row first, then what its songs state.
+    public func fetchAlbumInfoStatus(title: String, artist: String) throws -> AlbumInfoStatus {
         try dbQueue.read { db in
-            guard let row = try Row.fetchOne(db, sql: """
-                SELECT CASE WHEN coverArtData IS NOT NULL THEN 1 ELSE 0 END AS hasCover,
-                       year, genre, musicBrainzID
+            let row = try Row.fetchOne(db, sql: """
+                SELECT coverArtData IS NOT NULL AS hasCover, year, genre, musicBrainzID
                 FROM albumInfo WHERE title = ? AND artist = ?
-                """, arguments: [title, artist]) else {
-                return (hasCover: false, year: nil, genre: nil, mbid: nil)
+                """, arguments: [title, artist])
+            var year: String? = row?["year"]
+            var genre: String? = row?["genre"]
+            if year == nil || genre == nil {
+                let songs = try Self.songDetails(ofRelease: title, artist: artist, in: db)
+                year = year ?? songs.year
+                genre = genre ?? songs.genre
             }
-            let hasCover: Int = row["hasCover"]
-            return (hasCover: hasCover != 0, year: row["year"], genre: row["genre"], mbid: row["musicBrainzID"])
+            return AlbumInfoStatus(
+                hasCover: row?["hasCover"] ?? false,
+                year: year.flatMap { $0.isEmpty ? nil : $0 },
+                genre: genre.flatMap { $0.isEmpty ? nil : $0 },
+                isYearKnown: year != nil,
+                isGenreKnown: genre != nil,
+                mbid: row?["musicBrainzID"]
+            )
+        }
+    }
+
+    /// Whether the library keeps a cover under `title` and `artist`.
+    public func hasAlbumCover(title: String, artist: String) throws -> Bool {
+        try dbQueue.read { db in
+            try Bool.fetchOne(
+                db, sql: "SELECT 1 FROM albumInfo WHERE title = ? AND artist = ? AND coverArtData IS NOT NULL", arguments: [title, artist]
+            ) ?? false
         }
     }
 }

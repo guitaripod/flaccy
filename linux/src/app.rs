@@ -82,6 +82,9 @@ pub struct AppCore {
     /// `network_available` on purpose: GIO can call a captive portal
     /// reachable, and only the requests know it is not.
     pub network_suspect: Arc<AtomicBool>,
+    /// Whether the songs have been asked for the year and the genres their own
+    /// tags state. Until then nobody else is asked about an album.
+    pub songs_asked: Cell<bool>,
     /// Whether the reload now in flight is closing out an album build, so the
     /// determinate 100% is emitted for a scan and not for every reload.
     /// What the scan that has just ended counted, while its albums are built.
@@ -223,6 +226,7 @@ impl AppCore {
             enrich_began: Cell::new(chrono::Utc::now()),
             enrich_deferred: Cell::new(false),
             network_suspect: Arc::new(AtomicBool::new(false)),
+            songs_asked: Cell::new(false),
             building_albums: Cell::new(None),
             reload_in_flight: Cell::new(false),
             reload_pending: Cell::new(false),
@@ -621,43 +625,9 @@ impl AppCore {
         }
     }
 
-    /// The figures of the first run, computed from the library and the database
-    /// as they stand right now, so counted at its end they hold every cover and
-    /// year the job fetched, not just what the scan hoisted out of embedded
-    /// tags. Bitrate is derived from the PCM shape
-    /// the tags actually carry, averaged over the tracks that declare one;
-    /// Linux never calls Groq, so `ai_cleaned_tracks` is always zero here.
+    /// The figures of the first run as they stand right now.
     pub fn current_debut_summary(&self) -> DebutSummary {
-        let library = self.library.borrow().clone();
-        let (covers_resolved, albums_dated) = self.db.debut_album_tallies();
-        let mut lossless_track_count = 0;
-        let mut bitrate_total = 0_u64;
-        let mut bitrate_samples = 0_u64;
-        let mut total_duration_seconds = 0.0;
-        for track in &library.tracks {
-            total_duration_seconds += track.duration;
-            if crate::hygiene::is_lossless(track.codec.as_deref()) {
-                lossless_track_count += 1;
-            }
-            if let (Some(bits), Some(rate), Some(channels)) =
-                (track.bit_depth, track.sample_rate, track.channels)
-            {
-                bitrate_total += (bits as u64 * rate as u64 * channels as u64) / 1000;
-                bitrate_samples += 1;
-            }
-        }
-        DebutSummary {
-            track_count: library.tracks.len(),
-            album_count: library.albums.len(),
-            artist_count: library.artists.len(),
-            covers_resolved,
-            albums_dated,
-            ai_cleaned_tracks: 0,
-            lossless_track_count,
-            average_bitrate: bitrate_total.checked_div(bitrate_samples).unwrap_or(0) as usize,
-            total_duration_seconds,
-            completed_at: chrono::Utc::now(),
-        }
+        flaccy_library::library_debut::summary(&self.library.borrow(), &self.db)
     }
 
     /// Closes `BuildingAlbums` out determinately. Every phase behind the bar is
@@ -906,9 +876,15 @@ impl AppCore {
                             core.emit_build_completed();
                             core.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
                         }
-                        crate::enrichment::request_background_pass(&core);
                         core.hub.emit(&AppEvent::ScanFinished { added, removed, failure: None });
                         core.replay_requested_rescan();
+                    }
+                    ScanEvent::DetailsRead(stating) => {
+                        core.songs_asked.set(true);
+                        if stating > 0 {
+                            core.reload_library();
+                        }
+                        crate::enrichment::request_background_pass(&core);
                     }
                     ScanEvent::Revised(rel_paths) => core.note_new_versions(&rel_paths),
                     ScanEvent::Retagged => core.reload_library(),
@@ -930,6 +906,9 @@ impl AppCore {
         self.end_listing_scan();
         self.scanning.set(false);
         self.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
+        if !self.db.has_unasked_songs() {
+            self.songs_asked.set(true);
+        }
         crate::enrichment::request_background_pass(self);
         self.hub.emit(&AppEvent::ScanFinished { added: 0, removed: 0, failure: Some(failure) });
         self.replay_requested_rescan();

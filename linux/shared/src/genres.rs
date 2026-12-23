@@ -93,8 +93,7 @@ pub fn names(tag: Option<&str>, artists: &[String]) -> Vec<String> {
     let artist_keys: HashSet<String> = artists.iter().map(|a| key(a)).collect();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
-    for piece in tag.split([';', ',', '\0']) {
-        let name = piece.trim();
+    for name in pieces(tag) {
         let piece_key = key(name);
         if !is_genre(name, &piece_key, &artist_keys) || !seen.insert(piece_key) {
             continue;
@@ -102,6 +101,17 @@ pub fn names(tag: Option<&str>, artists: &[String]) -> Vec<String> {
         out.push(name.to_string());
     }
     out
+}
+
+/// What stands between a tag's separators, trimmed. Discogs writes one of its
+/// genres «Folk, World, & Country», so a later piece loses the word that joined
+/// it to the ones before.
+pub(crate) fn pieces(tag: &str) -> impl Iterator<Item = &str> {
+    tag.split([';', ',', '\0']).enumerate().map(|(index, piece)| {
+        let piece = piece.trim();
+        let joined = ["& ", "and "].iter().find_map(|word| piece.strip_prefix(word));
+        joined.filter(|_| index > 0).map_or(piece, str::trim_start)
+    })
 }
 
 /// The name a genre shows: its most common spelling, ties going to a spelling
@@ -256,6 +266,9 @@ mod tests {
         );
         assert_eq!(names(Some("R&B/Soul"), &[]), s(&["R&B/Soul"]));
         assert_eq!(names(Some("Hip-Hop/Rap"), &[]), s(&["Hip-Hop/Rap"]));
+        assert_eq!(names(Some("Folk, World, & Country"), &[]), s(&["Folk", "World", "Country"]));
+        assert_eq!(names(Some("Rock; and Roll; Android"), &[]), s(&["Rock", "Roll", "Android"]));
+        assert_eq!(names(Some("& Country"), &[]), s(&["& Country"]));
     }
 
     #[test]

@@ -31,15 +31,16 @@ extension DatabaseManager {
     }
 
     /// Fills in the year and genre of each album from what its server says about one of its songs, given by the
-    /// song's stored path. Only an empty field is filled, so neither an edit nor a lookup on this device is
-    /// overwritten. Returns how many albums changed. Mirrors `adopt_server_album_details` on Linux.
+    /// song's stored path. Only what nobody here knows is filled, so an edit, a lookup on this device and what the
+    /// album's songs state themselves all stay. Returns how many albums changed. Mirrors `adopt_server_album_details`
+    /// on Linux.
     @discardableResult
     public func adoptServerAlbumDetails(_ details: [(path: String, year: String?, genre: String?)]) throws -> Int {
         guard !details.isEmpty else { return 0 }
         return try dbQueue.write { db in
-            let statement = try db.makeStatement(sql: """
-                INSERT INTO albumInfo (title, artist, year, genre)
-                SELECT albumTitle, artist, ?, ? FROM tracks WHERE fileURL = ? AND albumTitle <> ''
+            let find = try db.makeStatement(sql: "SELECT albumTitle, artist FROM tracks WHERE fileURL = ? AND albumTitle <> ''")
+            let fill = try db.makeStatement(sql: """
+                INSERT INTO albumInfo (title, artist, year, genre) VALUES (?, ?, ?, ?)
                 ON CONFLICT(title, artist) DO UPDATE SET
                     year = COALESCE(albumInfo.year, excluded.year),
                     genre = COALESCE(albumInfo.genre, excluded.genre)
@@ -48,7 +49,13 @@ extension DatabaseManager {
                 """)
             var changed = 0
             for detail in details {
-                try statement.execute(arguments: [detail.year, detail.genre, detail.path])
+                guard let song = try Row.fetchOne(find, arguments: [detail.path]) else { continue }
+                let (title, artist): (String, String) = (song["albumTitle"], song["artist"])
+                let stated = try Self.songDetails(ofRelease: title, artist: artist, in: db)
+                let year = stated.year == nil ? detail.year : nil
+                let genre = stated.genre == nil ? detail.genre : nil
+                guard year != nil || genre != nil else { continue }
+                try fill.execute(arguments: [title, artist, year, genre])
                 changed += db.changesCount
             }
             return changed

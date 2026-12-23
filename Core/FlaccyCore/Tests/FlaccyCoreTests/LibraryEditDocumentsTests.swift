@@ -40,6 +40,9 @@ final class LibraryEditDocumentsTests: XCTestCase {
         let document = AlbumDetailsDocument(title: "Album", artist: "Artist", year: "1999", genre: nil)
         XCTAssertEqual(document.json["genre"], .null)
         XCTAssertEqual(AlbumDetailsDocument(json: try roundTrip(document.json)), document)
+        let cleared = AlbumDetailsDocument(title: "Album", artist: "Artist", year: "1999", genre: "")
+        XCTAssertEqual(cleared.json["genre"], .string(""))
+        XCTAssertEqual(AlbumDetailsDocument(json: try roundTrip(cleared.json)), cleared)
         XCTAssertNil(AlbumDetailsDocument(json: .object(["artist": .string("A")])))
     }
 

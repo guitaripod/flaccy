@@ -31,6 +31,8 @@ enum GenresExercise {
 
     private static func run() async {
         let ready = await waitUntil(seconds: 90) { !Library.shared.albums.isEmpty && !Library.shared.isLoading }
+        let isEverySongAsked = await Library.shared.settleDiskReading()
+        report("every song was asked for its genre first", isEverySongAsked)
         let albums = Library.shared.albums
         report("the library loaded (\(albums.count) albums, \(Library.shared.allTracks.count) songs)", ready)
         guard ready else { return finish() }
@@ -104,6 +106,12 @@ enum GenresExercise {
         viewModel.setGenreSort(previousSort)
     }
 
+    /// How many songs the genre's tile says it has by now. Songs the library holds twice are counted once as soon as the versions
+    /// are known, which is a moment after launch.
+    private static func songCount(of genre: GenreItem) -> Int? {
+        LibraryGenres.genre(key: genre.key, in: Library.shared.albums)?.item.songCount
+    }
+
     #if canImport(UIKit)
     /// Shows the Genres segment, then opens the biggest genre's page over the
     /// Library and checks its albums, songs and Play queue.
@@ -127,7 +135,8 @@ enum GenresExercise {
         let expected = LibraryGenres.genre(key: genre.key, in: Library.shared.albums)
         let loaded = await waitUntil(seconds: 5) { page.isViewLoaded && page.albums.count == genre.albumCount }
         report("the page lists \(genre.name)'s \(genre.albumCount) albums", loaded)
-        report("the page lists its \(page.tracks.count) songs, as its tile says", !page.tracks.isEmpty && page.tracks.count == genre.songCount)
+        let agrees = await waitUntil(seconds: 5) { page.tracks.count == songCount(of: genre) }
+        report("the page lists its \(page.tracks.count) songs, as its tile says", !page.tracks.isEmpty && agrees)
         report("Play queues the page's songs album by album", page.tracks == LibraryGenres.tracks(of: expected?.albums ?? []))
         if ProcessInfo.processInfo.environment["FLACCY_GENRES_END"] == nil {
             navigation.popViewController(animated: false)
@@ -149,7 +158,7 @@ enum GenresExercise {
         _ = page.view
         let expected = LibraryGenres.genre(key: genre.key, in: Library.shared.albums)
         report("the page lists \(genre.name)'s \(genre.albumCount) albums", page.albums.count == genre.albumCount)
-        report("the page lists its \(page.tracks.count) songs, as its tile says", !page.tracks.isEmpty && page.tracks.count == genre.songCount)
+        report("the page lists its \(page.tracks.count) songs, as its tile says", !page.tracks.isEmpty && page.tracks.count == songCount(of: genre))
         report("Play queues the page's songs album by album", page.tracks == LibraryGenres.tracks(of: expected?.albums ?? []))
         report("the page is titled \(genre.name)", page.name == genre.name)
     }

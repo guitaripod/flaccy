@@ -60,8 +60,9 @@ nonisolated struct LibrarySyncResult: Sendable {
     let changed: Bool
     let indexedOnDisk: Set<String>
     var pictures: [String: [String]] = [:]
+    var isFolderRead = true
 
-    static let unchanged = LibrarySyncResult(changed: false, indexedOnDisk: [])
+    static let folderNotRead = LibrarySyncResult(changed: false, indexedOnDisk: [], isFolderRead: false)
 }
 
 /// Where a running import is, counted in songs: the walk over the picked
@@ -137,6 +138,7 @@ protocol LibraryProviding: AnyObject {
     var isImporting: Bool { get }
     func withReloadsHeld<T: Sendable>(_ work: () async -> T) async -> T
     func settleRevisions() async
+    func settleDiskReading() async -> Bool
     func version(of track: Track) -> TrackVersion?
 }
 
@@ -287,7 +289,9 @@ final class Library: LibraryProviding {
     var revisionTask: Task<Void, Never>?
     var pendingRevisionPaths: Set<String>?
 
-    /// The pictures covers were last looked for among, the pass that is looking, and whether the lookups online still wait for it.
+    /// Whether the last look at the library folder got to see it, the pictures covers were last looked for among, the pass that
+    /// reads what this disk has before anyone is asked online, and whether it is still at the covers.
+    var isFolderRead = false
     var folderPictures: [String: [String]] = [:]
     var folderCoverTask: Task<Void, Never>?
     var isReadingCovers = false
@@ -424,7 +428,7 @@ final class Library: LibraryProviding {
         NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
         isLoading = false
 
-        scheduleFolderCovers(sync.pictures)
+        scheduleFolderCovers(sync.pictures, isFolderRead: sync.isFolderRead)
         LyricsPrecache.shared.refresh()
         if firstLoad {
             Task.detached(priority: .utility) {
@@ -543,7 +547,7 @@ final class Library: LibraryProviding {
         isLoading = false
         forgetIndexedLibrary()
 
-        scheduleFolderCovers(sync.pictures)
+        scheduleFolderCovers(sync.pictures, isFolderRead: sync.isFolderRead)
         LyricsPrecache.shared.refresh()
         scheduleRevisionPass(for: sync.indexedOnDisk)
     }
@@ -657,11 +661,11 @@ final class Library: LibraryProviding {
                 "Sync skipped: bookmarked library folder is unavailable; database left untouched",
                 category: .content
             )
-            return .unchanged
+            return .folderNotRead
         }
         #endif
         guard let listing = filesOnDisk(found: { count in emitProgress { $0.filesFound = count } }) else {
-            return .unchanged
+            return .folderNotRead
         }
         let diskPaths = listing.songs
         let songCount = diskPaths.count
@@ -672,7 +676,7 @@ final class Library: LibraryProviding {
             knownPaths = try db.fetchAllTrackRelativePaths()
         } catch {
             MidgarLog.error("DB fetch paths error: \(error.localizedDescription)", category: .database)
-            return .unchanged
+            return .folderNotRead
         }
 
         let newPaths = diskPaths.subtracting(knownPaths)
@@ -704,7 +708,7 @@ final class Library: LibraryProviding {
                     "Sync: library root scanned empty while database holds \(knownPaths.count) tracks; skipping destructive cleanup",
                     category: .content
                 )
-                return .unchanged
+                return .folderNotRead
             }
             if rootChanged {
                 MidgarLog.notice(
@@ -730,7 +734,7 @@ final class Library: LibraryProviding {
             $0.tracksIndexed = alreadyIndexed
         }
 
-        let journal = ScanJournal(onDisk: diskPaths)
+        let journal = ScanJournal(.scan, paths: diskPaths)
         let filedByName = newPaths.intersection(journal.quarantined)
         let alone = newPaths.intersection(journal.replay.suspects).subtracting(filedByName)
         let together = newPaths.subtracting(filedByName).subtracting(alone)
@@ -751,7 +755,7 @@ final class Library: LibraryProviding {
 
         for relPath in filedByName.sorted() {
             let fileURL = documentsDirectory.appendingPathComponent(relPath, isDirectory: false)
-            collect(Self.trackRecord(relPath, metadata: MetadataService.metadataFromPath(of: fileURL)))
+            collect(Self.trackRecord(relPath, metadata: MetadataService.metadataFromPath(of: fileURL), tagged: SongDetails()))
         }
         for relPath in alone.sorted() {
             journal.note(ScanJournalReplay.aloneMark, relPath)
@@ -791,11 +795,12 @@ final class Library: LibraryProviding {
     /// cover only while the album still lacks one, and the cheap fingerprint.
     nonisolated private func readTrackRecord(_ relPath: String, covers: ScanCoverLedger) async -> TrackRecord {
         let fileURL = documentsDirectory.appendingPathComponent(relPath, isDirectory: false)
-        let metadata = await MetadataService.extractMetadata(
+        let reading = await MetadataService.extractMetadata(
             from: fileURL,
             within: Self.tagReadLimit,
             wantsArtwork: { covers.needsCover(albumTitle: $0, artist: $1) }
         )
+        let metadata = reading.song
         let artworkData = metadata.artwork?.jpegData(compressionQuality: 0.8)
         if artworkData != nil {
             covers.noteCovered(albumTitle: metadata.albumTitle, artist: metadata.artist)
@@ -803,13 +808,14 @@ final class Library: LibraryProviding {
         let fingerprint = AudioFingerprinter.quickFingerprint(of: fileURL)
         let signature = fingerprint == nil ? nil : AudioFingerprinter.signature(of: fileURL)
         return Self.trackRecord(
-            relPath, metadata: metadata, artworkData: artworkData, signature: signature, fingerprint: fingerprint
+            relPath, metadata: metadata, tagged: reading.details, artworkData: artworkData, signature: signature, fingerprint: fingerprint
         )
     }
 
     nonisolated private static func trackRecord(
         _ relPath: String,
         metadata: Track,
+        tagged: SongDetails?,
         artworkData: Data? = nil,
         signature: FileSignature? = nil,
         fingerprint: String? = nil
@@ -837,7 +843,8 @@ final class Library: LibraryProviding {
             channels: metadata.channels,
             fileSize: signature?.size,
             fileModifiedMs: signature?.modifiedMilliseconds,
-            audioFingerprint: fingerprint
+            audioFingerprint: fingerprint,
+            tagged: tagged
         )
     }
 

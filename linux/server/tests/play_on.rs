@@ -50,6 +50,7 @@ fn library_at(folder: &std::path::Path) -> std::path::PathBuf {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         };
         db.insert_track(&track).expect("insert");
     }

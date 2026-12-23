@@ -59,9 +59,9 @@ public enum FlacTag {
 
     /// The file's bytes with `changes` applied to its VORBIS_COMMENT block. Each changed key loses every existing
     /// comment of that name, case-insensitively; a non-nil, non-empty value lands where the first removed occurrence
-    /// was or, when the key was absent, after all existing comments in `FlacTagKey.allCases` order. A file without a
-    /// VORBIS_COMMENT block gains one after its last metadata block, with vendor `Flaccy` and the last-block flag moved
-    /// to it.
+    /// was or, when the key was absent, after all existing comments in `FlacTagKey.allCases` order. A changed date
+    /// reaches the file's other dates as well (`isAnotherDate`). A file without a VORBIS_COMMENT block gains one after
+    /// its last metadata block, with vendor `Flaccy` and the last-block flag moved to it.
     public static func applying(_ changes: [FlacTagKey: String?], to data: Data) throws -> Data {
         let bytes = Array(data)
         let parsed = try parseFlac(bytes)
@@ -216,16 +216,31 @@ public enum FlacTag {
         bytes.map { byte in byte >= 0x61 && byte <= 0x7A ? byte - 0x20 : byte }
     }
 
+    /// Whether a comment with this name states a year that a change of the date to `year` leaves wrong. A year stands in
+    /// more than one field: the original date, which every client believes first (`SongDetails`), the date, and the year
+    /// or the release date some taggers add. So a changed date goes into the original ones too, and a cleared one takes
+    /// them all away. Another device that reads the file would otherwise go on with the old year.
+    private static func isAnotherDate(_ name: [UInt8], after year: String?) -> Bool {
+        switch SongDetails.Meaning(of: String(decoding: name, as: UTF8.self)) {
+        case .originalDate: true
+        case .date, .year, .releaseDate: year?.isEmpty ?? true
+        case .genre, nil: false
+        }
+    }
+
     private static func mergedComments(_ comments: [[UInt8]], changes: [FlacTagKey: String?]) -> [[UInt8]] {
         var changedKeys: Set<[UInt8]> = []
         var replacements: [[UInt8]: [UInt8]] = [:]
-        for key in FlacTagKey.allCases {
-            guard let value = changes[key] else { continue }
-            let upper = Array(key.rawValue.utf8)
+        func change(_ upper: [UInt8], to value: String?) {
             changedKeys.insert(upper)
-            if let value, !value.isEmpty {
-                replacements[upper] = Array("\(key.rawValue)=\(value)".utf8)
-            }
+            if let value, !value.isEmpty { replacements[upper] = upper + Array("=\(value)".utf8) }
+        }
+        for key in FlacTagKey.allCases {
+            if let value = changes[key] { change(Array(key.rawValue.utf8), to: value) }
+        }
+        if let year = changes[.date] {
+            let names = comments.compactMap { splitComment($0).map { uppercaseASCII($0.key) } }
+            for name in names where isAnotherDate(name, after: year) { change(name, to: year) }
         }
         var firstOccurrence: [[UInt8]: Int] = [:]
         for (index, comment) in comments.enumerated() {

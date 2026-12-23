@@ -9,19 +9,21 @@ import UIKit
 import AppKit
 #endif
 
-enum MetadataService {
+/// A song as its file describes it, and the year and the genres its tags state, nil when they were not read in time.
+nonisolated struct SongReading: Sendable {
+    let song: Track
+    let details: SongDetails?
+}
 
-    nonisolated static func extractMetadata(from url: URL) async -> Track {
-        await extractMetadata(from: url, wantsArtwork: { _, _ in true })
-    }
+enum MetadataService {
 
     /// Reads the file's tags, loading its picture only when `wantsArtwork`
     /// asks for it with the album title and artist the track will be filed
     /// under (the tags, or the folders and the "Unknown" names standing in).
     nonisolated static func extractMetadata(
         from url: URL,
-        wantsArtwork: @escaping @Sendable (_ albumTitle: String, _ artist: String) -> Bool
-    ) async -> Track {
+        wantsArtwork: @escaping @Sendable (_ albumTitle: String, _ artist: String) -> Bool = { _, _ in true }
+    ) async -> SongReading {
         let pathInfo = parsePathInfo(from: url)
         let result = await AudioMetadataReader.read(from: url) { albumTitle, artist in
             wantsArtwork(
@@ -38,7 +40,7 @@ enum MetadataService {
         let trackNumber = result.trackNumber > 0 ? result.trackNumber : fileInfo.trackNumber
         let artwork = result.artworkData.flatMap { AlbumArtworkCache.decode($0, maxPixelSize: scannedArtworkPixels) }
 
-        return Track(
+        let song = Track(
             fileURL: url,
             title: title,
             artist: artist,
@@ -53,6 +55,7 @@ enum MetadataService {
             sampleRate: result.sampleRate,
             channels: result.channels
         )
+        return SongReading(song: song, details: result.details)
     }
 
     /// Reads the tags as `extractMetadata(from:wantsArtwork:)` does, or files
@@ -62,7 +65,7 @@ enum MetadataService {
         from url: URL,
         within limit: Duration,
         wantsArtwork: @escaping @Sendable (_ albumTitle: String, _ artist: String) -> Bool
-    ) async -> Track {
+    ) async -> SongReading {
         if let read = await Deadline.value(within: limit, { await extractMetadata(from: url, wantsArtwork: wantsArtwork) }) {
             return read
         }
@@ -70,7 +73,7 @@ enum MetadataService {
             "Tags of \(url.lastPathComponent) were not read within \(limit); filed by its name and folders",
             category: .content
         )
-        return metadataFromPath(of: url)
+        return SongReading(song: metadataFromPath(of: url), details: nil)
     }
 
     /// A track built from the file's name and the folders it sits in, with the
@@ -111,7 +114,8 @@ enum MetadataService {
 
     /// What a fresh read of the file says, shaped for refreshing its existing track row.
     nonisolated static func refresh(from url: URL) async -> TrackMetadataRefresh {
-        let metadata = await extractMetadata(from: url)
+        let reading = await extractMetadata(from: url)
+        let metadata = reading.song
         return TrackMetadataRefresh(
             title: metadata.title,
             artist: metadata.artist,
@@ -123,7 +127,8 @@ enum MetadataService {
             codec: metadata.codec,
             bitDepth: metadata.bitDepth,
             sampleRate: metadata.sampleRate,
-            channels: metadata.channels
+            channels: metadata.channels,
+            tagged: reading.details ?? SongDetails()
         )
     }
 

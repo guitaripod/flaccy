@@ -47,8 +47,7 @@ public enum Genres {
         let artistKeys = Set(artists.map(key))
         var seen = Set<String>()
         var out: [String] = []
-        for piece in split(tag) {
-            let name = SmartText.trimmed(piece)
+        for name in pieces(of: tag) {
             let pieceKey = key(name)
             guard isGenre(name, key: pieceKey, artistKeys: artistKeys), seen.insert(pieceKey).inserted else { continue }
             out.append(name)
@@ -109,19 +108,16 @@ public enum Genres {
 
     static let minorWords: Set<String> = ["and", "de", "el", "in", "la", "n", "of", "on", "the", "y"]
 
-    private static func split(_ tag: String) -> [String] {
-        var pieces: [String] = []
-        var current = String.UnicodeScalarView()
-        for scalar in tag.unicodeScalars {
-            if scalar == ";" || scalar == "," || scalar == "\0" {
-                pieces.append(String(current))
-                current = String.UnicodeScalarView()
-            } else {
-                current.append(scalar)
-            }
+    /// What stands between a tag's separators, trimmed. Discogs writes one of its genres «Folk, World, & Country», so a later
+    /// piece loses the word that joined it to the ones before.
+    static func pieces(of tag: String) -> [String] {
+        let isSeparator: (Unicode.Scalar) -> Bool = { $0 == ";" || $0 == "," || $0 == "\0" }
+        return tag.unicodeScalars.split(omittingEmptySubsequences: false, whereSeparator: isSeparator).enumerated().map { index, piece in
+            let piece = SmartText.trimmed(String(piece))
+            guard index > 0, let joined = ["& ", "and "].first(where: { piece.unicodeScalars.starts(with: $0.unicodeScalars) })
+            else { return piece }
+            return SmartText.trimmed(String(piece.unicodeScalars.dropFirst(joined.unicodeScalars.count)))
         }
-        pieces.append(String(current))
-        return pieces
     }
 
     private static func isGenre(_ name: String, key: String, artistKeys: Set<String>) -> Bool {

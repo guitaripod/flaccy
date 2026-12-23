@@ -243,6 +243,7 @@ mod tests {
                 artwork: None,
                 signature: None,
                 fingerprint: None,
+                tagged: Default::default(),
             };
             self.db.insert_track(&track).unwrap();
             self.db

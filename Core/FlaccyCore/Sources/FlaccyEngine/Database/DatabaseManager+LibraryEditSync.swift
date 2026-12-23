@@ -101,7 +101,8 @@ extension DatabaseManager {
         return changed
     }
 
-    /// Sets an album's year and genre as another device set them. Records nothing. Answers whether anything changed.
+    /// Sets an album's year and genre as another device set them, leaving a detail it did not know. Records nothing. Answers
+    /// whether anything changed.
     ///
     /// The album's songs are found by the key of its artist, not the spelling: a device on an older version names the artist by
     /// their lead alone, "Simon" for Simon & Garfunkel.
@@ -116,7 +117,7 @@ extension DatabaseManager {
         }.map { $0["id"] }
         return try writeAlbumDetails(
             trackIDs: ids, displayTitle: document.title, displayArtist: document.artist,
-            year: .some(document.year), genre: .some(document.genre), in: db
+            year: document.year, genre: document.genre, in: db
         )
     }
 

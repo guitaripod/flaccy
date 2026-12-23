@@ -32,7 +32,7 @@ final class EnrichmentJobTests: XCTestCase {
     }
 
     func testSatisfiedRecordIsNeverDue() {
-        let record = albumRecord(status: .satisfied, fields: [.cover, .year])
+        let record = albumRecord(status: .satisfied, fields: .required(for: .album))
         for offset in [0.0, 86_400.0, 365 * 86_400.0] {
             XCTAssertFalse(
                 EnrichmentPolicy.isDue(record, scope: .album, now: now.addingTimeInterval(offset)),
@@ -67,7 +67,7 @@ final class EnrichmentJobTests: XCTestCase {
     }
 
     func testVersionBumpDoesNotReviveASatisfiedRecord() {
-        let record = albumRecord(version: 0, status: .satisfied, fields: [.cover, .year])
+        let record = albumRecord(version: 0, status: .satisfied, fields: .required(for: .album))
         XCTAssertFalse(EnrichmentPolicy.isDue(record, scope: .album, now: now))
     }
 
@@ -169,7 +169,45 @@ final class EnrichmentJobTests: XCTestCase {
         var attempt = EnrichmentAttempt()
         XCTAssertEqual(attempt.hear(.success(7)), 7)
         XCTAssertNil(attempt.hear(Result<Int?, EnrichmentFailure>.failure(.rateLimited)))
-        XCTAssertNil(attempt.verdict(on: [.cover, .year], scope: .album))
+        XCTAssertNil(attempt.verdict(on: .required(for: .album), scope: .album))
+        XCTAssertNil(attempt.verdict(on: [.cover, .year, .genre], scope: .album))
+        XCTAssertEqual(attempt.verdict(on: [.cover, .year], scope: .album), .rateLimited)
+    }
+
+    func testAnAlbumWhoseFilesNameNoGenreIsAskedAboutItUntilTheSourcesHaveAnsweredOnce() {
+        let fromItsFiles: EnrichmentFields = [.cover, .year]
+        func outcome(_ failure: EnrichmentFailure) -> EnrichmentRecord {
+            var record = albumRecord(fields: fromItsFiles)
+            EnrichmentPolicy.apply(to: &record, scope: .album, resolved: fromItsFiles, failure: failure, now: now)
+            return record
+        }
+        func isDue(_ record: EnrichmentRecord) -> Bool {
+            EnrichmentPolicy.isDue(record, scope: .album, now: now.addingTimeInterval(3_600))
+        }
+        XCTAssertTrue(isDue(albumRecord(fields: fromItsFiles)))
+        for (failure, status, attempts, due) in [
+            (.transport, .pending, 0, true), (.rateLimited, .partial, 0, true), (.notFound, .satisfied, 1, false),
+        ] as [(EnrichmentFailure, EnrichmentStatus, Int, Bool)] {
+            let record = outcome(failure)
+            XCTAssertEqual(record.status, status, "\(failure)")
+            XCTAssertEqual(record.attempts, attempts, "\(failure)")
+            XCTAssertEqual(isDue(record), due, "\(failure)")
+        }
+
+        var offline = albumRecord()
+        EnrichmentPolicy.apply(to: &offline, scope: .album, resolved: [.cover, .year, .genre], failure: .transport, now: now)
+        XCTAssertEqual(offline.fields, [.cover, .year, .genre, .genreAsked])
+        XCTAssertEqual(offline.status, .satisfied)
+
+        var artist = EnrichmentRecord(scope: .artist, key: "artist")
+        EnrichmentPolicy.apply(to: &artist, scope: .artist, resolved: [.artistImage], failure: nil, now: now)
+        XCTAssertEqual(artist.fields, [.artistImage])
+    }
+
+    func testRequiredFieldsMatchTheLinuxClient() {
+        XCTAssertEqual(EnrichmentFields.required(for: .album).rawValue, 131)
+        XCTAssertEqual(EnrichmentFields.required(for: .artist).rawValue, 32)
+        XCTAssertEqual(EnrichmentFields.required(for: .aiBatch).rawValue, 64)
     }
 
     func testABusyServiceAnsweredAndASignInPageDidNot() {
@@ -290,7 +328,7 @@ final class EnrichmentJobTests: XCTestCase {
         var record = albumRecord(version: 0)
 
         EnrichmentPolicy.apply(to: &record, scope: .album, resolved: [.cover], failure: .notFound, now: now)
-        XCTAssertEqual(record.fields, [.cover])
+        XCTAssertEqual(record.fields, [.cover, .genreAsked])
         XCTAssertEqual(record.status, .partial)
 
         let later = now.addingTimeInterval(86_400)

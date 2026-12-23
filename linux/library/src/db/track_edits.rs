@@ -181,9 +181,10 @@ impl Db {
 
     /// Sets an album's year and genre by hand on every album row its songs are
     /// looked up under, so the details resolver finds the person's value
-    /// whichever row it reads first. Enrichment fills only empty details, so a
-    /// value set here stays. `Some(None)` clears a detail, None leaves it.
-    /// Mirrors `DatabaseManager.setAlbumDetails`.
+    /// whichever row it reads first. Enrichment fills only unknown details, so a
+    /// value set here stays. `Some(None)` clears a detail, which then hides what
+    /// the songs' own tags say as well; None leaves it. Mirrors
+    /// `DatabaseManager.setAlbumDetails`.
     pub fn set_album_details(
         &self,
         track_ids: &[i64],
@@ -195,6 +196,7 @@ impl Db {
         if (year.is_none() && genre.is_none()) || track_ids.is_empty() {
             return Ok(());
         }
+        let (year, genre) = (year.map(Option::unwrap_or_default), genre.map(Option::unwrap_or_default));
         server_sync::record(&self.conn, |recorder| {
             write_album_details(&self.conn, track_ids, display_title, display_artist, year, genre)?;
             super::library_edit_sync::record_album_details(&self.conn, display_title, display_artist, recorder)?;
@@ -266,15 +268,16 @@ pub(crate) fn apply_revert(
     Ok(paths)
 }
 
-/// `Db::set_album_details` inside the caller's transaction. Answers whether a
+/// `Db::set_album_details` inside the caller's transaction, where an empty text
+/// is a cleared detail and stays apart from one nobody knows. Answers whether a
 /// year or a genre changed.
 pub(crate) fn write_album_details(
     conn: &Connection,
     track_ids: &[i64],
     display_title: &str,
     display_artist: &str,
-    year: Option<Option<&str>>,
-    genre: Option<Option<&str>>,
+    year: Option<&str>,
+    genre: Option<&str>,
 ) -> rusqlite::Result<bool> {
     let mut keys = BTreeSet::new();
     keys.insert(AlbumKey {
@@ -696,6 +699,7 @@ mod tests {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         }
     }
 
@@ -839,7 +843,7 @@ mod tests {
         db.set_album_details(&[id], "Album", "Band", Some(None), None).unwrap();
         assert_eq!(
             db.album_meta().get(&("Album".into(), "Band".into())),
-            Some(&(None, Some("Jazz".into())))
+            Some(&(Some(String::new()), Some("Jazz".into())))
         );
     }
 

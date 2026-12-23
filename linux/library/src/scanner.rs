@@ -3,6 +3,7 @@ use crate::fingerprint;
 use crate::folder_covers::{self, CoverNames, Pictures};
 use crate::load_progress::{LoadPhase, LoadProgress};
 use crate::os;
+use crate::song_details;
 use lofty::file::{AudioFile, FileType, TaggedFile, TaggedFileExt};
 use lofty::prelude::*;
 use lofty::tag::ItemKey;
@@ -48,10 +49,15 @@ pub enum ScanEvent {
         added: usize,
         removed: usize,
     },
-    /// Sent after `Done`, once the revision pass has recognised re-exports of
+    /// Sent after `Done`, once every song has been asked for the year and the
+    /// genres its tags state, which is when somebody else may be asked. Counts the
+    /// songs known from before that turned out to state one. Not sent while the
+    /// music folder is away and holds songs nobody has asked.
+    DetailsRead(usize),
+    /// Sent after `DetailsRead`, once the revision pass has recognised re-exports of
     /// songs already in the library: the paths whose audio is a new version.
     Revised(Vec<String>),
-    /// Sent after `Done` when the revision pass re-read tags that changed on
+    /// Sent after `DetailsRead` when the revision pass re-read tags that changed on
     /// files whose audio did not, so the views reload.
     Retagged,
     /// The library database could not be opened or written; the cause from SQLite.
@@ -94,6 +100,11 @@ pub fn spawn_scan_with(root: PathBuf, db_path: PathBuf, tx: async_channel::Sende
                         added: outcome.added,
                         removed: outcome.removed,
                     });
+                    let db = Db::open(&db_path).ok();
+                    let stating = db.as_ref().map_or(0, |db| song_details::ask_known_songs(&root, db));
+                    if !outcome.files.is_empty() || db.is_some_and(|db| !db.has_unasked_songs()) {
+                        let _ = tx.send_blocking(ScanEvent::DetailsRead(stating));
+                    }
                     announce_revisions(&root, &db_path, &outcome.files, &tx, &options);
                 }
                 Err(stop) => {
@@ -635,6 +646,7 @@ fn read_metadata_with_covers(path: &Path, rel_path: &str, covers: Option<&TakenC
         artwork,
         signature: None,
         fingerprint: None,
+        tagged: song_details::of(path, &tagged),
     })
 }
 
@@ -880,6 +892,7 @@ mod tests {
             artwork: (index == 0).then(|| vec![1, 2, 3]),
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         }
     }
 

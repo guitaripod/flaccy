@@ -120,11 +120,17 @@ pub mod fixtures {
     /// The payload of a `LIST` chunk carrying the title, artist and album
     /// tags a RIFF WAVE can hold.
     pub fn info_tags(title: &str, artist: &str, album: &str) -> Vec<u8> {
+        info_fields(&[(b"INAM", title), (b"IART", artist), (b"IPRD", album)])
+    }
+
+    /// The payload of a `LIST` chunk carrying `fields`, such as `IGNR` for a
+    /// genre and `ICRD` for a date.
+    pub fn info_fields(fields: &[(&[u8; 4], &str)]) -> Vec<u8> {
         let mut payload = b"INFO".to_vec();
-        for (id, text) in [(b"INAM", title), (b"IART", artist), (b"IPRD", album)] {
+        for (id, text) in fields {
             let mut value = text.as_bytes().to_vec();
             value.push(0);
-            payload.extend_from_slice(id);
+            payload.extend_from_slice(*id);
             payload.extend_from_slice(&(value.len() as u32).to_le_bytes());
             payload.extend_from_slice(&value);
             if value.len() % 2 == 1 {

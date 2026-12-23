@@ -136,7 +136,9 @@ impl SongEditDocument {
     }
 }
 
-/// An album's year and genre as the person set them; `None` is a cleared detail.
+/// An album's year and genre as the person set them. An empty text is a detail
+/// they cleared, `None` one that the device behind the document does not know.
+/// Until Flaccy 2.4.1 a cleared detail was written as `None` too.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AlbumDetailsDocument {
     pub title: String,
@@ -163,13 +165,7 @@ impl AlbumDetailsDocument {
     pub fn from_json(value: &Value) -> Option<Self> {
         let title = value.get("title")?.as_str().filter(|title| !title.is_empty())?;
         let artist = value.get("artist")?.as_str()?;
-        let detail = |key: &str| {
-            value
-                .get(key)
-                .and_then(Value::as_str)
-                .map(cleaned_text)
-                .filter(|text| !text.is_empty())
-        };
+        let detail = |key: &str| value.get(key).and_then(Value::as_str).map(cleaned_text);
         Some(Self {
             title: title.to_owned(),
             artist: artist.to_owned(),
@@ -276,7 +272,10 @@ mod tests {
         };
         let json = document.to_json();
         assert_eq!(json["genre"], Value::Null);
-        assert_eq!(AlbumDetailsDocument::from_json(&json), Some(document));
+        assert_eq!(AlbumDetailsDocument::from_json(&json), Some(document.clone()));
+        let cleared = AlbumDetailsDocument { genre: Some(String::new()), ..document };
+        assert_eq!(cleared.to_json()["genre"], "");
+        assert_eq!(AlbumDetailsDocument::from_json(&cleared.to_json()), Some(cleared));
         assert_eq!(AlbumDetailsDocument::from_json(&json!({"artist": "A"})), None);
     }
 

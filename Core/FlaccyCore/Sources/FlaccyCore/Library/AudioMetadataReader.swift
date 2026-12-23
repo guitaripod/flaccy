@@ -19,6 +19,7 @@ public enum AudioMetadataReader {
         public let bitDepth: Int?
         public let sampleRate: Int?
         public let channels: Int?
+        public let details: SongDetails
 
         public init(
             title: String?,
@@ -31,7 +32,8 @@ public enum AudioMetadataReader {
             codec: String? = nil,
             bitDepth: Int? = nil,
             sampleRate: Int? = nil,
-            channels: Int? = nil
+            channels: Int? = nil,
+            details: SongDetails = SongDetails()
         ) {
             self.title = title
             self.artist = artist
@@ -44,6 +46,7 @@ public enum AudioMetadataReader {
             self.bitDepth = bitDepth
             self.sampleRate = sampleRate
             self.channels = channels
+            self.details = details
         }
     }
 
@@ -84,14 +87,12 @@ public enum AudioMetadataReader {
             return Result(title: nil, artist: nil, albumTitle: nil, albumArtist: nil, trackNumber: 0, duration: 0, artworkData: nil)
         }
 
-        async let titleTask = stringValue(for: .commonIdentifierTitle, in: metadata.items)
-        async let artistTask = stringValue(for: .commonIdentifierArtist, in: metadata.items)
-        async let albumTask = stringValue(for: .commonIdentifierAlbumName, in: metadata.items)
-        async let albumArtistTask = albumArtistValue(from: metadata.items)
+        async let namesTask = names(in: metadata)
         async let trackTask = trackNumberValue(from: metadata.items)
 
         let format = readFormat(from: url)
-        let texts = tagTexts([await titleTask, await artistTask, await albumTask, await albumArtistTask])
+        let names = await namesTask
+        let texts = tagTexts(names)
         let albumTitle = texts[2]
         let artist = texts[1]
         let trackNumber = await trackTask
@@ -108,8 +109,17 @@ public enum AudioMetadataReader {
             codec: format.codec,
             bitDepth: format.bitDepth,
             sampleRate: format.sampleRate,
-            channels: format.channels
+            channels: format.channels,
+            details: await details(of: url, in: metadata.items, beside: names)
         )
+    }
+
+    /// The year and the genres the file at `url` states, read without its length or its picture for a song that is already in the
+    /// library. Nil when the file cannot be read as a song.
+    public static func details(of url: URL) async -> SongDetails? {
+        guard let items = try? await SongAsset.reading(url).load(.metadata) else { return nil }
+        let metadata = LoadedMetadata(items: items)
+        return await details(of: url, in: metadata.items, beside: names(in: metadata))
     }
 
     /// Extracts codec/bit-depth/sample-rate/channels. FLAC says all four in its STREAMINFO block and an Ogg file the three
@@ -186,6 +196,55 @@ public enum AudioMetadataReader {
         let bitsPerSample = (((b12 & 0x01) << 4) | (b13 >> 4)) + 1
         guard sampleRate > 0 else { return nil }
         return (sampleRate, channels, bitsPerSample)
+    }
+
+    /// The title, artist, album and album artist as the tag gives them.
+    private static func names(in metadata: LoadedMetadata) async -> [String?] {
+        async let title = stringValue(for: .commonIdentifierTitle, in: metadata.items)
+        async let artist = stringValue(for: .commonIdentifierArtist, in: metadata.items)
+        async let album = stringValue(for: .commonIdentifierAlbumName, in: metadata.items)
+        async let albumArtist = albumArtistValue(from: metadata.items)
+        return [await title, await artist, await album, await albumArtist]
+    }
+
+    private static let id3Extensions: Set<String> = ["mp3", "aac"]
+
+    /// What the tag of the song at `url` states about its year and genres. An MP3's tag is read from the file itself
+    /// (`ID3Details`), every other from what AVFoundation found in it. A genre is put back into its script together with the
+    /// `names` beside it, which the same tagger wrote.
+    private static func details(of url: URL, in metadata: [AVMetadataItem], beside names: [String?]) async -> SongDetails {
+        let tag = id3Extensions.contains(url.pathExtension.lowercased()) ? ID3Details(of: url) : nil
+        var fields = tag?.fields ?? []
+        if tag == nil {
+            for item in metadata {
+                guard let name = await fieldName(of: item), SongDetails.Meaning(of: name) != nil,
+                      let text = await fieldText(of: item) else { continue }
+                fields.append(SongDetails.Field(name: name, text: text))
+            }
+        }
+        for (index, text) in LegacyTagText.repaired(names + fields.map(\.text)).dropFirst(names.count).enumerated() {
+            fields[index].text = text ?? fields[index].text
+        }
+        return SongDetails.stated(in: fields)
+    }
+
+    /// The name an item has in its tag. iTunes numbers its own fields and puts its name before those of others, ID3 keeps the
+    /// name a tagger chose beside the text, and the fields of a WAV come with a word before them.
+    private static func fieldName(of item: AVMetadataItem) async -> String? {
+        switch item.identifier {
+        case .iTunesMetadataUserGenre?, .iTunesMetadataPredefinedGenre?: return "GENRE"
+        case .iTunesMetadataReleaseDate?: return "DATE"
+        case .id3MetadataUserText?: return try? await item.load(.extraAttributes)?[.info] as? String
+        default: break
+        }
+        guard let name = item.key as? String else { return nil }
+        let wrapping = ["com.apple.iTunes.", "info-"].first(where: name.hasPrefix) ?? ""
+        return String(name.dropFirst(wrapping.count))
+    }
+
+    private static func fieldText(of item: AVMetadataItem) async -> String? {
+        guard item.identifier == .iTunesMetadataPredefinedGenre else { return try? await item.load(.stringValue) }
+        return (try? await item.load(.dataValue)).flatMap(SongDetails.genreText(ofPredefined:))
     }
 
     /// The title, artist, album and album artist as the tag gave them, put back into the script they were written in

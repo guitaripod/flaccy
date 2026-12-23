@@ -228,6 +228,7 @@ mod tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+            tagged: Default::default(),
         }
     }
 

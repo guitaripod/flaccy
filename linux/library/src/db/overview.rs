@@ -140,6 +140,7 @@ mod tests {
             artwork: None,
             signature: Some(FileSignature { size, modified_ms: 1 }),
             fingerprint: None,
+            tagged: Default::default(),
         }
     }
 

@@ -45,6 +45,8 @@ final class TrackInfoEditTests: XCTestCase {
         XCTAssertEqual(TrackInfoRules.year(fromText: "1977"), .value("1977"))
         XCTAssertEqual(TrackInfoRules.year(fromText: "1977-05-25"), .value("1977"))
         XCTAssertEqual(TrackInfoRules.year(fromText: "۱۹۷۷"), .value("1977"))
+        XCTAssertEqual(TrackInfoRules.year(fromText: "1977-\u{301}05-25"), .value("1977"))
+        XCTAssertEqual(TrackInfoRules.year(fromText: "197\u{301}7"), .invalid)
         XCTAssertEqual(TrackInfoRules.year(fromText: "77"), .invalid)
         XCTAssertEqual(TrackInfoRules.year(fromText: "19777"), .invalid)
         XCTAssertEqual(TrackInfoRules.year(fromText: "0999"), .invalid)

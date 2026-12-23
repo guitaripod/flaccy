@@ -470,6 +470,7 @@ pub fn stand_in(song: &Song) -> Track {
         revised_at: None,
         file_modified_ms: None,
         disc_number: None,
+        tagged: Default::default(),
     }
 }
 

@@ -6,7 +6,7 @@
 //! The folder scan never touches these rows: `fetch_relative_paths` leaves them
 //! out, and this module is the only writer.
 
-use super::{now_string, string_from_unix, unix_from_string, unix_ms_from_string, Db};
+use super::{now_string, song_details, string_from_unix, unix_from_string, unix_ms_from_string, Db};
 use crate::remote::catalog::RemoteSong;
 use flaccy_shared::enrichment_job as job;
 use flaccy_shared::remote::catalog_diff::{CatalogSong, Diff};
@@ -203,15 +203,15 @@ impl Db {
     }
 
     /// Fills in the year and genre of each album from what its server says about one of its songs, given as
-    /// `(library path, year, genre)`. Only an empty field is filled, so neither an edit nor a lookup on this
-    /// device is overwritten. Returns how many albums changed.
+    /// `(library path, year, genre)`. Only what nobody here knows is filled, so an edit, a lookup on this device
+    /// and what the album's songs state themselves all stay. Returns how many albums changed.
     pub fn adopt_server_album_details(&self, details: &[(String, Option<String>, Option<String>)]) -> Result<usize, rusqlite::Error> {
         let tx = self.conn.unchecked_transaction()?;
         let mut changed = 0;
         {
-            let mut statement = tx.prepare(
-                "INSERT INTO albumInfo (title, artist, year, genre)
-                 SELECT albumTitle, artist, ?2, ?3 FROM tracks WHERE fileURL = ?1 AND albumTitle <> ''
+            let mut find = tx.prepare("SELECT albumTitle, artist FROM tracks WHERE fileURL = ?1 AND albumTitle <> ''")?;
+            let mut fill = tx.prepare(
+                "INSERT INTO albumInfo (title, artist, year, genre) VALUES (?1, ?2, ?3, ?4)
                  ON CONFLICT(title, artist) DO UPDATE SET
                      year = COALESCE(albumInfo.year, excluded.year),
                      genre = COALESCE(albumInfo.genre, excluded.genre)
@@ -219,7 +219,14 @@ impl Db {
                     OR (albumInfo.genre IS NULL AND excluded.genre IS NOT NULL)",
             )?;
             for (path, year, genre) in details {
-                changed += statement.execute(params![path, year, genre])?;
+                let song = find.query_row(params![path], |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))).optional()?;
+                let Some((title, artist)) = song else { continue };
+                let stated = song_details::of_release(&tx, &title, &artist)?;
+                let year = year.as_ref().filter(|_| stated.year.is_none());
+                let genre = genre.as_ref().filter(|_| stated.genre.is_none());
+                if year.is_some() || genre.is_some() {
+                    changed += fill.execute(params![title, artist, year, genre])?;
+                }
             }
         }
         tx.commit()?;
@@ -618,6 +625,7 @@ mod tests {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         };
         scratch.db.insert_track(&local).unwrap();
         assert_eq!(scratch.db.remove_remote_server("s1").unwrap(), 1);

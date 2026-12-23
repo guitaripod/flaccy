@@ -121,6 +121,13 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
                 summary.regrouped = settle_album_credits(state);
                 state.rebuild_catalog();
             }
+            ScanEvent::DetailsRead(stating) => {
+                if stating > 0 {
+                    summary.retagged = true;
+                    state.rebuild_catalog();
+                }
+                state.0.scan.note_details_read();
+            }
             ScanEvent::Revised(paths) => summary.new_versions = paths.len(),
             ScanEvent::Retagged => summary.retagged = true,
             ScanEvent::Failed(message) => {
@@ -146,6 +153,9 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
     summary.regrouped |= settled_again;
     if settled_again || summary.backlog == 0 || summary.retagged || summary.new_versions > 0 {
         state.rebuild_catalog();
+    }
+    if !state.db().has_unasked_songs() {
+        state.0.scan.note_details_read();
     }
     let songs = state.catalog().song_count();
     let line = summary.describe(songs);

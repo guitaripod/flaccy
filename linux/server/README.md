@@ -358,6 +358,11 @@ An album whose files carry no picture takes the one lying beside its songs: `cov
 A set in `CD1` and `CD2` folders may keep it in the folder around them. A picture in a folder
 where most songs belong to different albums is left alone. New pictures are found at the next scan.
 
+An album shows the year and the genres its songs' own tags name, the ones at least half of its songs
+agree on. The original release date comes before the date of the edition you have, and genres may be
+separate fields, a list with semicolons or the numbers old MP3 taggers wrote. What you set for an
+album in a Flaccy app comes before its tags.
+
 The server looks up, once for every device, what the music files and folders do not say, and keeps
 it in the library database:
 

@@ -114,7 +114,11 @@ actor EnrichmentCoordinator {
     /// four-attempt ladder. Returns whether the album's metadata actually
     /// changed; a caller that needs to tell "no source has this" from "we could
     /// not reach any source" reads `lastFailure` off the persisted record.
+    /// Passive arrival also waits until the files on this disk have been asked,
+    /// and is left to the next pass when they cannot be; a command for the
+    /// sources is not.
     func requestNow(title: String, artist: String, force: Bool = false) async -> Bool {
+        if !force { guard await Self.settleDiskReading() else { return false } }
         let outcome = await EnrichmentTasks.run(.album(title: title, artist: artist), force: force)
         guard outcome.changedLibrary else { return false }
         MidgarLog.info("Enriched on request: \(artist) — \(title)", category: .content)
@@ -131,17 +135,32 @@ actor EnrichmentCoordinator {
         resume()
     }
 
+    @MainActor
+    private static func settleDiskReading() async -> Bool {
+        await Library.shared.settleDiskReading()
+    }
+
+    /// Starts once the files on this disk have said what they know, and not at
+    /// all while they cannot. A pass that `hold()` stopped answers no `resume()`
+    /// made since then, so the pass that does starts from its end.
     private func drainEverything() async {
+        guard await Self.settleDiskReading() else {
+            let isAskedAgain = rerunRequested
+            (run, rerunRequested) = (nil, false)
+            if isAskedAgain { resume() }
+            return
+        }
         startedAt = Date()
         completedThisRun = 0
 
-        repeat {
+        while !Task.isCancelled {
             rerunRequested = false
             for scope in Self.scopeOrder {
                 guard !Task.isCancelled else { break }
                 await drain(scope: scope)
             }
-        } while rerunRequested && !Task.isCancelled
+            guard rerunRequested else { break }
+        }
 
         let owedReport = pausedAIReport()
         if let startedAt, !Task.isCancelled { armDeferredPass(since: startedAt) }
@@ -153,6 +172,7 @@ actor EnrichmentCoordinator {
             publish(.idle)
         }
         flushPublish()
+        if rerunRequested { resume() }
         await EnrichmentRefresh.shared.passEnded()
     }
 

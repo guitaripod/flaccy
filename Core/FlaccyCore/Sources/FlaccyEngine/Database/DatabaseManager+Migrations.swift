@@ -518,6 +518,14 @@ extension DatabaseManager {
             try handFactsToWholeNames(db)
         }
 
+        migrator.registerMigration("v42") { db in
+            try db.alter(table: "tracks") { t in
+                t.add(column: "taggedYear", .text)
+                t.add(column: "taggedGenre", .text)
+            }
+            try db.execute(sql: EnrichmentPolicy.markGenresAskedSQL)
+        }
+
         return migrator
     }
 }

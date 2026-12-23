@@ -463,7 +463,7 @@ enum DemoMode {
     }
 
     private static func seedEnrichment(db: DatabaseManager) {
-        let settled: EnrichmentFields = [.cover, .year, .genre]
+        let settled: EnrichmentFields = [.cover, .year, .genre, .genreAsked]
         let givenUp: Set<String> = ["Ravine|The Hollowmen", "Lantern Year|Ashgrove", "Statuary|Novaeu"]
         let now = Date()
         for album in ScreenshotSeeder.catalog {

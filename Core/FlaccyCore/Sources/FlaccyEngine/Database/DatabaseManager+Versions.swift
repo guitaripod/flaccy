@@ -22,9 +22,9 @@ public struct PreviousVersionRecord: Codable, FetchableRecord, PersistableRecord
 
 /// What a fresh read of a file's tags says about its track row.
 ///
-/// The technical fields always replace what is stored. The descriptive ones
-/// replace it only while the row has not been through the AI cleanup, whose
-/// answers are better than the tags it started from.
+/// The technical fields, the year and the genres always replace what is stored.
+/// The other descriptive ones replace it only while the row has not been through
+/// the AI cleanup, whose answers are better than the tags it started from.
 public struct TrackMetadataRefresh: Sendable {
     public var title: String
     public var artist: String
@@ -37,6 +37,7 @@ public struct TrackMetadataRefresh: Sendable {
     public var bitDepth: Int?
     public var sampleRate: Int?
     public var channels: Int?
+    public var tagged: SongDetails
 
     public init(
         title: String,
@@ -49,7 +50,8 @@ public struct TrackMetadataRefresh: Sendable {
         codec: String?,
         bitDepth: Int?,
         sampleRate: Int?,
-        channels: Int?
+        channels: Int?,
+        tagged: SongDetails = SongDetails()
     ) {
         self.title = title
         self.artist = artist
@@ -62,6 +64,7 @@ public struct TrackMetadataRefresh: Sendable {
         self.bitDepth = bitDepth
         self.sampleRate = sampleRate
         self.channels = channels
+        self.tagged = tagged
     }
 }
 
@@ -157,7 +160,10 @@ extension DatabaseManager {
         try dbQueue.write { db in
             guard let current = try Row.fetchOne(
                 db,
-                sql: "SELECT aiAnalyzed, albumTitle, artist FROM tracks WHERE fileURL = ?",
+                sql: """
+                    SELECT aiAnalyzed, albumTitle, artist, COALESCE(NULLIF(albumArtist, ''), artist) AS credit, taggedYear, taggedGenre
+                    FROM tracks WHERE fileURL = ?
+                    """,
                 arguments: [relativePath]
             ) else { return false }
             let isAIAnalyzed: Bool = current["aiAnalyzed"]
@@ -170,6 +176,13 @@ extension DatabaseManager {
                 artist = refresh.artist
             }
             try Self.hoistRefreshedArt(refresh.artworkData, relativePath: relativePath, albumTitle: albumTitle, artist: artist, in: db)
+            if albumTitle == current["albumTitle"], artist == current["artist"] {
+                let genre: String? = current["taggedGenre"]
+                try Self.followNewTags(
+                    path: relativePath, credit: current["credit"],
+                    before: genre.map { SongDetails(year: current["taggedYear"], genre: $0) }, now: refresh.tagged, in: db
+                )
+            }
             if let version {
                 try Self.writeVersion(version, relativePath: relativePath, in: db)
             }
@@ -180,10 +193,11 @@ extension DatabaseManager {
 
     private static func writeTechnicalFields(of refresh: TrackMetadataRefresh, relativePath: String, in db: Database) throws {
         let values: [(any DatabaseValueConvertible)?] = [
-            refresh.duration, refresh.codec, refresh.bitDepth, refresh.sampleRate, refresh.channels, relativePath,
+            refresh.duration, refresh.codec, refresh.bitDepth, refresh.sampleRate, refresh.channels,
+            refresh.tagged.year ?? "", refresh.tagged.genre ?? "", relativePath,
         ]
         try db.execute(sql: """
-            UPDATE tracks SET duration = ?, codec = ?, bitDepth = ?, sampleRate = ?, channels = ?
+            UPDATE tracks SET duration = ?, codec = ?, bitDepth = ?, sampleRate = ?, channels = ?, taggedYear = ?, taggedGenre = ?
             WHERE fileURL = ?
             """, arguments: StatementArguments(values))
     }

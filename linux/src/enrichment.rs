@@ -290,7 +290,13 @@ fn schedule_publish(core: &Rc<AppCore>, scheduled: &Rc<Cell<bool>>) {
     });
 }
 
+/// Asks about one album at once. The pass that starts when the songs have been
+/// asked themselves finds an album that is due by itself, so one asked for
+/// before then waits for it.
 pub fn request_album(core: &Rc<AppCore>, title: &str, artist: &str) {
+    if !core.songs_asked.get() {
+        return;
+    }
     let sent = core
         .enrich_tx
         .borrow()
@@ -362,9 +368,13 @@ fn queue_is_draining(core: &Rc<AppCore>) -> bool {
 ///
 /// Asking for a pass clears the circuit breaker: every caller is either a scan
 /// settling or a reader pressing Try Again, and a Try Again that queues work
-/// nobody will pick up is a button that does nothing.
+/// nobody will pick up is a button that does nothing. Before the songs have been
+/// asked themselves it only does that: the scan behind them starts the pass.
 pub fn schedule_background_pass(core: &Rc<AppCore>) {
     core.network_suspect.store(false, Ordering::Relaxed);
+    if !core.songs_asked.get() {
+        return;
+    }
     let now = chrono::Utc::now();
     core.enrich_began.set(now);
     let albums = core
@@ -458,7 +468,8 @@ fn wait_for_network(
 /// only gate: a settled, backing-off or terminal album returns without touching
 /// the network, which is what replaces the old per-process "already seen" set.
 /// Nobody is asked about an album filed under the names that stand in for
-/// missing ones.
+/// missing ones, and no answer takes the place of a year or a genre the songs'
+/// own tags name.
 fn enrich_album(
     db: &Db,
     client: Option<&LastFmClient>,
@@ -477,13 +488,13 @@ fn enrich_album(
     }
 
     let status = db.album_info_status(title, artist);
-    let has_cover = status.as_ref().map(|s| s.has_cover).unwrap_or(false);
-    let had_year = status.as_ref().and_then(|s| s.year.clone());
-    let had_genre = status.as_ref().and_then(|s| s.genre.clone());
+    let has_cover = status.as_ref().is_some_and(|status| status.has_cover);
+    let year_known = status.as_ref().is_some_and(|status| status.year_known);
+    let genre_known = status.as_ref().is_some_and(|status| status.genre_known);
 
-    if has_cover && had_year.is_some() {
-        let resolved = album_fields(true, true, had_genre.is_some(), false);
-        settle_album(db, &mut record, resolved, now, title, artist);
+    let known = album_fields(has_cover, year_known, genre_known, false).union(record.fields.genre_asked());
+    if known.settled().contains(Fields::required(Scope::Album)) {
+        settle_album(db, &mut record, known, now, title, artist);
         return false;
     }
 
@@ -509,8 +520,8 @@ fn enrich_album(
         if !has_cover && cover_data.is_none() {
             cover_data = sources.release_cover(&release, &mut attempt);
         }
-        year = release.year;
-        genre = release.genre;
+        year = release.year.filter(|_| !year_known);
+        genre = release.genre.filter(|_| !genre_known);
         artist_names = release.artist_names;
         mbid = mbid.or(Some(release.id));
     }
@@ -519,12 +530,7 @@ fn enrich_album(
         cover_data = attempt.hear(sources.deezer_album_cover(artist, title, &artist_names));
     }
 
-    let resolved = album_fields(
-        has_cover || cover_data.is_some(),
-        had_year.is_some() || year.is_some(),
-        had_genre.is_some() || genre.is_some(),
-        mbid.is_some(),
-    );
+    let resolved = known.union(album_fields(cover_data.is_some(), year.is_some(), genre.is_some(), mbid.is_some()));
     let failure = attempt.verdict(resolved, Scope::Album);
     gates.note_verdict(failure);
     job::apply(&mut record, Scope::Album, resolved, failure, now);
@@ -782,10 +788,11 @@ fn listed(
 
 #[cfg(test)]
 mod tests {
-    use super::{classify_lastfm, enrich_artist, listed, Gates};
-    use crate::db::Db;
+    use super::{classify_lastfm, enrich_album, enrich_artist, listed, Gates};
+    use crate::db::{Db, NewTrack};
     use flaccy_library::album_lookup::Sources;
     use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Failure, Fields, Scope, Status};
+    use flaccy_shared::song_details::SongDetails;
     use std::io::{BufRead, BufReader, Write};
     use std::sync::atomic::AtomicBool;
     use std::sync::Arc;
@@ -807,6 +814,59 @@ mod tests {
             }
         });
         address
+    }
+
+    /// What the song's own tags say is never asked about, and a genre they do not
+    /// name is asked about once.
+    #[test]
+    fn an_album_is_asked_only_about_what_its_songs_do_not_say() {
+        let dir = std::env::temp_dir().join(format!("flaccy-enrichment-own-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let db = Db::open(&dir.join("library.sqlite")).unwrap();
+        for (album, genre) in [("Told", Some("Jazz")), ("Half Told", None), ("Unheard Of", None)] {
+            db.insert_track(&NewTrack {
+                rel_path: format!("{album}/1.flac"),
+                title: "Song".into(),
+                artist: "Amber Vale".into(),
+                album: album.into(),
+                album_artist: None,
+                track_number: 1,
+                duration: 200.0,
+                codec: None,
+                bit_depth: None,
+                sample_rate: None,
+                channels: None,
+                artwork: Some(vec![1]),
+                signature: None,
+                fingerprint: None,
+                tagged: SongDetails { year: Some("1973".into()), genre: genre.map(String::from) },
+            })
+            .unwrap();
+        }
+        let release = r#"{"release-groups":[{"id":"g","title":"Half Told","score":100,"first-release-date":"1999",
+            "artist-credit":[{"name":"Amber Vale","artist":{"name":"Amber Vale"}}],"releases":[{"id":"r"}],"tags":[{"count":3,"name":"soul"}]}]}"#;
+        let musicbrainz = stand_in(vec![release.to_string(), r#"{"release-groups":[]}"#.to_string()]);
+        let sources = Sources::at("flaccy-tests", &musicbrainz, "http://127.0.0.1:9", "http://127.0.0.1:9");
+        let gates = Gates::new(Arc::new(AtomicBool::new(false)));
+        let look_up = |album: &str| enrich_album(&db, None, &sources, &gates, album, "Amber Vale");
+        let state = |album: &str| {
+            let record = db.fetch_enrichment_record(Scope::Album, &job::key_album(album, "Amber Vale")).unwrap();
+            (record.status, record.last_failure, record.fields.contains(Fields::required(Scope::Album)))
+        };
+
+        assert!(!look_up("Told"));
+        assert_eq!(state("Told"), (Status::Satisfied, None, true));
+        assert!(look_up("Half Told"));
+        assert_eq!(state("Half Told"), (Status::Satisfied, None, true));
+        assert!(!look_up("Unheard Of"));
+        assert_eq!(state("Unheard Of"), (Status::Satisfied, Some(Failure::NotFound), true));
+        assert!(!look_up("Half Told") && !look_up("Unheard Of"), "nobody is asked again");
+
+        let kept = db.album_meta();
+        let kept = |album: &str| kept.get(&(album.to_string(), "Amber Vale".to_string())).cloned().unwrap();
+        assert_eq!(kept("Told"), (None, None));
+        assert_eq!(kept("Half Told"), (None, Some("soul".into())), "the year of the tags is not overruled");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

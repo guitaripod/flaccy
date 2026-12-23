@@ -78,6 +78,7 @@ impl Catalog {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         }
     }
 }

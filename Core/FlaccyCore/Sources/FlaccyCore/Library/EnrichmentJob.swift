@@ -7,11 +7,12 @@ public enum EnrichmentScope: String, Codable, Sendable, CaseIterable {
 
     /// How often the way this scope is looked up has changed for the better:
     /// bumping it revives `exhausted` and `partial` records without touching
-    /// entities that already have everything they need. Albums and artists are
-    /// at 2 since an answer has to be the album or artist asked about.
+    /// entities that already have everything they need. Artists are at 2 since
+    /// an answer has to be the artist asked about, and albums, for which the
+    /// same holds, at 3 since the songs' own tags name the year and the genre.
     public var currentVersion: Int {
         switch self {
-        case .album: return 2
+        case .album: return 3
         case .artist: return 2
         case .aiBatch: return 1
         }
@@ -86,16 +87,27 @@ public struct EnrichmentFields: OptionSet, Codable, Sendable, Equatable {
     public static let artistBio   = EnrichmentFields(rawValue: 1 << 4)
     public static let artistImage = EnrichmentFields(rawValue: 1 << 5)
     public static let identified  = EnrichmentFields(rawValue: 1 << 6)
+    /// Nobody has to be asked for the genre: it is known, or the sources have
+    /// answered about the album once.
+    public static let genreAsked  = EnrichmentFields(rawValue: 1 << 7)
 
-    /// What must be present for an entity to be settled. Genre is deliberately
-    /// excluded: MusicBrainz routinely returns an empty tag array, so requiring
-    /// it makes a correctly-tagged album unsatisfiable forever.
+    /// What must be present for an entity to be settled. A genre is asked for
+    /// once and never insisted on: MusicBrainz routinely returns an empty tag
+    /// array, so requiring one would make a correctly-tagged album unsatisfiable
+    /// forever, while an album whose files bring its cover and its year would
+    /// never be asked about at all.
     public static func required(for scope: EnrichmentScope) -> EnrichmentFields {
         switch scope {
-        case .album: return [.cover, .year]
+        case .album: return [.cover, .year, .genreAsked]
         case .artist: return [.artistImage]
         case .aiBatch: return [.identified]
         }
+    }
+
+    /// These fields and what follows from them: nobody has to be asked for a
+    /// genre that is known.
+    public var settled: EnrichmentFields {
+        contains(.genre) ? union(.genreAsked) : self
     }
 }
 
@@ -230,6 +242,13 @@ public enum EnrichmentPolicy {
         )
         """
 
+    /// Takes every album the lookups were done with before they minded the genre
+    /// as asked about it, which it was along with its cover and its year.
+    public static let markGenresAskedSQL = """
+        UPDATE enrichmentState SET fields = fields | 128
+        WHERE scope = 'album' AND (status IN (1, 2) OR attempts > 0 OR (fields & 4) <> 0)
+        """
+
     /// The proxy counts its daily allowance by UTC calendar day, so a spent
     /// allowance comes back at the next UTC midnight whatever the reader's time
     /// zone says. The cushion keeps the first request after it from landing on
@@ -258,7 +277,9 @@ public enum EnrichmentPolicy {
 
     /// Applies one attempt's outcome. `attempts` and `nextEligibleAt` are left
     /// untouched for failures the sources never actually answered, which is what
-    /// makes an entirely offline launch cost zero durable state.
+    /// makes an entirely offline launch cost zero durable state. An album all of
+    /// whose sources answered has been asked about its genre, whether or not one
+    /// of them had it.
     public static func apply(
         to record: inout EnrichmentRecord,
         scope: EnrichmentScope,
@@ -268,7 +289,8 @@ public enum EnrichmentPolicy {
     ) {
         let busyWait = busyWait(of: record)
         record.version = scope.currentVersion
-        record.fields.formUnion(resolved)
+        record.fields = record.fields.union(resolved).settled
+        if scope == .album, failure == nil || failure == .notFound { record.fields.insert(.genreAsked) }
         record.lastFailure = failure
 
         switch failure {
@@ -328,7 +350,7 @@ public struct EnrichmentAttempt: Sendable, Equatable {
     /// or a listener whose country blocks one source would wait for a connection
     /// they have. Only when every source answered has nobody what is missing.
     public func verdict(on fields: EnrichmentFields, scope: EnrichmentScope) -> EnrichmentFailure? {
-        if fields.isSuperset(of: .required(for: scope)) { return nil }
+        if fields.settled.isSuperset(of: .required(for: scope)) { return nil }
         if failures.contains(.rateLimited) || (isAnswered && !failures.isEmpty) { return .rateLimited }
         return [.transport, .unauthorized].first(where: failures.contains) ?? .notFound
     }

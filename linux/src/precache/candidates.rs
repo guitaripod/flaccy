@@ -93,6 +93,7 @@ pub(crate) mod fixtures {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         })
         .expect("track inserts");
     }

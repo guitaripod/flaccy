@@ -88,6 +88,7 @@ extension DatabaseManager {
         Column("aiAnalyzed"), Column("analysisAttemptedAt"),
         Column("codec"), Column("bitDepth"), Column("sampleRate"), Column("channels"),
         Column("loved"), Column("lovedPendingOp"),
+        Column("taggedYear"), Column("taggedGenre"),
     ]
 
     /// The lean read list: everything but the artwork BLOB. The version columns

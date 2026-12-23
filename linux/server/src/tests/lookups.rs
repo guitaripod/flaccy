@@ -105,6 +105,17 @@ async fn run_lanes(server: &TestServer, internet: &Internet) -> tokio::task::Joi
     panic!("the lanes never finished a pass: asked {:?}, {:?}", internet.asked(), server.state.0.lookups.snapshot());
 }
 
+/// Waits until the album lane has asked about `artists` artists, which it does last.
+async fn finish_album_lane(server: &TestServer, internet: &Internet, artists: usize) {
+    for _ in 0..500 {
+        if internet.count("artist") >= artists && !server.state.0.lookups.snapshot().working {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    panic!("the album lane never finished a pass: asked {:?}", internet.asked());
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn a_found_cover_year_and_genre_reach_every_device_and_move_the_last_scan() {
     let (server, internet) = looked_up().await;
@@ -126,6 +137,68 @@ async fn a_found_cover_year_and_genre_reach_every_device_and_move_the_last_scan(
     let snapshot = server.state.0.lookups.snapshot();
     assert_eq!((snapshot.albums.total, snapshot.albums.found), (3, 1), "{snapshot:?}");
     assert!(snapshot.describe().starts_with("covers for 1 of 3 albums"), "{}", snapshot.describe());
+    lanes.abort();
+}
+
+/// Rough Cuts, which the internet dates to 1999 and calls Shoegaze, in a library whose songs say otherwise and that an
+/// older server read without asking them.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_songs_are_asked_before_anybody_else_and_their_word_stands() {
+    let internet = Arc::new(Internet::default());
+    let server = TestServer::with_lookups(SourcesHandle(internet.clone())).await;
+    server.write_dated_song("Drill Band/Rough Cuts/1.wav", "Drill Band", "Rough Cuts", "1994", "Trip-Hop; Dub");
+    server.write_dated_song("Zed/Third/1.wav", "Zed", "Third", "2008", "Jazz");
+    let database = server.state.0.config.database_path();
+    for (path, artist, album) in [("Drill Band/Rough Cuts/1.wav", "Drill Band", "Rough Cuts"), ("Zed/Third/1.wav", "Zed", "Third")] {
+        super::rest_migration::track(&server.state.db(), path, "Song", artist, album, 1);
+    }
+    server.state.db().save_album_cover_if_missing("Third", "Zed", &png(4)).unwrap();
+    rusqlite::Connection::open(&database).unwrap().execute("UPDATE tracks SET taggedYear = NULL, taggedGenre = NULL", []).unwrap();
+    server.state.rebuild_catalog();
+
+    let lanes = tokio::spawn(lookups::keep_looked_up(server.state.clone()));
+    tokio::time::sleep(Duration::from_millis(200)).await;
+    server.state.rebuild_catalog();
+    let (music, unplugged) = (server.music(), server.dir.path().join("unplugged"));
+    std::fs::rename(&music, &unplugged).unwrap();
+    assert_eq!(server.scan().failure, None);
+    std::fs::write(&music, "not a folder").unwrap();
+    assert!(server.scan().failure.is_some());
+    std::fs::remove_file(&music).unwrap();
+    std::fs::rename(&unplugged, &music).unwrap();
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    assert_eq!(internet.count("album") + internet.count("artist"), 0, "asked before the songs: {:?}", internet.asked());
+
+    let summary = server.scan();
+    assert_eq!((summary.added, summary.retagged), (0, true), "{summary:?}");
+    finish_album_lane(&server, &internet, 2).await;
+    assert_eq!(internet.count("album"), 1, "Third lacks nothing: {:?}", internet.asked());
+    for (title, year, genre) in [("Rough Cuts", 1994, "Trip-Hop; Dub"), ("Third", 2008, "Jazz")] {
+        let album = server.album_id(title).await;
+        let answer = server.json("getAlbum", &format!("id={album}")).await;
+        let shown = &answer.ok().raw["album"];
+        assert_eq!((&shown["year"], &shown["genre"]), (&year.into(), &genre.into()), "{shown}");
+    }
+    let cover = server.get(&format!("/rest/getCoverArt?{}&id={}", TestServer::login(), server.album_id("Rough Cuts").await)).await;
+    assert_eq!(cover.body, png(6), "what the songs lack was still looked up");
+    lanes.abort();
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn a_year_and_genre_somebody_cleared_are_not_looked_up() {
+    let (server, internet) = looked_up().await;
+    let songs: Vec<i64> = server.state.db().fetch_all_tracks().iter().filter(|song| song.album == "Rough Cuts").map(|song| song.id).collect();
+    server.state.db().set_album_details(&songs, "Rough Cuts", "Drill Band", Some(None), Some(None)).unwrap();
+    server.state.db().save_album_cover_if_missing("Rough Cuts", "Drill Band", &png(4)).unwrap();
+    server.state.rebuild_catalog();
+    let lanes = tokio::spawn(lookups::keep_looked_up(server.state.clone()));
+    finish_album_lane(&server, &internet, 3).await;
+
+    assert_eq!(internet.count("album Drill Band"), 0, "{:?}", internet.asked());
+    let album = server.album_id("Rough Cuts").await;
+    let answer = server.json("getAlbum", &format!("id={album}")).await;
+    let shown = &answer.ok().raw["album"];
+    assert!(shown.get("year").is_none() && shown.get("genre").is_none(), "{shown}");
     lanes.abort();
 }
 

@@ -240,6 +240,7 @@ mod tests {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         }
     }
 

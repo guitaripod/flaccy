@@ -1,6 +1,7 @@
 use crate::artist_names::Roster;
 use crate::db::Db;
 use flaccy_shared::album_credit::majority;
+use flaccy_shared::song_details::{album_genre, album_year, SongDetails};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
@@ -39,6 +40,9 @@ pub struct TrackRow {
     /// set in Get Info. Other songs from the music folder have none: their disc
     /// comes from their path.
     pub disc_number: Option<i32>,
+    /// The year and the genres the song's own file states. Nothing for a song
+    /// on a server, or before its tags have been read for them.
+    pub tagged: SongDetails,
 }
 
 pub type Track = TrackRow;
@@ -1010,6 +1014,9 @@ pub fn load(db: &Db, group_album_editions: bool) -> Library {
 /// of its own — it is where the adopted cover lives — and taking that row whole
 /// would hand the album a NULL year while the real one sits one row over, which
 /// is exactly how a soundtrack lost its 2007 the moment it gained its cover.
+///
+/// Where no row has an answer the songs' own tags do. An empty one is an answer:
+/// the person cleared the detail.
 fn album_meta_for(
     meta: &HashMap<(String, String), (Option<String>, Option<String>)>,
     title: &str,
@@ -1035,7 +1042,9 @@ fn album_meta_for(
             break;
         }
     }
-    (year, genre)
+    let year = year.or_else(|| album_year(group.iter().filter_map(|song| song.tagged.year.as_deref())));
+    let genre = genre.or_else(|| album_genre(group.iter().filter_map(|song| song.tagged.genre.as_deref())));
+    (year.filter(|year| !year.is_empty()), genre.filter(|genre| !genre.is_empty()))
 }
 
 /// The Artists tab, built from what people are credited with **and** what they
@@ -1134,6 +1143,7 @@ mod meta_tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+            tagged: Default::default(),
         }
     }
 
@@ -1200,6 +1210,7 @@ mod artwork_key_tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+            tagged: Default::default(),
         }
     }
 
@@ -1320,6 +1331,7 @@ mod sort_tests {
                 revised_at: None,
                 file_modified_ms: None,
                 disc_number: None,
+                tagged: Default::default(),
             },
             TrackRow {
                 id: 2,
@@ -1342,6 +1354,7 @@ mod sort_tests {
                 revised_at: None,
                 file_modified_ms: None,
                 disc_number: None,
+                tagged: Default::default(),
             },
             TrackRow {
                 id: 3,
@@ -1364,6 +1377,7 @@ mod sort_tests {
                 revised_at: None,
                 file_modified_ms: None,
                 disc_number: None,
+                tagged: Default::default(),
             },
         ];
         let mut grouped: HashMap<String, Vec<Track>> = HashMap::new();
@@ -1411,6 +1425,7 @@ mod sort_tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+            tagged: Default::default(),
         }
     }
 
@@ -1661,6 +1676,7 @@ mod artist_index_tests {
             revised_at: None,
             file_modified_ms: None,
             disc_number: None,
+            tagged: Default::default(),
         }
     }
 

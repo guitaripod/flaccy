@@ -1384,8 +1384,7 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
             .core
             .db
             .album_info_status(&album.title, &album.artist)
-            .map(|s| s.year.is_some() && s.genre.is_some() && s.has_cover)
-            .unwrap_or(false);
+            .is_some_and(|status| status.year_known && status.genre_known && status.has_cover);
         if complete {
             ui.core.toast("Metadata already complete");
             return;

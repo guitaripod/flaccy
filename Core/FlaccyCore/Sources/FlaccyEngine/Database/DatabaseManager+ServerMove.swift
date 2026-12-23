@@ -250,6 +250,7 @@ extension DatabaseManager {
         keeper.playCount += copy.playCount
         keeper.lastPlayed = later(keeper.lastPlayed, copy.lastPlayed)
         keeper.dateAdded = min(keeper.dateAdded, copy.dateAdded)
+        if keeper.taggedGenre == nil { (keeper.taggedYear, keeper.taggedGenre) = (copy.taggedYear, copy.taggedGenre) }
         if let copyID = copy.id {
             try db.execute(sql: "DELETE FROM sync_song_keys WHERE trackId = ?", arguments: [copyID])
         }

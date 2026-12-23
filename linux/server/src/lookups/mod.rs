@@ -187,7 +187,10 @@ async fn publish(state: &AppState) {
     crate::refresh::mark_library_changed(state);
 }
 
+/// Starts once the songs have been asked themselves: a year or genre their tags
+/// name is not looked up.
 async fn keep_albums_looked_up(state: AppState) {
+    state.0.scan.details_read().await;
     let mut rebuilt = state.catalog_watch();
     let mut breaker = Breaker::default();
     loop {

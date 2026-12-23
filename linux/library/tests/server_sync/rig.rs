@@ -94,6 +94,7 @@ impl Device {
                 artwork: None,
                 signature: None,
                 fingerprint: None,
+                tagged: Default::default(),
             })
             .unwrap();
         self.catalog.insert(entry.path.clone(), entry.title.clone());

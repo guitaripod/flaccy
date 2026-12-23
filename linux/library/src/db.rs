@@ -7,6 +7,7 @@ use flaccy_shared::enrichment_job::{self as job, EnrichmentRecord, Fields, Scope
 use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::library_debut::DebutSummary;
+use flaccy_shared::song_details::SongDetails;
 use flaccy_shared::track_revision::{FileSignature, StoredVersion};
 use rusqlite::functions::FunctionFlags;
 use rusqlite::{named_params, params, Connection, OptionalExtension};
@@ -96,6 +97,7 @@ mod playlist_folders;
 mod playlist_playhead;
 mod remote;
 mod smart_playlists;
+mod song_details;
 mod sound_check;
 mod track_edits;
 mod whole_names;
@@ -189,6 +191,8 @@ pub struct NewTrack {
     /// What identifies the audio itself, stored as the baseline a re-export is
     /// told apart from by `track_revision::classify`.
     pub fingerprint: Option<String>,
+    /// The year and the genres its tags state.
+    pub tagged: SongDetails,
 }
 
 /// A song of the music folder with the names its cover is stored under.
@@ -251,9 +255,22 @@ pub struct ScrobbleRow {
     pub duration: i64,
 }
 
+/// How a song stood in the library before its file was read again.
+struct Filed {
+    /// Its album title and performer.
+    album: (String, String),
+    credit: String,
+    /// The year and genres it stated, `None` when it was never asked.
+    stated: Option<SongDetails>,
+}
+
+/// What an album has. A year or a genre is known when it is there and when the
+/// person cleared it: nobody is asked about either.
 pub struct AlbumInfoStatus {
     pub year: Option<String>,
     pub genre: Option<String>,
+    pub year_known: bool,
+    pub genre_known: bool,
     pub has_cover: bool,
 }
 
@@ -407,7 +424,7 @@ pub fn unix_from_string(text: &str) -> i64 {
 const TRACK_COLUMNS: &str = "id, fileURL, title, artist, albumTitle, trackNumber, duration,
     codec, bitDepth, sampleRate, channels, loved, playCount,
     dateAdded, lastPlayed, albumArtist, revision, revisedAt, fileModifiedMs,
-    remoteDisc";
+    remoteDisc, taggedYear, taggedGenre";
 
 /// A library track from a row of `TRACK_COLUMNS`.
 fn track_row(row: &rusqlite::Row) -> rusqlite::Result<TrackRow> {
@@ -436,6 +453,7 @@ fn track_row(row: &rusqlite::Row) -> rusqlite::Result<TrackRow> {
             .map(|text| unix_ms_from_string(&text)),
         file_modified_ms: row.get(18)?,
         disc_number: row.get(19)?,
+        tagged: song_details::stated(row, 20)?,
     })
 }
 
@@ -531,7 +549,8 @@ impl Db {
     /// adopted cover again. Stage 4 keys the plays and the wantlist rows of
     /// albums titled in signs. Stage 5 has every artist photo looked up again
     /// that may be somebody else's. Stage 6 hands what was looked up for a
-    /// release by two artists to the name it is shown under now.
+    /// release by two artists to the name it is shown under now. Stage 7 takes
+    /// every album that was looked up as asked about its genre.
     fn run_staged_backfills(&self) -> Result<(), rusqlite::Error> {
         let version: i64 = self
             .conn
@@ -573,6 +592,11 @@ impl Db {
         if version < 6 {
             self.hand_facts_to_whole_names()?;
             self.conn.pragma_update(None, "user_version", 6)?;
+        }
+
+        if version < 7 {
+            self.conn.execute(job::MARK_GENRES_ASKED_SQL, [])?;
+            self.conn.pragma_update(None, "user_version", 7)?;
         }
         Ok(())
     }
@@ -868,6 +892,7 @@ impl Db {
                 .conn
                 .execute(&format!("ALTER TABLE musicVideos ADD COLUMN {column}"), []);
         }
+        song_details::migrate(&self.conn);
         self.migrate_remote_columns()?;
         self.migrate_listen_key_columns()?;
         server_sync::migrate(&self.conn)?;
@@ -923,8 +948,8 @@ impl Db {
             "INSERT OR REPLACE INTO tracks
              (fileURL, title, artist, albumTitle, albumArtist, trackNumber, duration,
               dateAdded, codec, bitDepth, sampleRate, channels,
-              fileSize, fileModifiedMs, audioFingerprint, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, 1)",
+              fileSize, fileModifiedMs, audioFingerprint, taggedYear, taggedGenre, revision)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, 1)",
         )?
         .execute(params![
             track.rel_path,
@@ -942,6 +967,8 @@ impl Db {
             track.signature.map(|signature| signature.size),
             track.signature.map(|signature| signature.modified_ms),
             track.fingerprint,
+            song_details::stored(&track.tagged.year),
+            song_details::stored(&track.tagged.genre),
         ])?;
         if let Some(artwork) = &track.artwork {
             self.save_album_cover_if_missing(&track.album, &track.artist, artwork)?;
@@ -1004,12 +1031,6 @@ impl Db {
         Ok(())
     }
 
-    /// Re-reads a known file into its existing row with an `UPDATE`, because
-    /// `INSERT OR REPLACE` would hand the row a new id and take it out of every
-    /// playlist and play history that points at it. Technical fields always
-    /// follow the file; the tags do only while no analysis has rewritten them.
-    /// Returns whether the track moved to another album, which leaves the old
-    /// album's enrichment state orphaned until `sweep_orphaned_enrichment`.
     /// Rewrites each title `clean` changes, in one transaction, and returns how many rows changed.
     /// Only the title moves: the row keeps its id, revision and play history.
     pub fn retitle_tracks(&self, clean: impl Fn(&str, i32) -> String) -> Result<usize, rusqlite::Error> {
@@ -1039,17 +1060,35 @@ impl Db {
         Ok(changed.len())
     }
 
+    /// Re-reads a known file into its existing row with an `UPDATE`, because
+    /// `INSERT OR REPLACE` would hand the row a new id and take it out of every
+    /// playlist and play history that points at it. Technical fields, the year
+    /// and the genres always follow the file; the other tags do only while no
+    /// analysis has rewritten them. Returns whether the track moved to another
+    /// album, which leaves the old album's enrichment state orphaned until
+    /// `sweep_orphaned_enrichment`. All of it is kept or none, so a refresh that
+    /// was cut short still finds the tags new the next time.
     pub fn refresh_track_in_place(&self, track: &NewTrack) -> Result<bool, rusqlite::Error> {
-        let before: Option<(String, String)> = self
+        let transaction = self.conn.unchecked_transaction()?;
+        let filed = self
             .conn
             .query_row(
-                "SELECT albumTitle, artist FROM tracks WHERE fileURL = ?1",
+                "SELECT albumTitle, artist, COALESCE(NULLIF(albumArtist, ''), artist), taggedYear, taggedGenre
+                 FROM tracks WHERE fileURL = ?1",
                 params![track.rel_path],
-                |row| Ok((row.get(0)?, row.get(1)?)),
+                |row| {
+                    let was_asked = row.get::<_, Option<String>>(4)?.is_some();
+                    Ok(Filed {
+                        album: (row.get(0)?, row.get(1)?),
+                        credit: row.get(2)?,
+                        stated: was_asked.then(|| song_details::stated(row, 3)).transpose()?,
+                    })
+                },
             )
             .optional()?;
         self.conn.execute(
             "UPDATE tracks SET
+                taggedYear = ?12, taggedGenre = ?13,
                 duration = ?1, codec = ?2, bitDepth = ?3, sampleRate = ?4, channels = ?5,
                 title = CASE WHEN aiAnalyzed = 0 THEN ?6 ELSE title END,
                 artist = CASE WHEN aiAnalyzed = 0 THEN ?7 ELSE artist END,
@@ -1069,6 +1108,8 @@ impl Db {
                 track.album_artist,
                 track.track_number,
                 track.rel_path,
+                song_details::stored(&track.tagged.year),
+                song_details::stored(&track.tagged.genre),
             ],
         )?;
         let after: Option<(String, String)> = self
@@ -1084,7 +1125,12 @@ impl Db {
                 self.save_album_cover_if_missing(album, artist, artwork)?;
             }
         }
-        Ok(before != after)
+        let has_stayed = filed.as_ref().map(|filed| &filed.album) == after.as_ref();
+        if let Some(filed) = filed.filter(|_| has_stayed) {
+            song_details::follow_new_tags(&self.conn, &track.rel_path, &filed.credit, filed.stated.as_ref(), &track.tagged)?;
+        }
+        transaction.commit()?;
+        Ok(!has_stayed)
     }
 
     /// Drops the enrichment state of albums no track belongs to any more, the
@@ -3072,27 +3118,45 @@ impl Db {
         result
     }
 
-    /// What an album already has, without ever selecting the cover BLOB.
+    /// What an album already has, without ever selecting the cover BLOB: its
+    /// own row first, then what its songs state. `None` when neither knows it.
     /// `lastFetched` is deliberately not read: scheduling moved to
     /// `enrichmentState` and the column survives only for one release of
     /// migration history.
     pub fn album_info_status(&self, title: &str, artist: &str) -> Option<AlbumInfoStatus> {
-        self.conn
+        let row: Option<(Option<String>, Option<String>, bool)> = self
+            .conn
             .query_row(
                 "SELECT year, genre, coverArtData IS NOT NULL
                  FROM albumInfo WHERE title = ?1 AND artist = ?2",
                 params![title, artist],
-                |row| {
-                    Ok(AlbumInfoStatus {
-                        year: row.get(0)?,
-                        genre: row.get(1)?,
-                        has_cover: row.get(2)?,
-                    })
-                },
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
             )
             .optional()
             .ok()
-            .flatten()
+            .flatten();
+        let has_row = row.is_some();
+        let (mut year, mut genre, has_cover) = row.unwrap_or_default();
+        if year.is_none() || genre.is_none() {
+            let songs = song_details::of_release(&self.conn, title, artist).unwrap_or_default();
+            year = year.or(songs.year);
+            genre = genre.or(songs.genre);
+        }
+        (has_row || year.is_some() || genre.is_some()).then(|| AlbumInfoStatus {
+            year_known: year.is_some(),
+            genre_known: genre.is_some(),
+            year: year.filter(|year| !year.is_empty()),
+            genre: genre.filter(|genre| !genre.is_empty()),
+            has_cover,
+        })
+    }
+
+    /// Whether the library keeps a cover under `title` and `artist`.
+    pub fn has_album_cover(&self, title: &str, artist: &str) -> bool {
+        self.conn
+            .prepare_cached("SELECT 1 FROM albumInfo WHERE title = ?1 AND artist = ?2 AND coverArtData IS NOT NULL")
+            .and_then(|mut statement| statement.exists(params![title, artist]))
+            .unwrap_or(false)
     }
 
     /// Writes enrichment results into albumInfo, only filling columns that are
@@ -3644,20 +3708,6 @@ impl Db {
         )?;
         Ok(())
     }
-
-    /// How many albums already carry a cover and how many carry a year — the
-    /// two figures the Debut summary card reports about the build it just
-    /// watched.
-    pub fn debut_album_tallies(&self) -> (usize, usize) {
-        self.conn
-            .query_row(
-                "SELECT count(coverArtData), count(year) FROM albumInfo",
-                [],
-                |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)?)),
-            )
-            .map(|(covers, dated)| (covers.max(0) as usize, dated.max(0) as usize))
-            .unwrap_or((0, 0))
-    }
 }
 
 /// Decodes one `enrichmentState` row through the shared record's persistence
@@ -4171,6 +4221,7 @@ mod cleanup_tests {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         })
         .expect("insert track");
     }
@@ -4191,6 +4242,7 @@ mod cleanup_tests {
             artwork: None,
             signature: None,
             fingerprint: None,
+            tagged: Default::default(),
         })
         .expect("insert track");
     }
@@ -5435,7 +5487,7 @@ mod cleanup_tests {
             db,
             &job::key_album("First", "Alpha"),
             Status::Satisfied,
-            Fields::COVER.union(Fields::YEAR),
+            Fields::required(Scope::Album),
             1,
         );
         assert_eq!(
@@ -5915,6 +5967,7 @@ mod cleanup_tests {
                 artwork: Some(vec![3, 3, 3, 3]),
                 signature: None,
                 fingerprint: None,
+                tagged: Default::default(),
             })
             .expect("a rescan re-inserts the track and hoists its art");
 
@@ -6255,6 +6308,7 @@ mod cleanup_tests {
                 modified_ms: 20,
             }),
             fingerprint: Some("sha256:one".to_string()),
+            tagged: Default::default(),
         }
     }
 

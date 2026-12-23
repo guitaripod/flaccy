@@ -18,6 +18,9 @@ final class GenresTests: XCTestCase {
         XCTAssertEqual(names, ["electro house", "electronic dance music", "progressive house", "trance"])
         XCTAssertEqual(Genres.names(in: "R&B/Soul", artists: []), ["R&B/Soul"])
         XCTAssertEqual(Genres.names(in: "Hip-Hop/Rap", artists: []), ["Hip-Hop/Rap"])
+        XCTAssertEqual(Genres.names(in: "Folk, World, & Country", artists: []), ["Folk", "World", "Country"])
+        XCTAssertEqual(Genres.names(in: "Rock; and Roll; Android", artists: []), ["Rock", "Roll", "Android"])
+        XCTAssertEqual(Genres.names(in: "& Country", artists: []), ["& Country"])
     }
 
     func testG3JunkTagsArtistNamesYearsAndPrivateTagsAreDropped() {

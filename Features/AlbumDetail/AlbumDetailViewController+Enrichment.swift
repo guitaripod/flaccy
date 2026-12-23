@@ -13,8 +13,8 @@ extension AlbumDetailViewController {
         let artist = album.artist
         guard isEnrichmentDue(title: title, artist: artist) else { return }
         metadataTask = Task { [weak self] in
-            let changed = await EnrichmentCoordinator.shared.requestNow(title: title, artist: artist)
-            guard changed, !Task.isCancelled else { return }
+            _ = await EnrichmentCoordinator.shared.requestNow(title: title, artist: artist)
+            guard !Task.isCancelled else { return }
             self?.applyStoredMetadata(title: title, artist: artist)
         }
     }
@@ -31,7 +31,7 @@ extension AlbumDetailViewController {
 
     func applyStoredMetadata(title: String, artist: String) {
         let status = try? DatabaseManager.shared.fetchAlbumInfoStatus(title: title, artist: artist)
-        renderMetaLine(year: status?.year, genre: status?.genre)
+        renderMetaLine(year: album.year ?? status?.year, genre: album.genre ?? status?.genre)
     }
 
     /// The year and genre under the artist name, hidden entirely when neither

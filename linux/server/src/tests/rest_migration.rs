@@ -17,7 +17,7 @@ const MIDDLE: &str = "Drill Band/Rough Cuts/02 Middle.flac";
 const GLOW: &str = "The Echo/Second Light/01 Glow.flac";
 const GONE: &str = "Gone Band/Old Album/03 Missing.flac";
 
-fn track(db: &Db, rel_path: &str, title: &str, artist: &str, album: &str, number: i32) {
+pub(super) fn track(db: &Db, rel_path: &str, title: &str, artist: &str, album: &str, number: i32) {
     db.insert_track(&NewTrack {
         rel_path: rel_path.to_owned(),
         title: title.to_owned(),
@@ -33,6 +33,7 @@ fn track(db: &Db, rel_path: &str, title: &str, artist: &str, album: &str, number
         artwork: None,
         signature: None,
         fingerprint: None,
+        tagged: Default::default(),
     })
     .unwrap();
 }

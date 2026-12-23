@@ -821,8 +821,8 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
             if let Some(status) = ui_ref.core.db.album_info_status(title, artist) {
                 info.set_label(&album_info_text(
                     &album_for_info,
-                    status.year.as_ref(),
-                    status.genre.as_ref(),
+                    status.year.as_ref().or(album_for_info.year.as_ref()),
+                    status.genre.as_ref().or(album_for_info.genre.as_ref()),
                 ));
             }
             let picture_weak = picture_weak.clone();
@@ -1093,6 +1093,7 @@ mod sort_tests {
                 revised_at: None,
                 file_modified_ms: None,
                 disc_number: None,
+                tagged: Default::default(),
             }],
         }
     }

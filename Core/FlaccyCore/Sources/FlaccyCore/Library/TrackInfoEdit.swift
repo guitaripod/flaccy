@@ -138,24 +138,22 @@ public enum TrackInfoRules {
     public static func year(fromText raw: String) -> YearEntry {
         let text = cleanedText(raw)
         guard !text.isEmpty else { return .none }
-        let digits = text.prefix(4)
-        let rest = text.dropFirst(4)
+        let digits = text.unicodeScalars.prefix(4)
+        let rest = text.unicodeScalars.dropFirst(4)
         guard digits.count == 4, rest.isEmpty || rest.first == "-" || rest.first == "/" || rest.first == "." else {
             return .invalid
         }
-        guard let value = decimalValue(digits), (1000...2999).contains(value) else { return .invalid }
+        guard let value = decimalValue(String(digits)), (1000...2999).contains(value) else { return .invalid }
         return .value(String(value))
     }
 
     /// The number a run of decimal digits spells, in any script, or nil when it is empty, holds anything else or
     /// runs past six digits.
     static func decimalValue(_ text: some StringProtocol) -> Int? {
-        guard !text.isEmpty, text.count <= 6 else { return nil }
+        guard !text.isEmpty, text.unicodeScalars.count <= 6 else { return nil }
         var value = 0
-        for character in text {
-            guard character.unicodeScalars.count == 1, let scalar = character.unicodeScalars.first,
-                  scalar.properties.numericType == .decimal, let digit = scalar.properties.numericValue
-            else { return nil }
+        for scalar in text.unicodeScalars {
+            guard scalar.properties.numericType == .decimal, let digit = scalar.properties.numericValue else { return nil }
             value = value * 10 + Int(digit)
         }
         return value

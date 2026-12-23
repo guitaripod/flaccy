@@ -1,3 +1,4 @@
+import FlaccyCore
 import Foundation
 import GRDB
 
@@ -44,6 +45,10 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
     public var remoteAlbumId: String?
     /// Whether the person asked to keep this remote song on the device.
     public var pinned: Bool = false
+    /// The year the song's own file states; nil until its tags have been asked, empty when they name none.
+    public var taggedYear: String?
+    /// The genres the song's own file states, told apart from the unasked as `taggedYear` is.
+    public var taggedGenre: String?
 
     public init(
         id: Int64? = nil,
@@ -80,7 +85,8 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
         remoteSize: Int64? = nil,
         remoteCoverArt: String? = nil,
         remoteAlbumId: String? = nil,
-        pinned: Bool = false
+        pinned: Bool = false,
+        tagged: SongDetails? = nil
     ) {
         self.id = id
         self.fileURL = fileURL
@@ -117,6 +123,8 @@ public struct TrackRecord: Codable, FetchableRecord, PersistableRecord, Identifi
         self.remoteCoverArt = remoteCoverArt
         self.remoteAlbumId = remoteAlbumId
         self.pinned = pinned
+        self.taggedYear = tagged.map { $0.year ?? "" }
+        self.taggedGenre = tagged.map { $0.genre ?? "" }
     }
 }
 
@@ -142,6 +150,8 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
     public var fileModifiedMs: Int64?
     public var revision: Int = 1
     public var revisedAt: Date?
+    public var taggedYear: String?
+    public var taggedGenre: String?
 
     public init(
         id: Int64? = nil,
@@ -163,7 +173,8 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
         channels: Int? = nil,
         fileModifiedMs: Int64? = nil,
         revision: Int = 1,
-        revisedAt: Date? = nil
+        revisedAt: Date? = nil,
+        tagged: SongDetails? = nil
     ) {
         self.id = id
         self.fileURL = fileURL
@@ -185,6 +196,8 @@ public struct LightTrackRecord: Codable, FetchableRecord, Identifiable, Sendable
         self.fileModifiedMs = fileModifiedMs
         self.revision = revision
         self.revisedAt = revisedAt
+        self.taggedYear = tagged.map { $0.year ?? "" }
+        self.taggedGenre = tagged.map { $0.genre ?? "" }
     }
 }
 

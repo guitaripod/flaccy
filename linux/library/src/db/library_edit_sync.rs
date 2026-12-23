@@ -223,8 +223,8 @@ pub(crate) fn apply_synced_song_edit(
     Ok(changed)
 }
 
-/// Sets an album's year and genre as another device set them. Records nothing.
-/// Answers whether anything changed.
+/// Sets an album's year and genre as another device set them, leaving a detail
+/// it did not know. Records nothing. Answers whether anything changed.
 ///
 /// The album's songs are found by the key of its artist, not the spelling: a
 /// device on an older version names the artist by their lead alone, "Simon" for
@@ -248,8 +248,8 @@ pub(crate) fn apply_synced_album_details(conn: &Connection, document: &AlbumDeta
         &ids,
         &document.title,
         &document.artist,
-        Some(document.year.as_deref()),
-        Some(document.genre.as_deref()),
+        document.year.as_deref(),
+        document.genre.as_deref(),
     )
 }
 

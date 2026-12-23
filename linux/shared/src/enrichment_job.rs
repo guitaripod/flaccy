@@ -20,11 +20,12 @@ impl Scope {
     pub const ALL: [Scope; 3] = [Scope::Album, Scope::Artist, Scope::AiBatch];
 
     /// How often the way this scope is looked up has changed for the better: what
-    /// an older version gave up on is tried once more. Albums and artists are at
-    /// 2 since an answer has to be the album or artist asked about.
+    /// an older version gave up on is tried once more. Artists are at 2 since an
+    /// answer has to be the artist asked about, and albums, for which the same
+    /// holds, at 3 since the songs' own tags name the year and the genre.
     pub fn current_version(self) -> i64 {
         match self {
-            Scope::Album => 2,
+            Scope::Album => 3,
             Scope::Artist => 2,
             Scope::AiBatch => 1,
         }
@@ -160,13 +161,18 @@ impl Fields {
     pub const ARTIST_BIO: Fields = Fields(1 << 4);
     pub const ARTIST_IMAGE: Fields = Fields(1 << 5);
     pub const IDENTIFIED: Fields = Fields(1 << 6);
+    /// Nobody has to be asked for the genre: it is known, or the sources have
+    /// answered about the album once.
+    pub const GENRE_ASKED: Fields = Fields(1 << 7);
 
-    /// What must be present for an entity to be settled. Genre is deliberately
-    /// excluded: MusicBrainz routinely returns an empty tag array, so requiring
-    /// it makes a correctly-tagged album unsatisfiable forever.
+    /// What must be present for an entity to be settled. A genre is asked for
+    /// once and never insisted on: MusicBrainz routinely returns an empty tag
+    /// array, so requiring one would make a correctly-tagged album unsatisfiable
+    /// forever, while an album whose files bring its cover and its year would
+    /// never be asked about at all.
     pub fn required(scope: Scope) -> Fields {
         match scope {
-            Scope::Album => Fields(Fields::COVER.0 | Fields::YEAR.0),
+            Scope::Album => Fields(Fields::COVER.0 | Fields::YEAR.0 | Fields::GENRE_ASKED.0),
             Scope::Artist => Fields::ARTIST_IMAGE,
             Scope::AiBatch => Fields::IDENTIFIED,
         }
@@ -182,6 +188,22 @@ impl Fields {
 
     pub fn form_union(&mut self, other: Fields) {
         self.0 |= other.0;
+    }
+
+    /// Of these fields only whether the genre has been asked about, which an
+    /// album's row and songs cannot tell.
+    pub fn genre_asked(self) -> Fields {
+        Fields(self.0 & Fields::GENRE_ASKED.0)
+    }
+
+    /// These fields and what follows from them: nobody has to be asked for a
+    /// genre that is known.
+    pub fn settled(self) -> Fields {
+        if self.contains(Fields::GENRE) {
+            self.union(Fields::GENRE_ASKED)
+        } else {
+            self
+        }
     }
 }
 
@@ -403,7 +425,7 @@ impl Attempt {
     /// or a listener whose country blocks one source would wait for a connection
     /// they have. Only when every source answered has nobody what is missing.
     pub fn verdict(&self, fields: Fields, scope: Scope) -> Option<Failure> {
-        if fields.contains(Fields::required(scope)) {
+        if fields.settled().contains(Fields::required(scope)) {
             None
         } else if self.rate_limited || (self.answered && (self.transport || self.unauthorized)) {
             Some(Failure::RateLimited)
@@ -469,7 +491,9 @@ pub fn is_due(record: Option<&EnrichmentRecord>, scope: Scope, now: DateTime<Utc
 
 /// Applies one attempt's outcome. `attempts` and `next_eligible_at` are left
 /// untouched for failures the sources never actually answered, which is what
-/// makes an entirely offline launch cost zero durable state.
+/// makes an entirely offline launch cost zero durable state. An album all of
+/// whose sources answered has been asked about its genre, whether or not one of
+/// them had it.
 pub fn apply(
     record: &mut EnrichmentRecord,
     scope: Scope,
@@ -479,7 +503,10 @@ pub fn apply(
 ) {
     let busy_wait = busy_wait(record);
     record.version = scope.current_version();
-    record.fields.form_union(resolved);
+    record.fields = record.fields.union(resolved).settled();
+    if scope == Scope::Album && matches!(failure, None | Some(Failure::NotFound)) {
+        record.fields.form_union(Fields::GENRE_ASKED);
+    }
     record.last_failure = failure;
 
     match failure {
@@ -688,7 +715,7 @@ impl Default for JobProgress {
 /// The §2.3 queue query, kept here so the shipped text is the tested text.
 /// An album whose every song is on a Flaccy Server that looks things up itself
 /// (`serverLookups`) is the server's to enrich, so it is never queued here.
-/// `:requiredFields` is `Fields::required(Scope::Album).0` (= 3). Ordered so
+/// `:requiredFields` is `Fields::required(Scope::Album).0` (= 131). Ordered so
 /// the visible gap — a coverless tile in the grid — is repaired first.
 pub const DUE_ALBUMS_SQL: &str = "\
 SELECT a.title, a.artist
@@ -748,6 +775,12 @@ WHERE status = 3 AND lastFailure = 'rateLimited' AND nextEligibleAt > :since";
 pub fn end_of_time() -> DateTime<Utc> {
     Utc.with_ymd_and_hms(9999, 12, 31, 0, 0, 0).single().unwrap_or(DateTime::<Utc>::MAX_UTC)
 }
+
+/// Takes every album the lookups were done with before they minded the genre as
+/// asked about it, which it was along with its cover and its year.
+pub const MARK_GENRES_ASKED_SQL: &str = "\
+UPDATE enrichmentState SET fields = fields | 128
+WHERE scope = 'album' AND (status IN (1, 2) OR attempts > 0 OR (fields & 4) <> 0)";
 
 /// An AI retitle changes the key, so the renamed album becomes a new pending
 /// entity; this runs in the same transaction as the track delete.
@@ -988,7 +1021,7 @@ mod tests {
 
     #[test]
     fn satisfied_record_is_never_due() {
-        let settled = record(Status::Satisfied, Fields::COVER.union(Fields::YEAR));
+        let settled = record(Status::Satisfied, Fields::required(Scope::Album));
         assert!(!is_due(Some(&settled), Scope::Album, now()));
         assert!(!is_due(
             Some(&settled),
@@ -1023,7 +1056,7 @@ mod tests {
 
     #[test]
     fn version_bump_does_not_revive_a_satisfied_record() {
-        let mut settled = record(Status::Satisfied, Fields::COVER.union(Fields::YEAR));
+        let mut settled = record(Status::Satisfied, Fields::required(Scope::Album));
         settled.version = Scope::Album.current_version() - 1;
         assert!(!is_due(Some(&settled), Scope::Album, now()));
     }
@@ -1146,7 +1179,9 @@ mod tests {
         let mut attempt = Attempt::default();
         assert_eq!(attempt.hear(Ok(Some(7))), Some(7));
         assert_eq!(attempt.hear::<i32>(Err(Failure::RateLimited)), None);
-        assert_eq!(attempt.verdict(Fields(Fields::COVER.0 | Fields::YEAR.0), Scope::Album), None);
+        assert_eq!(attempt.verdict(Fields::required(Scope::Album), Scope::Album), None);
+        assert_eq!(attempt.verdict(Fields(Fields::COVER.0 | Fields::YEAR.0 | Fields::GENRE.0), Scope::Album), None);
+        assert_eq!(attempt.verdict(Fields(Fields::COVER.0 | Fields::YEAR.0), Scope::Album), Some(Failure::RateLimited));
     }
 
     #[test]
@@ -1259,6 +1294,29 @@ mod tests {
     }
 
     #[test]
+    fn an_album_whose_files_name_no_genre_is_asked_about_it_until_the_sources_have_answered_once() {
+        let from_its_files = Fields::COVER.union(Fields::YEAR);
+        let outcome = |failure| {
+            let mut state = record(Status::Pending, from_its_files);
+            apply(&mut state, Scope::Album, from_its_files, Some(failure), now());
+            (state.status, state.attempts, is_due(Some(&state), Scope::Album, now() + Duration::hours(1)))
+        };
+        assert!(is_due(Some(&record(Status::Pending, from_its_files)), Scope::Album, now()));
+        assert_eq!(outcome(Failure::Transport), (Status::Pending, 0, true));
+        assert_eq!(outcome(Failure::RateLimited), (Status::Partial, 0, true));
+        assert_eq!(outcome(Failure::NotFound), (Status::Satisfied, 1, false));
+
+        let mut offline = record(Status::Pending, Fields::NONE);
+        apply(&mut offline, Scope::Album, from_its_files.union(Fields::GENRE), Some(Failure::Transport), now());
+        assert_eq!(offline.fields, from_its_files.union(Fields::GENRE).union(Fields::GENRE_ASKED));
+        assert_eq!(offline.status, Status::Satisfied);
+
+        let mut artist = EnrichmentRecord::new(Scope::Artist, "artist");
+        apply(&mut artist, Scope::Artist, Fields::ARTIST_IMAGE, None, now());
+        assert_eq!(artist.fields, Fields::ARTIST_IMAGE);
+    }
+
+    #[test]
     fn partial_resolution_is_persisted_so_a_retry_only_chases_what_is_missing() {
         let mut state = record(Status::Pending, Fields::NONE);
         apply(
@@ -1364,7 +1422,7 @@ mod tests {
 
     #[test]
     fn required_fields_match_the_apple_clients() {
-        assert_eq!(Fields::required(Scope::Album).0, 3);
+        assert_eq!(Fields::required(Scope::Album).0, 131);
         assert_eq!(Fields::required(Scope::Artist).0, 32);
         assert_eq!(Fields::required(Scope::AiBatch).0, 64);
     }
@@ -1626,7 +1684,7 @@ mod tests {
             .expect("schema");
         }
 
-        /// 36 seeded rows covering every status × schedule × field mask, plus
+        /// 48 seeded rows covering every status × schedule × field mask, plus
         /// four albums with no state row at all — the "never attempted" case
         /// the `e.key IS NULL` arm exists for.
         fn seed_matrix(
@@ -1643,6 +1701,7 @@ mod tests {
                 Fields::NONE,
                 Fields::COVER,
                 Fields::COVER.union(Fields::YEAR),
+                Fields::required(Scope::Album),
             ];
             let schedules = [
                 None,
@@ -1737,7 +1796,7 @@ mod tests {
             schema(&conn);
             let at = now();
             let expectations = seed_matrix(&conn, at);
-            assert_eq!(expectations.len(), 40);
+            assert_eq!(expectations.len(), 52);
 
             let expected: std::collections::BTreeSet<String> = expectations
                 .iter()
@@ -1999,6 +2058,36 @@ mod tests {
                 )
                 .expect("count");
             assert_eq!(counted as usize, expected.len());
+        }
+
+        #[test]
+        fn albums_the_lookups_were_done_with_are_not_asked_about_their_genre_again() {
+            let conn = Connection::open_in_memory().expect("memory db");
+            schema(&conn);
+            let both = Fields::COVER.union(Fields::YEAR);
+            let states = [
+                ("settled", Status::Satisfied, both, 0, true),
+                ("given up", Status::Exhausted, Fields::COVER, 4, true),
+                ("asked once", Status::Partial, Fields::COVER, 1, true),
+                ("genre known", Status::Pending, Fields::GENRE, 0, true),
+                ("put off", Status::Partial, Fields::COVER, 0, false),
+                ("never asked", Status::Pending, Fields::NONE, 0, false),
+            ];
+            for (key, status, fields, attempts, _) in states {
+                let state = EnrichmentRecord { status, fields, attempts, ..EnrichmentRecord::new(Scope::Album, key) };
+                insert_state(&conn, &state);
+            }
+            insert_state(&conn, &EnrichmentRecord { status: Status::Satisfied, ..EnrichmentRecord::new(Scope::Artist, "artist") });
+            conn.execute(MARK_GENRES_ASKED_SQL, []).expect("mark");
+
+            let fields = |key: &str| -> i64 {
+                conn.query_row("SELECT fields FROM enrichmentState WHERE key = ?1", [key], |row| row.get(0)).expect(key)
+            };
+            for (key, _, before, _, asked) in states {
+                let expected = if asked { before.union(Fields::GENRE_ASKED) } else { before };
+                assert_eq!(fields(key), expected.0, "{key}");
+            }
+            assert_eq!(fields("artist"), 0);
         }
 
         #[test]

@@ -137,6 +137,7 @@ mod tests {
                 artwork: None,
                 signature: None,
                 fingerprint: None,
+                tagged: Default::default(),
             };
             db.insert_track(&track).expect("insert");
         }

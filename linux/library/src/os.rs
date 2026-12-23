@@ -92,6 +92,33 @@ pub fn sync_folder(path: &Path) -> io::Result<()> {
     }
 }
 
+/// Whether the file's contents are somewhere in the cloud and would be
+/// downloaded by reading it, as iCloud Drive and OneDrive leave files they have
+/// made room for.
+#[cfg(target_os = "macos")]
+pub fn is_only_in_cloud(file: &std::fs::Metadata) -> bool {
+    const SF_DATALESS: u32 = 0x4000_0000;
+    std::os::macos::fs::MetadataExt::st_flags(file) & SF_DATALESS != 0
+}
+
+/// Whether the file's contents are somewhere in the cloud and would be
+/// downloaded by reading it, as iCloud Drive and OneDrive leave files they have
+/// made room for.
+#[cfg(windows)]
+pub fn is_only_in_cloud(file: &std::fs::Metadata) -> bool {
+    const OFFLINE: u32 = 0x1000;
+    const RECALL_ON_OPEN: u32 = 0x0004_0000;
+    const RECALL_ON_DATA_ACCESS: u32 = 0x0040_0000;
+    std::os::windows::fs::MetadataExt::file_attributes(file) & (OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS) != 0
+}
+
+/// Whether the file's contents are somewhere in the cloud: never on Linux,
+/// where no file says so.
+#[cfg(not(any(target_os = "macos", windows)))]
+pub fn is_only_in_cloud(_: &std::fs::Metadata) -> bool {
+    false
+}
+
 /// Where `path` really is, its links followed, written the way other programs
 /// read it: Windows answers with `\\?\` before it, which many of them refuse.
 pub fn canonical(path: &Path) -> io::Result<PathBuf> {

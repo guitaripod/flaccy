@@ -125,15 +125,17 @@ extension DatabaseManager {
     }
 
     /// Sets an album's year and genre by hand on every album row its songs are looked up under, so the details
-    /// resolver finds the person's value whichever row it reads first. Enrichment fills only empty details, so a
-    /// value set here stays. `.some(nil)` clears a detail, nil leaves it. Mirrors `Db::set_album_details`.
+    /// resolver finds the person's value whichever row it reads first. Enrichment fills only unknown details, so a
+    /// value set here stays. `.some(nil)` clears a detail, which then hides what the songs' own tags say as well; nil
+    /// leaves it. Mirrors `Db::set_album_details`.
     public func setAlbumDetails(
         trackIDs: [Int64], displayTitle: String, displayArtist: String, year: String??, genre: String??
     ) throws {
         guard year != nil || genre != nil, !trackIDs.isEmpty else { return }
         try dbQueue.write { db in
             try Self.writeAlbumDetails(
-                trackIDs: trackIDs, displayTitle: displayTitle, displayArtist: displayArtist, year: year, genre: genre, in: db
+                trackIDs: trackIDs, displayTitle: displayTitle, displayArtist: displayArtist,
+                year: year.map { $0 ?? "" }, genre: genre.map { $0 ?? "" }, in: db
             )
             if let recorder = try ServerSyncRecorder(db, gate: serverSyncGate) {
                 try Self.recordAlbumDetails(title: displayTitle, artist: displayArtist, recorder: recorder, in: db)
@@ -141,10 +143,11 @@ extension DatabaseManager {
         }
     }
 
-    /// `setAlbumDetails` inside the caller's transaction. Answers whether a year or a genre changed.
+    /// `setAlbumDetails` inside the caller's transaction, where an empty text is a cleared detail and stays apart from one
+    /// nobody knows. Answers whether a year or a genre changed.
     @discardableResult
     static func writeAlbumDetails(
-        trackIDs: [Int64], displayTitle: String, displayArtist: String, year: String??, genre: String??, in db: Database
+        trackIDs: [Int64], displayTitle: String, displayArtist: String, year: String?, genre: String?, in db: Database
     ) throws -> Bool {
         var keys: [AlbumKey] = [AlbumKey(title: displayTitle, artist: displayArtist)]
         for id in trackIDs {

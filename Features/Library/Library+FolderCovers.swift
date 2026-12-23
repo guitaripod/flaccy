@@ -2,8 +2,9 @@ import FlaccyCore
 import FlaccyEngine
 import Foundation
 
-/// When the covers that lie on this disk are looked for: beside the songs (`FolderCoverAdoption`) and, once, inside those an
-/// earlier build read (`EmbeddedCoverAdoption`).
+/// When this disk is asked for what an album lacks, before anyone is asked online: for a cover beside the songs
+/// (`FolderCoverAdoption`) and, once, inside those an earlier build read (`EmbeddedCoverAdoption`), and for the year and the
+/// genres in the tags of songs that were read before Flaccy kept them (`SongDetailsPass`).
 extension Library {
 
     /// How many pictures are read before a library that changed is shown, so that music just added arrives with its covers.
@@ -12,22 +13,50 @@ extension Library {
 
     private static let embeddedCoversKey = "flaccy.embeddedCoversAdopted"
 
-    /// Reads the pictures in the background and only then lets the lookups online go on, which would otherwise fetch a cover
-    /// for an album that has one on this disk. A picture still being copied is forgotten again, so the next look at the folder
-    /// finds it new.
-    func scheduleFolderCovers(_ pictures: [String: [String]]) {
+    /// Reads the pictures and the tags in the background and only then lets the lookups online go on, which would otherwise fetch
+    /// what an album has on this disk. A picture still being copied is forgotten again, so the next look at the folder finds it
+    /// new.
+    func scheduleFolderCovers(_ pictures: [String: [String]], isFolderRead: Bool = true) {
+        self.isFolderRead = isFolderRead
         folderPictures = pictures
-        folderCoverTask?.cancel()
+        let earlier = folderCoverTask
+        earlier?.cancel()
         isReadingCovers = true
         folderCoverTask = Task {
+            await earlier?.value
+            guard !Task.isCancelled else { return }
             let arriving = await adoptFolderCovers(pictures)
             guard !Task.isCancelled else { return }
             arriving.forEach { folderPictures[$0] = nil }
             await adoptEmbeddedCoversOnce()
             guard !Task.isCancelled else { return }
             isReadingCovers = false
+            await askKnownSongsForDetails()
+            guard !Task.isCancelled else { return }
             await EnrichmentCoordinator.shared.resume()
         }
+    }
+
+    /// Waits until this disk has been asked, so that nobody is asked online about what a file here says. False while the library
+    /// folder is out of reach and holds songs that were never asked; the scan that finds it again starts the lookups.
+    func settleDiskReading() async -> Bool {
+        var settled: Task<Void, Never>?
+        while let task = folderCoverTask, task != settled {
+            await task.value
+            settled = task
+        }
+        if isFolderRead { return true }
+        return await !hasUnaskedSongs()
+    }
+
+    @concurrent
+    nonisolated private func hasUnaskedSongs() async -> Bool {
+        (try? db.hasUnaskedSongs()) ?? true
+    }
+
+    private func askKnownSongsForDetails() async {
+        let learnt = await SongDetailsPass(database: db, root: documentsDirectory).run()
+        if learnt > 0 { await reloadFromDatabase() }
     }
 
     /// Fills missing covers from the first `limit` of `pictures` and tells the first scan's mosaic and every screen that shows
@@ -44,7 +73,7 @@ extension Library {
     }
 
     private func adoptEmbeddedCoversOnce() async {
-        guard !UserDefaults.standard.bool(forKey: Self.embeddedCoversKey) else { return }
+        guard isFolderRead, !UserDefaults.standard.bool(forKey: Self.embeddedCoversKey) else { return }
         guard await adoptEmbeddedCovers(), !Task.isCancelled else { return }
         UserDefaults.standard.set(true, forKey: Self.embeddedCoversKey)
     }

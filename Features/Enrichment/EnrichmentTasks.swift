@@ -86,7 +86,7 @@ nonisolated enum EnrichmentTasks {
     static func loadRecord(scope: EnrichmentScope, key: String, present: EnrichmentFields) -> EnrichmentRecord {
         var record = (try? DatabaseManager.shared.fetchEnrichmentRecord(scope: scope, key: key))
             ?? EnrichmentRecord(scope: scope, key: key)
-        record.fields.formUnion(present)
+        record.fields = record.fields.union(present).settled
         return record
     }
 
@@ -129,6 +129,8 @@ nonisolated enum EnrichmentTasks {
 
 nonisolated enum AlbumEnrichmentTask {
 
+    /// Asks about what the library does not know. No answer takes the place of
+    /// a year or a genre the person set or the songs' own tags name.
     static func run(_ entity: EnrichmentEntity, force: Bool) async -> EnrichmentTaskOutcome {
         guard case .album(let title, let artist) = entity else {
             return EnrichmentTasks.outcome(entity, record: EnrichmentRecord(scope: .album, key: entity.key), attempted: false)
@@ -136,9 +138,8 @@ nonisolated enum AlbumEnrichmentTask {
 
         let db = DatabaseManager.shared
         let now = Date()
-        var record = EnrichmentTasks.loadRecord(
-            scope: .album, key: entity.key, present: present(title: title, artist: artist)
-        )
+        let known = present(title: title, artist: artist)
+        var record = EnrichmentTasks.loadRecord(scope: .album, key: entity.key, present: known)
         let previous = record.fields
 
         if previous.isSuperset(of: EnrichmentFields.required(for: .album)) {
@@ -161,8 +162,8 @@ nonisolated enum AlbumEnrichmentTask {
                 coverArtURL: values.coverArtURL,
                 coverArtData: values.coverArtData,
                 musicBrainzID: values.musicBrainzID,
-                year: values.year,
-                genre: values.genre,
+                year: known.contains(.year) ? nil : values.year,
+                genre: known.contains(.genre) ? nil : values.genre,
                 record: record
             )
         } catch {
@@ -184,8 +185,8 @@ nonisolated enum AlbumEnrichmentTask {
         }
         var fields: EnrichmentFields = []
         if status.hasCover { fields.insert(.cover) }
-        if status.year != nil { fields.insert(.year) }
-        if status.genre != nil { fields.insert(.genre) }
+        if status.isYearKnown { fields.insert(.year) }
+        if status.isGenreKnown { fields.insert(.genre) }
         if status.mbid != nil { fields.insert(.mbid) }
         return fields
     }
@@ -357,6 +358,8 @@ nonisolated enum AIIdentificationTask {
     /// Writes what the AI recognised and returns how many track rows it matched.
     /// A batch that matches nothing is the model answering that it cannot read
     /// these filenames, which is a `.notFound` and costs the folder an attempt.
+    /// Its year and genre are kept for an album nobody knows them of: a guess is
+    /// worth less than what the person, the songs' tags or a source said.
     private static func apply(
         _ identified: IdentifiedMusic, to tracks: [TrackRecord], in db: DatabaseManager
     ) async -> Int {
@@ -382,9 +385,10 @@ nonisolated enum AIIdentificationTask {
             }
 
             do {
+                let known = try db.fetchAlbumInfoStatus(title: album.album, artist: album.artist)
                 var info = try db.fetchOrCreateAlbumInfo(title: album.album, artist: album.artist)
-                if let year = album.year { info.year = year }
-                if let genre = album.genre { info.genre = genre }
+                if !known.isYearKnown, let year = album.year { info.year = year }
+                if !known.isGenreKnown, let genre = album.genre { info.genre = genre }
                 try db.updateAlbumInfo(info)
             } catch {
                 MidgarLog.error("Album info save failed: \(error.localizedDescription)", category: .database)

@@ -164,6 +164,7 @@ final class ServerMoveDatabaseTests: XCTestCase {
         try insertLocal("A/song.m4a", plays: 2)
         try insertLocal("B/song.m4a", loved: true, plays: 5, added: Date(timeIntervalSince1970: 1_600_000_000))
         try insertRemote("s1")
+        try db.keepSongDetails(["B/song.m4a": SongDetails(year: "1959", genre: "Jazz")])
         let playlist = try db.createPlaylist(name: "Copy")
         try db.addTracksToPlaylist(playlistId: playlist.id!, trackFileURLs: ["B/song.m4a"])
 
@@ -180,6 +181,7 @@ final class ServerMoveDatabaseTests: XCTestCase {
         XCTAssertEqual(moved.playCount, 7)
         XCTAssertTrue(moved.loved)
         XCTAssertEqual(moved.dateAdded, Date(timeIntervalSince1970: 1_600_000_000))
+        XCTAssertEqual([moved.taggedYear, moved.taggedGenre], ["1959", "Jazz"])
         XCTAssertEqual(try playlistPaths(playlist.id!), [remotePath("s1")])
         XCTAssertEqual(try db.serverMoveFormerPaths(), [remotePath("s1"): "A/song.m4a"])
     }

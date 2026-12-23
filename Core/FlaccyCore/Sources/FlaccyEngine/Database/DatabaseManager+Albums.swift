@@ -24,7 +24,8 @@ extension DatabaseManager {
     /// one row over, which is exactly how a soundtrack lost its 2007 the moment
     /// it gained its cover. A release folded from its discs keeps its rows under
     /// the disc titles, so each track's title is asked about under its own
-    /// settled credit before its performing artist.
+    /// settled credit before its performing artist. An empty year or genre is one
+    /// the person cleared, and no other row fills it in.
     private static func albumInfo(
         title: String,
         credit: String,
@@ -92,6 +93,7 @@ extension DatabaseManager {
             Column("loved"), Column("codec"), Column("bitDepth"),
             Column("sampleRate"), Column("channels"),
             Column("fileModifiedMs"), Column("revision"), Column("revisedAt"),
+            Column("taggedYear"), Column("taggedGenre"),
         ]
 
         let allTracks = try LightTrackRecord.fetchAll(db,
@@ -158,11 +160,24 @@ extension DatabaseManager {
                     return track.discNumber
                 }
             )
-            let albumInfo = Self.albumInfo(
-                title: displayTitle, credit: displayArtist, tracks: tracks, rows: albumInfoByKey
-            )
-            return GroupedAlbum(title: displayTitle, artist: displayArtist, info: albumInfo, tracks: orderedTracks)
+            let row = Self.albumInfo(title: displayTitle, credit: displayArtist, tracks: tracks, rows: albumInfoByKey)
+            let info = Self.shown(row, title: displayTitle, artist: displayArtist, songs: orderedTracks)
+            return GroupedAlbum(title: displayTitle, artist: displayArtist, info: info, tracks: orderedTracks)
         }
+    }
+
+    /// What an album shows: what `row` says and, where that is nothing, what its `songs` state. An empty detail is an answer, the
+    /// person cleared it, and shows as none.
+    private static func shown(
+        _ row: AlbumInfoRecord?, title: String, artist: String, songs: [LightTrackRecord]
+    ) -> AlbumInfoRecord? {
+        let year = row?.year ?? SongDetails.albumYear(of: songs.compactMap(\.taggedYear))
+        let genre = row?.genre ?? SongDetails.albumGenre(of: songs.compactMap(\.taggedGenre))
+        guard row != nil || year != nil || genre != nil else { return nil }
+        var info = row ?? AlbumInfoRecord(title: title, artist: artist)
+        info.year = year.flatMap { $0.isEmpty ? nil : $0 }
+        info.genre = genre.flatMap { $0.isEmpty ? nil : $0 }
+        return info
     }
 
     /// Returns the larger of the enrichment cover and the embedded file artwork,

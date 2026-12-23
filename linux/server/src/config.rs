@@ -57,7 +57,7 @@ pub struct Config {
     /// when unset, and an empty string turns the nightly backup off.
     #[serde(default)]
     pub backup_dir: Option<PathBuf>,
-    /// Look up what the music files lack, once for every device: covers, years and genres on MusicBrainz, the
+    /// Look up what the music files do not say, once for every device: covers, years and genres on MusicBrainz, the
     /// Cover Art Archive and Deezer, artist photos on Deezer and lyrics on LRCLIB. Only album, artist and song
     /// names are sent. On unless set to false.
     #[serde(default = "default_online_lookups")]

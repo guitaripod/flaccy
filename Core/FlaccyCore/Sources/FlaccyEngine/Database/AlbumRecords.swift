@@ -29,6 +29,16 @@ public struct ArtistRecord: Codable, FetchableRecord, PersistableRecord, Identif
     }
 }
 
+/// What an album has. A year or a genre is known when it is there and when the person cleared it: nobody is asked about either.
+public struct AlbumInfoStatus: Sendable, Equatable {
+    public let hasCover: Bool
+    public let year: String?
+    public let genre: String?
+    public let isYearKnown: Bool
+    public let isGenreKnown: Bool
+    public let mbid: String?
+}
+
 public struct AlbumInfoRecord: Codable, FetchableRecord, PersistableRecord, Identifiable, Sendable {
 
     public static let databaseTableName = "albumInfo"

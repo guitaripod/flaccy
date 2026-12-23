@@ -6,6 +6,7 @@
 //! malformed. Both halves are pinned by tests asserting the same output bytes
 //! for the same fixtures.
 
+use crate::song_details::Field;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Write;
@@ -100,7 +101,8 @@ pub fn comments(data: &[u8]) -> BTreeMap<String, Vec<String>> {
 /// changed key loses every existing comment of that name,
 /// case-insensitively; a non-nil, non-empty value lands where the first removed
 /// occurrence was or, when the key was absent, after all existing comments in
-/// `FlacTagKey::ALL` order. A file without a VORBIS_COMMENT block gains one
+/// `FlacTagKey::ALL` order. A changed date reaches the file's other dates as
+/// well (`change_other_dates`). A file without a VORBIS_COMMENT block gains one
 /// after its last metadata block, with vendor `Flaccy` and the last-block flag
 /// moved to it.
 pub fn applying(
@@ -150,6 +152,7 @@ pub fn applying(
     };
     let block = &parsed.blocks[comment_index];
     let vorbis = parse_vorbis_comment(block.payload)?;
+    change_other_dates(&vorbis.comments, &mut changed);
     let merged = merged_comments(&vorbis.comments, &changed);
     let slices: Vec<&[u8]> = merged.iter().map(Vec::as_slice).collect();
     let payload = encode_vorbis_comment(vorbis.vendor, &slices)?;
@@ -341,6 +344,31 @@ fn uppercase_ascii(bytes: &[u8]) -> Vec<u8> {
             }
         })
         .collect()
+}
+
+/// A year stands in more than one field: the original date, which every client
+/// believes first (`song_details`), the date, and the year or the release date
+/// some taggers add. So a changed date goes into the original ones too, and a
+/// cleared one takes them all away. Another device that reads the file would
+/// otherwise go on with the old year.
+fn change_other_dates(comments: &[&[u8]], changed: &mut BTreeMap<Vec<u8>, Option<Vec<u8>>>) {
+    let date = FlacTagKey::Date.as_str().as_bytes();
+    let Some(replacement) = changed.get(date).cloned() else {
+        return;
+    };
+    for (name, _) in comments.iter().filter_map(|comment| split_comment(comment)) {
+        let field = std::str::from_utf8(name).ok().and_then(Field::named);
+        let name = uppercase_ascii(name);
+        match (field, &replacement) {
+            (Some(Field::OriginalDate), Some(comment)) => {
+                changed.insert(name.clone(), Some([&name, &comment[date.len()..]].concat()));
+            }
+            (Some(Field::OriginalDate | Field::Date | Field::Year | Field::ReleaseDate), None) => {
+                changed.insert(name, None);
+            }
+            _ => {}
+        }
+    }
 }
 
 fn merged_comments(
@@ -731,6 +759,22 @@ mod tests {
             comments(&removed_artist).get("X-CUSTOM").map(Vec::as_slice),
             Some(&["Keep=Me".to_string()][..])
         );
+    }
+
+    #[test]
+    fn a_changed_date_reaches_the_original_one_and_a_cleared_one_takes_every_date_along() {
+        let dates = ["originalyear=1973", "TITLE=old", "DATE=2011-01-31", "ORIGINALDATE=1973-03-01", "YEAR=2011", "Release Date=2011-01-31"];
+        let dated = flac_with_raw_comment_payload(&vorbis_comment(VENDOR, &dates));
+        let changed = applying(&dated, &[(FlacTagKey::Date, Some("1975"))]).unwrap();
+        let rest = [("TITLE", &["old"][..]), ("YEAR", &["2011"]), ("RELEASE DATE", &["2011-01-31"])];
+        let dates = [("ORIGINALYEAR", &["1975"][..]), ("DATE", &["1975"]), ("ORIGINALDATE", &["1975"])];
+        assert_eq!(comments(&changed), expected_comments(&[&rest[..], &dates].concat()));
+        assert!(contains_subsequence(&changed, b"ORIGINALYEAR=1975\x09\0\0\0TITLE=old\x09\0\0\0DATE=1975"));
+
+        let cleared = applying(&dated, &[(FlacTagKey::Date, None)]).unwrap();
+        assert_eq!(comments(&cleared), expected_comments(&[("TITLE", &["old"])]));
+        let untouched = applying(&dated, &[(FlacTagKey::Genre, Some("Rock"))]).unwrap();
+        assert_eq!(comments(&untouched).get("ORIGINALDATE"), comments(&dated).get("ORIGINALDATE"));
     }
 
     #[test]

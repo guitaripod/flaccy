@@ -100,6 +100,40 @@ final class LibraryEditSyncTests: XCTestCase {
         XCTAssertEqual(row?["genre"] as String?, "Jazz")
     }
 
+    /// A year set where nobody knows the genre leaves the genre the other device has, and a genre cleared by hand goes everywhere,
+    /// whatever the songs' own tags say.
+    func testADetailTravelsWhenItWasSetOrClearedAndNotWhenItIsOnlyUnknown() async throws {
+        let server = FakeFlaccyServer()
+        let author = try makeDevice(server)
+        let reader = try makeDevice(server)
+        server.newCode("SECOND")
+        let mine = try author.addTrack("Song")
+        try reader.addTrack("Song", path: "elsewhere/song.flac")
+        try await reader.database.dbQueue.write { try $0.execute(sql: "UPDATE tracks SET taggedYear = '2001', taggedGenre = 'Soul'") }
+        _ = try await author.connect()
+        _ = try await reader.connect(code: "SECOND")
+        func shown(_ device: SyncDevice) throws -> [String?] {
+            let info = try device.database.fetchAlbumsWithTracksLightweight().first?.info
+            return [info?.year, info?.genre]
+        }
+        XCTAssertEqual(try shown(reader), ["2001", "Soul"])
+
+        try author.database.setAlbumDetails(
+            trackIDs: [try id(mine)], displayTitle: "Album", displayArtist: "Artist", year: .some("1999"), genre: nil
+        )
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try shown(author), ["1999", nil])
+        XCTAssertEqual(try shown(reader), ["1999", "Soul"])
+
+        try author.database.setAlbumDetails(
+            trackIDs: [try id(mine)], displayTitle: "Album", displayArtist: "Artist", year: nil, genre: .some(nil)
+        )
+        assertUpToDate(await author.settle())
+        assertUpToDate(await reader.settle())
+        XCTAssertEqual(try shown(reader), ["1999", nil])
+    }
+
     /// A device on an older version names an album's artist by their lead alone.
     func testAnAlbumsDetailsFindItUnderTheShortNameAnOlderVersionSends() async throws {
         let server = FakeFlaccyServer()
