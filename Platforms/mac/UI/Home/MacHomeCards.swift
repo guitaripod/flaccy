@@ -24,6 +24,7 @@ final class MacHomeCard: MacHomeInteractiveView {
         subject: MacHomeCoverView.Subject,
         title: String,
         subtitle: String,
+        subtitleLines: Int = 1,
         badge: String? = nil,
         hasMenu: Bool,
         glyph: String? = nil
@@ -56,7 +57,7 @@ final class MacHomeCard: MacHomeInteractiveView {
         let subtitleLabel = NSTextField(labelWithString: subtitle)
         subtitleLabel.font = .systemFont(ofSize: 12)
         subtitleLabel.textColor = .secondaryLabelColor
-        subtitleLabel.lineBreakMode = .byTruncatingTail
+        subtitleLabel.wrap(atMost: subtitleLines)
         subtitleLabel.isHidden = subtitle.isEmpty
         let text = NSStackView(views: [titleLabel, subtitleLabel])
         text.orientation = .vertical
@@ -170,7 +171,7 @@ final class MacHomePlaceholderCard: NSView {
         label.font = .systemFont(ofSize: 12, weight: .medium)
         label.textColor = .secondaryLabelColor
         label.alignment = .center
-        label.maximumNumberOfLines = 3
+        label.wrap(atMost: 6)
         label.isSelectable = false
         let stack = NSStackView(views: [icon, label])
         stack.orientation = .vertical

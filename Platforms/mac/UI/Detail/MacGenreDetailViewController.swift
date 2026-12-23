@@ -50,7 +50,7 @@ final class MacGenreDetailViewController: NSViewController {
 
         nameLabel.font = .systemFont(ofSize: 28, weight: .bold)
         nameLabel.textColor = MacColors.primaryLabel
-        nameLabel.maximumNumberOfLines = 2
+        nameLabel.wrap(atMost: 2)
         nameLabel.setAccessibilityIdentifier("genre.name")
         summaryLabel.font = .systemFont(ofSize: 12)
         summaryLabel.textColor = .secondaryLabelColor

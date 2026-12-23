@@ -774,8 +774,7 @@ final class LibraryEmptyStateView: NSView {
         subtitle.font = .systemFont(ofSize: 13)
         subtitle.textColor = .secondaryLabelColor
         subtitle.alignment = .center
-        subtitle.lineBreakMode = .byWordWrapping
-        subtitle.maximumNumberOfLines = 2
+        subtitle.wrap(atMost: 4)
         subtitle.preferredMaxLayoutWidth = 340
 
         let chooseButton = NSButton(

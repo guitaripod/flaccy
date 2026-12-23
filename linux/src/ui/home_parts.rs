@@ -52,6 +52,14 @@ fn fitted(label: &str, classes: &[&str]) -> gtk::Label {
     label
 }
 
+/// A [`fitted`] label that may go on over `lines` lines before it ends in "…".
+fn fitted_over(lines: i32, label: &str, classes: &[&str]) -> gtk::Label {
+    let label = fitted(label, classes);
+    label.set_wrap(lines > 1);
+    label.set_lines(lines);
+    label
+}
+
 fn icon_button(icon: &str, tooltip: &str) -> gtk::Button {
     let button = gtk::Button::from_icon_name(icon);
     button.add_css_class("circular");
@@ -718,6 +726,7 @@ fn play_target(ui: &Rc<Ui>, target: &Target, context: &PlaybackContext) {
 pub struct TileWords<'a> {
     pub title: &'a str,
     pub subtitle: &'a str,
+    pub subtitle_lines: i32,
     pub badge: Option<&'a str>,
 }
 
@@ -734,6 +743,7 @@ pub fn tile(
     let TileWords {
         title,
         subtitle,
+        subtitle_lines,
         badge,
     } = words;
     let art = cover(ui, cover_model, side, None);
@@ -756,7 +766,7 @@ pub fn tile(
     let title_label = fitted(title, &["home-tile-title"]);
     title_label.set_margin_top(6);
     content.append(&title_label);
-    content.append(&fitted(subtitle, &["dim", "caption"]));
+    content.append(&fitted_over(subtitle_lines, subtitle, &["dim", "caption"]));
 
     let open_button = gtk::Button::builder().child(&content).build();
     open_button.add_css_class("flat");
@@ -812,6 +822,7 @@ pub fn mix_tile(ui: &Rc<Ui>, card: &MixCard, side: i32) -> gtk::Widget {
         TileWords {
             title: &card.title,
             subtitle: &subtitle,
+            subtitle_lines: 2,
             badge: None,
         },
         {
@@ -862,6 +873,7 @@ pub fn album_tile(ui: &Rc<Ui>, card: &AlbumCard) -> gtk::Widget {
         TileWords {
             title: &album.title,
             subtitle: &album.artist,
+            subtitle_lines: 1,
             badge: card.badge.as_deref(),
         },
         {

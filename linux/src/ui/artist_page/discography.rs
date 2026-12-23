@@ -106,6 +106,7 @@ pub(crate) fn release_tile(ui: &Rc<Ui>, album: &Album, subtitle: &str) -> gtk::F
         TileWords {
             title: &album.title,
             subtitle,
+            subtitle_lines: 1,
             badge: badge.as_deref(),
         },
         {

@@ -68,7 +68,7 @@ final class PlaylistDetailViewController: NSViewController {
         nameLabel.stringValue = playlist.name
         nameLabel.font = .systemFont(ofSize: 28, weight: .bold)
         nameLabel.textColor = MacColors.primaryLabel
-        nameLabel.maximumNumberOfLines = 2
+        nameLabel.wrap(atMost: 2)
 
         summaryLabel.font = .systemFont(ofSize: 12)
         summaryLabel.textColor = .secondaryLabelColor

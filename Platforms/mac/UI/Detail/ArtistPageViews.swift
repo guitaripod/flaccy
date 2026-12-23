@@ -71,8 +71,7 @@ final class MacArtistHeroView: NSView {
         eyebrowLabel.font = .systemFont(ofSize: 12, weight: .bold)
         nameLabel.font = .systemFont(ofSize: 56, weight: .heavy)
         nameLabel.textColor = .white
-        nameLabel.maximumNumberOfLines = 2
-        nameLabel.lineBreakMode = .byTruncatingTail
+        nameLabel.wrap(atMost: 2)
         for label in [lifeLabel, metaLabel] {
             label.font = .systemFont(ofSize: 14, weight: .medium)
             label.textColor = NSColor.white.withAlphaComponent(0.85)
@@ -442,7 +441,7 @@ final class MacArtistFeatureCard: NSView {
         let titleLabel = NSTextField(wrappingLabelWithString: album.title)
         titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
         titleLabel.textColor = MacColors.primaryLabel
-        titleLabel.maximumNumberOfLines = 2
+        titleLabel.wrap(atMost: 2)
         let detailLabel = NSTextField(labelWithString: detail)
         detailLabel.font = .systemFont(ofSize: 12)
         detailLabel.textColor = MacColors.secondaryLabel
@@ -521,14 +520,14 @@ final class MacArtistPortraitView: NSView {
         nameLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         nameLabel.textColor = MacColors.primaryLabel
         nameLabel.alignment = .center
-        nameLabel.maximumNumberOfLines = 2
+        nameLabel.wrap(atMost: 2)
         let lines = [nameLabel] + [detail, years].compactMap { text -> NSTextField? in
             guard let text else { return nil }
             let label = NSTextField(wrappingLabelWithString: text)
             label.font = .systemFont(ofSize: 11.5)
             label.textColor = text == years ? MacColors.tertiaryLabel : MacColors.secondaryLabel
             label.alignment = .center
-            label.maximumNumberOfLines = 2
+            label.wrap(atMost: 2)
             return label
         }
         let stack = NSStackView(views: [tile] + lines)

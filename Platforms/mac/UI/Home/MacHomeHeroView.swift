@@ -141,12 +141,11 @@ final class MacHomeHeroView: NSView {
         view.widthAnchor.constraint(equalTo: column.widthAnchor).isActive = true
     }
 
-    private func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor) -> NSTextField {
+    private func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor, lines: Int = 2) -> NSTextField {
         let field = NSTextField(wrappingLabelWithString: text)
         field.font = .systemFont(ofSize: size, weight: weight)
         field.textColor = color
-        field.maximumNumberOfLines = 2
-        field.lineBreakMode = .byTruncatingTail
+        field.wrap(atMost: lines)
         field.isSelectable = false
         return field
     }
@@ -155,15 +154,14 @@ final class MacHomeHeroView: NSView {
         let style = NSParagraphStyle.endingLinesLikeALabel()
         style.minimumLineHeight = 42
         style.maximumLineHeight = 42
-        style.lineBreakMode = .byTruncatingTail
         let field = NSTextField(wrappingLabelWithString: "")
+        field.wrap(atMost: 2)
         field.attributedStringValue = NSAttributedString(string: text, attributes: [
             .font: NSFont.systemFont(ofSize: 36, weight: .heavy),
             .foregroundColor: NSColor.labelColor,
             .paragraphStyle: style,
             .baselineOffset: 0,
         ])
-        field.maximumNumberOfLines = 2
         field.isSelectable = false
         field.setAccessibilityRole(.staticText)
         return field
@@ -202,11 +200,9 @@ final class MacHomeHeroView: NSView {
             column.setCustomSpacing(16, after: previous)
         }
         guard trackLine != nil || remaining != nil else { return }
-        let left = label(trackLine ?? "", size: 13, weight: .semibold, color: .labelColor)
-        left.maximumNumberOfLines = 1
+        let left = label(trackLine ?? "", size: 13, weight: .semibold, color: .labelColor, lines: 1)
         left.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let right = label(remaining ?? "", size: 13, weight: .regular, color: .secondaryLabelColor)
-        right.maximumNumberOfLines = 1
+        let right = label(remaining ?? "", size: 13, weight: .regular, color: .secondaryLabelColor, lines: 1)
         right.setContentCompressionResistancePriority(.required, for: .horizontal)
         right.setContentHuggingPriority(.required, for: .horizontal)
         let row = NSStackView(views: [left, right])

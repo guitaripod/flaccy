@@ -362,6 +362,7 @@ fn playlist_tile(ui: &Rc<Ui>, card: &PlaylistCard) -> gtk::Widget {
         parts::TileWords {
             title: &card.name,
             subtitle: &subtitle,
+            subtitle_lines: 1,
             badge: None,
         },
         {

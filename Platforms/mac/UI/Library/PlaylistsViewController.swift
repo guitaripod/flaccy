@@ -558,9 +558,13 @@ final class PlaylistsViewController: NSViewController {
         icon.contentTintColor = .flaccyTertiaryLabel
         let title = NSTextField(labelWithString: String(localized: "No Playlists Yet"))
         title.font = .systemFont(ofSize: 20, weight: .semibold)
+        title.alignment = .center
+        title.wrap(atMost: 3)
         let subtitle = NSTextField(labelWithString: String(localized: "Create one here, or right-click any song and choose Add to Playlist."))
         subtitle.font = .systemFont(ofSize: 13)
         subtitle.textColor = .secondaryLabelColor
+        subtitle.alignment = .center
+        subtitle.wrap(atMost: 5)
         let importButton = GlassCapsuleButton(title: PlaylistImportCopy.menuTitle, symbolName: "square.and.arrow.down")
         importButton.onClick = { [weak self] in
             MacPlaylistImport.choose(in: self?.view.window)

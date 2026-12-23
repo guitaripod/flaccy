@@ -76,24 +76,17 @@ class MacBehindTheSongCardView: NSView {
         label.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
     }
 
-    static func label(size: CGFloat, weight: NSFont.Weight, color: NSColor = .labelColor, lines: Int = 0) -> MacBehindTheSongLabel {
-        let label = MacBehindTheSongLabel(wrappingLabelWithString: "")
+    /// A label that wraps at whatever width the column is dragged to. AppKit finds that width by itself as long as
+    /// `preferredMaxLayoutWidth` is left alone: a width read from the label's own bounds is four points too wide, and
+    /// a text that ends inside them loses its last line.
+    static func label(size: CGFloat, weight: NSFont.Weight, color: NSColor = .labelColor, lines: Int = 0) -> NSTextField {
+        let label = NSTextField(wrappingLabelWithString: "")
         label.font = .systemFont(ofSize: size, weight: weight)
         label.textColor = color
-        label.maximumNumberOfLines = lines
+        label.wrap(atMost: lines)
         label.isSelectable = false
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return label
-    }
-}
-
-/// A wrapping label that learns its width from the layout, so it wraps at whatever width the column is dragged to.
-final class MacBehindTheSongLabel: NSTextField {
-    override func layout() {
-        super.layout()
-        guard abs(preferredMaxLayoutWidth - bounds.width) > 0.5 else { return }
-        preferredMaxLayoutWidth = bounds.width
-        invalidateIntrinsicContentSize()
     }
 }
 
@@ -130,7 +123,7 @@ final class MacBehindTheSongLink: NSButton {
 /// A few lines of the lyrics around the one being sung, moving on with the song; the link opens the full lyrics.
 final class MacBehindTheSongLyricsCard: MacBehindTheSongCardView {
 
-    private var lines: [MacBehindTheSongLabel] = []
+    private var lines: [NSTextField] = []
     private var lyrics: Lyrics?
     private var shownIndex: Int?
     var onOpen: (() -> Void)?

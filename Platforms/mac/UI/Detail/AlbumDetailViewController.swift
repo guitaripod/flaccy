@@ -63,7 +63,7 @@ final class AlbumDetailViewController: NSViewController {
 
         titleLabel.font = .systemFont(ofSize: 28, weight: .bold)
         titleLabel.textColor = MacColors.primaryLabel
-        titleLabel.maximumNumberOfLines = 2
+        titleLabel.wrap(atMost: 2)
 
         artistButton.isBordered = false
         artistButton.contentTintColor = NSColor.flaccyLabel

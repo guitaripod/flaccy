@@ -60,11 +60,11 @@ final class MacSmartPlaylistViewController: NSViewController {
         nameLabel.stringValue = name
         nameLabel.font = .systemFont(ofSize: 28, weight: .bold)
         nameLabel.textColor = MacColors.primaryLabel
-        nameLabel.maximumNumberOfLines = 2
+        nameLabel.wrap(atMost: 2)
         nameLabel.setAccessibilityIdentifier("smartPlaylist.name")
         rulesLabel.font = .systemFont(ofSize: 12)
         rulesLabel.textColor = .secondaryLabelColor
-        rulesLabel.maximumNumberOfLines = 3
+        rulesLabel.wrap(atMost: 3)
         rulesLabel.setAccessibilityIdentifier("smartPlaylist.rules")
         summaryLabel.font = .systemFont(ofSize: 12)
         summaryLabel.textColor = .secondaryLabelColor

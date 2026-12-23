@@ -181,8 +181,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         icon.contentTintColor = .flaccyAccent
         icon.setContentHuggingPriority(.required, for: .horizontal)
         let line = label(text, size: 13, weight: .regular, color: .labelColor)
-        line.maximumNumberOfLines = 2
-        line.lineBreakMode = .byTruncatingTail
+        line.wrap(atMost: 2)
         let row = NSStackView(views: [icon, line])
         row.orientation = .horizontal
         row.alignment = .firstBaseline

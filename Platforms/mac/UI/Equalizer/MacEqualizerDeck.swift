@@ -373,7 +373,7 @@ final class MacDeckRow: NSView {
         let noteLabel = NSTextField(labelWithString: note)
         noteLabel.font = .systemFont(ofSize: 11.5)
         noteLabel.textColor = .white.withAlphaComponent(0.5)
-        noteLabel.lineBreakMode = .byTruncatingTail
+        noteLabel.wrap(atMost: 2)
         let texts = NSStackView(views: [nameLabel, noteLabel])
         texts.orientation = .vertical
         texts.alignment = .leading

@@ -236,8 +236,7 @@ final class ChartsViewController: NSViewController {
 
         syncLabel.font = .systemFont(ofSize: 12, weight: .medium)
         syncLabel.textColor = MacColors.primaryLabel
-        syncLabel.maximumNumberOfLines = 2
-        syncLabel.lineBreakMode = .byWordWrapping
+        syncLabel.wrap(atMost: 3)
 
         syncSpinner.style = .spinning
         syncSpinner.controlSize = .small
@@ -296,9 +295,13 @@ final class ChartsViewController: NSViewController {
         let title = NSTextField(labelWithString: String(localized: "No listening history yet"))
         title.font = .systemFont(ofSize: 18, weight: .semibold)
         title.textColor = MacColors.primaryLabel
+        title.alignment = .center
+        title.wrap(atMost: 3)
         let subtitle = NSTextField(labelWithString: String(localized: "Play some music, or connect Last.fm in Settings to bring in your history."))
         subtitle.font = .systemFont(ofSize: 12)
         subtitle.textColor = MacColors.secondaryLabel
+        subtitle.alignment = .center
+        subtitle.wrap(atMost: 5)
         emptyState.orientation = .vertical
         emptyState.alignment = .centerX
         emptyState.spacing = 8
@@ -408,6 +411,7 @@ final class ChartsViewController: NSViewController {
         personaTitleLabel.textColor = MacColors.primaryLabel
         personaBlurbLabel.font = .systemFont(ofSize: 12)
         personaBlurbLabel.textColor = MacColors.secondaryLabel
+        personaBlurbLabel.wrap(atMost: 4)
         let text = NSStackView(views: [personaTitleLabel, personaBlurbLabel])
         text.orientation = .vertical
         text.alignment = .leading

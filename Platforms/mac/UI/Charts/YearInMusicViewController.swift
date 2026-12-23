@@ -215,9 +215,13 @@ final class YearInMusicViewController: NSViewController {
         let title = NSTextField(labelWithString: String(localized: "No listening history for this year"))
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         title.textColor = MacColors.primaryLabel
+        title.alignment = .center
+        title.wrap(atMost: 3)
         let subtitle = NSTextField(labelWithString: String(localized: "Play some music, or connect Last.fm in Settings to bring in your history."))
         subtitle.font = .systemFont(ofSize: 12)
         subtitle.textColor = MacColors.secondaryLabel
+        subtitle.alignment = .center
+        subtitle.wrap(atMost: 5)
         emptyState.orientation = .vertical
         emptyState.alignment = .centerX
         emptyState.spacing = 8

@@ -177,12 +177,15 @@ final class WantlistViewController: NSViewController {
         let title = NSTextField(labelWithString: String(localized: "Nothing on the wantlist yet"))
         title.font = .systemFont(ofSize: 17, weight: .semibold)
         title.textColor = MacColors.primaryLabel
+        title.alignment = .center
+        title.wrap(atMost: 3)
         let subtitle = NSTextField(
             labelWithString: String(localized: "Connect Last.fm in Settings for suggestions from your history, or add wanted albums manually.")
         )
         subtitle.font = .systemFont(ofSize: 12)
         subtitle.textColor = MacColors.secondaryLabel
         subtitle.alignment = .center
+        subtitle.wrap(atMost: 5)
         emptyState.orientation = .vertical
         emptyState.alignment = .centerX
         emptyState.spacing = 8

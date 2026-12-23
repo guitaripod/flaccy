@@ -313,7 +313,7 @@ extension MacHomeViewController {
             let card = MacHomeCard(
                 side: 164, cornerRadius: 10,
                 subject: .init(albums: index.albums(for: mix.tracks), seed: mix.id, playlistID: nil),
-                title: mix.title, subtitle: mix.subtitle, hasMenu: true
+                title: mix.title, subtitle: mix.subtitle, subtitleLines: 2, hasMenu: true
             )
             card.onClick = { MacHomeActions.play(mix, shuffled: false) }
             card.menuProvider = { [weak self] in self?.mixMenu(mix, window: window) }
@@ -322,7 +322,7 @@ extension MacHomeViewController {
         let radio = MacHomeCard(
             side: 164, cornerRadius: 10,
             subject: .init(albums: Array(Library.shared.albums.prefix(4)), seed: "library-radio", playlistID: nil),
-            title: HomeCopy.libraryRadio, subtitle: HomeCopy.libraryRadioSubtitle,
+            title: HomeCopy.libraryRadio, subtitle: HomeCopy.libraryRadioSubtitle, subtitleLines: 2,
             hasMenu: false, glyph: "dot.radiowaves.left.and.right"
         )
         radio.onClick = { AudioPlayer.shared.playLibraryRadio() }
