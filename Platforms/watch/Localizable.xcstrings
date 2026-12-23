@@ -3933,7 +3933,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg 位艺术家"
+                      "value": "%arg 位艺人"
                     }
                   }
                 }
@@ -3955,7 +3955,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg 位藝人"
+                      "value": "%arg 位演出者"
                     }
                   }
                 }
@@ -8094,13 +8094,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 位艺术家"
+            "value": "1 位艺人"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 位藝人"
+            "value": "1 位演出者"
           }
         }
       }
@@ -13050,7 +13050,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "في الإعدادات، اضغط على «مزامنة الموسيقى مع Watch»"
+            "value": "في الإعدادات، اضغط على “مزامنة الموسيقى مع Watch”"
           }
         },
         "da": {
@@ -13068,7 +13068,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Ajustes, toca «Sincronizar música con el Watch»"
+            "value": "En Ajustes, toca “Sincronizar música con el Watch”"
           }
         },
         "fi": {
@@ -13098,7 +13098,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Impostazioni, tocca «Sincronizza la musica sul Watch»"
+            "value": "In Impostazioni, tocca “Sincronizza la musica sul Watch”"
           }
         },
         "ja": {
@@ -14968,13 +14968,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "没有艺术家"
+            "value": "没有艺人"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "沒有藝人"
+            "value": "沒有演出者"
           }
         }
       }
@@ -20592,7 +20592,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Quitar «%@»?"
+            "value": "¿Quitar “%@”?"
           }
         },
         "fi": {
@@ -20622,7 +20622,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimuovere «%@»?"
+            "value": "Rimuovere “%@”?"
           }
         },
         "ja": {
@@ -22868,7 +22868,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Названия, исполнители, а также точная разрядность и частота дискретизации каждого трека."
+            "value": "Названия, артисты, а также точная разрядность и частота дискретизации каждого трека."
           }
         },
         "sv": {

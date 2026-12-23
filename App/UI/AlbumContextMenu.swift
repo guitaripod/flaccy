@@ -48,7 +48,7 @@ enum AlbumContextMenu {
         let deleteAlbum = UIAction(title: String(localized: "Delete from Library"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak host] _ in
             guard let host else { return }
             TrackContextMenu.confirmDelete(
-                title: String(localized: "Delete \"\(album.title)\"?"),
+                title: String(localized: "Delete \u{201C}\(album.title)\u{201D}?"),
                 message: String(localized: "All \(localTracks.count) tracks will be removed from this device."),
                 in: host
             ) { [weak host] in

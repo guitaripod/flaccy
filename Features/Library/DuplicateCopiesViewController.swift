@@ -126,8 +126,8 @@ final class DuplicateCopiesViewController: UITableViewController {
         }
         let keeper = copies.first { $0.remoteSong != nil }.flatMap(\.remoteSong).map { serverNames[$0.serverID] ?? $0.serverID }
         let message = keeper.map {
-            String(localized: "The file from \"\(track.albumTitle)\" is deleted from this device. \($0) keeps its copy.")
-        } ?? String(localized: "The audio file from \"\(track.albumTitle)\" will be removed from this device.")
+            String(localized: "The file from \u{201C}\(track.albumTitle)\u{201D} is deleted from this device. \($0) keeps its copy.")
+        } ?? String(localized: "The audio file from \u{201C}\(track.albumTitle)\u{201D} will be removed from this device.")
         let delete = UIContextualAction(style: .destructive, title: String(localized: "Delete")) { [weak self] _, _, completion in
             guard let self else { completion(false); return }
             TrackContextMenu.confirmDelete(

@@ -127,7 +127,7 @@ enum TrackContextMenu {
         UIAction(title: String(localized: "Delete from Library"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak host] _ in
             guard let host else { return }
             confirmDelete(
-                title: String(localized: "Delete \"\(track.title)\"?"),
+                title: String(localized: "Delete \u{201C}\(track.title)\u{201D}?"),
                 message: String(localized: "The audio file will be removed from this device."),
                 in: host
             ) { [weak host] in

@@ -107,7 +107,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         let delete = UIAction(title: String(localized: "Delete from Library"), image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
             guard let self else { return }
             TrackContextMenu.confirmDelete(
-                title: String(localized: "Delete \"\(album.title)\"?"),
+                title: String(localized: "Delete \u{201C}\(album.title)\u{201D}?"),
                 message: String(localized: "All \(localTracks.count) tracks will be removed from this device."),
                 in: self
             ) { [weak self] in

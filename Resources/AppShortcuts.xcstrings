@@ -1064,7 +1064,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включи исполнителя в ${applicationName}"
+            "value": "Включи артиста в ${applicationName}"
           }
         },
         "sv": {
