@@ -1,4 +1,5 @@
 import AuthenticationServices
+import MidgarBoardUI
 import MidgarCore
 import FlaccyCore
 import StoreKit
@@ -57,10 +58,23 @@ final class MidgarEntryCell: UITableViewCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
+        backgroundColor = .clear
         backgroundConfiguration = .clear()
         separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         isAccessibilityElement = false
-        MidgarEntryView(config: FlaccyMidgar.shared.portalConfig).embed(in: contentView, verticalInset: 8)
+        let entry = MidgarEntryView(config: FlaccyMidgar.shared.portalConfig)
+        let cards = UIStackView(arrangedSubviews: [entry, MidgarBugBoardEntryView()])
+        cards.axis = .vertical
+        cards.spacing = 12
+        cards.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(cards)
+        NSLayoutConstraint.activate([
+            entry.heightAnchor.constraint(equalToConstant: MidgarEntryView.preferredHeight),
+            cards.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            cards.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
+            cards.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            cards.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+        ])
     }
 
     @available(*, unavailable)

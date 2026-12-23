@@ -5,7 +5,7 @@ import MidgarCore
 
 /// Keeps the crash and hang reports MetricKit hands the app: one summary line in the log for each,
 /// with the exception UIKit raised when there was one, and the full report saved beside the log.
-/// Nothing leaves the device unless the person sends it with Contact Support.
+/// Nothing leaves the device.
 nonisolated final class CrashReportRecorder: NSObject, MXMetricManagerSubscriber, @unchecked Sendable {
 
     static let shared = CrashReportRecorder()

@@ -1,5 +1,4 @@
 import AuthenticationServices
-import MidgarBoardUI
 import MidgarCore
 import FlaccyCore
 import StoreKit
@@ -44,7 +43,7 @@ extension SettingsViewController {
         var content = Self.baseContent(for: row)
 
         switch row {
-        case .appearance, .midgarEntry, .plan, .signalPath, .libraryOverview:
+        case .appearance, .midgarEntry, .bugBoard, .plan, .signalPath, .libraryOverview:
             break
 
         case .guideCard(_, let title, let symbolName):
@@ -156,22 +155,6 @@ extension SettingsViewController {
             content.text = String(localized: "Terms of Use")
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityLabel = String(localized: "Terms of Use")
-
-        case .bugBoard(let detail):
-            content.image = RowIcon.image(systemName: "ladybug.fill", tint: .systemRed)
-            content.text = MidgarBugBoard.title
-            content.secondaryText = detail
-            cell.accessoryType = .disclosureIndicator
-            cell.accessibilityLabel = MidgarBugBoard.title
-            cell.accessibilityValue = detail
-            cell.accessibilityIdentifier = "settings.bugBoard"
-
-        case .support:
-            content.image = RowIcon.image(systemName: "envelope.fill", tint: .systemGreen)
-            content.text = String(localized: "Contact Support")
-            cell.accessoryType = .disclosureIndicator
-            cell.accessibilityLabel = String(localized: "Contact Support")
-            cell.accessibilityValue = MidgarSupport.address
 
         case .rate:
             let rate = MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID)

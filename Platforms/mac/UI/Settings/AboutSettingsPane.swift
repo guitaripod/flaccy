@@ -1,5 +1,4 @@
 import AppKit
-import MidgarBoardUI
 import MidgarCore
 import AuthenticationServices
 import Combine
@@ -12,8 +11,6 @@ import UserNotifications
 
 /// About: version, licenses, legal links.
 final class AboutSettingsPane: SettingsPane {
-
-    private let boardNews = NSTextField(labelWithString: "")
 
     override func buildForm() {
         let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
@@ -47,18 +44,7 @@ final class AboutSettingsPane: SettingsPane {
         privacy.bezelStyle = .rounded
         let terms = NSButton(title: String(localized: "Terms of Use"), target: self, action: #selector(openTerms))
         terms.bezelStyle = .rounded
-        let board = NSButton(title: "\(MidgarBugBoard.title)…", target: self, action: #selector(openBugBoard))
-        board.bezelStyle = .rounded
-        board.setAccessibilityIdentifier("settings.bugBoard")
-        let support = NSButton(title: String(localized: "Contact Support"), target: self, action: #selector(openSupport))
-        support.bezelStyle = .rounded
-        support.toolTip = MidgarSupport.address
-        boardNews.font = .systemFont(ofSize: 12)
-        boardNews.textColor = .secondaryLabelColor
         addRow([privacy, terms], spacing: 10)
-        addRow([board, support, boardNews], spacing: 10)
-        showBoardNews()
-        NotificationCenter.default.addObserver(self, selector: #selector(showBoardNews), name: MidgarBugBoard.didChange, object: nil)
 
         let usage = NSButton(title: "\(MidgarUsageCounts.title)…", target: self, action: #selector(openUsageCounts))
         usage.bezelStyle = .rounded
@@ -80,16 +66,6 @@ final class AboutSettingsPane: SettingsPane {
         NSWorkspace.shared.open(LegalLinks.termsURL)
     }
 
-    @objc func openBugBoard() {
-        MidgarBugBoard.open()
-    }
-
-    /// Says beside its button that an answer waits on the board, and nothing while none does.
-    @objc private func showBoardNews() {
-        boardNews.stringValue = MidgarBugBoard.detail ?? ""
-        boardNews.isHidden = boardNews.stringValue.isEmpty
-    }
-
     /// Opens the Mac App Store on Flaccy's Write a Review sheet, so anyone can rate it whenever they like.
     @objc func openRate() {
         var components = URLComponents(
@@ -102,23 +78,6 @@ final class AboutSettingsPane: SettingsPane {
     /// Opens the Usage Counts screen as a sheet: what Flaccy counts and reports, and the one switch that turns it off.
     @objc func openUsageCounts() {
         presentAsSheet(MacUsageCountsPanelViewController())
-    }
-
-    /// Starts an email to support with the log attached, through the mail app's link when the
-    /// share service has no mail account, or copies the address where no mail app can take it.
-    @objc func openSupport() {
-        let items: [Any] = [SupportReport.body] + SupportReport.attachments()
-        if let mail = NSSharingService(named: .composeEmail), mail.canPerform(withItems: items) {
-            mail.recipients = [MidgarSupport.address]
-            mail.subject = SupportReport.subject
-            mail.perform(withItems: items)
-            return
-        }
-        guard let url = URL(string: "mailto:\(MidgarSupport.address)?subject=Flaccy") else { return }
-        guard !NSWorkspace.shared.open(url) else { return }
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(MidgarSupport.address, forType: .string)
-        MacToast.show(String(localized: "Copied to the clipboard"), style: .info, in: view.window)
     }
 }
 

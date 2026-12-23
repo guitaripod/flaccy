@@ -1,6 +1,7 @@
 import FlaccyCore
 import FlaccyEngine
 import GRDB
+import MidgarBoardUI
 import MidgarCore
 import MidgarStage
 import MidgarUI
@@ -47,7 +48,7 @@ final class FlaccySidebar: NSObject {
             self?.sidebar.reload()
         }
         observe([AudioPlayer.playbackStateDidChange, PurchaseManager.stateDidChange,
-                 PurchaseManager.entitlementsDidLoad, FlaccyModelRegion.didChangeNotification]) { $0.sidebar.reload() }
+                 PurchaseManager.entitlementsDidLoad, FlaccyModelRegion.didChangeNotification, MidgarBugBoard.didChange]) { $0.sidebar.reload() }
         observe([AudioPlayer.trackDidChange]) { sidebar in
             sidebar.readRecentAlbums()
             sidebar.readCoverColours()
@@ -174,11 +175,12 @@ final class FlaccySidebar: NSObject {
         facts.offersServerSetup = FlaccyServerNudge.isVisible(serverCount: serverCount)
         facts.version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         facts.coverColours = coverColours
+        facts.board = MidgarBugBoard.sidebarItem()
         return facts
     }
 
     private func go(to item: MidgarSidebarItem) {
-        guard let tabs else { return }
+        guard let tabs, !MidgarBugBoard.open(sidebarItem: item.id) else { return }
         let prefix = PadSidebar.Identifier.playlistPrefix
         if let destination = AppTabBarController.Destination(rawValue: item.id) {
             tabs.show(destination)

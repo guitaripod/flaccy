@@ -1,4 +1,5 @@
 import FlaccyCore
+import MidgarBoardUI
 import MidgarCore
 import QuartzCore
 import UIKit
@@ -363,6 +364,7 @@ final class AppTabBarController: UITabBarController {
         mode = .tabSidebar
         delegate = sidebarModel
         sidebar.delegate = sidebarModel
+        sidebar.bottomBarView = MidgarBugBoard.sidebarFoot()
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
         let searchTab = UISearchTab { [searchNavigation] _ in searchNavigation }

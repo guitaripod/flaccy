@@ -1,7 +1,8 @@
 import AppKit
+import MidgarBoardUI
 
-/// Source-list sidebar: Home above the Library and Discover groups, over the full-height
-/// window material, selection routed to the content router.
+/// Source-list sidebar: Home above the Library and Discover groups with the way to the bug board at its foot, over the
+/// full-height window material, selection routed to the content router.
 final class SidebarViewController: NSViewController {
 
     var onSelect: ((SidebarSection) -> Void)?
@@ -34,12 +35,18 @@ final class SidebarViewController: NSViewController {
         scrollView.drawsBackground = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
+        let foot = MidgarBugBoard.sidebarFoot()
+        foot.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(foot)
         MacThemeFillView(.sidebar).install(behind: view)
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: foot.topAnchor),
+            foot.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            foot.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            foot.bottomAnchor.constraint(equalTo: view.bottomAnchor),
         ])
     }
 

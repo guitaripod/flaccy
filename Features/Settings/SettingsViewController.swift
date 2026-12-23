@@ -81,9 +81,6 @@ final class SettingsViewController: UITableViewController {
         refreshSongVolumeCount()
 
         NotificationCenter.default.addObserver(
-            self, selector: #selector(bugBoardDidChange), name: MidgarBugBoard.didChange, object: nil
-        )
-        NotificationCenter.default.addObserver(
             self, selector: #selector(purchaseStateChanged),
             name: PurchaseManager.stateDidChange, object: nil
         )
@@ -91,10 +88,6 @@ final class SettingsViewController: UITableViewController {
             self, selector: #selector(purchaseStateChanged),
             name: PurchaseManager.entitlementsDidLoad, object: nil
         )
-    }
-
-    @objc private func bugBoardDidChange() {
-        applySnapshot(animated: false)
     }
 
     static func registerCells(in tableView: UITableView) {
@@ -311,7 +304,7 @@ final class SettingsViewController: UITableViewController {
         }
     }
 
-    /// The root, laid out like the system Settings app: the plan first, then one row per page
+    /// The root, laid out like the system Settings app: the cards of the Midgar portal and the bug board first, the plan, then one row per page
     /// with what it is set to, so the common answers show without opening anything.
     func rootSections() -> [(Section, [Row])] {
         var library: [Row] = [
@@ -322,6 +315,7 @@ final class SettingsViewController: UITableViewController {
             library.append(.watchSync(syncedCount: WatchSyncService.shared.syncedCount, profile: WatchSyncService.shared.profile))
         }
         return [
+            (.midgar, [.midgarEntry]),
             (.rootPlan, [.plan(planSummary)]),
             (.rootGeneral, [
                 .page(.appearance, value: AppAppearance.current.displayName),
@@ -335,8 +329,7 @@ final class SettingsViewController: UITableViewController {
             ]),
             (.rootLibrary, library),
             (.rootServices, [.page(.lastFM, value: LastFMService.shared.isAuthenticated ? LastFMService.shared.username : nil)]),
-            (.rootSupport, [.bugBoard(detail: MidgarBugBoard.detail), .support, .rate, .page(.about, value: nil)]),
-            (.midgar, [.midgarEntry]),
+            (.rootSupport, [.rate, .page(.about, value: nil)]),
         ]
     }
 
@@ -459,8 +452,7 @@ final class SettingsViewController: UITableViewController {
             Entry(String(localized: "Server Cache"), in: .servers),
             Entry(Page.lastFM.title, in: .lastFM),
             Entry(String(localized: "History Sync"), in: .lastFM),
-            Entry(MidgarBugBoard.title, symbolName: "ladybug.fill", tint: .systemRed, row: .bugBoard(detail: MidgarBugBoard.detail)),
-            Entry(String(localized: "Contact Support"), symbolName: "envelope.fill", tint: .systemGreen, row: .support),
+            Entry(MidgarBugBoard.title, symbolName: "ladybug.fill", tint: .systemRed, row: .bugBoard),
             Entry(MidgarSettingsRow.rate(appStoreID: FlaccyMidgar.appStoreID).title, symbolName: "star.fill", tint: .systemYellow, row: .rate),
             Entry(Page.about.title, in: .about),
             Entry(String(localized: "Version"), in: .about),
@@ -515,13 +507,6 @@ final class SettingsViewController: UITableViewController {
             }
         }
         return nil
-    }
-
-    override func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
-        if dataSource.itemIdentifier(for: indexPath) == .midgarEntry {
-            return MidgarEntryView.preferredHeight + 16
-        }
-        return UITableView.automaticDimension
     }
 
     override func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
@@ -596,7 +581,6 @@ final class SettingsViewController: UITableViewController {
         case .privacyPolicy: UIApplication.shared.open(LegalLinks.privacyURL)
         case .termsOfUse: UIApplication.shared.open(LegalLinks.termsURL)
         case .bugBoard: MidgarBugBoard.open(from: presenter)
-        case .support: handleSupportTap()
         case .rate: UIApplication.shared.open(MidgarSettingsRow.writeReviewURL(appStoreID: FlaccyMidgar.appStoreID))
         case .importFiles: handleImportTap()
         case .rescanLibrary: handleRescanTap()

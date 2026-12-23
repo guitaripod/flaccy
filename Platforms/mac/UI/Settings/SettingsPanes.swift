@@ -1,4 +1,5 @@
 import AppKit
+import MidgarBoardUI
 import MidgarCore
 import AuthenticationServices
 import Combine
@@ -102,13 +103,14 @@ final class GeneralSettingsPane: SettingsPane {
         addFullWidth(explanation(String(localized: "The menu bar player shows the current track with transport and love controls.")))
     }
 
-    /// The Midgar portal doorway sits above everything else in Settings, at the
-    /// card's own fixed height, followed by the same rule that divides every
+    /// The Midgar portal doorway and the bug board's card right under it sit above
+    /// everything else in Settings, followed by the same rule that divides every
     /// other section.
     func addMidgarEntry() {
         let entry = MidgarEntryView(config: FlaccyMidgar.shared.portalConfig)
         addFullWidth(entry)
         entry.heightAnchor.constraint(equalToConstant: MidgarEntryView.preferredHeight).isActive = true
+        addFullWidth(MidgarBugBoardEntryView())
         formStack.addArrangedSubview(separator())
     }
 

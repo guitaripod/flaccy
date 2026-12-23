@@ -48,6 +48,8 @@ enum FlaccySidebarOutline {
         var server: Server?
         var offersServerSetup = false
         var version = ""
+        /// The way to the bug board, which says so when an answer waits there.
+        var board: MidgarSidebarItem?
         /// The colours of the playing song's cover, which an owner's floor plays the song in.
         var coverColours: [MidgarHeroColor]?
     }
@@ -237,10 +239,10 @@ enum FlaccySidebarOutline {
         facts.allowsPlayback ? .open : .locked(feature: feature)
     }
 
-    /// The Flaccy Server at a glance once one is connected, or the way to set one up until the person has a server or
+    /// The way to the bug board, then the Flaccy Server at a glance once one is connected, or the way to set one up until the person has a server or
     /// closed the suggestion.
     private static func cards(_ facts: Facts) -> [MidgarSidebarItem] {
-        var cards: [MidgarSidebarItem] = []
+        var cards = facts.board.map { [$0] } ?? []
         if let server = facts.server {
             let health = health(server.status)
             var tallies = [server.row.songs]

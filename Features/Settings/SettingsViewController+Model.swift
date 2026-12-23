@@ -123,7 +123,6 @@ extension SettingsViewController {
             case .libraryOrganize: String(localized: "Organize")
             case .libraryDetails: String(localized: "Artwork and Details")
             case .libraryOverview: String(localized: "Overview")
-            case .midgar: String(localized: "More from Midgar")
             default: nil
             }
         }
@@ -202,8 +201,8 @@ extension SettingsViewController {
         case usageCounts(status: String)
         case privacyPolicy
         case termsOfUse
-        case bugBoard(detail: String?)
-        case support
+        /// Only the search field lists it: the card at the top is its place on the page.
+        case bugBoard
         case rate
     }
 
