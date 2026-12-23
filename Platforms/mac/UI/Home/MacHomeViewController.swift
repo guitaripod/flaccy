@@ -175,7 +175,8 @@ final class MacHomeViewController: NSViewController {
     func scrollForCapture(to offset: CGFloat) {
         view.layoutSubtreeIfNeeded()
         let clip = scrollView.contentView
-        clip.scroll(to: NSPoint(x: 0, y: offset - clip.contentInsets.top))
+        let end = document.frame.height + clip.contentInsets.bottom - clip.bounds.height
+        clip.scroll(to: NSPoint(x: 0, y: min(offset - clip.contentInsets.top, end)))
         scrollView.reflectScrolledClipView(clip)
     }
     #endif
