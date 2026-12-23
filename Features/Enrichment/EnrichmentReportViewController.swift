@@ -31,6 +31,7 @@ final class EnrichmentReportViewController: UITableViewController {
     private let notificationFeedback = UINotificationFeedbackGenerator()
     private var dataSource: DataSource!
     private var wasRetrying = false
+    private var shownVerdict: String?
 
     init() {
         super.init(style: .insetGrouped)
@@ -77,6 +78,8 @@ final class EnrichmentReportViewController: UITableViewController {
         applySnapshot(animated: true)
     }
 
+    /// The line under the counts is the section's footer, which a table asks for once and keeps until the section is loaded
+    /// again. Without that it went on saying that every album has its artwork above a list of those that have none.
     private func applySnapshot(animated: Bool) {
         var snapshot = NSDiffableDataSourceSnapshot<Section, Row>()
         for section in viewModel.sections {
@@ -84,6 +87,9 @@ final class EnrichmentReportViewController: UITableViewController {
             snapshot.appendItems(viewModel.rows(in: section), toSection: section)
         }
         snapshot.reconfigureItems(snapshot.itemIdentifiers(inSection: .retry))
+        let verdict = viewModel.footer(for: .summary)
+        if let shownVerdict, shownVerdict != verdict { snapshot.reloadSections([.summary]) }
+        shownVerdict = verdict
         dataSource.apply(snapshot, animatingDifferences: animated)
     }
 
