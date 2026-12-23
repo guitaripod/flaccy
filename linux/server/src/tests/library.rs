@@ -50,6 +50,62 @@ async fn album_lists_page_and_sort_by_every_type() {
     assert!(empty_genre.ok().envelope.album_list2.as_ref().unwrap().album.is_none());
 }
 
+/// The names `getGenres` answers are the ones every other call takes, and an album sits under each of its genres.
+#[tokio::test]
+async fn genres_are_listed_one_by_one_and_find_their_albums_and_songs() {
+    let server = TestServer::new().await;
+    assert_eq!(server.json("getGenres", "").await.ok().raw["genres"], serde_json::json!({}));
+    server.write_dated_song("One/01.wav", "Bandlet", "One", "1999", "Trip-Hop; Dub");
+    server.write_dated_song("One/02.wav", "Bandlet", "One", "1999", "Trip-Hop; Dub");
+    server.write_dated_song("Two/01.wav", "Solo", "Two", "2004", "trip hop");
+    server.write_dated_song("Three/01.wav", "Trio", "Three", "2004", "R&B/Soul");
+    server.write_dated_song("Four/01.wav", "Quartet", "Four", "2004", "favorites");
+    server.scan();
+
+    let counted = serde_json::json!([
+        {"value": "Dub", "songCount": 2, "albumCount": 1},
+        {"value": "R&B/Soul", "songCount": 1, "albumCount": 1},
+        {"value": "Trip-Hop", "songCount": 3, "albumCount": 2},
+    ]);
+    assert_eq!(server.json("getGenres", "").await.raw["genres"]["genre"], counted);
+    let reply = server.get(&format!("/rest/getGenres?{}", TestServer::login())).await;
+    let as_xml = String::from_utf8(reply.body).unwrap();
+    assert!(as_xml.contains(">Trip-Hop</genre>") && as_xml.contains("songCount=\"3\""), "{as_xml}");
+
+    let albums = async |genre: &str| -> Vec<String> {
+        let answer = server.json("getAlbumList2", &format!("type=byGenre&size=50&genre={genre}")).await;
+        let mut names: Vec<String> =
+            answer.envelope.album_list2.unwrap().album.unwrap_or_default().into_iter().map(|album| album.name).collect();
+        names.sort();
+        names
+    };
+    assert_eq!(albums("Trip-Hop").await, ["One", "Two"]);
+    assert_eq!(albums("trip%20hop").await, ["One", "Two"]);
+    assert_eq!(albums("Dub").await, ["One"]);
+    assert_eq!(albums("Trip-Hop%3B%20Dub").await, ["One"], "the whole text of an album finds it as before");
+    assert_eq!(albums("favorites").await, ["Four"]);
+    assert_eq!(albums("Jazz").await, Vec::<String>::new());
+
+    let songs = async |query: &str| -> Vec<serde_json::Value> {
+        let answer = server.json("getSongsByGenre", query).await;
+        answer.ok().raw["songsByGenre"]["song"].as_array().cloned().unwrap_or_default()
+    };
+    assert_eq!(songs("genre=Trip-Hop").await.len(), 3);
+    assert_eq!(songs("genre=Trip-Hop&count=2").await.len(), 2);
+    assert_eq!(songs("genre=Trip-Hop&count=2&offset=2").await.len(), 1);
+    assert_eq!(songs("genre=Jazz").await.len(), 0);
+    assert_eq!(server.json("getSongsByGenre", "").await.error_code(), 10);
+    let random = server.json("getRandomSongs", "genre=Dub&size=50").await;
+    assert_eq!(random.raw["randomSongs"]["song"].as_array().unwrap().len(), 2);
+
+    let one = server.json("getAlbum", &format!("id={}", server.album_id("One").await)).await;
+    let each = serde_json::json!([{"name": "Trip-Hop"}, {"name": "Dub"}]);
+    assert_eq!(one.raw["album"]["genre"], "Trip-Hop; Dub");
+    assert_eq!((&one.raw["album"]["genres"], &one.raw["album"]["song"][0]["genres"]), (&each, &each));
+    let four = server.json("getAlbum", &format!("id={}", server.album_id("Four").await)).await;
+    assert_eq!(four.raw["album"]["genres"], serde_json::json!([]), "there, so an app knows the server names genres");
+}
+
 #[tokio::test]
 async fn an_album_lists_its_songs_in_track_order_with_every_field() {
     let server = TestServer::new().await;

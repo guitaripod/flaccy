@@ -76,7 +76,10 @@ hands them to every device they enrolled; the wire contract is
 under `/rest` keeps working for any Subsonic app, with the account described below.
 What a Subsonic app stars, rates, plays, saves as a playlist or queues is the same data:
 each API key writes as its own device (`opensubsonic:<key name>`), so a star in a
-Subsonic app reaches the Flaccy apps of the same user and the other way round. The
+Subsonic app reaches the Flaccy apps of the same user and the other way round. An album
+or a song names each of its genres (`genres`), and `getGenres`, `getSongsByGenre` and
+`getAlbumList2` with `type=byGenre` group them the way the Genres page of the Flaccy apps
+does: "hip hop" and "Hip-Hop" are one genre, and "Pop; Rock" are two. The
 playlists, stars, ratings, saved queue and plays the single-user server kept before
 (in `library.sqlite`) are copied to the first admin once, the first time this version
 starts; the old tables stay where they were.

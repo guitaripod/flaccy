@@ -6,7 +6,7 @@
 //! rating and the plays, lives in the sync state and is attached per user at
 //! response time (`api::userview`).
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use flaccy_library::db::Db;
@@ -14,6 +14,7 @@ use flaccy_library::library::{self, disc_sections, TrackRow};
 use flaccy_library::listen_history::ListenKeyCache;
 use flaccy_server_core::model::SongRef;
 use flaccy_server_core::song::song_key;
+use flaccy_shared::genres;
 
 use crate::ids;
 use crate::store::{Store, TrackExtra};
@@ -46,10 +47,39 @@ pub struct Album {
     pub artist: String,
     pub artist_id: String,
     pub year: Option<i64>,
+    /// Every genre as the library holds them, in one text.
     pub genre: Option<String>,
+    /// The same one by one, main genre first.
+    pub genres: Vec<Genre>,
     pub songs: Vec<i64>,
     pub created: i64,
     pub art_keys: Vec<(String, String)>,
+}
+
+/// One genre of an album, under the one spelling the whole library shows it by.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Genre {
+    pub key: String,
+    pub name: String,
+}
+
+/// A genre somebody asks for: one of the names an answer gave, however it is spelled, or the whole text of an album's
+/// `genre`, which may name several.
+pub struct WantedGenre<'a> {
+    text: &'a str,
+    keys: Vec<String>,
+}
+
+impl<'a> WantedGenre<'a> {
+    pub fn new(text: &'a str) -> Self {
+        Self { text, keys: genres::names(Some(text), &[]).iter().map(|name| genres::key(name)).collect() }
+    }
+
+    pub fn is_of(&self, album: &Album) -> bool {
+        let carries = |key: &String| album.genres.iter().any(|genre| genre.key == *key);
+        let is_carried = !self.keys.is_empty() && self.keys.iter().all(carries);
+        is_carried || album.genre.as_deref().is_some_and(|genre| genre.eq_ignore_ascii_case(self.text))
+    }
 }
 
 /// One artist and the albums they are credited on or perform on.
@@ -117,12 +147,14 @@ impl Catalog {
                 artist_id,
                 year: album.year.as_deref().and_then(leading_year),
                 genre: album.genre.clone().filter(|genre| !genre.is_empty()),
+                genres: Vec::new(),
                 songs: song_ids,
                 created: album.added_unix(),
                 art_keys: album.artwork_keys(),
             });
         }
         catalog.group_artists(&library);
+        catalog.group_genres();
         if let Ok(measured) = db.sound_check_measurements() {
             for (rel_path, measurement) in measured {
                 if let (Some(&id), Some(lufs)) = (catalog.song_by_path.get(&rel_path), measurement.lufs) {
@@ -174,6 +206,28 @@ impl Catalog {
             .map(|(index, artist)| (artist.id.clone(), index))
             .collect();
         self.artists = artists;
+    }
+
+    /// Files every album under its genres the way the Genres pages of the Flaccy clients do, so «hip hop» and «Hip-Hop» are
+    /// one genre and what is no genre is left out.
+    fn group_genres(&mut self) {
+        let tagged: Vec<genres::Album> = self
+            .albums
+            .iter()
+            .map(|album| {
+                let performers: BTreeSet<&str> = self.album_songs(album).map(|song| song.row.artist.as_str()).collect();
+                let artists = std::iter::once(album.artist.as_str()).chain(performers).map(str::to_owned).collect();
+                genres::Album { tag: album.genre.clone(), artists }
+            })
+            .collect();
+        let shown: HashMap<String, String> = genres::group(&tagged).into_iter().map(|group| (group.key, group.name)).collect();
+        for (album, tagged) in self.albums.iter_mut().zip(&tagged) {
+            album.genres = genres::names(tagged.tag.as_deref(), &tagged.artists)
+                .iter()
+                .map(|name| genres::key(name))
+                .filter_map(|key| shown.get(&key).cloned().map(|name| Genre { key, name }))
+                .collect();
+        }
     }
 
     /// Every song, in album order.

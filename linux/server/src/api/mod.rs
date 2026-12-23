@@ -166,6 +166,8 @@ async fn dispatch(call: &Call<'_>, parts: &Parts) -> Result<Outcome, ApiError> {
         "getsong" => browse::song(call)?,
         "getalbumlist2" => lists::album_list(call)?,
         "getrandomsongs" => lists::random_songs(call),
+        "getgenres" => lists::genres(call),
+        "getsongsbygenre" => lists::songs_by_genre(call)?,
         "search3" => lists::search(call),
         "getstarred2" => lists::starred(call),
         "getlyricsbysongid" => browse::lyrics(call).await?,

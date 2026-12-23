@@ -7,7 +7,13 @@ use serde::Serialize;
 use serde_json::Value;
 
 use super::userview::UserView;
-use crate::catalog::{Album, Artist, Catalog, Song};
+use crate::catalog::{Album, Artist, Catalog, Genre, Song};
+
+/// One of the genres of a song or an album.
+#[derive(Serialize)]
+struct ItemGenre {
+    name: String,
+}
 
 /// A song with the fields beyond the shared `Child`.
 #[derive(Serialize)]
@@ -17,6 +23,7 @@ struct SongOut {
     child: Child,
     is_dir: bool,
     media_type: &'static str,
+    genres: Vec<ItemGenre>,
     #[serde(skip_serializing_if = "Option::is_none")]
     played: Option<String>,
     play_count: i64,
@@ -32,6 +39,7 @@ struct SongOut {
 struct AlbumOut {
     #[serde(flatten)]
     info: AlbumId3,
+    genres: Vec<ItemGenre>,
     play_count: i64,
     #[serde(skip_serializing_if = "Option::is_none")]
     played: Option<String>,
@@ -126,12 +134,17 @@ fn song_child(catalog: &Catalog, song: &Song) -> Child {
     }
 }
 
+fn item_genres(genres: &[Genre]) -> Vec<ItemGenre> {
+    genres.iter().map(|genre| ItemGenre { name: genre.name.clone() }).collect()
+}
+
 fn song_out(catalog: &Catalog, view: &UserView, song: &Song) -> SongOut {
     let key = &song.song_key;
     SongOut {
         child: song_child(catalog, song),
         is_dir: false,
         media_type: "song",
+        genres: catalog.album(&song.album_id).map(|album| item_genres(&album.genres)).unwrap_or_default(),
         played: view.last_played(key).map(iso),
         play_count: view.play_count(key),
         starred: view.starred_at(key).map(iso_ms),
@@ -173,6 +186,7 @@ fn album_id3(catalog: &Catalog, album: &Album) -> AlbumId3 {
 fn album_out(catalog: &Catalog, view: &UserView, album: &Album, with_songs: bool) -> AlbumOut {
     AlbumOut {
         info: album_id3(catalog, album),
+        genres: item_genres(&album.genres),
         play_count: album_play_count(catalog, view, album),
         played: album_last_played(catalog, view, album).map(iso),
         starred: album_is_starred(catalog, view, album).then(|| iso(album.created)),

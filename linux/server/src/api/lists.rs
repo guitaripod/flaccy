@@ -1,6 +1,7 @@
 //! Lists: album lists, random songs, search and the starred collection.
 
 use std::cmp::Reverse;
+use std::collections::BTreeMap;
 
 use flaccy_shared::library_search::{Query, Rank};
 use rand::seq::{IndexedRandom, SliceRandom};
@@ -9,12 +10,13 @@ use serde_json::{json, Value};
 use super::model::{album_is_starred, album_last_played, album_play_count, album_value, song_value};
 use super::userview::UserView;
 use super::{one, Call, Fields};
-use crate::catalog::{Album, Catalog, Song};
+use crate::catalog::{Album, Catalog, Song, WantedGenre};
 use crate::error::ApiError;
 
 const MAX_PAGE: usize = 500;
 const DEFAULT_ALBUM_PAGE: usize = 10;
 const DEFAULT_SEARCH_PAGE: usize = 20;
+const DEFAULT_GENRE_PAGE: usize = 10;
 
 fn page_size(call: &Call<'_>, name: &str, default: usize) -> usize {
     call.params
@@ -56,13 +58,8 @@ pub(super) fn album_list(call: &Call<'_>) -> Result<Fields, ApiError> {
         "starred" => albums.retain(|album| album_is_starred(&catalog, &call.view, album)),
         "byYear" => by_year(call, &mut albums)?,
         "byGenre" => {
-            let genre = call.require("genre")?;
-            albums.retain(|album| {
-                album
-                    .genre
-                    .as_deref()
-                    .is_some_and(|candidate| candidate.eq_ignore_ascii_case(genre))
-            });
+            let genre = WantedGenre::new(call.require("genre")?);
+            albums.retain(|album| genre.is_of(album));
         }
         other => {
             return Err(ApiError::bad_parameter(
@@ -109,7 +106,7 @@ fn by_year(call: &Call<'_>, albums: &mut Vec<&Album>) -> Result<(), ApiError> {
 /// `getRandomSongs`: up to `size` (at most 500) songs, optionally of one genre and year range.
 pub(super) fn random_songs(call: &Call<'_>) -> Fields {
     let size = page_size(call, "size", DEFAULT_ALBUM_PAGE);
-    let genre = call.params.get("genre").filter(|genre| !genre.is_empty());
+    let genre = call.params.get("genre").filter(|genre| !genre.is_empty()).map(WantedGenre::new);
     let from = call.params.int("fromYear");
     let to = call.params.int("toYear");
     let catalog = call.state.catalog();
@@ -117,11 +114,7 @@ pub(super) fn random_songs(call: &Call<'_>) -> Fields {
         .songs_in_order()
         .filter(|song| {
             let album = catalog.album(&song.album_id);
-            let genre_ok = genre.is_none_or(|wanted| {
-                album
-                    .and_then(|album| album.genre.as_deref())
-                    .is_some_and(|actual| actual.eq_ignore_ascii_case(wanted))
-            });
+            let genre_ok = genre.as_ref().is_none_or(|wanted| album.is_some_and(|album| wanted.is_of(album)));
             let year = album.and_then(|album| album.year);
             let from_ok = from.is_none_or(|from| year.is_some_and(|year| year >= from));
             let to_ok = to.is_none_or(|to| year.is_some_and(|year| year <= to));
@@ -133,6 +126,40 @@ pub(super) fn random_songs(call: &Call<'_>) -> Fields {
         .map(|song| song_value(&catalog, &call.view, song))
         .collect();
     one("randomSongs", songs_object(chosen))
+}
+
+/// `getGenres`: every genre of the library by name, with how many songs and albums carry it.
+pub(super) fn genres(call: &Call<'_>) -> Fields {
+    let catalog = call.state.catalog();
+    let mut counted: BTreeMap<&str, (&str, usize, usize)> = BTreeMap::new();
+    for album in catalog.albums() {
+        for genre in &album.genres {
+            let (_, songs, albums) = counted.entry(&genre.key).or_insert((&genre.name, 0, 0));
+            *songs += album.songs.len();
+            *albums += 1;
+        }
+    }
+    let listed: Vec<Value> = counted
+        .into_values()
+        .map(|(name, songs, albums)| json!({"value": name, "songCount": songs, "albumCount": albums}))
+        .collect();
+    one("genres", if listed.is_empty() { json!({}) } else { json!({"genre": listed}) })
+}
+
+/// `getSongsByGenre`: the songs of one `genre` in album order, paged by `count` (at most 500) and `offset`.
+pub(super) fn songs_by_genre(call: &Call<'_>) -> Result<Fields, ApiError> {
+    let genre = WantedGenre::new(call.require("genre")?);
+    let catalog = call.state.catalog();
+    let listed: Vec<Value> = catalog
+        .albums()
+        .iter()
+        .filter(|album| genre.is_of(album))
+        .flat_map(|album| catalog.album_songs(album))
+        .skip(offset_of(call, "offset"))
+        .take(page_size(call, "count", DEFAULT_GENRE_PAGE))
+        .map(|song| song_value(&catalog, &call.view, song))
+        .collect();
+    Ok(one("songsByGenre", songs_object(listed)))
 }
 
 fn songs_object(listed: Vec<Value>) -> Value {
