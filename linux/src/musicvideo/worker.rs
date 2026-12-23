@@ -7,6 +7,7 @@ use super::stream::{self, Codec, Stream};
 use super::{align, llm, score, search, Candidate, Phase, Settings, VideoMatch, VideoState};
 use crate::db::Db;
 use crate::library::Track;
+use crate::music_folder::MusicFolder;
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -130,7 +131,7 @@ fn song_key(track: &Track) -> SongKey {
 /// State the request worker, the prefetcher and alignment jobs share.
 struct Shared {
     db_path: PathBuf,
-    root: PathBuf,
+    folder: MusicFolder,
     latest: Arc<AtomicU64>,
     codecs: Vec<Codec>,
     streams: Mutex<HashMap<(String, i32, bool), Stream>>,
@@ -262,7 +263,7 @@ impl Shared {
 
 pub fn spawn(
     db_path: PathBuf,
-    root: PathBuf,
+    folder: MusicFolder,
     latest: Arc<AtomicU64>,
 ) -> (
     async_channel::Sender<Request>,
@@ -274,7 +275,7 @@ pub fn spawn(
     let (lane_tx, lane_rx) = async_channel::unbounded::<cache::Msg>();
     let shared = Arc::new(Shared {
         db_path,
-        root,
+        folder,
         latest,
         codecs: stream::preference(&stream::decodable_codecs()),
         streams: Mutex::new(HashMap::new()),
@@ -897,7 +898,7 @@ fn align_unguarded(
     track: &Track,
     found: &VideoMatch,
 ) -> Option<VideoMatch> {
-    let source = audio_source(track, &shared.root)?;
+    let source = audio_source(track, &shared.folder.path())?;
     let scratch = scratch_dir();
     let Some(audio) = stream::download_audio(&found.video_id, &scratch) else {
         crate::logger::warn(

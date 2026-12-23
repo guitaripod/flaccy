@@ -10,6 +10,7 @@ use super::status::{self, LaneState};
 use crate::db::Db;
 use crate::library::Track;
 use crate::lyrics::{self, LyricsResult, Pace};
+use crate::music_folder::MusicFolder;
 use flaccy_shared::lyrics::{tries_next_question, LyricsFailure};
 use flaccy_shared::precache::{lyrics_order, Failure, RetryLedger};
 use std::collections::HashMap;
@@ -30,13 +31,13 @@ const NAP: Duration = Duration::from_millis(500);
 
 pub fn spawn(
     db_path: PathBuf,
-    music_root: PathBuf,
+    folder: MusicFolder,
     blocker: super::Blocker,
 ) -> async_channel::Sender<Option<Intent>> {
     let (tx, rx) = async_channel::unbounded::<Option<Intent>>();
     std::thread::Builder::new()
         .name("flaccy-lyrics-lane".into())
-        .spawn(move || run(&db_path, &music_root, &*blocker, &rx))
+        .spawn(move || run(&db_path, &folder, &*blocker, &rx))
         .ok();
     tx
 }
@@ -55,7 +56,7 @@ fn now_unix() -> i64 {
 
 fn run(
     db_path: &PathBuf,
-    music_root: &PathBuf,
+    folder: &MusicFolder,
     blocker: &dyn Fn() -> Option<&'static str>,
     rx: &async_channel::Receiver<Option<Intent>>,
 ) {
@@ -90,7 +91,7 @@ fn run(
             match work(
                 &pending,
                 &db,
-                music_root,
+                folder,
                 db_path,
                 blocker,
                 rx,
@@ -179,7 +180,7 @@ fn pending_tracks(db: &Db, intent: &Intent, ledger: &RetryLedger, now: i64) -> V
 fn work(
     pending: &[Track],
     db: &Db,
-    music_root: &PathBuf,
+    folder: &MusicFolder,
     db_path: &PathBuf,
     blocker: &dyn Fn() -> Option<&'static str>,
     rx: &async_channel::Receiver<Option<Intent>>,
@@ -221,7 +222,7 @@ fn work(
             status.lyrics = LaneState::Working;
             status.lyrics_waiting = total - done;
         });
-        match lyrics::fetch_shared(db_path, music_root, track, Pace::Immediate) {
+        match lyrics::fetch_shared(db_path, &folder.path(), track, Pace::Immediate) {
             Some(LyricsResult::Failed(failure)) => {
                 let class = classify(&failure);
                 crate::logger::warn(

@@ -51,8 +51,7 @@ pub enum ScanEvent {
     },
     /// Sent after `Done`, once every song has been asked for the year and the
     /// genres its tags state, which is when somebody else may be asked. Counts the
-    /// songs known from before that turned out to state one. Not sent while the
-    /// music folder is away and holds songs nobody has asked.
+    /// songs known from before that turned out to state one.
     DetailsRead(usize),
     /// Sent after `DetailsRead`, once the revision pass has recognised re-exports of
     /// songs already in the library: the paths whose audio is a new version.
@@ -64,6 +63,9 @@ pub enum ScanEvent {
     Failed(String),
     /// The music folder is there but cannot be read; the cause from the system.
     FolderUnreadable(String),
+    /// The music folder is not there, or holds no song although the library has
+    /// some, as when its drive is not connected. The library was left as it is.
+    FolderAway,
 }
 
 /// What the revision pass decided about the files it had to look at.
@@ -100,11 +102,8 @@ pub fn spawn_scan_with(root: PathBuf, db_path: PathBuf, tx: async_channel::Sende
                         added: outcome.added,
                         removed: outcome.removed,
                     });
-                    let db = Db::open(&db_path).ok();
-                    let stating = db.as_ref().map_or(0, |db| song_details::ask_known_songs(&root, db));
-                    if !outcome.files.is_empty() || db.is_some_and(|db| !db.has_unasked_songs()) {
-                        let _ = tx.send_blocking(ScanEvent::DetailsRead(stating));
-                    }
+                    let stating = Db::open(&db_path).map_or(0, |db| song_details::ask_known_songs(&root, &db));
+                    let _ = tx.send_blocking(ScanEvent::DetailsRead(stating));
                     announce_revisions(&root, &db_path, &outcome.files, &tx, &options);
                 }
                 Err(stop) => {
@@ -266,16 +265,8 @@ fn run_scan(
     let disk_paths: HashSet<String> = files.iter().map(|path| relative_path(root, path)).collect();
     let existing = db.fetch_relative_paths();
 
-    if disk_paths.is_empty() && !existing.is_empty() {
-        crate::logger::warn(
-            "library",
-            "scan found zero files but database is non-empty; keeping database (transient-empty root guard)",
-        );
-        return Ok(ScanOutcome {
-            added: 0,
-            removed: 0,
-            files: Vec::new(),
-        });
+    if disk_paths.is_empty() && (!existing.is_empty() || !root.is_dir()) {
+        return Err(ScanEvent::FolderAway);
     }
 
     let to_add: Vec<&PathBuf> = files
@@ -475,13 +466,19 @@ impl<'a> InsertBatch<'a> {
 }
 
 /// Why a music folder that exists cannot be listed, or `None` when it can be or is not there at all: a missing folder is
-/// an unmounted drive or a first run, which the guard against an empty root and the welcome already speak to.
+/// an unmounted drive or a first run, which is `ScanEvent::FolderAway`.
 fn unreadable_folder(root: &Path) -> Option<String> {
     match std::fs::read_dir(root) {
         Ok(_) => None,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => None,
         Err(error) => Some(error.to_string()),
     }
+}
+
+/// Whether the music folder is there with something in it. The place a drive is mounted at is often there without the
+/// drive, and empty.
+pub fn holds_anything(root: &Path) -> bool {
+    std::fs::read_dir(root).is_ok_and(|mut entries| entries.next().is_some())
 }
 
 /// What a walk of the music folder finds: its songs in the order of their

@@ -191,7 +191,9 @@ mod tests {
         spawn_scan(root.to_path_buf(), database.to_path_buf(), sender);
         let events = std::iter::from_fn(|| receiver.recv_blocking().ok());
         events
-            .filter(|event| matches!(event, ScanEvent::Done { .. } | ScanEvent::DetailsRead(_) | ScanEvent::Failed(_)))
+            .filter(|event| {
+                matches!(event, ScanEvent::Done { .. } | ScanEvent::DetailsRead(_) | ScanEvent::FolderAway | ScanEvent::Failed(_))
+            })
             .map(|event| format!("{event:?}"))
             .collect()
     }
@@ -216,18 +218,23 @@ mod tests {
     }
 
     #[test]
-    fn nobody_else_is_asked_while_the_folder_is_away_with_songs_nobody_asked() {
+    fn the_library_is_kept_and_nothing_is_asked_while_the_folder_is_away() {
         let (dir, root, database) = folder(&[("Band/Tide/1.flac", "two-genres.flac")]);
+        assert_eq!(scanned(&dir.path().join("no such folder"), &database), ["FolderAway"]);
         scanned(&root, &database);
-        let away = dir.path().join("another drive");
-        std::fs::rename(&root, &away).expect("unplugged");
-        assert_eq!(scanned(&root, &database), ["Done { added: 0, removed: 0 }", "DetailsRead(0)"]);
-
         rusqlite::Connection::open(&database)
             .and_then(|db| db.execute("UPDATE tracks SET taggedYear = NULL, taggedGenre = NULL", []))
             .expect("a library from before");
-        assert_eq!(scanned(&root, &database), ["Done { added: 0, removed: 0 }"]);
-        std::fs::rename(&away, &root).expect("plugged in");
+        let drive = dir.path().join("the drive");
+        std::fs::rename(&root, &drive).expect("unplugged");
+        assert_eq!(scanned(&root, &database), ["FolderAway"]);
+        std::fs::create_dir(&root).expect("the place it is mounted at");
+        assert_eq!(scanned(&root, &database), ["FolderAway"]);
+        assert!(!crate::scanner::holds_anything(&root));
+        assert_eq!(Db::open(&database).expect("library").fetch_relative_paths().len(), 1);
+
+        std::fs::rename(&drive, &root).expect("plugged in");
+        assert!(crate::scanner::holds_anything(&root));
         assert_eq!(scanned(&root, &database), ["Done { added: 0, removed: 0 }", "DetailsRead(1)"]);
     }
 

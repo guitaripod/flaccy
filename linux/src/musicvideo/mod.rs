@@ -222,7 +222,7 @@ pub fn available() -> bool {
 pub fn start(core: &Rc<AppCore>) {
     let (request_tx, response_rx) = worker::spawn(
         core.db_path.clone(),
-        core.music_root(),
+        core.music_folder.clone(),
         Arc::clone(&core.music_video.latest),
     );
     *core.music_video.tx.borrow_mut() = Some(request_tx);

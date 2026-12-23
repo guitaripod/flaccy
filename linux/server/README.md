@@ -28,9 +28,9 @@ to paste into Flaccy on a Mac or Linux. `--yes` takes every
 default and asks nothing; `--music PATH`, `--name NAME` and `--port N` answer the questions up
 front. Run it again at any time: it keeps your setup and only prints a new code, and on a machine
 where neither Tailscale nor this network would reach the server it offers to share on this network.
-`flaccy-server doctor` checks Tailscale, the network, the firewall on Windows, the clock, the disk,
-ffmpeg, the databases, backups and the enrolled devices, one line each, and exits 1 when something
-needs fixing.
+`flaccy-server doctor` checks Tailscale, the network, the firewall on Windows, the clock, the music
+folder, the disk, ffmpeg, the databases, backups and the enrolled devices, one line each, and exits 1
+when something needs fixing.
 
 The same steps by hand:
 
@@ -58,6 +58,13 @@ Progress is in the log (`flaccy.log` in the data folder, a line every fifteen se
 the OpenSubsonic call `getScanStatus`, whose `scanning` flag and `count` an app can poll. Its
 `lastScan` moves whenever a scan adds, removes, revises or retags songs, so Flaccy apps ask it when
 they come to the front (Linux every two minutes) and fetch the songs again only when it moved.
+
+A change to the music folder is read three seconds after the last one. The folder may be on a drive
+or a network share that is connected after the server has started, or that goes away while it runs:
+the library is kept as it is, the server looks every ten seconds and reads the folder again once
+there is something in it. A network drive does not tell what other computers change on it, so the
+server scans it every hour, as it does a folder the system refuses to watch. `flaccy-server scan`
+scans at once, and a running server lists what it found within seconds.
 
 The server keeps each user's playlists, loves, ratings, preferences and listens and
 hands them to every device they enrolled; the wire contract is
@@ -263,7 +270,7 @@ Make an API key for each device. The key is shown once; store it now.
 With `--url` the command prints a QR code. In Flaccy, add a server and scan
 it. Other commands: `flaccy-server key list`, `flaccy-server key revoke <name>`
 (the device is refused from its next request), `flaccy-server scan` (index the
-folder once and exit) and `flaccy-server status`.
+folder once and exit; a running server follows) and `flaccy-server status`.
 
 ## HTTPS with Tailscale
 

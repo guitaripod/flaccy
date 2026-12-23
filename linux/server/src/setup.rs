@@ -407,6 +407,7 @@ fn write_config(path: &Path, music: &Path, port: u16, lan: bool, data_dir: Optio
 struct Library {
     songs: usize,
     albums: usize,
+    is_folder_away: bool,
 }
 
 async fn scan_library(config: Config, terminal: &mut dyn Terminal) -> Result<Library, String> {
@@ -430,7 +431,11 @@ async fn scan_library(config: Config, terminal: &mut dyn Terminal) -> Result<Lib
         }
     };
     let summary = summary.map_err(|error| format!("The scan stopped unexpectedly: {error}. Run `flaccy-server setup` again."))?;
-    let library = Library { songs: state.catalog().song_count(), albums: state.catalog().albums().len() };
+    let library = Library {
+        songs: state.catalog().song_count(),
+        albums: state.catalog().albums().len(),
+        is_folder_away: summary.is_folder_away,
+    };
     let _ = state.0.sync.close().await;
     let _ = state.0.security.close().await;
     match summary.failure {
@@ -442,6 +447,11 @@ async fn scan_library(config: Config, terminal: &mut dyn Terminal) -> Result<Lib
 fn report_library(terminal: &mut dyn Terminal, library: Library) {
     if library.songs == 0 {
         terminal.say("  That folder has no music yet. Flaccy Server will pick files up as you add them.");
+    } else if library.is_folder_away {
+        terminal.say(&format!(
+            "  That folder has no music right now, so your library keeps the {} it had. If they are on a drive, connect it.",
+            counted(library.songs, "song", "songs")
+        ));
     } else {
         terminal.say(&format!(
             "  Found {} in {}.",
@@ -451,7 +461,7 @@ fn report_library(terminal: &mut dyn Terminal, library: Library) {
     }
 }
 
-fn counted(number: usize, one: &str, many: &str) -> String {
+pub(crate) fn counted(number: usize, one: &str, many: &str) -> String {
     format!("{} {}", grouped(number), if number == 1 { one } else { many })
 }
 

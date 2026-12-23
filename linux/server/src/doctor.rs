@@ -1,16 +1,16 @@
 //! `flaccy-server doctor`: one line per check, `✓` or `✗` with the fix, in the order of `docs/server/UX.md`:
-//! Tailscale, bind, this network (with `lan = true`), the firewall on Windows, clock, disk, ffmpeg, database, last backup,
-//! clients.
+//! Tailscale, bind, this network (with `lan = true`), the firewall on Windows, clock, music folder, disk, ffmpeg, database,
+//! last backup, clients.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use flaccy_library::os;
 use rusqlite::{Connection, OpenFlags};
 
 use crate::config::Config;
 use crate::firewall::{self, Firewall};
+use crate::folder_watch::WATCH_REFUSED;
 use crate::lan_identity::LanIdentity;
 use crate::lock::DataDirLock;
 use crate::hosting;
@@ -142,6 +142,7 @@ pub async fn diagnose(config: &Config, environment: &DoctorEnvironment<'_>) -> V
     checks.extend(network_check(config, &interfaces));
     checks.extend(firewall_check(config, environment));
     checks.push(clock_check(config, environment.now_ms));
+    checks.push(music_check(config, environment.runner));
     checks.extend(disk_checks(config, environment.runner));
     checks.push(ffmpeg_check(environment));
     checks.push(database_check(config));
@@ -326,16 +327,6 @@ fn nearest_existing(path: &Path) -> PathBuf {
 }
 
 #[cfg(windows)]
-fn medium_here(path: &Path, _runner: &dyn Runner) -> Medium {
-    storage::drive_of(path)
-}
-
-#[cfg(not(windows))]
-fn medium_here(path: &Path, runner: &dyn Runner) -> Medium {
-    storage::medium_of(path, &mount_table(runner))
-}
-
-#[cfg(windows)]
 fn room_here(path: &Path, _runner: &dyn Runner) -> Option<u64> {
     storage::room_at(path)
 }
@@ -346,20 +337,43 @@ fn room_here(path: &Path, runner: &dyn Runner) -> Option<u64> {
     storage::available_bytes(&output.stdout)
 }
 
-#[cfg(not(windows))]
-fn mount_table(runner: &dyn Runner) -> Vec<storage::Mount> {
-    if let Ok(text) = std::fs::read_to_string("/proc/mounts") {
-        return storage::parse_proc_mounts(&text);
+/// The line about the music folder: whether there is anything in it, and how soon a change to it shows.
+pub fn music_check(config: &Config, runner: &dyn Runner) -> Check {
+    let music = &config.music_folder;
+    let shown = music.display();
+    match std::fs::read_dir(music).map(|mut entries| entries.next().is_none()) {
+        Err(error) => Check::fail(
+            "Music",
+            format!("can't open {shown}: {error}"),
+            "Connect the drive it is on, let the user that runs the server read it, or name another `music_folder` in the configuration file; the library is kept meanwhile",
+        ),
+        Ok(true) => Check::note("Music", format!("{shown} is empty; if your music is on a drive, connect it")),
+        Ok(false) => match (storage::medium_here(music, runner), watch_refusal(config)) {
+            (Medium::Network(kind), _) => {
+                Check::pass("Music", format!("{shown} is on a network drive ({kind}), so what other computers change there shows within the hour"))
+            }
+            (_, Some(cause)) => Check::note(
+                "Music",
+                format!("{shown} is there, but the system does not report changes to it ({cause}), so they show within the hour; if it has very many subfolders, raise fs.inotify.max_user_watches"),
+            ),
+            _ => Check::pass("Music", format!("{shown} is there, and changes to it show within seconds")),
+        },
     }
-    runner.run("mount", &[]).ok().map(|output| storage::parse_mount_output(&output.stdout)).unwrap_or_default()
+}
+
+/// Why the running server hears of no changes to the music folder, in the system's words.
+fn watch_refusal(config: &Config) -> Option<String> {
+    read_only(&config.database_path())?
+        .query_row("SELECT value FROM serverState WHERE key = ?1", [WATCH_REFUSED], |row| row.get::<_, String>(0))
+        .ok()
+        .filter(|cause| !cause.is_empty())
 }
 
 /// The two disk lines: the data folder is on a local disk, and it has room.
 pub fn disk_checks(config: &Config, runner: &dyn Runner) -> Vec<Check> {
     let data = config.data_dir();
     let existing = nearest_existing(&data);
-    let resolved = os::canonical(&existing).unwrap_or(existing.clone());
-    vec![medium_check(&data, &medium_here(&resolved, runner)), room_check(&data, &existing, runner)]
+    vec![medium_check(&data, &storage::medium_here(&existing, runner)), room_check(&data, &existing, runner)]
 }
 
 /// The line about where the data folder lives.

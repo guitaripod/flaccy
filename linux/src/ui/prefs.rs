@@ -1162,12 +1162,8 @@ pub(crate) fn choose_music_folder(ui: &Rc<Ui>, chosen: impl Fn(&std::path::Path)
     dialog.select_folder(Some(&window), None::<&gio::Cancellable>, move |result| {
         let Ok(folder) = result else { return };
         let Some(path) = folder.path() else { return };
-        crate::logger::info("library", &format!("music folder changed to {}", path.display()));
-        ui.core.config.borrow_mut().music_dir = Some(path.display().to_string());
-        ui.core.save_config();
-        ui.core.player.set_root(path.clone());
+        ui.core.choose_music_folder(&path);
         chosen(&path);
-        ui.core.rescan();
     });
 }
 

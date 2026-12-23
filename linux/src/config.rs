@@ -329,17 +329,6 @@ impl Default for Config {
 /// sharp on a laptop panel without spending a phone tether's worth of data.
 pub const MUSIC_VIDEO_QUALITY_DEFAULT: i32 = 720;
 
-impl Config {
-    pub fn music_root(&self) -> PathBuf {
-        self.music_dir
-            .as_ref()
-            .map(PathBuf::from)
-            .filter(|p| p.is_dir())
-            .or_else(|| dirs::audio_dir().filter(|dir| Some(dir) != dirs::home_dir().as_ref()))
-            .unwrap_or_else(|| dirs::home_dir().unwrap_or_default().join("Music"))
-    }
-}
-
 /// Marketing/demo mode: enabled by `--demo` or `FLACCY_DEMO=1`. Uses a separate
 /// GTK application id and MPRIS bus name so a demo instance (pointed at
 /// throwaway XDG dirs) can run alongside a normal instance.

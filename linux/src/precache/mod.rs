@@ -88,7 +88,7 @@ fn watch_metered(core: &Rc<AppCore>) {
 
 pub fn start(core: &Rc<AppCore>) {
     watch_metered(core);
-    let tx = lyrics_lane::spawn(core.db_path.clone(), core.music_root(), blocker(core));
+    let tx = lyrics_lane::spawn(core.db_path.clone(), core.music_folder.clone(), blocker(core));
     *core.precache.lyrics.borrow_mut() = Some(tx);
 
     let weak = Rc::downgrade(core);

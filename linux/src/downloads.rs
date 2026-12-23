@@ -1,6 +1,7 @@
 use crate::app::AppCore;
 use crate::db::{Db, DownloadRow};
 use crate::events::AppEvent;
+use crate::music_folder::MusicFolder;
 use gtk::glib;
 use lofty::config::WriteOptions;
 use lofty::file::TaggedFileExt;
@@ -116,11 +117,11 @@ pub fn start(core: &Rc<AppCore>) {
     *core.downloads.tx.borrow_mut() = Some(wake_tx);
 
     let db_path = core.db_path.clone();
-    let root = core.music_root();
+    let folder = core.music_folder.clone();
     let current = Arc::clone(&core.downloads.current);
     std::thread::Builder::new()
         .name("flaccy-download".into())
-        .spawn(move || worker(&db_path, &root, event_tx, wake_rx, current))
+        .spawn(move || worker(&db_path, &folder, event_tx, wake_rx, current))
         .ok();
 
     let weak = Rc::downgrade(core);
@@ -284,7 +285,7 @@ pub fn check_tools() -> ToolStatus {
 
 fn worker(
     db_path: &Path,
-    root: &Path,
+    folder: &MusicFolder,
     tx: async_channel::Sender<WorkerEvent>,
     rx: async_channel::Receiver<()>,
     current: Arc<CurrentJob>,
@@ -302,7 +303,7 @@ fn worker(
                 probe(&db, &row, &tx, &current);
                 just_downloaded = false;
             } else {
-                download(&db, root, &row, &tx, &current);
+                download(&db, folder, &row, &tx, &current);
                 just_downloaded = true;
             }
         }
@@ -430,7 +431,7 @@ fn probe(
 
 fn download(
     db: &Db,
-    root: &Path,
+    folder: &MusicFolder,
     row: &DownloadRow,
     tx: &async_channel::Sender<WorkerEvent>,
     current: &CurrentJob,
@@ -446,7 +447,14 @@ fn download(
         return;
     };
 
-    let home = root.join(LIBRARY_SUBDIR);
+    let home = match folder.for_writing() {
+        Ok(root) => root.join(LIBRARY_SUBDIR),
+        Err(cause) => {
+            db.set_download_status(row.id, STATUS_FAILED, Some(&cause));
+            let _ = tx.send_blocking(WorkerEvent::Changed);
+            return;
+        }
+    };
     let temp = crate::caches::downloads().path().to_path_buf();
     let _ = std::fs::create_dir_all(&home);
     let _ = std::fs::create_dir_all(&temp);

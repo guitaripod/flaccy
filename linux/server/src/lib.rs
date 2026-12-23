@@ -26,6 +26,7 @@ pub mod embed;
 pub mod export;
 pub mod export_m3u;
 pub mod firewall;
+pub mod folder_watch;
 pub mod hosting;
 pub mod ids;
 pub mod keeper;

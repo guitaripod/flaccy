@@ -6,6 +6,7 @@ use crate::folder_covers::CoverNames;
 use crate::home_state::{self, SavedSession, SavedTrack};
 use crate::library::{self, Library, Track};
 use crate::load_progress::{LoadPhase, LoadProgress};
+use crate::music_folder::MusicFolder;
 use crate::player::{Player, RepeatMode};
 use crate::scanner::{self, ScanEvent};
 use crate::ui;
@@ -22,10 +23,10 @@ use flaccy_shared::import_plan;
 use flaccy_shared::library_debut::DebutSummary;
 use flaccy_shared::live_listing::LiveListingPace;
 use flaccy_shared::track_revision::copy;
-use gtk::glib;
+use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
@@ -85,6 +86,9 @@ pub struct AppCore {
     /// Whether the songs have been asked for the year and the genres their own
     /// tags state. Until then nobody else is asked about an album.
     pub songs_asked: Cell<bool>,
+    pub music_folder: MusicFolder,
+    /// Whether something in the music folder is being waited for.
+    awaiting_music: Cell<bool>,
     /// Whether the reload now in flight is closing out an album build, so the
     /// determinate 100% is emitted for a scan and not for every reload.
     /// What the scan that has just ended counted, while its albums are built.
@@ -135,6 +139,8 @@ pub struct AppCore {
 const REMOTE_FIRST_REFRESH_DELAY: Duration = Duration::from_millis(800);
 const REMOTE_REFRESH_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 const REMOTE_CHANGE_PROBE_INTERVAL: Duration = Duration::from_secs(2 * 60);
+/// How often a music folder that is missing or empty is looked at.
+const MUSIC_LOOK: Duration = Duration::from_secs(5);
 /// Below this the volume counts as muted.
 const MUTE_FLOOR: f64 = 0.005;
 /// Where unmuting lands when there is no earlier level to return to.
@@ -162,7 +168,8 @@ impl AppCore {
         let db = Db::open_with_recovery(&db_path).expect("library database must open");
         crate::remote::start(&config, &db_path);
         let hub = Rc::new(EventHub::new());
-        let root = config.music_root();
+        let music_folder = MusicFolder::new(config.music_dir.as_deref());
+        let root = music_folder.path();
         crate::logger::info("lifecycle", &format!("library root: {}", root.display()));
         let eq = EqEngine::new(Rc::clone(&hub));
         eq.shared().set_song_levels(db.song_gains().unwrap_or_default());
@@ -227,6 +234,8 @@ impl AppCore {
             enrich_deferred: Cell::new(false),
             network_suspect: Arc::new(AtomicBool::new(false)),
             songs_asked: Cell::new(false),
+            music_folder,
+            awaiting_music: Cell::new(false),
             building_albums: Cell::new(None),
             reload_in_flight: Cell::new(false),
             reload_pending: Cell::new(false),
@@ -266,7 +275,18 @@ impl AppCore {
     }
 
     pub fn music_root(&self) -> PathBuf {
-        self.config.borrow().music_root()
+        self.music_folder.path()
+    }
+
+    /// Makes `path` the folder the music is in, for everything that reads it or
+    /// writes into it, and reads it.
+    pub fn choose_music_folder(self: &Rc<Self>, path: &Path) {
+        crate::logger::info("library", &format!("music folder changed to {}", path.display()));
+        self.config.borrow_mut().music_dir = Some(path.display().to_string());
+        self.save_config();
+        self.music_folder.choose(path);
+        self.player.set_root(path.to_path_buf());
+        self.rescan();
     }
 
     fn refresh_previous_versions(&self) {
@@ -877,6 +897,9 @@ impl AppCore {
                             core.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
                         }
                         core.hub.emit(&AppEvent::ScanFinished { added, removed, failure: None });
+                        if added == 0 && core.library.borrow().tracks.is_empty() {
+                            core.await_music();
+                        }
                         core.replay_requested_rescan();
                     }
                     ScanEvent::DetailsRead(stating) => {
@@ -894,6 +917,12 @@ impl AppCore {
                     }
                     ScanEvent::FolderUnreadable(message) => {
                         core.finish_failed_scan(ScanFailure::Folder(message));
+                        core.await_music();
+                        break;
+                    }
+                    ScanEvent::FolderAway => {
+                        core.finish_failed_scan(ScanFailure::FolderAway);
+                        core.await_music();
                         break;
                     }
                 }
@@ -902,7 +931,13 @@ impl AppCore {
     }
 
     fn finish_failed_scan(self: &Rc<Self>, failure: ScanFailure) {
-        crate::logger::error("library", &format!("scan failed: {failure:?}"));
+        match failure {
+            ScanFailure::FolderAway => crate::logger::warn(
+                "library",
+                &format!("no songs in {}; the library is kept as it is until there are", self.music_root().display()),
+            ),
+            _ => crate::logger::error("library", &format!("scan failed: {failure:?}")),
+        }
         self.end_listing_scan();
         self.scanning.set(false);
         self.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
@@ -912,6 +947,31 @@ impl AppCore {
         crate::enrichment::request_background_pass(self);
         self.hub.emit(&AppEvent::ScanFinished { added: 0, removed: 0, failure: Some(failure) });
         self.replay_requested_rescan();
+    }
+
+    /// Reads the library again once its missing or empty folder holds something:
+    /// its drive is connected, or the first songs are in. A folder that holds
+    /// something already, though no song, is left for the person to rescan.
+    fn await_music(self: &Rc<Self>) {
+        if self.awaiting_music.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let mut was_without = false;
+            while let Some(folder) = weak.upgrade().map(|core| core.music_root()) {
+                if gio::spawn_blocking(move || scanner::holds_anything(&folder)).await.unwrap_or(false) {
+                    let Some(core) = weak.upgrade() else { return };
+                    core.awaiting_music.set(false);
+                    if was_without {
+                        core.rescan();
+                    }
+                    return;
+                }
+                was_without = true;
+                glib::timeout_future(MUSIC_LOOK).await;
+            }
+        });
     }
 
     fn replay_requested_rescan(self: &Rc<Self>) {
@@ -2204,7 +2264,10 @@ impl AppCore {
     /// is already there asks `confirm` first: it replaces the file in place and
     /// the one it replaces stays in Previous Versions, or both are kept.
     pub fn import_dropped_paths(self: &Rc<Self>, paths: Vec<PathBuf>, confirm: ConfirmReplace) {
-        let root = self.music_root();
+        let root = match self.music_folder.for_writing() {
+            Ok(root) => root,
+            Err(cause) => return self.toast(&cause),
+        };
         self.toast("Looking for music…");
         let (tx, rx) = async_channel::bounded::<PlannedImport>(1);
         std::thread::Builder::new()
@@ -2234,9 +2297,14 @@ impl AppCore {
         });
     }
 
+    /// The folder is asked for once more: its drive can go while the person decides about a replacement.
     fn execute_import(self: &Rc<Self>, planned: PlannedImport, choice: ReplaceChoice) {
+        let root = match self.music_folder.for_writing() {
+            Ok(root) => root,
+            Err(cause) => return self.toast(&cause),
+        };
         let environment = ImportEnvironment {
-            root: self.music_root(),
+            root,
             db_path: self.db_path.clone(),
             free_space: crate::free_space::at,
         };

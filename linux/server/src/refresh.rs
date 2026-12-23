@@ -1,8 +1,7 @@
 //! Keeping the library current: a scan and revision pass at start and again,
-//! three seconds after the last change, whenever the music folder changes.
+//! three seconds after the last change, whenever the music folder changes, its
+//! drive is connected or somebody has scanned it by hand.
 
-use std::ffi::OsStr;
-use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -10,11 +9,11 @@ use std::time::{Duration, Instant};
 use flaccy_library::db::Db;
 use flaccy_library::logger;
 use flaccy_library::scanner::{spawn_scan_with, ScanEvent, ScanOptions};
-use flaccy_shared::system_folders::is_system_folder;
-use notify::{EventKind, RecursiveMode, Watcher};
 use tokio::sync::mpsc;
 
+use crate::folder_watch::FolderWatch;
 use crate::scan_progress::ScanReporter;
+use crate::setup::{counted, grouped};
 use crate::state::AppState;
 
 const SETTLE: Duration = Duration::from_secs(3);
@@ -25,6 +24,11 @@ const FINGERPRINT_SLICE: Duration = Duration::from_secs(60);
 pub const LIBRARY_CHANGED_AT: &str = "libraryChangedAt";
 /// The pause between two slices of that hashing.
 const FINGERPRINT_PAUSE: Duration = Duration::from_secs(1);
+/// The `serverState` key holding when a scan outside the running server, such as `flaccy-server scan`, last found
+/// something, as RFC 3339 UTC.
+const SCANNED_BY_HAND_AT: &str = "scannedByHandAt";
+/// How often the server looks whether the music folder is there and on the same drive.
+const FOLDER_LOOK: Duration = Duration::from_secs(10);
 
 /// What one scan and revision pass found.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -39,6 +43,8 @@ pub struct ScanSummary {
     pub covers: usize,
     /// Songs whose audio still has to be fingerprinted by a later background scan.
     pub backlog: usize,
+    /// Whether the music folder was not there or held no song, so the library was left as it is.
+    pub is_folder_away: bool,
     pub failure: Option<String>,
 }
 
@@ -59,8 +65,11 @@ impl ScanSummary {
     pub fn describe(&self, songs: usize) -> String {
         match &self.failure {
             Some(failure) => format!("scan failed: {failure}"),
+            None if self.is_folder_away => {
+                format!("scan finished: no songs in the music folder, so its drive may not be connected; {} kept in the library", counted(songs, "song", "songs"))
+            }
             None => format!(
-                "scan finished: {} added, {} removed, {} new versions{}{}{}, {songs} songs in the library{}",
+                "scan finished: {} added, {} removed, {} new versions{}{}{}, {} in the library{}",
                 self.added,
                 self.removed,
                 self.new_versions,
@@ -71,9 +80,10 @@ impl ScanSummary {
                     1 => ", 1 cover found beside its songs".to_owned(),
                     count => format!(", {count} covers found beside their songs"),
                 },
+                counted(songs, "song", "songs"),
                 match self.backlog {
                     0 => String::new(),
-                    left => format!("; {} still being fingerprinted in the background", crate::setup::grouped(left)),
+                    left => format!("; {} still being fingerprinted in the background", grouped(left)),
                 }
             ),
         }
@@ -82,8 +92,13 @@ impl ScanSummary {
 
 /// Scans the music folder, runs the revision pass behind it and rebuilds the
 /// catalog. Blocks until all of it is done, so call it from a blocking thread.
+/// A server running beside it is told when there is something new to list.
 pub fn refresh_now(state: &AppState) -> ScanSummary {
-    refresh_with(state, ScanOptions::default())
+    let summary = refresh_with(state, ScanOptions::default());
+    if summary.changed_songs() {
+        state.0.store.set_state(SCANNED_BY_HAND_AT, &now_stamp());
+    }
+    summary
 }
 
 /// [`refresh_now`] for the running server: the hashing of audio that has no MD5 of its own gets a minute at a
@@ -142,6 +157,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
                     state.music_root().display()
                 ));
             }
+            ScanEvent::FolderAway => summary.is_folder_away = true,
             ScanEvent::Progress(progress) => reporter.observe(state, &progress),
             ScanEvent::CoversHoisted(_) => {}
             ScanEvent::FolderCovers(covers) => summary.covers = covers.len(),
@@ -192,18 +208,20 @@ fn now_stamp() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
 }
 
-async fn refresh_in_background(state: &AppState) -> usize {
+async fn refresh_in_background(state: &AppState) -> ScanSummary {
     let state = state.clone();
-    match tokio::task::spawn_blocking(move || refresh_slice(&state)).await {
-        Ok(summary) => summary.backlog,
-        Err(err) => {
-            logger::error(
-                "server",
-                &format!("the scan thread stopped unexpectedly: {err}; the next change to the music folder starts a new one"),
-            );
-            0
-        }
-    }
+    tokio::task::spawn_blocking(move || refresh_slice(&state)).await.unwrap_or_else(|err| {
+        logger::error(
+            "server",
+            &format!("the scan thread stopped unexpectedly: {err}; the next change to the music folder starts a new one"),
+        );
+        ScanSummary::default()
+    })
+}
+
+/// Waits until nothing has changed for a moment, so a song is not read while it is being copied.
+async fn settle(changes: &mut mpsc::UnboundedReceiver<()>) {
+    while let Ok(Some(())) = tokio::time::timeout(SETTLE, changes.recv()).await {}
 }
 
 /// Scans once at start, then again after every burst of changes to the music
@@ -211,98 +229,50 @@ async fn refresh_in_background(state: &AppState) -> usize {
 /// first scan leaves behind. Runs the scans on blocking threads so requests are
 /// never held up.
 pub async fn keep_current(state: AppState) {
+    keep_current_looking(state, FOLDER_LOOK).await;
+}
+
+/// The folder is also looked at every `look`, for what nobody reports: a drive
+/// connected after the server has started, as when the computer comes back from a
+/// power cut, one that was unplugged and is back, which took its watch with it,
+/// and a `flaccy-server scan`, which reads the songs into the database and not
+/// into this process.
+pub(crate) async fn keep_current_looking(state: AppState, look: Duration) {
     let (sender, mut changes) = mpsc::unbounded_channel::<()>();
-    let _watcher = watch_folder(&state, sender);
-    let mut backlog = refresh_in_background(&state).await;
+    let mut watch = FolderWatch::begin(&state, &sender).await;
+    let mut scanned_by_hand = state.0.store.state(SCANNED_BY_HAND_AT);
+    let mut last = refresh_in_background(&state).await;
+    let mut scanned_at = Instant::now();
     loop {
-        let changed = if backlog > 0 {
-            match tokio::time::timeout(FINGERPRINT_PAUSE, changes.recv()).await {
-                Ok(None) => return,
-                Ok(Some(())) => true,
-                Err(_) => false,
-            }
-        } else {
-            match changes.recv().await {
-                Some(()) => true,
-                None => return,
-            }
-        };
-        if changed {
-            while let Ok(Some(())) = tokio::time::timeout(SETTLE, changes.recv()).await {}
-            logger::info("server", "the music folder changed; scanning");
+        let patience = if last.backlog > 0 { FINGERPRINT_PAUSE } else { look };
+        let has_changed = tokio::time::timeout(patience, changes.recv()).await.is_ok();
+        if has_changed {
+            settle(&mut changes).await;
         }
-        backlog = refresh_in_background(&state).await;
-    }
-}
-
-fn watch_folder(state: &AppState, sender: mpsc::UnboundedSender<()>) -> Option<notify::RecommendedWatcher> {
-    let data_dir = state.0.config.data_dir();
-    let root = state.music_root().to_path_buf();
-    let watched = root.clone();
-    let handler = move |event: notify::Result<notify::Event>| {
-        if let Ok(event) = event {
-            if is_content_change(&event, &watched, &data_dir) {
-                let _ = sender.send(());
-            }
+        let has_moved = !watch.holds(&state).await;
+        if has_moved {
+            watch = FolderWatch::begin(&state, &sender).await;
+            settle(&mut changes).await;
         }
-    };
-    let mut watcher = match notify::recommended_watcher(handler) {
-        Ok(watcher) => watcher,
-        Err(err) => {
-            logger::warn(
-                "server",
-                &format!("could not start watching the music folder: {err}; changes are picked up only when the server restarts or `flaccy-server scan` runs"),
-            );
-            return None;
+        let by_hand = state.0.store.state(SCANNED_BY_HAND_AT);
+        let is_scanned_by_hand = by_hand != scanned_by_hand;
+        let reasons = [
+            (has_moved && watch.is_without_folder(), "the music folder is gone or empty"),
+            (has_moved, "the music folder is there now"),
+            (has_changed, "the music folder changed"),
+            (is_scanned_by_hand, "the music folder was scanned by hand"),
+            (watch.round().is_some_and(|round| scanned_at.elapsed() >= round), "it is time to look the music folder over"),
+        ];
+        match reasons.into_iter().find(|(is_so, _)| *is_so) {
+            Some((_, reason)) => logger::info("server", &format!("{reason}; scanning")),
+            None if last.backlog > 0 => {}
+            None => continue,
         }
-    };
-    if let Err(err) = watcher.watch(&root, RecursiveMode::Recursive) {
-        logger::warn(
-            "server",
-            &format!("could not watch {}: {err}; if the folder has too many subfolders raise fs.inotify.max_user_watches, otherwise run `flaccy-server scan` after adding music", root.display()),
-        );
-        return None;
-    }
-    Some(watcher)
-}
-
-/// Whether a scan could find something new after `event`. Scans pass by what is hidden and what a system keeps for itself,
-/// and a network drive writes its thumbnails and its recycle bin all day.
-fn is_content_change(event: &notify::Event, root: &Path, data_dir: &Path) -> bool {
-    if matches!(event.kind, EventKind::Access(_) | EventKind::Other) {
-        return false;
-    }
-    let is_passed_by = |part: &OsStr| {
-        let part = part.to_string_lossy();
-        part.starts_with('.') || is_system_folder(&part)
-    };
-    event.paths.iter().any(|path| {
-        let inside = path.strip_prefix(root).ok().or_else(|| path.file_name().map(Path::new));
-        !path.starts_with(data_dir) && !inside.is_some_and(|inside| inside.iter().any(is_passed_by))
-    })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn matters(path: &str) -> bool {
-        let event = notify::Event::new(EventKind::Any).add_path(path.into());
-        is_content_change(&event, Path::new("/srv/.media/music"), Path::new("/srv/.media/music/server-data"))
-    }
-
-    #[test]
-    fn only_what_a_scan_reads_starts_one() {
-        assert!(matters("/srv/.media/music/Album/01.flac"));
-        assert!(matters("/srv/.media/music/Album"));
-        for passed_by in ["Album/.01.flac.part", ".cache/01.flac", "#recycle/Album/01.flac", "Album/@eaDir/01.flac@SynoEAStream", "server-data/state.sqlite-wal"] {
-            assert!(!matters(&format!("/srv/.media/music/{passed_by}")), "{passed_by}");
+        scanned_by_hand = by_hand;
+        last = refresh_in_background(&state).await;
+        scanned_at = Instant::now();
+        if is_scanned_by_hand {
+            mark_library_changed(&state);
         }
-    }
-
-    #[test]
-    fn a_path_told_under_another_name_of_the_folder_is_judged_by_its_own() {
-        assert!(matters("/private/srv/.media/music/Album/01.flac"));
-        assert!(!matters("/private/srv/.media/music/Album/.DS_Store"));
     }
 }

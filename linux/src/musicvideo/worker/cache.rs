@@ -879,7 +879,7 @@ mod tests {
         let (response_tx, _responses) = async_channel::unbounded::<Response>();
         let shared = Arc::new(Shared {
             db_path: db_path.clone(),
-            root: dir.clone(),
+            folder: crate::music_folder::MusicFolder::new(dir.to_str()),
             latest: Arc::new(std::sync::atomic::AtomicU64::new(0)),
             codecs: Vec::new(),
             streams: Mutex::new(HashMap::new()),

@@ -598,7 +598,7 @@ fn attach_scan_status(ui: &Rc<Ui>, empty: &adw::StatusPage, actions: &gtk::Box) 
                         format!("Flaccy couldn't read {}: {cause}. Choose another folder.", shown_path(&core.music_root()))
                     }
                     Some(ScanFailure::Library(cause)) => format!("Flaccy couldn't open its library: {cause}. Restart Flaccy to try again."),
-                    None => welcome_description(&core.music_root()),
+                    Some(ScanFailure::FolderAway) | None => welcome_description(&core.music_root()),
                 };
                 empty.set_description(Some(&description));
                 actions.set_visible(true);

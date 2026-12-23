@@ -3,6 +3,10 @@
 
 use std::path::{Path, PathBuf};
 
+use flaccy_library::os;
+
+use crate::runner::Runner;
+
 const NETWORK_TYPES: [&str; 20] = [
     "nfs", "nfs4", "cifs", "smb", "smb2", "smb3", "smbfs", "afpfs", "9p", "ceph", "glusterfs", "lustre", "ncpfs", "afs", "davfs", "webdav",
     "vboxsf", "fuse.sshfs", "fuse.rclone", "fuse.davfs",
@@ -96,12 +100,48 @@ pub fn medium_of(path: &Path, mounts: &[Mount]) -> Medium {
     }
 }
 
+/// What the folder at `path`, which exists, sits on here.
+pub fn medium_here(path: &Path, runner: &dyn Runner) -> Medium {
+    let path = os::canonical(path).unwrap_or_else(|_| path.to_path_buf());
+    here(&path, runner)
+}
+
+#[cfg(windows)]
+fn here(path: &Path, _runner: &dyn Runner) -> Medium {
+    drive_of(path)
+}
+
+#[cfg(not(windows))]
+fn here(path: &Path, runner: &dyn Runner) -> Medium {
+    medium_of(path, &mount_table(runner))
+}
+
+#[cfg(not(windows))]
+fn mount_table(runner: &dyn Runner) -> Vec<Mount> {
+    if let Ok(text) = std::fs::read_to_string("/proc/mounts") {
+        return parse_proc_mounts(&text);
+    }
+    runner.run("mount", &[]).ok().map(|output| parse_mount_output(&output.stdout)).unwrap_or_default()
+}
+
+/// A number for the file system `path` is on, which is another one once a drive is mounted there. Windows is not asked,
+/// and tells when a drive is gone by the folder that is missing.
+#[cfg(unix)]
+pub fn file_system_of(path: &Path) -> u64 {
+    use std::os::unix::fs::MetadataExt;
+    path.metadata().map_or(0, |metadata| metadata.dev())
+}
+
+#[cfg(not(unix))]
+pub fn file_system_of(_path: &Path) -> u64 {
+    0
+}
+
 /// What `path` sits on, as Windows sees its drive.
 #[cfg(windows)]
 pub fn drive_of(path: &Path) -> Medium {
     use std::path::{Component, Prefix};
 
-    use flaccy_library::os;
     use windows_sys::Win32::Storage::FileSystem::GetDriveTypeW;
 
     const UNKNOWN: u32 = 0;
@@ -131,7 +171,7 @@ pub fn room_at(path: &Path) -> Option<u64> {
     use windows_sys::Win32::Storage::FileSystem::GetDiskFreeSpaceExW;
     let mut free = 0;
     let is_read = unsafe {
-        GetDiskFreeSpaceExW(flaccy_library::os::wide(path).as_ptr(), &mut free, std::ptr::null_mut(), std::ptr::null_mut())
+        GetDiskFreeSpaceExW(os::wide(path).as_ptr(), &mut free, std::ptr::null_mut(), std::ptr::null_mut())
     } != 0;
     is_read.then_some(free)
 }

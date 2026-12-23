@@ -36,6 +36,7 @@ mod lyric_share;
 mod lyrics;
 mod meaning;
 mod mpris;
+mod music_folder;
 mod musicvideo;
 mod palette;
 mod play_on;

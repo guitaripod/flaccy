@@ -1,6 +1,7 @@
 //! In-process tests: the router is driven with `tower::ServiceExt::oneshot`
 //! against a throwaway music folder and data folder.
 
+mod drive;
 mod library;
 mod lookups;
 mod media;

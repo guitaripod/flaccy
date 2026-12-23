@@ -1,10 +1,11 @@
 use crate::app::AppCore;
 use crate::events::AppEvent;
 use crate::library::Track;
+use crate::music_folder::MusicFolder;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -37,6 +38,9 @@ pub fn download(core: &Rc<AppCore>) {
     if core.sample_in_flight.get() {
         return;
     }
+    if let Err(cause) = core.music_folder.for_writing() {
+        return core.toast(&cause);
+    }
     core.sample_in_flight.set(true);
     core.hub.emit(&AppEvent::SampleDownload {
         text: "Fetching sample album…".to_string(),
@@ -52,11 +56,11 @@ pub fn download(core: &Rc<AppCore>) {
     });
     follow_library(core, &session);
 
-    let root = core.music_root();
     let (tx, rx) = async_channel::unbounded::<SampleEvent>();
+    let folder = core.music_folder.clone();
     std::thread::Builder::new()
         .name("flaccy-samples".into())
-        .spawn(move || run_download(&root, tx))
+        .spawn(move || run_download(&folder, tx))
         .ok();
 
     let weak = Rc::downgrade(core);
@@ -89,8 +93,9 @@ pub fn download(core: &Rc<AppCore>) {
                     core.sample_in_flight.set(false);
                     session.finished.set(true);
                     crate::logger::error("samples", &format!("sample download failed: {message}"));
+                    let away = core.music_folder.for_writing().err();
                     core.hub.emit(&AppEvent::SampleDownload {
-                        text: "Sample download failed. Check your connection.".to_string(),
+                        text: away.unwrap_or_else(|| "Sample download failed. Check your connection.".to_string()),
                         done: true,
                         failed: true,
                     });
@@ -211,7 +216,7 @@ fn agent() -> ureq::Agent {
         .build()
 }
 
-fn run_download(root: &Path, tx: async_channel::Sender<SampleEvent>) {
+fn run_download(folder: &MusicFolder, tx: async_channel::Sender<SampleEvent>) {
     let manifest = match fetch_manifest() {
         Ok(manifest) => manifest,
         Err(message) => {
@@ -225,7 +230,13 @@ fn run_download(root: &Path, tx: async_channel::Sender<SampleEvent>) {
         return;
     }
     let _ = tx.send_blocking(SampleEvent::Manifest(manifest.clone()));
-    let target_dir = root.join(SAMPLE_DIR);
+    let target_dir = match folder.for_writing() {
+        Ok(root) => root.join(SAMPLE_DIR),
+        Err(cause) => {
+            let _ = tx.send_blocking(SampleEvent::Failed(cause));
+            return;
+        }
+    };
     if let Err(err) = std::fs::create_dir_all(&target_dir) {
         let _ = tx.send_blocking(SampleEvent::Failed(format!("mkdir failed: {err}")));
         return;
@@ -296,7 +307,7 @@ fn fetch_manifest() -> Result<Vec<String>, String> {
 
 /// Streams the file to a `.part` beside its destination, reporting the bytes
 /// received about once a percent, and only then gives it its real name.
-fn download_file(file: &str, destination: &PathBuf, report: impl Fn(u64)) -> Result<(), String> {
+fn download_file(file: &str, destination: &Path, report: impl Fn(u64)) -> Result<(), String> {
     const LIMIT: u64 = 500 * 1024 * 1024;
     let url = format!("{BASE_URL}/{file}");
     let response = agent().get(&url).call().map_err(|e| format!("{e}"))?;

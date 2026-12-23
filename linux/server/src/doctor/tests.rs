@@ -4,6 +4,7 @@ use super::*;
 use crate::runner::fake::FakeRunner;
 use crate::runner::RunError;
 use crate::security::{Role, Store as SecurityStore};
+use crate::store::Store;
 use crate::tailscale::Tailnet;
 use crate::terminal::ScriptedTerminal;
 
@@ -140,6 +141,26 @@ fn a_clock_over_an_hour_behind_the_stored_changes_fails() {
 }
 
 #[test]
+fn a_music_folder_is_there_empty_or_gone() {
+    let sandbox = Sandbox::new("music");
+    let runner = FakeRunner::default();
+    let mut config = sandbox.config("");
+    let said = |config: &Config| music_check(config, &runner).line();
+    let there = format!("Music: {} is there, ", sandbox.root.display());
+    assert_eq!(said(&config), format!("✓ {there}and changes to it show within seconds"));
+    let store = Store::open(&config.database_path()).unwrap();
+    store.set_state(WATCH_REFUSED, "OS file watch limit reached.");
+    assert!(said(&config).starts_with(&format!("! {there}but the system does not report changes to it (OS file watch limit reached.)")), "{}", said(&config));
+    store.set_state(WATCH_REFUSED, "");
+    assert!(said(&config).starts_with('✓'), "{}", said(&config));
+    config.music_folder = sandbox.root.join("mount");
+    std::fs::create_dir(&config.music_folder).unwrap();
+    assert!(said(&config).starts_with("! Music: ") && said(&config).ends_with("mount is empty; if your music is on a drive, connect it"), "{}", said(&config));
+    config.music_folder = sandbox.root.join("drive");
+    assert!(said(&config).starts_with("✗ Music: can't open ") && said(&config).contains("Connect the drive it is on"), "{}", said(&config));
+}
+
+#[test]
 fn network_drives_fail_and_sd_cards_only_warn() {
     let data = Path::new("/mnt/media/flaccy");
     let network = medium_check(data, &Medium::Network("nfs4".to_owned()));
@@ -255,7 +276,7 @@ async fn the_report_prints_every_line_and_flags_a_failure() {
     let failed = report(&config, &environment(&runner), &mut terminal).await;
     assert!(failed, "Tailscale is missing in this fake world");
     let lines: Vec<&str> = terminal.output.lines().collect();
-    let order = ["Tailscale", "Bind", "Clock", "Disk", "Disk space", "ffmpeg", "Database", "Backups", "Devices"];
+    let order = ["Tailscale", "Bind", "Clock", "Music", "Disk", "Disk space", "ffmpeg", "Database", "Backups", "Devices"];
     let found: Vec<&str> = lines.iter().filter(|line| !line.starts_with(' ')).map(|line| line[line.find(' ').unwrap() + 1..].split(':').next().unwrap()).collect();
     assert_eq!(found, order, "{}", terminal.output);
 }

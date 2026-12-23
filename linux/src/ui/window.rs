@@ -2558,16 +2558,14 @@ fn scan_message(
     folder: &std::path::Path,
 ) -> Option<String> {
     let message = match failure {
+        Some(ScanFailure::FolderAway) if library_empty => return None,
+        Some(ScanFailure::FolderAway) => crate::music_folder::away_message(folder),
         Some(ScanFailure::Folder(cause)) => format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."),
         Some(ScanFailure::Library(cause)) => format!("Couldn't update the library: {cause}. Restart Flaccy to try again."),
         None if added > 0 && removed > 0 => format!("{} added · {} removed", song_count(added), group_digits(removed)),
         None if added > 0 => format!("{} added", song_count(added)),
         None if removed > 0 => format!("{} removed", song_count(removed)),
         None if library_empty => return None,
-        None if !folder.is_dir() => format!(
-            "Can't find {}. Reconnect its drive, or choose another music folder in Preferences.",
-            crate::ui::albums::shown_path(folder)
-        ),
         None => "Library up to date".to_owned(),
     };
     Some(message)
@@ -2593,5 +2591,12 @@ mod tests {
     #[test]
     fn an_empty_library_is_left_to_its_own_page() {
         assert_eq!(scan_message(0, 0, None, true, Path::new("/")), None);
+        assert_eq!(scan_message(0, 0, Some(&ScanFailure::FolderAway), true, Path::new("/")), None);
+    }
+
+    #[test]
+    fn a_library_without_its_drive_says_so() {
+        let said = scan_message(0, 0, Some(&ScanFailure::FolderAway), false, Path::new("/run/media/ada/Drive"));
+        assert_eq!(said.as_deref(), Some("Can't find /run/media/ada/Drive. Reconnect its drive, or choose another music folder in Preferences."));
     }
 }
