@@ -234035,6 +234035,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline. %1$#@arg1@ sendes, når %2$@ kan nås."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ændring"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ændringer"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
@@ -234081,6 +234103,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline. %1$#@arg1@ lähetetään, kun %2$@ on tavoitettavissa."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg muutos"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg muutosta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
@@ -234115,6 +234159,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Án nettengingar. %1$#@arg1@ í bið þar til hægt er að ná sambandi við %2$@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg breyting"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg breytingar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
@@ -234126,19 +234192,41 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オフラインです。%@ に接続できるようになると、%lld 件の変更が送信されます。"
+            "value": "オフラインです。%2$@ に接続できるようになると、%1$lld 件の変更が送信されます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "오프라인이에요. %@에 연결되면 변경 사항 %lld개가 전송돼요."
+            "value": "오프라인이에요. %2$@에 연결되면 변경 사항 %1$lld개가 전송돼요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
             "value": "Frakoblet. %1$#@arg1@ vil bli sendt når %2$@ er tilgjengelig."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg endring"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg endringer"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
@@ -234197,6 +234285,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Offline. %1$#@arg1@ skickas när %2$@ går att nå."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ändring"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ändringar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "th": {
@@ -234274,13 +234384,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "离线。%@ 可连接后，将发送 %lld 项更改。"
+            "value": "离线。%2$@ 可连接后，将发送 %1$lld 项更改。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "離線。%@ 可連線後，將傳送 %lld 項變更。"
+            "value": "離線。%2$@ 可連線後，將傳送 %1$lld 項變更。"
           }
         }
       }
@@ -339030,6 +339140,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Synkroniserer %1$#@arg1@…"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ændring"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ændringer"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
@@ -339076,6 +339208,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Synkronoidaan %1$#@arg1@…"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg muutos"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg muutosta"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
@@ -339110,6 +339264,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "Samstillir %1$#@arg1@…"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg breytingu"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg breytingar"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
