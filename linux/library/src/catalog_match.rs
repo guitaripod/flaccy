@@ -16,6 +16,8 @@
 //! Mirrors `CatalogMatch` in FlaccyCore; both halves are pinned by the same
 //! cases.
 
+use std::collections::{BTreeSet, HashMap};
+
 use flaccy_shared::album_credit::{settled, VARIOUS_ARTISTS};
 use flaccy_shared::library_search::{haystack, without_ands, FIELD_BREAK};
 use flaccy_shared::lyrics::{clean_title, EDITION_KEYWORDS};
@@ -111,7 +113,13 @@ impl Wanted {
             .map(Artist::new)
             .filter_map(|credit| self.artists.iter().filter_map(|artist| artist.compared(&credit)).max())
             .max()?;
-        let title = self.title.compared(&Title::new(title, &self.artists))?;
+        self.agreement_by(&Title::new(title, &self.artists), artist)
+    }
+
+    /// How well an answer called `title` agrees when its artist does as well as
+    /// `artist`, or `None` when it is something else.
+    fn agreement_by(&self, title: &Title, artist: ArtistMatch) -> Option<Agreement> {
+        let title = self.title.compared(title)?;
         let is_enough = match title {
             TitleMatch::Written | TitleMatch::Clean => true,
             TitleMatch::Bare => !self.is_by_various_artists(),
@@ -161,6 +169,76 @@ impl Wanted {
         let bare = without_brackets(&cleaned(own));
         let plain = bare.trim_end_matches(['.', '\u{2026}', ' ']);
         String::from(if keys(plain).is_empty() { own } else { plain })
+    }
+}
+
+/// The songs of a library, kept so that the ones a title and an artist name are
+/// found without comparing them all: only the artists who share a name or a word
+/// with the one asked for are looked at, and an artist's titles are read the
+/// first time one of their songs is asked for.
+#[derive(Debug, Default)]
+pub struct Shelf<'a> {
+    acts: Vec<Act<'a>>,
+    named: HashMap<String, Vec<usize>>,
+    asked: HashMap<String, Vec<(usize, ArtistMatch)>>,
+}
+
+#[derive(Debug)]
+struct Act<'a> {
+    artist: Artist,
+    songs: Vec<(usize, &'a str)>,
+    titles: Vec<Title>,
+}
+
+impl<'a> Shelf<'a> {
+    /// `songs` as their titles and artists, in the order their indices count.
+    pub fn new(songs: impl IntoIterator<Item = (&'a str, &'a str)>) -> Self {
+        let mut shelf = Self::default();
+        let mut known: HashMap<&str, usize> = HashMap::new();
+        for (index, (title, artist)) in songs.into_iter().enumerate() {
+            let act = *known.entry(artist).or_insert_with(|| shelf.add(Artist::new(artist)));
+            shelf.acts[act].songs.push((index, title));
+        }
+        shelf
+    }
+
+    fn add(&mut self, artist: Artist) -> usize {
+        for name in artist.names() {
+            self.named.entry(name.to_owned()).or_default().push(self.acts.len());
+        }
+        self.acts.push(Act { artist, songs: Vec::new(), titles: Vec::new() });
+        self.acts.len() - 1
+    }
+
+    /// Every song that agrees with `title` by `artist`, by its index in the list
+    /// this was made with, and how well.
+    pub fn songs(&mut self, title: &str, artist: &str) -> Vec<(usize, Agreement)> {
+        let Some(wanted) = Wanted::new(title, artist) else {
+            return Vec::new();
+        };
+        let mut found = Vec::new();
+        for (act, artist_match) in self.acts_like(&wanted.artists[0], artist) {
+            let act = &mut self.acts[act];
+            if act.titles.is_empty() {
+                let by = std::slice::from_ref(&act.artist);
+                act.titles = act.songs.iter().map(|(_, title)| Title::new(title, by)).collect();
+            }
+            for ((index, _), title) in act.songs.iter().zip(&act.titles) {
+                found.extend(wanted.agreement_by(title, artist_match).map(|agreement| (*index, agreement)));
+            }
+        }
+        found
+    }
+
+    fn acts_like(&mut self, artist: &Artist, credit: &str) -> Vec<(usize, ArtistMatch)> {
+        if let Some(known) = self.asked.get(credit) {
+            return known.clone();
+        }
+        let close: BTreeSet<usize> = artist.names().filter_map(|name| self.named.get(name)).flatten().copied().collect();
+        let agreeing: Vec<(usize, ArtistMatch)> =
+            close.into_iter().filter_map(|act| Some((act, artist.compared(&self.acts[act].artist)?))).collect();
+        self.asked.insert(credit.to_owned(), agreeing.clone());
+        agreeing
     }
 }
 
@@ -279,6 +357,12 @@ impl Artist {
             || meet(&self.joint, &other.whole)
             || self.shares_words(other);
         is_related.then_some(ArtistMatch::Related)
+    }
+
+    /// Everything two names that agree have at least one of, each once.
+    fn names(&self) -> impl Iterator<Item = &str> {
+        let words = self.words.iter().filter(|word| word.chars().nth(1).is_some());
+        self.whole.iter().chain(&self.joint).chain(words).map(String::as_str).collect::<BTreeSet<_>>().into_iter()
     }
 
     /// Whether every word of the shorter name is in the longer one, and at

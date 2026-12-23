@@ -36,6 +36,19 @@ public enum PlaylistEditing {
         return Addition(added: added, alreadyIn: alreadyIn)
     }
 
+    /// What a playlist still lacks of `list`, the songs it was once made
+    /// from, or nil for a playlist that is something else by now: it holds a
+    /// song the list does not, or has them in another order. An empty playlist
+    /// lacks them all.
+    public static func lacking(existing: [String], of list: [String]) -> [String]? {
+        var rest = list[...]
+        for file in existing {
+            guard let place = rest.firstIndex(of: file) else { return nil }
+            rest = rest[(place + 1)...]
+        }
+        return addition(existing: existing, adding: list).added
+    }
+
     /// The order a drag leaves: the `moving` entries, in the order they held,
     /// lifted out and set down together at `insertionIndex`, an index into
     /// `order` as it stood before the drag (0 puts them first, `order.count`

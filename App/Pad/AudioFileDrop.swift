@@ -2,8 +2,8 @@ import MidgarCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// Audio files dragged onto the window from another app (Files, Mail, a
-/// browser) join the library through the same import as the Files picker:
+/// Audio files and playlists dragged onto the window from another app (Files,
+/// Mail, a browser) come in through the same import as the Files picker:
 /// copied in, never duplicated, refused before a byte moves when they will
 /// not fit. The file the system hands over is gone once its loader returns,
 /// so each is kept first as a hard link in a folder of its own, which costs
@@ -18,8 +18,15 @@ final class AudioFileDrop: NSObject, UIDropInteractionDelegate {
         self.host = host
     }
 
+    private static let contentTypes = ([.audio] + PlaylistImporter.contentTypes).map(\.identifier)
+
+    /// The type to ask `provider` for its file as, or nil for something Flaccy does not take.
+    private static func contentType(of provider: NSItemProvider) -> String? {
+        contentTypes.first(where: provider.hasItemConformingToTypeIdentifier)
+    }
+
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: UIDropSession) -> Bool {
-        session.localDragSession == nil && session.hasItemsConforming(toTypeIdentifiers: [UTType.audio.identifier])
+        session.localDragSession == nil && session.hasItemsConforming(toTypeIdentifiers: Self.contentTypes)
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: UIDropSession) -> UIDropProposal {
@@ -27,16 +34,15 @@ final class AudioFileDrop: NSObject, UIDropInteractionDelegate {
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: UIDropSession) {
-        let providers = session.items.map(\.itemProvider).filter {
-            $0.hasItemConformingToTypeIdentifier(UTType.audio.identifier)
-        }
+        let providers = session.items.map(\.itemProvider).filter { Self.contentType(of: $0) != nil }
         guard !providers.isEmpty else { return }
         let staging = FileManager.default.temporaryDirectory.appendingPathComponent("DroppedAudio-\(UUID().uuidString)")
-        MidgarLog.info("Audio files dropped on the window: \(providers.count)", category: .content)
+        MidgarLog.info("Files dropped on the window: \(providers.count)", category: .content)
         Task { @MainActor [weak self] in
             var staged: [URL] = []
             for (index, provider) in providers.enumerated() {
-                if let url = await Self.stage(provider, in: staging.appendingPathComponent(String(index))) {
+                guard let type = Self.contentType(of: provider) else { continue }
+                if let url = await Self.stage(provider, as: type, in: staging.appendingPathComponent(String(index))) {
                     staged.append(url)
                 }
             }
@@ -65,9 +71,9 @@ final class AudioFileDrop: NSObject, UIDropInteractionDelegate {
     /// returns nil when the other app could not hand it over or there is no
     /// room for a copy. The loader calls back on its own queue, so nothing
     /// here belongs to the main actor.
-    nonisolated private static func stage(_ provider: NSItemProvider, in folder: URL) async -> URL? {
+    nonisolated private static func stage(_ provider: NSItemProvider, as type: String, in folder: URL) async -> URL? {
         await withCheckedContinuation { continuation in
-            provider.loadFileRepresentation(forTypeIdentifier: UTType.audio.identifier) { @Sendable url, error in
+            provider.loadFileRepresentation(forTypeIdentifier: type) { @Sendable url, error in
                 guard let url else {
                     MidgarLog.error("A dropped file could not be read: \(error?.localizedDescription ?? "no file")", category: .content)
                     continuation.resume(returning: nil)

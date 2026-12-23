@@ -2206,16 +2206,7 @@ impl Db {
         playlist_id: i64,
         ordered_row_ids: &[i64],
     ) -> Result<(), rusqlite::Error> {
-        server_sync::record(&self.conn, |recorder| {
-            recorder.playlist_reordered(playlist_id, ordered_row_ids)?;
-            for (position, row_id) in ordered_row_ids.iter().enumerate() {
-                self.conn.execute(
-                    "UPDATE playlistTracks SET position = ?1 WHERE id = ?2 AND playlistId = ?3",
-                    params![position as i64, row_id, playlist_id],
-                )?;
-            }
-            Ok(())
-        })
+        server_sync::record(&self.conn, |recorder| self.apply_order(recorder, playlist_id, ordered_row_ids))
     }
 
     /// Creates a playlist holding `rel_paths`, each once and in the order
@@ -2268,6 +2259,35 @@ impl Db {
             let addition = flaccy_shared::playlist_editing::addition(&existing, rel_paths);
             self.append_entries(recorder, playlist_id, &addition.added)?;
             Ok(addition)
+        })
+    }
+
+    /// Puts into a playlist what it still lacks of `rel_paths`, the list it was
+    /// once made from, each song in its place and in one transaction, and
+    /// answers what that was. `None`, with nothing changed, for a playlist that
+    /// is something else by now (`playlist_editing::lacking`).
+    pub fn complete_playlist(
+        &self,
+        playlist_id: i64,
+        rel_paths: &[String],
+    ) -> Result<Option<Vec<String>>, rusqlite::Error> {
+        let files = flaccy_shared::playlist_editing::addition(&[], rel_paths).added;
+        server_sync::record(&self.conn, |recorder| {
+            let (rows, existing): (Vec<i64>, Vec<String>) = self
+                .playlist_tracks(playlist_id)
+                .into_iter()
+                .map(|row| (row.row_id, row.rel_path))
+                .unzip();
+            let lacking = match flaccy_shared::playlist_editing::lacking(&existing, &files) {
+                Some(lacking) if !lacking.is_empty() => lacking,
+                settled => return Ok(settled),
+            };
+            let added = self.append_entries(recorder, playlist_id, &lacking)?;
+            let held = existing.iter().chain(&lacking).zip(rows.into_iter().chain(added));
+            let rows: HashMap<&String, i64> = held.collect();
+            let order: Vec<i64> = files.iter().filter_map(|file| rows.get(file).copied()).collect();
+            self.apply_order(recorder, playlist_id, &order)?;
+            Ok(Some(lacking))
         })
     }
 
@@ -2328,14 +2348,7 @@ impl Db {
                 .zip(sorted.iter().map(|entry| entry.index))
                 .collect();
             let order = flaccy_shared::playlist_editing::restored(&kept, &removed);
-            recorder.playlist_reordered(playlist_id, &order)?;
-            for (position, row_id) in order.iter().enumerate() {
-                self.conn.execute(
-                    "UPDATE playlistTracks SET position = ?1 WHERE id = ?2 AND playlistId = ?3",
-                    params![position as i64, row_id, playlist_id],
-                )?;
-            }
-            Ok(())
+            self.apply_order(recorder, playlist_id, &order)
         })
     }
 
@@ -2408,6 +2421,19 @@ impl Db {
         }
         recorder.tracks_added(playlist_id, &added)?;
         Ok(added.into_iter().map(|(row_id, _)| row_id).collect())
+    }
+
+    /// Gives the playlist's entries the order `row_ids`; a server learns only
+    /// the moves that order needs.
+    fn apply_order(&self, recorder: &server_sync::Recorder, playlist_id: i64, row_ids: &[i64]) -> server_sync::Result<()> {
+        recorder.playlist_reordered(playlist_id, row_ids)?;
+        for (position, row_id) in row_ids.iter().enumerate() {
+            self.conn.execute(
+                "UPDATE playlistTracks SET position = ?1 WHERE id = ?2 AND playlistId = ?3",
+                params![position as i64, row_id, playlist_id],
+            )?;
+        }
+        Ok(())
     }
 
     fn renumber_playlist(&self, playlist_id: i64) -> server_sync::Result<()> {

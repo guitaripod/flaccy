@@ -1,0 +1,1524 @@
+{
+  "files": [
+    {
+      "about": "A whole M3U8 with Windows line ends, a name of its own and attributes with a comma",
+      "file": "export.m3u8",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "D:\\Music\\Undertow.flac",
+              "Meridian Wolde - Undertow",
+              215
+            ],
+            [
+              "salt.flac",
+              "\"Salt, & Static\"",
+              187
+            ]
+          ],
+          "name": "Road Trip"
+        }
+      ],
+      "text": "#EXTM3U\r\n#PLAYLIST: Road Trip \r\n#EXTINF:215 group=\"A, B\" logo=\"x\",Meridian Wolde - Undertow\r\nD:\\Music\\Undertow.flac\r\n\r\n#EXTALB:Parallax Hours\r\n#EXTINF:187,\"Salt, & Static\"\r\nsalt.flac\r\n"
+    },
+    {
+      "about": "Paths and nothing else, named by its file",
+      "file": "Late Night.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "a/1.flac",
+              null,
+              null
+            ],
+            [
+              "b\\2.flac",
+              null,
+              null
+            ]
+          ],
+          "name": "Late Night"
+        }
+      ],
+      "text": "  a/1.flac  \n\n# a remark\nb\\2.flac"
+    },
+    {
+      "about": "The line ends of a classic Mac",
+      "file": "Mix 2.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "/a.mp3",
+              "A - B",
+              12
+            ],
+            [
+              "/b.mp3",
+              "C - D",
+              13
+            ]
+          ],
+          "name": "Mix 2"
+        }
+      ],
+      "text": "#EXTM3U\r#EXTINF:12,A - B\r/a.mp3\r#EXTINF:13,C - D\r/b.mp3\r"
+    },
+    {
+      "about": "Lengths nobody knew, one with a fraction, one with nothing behind it, and small letters",
+      "file": "x.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "http://radio.example/stream",
+              "Radio",
+              null
+            ],
+            [
+              "z.mp3",
+              "Zero",
+              null
+            ],
+            [
+              "p.mp3",
+              "Part",
+              200
+            ],
+            [
+              "q.mp3",
+              null,
+              90
+            ],
+            [
+              "r.mp3",
+              "Q",
+              91
+            ]
+          ],
+          "name": "x"
+        }
+      ],
+      "text": "#extinf:-1,Radio\nhttp://radio.example/stream\n#EXTINF:0,Zero\nz.mp3\n#ExtInf:200.7,Part\np.mp3\n#EXTINF:90\nq.mp3\n#EXTINF:91 title=\"open,Q\nr.mp3\n"
+    },
+    {
+      "about": "A file name that begins like a remark is still a song",
+      "file": "y.m3u8",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "",
+              "Litter - #1 Crash",
+              290
+            ],
+            [
+              "next.mp3",
+              "Litter - Next",
+              100
+            ],
+            [
+              "",
+              "Litter - Last",
+              101
+            ]
+          ],
+          "name": "y"
+        }
+      ],
+      "text": "#EXTM3U\n#EXTINF:290,Litter - #1 Crash\n#1 Crash.mp3\n#EXTINF:100,Litter - Next\nnext.mp3\n#EXTINF:101,Litter - Last\n#9 Last.mp3\n"
+    },
+    {
+      "about": "PLS in any order, with small letters and a gap in its numbers",
+      "file": "Party.pls",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "/home/me/a=b.mp3",
+              "Ola Hest - Northbound",
+              199
+            ],
+            [
+              "",
+              "Only a title",
+              null
+            ],
+            [
+              "file:///home/me/c%20d.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Party"
+        }
+      ],
+      "text": "[Playlist]\nTitle1=Ola Hest - Northbound\nfile1=/home/me/a=b.mp3\nLength1=199\nNumberOfEntries=3\nFile3=file:///home/me/c%20d.mp3\nLength3=-1\nTitle2=Only a title\nVersion=2\nFile=nothing\n"
+    },
+    {
+      "about": "An empty list",
+      "file": "Nothing yet.m3u8",
+      "playlists": [
+        {
+          "entries": [],
+          "name": "Nothing yet"
+        }
+      ],
+      "text": "#EXTM3U\n"
+    },
+    {
+      "about": "An empty file without a name",
+      "file": ".m3u8",
+      "playlists": [
+        {
+          "entries": [],
+          "name": ".m3u8"
+        }
+      ],
+      "text": ""
+    },
+    {
+      "about": "A name that ends in a dot and a number",
+      "file": "Vol. 2",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "a.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Vol. 2"
+        }
+      ],
+      "text": "a.mp3"
+    },
+    {
+      "about": "A web page saved under the wrong name",
+      "file": "Road Trip.m3u8",
+      "playlists": [],
+      "text": "\n <!DOCTYPE html><html></html>"
+    },
+    {
+      "about": "Another list format",
+      "file": "Road Trip.xspf",
+      "playlists": [],
+      "text": "<?xml version=\"1.0\"?><playlist version=\"1\"></playlist>"
+    },
+    {
+      "about": "Something in JSON",
+      "file": "Road Trip.m3u",
+      "playlists": [],
+      "text": "{\"tracks\": []}"
+    },
+    {
+      "about": "A byte order mark in front of UTF-8",
+      "base64": "77u/I0VYVE0zVQojRVhUSU5GOjI0MSxDYWbDqSBOb2lyCkNhZsOpIE5vaXIubXAzCg==",
+      "file": "Café.m3u8",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Café Noir.mp3",
+              "Café Noir",
+              241
+            ]
+          ],
+          "name": "Café"
+        }
+      ]
+    },
+    {
+      "about": "UTF-16 with the low byte first and one byte too many",
+      "base64": "//4jAEUAWABUAEkATgBGADoANQAsABsEPgQ0BDoEMAQKABsELgBtAHAAMwAKAAA=",
+      "file": "Lodka.m3u8",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Л.mp3",
+              "Лодка",
+              5
+            ]
+          ],
+          "name": "Lodka"
+        }
+      ]
+    },
+    {
+      "about": "UTF-16 with the high byte first",
+      "base64": "/v8EG9g837UALgBtAHAAMwAK",
+      "file": "Lodka.m3u8",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Л🎵.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Lodka"
+        }
+      ]
+    },
+    {
+      "about": "A picture",
+      "base64": "/9j/4AAQSkZJRgA=",
+      "file": "cover.m3u",
+      "playlists": []
+    },
+    {
+      "about": "Windows in Western Europe",
+      "base64": "I0VYVE0zVQ0KI0VYVElORjoyNDEsTWVyaWRpYW4gV29sZGUgLSBDYWbpIE5vaXINCkNhZukgTm9pci5tcDMNCg==",
+      "file": "Old.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Café Noir.mp3",
+              "Meridian Wolde - Café Noir",
+              241
+            ]
+          ],
+          "name": "Old"
+        },
+        {
+          "entries": [
+            [
+              "CafÈ Noir.mp3",
+              "Meridian Wolde - CafÈ Noir",
+              241
+            ]
+          ],
+          "name": "Old"
+        },
+        {
+          "entries": [
+            [
+              "Cafй Noir.mp3",
+              "Meridian Wolde - Cafй Noir",
+              241
+            ]
+          ],
+          "name": "Old"
+        }
+      ]
+    },
+    {
+      "about": "A classic Mac",
+      "base64": "I0VYVE0zVQ0jRVhUSU5GOjI0MSxDYWaOIE5vaXIgLSBNZXJpZGlhbiBXb2xkZQ1NYWNpbnRvc2ggSEQ6Q2FmjiBOb2lyLm1wMw0=",
+      "file": "Old Mac.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Macintosh HD:CafŽ Noir.mp3",
+              "CafŽ Noir - Meridian Wolde",
+              241
+            ]
+          ],
+          "name": "Old Mac"
+        },
+        {
+          "entries": [
+            [
+              "Macintosh HD:Café Noir.mp3",
+              "Café Noir - Meridian Wolde",
+              241
+            ]
+          ],
+          "name": "Old Mac"
+        },
+        {
+          "entries": [
+            [
+              "Macintosh HD:CafЋ Noir.mp3",
+              "CafЋ Noir - Meridian Wolde",
+              241
+            ]
+          ],
+          "name": "Old Mac"
+        }
+      ]
+    },
+    {
+      "about": "Windows in Cyrillic",
+      "base64": "y+7k6uAubXAzDQo=",
+      "file": "Old Rus.m3u",
+      "playlists": [
+        {
+          "entries": [
+            [
+              "Ëîäêà.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Old Rus"
+        },
+        {
+          "entries": [
+            [
+              "ÀÓ‰Í‡.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Old Rus"
+        },
+        {
+          "entries": [
+            [
+              "Лодка.mp3",
+              null,
+              null
+            ]
+          ],
+          "name": "Old Rus"
+        }
+      ]
+    }
+  ],
+  "library": [
+    [
+      "Meridian Wolde/Parallax Hours/01 - Undertow.flac",
+      "Undertow",
+      "Meridian Wolde",
+      "Parallax Hours",
+      215.4
+    ],
+    [
+      "Meridian Wolde/Parallax Hours/02 - Salt & Static.flac",
+      "Salt & Static",
+      "Meridian Wolde",
+      "Parallax Hours",
+      187
+    ],
+    [
+      "Meridian Wolde/Parallax Hours/03 - Café Noir.flac",
+      "Café Noir",
+      "Meridian Wolde",
+      "Parallax Hours",
+      241
+    ],
+    [
+      "Meridian Wolde/Live in Turku/05 - Undertow.flac",
+      "Undertow",
+      "Meridian Wolde",
+      "Live in Turku",
+      340
+    ],
+    [
+      "The Paper Lanterns/Greatest Hits/01.mp3",
+      "Harbour Lights",
+      "The Paper Lanterns",
+      "Greatest Hits",
+      200
+    ],
+    [
+      "Kasimir Blå/Greatest Hits/01.mp3",
+      "Nattsnö",
+      "Kasimir Blå",
+      "Greatest Hits",
+      263
+    ],
+    [
+      "Nils & Vera/Duets/CD1/01 - Intro.flac",
+      "Intro",
+      "Nils & Vera",
+      "Duets",
+      61
+    ],
+    [
+      "Nils & Vera/Duets/CD2/01 - Intro.flac",
+      "Intro",
+      "Nils & Vera",
+      "Duets",
+      75
+    ],
+    [
+      "Old Rips/track07.mp3",
+      "Northbound",
+      "Ola Hest",
+      "Fjordlines",
+      199
+    ],
+    [
+      "7 Rungs.m4a",
+      "7 Rungs",
+      "Ola Hest",
+      "Ladders",
+      178
+    ],
+    [
+      null,
+      "Glass Harbour",
+      "Meridian Wolde",
+      "Tidelands",
+      222
+    ],
+    [
+      null,
+      "Long Way Down (Remastered 2019)",
+      "Ola Hest",
+      "Fjordlines",
+      305
+    ],
+    [
+      null,
+      "Long Way Down (Live)",
+      "Ola Hest",
+      "Fjordlines Live",
+      402
+    ],
+    [
+      "Тихий Север/Белая ночь/01 - Лодка.mp3",
+      "Лодка",
+      "Тихий Север",
+      "Белая ночь",
+      233
+    ],
+    [
+      "Pumpkin Parade/Big Sadness/1979.flac",
+      "1979",
+      "Pumpkin Parade",
+      "Big Sadness",
+      266
+    ],
+    [
+      null,
+      "Slow Train",
+      "Vera Holt & The Night Shift",
+      "Late Trains",
+      251
+    ],
+    [
+      "Compilations/Summer Mix/11 - Undertow.m4a",
+      "Undertow",
+      "Meridian Wolde",
+      "Summer Mix",
+      214
+    ],
+    [
+      "Scans/A side.flac",
+      "",
+      "",
+      "",
+      0
+    ],
+    [
+      null,
+      "Paper Moon (A Lullaby)",
+      "Meridian Wolde",
+      "Tidelands",
+      150
+    ],
+    [
+      "Meridian Wolde/Live in Turku/02 - Signal.flac",
+      "Signal",
+      "Meridian Wolde",
+      "Live in Turku",
+      260
+    ],
+    [
+      "Meridian Wolde/Tidelands/07 - Signal (feat. Vera Holt).flac",
+      "Signal (feat. Vera Holt)",
+      "Meridian Wolde",
+      "Tidelands",
+      201
+    ],
+    [
+      "Rips/Session 3/04.mp3",
+      "Prelude",
+      "Unknown Artist",
+      "Unknown Album",
+      95
+    ],
+    [
+      null,
+      "Live and Let Fly",
+      "Ola Hest",
+      "Ladders",
+      211
+    ],
+    [
+      null,
+      "Selling Apples",
+      "Live",
+      "Throwing Apples",
+      207
+    ],
+    [
+      null,
+      "Selling Apples (Orchard Mix)",
+      "Live",
+      "Throwing Apples",
+      301
+    ],
+    [
+      "Old Rips/Side B/07.mp3",
+      "Sunday Kiln",
+      "Vera Holt",
+      "Night Shifts",
+      188
+    ],
+    [
+      "Vera Holt/Night Shifts/Lanterns.flac",
+      "Lanterns",
+      "Vera Holt",
+      "Night Shifts",
+      164
+    ],
+    [
+      "ガラスの汽笛/夜風とデッキ/02 バラバラ.flac",
+      "バラバラ",
+      "ガラスの汽笛",
+      "夜風とデッキ",
+      231
+    ],
+    [
+      "푸른 등대/바람개비/03 물결.flac",
+      "물결",
+      "푸른 등대",
+      "바람개비",
+      209
+    ],
+    [
+      null,
+      "Синий вагон",
+      "Тихий Север",
+      "Белая ночь",
+      198
+    ]
+  ],
+  "names": [
+    {
+      "about": "A song's label, or the name of its file",
+      "entries": [
+        [
+          "/music/a/01 - Undertow.flac",
+          "Meridian Wolde - Undertow",
+          null
+        ],
+        [
+          "D:\\Music\\01 - Undertow.flac",
+          null,
+          null
+        ],
+        [
+          "file:///a/01%20-%20Caf%C3%A9.mp3",
+          null,
+          null
+        ],
+        [
+          "100% Pure.mp3",
+          null,
+          null
+        ],
+        [
+          "/music/Mr. Brightwood",
+          null,
+          null
+        ],
+        [
+          "https://music.example/track/42",
+          null,
+          null
+        ],
+        [
+          "/",
+          null,
+          null
+        ]
+      ],
+      "names": [
+        "Meridian Wolde - Undertow",
+        "01 - Undertow",
+        "01 - Café",
+        "100% Pure",
+        "Mr. Brightwood",
+        "track/42",
+        "/"
+      ]
+    },
+    {
+      "about": "Files of one name are told apart by their folders, and a number says nothing without one",
+      "entries": [
+        [
+          "/m/Duets/CD1/01 Intro.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Duets/CD2/01 Intro.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Duets/CD1/02 Ferry.mp3",
+          null,
+          null
+        ],
+        [
+          "D:\\Rips\\04.mp3",
+          null,
+          null
+        ],
+        [
+          "04.mp3",
+          null,
+          null
+        ],
+        [
+          "D:\\05.mp3",
+          null,
+          null
+        ],
+        [
+          "../Rips/06.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Duets/CD3/01 Intro.mp3",
+          "Nils & Vera - Intro",
+          null
+        ]
+      ],
+      "names": [
+        "CD1/01 Intro",
+        "CD2/01 Intro",
+        "02 Ferry",
+        "Rips/04",
+        "04",
+        "05",
+        "Rips/06",
+        "Nils & Vera - Intro"
+      ]
+    },
+    {
+      "about": "One file listed twice is no namesake of itself",
+      "entries": [
+        [
+          "/m/CD1/01 Intro.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/CD1/01 Intro.mp3",
+          null,
+          null
+        ]
+      ],
+      "names": [
+        "01 Intro",
+        "01 Intro"
+      ]
+    }
+  ],
+  "searches": [
+    {
+      "about": "The same folders copied from a Windows computer",
+      "entries": [
+        [
+          "D:\\Music\\Meridian Wolde\\Parallax Hours\\01 - Undertow.flac",
+          null,
+          null
+        ],
+        [
+          "d:\\MUSIC\\meridian wolde\\parallax hours\\03 - CAFÉ NOIR.FLAC",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        0,
+        2
+      ]
+    },
+    {
+      "about": "Letters written in parts, as a Mac writes file names, in the list or in the library",
+      "entries": [
+        [
+          "/Users/me/Music/Meridian Wolde/Parallax Hours/03 - Café Noir.flac",
+          null,
+          null
+        ],
+        [
+          "/music/Kasimir Blå/Greatest Hits/01.mp3",
+          null,
+          null
+        ],
+        [
+          "/Users/me/Music/ガラスの汽笛/夜風とデッキ/02 バラバラ.m4a",
+          null,
+          null
+        ],
+        [
+          "/Users/me/Music/Тихий Север/Белая ночь/01 - Лодка.mp3",
+          null,
+          null
+        ],
+        [
+          "D:\\푸른 등대\\바람개비\\03 물결.mp3",
+          null,
+          null
+        ],
+        [
+          "",
+          "ガラスの汽笛 - バラバラ",
+          null
+        ],
+        [
+          "",
+          "Тихий Север - Синий вагон",
+          null
+        ]
+      ],
+      "songs": [
+        2,
+        5,
+        27,
+        13,
+        28,
+        27,
+        29
+      ]
+    },
+    {
+      "about": "The songs were converted to another format since",
+      "entries": [
+        [
+          "/home/me/Meridian Wolde/Parallax Hours/02 - Salt & Static.mp3",
+          null,
+          null
+        ],
+        [
+          "/Volumes/Old/Compilations/Summer Mix/11 - Undertow.mp3",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        1,
+        16
+      ]
+    },
+    {
+      "about": "Paths that start from the folder of the list",
+      "entries": [
+        [
+          "../Meridian Wolde/Live in Turku/05 - Undertow.flac",
+          null,
+          null
+        ],
+        [
+          "./Meridian Wolde/Parallax Hours/../Live in Turku/05 - Undertow.flac",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        3,
+        3
+      ]
+    },
+    {
+      "about": "Paths written as addresses",
+      "entries": [
+        [
+          "file:///home/me/Music/Meridian%20Wolde/Parallax%20Hours/03%20-%20Caf%C3%A9%20Noir.flac",
+          null,
+          null
+        ],
+        [
+          "Meridian%20Wolde/Parallax%20Hours/02%20-%20Salt%20&%20Static.flac",
+          null,
+          null
+        ],
+        [
+          "100%/Parallax Hours/01 - Undertow.flac",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "about": "Every band has a Greatest Hits with a first song",
+      "entries": [
+        [
+          "/music/Kasimir Blå/Greatest Hits/01.mp3",
+          null,
+          null
+        ],
+        [
+          "/music/Greatest Hits/01.mp3",
+          null,
+          200
+        ],
+        [
+          "/music/Greatest Hits/01.mp3",
+          null,
+          262
+        ],
+        [
+          "/music/Greatest Hits/01.mp3",
+          "Kasimir Blå - Nattsnö",
+          null
+        ],
+        [
+          "/music/Greatest Hits/01.mp3",
+          null,
+          null
+        ],
+        [
+          "/music/Somebody Else/Greatest Hits/01.mp3",
+          "Somebody Else - Another Song",
+          null
+        ],
+        [
+          "/music/Somebody Else/Greatest Hits/01.mp3",
+          "Somebody Else - Another Song",
+          150
+        ]
+      ],
+      "songs": [
+        5,
+        4,
+        5,
+        5,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "about": "A folder that only numbers a disc proves nothing",
+      "entries": [
+        [
+          "/m/Nils & Vera/Duets/CD2/01 - Intro.flac",
+          null,
+          null
+        ],
+        [
+          "/m/Other Band/Big Box/CD1/01 - Intro.flac",
+          null,
+          null
+        ],
+        [
+          "/m/Nils & Vera/Big Box/Disc 1/01 - Intro.flac",
+          null,
+          62
+        ]
+      ],
+      "songs": [
+        7,
+        null,
+        6
+      ]
+    },
+    {
+      "about": "A streaming service's list, whose addresses are no files",
+      "entries": [
+        [
+          "https://music.example/track/4uLU6hMCjMI75M1A2tKUQC",
+          "Meridian Wolde - Glass Harbour",
+          222
+        ],
+        [
+          "https://music.example/track/7ouMYWpwJ422jRcDASZB7P",
+          "Nobody We Know - Nothing Here",
+          200
+        ],
+        [
+          "",
+          "Meridian Wolde - Café noir",
+          null
+        ]
+      ],
+      "songs": [
+        10,
+        null,
+        2
+      ]
+    },
+    {
+      "about": "iTunes writes the title first",
+      "entries": [
+        [
+          "/Users/me/Music/iTunes/iTunes Media/Music/Meridian Wolde/Tidelands/04 Glass Harbour.m4a",
+          "Glass Harbour - Meridian Wolde",
+          222
+        ],
+        [
+          "/Users/me/Music/Unknown/04 x.m4a",
+          "Salt & Static - Meridian Wolde",
+          187
+        ]
+      ],
+      "songs": [
+        10,
+        1
+      ]
+    },
+    {
+      "about": "One song on three records: the album in the path, then the length, then the first",
+      "entries": [
+        [
+          "/x/Meridian Wolde - Summer Mix/Undertow.mp3",
+          "Meridian Wolde - Undertow",
+          340
+        ],
+        [
+          "https://music.example/1",
+          "Meridian Wolde - Undertow",
+          339
+        ],
+        [
+          "https://music.example/2",
+          "Meridian Wolde - Undertow",
+          null
+        ]
+      ],
+      "songs": [
+        16,
+        3,
+        0
+      ]
+    },
+    {
+      "about": "A remaster is the song, a live version is not unless it is meant",
+      "entries": [
+        [
+          "",
+          "Ola Hest - Long Way Down",
+          304
+        ],
+        [
+          "",
+          "Ola Hest - Long Way Down",
+          null
+        ],
+        [
+          "",
+          "Ola Hest - Long Way Down - Remastered 2019",
+          305
+        ],
+        [
+          "",
+          "Ola Hest - Long Way Down (Live)",
+          400
+        ],
+        [
+          "",
+          "Ola Hest - Long Way Down",
+          240
+        ]
+      ],
+      "songs": [
+        11,
+        11,
+        11,
+        12,
+        null
+      ]
+    },
+    {
+      "about": "A singer credited without the band has to be as long",
+      "entries": [
+        [
+          "",
+          "Vera Holt - Slow Train",
+          252
+        ],
+        [
+          "",
+          "Vera Holt - Slow Train",
+          null
+        ],
+        [
+          "",
+          "Vera Holt - Slow Train",
+          190
+        ]
+      ],
+      "songs": [
+        15,
+        15,
+        null
+      ]
+    },
+    {
+      "about": "The artist and the title are in the path",
+      "entries": [
+        [
+          "/sdcard/Music/Ola Hest/Fjordlines/07 Northbound.mp3",
+          null,
+          null
+        ],
+        [
+          "/sdcard/Music/ola_hest_-_northbound.mp3",
+          null,
+          null
+        ],
+        [
+          "Ola Hest - Northbound.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Meridian Wolde - Parallax Hours/1-02 Salt and Static.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Pumpkin Parade - Big Sadness - 1979.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Ola Hest/Ladders/03. 7 Rungs.mp3",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        8,
+        8,
+        8,
+        1,
+        14,
+        9
+      ]
+    },
+    {
+      "about": "A number can be the title",
+      "entries": [
+        [
+          "",
+          "Pumpkin Parade - 1979",
+          266
+        ],
+        [
+          "",
+          "1979 - Pumpkin Parade",
+          266
+        ]
+      ],
+      "songs": [
+        14,
+        14
+      ]
+    },
+    {
+      "about": "A bare file name, or a library that keeps its files loose",
+      "entries": [
+        [
+          "7 Rungs.mp3",
+          null,
+          null
+        ],
+        [
+          "/sdcard/Download/7 Rungs.m4a",
+          null,
+          null
+        ],
+        [
+          "track07.mp3",
+          null,
+          null
+        ],
+        [
+          "track07.mp3",
+          "Someone - Something Else",
+          null
+        ],
+        [
+          "/x/y/track07.mp3",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        9,
+        9,
+        8,
+        null,
+        null
+      ]
+    },
+    {
+      "about": "The title alone, when the length agrees",
+      "entries": [
+        [
+          "/sdcard/Music/a1b2c3.mp3",
+          "Northbound",
+          200
+        ],
+        [
+          "/sdcard/Music/a1b2c3.mp3",
+          "Northbound",
+          240
+        ],
+        [
+          "/sdcard/Music/a1b2c3.mp3",
+          "Northbound",
+          null
+        ],
+        [
+          "/sdcard/Music/a1b2c3.mp3",
+          "Undertow",
+          214
+        ]
+      ],
+      "songs": [
+        8,
+        null,
+        null,
+        16
+      ]
+    },
+    {
+      "about": "Another script",
+      "entries": [
+        [
+          "",
+          "Тихий Север - Лодка",
+          null
+        ],
+        [
+          "E:\\Музыка\\Тихий Север\\Белая ночь\\01 - Лодка.mp3",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        13,
+        13
+      ]
+    },
+    {
+      "about": "A song that is in the list twice, and lines that name nothing",
+      "entries": [
+        [
+          "Meridian Wolde/Parallax Hours/01 - Undertow.flac",
+          null,
+          null
+        ],
+        [
+          "Meridian Wolde/Parallax Hours/01 - Undertow.flac",
+          null,
+          null
+        ],
+        [
+          "/",
+          null,
+          null
+        ],
+        [
+          "",
+          " - ",
+          null
+        ],
+        [
+          "Scans/A side.flac",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        0,
+        0,
+        null,
+        null,
+        17
+      ]
+    },
+    {
+      "about": "A subtitle may be missing, a word for another performance may not",
+      "entries": [
+        [
+          "",
+          "Meridian Wolde - Paper Moon",
+          null
+        ],
+        [
+          "",
+          "Meridian Wolde - Paper Moon",
+          151
+        ],
+        [
+          "",
+          "Meridian Wolde - Paper Moon (Demo)",
+          150
+        ],
+        [
+          "",
+          "Meridian Wolde - Paper Moon [Live]",
+          null
+        ],
+        [
+          "",
+          "Meridian Wolde - Café Noir (Acoustic)",
+          241
+        ],
+        [
+          "",
+          "Ola Hest - Live and Let Fly (Remastered)",
+          212
+        ],
+        [
+          "",
+          "Ola Hest - Live and Let Fly (Live)",
+          212
+        ]
+      ],
+      "songs": [
+        18,
+        18,
+        null,
+        null,
+        null,
+        22,
+        null
+      ]
+    },
+    {
+      "about": "The length tells the studio take from the live one of the same title",
+      "entries": [
+        [
+          "",
+          "Meridian Wolde - Signal",
+          200
+        ],
+        [
+          "",
+          "Meridian Wolde - Signal",
+          259
+        ],
+        [
+          "",
+          "Meridian Wolde - Signal",
+          null
+        ],
+        [
+          "D:\\Meridian Wolde\\Live in Turku\\2 Signal.mp3",
+          "Meridian Wolde - Signal",
+          201
+        ]
+      ],
+      "songs": [
+        20,
+        19,
+        19,
+        19
+      ]
+    },
+    {
+      "about": "A song without an artist, by its title and length",
+      "entries": [
+        [
+          "",
+          "Unknown Artist - Prelude",
+          96
+        ],
+        [
+          "",
+          "<unknown> - Prelude",
+          94
+        ],
+        [
+          "",
+          "Prelude - Unknown Artist",
+          95
+        ],
+        [
+          "",
+          "Unknown Artist - Prelude",
+          null
+        ],
+        [
+          "",
+          "Unknown Artist - Prelude",
+          120
+        ]
+      ],
+      "songs": [
+        21,
+        21,
+        21,
+        null,
+        null
+      ]
+    },
+    {
+      "about": "Another artist's song of the same name and length",
+      "entries": [
+        [
+          "D:\\X\\Outlanders\\War\\Northbound.mp3",
+          "Outlanders - Northbound",
+          199
+        ],
+        [
+          "https://music.example/Northbound",
+          "Outlanders - Something",
+          199
+        ]
+      ],
+      "songs": [
+        null,
+        null
+      ]
+    },
+    {
+      "about": "What the label says of the performance counts for the file's name too, and a band may be called Live",
+      "entries": [
+        [
+          "/m/Meridian Wolde/Tidelands/05 Paper Moon.mp3",
+          "Meridian Wolde - Paper Moon (Demo)",
+          152
+        ],
+        [
+          "/m/Meridian Wolde/Parallax/05 Undertow.mp3",
+          "Meridian Wolde - Undertow (Club Remix)",
+          215
+        ],
+        [
+          "/m/Meridian Wolde/Tidelands/05 Paper Moon.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Live/Throwing Apples/03 Selling Apples.mp3",
+          "Live - Selling Apples",
+          206
+        ],
+        [
+          "/m/Live/Throwing Apples/03 Selling Apples.mp3",
+          null,
+          null
+        ],
+        [
+          "/m/Live/Throwing Apples/09 Selling Apples.mp3",
+          "Live - Selling Apples (Cellar Mix)",
+          300
+        ],
+        [
+          "/m/Live/Throwing Apples/09 Selling Apples (Orchard Mix).mp3",
+          "Selling Apples (Orchard Mix)",
+          300
+        ]
+      ],
+      "songs": [
+        null,
+        null,
+        18,
+        23,
+        23,
+        null,
+        24
+      ]
+    },
+    {
+      "about": "A file name that is only a number has to be as long, or be the title",
+      "entries": [
+        [
+          "07.mp3",
+          null,
+          null
+        ],
+        [
+          "07.mp3",
+          null,
+          189
+        ],
+        [
+          "07.mp3",
+          null,
+          195
+        ],
+        [
+          "07.mp3",
+          "Sunday Kiln",
+          null
+        ],
+        [
+          "/1979.mp3",
+          null,
+          null
+        ]
+      ],
+      "songs": [
+        null,
+        25,
+        null,
+        null,
+        14
+      ]
+    },
+    {
+      "about": "A label that gives the title to somebody else outweighs the file's name, but not the length",
+      "entries": [
+        [
+          "Lanterns.mp3",
+          null,
+          null
+        ],
+        [
+          "Lanterns.mp3",
+          "Lanterns",
+          null
+        ],
+        [
+          "Lanterns.mp3",
+          "Vera Holt - Lanterns",
+          170
+        ],
+        [
+          "Lanterns.mp3",
+          "Ola Hest - Lanterns",
+          null
+        ],
+        [
+          "Lanterns.mp3",
+          "Ola Hest - Lanterns",
+          170
+        ],
+        [
+          "Lanterns.mp3",
+          "Ola Hest - Lanterns",
+          165
+        ],
+        [
+          "Lanterns.mp3",
+          "Unknown Artist - Lanterns",
+          null
+        ],
+        [
+          "/x/Night Shifts/Lanterns.mp3",
+          "Ola Hest - Lanterns",
+          170
+        ]
+      ],
+      "songs": [
+        26,
+        26,
+        26,
+        null,
+        null,
+        26,
+        26,
+        null
+      ]
+    }
+  ]
+}

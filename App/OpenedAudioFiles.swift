@@ -6,6 +6,7 @@ import UIKit
 /// in `Documents/Inbox` sits inside the library folder, where the next scan would index it under that folder's name,
 /// so it is moved out first and imported once under its own name like any picked file. That copy is often the only
 /// one on the device: it leaves its waiting place only by landing in the library, and otherwise goes back to the Inbox.
+/// No scan takes a playlist for a song, so one is read where it lies.
 final class OpenedAudioFiles {
 
     private weak var library: LibraryViewController?
@@ -25,7 +26,9 @@ final class OpenedAudioFiles {
         let staging = Self.stagingRoot.appendingPathComponent(UUID().uuidString, isDirectory: true)
         Self.running.insert(staging.lastPathComponent)
         let files = OpenedMusic.ordered(
-            urls.enumerated().map { Self.movedOutOfInbox($1, to: staging.appendingPathComponent(String($0))) }
+            urls.enumerated().map {
+                PlaylistImporter.isPlaylist($1) ? $1 : Self.movedOutOfInbox($1, to: staging.appendingPathComponent(String($0)))
+            }
         )
         MidgarLog.info("Opened from another app: \(files.count) file(s)", category: .content)
         library.importFiles(at: files, reportingIn: host) { outcome in

@@ -97,7 +97,7 @@ public enum CatalogMatch {
         private let credit: String
         private let title: Title
         /// The one it is credited to, then every other name of theirs.
-        private let artists: [Artist]
+        fileprivate let artists: [Artist]
 
         /// Nil when there is nothing to go by: a song or album without a name or an artist, or filed under the names that
         /// stand in for a missing one. No catalogue is asked about those.
@@ -134,13 +134,19 @@ public enum CatalogMatch {
                 let credit = Artist(credit)
                 return artists.compactMap { $0.compared(to: credit) }.max()
             }.max()
-            guard let best, let titles = self.title.compared(to: Title(title, by: artists)) else { return nil }
+            return best.flatMap { agreement(Title(title, by: artists), by: $0) }
+        }
+
+        /// How well an answer called `title` agrees when its artist does as well as `artist`, or nil when it is something
+        /// else.
+        fileprivate func agreement(_ title: Title, by artist: ArtistMatch) -> Agreement? {
+            guard let titles = self.title.compared(to: title) else { return nil }
             let isEnough = switch titles {
             case .written, .clean: true
             case .bare: !isByVariousArtists
-            case .loose: best == .same && !isByVariousArtists
+            case .loose: artist == .same && !isByVariousArtists
             }
-            return isEnough ? Agreement(title: titles, artist: best) : nil
+            return isEnough ? Agreement(title: titles, artist: artist) : nil
         }
 
         /// The answer that agrees best, the first of equals. `reads` gives an answer's title and its credit, or nil for one
@@ -180,10 +186,66 @@ public enum CatalogMatch {
         }
     }
 
+    /// The songs of a library, kept so that the ones a title and an artist name are found without comparing them all: only
+    /// the artists who share a name or a word with the one asked for are looked at, and an artist's titles are read the
+    /// first time one of their songs is asked for.
+    public struct Shelf: Sendable {
+
+        private struct Act: Sendable {
+            let artist: Artist
+            var songs: [(index: Int, title: String)] = []
+            var titles: [Title] = []
+        }
+
+        private var acts: [Act] = []
+        private var named: [String: [Int]] = [:]
+        private var asked: [String: [(act: Int, match: ArtistMatch)]] = [:]
+
+        public init(_ songs: [(title: String, artist: String)]) {
+            var known: [String: Int] = [:]
+            for (index, song) in songs.enumerated() {
+                let act = known[song.artist] ?? acts.count
+                if act == acts.count {
+                    known[song.artist] = act
+                    acts.append(Act(artist: Artist(song.artist)))
+                    for name in acts[act].artist.names { named[name, default: []].append(act) }
+                }
+                acts[act].songs.append((index, song.title))
+            }
+        }
+
+        /// Every song that agrees with `title` by `artist`, by its index in the list this was made with, and how well.
+        public mutating func songs(titled title: String, by artist: String) -> [(index: Int, agreement: Agreement)] {
+            guard let wanted = Wanted(title: title, artist: artist) else { return [] }
+            var found: [(index: Int, agreement: Agreement)] = []
+            for (act, match) in acts(like: wanted.artists[0], credited: artist) {
+                for (song, title) in zip(acts[act].songs, titles(of: act)) {
+                    if let agreement = wanted.agreement(title, by: match) { found.append((song.index, agreement)) }
+                }
+            }
+            return found
+        }
+
+        private mutating func acts(like artist: Artist, credited credit: String) -> [(act: Int, match: ArtistMatch)] {
+            if let known = asked[credit] { return known }
+            let close = Set(artist.names.flatMap { named[$0] ?? [] }).sorted()
+            let agreeing = close.compactMap { act in artist.compared(to: acts[act].artist).map { (act, $0) } }
+            asked[credit] = agreeing
+            return agreeing
+        }
+
+        private mutating func titles(of act: Int) -> [Title] {
+            if acts[act].titles.isEmpty {
+                acts[act].titles = acts[act].songs.map { Title($0.title, by: [acts[act].artist]) }
+            }
+            return acts[act].titles
+        }
+    }
+
     private static let trailingSigns: Set<Unicode.Scalar> = [".", "\u{2026}", " "]
 
     /// A title in every way it is compared.
-    private struct Title: Sendable {
+    fileprivate struct Title: Sendable {
 
         let written: [String]
         let clean: [String]
@@ -219,7 +281,7 @@ public enum CatalogMatch {
     }
 
     /// An artist's name in every way it is compared, its guests left out.
-    private struct Artist: Sendable {
+    fileprivate struct Artist: Sendable {
 
         let isVarious: Bool
         /// The whole name, and each half of one written in two scripts.
@@ -241,6 +303,11 @@ public enum CatalogMatch {
             if meet(whole, other.whole) { return .same }
             let isRelated = meet(joint, other.joint) || meet(whole, other.joint) || meet(joint, other.whole) || sharesWords(with: other)
             return isRelated ? .related : nil
+        }
+
+        /// Everything two names that agree have at least one of.
+        fileprivate var names: Set<String> {
+            Set(whole + joint + words.filter { $0.unicodeScalars.count > 1 })
         }
 
         /// Whether every word of the shorter name is in the longer one, and at least two of them have more than a letter:

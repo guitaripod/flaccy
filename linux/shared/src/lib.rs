@@ -43,6 +43,7 @@ pub mod play_on;
 pub mod playback_failure;
 pub mod playlist_cover;
 pub mod playlist_editing;
+pub mod playlist_file;
 pub mod playlist_folders;
 pub mod playlist_playhead;
 pub mod playlist_share;

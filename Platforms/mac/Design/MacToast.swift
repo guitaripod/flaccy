@@ -138,11 +138,7 @@ enum MacToast {
         /// and closes.
         private func explainDeadEnd(_ reason: String) {
             guard !isFinished else { return }
-            isFinished = true
-            if let toast, toast === MacToast.currentToast {
-                toast.removeFromSuperview()
-                MacToast.currentToast = nil
-            }
+            dismiss()
             let alert = NSAlert()
             alert.messageText = String(localized: "Nothing Was Added")
             alert.informativeText = reason
@@ -157,12 +153,16 @@ enum MacToast {
 
         func finish(_ message: String, style: Style) {
             guard !isFinished else { return }
-            isFinished = true
-            if let toast, toast === MacToast.currentToast {
-                toast.removeFromSuperview()
-                MacToast.currentToast = nil
-            }
+            dismiss()
             MacToast.show(message, style: style, in: window)
+        }
+
+        /// Takes the running toast away without a result of its own, for work that reports somewhere else.
+        func dismiss() {
+            isFinished = true
+            guard let toast, toast === MacToast.currentToast else { return }
+            toast.removeFromSuperview()
+            MacToast.currentToast = nil
         }
     }
 

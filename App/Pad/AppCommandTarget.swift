@@ -63,6 +63,7 @@ final class AppCommandTarget {
              #selector(AppDelegate.flaccyShowGenres(_:)),
              #selector(AppDelegate.flaccyShowPlaylists(_:)), #selector(AppDelegate.flaccyImportFiles(_:)),
              #selector(AppDelegate.flaccyShowSettings(_:)), #selector(AppDelegate.flaccyNewPlaylist(_:)),
+             #selector(AppDelegate.flaccyImportPlaylist(_:)),
              #selector(AppDelegate.flaccyShowEqualizer(_:)), #selector(AppDelegate.flaccyToggleQueue(_:)):
             return !isPresenting
         default:
@@ -127,6 +128,11 @@ final class AppCommandTarget {
     func importFiles() {
         guard let library = tabs?.library else { return }
         library.performWhenVisible { library.importTapped() }
+    }
+
+    func importPlaylist() {
+        guard let tabs, let presenter else { return }
+        tabs.library.importPlaylistTapped(presentingFrom: presenter)
     }
 
     func newPlaylist() {

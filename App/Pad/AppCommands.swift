@@ -2,10 +2,10 @@ import FlaccyCore
 import UIKit
 
 /// The iPad's menu bar, and the shortcuts a hardware keyboard reaches on any
-/// device, mirroring the Mac's menus: Settings, Import Files and New Playlist,
-/// Find, the Library's views and Now Playing, and a Playback menu. Every item
-/// lands on `AppDelegate`, the end of the responder chain, and runs against
-/// the window in front through `AppCommandTarget`.
+/// device, mirroring the Mac's menus: Settings, Import Files, Import Playlist
+/// and New Playlist, Find, the Library's views and Now Playing, and a Playback
+/// menu. Every item lands on `AppDelegate`, the end of the responder chain, and
+/// runs against the window in front through `AppCommandTarget`.
 enum AppCommands {
 
     struct Item {
@@ -31,6 +31,7 @@ enum AppCommands {
 
     static let file = [
         Item(String(localized: "Import Files…"), #selector(AppDelegate.flaccyImportFiles(_:)), input: "o"),
+        Item(PlaylistImportCopy.menuTitle, #selector(AppDelegate.flaccyImportPlaylist(_:))),
         Item(String(localized: "New Playlist"), #selector(AppDelegate.flaccyNewPlaylist(_:)), input: "n"),
     ]
 
@@ -153,6 +154,7 @@ extension AppDelegate {
 
     @objc func flaccyShowSettings(_ sender: Any?) { AppCommandTarget.current?.showSettings() }
     @objc func flaccyImportFiles(_ sender: Any?) { AppCommandTarget.current?.importFiles() }
+    @objc func flaccyImportPlaylist(_ sender: Any?) { AppCommandTarget.current?.importPlaylist() }
     @objc func flaccyNewPlaylist(_ sender: Any?) { AppCommandTarget.current?.newPlaylist() }
     @objc func flaccyFind(_ sender: Any?) { AppCommandTarget.current?.find() }
     @objc func flaccyShowHome(_ sender: Any?) { AppCommandTarget.current?.show(.home) }

@@ -162,7 +162,7 @@ async fn drive(core: &Rc<AppCore>) -> Result<(), String> {
     let third = write_mix(&incoming, 17)?;
     wait_until("the scan to be free", || !core.scanning.get()).await?;
     let always_replace: ConfirmReplace = Rc::new(|_, respond| respond(ReplaceChoice::Replace));
-    core.import_dropped_paths(vec![incoming], always_replace);
+    core.import_dropped_paths(vec![incoming], always_replace, Box::new(|_| {}));
     wait_until("the import to land as revision 3", || revision_of(core) == Some(3)).await?;
     let imported = snapshot(core)?;
     expect("the import keeps the track id", imported.id == indexed.id)?;

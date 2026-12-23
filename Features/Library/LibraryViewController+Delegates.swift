@@ -152,6 +152,7 @@ extension LibraryViewController: UIDocumentPickerDelegate {
     /// Closing the picker with nothing chosen and no music of their own means the person did not find their music in
     /// Files, so the ways it does get in are offered once a launch.
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        guard controller !== playlistPicker else { return }
         FunnelSignals.shared.notePickerCancelled()
         guard !libraryHoldsOwnMusic, !ImportHelpViewController.offeredAfterCancel else { return }
         ImportHelpViewController.noteOfferedAfterCancel()
@@ -164,22 +165,52 @@ extension LibraryViewController: UIDocumentPickerDelegate {
     func importFiles(
         at urls: [URL], reportingIn host: UIView? = nil, finished: (@MainActor (LibraryImportOutcome) -> Void)? = nil
     ) {
-        guard !urls.isEmpty else {
-            finished?(.empty)
+        let (playlists, music) = PlaylistImporter.split(urls)
+        guard !music.isEmpty else {
+            importPlaylists(at: playlists, reportingIn: host ?? view) { finished?(.empty) }
             return
         }
-        let toast = ToastView.showLive(ImportOutcomeCopy.scanning, in: host ?? view)
-        let presenter: UIViewController = view.window != nil ? self : (host?.window?.rootViewController ?? self)
-        Task {
-            let outcome = await viewModel.importFiles(
-                from: urls,
-                progress: { toast.update(ImportOutcomeCopy.progress($0)) },
-                decideReplacements: { prompt in await ImportReplacementAlert.ask(prompt, from: presenter) }
-            )
-            finished?(outcome)
-            await Self.untilActive()
-            presentImportReport(ImportOutcomeCopy.report(outcome), closing: toast, in: host ?? view)
+        guard !playlists.isEmpty else {
+            Task { _ = await importMusic(at: music, reportingIn: host ?? view) { finished?($0) } }
+            return
         }
+        importFiles(music, and: playlists, reportingIn: host ?? tabBarController?.view ?? view) { finished?($0) }
+    }
+
+    /// Imports playlists together with music. They are read beside it and saved after it, so they find what they came with.
+    /// `host` is a view that outlasts the page a playlist opens, which would cover what is said about the music.
+    private func importFiles(
+        _ music: [URL], and playlists: [URL], reportingIn host: UIView, finished: @escaping (LibraryImportOutcome) -> Void
+    ) {
+        let reading = Task { await PlaylistImporter.read(playlists) }
+        Task {
+            let isStranded = await importMusic(at: music, reportingIn: host) { outcome in
+                _ = await reading.value
+                finished(outcome)
+            }
+            let report = await PlaylistImporter.save(await reading.value)
+            await Self.untilActive()
+            guard !isStranded || !report.saved.isEmpty else { return }
+            show(report)
+        }
+    }
+
+    /// Answers whether none of the music came in, which is what the person then has to deal with first.
+    private func importMusic(
+        at urls: [URL], reportingIn host: UIView, finished: (LibraryImportOutcome) async -> Void
+    ) async -> Bool {
+        let toast = ToastView.showLive(ImportOutcomeCopy.scanning, in: host)
+        let presenter: UIViewController = view.window != nil ? self : (host.window?.rootViewController ?? self)
+        let outcome = await viewModel.importFiles(
+            from: urls,
+            progress: { toast.update(ImportOutcomeCopy.progress($0)) },
+            decideReplacements: { prompt in await ImportReplacementAlert.ask(prompt, from: presenter) }
+        )
+        await finished(outcome)
+        await Self.untilActive()
+        let report = ImportOutcomeCopy.report(outcome)
+        presentImportReport(report, closing: toast, in: host)
+        return report.isDeadEnd
     }
 
     /// Says how the import ended. A pick that added nothing gets the reason and the ways music does get in: the whole
@@ -205,7 +236,7 @@ extension LibraryViewController: UIDocumentPickerDelegate {
 
     /// An import can finish while the app is in the background, carried by its continued processing task; its result
     /// waits until the person is back to read it.
-    private static func untilActive() async {
+    static func untilActive() async {
         guard UIApplication.shared.applicationState != .active else { return }
         for await _ in NotificationCenter.default.notifications(named: UIApplication.didBecomeActiveNotification) {
             return
@@ -223,27 +254,15 @@ extension LibraryViewController: UIDocumentPickerDelegate {
         performWhenVisible { [weak self] in self?.showImportHelpSheet(explaining: report) }
     }
 
-    /// Presents over whatever already sits on the Library, once a sheet on its way out (the Files picker) has gone.
+    /// Presents over whatever already sits on the Library.
     private func showImportHelpSheet(explaining report: ImportOutcomeCopy.Report?) {
-        var host: UIViewController = self
-        while let presented = host.presentedViewController {
-            guard !presented.isBeingDismissed else {
-                if let transition = presented.transitionCoordinator {
-                    transition.animate(alongsideTransition: nil) { [weak self] _ in self?.showImportHelpSheet(explaining: report) }
-                } else {
-                    DispatchQueue.main.async { [weak self] in self?.showImportHelpSheet(explaining: report) }
-                }
-                return
+        withTopScreen { [weak self] screen in
+            let offersSample = !SampleMusicService.shared.isDownloading && !Library.shared.allTracks.contains {
+                SampleMusicService.isSample($0.fileURL)
             }
-            host = presented
+            let help = ImportHelpViewController.sheet(report: report, offersSample: offersSample) { self?.carryOut($0) }
+            screen.present(help, animated: true)
         }
-        let offersSample = !SampleMusicService.shared.isDownloading && !Library.shared.allTracks.contains {
-            SampleMusicService.isSample($0.fileURL)
-        }
-        let help = ImportHelpViewController.sheet(report: report, offersSample: offersSample) { [weak self] action in
-            self?.carryOut(action)
-        }
-        host.present(help, animated: true)
     }
 
     /// The help may have opened over another sheet the Library had up; that sheet goes first, so the way in the person

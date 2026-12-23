@@ -45,6 +45,7 @@ pub mod now_playing;
 pub mod playlist_cover;
 pub mod playlist_cover_demo;
 pub mod playlist_folders;
+pub mod playlist_import;
 pub mod playlist_suggestions;
 pub mod playlists;
 pub mod smart_playlists;

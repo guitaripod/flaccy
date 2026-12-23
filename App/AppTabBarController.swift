@@ -28,6 +28,10 @@ final class AppTabBarController: UITabBarController {
 
     var onMiniPlayerTap: (() -> Void)?
 
+    /// Puts away what covers the tabs, the full player and the iPhone's sidebar,
+    /// for a page the app opens by itself.
+    var onUncover: (() -> Void)?
+
     /// True while the window is split and Now Playing is a pane of its own, so
     /// a second mini player in the tab accessory would only repeat it.
     var suppressesMiniPlayer = false {

@@ -30,28 +30,7 @@ extension LibraryViewController {
         case .genres:
             navigationItem.rightBarButtonItems = [sortButton(menu: genreSortMenu())]
         case .playlists:
-            let add = UIBarButtonItem(systemItem: .add, menu: UIMenu(children: [
-                UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
-                    self?.createPlaylistTapped()
-                },
-                UIAction(title: String(localized: "New Folder"), image: UIImage(systemName: "folder.badge.plus")) { [weak self] _ in
-                    guard let self else { return }
-                    PlaylistCommands.promptNewFolder(from: self) { [weak self] _ in
-                        self?.viewModel.refreshPlaylists()
-                    }
-                },
-                UIAction(title: SmartPlaylistCopy.newSmartPlaylistMenu, image: UIImage(systemName: "gearshape")) { [weak self] _ in
-                    self?.createSmartPlaylistTapped()
-                },
-                UIDeferredMenuElement.uncached { [weak self] completion in
-                    guard FlaccyModelRegion.modelsAvailable else { return completion([]) }
-                    completion([
-                        UIAction(title: PlaylistMakerCopy.menuTitle, image: UIImage(systemName: "sparkles")) { _ in
-                            self?.makePlaylistTapped()
-                        },
-                    ])
-                },
-            ]))
+            let add = UIBarButtonItem(systemItem: .add, menu: addPlaylistMenu())
             add.accessibilityIdentifier = "library.addPlaylist"
             navigationItem.rightBarButtonItems = [add]
         }
@@ -99,7 +78,7 @@ extension LibraryViewController {
         }
     }
 
-    /// The ways to start a playlist, as one menu the vertical bar has room for.
+    /// The ways to start a playlist, with one another player made set apart.
     func addPlaylistMenu() -> UIMenu {
         UIMenu(title: "", children: [
             UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
@@ -122,6 +101,11 @@ extension LibraryViewController {
                     },
                 ])
             },
+            UIMenu(options: .displayInline, children: [
+                UIAction(title: PlaylistImportCopy.menuTitle, image: UIImage(systemName: "square.and.arrow.down")) { [weak self] _ in
+                    self?.importPlaylistTapped()
+                },
+            ]),
         ])
     }
 

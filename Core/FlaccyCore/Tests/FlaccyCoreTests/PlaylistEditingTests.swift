@@ -52,4 +52,19 @@ final class PlaylistEditingTests: XCTestCase {
             "Night Drive Copy 3"
         )
     }
+
+    func testE8APlaylistMadeFromAListLacksWhatWasNotThereYet() {
+        let list = ["a", "b", "c", "d"]
+        XCTAssertEqual(PlaylistEditing.lacking(existing: ["b", "d"], of: list), ["a", "c"])
+        XCTAssertEqual(PlaylistEditing.lacking(existing: list, of: list), [])
+        XCTAssertEqual(PlaylistEditing.lacking(existing: [], of: list), list)
+    }
+
+    func testE9APlaylistSomebodyChangedIsNoLongerTheList() {
+        let list = ["a", "b", "c", "d"]
+        XCTAssertNil(PlaylistEditing.lacking(existing: ["a", "x"], of: list))
+        XCTAssertNil(PlaylistEditing.lacking(existing: ["c", "a"], of: list))
+        XCTAssertNil(PlaylistEditing.lacking(existing: ["a", "a"], of: list))
+        XCTAssertNil(PlaylistEditing.lacking(existing: ["a"], of: []))
+    }
 }

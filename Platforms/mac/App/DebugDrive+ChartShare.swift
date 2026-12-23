@@ -40,7 +40,7 @@ extension DebugDrive {
     /// Draws the sheet's own views into a PNG in the temporary folder, which
     /// works while the display sleeps or the screen is locked, when the window
     /// server hands back a black frame.
-    private static func captureSheetContent(of sheet: NSWindow?, name: String) {
+    static func captureSheetContent(of sheet: NSWindow?, name: String) {
         guard let data = cachedDisplayPNG(sheet) else {
             MidgarLog.error("DebugDrive: no sheet to capture for \(name)", category: .general)
             return

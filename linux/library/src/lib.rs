@@ -26,6 +26,8 @@ pub mod music_video;
 pub mod os;
 pub mod pacing;
 pub mod play_on;
+pub mod playlist_import;
+pub mod playlist_matcher;
 pub mod recap;
 pub mod remote;
 pub mod scanner;

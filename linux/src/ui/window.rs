@@ -290,6 +290,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     let menu = gio::Menu::new();
     menu.append(Some(flaccy_shared::home_copy::CUSTOMIZE_HOME), Some("app.customize-home"));
     menu.append(Some("Download from Link"), Some("app.downloads"));
+    menu.append(Some(ui::playlist_import::TITLE), Some(ui::playlist_import::ACTION));
     menu.append(Some("Equalizer"), Some("app.equalizer"));
     menu.append(Some("Rescan Library"), Some("app.rescan"));
     menu.append(Some("Preferences"), Some("app.preferences"));
@@ -1143,6 +1144,13 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     }
     app.add_action(&rescan);
 
+    let import_playlist = gio::SimpleAction::new("import-playlist", None);
+    {
+        let ui = Rc::clone(ui);
+        import_playlist.connect_activate(move |_, _| ui::playlist_import::choose(&ui));
+    }
+    app.add_action(&import_playlist);
+
     let preferences = gio::SimpleAction::new("preferences", None);
     {
         let ui = Rc::clone(ui);
@@ -1650,8 +1658,7 @@ fn reveal_in_files(ui: &Rc<Ui>, path: std::path::PathBuf) {
     });
 }
 
-/// Accepts audio files/folders dropped anywhere on the window: copies them
-/// into the library root and rescans.
+/// Accepts audio files, folders and playlists dropped anywhere on the window.
 fn attach_file_drop(ui: &Rc<Ui>, host: &impl IsA<gtk::Widget>) {
     let drop = gtk::DropTarget::new(gdk::FileList::static_type(), gdk::DragAction::COPY);
     let ui = Rc::clone(ui);
@@ -1668,11 +1675,26 @@ fn attach_file_drop(ui: &Rc<Ui>, host: &impl IsA<gtk::Widget>) {
             "library",
             &format!("drag-drop received {} item(s)", paths.len()),
         );
-        ui.core
-            .import_dropped_paths(paths, crate::ui::versions_dialog::confirm_replace(&ui));
+        import_dropped(&ui, paths);
         true
     });
     host.add_controller(drop);
+}
+
+/// Copies music into the library root and rescans. Playlists among `paths` come
+/// last, so they find the music they came with.
+fn import_dropped(ui: &Rc<Ui>, paths: Vec<std::path::PathBuf>) {
+    let (playlists, music): (Vec<_>, Vec<_>) =
+        paths.into_iter().partition(|path| ui::playlist_import::is_playlist(path));
+    if music.is_empty() {
+        return ui::playlist_import::run(ui, playlists);
+    }
+    let after = Rc::clone(ui);
+    ui.core.import_dropped_paths(
+        music,
+        crate::ui::versions_dialog::confirm_replace(ui),
+        Box::new(move |is_music_in| ui::playlist_import::run_after_music(&after, playlists, is_music_in)),
+    );
 }
 
 fn present_about(window: &adw::ApplicationWindow) {
@@ -2446,6 +2468,12 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(2500), move || {
             ui::track_info::demo(&ui, &mode);
+        });
+    }
+    if let Some(dropped) = std::env::var_os("FLACCY_DEMO_DROP") {
+        let ui = Rc::clone(ui);
+        glib::timeout_add_local_once(std::time::Duration::from_millis(3000), move || {
+            import_dropped(&ui, std::env::split_paths(&dropped).collect());
         });
     }
     if let Ok(spec) = std::env::var("FLACCY_DEMO_ARTWORK") {

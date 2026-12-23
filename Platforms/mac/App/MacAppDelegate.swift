@@ -268,7 +268,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     /// Songs and folders opened from the Finder, dropped on the Dock icon or sent by another app join the library and
-    /// play. The Finder can hand them over before the window exists on a cold launch; those wait for it.
+    /// play, and a playlist opens as one of the library's own. The Finder can hand them over before the window exists on a
+    /// cold launch; those wait for it.
     private func openMusic(_ urls: [URL]) {
         let music = OpenedMusic.ordered(AudioDropView.importable(urls))
         guard !music.isEmpty else { return }
@@ -534,7 +535,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         panel.canChooseDirectories = true
         panel.canChooseFiles = true
         panel.allowsMultipleSelection = true
-        panel.allowedContentTypes = [.audio, .folder]
+        panel.allowedContentTypes = [.audio, .folder] + PlaylistImporter.contentTypes
         panel.prompt = String(localized: "Import")
         panel.message = String(localized: "Copies files into Flaccy's library folder, preserving folder structure.")
         FunnelSignals.shared.noteAddMusicOpened()
@@ -543,17 +544,24 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
                 FunnelSignals.shared.notePickerCancelled()
                 return
             }
-            let urls = panel.urls
+            let (playlists, music) = PlaylistImporter.split(panel.urls)
+            guard !music.isEmpty else { return MacPlaylistImport.run(playlists, in: window) }
             let toast = MacToast.showImport(in: window)
             Task {
+                async let files = PlaylistImporter.read(playlists)
                 let outcome = await Library.shared.importFiles(
-                    from: urls,
+                    from: music,
                     progress: { toast.update($0) },
                     decideReplacements: { prompt in await ImportReplacementAlert.ask(prompt, in: window) }
                 )
                 toast.finish(reporting: outcome)
+                await MacPlaylistImport.finish(await files, after: outcome, in: window)
             }
         }
+    }
+
+    @objc func importPlaylist(_ sender: Any?) {
+        MacPlaylistImport.choose(in: mainWindowController?.window)
     }
 
     @objc func revealLibraryFolder(_ sender: Any?) {

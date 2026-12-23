@@ -73,6 +73,24 @@ final class ServerSyncEngineTests: XCTestCase {
         XCTAssertEqual(try device.playlistTitles("Mix 2"), ["One", "Two", "Three"])
     }
 
+    func testAPlaylistFilledInFromItsListHasTheSameOrderOnTheServer() async throws {
+        let server = FakeFlaccyServer()
+        let device = try makeDevice(server)
+        _ = try await device.connect()
+        let songs = try ["One", "Two", "Three", "Four", "Five"].map { try device.addTrack($0, path: "Artist/Album/\($0).flac").fileURL }
+        let playlist = try XCTUnwrap(device.database.createPlaylist(name: "Mix", trackFileURLs: [songs[1], songs[3]]).id)
+        assertUpToDate(await device.settle())
+        XCTAssertEqual(try device.database.completePlaylist(id: playlist, with: songs), [songs[0], songs[2], songs[4]])
+        assertUpToDate(await device.settle())
+        XCTAssertEqual(server.titles(in: "Mix"), ["One", "Two", "Three", "Four", "Five"])
+        XCTAssertEqual(try device.playlistTitles("Mix"), ["One", "Two", "Three", "Four", "Five"])
+
+        XCTAssertNil(try device.database.completePlaylist(id: playlist, with: songs.reversed()))
+        XCTAssertEqual(try device.database.completePlaylist(id: playlist, with: songs), [])
+        assertUpToDate(await device.settle())
+        XCTAssertEqual(server.titles(in: "Mix"), ["One", "Two", "Three", "Four", "Five"])
+    }
+
     func testAPushAnswerAloneNeverRetiresAMutationOnlyACompletePullDoes() async throws {
         let server = FakeFlaccyServer()
         let device = try makeDevice(server)

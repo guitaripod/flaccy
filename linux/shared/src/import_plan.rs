@@ -387,7 +387,8 @@ fn format_names(unplayable: &BTreeMap<String, usize>) -> Vec<String> {
 
 /// Joins names the way Foundation's English list format does: `A`, `A or B`,
 /// `A, B, or C`.
-fn listed(names: &[String], conjunction: &str) -> String {
+/// Names in a sentence: "a", "a and b", "a, b, and c".
+pub fn listed(names: &[String], conjunction: &str) -> String {
     match names {
         [] => String::new(),
         [only] => only.clone(),

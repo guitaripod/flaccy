@@ -339,8 +339,8 @@ final class RootContainerViewController: NSViewController {
     }
 }
 
-/// Full-window drop target: highlights on drag-over with audio files or
-/// folders, copies them into the library root and triggers a rescan.
+/// Full-window drop target: highlights on drag-over with audio files, folders
+/// or playlists, copies the music into the library root and triggers a rescan.
 final class AudioDropView: NSView {
 
     private let highlight = NSView()
@@ -392,10 +392,14 @@ final class AudioDropView: NSView {
     /// Copies files and folders into the library through the shared import and reports how it ended in a toast.
     /// Music opened from the Finder or handed over by another app also starts playing once it is in, because that is
     /// what opening a song means; a drop only adds. Music opened while an import runs waits for it to end, where a
-    /// drop is refused and slides back.
+    /// drop is refused and slides back. Playlists among the files come last, so they find the music they came with.
     @discardableResult
     func importItems(_ urls: [URL], playing: Bool) -> Bool {
-        guard !urls.isEmpty else { return false }
+        let (playlists, music) = PlaylistImporter.split(urls)
+        guard !music.isEmpty else {
+            if !playlists.isEmpty { MacPlaylistImport.run(playlists, in: window) }
+            return !playlists.isEmpty
+        }
         guard !isImporting else {
             if playing {
                 openedWhileImporting += urls
@@ -411,14 +415,16 @@ final class AudioDropView: NSView {
         MidgarLog.info("Importing \(urls.count) \(playing ? "opened" : "dropped") item(s)", category: .content)
         let toast = MacToast.showImport(in: window)
         Task { [weak self] in
+            async let files = PlaylistImporter.read(playlists)
             let outcome = await Library.shared.importFiles(
-                from: urls,
+                from: music,
                 progress: { toast.update($0) },
                 decideReplacements: { [weak self] prompt in await ImportReplacementAlert.ask(prompt, in: self?.window) }
             )
             self?.isImporting = false
             toast.finish(reporting: outcome)
             if playing { Self.play(landedBy: outcome) }
+            await MacPlaylistImport.finish(await files, after: outcome, in: self?.window)
             self?.importOpenedWhileImporting()
         }
         return true
@@ -437,10 +443,11 @@ final class AudioDropView: NSView {
         importItems(waiting, playing: true)
     }
 
-    /// Music the library plays is taken; a format it does not play, or a zip, is taken too so the import can say why
-    /// nothing came of it.
+    /// Music the library plays is taken, and so are playlists; a format it does not play, or a zip, is taken too so the
+    /// import can say why nothing came of it.
     private static func importsOrExplains(_ pathExtension: String) -> Bool {
         Library.audioExtensions.contains(pathExtension)
+            || PlaylistFile.extensions.contains(pathExtension)
             || ImportPlan.recognizedAudioExtensions.contains(pathExtension)
             || ImportPlan.archiveExtensions.contains(pathExtension)
     }

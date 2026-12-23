@@ -61,6 +61,11 @@ enum DebugDrive {
                 await exerciseFolderImport()
             }
         }
+        if let paths = value(after: "--open-files") {
+            Task {
+                await openFiles(paths, window: window)
+            }
+        }
         if CommandLine.arguments.contains("--exercise-zoom") {
             Task {
                 await exerciseZoom(window: window)

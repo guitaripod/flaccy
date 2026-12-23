@@ -926,6 +926,12 @@ impl AppCore {
         self.scanned_at.get().is_some() && !self.scanning.get()
     }
 
+    /// Whether a library that had no songs is still being read, so that a song it does not list may yet turn up.
+    pub fn is_finding_first_songs(&self) -> bool {
+        let is_unread = self.scanned_at.get().is_none() && self.library.borrow().tracks.is_empty();
+        is_unread || self.listing_pace.borrow().is_some()
+    }
+
     /// Scans the music folder for the person.
     pub fn rescan(self: &Rc<Self>) {
         self.scan(ScanRequest::BY_HAND);
@@ -2322,10 +2328,15 @@ impl AppCore {
     /// like the Apple clients' import sentence. A newer version of a song that
     /// is already there asks `confirm` first: it replaces the file in place and
     /// the one it replaces stays in Previous Versions, or both are kept.
-    pub fn import_dropped_paths(self: &Rc<Self>, paths: Vec<PathBuf>, confirm: ConfirmReplace) {
+    /// `finished` is told once the files are copied, when a scan of them has
+    /// begun, or as soon as something stops the import.
+    pub fn import_dropped_paths(self: &Rc<Self>, paths: Vec<PathBuf>, confirm: ConfirmReplace, finished: ImportFinished) {
         let root = match self.music_folder.for_writing(&self.db) {
             Ok(root) => root,
-            Err(cause) => return self.toast(&cause),
+            Err(cause) => {
+                self.toast(&cause);
+                return finished(false);
+            }
         };
         self.toast("Looking for music…");
         let (tx, rx) = async_channel::bounded::<PlannedImport>(1);
@@ -2337,17 +2348,17 @@ impl AppCore {
             .ok();
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
-            let Ok(planned) = rx.recv().await else { return };
+            let Ok(planned) = rx.recv().await else { return finished(false) };
             let Some(core) = weak.upgrade() else { return };
             match planned.replacement_prompt() {
-                None => core.execute_import(planned, ReplaceChoice::Replace),
+                None => core.execute_import(planned, ReplaceChoice::Replace, finished),
                 Some(prompt) => {
                     let weak = Rc::downgrade(&core);
                     confirm(
                         prompt,
                         Box::new(move |choice| {
                             if let Some(core) = weak.upgrade() {
-                                core.execute_import(planned, choice);
+                                core.execute_import(planned, choice, finished);
                             }
                         }),
                     );
@@ -2357,10 +2368,13 @@ impl AppCore {
     }
 
     /// The folder is asked for once more: its drive can go while the person decides about a replacement.
-    fn execute_import(self: &Rc<Self>, planned: PlannedImport, choice: ReplaceChoice) {
+    fn execute_import(self: &Rc<Self>, planned: PlannedImport, choice: ReplaceChoice, finished: ImportFinished) {
         let root = match self.music_folder.for_writing(&self.db) {
             Ok(root) => root,
-            Err(cause) => return self.toast(&cause),
+            Err(cause) => {
+                self.toast(&cause);
+                return finished(false);
+            }
         };
         let environment = ImportEnvironment {
             root,
@@ -2399,10 +2413,11 @@ impl AppCore {
                         if outcome.imported > 0 || replaced > 0 || covers > 0 {
                             core.rescan();
                         }
-                        return;
+                        return finished(outcome.imported + outcome.skipped + outcome.lyrics + replaced > 0);
                     }
                 }
             }
+            finished(false);
         });
     }
 
@@ -2517,6 +2532,9 @@ pub struct ReplacePrompt {
 }
 
 pub type ConfirmReplace = Rc<dyn Fn(ReplacePrompt, Box<dyn FnOnce(ReplaceChoice)>)>;
+
+/// Hears whether any of the music handed over is in the library folder now.
+pub type ImportFinished = Box<dyn FnOnce(bool)>;
 
 const IMPORT_DIR: &str = "Imported";
 

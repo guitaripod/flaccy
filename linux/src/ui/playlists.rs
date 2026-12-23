@@ -8,7 +8,7 @@ use crate::ui::track_page::{
     matches_text, reveal, reveal_row, search_text, ControlBar, Frame, PageKind, PageMode,
     TableOptions, TrackLayout, TrackTable, FILTER_THRESHOLD,
 };
-use crate::ui::{artwork_editor, context, playlist_folders as folder_ui, Ui};
+use crate::ui::{artwork_editor, context, playlist_folders as folder_ui, playlist_import, Ui};
 use adw::prelude::*;
 use flaccy_library::server_sync::song_key_of;
 use flaccy_shared::playlist_cover;
@@ -27,6 +27,8 @@ const DETAIL_COVER_COMPACT_SIDE: i32 = 148;
 const DETAIL_COVER_WIDE_SIDE: i32 = 288;
 const ALBUM_COLUMN_MIN_WIDTH: i32 = 640;
 const DETAIL_KEY: &str = "flaccy-playlist-detail";
+const NEW_PLAYLIST: &str = "New Playlist";
+const NEW_SMART_PLAYLIST: &str = "New Smart Playlist";
 
 #[derive(Clone, Copy, PartialEq)]
 enum PlaylistSort {
@@ -780,49 +782,9 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
 
     let new_content = adw::ButtonContent::builder()
         .icon_name("flaccy-add-symbolic")
-        .label("New Playlist")
+        .label(NEW_PLAYLIST)
         .build();
-    let new_button = gtk::Button::builder()
-        .child(&new_content)
-        .valign(gtk::Align::Center)
-        .tooltip_text("New Playlist")
-        .build();
-    new_button.add_css_class("pill");
-    {
-        let ui = Rc::clone(ui);
-        let open_folder = Rc::clone(&open_folder);
-        new_button.connect_clicked(move |_| {
-            prompt_new_playlist_in_folder(&ui, None, open_folder.get());
-        });
-    }
-    let new_folder_content = adw::ButtonContent::builder()
-        .icon_name("flaccy-folder-open-symbolic")
-        .label("New Folder")
-        .build();
-    let new_folder_button = gtk::Button::builder()
-        .child(&new_folder_content)
-        .valign(gtk::Align::Center)
-        .tooltip_text("New Folder")
-        .build();
-    new_folder_button.add_css_class("pill");
-    {
-        let ui = Rc::clone(ui);
-        new_folder_button.connect_clicked(move |_| folder_ui::prompt_new_folder(&ui, None));
-    }
-    let smart_content = adw::ButtonContent::builder()
-        .icon_name(crate::ui::smart_playlists::SMART_ICON)
-        .label("New Smart Playlist")
-        .build();
-    let smart_button = gtk::Button::builder()
-        .child(&smart_content)
-        .valign(gtk::Align::Center)
-        .tooltip_text("New Smart Playlist")
-        .build();
-    smart_button.add_css_class("pill");
-    {
-        let ui = Rc::clone(ui);
-        smart_button.connect_clicked(move |_| crate::ui::smart_playlists::present_editor(&ui, None));
-    }
+    let new_button = new_playlist_button(ui, &new_content, &open_folder);
 
     let header = gtk::Box::builder()
         .orientation(gtk::Orientation::Horizontal)
@@ -834,8 +796,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     header.append(&back_button);
     header.append(&titles);
     header.append(&sort_dropdown);
-    header.append(&smart_button);
-    header.append(&new_folder_button);
     header.append(&new_button);
 
     let list_page = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -849,11 +809,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         &page_bin,
         &header,
         &summary,
-        &[
-            (new_button.clone(), new_content.clone(), "New Playlist"),
-            (smart_button.clone(), smart_content.clone(), "New Smart Playlist"),
-            (new_folder_button.clone(), new_folder_content.clone(), "New Folder"),
-        ],
+        &new_content,
         &grid,
     );
 
@@ -862,16 +818,16 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .title("No Playlists")
         .description("Create a playlist, then add songs from any track's context menu.")
         .build();
-    let empty_button = gtk::Button::with_label("New Playlist");
+    let empty_button = gtk::Button::with_label(NEW_PLAYLIST);
     empty_button.add_css_class("pill");
     empty_button.add_css_class("suggested-action");
     empty_button.set_halign(gtk::Align::Center);
     {
         let ui = Rc::clone(ui);
         empty_button.connect_clicked(move |_| prompt_new_playlist(&ui, None));
-        empty_button.set_tooltip_text(Some("New Playlist"));
+        empty_button.set_tooltip_text(Some(NEW_PLAYLIST));
     }
-    let empty_smart = gtk::Button::with_label("New Smart Playlist");
+    let empty_smart = gtk::Button::with_label(NEW_SMART_PLAYLIST);
     empty_smart.add_css_class("pill");
     {
         let ui = Rc::clone(ui);
@@ -884,7 +840,17 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .build();
     empty_buttons.append(&empty_button);
     empty_buttons.append(&empty_smart);
-    empty.set_child(Some(&empty_buttons));
+    let empty_import = gtk::Button::builder()
+        .label(playlist_import::TITLE)
+        .halign(gtk::Align::Center)
+        .action_name(playlist_import::ACTION)
+        .build();
+    empty_import.add_css_class("pill");
+    empty_import.add_css_class("flat");
+    let empty_actions = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    empty_actions.append(&empty_buttons);
+    empty_actions.append(&empty_import);
+    empty.set_child(Some(&empty_actions));
 
     let stack = gtk::Stack::new();
     stack.set_hhomogeneous(false);
@@ -1168,14 +1134,57 @@ fn build_card_cell(ui: &Rc<Ui>) -> gtk::Box {
     cell
 }
 
-/// Collapses the list header for narrow windows: the summary line goes, the
-/// New Playlist and New Smart Playlist buttons shrink to their icons, and the
-/// grid's margins tighten.
+/// New Playlist, with the other ways to get one under its arrow: beside the
+/// sidebar and the queue the page has no room for a button each.
+fn new_playlist_button(
+    ui: &Rc<Ui>,
+    content: &adw::ButtonContent,
+    open_folder: &Rc<Cell<Option<i64>>>,
+) -> adw::SplitButton {
+    let menu = gio::Menu::new();
+    menu.append(Some(NEW_SMART_PLAYLIST), Some("new-playlist.smart"));
+    menu.append(Some("New Folder"), Some("new-playlist.folder"));
+    let from_elsewhere = gio::Menu::new();
+    from_elsewhere.append(Some(playlist_import::TITLE), Some(playlist_import::ACTION));
+    menu.append_section(None, &from_elsewhere);
+
+    let actions = gio::SimpleActionGroup::new();
+    let smart = gio::SimpleAction::new("smart", None);
+    {
+        let ui = Rc::clone(ui);
+        smart.connect_activate(move |_, _| crate::ui::smart_playlists::present_editor(&ui, None));
+    }
+    actions.add_action(&smart);
+    let folder = gio::SimpleAction::new("folder", None);
+    {
+        let ui = Rc::clone(ui);
+        folder.connect_activate(move |_, _| folder_ui::prompt_new_folder(&ui, None));
+    }
+    actions.add_action(&folder);
+
+    let button = adw::SplitButton::builder()
+        .child(content)
+        .menu_model(&menu)
+        .valign(gtk::Align::Center)
+        .tooltip_text(NEW_PLAYLIST)
+        .dropdown_tooltip("More Ways to Add a Playlist")
+        .build();
+    button.insert_action_group("new-playlist", Some(&actions));
+    {
+        let ui = Rc::clone(ui);
+        let open_folder = Rc::clone(open_folder);
+        button.connect_clicked(move |_| prompt_new_playlist_in_folder(&ui, None, open_folder.get()));
+    }
+    button
+}
+
+/// Collapses the list header for narrow windows: the summary line goes, New
+/// Playlist shrinks to its icon, and the grid's margins tighten.
 fn install_list_breakpoints(
     bin: &adw::BreakpointBin,
     header: &gtk::Box,
     summary: &gtk::Label,
-    buttons: &[(gtk::Button, adw::ButtonContent, &'static str)],
+    new_content: &adw::ButtonContent,
     grid: &gtk::GridView,
 ) {
     let compact = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
@@ -1186,15 +1195,11 @@ fn install_list_breakpoints(
     {
         let header = header.clone();
         let summary = summary.clone();
-        let buttons = buttons.to_vec();
+        let new_content = new_content.clone();
         let grid = grid.clone();
         compact.connect_apply(move |_| {
             summary.set_visible(false);
-            for (button, content, _) in &buttons {
-                content.set_label("");
-                button.remove_css_class("pill");
-                button.add_css_class("circular");
-            }
+            new_content.set_label("");
             header.set_margin_top(16);
             header.set_margin_start(14);
             header.set_margin_end(14);
@@ -1205,15 +1210,11 @@ fn install_list_breakpoints(
     {
         let header = header.clone();
         let summary = summary.clone();
-        let buttons = buttons.to_vec();
+        let new_content = new_content.clone();
         let grid = grid.clone();
         compact.connect_unapply(move |_| {
             summary.set_visible(true);
-            for (button, content, label) in &buttons {
-                content.set_label(label);
-                button.remove_css_class("circular");
-                button.add_css_class("pill");
-            }
+            new_content.set_label(NEW_PLAYLIST);
             header.set_margin_top(24);
             header.set_margin_start(24);
             header.set_margin_end(24);

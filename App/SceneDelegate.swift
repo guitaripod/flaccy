@@ -190,7 +190,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
     #endif
 
-    /// Songs handed over as files are imported and played together; every link keeps its own route.
+    /// Songs handed over as files are imported and played together, a playlist opens as one of the library's own, and
+    /// every link keeps its own route.
     private func open(_ urls: [URL]) {
         urls.filter { !$0.isFileURL }.forEach(route)
         openedAudioFiles?.open(urls.filter(\.isFileURL))
@@ -296,6 +297,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             tabs?.pushOnSelected(viewController)
         }
         tabs.onMiniPlayerTap = { [weak playerContainer] in playerContainer?.expand() }
+        tabs.onUncover = { [weak self] in
+            self?.sidebar?.leave()
+            self?.playerContainer.collapseIfExpanded()
+        }
         playerContainer.dockObstruction = { [weak self, weak tabs] in
             guard let tabs, let space = self?.playerContainer.view else { return .zero }
             return tabs.barObstruction(in: space, safeArea: space.safeAreaInsets)

@@ -21,6 +21,7 @@ rand = "0.9"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 ureq = { version = "2", features = ["json"] }
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 flaccy-server-core = { path = "../server-core" }
 hex = "0.4"
 tungstenite = { version = "0.28", features = ["rustls-tls-webpki-roots"] }

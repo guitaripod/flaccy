@@ -47,6 +47,7 @@ enum MainMenu {
         )
         choose.keyEquivalentModifierMask = [.command, .shift]
         menu.addItem(withTitle: String(localized: "Import Files…"), action: #selector(MacAppDelegate.importFiles(_:)), keyEquivalent: "o")
+        menu.addItem(withTitle: PlaylistImportCopy.menuTitle, action: #selector(MacAppDelegate.importPlaylist(_:)), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: String(localized: "Show Library in Finder"), action: #selector(MacAppDelegate.revealLibraryFolder(_:)), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "Clean Up Library…"), action: #selector(MacAppDelegate.cleanUpLibrary(_:)), keyEquivalent: "")

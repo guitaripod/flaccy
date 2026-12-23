@@ -396,6 +396,9 @@ final class PlaylistsViewController: NSViewController {
                 menu.addItem(ClosureMenuItem(title: String(localized: "New Playlist"), systemImage: "plus") { [weak self] in
                     PlaylistActions.promptForNewPlaylist(adding: [], in: self?.view.window)
                 })
+                menu.addItem(ClosureMenuItem(title: PlaylistImportCopy.menuTitle, systemImage: "square.and.arrow.down") { [weak self] in
+                    MacPlaylistImport.choose(in: self?.view.window)
+                })
             }
             return menu
         }
@@ -558,9 +561,14 @@ final class PlaylistsViewController: NSViewController {
         let subtitle = NSTextField(labelWithString: String(localized: "Create one here, or right-click any song and choose Add to Playlist."))
         subtitle.font = .systemFont(ofSize: 13)
         subtitle.textColor = .secondaryLabelColor
-        emptyStateView.setViews([icon, title, subtitle], in: .center)
+        let importButton = GlassCapsuleButton(title: PlaylistImportCopy.menuTitle, symbolName: "square.and.arrow.down")
+        importButton.onClick = { [weak self] in
+            MacPlaylistImport.choose(in: self?.view.window)
+        }
+        emptyStateView.setViews([icon, title, subtitle, importButton], in: .center)
         emptyStateView.orientation = .vertical
         emptyStateView.spacing = 10
+        emptyStateView.setCustomSpacing(18, after: subtitle)
         emptyStateView.alignment = .centerX
         emptyStateView.translatesAutoresizingMaskIntoConstraints = false
         emptyStateView.isHidden = true

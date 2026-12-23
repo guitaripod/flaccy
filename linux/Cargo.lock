@@ -983,6 +983,7 @@ dependencies = [
  "flate2",
  "futures-util",
  "hex",
+ "icu_normalizer",
  "image",
  "libc",
  "lofty",

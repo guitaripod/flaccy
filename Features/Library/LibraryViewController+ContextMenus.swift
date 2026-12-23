@@ -75,7 +75,7 @@ extension LibraryViewController {
 
     func importTapped() {
         impactLight.impactOccurred()
-        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .folder])
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.audio, .folder] + PlaylistImporter.contentTypes)
         picker.allowsMultipleSelection = true
         picker.delegate = self
         present(picker, animated: true)

@@ -307,6 +307,28 @@ extension DatabaseManager {
         }
     }
 
+    /// Puts into a playlist what it still lacks of `trackFileURLs`, the list it
+    /// was once made from, each song in its place and in one commit, and
+    /// answers what that was. Nil, with nothing changed, for a playlist that is
+    /// something else by now (`PlaylistEditing.lacking`).
+    public func completePlaylist(id: Int64, with trackFileURLs: [String]) throws -> [String]? {
+        let files = PlaylistEditing.addition(existing: [], adding: trackFileURLs).added
+        return try dbQueue.write { db in
+            let entries = try PlaylistTrackRecord
+                .filter(Column("playlistId") == id)
+                .order(Column("position").asc, Column("id").asc)
+                .fetchAll(db)
+            guard let lacking = PlaylistEditing.lacking(existing: entries.map(\.trackFileURL), of: files) else { return nil }
+            guard !lacking.isEmpty else { return [] }
+            let recorder = try ServerSyncRecorder(db, gate: serverSyncGate)
+            let added = try appendEntries(db, playlistId: id, files: lacking, recorder: recorder)
+            var rows = Dictionary(uniqueKeysWithValues: zip(lacking, added))
+            for entry in entries { rows[entry.trackFileURL] = entry.id }
+            try applyOrder(db, playlistId: id, order: files.compactMap { rows[$0] }, recorder: recorder)
+            return lacking
+        }
+    }
+
     /// An entry taken out of a playlist: the song and the index it held, all
     /// that Undo needs to put it back.
     public struct RemovedPlaylistEntry: Sendable, Equatable {

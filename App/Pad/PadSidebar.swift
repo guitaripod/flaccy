@@ -201,7 +201,7 @@ final class PadSidebar: NSObject {
         return Int64(tab.identifier.dropFirst(Identifier.playlistPrefix.count))
     }
 
-    /// New Playlist, and Make a Playlist only where the model features work.
+    /// The ways to start a playlist, Make a Playlist only where the model features work.
     private func playlistActions() -> [UIAction] {
         var actions = [
             UIAction(title: String(localized: "New Playlist"), image: UIImage(systemName: "plus")) { [weak self] _ in
@@ -218,6 +218,10 @@ final class PadSidebar: NSObject {
                 tabs.library.makePlaylistTapped(presentingFrom: tabs)
             })
         }
+        actions.append(UIAction(title: PlaylistImportCopy.menuTitle, image: UIImage(systemName: "square.and.arrow.down")) { [weak self] _ in
+            guard let tabs = self?.tabs else { return }
+            tabs.library.importPlaylistTapped(presentingFrom: tabs)
+        })
         return actions
     }
 

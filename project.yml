@@ -320,6 +320,7 @@ targets:
           - Lyrics/LyricsViewController.swift
           - Lyrics/TimingNoteViews.swift
           - LyricsMeaning/LyricsMeaningViewController.swift
+          - PlaylistImport/LibraryViewController+PlaylistImport.swift
           - PlaylistMaker/PlaylistMakerViewController.swift
           - NowPlaying/AccessoryMorphProbe.swift
           - NowPlaying/BehindTheSongCards.swift

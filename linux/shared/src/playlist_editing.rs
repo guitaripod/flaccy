@@ -31,6 +31,17 @@ pub fn addition(existing: &[String], adding: &[String]) -> Addition {
     result
 }
 
+/// What a playlist still lacks of `list`, the songs it was once made from, or
+/// `None` for a playlist that is something else by now: it holds a song the list
+/// does not, or has them in another order. An empty playlist lacks them all.
+pub fn lacking(existing: &[String], list: &[String]) -> Option<Vec<String>> {
+    let mut rest = list.iter();
+    for file in existing {
+        rest.find(|listed| *listed == file)?;
+    }
+    Some(addition(existing, list).added)
+}
+
 /// The order a drag leaves: the `moving` entries, in the order they held,
 /// lifted out and set down together at `insertion_index`, an index into
 /// `order` as it stood before the drag (0 puts them first, `order.len()`
@@ -158,5 +169,22 @@ mod tests {
             copy_name("Night Drive", "Copy", &strings(&["night drive copy", "Night Drive Copy 2"])),
             "Night Drive Copy 3"
         );
+    }
+
+    #[test]
+    fn e8_a_playlist_made_from_a_list_lacks_what_was_not_there_yet() {
+        let list = strings(&["a", "b", "c", "d"]);
+        assert_eq!(lacking(&strings(&["b", "d"]), &list), Some(strings(&["a", "c"])));
+        assert_eq!(lacking(&list, &list), Some(vec![]));
+        assert_eq!(lacking(&[], &list), Some(list.clone()));
+    }
+
+    #[test]
+    fn e9_a_playlist_somebody_changed_is_no_longer_the_list() {
+        let list = strings(&["a", "b", "c", "d"]);
+        assert_eq!(lacking(&strings(&["a", "x"]), &list), None);
+        assert_eq!(lacking(&strings(&["c", "a"]), &list), None);
+        assert_eq!(lacking(&strings(&["a", "a"]), &list), None);
+        assert_eq!(lacking(&strings(&["a"]), &[]), None);
     }
 }

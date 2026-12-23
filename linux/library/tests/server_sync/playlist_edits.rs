@@ -99,6 +99,34 @@ fn one_dragged_row_reaches_the_other_device_in_its_new_place() {
 }
 
 #[test]
+fn a_playlist_filled_in_from_its_list_has_the_same_order_on_the_other_device() {
+    let double = Double::start();
+    let library = songs(5);
+    let mut first = Device::new("a", &library);
+    let mut second = Device::new("b", &library);
+    first.connect(&double, "marcus");
+    second.connect(&double, "marcus");
+    let paths: Vec<String> = library.iter().map(|song| song.path.clone()).collect();
+    let playlist = first.db.create_playlist_with_tracks("Mix", &[paths[1].clone(), paths[3].clone()]).unwrap();
+    first.sync();
+    second.sync();
+    let lacking = first.db.complete_playlist(playlist, &paths).unwrap();
+    assert_eq!(lacking, Some(vec![paths[0].clone(), paths[2].clone(), paths[4].clone()]));
+    first.sync();
+    second.sync();
+    let all = titles(&["Song 1", "Song 2", "Song 3", "Song 4", "Song 5"]);
+    assert_eq!(first.playlists()["Mix"], all);
+    assert_eq!(second.playlists()["Mix"], all);
+
+    let reversed: Vec<String> = paths.iter().rev().cloned().collect();
+    assert_eq!(first.db.complete_playlist(playlist, &reversed).unwrap(), None);
+    assert_eq!(first.db.complete_playlist(playlist, &paths).unwrap(), Some(Vec::new()));
+    first.sync();
+    second.sync();
+    assert_eq!(second.playlists()["Mix"], all);
+}
+
+#[test]
 fn an_addition_skips_what_the_playlist_holds_and_a_copy_keeps_the_order() {
     let double = Double::start();
     let library = songs(3);

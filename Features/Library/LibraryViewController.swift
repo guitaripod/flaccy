@@ -31,6 +31,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     let selectionFeedback = UISelectionFeedbackGenerator()
     var debutView: LibraryDebutView?
     weak var debutSheet: LibraryDebutSheetController?
+    weak var playlistPicker: UIDocumentPickerViewController?
     var renderedDebutAct: LibraryDebutAct?
     var debutSummary: LibraryDebutSummary?
     var fedMosaicKeys = Set<String>()
