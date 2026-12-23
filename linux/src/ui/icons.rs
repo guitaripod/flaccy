@@ -8,6 +8,33 @@ use std::path::{Path, PathBuf};
 
 use gtk::prelude::*;
 
+/// Flaccy's own picture, on its windows and in the taskbar.
+const APP_ICON: &str = "cc.midgarcorp.Flaccy";
+
+/// Puts Flaccy's picture on its windows, unless a copy of it cannot be read:
+/// GTK 4.24 ends the whole app at launch over a window icon that draws
+/// nothing, as a clone made without Git LFS holds.
+pub fn name_window_icon(theme: &gtk::IconTheme) {
+    if can_be_drawn(theme, APP_ICON) {
+        gtk::Window::set_default_icon_name(APP_ICON);
+    } else {
+        crate::logger::warn("ui", "the app icon cannot be read, so the window goes without one");
+    }
+}
+
+/// Whether every size a theme has of an icon draws something. An icon it does
+/// not have at all is no trouble.
+fn can_be_drawn(theme: &gtk::IconTheme, name: &str) -> bool {
+    const SIDE_WHEN_SCALABLE: i32 = 48;
+    theme.icon_sizes(name).into_iter().all(|size| {
+        let side = if size > 0 { size } else { SIDE_WHEN_SCALABLE };
+        let icon = theme.lookup_icon(name, &[], side, 1, gtk::TextDirection::Ltr, gtk::IconLookupFlags::empty());
+        let drawing = gtk::Snapshot::new();
+        icon.snapshot(&drawing, side.into(), side.into());
+        drawing.to_node().is_some()
+    })
+}
+
 /// Where the glyphs lie, counted from the running program: beside it in an
 /// unpacked archive, in `<prefix>/share/icons` once installed, and in the
 /// repo's `data/icons` for a build started from `target/<profile>`.

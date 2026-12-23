@@ -27,6 +27,18 @@ at_build_host() {
   if builds_here; then (cd "$HOME" && realpath -m "$1"); else echo "$REMOTE:$1"; fi
 }
 
+### Stops before a release goes out with Git LFS placeholders in place of its pictures, as a new worktree holds them.
+refuse_placeholder_pictures() {
+  local placeholders
+  placeholders="$(grep -rlaE '^version https://git-lfs' "$HERE/data" || true)"
+  [[ -z "$placeholders" ]] && return
+  echo "error: these pictures are Git LFS placeholders; run 'git lfs pull' in this checkout first:" >&2
+  echo "$placeholders" >&2
+  exit 1
+}
+
+refuse_placeholder_pictures
+
 KEYS_FILE="${FLACCY_KEYS_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/flaccy/build-keys.env}"
 if [[ -z "${FLACCY_LASTFM_KEY:-}" ]] && [[ -f "$KEYS_FILE" ]]; then
   set -a

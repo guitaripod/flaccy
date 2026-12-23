@@ -43,7 +43,7 @@ cargo build --release
 ./install.sh
 ```
 
-Requires Rust 1.85+, gtk4/libadwaita/gstreamer development headers.
+Requires Rust 1.85+, gtk4/libadwaita/gstreamer development headers. The app icon and the other pictures are kept in Git LFS: install `git-lfs` before you clone, or run `git lfs pull` afterwards.
 
 Last.fm scrobbling needs the public API key at build time. Either export `FLACCY_LASTFM_KEY`, or drop it in `~/.config/flaccy/build-keys.env` (`FLACCY_KEYS_FILE` overrides the path) so every local build picks it up without the key ever touching the working copy:
 

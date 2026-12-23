@@ -19,6 +19,12 @@ refresh_caches() {
   done
 }
 
+### Whether a picture is a Git LFS placeholder: a clone made without git-lfs holds one in place of every icon, and a
+### desktop shows it as a broken picture.
+is_placeholder() {
+  head -c 40 "$1" | grep -aq '^version https://git-lfs'
+}
+
 ### Names the GStreamer packages this system lacks and the music they play, as the Flaccy just installed finds them.
 name_missing_codecs() {
   local findings
@@ -56,10 +62,13 @@ sed -e "s|^Exec=flaccy %U$|Exec=$BIN_DIR/flaccy %U|" \
     "$HERE/data/$APP_ID.desktop" > "$APP_DIR/$APP_ID.desktop"
 chmod 644 "$APP_DIR/$APP_ID.desktop"
 
+placeholders=""
 for size in "${SIZES[@]}"; do
   src="$HERE/data/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
   dest="$ICON_BASE/${size}x${size}/apps"
-  if [[ -f "$src" ]]; then
+  if [[ -f "$src" ]] && is_placeholder "$src"; then
+    placeholders=1
+  elif [[ -f "$src" ]]; then
     mkdir -p "$dest"
     install -m 644 "$src" "$dest/$APP_ID.png"
   fi
@@ -75,5 +84,9 @@ refresh_caches
 
 echo "installed: $BIN_DIR/flaccy"
 echo "desktop entry: $APP_DIR/$APP_ID.desktop"
-echo "icons: $ICON_BASE/{16..512}/apps/$APP_ID.png"
+if [[ -n "$placeholders" ]]; then
+  echo "icons: left out, this clone has no pictures yet. Install git-lfs, run 'git lfs pull' here, then this script again."
+else
+  echo "icons: $ICON_BASE/{16..512}/apps/$APP_ID.png"
+fi
 name_missing_codecs

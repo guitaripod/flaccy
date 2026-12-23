@@ -223,7 +223,7 @@ fn sync_history_when_focused(window: &adw::ApplicationWindow, core: &Rc<AppCore>
 
 pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWindow {
     ui::ui_scale::apply(core.config.borrow().ui_scale());
-    register_icon_paths();
+    prepare_icons();
     {
         let hub = Rc::clone(&core.hub);
         crate::theme::ThemeController::install(&core.config.borrow(), move || {
@@ -231,7 +231,6 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         });
     }
     ui::lyrics_style::apply(core.config.borrow().lyrics_font_size);
-    gtk::Window::set_default_icon_name("cc.midgarcorp.Flaccy");
 
     let (width, height) = demo_window_size().unwrap_or_else(|| {
         let config = core.config.borrow();
@@ -2132,17 +2131,15 @@ fn attach_playback_keys(ui: &Rc<Ui>) {
 /// started from (`ui::icons::folders_around`). Copies installed for the person
 /// or the system are on the default search path already; extra entries are
 /// harmless.
-fn register_icon_paths() {
+fn prepare_icons() {
     let Some(display) = gdk::Display::default() else {
         return;
     };
     let theme = gtk::IconTheme::for_display(&display);
-    let Ok(exe) = std::env::current_exe() else {
-        return;
-    };
-    for folder in ui::icons::folders_around(&exe) {
+    for folder in std::env::current_exe().map(|exe| ui::icons::folders_around(&exe)).unwrap_or_default() {
         theme.add_search_path(&folder);
     }
+    ui::icons::name_window_icon(&theme);
 }
 
 /// Records which side panel the shell is showing so the next launch reopens it.
