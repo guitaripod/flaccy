@@ -356,51 +356,62 @@ enum DemoMode {
         let source: WantlistSource
         let title: String
         let artist: String
-        let reason: String
+        var owned = 0
+        var likeness = ""
         let plays: Int
         let motif: Int
         let top: UInt32
         let bottom: UInt32
         let accent: UInt32
+
+        /// Why it is on the list, in the words `WantlistViewModel` has for it.
+        var reason: String {
+            switch source {
+            case .loved: String(localized: "Loved on Last.fm")
+            case .discovery: String(localized: "Because you play \(likeness)")
+            default:
+                String(localized: "\(plays) plays on Last.fm") + (owned > 0 ? String(localized: " · you own \(owned) of its tracks") : "")
+            }
+        }
     }
 
     private static let wantedSpecs: [WantedSpec] = [
         WantedSpec(kind: .album, source: .history, title: "Lowlight Atlas", artist: "Meridian Wolde",
-                   reason: "64 plays on Last.fm", plays: 64, motif: 4, top: 0x2B1A46, bottom: 0x0C0714, accent: 0xFF6B9D),
+                   plays: 64, motif: 4, top: 0x2B1A46, bottom: 0x0C0714, accent: 0xFF6B9D),
         WantedSpec(kind: .album, source: .history, title: "Harbour Arithmetic", artist: "Kestrel Vale",
-                   reason: "41 plays on Last.fm · you own 2 of its tracks", plays: 41, motif: 8, top: 0x0E3B4A, bottom: 0x061318, accent: 0x6FE3C8),
+                   owned: 2, plays: 41, motif: 8, top: 0x0E3B4A, bottom: 0x061318, accent: 0x6FE3C8),
         WantedSpec(kind: .album, source: .history, title: "Brass Weather", artist: "Monsoon Atlas",
-                   reason: "37 plays on Last.fm", plays: 37, motif: 1, top: 0x123A2E, bottom: 0x05120D, accent: 0x8FE6C0),
+                   plays: 37, motif: 1, top: 0x123A2E, bottom: 0x05120D, accent: 0x8FE6C0),
         WantedSpec(kind: .album, source: .history, title: "Ninth Lantern", artist: "Ashgrove",
-                   reason: "29 plays on Last.fm", plays: 29, motif: 7, top: 0x3A2E14, bottom: 0x110D06, accent: 0xE6C36F),
+                   plays: 29, motif: 7, top: 0x3A2E14, bottom: 0x110D06, accent: 0xE6C36F),
         WantedSpec(kind: .album, source: .history, title: "Paper Moons", artist: "Novaeu",
-                   reason: "22 plays on Last.fm", plays: 22, motif: 6, top: 0x4A2C12, bottom: 0x140A05, accent: 0xFFB24A),
+                   plays: 22, motif: 6, top: 0x4A2C12, bottom: 0x140A05, accent: 0xFFB24A),
         WantedSpec(kind: .album, source: .history, title: "Glasswork", artist: "Halden Reef",
-                   reason: "18 plays on Last.fm", plays: 18, motif: 2, top: 0x0C333A, bottom: 0x041114, accent: 0x63E0D0),
+                   plays: 18, motif: 2, top: 0x0C333A, bottom: 0x041114, accent: 0x63E0D0),
         WantedSpec(kind: .track, source: .history, title: "Lowlight", artist: "Meridian Wolde",
-                   reason: "33 plays on Last.fm", plays: 33, motif: 0, top: 0, bottom: 0, accent: 0),
+                   plays: 33, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .track, source: .history, title: "Brass Weather", artist: "Monsoon Atlas",
-                   reason: "27 plays on Last.fm", plays: 27, motif: 0, top: 0, bottom: 0, accent: 0),
+                   plays: 27, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .track, source: .loved, title: "Winter Orchard", artist: "Ashgrove",
-                   reason: "Loved on Last.fm", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .track, source: .history, title: "Static Orchard", artist: "Cobalt Fields",
-                   reason: "19 plays on Last.fm", plays: 19, motif: 0, top: 0, bottom: 0, accent: 0),
+                   plays: 19, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .track, source: .loved, title: "Low Country Waltz", artist: "Odessa Grey",
-                   reason: "Loved on Last.fm", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .artist, source: .discovery, title: "Pale Meridian", artist: "Pale Meridian",
-                   reason: "Because you play Meridian Wolde", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   likeness: "Meridian Wolde", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .artist, source: .discovery, title: "Northern Ledger", artist: "Northern Ledger",
-                   reason: "Because you play Kestrel Vale", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   likeness: "Kestrel Vale", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .artist, source: .discovery, title: "Sable Harbour", artist: "Sable Harbour",
-                   reason: "Because you play Solveig", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   likeness: "Solveig", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .artist, source: .discovery, title: "Iris Quarry", artist: "Iris Quarry",
-                   reason: "Because you play Virelle", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
+                   likeness: "Virelle", plays: 0, motif: 0, top: 0, bottom: 0, accent: 0),
         WantedSpec(kind: .album, source: .discovery, title: "Salt Atlas", artist: "Pale Meridian",
-                   reason: "Because you play Meridian Wolde", plays: 0, motif: 3, top: 0x1F2C2E, bottom: 0x080D0E, accent: 0x9AE6B4),
+                   likeness: "Meridian Wolde", plays: 0, motif: 3, top: 0x1F2C2E, bottom: 0x080D0E, accent: 0x9AE6B4),
         WantedSpec(kind: .album, source: .discovery, title: "Evening Cartography", artist: "Northern Ledger",
-                   reason: "Because you play Kestrel Vale", plays: 0, motif: 9, top: 0x1A2740, bottom: 0x070A12, accent: 0x7FB8FF),
+                   likeness: "Kestrel Vale", plays: 0, motif: 9, top: 0x1A2740, bottom: 0x070A12, accent: 0x7FB8FF),
         WantedSpec(kind: .album, source: .discovery, title: "Harbour Lights", artist: "Sable Harbour",
-                   reason: "Because you play Solveig", plays: 0, motif: 5, top: 0x431A28, bottom: 0x13070B, accent: 0xFF93A8),
+                   likeness: "Solveig", plays: 0, motif: 5, top: 0x431A28, bottom: 0x13070B, accent: 0xFF93A8),
     ]
 
     private static func coverURL(_ title: String, _ artist: String) -> String {
@@ -449,7 +460,7 @@ enum DemoMode {
         for (title, artist, daysAgo, motif, top, bottom, accent) in releases {
             let url = coverURL(title, artist)
             let spec = WantedSpec(
-                kind: .album, source: .history, title: title, artist: artist, reason: "", plays: 0,
+                kind: .album, source: .history, title: title, artist: artist, plays: 0,
                 motif: motif, top: top, bottom: bottom, accent: accent
             )
             storeCover(spec, url: url)
@@ -557,6 +568,7 @@ enum DemoRouter {
     static func runIfRequested(
         window: UIWindow, tabs: AppTabBarController, player: PlayerContainerViewController
     ) {
+        DemoWalk.prepare(window: window, tabs: tabs, player: player)
         guard CommandLine.arguments.contains(ScreenshotSeeder.launchArgument),
               let route = DemoMode.environment["FLACCY_ROUTE"], !route.isEmpty else { return }
         Task {
@@ -663,7 +675,7 @@ enum DemoRouter {
         }
     }
 
-    private static func perform(
+    static func perform(
         _ route: String, window: UIWindow, tabs: AppTabBarController, player: PlayerContainerViewController
     ) {
         let env = DemoMode.environment
@@ -713,9 +725,9 @@ enum DemoRouter {
             nav.pushViewController(PlaylistDetailViewController(playlistId: id, playlistName: name), animated: false)
         case "wantlist": nav.pushViewController(WantlistViewController(), animated: false)
         case "year":
-            let year = Int(env["FLACCY_YEAR"] ?? "") ?? 2025
+            let year = Int(env["FLACCY_YEAR"] ?? "") ?? Calendar.listening.component(.year, from: Date()) - 1
             present(YearInMusicViewController(year: year), from: tabs)
-        case "settings": presentSettings(pushing: nil, from: tabs)
+        case "settings": presentSettings(from: tabs)
         case "listening-guide": presentSettings(pushing: ListeningGuideViewController(), from: tabs)
         case "themes": presentSettings(pushing: ThemesViewController(), from: tabs)
         case "recap-notifications": presentSettings(pushing: RecapNotificationsViewController(), from: tabs)
@@ -824,7 +836,7 @@ enum DemoRouter {
             presentSheet(UINavigationController(rootViewController: ComputerTransferGuideViewController()), from: tabs)
         case "import-help", "import-help-formats", "import-help-zip", "import-help-space", "import-help-failed":
             tabs.present(ImportHelpViewController.sheet(report: demoImportReport(route), offersSample: true) { _ in }, animated: false)
-        default: break
+        default: performFurther(route, tabs: tabs)
         }
         scrollSheetIfAsked(over: tabs)
     }
@@ -921,14 +933,17 @@ enum DemoRouter {
         presenter.present(controller, animated: false)
     }
 
-    /// Settings as a sheet, on the page `FLACCY_SETTINGS_PAGE` names (`appearance`, `library`,
-    /// `servers`, …) when it names one, then on `next` when there is one; `FLACCY_SETTINGS_SCROLL=bottom`
+    /// Settings as a sheet, on the page `name` stands for (`appearance`, `library`, `servers`, …; `FLACCY_SETTINGS_PAGE`
+    /// says it for a launch) when there is one, then on `next` when there is one; `FLACCY_SETTINGS_SCROLL=bottom`
     /// scrolls the page on top to its end.
-    private static func presentSettings(pushing next: UIViewController?, from presenter: UIViewController) {
+    static func presentSettings(
+        on name: String? = DemoMode.environment["FLACCY_SETTINGS_PAGE"], pushing next: UIViewController? = nil,
+        from presenter: UIViewController
+    ) {
         let root = SettingsViewController()
         let settings = UINavigationController(rootViewController: root)
         presentSheet(settings, from: presenter)
-        if let name = DemoMode.environment["FLACCY_SETTINGS_PAGE"], !name.isEmpty,
+        if let name, !name.isEmpty,
            let page = SettingsViewController.Page.allCases.first(where: { "\($0)".lowercased() == name.lowercased() }),
            page != .root {
             root.loadViewIfNeeded()
