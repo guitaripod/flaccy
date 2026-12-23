@@ -28,6 +28,7 @@ if [ "${1:-}" = "--uninstall" ]; then
   for size in 16 32 48 64 128 256 512; do
     rm -f "$HOME/.local/share/icons/hicolor/${size}x${size}/apps/$APP_ID.png"
   done
+  rm -f "$HOME/.local/share/icons/hicolor/scalable/actions"/flaccy-*-symbolic.svg
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
   echo "uninstalled: flaccy binary, desktop entry, and icons removed"
   exit 0

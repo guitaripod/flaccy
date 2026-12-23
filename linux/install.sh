@@ -34,6 +34,7 @@ if [[ "${1:-}" == "--uninstall" ]]; then
   for size in "${SIZES[@]}"; do
     rm -f "$ICON_BASE/${size}x${size}/apps/$APP_ID.png"
   done
+  rm -f "$ICON_BASE"/scalable/actions/flaccy-*-symbolic.svg
   refresh_caches
   echo "uninstalled: flaccy binary, desktop entry, and icons removed"
   exit 0

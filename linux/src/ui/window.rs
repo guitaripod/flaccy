@@ -2128,11 +2128,10 @@ fn attach_playback_keys(ui: &Rc<Ui>) {
     ui.window.add_controller(controller);
 }
 
-/// Makes the bundled hicolor fallback icons (emote-love, view-list, dialogs,
-/// the flaccy-* set, the app icon) resolvable regardless of install layout or
-/// active icon theme: registers `<prefix>/share/icons` next to the binary and
-/// the repo's `data/icons` for uninstalled dev/demo runs. XDG-installed copies
-/// are already on the default search path; extra entries are harmless.
+/// Lets GTK find Flaccy's own glyphs and its app icon wherever this copy was
+/// started from (`ui::icons::folders_around`). Copies installed for the person
+/// or the system are on the default search path already; extra entries are
+/// harmless.
 fn register_icon_paths() {
     let Some(display) = gdk::Display::default() else {
         return;
@@ -2141,16 +2140,8 @@ fn register_icon_paths() {
     let Ok(exe) = std::env::current_exe() else {
         return;
     };
-    let Some(bin_dir) = exe.parent() else { return };
-    let installed = bin_dir.parent().map(|prefix| prefix.join("share/icons"));
-    let dev = bin_dir
-        .parent()
-        .and_then(|target| target.parent())
-        .map(|repo| repo.join("data/icons"));
-    for path in [installed, dev].into_iter().flatten() {
-        if path.is_dir() {
-            theme.add_search_path(&path);
-        }
+    for folder in ui::icons::folders_around(&exe) {
+        theme.add_search_path(&folder);
     }
 }
 

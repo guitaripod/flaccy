@@ -4,7 +4,27 @@
 //! buttons, the magnifier in a search field, a row's chevron) still name
 //! icons from the desktop's theme; `adopt` swaps those for Flaccy's own.
 
+use std::path::{Path, PathBuf};
+
 use gtk::prelude::*;
+
+/// Where the glyphs lie, counted from the running program: beside it in an
+/// unpacked archive, in `<prefix>/share/icons` once installed, and in the
+/// repo's `data/icons` for a build started from `target/<profile>`.
+pub fn folders_around(program: &Path) -> Vec<PathBuf> {
+    let Some(beside) = program.parent() else { return Vec::new() };
+    let prefix = beside.parent();
+    let repo = prefix.and_then(Path::parent);
+    [
+        Some(beside.join("data/icons")),
+        prefix.map(|prefix| prefix.join("share/icons")),
+        repo.map(|repo| repo.join("data/icons")),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|folder| folder.is_dir())
+    .collect()
+}
 
 /// The Flaccy glyph that stands in for an icon a toolkit widget asked the
 /// desktop's theme for.
@@ -66,5 +86,44 @@ mod tests {
         assert_eq!(own_name("edit-find-symbolic"), Some("flaccy-search-symbolic"));
         assert_eq!(own_name("flaccy-play-symbolic"), None);
         assert_eq!(own_name("folder-symbolic"), None);
+    }
+
+    #[test]
+    fn the_glyphs_are_found_unpacked_installed_and_built() {
+        let root = std::env::temp_dir().join(format!("flaccy-icon-folders-{}", std::process::id()));
+        let layouts = [
+            ("unpacked/flaccy", "unpacked/data/icons"),
+            ("prefix/bin/flaccy", "prefix/share/icons"),
+            ("repo/target/release/flaccy", "repo/data/icons"),
+        ];
+        for (_, icons) in layouts {
+            std::fs::create_dir_all(root.join(icons)).unwrap();
+        }
+        let found = layouts.map(|(program, _)| folders_around(&root.join(program)));
+        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(found, layouts.map(|(_, icons)| vec![root.join(icons)]));
+    }
+
+    /// The Flaccy glyphs the Rust files under `folder` name.
+    fn glyphs_named_under(folder: &Path, named: &mut std::collections::BTreeSet<String>) {
+        for entry in std::fs::read_dir(folder).unwrap().flatten() {
+            let path = entry.path();
+            if path.is_dir() {
+                glyphs_named_under(&path, named);
+            } else if path.extension().is_some_and(|extension| extension == "rs") {
+                let source = std::fs::read_to_string(&path).unwrap();
+                named.extend(source.split('"').filter(|text| text.starts_with("flaccy-") && text.ends_with("-symbolic")).map(str::to_owned));
+            }
+        }
+    }
+
+    #[test]
+    fn every_glyph_the_client_names_is_drawn() {
+        let client = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let mut named = std::collections::BTreeSet::new();
+        glyphs_named_under(&client.join("src"), &mut named);
+        assert!(named.len() > 90, "found only {} names", named.len());
+        named.retain(|name| !client.join(format!("data/icons/hicolor/scalable/actions/{name}.svg")).is_file());
+        assert!(named.is_empty(), "no drawing for {named:?}");
     }
 }
