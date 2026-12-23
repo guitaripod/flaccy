@@ -331,7 +331,7 @@ final class AppTabBarController: UITabBarController {
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
         let libraryTab = Self.tab(FlaccySidebarOutline.library) { [libraryNavigation] in libraryNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
-        let searchTab = UISearchTab { [searchNavigation] _ in searchNavigation }
+        let searchTab = Self.searchTab { [searchNavigation] in searchNavigation }
         tabsByDestination = [.home: homeTab, .library: libraryTab, .recap: recapTab, .search: searchTab]
         tabs = [homeTab, libraryTab, recapTab, searchTab]
         selectedTab = homeTab
@@ -351,6 +351,14 @@ final class AppTabBarController: UITabBarController {
         UITab(title: place.title, image: UIImage(systemName: place.symbol), identifier: place.id) { _ in stack() }
     }
 
+    /// Named by the app, since the system names its own search tab in English for a language it does not speak itself, such
+    /// as Icelandic.
+    private static func searchTab(showing stack: @escaping () -> UIViewController) -> UISearchTab {
+        let tab = UISearchTab { _ in stack() }
+        tab.title = FlaccySidebarOutline.search.title
+        return tab
+    }
+
     /// The iPad's tabs: the iPhone's four with the Library as a group of its
     /// pivots, plus the sidebar-only Playlists and Discover sections.
     private func configurePadTabs() {
@@ -367,7 +375,7 @@ final class AppTabBarController: UITabBarController {
         sidebar.bottomBarView = MidgarBugBoard.sidebarFoot()
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }
-        let searchTab = UISearchTab { [searchNavigation] _ in searchNavigation }
+        let searchTab = Self.searchTab { [searchNavigation] in searchNavigation }
         tabsByDestination = [.home: homeTab, .library: sidebarModel.libraryGroup, .recap: recapTab, .search: searchTab]
         let primary = [homeTab, sidebarModel.libraryGroup, recapTab, searchTab]
         sidebarModel.setPrimaryTabs(primary)
