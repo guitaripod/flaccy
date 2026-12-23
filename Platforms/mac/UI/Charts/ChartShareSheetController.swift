@@ -32,6 +32,15 @@ final class ChartShareSheetController: NSViewController {
     private let linkButton = NSButton(title: String(localized: "Copy Link"), target: nil, action: nil)
 
     private static let includeLinkKey = "chartShare.includeLink"
+    private static let size = NSSize(width: 820, height: 640)
+    private static let previewMargin: CGFloat = 24
+    private static let controlsMargin: CGFloat = 28
+
+    /// What is left for the controls beside the card.
+    private static var controlsWidth: CGFloat {
+        let card = (size.height - 2 * previewMargin) * 9 / 16
+        return size.width - previewMargin - card - 2 * controlsMargin
+    }
 
     private var format: StoryFormat {
         formatControl.selectedSegment == 1 ? .post : .story
@@ -52,7 +61,7 @@ final class ChartShareSheetController: NSViewController {
     required init?(coder: NSCoder) { fatalError() }
 
     override func loadView() {
-        let root = NSView(frame: NSRect(x: 0, y: 0, width: 820, height: 640))
+        let root = NSView(frame: NSRect(origin: .zero, size: Self.size))
 
         preview.imageScaling = .scaleProportionallyUpOrDown
         preview.wantsLayer = true
@@ -76,11 +85,11 @@ final class ChartShareSheetController: NSViewController {
 
         [preview, spinner, emptyLabel, controls].forEach(root.addSubview)
         NSLayoutConstraint.activate([
-            root.widthAnchor.constraint(equalToConstant: 820),
-            root.heightAnchor.constraint(equalToConstant: 640),
-            preview.topAnchor.constraint(equalTo: root.topAnchor, constant: 24),
-            preview.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
-            preview.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 24),
+            root.widthAnchor.constraint(equalToConstant: Self.size.width),
+            root.heightAnchor.constraint(equalToConstant: Self.size.height),
+            preview.topAnchor.constraint(equalTo: root.topAnchor, constant: Self.previewMargin),
+            preview.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -Self.previewMargin),
+            preview.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: Self.previewMargin),
             preview.widthAnchor.constraint(equalTo: preview.heightAnchor, multiplier: 9.0 / 16.0),
             spinner.centerXAnchor.constraint(equalTo: preview.centerXAnchor),
             spinner.centerYAnchor.constraint(equalTo: preview.centerYAnchor),
@@ -88,8 +97,8 @@ final class ChartShareSheetController: NSViewController {
             emptyLabel.leadingAnchor.constraint(equalTo: preview.leadingAnchor, constant: 20),
             emptyLabel.trailingAnchor.constraint(equalTo: preview.trailingAnchor, constant: -20),
             controls.topAnchor.constraint(equalTo: root.topAnchor, constant: 28),
-            controls.leadingAnchor.constraint(equalTo: preview.trailingAnchor, constant: 28),
-            controls.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -28),
+            controls.leadingAnchor.constraint(equalTo: preview.trailingAnchor, constant: Self.controlsMargin),
+            controls.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -Self.controlsMargin),
             controls.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor, constant: -24),
         ])
         view = root
@@ -110,6 +119,7 @@ final class ChartShareSheetController: NSViewController {
             kindControl.setImage(NSImage(systemSymbolName: option.symbol, accessibilityDescription: nil), forSegment: index)
             kindControl.setImageScaling(.scaleProportionallyDown, forSegment: index)
         }
+        kindControl.fitWords(in: Self.controlsWidth)
         kindControl.trackingMode = .selectOne
         kindControl.selectedSegment = ChartShareKind.allCases.firstIndex(of: kind) ?? 0
         kindControl.target = self

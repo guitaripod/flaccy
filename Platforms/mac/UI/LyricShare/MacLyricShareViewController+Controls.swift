@@ -13,10 +13,12 @@ extension MacLyricShareViewController {
         controlsScroll.documentView = controlsDocument
         controlsScroll.hasVerticalScroller = true
         controlsScroll.drawsBackground = false
+        let leading: CGFloat = 12
+        let trailing: CGFloat = 20
         NSLayoutConstraint.activate([
             controlsStack.topAnchor.constraint(equalTo: controlsDocument.topAnchor, constant: 20),
-            controlsStack.leadingAnchor.constraint(equalTo: controlsDocument.leadingAnchor, constant: 12),
-            controlsStack.trailingAnchor.constraint(equalTo: controlsDocument.trailingAnchor, constant: -20),
+            controlsStack.leadingAnchor.constraint(equalTo: controlsDocument.leadingAnchor, constant: leading),
+            controlsStack.trailingAnchor.constraint(equalTo: controlsDocument.trailingAnchor, constant: -trailing),
             controlsStack.bottomAnchor.constraint(equalTo: controlsDocument.bottomAnchor, constant: -24),
             controlsDocument.topAnchor.constraint(equalTo: controlsScroll.contentView.topAnchor),
             controlsDocument.leadingAnchor.constraint(equalTo: controlsScroll.contentView.leadingAnchor),
@@ -26,9 +28,11 @@ extension MacLyricShareViewController {
         formatControl.target = self
         formatControl.action = #selector(formatChanged)
         formatControl.segmentDistribution = .fillEqually
+        formatControl.fitWords(in: Self.controlsWidth - leading - trailing)
         typefaceControl.target = self
         typefaceControl.action = #selector(typefaceChanged)
         typefaceControl.segmentDistribution = .fillEqually
+        typefaceControl.fitWords(in: Self.controlsWidth - leading - trailing)
 
         controlsStack.addFullWidth(section(LyricShareCopy.templateHeader, content: templateRow()))
         controlsStack.addFullWidth(section(LyricShareCopy.formatHeader, content: formatControl))
@@ -51,12 +55,14 @@ extension MacLyricShareViewController {
         return column
     }
 
+    /// Chips side by side, each as high as the row: left to itself a chip is only as high as its symbol, which then
+    /// stands in its words.
     private func chipRow(_ buttons: [NSView], height: CGFloat) -> NSStackView {
         let row = NSStackView(views: buttons)
         row.orientation = .horizontal
         row.distribution = .fillEqually
         row.spacing = 8
-        row.heightAnchor.constraint(equalToConstant: height).isActive = true
+        for button in buttons { button.heightAnchor.constraint(equalToConstant: height).isActive = true }
         return row
     }
 

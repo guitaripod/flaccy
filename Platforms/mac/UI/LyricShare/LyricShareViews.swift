@@ -93,10 +93,30 @@ final class LyricSharePreviewWell: NSView {
     }
 }
 
+/// Keeps a chip's symbol and its name apart: a button that holds them together lets the symbol's lowest line stand in
+/// the letters.
+private final class LyricShareChipCell: NSButtonCell {
+
+    private static let apart: CGFloat = 3
+
+    override func imageRect(forBounds rect: NSRect) -> NSRect {
+        super.imageRect(forBounds: rect).offsetBy(dx: 0, dy: -Self.apart)
+    }
+
+    override func titleRect(forBounds rect: NSRect) -> NSRect {
+        super.titleRect(forBounds: rect).offsetBy(dx: 0, dy: Self.apart)
+    }
+}
+
 /// A flat, rounded choice button: a symbol over its name, filled with the
 /// accent colour at low alpha while chosen. The templates, colours and the
 /// plain toggles share it.
 final class LyricShareChipButton: NSButton {
+
+    override class var cellClass: AnyClass? {
+        get { LyricShareChipCell.self }
+        set {}
+    }
 
     var isChosen = false {
         didSet { applyColors() }

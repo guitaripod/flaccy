@@ -97,7 +97,7 @@ extension MacEqualizerViewController {
         modeControl.action = #selector(modeChanged)
         modeControl.segmentStyle = .rounded
         modeControl.translatesAutoresizingMaskIntoConstraints = false
-        modeControl.widthAnchor.constraint(equalToConstant: 190).isActive = true
+        modeControl.widthAnchor.constraint(greaterThanOrEqualToConstant: 190).isActive = true
 
         let leading = NSStackView(views: [enableSwitch, enableLabel, saveButton, outputButton])
         leading.orientation = .horizontal
