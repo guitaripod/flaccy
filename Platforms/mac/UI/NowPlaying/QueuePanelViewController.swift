@@ -538,6 +538,10 @@ final class QueueTrackCellView: NSView {
             row.bottomAnchor.constraint(equalTo: card.bottomAnchor),
             artworkContainer.widthAnchor.constraint(equalToConstant: 36),
             artworkContainer.heightAnchor.constraint(equalToConstant: 36),
+            artworkView.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
+            artworkView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
+            artworkView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
+            artworkView.bottomAnchor.constraint(equalTo: artworkContainer.bottomAnchor),
         ])
     }
 
