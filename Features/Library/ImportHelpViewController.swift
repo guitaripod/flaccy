@@ -257,7 +257,7 @@ final class ImportHelpViewController: UIViewController {
             let chevron = UIImageView(image: UIImage(systemName: "chevron.forward"))
             chevron.tintColor = .flaccyTertiaryLabel
             chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote, scale: .medium)
-            chevron.setContentHuggingPriority(.required, for: .horizontal)
+            chevron.keepOwnWidth()
             row.addArrangedSubview(chevron)
         }
         row.isUserInteractionEnabled = false

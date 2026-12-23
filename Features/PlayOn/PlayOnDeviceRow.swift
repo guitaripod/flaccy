@@ -61,7 +61,7 @@ final class PlayOnDeviceRow: UIControl {
 
         check.tintColor = .tintColor
         check.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
-        check.setContentHuggingPriority(.required, for: .horizontal)
+        check.keepOwnWidth()
         spinner.hidesWhenStopped = true
 
         let trailing = UIStackView(arrangedSubviews: [bars, spinner, check])

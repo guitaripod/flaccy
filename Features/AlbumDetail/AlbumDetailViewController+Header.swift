@@ -134,7 +134,8 @@ extension AlbumDetailViewController {
         let leading = mainStack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24)
         let trailing = mainStack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
         let bottom = mainStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20)
-        for constraint in [leading, trailing, bottom] { constraint.priority = .defaultHigh }
+        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
+        bottom.priority = .defaultHigh
         let cardWidth = artworkCard.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.8)
         cardWidth.priority = .defaultHigh
         let cardCap = artworkCard.widthAnchor.constraint(lessThanOrEqualToConstant: 340)
@@ -164,7 +165,8 @@ extension AlbumDetailViewController {
         let leading = mainStack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24)
         let trailing = mainStack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
         let bottom = mainStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -16)
-        for constraint in [leading, trailing, bottom] { constraint.priority = .defaultHigh }
+        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
+        bottom.priority = .defaultHigh
         let constraints = [
             mainStack.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
             artworkCard.widthAnchor.constraint(equalToConstant: artworkSide),

@@ -232,7 +232,8 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         let trailing = main.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
         let bottom = main.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -16)
         let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: main.widthAnchor, multiplier: 0.62)
-        for constraint in [leading, trailing, bottom, mosaicWidth] { constraint.priority = .defaultHigh }
+        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
+        for constraint in [bottom, mosaicWidth] { constraint.priority = .defaultHigh }
         NSLayoutConstraint.activate([
             main.topAnchor.constraint(equalTo: header.topAnchor, constant: 20),
             main.centerXAnchor.constraint(equalTo: guide.centerXAnchor),

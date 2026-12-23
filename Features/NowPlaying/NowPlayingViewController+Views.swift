@@ -112,7 +112,7 @@ extension NowPlayingViewController {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
         )
         compactChevron.tintColor = .white.withAlphaComponent(0.45)
-        compactChevron.setContentHuggingPriority(.required, for: .horizontal)
+        compactChevron.keepOwnWidth()
 
         let row = UIStackView(arrangedSubviews: [compactArtworkView, textStack, compactChevron])
         row.spacing = 12

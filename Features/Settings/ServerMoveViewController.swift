@@ -451,7 +451,7 @@ final class ServerMoveOptionCard: UIControl {
         let mark = UIImageView(image: UIImage(systemName: isSelected ? "checkmark.circle.fill" : "circle"))
         mark.tintColor = isSelected ? .tintColor : .flaccyTertiaryLabel
         mark.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .title3)
-        mark.setContentHuggingPriority(.required, for: .horizontal)
+        mark.keepOwnWidth()
         let texts = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
         texts.axis = .vertical
         texts.spacing = 4

@@ -458,7 +458,7 @@ final class PlayOnAirPlayRow: UIView {
         let chevron = UIImageView(image: UIImage(systemName: "chevron.forward"))
         chevron.tintColor = .flaccySecondaryLabel
         chevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
-        chevron.setContentHuggingPriority(.required, for: .horizontal)
+        chevron.keepOwnWidth()
 
         let row = UIStackView(arrangedSubviews: [tile, labels, chevron])
         row.spacing = 14

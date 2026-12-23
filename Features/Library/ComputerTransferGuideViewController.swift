@@ -164,7 +164,7 @@ final class ComputerTransferGuideViewController: UIViewController {
         close.accessibilityLabel = String(localized: "Close")
         close.accessibilityHint = String(localized: "Hides this suggestion for good")
         close.accessibilityIdentifier = "guide.serverCard.close"
-        close.setContentHuggingPriority(.required, for: .horizontal)
+        close.keepOwnWidth()
 
         let header = UIStackView(arrangedSubviews: [title, close])
         header.alignment = .top

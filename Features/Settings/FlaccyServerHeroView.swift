@@ -103,7 +103,7 @@ final class FlaccyServerHeroView: UIView {
 
     private func makeIdentityRow() -> UIView {
         let glyph = UIImageView(image: Self.serverGlyph())
-        glyph.setContentHuggingPriority(.required, for: .horizontal)
+        glyph.keepOwnWidth()
         glyph.isAccessibilityElement = false
 
         nameLabel.font = .scaled(.title1, size: 26, weight: .heavy, maxSize: 34)

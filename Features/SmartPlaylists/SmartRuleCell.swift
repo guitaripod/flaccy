@@ -57,7 +57,7 @@ final class SmartRuleCell: UITableViewCell {
         toLabel.font = .preferredFont(forTextStyle: .body)
         toLabel.adjustsFontForContentSizeCategory = true
         toLabel.textColor = .flaccySecondaryLabel
-        toLabel.setContentHuggingPriority(.required, for: .horizontal)
+        toLabel.keepOwnWidth()
 
         topRow.spacing = 8
         topRow.alignment = .center

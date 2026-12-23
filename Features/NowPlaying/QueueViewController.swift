@@ -699,7 +699,7 @@ final class QueueTrackCell: UITableViewCell {
 
         durationLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)
         durationLabel.textColor = .white.withAlphaComponent(0.4)
-        durationLabel.setContentHuggingPriority(.required, for: .horizontal)
+        durationLabel.keepOwnWidth()
 
         lovedIndicator.image = UIImage(
             systemName: "heart.fill",
@@ -709,7 +709,7 @@ final class QueueTrackCell: UITableViewCell {
         lovedIndicator.contentMode = .center
         lovedIndicator.isHidden = true
         lovedIndicator.isAccessibilityElement = false
-        lovedIndicator.setContentHuggingPriority(.required, for: .horizontal)
+        lovedIndicator.keepOwnWidth()
 
         let textStack = UIStackView(arrangedSubviews: [titleRow, trackArtistLabel])
         textStack.axis = .vertical

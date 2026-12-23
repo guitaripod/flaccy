@@ -204,6 +204,7 @@ targets:
           - UI/PopoverAnchor.swift
           - UI/PullDownButton.swift
           - UI/QualityBadgeView.swift
+          - UI/RowWidths.swift
           - UI/SectionIndexView.swift
           - UI/SourceChipsView.swift
           - UI/SystemVolumeSlider.swift

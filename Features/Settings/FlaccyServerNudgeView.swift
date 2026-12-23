@@ -37,7 +37,7 @@ final class FlaccyServerNudgeView: UIView {
         close.accessibilityHint = String(localized: "Hides this suggestion for good")
         close.accessibilityIdentifier = "settings.serversNudge.close"
         close.addAction(UIAction { [weak self] _ in self?.onClose() }, for: .touchUpInside)
-        close.setContentHuggingPriority(.required, for: .horizontal)
+        close.keepOwnWidth()
 
         let actions = UIStackView(arrangedSubviews: [guide, UIView(), close])
         actions.alignment = .center

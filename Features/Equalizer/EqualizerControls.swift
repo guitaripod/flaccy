@@ -231,7 +231,7 @@ final class EqualizerHearingPill: UIView {
         layer.cornerCurve = .continuous
         layer.borderWidth = 1
         icon.contentMode = .scaleAspectFit
-        icon.setContentHuggingPriority(.required, for: .horizontal)
+        icon.keepOwnWidth()
         label.font = .scaled(.caption1, size: 12, weight: .semibold, maxSize: 16)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white

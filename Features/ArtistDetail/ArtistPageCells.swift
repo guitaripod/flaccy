@@ -41,7 +41,7 @@ final class ArtistSongCell: UICollectionViewCell {
         playsLabel.adjustsFontForContentSizeCategory = true
         playsLabel.textColor = .white.withAlphaComponent(0.45)
         playsLabel.setContentHuggingPriority(.required, for: .horizontal)
-        playsLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        playsLabel.setContentCompressionResistancePriority(.almostRequired, for: .horizontal)
 
         let row = UIStackView(arrangedSubviews: [rankLabel, artworkView, words, playsLabel])
         row.spacing = 12

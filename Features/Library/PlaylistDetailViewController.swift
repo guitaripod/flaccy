@@ -520,7 +520,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         let buttonWidth = buttonStack.widthAnchor.constraint(equalTo: mainStack.widthAnchor)
         let infoWidth = infoStack.widthAnchor.constraint(equalTo: mainStack.widthAnchor)
         let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.62)
-        for constraint in [leading, trailing, bottom, buttonWidth, infoWidth, mosaicWidth] { constraint.priority = .defaultHigh }
+        for constraint in [leading, trailing, buttonWidth, infoWidth] { constraint.priority = .almostRequired }
+        for constraint in [bottom, mosaicWidth] { constraint.priority = .defaultHigh }
         let constraints = [
             mainStack.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
             leading, trailing, bottom, buttonWidth, infoWidth, mosaicWidth,

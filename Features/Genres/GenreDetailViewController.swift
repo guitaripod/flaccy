@@ -430,7 +430,7 @@ final class GenreHeaderCell: UICollectionViewCell {
 
         let column = main.widthAnchor.constraint(lessThanOrEqualToConstant: 560)
         let fill = main.widthAnchor.constraint(equalTo: contentView.widthAnchor)
-        fill.priority = .defaultHigh
+        fill.priority = .almostRequired
         let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: main.widthAnchor, multiplier: 0.62)
         mosaicWidth.priority = .defaultHigh
         NSLayoutConstraint.activate([

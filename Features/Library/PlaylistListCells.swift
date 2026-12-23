@@ -318,7 +318,7 @@ final class PlaylistFolderHeaderView: UICollectionReusableView {
         chevronView.contentMode = .center
         chevronView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .footnote, scale: .small)
         chevronView.tintColor = .flaccySecondaryLabel
-        chevronView.setContentHuggingPriority(.required, for: .horizontal)
+        chevronView.keepOwnWidth()
 
         titleLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         titleLabel.textColor = .flaccySecondaryLabel

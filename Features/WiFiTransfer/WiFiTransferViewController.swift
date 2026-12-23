@@ -218,7 +218,7 @@ final class WiFiTransferViewController: UIViewController {
     private func makeStatusCard() -> UIView {
         statusIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(textStyle: .title3)
         statusIcon.contentMode = .scaleAspectFit
-        statusIcon.setContentHuggingPriority(.required, for: .horizontal)
+        statusIcon.keepOwnWidth()
         statusSpinner.hidesWhenStopped = true
         let leading = UIStackView(arrangedSubviews: [statusSpinner, statusIcon])
         leading.setContentHuggingPriority(.required, for: .horizontal)

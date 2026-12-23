@@ -237,7 +237,7 @@ final class ArtistActionsCell: UICollectionViewCell {
         contentView.addSubview(grouped)
         let maxWidth = grouped.widthAnchor.constraint(lessThanOrEqualToConstant: 560)
         let fill = grouped.widthAnchor.constraint(equalTo: contentView.widthAnchor)
-        fill.priority = .defaultHigh
+        fill.priority = .almostRequired
         NSLayoutConstraint.activate([
             grouped.topAnchor.constraint(equalTo: contentView.topAnchor),
             grouped.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),

@@ -217,7 +217,7 @@ final class SettingsPlanViewController: UIViewController {
         contentStack.setCustomSpacing(0, after: restoreButton)
 
         let readable = contentStack.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
-        readable.priority = .defaultHigh
+        readable.priority = .almostRequired
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),

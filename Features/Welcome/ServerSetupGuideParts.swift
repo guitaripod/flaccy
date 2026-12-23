@@ -130,7 +130,7 @@ private final class WiFiRailView: UIView {
             systemName: "wifi", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
         ))
         wifi.tintColor = .tintColor
-        wifi.setContentHuggingPriority(.required, for: .horizontal)
+        wifi.keepOwnWidth()
         let content = UIStackView(arrangedSubviews: [wifi, pillLabel])
         content.spacing = 4
         content.alignment = .center

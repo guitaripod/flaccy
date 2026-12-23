@@ -26,7 +26,7 @@ class BehindTheSongCardView: UIView {
 
         glyph.image = UIImage(systemName: BehindTheSongCopy.symbol(card), withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
         glyph.tintColor = UIColor.white.withAlphaComponent(0.6)
-        glyph.setContentHuggingPriority(.required, for: .horizontal)
+        glyph.keepOwnWidth()
         heading.text = BehindTheSongCopy.title(card).localizedUppercase
         heading.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12, weight: .bold))
         heading.adjustsFontForContentSizeCategory = true

@@ -242,7 +242,7 @@ final class TrackRowCell: UICollectionViewCell {
         playsLabel.font = .monospacedDigitSystemFont(ofSize: 14, weight: .semibold)
         playsLabel.textColor = UIColor.white.withAlphaComponent(0.85)
         playsLabel.textAlignment = .right
-        playsLabel.setContentHuggingPriority(.required, for: .horizontal)
+        playsLabel.keepOwnWidth()
 
         let info = UIStackView(arrangedSubviews: [titleLabel, artistLabel])
         info.axis = .vertical

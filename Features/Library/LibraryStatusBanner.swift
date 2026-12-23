@@ -74,7 +74,7 @@ final class LibraryStatusBanner: UIView {
 
         spinner.hidesWhenStopped = true
         spinner.transform = CGAffineTransform(scaleX: 0.62, y: 0.62)
-        spinner.setContentHuggingPriority(.required, for: .horizontal)
+        spinner.keepOwnWidth()
 
         label.font = .preferredFont(forTextStyle: .caption1)
         label.adjustsFontForContentSizeCategory = true
@@ -91,7 +91,7 @@ final class LibraryStatusBanner: UIView {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
         )
         chevronView.tintColor = .flaccyTertiaryLabel
-        chevronView.setContentHuggingPriority(.required, for: .horizontal)
+        chevronView.keepOwnWidth()
     }
 
     private func makeRow() -> UIStackView {

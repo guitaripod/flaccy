@@ -19,7 +19,7 @@ class HomeGlanceCardCell: UICollectionViewCell {
 
         kickerIcon.tintColor = .flaccySecondaryLabel
         kickerIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-        kickerIcon.setContentHuggingPriority(.required, for: .horizontal)
+        kickerIcon.keepOwnWidth()
         kickerLabel.font = .scaled(.caption1, size: 12, weight: .semibold)
         kickerLabel.textColor = .flaccySecondaryLabel
         kickerLabel.adjustsFontForContentSizeCategory = true

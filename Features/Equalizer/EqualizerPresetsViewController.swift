@@ -670,7 +670,7 @@ private final class EqualizerPresetRowCell: UITableViewCell {
         texts.spacing = 1
 
         tick.image = UIImage(systemName: "checkmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .bold))
-        tick.setContentHuggingPriority(.required, for: .horizontal)
+        tick.keepOwnWidth()
 
         bars.translatesAutoresizingMaskIntoConstraints = false
         bars.isHidden = true
