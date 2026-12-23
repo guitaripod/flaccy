@@ -418,7 +418,7 @@ final class ListeningGuideViewController: UIViewController {
         color: UIColor,
         lineSpacing: CGFloat
     ) -> NSAttributedString {
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.lineSpacing = lineSpacing
         return NSAttributedString(
             string: text,

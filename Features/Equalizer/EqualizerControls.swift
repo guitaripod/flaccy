@@ -180,7 +180,7 @@ final class EqualizerPresetCard: UIControl {
             nameLabel.text = name
             return
         }
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.alignment = .center
         style.hyphenationFactor = 1
         nameLabel.attributedText = NSAttributedString(string: name, attributes: [.paragraphStyle: style])

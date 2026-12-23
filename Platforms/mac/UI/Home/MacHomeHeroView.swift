@@ -152,7 +152,7 @@ final class MacHomeHeroView: NSView {
     }
 
     private func titleLabel(_ text: String) -> NSTextField {
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.minimumLineHeight = 42
         style.maximumLineHeight = 42
         style.lineBreakMode = .byTruncatingTail

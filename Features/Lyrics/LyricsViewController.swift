@@ -287,7 +287,7 @@ final class LyricsViewController: UIViewController {
     }
 
     func showStatus(_ words: LyricsStatusCopy.Words, symbol: String) {
-        let centered = NSMutableParagraphStyle()
+        let centered = NSParagraphStyle.endingLinesLikeALabel()
         centered.alignment = .center
         centered.paragraphSpacing = 8
 
@@ -369,7 +369,7 @@ final class LyricsViewController: UIViewController {
     }
 
     func showPlainLyrics(_ text: String) {
-        let paragraph = NSMutableParagraphStyle()
+        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
         paragraph.lineSpacing = 9
         paragraph.paragraphSpacing = 14
         plainTextView.attributedText = NSAttributedString(

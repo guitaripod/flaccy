@@ -635,7 +635,7 @@ final class MacArtistStoryView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func configure(text: String, expanded: Bool, links: [ArtistStoryLink]) {
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.lineSpacing = 3
         style.paragraphSpacing = 10
         body.attributedStringValue = NSAttributedString(string: text, attributes: [

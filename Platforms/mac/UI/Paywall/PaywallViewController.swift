@@ -199,7 +199,7 @@ final class PaywallViewController: NSViewController {
     }
 
     private func buildContent() -> NSView {
-        let centered = NSMutableParagraphStyle()
+        let centered = NSParagraphStyle.endingLinesLikeALabel()
         centered.alignment = .center
         let kicker = NSTextField(labelWithString: "")
         kicker.attributedStringValue = NSAttributedString(

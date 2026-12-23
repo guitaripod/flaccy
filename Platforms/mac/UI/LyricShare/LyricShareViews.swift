@@ -147,7 +147,7 @@ final class LyricShareChipButton: NSButton {
     /// resolved against the view's own appearance so a switch between light
     /// and dark mode repaints them.
     private func applyColors() {
-        let paragraph = NSMutableParagraphStyle()
+        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
         paragraph.alignment = .center
         let ink: NSColor = isChosen ? .labelColor : .secondaryLabelColor
         attributedTitle = NSAttributedString(

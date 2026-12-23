@@ -441,7 +441,7 @@ final class ArtistStoryCell: UICollectionViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(text: String, expanded: Bool, links: [ArtistStoryLink]) {
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.lineSpacing = 3
         style.paragraphSpacing = 10
         bodyLabel.attributedText = NSAttributedString(string: text, attributes: [.paragraphStyle: style])

@@ -353,7 +353,7 @@ final class LyricsMeaningViewController: UIViewController {
     /// Text whose paragraphs are separated by blank lines, drawn with the
     /// blank line as paragraph spacing instead of an empty line.
     private static func paragraphs(_ text: String) -> NSAttributedString {
-        let style = NSMutableParagraphStyle()
+        let style = NSParagraphStyle.endingLinesLikeALabel()
         style.lineSpacing = 3
         style.paragraphSpacing = 12
         return NSAttributedString(
