@@ -1599,23 +1599,19 @@ impl Db {
             .is_some()
     }
 
-    /// Removes every stored track whose file is no longer in `keep`, and the
-    /// playlist entries and enrichment state that pointed at them. A library
-    /// that still matches the disk and has nothing left dangling, which is
-    /// nearly every launch, returns without opening a write transaction.
-    pub fn delete_tracks_not_in(&self, keep: &HashSet<String>) -> Result<usize, rusqlite::Error> {
-        let stale: Vec<String> = self
-            .fetch_relative_paths()
-            .into_iter()
-            .filter(|path| !keep.contains(path))
-            .collect();
-        if stale.is_empty() && !self.has_orphans_to_sweep() {
+    /// Removes the songs at the paths in `gone`, whose files a scan found
+    /// missing, and the playlist entries and enrichment state that pointed at
+    /// them. A song a server supplies stays, whatever its path. A library that
+    /// still matches the disk and has nothing left dangling, which is nearly
+    /// every launch, returns without opening a write transaction.
+    pub fn delete_missing_songs(&self, gone: &[String]) -> Result<usize, rusqlite::Error> {
+        if gone.is_empty() && !self.has_orphans_to_sweep() {
             return Ok(0);
         }
         let tx = self.conn.unchecked_transaction()?;
         let mut removed = 0;
-        for path in stale {
-            removed += tx.execute("DELETE FROM tracks WHERE fileURL = ?1", params![path])?;
+        for path in gone {
+            removed += tx.execute("DELETE FROM tracks WHERE fileURL = ?1 AND remoteServer IS NULL", params![path])?;
         }
         tx.execute(
             "DELETE FROM playlistTracks WHERE trackFileURL NOT IN (SELECT fileURL FROM tracks)",
@@ -5697,9 +5693,9 @@ mod cleanup_tests {
             1,
         );
 
-        let mut keep = HashSet::new();
-        keep.insert("keep/01.flac".to_string());
-        let removed = db.delete_tracks_not_in(&keep).expect("delete");
+        let mut gone = db.fetch_relative_paths();
+        assert!(gone.remove("keep/01.flac"));
+        let removed = db.delete_missing_songs(&Vec::from_iter(gone)).expect("delete");
 
         assert_eq!(
             removed, 1,
@@ -5727,8 +5723,7 @@ mod cleanup_tests {
         }
         assert!(db.has_orphans_to_sweep());
 
-        let keep: HashSet<String> = db.fetch_relative_paths();
-        assert_eq!(db.delete_tracks_not_in(&keep).expect("sweep"), 0);
+        assert_eq!(db.delete_missing_songs(&[]).expect("sweep"), 0);
 
         assert!(state_row(db, &kept_key).is_some());
         assert!(state_row(db, &dangling_key).is_none());

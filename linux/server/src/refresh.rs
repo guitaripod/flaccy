@@ -45,6 +45,8 @@ pub struct ScanSummary {
     pub backlog: usize,
     /// Whether the music folder was not there or held no song, so the library was left as it is.
     pub is_folder_away: bool,
+    /// What to say about folders that could not be read, whose songs the library keeps.
+    pub unread: Option<String>,
     pub failure: Option<String>,
 }
 
@@ -69,7 +71,7 @@ impl ScanSummary {
                 format!("scan finished: no songs in the music folder, so its drive may not be connected; {} kept in the library", counted(songs, "song", "songs"))
             }
             None => format!(
-                "scan finished: {} added, {} removed, {} new versions{}{}{}, {} in the library{}",
+                "scan finished: {} added, {} removed, {} new versions{}{}{}, {} in the library{}{}",
                 self.added,
                 self.removed,
                 self.new_versions,
@@ -84,7 +86,8 @@ impl ScanSummary {
                 match self.backlog {
                     0 => String::new(),
                     left => format!("; {} still being fingerprinted in the background", grouped(left)),
-                }
+                },
+                self.unread.as_ref().map(|said| format!(". {said}")).unwrap_or_default(),
             ),
         }
     }
@@ -158,6 +161,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
                 ));
             }
             ScanEvent::FolderAway => summary.is_folder_away = true,
+            ScanEvent::FoldersUnread(said) => summary.unread = Some(said),
             ScanEvent::Progress(progress) => reporter.observe(state, &progress),
             ScanEvent::CoversHoisted(_) => {}
             ScanEvent::FolderCovers(covers) => summary.covers = covers.len(),

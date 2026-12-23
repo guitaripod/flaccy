@@ -46,13 +46,6 @@ nonisolated struct StorageShortfall: Sendable, Equatable {
     let available: Int64
 }
 
-/// What one walk over the library folder found: the paths of its songs, and the names of the pictures lying in each folder,
-/// by the folder's path, which `FolderCovers` picks covers from.
-nonisolated struct LibraryFolderListing: Sendable {
-    var songs: Set<String> = []
-    var pictures: [String: [String]] = [:]
-}
-
 /// What one pass over the library folder found: whether the index changed,
 /// the paths that are both on disk and already indexed, which the revision pass
 /// checks for a newer version of a song, and the pictures beside the songs.
@@ -372,7 +365,7 @@ final class Library: LibraryProviding {
             return .settling
         }
         let added = diskPaths.subtracting(knownPaths)
-        let removed = knownPaths.subtracting(diskPaths)
+        let removed = listing.missing(from: knownPaths)
         guard !added.isEmpty || !removed.isEmpty else {
             return .inSync(
                 indexedOnDisk: diskPaths.subtracting(ScanJournal.quarantinedPaths()), pictures: listing.pictures
@@ -633,30 +626,11 @@ final class Library: LibraryProviding {
         await reload()
     }
 
-    /// Every song under the library root and the pictures lying in its folders,
-    /// or nil when the root cannot be walked. Folders a system keeps for itself are passed by. `found` hears the running count of
-    /// songs. A file whose song already plays from a server and is on its way out
-    /// of the folder is not a song of the folder any more.
     nonisolated private func filesOnDisk(found: (Int) -> Void = { _ in }) -> LibraryFolderListing? {
-        guard let enumerator = FileManager.default.enumerator(
-            at: documentsDirectory, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]
-        ) else { return nil }
-        let leaving = (try? db.pendingServerMoveLocalPaths()) ?? []
-        var listing = LibraryFolderListing()
-        while let fileURL = enumerator.nextObject() as? URL {
-            guard Self.audioExtensions.contains(fileURL.pathExtension.lowercased()) else {
-                if SystemFolders.contains(fileURL.lastPathComponent) { enumerator.skipDescendants() }
-                guard ArtworkLocalRules.isCandidate(fileName: fileURL.lastPathComponent) else { continue }
-                let folder = relativePath(for: fileURL.deletingLastPathComponent())
-                listing.pictures[folder, default: []].append(fileURL.lastPathComponent)
-                continue
-            }
-            let path = relativePath(for: fileURL)
-            guard !leaving.contains(path) else { continue }
-            listing.songs.insert(path)
-            found(listing.songs.count)
-        }
-        return listing
+        LibraryFolderListing(
+            of: documentsDirectory, leaving: (try? db.pendingServerMoveLocalPaths()) ?? [],
+            relativePath: relativePath(for:), found: found
+        )
     }
 
     @discardableResult
@@ -687,8 +661,11 @@ final class Library: LibraryProviding {
         }
 
         let newPaths = diskPaths.subtracting(knownPaths)
-        let removedPaths = knownPaths.subtracting(diskPaths)
+        let removedPaths = listing.missing(from: knownPaths)
         let indexedOnDisk = diskPaths.intersection(knownPaths)
+        if let unread = listing.unread.summary(kept: knownPaths.count - indexedOnDisk.count - removedPaths.count) {
+            MidgarLog.notice("Sync: \(unread)", category: .content)
+        }
 
         #if os(macOS)
         let rootChanged = recordCurrentRootIdentity()
@@ -725,7 +702,7 @@ final class Library: LibraryProviding {
             }
             #endif
             do {
-                try db.deleteTracksNotIn(relativePaths: diskPaths)
+                try db.deleteTracksNotIn(relativePaths: knownPaths.subtracting(removedPaths))
             } catch {
                 MidgarLog.error("DB cleanup error: \(error.localizedDescription)", category: .database)
             }

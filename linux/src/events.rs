@@ -11,6 +11,8 @@ use std::rc::Rc;
 pub enum ScanFailure {
     /// The music folder is there but cannot be read; the cause from the system.
     Folder(String),
+    /// Some folders in it could not be read, though the rest was; what to say about them.
+    Folders(String),
     /// The music folder is not there, or is without the songs the library knows.
     FolderAway,
     /// The library's own database could not be opened or written; the cause from SQLite.

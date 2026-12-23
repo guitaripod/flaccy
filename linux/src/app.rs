@@ -871,6 +871,7 @@ impl AppCore {
         let core = Rc::clone(self);
         glib::spawn_future_local(async move {
             let mut counted = LoadProgress::default();
+            let mut unread = None;
             while let Ok(event) = rx.recv().await {
                 match event {
                     ScanEvent::Progress(progress) => {
@@ -886,6 +887,7 @@ impl AppCore {
                         core.hub.emit(&AppEvent::AlbumCoversHoisted(covers));
                     }
                     ScanEvent::FolderCovers(covers) => core.show_folder_covers(covers),
+                    ScanEvent::FoldersUnread(said) => unread = Some(ScanFailure::Folders(said)),
                     ScanEvent::Done { added, removed } => {
                         core.end_listing_scan();
                         core.scanning.set(false);
@@ -896,7 +898,7 @@ impl AppCore {
                             core.emit_build_completed();
                             core.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
                         }
-                        core.hub.emit(&AppEvent::ScanFinished { added, removed, failure: None });
+                        core.hub.emit(&AppEvent::ScanFinished { added, removed, failure: unread.take() });
                         if added == 0 && core.library.borrow().tracks.is_empty() {
                             core.await_music();
                         }

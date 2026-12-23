@@ -2547,9 +2547,9 @@ fn demo_window_size() -> Option<(i32, i32)> {
     }
 }
 
-/// What the end of a scan says: a failure with its cause and the fix, the counts when something changed, nothing for an
-/// empty library (its page already says where the music goes), a missing folder (an unplugged drive) by name, and a short
-/// "up to date" otherwise.
+/// What the end of a scan says: a failure with its cause and the fix, the counts when something changed, the folders that
+/// could not be read, nothing for an empty library (its page already says where the music goes), a missing folder (an
+/// unplugged drive) by name, and a short "up to date" otherwise.
 fn scan_message(
     added: usize,
     removed: usize,
@@ -2557,16 +2557,20 @@ fn scan_message(
     library_empty: bool,
     folder: &std::path::Path,
 ) -> Option<String> {
+    let changes = match (added, removed) {
+        (0, 0) => None,
+        (0, _) => Some(format!("{} removed", song_count(removed))),
+        (_, 0) => Some(format!("{} added", song_count(added))),
+        _ => Some(format!("{} added · {} removed", song_count(added), group_digits(removed))),
+    };
     let message = match failure {
+        Some(ScanFailure::Folders(said)) => changes.map_or_else(|| said.clone(), |changes| format!("{changes}. {said}")),
         Some(ScanFailure::FolderAway) if library_empty => return None,
         Some(ScanFailure::FolderAway) => crate::music_folder::away_message(folder),
         Some(ScanFailure::Folder(cause)) => format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."),
         Some(ScanFailure::Library(cause)) => format!("Couldn't update the library: {cause}. Restart Flaccy to try again."),
-        None if added > 0 && removed > 0 => format!("{} added · {} removed", song_count(added), group_digits(removed)),
-        None if added > 0 => format!("{} added", song_count(added)),
-        None if removed > 0 => format!("{} removed", song_count(removed)),
-        None if library_empty => return None,
-        None => "Library up to date".to_owned(),
+        None if changes.is_none() && library_empty => return None,
+        None => changes.unwrap_or_else(|| "Library up to date".to_owned()),
     };
     Some(message)
 }
@@ -2592,6 +2596,13 @@ mod tests {
     fn an_empty_library_is_left_to_its_own_page() {
         assert_eq!(scan_message(0, 0, None, true, Path::new("/")), None);
         assert_eq!(scan_message(0, 0, Some(&ScanFailure::FolderAway), true, Path::new("/")), None);
+    }
+
+    #[test]
+    fn a_folder_that_could_not_be_read_is_named_beside_what_changed() {
+        let unread = ScanFailure::Folders("Couldn't read Band: Permission denied.".to_owned());
+        assert_eq!(scan_message(0, 0, Some(&unread), false, Path::new("/")).as_deref(), Some("Couldn't read Band: Permission denied."));
+        assert_eq!(scan_message(3, 0, Some(&unread), false, Path::new("/")).as_deref(), Some("3 songs added. Couldn't read Band: Permission denied."));
     }
 
     #[test]

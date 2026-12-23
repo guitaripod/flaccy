@@ -638,9 +638,10 @@ mod tests {
     fn the_folder_scan_neither_lists_nor_prunes_remote_rows() {
         let scratch = Scratch::open("scan-safe");
         sync(&scratch.db, &[song("a", "One", 100, 10.0)]);
-        let keep = std::collections::HashSet::new();
-        assert_eq!(scratch.db.delete_tracks_not_in(&keep).unwrap(), 0);
-        assert_eq!(scratch.db.fetch_all_tracks().len(), 1);
+        assert!(scratch.db.fetch_relative_paths().is_empty());
+        let listed = scratch.db.fetch_all_tracks();
+        assert_eq!(scratch.db.delete_missing_songs(&[listed[0].rel_path.clone()]).unwrap(), 0);
+        assert_eq!(scratch.db.fetch_all_tracks().len(), listed.len());
     }
 
     #[test]

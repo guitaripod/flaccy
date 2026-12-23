@@ -10,6 +10,7 @@ use lofty::tag::ItemKey;
 use flaccy_shared::artwork_local;
 use flaccy_shared::system_folders::is_system_folder;
 use flaccy_shared::track_revision::{self, Outcome};
+use flaccy_shared::unread_folders::{folders_of, UnreadFolders};
 use std::collections::{BTreeMap, HashSet};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
@@ -66,6 +67,8 @@ pub enum ScanEvent {
     /// The music folder is not there, or holds no song although the library has
     /// some, as when its drive is not connected. The library was left as it is.
     FolderAway,
+    /// Comes before `Done` when some of the folders could not be read, and says so. The library keeps their songs.
+    FoldersUnread(String),
 }
 
 /// What the revision pass decided about the files it had to look at.
@@ -267,13 +270,18 @@ fn run_scan(
     let mut progress = LoadProgress::new(LoadPhase::FindingFiles);
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
 
-    let Listing { songs: files, pictures } = list_folder(root);
+    let Listing { songs: files, pictures, mut unread, lost } = list_folder(root);
     progress.files_found = files.len();
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
     let disk_paths: HashSet<String> = files.iter().map(|path| relative_path(root, path)).collect();
     let existing = db.fetch_relative_paths();
+    if !lost.is_empty() {
+        let known: HashSet<&str> = existing.iter().flat_map(|path| folders_of(path)).collect();
+        lost.iter().filter(|(place, _)| known.contains(place.as_str())).for_each(|(place, cause)| unread.note(place, cause));
+    }
 
     if disk_paths.is_empty() && (!existing.is_empty() || !root.is_dir()) {
+        unread.describe(existing.len()).iter().for_each(|said| crate::logger::warn("library", said));
         return Err(ScanEvent::FolderAway);
     }
 
@@ -293,9 +301,15 @@ fn run_scan(
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
     let added = add_songs(root, &db, &to_add, progress, tx);
 
+    let missing = existing.into_iter().filter(|path| !disk_paths.contains(path));
+    let (kept, gone): (Vec<String>, Vec<String>) = missing.partition(|path| unread.hold(path));
     let removed = db
-        .delete_tracks_not_in(&disk_paths)
+        .delete_missing_songs(&gone)
         .map_err(|e| ScanEvent::Failed(format!("prune failed: {e}")))?;
+    if let Some(said) = unread.describe(kept.len()) {
+        crate::logger::warn("library", &said);
+        let _ = tx.send_blocking(ScanEvent::FoldersUnread(said));
+    }
     crate::logger::info(
         "library",
         &format!(
@@ -535,12 +549,17 @@ pub fn holds_anything(root: &Path) -> bool {
 struct Listing {
     songs: Vec<PathBuf>,
     pictures: Pictures,
+    /// The folders that were not read to their end.
+    unread: UnreadFolders,
+    /// What is there by name only, with the cause: a link to a folder on a drive that is not connected, or anything on a
+    /// network drive that has stopped answering. Whether it is a folder, only the library can tell.
+    lost: Vec<(String, String)>,
 }
 
-/// What the folder holds. A link to nothing stays listed, as a song on a drive
-/// that is not connected; a pipe or a device named like a song is not one, and
-/// reading it may never end. What a system keeps for itself, such as the
-/// recycle bin of a network drive, holds nothing to play.
+/// What the folder holds. A link to nothing that is named like a song stays
+/// listed, as one on a drive that is not connected; a pipe or a device named
+/// like a song is not one, and reading it may never end. What a system keeps for
+/// itself, such as the recycle bin of a network drive, holds nothing to play.
 fn list_folder(root: &Path) -> Listing {
     let mut listing = Listing::default();
     let mut stack = vec![root.to_path_buf()];
@@ -551,29 +570,42 @@ fn list_folder(root: &Path) -> Listing {
                 continue;
             }
         }
-        let Ok(entries) = std::fs::read_dir(&dir) else {
-            continue;
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(error) => {
+                listing.unread.note(&relative_path(root, &dir), &error.to_string());
+                continue;
+            }
         };
-        for entry in entries.flatten() {
+        for entry in entries {
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    listing.unread.note(&relative_path(root, &dir), &error.to_string());
+                    break;
+                }
+            };
             let path = entry.path();
             let name = entry.file_name();
             if name.as_encoded_bytes().starts_with(b".") {
                 continue;
             }
-            let facts = path.metadata().ok();
-            if facts.as_ref().is_some_and(std::fs::Metadata::is_dir) {
+            let facts = path.metadata();
+            if facts.as_ref().is_ok_and(std::fs::Metadata::is_dir) {
                 if !name.to_str().is_some_and(is_system_folder) {
                     stack.push(path);
                 }
-            } else if facts.is_some_and(|facts| !facts.is_file()) {
                 continue;
-            } else if let Some(ext) = path.extension() {
-                let ext = ext.to_string_lossy().to_lowercase();
-                if SUPPORTED_EXTENSIONS.contains(&ext.as_str()) {
-                    listing.songs.push(path);
-                } else if let Some(name) = name.to_str().filter(|name| dir != root && artwork_local::is_candidate(name)) {
-                    listing.pictures.entry(relative_path(root, &dir)).or_default().push(name.to_string());
-                }
+            }
+            if facts.as_ref().is_ok_and(|facts| !facts.is_file()) {
+                continue;
+            }
+            if path.extension().is_some_and(|ext| SUPPORTED_EXTENSIONS.contains(&ext.to_string_lossy().to_lowercase().as_str())) {
+                listing.songs.push(path);
+            } else if let Err(error) = facts {
+                listing.lost.push((relative_path(root, &path), error.to_string()));
+            } else if let Some(name) = name.to_str().filter(|name| dir != root && artwork_local::is_candidate(name)) {
+                listing.pictures.entry(relative_path(root, &dir)).or_default().push(name.to_string());
             }
         }
     }
@@ -1084,6 +1116,83 @@ mod tests {
             assert!(is_listed, "the first song waited for the second");
             could_write.expect("a write while the scan waits for its file");
             assert_eq!(added, 1);
+        }
+    }
+    #[cfg(unix)]
+    mod folders_out_of_reach {
+        use super::super::*;
+        use crate::fingerprint::fixtures::{info_tags, tone, wav_bytes, TempDir};
+        use std::os::unix::fs::{symlink, PermissionsExt};
+
+        struct Library {
+            dir: TempDir,
+        }
+
+        impl Library {
+            fn of(songs: &[&str]) -> Self {
+                let library = Self { dir: TempDir::new("out-of-reach") };
+                std::fs::create_dir_all(library.root()).unwrap();
+                for (number, song) in songs.iter().enumerate() {
+                    let file = library.dir.path().join(song);
+                    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+                    std::fs::write(file, wav_bytes(&tone(2000 + number, 5), Some(&info_tags(song, "Band", "Record")))).unwrap();
+                }
+                library
+            }
+
+            fn root(&self) -> PathBuf {
+                self.dir.path().join("music")
+            }
+
+            /// How many songs a scan removes, what it says about folders it could not read, and how many songs are left.
+            fn scan(&self) -> (usize, Option<String>, usize) {
+                let (sender, receiver) = async_channel::unbounded();
+                let database = self.dir.path().join("data/library.sqlite");
+                let outcome = run_scan(&self.root(), &database, &sender).expect("scan");
+                drop(sender);
+                let said = std::iter::from_fn(|| receiver.try_recv().ok()).find_map(|event| match event {
+                    ScanEvent::FoldersUnread(said) => Some(said),
+                    _ => None,
+                });
+                (outcome.removed, said, Db::open(&database).unwrap().fetch_all_tracks().len())
+            }
+        }
+
+        #[test]
+        fn the_songs_of_a_folder_that_cannot_be_read_stay_until_it_is_seen_to_be_gone() {
+            let library = Library::of(&["music/1.wav", "music/Band/2.wav", "music/Band/Deep/3.wav", "music/Else/4.wav"]);
+            assert_eq!(library.scan(), (0, None, 4));
+
+            let band = library.root().join("Band");
+            std::fs::set_permissions(&band, std::fs::Permissions::from_mode(0o000)).unwrap();
+            let is_closed = std::fs::read_dir(&band).is_err();
+            std::fs::remove_dir_all(library.root().join("Else")).unwrap();
+            let (removed, said, left) = library.scan();
+            std::fs::set_permissions(&band, std::fs::Permissions::from_mode(0o755)).unwrap();
+            if is_closed {
+                assert_eq!((removed, left), (1, 3), "only the folder that is gone takes its song along");
+                assert_eq!(said.as_deref(), Some("Couldn't read Band: Permission denied (os error 13). The 2 songs the library has in it stay."));
+            }
+
+            std::fs::remove_dir_all(&band).unwrap();
+            assert_eq!(library.scan().2, 1);
+        }
+
+        #[test]
+        fn songs_behind_a_link_stay_while_the_drive_it_leads_to_is_not_connected() {
+            let library = Library::of(&["music/1.wav", "drive/2.wav", "drive/Album/3.wav"]);
+            let (drive, away) = (library.dir.path().join("drive"), library.dir.path().join("away"));
+            symlink(&drive, library.root().join("Drive")).unwrap();
+            symlink("/nowhere/cover.jpg", library.root().join("cover.jpg")).unwrap();
+            assert_eq!(library.scan(), (0, None, 3));
+
+            std::fs::rename(&drive, &away).unwrap();
+            let (removed, said, left) = library.scan();
+            assert_eq!((removed, left), (0, 3));
+            assert_eq!(said.as_deref(), Some("Couldn't read Drive: No such file or directory (os error 2). The 2 songs the library has in it stay."));
+
+            std::fs::remove_file(library.root().join("Drive")).unwrap();
+            assert_eq!(library.scan(), (2, None, 1));
         }
     }
     mod deferred_hashing {
