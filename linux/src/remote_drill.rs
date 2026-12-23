@@ -79,7 +79,7 @@ fn remote_track_count(core: &AppCore) -> usize {
 async fn drive(core: &Rc<AppCore>, spec: &str) -> Result<(), String> {
     let (url, user, password) = parse(spec)?;
     let remote = crate::remote::handle().cloned().ok_or("the remote library did not start")?;
-    wait_until("the opening scan to finish", || !core.scanning.get()).await?;
+    wait_until("the opening scan to finish", || core.has_scanned()).await?;
     core.set_volume(0.0);
 
     let server = Server::new("Drill Server", &url, &user, &password, false);

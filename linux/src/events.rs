@@ -22,13 +22,17 @@ pub enum ScanFailure {
 #[allow(dead_code)]
 pub enum AppEvent {
     LibraryReloaded,
-    ScanStarted,
+    ScanStarted {
+        /// Whether the person asked for it, and not the music folder by changing.
+        is_asked: bool,
+    },
     ScanProgress(LoadProgress),
     ScanFinished {
         added: usize,
         removed: usize,
         /// Why the scan stopped short, when it did.
         failure: Option<ScanFailure>,
+        is_asked: bool,
     },
     TrackChanged(Option<Track>),
     /// The song playing now has new details from Get Info: the same song and

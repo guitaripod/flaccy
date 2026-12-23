@@ -59,10 +59,12 @@ the OpenSubsonic call `getScanStatus`, whose `scanning` flag and `count` an app 
 `lastScan` moves whenever a scan adds, removes, revises or retags songs, so Flaccy apps ask it when
 they come to the front (Linux every two minutes) and fetch the songs again only when it moved.
 
-A change to the music folder is read three seconds after the last one. The folder may be on a drive
-or a network share that is connected after the server has started, or that goes away while it runs:
-the library is kept as it is, the server looks every ten seconds and reads the folder again once
-there is something in it. A network drive does not tell what other computers change on it, so the
+A change to the music folder is read three seconds after the last one. While a library is being
+copied in, what has arrived is listed after fifteen seconds, then after thirty, and so on, a file
+that is still being written last. The folder may be on a drive or a network share that is connected
+after the server has started, or that goes away while it runs: the library is kept as it is, the
+server looks every ten seconds and reads the folder again once there is something in it. A network
+drive does not tell what other computers change on it, so the
 server scans it every hour, as it does a folder the system refuses to watch. `flaccy-server scan`
 scans at once, and a running server lists what it found within seconds.
 

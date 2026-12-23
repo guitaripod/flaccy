@@ -142,7 +142,7 @@ fn field(item: &TagItem) -> Option<(&str, &str)> {
 mod tests {
     use super::*;
     use crate::fingerprint::fixtures::TempDir;
-    use crate::scanner::{spawn_scan, ScanEvent};
+    use crate::scanner::{spawn_scan, ScanEvent, ScanOptions};
 
     /// The songs FlaccyCore's `SongDetailsReaderTests` reads as well, with what both must find.
     const SONGS: [(&str, Option<&str>, Option<&str>); 10] = [
@@ -188,7 +188,7 @@ mod tests {
     /// Scans the folder and answers what the scan said once its songs were in.
     fn scanned(root: &Path, database: &Path) -> Vec<String> {
         let (sender, receiver) = async_channel::unbounded();
-        spawn_scan(root.to_path_buf(), database.to_path_buf(), sender);
+        spawn_scan(root.to_path_buf(), database.to_path_buf(), sender, ScanOptions::default());
         let events = std::iter::from_fn(|| receiver.recv_blocking().ok());
         events
             .filter(|event| {

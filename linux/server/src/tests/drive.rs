@@ -4,11 +4,18 @@ use std::fs;
 use std::time::Duration;
 
 use super::TestServer;
-use crate::refresh::{keep_current_looking, LIBRARY_CHANGED_AT};
+use flaccy_library::folder_watch::Pace;
+
+use crate::refresh::{keep_current_at, LIBRARY_CHANGED_AT};
 #[cfg(unix)]
 use crate::{refresh::refresh_now, state::AppState};
 #[cfg(target_os = "linux")]
-use crate::storage::file_system_of;
+use flaccy_library::medium::file_system_of;
+
+/// The server's own pace, but for a look twenty times a second.
+fn attentive() -> Pace {
+    Pace { look: Duration::from_millis(50), ..Pace::default() }
+}
 
 /// The place a drive is mounted at is there without it, and empty. `connect` and `disconnect` put the drive in its place.
 struct Drive<'a>(&'a TestServer);
@@ -46,7 +53,7 @@ async fn a_drive_connected_after_the_start_is_read_and_its_songs_outlive_it() {
     server.write_song("Zed/Third/1.wav", "One", "Zed", "Third", 4_000, 7);
     drive.disconnect();
 
-    let keeper = tokio::spawn(keep_current_looking(server.state.clone(), Duration::from_millis(50)));
+    let keeper = tokio::spawn(keep_current_at(server.state.clone(), attentive()));
     tokio::time::sleep(Duration::from_millis(300)).await;
     holds(&server, 0).await;
     drive.connect();
@@ -87,7 +94,7 @@ fn lead_music_to(server: &TestServer, place: &std::path::Path, songs: usize) {
 async fn a_scan_by_hand_reaches_the_running_server_and_its_devices() {
     let server = TestServer::new().await;
     lead_music_to(&server, &server.dir.path().join("first"), 1);
-    let keeper = tokio::spawn(keep_current_looking(server.state.clone(), Duration::from_millis(50)));
+    let keeper = tokio::spawn(keep_current_at(server.state.clone(), attentive()));
     holds(&server, 1).await;
     lead_music_to(&server, &server.dir.path().join("second"), 3);
 
@@ -104,6 +111,29 @@ async fn a_scan_by_hand_reaches_the_running_server_and_its_devices() {
     panic!("a device that asked between the two scans keeps the old songs");
 }
 
+/// Every ext4 drive has a `lost+found` only the system may look into.
+#[cfg(unix)]
+#[tokio::test(flavor = "multi_thread")]
+async fn a_folder_nobody_may_look_into_does_not_keep_the_rest_from_being_watched() {
+    use std::os::unix::fs::PermissionsExt;
+
+    let server = TestServer::new().await;
+    server.write_song("Zed/Third/1.wav", "One", "Zed", "Third", 4_000, 7);
+    let closed = ["lost+found", "Closed"].map(|name| server.music().join(name));
+    for closed in &closed {
+        fs::create_dir(closed).unwrap();
+        fs::set_permissions(closed, fs::Permissions::from_mode(0o000)).unwrap();
+    }
+    let keeper = tokio::spawn(keep_current_at(server.state.clone(), attentive()));
+    holds(&server, 1).await;
+    server.write_song("Zed/Fourth/2.wav", "Two", "Zed", "Fourth", 4_000, 9);
+    holds(&server, 2).await;
+    keeper.abort();
+    for closed in &closed {
+        fs::set_permissions(closed, fs::Permissions::from_mode(0o755)).unwrap();
+    }
+}
+
 #[cfg(target_os = "linux")]
 #[tokio::test(flavor = "multi_thread")]
 async fn another_drive_in_the_place_of_the_first_is_noticed_and_watched() {
@@ -113,7 +143,7 @@ async fn another_drive_in_the_place_of_the_first_is_noticed_and_watched() {
         return;
     }
     lead_music_to(&server, &server.dir.path().join("first"), 1);
-    let keeper = tokio::spawn(keep_current_looking(server.state.clone(), Duration::from_millis(50)));
+    let keeper = tokio::spawn(keep_current_at(server.state.clone(), attentive()));
     holds(&server, 1).await;
     lead_music_to(&server, &other_drive, 2);
     holds(&server, 2).await;

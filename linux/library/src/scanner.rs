@@ -16,7 +16,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{mpsc, Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 /// Held for the whole revision pass, so a scan started while the previous one
 /// is still fingerprinting waits for it and then finds the rows already settled
@@ -34,6 +34,11 @@ fn cover_key(album: &str, artist: &str) -> String {
 }
 
 pub const SUPPORTED_EXTENSIONS: [&str; 8] = ["flac", "mp3", "m4a", "ogg", "opus", "wav", "aiff", "aif"];
+
+/// Whether a file of this name is a song a scan reads.
+pub fn is_song(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| SUPPORTED_EXTENSIONS.contains(&ext.to_string_lossy().to_lowercase().as_str()))
+}
 
 #[derive(Debug)]
 pub enum ScanEvent {
@@ -81,7 +86,7 @@ pub(crate) struct RevisionReport {
     pub new_versions: Vec<String>,
 }
 
-/// How a scan differs from the default of the desktop client.
+/// How a scan differs from one that reads everything to its end.
 #[derive(Clone, Default)]
 pub struct ScanOptions {
     /// How long the revision pass behind the scan may spend fingerprinting files whose audio has to be read to
@@ -89,17 +94,16 @@ pub struct ScanOptions {
     pub revision_budget: Option<Duration>,
     /// Receives how many files the budget left unfingerprinted.
     pub backlog: Option<Arc<AtomicUsize>>,
+    /// Whether files written a moment ago are left for the next scan, since somebody is still copying and they may be half
+    /// there.
+    pub leaves_fresh_files: bool,
 }
 
-pub fn spawn_scan(root: PathBuf, db_path: PathBuf, tx: async_channel::Sender<ScanEvent>) {
-    spawn_scan_with(root, db_path, tx, ScanOptions::default());
-}
-
-pub fn spawn_scan_with(root: PathBuf, db_path: PathBuf, tx: async_channel::Sender<ScanEvent>, options: ScanOptions) {
+pub fn spawn_scan(root: PathBuf, db_path: PathBuf, tx: async_channel::Sender<ScanEvent>, options: ScanOptions) {
     std::thread::Builder::new()
         .name("flaccy-scan".into())
         .spawn(move || {
-            match run_scan(&root, &db_path, &tx) {
+            match run_scan(&root, &db_path, &tx, options.leaves_fresh_files) {
                 Ok(outcome) => {
                     let _ = tx.send_blocking(ScanEvent::Done {
                         added: outcome.added,
@@ -128,6 +132,7 @@ fn open_patiently(db_path: &Path) -> Result<Db, rusqlite::Error> {
 struct ScanOutcome {
     added: usize,
     removed: usize,
+    /// The songs of the folder, without those left for the next scan.
     files: Vec<PathBuf>,
 }
 
@@ -262,6 +267,7 @@ fn run_scan(
     root: &Path,
     db_path: &Path,
     tx: &async_channel::Sender<ScanEvent>,
+    leaves_fresh_files: bool,
 ) -> Result<ScanOutcome, ScanEvent> {
     if let Some(cause) = unreadable_folder(root) {
         return Err(ScanEvent::FolderUnreadable(cause));
@@ -270,7 +276,7 @@ fn run_scan(
     let mut progress = LoadProgress::new(LoadPhase::FindingFiles);
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
 
-    let Listing { songs: files, pictures, mut unread, lost } = list_folder(root);
+    let Listing { songs: mut files, pictures, mut unread, lost } = list_folder(root);
     progress.files_found = files.len();
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
     let disk_paths: HashSet<String> = files.iter().map(|path| relative_path(root, path)).collect();
@@ -285,6 +291,9 @@ fn run_scan(
         return Err(ScanEvent::FolderAway);
     }
 
+    if leaves_fresh_files {
+        files.retain(|path| !was_written_just_now(path));
+    }
     let to_add: Vec<&PathBuf> = files
         .iter()
         .filter(|path| !existing.contains(&relative_path(root, path)))
@@ -327,6 +336,17 @@ fn run_scan(
         removed,
         files,
     })
+}
+
+/// Whether the file changed within a few seconds of now, which one that is being copied keeps doing. A date far in the
+/// future, from a computer whose clock is wrong, is no copy and must not keep the song out for good.
+fn was_written_just_now(path: &Path) -> bool {
+    const FRESH: Duration = Duration::from_secs(10);
+    let Ok(written) = path.metadata().and_then(|facts| facts.modified()) else {
+        return false;
+    };
+    let now = SystemTime::now();
+    now.duration_since(written).or_else(|_| written.duration_since(now)).is_ok_and(|apart| apart < FRESH)
 }
 
 /// Reads the songs at `paths` into the library, telling `tx` how far it is as it goes, and returns how many are in.
@@ -600,7 +620,7 @@ fn list_folder(root: &Path) -> Listing {
             if facts.as_ref().is_ok_and(|facts| !facts.is_file()) {
                 continue;
             }
-            if path.extension().is_some_and(|ext| SUPPORTED_EXTENSIONS.contains(&ext.to_string_lossy().to_lowercase().as_str())) {
+            if is_song(&path) {
                 listing.songs.push(path);
             } else if let Err(error) = facts {
                 listing.lost.push((relative_path(root, &path), error.to_string()));
@@ -1026,7 +1046,7 @@ mod tests {
 
         fn scan(root: &Path, db_path: &Path) -> (usize, Vec<usize>) {
             let (sender, receiver) = async_channel::unbounded();
-            let outcome = run_scan(root, db_path, &sender).expect("scan");
+            let outcome = run_scan(root, db_path, &sender, false).expect("scan");
             drop(sender);
             let mut completed = Vec::new();
             while let Ok(event) = receiver.try_recv() {
@@ -1118,6 +1138,43 @@ mod tests {
             assert_eq!(added, 1);
         }
     }
+    mod files_being_copied {
+        use super::super::*;
+        use crate::fingerprint::fixtures::{info_tags, tone, wav_bytes, TempDir};
+
+        /// Writes the song at `path`, last changed so many seconds ago, or ahead of now when they are less than none.
+        fn write(path: &Path, title: &str, seconds_ago: i64) {
+            std::fs::write(path, wav_bytes(&tone(2_000, title.len() as i16), Some(&info_tags(title, "Band", "Record")))).unwrap();
+            let apart = Duration::from_secs(seconds_ago.unsigned_abs());
+            let changed = if seconds_ago < 0 { SystemTime::now() + apart } else { SystemTime::now() - apart };
+            std::fs::OpenOptions::new().append(true).open(path).unwrap().set_modified(changed).unwrap();
+        }
+
+        #[test]
+        fn wait_for_the_next_scan_while_the_others_come_in() {
+            let dir = TempDir::new("being-copied");
+            let (root, database) = (dir.path().join("music"), dir.path().join("library.sqlite"));
+            std::fs::create_dir_all(&root).unwrap();
+            let song = |name: &str| root.join(name);
+            let scan = |leaves_fresh_files: bool| {
+                let (sender, _receiver) = async_channel::unbounded();
+                let outcome = run_scan(&root, &database, &sender, leaves_fresh_files).expect("scan");
+                let db = Db::open(&database).unwrap();
+                run_revision_pass(&root, &db, &outcome.files);
+                let mut titles: Vec<String> = db.fetch_all_tracks().into_iter().map(|track| track.title).collect();
+                titles.sort();
+                (outcome.added, outcome.removed, titles.join(", "))
+            };
+            write(&song("1.wav"), "There", 60);
+            write(&song("2.wav"), "Clock ahead", -3_600);
+            write(&song("3.wav"), "Coming", 0);
+            assert_eq!(scan(true), (2, 0, "Clock ahead, There".to_owned()));
+
+            write(&song("1.wav"), "There again", 0);
+            assert_eq!(scan(true), (0, 0, "Clock ahead, There".to_owned()), "one that is written over stays as it was");
+            assert_eq!(scan(false), (1, 0, "Clock ahead, Coming, There again".to_owned()));
+        }
+    }
     #[cfg(unix)]
     mod folders_out_of_reach {
         use super::super::*;
@@ -1148,7 +1205,7 @@ mod tests {
             fn scan(&self) -> (usize, Option<String>, usize) {
                 let (sender, receiver) = async_channel::unbounded();
                 let database = self.dir.path().join("data/library.sqlite");
-                let outcome = run_scan(&self.root(), &database, &sender).expect("scan");
+                let outcome = run_scan(&self.root(), &database, &sender, false).expect("scan");
                 drop(sender);
                 let said = std::iter::from_fn(|| receiver.try_recv().ok()).find_map(|event| match event {
                     ScanEvent::FoldersUnread(said) => Some(said),
@@ -1219,7 +1276,7 @@ mod tests {
             }
             let db_path = dir.path().join("data/library.sqlite");
             let (sender, _receiver) = async_channel::unbounded();
-            run_scan(&root, &db_path, &sender).expect("scan");
+            run_scan(&root, &db_path, &sender, false).expect("scan");
             (dir, root, db_path)
         }
 
@@ -1270,8 +1327,8 @@ mod tests {
             let (dir, root, db_path) = scanned_wavs(3);
             let backlog = Arc::new(AtomicUsize::new(99));
             let (sender, receiver) = async_channel::unbounded();
-            let options = ScanOptions { revision_budget: Some(Duration::ZERO), backlog: Some(backlog.clone()) };
-            spawn_scan_with(root, db_path, sender, options);
+            let options = ScanOptions { revision_budget: Some(Duration::ZERO), backlog: Some(backlog.clone()), ..ScanOptions::default() };
+            spawn_scan(root, db_path, sender, options);
             while receiver.recv_blocking().is_ok() {}
             assert_eq!(backlog.load(Ordering::SeqCst), 3);
             drop(dir);

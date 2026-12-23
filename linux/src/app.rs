@@ -3,12 +3,13 @@ use crate::db::Db;
 use crate::eq::EqEngine;
 use crate::events::{AppEvent, EventHub, ScanFailure};
 use crate::folder_covers::CoverNames;
+use crate::folder_watch::{self, Pace, Reports};
 use crate::home_state::{self, SavedSession, SavedTrack};
 use crate::library::{self, Library, Track};
 use crate::load_progress::{LoadPhase, LoadProgress};
 use crate::music_folder::MusicFolder;
 use crate::player::{Player, RepeatMode};
-use crate::scanner::{self, ScanEvent};
+use crate::scanner::{self, ScanEvent, ScanOptions};
 use crate::ui;
 use crate::ui::prefs_sound::format_decimal_bytes;
 use crate::versions;
@@ -23,7 +24,7 @@ use flaccy_shared::import_plan;
 use flaccy_shared::library_debut::DebutSummary;
 use flaccy_shared::live_listing::LiveListingPace;
 use flaccy_shared::track_revision::copy;
-use gtk::{gio, glib};
+use gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -31,6 +32,24 @@ use std::rc::Rc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+
+/// A scan somebody wants: the person, or the music folder, which has changed.
+#[derive(Clone, Copy)]
+struct ScanRequest {
+    /// Whether the person asked, who is told how it went even when nothing is new.
+    is_asked: bool,
+    /// Whether somebody is still copying songs in, so the last ones may be half there.
+    leaves_fresh_files: bool,
+}
+
+impl ScanRequest {
+    const BY_HAND: Self = Self { is_asked: true, leaves_fresh_files: false };
+
+    /// The one scan that does for this one and `other`.
+    fn joined(self, other: Self) -> Self {
+        Self { is_asked: self.is_asked || other.is_asked, leaves_fresh_files: self.leaves_fresh_files && other.leaves_fresh_files }
+    }
+}
 
 pub struct AppCore {
     pub db: Db,
@@ -87,15 +106,19 @@ pub struct AppCore {
     /// tags state. Until then nobody else is asked about an album.
     pub songs_asked: Cell<bool>,
     pub music_folder: MusicFolder,
-    /// Whether something in the music folder is being waited for.
-    awaiting_music: Cell<bool>,
+    /// Whether the music folder can change without a word, as on a network drive.
+    is_music_unreported: Cell<bool>,
+    /// When a scan last ended, if one has.
+    scanned_at: Cell<Option<Instant>>,
+    /// What was last said about folders that could not be read.
+    said_of_unread: RefCell<Option<String>>,
     /// Whether the reload now in flight is closing out an album build, so the
     /// determinate 100% is emitted for a scan and not for every reload.
     /// What the scan that has just ended counted, while its albums are built.
     building_albums: Cell<Option<LoadProgress>>,
     reload_in_flight: Cell<bool>,
     reload_pending: Cell<bool>,
-    rescan_requested: Cell<bool>,
+    scan_requested: Cell<Option<ScanRequest>>,
     /// Set while a scan that started from an empty library reads tags, the
     /// window in which `list_while_scanning` shows the songs read so far.
     listing_pace: RefCell<Option<LiveListingPace>>,
@@ -139,8 +162,10 @@ pub struct AppCore {
 const REMOTE_FIRST_REFRESH_DELAY: Duration = Duration::from_millis(800);
 const REMOTE_REFRESH_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 const REMOTE_CHANGE_PROBE_INTERVAL: Duration = Duration::from_secs(2 * 60);
-/// How often a music folder that is missing or empty is looked at.
+/// How often the music folder is looked at for what nobody reports, such as a drive that is connected.
 const MUSIC_LOOK: Duration = Duration::from_secs(5);
+/// How long a scan of a folder that can change without a word is good for when the person comes back to the window.
+const MUSIC_SCAN_AGE: Duration = Duration::from_secs(10 * 60);
 /// Below this the volume counts as muted.
 const MUTE_FLOOR: f64 = 0.005;
 /// Where unmuting lands when there is no earlier level to return to.
@@ -235,11 +260,13 @@ impl AppCore {
             network_suspect: Arc::new(AtomicBool::new(false)),
             songs_asked: Cell::new(false),
             music_folder,
-            awaiting_music: Cell::new(false),
+            is_music_unreported: Cell::new(false),
+            scanned_at: Cell::new(None),
+            said_of_unread: RefCell::new(None),
             building_albums: Cell::new(None),
             reload_in_flight: Cell::new(false),
             reload_pending: Cell::new(false),
-            rescan_requested: Cell::new(false),
+            scan_requested: Cell::new(None),
             listing_pace: RefCell::new(None),
             listing_in_flight: Cell::new(false),
             listing_generation: Cell::new(0),
@@ -791,7 +818,7 @@ impl AppCore {
         crate::sound_check::start(self);
         crate::caches::keep_tidy();
         self.wire_autoplay();
-        self.rescan();
+        self.follow_music(window);
         self.start_remote();
         self.schedule_periodic_drain();
         self.schedule_wantlist_refresh();
@@ -854,20 +881,70 @@ impl AppCore {
         });
     }
 
-    /// Scans the music folder. A call made while a scan runs is remembered and replayed when that scan ends, since the
-    /// running scan listed its files before a newly chosen folder or a dropped album existed.
+    /// Reads the music folder, and again by itself whenever it has changed: songs were copied in, taken away or given new
+    /// tags, or the drive it is on is there now. One that can change without a word is read when the person comes back to
+    /// the window.
+    fn follow_music(self: &Rc<Self>, window: &adw::ApplicationWindow) {
+        let folder = self.music_folder.clone();
+        let own = [dirs::data_dir(), dirs::cache_dir()].into_iter().flatten().map(|dir| dir.join("flaccy")).collect();
+        let due = folder_watch::follow(move || folder.path(), own, Pace { look: MUSIC_LOOK, ..Pace::default() });
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            while let Ok(due) = due.recv().await {
+                let Some(core) = weak.upgrade() else { return };
+                crate::logger::info("library", &format!("{}; scanning", due.reason.describe()));
+                core.note_reports(&due.reports);
+                core.scan(ScanRequest { is_asked: false, leaves_fresh_files: due.is_changing });
+            }
+        });
+        let weak = Rc::downgrade(self);
+        window.connect_is_active_notify(move |window| {
+            let Some(core) = weak.upgrade().filter(|_| window.is_active()) else { return };
+            let is_stale = core.scanned_at.get().is_some_and(|scanned| scanned.elapsed() >= MUSIC_SCAN_AGE);
+            if is_stale && core.is_music_unreported.get() {
+                core.scan(ScanRequest { is_asked: false, leaves_fresh_files: false });
+            }
+        });
+    }
+
+    fn note_reports(&self, reports: &Reports) {
+        if let Reports::Refused(cause) = reports {
+            crate::logger::warn(
+                "library",
+                &format!("the system does not report changes to {}: {cause}", self.music_root().display()),
+            );
+        }
+        self.is_music_unreported.set(matches!(reports, Reports::OnlyFromHere | Reports::Refused(_)));
+    }
+
+    /// Whether the scan of the launch is over, and no other one runs.
+    pub fn has_scanned(&self) -> bool {
+        self.scanned_at.get().is_some() && !self.scanning.get()
+    }
+
+    /// Scans the music folder for the person.
     pub fn rescan(self: &Rc<Self>) {
+        self.scan(ScanRequest::BY_HAND);
+    }
+
+    /// Scans the music folder. A call made while a scan runs is remembered and replayed when that scan ends, since the
+    /// running scan listed its files before a newly chosen folder or a dropped album existed. One nobody asked for is not
+    /// shown before it has something to read, but for the first.
+    fn scan(self: &Rc<Self>, request: ScanRequest) {
         if self.scanning.get() {
-            self.rescan_requested.set(true);
+            let waiting = self.scan_requested.take().map_or(request, |waiting| waiting.joined(request));
+            self.scan_requested.set(Some(waiting));
             return;
         }
         self.scanning.set(true);
         if self.library.borrow().tracks.is_empty() {
             *self.listing_pace.borrow_mut() = Some(LiveListingPace::new(Instant::now()));
         }
-        self.hub.emit(&AppEvent::ScanStarted);
+        let is_shown = request.is_asked || self.scanned_at.get().is_none();
+        self.hub.emit(&AppEvent::ScanStarted { is_asked: request.is_asked });
         let (tx, rx) = async_channel::unbounded::<ScanEvent>();
-        scanner::spawn_scan(self.music_root(), self.db_path.clone(), tx);
+        let options = ScanOptions { leaves_fresh_files: request.leaves_fresh_files, ..ScanOptions::default() };
+        scanner::spawn_scan(self.music_root(), self.db_path.clone(), tx, options);
         let core = Rc::clone(self);
         glib::spawn_future_local(async move {
             let mut counted = LoadProgress::default();
@@ -877,7 +954,9 @@ impl AppCore {
                     ScanEvent::Progress(progress) => {
                         counted = progress;
                         let reading = progress.phase == LoadPhase::ReadingTags;
-                        core.hub.emit(&AppEvent::ScanProgress(progress));
+                        if is_shown || progress.is_determinate() {
+                            core.hub.emit(&AppEvent::ScanProgress(progress));
+                        }
                         if reading {
                             core.list_while_scanning();
                         }
@@ -887,10 +966,11 @@ impl AppCore {
                         core.hub.emit(&AppEvent::AlbumCoversHoisted(covers));
                     }
                     ScanEvent::FolderCovers(covers) => core.show_folder_covers(covers),
-                    ScanEvent::FoldersUnread(said) => unread = Some(ScanFailure::Folders(said)),
+                    ScanEvent::FoldersUnread(said) => unread = Some(said),
                     ScanEvent::Done { added, removed } => {
                         core.end_listing_scan();
                         core.scanning.set(false);
+                        core.scanned_at.set(Some(Instant::now()));
                         if added > 0 || removed > 0 {
                             core.building_albums.set(Some(counted));
                             core.reload_library();
@@ -898,11 +978,10 @@ impl AppCore {
                             core.emit_build_completed();
                             core.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
                         }
-                        core.hub.emit(&AppEvent::ScanFinished { added, removed, failure: unread.take() });
-                        if added == 0 && core.library.borrow().tracks.is_empty() {
-                            core.await_music();
-                        }
-                        core.replay_requested_rescan();
+                        let is_news = core.said_of_unread.replace(unread.clone()) != unread;
+                        let failure = unread.take().filter(|_| request.is_asked || is_news).map(ScanFailure::Folders);
+                        core.hub.emit(&AppEvent::ScanFinished { added, removed, failure, is_asked: request.is_asked });
+                        core.replay_requested_scan();
                     }
                     ScanEvent::DetailsRead(stating) => {
                         core.songs_asked.set(true);
@@ -914,17 +993,15 @@ impl AppCore {
                     ScanEvent::Revised(rel_paths) => core.note_new_versions(&rel_paths),
                     ScanEvent::Retagged => core.reload_library(),
                     ScanEvent::Failed(message) => {
-                        core.finish_failed_scan(ScanFailure::Library(message));
+                        core.finish_failed_scan(ScanFailure::Library(message), request);
                         break;
                     }
                     ScanEvent::FolderUnreadable(message) => {
-                        core.finish_failed_scan(ScanFailure::Folder(message));
-                        core.await_music();
+                        core.finish_failed_scan(ScanFailure::Folder(message), request);
                         break;
                     }
                     ScanEvent::FolderAway => {
-                        core.finish_failed_scan(ScanFailure::FolderAway);
-                        core.await_music();
+                        core.finish_failed_scan(ScanFailure::FolderAway, request);
                         break;
                     }
                 }
@@ -932,7 +1009,7 @@ impl AppCore {
         });
     }
 
-    fn finish_failed_scan(self: &Rc<Self>, failure: ScanFailure) {
+    fn finish_failed_scan(self: &Rc<Self>, failure: ScanFailure, request: ScanRequest) {
         match failure {
             ScanFailure::FolderAway => crate::logger::warn(
                 "library",
@@ -942,43 +1019,19 @@ impl AppCore {
         }
         self.end_listing_scan();
         self.scanning.set(false);
+        self.scanned_at.set(Some(Instant::now()));
         self.hub.emit(&AppEvent::ScanProgress(LoadProgress::new(LoadPhase::Idle)));
         if !self.db.has_unasked_songs() {
             self.songs_asked.set(true);
         }
         crate::enrichment::request_background_pass(self);
-        self.hub.emit(&AppEvent::ScanFinished { added: 0, removed: 0, failure: Some(failure) });
-        self.replay_requested_rescan();
+        self.hub.emit(&AppEvent::ScanFinished { added: 0, removed: 0, failure: Some(failure), is_asked: request.is_asked });
+        self.replay_requested_scan();
     }
 
-    /// Reads the library again once its missing or empty folder holds something:
-    /// its drive is connected, or the first songs are in. A folder that holds
-    /// something already, though no song, is left for the person to rescan.
-    fn await_music(self: &Rc<Self>) {
-        if self.awaiting_music.replace(true) {
-            return;
-        }
-        let weak = Rc::downgrade(self);
-        glib::spawn_future_local(async move {
-            let mut was_without = false;
-            while let Some(folder) = weak.upgrade().map(|core| core.music_root()) {
-                if gio::spawn_blocking(move || scanner::holds_anything(&folder)).await.unwrap_or(false) {
-                    let Some(core) = weak.upgrade() else { return };
-                    core.awaiting_music.set(false);
-                    if was_without {
-                        core.rescan();
-                    }
-                    return;
-                }
-                was_without = true;
-                glib::timeout_future(MUSIC_LOOK).await;
-            }
-        });
-    }
-
-    fn replay_requested_rescan(self: &Rc<Self>) {
-        if self.rescan_requested.replace(false) {
-            self.rescan();
+    fn replay_requested_scan(self: &Rc<Self>) {
+        if let Some(request) = self.scan_requested.take() {
+            self.scan(request);
         }
     }
 

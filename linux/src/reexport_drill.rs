@@ -110,7 +110,7 @@ fn expect(step: &str, passed: bool) -> Result<(), String> {
 
 async fn drive(core: &Rc<AppCore>) -> Result<(), String> {
     let path = core.music_root().join(REL_PATH);
-    wait_until("the opening scan to finish", || !core.scanning.get()).await?;
+    wait_until("the opening scan to finish", || core.has_scanned()).await?;
 
     let first = write_mix(&path, 7)?;
     core.rescan();

@@ -196,7 +196,7 @@ fn shrunk(image: DynamicImage) -> DynamicImage {
 mod tests {
     use super::*;
     use crate::fingerprint::fixtures::{info_tags, tone, wav_bytes, TempDir};
-    use crate::scanner::{spawn_scan, ScanEvent};
+    use crate::scanner::{spawn_scan, ScanEvent, ScanOptions};
     use image::ImageFormat;
     use std::path::PathBuf;
 
@@ -231,7 +231,7 @@ mod tests {
         /// Scans the folder as the app and the server do, returning the names under which pictures became covers.
         fn scan(&self) -> Vec<CoverNames> {
             let (sender, receiver) = async_channel::unbounded();
-            spawn_scan(self.root.clone(), self.dir.path().join("data/library.sqlite"), sender);
+            spawn_scan(self.root.clone(), self.dir.path().join("data/library.sqlite"), sender, ScanOptions::default());
             let mut covers = Vec::new();
             let mut finished = false;
             while let Ok(event) = receiver.recv_blocking() {

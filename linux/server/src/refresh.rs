@@ -1,22 +1,20 @@
 //! Keeping the library current: a scan and revision pass at start and again,
-//! three seconds after the last change, whenever the music folder changes, its
-//! drive is connected or somebody has scanned it by hand.
+//! seconds after the last change, whenever the music folder changes, its drive
+//! is connected or somebody has scanned it by hand.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use flaccy_library::db::Db;
+use flaccy_library::folder_watch::{self, Due, Pace, Reports};
 use flaccy_library::logger;
-use flaccy_library::scanner::{spawn_scan_with, ScanEvent, ScanOptions};
-use tokio::sync::mpsc;
+use flaccy_library::scanner::{spawn_scan, ScanEvent, ScanOptions};
 
-use crate::folder_watch::FolderWatch;
 use crate::scan_progress::ScanReporter;
 use crate::setup::{counted, grouped};
 use crate::state::AppState;
 
-const SETTLE: Duration = Duration::from_secs(3);
 /// How long one background scan may spend hashing the audio of files that have no MD5 of their own, before it
 /// lets the next change to the music folder in.
 const FINGERPRINT_SLICE: Duration = Duration::from_secs(60);
@@ -27,8 +25,12 @@ const FINGERPRINT_PAUSE: Duration = Duration::from_secs(1);
 /// The `serverState` key holding when a scan outside the running server, such as `flaccy-server scan`, last found
 /// something, as RFC 3339 UTC.
 const SCANNED_BY_HAND_AT: &str = "scannedByHandAt";
-/// How often the server looks whether the music folder is there and on the same drive.
-const FOLDER_LOOK: Duration = Duration::from_secs(10);
+/// The `serverState` key holding why the system would not report changes to the folder, empty while it does.
+pub const WATCH_REFUSED: &str = "folderWatchRefused";
+/// How often a folder is scanned whose changes are not all reported.
+const ROUND: Duration = Duration::from_secs(60 * 60);
+/// How often any other is, should its watch have gone without a word all the same.
+const LONG_ROUND: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// What one scan and revision pass found.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -105,12 +107,11 @@ pub fn refresh_now(state: &AppState) -> ScanSummary {
 }
 
 /// [`refresh_now`] for the running server: the hashing of audio that has no MD5 of its own gets a minute at a
-/// time, so a change to the music folder is never kept waiting for hours behind a first scan.
-fn refresh_slice(state: &AppState) -> ScanSummary {
-    refresh_with(
-        state,
-        ScanOptions { revision_budget: Some(FINGERPRINT_SLICE), backlog: Some(Arc::new(AtomicUsize::new(0))) },
-    )
+/// time, so a change to the music folder is never kept waiting for hours behind a first scan. `is_changing` leaves the
+/// files that somebody may still be copying.
+fn refresh_slice(state: &AppState, is_changing: bool) -> ScanSummary {
+    let backlog = Some(Arc::new(AtomicUsize::new(0)));
+    refresh_with(state, ScanOptions { revision_budget: Some(FINGERPRINT_SLICE), backlog, leaves_fresh_files: is_changing })
 }
 
 fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
@@ -121,7 +122,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     let (sender, receiver) = async_channel::unbounded();
     let backlog = options.backlog.clone();
-    spawn_scan_with(
+    spawn_scan(
         state.music_root().to_path_buf(),
         state.0.config.database_path(),
         sender,
@@ -212,9 +213,9 @@ fn now_stamp() -> String {
     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Millis, true)
 }
 
-async fn refresh_in_background(state: &AppState) -> ScanSummary {
+async fn refresh_in_background(state: &AppState, is_changing: bool) -> ScanSummary {
     let state = state.clone();
-    tokio::task::spawn_blocking(move || refresh_slice(&state)).await.unwrap_or_else(|err| {
+    tokio::task::spawn_blocking(move || refresh_slice(&state, is_changing)).await.unwrap_or_else(|err| {
         logger::error(
             "server",
             &format!("the scan thread stopped unexpectedly: {err}; the next change to the music folder starts a new one"),
@@ -223,60 +224,86 @@ async fn refresh_in_background(state: &AppState) -> ScanSummary {
     })
 }
 
-/// Waits until nothing has changed for a moment, so a song is not read while it is being copied.
-async fn settle(changes: &mut mpsc::UnboundedReceiver<()>) {
-    while let Ok(Some(())) = tokio::time::timeout(SETTLE, changes.recv()).await {}
-}
-
 /// Scans once at start, then again after every burst of changes to the music
 /// folder, until the task is dropped, and keeps going through the hashing a big
 /// first scan leaves behind. Runs the scans on blocking threads so requests are
 /// never held up.
 pub async fn keep_current(state: AppState) {
-    keep_current_looking(state, FOLDER_LOOK).await;
+    keep_current_at(state, Pace::default()).await;
 }
 
-/// The folder is also looked at every `look`, for what nobody reports: a drive
-/// connected after the server has started, as when the computer comes back from a
-/// power cut, one that was unplugged and is back, which took its watch with it,
-/// and a `flaccy-server scan`, which reads the songs into the database and not
-/// into this process.
-pub(crate) async fn keep_current_looking(state: AppState, look: Duration) {
-    let (sender, mut changes) = mpsc::unbounded_channel::<()>();
-    let mut watch = FolderWatch::begin(&state, &sender).await;
+/// Beside what the folder's follower calls for, a scan is due when some time has
+/// passed, because not everything is reported, and after a `flaccy-server scan`,
+/// which reads the songs into the database and not into this process.
+pub(crate) async fn keep_current_at(state: AppState, pace: Pace) {
+    let root = state.music_root().to_path_buf();
+    let due = folder_watch::follow(move || root.clone(), vec![state.0.config.data_dir()], pace);
     let mut scanned_by_hand = state.0.store.state(SCANNED_BY_HAND_AT);
-    let mut last = refresh_in_background(&state).await;
+    let mut last = ScanSummary::default();
     let mut scanned_at = Instant::now();
+    let mut round = None;
     loop {
-        let patience = if last.backlog > 0 { FINGERPRINT_PAUSE } else { look };
-        let has_changed = tokio::time::timeout(patience, changes.recv()).await.is_ok();
-        if has_changed {
-            settle(&mut changes).await;
-        }
-        let has_moved = !watch.holds(&state).await;
-        if has_moved {
-            watch = FolderWatch::begin(&state, &sender).await;
-            settle(&mut changes).await;
+        let patience = if last.backlog > 0 { FINGERPRINT_PAUSE } else { pace.look };
+        let called = next_call(&due, patience).await;
+        if let Some(due) = &called {
+            round = round_for(&due.reports);
+            note_reports(&state, &due.reports);
         }
         let by_hand = state.0.store.state(SCANNED_BY_HAND_AT);
         let is_scanned_by_hand = by_hand != scanned_by_hand;
-        let reasons = [
-            (has_moved && watch.is_without_folder(), "the music folder is gone or empty"),
-            (has_moved, "the music folder is there now"),
-            (has_changed, "the music folder changed"),
-            (is_scanned_by_hand, "the music folder was scanned by hand"),
-            (watch.round().is_some_and(|round| scanned_at.elapsed() >= round), "it is time to look the music folder over"),
-        ];
-        match reasons.into_iter().find(|(is_so, _)| *is_so) {
-            Some((_, reason)) => logger::info("server", &format!("{reason}; scanning")),
+        let reason = match &called {
+            Some(due) if due.is_changing => Some("the music folder is still changing; scanning what is there"),
+            Some(due) => Some(due.reason.describe()),
+            None if is_scanned_by_hand => Some("the music folder was scanned by hand"),
+            None if round.is_some_and(|round| scanned_at.elapsed() >= round) => Some("it is time to look the music folder over"),
+            None => None,
+        };
+        match reason {
+            Some(reason) => logger::info("server", &format!("{reason}; scanning")),
             None if last.backlog > 0 => {}
             None => continue,
         }
         scanned_by_hand = by_hand;
-        last = refresh_in_background(&state).await;
+        last = refresh_in_background(&state, called.is_some_and(|due| due.is_changing)).await;
         scanned_at = Instant::now();
         if is_scanned_by_hand {
             mark_library_changed(&state);
         }
+    }
+}
+
+/// What the folder's follower calls for within `patience`. One that could not start calls for nothing.
+async fn next_call(due: &async_channel::Receiver<Due>, patience: Duration) -> Option<Due> {
+    match tokio::time::timeout(patience, due.recv()).await {
+        Ok(Ok(due)) => Some(due),
+        Ok(Err(_)) => {
+            tokio::time::sleep(patience).await;
+            None
+        }
+        Err(_) => None,
+    }
+}
+
+/// How long the folder goes without a scan while no change is reported, unless it is away.
+fn round_for(reports: &Reports) -> Option<Duration> {
+    match reports {
+        Reports::Everything => Some(LONG_ROUND),
+        Reports::OnlyFromHere | Reports::Refused(_) => Some(ROUND),
+        Reports::Away => None,
+    }
+}
+
+/// Keeps why the system reports no changes for `flaccy-server doctor`, and says it once.
+fn note_reports(state: &AppState, reports: &Reports) {
+    let refusal = if let Reports::Refused(cause) = reports { cause.as_str() } else { "" };
+    if state.0.store.state(WATCH_REFUSED).unwrap_or_default() == refusal {
+        return;
+    }
+    state.0.store.set_state(WATCH_REFUSED, refusal);
+    if !refusal.is_empty() {
+        logger::warn(
+            "server",
+            &format!("could not watch {}: {refusal}; it is scanned every hour instead, and `flaccy-server scan` does it at once. If the folder has too many subfolders, raise fs.inotify.max_user_watches", state.music_root().display()),
+        );
     }
 }

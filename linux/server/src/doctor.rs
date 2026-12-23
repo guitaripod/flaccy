@@ -6,21 +6,22 @@ use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
+use flaccy_library::medium::{medium_here, Medium};
 use rusqlite::{Connection, OpenFlags};
 
 use crate::config::Config;
 use crate::firewall::{self, Firewall};
-use crate::folder_watch::WATCH_REFUSED;
 use crate::lan_identity::LanIdentity;
 use crate::lock::DataDirLock;
 use crate::hosting;
 use crate::net::lan;
 use crate::reach;
+use crate::refresh::WATCH_REFUSED;
 use crate::probe::{self, PortState};
 use crate::retention;
 use crate::runner::{Runner, SystemRunner};
 use crate::service::Platform;
-use crate::storage::{self, Medium};
+use crate::storage;
 use crate::tailscale::{self, Tailscale};
 use crate::terminal::{StdTerminal, Terminal};
 
@@ -142,7 +143,7 @@ pub async fn diagnose(config: &Config, environment: &DoctorEnvironment<'_>) -> V
     checks.extend(network_check(config, &interfaces));
     checks.extend(firewall_check(config, environment));
     checks.push(clock_check(config, environment.now_ms));
-    checks.push(music_check(config, environment.runner));
+    checks.push(music_check(config));
     checks.extend(disk_checks(config, environment.runner));
     checks.push(ffmpeg_check(environment));
     checks.push(database_check(config));
@@ -338,7 +339,7 @@ fn room_here(path: &Path, runner: &dyn Runner) -> Option<u64> {
 }
 
 /// The line about the music folder: whether there is anything in it, and how soon a change to it shows.
-pub fn music_check(config: &Config, runner: &dyn Runner) -> Check {
+pub fn music_check(config: &Config) -> Check {
     let music = &config.music_folder;
     let shown = music.display();
     match std::fs::read_dir(music).map(|mut entries| entries.next().is_none()) {
@@ -348,7 +349,7 @@ pub fn music_check(config: &Config, runner: &dyn Runner) -> Check {
             "Connect the drive it is on, let the user that runs the server read it, or name another `music_folder` in the configuration file; the library is kept meanwhile",
         ),
         Ok(true) => Check::note("Music", format!("{shown} is empty; if your music is on a drive, connect it")),
-        Ok(false) => match (storage::medium_here(music, runner), watch_refusal(config)) {
+        Ok(false) => match (medium_here(music), watch_refusal(config)) {
             (Medium::Network(kind), _) => {
                 Check::pass("Music", format!("{shown} is on a network drive ({kind}), so what other computers change there shows within the hour"))
             }
@@ -373,7 +374,7 @@ fn watch_refusal(config: &Config) -> Option<String> {
 pub fn disk_checks(config: &Config, runner: &dyn Runner) -> Vec<Check> {
     let data = config.data_dir();
     let existing = nearest_existing(&data);
-    vec![medium_check(&data, &storage::medium_here(&existing, runner)), room_check(&data, &existing, runner)]
+    vec![medium_check(&data, &medium_here(&existing)), room_check(&data, &existing, runner)]
 }
 
 /// The line about where the data folder lives.

@@ -143,9 +143,8 @@ fn a_clock_over_an_hour_behind_the_stored_changes_fails() {
 #[test]
 fn a_music_folder_is_there_empty_or_gone() {
     let sandbox = Sandbox::new("music");
-    let runner = FakeRunner::default();
     let mut config = sandbox.config("");
-    let said = |config: &Config| music_check(config, &runner).line();
+    let said = |config: &Config| music_check(config).line();
     let there = format!("Music: {} is there, ", sandbox.root.display());
     assert_eq!(said(&config), format!("✓ {there}and changes to it show within seconds"));
     let store = Store::open(&config.database_path()).unwrap();

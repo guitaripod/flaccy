@@ -347,19 +347,26 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     {
         let progress = progress.clone();
         let rescan_button = rescan_button.clone();
+        let show_scan = {
+            let (progress, rescan_button) = (progress.clone(), rescan_button.clone());
+            move |revealer: &gtk::Revealer| {
+                progress.set_fraction(0.0);
+                progress.set_text(Some(LoadPhase::OpeningLibrary.headline()));
+                revealer.set_reveal_child(true);
+                rescan_button.set_sensitive(false);
+                let spinner = gtk::Spinner::new();
+                spinner.start();
+                rescan_button.set_child(Some(&spinner));
+                rescan_button.set_tooltip_text(Some("Scanning…"));
+            }
+        };
         core.hub
             .subscribe_widget(&progress_revealer, move |revealer, event| match event {
-                AppEvent::ScanStarted => {
-                    progress.set_fraction(0.0);
-                    progress.set_text(Some(LoadPhase::OpeningLibrary.headline()));
-                    revealer.set_reveal_child(true);
-                    rescan_button.set_sensitive(false);
-                    let spinner = gtk::Spinner::new();
-                    spinner.start();
-                    rescan_button.set_child(Some(&spinner));
-                    rescan_button.set_tooltip_text(Some("Scanning…"));
-                }
+                AppEvent::ScanStarted { is_asked: true } => show_scan(revealer),
                 AppEvent::ScanProgress(state) => {
+                    if state.phase == LoadPhase::ReadingTags && state.is_determinate() && !revealer.reveals_child() {
+                        show_scan(revealer);
+                    }
                     let detail = state.detail();
                     let headline = state.phase.headline();
                     progress.set_text(Some(&if detail.is_empty() {
@@ -637,9 +644,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
             if let AppEvent::NewMixPlaying { rel_path, title } = event {
                 toasts::show(overlay, new_mix_toast(&toast_core, rel_path, title));
             }
-            if let AppEvent::ScanFinished { added, removed, failure } = event {
+            if let AppEvent::ScanFinished { added, removed, failure, is_asked } = event {
                 let library_empty = toast_core.library.borrow().tracks.is_empty();
-                if let Some(message) = scan_message(*added, *removed, failure.as_ref(), library_empty, &toast_core.music_root()) {
+                if let Some(message) = scan_message(*added, *removed, failure.as_ref(), *is_asked, library_empty, &toast_core.music_root()) {
                     toasts::show(overlay, toasts::toast(&message));
                 }
             }
@@ -2549,11 +2556,12 @@ fn demo_window_size() -> Option<(i32, i32)> {
 
 /// What the end of a scan says: a failure with its cause and the fix, the counts when something changed, the folders that
 /// could not be read, nothing for an empty library (its page already says where the music goes), a missing folder (an
-/// unplugged drive) by name, and a short "up to date" otherwise.
+/// unplugged drive) by name, and a short "up to date" otherwise, for the person who asked.
 fn scan_message(
     added: usize,
     removed: usize,
     failure: Option<&ScanFailure>,
+    is_asked: bool,
     library_empty: bool,
     folder: &std::path::Path,
 ) -> Option<String> {
@@ -2569,7 +2577,7 @@ fn scan_message(
         Some(ScanFailure::FolderAway) => crate::music_folder::away_message(folder),
         Some(ScanFailure::Folder(cause)) => format!("Couldn't read the music folder: {cause}. Choose another one in Preferences."),
         Some(ScanFailure::Library(cause)) => format!("Couldn't update the library: {cause}. Restart Flaccy to try again."),
-        None if changes.is_none() && library_empty => return None,
+        None if changes.is_none() && (library_empty || !is_asked) => return None,
         None => changes.unwrap_or_else(|| "Library up to date".to_owned()),
     };
     Some(message)
@@ -2581,7 +2589,7 @@ mod tests {
     use std::path::Path;
 
     fn said(added: usize, removed: usize) -> Option<String> {
-        scan_message(added, removed, None, false, Path::new("/"))
+        scan_message(added, removed, None, true, false, Path::new("/"))
     }
 
     #[test]
@@ -2593,21 +2601,29 @@ mod tests {
     }
 
     #[test]
+    fn a_scan_nobody_asked_for_speaks_up_only_with_news() {
+        let said = |added, failure| scan_message(added, 0, failure, false, false, Path::new("/run/media/ada/Drive"));
+        assert_eq!(said(0, None), None);
+        assert_eq!(said(1, None).as_deref(), Some("1 song added"));
+        assert!(said(0, Some(&ScanFailure::FolderAway)).is_some_and(|said| said.starts_with("Can't find ")));
+    }
+
+    #[test]
     fn an_empty_library_is_left_to_its_own_page() {
-        assert_eq!(scan_message(0, 0, None, true, Path::new("/")), None);
-        assert_eq!(scan_message(0, 0, Some(&ScanFailure::FolderAway), true, Path::new("/")), None);
+        assert_eq!(scan_message(0, 0, None, true, true, Path::new("/")), None);
+        assert_eq!(scan_message(0, 0, Some(&ScanFailure::FolderAway), true, true, Path::new("/")), None);
     }
 
     #[test]
     fn a_folder_that_could_not_be_read_is_named_beside_what_changed() {
         let unread = ScanFailure::Folders("Couldn't read Band: Permission denied.".to_owned());
-        assert_eq!(scan_message(0, 0, Some(&unread), false, Path::new("/")).as_deref(), Some("Couldn't read Band: Permission denied."));
-        assert_eq!(scan_message(3, 0, Some(&unread), false, Path::new("/")).as_deref(), Some("3 songs added. Couldn't read Band: Permission denied."));
+        assert_eq!(scan_message(0, 0, Some(&unread), true, false, Path::new("/")).as_deref(), Some("Couldn't read Band: Permission denied."));
+        assert_eq!(scan_message(3, 0, Some(&unread), true, false, Path::new("/")).as_deref(), Some("3 songs added. Couldn't read Band: Permission denied."));
     }
 
     #[test]
     fn a_library_without_its_drive_says_so() {
-        let said = scan_message(0, 0, Some(&ScanFailure::FolderAway), false, Path::new("/run/media/ada/Drive"));
+        let said = scan_message(0, 0, Some(&ScanFailure::FolderAway), true, false, Path::new("/run/media/ada/Drive"));
         assert_eq!(said.as_deref(), Some("Can't find /run/media/ada/Drive. Reconnect its drive, or choose another music folder in Preferences."));
     }
 }

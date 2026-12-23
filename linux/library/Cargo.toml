@@ -16,6 +16,7 @@ dirs = "6"
 chrono = "0.4"
 async-channel = "2"
 md-5 = "0.10"
+notify = "6"
 rand = "0.9"
 serde = { version = "1", features = ["derive"] }
 toml = "0.8"

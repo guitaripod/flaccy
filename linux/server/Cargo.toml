@@ -40,7 +40,6 @@ clap = { version = "4", features = ["derive", "env"] }
 toml = "0.8"
 dirs = "6"
 chrono = "0.4"
-notify = "6"
 qrcode = { version = "0.14", default-features = false }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
 rusqlite = { version = "0.32", features = ["bundled", "backup"] }
