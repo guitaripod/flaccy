@@ -190,6 +190,7 @@ targets:
           - UI/CoverImageView.swift
           - UI/CoverZoom.swift
           - UI/FittingSegmentedControl.swift
+          - UI/FittingTitle.swift
           - UI/DownloadedMarkView.swift
           - UI/FilterChipsView.swift
           - UI/FoldAwareCollectionView.swift

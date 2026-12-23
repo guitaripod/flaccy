@@ -311,6 +311,13 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         ).cgPath
         applyHeaderStyle()
         sizeHeaderToFit()
+        updateBarTitle()
+    }
+
+    /// The navigation bar names the album once its big title has scrolled away. Beside the tracks the big one stays where it is.
+    func updateBarTitle() {
+        let hidden = appliedHeaderStyle == .sideBySide ? 0 : titleVisibility(behind: titleMarquee, in: tableView)
+        navigationItem.setFittingTitle(album.title, visibility: hidden)
     }
 
     func playTapped() {

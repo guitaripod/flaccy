@@ -72,7 +72,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = TrackInfoCopy.sheetTitle(songs: session.snapshots.count, isAlbum: isAlbum)
+        navigationItem.setFittingTitle(TrackInfoCopy.sheetTitle(songs: session.snapshots.count, isAlbum: isAlbum))
         tableView.keyboardDismissMode = .interactive
         tableView.accessibilityIdentifier = "trackInfo.table"
         tableView.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: "Footer")

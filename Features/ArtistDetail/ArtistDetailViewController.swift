@@ -30,7 +30,6 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     var collectionView: UICollectionView!
     var dataSource: UICollectionViewDiffableDataSource<ArtistPageSection, ArtistPageItem>!
     let backdropView = AmbientPaletteBackdropView()
-    let titleLabel = UILabel()
     var barSolid: Bool?
     private var arrivalsWaiting = false
     let impactLight = UIImpactFeedbackGenerator(style: .light)
@@ -67,23 +66,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
         navigationItem.largeTitleDisplayMode = .never
-        titleLabel.text = artistName
-        titleLabel.font = .systemFont(ofSize: 17, weight: .semibold)
-        titleLabel.textColor = .white
-        titleLabel.alpha = 0
-        titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        let titleHost = UIView()
-        titleHost.addSubview(titleLabel)
-        NSLayoutConstraint.activate([
-            titleLabel.centerXAnchor.constraint(equalTo: titleHost.centerXAnchor),
-            titleLabel.centerYAnchor.constraint(equalTo: titleHost.centerYAnchor),
-            titleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: titleHost.leadingAnchor),
-            titleLabel.topAnchor.constraint(equalTo: titleHost.topAnchor),
-            titleLabel.bottomAnchor.constraint(equalTo: titleHost.bottomAnchor),
-        ])
-        navigationItem.titleView = titleHost
-        navigationItem.title = artistName
-
+        navigationItem.setFittingTitle(artistName, visibility: 0)
         setBarSolid(false)
         setupBackdrop()
         setupCollectionView()

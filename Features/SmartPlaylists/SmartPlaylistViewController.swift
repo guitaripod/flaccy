@@ -63,6 +63,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateBarTitle()
         guard let header = tableView.tableHeaderView else { return }
         let size = header.systemLayoutSizeFitting(
             CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
@@ -71,6 +72,15 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         guard header.frame.size.height != size.height else { return }
         header.frame.size.height = size.height
         tableView.tableHeaderView = header
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateBarTitle()
+    }
+
+    /// The navigation bar names the playlist once its big name has scrolled away.
+    private func updateBarTitle() {
+        navigationItem.setFittingTitle(name, visibility: titleVisibility(behind: nameLabel, in: tableView))
     }
 
     /// Follows the playlist's songs and its name and rules. A playlist deleted elsewhere closes its page.
@@ -252,6 +262,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
     private func updateHeaderText() {
         nameLabel.text = name
         title = name
+        updateBarTitle()
         rulesLabel.text = rules.map(SmartPlaylistCopy.summary)
         let seconds = tracks.reduce(0) { $0 + $1.duration }
         sizeLabel.text = songs == nil ? " " : SmartPlaylistCopy.size(songs: tracks.count, seconds: seconds)

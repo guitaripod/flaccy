@@ -24,7 +24,7 @@ final class SongVolumesViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = String(localized: "Song Volumes")
+        navigationItem.setFittingTitle(String(localized: "Song Volumes"))
         navigationItem.largeTitleDisplayMode = .never
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.reuseIdentifier)
         tableView.accessibilityIdentifier = "settings.songVolumes"

@@ -288,6 +288,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         applyHeaderStyle()
         fit(tableView.tableHeaderView) { tableView.tableHeaderView = $0 }
         fit(tableView.tableFooterView) { tableView.tableFooterView = $0 }
+        updateTitleVisibility()
     }
 
     /// Sizes a table header or footer to its content at the table's width.
@@ -613,17 +614,12 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         return button
     }
 
-    /// The navigation bar names the playlist once its big name has scrolled
-    /// away, as Music does.
+    /// The navigation bar names the playlist once its big name has scrolled away; while songs are being chosen it says how
+    /// many are. Beside the songs the big name stays where it is.
     func updateTitleVisibility() {
-        guard isViewLoaded, nameButton.window != nil else {
-            navigationItem.title = isEditing ? navigationItem.title : nil
-            return
-        }
-        guard !isEditing else { return }
-        let frame = nameButton.convert(nameButton.bounds, to: view)
-        let barBottom = view.safeAreaInsets.top
-        navigationItem.title = appliedHeaderStyle == .sideBySide || frame.maxY > barBottom ? nil : playlistName
+        guard isViewLoaded, !isEditing else { return }
+        let hidden = appliedHeaderStyle == .sideBySide ? 0 : titleVisibility(behind: nameButton, in: tableView)
+        navigationItem.setFittingTitle(playlistName, visibility: hidden)
     }
 
     func updateEmptyFooter() {

@@ -53,7 +53,6 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         super.viewDidLoad()
         view.backgroundColor = .flaccyBackground
         navigationItem.largeTitleDisplayMode = .never
-        title = name
         setupCollectionView()
         configureDataSource()
         reload()
@@ -82,11 +81,23 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         }
         name = genre.item.name
         title = name
+        updateBarTitle()
         albums = genre.albums
         tracks = LibraryGenres.tracks(of: albums)
         tracksByURL = Dictionary(tracks.map { ($0.fileURL, $0) }, uniquingKeysWith: { first, _ in first })
         applySnapshot()
         loadCovers(genre.item.covers)
+    }
+
+    /// The navigation bar names the genre once its big name has scrolled away.
+    private func updateBarTitle() {
+        let header = collectionView.cellForItem(at: IndexPath(item: 0, section: 0)) as? GenreHeaderCell
+        navigationItem.setFittingTitle(name, visibility: titleVisibility(behind: header?.nameLabel, in: collectionView))
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateBarTitle()
     }
 
     @objc private func libraryChanged() {
@@ -329,6 +340,10 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
 
 extension GenreDetailViewController: UICollectionViewDelegate {
 
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateBarTitle()
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         collectionView.deselectItem(at: indexPath, animated: true)
         let item = dataSource.itemIdentifier(for: indexPath)
@@ -378,8 +393,8 @@ final class GenreHeaderCell: UICollectionViewCell {
     var onPlay: (() -> Void)?
     var onShuffle: (() -> Void)?
 
+    let nameLabel = UILabel()
     private let mosaicView = StackedArtworkMosaicView()
-    private let nameLabel = UILabel()
     private let sizeLabel = UILabel()
 
     override init(frame: CGRect) {

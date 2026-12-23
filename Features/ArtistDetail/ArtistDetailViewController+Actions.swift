@@ -90,7 +90,7 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
         let heroHeight = ArtistHeroCell.height(for: view.bounds.size)
         let barBottom = view.safeAreaInsets.top
         let fadeStart = heroHeight - barBottom - 90
-        titleLabel.alpha = min(1, max(0, (offset - fadeStart) / 50))
+        navigationItem.setFittingTitle(artistName, visibility: min(1, max(0, (offset - fadeStart) / 50)))
         setBarSolid(offset > fadeStart + 40)
     }
 

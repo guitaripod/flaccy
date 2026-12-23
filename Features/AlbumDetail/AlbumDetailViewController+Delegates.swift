@@ -31,6 +31,7 @@ extension AlbumDetailViewController: UITableViewDelegate {
     /// Stretchy hero: pulling past the top scales the artwork card up around
     /// its center so the overscroll feels physical.
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateBarTitle()
         guard !UIAccessibility.isReduceMotionEnabled,
               appliedHeaderStyle != .sideBySide else { return }
         let pull = -(scrollView.contentOffset.y + scrollView.adjustedContentInset.top)

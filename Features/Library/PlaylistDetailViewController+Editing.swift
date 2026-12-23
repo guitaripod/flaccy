@@ -139,7 +139,6 @@ extension PlaylistDetailViewController {
         updateBarItems()
         updateSelectionToolbar()
         if !editing {
-            navigationItem.title = nil
             updateTitleVisibility()
             reloadSuggestionsIfPlaylistChanged()
         }
@@ -198,7 +197,7 @@ extension PlaylistDetailViewController {
     func updateSelectionToolbar() {
         guard isEditing else { return }
         let count = selectedEntryIds.count
-        navigationItem.title = count == 0 ? PlaylistCopy.select : PlaylistCopy.selected(count)
+        navigationItem.setFittingTitle(count == 0 ? PlaylistCopy.select : PlaylistCopy.selected(count))
         selectionBar.queueButton.menu = UIMenu(children: [
             UIAction(title: String(localized: "Play Next"), image: UIImage(systemName: "text.line.first.and.arrowtriangle.forward")) { [weak self] _ in
                 self?.queueSelection(next: true)
