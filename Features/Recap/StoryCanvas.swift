@@ -6,7 +6,8 @@ import AppKit
 typealias StoryFont = NSFont
 #endif
 
-/// Drawing helper bound to one context whose y grows downward; every text call returns the next cursor position.
+/// Drawing helper bound to one context whose y grows downward; every text call returns the next cursor position. Every
+/// place is told from the left, as in English; for a language written from right to left the canvas turns the card over.
 nonisolated final class StoryCanvas {
 
     enum Style {
@@ -18,16 +19,24 @@ nonisolated final class StoryCanvas {
     let size: CGSize
     let scale: CGFloat
     let theme: StoryTheme
+    let isRightToLeft: Bool
+
+    /// Whether the app speaks a language written from right to left, such as Arabic.
+    static let speaksRightToLeft = Bundle.main.preferredLocalizations.first.map {
+        Locale.Language(identifier: $0).characterDirection == .rightToLeft
+    } ?? false
 
     /// An opaque bitmap of `size` points at `scale`, drawn by `draw` into a canvas whose y grows downward, the same on
     /// iPhone, iPad and Mac.
-    static func image(size: CGSize, scale: CGFloat, theme: StoryTheme, draw: (StoryCanvas) -> Void) -> PlatformImage? {
+    static func image(
+        size: CGSize, scale: CGFloat, theme: StoryTheme, isRightToLeft: Bool = speaksRightToLeft, draw: (StoryCanvas) -> Void
+    ) -> PlatformImage? {
         #if canImport(UIKit)
         let rendererFormat = UIGraphicsImageRendererFormat()
         rendererFormat.scale = scale
         rendererFormat.opaque = true
         return UIGraphicsImageRenderer(size: size, format: rendererFormat).image { context in
-            draw(StoryCanvas(context: context.cgContext, size: size, scale: scale, theme: theme))
+            draw(StoryCanvas(context: context.cgContext, size: size, scale: scale, theme: theme, isRightToLeft: isRightToLeft))
         }
         #else
         guard let context = CGContext(
@@ -42,18 +51,25 @@ nonisolated final class StoryCanvas {
         context.scaleBy(x: 1, y: -1)
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
-        draw(StoryCanvas(context: context, size: size, scale: scale, theme: theme))
+        draw(StoryCanvas(context: context, size: size, scale: scale, theme: theme, isRightToLeft: isRightToLeft))
         NSGraphicsContext.restoreGraphicsState()
         guard let cgImage = context.makeImage() else { return nil }
         return NSImage(cgImage: cgImage, size: size)
         #endif
     }
 
-    init(context: CGContext, size: CGSize, scale: CGFloat, theme: StoryTheme) {
+    init(context: CGContext, size: CGSize, scale: CGFloat, theme: StoryTheme, isRightToLeft: Bool) {
         self.context = context
         self.size = size
         self.scale = scale
         self.theme = theme
+        self.isRightToLeft = isRightToLeft
+    }
+
+    /// Where a rectangle told from the left stands on this card: as far from the right edge where the card is turned over.
+    func placed(_ rect: CGRect) -> CGRect {
+        guard isRightToLeft else { return rect }
+        return CGRect(x: size.width - rect.maxX, y: rect.minY, width: rect.width, height: rect.height)
     }
 
     func drawBackground(backdrop: PlatformImage?) {
@@ -78,7 +94,7 @@ nonisolated final class StoryCanvas {
             context.restoreGState()
         }
 
-        let glowCenter = CGPoint(x: size.width * 0.82, y: size.height * 0.06)
+        let glowCenter = placed(CGRect(x: size.width * 0.82, y: size.height * 0.06, width: 0, height: 0)).origin
         let glowColors = [theme.accent.withAlphaComponent(0.32).cgColor, PlatformColor.clear.cgColor] as CFArray
         if let glow = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: glowColors, locations: [0, 1]) {
             context.drawRadialGradient(glow, startCenter: glowCenter, startRadius: 0, endCenter: glowCenter, endRadius: size.width * 0.6, options: [])
@@ -155,20 +171,34 @@ nonisolated final class StoryCanvas {
         let text = watermark as NSString
         let textSize = text.size(withAttributes: attributes)
         context.saveGState()
-        context.translateBy(x: size.width - 28, y: size.height / 2 + 40)
+        context.translateBy(x: isRightToLeft ? 28 : size.width - 28, y: size.height / 2 + 40)
         context.rotate(by: .pi / 2)
         text.draw(at: CGPoint(x: -textSize.width / 2, y: -textSize.height / 2), withAttributes: attributes)
         context.restoreGState()
     }
 
+    private var footerRuleY: CGFloat { size.height - 52 }
+
     /// FLACCY and `corner` along the top, and `footer` under a rule along the bottom with the theme's sparkle.
     func drawChrome(corner: String, footer: String) {
-        chromeText("FLACCY", x: StoryCardRenderer.margin, topY: 26)
-        chromeText(corner, x: size.width - StoryCardRenderer.margin - chromeWidth(corner), topY: 26)
+        let margin = StoryCardRenderer.margin
+        let room = size.width - margin * 2
+        let name = SpacedType.fitting(["FLACCY"], in: room, look: .chrome)
+        spaced("FLACCY", name, color: PlatformColor.white.withAlphaComponent(0.8), at: 26, x: margin, maxWidth: room)
+        let cornerRoom = room - name.width(of: "FLACCY") - 16
+        let cornerType = SpacedType.fitting([corner], in: cornerRoom, look: .chrome)
+        let cornerWidth = min(cornerType.width(of: corner), cornerRoom)
+        spaced(
+            corner, cornerType, color: PlatformColor.white.withAlphaComponent(0.8),
+            at: 26, x: size.width - margin - cornerWidth, maxWidth: cornerWidth
+        )
 
-        let footerRuleY = size.height - 24 - 16 - 12
         hairline(at: footerRuleY)
-        chromeText(footer, x: StoryCardRenderer.margin, topY: footerRuleY + 12)
+        let footerRoom = room - 12 - 10
+        spaced(
+            footer, .fitting([footer], in: footerRoom, look: .chrome), color: PlatformColor.white.withAlphaComponent(0.8),
+            at: footerRuleY + 12, x: margin, maxWidth: footerRoom
+        )
         drawSymbol(
             "sparkles", pointSize: 10, weight: .bold, tint: theme.accent,
             rect: CGRect(x: size.width - StoryCardRenderer.margin - 12, y: footerRuleY + 12, width: 12, height: 12)
@@ -184,13 +214,63 @@ nonisolated final class StoryCanvas {
     @discardableResult
     func display(_ string: String, size fontSize: CGFloat, color: PlatformColor, at topY: CGFloat, x: CGFloat = StoryCardRenderer.margin, maxWidth: CGFloat? = nil) -> CGFloat {
         let width = maxWidth ?? (size.width - x - StoryCardRenderer.margin)
-        var points = fontSize
-        var font = Self.displayFont(size: points)
-        while points > 12, (string as NSString).size(withAttributes: [.font: font]).width > width - 6 {
-            points -= 2
-            font = Self.displayFont(size: points)
-        }
+        let font = Self.fitting(string, in: width - 6, from: fontSize, step: 2, to: 12, font: Self.displayFont)
         return text(string, font: font, color: color, at: topY, x: x, maxWidth: width + 12)
+    }
+
+    /// Sets one line of `string`, stepping the size down to `smallest` where it is too long for the width, since a picture
+    /// once shared cannot be widened to read the rest.
+    @discardableResult
+    func line(
+        _ string: String, size fontSize: CGFloat, weight: StoryFont.Weight, color: PlatformColor, at topY: CGFloat,
+        x: CGFloat = StoryCardRenderer.margin, maxWidth: CGFloat? = nil, smallest: CGFloat = 9
+    ) -> CGFloat {
+        let width = maxWidth ?? (size.width - x - StoryCardRenderer.margin)
+        let font = Self.fitting(string, in: width, from: fontSize, step: 0.5, to: smallest) { .systemFont(ofSize: $0, weight: weight) }
+        return text(string, font: font, color: color, at: topY, x: x, maxWidth: width + 1)
+    }
+
+    /// Sets the first of `wordings`, the fullest first, that one line holds without going under `smallest`, or the last
+    /// one where none does.
+    @discardableResult
+    func line(
+        oneOf wordings: [String], size fontSize: CGFloat, weight: StoryFont.Weight, color: PlatformColor, at topY: CGFloat,
+        x: CGFloat, maxWidth: CGFloat, smallest: CGFloat
+    ) -> CGFloat {
+        let font = StoryFont.systemFont(ofSize: smallest, weight: weight)
+        let whole = wordings.first { ($0 as NSString).size(withAttributes: [.font: font]).width <= maxWidth }
+        return line(whole ?? wordings.last ?? "", size: fontSize, weight: weight, color: color, at: topY, x: x, maxWidth: maxWidth)
+    }
+
+    /// The font of the largest size from `size` down to `least` that sets `string` on one line.
+    private static func fitting(
+        _ string: String, in width: CGFloat, from size: CGFloat, step: CGFloat, to least: CGFloat, font: (CGFloat) -> StoryFont
+    ) -> StoryFont {
+        var points = size
+        while points > least, (string as NSString).size(withAttributes: [.font: font(points)]).width > width { points -= step }
+        return font(points)
+    }
+
+    /// Sets words in the spaced capitals of the captions and the chrome, on a second line where one cannot hold them.
+    @discardableResult
+    private func spaced(
+        _ string: String, _ type: SpacedType, color: PlatformColor, at topY: CGFloat, x: CGFloat, maxWidth: CGFloat
+    ) -> CGFloat {
+        let kern = type.spacing(of: string)
+        return text(string, font: type.font, color: color, at: topY, x: x, maxWidth: maxWidth + kern + 1, lines: type.lines, kern: kern)
+    }
+
+    /// One of the captions that belong together, `group`, all of them in the type the longest one needs.
+    func caption(_ string: String, of group: [String], at topY: CGFloat, x: CGFloat, width: CGFloat) -> CGFloat {
+        spaced(
+            string, .fitting(group, in: width, look: .caption), color: PlatformColor.white.withAlphaComponent(0.65),
+            at: topY, x: x, maxWidth: width
+        )
+    }
+
+    /// The headings of columns that stand side by side at `x`. Answers where the columns under them begin.
+    func captions(_ strings: [String], at topY: CGFloat, x: [CGFloat], width: CGFloat) -> CGFloat {
+        zip(strings, x).map { caption($0, of: strings, at: topY, x: $1, width: width) }.max() ?? topY
     }
 
     @discardableResult
@@ -200,18 +280,20 @@ nonisolated final class StoryCanvas {
         lines: Int = 1, kern: CGFloat = 0
     ) -> CGFloat {
         let width = maxWidth ?? (size.width - x - StoryCardRenderer.margin)
-        let paragraph = NSMutableParagraphStyle()
+        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
         paragraph.lineBreakMode = lines == 1 ? .byTruncatingTail : .byWordWrapping
-        let attributed = NSAttributedString(string: string, attributes: [
-            .font: font, .foregroundColor: color, .kern: kern, .paragraphStyle: paragraph,
-        ])
+        paragraph.alignment = isRightToLeft ? .right : .left
+        var attributes = SpacedType.attributes(font, kern: kern)
+        attributes[.foregroundColor] = color
+        attributes[.paragraphStyle] = paragraph
+        let attributed = NSAttributedString(string: string, attributes: attributes)
         let bounding = attributed.boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin], context: nil
         )
         let lineHeight = font.ascender - font.descender + font.leading
         let height = min(ceil(bounding.height), lineHeight * CGFloat(lines) + 2)
         attributed.draw(
-            with: CGRect(x: x, y: topY, width: width, height: height),
+            with: placed(CGRect(x: x, y: topY, width: width, height: height)),
             options: [.usesLineFragmentOrigin, .truncatesLastVisibleLine], context: nil
         )
         return topY + height
@@ -221,44 +303,39 @@ nonisolated final class StoryCanvas {
     func text(_ string: String, style: Style, at topY: CGFloat, x: CGFloat = StoryCardRenderer.margin, maxWidth: CGFloat? = nil) -> CGFloat {
         switch style {
         case .caption:
-            return text(
-                string, font: .systemFont(ofSize: 12, weight: .bold),
-                color: PlatformColor.white.withAlphaComponent(0.65), at: topY, x: x, maxWidth: maxWidth, kern: 2.2
-            )
+            return caption(string, of: [string], at: topY, x: x, width: maxWidth ?? (size.width - x - StoryCardRenderer.margin))
         case .subtitle(let fontSize):
-            return text(
-                string, font: .systemFont(ofSize: fontSize, weight: .semibold),
-                color: PlatformColor.white.withAlphaComponent(0.6), at: topY, x: x, maxWidth: maxWidth
+            return line(
+                string, size: fontSize, weight: .semibold, color: PlatformColor.white.withAlphaComponent(0.6),
+                at: topY, x: x, maxWidth: maxWidth
             )
         }
     }
 
-    private func chromeText(_ string: String, x: CGFloat, topY: CGFloat) {
-        text(string, font: .systemFont(ofSize: 11, weight: .heavy), color: PlatformColor.white.withAlphaComponent(0.8), at: topY, x: x, kern: 3)
-    }
-
-    private func chromeWidth(_ string: String) -> CGFloat {
-        (string as NSString).size(withAttributes: [.font: StoryFont.systemFont(ofSize: 11, weight: .heavy), .kern: 3]).width
-    }
-
-    func hairline(at y: CGFloat, x: CGFloat = StoryCardRenderer.margin, width: CGFloat? = nil) {
+    func hairline(at y: CGFloat) {
         context.setFillColor(PlatformColor.white.withAlphaComponent(0.16).cgColor)
-        context.fill(CGRect(x: x, y: y, width: width ?? (size.width - x - StoryCardRenderer.margin), height: 0.5))
+        context.fill(CGRect(x: StoryCardRenderer.margin, y: y, width: size.width - StoryCardRenderer.margin * 2, height: 0.5))
+    }
+
+    /// The rule under a list, which the footer's own rule stands in for where the list comes down to it.
+    func closingHairline(at y: CGFloat) {
+        guard footerRuleY - y > 10 else { return }
+        hairline(at: y)
     }
 
     func statTable(_ rows: [(caption: String, value: String)], at topY: CGFloat) -> CGFloat {
         var y = topY
-        let captionFont = StoryFont.systemFont(ofSize: 11, weight: .bold)
         let valueFont = Self.displayFont(size: 19)
         for row in rows {
             hairline(at: y)
             y += 9
             let valueWidth = (row.value as NSString).size(withAttributes: [.font: valueFont]).width
             let rowHeight = valueFont.ascender - valueFont.descender
-            text(
-                row.caption, font: captionFont, color: PlatformColor.white.withAlphaComponent(0.55),
-                at: y + (rowHeight - captionFont.ascender + captionFont.descender) / 2,
-                maxWidth: size.width - StoryCardRenderer.margin * 2 - valueWidth - 12, kern: 1.5
+            let room = size.width - StoryCardRenderer.margin * 2 - valueWidth - 12
+            let type = SpacedType.fitting([row.caption], in: room, look: .tableCaption)
+            spaced(
+                row.caption, type, color: PlatformColor.white.withAlphaComponent(0.55),
+                at: y + (rowHeight - type.font.ascender + type.font.descender) / 2, x: StoryCardRenderer.margin, maxWidth: room
             )
             text(row.value, font: valueFont, color: theme.accent, at: y, x: size.width - StoryCardRenderer.margin - valueWidth - 2, maxWidth: valueWidth + 2)
             y += rowHeight + 9
@@ -277,12 +354,12 @@ nonisolated final class StoryCanvas {
             var rowBottom = y
             for (offset, cell) in cells[start..<min(start + 2, cells.count)].enumerated() {
                 let x = StoryCardRenderer.margin + CGFloat(offset) * (columnWidth + 16)
-                var cellY = display(cell.value, size: 26, color: theme.accent, at: y, x: x, maxWidth: columnWidth) + 1
-                cellY = text(
-                    cell.caption, font: .systemFont(ofSize: 10, weight: .bold),
-                    color: PlatformColor.white.withAlphaComponent(0.6), at: cellY, x: x, maxWidth: columnWidth, kern: 1.4
-                )
-                rowBottom = max(rowBottom, cellY)
+                let valueBottom = display(cell.value, size: 26, color: theme.accent, at: y, x: x, maxWidth: columnWidth)
+                let type = SpacedType.fitting([cell.caption], in: columnWidth, look: .gridCaption)
+                rowBottom = max(rowBottom, spaced(
+                    cell.caption, type, color: PlatformColor.white.withAlphaComponent(0.6),
+                    at: valueBottom + 1, x: x, maxWidth: columnWidth
+                ))
             }
             y = rowBottom + 10
         }
@@ -290,7 +367,7 @@ nonisolated final class StoryCanvas {
         return y + 1
     }
 
-    /// Twelve bars, January to December, scaled to the busiest month, which is drawn solid and named above its bar.
+    /// A bar for each month of the year, scaled to the busiest one, which is drawn solid.
     func monthChart(_ months: [Int], at topY: CGFloat, height: CGFloat) -> CGFloat {
         let width = size.width - StoryCardRenderer.margin * 2
         let count = max(months.count, 1)
@@ -302,13 +379,13 @@ nonisolated final class StoryCanvas {
         let labelFont = StoryFont.systemFont(ofSize: 9, weight: .bold)
         for (index, plays) in months.enumerated() {
             let x = StoryCardRenderer.margin + CGFloat(index) * (barWidth + gap)
-            let track = CGRect(x: x, y: topY, width: barWidth, height: height)
+            let track = placed(CGRect(x: x, y: topY, width: barWidth, height: height))
             context.addPath(CGPath(roundedRect: track, cornerWidth: 3, cornerHeight: 3, transform: nil))
             context.setFillColor(PlatformColor.white.withAlphaComponent(0.06).cgColor)
             context.fillPath()
             let barHeight = max(plays > 0 ? 3 : 0, height * CGFloat(plays) / CGFloat(peak))
             if barHeight > 0 {
-                let bar = CGRect(x: x, y: topY + height - barHeight, width: barWidth, height: barHeight)
+                let bar = placed(CGRect(x: x, y: topY + height - barHeight, width: barWidth, height: barHeight))
                 context.addPath(CGPath(roundedRect: bar, cornerWidth: min(3, barHeight / 2), cornerHeight: min(3, barHeight / 2), transform: nil))
                 context.setFillColor(theme.accent.withAlphaComponent(index == peakIndex ? 1 : 0.42).cgColor)
                 context.fillPath()
@@ -324,20 +401,25 @@ nonisolated final class StoryCanvas {
         return topY + height + 5 + labelFont.ascender - labelFont.descender
     }
 
-    func factRow(symbol: String, text string: String, topY: CGFloat) -> CGFloat {
+    /// One fact beside its symbol, a little smaller where that keeps it on one line, else on two, with no number parted
+    /// from the word it counts.
+    func factRow(symbol: String, text fact: String, topY: CGFloat) -> CGFloat {
+        let string = fact.replacing(#/(\d) /#) { "\($0.output.1)\u{00A0}" }
+        let textX = StoryCardRenderer.margin + 22
+        let width = size.width - textX - StoryCardRenderer.margin
+        let font = Self.fitting(string, in: width, from: 14, step: 0.5, to: 12) { .systemFont(ofSize: $0, weight: .semibold) }
         drawSymbol(
             symbol, pointSize: 12, weight: .semibold, tint: theme.accent,
             rect: CGRect(x: StoryCardRenderer.margin, y: topY + 1, width: 14, height: 14)
         )
         return text(
-            string, font: .systemFont(ofSize: 14, weight: .semibold),
-            color: PlatformColor.white.withAlphaComponent(0.88), at: topY, x: StoryCardRenderer.margin + 22
+            string, font: font, color: PlatformColor.white.withAlphaComponent(0.88), at: topY, x: textX, maxWidth: width, lines: 2
         )
     }
 
     func rankedRow(rank: Int, entry: (title: String, subtitle: String?, plays: Int), art: PlatformImage?, share: CGFloat, topY: CGFloat) -> CGFloat {
         let rowHeight: CGFloat = 34
-        text("\(rank)", font: Self.displayFont(size: 15), color: theme.accent, at: topY + 8, x: StoryCardRenderer.margin)
+        text(rank.formatted(), font: Self.displayFont(size: 15), color: theme.accent, at: topY + 8, x: StoryCardRenderer.margin)
         drawTile(
             image: art, name: entry.title,
             rect: CGRect(x: StoryCardRenderer.margin + 26, y: topY, width: rowHeight, height: rowHeight),
@@ -349,30 +431,29 @@ nonisolated final class StoryCanvas {
         let textX = StoryCardRenderer.margin + 26 + rowHeight + 10
         let textWidth = size.width - textX - StoryCardRenderer.margin - playsWidth - 10
         var textY = topY + (entry.subtitle == nil ? 6 : 0)
-        textY = text(entry.title, font: .systemFont(ofSize: 16, weight: .bold), color: .white, at: textY, x: textX, maxWidth: textWidth) + 1
+        textY = line(entry.title, size: 16, weight: .bold, color: .white, at: textY, x: textX, maxWidth: textWidth, smallest: 13) + 1
         if let subtitle = entry.subtitle {
             textY = text(subtitle, style: .subtitle(12), at: textY, x: textX, maxWidth: textWidth)
         }
         let barY = max(textY + 3, topY + rowHeight - 2)
-        let barTrack = CGRect(x: textX, y: barY, width: textWidth, height: 2)
         context.setFillColor(PlatformColor.white.withAlphaComponent(0.08).cgColor)
-        context.fill(barTrack)
+        context.fill(placed(CGRect(x: textX, y: barY, width: textWidth, height: 2)))
         context.setFillColor(theme.accent.withAlphaComponent(0.75).cgColor)
-        context.fill(CGRect(x: textX, y: barY, width: textWidth * min(1, max(0.04, share)), height: 2))
+        context.fill(placed(CGRect(x: textX, y: barY, width: textWidth * min(1, max(0.04, share)), height: 2)))
         text(playsText, font: playsFont, color: PlatformColor.white.withAlphaComponent(0.6), at: topY + 9, x: size.width - StoryCardRenderer.margin - playsWidth, maxWidth: playsWidth + 1)
         return max(topY + rowHeight, barY + 2)
     }
 
-    func miniList(caption: String, entries: [(name: String, plays: Int)], x: CGFloat, topY: CGFloat, width: CGFloat, compact: Bool) -> CGFloat {
-        var y = text(caption, style: .caption, at: topY, x: x, maxWidth: width) + (compact ? 7 : 9)
+    func miniList(_ entries: [(name: String, plays: Int)], x: CGFloat, topY: CGFloat, width: CGFloat, compact: Bool) -> CGFloat {
+        var y = topY + (compact ? 7 : 9)
         for (index, entry) in entries.prefix(5).enumerated() {
             let playsText = RecapFormat.compact(entry.plays)
             let playsFont = StoryFont.systemFont(ofSize: 11, weight: .semibold)
             let playsWidth = (playsText as NSString).size(withAttributes: [.font: playsFont]).width
-            text("\(index + 1)", font: .systemFont(ofSize: 12, weight: .heavy), color: theme.accent, at: y, x: x)
-            let nameBottom = text(
-                entry.name, font: .systemFont(ofSize: 13, weight: .bold), color: .white,
-                at: y, x: x + 16, maxWidth: width - 16 - playsWidth - 6
+            text((index + 1).formatted(), font: .systemFont(ofSize: 12, weight: .heavy), color: theme.accent, at: y, x: x)
+            let nameBottom = line(
+                entry.name, size: 13, weight: .bold, color: .white,
+                at: y, x: x + 16, maxWidth: width - 16 - playsWidth - 6, smallest: 10.5
             )
             text(playsText, font: playsFont, color: PlatformColor.white.withAlphaComponent(0.5), at: y + 1.5, x: x + width - playsWidth, maxWidth: playsWidth + 1)
             y = nameBottom + (compact ? 5 : 7)
@@ -386,7 +467,7 @@ nonisolated final class StoryCanvas {
         let label = RecapPersona.title(for: persona) as NSString
         let labelSize = label.size(withAttributes: attributes)
         let pill = CGRect(x: x, y: topY, width: 16 + 15 + 7 + labelSize.width + 16, height: 34)
-        let path = CGPath(roundedRect: pill, cornerWidth: 17, cornerHeight: 17, transform: nil)
+        let path = CGPath(roundedRect: placed(pill), cornerWidth: 17, cornerHeight: 17, transform: nil)
         context.addPath(path)
         context.setFillColor(theme.accent.withAlphaComponent(0.18).cgColor)
         context.fillPath()
@@ -398,11 +479,12 @@ nonisolated final class StoryCanvas {
             RecapPersona.symbol(for: persona), pointSize: 13, weight: .semibold, tint: theme.accent,
             rect: CGRect(x: pill.minX + 16, y: pill.midY - 7.5, width: 15, height: 15)
         )
-        label.draw(at: CGPoint(x: pill.minX + 16 + 15 + 7, y: pill.midY - labelSize.height / 2), withAttributes: attributes)
+        let labelRect = CGRect(origin: CGPoint(x: pill.minX + 16 + 15 + 7, y: pill.midY - labelSize.height / 2), size: labelSize)
+        label.draw(at: placed(labelRect).origin, withAttributes: attributes)
     }
 
     func drawCollage(artwork: StoryArtwork, albums: [ChartAlbum], side: CGFloat, x: CGFloat, y: CGFloat) {
-        let container = CGRect(x: x, y: y, width: side, height: side)
+        let container = placed(CGRect(x: x, y: y, width: side, height: side))
         dropShadow(behind: container, radius: 18)
         context.saveGState()
         context.addPath(CGPath(roundedRect: container, cornerWidth: 18, cornerHeight: 18, transform: nil))
@@ -420,10 +502,10 @@ nonisolated final class StoryCanvas {
         let gap: CGFloat = 2
         let tileSide = (side - gap) / 2
         for index in 0..<4 {
-            let tile = CGRect(
+            let tile = placed(CGRect(
                 x: x + CGFloat(index % 2) * (tileSide + gap), y: y + CGFloat(index / 2) * (tileSide + gap),
                 width: tileSide, height: tileSide
-            )
+            ))
             if index < artwork.collage.count, let image = artwork.collage[index], let cgImage = image.cgImage {
                 drawImageFill(cgImage, in: tile)
             } else if index < albums.count {
@@ -438,6 +520,7 @@ nonisolated final class StoryCanvas {
     }
 
     func drawTile(image: PlatformImage?, name: String, rect: CGRect, cornerRadius: CGFloat, monogramFontSize: CGFloat, glows: Bool = false) {
+        let rect = placed(rect)
         if glows {
             context.saveGState()
             context.setShadow(offset: .zero, blur: 34, color: theme.accent.withAlphaComponent(0.6).cgColor)
@@ -504,6 +587,7 @@ nonisolated final class StoryCanvas {
     }
 
     func drawSymbol(_ name: String, pointSize: CGFloat, weight: StoryFont.Weight, tint: PlatformColor, rect: CGRect) {
+        let rect = placed(rect)
         #if canImport(UIKit)
         let configuration = UIImage.SymbolConfiguration(pointSize: pointSize, weight: Self.symbolWeight(weight))
         guard let symbol = UIImage(systemName: name, withConfiguration: configuration)?.withTintColor(tint, renderingMode: .alwaysOriginal) else { return }

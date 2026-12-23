@@ -67,7 +67,7 @@ nonisolated final class YearInMusicCardTests: XCTestCase {
         try? png.write(to: url)
     }
 
-    private static func sampleData(sparse: Bool = false) -> YearInMusicData {
+    static func sampleData(sparse: Bool = false) -> YearInMusicData {
         let artists = sparse
             ? [ChartArtist(rank: 1, name: "Nils Frahm", playCount: 14)]
             : [

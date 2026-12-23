@@ -83,7 +83,7 @@ nonisolated enum ChartCardRenderer {
         var blockY = cursor + 2
         let blockX = margin + heroSide + 16
         let blockWidth = canvas.size.width - blockX - margin
-        blockY = canvas.display("#1", size: 20, color: canvas.theme.accent, at: blockY, x: blockX) + 2
+        blockY = canvas.display("#\(1.formatted())", size: 20, color: canvas.theme.accent, at: blockY, x: blockX) + 2
         blockY = canvas.text(
             first.title, font: .systemFont(ofSize: period == nil ? 20 : 23, weight: .heavy), color: .white,
             at: blockY, x: blockX, maxWidth: blockWidth, lines: first.subtitle == nil ? 3 : 2
@@ -91,11 +91,10 @@ nonisolated enum ChartCardRenderer {
         if let subtitle = first.subtitle {
             blockY = canvas.text(subtitle, style: .subtitle(14), at: blockY, x: blockX, maxWidth: blockWidth) + 2
         }
-        var playsLine = String(localized: "\(RecapFormat.count(first.plays)) plays")
-        if totalPlays > first.plays, let percent = sharePercent(first.plays, of: totalPlays) {
-            playsLine += " · " + percent
-        }
-        canvas.text(playsLine, font: .systemFont(ofSize: 13, weight: .bold), color: canvas.theme.accent, at: blockY + 4, x: blockX, maxWidth: blockWidth)
+        canvas.line(
+            oneOf: playsWordings(first.plays, of: totalPlays), size: 13, weight: .bold, color: canvas.theme.accent,
+            at: blockY + 4, x: blockX, maxWidth: blockWidth, smallest: 10
+        )
         cursor += heroSide + 14
 
         let room = max(0, Int((bottom - cursor) / rowStep))
@@ -109,7 +108,7 @@ nonisolated enum ChartCardRenderer {
                 share: share, topY: cursor
             ) + 5
         }
-        canvas.hairline(at: cursor)
+        canvas.closingHairline(at: cursor)
     }
 
     /// The period's top albums as a three-by-three wall of covers, the leaders named under it when the card is tall.
@@ -142,7 +141,7 @@ nonisolated enum ChartCardRenderer {
 
         guard story else { return }
         for (index, album) in shown.prefix(3).enumerated() {
-            canvas.text("\(index + 1)", font: .systemFont(ofSize: 13, weight: .heavy), color: canvas.theme.accent, at: cursor, x: margin)
+            canvas.text((index + 1).formatted(), font: .systemFont(ofSize: 13, weight: .heavy), color: canvas.theme.accent, at: cursor, x: margin)
             let titleBottom = canvas.text(
                 album.name, font: .systemFont(ofSize: 15, weight: .bold), color: .white,
                 at: cursor - 1, x: margin + 20, maxWidth: available - 20
@@ -161,22 +160,23 @@ nonisolated enum ChartCardRenderer {
         var highlightY = cursor + 4
         let highlightX = margin + collageSide + 18
         let highlightWidth = canvas.size.width - highlightX - margin
+        let captions = [String(localized: "TOP ARTIST"), String(localized: "TOP TRACK")]
         if let topArtist = data.topArtists.first {
-            highlightY = canvas.text(String(localized: "TOP ARTIST"), style: .caption, at: highlightY, x: highlightX) + 3
+            highlightY = canvas.caption(captions[0], of: captions, at: highlightY, x: highlightX, width: highlightWidth) + 3
             highlightY = canvas.text(
                 topArtist.name, font: .systemFont(ofSize: 20, weight: .heavy), color: .white,
                 at: highlightY, x: highlightX, maxWidth: highlightWidth, lines: 2
             ) + 12
         }
         if let topTrack = data.topTracks.first {
-            highlightY = canvas.text(String(localized: "TOP TRACK"), style: .caption, at: highlightY, x: highlightX) + 3
+            highlightY = canvas.caption(captions[1], of: captions, at: highlightY, x: highlightX, width: highlightWidth) + 3
             highlightY = canvas.text(
                 topTrack.name, font: .systemFont(ofSize: 15, weight: .heavy), color: .white,
                 at: highlightY, x: highlightX, maxWidth: highlightWidth, lines: 2
             ) + 2
-            canvas.text(topTrack.artistName, style: .subtitle(12), at: highlightY, x: highlightX, maxWidth: highlightWidth)
+            highlightY = canvas.text(topTrack.artistName, style: .subtitle(12), at: highlightY, x: highlightX, maxWidth: highlightWidth)
         }
-        cursor += collageSide + 20
+        cursor = max(cursor + collageSide + 20, highlightY + 12)
 
         var rows = [
             (String(localized: "MINUTES LISTENED"), RecapFormat.count(data.totalMinutes)),
@@ -191,11 +191,13 @@ nonisolated enum ChartCardRenderer {
         }
     }
 
-    /// One play count as a whole percentage of the period, or nothing when it rounds below one percent.
-    private static func sharePercent(_ plays: Int, of total: Int) -> String? {
-        guard total > 0 else { return nil }
-        let share = Double(plays) / Double(total)
-        guard share >= 0.005 else { return nil }
-        return String(localized: "\(share.formatted(.percent.precision(.fractionLength(0)))) of plays")
+    /// The leader's plays, with their share of the period's plays unless that is all of them or rounds below one percent:
+    /// spelled out, and as the bare percentage for a language whose words are too long for the room beside the cover.
+    private static func playsWordings(_ plays: Int, of total: Int) -> [String] {
+        let count = String(localized: "\(RecapFormat.count(plays)) plays")
+        let share = total > plays ? Double(plays) / Double(total) : 0
+        guard share >= 0.005 else { return [count] }
+        let percent = share.formatted(.percent.precision(.fractionLength(0)))
+        return [count + " · " + String(localized: "\(percent) of plays"), count + " · " + percent]
     }
 }

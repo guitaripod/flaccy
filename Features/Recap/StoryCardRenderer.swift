@@ -23,8 +23,8 @@ nonisolated enum StoryCardRenderer {
 
     private static func draw(slide: StorySlide, data: YearInMusicData, artwork: StoryArtwork, format: StoryFormat, on canvas: StoryCanvas) {
         canvas.drawBackground(backdrop: artwork.backdrop)
-        canvas.drawWatermark(String(data.year), fontSize: format == .post ? 104 : 150)
-        canvas.drawChrome(corner: String(data.year), footer: String(localized: "YEAR IN MUSIC"))
+        canvas.drawWatermark(yearText(data.year), fontSize: format == .post ? 104 : 150)
+        canvas.drawChrome(corner: yearText(data.year), footer: String(localized: "YEAR IN MUSIC"))
 
         var cursor: CGFloat = format == .post ? 62 : 74
         switch slide {
@@ -57,29 +57,30 @@ nonisolated enum StoryCardRenderer {
 
     private static func drawOverview(_ canvas: StoryCanvas, data: YearInMusicData, artwork: StoryArtwork, cursor: inout CGFloat) {
         cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
-        cursor = canvas.display(String(data.year), size: 96, color: .white, at: cursor) + 16
+        cursor = canvas.display(yearText(data.year), size: 96, color: .white, at: cursor) + 16
 
         let collageSide: CGFloat = 148
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: collageSide, x: margin, y: cursor)
         var highlightY = cursor + 6
         let highlightX = margin + collageSide + 18
         let highlightWidth = canvas.size.width - highlightX - margin
+        let captions = [String(localized: "TOP ARTIST"), String(localized: "TOP TRACK")]
         if let topArtist = data.topArtists.first {
-            highlightY = canvas.text(String(localized: "TOP ARTIST"), style: .caption, at: highlightY, x: highlightX) + 3
+            highlightY = canvas.caption(captions[0], of: captions, at: highlightY, x: highlightX, width: highlightWidth) + 3
             highlightY = canvas.text(
                 topArtist.name, font: .systemFont(ofSize: 21, weight: .heavy), color: .white,
                 at: highlightY, x: highlightX, maxWidth: highlightWidth, lines: 2
             ) + 14
         }
         if let topTrack = data.topTracks.first {
-            highlightY = canvas.text(String(localized: "TOP TRACK"), style: .caption, at: highlightY, x: highlightX) + 3
+            highlightY = canvas.caption(captions[1], of: captions, at: highlightY, x: highlightX, width: highlightWidth) + 3
             highlightY = canvas.text(
                 topTrack.name, font: .systemFont(ofSize: 16, weight: .heavy), color: .white,
                 at: highlightY, x: highlightX, maxWidth: highlightWidth, lines: 2
             ) + 2
-            canvas.text(topTrack.artistName, style: .subtitle(12), at: highlightY, x: highlightX, maxWidth: highlightWidth)
+            highlightY = canvas.text(topTrack.artistName, style: .subtitle(12), at: highlightY, x: highlightX, maxWidth: highlightWidth)
         }
-        cursor += collageSide + 22
+        cursor = max(cursor + collageSide + 22, highlightY + 14)
 
         cursor = canvas.statTable([
             (String(localized: "MINUTES LISTENED"), RecapFormat.count(data.totalMinutes)),
@@ -106,7 +107,7 @@ nonisolated enum StoryCardRenderer {
         var blockY = cursor + 4
         let blockX = margin + heroSide + 18
         let blockWidth = canvas.size.width - blockX - margin
-        blockY = canvas.display("#1", size: 22, color: canvas.theme.accent, at: blockY, x: blockX) + 2
+        blockY = canvas.display("#\(1.formatted())", size: 22, color: canvas.theme.accent, at: blockY, x: blockX) + 2
         blockY = canvas.text(
             first.title, font: .systemFont(ofSize: 24, weight: .heavy), color: .white,
             at: blockY, x: blockX, maxWidth: blockWidth, lines: 3
@@ -114,8 +115,8 @@ nonisolated enum StoryCardRenderer {
         if let subtitle = first.subtitle {
             blockY = canvas.text(subtitle, style: .subtitle(14), at: blockY, x: blockX, maxWidth: blockWidth) + 2
         }
-        canvas.text(
-            String(localized: "\(RecapFormat.count(first.plays)) plays"), font: .systemFont(ofSize: 13, weight: .bold),
+        canvas.line(
+            String(localized: "\(RecapFormat.count(first.plays)) plays"), size: 13, weight: .bold,
             color: canvas.theme.accent, at: blockY + 4, x: blockX
         )
         cursor += heroSide + 22
@@ -130,10 +131,7 @@ nonisolated enum StoryCardRenderer {
         canvas.hairline(at: cursor)
         cursor += 18
         if entries.count > 1, first.plays < totalPlays, let percent = sharePercent(first.plays, of: totalPlays) {
-            cursor = canvas.text(
-                String(localized: "\(percent) of all my plays"), font: .systemFont(ofSize: 14, weight: .bold),
-                color: .white, at: cursor
-            ) + 3
+            cursor = canvas.line(String(localized: "\(percent) of all my plays"), size: 14, weight: .bold, color: .white, at: cursor) + 3
         }
         canvas.text(footnote, style: .subtitle(13), at: cursor)
     }
@@ -177,7 +175,7 @@ nonisolated enum StoryCardRenderer {
         if !compact {
             cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
         }
-        cursor = canvas.display(String(data.year), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
+        cursor = canvas.display(yearText(data.year), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
 
         let side: CGFloat = compact ? 86 : 104
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: side, x: margin, y: cursor)
@@ -198,14 +196,15 @@ nonisolated enum StoryCardRenderer {
         cursor += compact ? 10 : 14
 
         let columnWidth = (canvas.size.width - margin * 2 - 18) / 2
-        let listTop = cursor
+        let columns = [margin, margin + columnWidth + 18]
+        let listTop = canvas.captions(
+            [String(localized: "TOP ARTISTS"), String(localized: "TOP TRACKS")], at: cursor, x: columns, width: columnWidth
+        )
         let leftBottom = canvas.miniList(
-            caption: String(localized: "TOP ARTISTS"), entries: data.topArtists.map { ($0.name, $0.playCount) },
-            x: margin, topY: listTop, width: columnWidth, compact: compact
+            data.topArtists.map { ($0.name, $0.playCount) }, x: columns[0], topY: listTop, width: columnWidth, compact: compact
         )
         let rightBottom = canvas.miniList(
-            caption: String(localized: "TOP TRACKS"), entries: data.topTracks.map { ($0.name, $0.playCount) },
-            x: margin + columnWidth + 18, topY: listTop, width: columnWidth, compact: compact
+            data.topTracks.map { ($0.name, $0.playCount) }, x: columns[1], topY: listTop, width: columnWidth, compact: compact
         )
         cursor = max(leftBottom, rightBottom) + (compact ? 10 : 14)
 
@@ -226,6 +225,11 @@ nonisolated enum StoryCardRenderer {
             cursor += 7
             canvas.drawPersonaPill(data.persona, x: margin, topY: cursor)
         }
+    }
+
+    /// The year in the digits the card's other numbers wear, which in Arabic are not the Latin ones.
+    private static func yearText(_ year: Int) -> String {
+        year.formatted(.number.grouping(.never))
     }
 
     /// The year's listening time in days, to one decimal place below ten days and whole above it.
