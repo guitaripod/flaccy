@@ -65,6 +65,21 @@ extension PlaybackEngine {
         postOnMain(PlaybackEngine.queueDidChange)
     }
 
+    /// Looks for the queue's songs in `folder` from now on, the library's own that is back, instead of in the stand-in for it,
+    /// where a queue restored without its drive had been looking. What does not sound yet is opened anew where it stopped.
+    public func libraryFolderCameBack(_ folder: URL, insteadOf standIn: URL) {
+        let inside = standIn.path + "/"
+        let away = (queue + originalQueue).filter { $0.fileURL.isFileURL && $0.fileURL.path.hasPrefix(inside) }
+        guard !away.isEmpty else { return }
+        let found = Dictionary(away.map { track in
+            let path = Self.libraryPath(of: track, libraryRoot: standIn)
+            return (track.fileURL, track.moved(to: folder.appendingPathComponent(path, isDirectory: false)))
+        }, uniquingKeysWith: { first, _ in first })
+        MidgarLog.info("The library folder is back; the queue looks for its \(found.count) songs in it", category: .playback)
+        replaceTracks(found)
+        if !isPlaying { rebuildPlayerPaused(at: lastKnownPlaybackPosition) }
+    }
+
     /// The songs whose files the player has open: the one playing and the one waiting behind it.
     public var trackURLsInUse: [URL] {
         [playingItem, preloadedItem].compactMap { $0?.sourceTrackURL }

@@ -81,6 +81,28 @@ nonisolated final class PlaybackEngineRemoteQueueTests: XCTestCase {
         XCTAssertTrue(restoring.shuffleEnabled)
     }
 
+    @MainActor func testAQueueThatBeganWithoutItsDriveFindsItsSongsWhenTheFolderIsBack() throws {
+        let tracks = try insertFixtureTracks(DatabaseManager.shared)
+        let engine = PlaybackEngine()
+        engine.host = host
+        engine.setQueueForExercise(tracks.reversed(), currentIndex: 1, originalQueue: tracks, shuffled: true)
+        engine.rebuildPlayerPaused(at: 42)
+
+        let folder = URL(fileURLWithPath: "/Volumes/Drive/Music", isDirectory: true)
+        host.libraryRoot = folder
+        engine.libraryFolderCameBack(folder, insteadOf: LibraryPaths.root)
+
+        let found = folder.appendingPathComponent(Self.localPath).path
+        XCTAssertEqual(engine.queue.map(\.fileURL.path), [tracks[2].fileURL.path, found, tracks[0].fileURL.path])
+        XCTAssertEqual(engine.originalQueue.map(\.fileURL.path), [tracks[0].fileURL.path, found, tracks[2].fileURL.path])
+        XCTAssertEqual(engine.trackURLsInUse.first?.path, found, "the song at hand is opened where it is now")
+        XCTAssertEqual(engine.lastKnownPlaybackPosition, 42)
+        XCTAssertFalse(engine.isPlaying)
+        XCTAssertEqual(
+            UserDefaults.standard.stringArray(forKey: "flaccy.queue.paths"), [remotePath("two"), Self.localPath, remotePath("one")]
+        )
+    }
+
     @MainActor func testTheShuffleWeightsKeyAServerSongByTheURLItsTrackCarries() throws {
         let database = DatabaseManager.shared
         let tracks = try insertFixtureTracks(database)
@@ -141,7 +163,7 @@ nonisolated final class PlaybackEngineRemoteQueueTests: XCTestCase {
     }
 
     private final class StubHost: PlaybackEngineHost {
-        var libraryRoot: URL { LibraryPaths.root }
+        var libraryRoot = LibraryPaths.root
         func isPlaybackGated() -> Bool { false }
         func attachEqualizer(to item: AVPlayerItem, for track: Track) {}
         func remoteAsset(for track: Track) -> AVURLAsset { AVURLAsset(url: track.fileURL) }

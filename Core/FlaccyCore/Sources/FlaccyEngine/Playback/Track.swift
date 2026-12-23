@@ -4,7 +4,7 @@ public struct Track: Sendable, Hashable, Identifiable {
 
     public var id: URL { fileURL }
 
-    public let fileURL: URL
+    public private(set) var fileURL: URL
     public let title: String
     public let artist: String
     public let albumTitle: String
@@ -69,6 +69,13 @@ public struct Track: Sendable, Hashable, Identifiable {
         self.revision = revision
         self.revisedAt = revisedAt
         self.fileModifiedMs = fileModifiedMs
+    }
+
+    /// The same song in a file elsewhere.
+    public func moved(to fileURL: URL) -> Track {
+        var song = self
+        song.fileURL = fileURL
+        return song
     }
 
     public static let losslessCodecs: Set<String> = ["FLAC", "ALAC", "WAV", "AIFF"]

@@ -210,7 +210,12 @@ final class AudioPlayer: AudioPlaying {
     /// so every queued URL becomes unopenable; tearing the queue down through
     /// the deleted-tracks path stops playback cleanly instead of dying at the
     /// next track boundary.
-    @objc func handleLibraryRootChanged() {
+    /// The songs of a folder that is back are the queue's own; another folder has none of them.
+    @objc func handleLibraryRootChanged(_ notification: Notification) {
+        if let standIn = notification.userInfo?[LibraryRoot.standInKey] as? URL {
+            engine.libraryFolderCameBack(LibraryRoot.current, insteadOf: standIn)
+            return
+        }
         guard !engine.queue.isEmpty else { return }
         MidgarLog.info("Library root changed; clearing playback queue of \(engine.queue.count) tracks", category: .playback)
         engine.handleDeletedTracks(Set(engine.queue.map(\.fileURL)))

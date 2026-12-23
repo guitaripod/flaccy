@@ -23,6 +23,8 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     private var deferredPaywallSheetObserver: NSObjectProtocol?
     private var flaccyLinkWindow: NSWindow?
     private var musicOpenedBeforeLaunch: [URL] = []
+    /// The word that the music folder is not there, while it is up, which its return takes back.
+    private var offlineAlert: NSAlert?
 
     static func main() {
         let app = NSApplication.shared
@@ -367,6 +369,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func libraryRootChanged() {
+        if let alert = offlineAlert { alert.window.sheetParent?.endSheet(alert.window) }
         folderWatcher.start(watching: LibraryRoot.current)
         let folder = LibraryRoot.current
         MacToast.show(
@@ -404,10 +407,18 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         return URL(fileURLWithPath: home, isDirectory: true).appending(path: "Music", directoryHint: .isDirectory)
     }
 
+    /// A drive that is only slow to answer, or a network drive that is being connected, is given a while before the person is
+    /// told that the music folder is not there.
     private func notifyLibraryRootFallbackIfNeeded() {
-        guard LibraryRoot.shared.isFallbackActive, !HandoffFolderPrompt.isPending,
-              let window = mainWindowController?.window
-        else { return }
+        guard LibraryRoot.shared.isFallbackActive, !HandoffFolderPrompt.isPending else { return }
+        Task {
+            for _ in 0..<30 where LibraryRoot.shared.isLookingForFolder { try? await Task.sleep(for: .milliseconds(500)) }
+            guard LibraryRoot.shared.isFallbackActive, let window = mainWindowController?.window else { return }
+            showOfflineAlert(in: window)
+        }
+    }
+
+    private func showOfflineAlert(in window: NSWindow) {
         MidgarLog.notice("Library root offline at launch; prompting user", category: .content)
         let alert = NSAlert()
         alert.alertStyle = .warning
@@ -415,7 +426,9 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         alert.informativeText = String(localized: "Your music folder couldn't be reached — reconnect the drive to pick up where you left off, or choose a new folder. Your library, playlists and stats stay intact until it's back.")
         alert.addButton(withTitle: String(localized: "OK"))
         alert.addButton(withTitle: String(localized: "Choose New Folder…"))
+        offlineAlert = alert
         alert.beginSheetModal(for: window) { [weak self] response in
+            self?.offlineAlert = nil
             if response == .alertSecondButtonReturn {
                 self?.chooseMusicFolder(nil)
             }

@@ -28,4 +28,25 @@ final class DiskWorkTests: XCTestCase {
         for read in reads { heard.insert(await read.value) }
         XCTAssertEqual(heard, Set(0..<readers))
     }
+
+    func testWhoeverCannotSuspendWaitsAWhileAndHearsALateAnswerOnce() {
+        let nobody: @Sendable (Int?) -> Void = { _ in XCTFail("the answer was in time") }
+        XCTAssertEqual(DiskWork.run(waitingAtMost: 10, { 7 }, late: nobody), 7)
+        XCTAssertEqual(DiskWork.run(waitingAtMost: 10, { nil }, late: nobody), .some(nil), "nothing there is an answer too")
+
+        let disk = DispatchSemaphore(value: 0)
+        let heard = expectation(description: "the late answer")
+        let began = Date()
+        let answer: Int? = DiskWork.run(waitingAtMost: 0.05) {
+            disk.wait()
+            return 8
+        } late: {
+            XCTAssertEqual($0, 8)
+            heard.fulfill()
+        }
+        XCTAssertNil(answer)
+        XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(began), 0.05)
+        disk.signal()
+        wait(for: [heard], timeout: 10)
+    }
 }

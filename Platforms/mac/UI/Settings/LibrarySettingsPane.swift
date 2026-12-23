@@ -13,6 +13,7 @@ final class LibrarySettingsPane: SettingsPane {
     private weak var analyzeNote: NSView?
 
     let rootLabel = NSTextField(labelWithString: "")
+    lazy var offlineNote = explanation(String(localized: "Music folder unavailable — reconnect the drive or choose a new folder."))
     let overviewView = MacLibraryOverviewView()
     var overview = LibraryOverviewSummary.empty
     let storageLabel = NSTextField(labelWithString: String(localized: "Storage: …"))
@@ -48,6 +49,8 @@ final class LibrarySettingsPane: SettingsPane {
         resetButton.controlSize = .small
         addRow([rootLabel, changeButton, resetButton], spacing: 10)
         rootLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 300).isActive = true
+        offlineNote.textColor = .systemOrange
+        addFullWidth(offlineNote)
         addFullWidth(explanation(String(localized: "Flaccy indexes the folder in place — nothing is copied or moved. Files added to the folder appear automatically.")))
         formStack.addArrangedSubview(separator())
 
@@ -226,8 +229,11 @@ final class LibrarySettingsPane: SettingsPane {
     }
 
     func refresh() {
-        rootLabel.stringValue = LibraryRoot.current.path
-        rootLabel.toolTip = LibraryRoot.current.path
+        let offlinePath = LibraryRoot.shared.offlineFolderPath
+        let path = offlinePath ?? LibraryRoot.current.path
+        rootLabel.stringValue = path
+        rootLabel.toolTip = path
+        offlineNote.isHidden = offlinePath == nil
         refreshOverview()
         refreshStorage()
     }
@@ -386,6 +392,10 @@ final class LibrarySettingsPane: SettingsPane {
     }
 
     func refreshStorage() {
+        guard !LibraryRoot.shared.isFallbackActive else {
+            storageLabel.stringValue = String(localized: "Storage: …")
+            return
+        }
         let root = LibraryRoot.current
         Task.detached(priority: .utility) { [weak self] in
             let size = Self.folderSize(root)

@@ -12,7 +12,8 @@ nonisolated struct LibraryFolderAccess: SharedFolderAccess {
         }
         var isStale = false
         guard let folder = try? URL(
-            resolvingBookmarkData: bookmark, options: [.withSecurityScope], relativeTo: nil, bookmarkDataIsStale: &isStale
+            resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutMounting], relativeTo: nil,
+            bookmarkDataIsStale: &isStale
         ), folder.startAccessingSecurityScopedResource() else { return nil }
         return SharedFolder(url: folder.standardizedFileURL) { folder.stopAccessingSecurityScopedResource() }
     }
