@@ -32,6 +32,8 @@ final class PaywallFrontAlbumView: UIControl {
         row.translatesAutoresizingMaskIntoConstraints = false
         for label in row.arrangedSubviews.compactMap({ $0 as? UILabel }) {
             label.adjustsFontForContentSizeCategory = true
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = 0.8
         }
         addSubview(row)
         NSLayoutConstraint.activate([

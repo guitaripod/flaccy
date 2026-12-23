@@ -336,12 +336,8 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         configuration.image = UIImage(systemName: systemImage)
         configuration.imagePadding = 6
         configuration.baseForegroundColor = .flaccyLabel
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var updated = attributes
-            updated.font = UIFont.preferredFont(forTextStyle: .headline)
-            return updated
-        }
-        let button = UIButton(configuration: configuration)
+        let button = WholeWordButton(configuration: configuration)
+        button.titleFont = { .preferredFont(forTextStyle: .headline) }
         button.maximumContentSizeCategory = .accessibilityMedium
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return button

@@ -18,6 +18,8 @@ final class StatColumn: UIView {
 
         captionLabel.textAlignment = .center
         captionLabel.adjustsFontForContentSizeCategory = true
+        captionLabel.adjustsFontSizeToFitWidth = true
+        captionLabel.minimumScaleFactor = 0.6
 
         let stack = UIStackView(arrangedSubviews: [valueLabel, captionLabel])
         stack.axis = .vertical

@@ -9,7 +9,7 @@ final class HomeJumpTileCell: UICollectionViewCell, CoverZoomSource {
     static let height: CGFloat = 56
 
     private let art = HomeArtView(cornerRadius: 0)
-    private let titleLabel = UILabel()
+    private let titleLabel = WholeWordLabel()
 
     override init(frame: CGRect) {
         super.init(frame: frame)

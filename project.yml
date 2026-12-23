@@ -185,6 +185,7 @@ targets:
           - UI/AppAccent.swift
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
+          - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverImageView.swift
           - UI/CoverZoom.swift
@@ -212,6 +213,9 @@ targets:
           - UI/TrackContextMenu.swift
           - UI/TrackGridCell.swift
           - UI/VerticalBar.swift
+          - UI/WholeWordButton.swift
+          - UI/WholeWordLabel.swift
+          - UI/WrappingRow.swift
           - Network/WiFiAddressMonitor.swift
           - Network/WiFiTransferServer.swift
       - path: Features

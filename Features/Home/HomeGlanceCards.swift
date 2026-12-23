@@ -131,6 +131,8 @@ final class HomeWeekCardCell: HomeGlanceCardCell {
         deltaLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         deltaLabel.adjustsFontForContentSizeCategory = true
         deltaLabel.numberOfLines = 2
+        deltaLabel.adjustsFontSizeToFitWidth = true
+        deltaLabel.minimumScaleFactor = 0.8
         [spark, listeningLabel, deltaLabel].forEach(body.addArrangedSubview)
         body.setCustomSpacing(8, after: spark)
         body.setCustomSpacing(2, after: listeningLabel)

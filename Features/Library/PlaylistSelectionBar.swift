@@ -56,12 +56,8 @@ final class PlaylistSelectionBar: UIView {
         configuration.imagePlacement = .top
         configuration.imagePadding = 4
         configuration.baseForegroundColor = .flaccyLabel
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var updated = attributes
-            updated.font = UIFont.preferredFont(forTextStyle: .caption1)
-            return updated
-        }
-        let button = UIButton(configuration: configuration)
+        let button = WholeWordButton(configuration: configuration)
+        button.titleFont = { .preferredFont(forTextStyle: .caption1) }
         button.maximumContentSizeCategory = .accessibilityMedium
         return button
     }

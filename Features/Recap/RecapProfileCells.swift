@@ -18,6 +18,8 @@ final class RecapHeaderView: UICollectionReusableView {
         label.font = .scaled(.title3, size: 20, weight: .bold)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.7
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let play = LiquidGlass.iconCapsule(systemImage: "play.fill", accessibilityLabel: String(localized: "Play"), height: 34) { [weak self] in

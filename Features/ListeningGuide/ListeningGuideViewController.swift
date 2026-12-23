@@ -280,6 +280,7 @@ final class ListeningGuideViewController: UIViewController {
                 kern: 1.5
             )
             captionLabel.adjustsFontForContentSizeCategory = true
+            captionLabel.numberOfLines = 0
             stack.addArrangedSubview(captionLabel)
         }
 
@@ -334,6 +335,7 @@ final class ListeningGuideViewController: UIViewController {
                 kern: 1.5
             )
             captionLabel.adjustsFontForContentSizeCategory = true
+            captionLabel.numberOfLines = 0
             stack.addArrangedSubview(captionLabel)
         }
 

@@ -78,7 +78,7 @@ final class EqualizerViewController: UIViewController {
     let resetCapsule = UIView()
     let resetButton = UIButton(type: .system)
     let deleteCapsule = UIView()
-    let compareButton = UIButton(type: .system)
+    let compareButton = WholeWordButton()
     let saveCapsule = UIView()
     let saveButton = UIButton(type: .system)
     let moreCapsule = UIView()

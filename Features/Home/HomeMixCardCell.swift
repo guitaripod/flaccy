@@ -49,6 +49,8 @@ final class HomeMixCardCell: UICollectionViewCell {
         subtitleLabel.font = .scaled(.footnote, size: 13, weight: .regular)
         subtitleLabel.textColor = .flaccySecondaryLabel
         subtitleLabel.numberOfLines = 2
+        subtitleLabel.adjustsFontSizeToFitWidth = true
+        subtitleLabel.minimumScaleFactor = 0.8
         titleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.adjustsFontForContentSizeCategory = true
         textStack.axis = .vertical

@@ -665,6 +665,7 @@ private final class EqualizerPresetRowCell: UITableViewCell {
         subtitleLabel.font = .scaled(.footnote, size: 12.5, weight: .regular)
         subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = UIColor.white.withAlphaComponent(0.66)
+        subtitleLabel.numberOfLines = 2
         let texts = UIStackView(arrangedSubviews: [nameLabel, subtitleLabel])
         texts.axis = .vertical
         texts.spacing = 1

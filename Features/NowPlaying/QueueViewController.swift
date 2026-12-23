@@ -243,6 +243,8 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         summaryLabel.font = .scaled(.caption1, size: 12, weight: .medium)
         summaryLabel.adjustsFontForContentSizeCategory = true
         summaryLabel.textColor = .white.withAlphaComponent(0.35)
+        summaryLabel.adjustsFontSizeToFitWidth = true
+        summaryLabel.minimumScaleFactor = 0.8
         summaryLabel.text = upNextSummaryText()
         upNextSummaryLabel = summaryLabel
 

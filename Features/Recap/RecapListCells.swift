@@ -52,6 +52,8 @@ final class ArtistCardCell: UICollectionViewCell {
         playsLabel.adjustsFontForContentSizeCategory = true
         playsLabel.textColor = UIColor.white.withAlphaComponent(0.55)
         playsLabel.textAlignment = .center
+        playsLabel.adjustsFontSizeToFitWidth = true
+        playsLabel.minimumScaleFactor = 0.75
 
         let stack = UIStackView(arrangedSubviews: [disc, nameLabel, playsLabel])
         stack.axis = .vertical

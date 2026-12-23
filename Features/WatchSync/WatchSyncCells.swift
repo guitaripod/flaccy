@@ -115,9 +115,9 @@ final class WatchSyncStatusCell: UITableViewCell {
     private let headerRow = UIStackView()
     private let meter = WatchSyncStorageMeterView()
     private let badgeSpinner = UIActivityIndicatorView(style: .medium)
-    private let retryButton = UIButton(type: .system)
-    private let showHowButton = UIButton(type: .system)
-    private let checkAgainButton = UIButton(type: .system)
+    private let retryButton = WholeWordButton(type: .system)
+    private let showHowButton = WholeWordButton(type: .system)
+    private let checkAgainButton = WholeWordButton(type: .system)
     private let buttonStack = UIStackView()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -207,7 +207,6 @@ final class WatchSyncStatusCell: UITableViewCell {
         configuration.baseForegroundColor = .systemOrange
         configuration.baseBackgroundColor = .systemOrange
         retryButton.configuration = configuration
-        retryButton.titleLabel?.adjustsFontForContentSizeCategory = true
         retryButton.addAction(UIAction { [weak self] _ in self?.onRetry?() }, for: .touchUpInside)
     }
 
@@ -235,11 +234,7 @@ final class WatchSyncStatusCell: UITableViewCell {
         checkAgainButton.addAction(UIAction { [weak self] _ in self?.onCheckAgain?() }, for: .touchUpInside)
         checkAgainButton.accessibilityHint = String(localized: "Looks for your Apple Watch again")
 
-        for button in [showHowButton, checkAgainButton] {
-            button.titleLabel?.adjustsFontForContentSizeCategory = true
-            button.titleLabel?.numberOfLines = 0
-            button.titleLabel?.textAlignment = .center
-        }
+        for button in [showHowButton, checkAgainButton] { button.titleLines = 0 }
     }
 
     private func applyButtonAxis() {

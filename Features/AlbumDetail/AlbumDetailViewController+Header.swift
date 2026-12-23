@@ -68,6 +68,7 @@ extension AlbumDetailViewController {
         }
         infoStack.addArrangedSubview(genreChipsHolder)
         infoStack.setCustomSpacing(10, after: qualityBadgeRow ?? metaLabel)
+        infoStack.setCustomSpacing(10, after: playCountLabel)
         genreChipsHolder.widthAnchor.constraint(equalTo: infoStack.widthAnchor).isActive = true
         titleMarquee.widthAnchor.constraint(equalTo: infoStack.widthAnchor).isActive = true
 

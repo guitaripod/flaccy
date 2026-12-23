@@ -407,14 +407,9 @@ extension EqualizerViewController {
         compare.imagePadding = 8
         compare.baseForegroundColor = .white
         compare.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12)
-        compare.titleLineBreakMode = .byTruncatingTail
-        compare.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var outgoing = incoming
-            outgoing.font = UIFont.scaled(.body, size: 15, weight: .semibold, maxSize: 19)
-            return outgoing
-        }
+        compareButton.titleFont = { .scaled(.body, size: 15, weight: .semibold, maxSize: 19) }
         compareButton.configuration = compare
-        yieldWidth(of: compareButton)
+        compareButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(compareHeld(_:)))
         hold.minimumPressDuration = 0
         hold.cancelsTouchesInView = false
@@ -455,23 +450,10 @@ extension EqualizerViewController {
     static var resetTitle: String { String(localized: "Reset") }
     static var saveTitle: String { String(localized: "Save") }
     static let actionFont = UIFont.scaled(.body, size: 15, weight: .semibold, maxSize: 19)
-    static let smallestCompareScale: CGFloat = 0.75
-
-    /// Makes the compare button the one that gives way when the row is too wide for the screen: its title
-    /// shrinks, then shortens, so the pills beside it keep their words on one line. A configured button resets
-    /// its label on every update, so the label is set up again each time.
-    func yieldWidth(of button: UIButton) {
-        button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        button.configurationUpdateHandler = { button in
-            button.titleLabel?.numberOfLines = 1
-            button.titleLabel?.adjustsFontSizeToFitWidth = true
-            button.titleLabel?.minimumScaleFactor = Self.smallestCompareScale
-        }
-    }
 
     /// Keeps Reset, the compare button and Save on one row in every language. When the three do not fit with
-    /// their words, even with the compare title somewhat smaller, Reset keeps only its arrow, and when that is
-    /// not enough Save keeps only its bookmark. Both symbols read on their own, and VoiceOver hears the words
+    /// their words, Reset keeps only its arrow, when that is not enough Save keeps only its bookmark, and after
+    /// that the compare title takes a second line. Both symbols read on their own, and VoiceOver hears the words
     /// either way. The compare capsule is measured at its pinned width, not at the title showing just then, so a
     /// hold cannot make the two pills beside it change what they say.
     func fitActionRow() {

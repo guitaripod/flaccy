@@ -77,10 +77,9 @@ final class ArtistHeroCell: UICollectionViewCell {
         metaLabel.font = .scaled(.footnote, size: 13, weight: .regular, maxSize: 22)
         metaLabel.adjustsFontForContentSizeCategory = true
         metaLabel.textColor = .white.withAlphaComponent(0.68)
-        metaLabel.numberOfLines = 2
         standingLabel.font = .scaled(.footnote, size: 13, weight: .semibold, maxSize: 22)
         standingLabel.adjustsFontForContentSizeCategory = true
-        for label in [eyebrowLabel, lifeLabel] { label.numberOfLines = 1 }
+        for label in [lifeLabel, metaLabel, standingLabel] { label.numberOfLines = 2 }
 
         textStack.axis = .vertical
         textStack.alignment = .leading
@@ -205,13 +204,13 @@ final class ArtistActionsCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        let play = LiquidGlass.actionCapsule(title: String(localized: "Play"), systemImage: "play.fill", maximumPointSize: 22) { [weak self] in
+        let play = LiquidGlass.actionCapsule(title: String(localized: "Play"), systemImage: "play.fill", maximumPointSize: 22, symbolYields: true) { [weak self] in
             self?.onPlay?()
         }
-        let shuffle = LiquidGlass.actionCapsule(title: String(localized: "Shuffle"), systemImage: "shuffle", maximumPointSize: 22) { [weak self] in
+        let shuffle = LiquidGlass.actionCapsule(title: String(localized: "Shuffle"), systemImage: "shuffle", maximumPointSize: 22, symbolYields: true) { [weak self] in
             self?.onShuffle?()
         }
-        let station = LiquidGlass.iconCapsule(systemImage: "dot.radiowaves.left.and.right", accessibilityLabel: String(localized: "Start Station")) { [weak self] in
+        let station = LiquidGlass.iconCapsule(systemImage: "dot.radiowaves.left.and.right", accessibilityLabel: String(localized: "Start Station"), width: 48) { [weak self] in
             self?.onStation?()
         }
         station.accessibilityHint = String(localized: "Plays a station of similar music from your library")
@@ -222,7 +221,7 @@ final class ArtistActionsCell: UICollectionViewCell {
         moreButton.showsMenuAsPrimaryAction = true
         moreButton.accessibilityLabel = String(localized: "More")
         let more = LiquidGlass.capsule(hosting: moreButton, height: 48)
-        more.widthAnchor.constraint(equalToConstant: 58).isActive = true
+        more.widthAnchor.constraint(equalToConstant: 48).isActive = true
 
         let playPair = UIStackView(arrangedSubviews: [play, shuffle])
         playPair.spacing = 10
@@ -242,6 +241,7 @@ final class ArtistActionsCell: UICollectionViewCell {
             grouped.topAnchor.constraint(equalTo: contentView.topAnchor),
             grouped.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             grouped.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            grouped.trailingAnchor.constraint(lessThanOrEqualTo: contentView.trailingAnchor),
             maxWidth,
             fill,
         ])

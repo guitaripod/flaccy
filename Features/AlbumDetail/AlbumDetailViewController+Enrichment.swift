@@ -101,6 +101,7 @@ extension AlbumDetailViewController {
         playCountLabel.text = String(localized: "You've played this album \(count) times")
         playCountLabel.textColor = accentColor
         playCountLabel.isHidden = false
+        infoStack.setCustomSpacing(4, after: metaLabel)
         reveal(playCountLabel, animated: animated)
     }
 

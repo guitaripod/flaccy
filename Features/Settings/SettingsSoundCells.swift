@@ -159,7 +159,7 @@ final class LibraryOverviewCell: UITableViewCell {
     private let numbers = UIStackView()
     private let bar = FormatBar()
     private let legend = UILabel()
-    private let tags = UIStackView()
+    private let tags = WrappingRow(spacing: 8)
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -169,7 +169,6 @@ final class LibraryOverviewCell: UITableViewCell {
         legend.font = .preferredFont(forTextStyle: .footnote)
         legend.adjustsFontForContentSizeCategory = true
         legend.numberOfLines = 0
-        tags.spacing = 8
         let stack = UIStackView(arrangedSubviews: [numbers, bar, legend, tags])
         stack.axis = .vertical
         stack.spacing = 12
@@ -190,6 +189,21 @@ final class LibraryOverviewCell: UITableViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// The tags know how many lines they take once they have been laid out, so that comes before the cell is measured.
+    override func systemLayoutSizeFitting(
+        _ targetSize: CGSize,
+        withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+        verticalFittingPriority: UILayoutPriority
+    ) -> CGSize {
+        bounds.size.width = targetSize.width
+        layoutIfNeeded()
+        return super.systemLayoutSizeFitting(
+            targetSize,
+            withHorizontalFittingPriority: horizontalFittingPriority,
+            verticalFittingPriority: verticalFittingPriority
+        )
+    }
+
     func configure(_ overview: LibraryOverviewSummary) {
         numbers.arrangedSubviews.forEach { $0.removeFromSuperview() }
         let grouped = { (value: Int) in value.formatted(.number) }
@@ -208,25 +222,27 @@ final class LibraryOverviewCell: UITableViewCell {
         legend.attributedText = Self.legend(for: shares)
         legend.isHidden = shares.isEmpty
 
-        tags.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        if overview.songs > 0 {
-            tags.addArrangedSubview(Self.tag(String(localized: "\(overview.losslessPercent)% lossless"), color: QualityBadgeView.losslessTint))
-            if overview.hiRes > 0 {
-                tags.addArrangedSubview(Self.tag(String(localized: "\(overview.hiRes.formatted()) hi-res"), color: .systemPurple))
-            }
-            if overview.serverSongs > 0 {
-                tags.addArrangedSubview(Self.tag(String(localized: "\(overview.serverSongs) from servers"), color: .systemTeal))
-            }
-            if overview.musicBytes > 0 {
-                tags.addArrangedSubview(Self.tag(ByteCountFormatter.string(fromByteCount: overview.musicBytes, countStyle: .file), color: .systemGray))
-            }
-            tags.addArrangedSubview(UIView())
-        }
+        tags.show(Self.tags(for: overview))
         tags.isHidden = overview.songs == 0
 
         isAccessibilityElement = true
         accessibilityLabel = String(localized: "Library overview")
         accessibilityValue = overview.accessibilitySummary
+    }
+
+    private static func tags(for overview: LibraryOverviewSummary) -> [UIView] {
+        guard overview.songs > 0 else { return [] }
+        var tags = [Tag(String(localized: "\(overview.losslessPercent)% lossless"), color: QualityBadgeView.losslessDynamicTint)]
+        if overview.hiRes > 0 {
+            tags.append(Tag(String(localized: "\(overview.hiRes.formatted()) hi-res"), color: .systemPurple))
+        }
+        if overview.serverSongs > 0 {
+            tags.append(Tag(String(localized: "\(overview.serverSongs) from servers"), color: .systemTeal))
+        }
+        if overview.musicBytes > 0 {
+            tags.append(Tag(ByteCountFormatter.string(fromByteCount: overview.musicBytes, countStyle: .file), color: .systemGray))
+        }
+        return tags
     }
 
     private static func number(_ value: String, caption: String) -> UIView {
@@ -274,21 +290,55 @@ final class LibraryOverviewCell: UITableViewCell {
         }
     }
 
-    private static func tag(_ text: String, color: UIColor) -> UIView {
-        var configuration = UIButton.Configuration.filled()
-        configuration.title = text
-        configuration.baseBackgroundColor = color.withAlphaComponent(0.16)
-        configuration.baseForegroundColor = color
-        configuration.cornerStyle = .capsule
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 10, bottom: 4, trailing: 10)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.preferredFont(forTextStyle: .caption1).withSymbolicTraits(.traitBold)
-            return attributes
+    /// A short fact on a pale capsule of its own colour.
+    private final class Tag: UILabel {
+
+        private static let padding = UIEdgeInsets(top: 4, left: 10, bottom: 4, right: 10)
+
+        init(_ text: String, color: UIColor) {
+            super.init(frame: .zero)
+            self.text = text
+            font = .scaled(.caption1, weight: .bold)
+            adjustsFontForContentSizeCategory = true
+            adjustsFontSizeToFitWidth = true
+            minimumScaleFactor = 0.7
+            textColor = Self.legible(color)
+            textAlignment = .center
+            backgroundColor = color.withAlphaComponent(0.16)
+            layer.cornerCurve = .continuous
+            clipsToBounds = true
         }
-        let button = UIButton(configuration: configuration)
-        button.isUserInteractionEnabled = false
-        return button
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+        override func textRect(forBounds bounds: CGRect, limitedToNumberOfLines numberOfLines: Int) -> CGRect {
+            let text = super.textRect(forBounds: bounds.inset(by: Self.padding), limitedToNumberOfLines: numberOfLines)
+            return CGRect(
+                x: text.minX - Self.padding.left,
+                y: text.minY - Self.padding.top,
+                width: text.width + Self.padding.left + Self.padding.right,
+                height: text.height + Self.padding.top + Self.padding.bottom
+            )
+        }
+
+        override func drawText(in rect: CGRect) {
+            super.drawText(in: rect.inset(by: Self.padding))
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            layer.cornerRadius = bounds.height / 2
+        }
+
+        /// A system colour for small words on a pale ground of its own: in light mode the darker one Apple keeps for
+        /// increased contrast, since the plain teal can hardly be read there.
+        private static func legible(_ color: UIColor) -> UIColor {
+            UIColor { traits in
+                guard traits.userInterfaceStyle != .dark else { return color.resolvedColor(with: traits) }
+                return color.resolvedColor(with: traits.modifyingTraits { $0.accessibilityContrast = .high })
+            }
+        }
     }
 
     /// A rounded bar split into coloured segments by fraction.

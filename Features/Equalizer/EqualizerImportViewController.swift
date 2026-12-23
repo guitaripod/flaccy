@@ -21,8 +21,8 @@ final class EqualizerImportViewController: UIViewController {
     private let fillLayer = CAShapeLayer()
     private let previewCurve = UIView()
     private let nameField = UITextField()
-    private let addButton = UIButton(type: .system)
-    private let useButton = UIButton(type: .system)
+    private let addButton = WholeWordButton(type: .system)
+    private let useButton = WholeWordButton(type: .system)
     private var parsed: EqualizerProfileText.Parsed?
     private let initialText: String?
 
@@ -149,19 +149,14 @@ final class EqualizerImportViewController: UIViewController {
     }
 
     private func pill(_ title: String, symbol: String, action: @escaping () -> Void) -> UIView {
-        let button = UIButton(type: .system)
         var configuration = UIButton.Configuration.plain()
         configuration.title = title
         configuration.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold))
         configuration.imagePadding = 6
         configuration.baseForegroundColor = .white
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var outgoing = incoming
-            outgoing.font = UIFont.scaled(.subheadline, size: 14, weight: .semibold, maxSize: 18)
-            return outgoing
-        }
-        button.configuration = configuration
+        let button = WholeWordButton(configuration: configuration)
+        button.titleFont = { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 18) }
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return LiquidGlass.capsule(hosting: button, height: 44)
     }
@@ -230,19 +225,15 @@ final class EqualizerImportViewController: UIViewController {
         return previewCard
     }
 
-    private func configure(_ button: UIButton, title: String, filled: Bool) {
+    private func configure(_ button: WholeWordButton, title: String, filled: Bool) {
         var configuration = filled ? UIButton.Configuration.filled() : UIButton.Configuration.tinted()
         configuration.title = title
         configuration.cornerStyle = .capsule
         configuration.baseBackgroundColor = filled ? accent : .white
         configuration.baseForegroundColor = filled ? UIColor(red: 0.09, green: 0.04, blue: 0.08, alpha: 1) : .white
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 14, leading: 12, bottom: 14, trailing: 12)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var outgoing = incoming
-            outgoing.font = UIFont.scaled(.body, size: 15, weight: .bold, maxSize: 19)
-            return outgoing
-        }
         button.configuration = configuration
+        button.titleFont = { .scaled(.body, size: 15, weight: .bold, maxSize: 19) }
     }
 
     private func makeHelpBlock() -> UIView {

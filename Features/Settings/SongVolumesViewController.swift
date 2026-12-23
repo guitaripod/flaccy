@@ -29,7 +29,7 @@ final class SongVolumesViewController: UITableViewController {
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.reuseIdentifier)
         tableView.accessibilityIdentifier = "settings.songVolumes"
         navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: String(localized: "Reset All"),
+            title: String(localized: "Reset All"), image: UIImage(systemName: "arrow.counterclockwise"),
             primaryAction: UIAction { [weak self] _ in self?.confirmResetAll() }
         )
         observer = NotificationCenter.default.addObserver(forName: SongVolumeStore.didChange, object: nil, queue: .main) { [weak self] _ in

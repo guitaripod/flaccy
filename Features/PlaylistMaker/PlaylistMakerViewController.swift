@@ -612,12 +612,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     }
 
     private func configure(_ label: UILabel, style: UIFont.TextStyle, color: UIColor, weight: UIFont.Weight? = nil) {
-        if let weight {
-            let base = UIFont.preferredFont(forTextStyle: style)
-            label.font = UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: base.pointSize, weight: weight))
-        } else {
-            label.font = .preferredFont(forTextStyle: style)
-        }
+        label.font = weight.map { .scaled(style, weight: $0) } ?? .preferredFont(forTextStyle: style)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = color
         label.numberOfLines = 0

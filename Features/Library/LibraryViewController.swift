@@ -43,7 +43,6 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     var onSegmentChange: ((LibraryViewModel.Segment) -> Void)?
     var header: CollapsingHeaderView!
     let segmentRow = UIView()
-    let emptyStateScrollView = UIScrollView()
     private var barFoot: BarFoot?
     var prewarmedArtworkGeneration = -1
     var artworkPrewarmTask: Task<Void, Never>?
@@ -179,9 +178,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         button.accessibilityIdentifier = "library.stream"
         return button
     }()
-    lazy var emptyStateView: UIView = {
-        let container = UIView()
-
+    lazy var emptyStateView: CenteredPageView = {
         let imageView = emptyStateIconView
         imageView.tintColor = .flaccyTertiaryLabel
         imageView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 56, weight: .thin)
@@ -217,42 +214,11 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         stack.setCustomSpacing(6, after: buttons)
         stack.setCustomSpacing(0, after: computerGuideButton)
         stack.setCustomSpacing(14, after: streamButton)
-        stack.translatesAutoresizingMaskIntoConstraints = false
-
-        let scrollView = emptyStateScrollView
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.contentInsetAdjustmentBehavior = .automatic
-        scrollView.showsVerticalScrollIndicator = false
-        let page = UIView()
-        page.translatesAutoresizingMaskIntoConstraints = false
-        page.addSubview(stack)
-        scrollView.addSubview(page)
-        container.addSubview(scrollView)
-
-        let centered = stack.centerYAnchor.constraint(equalTo: page.centerYAnchor, constant: -40)
-        centered.priority = .defaultHigh
         NSLayoutConstraint.activate([
             preferredButtonWidth,
             buttons.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor),
-            scrollView.topAnchor.constraint(equalTo: container.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: container.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            page.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-            page.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            page.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            page.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            page.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
-            page.heightAnchor.constraint(greaterThanOrEqualTo: scrollView.frameLayoutGuide.heightAnchor),
-            stack.centerXAnchor.constraint(equalTo: page.centerXAnchor),
-            centered,
-            stack.topAnchor.constraint(greaterThanOrEqualTo: page.topAnchor, constant: 24),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: page.bottomAnchor, constant: -24),
-            stack.leadingAnchor.constraint(greaterThanOrEqualTo: page.leadingAnchor, constant: 32),
-            stack.trailingAnchor.constraint(lessThanOrEqualTo: page.trailingAnchor, constant: -32),
         ])
-
-        return container
+        return CenteredPageView(content: stack, margins: UIEdgeInsets(top: 24, left: 32, bottom: 24, right: 32))
     }()
 
     init(viewModel: LibraryViewModel = LibraryViewModel()) {
@@ -405,7 +371,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     func setupHeader() {
         header = CollapsingHeaderView(following: collectionView)
         header.onHeightChange = { [weak self] height in
-            self?.emptyStateScrollView.contentInset.top = height
+            (self?.collectionView.backgroundView as? CenteredPageView)?.headerHeight = height
         }
         view.addSubview(header)
         NSLayoutConstraint.activate([
@@ -721,7 +687,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             let waitingLine = PaywallCopy.waitingLine(for: PurchaseManager.shared.state)
             trialStartsLabel.text = waitingLine
             trialStartsLabel.isHidden = waitingLine == nil
-            collectionView.backgroundView = emptyStateView
+            showEmptyState()
         case .noGenres:
             emptyStateIconView.image = UIImage(systemName: LibraryViewModel.Segment.genres.symbolName)
             emptyStateLabel.text = GenreCopy.emptyMessage
@@ -731,7 +697,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             computerGuideButton.isHidden = true
             streamButton.isHidden = true
             trialStartsLabel.isHidden = true
-            collectionView.backgroundView = emptyStateView
+            showEmptyState()
         case .noSearchResults(let query):
             emptyStateIconView.image = UIImage(systemName: "magnifyingglass")
             emptyStateLabel.text = String(localized: "No results for \u{201C}\(query)\u{201D}")
@@ -741,8 +707,13 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             computerGuideButton.isHidden = true
             streamButton.isHidden = true
             trialStartsLabel.isHidden = true
-            collectionView.backgroundView = emptyStateView
+            showEmptyState()
         }
+    }
+
+    private func showEmptyState() {
+        emptyStateView.headerHeight = header.fullHeight
+        collectionView.backgroundView = emptyStateView
     }
 
     /// Music that lives elsewhere: the computer that shares it with Flaccy Server, or a Subsonic server such as Navidrome.

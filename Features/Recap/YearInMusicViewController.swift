@@ -289,7 +289,7 @@ final class YearInMusicViewController: UIViewController {
             config.baseBackgroundColor = UIColor.white.withAlphaComponent(0.14)
             config.baseForegroundColor = .white
         }
-        let button = UIButton(configuration: config)
+        let button = WholeWordButton(configuration: config)
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return button
     }
@@ -302,7 +302,7 @@ final class YearInMusicViewController: UIViewController {
         config.cornerStyle = .capsule
         config.baseBackgroundColor = UIColor.white.withAlphaComponent(0.14)
         config.baseForegroundColor = .white
-        let button = UIButton(configuration: config)
+        let button = WholeWordButton(configuration: config)
         button.showsMenuAsPrimaryAction = true
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in

@@ -27,7 +27,7 @@ final class HomeHeroCell: UICollectionViewCell {
     private let glass = LiquidGlass.view(cornerRadius: 28)
     private let art = HomeArtView(cornerRadius: 12, showsShadow: true, placeholderPointSize: 40)
     private let kickerLabel = UILabel()
-    private let titleLabel = UILabel()
+    private let titleLabel = WholeWordLabel()
     private let lineLabel = UILabel()
     private let detailLabel = UILabel()
     private let badge = QualityBadgeView()

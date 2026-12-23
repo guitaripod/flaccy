@@ -80,27 +80,26 @@ extension LiquidGlass {
     }
 
     /// A glass capsule wrapping a titled action button, sized for detail-screen
-    /// action rows, with white foreground and light-impact haptics on tap.
+    /// action rows, with white foreground and light-impact haptics on tap. The
+    /// words of a title too long for it stay whole; `symbolYields` lets the
+    /// symbol go first, for a row where several share a phone's width.
     static func actionCapsule(
         title: String,
         systemImage: String,
         accessibilityLabel: String? = nil,
         maximumPointSize: CGFloat? = nil,
         height: CGFloat = 48,
+        symbolYields: Bool = false,
         action: @escaping () -> Void
     ) -> UIView {
         let button = makeActionButton(systemImage: systemImage, action: action)
+        button.symbolYields = symbolYields
         button.configuration?.title = title
         button.configuration?.imagePadding = 6
         button.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8)
-        button.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var outgoing = incoming
-            if let maximumPointSize {
-                outgoing.font = .scaled(.subheadline, size: 15, weight: .semibold, maxSize: maximumPointSize)
-            } else {
-                outgoing.font = .scaled(.subheadline, size: 15, weight: .semibold)
-            }
-            return outgoing
+        button.titleFont = {
+            guard let maximumPointSize else { return .scaled(.subheadline, size: 15, weight: .semibold) }
+            return .scaled(.subheadline, size: 15, weight: .semibold, maxSize: maximumPointSize)
         }
         if let accessibilityLabel {
             button.accessibilityLabel = accessibilityLabel
@@ -124,14 +123,14 @@ extension LiquidGlass {
         return capsule
     }
 
-    private static func makeActionButton(systemImage: String, action: @escaping () -> Void) -> UIButton {
+    private static func makeActionButton(systemImage: String, action: @escaping () -> Void) -> WholeWordButton {
         var config = UIButton.Configuration.plain()
         config.image = UIImage(
             systemName: systemImage,
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold)
         )
         config.baseForegroundColor = .white
-        let button = UIButton(configuration: config)
+        let button = WholeWordButton(configuration: config)
         button.addAction(UIAction { _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()

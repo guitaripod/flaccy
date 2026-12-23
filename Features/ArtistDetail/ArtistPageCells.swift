@@ -40,6 +40,8 @@ final class ArtistSongCell: UICollectionViewCell {
         playsLabel.font = UIFontMetrics(forTextStyle: .footnote).scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular), maximumPointSize: 22)
         playsLabel.adjustsFontForContentSizeCategory = true
         playsLabel.textColor = .white.withAlphaComponent(0.45)
+        playsLabel.adjustsFontSizeToFitWidth = true
+        playsLabel.minimumScaleFactor = 0.7
         playsLabel.setContentHuggingPriority(.required, for: .horizontal)
         playsLabel.setContentCompressionResistancePriority(.almostRequired, for: .horizontal)
 
@@ -52,6 +54,7 @@ final class ArtistSongCell: UICollectionViewCell {
             rankLabel.widthAnchor.constraint(equalToConstant: 22),
             artworkView.widthAnchor.constraint(equalToConstant: 44),
             artworkView.heightAnchor.constraint(equalToConstant: 44),
+            playsLabel.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor, multiplier: 0.34),
             row.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 7),
             row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -7),
             row.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
@@ -113,6 +116,8 @@ final class ArtistFeatureCell: UICollectionViewCell, CoverZoomSource {
 
         eyebrowLabel.font = .scaled(.caption1, size: 11, weight: .bold, maxSize: 18)
         eyebrowLabel.adjustsFontForContentSizeCategory = true
+        eyebrowLabel.adjustsFontSizeToFitWidth = true
+        eyebrowLabel.minimumScaleFactor = 0.7
         titleLabel.font = .scaled(.headline, size: 18, weight: .bold)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white

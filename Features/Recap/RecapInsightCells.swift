@@ -102,7 +102,7 @@ final class PersonaCell: UICollectionViewCell {
     let gradient = CAGradientLayer()
     let card = UIView()
     let iconView = UIImageView()
-    let personaLabel = UILabel()
+    let personaLabel = WholeWordLabel()
     let blurbLabel = UILabel()
 
     override init(frame: CGRect) {
@@ -121,6 +121,7 @@ final class PersonaCell: UICollectionViewCell {
         personaLabel.font = .scaled(.title1, size: 28, weight: .heavy)
         personaLabel.adjustsFontForContentSizeCategory = true
         personaLabel.textColor = .white
+        personaLabel.numberOfLines = 0
 
         blurbLabel.font = .scaled(.subheadline, size: 15, weight: .medium)
         blurbLabel.adjustsFontForContentSizeCategory = true

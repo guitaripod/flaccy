@@ -29,7 +29,7 @@ final class WantlistRowCell: UICollectionViewCell {
         reasonLabel.font = .scaled(.caption1, size: 12, weight: .regular)
         reasonLabel.adjustsFontForContentSizeCategory = true
         reasonLabel.textColor = UIColor.white.withAlphaComponent(0.55)
-        reasonLabel.numberOfLines = 1
+        reasonLabel.numberOfLines = 2
 
         let text = UIStackView(arrangedSubviews: [titleLabel, reasonLabel])
         text.axis = .vertical
@@ -193,7 +193,7 @@ final class WantlistViewController: UIViewController {
         collectionView.backgroundColor = .clear
         collectionView.delegate = self
         collectionView.alwaysBounceVertical = true
-        collectionView.contentInset.bottom = 24
+        collectionView.contentInset = UIEdgeInsets(top: 8, left: 0, bottom: 24, right: 0)
 
         let refresh = UIRefreshControl()
         refresh.tintColor = .white
@@ -275,10 +275,11 @@ final class WantlistViewController: UIViewController {
             let columns = AdaptiveLayout.gridColumns(forWidth: environment.container.effectiveContentSize.width)
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0 / CGFloat(columns)), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 12, trailing: 5)
+            item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 5)
             let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(150))
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: columns)
             result = NSCollectionLayoutSection(group: group)
+            result.interGroupSpacing = 12
         case .tracks, .gaps, .upgrades:
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(60))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)

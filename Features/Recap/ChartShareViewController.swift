@@ -242,6 +242,7 @@ final class ChartShareViewController: UIViewController {
             selection.selectionChanged()
             UserDefaults.standard.set(linkSwitch.isOn, forKey: Self.includeLinkKey)
         }, for: .valueChanged)
+        linkSwitch.setContentCompressionResistancePriority(.required, for: .vertical)
         let linkRow = UIStackView(arrangedSubviews: [linkLabel, linkSwitch])
         linkRow.alignment = .center
         linkRow.spacing = 12
@@ -325,15 +326,10 @@ final class ChartShareViewController: UIViewController {
         config.imagePadding = 5
         config.cornerStyle = .large
         config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 6, bottom: 10, trailing: 6)
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var updated = attributes
-            updated.font = .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 20)
-            return updated
-        }
         config.baseBackgroundColor = prominent ? .white : UIColor.white.withAlphaComponent(0.14)
         config.baseForegroundColor = prominent ? .black : .white
-        config.titleLineBreakMode = .byTruncatingTail
-        let button = UIButton(configuration: config)
+        let button = WholeWordButton(configuration: config)
+        button.titleFont = { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 20) }
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return button
     }

@@ -40,7 +40,9 @@ final class WelcomeViewController: UIViewController {
     }
 
     private func buildContent() {
-        let header = UIStackView(arrangedSubviews: [Self.makeIcon(), Self.label(WelcomeCopy.title, style: .largeTitle, weight: .bold)])
+        let title = Self.label(WelcomeCopy.title, style: .largeTitle, weight: .bold)
+        title.textAlignment = .center
+        let header = UIStackView(arrangedSubviews: [Self.makeIcon(), title])
         header.axis = .vertical
         header.alignment = .center
         header.spacing = 16
@@ -67,13 +69,9 @@ final class WelcomeViewController: UIViewController {
 
         var sampleConfiguration = UIButton.Configuration.plain()
         sampleConfiguration.title = WelcomeCopy.sample
-        sampleConfiguration.titleAlignment = .center
-        sampleConfiguration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.preferredFont(forTextStyle: .subheadline)
-            return attributes
-        }
-        let sample = UIButton(configuration: sampleConfiguration)
+        let sample = WholeWordButton(configuration: sampleConfiguration)
+        sample.titleFont = { .preferredFont(forTextStyle: .subheadline) }
+        sample.titleLines = 0
         sample.accessibilityIdentifier = "welcome.sample"
         sample.addAction(UIAction { [weak self] _ in self?.choose(.sample) }, for: .touchUpInside)
 
@@ -158,12 +156,7 @@ final class WelcomeViewController: UIViewController {
     ) -> UILabel {
         let label = UILabel()
         label.text = text
-        if let weight {
-            let base = UIFont.preferredFont(forTextStyle: style)
-            label.font = UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: base.pointSize, weight: weight))
-        } else {
-            label.font = .preferredFont(forTextStyle: style)
-        }
+        label.font = weight.map { .scaled(style, weight: $0) } ?? .preferredFont(forTextStyle: style)
         label.textColor = color
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0

@@ -390,12 +390,8 @@ final class ArtworkEditorViewController: UIViewController {
         config.imagePadding = 6
         config.baseForegroundColor = .white
         config.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8)
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
-            var outgoing = incoming
-            outgoing.font = .scaled(.footnote, size: 13, weight: .semibold)
-            return outgoing
-        }
-        let button = UIButton(configuration: config)
+        let button = WholeWordButton(configuration: config)
+        button.titleFont = { .scaled(.footnote, size: 13, weight: .semibold) }
         button.addAction(UIAction { _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             action()

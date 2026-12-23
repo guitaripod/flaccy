@@ -312,14 +312,11 @@ final class ImportHelpViewController: UIViewController {
         if offersSample, isLookingForMusic {
             var sample = UIButton.Configuration.plain()
             sample.title = WelcomeCopy.sample
-            sample.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-                var attributes = attributes
-                attributes.font = .preferredFont(forTextStyle: .subheadline)
-                return attributes
-            }
-            let button = UIButton(configuration: sample, primaryAction: UIAction { [weak self] _ in
+            let button = WholeWordButton(configuration: sample, primaryAction: UIAction { [weak self] _ in
                 self?.choose(.sample)
             })
+            button.titleFont = { .preferredFont(forTextStyle: .subheadline) }
+            button.titleLines = 0
             button.accessibilityIdentifier = "importHelp.sample"
             stack.addArrangedSubview(button)
         }

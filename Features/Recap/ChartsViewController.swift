@@ -236,10 +236,11 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
             let columns = AdaptiveLayout.gridColumns(forWidth: environment.container.effectiveContentSize.width)
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0 / CGFloat(columns)), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
-            item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 12, trailing: 5)
+            item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 5)
             let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(150))
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: columns)
             result = NSCollectionLayoutSection(group: group)
+            result.interGroupSpacing = 12
         case .tracks:
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(52))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)

@@ -4,12 +4,19 @@ import UIKit
 extension UIFont {
 
     /// Returns a Dynamic Type–scaled font anchored to the given text style, so fixed design sizes track the user's content size category.
-    static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight) -> UIFont {
+    nonisolated static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight) -> UIFont {
         UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight))
     }
 
+    /// The font of a text style in another weight. The size is the style's at the usual text size, since the metrics make
+    /// it grow from there: growing one that has already grown makes a headline too big for the screen.
+    nonisolated static func scaled(_ style: UIFont.TextStyle, weight: UIFont.Weight) -> UIFont {
+        let usual = UITraitCollection(preferredContentSizeCategory: .large)
+        return scaled(style, size: preferredFont(forTextStyle: style, compatibleWith: usual).pointSize, weight: weight)
+    }
+
     /// Same as `scaled(_:size:weight:)` but capped at a maximum point size for space-constrained UI.
-    static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat) -> UIFont {
+    nonisolated static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat) -> UIFont {
         UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight), maximumPointSize: maxSize)
     }
 }

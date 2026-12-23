@@ -26,15 +26,15 @@ final class LyricShareViewController: UIViewController {
     private let formatControl = UISegmentedControl(items: LyricShareFormat.allCases.map(LyricShareCopy.format))
     private var themeButtons: [LyricShareTheme: UIButton] = [:]
     private let typefaceControl = UISegmentedControl(items: LyricShareTypeface.allCases.map(LyricShareCopy.typeface))
-    private let coverToggle = UIButton(type: .system)
-    private let visualizerToggle = UIButton(type: .system)
-    private let markToggle = UIButton(type: .system)
+    private let coverToggle = WholeWordButton(type: .system)
+    private let visualizerToggle = WholeWordButton(type: .system)
+    private let markToggle = WholeWordButton(type: .system)
     private let linesHint = UILabel()
     private let startSlider = UISlider()
     private let startLabel = UILabel()
     private var lineButtons: [Int: UIButton] = [:]
-    private let shareVideoButton = UIButton(type: .system)
-    private let shareImageButton = UIButton(type: .system)
+    private let shareVideoButton = WholeWordButton(type: .system)
+    private let shareImageButton = WholeWordButton(type: .system)
     private let progressView = UIProgressView(progressViewStyle: .bar)
     private let progressLabel = UILabel()
     private let cancelExportButton = UIButton(type: .system)
@@ -267,7 +267,8 @@ final class LyricShareViewController: UIViewController {
         row.distribution = .fillEqually
         row.spacing = 8
         for theme in LyricShareTheme.allCases {
-            let button = UIButton(type: .system)
+            let button = WholeWordButton(type: .system)
+            button.titleFont = { .scaled(.caption1, size: 12, weight: .semibold) }
             button.addAction(UIAction { [weak self] _ in self?.update { $0.theme = theme } }, for: .touchUpInside)
             button.accessibilityLabel = LyricShareCopy.theme(theme)
             themeButtons[theme] = button
@@ -281,6 +282,9 @@ final class LyricShareViewController: UIViewController {
         row.axis = .horizontal
         row.distribution = .fillEqually
         row.spacing = 8
+        for toggle in [coverToggle, visualizerToggle, markToggle] {
+            toggle.titleFont = { .scaled(.footnote, size: 13, weight: .semibold) }
+        }
         coverToggle.addAction(UIAction { [weak self] _ in self?.update { $0.showArtwork.toggle() } }, for: .touchUpInside)
         visualizerToggle.addAction(UIAction { [weak self] _ in self?.update { $0.showVisualizer.toggle() } }, for: .touchUpInside)
         markToggle.addAction(UIAction { [weak self] _ in self?.update { $0.showMark.toggle() } }, for: .touchUpInside)
@@ -450,12 +454,8 @@ final class LyricShareViewController: UIViewController {
             config.title = LyricShareCopy.theme(theme)
             config.imagePlacement = .top
             config.imagePadding = 6
+            config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 2, bottom: 7, trailing: 2)
             config.baseForegroundColor = theme == style.theme ? .flaccyLabel : .flaccySecondaryLabel
-            config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-                var attributes = attributes
-                attributes.font = UIFont.scaled(.caption1, size: 12, weight: .semibold)
-                return attributes
-            }
             button.configuration = config
             button.isSelected = theme == style.theme
         }
@@ -474,13 +474,10 @@ final class LyricShareViewController: UIViewController {
         var config = on ? UIButton.Configuration.tinted() : UIButton.Configuration.gray()
         config.image = UIImage(systemName: on ? "checkmark" : symbol)
         config.title = title
+        config.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(textStyle: .footnote)
         config.imagePadding = 4
+        config.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
         config.cornerStyle = .capsule
-        config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.footnote, size: 13, weight: .semibold)
-            return attributes
-        }
         button.configuration = config
         button.accessibilityTraits = on ? [.button, .selected] : .button
     }

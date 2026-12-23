@@ -259,7 +259,7 @@ final class StreamingLinksViewController: UIViewController {
     private func linkCard() -> UIView {
         let card = LinkCard(
             host: FlaccyLink.host,
-            path: content.link.displayText,
+            path: content.link.pageURL.path,
             onOpen: { [weak self] in
                 guard let self else { return }
                 UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -494,6 +494,8 @@ private final class LinkCard: UIControl {
         title.text = host
         title.font = .preferredFont(forTextStyle: .headline)
         title.adjustsFontForContentSizeCategory = true
+        title.adjustsFontSizeToFitWidth = true
+        title.minimumScaleFactor = 0.75
 
         let subtitle = UILabel()
         subtitle.text = path
@@ -514,11 +516,7 @@ private final class LinkCard: UIControl {
         buttons.setContentHuggingPriority(.required, for: .horizontal)
         buttons.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let slack = UIView()
-        slack.setContentHuggingPriority(.init(1), for: .horizontal)
-        slack.setContentCompressionResistancePriority(.init(1), for: .horizontal)
-
-        let row = UIStackView(arrangedSubviews: [iconBadge, labels, slack, buttons])
+        let row = UIStackView(arrangedSubviews: [iconBadge, labels, buttons])
         row.translatesAutoresizingMaskIntoConstraints = false
         row.spacing = 12
         row.alignment = .center
