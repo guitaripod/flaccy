@@ -140,7 +140,7 @@ final class AddServerViewController: UITableViewController {
         switch row {
         case .address:
             return fieldCell(in: tableView, at: indexPath, title: String(localized: "Address"), value: form.address,
-                             placeholder: String(localized: "music.example.com or http://192.168.1.20:4533"), identifier: "addServer.address") { cell in
+                             placeholder: String(localized: "music.example.com or 192.168.1.20"), identifier: "addServer.address") { cell in
                 cell.field.keyboardType = .URL
                 cell.field.autocapitalizationType = .none
                 cell.field.autocorrectionType = .no

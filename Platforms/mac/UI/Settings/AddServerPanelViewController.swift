@@ -51,7 +51,7 @@ final class AddServerPanelViewController: NSViewController, NSTextFieldDelegate 
         explainer.font = .systemFont(ofSize: 11)
         explainer.textColor = .secondaryLabelColor
 
-        configure(addressField, placeholder: String(localized: "music.example.com or http://192.168.1.20:4533"), id: "addServer.address")
+        configure(addressField, placeholder: String(localized: "music.example.com or 192.168.1.20"), id: "addServer.address")
         configure(usernameField, placeholder: String(localized: "Required"), id: "addServer.username")
         configure(passwordField, placeholder: String(localized: "Required"), id: "addServer.password")
         configure(apiKeyField, placeholder: String(localized: "Required"), id: "addServer.apiKey")

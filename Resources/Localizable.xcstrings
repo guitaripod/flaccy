@@ -402027,132 +402027,132 @@
         }
       }
     },
-    "music.example.com or http://192.168.1.20:4533": {
+    "music.example.com or 192.168.1.20": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com أو http://192.168.1.20:4533"
+            "value": "music.example.com أو 192.168.1.20"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com eller http://192.168.1.20:4533"
+            "value": "music.example.com eller 192.168.1.20"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com oder http://192.168.1.20:4533"
+            "value": "music.example.com oder 192.168.1.20"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com o http://192.168.1.20:4533"
+            "value": "music.example.com o 192.168.1.20"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com tai http://192.168.1.20:4533"
+            "value": "music.example.com tai 192.168.1.20"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com ou http://192.168.1.20:4533"
+            "value": "music.example.com ou 192.168.1.20"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com atau http://192.168.1.20:4533"
+            "value": "music.example.com atau 192.168.1.20"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com eða http://192.168.1.20:4533"
+            "value": "music.example.com eða 192.168.1.20"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com o http://192.168.1.20:4533"
+            "value": "music.example.com o 192.168.1.20"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com または http://192.168.1.20:4533"
+            "value": "music.example.com または 192.168.1.20"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com 또는 http://192.168.1.20:4533"
+            "value": "music.example.com 또는 192.168.1.20"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com eller http://192.168.1.20:4533"
+            "value": "music.example.com eller 192.168.1.20"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com lub http://192.168.1.20:4533"
+            "value": "music.example.com lub 192.168.1.20"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com ou http://192.168.1.20:4533"
+            "value": "music.example.com ou 192.168.1.20"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com или http://192.168.1.20:4533"
+            "value": "music.example.com или 192.168.1.20"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com eller http://192.168.1.20:4533"
+            "value": "music.example.com eller 192.168.1.20"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com หรือ http://192.168.1.20:4533"
+            "value": "music.example.com หรือ 192.168.1.20"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com veya http://192.168.1.20:4533"
+            "value": "music.example.com veya 192.168.1.20"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com hoặc http://192.168.1.20:4533"
+            "value": "music.example.com hoặc 192.168.1.20"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com 或 http://192.168.1.20:4533"
+            "value": "music.example.com 或 192.168.1.20"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com 或 http://192.168.1.20:4533"
+            "value": "music.example.com 或 192.168.1.20"
           }
         }
       }
