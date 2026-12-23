@@ -17,6 +17,8 @@ pub mod artwork_local;
 pub mod audio_payload;
 pub mod chart_share;
 pub mod day_order;
+pub mod discover;
+pub mod dominant;
 pub mod enrichment_job;
 pub mod equalizer;
 pub mod flac_tag;

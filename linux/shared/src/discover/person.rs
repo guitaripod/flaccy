@@ -1,0 +1,232 @@
+//! Mirrors `Core/FlaccyCore/Sources/FlaccyCore/Discover/DiscoverPerson.swift`.
+//!
+//! What a person's own library and listening say, held against the catalogue
+//! on their device. Nothing here is ever sent anywhere.
+
+use std::collections::{HashMap, HashSet};
+
+use super::album::{Album, Family};
+use super::world::World;
+
+/// An artist as the person's own music and listening know them.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Heard {
+    /// The keys their name may be known by here, the fullest first, so "Simon
+    /// & Garfunkel" is looked for before "Simon".
+    pub names: Vec<String>,
+    /// How many songs of theirs the library has.
+    pub songs: u32,
+    /// How many plays they ever had.
+    pub plays: u32,
+    /// How many of those came in the last ninety days.
+    pub recent: u32,
+}
+
+/// An album in the library.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Owned {
+    /// The keys of its artist, the fullest first.
+    pub names: Vec<String>,
+    /// The key of its title.
+    pub title: String,
+    /// The year its files give, 0 when they give none.
+    pub year: i32,
+    pub songs: u32,
+}
+
+/// What Discover needs to know of someone, as the client gathers it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Library {
+    pub heard: Vec<Heard>,
+    pub owned: Vec<Owned>,
+    /// The ids of albums on the Wantlist and of those said no to.
+    pub wanted: HashSet<String>,
+    pub dismissed: HashSet<String>,
+}
+
+/// Where an artist of the catalogue stands with the person.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Standing {
+    /// How much they mean, from their plays and their songs.
+    pub weight: f64,
+    pub recent: u32,
+    pub plays: u32,
+    pub songs: u32,
+}
+
+/// Where an album stands with the person, the strongest that is true.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Place {
+    Owned,
+    /// Only this many of its songs are in the library.
+    Part(u32),
+    Wanted,
+    None,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Person {
+    pub artists: HashMap<usize, Standing>,
+    /// How many songs of each album the library has.
+    pub owned: HashMap<usize, u32>,
+    pub wanted: HashSet<usize>,
+    pub dismissed: HashSet<usize>,
+    /// The families of their music, the most played first.
+    pub families: Vec<Family>,
+}
+
+/// How many artists the catalogue must know before it can say what suits
+/// someone.
+pub const FEWEST_ARTISTS: usize = 3;
+
+impl Person {
+    pub fn new(world: &World, library: &Library) -> Self {
+        let mut person = Self::default();
+        for album in &library.owned {
+            let found = album.names.iter().find_map(|name| world.find(Some(name), &album.title, album.year)).or_else(|| world.find(None, &album.title, album.year));
+            if let Some(place) = found {
+                let songs = person.owned.entry(place).or_default();
+                *songs = (*songs).max(album.songs);
+            }
+        }
+        for heard in &library.heard {
+            let Some(artist) = heard.names.iter().find_map(|name| person.artist(world, name)) else { continue };
+            let known = person.artists.entry(artist).or_default();
+            known.recent += heard.recent;
+            known.plays += heard.plays;
+            known.songs += heard.songs;
+        }
+        person.artists.values_mut().for_each(|known| known.weight = weight(known));
+        person.wanted = library.wanted.iter().filter_map(|id| world.place(id)).collect();
+        person.dismissed = library.dismissed.iter().filter_map(|id| world.place(id)).collect();
+        person.families = person.families(world);
+        person
+    }
+
+    /// The artist a name means to this person: of several who share it, the
+    /// one whose albums they have, else the best known.
+    fn artist(&self, world: &World, key: &str) -> Option<usize> {
+        let named = world.named(key);
+        if named.len() > 1 {
+            let count = |artist: &usize| world.albums_of(*artist).iter().filter(|album| self.owned.contains_key(album)).count();
+            if let Some(mine) = named.iter().max_by_key(|artist| (count(artist), world.popularity(**artist))).filter(|artist| count(artist) > 0) {
+                return Some(*mine);
+            }
+        }
+        world.artist(key)
+    }
+
+    /// The families of the artists they play, each artist's weight shared out
+    /// over what their albums are filed under.
+    fn families(&self, world: &World) -> Vec<Family> {
+        let mut sums: HashMap<Family, f64> = HashMap::new();
+        let mut artists: Vec<(&usize, &Standing)> = self.artists.iter().collect();
+        artists.sort_by_key(|(place, _)| **place);
+        for (artist, known) in artists {
+            let mut mine: HashMap<Family, u32> = HashMap::new();
+            for album in world.albums_of(*artist) {
+                world.families(*album).into_iter().for_each(|family| *mine.entry(family).or_default() += 1);
+            }
+            let all: u32 = mine.values().sum();
+            for (family, count) in mine {
+                *sums.entry(family).or_default() += known.weight * f64::from(count) / f64::from(all);
+            }
+        }
+        let mut ranked: Vec<(Family, f64)> = sums.into_iter().collect();
+        ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
+        ranked.into_iter().map(|(family, _)| family).collect()
+    }
+
+    /// Whether there is enough to go on.
+    pub fn is_known(&self) -> bool {
+        self.artists.len() >= FEWEST_ARTISTS
+    }
+
+    pub fn place(&self, world: &World, album: usize) -> Place {
+        match self.owned.get(&album) {
+            Some(songs) if is_part(*songs, world.album(album)) => Place::Part(*songs),
+            Some(_) => Place::Owned,
+            None if self.wanted.contains(&album) => Place::Wanted,
+            None => Place::None,
+        }
+    }
+
+    /// Whether a personal shelf may offer it: not in the library, not on the
+    /// Wantlist and not said no to.
+    pub fn may_be_offered(&self, album: usize) -> bool {
+        !self.owned.contains_key(&album) && !self.wanted.contains(&album) && !self.dismissed.contains(&album)
+    }
+}
+
+/// Whether the library has so little of an album that it is a few songs of it
+/// and not the album: under two thirds, since editions differ by a few.
+fn is_part(songs: u32, album: &Album) -> bool {
+    songs * 3 < album.songs * 2
+}
+
+/// What an artist means to someone: every play counts less than the one
+/// before, one of late as four, and a shelf full of songs says something too.
+fn weight(known: &Standing) -> f64 {
+    (1.0 + f64::from(known.plays) + 3.0 * f64::from(known.recent)).ln() + 0.6 * (1.0 + f64::from(known.songs)).ln()
+}
+
+#[cfg(test)]
+pub mod sample {
+    use super::*;
+
+    pub fn heard(name: &str, songs: u32, plays: u32, recent: u32) -> Heard {
+        Heard { names: vec![name.into()], songs, plays, recent }
+    }
+
+    pub fn owned(artist: &str, title: &str, songs: u32) -> Owned {
+        Owned { names: vec![artist.into()], title: title.into(), year: 0, songs }
+    }
+
+    /// Someone who plays Rook the most, has two of Heron's albums and one of
+    /// Oak's, and four of the ten songs of one by Wren.
+    pub fn library() -> Library {
+        Library {
+            heard: vec![heard("rook", 10, 200, 40), heard("heron", 20, 60, 0), heard("oak", 10, 5, 0), heard("wren", 4, 1, 1), heard("nobody", 3, 9, 9)],
+            owned: vec![owned("rook", "firstrook", 10), owned("heron", "firstheron", 10), owned("heron", "secondheron", 12), owned("oak", "firstoak", 9), owned("wren", "firstwren", 4)],
+            ..Library::default()
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::discover::world::sample::world;
+
+    #[test]
+    fn p1_a_library_is_held_against_the_catalogue() {
+        let world = world();
+        let mut library = sample::library();
+        library.wanted.insert("Q41".into());
+        library.dismissed.insert("Q42".into());
+        let person = Person::new(&world, &library);
+        let place = |id: &str| person.place(&world, world.place(id).unwrap());
+        assert_eq!((place("Q11"), place("Q22"), place("Q31"), place("Q41"), place("Q42")), (Place::Owned, Place::Owned, Place::Part(4), Place::Wanted, Place::None));
+        assert_eq!(person.artists.len(), 4);
+        assert!(person.is_known());
+        assert!(!person.may_be_offered(world.place("Q42").unwrap()));
+        assert!(person.may_be_offered(world.place("Q12").unwrap()));
+        assert_eq!(person.families, [Family::Rock, Family::Jazz]);
+    }
+
+    #[test]
+    fn p2_plays_weigh_by_how_many_and_how_late() {
+        let world = world();
+        let person = Person::new(&world, &sample::library());
+        let weight = |artist: usize| person.artists[&artist].weight;
+        assert!((weight(0) - ((321.0f64).ln() + 0.6 * (11.0f64).ln())).abs() < 1e-12);
+        assert!(weight(0) > weight(1) && weight(1) > weight(4) && weight(4) > weight(2));
+    }
+
+    #[test]
+    fn p3_nobody_is_known_by_two_artists() {
+        let world = world();
+        let library = Library { heard: vec![sample::heard("rook", 1, 1, 0), sample::heard("heron", 1, 1, 0)], ..Library::default() };
+        assert!(!Person::new(&world, &library).is_known());
+    }
+}

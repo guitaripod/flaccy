@@ -1,0 +1,16 @@
+//! Discover: what a person might own next, and whether it is any good.
+//! `docs/DISCOVER.md` is the design.
+
+pub mod album;
+pub mod board;
+pub mod catalog;
+pub mod covers;
+pub mod dates;
+pub mod details;
+pub mod filter;
+pub mod find;
+pub mod person;
+pub mod shelves;
+pub mod stores;
+pub mod taste;
+pub mod world;
