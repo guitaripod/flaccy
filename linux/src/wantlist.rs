@@ -884,9 +884,7 @@ mod tests {
 
     #[test]
     fn a_wanted_row_takes_the_name_the_library_shows_now() {
-        let temp = std::env::temp_dir().join(format!("flaccy-wl-names-{}.sqlite", std::process::id()));
-        let _ = std::fs::remove_file(&temp);
-        let db = Db::open(&temp).expect("db");
+        let db = Db::open(std::path::Path::new(":memory:")).expect("db");
         let songs = vec![
             track("One", "Simon & Garfunkel", "Bookends", 1, "FLAC"),
             track("Nine", "Simon & Garfunkel", "Bookends", 9, "FLAC"),
@@ -898,7 +896,6 @@ mod tests {
             assert_eq!(wanted.len(), 1);
             assert_eq!(wanted[0].artist, artist);
         }
-        let _ = std::fs::remove_file(&temp);
     }
 
     #[test]
@@ -951,10 +948,7 @@ mod tests {
 
     #[test]
     fn merge_does_not_resurrect_dismissed() {
-        let temp =
-            std::env::temp_dir().join(format!("flaccy-wl-test-{}.sqlite", std::process::id()));
-        let _ = std::fs::remove_file(&temp);
-        let db = Db::open(&temp).expect("db");
+        let db = Db::open(std::path::Path::new(":memory:")).expect("db");
         let item = WantlistItemRow {
             norm_key: "album\u{0}a\u{0}b".to_string(),
             kind: "album".to_string(),
@@ -977,6 +971,5 @@ mod tests {
             0,
             "dismissed row must not resurrect"
         );
-        let _ = std::fs::remove_file(&temp);
     }
 }

@@ -120,8 +120,7 @@ mod tests {
     use crate::db::NewTrack;
 
     fn library() -> Db {
-        let directory = std::env::temp_dir().join(format!("flaccy-play-on-{}", rand::random::<u64>()));
-        let db = Db::open(&directory.join("library.sqlite")).expect("database");
+        let db = Db::open(std::path::Path::new(":memory:")).expect("database");
         for (number, title) in [(1, "Glass Tide"), (2, "Low Orbit")] {
             let track = NewTrack {
                 rel_path: format!("Meridian Wolde/Parallax Hours/0{number} {title}.flac"),

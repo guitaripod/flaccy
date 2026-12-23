@@ -585,7 +585,13 @@ fn note_nothing(track: &Track, reason: &str) {
     );
 }
 
+/// Says why a search failed. A computer without yt-dlp fails them all, so that is said once.
 fn note_failed(track: &Track, err: &str) {
+    static WITHOUT_YT_DLP: std::sync::Once = std::sync::Once::new();
+    if err == super::YT_DLP_MISSING {
+        WITHOUT_YT_DLP.call_once(|| crate::logger::info("musicvideo", err));
+        return;
+    }
     crate::logger::warn(
         "musicvideo",
         &format!("search for \u{201c}{}\u{201d} failed: {err}", track.title),

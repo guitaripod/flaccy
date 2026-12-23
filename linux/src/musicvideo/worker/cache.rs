@@ -857,7 +857,7 @@ mod tests {
         assert_eq!(codec_from_label(""), None);
     }
 
-    use super::super::test_server::{payload, scratch, serve, Mode};
+    use super::super::test_server::{payload, scratch, serve, Mode, Scratch};
     use crate::db::Db;
 
     const TB: u64 = 1_000_000_000_000;
@@ -870,6 +870,7 @@ mod tests {
         lane: Lane,
         shared: Arc<Shared>,
         dir: PathBuf,
+        _scratch: Scratch,
     }
 
     fn rig(name: &str) -> Rig {
@@ -904,7 +905,7 @@ mod tests {
             cap_bytes: 10 * TB,
             space: roomy,
         };
-        Rig { lane, shared, dir: videos }
+        Rig { lane, shared, dir: videos, _scratch: dir }
     }
 
     fn video_bytes(dir: &Path) -> Option<Vec<u8>> {
