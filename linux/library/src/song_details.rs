@@ -238,6 +238,9 @@ mod tests {
         assert_eq!(scanned(&root, &database), ["Done { added: 0, removed: 0 }", "DetailsRead(1)"]);
     }
 
+    /// Windows takes a folder away together with its drive, so nothing can lie
+    /// in its place there.
+    #[cfg(unix)]
     #[test]
     fn a_song_put_into_the_place_of_the_drive_does_not_empty_the_library() {
         let (dir, root, database) = folder(&[("Band/Tide/1.flac", "two-genres.flac"), ("Band/Tide/2.flac", "small-letters.flac")]);
