@@ -97056,136 +97056,6 @@
         }
       }
     },
-    "Charts": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المخططات"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hitlister"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charts"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rankings"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Listat"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classements"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chart"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vinsældalistar"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Classifiche"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "チャート"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "차트"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Topplister"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Statystyki"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rankings"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чарты"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Topplistor"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ชาร์ต"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sıralamalar"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bảng xếp hạng"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "排行"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "排行"
-          }
-        }
-      }
-    },
     "Check Again": {
       "localizations": {
         "ar": {
@@ -242887,132 +242757,132 @@
         }
       }
     },
-    "Optional. Scrobble your plays and bring your Last.fm history into Stats.": {
+    "Optional. Scrobble your plays and bring your Last.fm history into Recap.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختياري. سجّل تشغيلاتك بـ scrobble وانقل سجل Last.fm إلى الإحصائيات."
+            "value": "اختياري. سجّل تشغيلاتك بـ scrobble وانقل سجل Last.fm إلى الملخص."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valgfrit. Scrobble dine afspilninger, og hent din Last.fm-historik ind i Statistik."
+            "value": "Valgfrit. Scrobble dine afspilninger, og hent din Last.fm-historik ind i Tilbageblik."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Optional. Scrobble deine Wiedergaben und hol deinen Last.fm-Verlauf in die Statistiken."
+            "value": "Optional. Scrobble deine Wiedergaben und hol deinen Last.fm-Verlauf in den Rückblick."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcional. Haz scrobble de lo que escuchas y trae tu historial de Last.fm a las estadísticas."
+            "value": "Opcional. Haz scrobble de lo que escuchas y trae tu historial de Last.fm al Resumen."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valinnainen. Scrobblaa toistosi ja tuo Last.fm-historiasi Tilastoihin."
+            "value": "Valinnainen. Scrobblaa toistosi ja tuo Last.fm-historiasi Katsaukseen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facultatif. Scrobblez vos écoutes et intégrez votre historique Last.fm aux statistiques."
+            "value": "Facultatif. Scrobblez vos écoutes et intégrez votre historique Last.fm au Récap."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opsional. Scrobble pemutaran Anda dan bawa riwayat Last.fm ke Statistik."
+            "value": "Opsional. Scrobble pemutaran Anda dan bawa riwayat Last.fm ke Rekap."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valfrjálst. Scrobblaðu spilanirnar þínar og færðu Last.fm-hlustunarferilinn þinn inn í Tölfræði."
+            "value": "Valfrjálst. Scrobblaðu spilanirnar þínar og færðu Last.fm-hlustunarferilinn þinn inn í Yfirlit."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Facoltativo. Fai scrobble degli ascolti e porta la cronologia di Last.fm nelle statistiche."
+            "value": "Facoltativo. Fai scrobble degli ascolti e porta la cronologia di Last.fm nel Riepilogo."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "任意です。再生をスクロブルし、Last.fmの履歴を統計に取り込めます。"
+            "value": "任意です。再生をスクロブルし、Last.fmの履歴をリキャップに取り込めます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "선택 사항입니다. 재생한 곡을 스크로블하고 Last.fm 기록을 통계로 가져옵니다."
+            "value": "선택 사항입니다. 재생한 곡을 스크로블하고 Last.fm 기록을 리캡으로 가져옵니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valgfritt. Scrobble avspillingene dine og hent Last.fm-historikken din inn i Statistikk."
+            "value": "Valgfritt. Scrobble avspillingene dine og hent Last.fm-historikken din inn i Tilbakeblikk."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcjonalne. Scrobbluj odtworzenia i wczytaj historię Last.fm do statystyk."
+            "value": "Opcjonalne. Scrobbluj odtworzenia i wczytaj historię Last.fm do Podsumowania."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcional. Faça scrobble do que você ouve e traga seu histórico do Last.fm para as estatísticas."
+            "value": "Opcional. Faça scrobble do que você ouve e traga seu histórico do Last.fm para a Retrospectiva."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Необязательно. Скробблите прослушивания и переносите историю Last.fm в статистику."
+            "value": "Необязательно. Скробблите прослушивания и переносите историю Last.fm в «Итоги»."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valfritt. Scrobbla dina uppspelningar och ta med din Last.fm-historik till Statistik."
+            "value": "Valfritt. Scrobbla dina uppspelningar och ta med din Last.fm-historik till Återblick."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่บังคับ Scrobble การเล่นและนำประวัติ Last.fm เข้าไปในสถิติ"
+            "value": "ไม่บังคับ Scrobble การเล่นและนำประวัติ Last.fm เข้าไปในสรุป"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "İsteğe bağlı. Çalmalarınızı scrobble edin ve Last.fm geçmişinizi İstatistikler’e getirin."
+            "value": "İsteğe bağlı. Çalmalarınızı scrobble edin ve Last.fm geçmişinizi Özet’e getirin."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tùy chọn. Scrobble lượt phát và đưa lịch sử Last.fm của bạn vào Thống kê."
+            "value": "Tùy chọn. Scrobble lượt phát và đưa lịch sử Last.fm của bạn vào Tổng kết."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "可选。对你的播放进行 Scrobble，并把 Last.fm 记录带入统计。"
+            "value": "可选。对你的播放进行 Scrobble，并把 Last.fm 记录带入回顾。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選用。對你的播放進行 Scrobble，並把 Last.fm 記錄帶入統計。"
+            "value": "選用。對你的播放進行 Scrobble，並把 Last.fm 記錄帶入回顧。"
           }
         }
       }

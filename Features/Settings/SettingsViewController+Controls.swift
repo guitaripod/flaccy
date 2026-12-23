@@ -188,6 +188,6 @@ extension SettingsViewController {
         if LastFMService.shared.isAuthenticated {
             return nil
         }
-        return String(localized: "Optional. Scrobble your plays and bring your Last.fm history into Stats.")
+        return String(localized: "Optional. Scrobble your plays and bring your Last.fm history into Recap.")
     }
 }

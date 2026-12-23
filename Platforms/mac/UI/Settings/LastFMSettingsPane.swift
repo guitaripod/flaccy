@@ -35,7 +35,7 @@ final class LastFMSettingsPane: SettingsPane {
         disconnectButton.target = self
         disconnectButton.action = #selector(disconnectTapped)
         addRow([statusLabel, connectButton, profileButton, disconnectButton], spacing: 10)
-        addFullWidth(explanation(String(localized: "Optional. Scrobble your plays and bring your Last.fm history into Stats.")))
+        addFullWidth(explanation(String(localized: "Optional. Scrobble your plays and bring your Last.fm history into Recap.")))
         formStack.addArrangedSubview(separator())
 
         formStack.addArrangedSubview(sectionLabel(String(localized: "Scrobbles")))

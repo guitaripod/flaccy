@@ -21,7 +21,7 @@ enum SidebarSection: Int, CaseIterable {
         case .genres: GenreCopy.genres
         case .playlists: String(localized: "Playlists")
         case .wantlist: String(localized: "Wantlist")
-        case .charts: String(localized: "Charts")
+        case .charts: String(localized: "Recap")
         case .yearInMusic: String(localized: "Year in Music")
         case .listeningGuide: String(localized: "Listening Guide")
         }
