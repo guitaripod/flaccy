@@ -56,4 +56,18 @@ final class ArtistListeningDatabaseTests: XCTestCase {
         XCTAssertEqual(try db.artistListening(artist: "Nobody", now: now), ArtistListening())
         XCTAssertEqual(try db.artistListening(artist: "  ", now: now), ArtistListening())
     }
+
+    func testPlaysAreCountedByCreditInAllAndOfLate() throws {
+        try db.insertScrobbles([
+            play(daysAgo: 1, "Teardrop", "Massive Attack"),
+            play(daysAgo: 89, "Angel", "Massive Attack"),
+            play(daysAgo: 91, "Safe from Harm", "Massive Attack"),
+            play(daysAgo: 400, "Glory Box", "Portishead"),
+        ])
+        let plays = try db.playsByCredit(since: now.addingTimeInterval(-90 * 86_400))
+        XCTAssertEqual(
+            plays.sorted { $0.credit < $1.credit },
+            [DiscoverLibrary.Plays(credit: "Massive Attack", all: 3, recent: 2), DiscoverLibrary.Plays(credit: "Portishead", all: 1, recent: 0)]
+        )
+    }
 }

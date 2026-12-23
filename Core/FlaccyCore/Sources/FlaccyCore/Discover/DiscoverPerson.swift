@@ -159,6 +159,17 @@ extension Discover {
             owned[album] == nil && !wanted.contains(album) && !dismissed.contains(album)
         }
 
+        /// Notes that an album went on the Wantlist or came off it, ahead of the library being held against the catalogue
+        /// again.
+        public mutating func want(_ album: Int, _ isWanted: Bool) {
+            if isWanted { wanted.insert(album) } else { wanted.remove(album) }
+        }
+
+        /// Notes that an album was said no to, or that this was taken back.
+        public mutating func dismiss(_ album: Int, _ isDismissed: Bool) {
+            if isDismissed { dismissed.insert(album) } else { dismissed.remove(album) }
+        }
+
         /// Whether the library has so little of an album that it is a few songs of it and not the album: under two
         /// thirds, since editions differ by a few.
         private func isPart(_ songs: Int, _ album: Album) -> Bool {

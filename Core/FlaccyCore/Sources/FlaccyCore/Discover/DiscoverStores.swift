@@ -68,7 +68,7 @@ extension Discover {
     }
 
     /// Words as an address carries them.
-    private static func encoded(_ words: String) -> String {
+    static func encoded(_ words: String) -> String {
         words.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~")) ?? ""
     }
 }

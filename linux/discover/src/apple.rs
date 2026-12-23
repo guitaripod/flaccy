@@ -2,7 +2,7 @@
 //! charts for what a country buys and plays.
 
 use flaccy_library::catalog_match::{Agreement, Wanted};
-use flaccy_shared::discover::album::Kind;
+use flaccy_shared::discover::covers;
 use serde_json::Value;
 
 use crate::http::Http;
@@ -14,7 +14,7 @@ pub struct Collection {
     pub id: u64,
     pub title: String,
     pub artist: String,
-    /// The cover's place on Apple's picture servers, as `packed_art` writes it.
+    /// The cover's place on Apple's picture servers, as `covers::packed` writes it.
     pub art: String,
     pub released: String,
     pub genre: String,
@@ -66,25 +66,11 @@ fn collection(entry: &Value) -> Option<Collection> {
         id: entry["collectionId"].as_u64()?,
         title: text("collectionName"),
         artist: text("artistName"),
-        art: packed_art(&text("artworkUrl100"))?,
+        art: covers::packed(&text("artworkUrl100"))?,
         released: text("releaseDate").chars().take(10).collect(),
         genre: text("primaryGenreName"),
         songs: entry["trackCount"].as_u64().unwrap_or(0) as u32,
     })
-}
-
-/// The part of a cover's address that is its own:
-/// `Music126/dd50c790-…/634904032463.png` for
-/// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`.
-/// `flaccy_shared::discover::covers` writes the address out again.
-pub fn packed_art(url: &str) -> Option<String> {
-    let path = url.split("/image/thumb/").nth(1)?;
-    let (path, _size) = path.rsplit_once('/')?;
-    let parts: Vec<&str> = path.split('/').collect();
-    match parts.as_slice() {
-        [series, "v4", a, b, c, id, file] if id.starts_with(&format!("{a}{b}{c}")) => Some(format!("{series}/{id}/{file}")),
-        _ => None,
-    }
 }
 
 /// The one of `found` that is the album `title` by `artist`, the closest first
@@ -103,18 +89,6 @@ fn ranked<'a>(agreement: &'a Agreement, one: &Collection) -> (&'a Agreement, std
     (agreement, std::cmp::Reverse(one.title.chars().count()), std::cmp::Reverse(one.id))
 }
 
-/// What sort of release the stores' own way of naming one says it is.
-pub fn kind(title: &str) -> Kind {
-    let title = title.to_lowercase();
-    if title.ends_with(" - ep") || title.ends_with(" (ep)") {
-        Kind::Ep
-    } else if title.contains("soundtrack") || title.contains("original cast") || title.contains("motion picture") {
-        Kind::Soundtrack
-    } else {
-        Kind::Album
-    }
-}
-
 /// What a country buys on the iTunes Store, best seller first.
 pub fn best_sellers(http: &mut Http, country: &str) -> Result<Vec<Collection>> {
     let answer = http.json(&format!("https://itunes.apple.com/{country}/rss/topalbums/limit=100/json"))?;
@@ -131,7 +105,7 @@ pub fn best_sellers(http: &mut Http, country: &str) -> Result<Vec<Collection>> {
                 id: entry["id"]["attributes"]["im:id"].as_str()?.parse().ok()?,
                 title: entry["im:name"]["label"].as_str()?.into(),
                 artist: entry["im:artist"]["label"].as_str()?.into(),
-                art: packed_art(art)?,
+                art: covers::packed(art)?,
                 released: entry["im:releaseDate"]["label"].as_str().unwrap_or_default().chars().take(10).collect(),
                 genre: entry["category"]["attributes"]["label"].as_str().unwrap_or_default().into(),
                 songs: entry["im:itemCount"]["label"].as_str().and_then(|n| n.parse().ok()).unwrap_or(0),
@@ -152,7 +126,7 @@ pub fn most_played(http: &mut Http, country: &str) -> Result<Vec<Collection>> {
                 id: entry["id"].as_str()?.parse().ok()?,
                 title: entry["name"].as_str()?.into(),
                 artist: entry["artistName"].as_str()?.into(),
-                art: packed_art(entry["artworkUrl100"].as_str()?)?,
+                art: covers::packed(entry["artworkUrl100"].as_str()?)?,
                 released: entry["releaseDate"].as_str().unwrap_or_default().into(),
                 genre: entry["genres"].as_array().into_iter().flatten().filter_map(|genre| genre["name"].as_str()).find(|name| *name != "Music").unwrap_or_default().into(),
                 songs: 0,
@@ -164,13 +138,6 @@ pub fn most_played(http: &mut Http, country: &str) -> Result<Vec<Collection>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_covers_address_is_packed_to_what_is_its_own() {
-        let url = "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png/100x100bb.jpg";
-        assert_eq!(packed_art(url).as_deref(), Some("Music126/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png"));
-        assert_eq!(packed_art("https://example.com/a.jpg"), None);
-    }
 
     #[test]
     fn the_album_itself_before_its_editions_and_never_another() {

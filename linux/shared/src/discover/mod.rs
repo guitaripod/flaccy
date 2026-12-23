@@ -2,6 +2,7 @@
 //! `docs/DISCOVER.md` is the design.
 
 pub mod album;
+pub mod apple;
 pub mod board;
 pub mod catalog;
 pub mod covers;

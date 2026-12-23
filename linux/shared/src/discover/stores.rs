@@ -78,7 +78,7 @@ pub fn offers(title: &str, credit: &str, apple: u64, country: &str, pages: &[Sto
 }
 
 /// Words as an address carries them.
-fn encoded(words: &str) -> String {
+pub(super) fn encoded(words: &str) -> String {
     words.bytes().map(|b| if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.' | b'~') { char::from(b).to_string() } else { format!("%{b:02X}") }).collect()
 }
 

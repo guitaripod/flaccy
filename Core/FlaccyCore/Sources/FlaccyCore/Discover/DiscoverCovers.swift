@@ -16,4 +16,14 @@ extension Discover {
         let size = coverSizes.first { $0 >= pixels } ?? 1_500
         return URL(string: "https://is1-ssl.mzstatic.com/image/thumb/\(parts[0])/v4/\(a)/\(b)/\(c)/\(id)/\(parts[2])/\(size)x\(size)bb.jpg")
     }
+
+    /// The part of a cover's address that is its own, which `cover` writes out again:
+    /// `Music126/dd50c790-…/634904032463.png` for
+    /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`.
+    static func packedCover(_ address: String) -> String? {
+        guard let start = address.range(of: "/image/thumb/")?.upperBound else { return nil }
+        let parts = address[start...].split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 8, parts[1] == "v4", parts[5].hasPrefix(parts[2...4].joined()) else { return nil }
+        return "\(parts[0])/\(parts[5])/\(parts[6])"
+    }
 }

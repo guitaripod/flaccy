@@ -55,6 +55,11 @@ extension Discover {
             byArtist[artist].map { catalog.albums[$0].popularity }.max() ?? 0
         }
 
+        /// Where the artist with a MusicBrainz id stands.
+        public func artist(id: String) -> Int? {
+            catalog.artists.firstIndex { $0.id == id }
+        }
+
         /// The artist a name most likely means: the best known of those who share it.
         public func artist(_ key: String) -> Int? {
             named(key).max { (popularity($0), $1) < (popularity($1), $0) }

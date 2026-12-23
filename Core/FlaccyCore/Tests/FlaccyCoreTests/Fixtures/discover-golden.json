@@ -141,6 +141,63 @@
     "Q922 | Salt Tides |  | Quiet Static | artist-33 | 2016-04-02 | a | Hyperpop | 57/10 64.500 | 9 | 2 | 1468522575 | Music126/dd50c790-99ac-d3d0-5ab8-00002876aead/22.png | 121589"
   ],
   "answer": "{\"albums\":{\"Q1\":{},\"Q46529\":{\"about\":\"Glass Harbour is the seventh album.\",\"article\":\"Glass Harbour (album)\",\"certifications\":[{\"award\":\"platinum\",\"country\":\"US\",\"times\":2}],\"charts\":[{\"country\":\"GB\",\"place\":1}],\"critics\":{\"count\":42,\"metacritic\":87,\"reviews\":[{\"by\":\"The Daily Record\",\"score\":90,\"url\":\"https://example.com/1\",\"verdict\":\"9.0/10\"},{\"by\":\"Night Desk\",\"verdict\":\"favourable\"}],\"score\":88},\"editions\":12,\"hologram\":true,\"honours\":[{\"by\":\"Example Weekly\",\"place\":387,\"what\":\"500 Greatest Albums\",\"year\":\"2020\"},{\"by\":\"Mercury\",\"what\":\"Prize\"}],\"labels\":[\"Self-released\"],\"people\":[{\"did\":\"vocals, guitar\",\"name\":\"Ada Vale\",\"part\":\"player\"},{\"did\":\"strings\",\"name\":\"Nova Lane\",\"part\":\"guest\"},{\"did\":\"production\",\"name\":\"Ivo Marsh\",\"part\":\"desk\"},{\"did\":\"something\",\"name\":\"Someone\",\"part\":\"dreamer\"}],\"producers\":[\"Ivo Marsh\"],\"recorded\":\"2005 to 2007\",\"seconds\":2559,\"stores\":[{\"store\":\"bandcamp\",\"url\":\"https://example.com/album\"}],\"story\":[{\"kind\":\"background\",\"text\":\"It began.\"},{\"kind\":\"prophecy\",\"text\":\"It ends.\"},{\"kind\":\"legacy\",\"text\":\"It lasted.\"}],\"studios\":[\"The Barn\"],\"tracks\":[{\"disc\":1,\"number\":1,\"seconds\":237,\"title\":\"Fifteen Steps to “Shore”\",\"writers\":[\"Ada Vale\",\"Tom Reyes\"]},{\"credit\":\"with Nova Lane\",\"disc\":1,\"number\":2,\"seconds\":242,\"title\":\"Tide\"}],\"wikidata\":\"Q46529\"}},\"tomorrow\":1}",
+  "apple": {
+    "albums": [
+      "a12 | Glass Harbour | Nova Lane | 2021-05-07 | a | 11 | 12 | Music1/ab12cd34-0000/1.jpg",
+      "a14 | Salt Rivers | Nova Lane | 2019-01-02 | e | 4 | 14 | Music1/ab12cd36-0000/1.jpg",
+      "a15 | The Lighthouse (Original Motion Picture Soundtrack) | Ivo Marsh |  | s | 0 | 15 | "
+    ],
+    "lookup": "{\"resultCount\":5,\"results\":[{\"artistName\":\"Nova Lane\",\"collectionId\":12,\"collectionName\":\"Glass Harbour\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"discNumber\":1,\"kind\":\"song\",\"previewUrl\":\"https://example.com/2.m4a\",\"trackName\":\"Shore (Remastered 2021)\",\"trackNumber\":2,\"trackTimeMillis\":241600,\"wrapperType\":\"track\"},{\"artistName\":\"Nova Lane & Ivo Marsh\",\"discNumber\":1,\"kind\":\"song\",\"previewUrl\":\"https://example.com/1.m4a\",\"trackName\":\"Tide\",\"trackNumber\":1,\"trackTimeMillis\":199499,\"wrapperType\":\"track\"},{\"discNumber\":1,\"kind\":\"music-video\",\"trackName\":\"Tide\",\"trackNumber\":3,\"wrapperType\":\"track\"},{\"artistName\":\"Nova Lane\",\"discNumber\":2,\"kind\":\"song\",\"trackName\":\"L’été\",\"trackNumber\":1,\"trackTimeMillis\":90000,\"wrapperType\":\"track\"}]}",
+    "lookupAddress": "https://itunes.apple.com/lookup?id=1109714933&entity=song&limit=200&country=fi",
+    "matches": [
+      {
+        "places": [
+          0,
+          1,
+          2
+        ],
+        "songs": [
+          "Tide",
+          "Shore",
+          "L'ete"
+        ]
+      },
+      {
+        "places": [
+          1,
+          0,
+          2
+        ],
+        "songs": [
+          "Shore",
+          "Tide (feat. Ivo Marsh)",
+          "Summer"
+        ]
+      },
+      {
+        "places": [
+          1,
+          -1
+        ],
+        "songs": [
+          "Shore",
+          "Summer"
+        ]
+      }
+    ],
+    "samples": [
+      "1-1 | Tide | Nova Lane & Ivo Marsh | 199 | https://example.com/1.m4a",
+      "1-2 | Shore (Remastered 2021) | Nova Lane | 242 | https://example.com/2.m4a",
+      "2-1 | L’été | Nova Lane | 90 | "
+    ],
+    "search": "{\"results\":[{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd34-0000/1.jpg/100x100bb.jpg\",\"collectionId\":12,\"collectionName\":\"Glass Harbour\",\"releaseDate\":\"2021-05-07T07:00:00Z\",\"trackCount\":11,\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd35-0000/1.jpg/100x100bb.jpg\",\"collectionId\":13,\"collectionName\":\"Tide - Single\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd36-0000/1.jpg/100x100bb.jpg\",\"collectionId\":14,\"collectionName\":\"Salt Rivers - EP\",\"releaseDate\":\"2019-01-02T08:00:00Z\",\"trackCount\":4,\"wrapperType\":\"collection\"},{\"artistName\":\"Ivo Marsh\",\"artworkUrl100\":\"https://example.com/none.jpg\",\"collectionId\":15,\"collectionName\":\"The Lighthouse (Original Motion Picture Soundtrack)\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"wrapperType\":\"artist\"}]}",
+    "searchAddress": "https://itunes.apple.com/search?term=sigur%20r%C3%B3s%20%28%20%29&entity=album&limit=25&country=is",
+    "songs": [
+      "1-1 | Tide | 199",
+      "1-2 | Shore (Remastered 2021) | 242",
+      "2-1 | L’été | 90"
+    ]
+  },
   "boards": [
     {
       "front": "16.00 16.00 288.00 false 0.00 0 0.00 1 152.00 44.00",

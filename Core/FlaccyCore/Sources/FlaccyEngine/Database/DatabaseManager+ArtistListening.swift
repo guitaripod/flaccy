@@ -46,4 +46,19 @@ extension DatabaseManager {
             return listening
         }
     }
+
+    /// How often each credit was played, in all and since `recent`. Discover learns from it, on this device, what suits
+    /// the person. Mirrors `Db::plays_by_credit` in `linux/library/src/discover.rs`.
+    public func playsByCredit(since recent: Date) throws -> [DiscoverLibrary.Plays] {
+        try dbQueue.read { db in
+            try Row.fetchAll(
+                db,
+                sql: """
+                    SELECT artist, COUNT(*) AS plays, SUM(timestamp >= ?) AS recent FROM scrobbles
+                    WHERE suppressed = 0 AND artist <> '' GROUP BY artist
+                    """,
+                arguments: [recent]
+            ).map { DiscoverLibrary.Plays(credit: $0["artist"], all: $0["plays"], recent: $0["recent"]) }
+        }
+    }
 }

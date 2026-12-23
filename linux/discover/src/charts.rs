@@ -130,7 +130,7 @@ fn row(world: &World, genres: &mut Vec<Genre>, album: &Collection, colours: &Has
         credit: album.artist.clone(),
         artists: names(&album.artist).iter().find_map(|name| world.artist(name)).into_iter().collect(),
         date: album.released.clone(),
-        kind: crate::apple::kind(&album.title),
+        kind: flaccy_shared::discover::apple::kind(&album.title),
         genres: genre.into_iter().collect(),
         popularity: ONLY_HERE,
         songs: album.songs,

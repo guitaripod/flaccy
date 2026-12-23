@@ -25,10 +25,14 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Cover: Decodable { var art: String, pixels: Int, url: String? }
         struct Date: Decodable { var date: String, day: String, ahead: Int? }
         struct Shard: Decodable { var id: String, shard: String }
+        struct Apple: Decodable {
+            struct Match: Decodable { var songs: [String], places: [Int] }
+            var lookup: String, search: String, lookupAddress: String, searchAddress: String, samples: [String], songs: [String], albums: [String], matches: [Match]
+        }
         struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
 
         var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], pages: [Page],
-            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], answer: String,
+            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], apple: Apple, answer: String,
             details: [String: [String]]
     }
 
@@ -177,6 +181,22 @@ final class DiscoverGoldenTests: XCTestCase {
         }
         XCTAssertNil(Discover.details(of: "Q404", in: Data(golden.answer.utf8)))
         XCTAssertNil(Discover.details(of: "Q1", in: Data("not an answer".utf8)))
+    }
+
+    func testApplesAnswersReadTheSame() {
+        let apple = golden.apple
+        XCTAssertEqual(Discover.AppleStore.samplesURL(1_109_714_933, country: "fi")?.absoluteString, apple.lookupAddress)
+        XCTAssertEqual(Discover.AppleStore.searchURL("sigur r\u{f3}s ( )", country: "is")?.absoluteString, apple.searchAddress)
+        let samples = Discover.AppleStore.samples(in: Data(apple.lookup.utf8))
+        XCTAssertEqual(samples.map { "\($0.disc)-\($0.number) | \($0.title) | \($0.credit) | \($0.seconds) | \($0.url)" }, apple.samples)
+        XCTAssertEqual(Discover.AppleStore.songs(of: samples).map { "\($0.disc)-\($0.number) | \($0.title) | \($0.seconds)" }, apple.songs)
+        let albums = Discover.AppleStore.albums(in: Data(apple.search.utf8))
+        XCTAssertEqual(albums.map { "\($0.id) | \($0.title) | \($0.credit) | \($0.date) | \($0.kind.rawValue) | \($0.songs) | \($0.apple) | \($0.art)" }, apple.albums)
+        for match in apple.matches {
+            let places = Discover.AppleStore.matched(samples, to: match.songs.map { Discover.Song(title: $0) })
+            XCTAssertEqual(places.map { $0 ?? -1 }, match.places)
+        }
+        XCTAssertEqual(Discover.AppleStore.samples(in: Data("<html>".utf8)), [])
     }
 
     func testWhatIsNoCatalogueIsRefused() {
