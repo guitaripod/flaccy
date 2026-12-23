@@ -704,7 +704,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil en spilleliste i ${applicationName}"
+            "value": "Afspil en playliste i ${applicationName}"
           }
         },
         "de": {
@@ -1118,7 +1118,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil min spilleliste ${playlist} i ${applicationName}"
+            "value": "Afspil min playliste ${playlist} i ${applicationName}"
           }
         },
         "de": {
@@ -1256,7 +1256,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil spillelisten ${playlist} i ${applicationName}"
+            "value": "Afspil playlisten ${playlist} i ${applicationName}"
           }
         },
         "de": {

@@ -154,7 +154,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Los álbumes, listas y mixes que reproduzcas aparecen aquí."
+            "value": "Los álbumes, playlists y mixes que reproduzcas aparecen aquí."
           }
         },
         "fi": {
@@ -172,7 +172,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Album, playlist, dan mix yang kamu putar muncul di sini."
+            "value": "Album, daftar putar, dan mix yang Anda putar muncul di sini."
           }
         },
         "is": {
@@ -196,7 +196,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생한 앨범, 플레이리스트, 믹스가 여기에 표시됩니다."
+            "value": "재생한 앨범, 재생목록, 믹스가 여기에 표시됩니다."
           }
         },
         "nb": {
@@ -244,7 +244,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Album, danh sách phát và bản phối bạn đã nghe sẽ hiện ở đây."
+            "value": "Album, playlist và bản phối bạn đã nghe sẽ hiện ở đây."
           }
         },
         "zh-Hans": {
@@ -414,7 +414,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve directamente a los álbumes, listas y mixes que escuchaste."
+            "value": "Vuelve directamente a los álbumes, playlists y mixes que escuchaste."
           }
         },
         "fi": {
@@ -432,7 +432,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kembali langsung ke album, playlist, dan mix yang kamu putar."
+            "value": "Kembali langsung ke album, daftar putar, dan mix yang Anda putar."
           }
         },
         "is": {
@@ -456,7 +456,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생했던 앨범, 플레이리스트, 믹스로 바로 돌아갑니다."
+            "value": "재생했던 앨범, 재생목록, 믹스로 바로 돌아갑니다."
           }
         },
         "nb": {
@@ -504,7 +504,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quay lại ngay các album, danh sách phát và bản phối bạn đã nghe."
+            "value": "Quay lại ngay các album, playlist và bản phối bạn đã nghe."
           }
         },
         "zh-Hans": {
@@ -2093,7 +2093,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilleliste"
+            "value": "Playliste"
           }
         },
         "de": {

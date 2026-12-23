@@ -12443,7 +12443,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ af dem findes også på %@. Afspil dem fra %@ først, så beholder de deres afspilninger, likes og pladsering i afspilningslister."
+            "value": "%@ af dem findes også på %@. Afspil dem fra %@ først, så beholder de deres afspilninger, likes og pladsering i playlister."
           }
         },
         "de": {
@@ -12455,7 +12455,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ de ellas también están en %@. Reprodúcelas primero desde %@ y conservarán sus reproducciones, me gusta y posiciones en las listas."
+            "value": "%@ de ellas también están en %@. Reprodúcelas primero desde %@ y conservarán sus reproducciones, me gusta y posiciones en las playlists."
           }
         },
         "fi": {
@@ -12545,7 +12545,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ trong số đó cũng có trên %@. Hãy phát chúng từ %@ trước để giữ lượt nghe, lượt thích và vị trí trong danh sách phát."
+            "value": "%@ trong số đó cũng có trên %@. Hãy phát chúng từ %@ trước để giữ lượt nghe, lượt thích và vị trí trong playlist."
           }
         },
         "zh-Hans": {
@@ -12557,7 +12557,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "其中 %@ 首也在 %@ 上。先從 %@ 播放，它們就會保留播放次數、喜愛和在播放清單中的位置。"
+            "value": "其中 %@ 首也在 %@ 上。先從 %@ 播放，它們就會保留播放次數、喜愛和在播放列表中的位置。"
           }
         }
       }
@@ -33033,7 +33033,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバから%lld曲"
+            "value": "サーバーから%lld曲"
           }
         },
         "ko": {
@@ -46031,7 +46031,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg bài hát trong danh sách phát này không còn trong thư viện của bạn."
+                      "value": "%arg bài hát trong playlist này không còn trong thư viện của bạn."
                     }
                   }
                 }
@@ -56972,7 +56972,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 af dem findes også på %@. Afspil den fra %@ først, så beholder den sine afspilninger, like og pladsering i afspilningslister."
+            "value": "1 af dem findes også på %@. Afspil den fra %@ først, så beholder den sine afspilninger, like og pladsering i playlister."
           }
         },
         "de": {
@@ -56984,7 +56984,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 de ellas también está en %@. Reprodúcela primero desde %@ y conservará sus reproducciones, su me gusta y su posición en las listas."
+            "value": "1 de ellas también está en %@. Reprodúcela primero desde %@ y conservará sus reproducciones, su me gusta y su posición en las playlists."
           }
         },
         "fi": {
@@ -57074,7 +57074,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 trong số đó cũng có trên %@. Hãy phát nó từ %@ trước để giữ lượt nghe, lượt thích và vị trí trong danh sách phát."
+            "value": "1 trong số đó cũng có trên %@. Hãy phát nó từ %@ trước để giữ lượt nghe, lượt thích và vị trí trong playlist."
           }
         },
         "zh-Hans": {
@@ -57086,7 +57086,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "其中 1 首也在 %@ 上。先從 %@ 播放，它就會保留播放次數、喜愛和在播放清單中的位置。"
+            "value": "其中 1 首也在 %@ 上。先從 %@ 播放，它就會保留播放次數、喜愛和在播放列表中的位置。"
           }
         }
       }
@@ -73009,7 +73009,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan musik di Flaccy pada iPhone kamu, lalu putar di sini."
+            "value": "Tambahkan musik di Flaccy pada iPhone Anda, lalu putar di sini."
           }
         },
         "is": {
@@ -81858,7 +81858,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Album, kunstnere og spillelister med hurtig søgning, store coverbilleder og dubletter vist én gang."
+            "value": "Album, kunstnere og playlister med hurtig søgning, store coverbilleder og dubletter vist én gang."
           }
         },
         "de": {
@@ -108509,7 +108509,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバに接続中…"
+            "value": "サーバーに接続中…"
           }
         },
         "ko": {
@@ -108863,7 +108863,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sigue la lista en %@, donde la dejó %@"
+            "value": "Sigue la playlist en %@, donde la dejó %@"
           }
         },
         "fi": {
@@ -108887,7 +108887,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halda áfram með lagalistann við %@, þar sem %@ hætti"
+            "value": "Halda áfram með spilunarlistann við %@, þar sem %@ hætti"
           }
         },
         "it": {
@@ -108965,7 +108965,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從 %1$@ 繼續播放清單，%2$@ 上次停在這裡"
+            "value": "從 %1$@ 繼續播放列表，%2$@ 上次停在這裡"
           }
         }
       }
@@ -116954,7 +116954,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke lave spillelisten, fordi Flaccys AI ikke kunne nås. Kontrollér forbindelsen, og prøv igen."
+            "value": "Kan ikke lave playlisten, fordi Flaccys AI ikke kunne nås. Kontrollér forbindelsen, og prøv igen."
           }
         },
         "de": {
@@ -117084,7 +117084,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke lave spillelisten, fordi Flaccys AI ikke er tilgængelig lige nu. Prøv igen om nogle minutter."
+            "value": "Kan ikke lave playlisten, fordi Flaccys AI ikke er tilgængelig lige nu. Prøv igen om nogle minutter."
           }
         },
         "de": {
@@ -117214,7 +117214,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke lave spillelisten, fordi dagens AI-kvote er opbrugt. Den kommer tilbage ved %@."
+            "value": "Kan ikke lave playlisten, fordi dagens AI-kvote er opbrugt. Den kommer tilbage ved %@."
           }
         },
         "de": {
@@ -119847,7 +119847,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サンプル音楽のサーバに接続できません — 接続を確認してください"
+            "value": "サンプル音楽のサーバーに接続できません — 接続を確認してください"
           }
         },
         "ko": {
@@ -119977,7 +119977,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サンプル音楽のサーバに接続できませんでした。接続を確認して、もう一度お試しください。"
+            "value": "サンプル音楽のサーバーに接続できませんでした。接続を確認して、もう一度お試しください。"
           }
         },
         "ko": {
@@ -120107,7 +120107,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバに接続できません — 接続を確認してください"
+            "value": "サーバーに接続できません — 接続を確認してください"
           }
         },
         "ko": {
@@ -122419,7 +122419,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke gemme spillelisten, fordi biblioteksdatabasen ikke kunne skrives. Kontrollér den ledige lagerplads, og prøv igen."
+            "value": "Kan ikke gemme playlisten, fordi biblioteksdatabasen ikke kunne skrives. Kontrollér den ledige lagerplads, og prøv igen."
           }
         },
         "de": {
@@ -125410,7 +125410,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أنشئ واحدة هنا، أو انقر بالزر الأيمن على أي أغنية واختر «إضافة إلى قائمة التشغيل»."
+            "value": "أنشئ واحدة هنا، أو انقر بالزر الأيمن على أي أغنية واختر «إضافة إلى قائمة تشغيل»."
           }
         },
         "da": {
@@ -125452,7 +125452,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Búðu til einn hér, eða hægrismelltu á lag og veldu „Bæta við spilunarlista“."
+            "value": "Búðu til einn hér, eða hægrismelltu á lag og veldu „Bæta á spilunarlista“."
           }
         },
         "it": {
@@ -129889,7 +129889,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slet smart-afspilningsliste?"
+            "value": "Slet smart playliste?"
           }
         },
         "de": {
@@ -129901,7 +129901,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Eliminar lista inteligente?"
+            "value": "¿Eliminar playlist inteligente?"
           }
         },
         "fi": {
@@ -129991,7 +129991,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa danh sách phát thông minh?"
+            "value": "Xóa playlist thông minh?"
           }
         },
         "zh-Hans": {
@@ -130019,7 +130019,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slet smart-afspilningsliste…"
+            "value": "Slet smart playliste…"
           }
         },
         "de": {
@@ -130031,7 +130031,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eliminar lista inteligente…"
+            "value": "Eliminar playlist inteligente…"
           }
         },
         "fi": {
@@ -130121,7 +130121,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa danh sách phát thông minh…"
+            "value": "Xóa playlist thông minh…"
           }
         },
         "zh-Hans": {
@@ -131201,7 +131201,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sletter alle sange, der er gemt her, for at frigøre plads. Sange på servere, afspilningslister og lyttehistorik bliver."
+            "value": "Sletter alle sange, der er gemt her, for at frigøre plads. Sange på servere, playlister og lyttehistorik bliver."
           }
         },
         "de": {
@@ -131213,7 +131213,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elimina todas las canciones guardadas aquí para liberar espacio. Las canciones de los servidores, las listas y el historial de escucha se mantienen."
+            "value": "Elimina todas las canciones guardadas aquí para liberar espacio. Las canciones de los servidores, las playlists y el historial de escucha se mantienen."
           }
         },
         "fi": {
@@ -131303,7 +131303,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa mọi bài hát được lưu ở đây để giải phóng dung lượng. Bài hát trên máy chủ, danh sách phát và lịch sử nghe vẫn giữ nguyên."
+            "value": "Xóa mọi bài hát được lưu ở đây để giải phóng dung lượng. Bài hát trên máy chủ, playlist và lịch sử nghe vẫn giữ nguyên."
           }
         },
         "zh-Hans": {
@@ -131315,7 +131315,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "刪除這裡儲存的所有歌曲以釋放空間。伺服器上的歌曲、播放清單和聆聽紀錄會保留。"
+            "value": "刪除這裡儲存的所有歌曲以釋放空間。伺服器上的歌曲、播放列表和聆聽紀錄會保留。"
           }
         }
       }
@@ -131981,7 +131981,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beskriv en stemning, og få en spilleliste lavet af dit eget bibliotek."
+            "value": "Beskriv en stemning, og få en playliste lavet af dit eget bibliotek."
           }
         },
         "de": {
@@ -132011,7 +132011,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deskripsikan suasana hati, dan dapatkan daftar putar dari pustaka Anda sendiri."
+            "value": "Deskripsikan suasana hati, dan dapatkan daftar putar dari perpustakaan Anda sendiri."
           }
         },
         "is": {
@@ -132095,7 +132095,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "描述一種心情，就能得到用你自己的資料庫生成的播放清單。"
+            "value": "描述一種心情，就能得到用你自己的資料庫生成的播放列表。"
           }
         }
       }
@@ -137147,7 +137147,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ダウンロードの音質は、これからダウンロードする曲に適用されます。変換できないサーバは元のファイルを送ります。"
+            "value": "ダウンロードの音質は、これからダウンロードする曲に適用されます。変換できないサーバーは元のファイルを送ります。"
           }
         },
         "ko": {
@@ -141178,7 +141178,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada canción aparece una vez en la lista, en su primera posición. Tus archivos no se eliminan."
+            "value": "Cada canción aparece una vez en la playlist, en su primera posición. Tus archivos no se eliminan."
           }
         },
         "fi": {
@@ -141220,7 +141220,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "각 곡은 플레이리스트에 한 번만, 처음 위치에 남습니다. 파일은 삭제되지 않습니다."
+            "value": "각 곡은 재생목록에 한 번만, 처음 위치에 남습니다. 파일은 삭제되지 않습니다."
           }
         },
         "nb": {
@@ -141280,7 +141280,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每首歌在播放清單中只保留一次，位於其首次出現的位置。你的檔案不會被刪除。"
+            "value": "每首歌在播放列表中只保留一次，位於其首次出現的位置。你的檔案不會被刪除。"
           }
         }
       }
@@ -142490,7 +142490,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rediger smart-afspilningsliste"
+            "value": "Rediger smart playliste"
           }
         },
         "de": {
@@ -142502,7 +142502,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Editar lista inteligente"
+            "value": "Editar playlist inteligente"
           }
         },
         "fi": {
@@ -142592,7 +142592,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sửa danh sách phát thông minh"
+            "value": "Sửa playlist thông minh"
           }
         },
         "zh-Hans": {
@@ -147095,7 +147095,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サーバ上とまったく同じ"
+            "value": "サーバー上とまったく同じ"
           }
         },
         "ko": {
@@ -152047,7 +152047,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앨범, 아티스트, 노래 및 플레이리스트를 찾아보세요."
+            "value": "앨범, 아티스트, 노래 및 재생목록을 찾아보세요."
           }
         },
         "nb": {
@@ -155651,7 +155651,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server afspiller musikken på din computer her, med spillelister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
+            "value": "Flaccy Server afspiller musikken på din computer her, med playlister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
           }
         },
         "de": {
@@ -155765,7 +155765,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server 在此播放你電腦上的音樂，播放清單、喜愛的歌曲、播放次數和單曲音量保持同步。"
+            "value": "Flaccy Server 在此播放你電腦上的音樂，播放列表、喜愛的歌曲、播放次數和單曲音量保持同步。"
           }
         }
       }
@@ -157867,7 +157867,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy finder biblioteket på denne Mac og holder spillelister, favoritter og historik i takt."
+            "value": "Flaccy finder biblioteket på denne Mac og holder playlister, favoritter og historik i takt."
           }
         },
         "de": {
@@ -157879,7 +157879,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy encuentra la biblioteca de este Mac y mantiene listas, favoritos e historial al mismo ritmo."
+            "value": "Flaccy encuentra la biblioteca de este Mac y mantiene playlists, favoritos e historial al mismo ritmo."
           }
         },
         "fi": {
@@ -157897,7 +157897,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy menemukan pustaka Mac ini dan menjaga playlist, favorit, serta riwayat tetap selaras."
+            "value": "Flaccy menemukan perpustakaan Mac ini dan menjaga daftar putar, favorit, serta riwayat tetap selaras."
           }
         },
         "is": {
@@ -157963,13 +157963,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy bu Mac'in kütüphanesini bulur ve çalma listelerini, beğenileri ve geçmişi aynı ritimde tutar."
+            "value": "Flaccy bu Mac'in arşivini bulur ve çalma listelerini, beğenileri ve geçmişi aynı ritimde tutar."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy tìm thấy thư viện của Mac này và giữ danh sách phát, mục yêu thích và lịch sử đồng nhịp."
+            "value": "Flaccy tìm thấy thư viện của Mac này và giữ playlist, mục yêu thích và lịch sử đồng nhịp."
           }
         },
         "zh-Hans": {
@@ -157981,7 +157981,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy 會找到這台 Mac 的資料庫，並讓播放清單、喜愛項目和記錄保持同步。"
+            "value": "Flaccy 會找到這台 Mac 的資料庫，並讓播放列表、喜愛項目和記錄保持同步。"
           }
         }
       }
@@ -168849,7 +168849,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menyiapkan perpustakaan kamu…"
+            "value": "Menyiapkan perpustakaan Anda…"
           }
         },
         "is": {
@@ -169611,7 +169611,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ir a la lista"
+            "value": "Ir a la playlist"
           }
         },
         "fi": {
@@ -169713,7 +169713,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "前往播放清單"
+            "value": "前往播放列表"
           }
         }
       }
@@ -197269,7 +197269,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pemutaran Lossless, lirik tersinkron, dan seluruh pustaka Anda dari Flaccy Server."
+            "value": "Pemutaran Lossless, lirik tersinkron, dan seluruh perpustakaan Anda dari Flaccy Server."
           }
         },
         "is": {
@@ -202852,7 +202852,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lav spilleliste"
+            "value": "Lav playliste"
           }
         },
         "de": {
@@ -202982,7 +202982,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lav en spilleliste"
+            "value": "Lav en playliste"
           }
         },
         "de": {
@@ -203112,7 +203112,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lav en spilleliste…"
+            "value": "Lav en playliste…"
           }
         },
         "de": {
@@ -203372,7 +203372,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "At lave spillelister bruger Flaccys AI, som følger med Flaccy Lifetime."
+            "value": "At lave playlister bruger Flaccys AI, som følger med Flaccy Lifetime."
           }
         },
         "de": {
@@ -212463,7 +212463,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Música en otro ordenador? Flaccy Server la reproduce aquí y mantiene sincronizadas las listas, los me gusta y el historial. Gratis: midgarcorp.cc/flaccy/server"
+            "value": "¿Música en otro ordenador? Flaccy Server la reproduce aquí y mantiene sincronizadas las playlists, los me gusta y el historial. Gratis: midgarcorp.cc/flaccy/server"
           }
         },
         "fi": {
@@ -214156,7 +214156,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ponle nombre a la lista"
+            "value": "Ponle nombre a la playlist"
           }
         },
         "fi": {
@@ -214180,7 +214180,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nefndu lagalistann"
+            "value": "Nefndu spilunarlistann"
           }
         },
         "it": {
@@ -214258,7 +214258,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "為播放清單命名"
+            "value": "為播放列表命名"
           }
         }
       }
@@ -214568,7 +214568,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giv afspilningslisten et navn."
+            "value": "Giv playlisten et navn."
           }
         },
         "de": {
@@ -214580,7 +214580,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe un nombre para la lista."
+            "value": "Escribe un nombre para la playlist."
           }
         },
         "fi": {
@@ -214670,7 +214670,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hãy đặt tên cho danh sách phát."
+            "value": "Hãy đặt tên cho playlist."
           }
         },
         "zh-Hans": {
@@ -215142,7 +215142,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome または別の Subsonic サーバ"
+            "value": "Navidrome または別の Subsonic サーバー"
           }
         },
         "ko": {
@@ -216926,7 +216926,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ny smart-afspilningsliste"
+            "value": "Ny smart playliste"
           }
         },
         "de": {
@@ -216938,7 +216938,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nueva lista inteligente"
+            "value": "Nueva playlist inteligente"
           }
         },
         "fi": {
@@ -217028,7 +217028,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát thông minh mới"
+            "value": "Playlist thông minh mới"
           }
         },
         "zh-Hans": {
@@ -217056,7 +217056,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ny smart-afspilningsliste…"
+            "value": "Ny smart playliste…"
           }
         },
         "de": {
@@ -217068,7 +217068,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nueva lista inteligente…"
+            "value": "Nueva playlist inteligente…"
           }
         },
         "fi": {
@@ -217158,7 +217158,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát thông minh mới…"
+            "value": "Playlist thông minh mới…"
           }
         },
         "zh-Hans": {
@@ -225437,7 +225437,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد أغانٍ بعد. انقر بالزر الأيمن على أي أغنية واختر «إضافة إلى قائمة التشغيل»."
+            "value": "لا توجد أغانٍ بعد. انقر بالزر الأيمن على أي أغنية واختر «إضافة إلى قائمة تشغيل»."
           }
         },
         "da": {
@@ -225473,13 +225473,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Belum ada lagu. Klik kanan lagu mana pun lalu pilih Tambahkan ke Daftar Putar."
+            "value": "Belum ada lagu. Klik kanan lagu mana pun lalu pilih Tambah ke Daftar Putar."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engin lög enn. Hægrismelltu á lag og veldu „Bæta við spilunarlista“."
+            "value": "Engin lög enn. Hægrismelltu á lag og veldu „Bæta á spilunarlista“."
           }
         },
         "it": {
@@ -236144,7 +236144,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音楽があるコンピュータで:Flaccy for Macは「設定 › サーバ」で共有をオンにし、Linuxでは flaccy-server setup を実行します。WindowsやNASでは、midgarcorp.cc/flaccy/server にある行を実行します。"
+            "value": "音楽があるコンピュータで:Flaccy for Macは「設定 › サーバー」で共有をオンにし、Linuxでは flaccy-server setup を実行します。WindowsやNASでは、midgarcorp.cc/flaccy/server にある行を実行します。"
           }
         },
         "ko": {
@@ -239258,13 +239258,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buka Flaccy di Mac, pilih Pengaturan › Server, lalu nyalakan Bagikan pustaka Mac ini. Tidak ada yang perlu dipasang."
+            "value": "Buka Flaccy di Mac, pilih Pengaturan › Server, lalu nyalakan Bagikan perpustakaan Mac ini. Tidak ada yang perlu dipasang."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opnaðu Flaccy á Macnum, veldu Stillingar › Netþjónar og kveiktu á Deila safninu á þessari Mac. Ekkert þarf að setja upp."
+            "value": "Opnaðu Flaccy á Macnum, veldu Stillingar › Netþjónar og kveiktu á „Deila safni þessarar Mac-tölvu“. Ekkert þarf að setja upp."
           }
         },
         "it": {
@@ -239276,7 +239276,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "MacでFlaccyを開き、「設定 › サーバ」を選んで「このMacのライブラリを共有」をオンにします。インストールは不要です。"
+            "value": "MacでFlaccyを開き、「設定 › サーバー」を選んで「このMacのライブラリを共有」をオンにします。インストールは不要です。"
           }
         },
         "ko": {
@@ -239288,7 +239288,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åpne Flaccy på Macen, velg Innstillinger › Servere og slå på Del biblioteket på denne Macen. Ingenting å installere."
+            "value": "Åpne Flaccy på Macen, velg Innstillinger › Servere og slå på «Del denne Macens bibliotek». Ingenting å installere."
           }
         },
         "pl": {
@@ -239306,7 +239306,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откройте Flaccy на Mac, выберите «Настройки › Серверы» и включите «Общий доступ к медиатеке этого Mac». Ничего устанавливать не нужно."
+            "value": "Откройте Flaccy на Mac, выберите «Настройки › Серверы» и включите «Поделиться медиатекой этого Mac». Ничего устанавливать не нужно."
           }
         },
         "sv": {
@@ -239318,13 +239318,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Flaccy บน Mac เลือกการตั้งค่า › เซิร์ฟเวอร์ แล้วเปิดแชร์คลังเพลงของ Mac เครื่องนี้ ไม่ต้องติดตั้งอะไร"
+            "value": "เปิด Flaccy บน Mac เลือกการตั้งค่า › เซิร์ฟเวอร์ แล้วเปิดแชร์คลังของ Mac เครื่องนี้ ไม่ต้องติดตั้งอะไร"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'te Flaccy'yi açın, Ayarlar › Sunucular bölümünü seçin ve Bu Mac'in kütüphanesini paylaş seçeneğini açın. Kurulacak bir şey yok."
+            "value": "Mac'te Flaccy'yi açın, Ayarlar › Sunucular bölümünü seçin ve Bu Mac'in arşivini paylaş seçeneğini açın. Kurulacak bir şey yok."
           }
         },
         "vi": {
@@ -239336,7 +239336,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Mac 上打开 Flaccy，选择“设置 › 服务器”并开启“共享这台 Mac 的资料库”。无需安装任何东西。"
+            "value": "在 Mac 上打开 Flaccy，选择“设置 › 服务器”并开启“共享此 Mac 的资料库”。无需安装任何东西。"
           }
         },
         "zh-Hant": {
@@ -241758,7 +241758,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이브러리 여는 중"
+            "value": "보관함 여는 중"
           }
         },
         "nb": {
@@ -252481,7 +252481,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이브러리에서 %@ 재생"
+            "value": "보관함에서 %@ 재생"
           }
         },
         "nb": {
@@ -254814,7 +254814,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil spilleliste"
+            "value": "Afspil playliste"
           }
         },
         "de": {
@@ -255365,7 +255365,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Putar pustaka dari server musik Anda sendiri, seperti Navidrome atau Flaccy Server. Lagu-lagunya akan bergabung dengan pustaka Anda di samping lagu yang ada di perangkat ini."
+            "value": "Putar perpustakaan dari server musik Anda sendiri, seperti Navidrome atau Flaccy Server. Lagu-lagunya akan bergabung dengan perpustakaan Anda di samping lagu yang ada di perangkat ini."
           }
         },
         "is": {
@@ -256895,7 +256895,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil spilleliste"
+            "value": "Afspil playliste"
           }
         },
         "de": {
@@ -257415,7 +257415,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil biblioteket på din Mac eller pc hjemme eller undervejs, med spillelister, likes og historik synkroniseret."
+            "value": "Afspil biblioteket på din Mac eller pc hjemme eller undervejs, med playlister, likes og historik synkroniseret."
           }
         },
         "de": {
@@ -257445,7 +257445,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Putar pustaka di Mac atau PC Anda, di rumah maupun di luar, dengan daftar putar, favorit, dan riwayat yang selalu sinkron."
+            "value": "Putar perpustakaan di Mac atau PC Anda, di rumah maupun di luar, dengan daftar putar, favorit, dan riwayat yang selalu sinkron."
           }
         },
         "is": {
@@ -257563,7 +257563,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduce la música de este Mac en tu iPhone y otros dispositivos, con listas, me gusta e historial al día. Los dispositivos en este Wi-Fi se conectan directamente; Tailscale añade la escucha fuera de casa."
+            "value": "Reproduce la música de este Mac en tu iPhone y otros dispositivos, con playlists, me gusta e historial al día. Los dispositivos en este Wi-Fi se conectan directamente; Tailscale añade la escucha fuera de casa."
           }
         },
         "fi": {
@@ -260518,7 +260518,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilleliste"
+            "value": "Playliste"
           }
         },
         "de": {
@@ -260648,7 +260648,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelistecoverbillede"
+            "value": "Playlistecoverbillede"
           }
         },
         "de": {
@@ -260920,7 +260920,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelistecoverbillede"
+            "value": "Playlistecoverbillede"
           }
         },
         "de": {
@@ -261050,7 +261050,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pladsholder til spillelistecoverbillede"
+            "value": "Pladsholder til playlistecoverbillede"
           }
         },
         "de": {
@@ -261226,7 +261226,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelistecoverbillede, %1$#@arg1@"
+            "value": "Playlistecoverbillede, %1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -261742,7 +261742,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelistens navn"
+            "value": "Playlistens navn"
           }
         },
         "de": {
@@ -261872,7 +261872,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilleliste · %@"
+            "value": "Playliste · %@"
           }
         },
         "de": {
@@ -261884,7 +261884,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lista · %@"
+            "value": "Playlist · %@"
           }
         },
         "fi": {
@@ -261986,7 +261986,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "播放清單 · %@"
+            "value": "播放列表 · %@"
           }
         }
       }
@@ -262564,7 +262564,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelister"
+            "value": "Playlister"
           }
         },
         "de": {
@@ -262694,7 +262694,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelister ud fra en sætning"
+            "value": "Playlister ud fra en sætning"
           }
         },
         "de": {
@@ -262824,7 +262824,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelister ud fra en sætning"
+            "value": "Playlister ud fra en sætning"
           }
         },
         "de": {
@@ -262938,7 +262938,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一句話生成播放清單"
+            "value": "一句話生成播放列表"
           }
         }
       }
@@ -262954,7 +262954,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelister, du laver i Flaccy, vises her."
+            "value": "Playlister, du laver i Flaccy, vises her."
           }
         },
         "de": {
@@ -262984,7 +262984,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist yang kamu buat di Flaccy muncul di sini."
+            "value": "Daftar putar yang Anda buat di Flaccy muncul di sini."
           }
         },
         "is": {
@@ -263056,7 +263056,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát bạn tạo trong Flaccy sẽ hiện ở đây."
+            "value": "Playlist bạn tạo trong Flaccy sẽ hiện ở đây."
           }
         },
         "zh-Hans": {
@@ -263084,7 +263084,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spillelister, likede sange, afspilninger og lydstyrke pr. sang passer på alle enheder."
+            "value": "Playlister, likede sange, afspilninger og lydstyrke pr. sang passer på alle enheder."
           }
         },
         "de": {
@@ -263198,7 +263198,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "播放清單、喜愛的歌曲、播放次數和單曲音量在每台裝置上保持一致。"
+            "value": "播放列表、喜愛的歌曲、播放次數和單曲音量在每台裝置上保持一致。"
           }
         }
       }
@@ -263634,7 +263634,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memutar stasiun musik serupa dari pustaka Anda"
+            "value": "Memutar stasiun musik serupa dari perpustakaan Anda"
           }
         },
         "is": {
@@ -263765,7 +263765,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memutar album dari pustaka Anda."
+            "value": "Memutar album dari perpustakaan Anda."
           }
         },
         "is": {
@@ -264517,7 +264517,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspiller en af dine spillelister."
+            "value": "Afspiller en af dine playlister."
           }
         },
         "de": {
@@ -271835,7 +271835,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "音楽をiCloud Driveに置くか、ファイルAppでサーバに接続します。そのあと「音楽を追加」をタップして選択します。"
+            "value": "音楽をiCloud Driveに置くか、ファイルAppでサーバーに接続します。そのあと「音楽を追加」をタップして選択します。"
           }
         },
         "ko": {
@@ -272213,7 +272213,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kode QR yang menambahkan perangkat ke pustaka Mac ini"
+            "value": "Kode QR yang menambahkan perangkat ke perpustakaan Mac ini"
           }
         },
         "is": {
@@ -299083,7 +299083,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skriv, hvad du har lyst til at høre, så laver Flaccy en spilleliste ud fra den musik, du ejer. Dine ord og navnene på dine kunstnere og sange sendes til Flaccys AI, som vælger dem. Intet andet forlader denne enhed."
+            "value": "Skriv, hvad du har lyst til at høre, så laver Flaccy en playliste ud fra den musik, du ejer. Dine ord og navnene på dine kunstnere og sange sendes til Flaccys AI, som vælger dem. Intet andet forlader denne enhed."
           }
         },
         "de": {
@@ -307741,7 +307741,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이브러리 준비 중"
+            "value": "보관함 준비 중"
           }
         },
         "nb": {
@@ -310171,7 +310171,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartir lista"
+            "value": "Compartir playlist"
           }
         },
         "fi": {
@@ -310195,7 +310195,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deila lagalista"
+            "value": "Deila spilunarlista"
           }
         },
         "it": {
@@ -310273,7 +310273,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享播放清單"
+            "value": "分享播放列表"
           }
         }
       }
@@ -310301,7 +310301,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartir lista…"
+            "value": "Compartir playlist…"
           }
         },
         "fi": {
@@ -310325,7 +310325,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deila lagalista…"
+            "value": "Deila spilunarlista…"
           }
         },
         "it": {
@@ -310403,7 +310403,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享播放清單…"
+            "value": "分享播放列表…"
           }
         }
       }
@@ -311596,7 +311596,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del dette Macs bibliotek med din iPhone og iPad, med spillelister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
+            "value": "Del dette Macs bibliotek med din iPhone og iPad, med playlister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
           }
         },
         "de": {
@@ -311626,7 +311626,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bagikan pustaka Mac ini ke iPhone dan iPad Anda, dengan daftar putar, favorit, pemutaran, dan volume lagu yang tetap sinkron."
+            "value": "Bagikan perpustakaan Mac ini ke iPhone dan iPad Anda, dengan daftar putar, favorit, pemutaran, dan volume lagu yang tetap sinkron."
           }
         },
         "is": {
@@ -311710,7 +311710,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "將這台 Mac 的資料庫分享到你的 iPhone 和 iPad，播放清單、喜愛的歌曲、播放次數和單曲音量保持同步。"
+            "value": "將這台 Mac 的資料庫分享到你的 iPhone 和 iPad，播放列表、喜愛的歌曲、播放次數和單曲音量保持同步。"
           }
         }
       }
@@ -322232,7 +322232,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smart-afspilningsliste"
+            "value": "Smart playliste"
           }
         },
         "de": {
@@ -322244,7 +322244,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lista inteligente"
+            "value": "Playlist inteligente"
           }
         },
         "fi": {
@@ -322334,7 +322334,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát thông minh"
+            "value": "Playlist thông minh"
           }
         },
         "zh-Hans": {
@@ -322362,7 +322362,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navn på smart-afspilningsliste"
+            "value": "Navn på smart playliste"
           }
         },
         "de": {
@@ -322374,7 +322374,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nombre de la lista inteligente"
+            "value": "Nombre de la playlist inteligente"
           }
         },
         "fi": {
@@ -322464,7 +322464,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tên danh sách phát thông minh"
+            "value": "Tên playlist thông minh"
           }
         },
         "zh-Hans": {
@@ -322492,7 +322492,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Smart-afspilningslister forbliver på denne enhed; Flaccy Server synkroniserer dem ikke."
+            "value": "Smarte playlister forbliver på denne enhed; Flaccy Server synkroniserer dem ikke."
           }
         },
         "de": {
@@ -322504,7 +322504,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las listas inteligentes se quedan en este dispositivo; Flaccy Server no las sincroniza."
+            "value": "Las playlists inteligentes se quedan en este dispositivo; Flaccy Server no las sincroniza."
           }
         },
         "fi": {
@@ -322594,7 +322594,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát thông minh chỉ lưu trên thiết bị này; Flaccy Server không đồng bộ chúng."
+            "value": "Playlist thông minh chỉ lưu trên thiết bị này; Flaccy Server không đồng bộ chúng."
           }
         },
         "zh-Hans": {
@@ -326170,7 +326170,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lagu yang cocok dengan aturan akan muncul di sini begitu ada di pustaka."
+            "value": "Lagu yang cocok dengan aturan akan muncul di sini begitu ada di perpustakaan."
           }
         },
         "is": {
@@ -326236,7 +326236,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurallara uyan şarkılar, kitaplıkta olduğu anda burada görünür."
+            "value": "Kurallara uyan şarkılar, arşive eklendiği anda burada görünür."
           }
         },
         "vi": {
@@ -344338,7 +344338,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Det kan ikke laves til en spilleliste. Beskriv den musik, du har lyst til at høre."
+            "value": "Det kan ikke laves til en playliste. Beskriv den musik, du har lyst til at høre."
           }
         },
         "de": {
@@ -345409,7 +345409,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esa lista ya no está en tu biblioteca."
+            "value": "Esa playlist ya no está en tu biblioteca."
           }
         },
         "fi": {
@@ -345511,7 +345511,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "該播放清單已不在你的資料庫中。"
+            "value": "該播放列表已不在你的資料庫中。"
           }
         }
       }
@@ -346077,7 +346077,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac menampilkan kode begitu berbagi menyala. Tekan Tambahkan perangkat… untuk kode baru yang memasukkan satu iPhone atau iPad."
+            "value": "Mac menampilkan kode begitu berbagi menyala. Tekan Tambah Perangkat… untuk kode baru yang memasukkan satu iPhone atau iPad."
           }
         },
         "is": {
@@ -346161,7 +346161,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟共享後，Mac 會立即顯示代碼。按下「加入裝置…」可取得新代碼，讓一台 iPhone 或 iPad 加入。"
+            "value": "開啟共享後，Mac 會立即顯示代碼。按下「新增裝置…」可取得新代碼，讓一台 iPhone 或 iPad 加入。"
           }
         }
       }
@@ -347939,7 +347939,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "接続は有効ですが、歌詞サーバが10秒以内に応答しませんでした。少し待ってから、もう一度お試しください。"
+            "value": "接続は有効ですが、歌詞サーバーが10秒以内に応答しませんでした。少し待ってから、もう一度お試しください。"
           }
         },
         "ko": {
@@ -348135,13 +348135,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "您裁剪的封面尚未保存。"
+            "value": "你裁剪的封面尚未保存。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "您裁切的封面尚未儲存。"
+            "value": "你裁切的封面尚未儲存。"
           }
         }
       }
@@ -348187,7 +348187,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Detail yang Anda atur di sini tetap ada saat file berubah atau pustaka dipindai ulang."
+            "value": "Detail yang Anda atur di sini tetap ada saat file berubah atau perpustakaan dipindai ulang."
           }
         },
         "is": {
@@ -348253,7 +348253,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Burada ayarladığınız ayrıntılar, dosya değiştiğinde veya kitaplık yeniden tarandığında korunur."
+            "value": "Burada ayarladığınız ayrıntılar, dosya değiştiğinde veya arşiv yeniden tarandığında korunur."
           }
         },
         "vi": {
@@ -349245,7 +349245,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌詞サーバがHTTP %lldを返し、歌詞は返されませんでした。再試行しても問題ありませんが、Flaccyのアップデートが必要な場合があります。"
+            "value": "歌詞サーバーがHTTP %lldを返し、歌詞は返されませんでした。再試行しても問題ありませんが、Flaccyのアップデートが必要な場合があります。"
           }
         },
         "ko": {
@@ -349375,7 +349375,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌詞サーバがエラー（HTTP %lld）を返しました。通常は数分以内に解消します。"
+            "value": "歌詞サーバーがエラー（HTTP %lld）を返しました。通常は数分以内に解消します。"
           }
         },
         "ko": {
@@ -349505,7 +349505,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌詞サーバがFlaccyに速度を落とすよう求め、再試行後もまだ余裕がありませんでした。1分ほど待ってから、もう一度お試しください。"
+            "value": "歌詞サーバーがFlaccyに速度を落とすよう求め、再試行後もまだ余裕がありませんでした。1分ほど待ってから、もう一度お試しください。"
           }
         },
         "ko": {
@@ -350769,7 +350769,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El nuevo Flaccy funciona en tu iPhone, Mac y Apple Watch con una sola compra. Tu biblioteca, tus listas y Pro se vienen contigo."
+            "value": "El nuevo Flaccy funciona en tu iPhone, Mac y Apple Watch con una sola compra. Tu biblioteca, tus playlists y Pro se vienen contigo."
           }
         },
         "fi": {
@@ -350811,7 +350811,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "새로운 Flaccy는 한 번의 구입으로 iPhone, Mac, Apple Watch에서 모두 사용할 수 있습니다. 보관함, 플레이리스트, Pro도 그대로 옮겨집니다."
+            "value": "새로운 Flaccy는 한 번의 구입으로 iPhone, Mac, Apple Watch에서 모두 사용할 수 있습니다. 보관함, 재생목록, Pro도 그대로 옮겨집니다."
           }
         },
         "nb": {
@@ -351147,7 +351147,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspilningslisten holder sig selv opdateret, når du afspiller, markerer som favorit, redigerer og tilføjer musik."
+            "value": "Playlisten holder sig selv opdateret, når du afspiller, markerer som favorit, redigerer og tilføjer musik."
           }
         },
         "de": {
@@ -351159,7 +351159,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La lista se mantiene actualizada sola al reproducir, marcar como favorita, editar y añadir música."
+            "value": "La playlist se mantiene actualizada sola al reproducir, marcar como favorita, editar y añadir música."
           }
         },
         "fi": {
@@ -351249,7 +351249,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát tự cập nhật khi bạn phát, thích, chỉnh sửa và thêm nhạc."
+            "value": "Playlist tự cập nhật khi bạn phát, thích, chỉnh sửa và thêm nhạc."
           }
         },
         "zh-Hans": {
@@ -352348,7 +352348,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server mencetak kode QR dan tautan flaccy://. Di Mac, Tambahkan perangkat… di Pengaturan membuat kode baru."
+            "value": "Server mencetak kode QR dan tautan flaccy://. Di Mac, Tambah Perangkat… di Pengaturan membuat kode baru."
           }
         },
         "is": {
@@ -352432,7 +352432,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "伺服器會列印 QR 碼和 flaccy:// 連結。在 Mac 上，「設定」中的「加入裝置…」可產生新代碼。"
+            "value": "伺服器會列印 QR 碼和 flaccy:// 連結。在 Mac 上，「設定」中的「新增裝置…」可產生新代碼。"
           }
         }
       }
@@ -355730,7 +355730,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lagu-lagu ini tidak lagi ada di pustaka Anda"
+            "value": "Lagu-lagu ini tidak lagi ada di perpustakaan Anda"
           }
         },
         "is": {
@@ -355796,7 +355796,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu şarkılar artık kitaplığınızda yok"
+            "value": "Bu şarkılar artık arşivinizde yok"
           }
         },
         "vi": {
@@ -355972,7 +355972,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pueden reproducirse desde %@ y conservar sus listas, me gusta, reproducciones y volúmenes de canción."
+            "value": "Pueden reproducirse desde %@ y conservar sus playlists, me gusta, reproducciones y volúmenes de canción."
           }
         },
         "fi": {
@@ -356978,7 +356978,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac, kitaplığını diğer cihazlarınızla paylaşıyor. Müziğini kaldırmak için Sunucular’da paylaşımı kapatın."
+            "value": "Bu Mac, arşivini diğer cihazlarınızla paylaşıyor. Müziğini kaldırmak için Sunucular’da paylaşımı kapatın."
           }
         },
         "vi": {
@@ -360479,7 +360479,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esto quita %@ de tu biblioteca y de todas las listas de reproducción, y borra las copias en caché o descargadas en este dispositivo. El servidor en sí no cambia."
+            "value": "Esto quita %@ de tu biblioteca y de todas las playlists, y borra las copias en caché o descargadas en este dispositivo. El servidor en sí no cambia."
           }
         },
         "fi": {
@@ -360581,7 +360581,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "此操作會將 %@ 從你的資料庫和所有播放清單中移除，並刪除此裝置上快取或下載的副本。伺服器本身不會變更。"
+            "value": "此操作會將 %@ 從你的資料庫和所有播放列表中移除，並刪除此裝置上快取或下載的副本。伺服器本身不會變更。"
           }
         }
       }
@@ -373016,7 +373016,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이브러리 업데이트 중"
+            "value": "보관함 업데이트 중"
           }
         },
         "nb": {
@@ -381012,7 +381012,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내 라이브러리에 어떤 의미가 있을까"
+            "value": "내 보관함에 어떤 의미가 있을까"
           }
         },
         "nb": {
@@ -393288,7 +393288,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu último álbum o lista"
+            "value": "Tu último álbum o playlist"
           }
         },
         "fi": {
@@ -393390,7 +393390,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你最近的專輯或播放清單"
+            "value": "你最近的專輯或播放列表"
           }
         }
       }
@@ -395232,7 +395232,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dine afspilningslister, lyttehistorik, sange på servere og indstillinger bliver."
+            "value": "Dine playlister, lyttehistorik, sange på servere og indstillinger bliver."
           }
         },
         "de": {
@@ -395244,7 +395244,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus listas, tu historial de escucha, las canciones de los servidores y los ajustes se mantienen."
+            "value": "Tus playlists, tu historial de escucha, las canciones de los servidores y los ajustes se mantienen."
           }
         },
         "fi": {
@@ -395334,7 +395334,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát, lịch sử nghe, bài hát trên máy chủ và cài đặt của bạn vẫn giữ nguyên."
+            "value": "Playlist, lịch sử nghe, bài hát trên máy chủ và cài đặt của bạn vẫn giữ nguyên."
           }
         },
         "zh-Hans": {
@@ -395346,7 +395346,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的播放清單、聆聽紀錄、伺服器上的歌曲和設定會保留。"
+            "value": "你的播放列表、聆聽紀錄、伺服器上的歌曲和設定會保留。"
           }
         }
       }
@@ -396834,7 +396834,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seluruh pustaka Anda, di mana saja"
+            "value": "Seluruh perpustakaan Anda, di mana saja"
           }
         },
         "is": {
@@ -404932,7 +404932,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” akan dihapus; lagunya tetap di pustaka Anda."
+            "value": "“%@” akan dihapus; lagunya tetap di perpustakaan Anda."
           }
         },
         "is": {
@@ -404998,7 +404998,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” kaldırılacak; şarkıları kitaplığınızda kalmaya devam eder."
+            "value": "“%@” kaldırılacak; şarkıları arşivinizde kalmaya devam eder."
           }
         },
         "vi": {

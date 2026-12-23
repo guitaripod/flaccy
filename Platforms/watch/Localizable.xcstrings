@@ -5821,13 +5821,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg lista"
+                      "value": "%arg playlist"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg listas"
+                      "value": "%arg playlists"
                     }
                   }
                 }
@@ -5905,7 +5905,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg playlist"
+                      "value": "%arg daftar putar"
                     }
                   }
                 }
@@ -5927,13 +5927,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg lagalisti"
+                      "value": "%arg spilunarlisti"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg lagalistar"
+                      "value": "%arg spilunarlistar"
                     }
                   }
                 }
@@ -6005,7 +6005,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "플레이리스트 %arg개"
+                      "value": "재생목록 %arg개"
                     }
                   }
                 }
@@ -6241,7 +6241,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg danh sách phát"
+                      "value": "%arg playlist"
                     }
                   }
                 }
@@ -8648,7 +8648,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 lista"
+            "value": "1 playlist"
           }
         },
         "fi": {
@@ -8666,13 +8666,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 playlist"
+            "value": "1 daftar putar"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 lagalisti"
+            "value": "1 spilunarlisti"
           }
         },
         "it": {
@@ -8690,7 +8690,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "플레이리스트 1개"
+            "value": "재생목록 1개"
           }
         },
         "nb": {
@@ -8738,7 +8738,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 danh sách phát"
+            "value": "1 playlist"
           }
         },
         "zh-Hans": {
@@ -15262,7 +15262,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin listas"
+            "value": "Sin playlists"
           }
         },
         "fi": {
@@ -15280,13 +15280,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak Ada Playlist"
+            "value": "Tidak Ada Daftar Putar"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engir lagalistar"
+            "value": "Engir spilunarlistar"
           }
         },
         "it": {
@@ -15304,7 +15304,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "플레이리스트 없음"
+            "value": "재생목록 없음"
           }
         },
         "nb": {
@@ -15352,7 +15352,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không có danh sách phát"
+            "value": "Không có playlist"
           }
         },
         "zh-Hans": {
@@ -17124,7 +17124,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "라이브러리 여는 중"
+            "value": "보관함 여는 중"
           }
         },
         "nb": {
@@ -18382,7 +18382,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Listas"
+            "value": "Playlists"
           }
         },
         "fi": {
@@ -18400,13 +18400,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist"
+            "value": "Daftar Putar"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lagalistar"
+            "value": "Spilunarlistar"
           }
         },
         "it": {
@@ -18424,7 +18424,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "플레이리스트"
+            "value": "재생목록"
           }
         },
         "nb": {
@@ -18472,7 +18472,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát"
+            "value": "Playlist"
           }
         },
         "zh-Hans": {
@@ -21762,7 +21762,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lista inteligente, %@"
+            "value": "Playlist inteligente, %@"
           }
         },
         "fi": {
@@ -21780,13 +21780,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist Pintar, %@"
+            "value": "Daftar Putar Pintar, %@"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snjalllagalisti, %@"
+            "value": "Snjallspilunarlisti, %@"
           }
         },
         "it": {
@@ -21804,7 +21804,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "스마트 플레이리스트, %@"
+            "value": "스마트 재생목록, %@"
           }
         },
         "nb": {
@@ -21852,7 +21852,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Danh sách phát thông minh, %@"
+            "value": "Playlist thông minh, %@"
           }
         },
         "zh-Hans": {
