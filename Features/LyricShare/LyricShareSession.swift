@@ -24,9 +24,9 @@ final class LyricShareSession {
     let fileURL: URL
     let trackDuration: Double
     let lyrics: Lyrics
-    let artwork: CGImage?
+    private(set) var artwork: CGImage?
     let plainLines: [String]?
-    private let samples: [LyricShareColor]
+    private var samples: [LyricShareColor]
 
     var style: LyricShareStyle {
         didSet {
@@ -86,6 +86,14 @@ final class LyricShareSession {
         if let previewURL {
             try? FileManager.default.removeItem(at: previewURL)
         }
+    }
+
+    /// Puts a cover that was still being read when the clip was opened on the card, and its colours with it.
+    func adopt(cover: PlatformImage) {
+        guard let image = Self.cgImage(cover) else { return }
+        artwork = image
+        samples = LyricShareArtwork.samples(from: image)
+        onChange?()
     }
 
     var isTimed: Bool {
@@ -259,16 +267,28 @@ final class LyricShareSession {
 extension LyricShareSession {
 
     /// A session for the song playing now, from the lyrics a view already
-    /// holds or the stored ones, opening on `line` when one was picked.
+    /// holds or the stored ones, opening on `line` when one was picked. It
+    /// opens with the best picture of the cover in memory, and takes the
+    /// whole one as soon as it is read: a song whose cover was only ever
+    /// seen small would be shared without it.
     static func forCurrentTrack(lyrics: Lyrics? = nil, line: Int? = nil) -> LyricShareSession? {
         guard let track = AudioPlayer.shared.currentTrack,
               let lyrics = lyrics ?? LyricsService.shared.cachedLyrics(track: track.title, artist: track.artist)
         else { return nil }
-        let artwork = track.artwork ?? AlbumArtworkCache.shared.artwork(forAlbum: track.albumTitle, artist: track.artist)
+        let covers = AlbumArtworkCache.shared
+        let whole = track.artwork ?? covers.artwork(forAlbum: track.albumTitle, artist: track.artist)
+        let smaller = covers.nowPlayingArtwork(forAlbum: track.albumTitle, artist: track.artist)
+            ?? covers.thumbnail(forAlbum: track.albumTitle, artist: track.artist)
         let duration = track.duration > 0 ? track.duration : AudioPlayer.shared.duration
-        return LyricShareSession(
+        let session = LyricShareSession(
             title: track.title, artist: track.artist, fileURL: track.fileURL, trackDuration: duration,
-            lyrics: lyrics, artwork: artwork, playbackTime: AudioPlayer.shared.currentTime, startingAt: line)
+            lyrics: lyrics, artwork: whole ?? smaller, playbackTime: AudioPlayer.shared.currentTime, startingAt: line)
+        if whole == nil {
+            covers.loadArtwork(forAlbum: track.albumTitle, artist: track.artist) { [weak session] cover in
+                if let cover { session?.adopt(cover: cover) }
+            }
+        }
+        return session
     }
 }
 

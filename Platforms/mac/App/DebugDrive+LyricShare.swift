@@ -69,10 +69,13 @@ extension DebugDrive {
               let lyrics = LyricsService.shared.cachedLyrics(track: track.title, artist: track.artist),
               let tone = writeShotTone(seconds: track.duration)
         else { return nil }
-        return LyricShareSession(
+        let session = LyricShareSession(
             title: track.title, artist: track.artist, fileURL: tone, trackDuration: track.duration, lyrics: lyrics,
-            artwork: track.artwork ?? AlbumArtworkCache.shared.artwork(forAlbum: track.albumTitle, artist: track.artist),
-            playbackTime: AudioPlayer.shared.currentTime)
+            artwork: track.artwork, playbackTime: AudioPlayer.shared.currentTime)
+        AlbumArtworkCache.shared.loadArtwork(forAlbum: track.albumTitle, artist: track.artist) { [weak session] cover in
+            if let cover { session?.adopt(cover: cover) }
+        }
+        return session
     }
 
     /// A chord over a kick on every beat, long enough to cover the track.
