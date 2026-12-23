@@ -102,7 +102,7 @@ pub fn spawn_scan_with(root: PathBuf, db_path: PathBuf, tx: async_channel::Sende
                         added: outcome.added,
                         removed: outcome.removed,
                     });
-                    let stating = Db::open(&db_path).map_or(0, |db| song_details::ask_known_songs(&root, &db));
+                    let stating = open_patiently(&db_path).map_or(0, |db| song_details::ask_known_songs(&root, &db));
                     let _ = tx.send_blocking(ScanEvent::DetailsRead(stating));
                     announce_revisions(&root, &db_path, &outcome.files, &tx, &options);
                 }
@@ -112,6 +112,14 @@ pub fn spawn_scan_with(root: PathBuf, db_path: PathBuf, tx: async_channel::Sende
             }
         })
         .ok();
+}
+
+/// The library for a scan. Nobody waits for one, so it stands in line for a minute while somebody else writes rather than
+/// leave a song out.
+fn open_patiently(db_path: &Path) -> Result<Db, rusqlite::Error> {
+    let db = Db::open(db_path)?;
+    let _ = db.connection().busy_timeout(Duration::from_secs(60));
+    Ok(db)
 }
 
 struct ScanOutcome {
@@ -129,7 +137,7 @@ fn announce_revisions(
     tx: &async_channel::Sender<ScanEvent>,
     options: &ScanOptions,
 ) {
-    let Ok(db) = Db::open(db_path) else { return };
+    let Ok(db) = open_patiently(db_path) else { return };
     let deadline = options.revision_budget.map(|budget| Instant::now() + budget);
     let report = run_revision_pass_until(root, &db, files, deadline);
     if let Some(backlog) = &options.backlog {
@@ -255,7 +263,7 @@ fn run_scan(
     if let Some(cause) = unreadable_folder(root) {
         return Err(ScanEvent::FolderUnreadable(cause));
     }
-    let db = Db::open(db_path).map_err(|e| ScanEvent::Failed(format!("db open failed: {e}")))?;
+    let db = open_patiently(db_path).map_err(|e| ScanEvent::Failed(format!("db open failed: {e}")))?;
     let mut progress = LoadProgress::new(LoadPhase::FindingFiles);
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
 
@@ -273,53 +281,17 @@ fn run_scan(
         .iter()
         .filter(|path| !existing.contains(&relative_path(root, path)))
         .collect();
-    let total = to_add.len();
-    let mut added = 0;
     let already_indexed = existing
         .iter()
         .filter(|path| disk_paths.contains(*path))
         .count();
 
     progress.phase = LoadPhase::ReadingTags;
-    progress.total = total;
+    progress.total = to_add.len();
     progress.completed = 0;
     progress.tracks_indexed = already_indexed;
     let _ = tx.send_blocking(ScanEvent::Progress(progress));
-
-    let mut hoisted: Vec<(String, String)> = Vec::new();
-    let mut announced: HashSet<String> = HashSet::new();
-    let taken_covers: TakenCovers = Arc::new(Mutex::new(HashSet::new()));
-
-    let mut batch = InsertBatch::new(&db);
-
-    read_in_order(root, &to_add, &taken_covers, |index, rel, track| {
-        match track {
-            Some(track) => {
-                let cover = track.artwork.is_some() && !track.album.is_empty();
-                if let Err(err) = batch.insert(&track) {
-                    crate::logger::error("library", &format!("insert failed for {rel}: {err}"));
-                } else {
-                    added += 1;
-                    if cover && announced.insert(format!("{}|{}", track.album, track.artist)) {
-                        hoisted.push((track.album.clone(), track.artist.clone()));
-                    }
-                }
-            }
-            None => {
-                crate::logger::warn("library", &format!("skipped unreadable audio: {rel}"));
-            }
-        }
-        if index % 25 == 0 || index + 1 == total {
-            progress.completed = index + 1;
-            progress.tracks_indexed = already_indexed + added;
-            let _ = tx.send_blocking(ScanEvent::Progress(progress));
-            if !hoisted.is_empty() {
-                batch.commit();
-                let _ = tx.send_blocking(ScanEvent::CoversHoisted(std::mem::take(&mut hoisted)));
-            }
-        }
-    });
-    batch.commit();
+    let added = add_songs(root, &db, &to_add, progress, tx);
 
     let removed = db
         .delete_tracks_not_in(&disk_paths)
@@ -341,6 +313,54 @@ fn run_scan(
         removed,
         files,
     })
+}
+
+/// Reads the songs at `paths` into the library, telling `tx` how far it is as it goes, and returns how many are in.
+fn add_songs(
+    root: &Path,
+    db: &Db,
+    paths: &[&PathBuf],
+    mut progress: LoadProgress,
+    tx: &async_channel::Sender<ScanEvent>,
+) -> usize {
+    let already_indexed = progress.tracks_indexed;
+    let mut added = 0;
+    let mut hoisted: Vec<(String, String)> = Vec::new();
+    let mut announced: HashSet<String> = HashSet::new();
+    let taken_covers: TakenCovers = Arc::new(Mutex::new(HashSet::new()));
+    let mut batch = InsertBatch::new(db);
+    read_in_order(root, paths, &taken_covers, |reading| {
+        let Reading::Song(index, rel, track) = reading else {
+            return batch.commit_when_due();
+        };
+        match track {
+            Some(track) => {
+                let cover = track.artwork.is_some() && !track.album.is_empty();
+                if let Err(err) = batch.insert(&track) {
+                    crate::logger::error("library", &format!("insert failed for {rel}: {err}"));
+                } else {
+                    added += 1;
+                    if cover && announced.insert(format!("{}|{}", track.album, track.artist)) {
+                        hoisted.push((track.album.clone(), track.artist.clone()));
+                    }
+                }
+            }
+            None => {
+                crate::logger::warn("library", &format!("skipped unreadable audio: {rel}"));
+            }
+        }
+        if index % 25 == 0 || index + 1 == paths.len() {
+            progress.completed = index + 1;
+            progress.tracks_indexed = already_indexed + added;
+            let _ = tx.send_blocking(ScanEvent::Progress(progress));
+            if !hoisted.is_empty() {
+                batch.commit();
+                let _ = tx.send_blocking(ScanEvent::CoversHoisted(std::mem::take(&mut hoisted)));
+            }
+        }
+    });
+    batch.commit();
+    added
 }
 
 /// Hands the buffers a scan churned through back to the system. The tag
@@ -378,20 +398,29 @@ impl Drop for ReleaseReaders<'_> {
     }
 }
 
+/// What the readers have for the scan.
+enum Reading<'a> {
+    /// The next file in order with its relative path, and nothing else when it cannot be read as audio.
+    Song(usize, &'a str, Option<Box<NewTrack>>),
+    /// The files that were ready have been handed over. Said again every [`INSERT_BATCH_TIME`] while the next one is
+    /// not there yet.
+    Pause,
+}
+
 /// Reads `paths` on [`TAG_READERS`] threads and hands each result to `consume`
 /// in the order of `paths`, with its relative path, so rows are inserted exactly
 /// as a one-by-one scan would insert them. A file that panics the reader counts
 /// as unreadable.
 fn read_in_order<F>(root: &Path, paths: &[&PathBuf], covers: &TakenCovers, mut consume: F)
 where
-    F: FnMut(usize, &str, Option<NewTrack>),
+    F: FnMut(Reading<'_>),
 {
     if paths.is_empty() {
         return;
     }
     let claimed = AtomicUsize::new(0);
     let consumed = AtomicUsize::new(0);
-    let (sender, receiver) = mpsc::channel::<(usize, Option<NewTrack>)>();
+    let (sender, receiver) = mpsc::channel::<(usize, Option<Box<NewTrack>>)>();
     std::thread::scope(|scope| {
         for _ in 0..TAG_READERS.min(paths.len()) {
             let sender = sender.clone();
@@ -406,27 +435,38 @@ where
                 }
                 let rel = relative_path(root, paths[index]);
                 let track = catch_unwind(AssertUnwindSafe(|| read_track_deferring_audio_hash(paths[index], &rel, covers))).unwrap_or(None);
-                if sender.send((index, track)).is_err() {
+                if sender.send((index, track.map(Box::new))).is_err() {
                     break;
                 }
             });
         }
         drop(sender);
         let _release = ReleaseReaders(&consumed);
-        let mut waiting: BTreeMap<usize, Option<NewTrack>> = BTreeMap::new();
+        let mut waiting: BTreeMap<usize, Option<Box<NewTrack>>> = BTreeMap::new();
         let mut next = 0;
-        for (index, track) in receiver {
-            waiting.insert(index, track);
+        loop {
+            match receiver.recv_timeout(INSERT_BATCH_TIME) {
+                Ok((index, track)) => {
+                    waiting.insert(index, track);
+                }
+                Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
+            }
             while let Some(track) = waiting.remove(&next) {
-                consume(next, &relative_path(root, paths[next]), track);
+                consume(Reading::Song(next, &relative_path(root, paths[next]), track));
                 next += 1;
                 consumed.store(next, Ordering::SeqCst);
             }
+            consume(Reading::Pause);
         }
     });
 }
 
 const INSERT_BATCH_SIZE: usize = 200;
+/// How long a batch stays open, and at most as long again when the next file is slow to come. Nobody else can write
+/// meanwhile, so the window would stand still over a loved song until 200 files of a slow drive are in, and forget the
+/// love when a single one takes more than five seconds.
+const INSERT_BATCH_TIME: Duration = Duration::from_millis(100);
 
 /// Groups a scan's inserts into transactions of `INSERT_BATCH_SIZE` rows, so a
 /// first import of thousands of files commits dozens of times instead of once
@@ -434,20 +474,21 @@ const INSERT_BATCH_SIZE: usize = 200;
 /// scan commits before announcing a chunk.
 struct InsertBatch<'a> {
     db: &'a Db,
-    open_rows: Option<usize>,
+    /// How many rows the open batch holds, and since when it is open.
+    open: Option<(usize, Instant)>,
 }
 
 impl<'a> InsertBatch<'a> {
     fn new(db: &'a Db) -> Self {
-        Self { db, open_rows: None }
+        Self { db, open: None }
     }
 
     fn insert(&mut self, track: &NewTrack) -> Result<(), rusqlite::Error> {
-        if self.open_rows.is_none() && self.db.begin_inserts().is_ok() {
-            self.open_rows = Some(0);
+        if self.open.is_none() && self.db.begin_inserts().is_ok() {
+            self.open = Some((0, Instant::now()));
         }
         let result = self.db.insert_track(track);
-        if let Some(rows) = self.open_rows.as_mut() {
+        if let Some((rows, _)) = self.open.as_mut() {
             *rows += 1;
             if *rows >= INSERT_BATCH_SIZE {
                 self.commit();
@@ -456,8 +497,15 @@ impl<'a> InsertBatch<'a> {
         result
     }
 
+    /// Commits a batch that has been open long enough.
+    fn commit_when_due(&mut self) {
+        if self.open.is_some_and(|(_, since)| since.elapsed() >= INSERT_BATCH_TIME) {
+            self.commit();
+        }
+    }
+
     fn commit(&mut self) {
-        if self.open_rows.take().is_some() {
+        if self.open.take().is_some() {
             if let Err(err) = self.db.commit_inserts() {
                 crate::logger::error("library", &format!("batch commit failed: {err}"));
             }
@@ -911,6 +959,10 @@ mod tests {
         batch.commit();
         assert_eq!(reader.fetch_relative_paths().len(), INSERT_BATCH_SIZE * 2 + 50);
         batch.insert(&sample_track(9999)).expect("insert after commit");
+        assert_eq!(reader.fetch_relative_paths().len(), INSERT_BATCH_SIZE * 2 + 50);
+        std::thread::sleep(INSERT_BATCH_TIME);
+        batch.commit_when_due();
+        assert_eq!(reader.fetch_relative_paths().len(), INSERT_BATCH_SIZE * 2 + 51);
         batch.commit();
         assert_eq!(reader.fetch_relative_paths().len(), INSERT_BATCH_SIZE * 2 + 51);
         drop(batch);
@@ -996,8 +1048,42 @@ mod tests {
         #[test]
         fn nothing_to_read_returns_without_starting_readers() {
             let mut calls = 0;
-            read_in_order(Path::new("/nonexistent"), &[], &Arc::new(Mutex::new(HashSet::new())), |_, _, _| calls += 1);
+            read_in_order(Path::new("/nonexistent"), &[], &Arc::new(Mutex::new(HashSet::new())), |_| calls += 1);
             assert_eq!(calls, 0);
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn a_file_the_drive_does_not_hand_over_keeps_nobody_else_from_writing() {
+            use std::os::unix::ffi::OsStrExt;
+            let (dir, root) = library_of(1);
+            let stuck = root.join("stuck.wav");
+            let pipe = std::ffi::CString::new(stuck.as_os_str().as_bytes()).unwrap();
+            assert_eq!(unsafe { libc::mkfifo(pipe.as_ptr(), 0o600) }, 0);
+            let db_path = dir.path().join("data/library.sqlite");
+            let window = Db::open(&db_path).unwrap();
+            let songs: Vec<PathBuf> = list_folder(&root).songs.into_iter().chain([stuck.clone()]).collect();
+            let paths: Vec<&PathBuf> = songs.iter().collect();
+
+            let (is_listed, could_write, added) = std::thread::scope(|scope| {
+                let scan = scope.spawn(|| {
+                    let (sender, _receiver) = async_channel::unbounded();
+                    add_songs(&root, &Db::open(&db_path).unwrap(), &paths, LoadProgress::new(LoadPhase::ReadingTags), &sender)
+                });
+                let given_up = Instant::now() + Duration::from_secs(20);
+                while window.fetch_relative_paths().is_empty() && Instant::now() < given_up {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                let is_listed = !window.fetch_relative_paths().is_empty();
+                let could_write = window.begin_inserts().and_then(|()| window.commit_inserts());
+                let writer = std::fs::OpenOptions::new().write(true).open(&stuck);
+                std::fs::remove_file(&stuck).unwrap();
+                drop(writer);
+                (is_listed, could_write, scan.join().unwrap())
+            });
+            assert!(is_listed, "the first song waited for the second");
+            could_write.expect("a write while the scan waits for its file");
+            assert_eq!(added, 1);
         }
     }
     mod deferred_hashing {

@@ -10,7 +10,7 @@ use flaccy_shared::library_debut::DebutSummary;
 use flaccy_shared::song_details::SongDetails;
 use flaccy_shared::track_revision::{FileSignature, StoredVersion};
 use rusqlite::functions::FunctionFlags;
-use rusqlite::{named_params, params, Connection, OptionalExtension};
+use rusqlite::{named_params, params, Connection, OptionalExtension, TransactionBehavior};
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
@@ -462,8 +462,8 @@ impl Db {
         if let Some(parent) = path.parent() {
             let _ = std::fs::create_dir_all(parent);
         }
-        let conn = Connection::open(path)?;
-        Self::tune_connection(&conn);
+        let mut conn = Connection::open(path)?;
+        Self::tune_connection(&mut conn);
         Self::register_normalizer(&conn)?;
         let db = Self { conn };
         let identity = DatabaseIdentity::of(path);
@@ -480,7 +480,11 @@ impl Db {
     /// Per-connection settings every open path shares: WAL with the relaxed
     /// `synchronous` level that is still crash-safe under it, a cache and
     /// memory map sized for a library of cover BLOBs, and temp storage in RAM.
-    fn tune_connection(conn: &Connection) {
+    /// A transaction takes its turn to write as it begins: SQLite refuses one
+    /// that has read first, without any waiting, once another connection has
+    /// written in between, and a song's new tags were lost to that.
+    fn tune_connection(conn: &mut Connection) {
+        conn.set_transaction_behavior(TransactionBehavior::Immediate);
         let _ = conn.busy_timeout(std::time::Duration::from_secs(5));
         let _ = conn.pragma_update(None, "journal_mode", "WAL");
         let _ = conn.pragma_update(None, "synchronous", "NORMAL");
@@ -930,7 +934,7 @@ impl Db {
     /// pays one commit per batch instead of one per statement. Pair with
     /// `commit_inserts`; dropping the `Db` first rolls the open batch back.
     pub fn begin_inserts(&self) -> Result<(), rusqlite::Error> {
-        self.conn.execute_batch("BEGIN")
+        self.conn.execute_batch("BEGIN IMMEDIATE")
     }
 
     /// Commits the batch `begin_inserts` opened; a commit that fails rolls the
@@ -6318,6 +6322,28 @@ mod cleanup_tests {
             .find(|track| track.rel_path == rel_path)
             .map(|track| track.id)
             .expect("track")
+    }
+
+    #[test]
+    fn a_song_takes_its_new_tags_while_somebody_else_writes() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        let temp = TempDb::open();
+        temp.db.insert_track(&new_track("a.wav", "Song", "Album")).unwrap();
+        temp.db.insert_track(&new_track("b.wav", "Other", "Album")).unwrap();
+        let is_over = AtomicBool::new(false);
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                let lookup = Db::open(&temp.path).unwrap();
+                while !is_over.load(Ordering::SeqCst) {
+                    lookup.increment_play_count("b.wav").unwrap();
+                    std::thread::yield_now();
+                }
+            });
+            let retagged = |number| temp.db.refresh_track_in_place(&new_track("a.wav", &format!("Take {number}"), "Album"));
+            let refused = (0..200).filter(|number| retagged(*number).is_err()).count();
+            is_over.store(true, Ordering::SeqCst);
+            assert_eq!(refused, 0, "of 200");
+        });
     }
 
     #[test]

@@ -9,11 +9,12 @@ use crate::logger;
 use crate::server_sync::songref::{ref_for_play, ref_for_track, refresh_index, Resolver};
 use flaccy_server_core::model::SongRef;
 use flaccy_shared::play_on::Song;
+use rusqlite::{Transaction, TransactionBehavior};
 
 /// The Play On song for each track, in order. A track the database does not hold is named by its own tags.
 pub fn songs_for(db: &Db, tracks: &[Track]) -> Vec<Option<Song>> {
     let conn = db.connection();
-    let read = conn.unchecked_transaction();
+    let read = Transaction::new_unchecked(conn, TransactionBehavior::Deferred);
     let songs = tracks
         .iter()
         .map(|track| match ref_for_track(conn, &track.rel_path) {
@@ -41,7 +42,7 @@ pub fn tracks_for(db: &Db, songs: &[Song], refresh: bool) -> Vec<Option<Track>> 
             logger::warn(LOG, &format!("refreshing song keys failed: {error}"));
         }
     }
-    let read = conn.unchecked_transaction();
+    let read = Transaction::new_unchecked(conn, TransactionBehavior::Deferred);
     let resolver = Resolver::new(conn);
     let paths: Vec<Option<String>> = songs
         .iter()
