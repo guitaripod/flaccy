@@ -429,7 +429,7 @@ final class EqualizerRulerView: UIControl {
 /// A thin level bar: how loud the equalizer's output is right now.
 final class EqualizerMeterBar: UIView {
 
-    private static let narrowestWidth: CGFloat = 24
+    private static let narrowestWidth: CGFloat = 44
 
     private let fill = UIView()
     private var fraction: CGFloat = 0
