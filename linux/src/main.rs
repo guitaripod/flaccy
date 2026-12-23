@@ -24,6 +24,7 @@ mod home_data;
 mod home_state;
 pub(crate) use flaccy_library::hygiene;
 mod history_sync;
+mod korean_lines;
 mod lastfm;
 mod launch_probe;
 pub(crate) use flaccy_library::library;

@@ -60,7 +60,7 @@ nonisolated enum LyricShareFonts {
 }
 
 /// A run of text broken into rows that fit a width, with each row placed for
-/// its alignment. Coordinates are y-down from the block's top left; `rows`
+/// its alignment and no Korean word split over two. Coordinates are y-down from the block's top left; `rows`
 /// carry the baseline of each row.
 nonisolated final class LyricShareTextBlock {
 
@@ -87,6 +87,7 @@ nonisolated final class LyricShareTextBlock {
         ]
         let string = NSAttributedString(string: text, attributes: attributes)
         let typesetter = CTTypesetterCreateWithAttributedString(string)
+        let koreanWords = KoreanWords.ranges(in: text)
         let length = string.length
         let fontSize = CTFontGetSize(font)
         let ascent = CTFontGetAscent(font)
@@ -95,7 +96,7 @@ nonisolated final class LyricShareTextBlock {
         var start = 0
         var rightToLeft = false
         while start < length {
-            let count = max(CTTypesetterSuggestLineBreak(typesetter, start, Double(width)), 1)
+            let count = Self.rowLength(from: start, width: width, typesetter: typesetter, koreanWords: koreanWords)
             let range = CFRange(location: start, length: count)
             let line = CTTypesetterCreateLine(typesetter, range)
             let rowWidth = CGFloat(CTLineGetTypographicBounds(line, nil, nil, nil) - CTLineGetTrailingWhitespaceWidth(line))
@@ -117,6 +118,18 @@ nonisolated final class LyricShareTextBlock {
         let descent = CTFontGetDescent(font)
         let total = rows.isEmpty ? 0 : CGFloat(rows.count - 1) * height + ascent + descent
         self.size = CGSize(width: width, height: total)
+    }
+
+    /// How much of the text the row that begins at `start` takes: as much as fits, without the first part of a Korean
+    /// word whose rest would not. A word wider than a whole row is split all the same.
+    private static func rowLength(from start: Int, width: CGFloat, typesetter: CTTypesetter, koreanWords: [Range<Int>]) -> Int {
+        let fitting = max(CTTypesetterSuggestLineBreak(typesetter, start, Double(width)), 1)
+        let end = start + fitting
+        guard let split = koreanWords.first(where: { $0.lowerBound < end && end < $0.upperBound }), split.lowerBound > start
+        else { return fitting }
+        let before = CTTypesetterCreateLine(typesetter, CFRange(location: start, length: split.lowerBound - start))
+        let room = CTLineGetTypographicBounds(before, nil, nil, nil)
+        return max(CTTypesetterSuggestLineBreak(typesetter, start, room.rounded(.up)), 1)
     }
 
     private static func startsRightToLeft(_ line: CTLine) -> Bool {

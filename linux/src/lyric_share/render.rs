@@ -100,6 +100,7 @@ impl TextBlock {
             layout.set_line_spacing((LINE_SPACING * size / natural) as f32);
         }
         layout.set_text(text);
+        crate::korean_lines::keep_words_whole(&layout);
         let rtl = layout
             .line_readonly(0)
             .is_some_and(|line| line.resolved_direction() == pango::Direction::Rtl);

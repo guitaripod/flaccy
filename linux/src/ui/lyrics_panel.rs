@@ -157,6 +157,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     let plain_view = gtk::Label::builder()
         .xalign(0.0)
         .wrap(true)
+        .wrap_mode(pango::WrapMode::WordChar)
         .margin_top(8)
         .margin_bottom(24)
         .margin_start(16)
@@ -581,6 +582,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                 show_content(Content::Synced);
             } else if let Some(plain) = document.plain.as_deref() {
                 plain_view.set_label(plain);
+                plain_view.set_attributes(crate::korean_lines::whole_words(plain).as_ref());
                 plain_note.show(timing_note(document));
                 plain_meaning.set_visible(!sung_lines(document).is_empty());
                 show_content(Content::Plain);

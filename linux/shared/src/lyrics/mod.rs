@@ -7,6 +7,7 @@
 
 mod clock;
 mod document;
+mod korean_words;
 mod lrc;
 mod lyricsfile;
 mod patience;
@@ -19,6 +20,7 @@ pub use clock::{LineProgress, INTERLUDE_BEATS, OVERLAP_LOOKBACK};
 pub use document::{
     Document, Line, LineKind, RawLine, RawWord, Word, MAX_INFERRED_HOLD, MIN_INTERLUDE,
 };
+pub use korean_words::korean_words;
 pub use lrc::{parse_lrc, parse_raw_lines, parse_timestamp};
 pub use lyricsfile::parse_lyricsfile;
 pub use patience::{next_retry, tries_next_question, Retry, QUIET_DELAYS, SLOW_DELAY};

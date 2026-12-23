@@ -307,6 +307,7 @@ impl LyricLine {
             } else {
                 width * pango::SCALE
             });
+            crate::korean_lines::keep_words_whole(&cached.layout);
             cached.width = width;
             cached.rows_valid = false;
         }
