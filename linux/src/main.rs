@@ -45,6 +45,7 @@ mod player;
 mod precache;
 pub(crate) use flaccy_library::recap;
 mod reexport_drill;
+mod release_notes;
 mod remote;
 mod remote_drill;
 mod render;

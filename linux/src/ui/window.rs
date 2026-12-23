@@ -1709,28 +1709,7 @@ fn present_about(window: &adw::ApplicationWindow) {
         .copyright("© 2026 Midgar Oy")
         .license_type(gtk::License::Gpl30)
         .release_notes_version(env!("CARGO_PKG_VERSION"))
-        .release_notes(
-            "<p>A seek bar that never stops the music, and shows where a click \
-             will land.</p>\
-             <ul>\
-             <li>Dragging the seek bar could freeze playback outright. Seeks \
-             are now paced so the audio stream keeps up, and a stream that \
-             ever stalls is reopened where it stopped.</li>\
-             <li>Hover the seek bar to see the time a click would jump to — \
-             and the lyric line sung there, when the song has synced \
-             lyrics.</li>\
-             <li>The seek and volume sliders were redrawn: a slim bar that \
-             thickens and grows a knob under the pointer, a readout while \
-             you drag, and the time remaining on the right, as on iPhone and \
-             Mac.</li>\
-             <li>Now Playing gains back and forward 15 seconds buttons; \
-             Shift+← and Shift+→ do the same anywhere, and Ctrl+↑ and Ctrl+↓ \
-             set the volume.</li>\
-             <li>Click the speaker to mute and unmute. A focused slider \
-             answers the arrow keys, Page Up and Down, Home, End and the \
-             scroll wheel.</li>\
-             </ul>",
-        )
+        .release_notes(crate::release_notes::markup())
         .build();
     dialog.add_link("Flaccy for iPhone and Mac", crate::apple_apps::APP_STORE_URL);
     dialog.present(Some(window));
