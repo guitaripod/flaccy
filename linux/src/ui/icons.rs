@@ -153,4 +153,20 @@ mod tests {
         named.retain(|name| !client.join(format!("data/icons/hicolor/scalable/actions/{name}.svg")).is_file());
         assert!(named.is_empty(), "no drawing for {named:?}");
     }
+
+    /// GTK 4.20 (GNOME 49) draws a symbolic icon itself and reads neither its
+    /// `viewBox` nor a `transform`: a glyph in other units shows nothing there.
+    #[test]
+    fn every_glyph_is_plain_paths_in_a_box_of_sixteen() {
+        let drawings = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/icons/hicolor/scalable/actions");
+        for entry in std::fs::read_dir(drawings).unwrap().flatten() {
+            let (name, drawing) = (entry.file_name(), std::fs::read_to_string(entry.path()).unwrap());
+            assert!(drawing.contains(r#"width="16" height="16" viewBox="0 0 16 16""#), "{name:?} is not drawn in 16 units");
+            assert!(!drawing.contains("transform"), "{name:?} moves a part with a transform");
+            let elements = drawing.split('<').skip(1).filter_map(|tag| tag.split([' ', '>', '/']).next());
+            for element in elements {
+                assert!(["?xml", "svg", "g", "path", ""].contains(&element), "{name:?} draws with <{element}>");
+            }
+        }
+    }
 }

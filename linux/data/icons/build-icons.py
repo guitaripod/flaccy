@@ -9,11 +9,18 @@ same under Adwaita, Breeze or anything else.
     python3 linux/data/icons/build-icons.py package/assets
 
 Icons listed in KEPT are drawn by hand and left alone.
+
+Every glyph is plain paths in a box of 16 units, the size it is drawn for: GTK
+4.20 (GNOME 49) reads neither `viewBox` nor a `transform` from a symbolic icon,
+so a glyph in Phosphor's own 256 units lies outside its frame there and shows
+nothing.
 """
 import re
 import sys
 from pathlib import Path
 
+BOX = 16
+PHOSPHOR_BOX = 256
 OUT = Path(__file__).resolve().parent / "hicolor" / "scalable" / "actions"
 KEPT = {"flaccy-skip-back-15", "flaccy-skip-forward-15", "flaccy-behind-the-song", "flaccy-genres", "flaccy-grokipedia", "flaccy-wikipedia"}
 
@@ -132,6 +139,47 @@ ICONS = {
 }
 
 
+COMMAND = re.compile(r"[\s,]*([A-Za-z])")
+NUMBER = re.compile(r"[\s,]*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)")
+FLAG = re.compile(r"[\s,]*([01])")
+TAKES = {
+    "M": "length length",
+    "L": "length length",
+    "T": "length length",
+    "H": "length",
+    "V": "length",
+    "Q": "length length length length",
+    "S": "length length length length",
+    "C": "length length length length length length",
+    "A": "length length angle flag flag length length",
+    "Z": "",
+}
+
+
+def scaled(path: str, factor: float) -> str:
+    """The same path at `factor` of its size. An arc keeps its angle and its two flags, which may touch each other."""
+    drawn, at = [], 0
+    while command := COMMAND.match(path, at):
+        at = command.end()
+        takes = TAKES[command[1].upper()].split()
+        values = []
+        while takes and NUMBER.match(path, at):
+            for kind in takes:
+                value = (FLAG if kind == "flag" else NUMBER).match(path, at)
+                at = value.end()
+                values.append(value[1] if kind == "flag" else short(float(value[1]) * (factor if kind == "length" else 1)))
+        drawn.append(command[1] + ",".join(values))
+    if path[at:].strip():
+        raise ValueError(f"cannot read a path from {path[at:at + 20]!r}")
+    return "".join(drawn)
+
+
+def short(value: float) -> str:
+    """A number to four places, which is a hundredth of a pixel on a glyph a thousand pixels wide."""
+    text = f"{value:.4f}".rstrip("0").rstrip(".")
+    return "0" if text == "-0" else text
+
+
 def build(assets: Path) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     wanted = {f"flaccy-{name}-symbolic.svg" for name in ICONS}
@@ -141,10 +189,10 @@ def build(assets: Path) -> None:
         paths = re.findall(r"<path[^>]*\sd=\"([^\"]+)\"", svg)
         if not paths:
             sys.exit(f"{source}: no path")
-        body = "".join(f'<path fill="#2e3436" d="{d}"/>' for d in paths)
+        body = "".join(f'<path fill="#2e3436" d="{scaled(d, BOX / PHOSPHOR_BOX)}"/>' for d in paths)
         (OUT / f"flaccy-{name}-symbolic.svg").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256">'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{BOX}" height="{BOX}" viewBox="0 0 {BOX} {BOX}">'
             f"{body}</svg>\n"
         )
     for stale in OUT.glob("*.svg"):
