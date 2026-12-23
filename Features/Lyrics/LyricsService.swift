@@ -192,7 +192,7 @@ nonisolated final class LyricsService: Sendable {
         if let fileURL, let readable = RemoteStreamCache.shared.readableFile(for: fileURL),
            let local = await Self.readLocalLyrics(at: readable) {
             save(
-                track: track, artist: artist, replacing: cached,
+                track: track, artist: artist,
                 fetched: Fetched(synced: local.synced, plain: local.plain, lyricsfile: nil, instrumental: false)
             )
             return LyricsResolution.outcome(Lyrics(
@@ -213,7 +213,7 @@ nonisolated final class LyricsService: Sendable {
         }
         switch answer {
         case .found(let fetched):
-            save(track: track, artist: artist, replacing: cached, fetched: fetched)
+            save(track: track, artist: artist, fetched: fetched)
             return LyricsResolution.outcome(Lyrics(
                 document: LyricsResolution.document(
                     synced: fetched.synced, plain: fetched.plain,
@@ -227,7 +227,7 @@ nonisolated final class LyricsService: Sendable {
                 return LyricsResolution.outcome(LyricsResolution.lyrics(from: stale))
             }
             save(
-                track: track, artist: artist, replacing: cached,
+                track: track, artist: artist,
                 fetched: Fetched(synced: nil, plain: nil, lyricsfile: nil, instrumental: false)
             )
             MidgarLog.info("No lyrics for \(track) — \(artist) (cached miss)", category: .content)
@@ -285,12 +285,8 @@ nonisolated final class LyricsService: Sendable {
         }
     }
 
-    /// Stores what a source answered. The listener's offset rides along from
-    /// the row being replaced: a refetch must not undo a correction they made
-    /// by ear.
-    private func save(track: String, artist: String, replacing existing: LyricsRecord?, fetched: Fetched) {
+    private func save(track: String, artist: String, fetched: Fetched) {
         let record = LyricsRecord(
-            id: existing?.id,
             trackTitle: track,
             artist: artist,
             syncedLyrics: fetched.synced,
@@ -298,7 +294,6 @@ nonisolated final class LyricsService: Sendable {
             instrumental: fetched.instrumental,
             fetchedAt: Date(),
             lyricsfile: fetched.lyricsfile,
-            offsetMs: existing?.offsetMs ?? 0,
             revision: LyricsResolution.revision
         )
         do {

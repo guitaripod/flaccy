@@ -45,6 +45,31 @@ final class LyricsWantTests: XCTestCase {
             .map(\.title).sorted()
     }
 
+    /// The player and the pass over the library may ask about one song at the same time, and neither knows of the other.
+    func testTheSecondAnswerForASongIsKeptToo() throws {
+        try store("Sung", "Pilot", plain: "hello", fetchedAt: now)
+        try db.saveLyricsOffset(trackTitle: "Sung", artist: "Pilot", offsetMs: 120)
+        try store("Sung", "Pilot", synced: "[00:01.00]hello", fetchedAt: now)
+        let row = try XCTUnwrap(db.fetchLyrics(trackTitle: "Sung", artist: "Pilot"))
+        XCTAssertEqual(row.syncedLyrics, "[00:01.00]hello")
+        XCTAssertNil(row.plainLyrics)
+        XCTAssertEqual(row.offsetMs, 120)
+    }
+
+    func testAnAnswerWithoutLyricsNeverReplacesLyrics() throws {
+        try store("Sung", "Pilot", synced: "[00:01.00]hello", fetchedAt: now)
+        try store("Wordless", "Pilot", instrumental: true, fetchedAt: now)
+        for title in ["Sung", "Wordless", "Unknown"] {
+            try store(title, "Pilot", plain: " \n", fetchedAt: now.addingTimeInterval(60))
+        }
+        XCTAssertEqual(try db.fetchLyrics(trackTitle: "Sung", artist: "Pilot")?.syncedLyrics, "[00:01.00]hello")
+        XCTAssertEqual(try db.fetchLyrics(trackTitle: "Wordless", artist: "Pilot")?.instrumental, true)
+        XCTAssertEqual(try db.fetchLyrics(trackTitle: "Unknown", artist: "Pilot")?.fetchedAt, now.addingTimeInterval(60))
+
+        try store("Unknown", "Pilot", synced: "[00:01.00]found", fetchedAt: now.addingTimeInterval(90))
+        XCTAssertEqual(try db.fetchLyrics(trackTitle: "Unknown", artist: "Pilot")?.syncedLyrics, "[00:01.00]found")
+    }
+
     func testASongWithNoRowIsWanted() throws {
         try addTrack("a.flac", "Alone", "Pilot")
         XCTAssertEqual(try wanted(), ["Alone"])

@@ -13,9 +13,27 @@ extension DatabaseManager {
         }
     }
 
+    /// Stores what a source answered, over what another lookup of the same song has stored meanwhile. The listener's
+    /// timing correction is left alone, since a refetch must not undo it, and an answer without lyrics never takes the
+    /// place of lyrics. Mirrors `Db::save_lyrics` in the Linux client.
     public func saveLyrics(_ record: LyricsRecord) throws {
         try dbQueue.write { db in
-            try record.save(db)
+            try db.execute(sql: """
+                INSERT INTO lyrics
+                    (trackTitle, artist, syncedLyrics, plainLyrics, instrumental, fetchedAt, lyricsfile, offsetMs, revision)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(trackTitle, artist) DO UPDATE SET
+                    syncedLyrics = excluded.syncedLyrics,
+                    plainLyrics = excluded.plainLyrics,
+                    instrumental = excluded.instrumental,
+                    fetchedAt = excluded.fetchedAt,
+                    lyricsfile = excluded.lyricsfile,
+                    revision = excluded.revision
+                WHERE (\(Self.holdsLyrics("excluded"))) OR NOT (\(Self.holdsLyrics("lyrics")))
+                """, arguments: [
+                    record.trackTitle, record.artist, record.syncedLyrics, record.plainLyrics, record.instrumental,
+                    record.fetchedAt, record.lyricsfile, record.offsetMs, record.revision,
+                ])
         }
     }
 
@@ -56,8 +74,8 @@ extension DatabaseManager {
                 LEFT JOIN lyrics l ON l.trackTitle = t.title AND l.artist = t.artist
                 WHERE t.title <> '' AND t.artist <> '' AND (
                     l.id IS NULL
-                    OR ((\(Self.lyricsHaveContent)) AND l.revision < ?)
-                    OR (NOT (\(Self.lyricsHaveContent)) AND (l.fetchedAt IS NULL OR l.fetchedAt < ?))
+                    OR ((\(Self.holdsLyrics("l"))) AND l.revision < ?)
+                    OR (NOT (\(Self.holdsLyrics("l"))) AND (l.fetchedAt IS NULL OR l.fetchedAt < ?))
                 )
                 """, arguments: [revision, cutoff])
             var seen = Set<String>()
@@ -74,14 +92,14 @@ extension DatabaseManager {
         }
     }
 
-    /// The SQL for "this lyrics row holds something to show", mirroring
-    /// `LyricsResolution.hasContent`.
-    private static let lyricsHaveContent = """
-        l.instrumental = 1
-        OR TRIM(COALESCE(l.syncedLyrics, ''), ' ' || char(9, 10, 13)) <> ''
-        OR TRIM(COALESCE(l.plainLyrics, ''), ' ' || char(9, 10, 13)) <> ''
-        OR TRIM(COALESCE(l.lyricsfile, ''), ' ' || char(9, 10, 13)) <> ''
-        """
+    /// The SQL for "this lyrics row holds something to show", mirroring `LyricsResolution.hasContent`. `row` is the name
+    /// the row goes by in the statement.
+    private static func holdsLyrics(_ row: String) -> String {
+        let texts = ["syncedLyrics", "plainLyrics", "lyricsfile"].map { column in
+            "TRIM(COALESCE(\(row).\(column), ''), ' ' || char(9, 10, 13)) <> ''"
+        }
+        return (["\(row).instrumental = 1"] + texts).joined(separator: " OR ")
+    }
 }
 
 /// A song a background pass may still need lyrics for, with what ranks it.

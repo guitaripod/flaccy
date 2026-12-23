@@ -313,6 +313,18 @@ pub struct LyricsRow {
     pub age_days: f64,
 }
 
+/// The SQL for "this lyrics row holds something to show". `row` is the name the
+/// row goes by in the statement.
+fn holds_lyrics(row: &str) -> String {
+    let filled = |column: &str| format!("TRIM(COALESCE({row}.{column}, ''), ' ' || char(9, 10, 13)) <> ''");
+    format!(
+        "{row}.instrumental = 1 OR {} OR {} OR {}",
+        filled("syncedLyrics"),
+        filled("plainLyrics"),
+        filled("lyricsfile"),
+    )
+}
+
 /// What a lyrics source answered, in the shape the cache stores it.
 pub struct LyricsContent {
     pub synced: Option<String>,
@@ -2522,7 +2534,9 @@ impl Db {
     }
 
     /// Stores what a source answered. The listener's offset is left alone: a
-    /// refetch must not undo a correction they made by ear.
+    /// refetch must not undo a correction they made by ear. An answer without
+    /// lyrics never takes the place of lyrics another lookup of the same song
+    /// has stored meanwhile.
     pub fn save_lyrics(
         &self,
         title: &str,
@@ -2530,17 +2544,22 @@ impl Db {
         content: &LyricsContent,
     ) -> Result<(), rusqlite::Error> {
         self.conn.execute(
-            "INSERT INTO lyrics
-             (trackTitle, artist, syncedLyrics, plainLyrics, instrumental, fetchedAt,
-              lyricsfile, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-             ON CONFLICT(trackTitle, artist) DO UPDATE SET
-                syncedLyrics = excluded.syncedLyrics,
-                plainLyrics = excluded.plainLyrics,
-                instrumental = excluded.instrumental,
-                fetchedAt = excluded.fetchedAt,
-                lyricsfile = excluded.lyricsfile,
-                revision = excluded.revision",
+            &format!(
+                "INSERT INTO lyrics
+                 (trackTitle, artist, syncedLyrics, plainLyrics, instrumental, fetchedAt,
+                  lyricsfile, revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+                 ON CONFLICT(trackTitle, artist) DO UPDATE SET
+                    syncedLyrics = excluded.syncedLyrics,
+                    plainLyrics = excluded.plainLyrics,
+                    instrumental = excluded.instrumental,
+                    fetchedAt = excluded.fetchedAt,
+                    lyricsfile = excluded.lyricsfile,
+                    revision = excluded.revision
+                 WHERE ({}) OR NOT ({})",
+                holds_lyrics("excluded"),
+                holds_lyrics("lyrics"),
+            ),
             params![
                 title,
                 artist,
@@ -4126,6 +4145,38 @@ mod cleanup_tests {
         db.clear_preferred_song_version("kanye\0jesuswalks")
             .unwrap();
         assert!(db.preferred_song_versions().is_empty());
+    }
+
+    fn lyrics(synced: Option<&str>, plain: Option<&str>, instrumental: bool) -> LyricsContent {
+        LyricsContent {
+            synced: synced.map(str::to_string),
+            plain: plain.map(str::to_string),
+            lyricsfile: None,
+            instrumental,
+            revision: 2,
+        }
+    }
+
+    #[test]
+    fn an_answer_without_lyrics_never_replaces_lyrics() {
+        let temp = TempDb::open();
+        let db = &temp.db;
+        db.save_lyrics("Sung", "Pilot", &lyrics(None, Some("hello"), false)).unwrap();
+        db.save_lyrics_offset("Sung", "Pilot", 120).unwrap();
+        db.save_lyrics("Sung", "Pilot", &lyrics(Some("[00:01.00]hello"), None, false)).unwrap();
+        db.save_lyrics("Wordless", "Pilot", &lyrics(None, None, true)).unwrap();
+        for title in ["Sung", "Wordless", "Unknown"] {
+            db.save_lyrics(title, "Pilot", &lyrics(None, Some(" \n"), false)).unwrap();
+        }
+        let sung = db.fetch_lyrics("Sung", "Pilot").unwrap();
+        assert_eq!(sung.synced.as_deref(), Some("[00:01.00]hello"));
+        assert_eq!(sung.plain, None);
+        assert_eq!(sung.offset_ms, 120);
+        assert!(db.fetch_lyrics("Wordless", "Pilot").unwrap().instrumental);
+
+        db.save_lyrics("Unknown", "Pilot", &lyrics(Some("[00:01.00]found"), None, false)).unwrap();
+        let found = db.fetch_lyrics("Unknown", "Pilot").unwrap();
+        assert_eq!(found.synced.as_deref(), Some("[00:01.00]found"));
     }
 
     fn music_video(video_id: &str) -> crate::music_video::VideoMatch {
