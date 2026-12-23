@@ -202,6 +202,30 @@ pub fn missing(world: &World, person: &Person, day: &Day, most: usize) -> Vec<(P
     found
 }
 
+/// The other albums of an album's artists, the newest first.
+pub fn others(world: &World, album: usize) -> Vec<usize> {
+    let mut found: Vec<usize> = world.album(album).artists.iter().flat_map(|artist| world.albums_of(*artist)).copied().filter(|other| *other != album).collect();
+    found.sort_by(|a, b| world.album(*b).date.cmp(&world.album(*a).date).then(a.cmp(b)));
+    found.dedup();
+    found
+}
+
+/// The best album by everyone heard with `artists`, the closest and best
+/// first. The same for everybody: what the person has is among them.
+pub fn heard_with(world: &World, artists: &[usize], day: &Day, most: usize) -> Vec<usize> {
+    let mut found: Vec<(f64, usize)> = Vec::new();
+    for (other, how) in artists.iter().flat_map(|artist| &world.catalog.artists[*artist].near).filter(|(other, _)| !artists.contains(other)) {
+        let works = world.albums_of(*other).iter().copied().filter(|album| world.album(*album).kind.is_a_work() && world.album(*album).artists[0] == *other && !world.album(*album).is_coming(day.date));
+        let best = works.max_by(|a, b| quality(world.album(*a)).total_cmp(&quality(world.album(*b))).then(b.cmp(a)));
+        if let Some(album) = best {
+            found.push(((f64::from(*how) / 99.0).sqrt() * (0.25 + 0.75 * quality(world.album(album))), album));
+        }
+    }
+    found.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    let mut albums = HashSet::new();
+    found.into_iter().map(|(_, album)| album).filter(|album| albums.insert(*album)).take(most).collect()
+}
+
 /// How long an album stays new.
 const NEW: i64 = 120;
 

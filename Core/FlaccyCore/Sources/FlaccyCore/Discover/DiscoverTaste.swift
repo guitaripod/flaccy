@@ -179,6 +179,22 @@ extension Discover {
             return bestFirst(found.values.map(\.pick)).prefix(most).compactMap { found[$0.album] }
         }
 
+        /// The other albums of an album's artists, the newest first.
+        public static func others(_ world: World, _ album: Int) -> [Int] {
+            let found = Set(world.album(album).artists.flatMap(world.albums(of:))).subtracting([album])
+            return found.map { (date: world.album($0).date, place: $0) }.sorted { ($0.date, $1.place) > ($1.date, $0.place) }.map(\.place)
+        }
+
+        /// The best album by everyone heard with `artists`, the closest and best first. The same for everybody: what the
+        /// person has is among them.
+        public static func heardWith(_ world: World, _ artists: [Int], _ day: Day, most: Int) -> [Int] {
+            let picks = artists.flatMap { world.catalog.artists[$0].near }.filter { !artists.contains($0.artist) }.compactMap { near -> Pick? in
+                guard let best = rated(world, works(world, near.artist, day)).first?.album else { return nil }
+                return Pick(album: best, because: nil, score: worth(world, best, nearness: Double(near.closeness) / 99))
+            }
+            return bestFirst(picks).prefix(most).map(\.album)
+        }
+
         /// What the person's own artists have out lately, the newest first, and then what they have announced, the
         /// soonest first.
         public static func fromYours(_ world: World, _ person: Person, _ day: Day, most: Int) -> [Pick] {

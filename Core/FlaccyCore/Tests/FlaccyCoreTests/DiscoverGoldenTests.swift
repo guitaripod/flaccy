@@ -29,10 +29,11 @@ final class DiscoverGoldenTests: XCTestCase {
             struct Match: Decodable { var songs: [String], places: [Int] }
             var lookup: String, search: String, lookupAddress: String, searchAddress: String, samples: [String], songs: [String], albums: [String], matches: [Match]
         }
+        struct Around: Decodable { var id: String, others: [String], heardWith: [String] }
         struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
 
         var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], pages: [Page],
-            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], apple: Apple, answer: String,
+            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], around: [Around], apple: Apple, answer: String,
             details: [String: [String]]
     }
 
@@ -142,6 +143,15 @@ final class DiscoverGoldenTests: XCTestCase {
 
     func testAnAlbumIsFoundByItsNameTheSame() {
         for item in golden.finds { XCTAssertEqual(DiscoverLibrary.find(world, title: item.title, credit: item.credit, year: item.year).map(id), item.id, item.title) }
+    }
+
+    func testWhatStandsAroundAnAlbumIsTheSame() throws {
+        let day = Discover.Day(date: "2026-12-23", number: 20_810)
+        for item in golden.around {
+            let album = try XCTUnwrap(world.place(item.id))
+            XCTAssertEqual(Discover.Taste.others(world, album).map(id), item.others, item.id)
+            XCTAssertEqual(Discover.Taste.heardWith(world, world.album(album).artists, day, most: 12).map(id), item.heardWith, item.id)
+        }
     }
 
     func testBoardsStandTheSame() {

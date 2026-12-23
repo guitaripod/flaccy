@@ -18,7 +18,7 @@ use flaccy_shared::discover::find::Finder;
 use flaccy_shared::discover::person::{Person, Place};
 use flaccy_shared::discover::shelves::{shelf, Card, Door, Leads, Move, Page, Shelf, ShelfKind, IN_ALL};
 use flaccy_shared::discover::stores::{offers, Gives};
-use flaccy_shared::discover::taste::{today, Day, Pick};
+use flaccy_shared::discover::taste::{heard_with, others, today, Day, Pick};
 use flaccy_shared::discover::world::World;
 use flaccy_shared::discover::{covers, dates};
 
@@ -230,6 +230,17 @@ fn finds(world: &World) -> Vec<Value> {
         .collect()
 }
 
+fn around(world: &World) -> Vec<Value> {
+    let day = Day { date: "2026-12-23", number: 20_810 };
+    (0..world.catalog.albums.len())
+        .step_by(41)
+        .map(|album| {
+            let ids = |albums: Vec<usize>| albums.into_iter().map(|album| id(world, album).to_string()).collect::<Vec<_>>();
+            json!({ "id": id(world, album), "others": ids(others(world, album)), "heardWith": ids(heard_with(world, &world.album(album).artists, &day, 12)) })
+        })
+        .collect()
+}
+
 fn boards() -> Value {
     let mut boards = Vec::new();
     for width in [320.0, 393.0, 440.0, 699.0, 700.0, 820.0, 1_024.0, 1_099.0, 1_100.0, 1_194.0, 1_366.0, 1_499.0, 1_500.0, 1_600.0, 1_728.0, 1_800.0, 2_056.0, 2_560.0, 3_840.0] {
@@ -371,6 +382,7 @@ fn golden() -> Value {
         "searches": searches(&world),
         "filters": filters(&world, &person),
         "finds": finds(&world),
+        "around": around(&world),
         "boards": boards(),
         "covers": addresses(&world.album(2).art),
         "dates": days(),
