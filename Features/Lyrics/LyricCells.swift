@@ -33,10 +33,10 @@ final class LyricCell: UITableViewCell {
             lyricLabel.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10),
             lyricLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 28),
             lyricLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -28),
-            wipeView.topAnchor.constraint(equalTo: lyricLabel.topAnchor),
-            wipeView.bottomAnchor.constraint(equalTo: lyricLabel.bottomAnchor),
-            wipeView.leadingAnchor.constraint(equalTo: lyricLabel.leadingAnchor),
-            wipeView.trailingAnchor.constraint(equalTo: lyricLabel.trailingAnchor),
+            wipeView.topAnchor.constraint(equalTo: lyricLabel.topAnchor, constant: -LyricWipeLayout.bleed),
+            wipeView.bottomAnchor.constraint(equalTo: lyricLabel.bottomAnchor, constant: LyricWipeLayout.bleed),
+            wipeView.leadingAnchor.constraint(equalTo: lyricLabel.leadingAnchor, constant: -LyricWipeLayout.bleed),
+            wipeView.trailingAnchor.constraint(equalTo: lyricLabel.trailingAnchor, constant: LyricWipeLayout.bleed),
         ])
     }
 

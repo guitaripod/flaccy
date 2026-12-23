@@ -16,8 +16,9 @@ protocol LyricRowView: NSView {
 }
 
 /// Draws the line being sung with the sung part in one colour and the rest in
-/// another, the edge following the words. It sits over the line's label while
-/// a line with timed words is current, and is hidden otherwise.
+/// another, the edge following the words. It sits over the line's label, and
+/// `LyricWipeLayout.bleed` past it on every side, while a line with timed words
+/// is current, and is hidden otherwise.
 private final class LyricWipeView: NSView {
 
     private var layoutCache: LyricWipeLayout?
@@ -62,7 +63,7 @@ private final class LyricWipeView: NSView {
 
     override func layout() {
         super.layout()
-        if let layoutCache, abs(layoutCache.width - bounds.width) > 0.5 {
+        if let layoutCache, !layoutCache.fits(line.size) {
             self.layoutCache = nil
             needsDisplay = true
         }
@@ -70,14 +71,20 @@ private final class LyricWipeView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext, let layout = currentLayout() else { return }
+        context.translateBy(x: line.minX, y: line.minY)
         layout.draw(edge: edge, in: context)
+    }
+
+    /// The label's text in this view.
+    private var line: CGRect {
+        bounds.insetBy(dx: LyricWipeLayout.bleed, dy: LyricWipeLayout.bleed)
     }
 
     private func currentLayout() -> LyricWipeLayout? {
         if let layoutCache { return layoutCache }
-        guard bounds.width > 1 else { return nil }
+        guard bounds.width > LyricWipeLayout.bleed * 2 + 1 else { return nil }
         let built = LyricWipeLayout(
-            text: text, words: words, font: font, width: bounds.width,
+            text: text, words: words, font: font, size: line.size,
             bright: .labelColor, dim: NSColor.labelColor.withAlphaComponent(0.4)
         )
         layoutCache = built
@@ -125,7 +132,7 @@ final class LyricLineView: NSView, LyricRowView {
         wipeView.frame = CGRect(
             x: label.frame.minX + textRect.minX, y: label.frame.minY,
             width: textRect.width, height: label.frame.height
-        )
+        ).insetBy(dx: -LyricWipeLayout.bleed, dy: -LyricWipeLayout.bleed)
     }
 
     func setCurrent(_ current: Bool, reduceMotion: Bool) {

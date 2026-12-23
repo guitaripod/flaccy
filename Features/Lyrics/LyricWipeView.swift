@@ -2,8 +2,9 @@ import FlaccyCore
 import UIKit
 
 /// Draws the line being sung with the sung part in one colour and the rest in
-/// another, the edge following the words. It sits over the cell's label while a
-/// line with timed words is current, and is hidden otherwise.
+/// another, the edge following the words. It sits over the cell's label, and
+/// `LyricWipeLayout.bleed` past it on every side, while a line with timed words
+/// is current, and is hidden otherwise.
 final class LyricWipeView: UIView {
 
     var layout: LyricWipeLayout?
@@ -50,7 +51,7 @@ final class LyricWipeView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if let layout, abs(layout.width - bounds.width) > 0.5 {
+        if let layout, !layout.fits(line.size) {
             self.layout = nil
             setNeedsDisplay()
         }
@@ -58,14 +59,20 @@ final class LyricWipeView: UIView {
 
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext(), let layout = currentLayout() else { return }
+        context.translateBy(x: line.minX, y: line.minY)
         layout.draw(edge: edge, in: context)
+    }
+
+    /// The label's frame in this view.
+    private var line: CGRect {
+        bounds.insetBy(dx: LyricWipeLayout.bleed, dy: LyricWipeLayout.bleed)
     }
 
     func currentLayout() -> LyricWipeLayout? {
         if let layout { return layout }
-        guard bounds.width > 1 else { return nil }
+        guard bounds.width > LyricWipeLayout.bleed * 2 + 1 else { return nil }
         let built = LyricWipeLayout(
-            text: text, words: words, font: font, width: bounds.width,
+            text: text, words: words, font: font, size: line.size,
             bright: .white, dim: .white.withAlphaComponent(0.4)
         )
         layout = built
