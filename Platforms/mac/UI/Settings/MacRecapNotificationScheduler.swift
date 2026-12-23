@@ -78,7 +78,7 @@ final class MacRecapNotificationScheduler {
     func setFrequency(_ frequency: RecapNotificationFrequency) async -> Bool {
         UserDefaults.standard.set(frequency.rawValue, forKey: Self.frequencyKey)
         guard frequency != .off else {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
+            await PendingNotifications.remove(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
             MidgarLog.info("Recap notifications turned off", category: .general)
             return true
         }
@@ -102,7 +102,7 @@ final class MacRecapNotificationScheduler {
     func refreshSchedule(force: Bool = false) async {
         let frequency = frequency
         guard frequency != .off else {
-            center.removePendingNotificationRequests(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
+            await PendingNotifications.remove(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
             return
         }
         let settings = await center.notificationSettings()
@@ -115,7 +115,7 @@ final class MacRecapNotificationScheduler {
             return
         }
 
-        center.removePendingNotificationRequests(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
+        await PendingNotifications.remove(withIdentifiers: [Self.periodicIdentifier, Self.yearlyIdentifier])
         let yearData = await computeYearData()
         let storyPNG = await makeStoryPNG(data: yearData)
         await schedulePeriodic(frequency: frequency, storyPNG: storyPNG)
