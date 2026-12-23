@@ -1,0 +1,272 @@
+@testable import FlaccyCore
+import Foundation
+import XCTest
+
+/// Replays `Fixtures/discover-golden.json`, which the Rust client writes from its own half of Discover
+/// (`FLACCY_WRITE_DISCOVER_GOLDEN=1 cargo test -p flaccy-library discover`), so every client reads the same catalogue,
+/// knows the same library in it and picks the same albums on the same day.
+final class DiscoverGoldenTests: XCTestCase {
+
+    private struct Golden: Decodable {
+        struct Album: Decodable { var title: String, artist: String, year: String?, songs: Int }
+        struct Plays: Decodable { var credit: String, all: Int, recent: Int }
+        struct Names: Decodable { var credit: String, names: [String] }
+        struct Page: Decodable {
+            var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, families: [String], personal: Int, shelves: [String]
+        }
+        struct Shelf: Decodable { var kind: String, number: Int, family: String?, shelf: String }
+        struct Search: Decodable { var text: String, artists: [String], albums: [String] }
+        struct Filter: Decodable {
+            var family: String?, genre: Int?, decade: Int?, score: Int, kind: String?, hidesOwned: Bool, sort: String, count: Int, left: Int, first: [String], families: [String],
+                genres: [String], decades: [String], kinds: [String]
+        }
+        struct Find: Decodable { var title: String, credit: String, year: Int, id: String? }
+        struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String }
+        struct Cover: Decodable { var art: String, pixels: Int, url: String? }
+        struct Date: Decodable { var date: String, day: String, ahead: Int? }
+        struct Shard: Decodable { var id: String, shard: String }
+        struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
+
+        var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], pages: [Page],
+            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], answer: String,
+            details: [String: [String]]
+    }
+
+    private static let golden: Golden = {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Fixtures/discover-golden.json")
+        do {
+            return try JSONDecoder().decode(Golden.self, from: Data(contentsOf: url))
+        } catch {
+            fatalError("discover-golden.json could not be read: \(error)")
+        }
+    }()
+
+    private static let world: Discover.World = {
+        guard var catalog = Discover.Catalog(text: Data(golden.catalog.utf8)), let feed = Discover.Catalog(text: Data(golden.feed.utf8)) else {
+            fatalError("the catalogue reads")
+        }
+        catalog.merge(feed)
+        return Discover.World(catalog)
+    }()
+
+    private static let person: Discover.Person = {
+        let library = DiscoverLibrary.known(
+            albums: golden.library.map { DiscoverLibrary.Shelved(title: $0.title, artist: $0.artist, year: $0.year, songs: $0.songs) },
+            plays: golden.plays.map { DiscoverLibrary.Plays(credit: $0.credit, all: $0.all, recent: $0.recent) },
+            wanted: Set(golden.wanted), dismissed: Set(golden.dismissed)
+        )
+        return Discover.Person(world, library)
+    }()
+
+    private var golden: Golden { Self.golden }
+    private var world: Discover.World { Self.world }
+
+    func testTheCatalogueReadsAndTheFeedLiesOverIt() {
+        let read = stride(from: 0, to: world.catalog.albums.count, by: 3).map { describe(world.album($0)) }
+        XCTAssertEqual(read, golden.albums)
+    }
+
+    func testCreditsAreLookedForTheSameWay() {
+        for item in golden.names { XCTAssertEqual(DiscoverLibrary.names(item.credit), item.names, item.credit) }
+    }
+
+    func testTheLibraryIsKnownTheSame() {
+        let person = Self.person
+        var lines = person.artists.sorted { $0.key < $1.key }.map { place, known in
+            "\(world.catalog.artists[place].id) \(String(format: "%.6f", known.weight)) \(known.recent) \(known.plays) \(known.songs)"
+        }
+        lines.append(person.families.map(\.rawValue).joined(separator: " "))
+        lines += world.catalog.albums.indices.compactMap { album in
+            switch person.place(world, album) {
+            case .owned: "\(id(album)) owned"
+            case .part(let songs): "\(id(album)) part \(songs)"
+            case .wanted: "\(id(album)) wanted"
+            case .none: person.dismissed.contains(album) ? "\(id(album)) dismissed" : nil
+            }
+        }
+        XCTAssertEqual(lines, golden.person)
+    }
+
+    func testThePageIsTheSame() {
+        for item in golden.pages {
+            let label = "\(item.who) \(item.date) \(item.family ?? "")"
+            let person = item.who == "known" ? Self.person : Discover.Person()
+            let day = Discover.Day(date: item.date, number: item.number)
+            let today = Discover.Taste.today(world, person, day, past: [])
+            XCTAssertEqual(describe(today), item.today, label)
+            XCTAssertEqual(describe(Discover.Taste.today(world, person, day, past: Set(item.past))), item.instead, label)
+            let page = Discover.Page(world, person, day, family: item.family.flatMap(Discover.Family.init), today: today)
+            XCTAssertEqual(page.families.map(\.rawValue), item.families, label)
+            XCTAssertEqual(page.personal, item.personal, label)
+            XCTAssertEqual(page.shelves.map(describe), item.shelves, label)
+        }
+    }
+
+    func testEveryShelfIsTheSameInFull() {
+        let day = Discover.Day(date: "2026-12-23", number: 20_810)
+        for item in golden.shelves {
+            let shelf = Discover.Page.shelf(world, Self.person, day, kind(item.kind, item.number), family: item.family.flatMap(Discover.Family.init), most: Discover.Page.inAll, shown: [])
+            XCTAssertEqual(describe(shelf), item.shelf, "\(item.kind) \(item.family ?? "")")
+        }
+    }
+
+    func testSearchAnswersTheSame() {
+        let finder = Discover.Finder(world)
+        for item in golden.searches {
+            let found = finder.found(world, item.text, artists: 4, albums: 12)
+            XCTAssertEqual(found.artists.map { world.catalog.artists[$0].id }, item.artists, item.text)
+            XCTAssertEqual(found.albums.map(id), item.albums, item.text)
+        }
+    }
+
+    func testFiltersLeaveTheSame() {
+        let all = Array(world.catalog.albums.indices)
+        for item in golden.filters {
+            let filter = Discover.Filter(
+                family: item.family.flatMap(Discover.Family.init), genre: item.genre, decade: item.decade, score: item.score, kind: item.kind.flatMap(Discover.Kind.init), hidesOwned: item.hidesOwned
+            )
+            let left = filter.applied(world, Self.person, to: all, sort: Discover.Sort(rawValue: item.sort) ?? .listed)
+            XCTAssertEqual(filter.count, item.count)
+            XCTAssertEqual(left.count, item.left, item.sort)
+            XCTAssertEqual(left.prefix(20).map(id), item.first, item.sort)
+            XCTAssertEqual(filter.families(world, Self.person, all).map { "\($0.value.rawValue) \($0.count)" }, item.families)
+            XCTAssertEqual(filter.genres(world, Self.person, all).map { "\($0.value) \($0.count)" }, item.genres)
+            XCTAssertEqual(filter.decades(world, Self.person, all).map { "\($0.value) \($0.count)" }, item.decades)
+            XCTAssertEqual(filter.kinds(world, Self.person, all).map { "\($0.value.rawValue) \($0.count)" }, item.kinds)
+        }
+    }
+
+    func testAnAlbumIsFoundByItsNameTheSame() {
+        for item in golden.finds { XCTAssertEqual(DiscoverLibrary.find(world, title: item.title, credit: item.credit, year: item.year).map(id), item.id, item.title) }
+    }
+
+    func testBoardsStandTheSame() {
+        for item in golden.boards {
+            let label = "\(item.width) by \(item.height)"
+            let front = Discover.Front(width: item.width, height: item.height)
+            let sizes = [front.margin, front.gap, front.today].map(fixed).joined(separator: " ")
+            XCTAssertEqual(
+                "\(sizes) \(front.lies) \(fixed(front.ranked)) \(front.places) \(fixed(front.calendar)) \(front.lanes) \(fixed(front.cover)) \(fixed(front.stageHeight))", item.front, label
+            )
+            let sheet = Discover.Sheet(width: item.width, height: item.height)
+            let columns = sheet.columns.map { "\(fixed($0.width)) \($0.sections.map(\.rawValue).joined(separator: "+"))" }.joined(separator: ", ")
+            XCTAssertEqual("\(fixed(sheet.margin)) \(fixed(sheet.gap)) \(columns)", item.sheet, label)
+            let grid = Discover.Grid(width: item.width)
+            XCTAssertEqual("\(fixed(grid.margin)) \(fixed(grid.gap)) \(fixed(grid.filters)) \(grid.columns) \(fixed(grid.cover))", item.grid, label)
+        }
+    }
+
+    func testAddressesDatesAndShardsAreTheSame() {
+        for item in golden.covers { XCTAssertEqual(Discover.cover(item.art, pixels: item.pixels)?.absoluteString, item.url, "\(item.art) \(item.pixels)") }
+        for item in golden.dates { XCTAssertEqual(Discover.Dates.ahead(item.date, of: item.day), item.ahead, item.date) }
+        for item in golden.shards { XCTAssertEqual(Discover.shard(item.id), item.shard, item.id) }
+    }
+
+    func testStoresAreOfferedTheSame() {
+        for item in golden.offers {
+            let pages = item.pages.map { Discover.StorePage(store: $0[0], url: $0[1]) }
+            let offers = Discover.offers(title: item.title, credit: item.credit, apple: item.apple, country: item.country, pages: pages)
+            XCTAssertEqual(offers.map { "\($0.store.name) \($0.store.gives) \($0.isExact) \($0.url.absoluteString)" }, item.offers, item.title)
+        }
+    }
+
+    func testDetailsReadTheSame() {
+        for (id, lines) in golden.details {
+            let details = Discover.details(of: id, in: Data(golden.answer.utf8))
+            XCTAssertEqual(details.map(describe), lines, id)
+        }
+        XCTAssertNil(Discover.details(of: "Q404", in: Data(golden.answer.utf8)))
+        XCTAssertNil(Discover.details(of: "Q1", in: Data("not an answer".utf8)))
+    }
+
+    func testWhatIsNoCatalogueIsRefused() {
+        XCTAssertNil(Discover.Catalog(text: Data()))
+        XCTAssertNil(Discover.Catalog(text: Data("flaccy-discover\t2\t2026-12-23\n".utf8)))
+        XCTAssertNil(Discover.Catalog(text: Data("<!DOCTYPE html>".utf8)))
+        XCTAssertNotNil(Discover.Catalog(text: Data("flaccy-discover\t1\t2026-12-23\n".utf8)))
+    }
+}
+
+/// How each thing is written in the fixture.
+extension DiscoverGoldenTests {
+
+    private func id(_ album: Int) -> String { world.album(album).id }
+
+    private func fixed(_ value: Double) -> String { String(format: "%.2f", value) }
+
+    private func kind(_ key: String, _ number: Int) -> Discover.ShelfKind {
+        let plain: [Discover.ShelfKind] = [.forYou, .fromYours, .trending, .notable, .soon, .missing, .bestSellers, .mostPlayed, .prizes, .onThisDay, .gems, .decades]
+        switch key {
+        case "because": return .because(number)
+        case "critics": return .critics(number)
+        default: return plain.first { $0.key == key } ?? .forYou
+        }
+    }
+
+    private func describe(_ album: Discover.Album) -> String {
+        let catalog = world.catalog
+        let parts: [String] = [
+            album.id, album.title, album.also, album.credit, album.artists.map { catalog.artists[$0].id }.joined(separator: " "), album.date, album.kind.rawValue,
+            album.genres.map { catalog.genres[$0].name }.joined(separator: ", "), "\(album.score)/\(album.reviews) \(String(format: "%.3f", album.standing))", "\(album.popularity)",
+            "\(album.songs)", "\(album.apple)", album.art, String(format: "%06x", album.colour),
+        ]
+        return parts.joined(separator: " | ")
+    }
+
+    private func describe(_ pick: Discover.Pick?) -> String {
+        guard let pick else { return "none" }
+        return "\(id(pick.album)) < \(pick.because.map { world.catalog.artists[$0].id } ?? "nobody") \(String(format: "%.6f", pick.score))"
+    }
+
+    private func describe(_ card: Discover.Card) -> String {
+        var said = id(card.album)
+        if card.rank > 0 { said += " #\(card.rank)" }
+        switch card.moved {
+        case .unsaid: break
+        case .new: said += " new"
+        case .same: said += " same"
+        case .up(let places): said += " up \(places)"
+        case .down(let places): said += " down \(places)"
+        }
+        if let artist = card.because { said += " < \(world.catalog.artists[artist].id)" }
+        if let shelf = card.shelf { said += " \(shelf.have) of \(shelf.of)" }
+        if let years = card.years { said += " \(years) years" }
+        return said
+    }
+
+    private func describe(_ door: Discover.Door) -> String {
+        let leads = switch door.leads {
+        case .prize(let place): world.catalog.prizes[place].key
+        case .decade(let decade): "\(decade)"
+        }
+        return "\(leads): \(door.owned) of \(door.albums), \(door.covers.map(id).joined(separator: " "))"
+    }
+
+    private func describe(_ shelf: Discover.Shelf) -> String {
+        let name = switch shelf.kind {
+        case .because(let artist): "because \(world.catalog.artists[artist].id)"
+        case .critics(let year): "critics \(year)"
+        default: shelf.kind.key
+        }
+        return "\(name) = \((shelf.cards.map(describe) + shelf.doors.map(describe)).joined(separator: "; "))"
+    }
+
+    private func describe(_ details: Discover.AlbumDetails) -> [String] {
+        var lines = [
+            "\(details.wikidata) | \(details.article) | \(details.about) | \(details.recorded) | \(details.seconds) | \(details.editions)",
+            "\(details.labels.joined(separator: ", ")) | \(details.producers.joined(separator: ", ")) | \(details.studios.joined(separator: ", "))",
+        ]
+        if let critics = details.critics {
+            lines.append("\(critics.score) of \(critics.count), \(critics.metacritic.map(String.init) ?? "none")")
+            lines += critics.reviews.map { "\($0.by) | \($0.score.map(String.init) ?? "none") | \($0.verdict) | \($0.url)" }
+        }
+        lines += details.tracks.map { "\($0.disc)-\($0.number) | \($0.title) | \($0.seconds) | \($0.writers.joined(separator: ", ")) | \($0.credit)" }
+        lines += details.people.map { "\($0.name) | \($0.did) | \($0.part.rawValue)" }
+        lines += details.charts.map { "\($0.country) \($0.place)" }
+        lines += details.certifications.map { "\($0.country) \($0.award) \($0.times)" }
+        lines += details.honours.map { "\($0.by) | \($0.what) | \($0.year) | \($0.place)" }
+        lines += details.story.map { "\($0.kind.rawValue) | \($0.text)" }
+        lines += details.stores.map { "\($0.store) \($0.url)" }
+        return lines
+    }
+}

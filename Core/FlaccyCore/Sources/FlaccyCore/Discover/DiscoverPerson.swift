@@ -1,0 +1,168 @@
+import Foundation
+
+extension Discover {
+
+    /// An artist as the person's own music and listening know them.
+    public struct Heard: Sendable, Hashable {
+        /// The keys their name may be known by here, the fullest first, so "Simon & Garfunkel" is looked for before
+        /// "Simon".
+        public var names: [String]
+        /// How many songs of theirs the library has.
+        public var songs: Int
+        /// How many plays they ever had.
+        public var plays: Int
+        /// How many of those came in the last ninety days.
+        public var recent: Int
+
+        public init(names: [String], songs: Int = 0, plays: Int = 0, recent: Int = 0) {
+            self.names = names
+            self.songs = songs
+            self.plays = plays
+            self.recent = recent
+        }
+    }
+
+    /// An album in the library.
+    public struct Owned: Sendable, Hashable {
+        /// The keys of its artist, the fullest first.
+        public var names: [String]
+        /// The key of its title.
+        public var title: String
+        /// The year its files give, 0 when they give none.
+        public var year: Int
+        public var songs: Int
+
+        public init(names: [String], title: String, year: Int, songs: Int) {
+            self.names = names
+            self.title = title
+            self.year = year
+            self.songs = songs
+        }
+    }
+
+    /// What Discover needs to know of someone, as the client gathers it.
+    public struct Library: Sendable, Hashable {
+        public var heard: [Heard]
+        public var owned: [Owned]
+        /// The ids of albums on the Wantlist and of those said no to.
+        public var wanted: Set<String>
+        public var dismissed: Set<String>
+
+        public init(heard: [Heard] = [], owned: [Owned] = [], wanted: Set<String> = [], dismissed: Set<String> = []) {
+            self.heard = heard
+            self.owned = owned
+            self.wanted = wanted
+            self.dismissed = dismissed
+        }
+    }
+
+    /// Where an artist of the catalogue stands with the person.
+    public struct Standing: Sendable, Hashable {
+        /// How much they mean, from their plays and their songs.
+        public var weight = 0.0
+        public var recent = 0
+        public var plays = 0
+        public var songs = 0
+
+        /// What an artist means to someone: every play counts less than the one before, one of late as four, and a shelf
+        /// full of songs says something too.
+        fileprivate mutating func weigh() {
+            weight = log(1 + Double(plays) + 3 * Double(recent)) + 0.6 * log(1 + Double(songs))
+        }
+    }
+
+    /// Where an album stands with the person, the strongest that is true.
+    public enum Place: Sendable, Hashable {
+        case owned
+        /// Only this many of its songs are in the library.
+        case part(Int)
+        case wanted
+        case none
+    }
+
+    /// What a person's own library and listening say, held against the catalogue on their device. Nothing here is ever
+    /// sent anywhere.
+    public struct Person: Sendable, Equatable {
+        public internal(set) var artists: [Int: Standing] = [:]
+        /// How many songs of each album the library has.
+        public internal(set) var owned: [Int: Int] = [:]
+        public internal(set) var wanted: Set<Int> = []
+        public internal(set) var dismissed: Set<Int> = []
+        /// The families of their music, the most played first.
+        public internal(set) var families: [Family] = []
+
+        /// How many artists the catalogue must know before it can say what suits someone.
+        public static let fewestArtists = 3
+
+        /// Somebody nothing is known of.
+        public init() {}
+
+        public init(_ world: World, _ library: Library) {
+            for album in library.owned {
+                let named = album.names.lazy.compactMap { world.find(artist: $0, title: album.title, year: album.year) }.first
+                if let place = named ?? world.find(artist: nil, title: album.title, year: album.year) {
+                    owned[place] = max(owned[place] ?? 0, album.songs)
+                }
+            }
+            for heard in library.heard {
+                guard let artist = artist(world, heard.names) else { continue }
+                artists[artist, default: Standing()].recent += heard.recent
+                artists[artist, default: Standing()].plays += heard.plays
+                artists[artist, default: Standing()].songs += heard.songs
+            }
+            for artist in artists.keys { artists[artist]?.weigh() }
+            wanted = Set(library.wanted.compactMap(world.place))
+            dismissed = Set(library.dismissed.compactMap(world.place))
+            families = ranked(world)
+        }
+
+        /// The artist the first known of these names means to this person: of several who share one, the one whose
+        /// albums they have, else the best known.
+        private func artist(_ world: World, _ names: [String]) -> Int? {
+            for name in names {
+                let named = world.named(name)
+                if named.count > 1 {
+                    let counted = named.map { artist in (count: world.albums(of: artist).count { owned[$0] != nil }, popularity: world.popularity(artist), artist: artist) }
+                    if let mine = counted.max(by: <), mine.count > 0 { return mine.artist }
+                }
+                if let artist = world.artist(name) { return artist }
+            }
+            return nil
+        }
+
+        /// The families of the artists they play, each artist's weight shared out over what their albums are filed under.
+        private func ranked(_ world: World) -> [Family] {
+            var sums: [Family: Double] = [:]
+            for (artist, known) in artists.sorted(by: { $0.key < $1.key }) {
+                var mine: [Family: Int] = [:]
+                for album in world.albums(of: artist) {
+                    for family in world.families(album) { mine[family, default: 0] += 1 }
+                }
+                let all = mine.values.reduce(0, +)
+                for (family, count) in mine { sums[family, default: 0] += known.weight * Double(count) / Double(all) }
+            }
+            return sums.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
+        }
+
+        /// Whether there is enough to go on.
+        public var isKnown: Bool {
+            artists.count >= Self.fewestArtists
+        }
+
+        public func place(_ world: World, _ album: Int) -> Place {
+            if let songs = owned[album] { return isPart(songs, world.album(album)) ? .part(songs) : .owned }
+            return wanted.contains(album) ? .wanted : .none
+        }
+
+        /// Whether a personal shelf may offer it: not in the library, not on the Wantlist and not said no to.
+        public func mayBeOffered(_ album: Int) -> Bool {
+            owned[album] == nil && !wanted.contains(album) && !dismissed.contains(album)
+        }
+
+        /// Whether the library has so little of an album that it is a few songs of it and not the album: under two
+        /// thirds, since editions differ by a few.
+        private func isPart(_ songs: Int, _ album: Album) -> Bool {
+            songs * 3 < album.songs * 2
+        }
+    }
+}
