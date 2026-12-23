@@ -3210,7 +3210,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ で始まる「%@」"
+            "value": "%@ が「%@」で始まる"
           }
         },
         "ko": {
@@ -5296,7 +5296,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ で終わる「%@」"
+            "value": "%@ が「%@」で終わる"
           }
         },
         "ko": {
@@ -108899,13 +108899,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ が止めた %@ からプレイリストを続ける"
+            "value": "%2$@ が止めた %1$@ からプレイリストを続ける"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@이(가) 멈춘 %@부터 재생목록 계속"
+            "value": "%2$@이(가) 멈춘 %1$@부터 재생목록 계속"
           }
         },
         "nb": {
@@ -108947,7 +108947,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ üzerinde, %@ bıraktığı yerden çalma listesine devam et"
+            "value": "Çalma listesine %2$@ cihazının bıraktığı %1$@ parçasından devam et"
           }
         },
         "vi": {
@@ -108959,13 +108959,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从 %@ 留下的 %@ 继续播放列表"
+            "value": "从 %1$@ 继续播放列表，%2$@ 上次停在这里"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "從 %@ 留下的 %@ 繼續播放清單"
+            "value": "從 %1$@ 繼續播放清單，%2$@ 上次停在這裡"
           }
         }
       }
