@@ -176,6 +176,7 @@ private final class ChipButton: NSControl {
         stack.orientation = .horizontal
         stack.spacing = 5
         stack.edgeInsets = NSEdgeInsets(top: 5, left: 11, bottom: 5, right: 11)
+        stack.keepInsetsAcross()
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([

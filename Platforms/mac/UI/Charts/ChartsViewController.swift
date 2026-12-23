@@ -248,6 +248,7 @@ final class ChartsViewController: NSViewController {
         row.alignment = .centerY
         row.spacing = 10
         row.edgeInsets = NSEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         syncBanner.addSubview(row)
         NSLayoutConstraint.activate([
@@ -416,6 +417,7 @@ final class ChartsViewController: NSViewController {
         row.alignment = .centerY
         row.spacing = 12
         row.edgeInsets = NSEdgeInsets(top: 16, left: 16, bottom: 16, right: 16)
+        row.keepInsetsAcross()
         return RecapCard.host(row)
     }
 
@@ -684,6 +686,7 @@ final class ChartsViewController: NSViewController {
         row.alignment = .centerY
         row.spacing = 10
         row.edgeInsets = NSEdgeInsets(top: 3, left: 0, bottom: 3, right: 0)
+        row.keepInsetsAcross()
         return row
     }
 

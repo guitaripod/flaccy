@@ -99,6 +99,7 @@ final class CapsuleButton: NSControl {
         stack.orientation = .horizontal
         stack.spacing = 5
         stack.edgeInsets = NSEdgeInsets(top: 7, left: 12, bottom: 7, right: 12)
+        stack.keepInsetsAcross()
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 

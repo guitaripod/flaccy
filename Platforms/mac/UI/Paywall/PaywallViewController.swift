@@ -672,7 +672,7 @@ private final class MacPlanCard: NSControl {
     private let titleLabel = NSTextField(wrappingLabelWithString: "")
     private let captionLabel = NSTextField(wrappingLabelWithString: "")
     private let priceLabel = NSTextField(labelWithString: "")
-    private let badge = NSTextField(labelWithString: "")
+    private let badge = MacPlanBadge(fill: accent)
 
     var isSelectedPlan = false {
         didSet { applySelection() }
@@ -698,16 +698,6 @@ private final class MacPlanCard: NSControl {
         captionLabel.font = .systemFont(ofSize: 11)
         captionLabel.textColor = MacColors.secondaryLabel
 
-        badge.font = .systemFont(ofSize: 9, weight: .bold)
-        badge.textColor = .black
-        badge.wantsLayer = true
-        badge.layer?.backgroundColor = Self.accent.cgColor
-        badge.layer?.themedCornerRadius = 6
-        badge.layer?.cornerCurve = .continuous
-        badge.alignment = .center
-        badge.setContentCompressionResistancePriority(.required, for: .horizontal)
-        badge.setContentHuggingPriority(.required, for: .horizontal)
-
         let titleRow = NSStackView(views: [titleLabel, badge])
         titleRow.orientation = .horizontal
         titleRow.alignment = .centerY
@@ -723,11 +713,12 @@ private final class MacPlanCard: NSControl {
         priceLabel.setContentHuggingPriority(.required, for: .horizontal)
         priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let row = NSStackView(views: [radio, text, priceLabel])
+        let row = NSStackView(views: [radio, text, NSView(), priceLabel])
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 10
         row.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 10, right: 14)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([
@@ -759,9 +750,7 @@ private final class MacPlanCard: NSControl {
             priceLabel.stringValue = offer.map { String(localized: "\($0.displayPrice)/yr") } ?? "—"
         case .lifetime:
             titleLabel.stringValue = PaywallCopy.lifetimeTitle(for: offer)
-            let badgeText = PaywallCopy.lifetimeBadge(for: offer)
-            badge.stringValue = badgeText.map { "  \($0)  " } ?? ""
-            badge.isHidden = badgeText == nil
+            badge.text = PaywallCopy.lifetimeBadge(for: offer)
             priceLabel.stringValue = offer?.displayPrice ?? "—"
         }
         setAccessibilityLabel("\(titleLabel.stringValue), \(priceLabel.stringValue), \(captionLabel.stringValue)")
@@ -784,6 +773,41 @@ private final class MacPlanCard: NSControl {
         guard isEnabled else { return }
         onSelect()
     }
+}
+
+/// The filled pill beside a plan's name, as wide as its words and the same distance around them on every side.
+private final class MacPlanBadge: NSView {
+
+    private let label = NSTextField(labelWithString: "")
+
+    var text: String? {
+        didSet {
+            label.stringValue = text ?? ""
+            isHidden = text == nil
+        }
+    }
+
+    init(fill: NSColor) {
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.backgroundColor = fill.cgColor
+        layer?.themedCornerRadius = 7
+        layer?.cornerCurve = .continuous
+        label.font = .systemFont(ofSize: 9, weight: .bold)
+        label.textColor = .black
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(label)
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            label.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 }
 
 /// What the reader has already set up, on the paywall above the feature list:

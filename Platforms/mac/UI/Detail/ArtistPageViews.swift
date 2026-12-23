@@ -455,6 +455,7 @@ final class MacArtistFeatureCard: NSView {
         row.alignment = .centerY
         row.spacing = 14
         row.edgeInsets = NSEdgeInsets(top: 12, left: 12, bottom: 12, right: 16)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([
@@ -708,6 +709,7 @@ final class MacArtistLinkChip: NSControl {
         stack.orientation = .horizontal
         stack.spacing = 6
         stack.edgeInsets = NSEdgeInsets(top: 7, left: 12, bottom: 7, right: 14)
+        stack.keepInsetsAcross()
         let host = MacLiquidGlass.surface(hosting: stack, cornerRadius: 15)
         host.translatesAutoresizingMaskIntoConstraints = false
         addSubview(host)

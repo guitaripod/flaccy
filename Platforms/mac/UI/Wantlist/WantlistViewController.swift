@@ -383,6 +383,7 @@ final class WantlistViewController: NSViewController {
         row.alignment = .centerY
         row.spacing = 8
         row.edgeInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
+        row.keepInsetsAcross()
         row.menu = itemMenu(title: itemTitle, artist: itemArtist, meta: meta, isTrack: isTrack)
         return row
     }

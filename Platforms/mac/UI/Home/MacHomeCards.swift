@@ -232,6 +232,7 @@ final class MacHomeShelf: NSView {
         stack.edgeInsets = NSEdgeInsets(top: Self.verticalPadding.top, left: 0, bottom: Self.verticalPadding.bottom, right: 0)
         stack.translatesAutoresizingMaskIntoConstraints = false
         cards.forEach(stack.addArrangedSubview)
+        stack.keepInsetsAcross()
 
         scroll.documentView = stack
         scroll.drawsBackground = false

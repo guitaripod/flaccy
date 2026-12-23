@@ -591,6 +591,7 @@ final class MacEqualizerPreviewPill: NSView {
         row.alignment = .centerY
         row.spacing = 8
         row.edgeInsets = NSEdgeInsets(top: 5, left: 10, bottom: 5, right: 13)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([

@@ -444,6 +444,7 @@ final class QueueHeaderCellView: NSView {
         row.orientation = .horizontal
         row.alignment = .centerY
         row.edgeInsets = NSEdgeInsets(top: 6, left: 12, bottom: 2, right: 12)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
         NSLayoutConstraint.activate([
@@ -522,6 +523,7 @@ final class QueueTrackCellView: NSView {
         row.alignment = .centerY
         row.spacing = 8
         row.edgeInsets = NSEdgeInsets(top: 6, left: 8, bottom: 6, right: 10)
+        row.keepInsetsAcross()
         row.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(row)
 

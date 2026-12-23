@@ -89,6 +89,7 @@ final class NotificationsSettingsPane: SettingsPane {
         deniedBanner.addArrangedSubview(icon)
         deniedBanner.addArrangedSubview(text)
         deniedBanner.addArrangedSubview(openButton)
+        deniedBanner.keepInsetsAcross()
     }
 
     func label(_ text: String) -> NSTextField {

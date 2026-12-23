@@ -180,6 +180,7 @@ extension NowPlayingViewController {
         let header = NSStackView(views: [titleLabel])
         header.orientation = .horizontal
         header.edgeInsets = NSEdgeInsets(top: 14, left: 16, bottom: 4, right: 16)
+        header.keepInsetsAcross()
 
         panel.view.translatesAutoresizingMaskIntoConstraints = false
         let stack = NSStackView(views: [header, panel.view])

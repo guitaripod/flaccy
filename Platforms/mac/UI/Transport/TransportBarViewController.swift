@@ -112,6 +112,7 @@ final class TransportBarViewController: NSViewController {
         bar.spacing = 20
         bar.alignment = .centerY
         bar.edgeInsets = NSEdgeInsets(top: 10, left: 16, bottom: 10, right: 16)
+        bar.keepInsetsAcross()
         bar.setHuggingPriority(.defaultLow, for: .horizontal)
 
         let glass = MacLiquidGlass.surface(hosting: bar, cornerRadius: 20)

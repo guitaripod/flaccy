@@ -387,6 +387,7 @@ final class PlaylistDetailViewController: NSViewController {
         missingBar.orientation = .horizontal
         missingBar.spacing = 10
         missingBar.edgeInsets = NSEdgeInsets(top: 12, left: 8, bottom: 0, right: 8)
+        missingBar.keepInsetsAcross()
         missingBar.isHidden = true
     }
 

@@ -24,6 +24,7 @@ enum MacDetailChip {
         stack.orientation = .horizontal
         stack.spacing = 4
         stack.edgeInsets = NSEdgeInsets(top: 6, left: 12, bottom: 6, right: 12)
+        stack.keepInsetsAcross()
 
         let host = MacLiquidGlass.surface(hosting: stack, cornerRadius: 14)
         host.setAccessibilityLabel(text)
