@@ -142,6 +142,7 @@ final class PlaylistsViewController: NSViewController {
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
             emptyStateView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            emptyStateView.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -48),
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
     }

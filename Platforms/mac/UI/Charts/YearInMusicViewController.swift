@@ -36,6 +36,7 @@ final class YearInMusicViewController: NSViewController {
     private var renderCache: [String: NSImage] = [:]
     private var slideButtons: [NSButton] = []
     private var recomputeToken = 0
+    private var shownRevision: Int?
 
     private var selectedFormat: StoryFormat {
         formatControl.selectedSegment == 1 ? .post : .story
@@ -75,8 +76,8 @@ final class YearInMusicViewController: NSViewController {
             sidebarScroll.widthAnchor.constraint(equalToConstant: 240),
             sidebarScroll.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -28),
 
-            previewImageView.topAnchor.constraint(equalTo: root.topAnchor, constant: 48),
-            previewImageView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -60),
+            previewImageView.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor, constant: 12),
+            previewImageView.bottomAnchor.constraint(equalTo: slideTitleLabel.topAnchor, constant: -10),
             previewImageView.leadingAnchor.constraint(equalTo: sidebarScroll.trailingAnchor, constant: 32),
             previewImageView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -32),
 
@@ -84,10 +85,12 @@ final class YearInMusicViewController: NSViewController {
             renderSpinner.centerYAnchor.constraint(equalTo: previewImageView.centerYAnchor),
 
             slideTitleLabel.centerXAnchor.constraint(equalTo: previewImageView.centerXAnchor),
-            slideTitleLabel.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -24),
+            slideTitleLabel.widthAnchor.constraint(lessThanOrEqualTo: previewImageView.widthAnchor),
+            slideTitleLabel.bottomAnchor.constraint(equalTo: root.safeAreaLayoutGuide.bottomAnchor, constant: -6),
 
-            emptyState.centerXAnchor.constraint(equalTo: root.centerXAnchor),
-            emptyState.centerYAnchor.constraint(equalTo: root.centerYAnchor),
+            emptyState.centerXAnchor.constraint(equalTo: previewImageView.centerXAnchor),
+            emptyState.centerYAnchor.constraint(equalTo: previewImageView.centerYAnchor),
+            emptyState.widthAnchor.constraint(lessThanOrEqualTo: previewImageView.widthAnchor),
         ])
 
         view = root
@@ -96,6 +99,12 @@ final class YearInMusicViewController: NSViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         backdrop.apply(ArtworkPaletteExtractor.fallbackPalette(seed: "year-in-music"), animated: false)
+    }
+
+    /// The page is kept while other sections are open, so the year is counted again when songs were heard since.
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        guard shownRevision != LastFMStatsService.shared.scrobbleRevision else { return }
         reloadYears()
     }
 
@@ -190,8 +199,13 @@ final class YearInMusicViewController: NSViewController {
         return stack
     }
 
+    /// The card is drawn at its own size and shown at the size the window leaves it.
     private func buildPreview() {
         previewImageView.imageScaling = .scaleProportionallyUpOrDown
+        for axis in [NSLayoutConstraint.Orientation.horizontal, .vertical] {
+            previewImageView.setContentCompressionResistancePriority(.init(1), for: axis)
+            previewImageView.setContentHuggingPriority(.init(1), for: axis)
+        }
         previewImageView.wantsLayer = true
         previewImageView.layer?.shadowColor = NSColor.black.withAlphaComponent(0.55).cgColor
         previewImageView.layer?.shadowRadius = 24
@@ -200,6 +214,7 @@ final class YearInMusicViewController: NSViewController {
 
         slideTitleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         slideTitleLabel.textColor = MacColors.secondaryLabel
+        slideTitleLabel.lineBreakMode = .byTruncatingTail
 
         renderSpinner.style = .spinning
         renderSpinner.controlSize = .regular
@@ -250,6 +265,7 @@ final class YearInMusicViewController: NSViewController {
     }
 
     private func recomputeData() {
+        shownRevision = LastFMStatsService.shared.scrobbleRevision
         let year = selectedYear
         let durations = YearInMusicService.shared.libraryDurations()
         let libraryAlbums = Library.shared.albums

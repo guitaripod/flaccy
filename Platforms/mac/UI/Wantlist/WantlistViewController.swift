@@ -22,6 +22,7 @@ final class WantlistViewController: NSViewController {
     private let spinner = NSProgressIndicator()
     private let emptyState = NSStackView()
 
+    private static let cardInset: CGFloat = 12
     private var selectedFilter: WantlistFilter = .all
     private var chipButtons: [NSButton] = []
     private let previewController = WantlistPreviewController()
@@ -219,7 +220,7 @@ final class WantlistViewController: NSViewController {
                 for item in items {
                     let row = makeRow(item: item)
                     list.addArrangedSubview(row)
-                    row.widthAnchor.constraint(equalTo: list.widthAnchor).isActive = true
+                    row.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -2 * Self.cardInset).isActive = true
                 }
                 let card = RecapCard.host(padded(list))
                 sectionsStack.addArrangedSubview(card)
@@ -236,7 +237,7 @@ final class WantlistViewController: NSViewController {
     }
 
     private func padded(_ view: NSStackView) -> NSStackView {
-        view.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+        view.edgeInsets = NSEdgeInsets(top: 10, left: Self.cardInset, bottom: 10, right: Self.cardInset)
         return view
     }
 

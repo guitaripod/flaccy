@@ -16,6 +16,7 @@ final class ContentRouter: NSViewController {
     private var sectionControllers: [SidebarSection: NSViewController] = [:]
     private var onboardingView: OnboardingPanelView?
     private let backdrop = AmbientBackdropView(vivid: true)
+    private let column = MacColumnHostView()
     private var surfaceCancellable: AnyCancellable?
 
     /// How far the library dims behind the Debut panel, so the grid the reader
@@ -24,18 +25,17 @@ final class ContentRouter: NSViewController {
     private static let debutContentAlpha: CGFloat = 0.55
     private static let panelFade: TimeInterval = 0.45
 
-    override func loadView() {
-        view = NSView()
-        view.wantsLayer = true
+    /// Where the pages go: inside the column's own content, so none of them moves the sidebar. The first page is shown
+    /// before the window asks for the column, and without the view loaded first the backdrop would come in over that page.
+    private var pages: NSView {
+        loadViewIfNeeded()
+        return column.content
+    }
 
-        backdrop.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(backdrop)
-        NSLayoutConstraint.activate([
-            backdrop.topAnchor.constraint(equalTo: view.topAnchor),
-            backdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            backdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            backdrop.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+    override func loadView() {
+        view = column
+        view.wantsLayer = true
+        fill(with: backdrop)
         backdrop.apply(NowPlayingPaletteService.shared.current, animated: false)
     }
 
@@ -91,24 +91,25 @@ final class ContentRouter: NSViewController {
             currentChild.removeFromParent()
         }
         addChild(next)
-        next.view.translatesAutoresizingMaskIntoConstraints = false
         next.view.alphaValue = onboardingView?.isPresentingDebut == true ? Self.debutContentAlpha : 1
-        if let onboardingView {
-            view.addSubview(next.view, positioned: .below, relativeTo: onboardingView)
-        } else {
-            view.addSubview(next.view)
-        }
-        NSLayoutConstraint.activate([
-            next.view.topAnchor.constraint(equalTo: view.topAnchor),
-            next.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            next.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            next.view.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+        fill(with: next.view, below: onboardingView)
         currentChild = next
         ActiveSection.current = section
         NotificationCenter.default.post(name: .flaccySectionDidChange, object: nil)
         keepOnboardingInFront()
         MidgarLog.info("Content router showing \(section.title)", category: .ui)
+    }
+
+    /// Puts a view over the whole column, in front of what is there or right behind `front`.
+    private func fill(with subview: NSView, below front: NSView? = nil) {
+        subview.translatesAutoresizingMaskIntoConstraints = false
+        pages.addSubview(subview, positioned: front == nil ? .above : .below, relativeTo: front)
+        NSLayoutConstraint.activate([
+            subview.topAnchor.constraint(equalTo: pages.topAnchor),
+            subview.leadingAnchor.constraint(equalTo: pages.leadingAnchor),
+            subview.trailingAnchor.constraint(equalTo: pages.trailingAnchor),
+            subview.bottomAnchor.constraint(equalTo: pages.bottomAnchor),
+        ])
     }
 
     func revealAlbum(title: String, artist: String, trackPath: String? = nil) {
@@ -320,15 +321,8 @@ final class ContentRouter: NSViewController {
     /// after the welcome was closed gets its Debut and not the welcome again.
     private func installOnboardingPanel() {
         let panel = OnboardingPanelView()
-        panel.translatesAutoresizingMaskIntoConstraints = false
         panel.render(MacLibrarySurfaceModel.shared.state.value)
-        view.addSubview(panel)
-        NSLayoutConstraint.activate([
-            panel.topAnchor.constraint(equalTo: view.topAnchor),
-            panel.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            panel.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            panel.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+        fill(with: panel)
         onboardingView = panel
         keepOnboardingInFront()
         if view.window?.isVisible == true {
@@ -367,8 +361,8 @@ final class ContentRouter: NSViewController {
     /// before AppKit has inserted that view, which left the panel behind an
     /// empty grid that took every click: neither of its buttons answered.
     private func keepOnboardingInFront() {
-        guard let onboardingView, view.subviews.last !== onboardingView else { return }
-        view.addSubview(onboardingView, positioned: .above, relativeTo: nil)
+        guard let onboardingView, pages.subviews.last !== onboardingView else { return }
+        pages.addSubview(onboardingView, positioned: .above, relativeTo: nil)
     }
 
 }

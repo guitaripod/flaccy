@@ -273,23 +273,25 @@ final class InspectorHostViewController: NSViewController {
     private var installedChild: NSViewController?
 
     override func loadView() {
-        view = NSView()
+        let column = MacColumnHostView()
+        view = column
+        let content = column.content
 
         titleLabel.font = .systemFont(ofSize: 13, weight: .bold)
         titleLabel.textColor = .labelColor
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(titleLabel)
+        content.addSubview(titleLabel)
 
         contentContainer.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(contentContainer)
+        content.addSubview(contentContainer)
 
         NSLayoutConstraint.activate([
-            titleLabel.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            titleLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
+            titleLabel.topAnchor.constraint(equalTo: content.safeAreaLayoutGuide.topAnchor, constant: 10),
+            titleLabel.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
             contentContainer.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 6),
-            contentContainer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            contentContainer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            contentContainer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            contentContainer.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            contentContainer.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            contentContainer.bottomAnchor.constraint(equalTo: content.bottomAnchor),
         ])
         apply(mode: mode)
     }
