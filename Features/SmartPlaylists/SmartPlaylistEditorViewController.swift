@@ -286,9 +286,6 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
     }
 
     private func limitOrderCell() -> UITableViewCell {
-        let cell = UITableViewCell()
-        cell.selectionStyle = .none
-        let label = Self.rowLabel(SmartPlaylistCopy.pickedBy)
         let order = Self.menuButton(
             options: SmartSelection.allCases.map { by in
                 (SmartPlaylistCopy.selection(by), form.limitBy == by, { [weak self] in
@@ -300,10 +297,10 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
             style: .gray()
         )
         order.accessibilityIdentifier = "smartPlaylist.limitBy"
-        let row = UIStackView(arrangedSubviews: [label, UIView(), order])
-        row.spacing = 10
-        row.alignment = .center
-        Self.embed(row, in: cell, leading: false)
+        let cell = SmartMenuCell(
+            label: Self.rowLabel(SmartPlaylistCopy.pickedBy), menu: order, choices: SmartSelection.allCases.map(SmartPlaylistCopy.selection)
+        )
+        Self.embed(cell.row, in: cell, leading: false)
         return cell
     }
 
@@ -461,7 +458,8 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
         present(alert, animated: true)
     }
 
-    /// A pull-down button that names its current choice and swaps it from a menu.
+    /// A pull-down button that names its current choice and swaps it from a menu. A long name is drawn smaller beside the
+    /// row's own words before any of it is cut.
     static func menuButton(options: [(title: String, isOn: Bool, pick: () -> Void)], style: UIButton.Configuration) -> UIButton {
         var configuration = style
         configuration.cornerStyle = .capsule
@@ -473,6 +471,10 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
             action.state = option.isOn ? .on : .off
             return action
         })
+        button.configurationUpdateHandler = { button in
+            button.titleLabel?.adjustsFontSizeToFitWidth = true
+            button.titleLabel?.minimumScaleFactor = 0.75
+        }
         button.showsMenuAsPrimaryAction = true
         button.changesSelectionAsPrimaryAction = true
         button.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -533,4 +535,53 @@ private final class SmartTextFieldCell: UITableViewCell {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+}
+
+/// A label with a menu at the end of its row, or below it in a language whose longest choice does not fit beside it, so
+/// that picking another one never moves the row.
+private final class SmartMenuCell: UITableViewCell {
+
+    let row: UIStackView
+    private let label: UILabel
+    private let spacer = UIView()
+    private let choices: [String]
+
+    private static let menuChrome: CGFloat = 48
+    private static let smallestChoice: CGFloat = 0.85
+
+    init(label: UILabel, menu: UIButton, choices: [String]) {
+        self.label = label
+        self.choices = choices
+        row = UIStackView(arrangedSubviews: [label, spacer, menu])
+        super.init(style: .default, reuseIdentifier: nil)
+        selectionStyle = .none
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func systemLayoutSizeFitting(
+        _ targetSize: CGSize, withHorizontalFittingPriority horizontal: UILayoutPriority, verticalFittingPriority vertical: UILayoutPriority
+    ) -> CGSize {
+        arrange(in: targetSize.width - contentView.layoutMargins.left - contentView.layoutMargins.right)
+        return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontal, verticalFittingPriority: vertical)
+    }
+
+    private func arrange(in width: CGFloat) {
+        let font = UIFont.preferredFont(forTextStyle: .body)
+        let widest = choices.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let fits = label.intrinsicContentSize.width + 20 + widest * Self.smallestChoice + Self.menuChrome <= width
+        row.stand(sideBySide: fits, apart: 10)
+        spacer.isHidden = !fits
+    }
+}
+
+extension UIStackView {
+
+    /// Puts the views on one line, `gap` apart, or below one another from the leading edge.
+    func stand(sideBySide: Bool, apart gap: CGFloat) {
+        axis = sideBySide ? .horizontal : .vertical
+        alignment = sideBySide ? .center : .leading
+        spacing = sideBySide ? gap : 6
+    }
 }

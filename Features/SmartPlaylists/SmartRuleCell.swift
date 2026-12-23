@@ -16,6 +16,7 @@ final class SmartRuleCell: UITableViewCell {
     var onRemove: (() -> Void)?
 
     private let topRow = UIStackView()
+    private let menus = UIStackView()
     private let valueRow = UIStackView()
     private let stack = UIStackView()
     private let removeButton = UIButton(type: .system)
@@ -131,9 +132,10 @@ final class SmartRuleCell: UITableViewCell {
         numberField.accessibilityLabel = SmartPlaylistCopy.field(row.field)
         upperField.accessibilityLabel = SmartPlaylistCopy.field(row.field)
 
-        for view in topRow.arrangedSubviews + valueRow.arrangedSubviews { view.removeFromSuperview() }
-        topRow.addArrangedSubview(fieldButton)
-        topRow.addArrangedSubview(operatorButton)
+        for view in topRow.arrangedSubviews + menus.arrangedSubviews + valueRow.arrangedSubviews { view.removeFromSuperview() }
+        menus.addArrangedSubview(fieldButton)
+        menus.addArrangedSubview(operatorButton)
+        topRow.addArrangedSubview(menus)
         topRow.addArrangedSubview(UIView())
         if canRemove { topRow.addArrangedSubview(removeButton) }
 
@@ -159,6 +161,17 @@ final class SmartRuleCell: UITableViewCell {
             break
         }
         valueRow.isHidden = row.shows == .nothing
+    }
+
+    /// The two menus go below one another where the words of both are too long for one line.
+    override func systemLayoutSizeFitting(
+        _ targetSize: CGSize, withHorizontalFittingPriority horizontal: UILayoutPriority, verticalFittingPriority vertical: UILayoutPriority
+    ) -> CGSize {
+        let margins = contentView.layoutMargins
+        let room = targetSize.width - margins.left - margins.right - (removeButton.superview == nil ? 0 : 32 + topRow.spacing)
+        let wanted = fieldButton.intrinsicContentSize.width + operatorButton.intrinsicContentSize.width
+        menus.stand(sideBySide: wanted + 18 <= room, apart: 8)
+        return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontal, verticalFittingPriority: vertical)
     }
 
     override func prepareForReuse() {
