@@ -48,6 +48,24 @@ nonisolated final class LibraryFolderListingTests: XCTestCase {
         XCTAssertTrue(listing.unread.isEmpty)
     }
 
+    func testASongStillBeingCopiedWaitsAndTheOnesBeforeItDoNot() throws {
+        let listing = try listing()
+        let changes = listing.changes(since: ["1.flac", "Gone/9.flac"]) { $0.hasPrefix("Else/") }
+        XCTAssertEqual(changes.added, ["Band/2.flac", "Band/Deep/3.flac"])
+        XCTAssertEqual(changes.removed, ["Gone/9.flac"])
+        XCTAssertEqual(changes.arriving, ["Else/4.flac"])
+        let later = listing.changes(since: listing.songs.subtracting(["Else/4.flac"])) { _ in false }
+        XCTAssertEqual(later, LibraryFolderListing.Changes(added: ["Else/4.flac"], removed: [], arriving: []))
+    }
+
+    func testTheFolderIsLookedAtOftenWhileSomebodyWaitsForSongs() {
+        let pause = LibraryFolderPoller.pause
+        XCTAssertEqual(pause(.milliseconds(40), false), .seconds(30))
+        XCTAssertEqual(pause(.milliseconds(40), true), .seconds(5))
+        XCTAssertEqual(pause(.milliseconds(1_200), true), .seconds(12), "looking takes a tenth of the time at most")
+        XCTAssertEqual(pause(.seconds(9), true), .seconds(30))
+    }
+
     func testTheSongsOfAFolderThatCannotBeReadAreNotMissing() throws {
         let known = try listing().songs
         try setPermissions(0, of: "Band")

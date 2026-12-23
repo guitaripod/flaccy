@@ -70,6 +70,18 @@ nonisolated final class LibraryRoot: @unchecked Sendable {
         url.standardizedFileURL == Self.defaultRoot.standardizedFileURL
     }
 
+    /// Whether the library's own folder, not its stand-in, lies on `volume`.
+    func isOn(_ volume: URL) -> Bool {
+        let folder = url.path
+        let mountPoint = volume.standardizedFileURL.path
+        return !isFallbackActive && (folder == mountPoint || folder.hasPrefix(mountPoint + "/"))
+    }
+
+    /// Whether the library's own folder lies on another computer's drive. Asks the file system, which may take its time.
+    var isOnNetworkDrive: Bool {
+        !isFallbackActive && (try? url.resourceValues(forKeys: [.volumeIsLocalKey]))?.volumeIsLocal == false
+    }
+
     /// The path of the folder the person chose, nil while the library lives in the container's own folder or the
     /// chosen folder is offline.
     var chosenFolderPath: String? {

@@ -14,6 +14,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     private(set) var mainWindowController: MainWindowController?
     private let folderWatcher = FolderWatcher()
+    private let folderReturns = FolderReturnObserver()
     private(set) var settingsWindowController: SettingsWindowController?
     private let menuBarExtra = MenuBarExtraController()
     private let trialAccessory = TrialStatusAccessoryController()
@@ -201,10 +202,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func startLibraryPipeline() {
-        folderWatcher.onChange = {
-            Task { await Self.reloadAndEnrich() }
+        folderWatcher.onChange = { isStillChanging in
+            Task { await Self.reloadAndEnrich(whileSongsArrive: isStillChanging) }
         }
         folderWatcher.start(watching: LibraryRoot.current)
+        folderReturns.start()
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(libraryRootChanged), name: LibraryRoot.didChange, object: nil
@@ -214,9 +216,11 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Every rescan ends by asking the enrichment queue to look again: files that
     /// just arrived have no `enrichmentState` row, so they are due, and a pass
-    /// that finds nothing due costs one `count(*)` and raises no surface.
-    private static func reloadAndEnrich() async {
-        await Library.shared.reload()
+    /// that finds nothing due costs one `count(*)` and raises no surface. While
+    /// songs are still being copied in it waits for the rest of their albums.
+    private static func reloadAndEnrich(whileSongsArrive: Bool = false) async {
+        await Library.shared.reload(leavingFreshFiles: whileSongsArrive)
+        guard !Library.shared.isReceivingSongs else { return }
         await EnrichmentCoordinator.shared.resume()
     }
 

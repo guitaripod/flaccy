@@ -14,8 +14,8 @@ extension Library {
     private static let embeddedCoversKey = "flaccy.embeddedCoversAdopted"
 
     /// Reads the pictures and the tags in the background and only then lets the lookups online go on, which would otherwise fetch
-    /// what an album has on this disk. A picture still being copied is forgotten again, so the next look at the folder finds it
-    /// new.
+    /// what an album has on this disk, or ask about half an album while the rest of it is being copied in. A picture still being
+    /// copied is forgotten again, so the next look at the folder finds it new.
     func scheduleFolderCovers(_ pictures: [String: [String]], isFolderRead: Bool = true) {
         self.isFolderRead = isFolderRead
         folderPictures = pictures
@@ -32,7 +32,7 @@ extension Library {
             guard !Task.isCancelled else { return }
             isReadingCovers = false
             await askKnownSongsForDetails()
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, !isReceivingSongs else { return }
             await EnrichmentCoordinator.shared.resume()
         }
     }

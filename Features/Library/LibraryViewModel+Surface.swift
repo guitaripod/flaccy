@@ -84,6 +84,9 @@ extension LibraryViewModel {
     /// reach. The tick lives only while there is an act left; Act III is
     /// terminal until the card is dismissed, so it stops there.
     ///
+    /// The figures are those of the whole library, so the end waits for songs
+    /// that are still being copied in.
+    ///
     /// A build that found no album is let go of without being called complete:
     /// the songs a new listener copies over once the app is open are the
     /// library this is the debut of, and their build begins it again.
@@ -99,7 +102,7 @@ extension LibraryViewModel {
             albumCount: library.albums.count,
             elapsedInFinishing: finishingStartedAt.map { now.timeIntervalSince($0) } ?? 0,
             jobHeardFrom: jobWatch.isWordFinal(
-                isReadingDisk: debutDirector.act == .indexing || library.isReadingCovers, now: now
+                isReadingDisk: debutDirector.act == .indexing || library.isReadingCovers || library.isReceivingSongs, now: now
             )
         )
         debutAct = debutDirector.act
@@ -107,7 +110,7 @@ extension LibraryViewModel {
         case .indexing:
             finishingStartedAt = nil
         case .finishing:
-            finishingStartedAt = finishingStartedAt ?? Date()
+            finishingStartedAt = library.isReceivingSongs ? nil : finishingStartedAt ?? Date()
         case .summary:
             break
         case .done:

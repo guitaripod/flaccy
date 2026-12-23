@@ -549,7 +549,8 @@ final class MacLibrarySurfaceModel {
             load: state.load, job: state.job, albumCount: albumCount,
             elapsedInFinishing: elapsedInFinishing(director.act),
             jobHeardFrom: jobWatch.isWordFinal(
-                isReadingDisk: director.act == .indexing || Library.shared.isReadingCovers, now: Date()
+                isReadingDisk: director.act == .indexing || Library.shared.isReadingCovers || Library.shared.isReceivingSongs,
+                now: Date()
             )
         )
         if director.act == .done { router.releaseDebut() }

@@ -48,12 +48,14 @@ nonisolated struct StorageShortfall: Sendable, Equatable {
 
 /// What one pass over the library folder found: whether the index changed,
 /// the paths that are both on disk and already indexed, which the revision pass
-/// checks for a newer version of a song, and the pictures beside the songs.
+/// checks for a newer version of a song, the pictures beside the songs, and
+/// whether songs still being written were left for a later pass.
 nonisolated struct LibrarySyncResult: Sendable {
     let changed: Bool
     let indexedOnDisk: Set<String>
     var pictures: [String: [String]] = [:]
     var isFolderRead = true
+    var isReceivingSongs = false
 
     static let folderNotRead = LibrarySyncResult(changed: false, indexedOnDisk: [], isFolderRead: false)
 }
@@ -111,12 +113,16 @@ protocol LibraryProviding: AnyObject {
     var isLoading: Bool { get }
     var isScanning: Bool { get }
     var isReadingCovers: Bool { get }
+    /// Whether songs are being copied into the folder, some of them still to be read.
+    var isReceivingSongs: Bool { get }
     var isRestoringIndexedLibrary: Bool { get }
     var hasSettledFirstLoad: Bool { get }
     var isListingPartial: Bool { get }
     var loadProgress: LibraryLoadProgress { get }
     var loadFraction: Double { get }
-    func reload() async
+    /// Brings the index level with the folder. `leavingFreshFiles` passes by what was written a moment ago, for a copy in
+    /// flight, and is only for a caller that reloads again later.
+    func reload(leavingFreshFiles: Bool) async
     func resetAndReload() async
     func reloadFromDatabase() async
     func rescanIfFolderChanged(checkingVersions: Bool) async
@@ -144,6 +150,10 @@ extension LibraryProviding {
     }
 
     func rescanIfFolderChanged(checkingVersions: Bool) async {}
+
+    func reload() async {
+        await reload(leavingFreshFiles: false)
+    }
 
     /// An import with nobody to ask: a newer version of a song already in the
     /// library is kept beside it rather than replacing it.
@@ -257,7 +267,8 @@ final class Library: LibraryProviding {
     }
 
     private var isReloading = false
-    private var reloadPending = false
+    /// The reload asked for while another runs, by whether it may leave fresh files.
+    private var waitingReload: Bool?
 
     /// Whether files and rows are being brought level, when a read of the rows alone may find them halfway.
     var isScanning: Bool { isReloading || isLoading }
@@ -268,16 +279,8 @@ final class Library: LibraryProviding {
     private var importsRunning = 0
 
     var isImporting: Bool { importsRunning > 0 }
-    private var unsettledFolderChange: Set<String> = []
-
-    /// How long a new file must have been left alone before the index reads it.
-    nonisolated private static let settleInterval: TimeInterval = 10
-
-    nonisolated private enum FolderComparison: Sendable {
-        case inSync(indexedOnDisk: Set<String>, pictures: [String: [String]])
-        case changed(Set<String>)
-        case settling
-    }
+    var receivingSince: ContinuousClock.Instant?
+    var unsettledFolderChange: Set<String> = []
 
     var revisionTask: Task<Void, Never>?
     var pendingRevisionPaths: Set<String>?
@@ -289,9 +292,9 @@ final class Library: LibraryProviding {
     var folderCoverTask: Task<Void, Never>?
     var isReadingCovers = false
 
-    func reload() async {
+    func reload(leavingFreshFiles: Bool) async {
         if isReloading {
-            reloadPending = true
+            waitingReload = leavingFreshFiles && waitingReload ?? true
             return
         }
         isReloading = true
@@ -299,10 +302,11 @@ final class Library: LibraryProviding {
             isReloading = false
             finishProgress()
         }
-        repeat {
-            reloadPending = false
-            await doReload()
-        } while reloadPending
+        waitingReload = leavingFreshFiles
+        while let leavesFreshFiles = waitingReload {
+            waitingReload = nil
+            await doReload(leavingFreshFiles: leavesFreshFiles)
+        }
     }
 
     /// Runs `work` with no scan in flight and none starting until it ends, then republishes the library from the database and
@@ -315,7 +319,7 @@ final class Library: LibraryProviding {
         await loadFromDatabase()
         NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
         isReloading = false
-        reloadPending = false
+        waitingReload = nil
         await reload()
         return result
     }
@@ -326,67 +330,7 @@ final class Library: LibraryProviding {
         isReloading = true
     }
 
-    /// Brings the index level with the folder after the app has been running:
-    /// songs copied in over a cable, from the Files app or from a computer, and
-    /// songs removed the same way. It looks first and says nothing when the
-    /// folder and the index agree, so a screen is never told about a scan that
-    /// found nothing; only a difference starts a full `reload()`. A difference
-    /// that a reload could not settle is not reloaded again until it changes,
-    /// and a file written a moment ago is left for the next look, since a copy
-    /// still arriving would be indexed half read. `checkingVersions` also runs
-    /// the revision pass, for a song replaced in place. A picture put beside
-    /// songs that are already here is looked at for their cover.
-    func rescanIfFolderChanged(checkingVersions: Bool) async {
-        guard hasSettledFirstLoad, !isReloading else { return }
-        switch await compareFolderWithIndex() {
-        case .settling:
-            return
-        case .inSync(let indexedOnDisk, let pictures):
-            unsettledFolderChange = []
-            if pictures != folderPictures { scheduleFolderCovers(pictures) }
-            if checkingVersions { scheduleRevisionPass(for: indexedOnDisk) }
-        case .changed(let paths):
-            guard paths != unsettledFolderChange else { return }
-            unsettledFolderChange = paths
-            MidgarLog.info("Library folder changed while running: \(paths.count) songs added or removed, rescanning", category: .content)
-            await reload()
-        }
-    }
-
-    @concurrent
-    nonisolated private func compareFolderWithIndex() async -> FolderComparison {
-        guard let listing = filesOnDisk() else { return .settling }
-        let diskPaths = listing.songs
-        let knownPaths: Set<String>
-        do {
-            knownPaths = try db.fetchAllTrackRelativePaths()
-        } catch {
-            MidgarLog.error("DB fetch paths error: \(error.localizedDescription)", category: .database)
-            return .settling
-        }
-        let added = diskPaths.subtracting(knownPaths)
-        let removed = listing.missing(from: knownPaths)
-        guard !added.isEmpty || !removed.isEmpty else {
-            return .inSync(
-                indexedOnDisk: diskPaths.subtracting(ScanJournal.quarantinedPaths()), pictures: listing.pictures
-            )
-        }
-        guard !added.contains(where: wasWrittenJustNow) else { return .settling }
-        return .changed(added.union(removed))
-    }
-
-    /// Whether the file changed within `settleInterval` of now, which a copy
-    /// still in flight keeps doing and a finished one stops doing. A modified
-    /// date far in the future, from a computer with its clock or zone wrong, is
-    /// not a copy in flight and must not keep the song out of the library.
-    nonisolated private func wasWrittenJustNow(_ relativePath: String) -> Bool {
-        let url = documentsDirectory.appendingPathComponent(relativePath, isDirectory: false)
-        guard let modified = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
-        else { return false }
-        return abs(Date().timeIntervalSince(modified)) < Self.settleInterval
-    }
-
-    private func doReload() async {
+    private func doReload(leavingFreshFiles: Bool) async {
         let finishedRemoval = await finishInterruptedRemoval()
         let firstLoad = albums.isEmpty
         if firstLoad {
@@ -401,7 +345,8 @@ final class Library: LibraryProviding {
             noteEmbeddedCoversNeedNoLook()
         }
         await ServerMoveService.shared.finishMovedFiles()
-        let sync = await syncFilesWithDatabase()
+        let sync = await syncFilesWithDatabase(leavingFreshFiles: leavingFreshFiles)
+        noteReceivingSongs(sync.isReceivingSongs)
         endListingScan()
         let syncChanged = sync.changed
         if syncChanged { await adoptFolderCovers(sync.pictures, atMost: Self.folderCoversBeforeListing) }
@@ -535,7 +480,7 @@ final class Library: LibraryProviding {
         discardEnrichmentState()
 
         emitProgress(force: true) { $0.phase = .findingFiles }
-        let sync = await syncFilesWithDatabase()
+        let sync = await syncFilesWithDatabase(leavingFreshFiles: false)
         emitProgress(force: true) { $0.phase = .buildingAlbums; $0.completed = 0; $0.total = 0 }
         await loadFromDatabase()
         publishLibraryTallies()
@@ -548,7 +493,10 @@ final class Library: LibraryProviding {
         scheduleRevisionPass(for: sync.indexedOnDisk)
         isReloading = false
         finishProgress()
-        if reloadPending { await reload() }
+        if let leavesFreshFiles = waitingReload {
+            waitingReload = nil
+            await reload(leavingFreshFiles: leavesFreshFiles)
+        }
         forgetIndexedLibrary()
     }
 
@@ -626,7 +574,7 @@ final class Library: LibraryProviding {
         await reload()
     }
 
-    nonisolated private func filesOnDisk(found: (Int) -> Void = { _ in }) -> LibraryFolderListing? {
+    nonisolated func filesOnDisk(found: (Int) -> Void = { _ in }) -> LibraryFolderListing? {
         LibraryFolderListing(
             of: documentsDirectory, leaving: (try? db.pendingServerMoveLocalPaths()) ?? [],
             relativePath: relativePath(for:), found: found
@@ -635,7 +583,7 @@ final class Library: LibraryProviding {
 
     @discardableResult
     @concurrent
-    nonisolated private func syncFilesWithDatabase() async -> LibrarySyncResult {
+    nonisolated private func syncFilesWithDatabase(leavingFreshFiles: Bool) async -> LibrarySyncResult {
         #if os(macOS)
         guard !LibraryRoot.shared.isFallbackActive else {
             MidgarLog.notice(
@@ -660,8 +608,9 @@ final class Library: LibraryProviding {
             return .folderNotRead
         }
 
-        let newPaths = diskPaths.subtracting(knownPaths)
-        let removedPaths = listing.missing(from: knownPaths)
+        let changes = listing.changes(since: knownPaths) { leavingFreshFiles && wasWrittenJustNow($0) }
+        let newPaths = changes.added
+        let removedPaths = changes.removed
         let indexedOnDisk = diskPaths.intersection(knownPaths)
         if let unread = listing.unread.summary(kept: knownPaths.count - indexedOnDisk.count - removedPaths.count) {
             MidgarLog.notice("Sync: \(unread)", category: .content)
@@ -681,7 +630,7 @@ final class Library: LibraryProviding {
             }
             return LibrarySyncResult(
                 changed: false, indexedOnDisk: indexedOnDisk.subtracting(ScanJournal.quarantinedPaths()),
-                pictures: listing.pictures
+                pictures: listing.pictures, isReceivingSongs: !changes.arriving.isEmpty
             )
         }
 
@@ -771,7 +720,8 @@ final class Library: LibraryProviding {
 
         MidgarLog.info("Sync: \(diskPaths.count) files on disk, \(newPaths.count) new, \(removedPaths.count) removed", category: .content)
         return LibrarySyncResult(
-            changed: true, indexedOnDisk: diskPaths.subtracting(journal.quarantined), pictures: listing.pictures
+            changed: true, indexedOnDisk: indexedOnDisk.union(newPaths).subtracting(journal.quarantined), pictures: listing.pictures,
+            isReceivingSongs: !changes.arriving.isEmpty
         )
     }
 

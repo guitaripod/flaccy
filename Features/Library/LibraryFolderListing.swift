@@ -38,6 +38,20 @@ nonisolated struct LibraryFolderListing: Sendable {
         for (folder, error) in closed { unread.note(relativePath(folder), cause: Self.cause(of: error)) }
     }
 
+    /// How the folder differs from the index.
+    struct Changes: Equatable, Sendable {
+        var added: Set<String>
+        var removed: Set<String>
+        /// The songs that are new and still being written, which a later look finds complete.
+        var arriving: Set<String>
+    }
+
+    func changes(since known: Set<String>, isBeingWritten: (String) -> Bool) -> Changes {
+        let new = songs.subtracting(known)
+        let arriving = new.filter(isBeingWritten)
+        return Changes(added: new.subtracting(arriving), removed: missing(from: known), arriving: arriving)
+    }
+
     /// The songs of the index that have left the folder. One in a folder that could not be read may still be there, so it is
     /// not among them.
     func missing(from known: Set<String>) -> Set<String> {

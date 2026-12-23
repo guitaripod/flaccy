@@ -143,6 +143,34 @@ nonisolated final class FirstRunTests: XCTestCase {
         XCTAssertEqual(model.debutAct, .summary)
     }
 
+    /// A library takes minutes over a cable, and its first songs are listed while the last are still on their way.
+    @MainActor
+    func testTheFirstRunWaitsForTheSongsStillBeingCopiedIn() {
+        let library = StandInLibrary()
+        let model = firstLaunch(over: library)
+        _ = model.routedState()
+        library.fill()
+        library.isReceivingSongs = true
+        model.latestLoad = .idle
+        _ = model.routedState()
+        XCTAssertNotEqual(model.routedState().surface, .debut, "what is here can be played")
+        XCTAssertEqual(model.debutAct, .finishing)
+        XCTAssertNil(model.finishingStartedAt, "the curtain does not fall before the last song is here")
+        report(.idle, remaining: 0, to: model)
+        _ = model.routedState()
+        XCTAssertEqual(model.debutAct, .finishing, "the card counts the whole library")
+
+        library.isReceivingSongs = false
+        _ = model.routedState()
+        XCTAssertNotNil(model.finishingStartedAt)
+        report(.running, remaining: 3, to: model)
+        _ = model.routedState()
+        XCTAssertEqual(model.debutAct, .finishing)
+        report(.idle, remaining: 0, to: model)
+        _ = model.routedState()
+        XCTAssertEqual(model.debutAct, .summary)
+    }
+
     /// A server that is added asks for the state again, with no scan behind it to end what it would begin.
     @MainActor
     func testAnEmptyLibraryThatHasBeenReadIsNotOpening() {
@@ -236,6 +264,7 @@ private final class StandInLibrary: LibraryProviding {
     let isLoading = false
     let isScanning = false
     var isReadingCovers = false
+    var isReceivingSongs = false
     let isRestoringIndexedLibrary = false
     var hasSettledFirstLoad = false
     let isListingPartial = false
@@ -253,7 +282,7 @@ private final class StandInLibrary: LibraryProviding {
         albums = [Album(title: "Discovery", artist: "Daft Punk", artwork: nil, tracks: [song], year: nil, genre: nil)]
     }
 
-    func reload() async {}
+    func reload(leavingFreshFiles: Bool) async {}
     func resetAndReload() async {}
     func reloadFromDatabase() async {}
     func deleteTracks(_ tracks: [Track]) async {}
