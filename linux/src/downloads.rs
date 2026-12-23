@@ -77,7 +77,8 @@ impl DownloadHandle {
         }
     }
 
-    fn wake(&self) {
+    /// Has the worker look through the queue, now that something was added to it or the music folder can take a download.
+    pub fn wake(&self) {
         if let Some(tx) = self.tx.borrow().as_ref() {
             let _ = tx.send_blocking(());
         }
@@ -302,9 +303,10 @@ fn worker(
             if row.kind == KIND_LINK {
                 probe(&db, &row, &tx, &current);
                 just_downloaded = false;
-            } else {
-                download(&db, folder, &row, &tx, &current);
+            } else if download(&db, folder, &row, &tx, &current) {
                 just_downloaded = true;
+            } else {
+                break;
             }
         }
     }
@@ -429,32 +431,40 @@ fn probe(
     let _ = tx.send_blocking(WorkerEvent::Changed);
 }
 
+/// Has a download wait in the queue while the music folder is away, where it would otherwise fail and need a Retry.
+/// Whether it does.
+fn waits_for_folder(db: &Db, folder: &MusicFolder, id: i64, tx: &async_channel::Sender<WorkerEvent>) -> bool {
+    let Err(cause) = folder.for_writing(db) else { return false };
+    crate::logger::info("downloads", &format!("download {id} waits for the music folder: {cause}"));
+    let shown = crate::ui::albums::shown_path(&folder.path());
+    db.hold_download(id, &format!("Waiting for {shown}. Reconnect its drive, or choose another music folder in Preferences."));
+    let _ = tx.send_blocking(WorkerEvent::Changed);
+    true
+}
+
+/// Sees a download through to its end, good or bad. False when it waits for the music folder instead.
 fn download(
     db: &Db,
     folder: &MusicFolder,
     row: &DownloadRow,
     tx: &async_channel::Sender<WorkerEvent>,
     current: &CurrentJob,
-) {
+) -> bool {
+    if waits_for_folder(db, folder, row.id, tx) {
+        return false;
+    }
     if !db.claim_download(row.id, STATUS_DOWNLOADING) {
         let _ = tx.send_blocking(WorkerEvent::Changed);
-        return;
+        return true;
     }
     let _ = tx.send_blocking(WorkerEvent::Changed);
     let Some(yt_dlp) = resolve_tool("yt-dlp") else {
         db.set_download_status(row.id, STATUS_FAILED, Some("yt-dlp is not installed — install it and press Retry"));
         let _ = tx.send_blocking(WorkerEvent::Changed);
-        return;
+        return true;
     };
 
-    let home = match folder.for_writing() {
-        Ok(root) => root.join(LIBRARY_SUBDIR),
-        Err(cause) => {
-            db.set_download_status(row.id, STATUS_FAILED, Some(&cause));
-            let _ = tx.send_blocking(WorkerEvent::Changed);
-            return;
-        }
-    };
+    let home = folder.path().join(LIBRARY_SUBDIR);
     let temp = crate::caches::downloads().path().to_path_buf();
     let _ = std::fs::create_dir_all(&home);
     let _ = std::fs::create_dir_all(&temp);
@@ -494,7 +504,7 @@ fn download(
                 Some(&format!("could not start yt-dlp: {err}")),
             );
             let _ = tx.send_blocking(WorkerEvent::Changed);
-            return;
+            return true;
         }
     };
     current.set(row.id, child.id());
@@ -538,9 +548,12 @@ fn download(
             &format!("download {} cancelled mid-flight", row.id),
         );
         let _ = tx.send_blocking(WorkerEvent::Changed);
-        return;
+        return true;
     }
     let succeeded = status.map(|s| s.success()).unwrap_or(false);
+    if !succeeded && waits_for_folder(db, folder, row.id, tx) {
+        return false;
+    }
     if !succeeded {
         let message = friendly_error(&stderr);
         crate::logger::error(
@@ -549,7 +562,7 @@ fn download(
         );
         db.set_download_status(row.id, STATUS_FAILED, Some(&message));
         let _ = tx.send_blocking(WorkerEvent::Changed);
-        return;
+        return true;
     }
 
     match file_path.map(|path| ensure_playable(&path)) {
@@ -577,6 +590,7 @@ fn download(
             let _ = tx.send_blocking(WorkerEvent::Changed);
         }
     }
+    true
 }
 
 /// Runs a captured child while registering its pid for cancellation; returns
@@ -1108,6 +1122,23 @@ mod tests {
         assert_eq!(
             friendly_error(""),
             "yt-dlp stopped without saying why — see the log"
+        );
+    }
+
+    #[test]
+    fn a_download_waits_in_the_queue_while_the_music_folder_is_away() {
+        let db = Db::open(Path::new(":memory:")).unwrap();
+        let id = db.insert_download("https://music.example/one").unwrap();
+        db.set_download_meta(id, KIND_TRACK, "One", "Zed");
+        let folder = MusicFolder::new(Some("/run/media/ada/Drive/Music"));
+        let (tx, rx) = async_channel::unbounded();
+        let handle = DownloadHandle::new();
+        assert!(!download(&db, &folder, &db.next_queued_download().unwrap(), &tx, &handle.current));
+        assert!(matches!(rx.try_recv(), Ok(WorkerEvent::Changed)));
+        let waiting = db.next_queued_download().expect("it is still queued");
+        assert_eq!(
+            waiting.error.as_deref(),
+            Some("Waiting for /run/media/ada/Drive/Music. Reconnect its drive, or choose another music folder in Preferences.")
         );
     }
 

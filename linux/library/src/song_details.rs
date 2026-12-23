@@ -239,6 +239,40 @@ mod tests {
     }
 
     #[test]
+    fn a_song_put_into_the_place_of_the_drive_does_not_empty_the_library() {
+        let (dir, root, database) = folder(&[("Band/Tide/1.flac", "two-genres.flac"), ("Band/Tide/2.flac", "small-letters.flac")]);
+        scanned(&root, &database);
+        let library = || Db::open(&database).expect("library");
+        library().keep_music_place(&root, &root);
+        let drive = dir.path().join("the drive");
+        std::fs::rename(&root, &drive).expect("unplugged");
+        std::fs::create_dir_all(root.join("Band/Tide")).expect("the place it is mounted at");
+        std::fs::copy(fixture("video.flac"), root.join("Band/Tide/3.flac")).expect("a song some program put there");
+        assert_eq!(scanned(&root, &database), ["FolderAway"]);
+        assert_eq!(library().fetch_relative_paths().len(), 2);
+
+        for song in ["Band/Tide/1.flac", "Band/Tide/2.flac"] {
+            std::fs::copy(drive.join(song), root.join(song)).expect("moved to this computer");
+        }
+        assert_eq!(scanned(&root, &database), ["Done { added: 1, removed: 0 }", "DetailsRead(0)"]);
+        assert_eq!(library().missing_drive_of(&root), None, "this is its place from now on");
+    }
+
+    #[test]
+    fn a_folder_that_was_chosen_again_is_taken_as_it_is() {
+        let (_dir, root, database) = folder(&[("Band/Tide/1.flac", "two-genres.flac"), ("Band/Tide/2.flac", "small-letters.flac")]);
+        scanned(&root, &database);
+        let library = Db::open(&database).expect("library");
+        library.keep_music_place(&root, &root);
+        for song in ["Band/Tide/1.flac", "Band/Tide/2.flac"] {
+            std::fs::remove_file(root.join(song)).expect("deleted");
+        }
+        std::fs::copy(fixture("video.flac"), root.join("Band/Tide/3.flac")).expect("a new one");
+        library.forget_music_place();
+        assert_eq!(scanned(&root, &database), ["Done { added: 1, removed: 2 }", "DetailsRead(0)"]);
+    }
+
+    #[test]
     fn a_song_that_is_gone_is_asked_when_it_is_back_and_one_that_cannot_be_read_only_once() {
         let songs = [("Band/Tide/1.flac", "two-genres.flac"), ("Band/Tide/2.flac", "small-letters.flac")];
         let (_dir, root, database) = folder(&songs);

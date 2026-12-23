@@ -1,7 +1,7 @@
 //! What a folder lies on: a disk of this computer, a network drive or an SD card. Linux is asked through its mount table,
 //! macOS and Windows directly.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::os;
 
@@ -23,29 +23,63 @@ pub fn medium_here(path: &Path) -> Medium {
     here(&os::canonical(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 
+/// Where the file system that holds the folder at `path`, which exists, is mounted. `None` when the system does not say:
+/// Windows takes a folder away together with its drive.
+pub fn mount_point_of(path: &Path) -> Option<PathBuf> {
+    mounted_at(&os::canonical(path).ok()?)
+}
+
 #[cfg(not(any(target_os = "macos", windows)))]
 fn here(path: &Path) -> Medium {
-    mount_table::medium_of(path, &String::from_utf8_lossy(&std::fs::read("/proc/mounts").unwrap_or_default()))
+    mount_table::medium_of(path, &mounts())
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
+fn mounted_at(path: &Path) -> Option<PathBuf> {
+    mount_table::point_of(path, &mounts())
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
+fn mounts() -> String {
+    String::from_utf8_lossy(&std::fs::read("/proc/mounts").unwrap_or_default()).into_owned()
 }
 
 #[cfg(target_os = "macos")]
 fn here(path: &Path) -> Medium {
-    use std::ffi::{CStr, CString};
+    match volume_of(path) {
+        None => Medium::Unknown,
+        Some(volume) if volume.f_flags & libc::MNT_LOCAL as u32 != 0 => Medium::Local,
+        Some(volume) => Medium::Network(text_of(&volume.f_fstypename)),
+    }
+}
+
+/// The volume with everybody's files counts as the root it shows under, not as the place macOS mounts it at.
+#[cfg(target_os = "macos")]
+fn mounted_at(path: &Path) -> Option<PathBuf> {
+    const FILES: &str = "/System/Volumes/Data";
+    let point = PathBuf::from(text_of(&volume_of(path)?.f_mntonname));
+    Some(point.strip_prefix(FILES).map_or_else(|_| point.clone(), |inside| Path::new("/").join(inside)))
+}
+
+#[cfg(target_os = "macos")]
+fn volume_of(path: &Path) -> Option<libc::statfs> {
     use std::os::unix::ffi::OsStrExt;
 
-    let Ok(path) = CString::new(path.as_os_str().as_bytes()) else {
-        return Medium::Unknown;
-    };
+    let path = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
     let mut volume = std::mem::MaybeUninit::<libc::statfs>::zeroed();
-    if unsafe { libc::statfs(path.as_ptr(), volume.as_mut_ptr()) } != 0 {
-        return Medium::Unknown;
-    }
-    let volume = unsafe { volume.assume_init() };
-    if volume.f_flags & libc::MNT_LOCAL as u32 != 0 {
-        Medium::Local
-    } else {
-        Medium::Network(unsafe { CStr::from_ptr(volume.f_fstypename.as_ptr()) }.to_string_lossy().into_owned())
-    }
+    let answer = unsafe { libc::statfs(path.as_ptr(), volume.as_mut_ptr()) };
+    (answer == 0).then(|| unsafe { volume.assume_init() })
+}
+
+#[cfg(target_os = "macos")]
+fn text_of(field: &[libc::c_char]) -> String {
+    let bytes: Vec<u8> = field.iter().map(|byte| *byte as u8).take_while(|byte| *byte != 0).collect();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
+
+#[cfg(windows)]
+fn mounted_at(_path: &Path) -> Option<PathBuf> {
+    None
 }
 
 #[cfg(windows)]
@@ -103,16 +137,24 @@ mod mount_table {
     ];
     const SD_CARD_PREFIX: &str = "/dev/mmcblk";
 
-    /// What `path` lies on: the mount with the longest matching point, and the last of several at one point, which covers
-    /// the others.
     pub fn medium_of(path: &Path, mounts: &str) -> Medium {
-        let holding = mounts.lines().filter_map(Mount::of).filter(|mount| path.starts_with(&mount.point));
-        match holding.max_by_key(|mount| mount.point.components().count()) {
+        match holding(path, mounts) {
             None => Medium::Unknown,
             Some(mount) if NETWORK_TYPES.contains(&mount.kind.as_str()) || mount.device.starts_with("//") => Medium::Network(mount.kind),
             Some(mount) if mount.device.starts_with(SD_CARD_PREFIX) => Medium::SdCard,
             Some(_) => Medium::Local,
         }
+    }
+
+    pub fn point_of(path: &Path, mounts: &str) -> Option<PathBuf> {
+        holding(path, mounts).map(|mount| mount.point)
+    }
+
+    /// What `path` lies on: the mount with the longest matching point, and the last of several at one point, which covers
+    /// the others.
+    fn holding(path: &Path, mounts: &str) -> Option<Mount> {
+        let over = mounts.lines().filter_map(Mount::of).filter(|mount| path.starts_with(&mount.point));
+        over.max_by_key(|mount| mount.point.components().count())
     }
 
     struct Mount {
@@ -196,5 +238,21 @@ mod tests {
         assert_eq!(medium("/boot/flaccy"), Medium::SdCard);
         assert_eq!(medium("/mnt/with space/db"), Medium::Local);
         assert_eq!(mount_table::medium_of(Path::new("/anywhere"), ""), Medium::Unknown);
+    }
+
+    #[test]
+    fn a_folder_is_mounted_where_the_innermost_drive_around_it_is() {
+        let point = |path: &str| mount_table::point_of(Path::new(path), PROC_MOUNTS);
+        assert_eq!(point("/mnt/media/flaccy"), Some("/mnt/media".into()));
+        assert_eq!(point("/mnt/with space"), Some("/mnt/with space".into()));
+        assert_eq!(point("/mnt/gone"), Some("/".into()));
+        assert_eq!(mount_table::point_of(Path::new("/anywhere"), ""), None);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_folder_around_this_computers_files_is_named() {
+        assert_eq!(mount_point_of(Path::new("/")), Some("/".into()));
+        assert_eq!(mount_point_of(Path::new("/no such folder")), None);
     }
 }

@@ -1,4 +1,5 @@
 use crate::app::AppCore;
+use crate::db::Db;
 use crate::events::AppEvent;
 use crate::library::Track;
 use crate::music_folder::MusicFolder;
@@ -38,7 +39,7 @@ pub fn download(core: &Rc<AppCore>) {
     if core.sample_in_flight.get() {
         return;
     }
-    if let Err(cause) = core.music_folder.for_writing() {
+    if let Err(cause) = core.music_folder.for_writing(&core.db) {
         return core.toast(&cause);
     }
     core.sample_in_flight.set(true);
@@ -58,9 +59,10 @@ pub fn download(core: &Rc<AppCore>) {
 
     let (tx, rx) = async_channel::unbounded::<SampleEvent>();
     let folder = core.music_folder.clone();
+    let db_path = core.db_path.clone();
     std::thread::Builder::new()
         .name("flaccy-samples".into())
-        .spawn(move || run_download(&folder, tx))
+        .spawn(move || run_download(&folder, &db_path, tx))
         .ok();
 
     let weak = Rc::downgrade(core);
@@ -93,7 +95,7 @@ pub fn download(core: &Rc<AppCore>) {
                     core.sample_in_flight.set(false);
                     session.finished.set(true);
                     crate::logger::error("samples", &format!("sample download failed: {message}"));
-                    let away = core.music_folder.for_writing().err();
+                    let away = core.music_folder.for_writing(&core.db).err();
                     core.hub.emit(&AppEvent::SampleDownload {
                         text: away.unwrap_or_else(|| "Sample download failed. Check your connection.".to_string()),
                         done: true,
@@ -216,7 +218,7 @@ fn agent() -> ureq::Agent {
         .build()
 }
 
-fn run_download(folder: &MusicFolder, tx: async_channel::Sender<SampleEvent>) {
+fn run_download(folder: &MusicFolder, db_path: &Path, tx: async_channel::Sender<SampleEvent>) {
     let manifest = match fetch_manifest() {
         Ok(manifest) => manifest,
         Err(message) => {
@@ -230,7 +232,8 @@ fn run_download(folder: &MusicFolder, tx: async_channel::Sender<SampleEvent>) {
         return;
     }
     let _ = tx.send_blocking(SampleEvent::Manifest(manifest.clone()));
-    let target_dir = match folder.for_writing() {
+    let place = Db::open(db_path).map_err(|err| err.to_string()).and_then(|db| folder.for_writing(&db));
+    let target_dir = match place {
         Ok(root) => root.join(SAMPLE_DIR),
         Err(cause) => {
             let _ = tx.send_blocking(SampleEvent::Failed(cause));

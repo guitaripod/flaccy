@@ -69,8 +69,8 @@ pub enum ScanEvent {
     Failed(String),
     /// The music folder is there but cannot be read; the cause from the system.
     FolderUnreadable(String),
-    /// The music folder is not there, or holds no song although the library has
-    /// some, as when its drive is not connected. The library was left as it is.
+    /// The music folder is not there, or without the songs of the library, as when its drive is not connected. The library
+    /// was left as it is.
     FolderAway,
     /// Comes before `Done` when some of the folders could not be read, and says so. The library keeps their songs.
     FoldersUnread(String),
@@ -286,8 +286,16 @@ fn run_scan(
         lost.iter().filter(|(place, _)| known.contains(place.as_str())).for_each(|(place, cause)| unread.note(place, cause));
     }
 
+    let already_indexed = existing.iter().filter(|path| disk_paths.contains(*path)).count();
+
     if disk_paths.is_empty() && (!existing.is_empty() || !root.is_dir()) {
         unread.describe(existing.len()).iter().for_each(|said| crate::logger::warn("library", said));
+        return Err(ScanEvent::FolderAway);
+    }
+    if let Some(drive) = db.missing_drive_of(root).filter(|_| already_indexed * 2 < existing.len()) {
+        crate::logger::warn("library", &format!(
+            "{} is there without the drive mounted at {}, and has {already_indexed} of {} songs", root.display(), drive.display(), existing.len()
+        ));
         return Err(ScanEvent::FolderAway);
     }
 
@@ -298,10 +306,6 @@ fn run_scan(
         .iter()
         .filter(|path| !existing.contains(&relative_path(root, path)))
         .collect();
-    let already_indexed = existing
-        .iter()
-        .filter(|path| disk_paths.contains(*path))
-        .count();
 
     progress.phase = LoadPhase::ReadingTags;
     progress.total = to_add.len();
@@ -330,6 +334,7 @@ fn run_scan(
     if !covers.is_empty() {
         let _ = tx.send_blocking(ScanEvent::FolderCovers(covers));
     }
+    db.note_music_place(root);
     release_scan_memory();
     Ok(ScanOutcome {
         added,

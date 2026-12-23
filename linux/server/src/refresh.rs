@@ -27,6 +27,8 @@ const FINGERPRINT_PAUSE: Duration = Duration::from_secs(1);
 const SCANNED_BY_HAND_AT: &str = "scannedByHandAt";
 /// The `serverState` key holding why the system would not report changes to the folder, empty while it does.
 pub const WATCH_REFUSED: &str = "folderWatchRefused";
+/// The `serverState` key that is not empty while the music folder is without the library's songs.
+pub const FOLDER_AWAY: &str = "musicFolderAway";
 /// How often a folder is scanned whose changes are not all reported.
 const ROUND: Duration = Duration::from_secs(60 * 60);
 /// How often any other is, should its watch have gone without a word all the same.
@@ -45,7 +47,7 @@ pub struct ScanSummary {
     pub covers: usize,
     /// Songs whose audio still has to be fingerprinted by a later background scan.
     pub backlog: usize,
-    /// Whether the music folder was not there or held no song, so the library was left as it is.
+    /// Whether the music folder was not there or was without the library's songs, so the library was left as it is.
     pub is_folder_away: bool,
     /// What to say about folders that could not be read, whose songs the library keeps.
     pub unread: Option<String>,
@@ -70,7 +72,7 @@ impl ScanSummary {
         match &self.failure {
             Some(failure) => format!("scan failed: {failure}"),
             None if self.is_folder_away => {
-                format!("scan finished: no songs in the music folder, so its drive may not be connected; {} kept in the library", counted(songs, "song", "songs"))
+                format!("scan finished: the music folder is without its songs, so its drive may not be connected; {} kept in the library", counted(songs, "song", "songs"))
             }
             None => format!(
                 "scan finished: {} added, {} removed, {} new versions{}{}{}, {} in the library{}{}",
@@ -189,6 +191,7 @@ fn refresh_with(state: &AppState, options: ScanOptions) -> ScanSummary {
         &chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
     );
     state.0.store.set_state("lastScanSummary", &line);
+    state.0.store.set_state(FOLDER_AWAY, if summary.is_folder_away { "1" } else { "" });
     if summary.changed_songs() {
         mark_library_changed(state);
     }

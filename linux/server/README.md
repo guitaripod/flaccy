@@ -63,8 +63,10 @@ A change to the music folder is read three seconds after the last one. While a l
 copied in, what has arrived is listed after fifteen seconds, then after thirty, and so on, a file
 that is still being written last. The folder may be on a drive or a network share that is connected
 after the server has started, or that goes away while it runs: the library is kept as it is, the
-server looks every ten seconds and reads the folder again once there is something in it. A network
-drive does not tell what other computers change on it, so the
+server looks every ten seconds and reads the folder again once there is something in it. That holds
+when some other program has put a song into the empty place of the drive meanwhile. To replace a
+drive with a folder at the same path that has fewer than half of its songs, give the folder another
+name in `music_folder`. A network drive does not tell what other computers change on it, so the
 server scans it every hour, as it does a folder the system refuses to watch. `flaccy-server scan`
 scans at once, and a running server lists what it found within seconds.
 

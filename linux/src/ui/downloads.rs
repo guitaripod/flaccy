@@ -536,9 +536,11 @@ fn queue_row(
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     subtitle.add_css_class("caption");
+    if matches!(row.status.as_str(), downloads::STATUS_FAILED | downloads::STATUS_QUEUED) {
+        subtitle.set_tooltip_text(row.error.as_deref());
+    }
     if row.status == downloads::STATUS_FAILED {
         subtitle.add_css_class("error");
-        subtitle.set_tooltip_text(row.error.as_deref());
     } else {
         subtitle.add_css_class("dim");
     }
@@ -609,7 +611,7 @@ fn subtitle_text(row: &DownloadRow) -> String {
     };
     match row.status.as_str() {
         downloads::STATUS_FETCHING => "Fetching link details…".to_string(),
-        downloads::STATUS_QUEUED => with_artist("Queued"),
+        downloads::STATUS_QUEUED => row.error.clone().unwrap_or_else(|| with_artist("Queued")),
         downloads::STATUS_DOWNLOADING => with_artist("Downloading…"),
         downloads::STATUS_DONE => match row.error.as_deref() {
             Some(note) => with_artist(note),

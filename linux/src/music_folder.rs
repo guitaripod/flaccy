@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};
 
+use crate::db::Db;
 use flaccy_library::scanner::holds_anything;
 
 /// The music folder in use, shared with the threads that read it or write into
@@ -49,10 +50,12 @@ impl MusicFolder {
 
     /// The folder for something new. The desktop's own is made when it is
     /// missing; one that was chosen is not, since a folder made in the place of
-    /// its drive would pass for the library. Answers what to do about it then.
-    pub fn for_writing(&self) -> Result<PathBuf, String> {
+    /// its drive would pass for the library. Nor is anything put into that place
+    /// where it is there without the drive. Answers what to do about it then.
+    pub fn for_writing(&self, db: &Db) -> Result<PathBuf, String> {
         let place = self.place();
-        if place.is_chosen && !place.path.is_dir() {
+        let is_missing = place.is_chosen && !place.path.is_dir();
+        if is_missing || db.missing_drive_of(&place.path).is_some() {
             return Err(away_message(&place.path));
         }
         Ok(place.path)
@@ -68,7 +71,7 @@ impl MusicFolder {
 pub fn away_message(folder: &Path) -> String {
     let shown = crate::ui::albums::shown_path(folder);
     if holds_anything(folder) {
-        format!("There is no music in {shown}, so your library stays as it was. Choose another music folder in Preferences.")
+        format!("Your songs are not in {shown}, so your library stays as it was. Reconnect their drive, or choose your music folder in Preferences.")
     } else if folder.is_dir() {
         format!("{shown} is empty, so your library stays as it was. Reconnect its drive, or choose another music folder in Preferences.")
     } else {
@@ -84,12 +87,16 @@ mod tests {
         MusicFolder::among(chosen, desktop.map(PathBuf::from), Path::new("/home/ada"))
     }
 
+    fn library() -> Db {
+        Db::open(Path::new(":memory:")).unwrap()
+    }
+
     #[test]
     fn a_chosen_folder_stays_the_librarys_while_its_drive_is_away() {
         let away = folder(Some("/run/media/ada/Drive/Music"), Some("/"));
         assert_eq!(away.path(), Path::new("/run/media/ada/Drive/Music"));
         assert_eq!(
-            away.for_writing(),
+            away.for_writing(&library()),
             Err("Can't find /run/media/ada/Drive/Music. Reconnect its drive, or choose another music folder in Preferences.".to_owned())
         );
         assert_eq!(folder(Some("~/Songs"), None).path(), Path::new("/home/ada/Songs"));
@@ -99,7 +106,7 @@ mod tests {
     fn the_desktops_folder_serves_until_one_is_chosen() {
         assert_eq!(folder(None, Some("/home/ada/Musik")).path(), Path::new("/home/ada/Musik"));
         assert_eq!(folder(None, Some("/home/ada")).path(), Path::new("/home/ada/Music"));
-        assert_eq!(folder(Some(" "), None).for_writing(), Ok(PathBuf::from("/home/ada/Music")));
+        assert_eq!(folder(Some(" "), None).for_writing(&library()), Ok(PathBuf::from("/home/ada/Music")));
     }
 
     #[test]
@@ -107,14 +114,14 @@ mod tests {
         let shared = folder(None, None);
         let worker = shared.clone();
         shared.choose(Path::new("/"));
-        assert_eq!(worker.for_writing(), Ok(PathBuf::from("/")));
+        assert_eq!(worker.for_writing(&library()), Ok(PathBuf::from("/")));
     }
 
     #[test]
     fn a_folder_without_the_songs_says_why_that_may_be() {
         let place = std::env::temp_dir().join(format!("flaccy-music-folder-{}", std::process::id()));
         std::fs::create_dir_all(place.join("drive")).unwrap();
-        assert!(away_message(&place).contains("There is no music in ") && !away_message(&place).contains("drive"));
+        assert!(away_message(&place).starts_with("Your songs are not in "));
         assert!(away_message(&place.join("drive")).contains("drive is empty, so your library stays as it was. Reconnect its drive"));
         assert!(away_message(&place.join("gone")).starts_with("Can't find "));
         std::fs::remove_dir_all(place).unwrap();

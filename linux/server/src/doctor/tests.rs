@@ -152,6 +152,9 @@ fn a_music_folder_is_there_empty_or_gone() {
     assert!(said(&config).starts_with(&format!("! {there}but the system does not report changes to it (OS file watch limit reached.)")), "{}", said(&config));
     store.set_state(WATCH_REFUSED, "");
     assert!(said(&config).starts_with('✓'), "{}", said(&config));
+    store.set_state(FOLDER_AWAY, "1");
+    assert!(said(&config).starts_with(&format!("✗ Music: your songs are not in {}, so your library is kept", sandbox.root.display())), "{}", said(&config));
+    store.set_state(FOLDER_AWAY, "");
     config.music_folder = sandbox.root.join("mount");
     std::fs::create_dir(&config.music_folder).unwrap();
     assert!(said(&config).starts_with("! Music: ") && said(&config).ends_with("mount is empty; if your music is on a drive, connect it"), "{}", said(&config));

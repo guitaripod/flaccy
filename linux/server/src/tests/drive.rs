@@ -6,7 +6,7 @@ use std::time::Duration;
 use super::TestServer;
 use flaccy_library::folder_watch::Pace;
 
-use crate::refresh::{keep_current_at, LIBRARY_CHANGED_AT};
+use crate::refresh::{keep_current_at, FOLDER_AWAY, LIBRARY_CHANGED_AT};
 #[cfg(unix)]
 use crate::{refresh::refresh_now, state::AppState};
 #[cfg(target_os = "linux")]
@@ -63,6 +63,7 @@ async fn a_drive_connected_after_the_start_is_read_and_its_songs_outlive_it() {
     let away = server.scan();
     assert!(away.is_folder_away && !away.changed_songs(), "{away:?}");
     assert!(away.describe(1).ends_with("; 1 song kept in the library"), "{}", away.describe(1));
+    assert_eq!(server.state.0.store.state(FOLDER_AWAY).as_deref(), Some("1"));
     let changed_at = server.state.0.store.state(LIBRARY_CHANGED_AT);
     tokio::time::sleep(Duration::from_secs(4)).await;
     assert_eq!(server.state.0.store.state(LIBRARY_CHANGED_AT), changed_at);
@@ -72,6 +73,8 @@ async fn a_drive_connected_after_the_start_is_read_and_its_songs_outlive_it() {
     server.write_song("Zed/Third/2.wav", "Two", "Zed", "Third", 4_000, 9);
     holds(&server, 2).await;
     keeper.abort();
+    server.scan();
+    assert_eq!(server.state.0.store.state(FOLDER_AWAY).as_deref(), Some(""));
 }
 
 /// Makes the music folder a link to `place`, a new folder with `songs` songs in it. The server watches the folder a link led

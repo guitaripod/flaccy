@@ -449,7 +449,7 @@ fn report_library(terminal: &mut dyn Terminal, library: Library) {
         terminal.say("  That folder has no music yet. Flaccy Server will pick files up as you add them.");
     } else if library.is_folder_away {
         terminal.say(&format!(
-            "  That folder has no music right now, so your library keeps the {} it had. If they are on a drive, connect it.",
+            "  Your songs are not in that folder right now, so your library keeps the {} it had. If they are on a drive, connect it.",
             counted(library.songs, "song", "songs")
         ));
     } else {

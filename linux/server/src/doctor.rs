@@ -16,7 +16,7 @@ use crate::lock::DataDirLock;
 use crate::hosting;
 use crate::net::lan;
 use crate::reach;
-use crate::refresh::WATCH_REFUSED;
+use crate::refresh::{FOLDER_AWAY, WATCH_REFUSED};
 use crate::probe::{self, PortState};
 use crate::retention;
 use crate::runner::{Runner, SystemRunner};
@@ -349,7 +349,12 @@ pub fn music_check(config: &Config) -> Check {
             "Connect the drive it is on, let the user that runs the server read it, or name another `music_folder` in the configuration file; the library is kept meanwhile",
         ),
         Ok(true) => Check::note("Music", format!("{shown} is empty; if your music is on a drive, connect it")),
-        Ok(false) => match (medium_here(music), watch_refusal(config)) {
+        Ok(false) => match (medium_here(music), server_state(config, WATCH_REFUSED)) {
+            _ if server_state(config, FOLDER_AWAY).is_some() => Check::fail(
+                "Music",
+                format!("your songs are not in {shown}, so your library is kept as it is"),
+                "Connect the drive they are on. If the folder is to replace it, give it another name in `music_folder`",
+            ),
             (Medium::Network(kind), _) => {
                 Check::pass("Music", format!("{shown} is on a network drive ({kind}), so what other computers change there shows within the hour"))
             }
@@ -362,12 +367,12 @@ pub fn music_check(config: &Config) -> Check {
     }
 }
 
-/// Why the running server hears of no changes to the music folder, in the system's words.
-fn watch_refusal(config: &Config) -> Option<String> {
+/// What the server last kept under `key`, unless it is empty.
+fn server_state(config: &Config, key: &str) -> Option<String> {
     read_only(&config.database_path())?
-        .query_row("SELECT value FROM serverState WHERE key = ?1", [WATCH_REFUSED], |row| row.get::<_, String>(0))
+        .query_row("SELECT value FROM serverState WHERE key = ?1", [key], |row| row.get::<_, String>(0))
         .ok()
-        .filter(|cause| !cause.is_empty())
+        .filter(|value| !value.is_empty())
 }
 
 /// The two disk lines: the data folder is on a local disk, and it has room.

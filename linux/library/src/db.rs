@@ -92,6 +92,7 @@ pub(crate) use library_edit_sync::{
     apply_synced_album_details, apply_synced_smart_playlist, apply_synced_song_edit, library_edit_import, SourceSongKeyIndex,
 };
 mod listens;
+mod music_place;
 mod overview;
 mod playlist_folders;
 mod playlist_playhead;
@@ -839,7 +840,12 @@ impl Db {
             ) WITHOUT ROWID;
             CREATE TABLE IF NOT EXISTS serverLookups (
                 server TEXT PRIMARY KEY
-            ) WITHOUT ROWID;",
+            ) WITHOUT ROWID;
+            CREATE TABLE IF NOT EXISTS musicPlace (
+                id INTEGER PRIMARY KEY CHECK (id = 1),
+                folder TEXT NOT NULL,
+                mountPoint TEXT NOT NULL
+            );",
         )?;
         // Added after 1.8.0 so a remembered "no lyrics" answer can expire;
         // duplicate-column on an already-migrated database is the success case.
@@ -3961,6 +3967,14 @@ impl Db {
             .flatten()
     }
 
+    /// Has a download that nobody cancelled wait in the queue, for the reason its row then shows.
+    pub fn hold_download(&self, id: i64, reason: &str) {
+        let _ = self.conn.execute(
+            "UPDATE downloads SET status = 'queued', error = ?1 WHERE id = ?2 AND status IN ('queued', 'downloading')",
+            params![reason, id],
+        );
+    }
+
     pub fn requeue_download(&self, id: i64) {
         let _ = self.conn.execute(
             "UPDATE downloads SET status = 'queued', error = NULL, completedAt = NULL WHERE id = ?1",
@@ -5374,6 +5388,12 @@ mod cleanup_tests {
             !db.claim_download(cancelled, "downloading"),
             "a cancel that lands before pickup blocks the claim, so the worker skips it"
         );
+
+        db.hold_download(cancelled, "Waiting for the drive");
+        assert_eq!(db.download_status(cancelled).as_deref(), Some("cancelled"), "nor does it wait for anything");
+        db.hold_download(id, "Waiting for the drive");
+        let waiting = db.next_queued_download().expect("it is queued again");
+        assert_eq!((waiting.id, waiting.error.as_deref()), (id, Some("Waiting for the drive")));
         assert_eq!(db.download_status(cancelled).as_deref(), Some("cancelled"));
     }
 

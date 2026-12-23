@@ -311,6 +311,7 @@ impl AppCore {
         crate::logger::info("library", &format!("music folder changed to {}", path.display()));
         self.config.borrow_mut().music_dir = Some(path.display().to_string());
         self.save_config();
+        self.db.forget_music_place();
         self.music_folder.choose(path);
         self.player.set_root(path.to_path_buf());
         self.rescan();
@@ -895,6 +896,9 @@ impl AppCore {
                 crate::logger::info("library", &format!("{}; scanning", due.reason.describe()));
                 core.note_reports(&due.reports);
                 core.scan(ScanRequest { is_asked: false, leaves_fresh_files: due.is_changing });
+                if due.reports != Reports::Away {
+                    core.downloads.wake();
+                }
             }
         });
         let weak = Rc::downgrade(self);
@@ -2319,7 +2323,7 @@ impl AppCore {
     /// is already there asks `confirm` first: it replaces the file in place and
     /// the one it replaces stays in Previous Versions, or both are kept.
     pub fn import_dropped_paths(self: &Rc<Self>, paths: Vec<PathBuf>, confirm: ConfirmReplace) {
-        let root = match self.music_folder.for_writing() {
+        let root = match self.music_folder.for_writing(&self.db) {
             Ok(root) => root,
             Err(cause) => return self.toast(&cause),
         };
@@ -2354,7 +2358,7 @@ impl AppCore {
 
     /// The folder is asked for once more: its drive can go while the person decides about a replacement.
     fn execute_import(self: &Rc<Self>, planned: PlannedImport, choice: ReplaceChoice) {
-        let root = match self.music_folder.for_writing() {
+        let root = match self.music_folder.for_writing(&self.db) {
             Ok(root) => root,
             Err(cause) => return self.toast(&cause),
         };
