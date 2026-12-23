@@ -225,6 +225,7 @@ final class SettingsViewController: UITableViewController {
             switch section {
             case .lastFM: self?.lastFMFooter()
             case .appearance: ThemeCopy.modeNote(for: AppTheme.shared.look)
+            case .servers where self?.suggestsFlaccyServer == true: ""
             default: nil
             }
         }
@@ -536,8 +537,7 @@ final class SettingsViewController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        guard let section = dataSource.sectionIdentifier(for: section) else { return nil }
-        return footerView(for: section)
+        dataSource.sectionIdentifier(for: section).flatMap(footerView) ?? tableView.sectionFooter(section)
     }
 
     func isSelectable(_ row: Row) -> Bool {

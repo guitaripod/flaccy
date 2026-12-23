@@ -52,6 +52,10 @@ final class SongVolumesViewController: UITableViewController {
         String(localized: "Set a song's own volume from Now Playing. Swipe one here to put it back.")
     }
 
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        tableView.sectionFooter(section)
+    }
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: Self.reuseIdentifier, for: indexPath)
         var content = UIListContentConfiguration.valueCell()

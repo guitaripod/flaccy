@@ -142,6 +142,10 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
         }
     }
 
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        tableView.sectionFooter(section)
+    }
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch Section(rawValue: indexPath.section) {
         case .name:

@@ -165,6 +165,10 @@ final class EnrichmentReportViewController: UITableViewController {
         return spinner
     }
 
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        tableView.sectionFooter(section)
+    }
+
     override func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
         guard case .tryAgain = dataSource.itemIdentifier(for: indexPath) else { return false }
         return viewModel.canRetry

@@ -366,13 +366,9 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         }
     }
 
-    private func footerContent(for index: Int) -> UIListContentConfiguration {
-        var content = UIListContentConfiguration.footer()
-        if let footer = footerText(for: index) {
-            content.text = footer.text
-            content.textProperties.color = footer.isProblem ? .systemRed : .flaccySecondaryLabel
-        }
-        return content
+    private func footerContent(for index: Int) -> SectionFooterContent {
+        let footer = footerText(for: index)
+        return SectionFooterContent(text: footer?.text, color: footer?.isProblem == true ? .systemRed : .flaccySecondaryLabel)
     }
 
     private func loadFacts() {

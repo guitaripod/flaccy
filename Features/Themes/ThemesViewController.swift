@@ -100,6 +100,10 @@ final class ThemesViewController: UITableViewController {
         }
     }
 
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        tableView.sectionFooter(section)
+    }
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let theme = AppTheme.shared
         switch rows[indexPath.section][indexPath.row] {

@@ -1,8 +1,9 @@
 import UIKit
 
 /// The footer of Settings > Servers for a person with no server: the invitation, the way into the setup guide,
-/// and a close button.
-final class FlaccyServerNudgeView: UIView {
+/// and a close button. It is one of the table's own footer views, since the table measures a plain view with margins
+/// other than the ones it then gets, and the invitation's last line is cut.
+final class FlaccyServerNudgeView: UITableViewHeaderFooterView {
 
     private let onClose: () -> Void
     private let onGuide: () -> Void
@@ -10,7 +11,7 @@ final class FlaccyServerNudgeView: UIView {
     init(onClose: @escaping () -> Void, onGuide: @escaping () -> Void) {
         self.onClose = onClose
         self.onGuide = onGuide
-        super.init(frame: .zero)
+        super.init(reuseIdentifier: nil)
         let label = UILabel()
         label.text = FlaccyServerNudge.text
         label.font = .preferredFont(forTextStyle: .footnote)
@@ -45,16 +46,16 @@ final class FlaccyServerNudgeView: UIView {
 
         for view in [label, actions] {
             view.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(view)
+            contentView.addSubview(view)
         }
         NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: 8),
-            label.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor, constant: 16),
-            label.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor, constant: -8),
+            label.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 8),
+            label.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             actions.topAnchor.constraint(equalTo: label.bottomAnchor, constant: 6),
             actions.leadingAnchor.constraint(equalTo: label.leadingAnchor, constant: -4),
             actions.trailingAnchor.constraint(equalTo: label.trailingAnchor, constant: 6),
-            actions.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -8),
+            actions.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -8),
         ])
         accessibilityIdentifier = "settings.serversNudge"
     }

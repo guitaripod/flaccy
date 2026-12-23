@@ -62,7 +62,6 @@ final class SettingsPageViewController: UITableViewController {
     }
 
     override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        guard let section = dataSource?.sectionIdentifier(for: section) else { return nil }
-        return root?.footerView(for: section)
+        dataSource?.sectionIdentifier(for: section).flatMap { root?.footerView(for: $0) } ?? tableView.sectionFooter(section)
     }
 }

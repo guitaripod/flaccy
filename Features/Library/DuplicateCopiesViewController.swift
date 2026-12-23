@@ -48,6 +48,10 @@ final class DuplicateCopiesViewController: UITableViewController {
         String(localized: "Flaccy lists one copy of each song. Tap a copy to play it. Swipe a copy on this device to delete its file; copies on a server stay there.")
     }
 
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        tableView.sectionFooter(section)
+    }
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "copy", for: indexPath)
         let track = copies[indexPath.row]

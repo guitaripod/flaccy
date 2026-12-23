@@ -262,9 +262,14 @@ extension SettingsViewController {
         navigationController?.pushViewController(FlaccyServerDetailViewController(record: record), animated: true)
     }
 
-    /// The Flaccy Server suggestion under the server list until it is closed or a server is added.
+    /// Whether the Flaccy Server suggestion stands under the server list, until it is closed or a server is added. The
+    /// section then has no words of its own: the table writes those into the suggestion's footer, across what it shows.
+    var suggestsFlaccyServer: Bool {
+        FlaccyServerNudge.isVisible(serverCount: serversModel.rows.count)
+    }
+
     func footerView(for section: Section) -> UIView? {
-        guard section == .servers, FlaccyServerNudge.isVisible(serverCount: serversModel.rows.count) else { return nil }
+        guard section == .servers, suggestsFlaccyServer else { return nil }
         let close: () -> Void = { [weak self] in
             self?.impactLight.impactOccurred()
             FlaccyServerNudge.dismiss()
