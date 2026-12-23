@@ -160,7 +160,6 @@ final class ThemeSwatchesCell: UITableViewCell {
 
     private let titleLabel = UILabel()
     private let valueLabel = UILabel()
-    private let scroll = UIScrollView()
     private let row = UIStackView()
     private var onPick: ((String) -> Void)?
 
@@ -174,28 +173,21 @@ final class ThemeSwatchesCell: UITableViewCell {
         valueLabel.font = .preferredFont(forTextStyle: .body)
         valueLabel.adjustsFontForContentSizeCategory = true
         valueLabel.textColor = .flaccySecondaryLabel
-        valueLabel.textAlignment = .right
+        valueLabel.textAlignment = .trailing
         let heading = UIStackView(arrangedSubviews: [titleLabel, valueLabel])
         heading.axis = .horizontal
         row.axis = .horizontal
         row.spacing = 10
-        scroll.showsHorizontalScrollIndicator = false
-        scroll.addSubview(row)
-        let stack = UIStackView(arrangedSubviews: [heading, scroll])
+        let stack = UIStackView(arrangedSubviews: [heading, SidewaysRow(row, inset: 2)])
         stack.axis = .vertical
         stack.spacing = 12
-        for view in [stack, row] { view.translatesAutoresizingMaskIntoConstraints = false }
+        stack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: contentView.layoutMarginsGuide.topAnchor, constant: 2),
             stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: contentView.layoutMarginsGuide.bottomAnchor, constant: -2),
-            row.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
-            row.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 2),
-            row.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -2),
-            row.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor),
-            scroll.frameLayoutGuide.heightAnchor.constraint(equalTo: row.heightAnchor),
         ])
     }
 

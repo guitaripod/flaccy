@@ -292,8 +292,8 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
 
     private let titleLabel = UILabel()
     private let trailingButton = UIButton(type: .system)
-    private let chipScroller = UIScrollView()
     private let chipRow = UIStackView()
+    private lazy var chipScroller = SidewaysRow(chipRow)
     private var onTrailing: (() -> Void)?
 
     override init(frame: CGRect) {
@@ -321,11 +321,7 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         titleRow.spacing = 8
 
         chipRow.spacing = 8
-        chipRow.translatesAutoresizingMaskIntoConstraints = false
-        chipScroller.showsHorizontalScrollIndicator = false
-        chipScroller.alwaysBounceHorizontal = false
         chipScroller.clipsToBounds = false
-        chipScroller.addSubview(chipRow)
 
         let column = UIStackView(arrangedSubviews: [titleRow, chipScroller])
         column.axis = .vertical
@@ -333,11 +329,6 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         column.translatesAutoresizingMaskIntoConstraints = false
         addSubview(column)
         NSLayoutConstraint.activate([
-            chipRow.topAnchor.constraint(equalTo: chipScroller.contentLayoutGuide.topAnchor),
-            chipRow.bottomAnchor.constraint(equalTo: chipScroller.contentLayoutGuide.bottomAnchor),
-            chipRow.leadingAnchor.constraint(equalTo: chipScroller.contentLayoutGuide.leadingAnchor),
-            chipRow.trailingAnchor.constraint(equalTo: chipScroller.contentLayoutGuide.trailingAnchor),
-            chipRow.heightAnchor.constraint(equalTo: chipScroller.frameLayoutGuide.heightAnchor),
             column.topAnchor.constraint(equalTo: topAnchor, constant: 8),
             column.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -6),
             column.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -381,6 +372,7 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         config.baseForegroundColor = on ? .black : .white
         config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 14, bottom: 7, trailing: 14)
         config.attributedTitle = AttributedString(title, attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 14, weight: .semibold, maxSize: 22)]))
+        config.titleLineBreakMode = .byTruncatingTail
         let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
         button.accessibilityTraits = on ? [.button, .selected] : .button
         return button

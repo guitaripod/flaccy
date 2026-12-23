@@ -227,7 +227,7 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         let label = NSTextField(labelWithString: text)
         label.font = .systemFont(ofSize: 13)
         label.textColor = .secondaryLabelColor
-        label.alignment = .right
+        label.alignment = .trailing
         return label
     }
 

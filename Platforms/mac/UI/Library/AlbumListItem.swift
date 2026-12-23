@@ -57,7 +57,7 @@ final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
 
         factsLabel.font = .monospacedDigitSystemFont(ofSize: 11.5, weight: .regular)
         factsLabel.textColor = .tertiaryLabelColor
-        factsLabel.alignment = .right
+        factsLabel.alignment = .trailing
         factsLabel.setContentHuggingPriority(.required, for: .horizontal)
         factsLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 

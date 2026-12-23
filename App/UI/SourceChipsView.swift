@@ -6,7 +6,6 @@ final class SourceChipsView: UIView {
 
     var onSelect: ((LibrarySource?) -> Void)?
 
-    private let scrollView = UIScrollView()
     private let stack = UIStackView()
     private let selection = UISelectionFeedbackGenerator()
     private var chips: [(choice: LibrarySourceChoice, capsule: GlassCapsule)] = []
@@ -14,29 +13,19 @@ final class SourceChipsView: UIView {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.showsHorizontalScrollIndicator = false
-        scrollView.alwaysBounceHorizontal = true
-        scrollView.contentInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-        scrollView.clipsToBounds = false
-        addSubview(scrollView)
-
         stack.axis = .horizontal
         stack.spacing = 8
         stack.alignment = .center
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.addSubview(stack)
+        let scrollView = SidewaysRow(stack, inset: 16)
+        scrollView.alwaysBounceHorizontal = true
+        scrollView.clipsToBounds = false
+        addSubview(scrollView)
 
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            stack.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
         ])
     }
 

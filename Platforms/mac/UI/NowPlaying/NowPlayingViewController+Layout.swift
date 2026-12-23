@@ -262,7 +262,7 @@ extension NowPlayingViewController {
 
         volumeLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .medium)
         volumeLabel.textColor = MacColors.tertiaryLabel
-        volumeLabel.alignment = .right
+        volumeLabel.alignment = .trailing
         volumeLabel.setContentHuggingPriority(.required, for: .horizontal)
         volumeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         volumeLabel.widthAnchor.constraint(equalToConstant: 34).isActive = true

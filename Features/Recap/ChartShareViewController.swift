@@ -29,7 +29,7 @@ final class ChartShareViewController: UIViewController {
     private let formatControl = FittingSegmentedControl()
     private let themeRow = UIStackView()
     private let linkSwitch = UISwitch()
-    private let kindScroll = UIScrollView()
+    private lazy var kindScroll = SidewaysRow(kindRow)
     private let linkLabel = UILabel()
     private var shareButton: UIButton!
     private var storiesButton: UIButton!
@@ -191,19 +191,9 @@ final class ChartShareViewController: UIViewController {
             kindButtons[option] = button
             kindRow.addArrangedSubview(button)
         }
-        kindScroll.showsHorizontalScrollIndicator = false
         kindScroll.alwaysBounceHorizontal = true
         kindScroll.clipsToBounds = false
-        kindRow.translatesAutoresizingMaskIntoConstraints = false
-        kindScroll.addSubview(kindRow)
-        NSLayoutConstraint.activate([
-            kindRow.topAnchor.constraint(equalTo: kindScroll.contentLayoutGuide.topAnchor),
-            kindRow.bottomAnchor.constraint(equalTo: kindScroll.contentLayoutGuide.bottomAnchor),
-            kindRow.leadingAnchor.constraint(equalTo: kindScroll.contentLayoutGuide.leadingAnchor),
-            kindRow.trailingAnchor.constraint(equalTo: kindScroll.contentLayoutGuide.trailingAnchor),
-            kindRow.heightAnchor.constraint(equalTo: kindScroll.frameLayoutGuide.heightAnchor),
-            kindScroll.heightAnchor.constraint(equalToConstant: 38),
-        ])
+        kindScroll.heightAnchor.constraint(equalToConstant: 38).isActive = true
 
         for (index, option) in ChartPeriod.allCases.enumerated() {
             periodControl.insertSegment(withTitle: option.shortName, at: index, animated: false)
@@ -277,6 +267,7 @@ final class ChartShareViewController: UIViewController {
     private func makeChip(for option: ChartShareKind) -> UIButton {
         var config = UIButton.Configuration.filled()
         config.title = option.displayName
+        config.titleLineBreakMode = .byTruncatingTail
         config.image = UIImage(systemName: option.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold))
         config.imagePadding = 6
         config.cornerStyle = .capsule

@@ -149,6 +149,17 @@ final class MacYearChartView: NSView {
         return (width, max(0, (bounds.width - total) / 2))
     }
 
+    /// The left edge of a year's bar.
+    private func edge(of index: Int, in bars: (width: CGFloat, start: CGFloat)) -> CGFloat {
+        bars.start + CGFloat(inReadingOrder(index)) * (bars.width + Self.gap)
+    }
+
+    /// Turns a year into its place counted from the left and back: the same number, or counted from the other end where
+    /// reading starts at the right.
+    private func inReadingOrder(_ index: Int) -> Int {
+        userInterfaceLayoutDirection == .rightToLeft ? years.count - 1 - index : index
+    }
+
     override func draw(_ dirtyRect: NSRect) {
         guard !years.isEmpty else { return }
         let area = NSRect(x: 0, y: Self.calloutBand, width: bounds.width, height: max(0, bounds.height - Self.calloutBand - Self.labelBand))
@@ -160,7 +171,7 @@ final class MacYearChartView: NSView {
             .foregroundColor: MacColors.tertiaryLabel,
         ]
         for (index, year) in years.enumerated() {
-            let x = bars.start + CGFloat(index) * (bars.width + Self.gap)
+            let x = edge(of: index, in: bars)
             let height = year.plays > 0 ? max(3, area.height * CGFloat(year.plays) / top) : 2
             let rect = NSRect(x: x, y: area.maxY - height, width: bars.width, height: height)
             let lit = year.year == peak || index == hovered
@@ -179,7 +190,7 @@ final class MacYearChartView: NSView {
                 .foregroundColor: MacColors.primaryLabel,
             ])
             let size = text.size()
-            let center = bars.start + CGFloat(hovered) * (bars.width + Self.gap) + bars.width / 2
+            let center = edge(of: hovered, in: bars) + bars.width / 2
             text.draw(at: NSPoint(x: min(max(0, center - size.width / 2), bounds.width - size.width), y: 0))
         }
     }
@@ -187,8 +198,8 @@ final class MacYearChartView: NSView {
     override func mouseMoved(with event: NSEvent) {
         let x = convert(event.locationInWindow, from: nil).x
         let bars = layoutBars()
-        let index = Int((x - bars.start) / (bars.width + Self.gap))
-        let next = years.indices.contains(index) ? index : nil
+        let place = Int((x - bars.start) / (bars.width + Self.gap))
+        let next = years.indices.contains(place) ? inReadingOrder(place) : nil
         guard next != hovered else { return }
         hovered = next
         needsDisplay = true

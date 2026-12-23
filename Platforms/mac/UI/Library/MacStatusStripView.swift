@@ -60,7 +60,7 @@ final class MacStatusStripView: NSView {
         headline.lineBreakMode = .byTruncatingTail
         detail.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         detail.textColor = MacColors.secondaryLabel
-        detail.alignment = .right
+        detail.alignment = .trailing
 
         bar.isIndeterminate = false
         bar.minValue = 0

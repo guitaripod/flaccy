@@ -18,12 +18,18 @@ ignored. Exits non-zero only with
 `--strict`, so a build can report gaps without failing on them; `--unused`
 also lists catalog entries no compiled code asks for any more.
 
+It also names the Arabic texts that would be set in the wrong order: the system
+takes a line's direction from its first letter, so one that begins with a Latin
+word or with an argument needs a right-to-left mark (U+200F) in front.
+
 Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch | --widgets] build/dd-ios build/dd-mac
 """
 import json
 import pathlib
 import plistlib
+import re
 import sys
+import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "Resources" / "Localizable.xcstrings"
@@ -44,6 +50,10 @@ WATCH_SOURCES = (
 WIDGETS_CATALOG = ROOT / "Platforms" / "widgets" / "Extension" / "Localizable.xcstrings"
 WIDGETS_SOURCES = (str(ROOT / "Platforms" / "widgets") + "/",)
 WIDGETS_TARGET = "flaccyWidgets.build"
+
+ARGUMENT = re.compile(r"%(?:\d+\$)?(?:(@)|arg|[\d.]*l*[dfu])")
+SUBSTITUTION = re.compile(r"%(?:\d+\$)?#@(\w+)@")
+SAVED_NAMES = ("%@ (Advanced)", "%@ (Simple)")
 
 
 def extracted_keys(build_dirs, source_dirs=SOURCE_DIRS, target=None):
@@ -86,6 +96,25 @@ def is_translated(localization):
     return bool(units) and all(u.get("state") == "translated" for u in units)
 
 
+def texts(localization):
+    """Every text of a localization as a reader gets it, an argument of words standing in as a Latin letter."""
+    unit = localization.get("stringUnit")
+    if unit is None:
+        return [t for kind in localization.get("variations", {}).values() for v in kind.values() for t in texts(v)]
+    parts = {
+        name: next(iter(texts({"variations": substitution.get("variations", {})})), "")
+        for name, substitution in localization.get("substitutions", {}).items()
+    }
+    whole = SUBSTITUTION.sub(lambda match: parts.get(match[1], ""), unit["value"])
+    return [ARGUMENT.sub(lambda match: "X" if match[1] else "0", whole)]
+
+
+def reads_backwards(text):
+    """Whether a text with Arabic in it takes the direction of a Latin first letter."""
+    strong = [c for c in map(unicodedata.bidirectional, text) if c in ("L", "R", "AL")]
+    return "AL" in strong and strong[0] == "L"
+
+
 def main():
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -116,18 +145,24 @@ def main():
         if gaps:
             incomplete[key] = gaps
 
+    backwards = sorted(
+        k for k, entry in catalog.items()
+        if k not in SAVED_NAMES and any(map(reads_backwards, texts(entry.get("localizations", {}).get("ar", {}))))
+    )
     unused = sorted(k for k in catalog if k not in keys)
     print(f"check-strings: {len(keys)} keys compiled, {len(missing)} missing from the catalog, "
           f"{len(incomplete)} not translated into every locale ({', '.join(locales)}), "
-          f"{len(unused)} catalog entries unused")
+          f"{len(backwards)} read in the wrong order in Arabic, {len(unused)} catalog entries unused")
     for key in missing:
         print(f"  MISSING    {key!r}  ({', '.join(sorted(keys[key]))})")
     for key, gaps in incomplete.items():
         print(f"  INCOMPLETE {key!r}  lacks {', '.join(gaps)}")
+    for key in backwards:
+        print(f"  ORDER      {key!r}  needs U+200F in front in ar")
     if "--unused" in flags:
         for key in unused:
             print(f"  UNUSED     {key!r}")
-    if strict and (missing or incomplete):
+    if strict and (missing or incomplete or backwards):
         sys.exit(1)
 
 

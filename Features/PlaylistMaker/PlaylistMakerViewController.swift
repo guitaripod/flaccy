@@ -30,7 +30,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     private lazy var makeButton = button(PlaylistMakerCopy.make, filled: true) { [weak self] in self?.makeTapped() }
     private let explanationLabel = UILabel()
     private let examples = UIStackView()
-    private let examplesScroll = UIScrollView()
+    private lazy var examplesScroll = SidewaysRow(examples)
     private let coverStrip = UIStackView()
     private let coverStripHost = UIView()
     private var coverViews: [UIImageView] = []
@@ -162,17 +162,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
         for recipe in PlaylistMakerCopy.recipes {
             examples.addArrangedSubview(chip(recipe))
         }
-        examplesScroll.showsHorizontalScrollIndicator = false
-        examplesScroll.contentInset = UIEdgeInsets(top: 0, left: Self.padding, bottom: 0, right: Self.padding)
-        examplesScroll.addSubview(examples)
-        examples.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            examples.topAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.topAnchor),
-            examples.bottomAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.bottomAnchor),
-            examples.leadingAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.leadingAnchor),
-            examples.trailingAnchor.constraint(equalTo: examplesScroll.contentLayoutGuide.trailingAnchor),
-            examples.heightAnchor.constraint(equalTo: examplesScroll.frameLayoutGuide.heightAnchor),
-        ])
+        examplesScroll.clipsToBounds = false
         header.addArrangedSubview(examplesScroll)
         examplesScroll.heightAnchor.constraint(equalToConstant: 38).isActive = true
         configure(explanationLabel, style: .footnote, color: .flaccySecondaryLabel)
@@ -527,6 +517,7 @@ final class PlaylistMakerViewController: UIViewController, UITableViewDataSource
     private func chip(_ recipe: (title: String, sentence: String, symbol: String)) -> UIButton {
         var configuration = UIButton.Configuration.tinted()
         configuration.title = recipe.title
+        configuration.titleLineBreakMode = .byTruncatingTail
         configuration.image = UIImage(systemName: recipe.symbol)
         configuration.imagePadding = 6
         configuration.cornerStyle = .capsule

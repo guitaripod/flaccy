@@ -659,7 +659,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ من %@"
+            "value": "‏%@ من %@"
           }
         },
         "da": {
@@ -1309,7 +1309,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ من الموسيقى · %@ متاحة"
+            "value": "‏%@ من الموسيقى · %@ متاحة"
           }
         },
         "da": {
@@ -1699,7 +1699,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %@ على معصمك"
+            "value": "‏%@ · %@ على معصمك"
           }
         },
         "da": {
@@ -1829,7 +1829,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@%% بلا فقد · متوسط %@ kbps"
+            "value": "‏%@%% بلا فقد · متوسط %@ kbps"
           }
         },
         "da": {
@@ -1959,7 +1959,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، الألبومات المتبقية: %@"
+            "value": "‏%@، الألبومات المتبقية: %@"
           }
         },
         "da": {
@@ -2089,7 +2089,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، %lld بالمئة"
+            "value": "‏%@، %lld بالمئة"
           }
         },
         "da": {
@@ -2253,7 +2253,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، %lld بالمئة، %@"
+            "value": "‏%@، %lld بالمئة، %@"
           }
         },
         "da": {
@@ -2417,7 +2417,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، الذكاء الاصطناعي غير متاح حاليًا"
+            "value": "‏%@، الذكاء الاصطناعي غير متاح حاليًا"
           }
         },
         "da": {
@@ -2547,7 +2547,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، بلغ الحد اليومي للذكاء الاصطناعي، ويُستأنف عند %@"
+            "value": "‏%@، بلغ الحد اليومي للذكاء الاصطناعي، ويُستأنف عند %@"
           }
         },
         "da": {
@@ -2677,7 +2677,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، في انتظار الاتصال"
+            "value": "‏%@، في انتظار الاتصال"
           }
         },
         "da": {
@@ -11750,7 +11750,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy %@، أخرى %@، متاحة %@"
+            "value": "‏Flaccy %@، أخرى %@، متاحة %@"
           }
         },
         "da": {

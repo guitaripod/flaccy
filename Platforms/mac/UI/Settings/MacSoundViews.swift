@@ -329,11 +329,12 @@ final class MacLibraryOverviewView: NSView {
             clip.addClip()
             NSColor.flaccyQuaternaryLabel.setFill()
             bounds.fill()
+            let startsAtTheRight = userInterfaceLayoutDirection == .rightToLeft
             var x: CGFloat = 0
             for segment in segments {
                 let width = bounds.width * segment.fraction
                 segment.color.setFill()
-                NSRect(x: x, y: 0, width: width, height: bounds.height).fill()
+                NSRect(x: startsAtTheRight ? bounds.width - x - width : x, y: 0, width: width, height: bounds.height).fill()
                 x += width
             }
         }

@@ -48,7 +48,7 @@ final class WatchSyncStorageMeterView: UIView {
         freeLabel.font = UIFont.preferredFont(forTextStyle: .subheadline)
         freeLabel.adjustsFontForContentSizeCategory = true
         freeLabel.textColor = .flaccySecondaryLabel
-        freeLabel.textAlignment = .right
+        freeLabel.textAlignment = .trailing
         freeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let header = UIStackView(arrangedSubviews: [titleLabel, freeLabel])
@@ -128,6 +128,7 @@ private final class SegmentedBarView: UIView {
         layer.cornerCurve = .continuous
         isUserInteractionEnabled = false
         segments.forEach { addSubview($0) }
+        fillFromTheLeadingEdge()
     }
 
     @available(*, unavailable)

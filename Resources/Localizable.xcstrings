@@ -656,7 +656,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": " · %@ متاح"
+            "value": "‏ · %@ متاح"
           }
         },
         "da": {
@@ -1046,7 +1046,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · ابتداءً من %2$@ سنويًا"
+            "value": "‏%1$@ · ابتداءً من %2$@ سنويًا"
           }
         },
         "da": {
@@ -1307,7 +1307,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ الأغاني في قائمة الانتظار: %2$lld، وستُرسل تلقائيًا."
+            "value": "‏%1$@ الأغاني في قائمة الانتظار: %2$lld، وستُرسل تلقائيًا."
           }
         },
         "da": {
@@ -1980,7 +1980,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أضف الأغاني نفسها مرة أخرى لإعادة المحاولة."
+            "value": "‏%@ أضف الأغاني نفسها مرة أخرى لإعادة المحاولة."
           }
         },
         "da": {
@@ -3156,7 +3156,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ يبدأ بـ “%@”"
+            "value": "‏%@ يبدأ بـ “%@”"
           }
         },
         "da": {
@@ -3286,7 +3286,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ لـ%2$@"
+            "value": "‏%1$@ لـ%2$@"
           }
         },
         "da": {
@@ -3812,7 +3812,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ يحتوي على “%@”"
+            "value": "‏%@ يحتوي على “%@”"
           }
         },
         "da": {
@@ -4202,7 +4202,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ديسيبل"
+            "value": "‏%@ ديسيبل"
           }
         },
         "da": {
@@ -4592,7 +4592,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ لا يحتوي على “%@”"
+            "value": "‏%@ لا يحتوي على “%@”"
           }
         },
         "da": {
@@ -4852,7 +4852,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ لا يقبل تسجيل الدخول بكلمة المرور من التطبيقات. استخدم مفتاح واجهة البرمجة بدلاً من ذلك: أنشئه في إعدادات الخادم وأدخله هنا."
+            "value": "‏%@ لا يقبل تسجيل الدخول بكلمة المرور من التطبيقات. استخدم مفتاح واجهة البرمجة بدلاً من ذلك: أنشئه في إعدادات الخادم وأدخله هنا."
           }
         },
         "da": {
@@ -5112,7 +5112,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ تم تنزيلها، بحجم %@. تبقى التنزيلات على هذا الجهاز حتى تحذفها، ولا تُحتسب ضمن حد التخزين المؤقت."
+            "value": "‏%@ تم تنزيلها، بحجم %@. تبقى التنزيلات على هذا الجهاز حتى تحذفها، ولا تُحتسب ضمن حد التخزين المؤقت."
           }
         },
         "da": {
@@ -5242,7 +5242,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ينتهي بـ “%@”"
+            "value": "‏%@ ينتهي بـ “%@”"
           }
         },
         "da": {
@@ -5762,7 +5762,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ متاح"
+            "value": "‏%@ متاح"
           }
         },
         "da": {
@@ -5892,7 +5892,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ لديه مفتاح أمان جديد"
+            "value": "‏%@ لديه مفتاح أمان جديد"
           }
         },
         "da": {
@@ -6028,7 +6028,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ لديه مفتاح أمان جديد. أزِله وأضِفه مرة أخرى لمواصلة المزامنة."
+            "value": "‏%@ لديه مفتاح أمان جديد. أزِله وأضِفه مرة أخرى لمواصلة المزامنة."
           }
         },
         "da": {
@@ -6164,7 +6164,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ يتكرر باستمرار: التشغيلات %2$@ ولا تزال في ازدياد. اطّلع على ملخّصك."
+            "value": "‏%1$@ يتكرر باستمرار: التشغيلات %2$@ ولا تزال في ازدياد. اطّلع على ملخّصك."
           }
         },
         "da": {
@@ -6560,7 +6560,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ خلال فترتك التجريبية المجانية"
+            "value": "‏%@ خلال فترتك التجريبية المجانية"
           }
         },
         "da": {
@@ -6690,7 +6690,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ هو %@"
+            "value": "‏%@ هو %@"
           }
         },
         "da": {
@@ -6820,7 +6820,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ بين %@ و%@"
+            "value": "‏%@ بين %@ و%@"
           }
         },
         "da": {
@@ -6950,7 +6950,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ هو %lld د"
+            "value": "‏%@ هو %lld د"
           }
         },
         "da": {
@@ -7080,7 +7080,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ بين %lld و%lld د"
+            "value": "‏%@ بين %lld و%lld د"
           }
         },
         "da": {
@@ -7211,7 +7211,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ خادم Jellyfin. يشغّله Flaccy عبر Subfin، وهي إضافة مجانية لـ Jellyfin غير مثبّتة عليه بعد. أضِف Subfin من لوحة تحكم Jellyfin، واربط هذا الجهاز من صفحتها، ثم سجّل الدخول هنا باسم المستخدم وكلمة المرور اللذين تعطيك إياهما."
+            "value": "‏%@ خادم Jellyfin. يشغّله Flaccy عبر Subfin، وهي إضافة مجانية لـ Jellyfin غير مثبّتة عليه بعد. أضِف Subfin من لوحة تحكم Jellyfin، واربط هذا الجهاز من صفحتها، ثم سجّل الدخول هنا باسم المستخدم وكلمة المرور اللذين تعطيك إياهما."
           }
         },
         "da": {
@@ -7472,7 +7472,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ داكن دائمًا."
+            "value": "‏%@ داكن دائمًا."
           }
         },
         "da": {
@@ -7602,7 +7602,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ فاتح دائمًا."
+            "value": "‏%@ فاتح دائمًا."
           }
         },
         "da": {
@@ -7732,7 +7732,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ فارغ"
+            "value": "‏%@ فارغ"
           }
         },
         "da": {
@@ -7992,7 +7992,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أكبر من %@"
+            "value": "‏%@ أكبر من %@"
           }
         },
         "da": {
@@ -8122,7 +8122,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ في آخر %@"
+            "value": "‏%@ في آخر %@"
           }
         },
         "da": {
@@ -8252,7 +8252,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أقل من %@"
+            "value": "‏%@ أقل من %@"
           }
         },
         "da": {
@@ -8382,7 +8382,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ليس %@"
+            "value": "‏%@ ليس %@"
           }
         },
         "da": {
@@ -8512,7 +8512,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ليس %lld د"
+            "value": "‏%@ ليس %lld د"
           }
         },
         "da": {
@@ -8642,7 +8642,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ غير فارغ"
+            "value": "‏%@ غير فارغ"
           }
         },
         "da": {
@@ -8772,7 +8772,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ليس في آخر %@"
+            "value": "‏%@ ليس في آخر %@"
           }
         },
         "da": {
@@ -8902,7 +8902,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ليس “%@”"
+            "value": "‏%@ ليس “%@”"
           }
         },
         "da": {
@@ -9032,7 +9032,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ غير متصل."
+            "value": "‏%@ غير متصل."
           }
         },
         "da": {
@@ -9298,7 +9298,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أكثر من %lld د"
+            "value": "‏%@ أكثر من %lld د"
           }
         },
         "da": {
@@ -9428,7 +9428,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أقل من %lld د"
+            "value": "‏%@ أقل من %lld د"
           }
         },
         "da": {
@@ -9558,7 +9558,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ هو “%@”"
+            "value": "‏%@ هو “%@”"
           }
         },
         "da": {
@@ -9688,7 +9688,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ليس Flaccy Server"
+            "value": "‏%@ ليس Flaccy Server"
           }
         },
         "da": {
@@ -10474,7 +10474,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ من الاستماع"
+            "value": "‏%@ من الاستماع"
           }
         },
         "da": {
@@ -10604,7 +10604,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ مستمع · %@ تشغيل"
+            "value": "‏%@ مستمع · %@ تشغيل"
           }
         },
         "da": {
@@ -11124,7 +11124,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ يحتاج إلى إصدار Flaccy أحدث من هذا الإصدار."
+            "value": "‏%@ يحتاج إلى إصدار Flaccy أحدث من هذا الإصدار."
           }
         },
         "da": {
@@ -11260,7 +11260,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ من %2$@  ·  %3$@  ·  %4$@"
+            "value": "‏%1$@ من %2$@  ·  %3$@  ·  %4$@"
           }
         },
         "da": {
@@ -12176,7 +12176,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ من كل مرات تشغيلي"
+            "value": "‏%@ من كل مرات تشغيلي"
           }
         },
         "da": {
@@ -12307,7 +12307,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ من الإجمالي"
+            "value": "‏%@ من الإجمالي"
           }
         },
         "da": {
@@ -12437,7 +12437,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ منها موجودة أيضًا على %@. شغّلها من %@ أولًا فتحتفظ بعدد تشغيلاتها وإعجاباتها ومواضعها في قوائم التشغيل."
+            "value": "‏%@ منها موجودة أيضًا على %@. شغّلها من %@ أولًا فتحتفظ بعدد تشغيلاتها وإعجاباتها ومواضعها في قوائم التشغيل."
           }
         },
         "da": {
@@ -13874,7 +13874,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية من الخوادم محفوظة للاستماع بلا اتصال، بحجم %@. ما زالت تُبَثّ."
+            "value": "‏%@ أغنية من الخوادم محفوظة للاستماع بلا اتصال، بحجم %@. ما زالت تُبَثّ."
           }
         },
         "da": {
@@ -14134,7 +14134,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية موجودة على هذا الـMac فقط ولا يمكن استعادتها."
+            "value": "‏%@ أغنية موجودة على هذا الـMac فقط ولا يمكن استعادتها."
           }
         },
         "da": {
@@ -14264,7 +14264,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية موجودة على هذا الـiPad فقط ولا يمكن استعادتها."
+            "value": "‏%@ أغنية موجودة على هذا الـiPad فقط ولا يمكن استعادتها."
           }
         },
         "da": {
@@ -14394,7 +14394,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية موجودة على هذا الـiPhone فقط ولا يمكن استعادتها."
+            "value": "‏%@ أغنية موجودة على هذا الـiPhone فقط ولا يمكن استعادتها."
           }
         },
         "da": {
@@ -14654,7 +14654,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية في مجلد الموسيقى لديك، بحجم %@، تُنقل إلى المهملات وتغادر مكتبتك."
+            "value": "‏%@ أغنية في مجلد الموسيقى لديك، بحجم %@، تُنقل إلى المهملات وتغادر مكتبتك."
           }
         },
         "da": {
@@ -15304,7 +15304,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية مخزّنة على هذا الـMac، بحجم %@، ستُحذف وتغادر مكتبتك."
+            "value": "‏%@ أغنية مخزّنة على هذا الـMac، بحجم %@، ستُحذف وتغادر مكتبتك."
           }
         },
         "da": {
@@ -15434,7 +15434,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية مخزّنة على هذا الـiPad، بحجم %@، ستُحذف وتغادر مكتبتك."
+            "value": "‏%@ أغنية مخزّنة على هذا الـiPad، بحجم %@، ستُحذف وتغادر مكتبتك."
           }
         },
         "da": {
@@ -15564,7 +15564,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ أغنية مخزّنة على هذا الـiPhone، بحجم %@، ستُحذف وتغادر مكتبتك."
+            "value": "‏%@ أغنية مخزّنة على هذا الـiPhone، بحجم %@، ستُحذف وتغادر مكتبتك."
           }
         },
         "da": {
@@ -17000,7 +17000,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ كان على الجهازين، وأصبح الآن نسخة واحدة."
+            "value": "‏%@ كان على الجهازين، وأصبح الآن نسخة واحدة."
           }
         },
         "da": {
@@ -17396,7 +17396,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ كانت على الجهازين، وأصبحت الآن نسخة واحدة لكل منهما."
+            "value": "‏%@ كانت على الجهازين، وأصبحت الآن نسخة واحدة لكل منهما."
           }
         },
         "da": {
@@ -17662,7 +17662,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · متبقٍ %2$@"
+            "value": "‏%1$@ · متبقٍ %2$@"
           }
         },
         "da": {
@@ -17798,7 +17798,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %@ على معصمك"
+            "value": "‏%@ · %@ على معصمك"
           }
         },
         "da": {
@@ -17934,7 +17934,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · %2$@ لمرة واحدة وإلى الأبد"
+            "value": "‏%1$@ · %2$@ لمرة واحدة وإلى الأبد"
           }
         },
         "da": {
@@ -18070,7 +18070,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · التشغيلات: %2$@"
+            "value": "‏%1$@ · التشغيلات: %2$@"
           }
         },
         "da": {
@@ -18206,7 +18206,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ · الأغاني: %2$lld"
+            "value": "‏%1$@ · الأغاني: %2$lld"
           }
         },
         "da": {
@@ -18376,7 +18376,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · ملخص flaccy"
+            "value": "‏%@ · ملخص flaccy"
           }
         },
         "da": {
@@ -18506,7 +18506,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · لمرة واحدة وإلى الأبد"
+            "value": "‏%@ · لمرة واحدة وإلى الأبد"
           }
         },
         "da": {
@@ -18636,7 +18636,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · الباقي أثناء الشحن"
+            "value": "‏%@ · الباقي أثناء الشحن"
           }
         },
         "da": {
@@ -18766,7 +18766,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ — %2$#@arg2@"
+            "value": "‏%1$@ — %2$#@arg2@"
           },
           "substitutions": {
             "arg2": {
@@ -19328,7 +19328,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@%% بلا فقد · متوسط %@ kbps"
+            "value": "‏%@%% بلا فقد · متوسط %@ kbps"
           }
         },
         "da": {
@@ -19588,7 +19588,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@، الألبومات المتبقية: %2$@"
+            "value": "‏%1$@، الألبومات المتبقية: %2$@"
           }
         },
         "da": {
@@ -19718,7 +19718,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@، %2$@ من %3$@، %4$@، %5$@"
+            "value": "‏%1$@، %2$@ من %3$@، %4$@، %5$@"
           }
         },
         "da": {
@@ -19854,7 +19854,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، %lld بالمئة"
+            "value": "‏%@، %lld بالمئة"
           }
         },
         "da": {
@@ -20018,7 +20018,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، %lld بالمئة، %@"
+            "value": "‏%@، %lld بالمئة، %@"
           }
         },
         "da": {
@@ -20182,7 +20182,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، التشغيلات: %lld"
+            "value": "‏%@، التشغيلات: %lld"
           }
         },
         "da": {
@@ -20380,7 +20380,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، الذكاء الاصطناعي غير متاح حاليًا"
+            "value": "‏%@، الذكاء الاصطناعي غير متاح حاليًا"
           }
         },
         "da": {
@@ -20510,7 +20510,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، تم التنزيل"
+            "value": "‏%@، تم التنزيل"
           }
         },
         "da": {
@@ -20640,7 +20640,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، غلاف من قائمة التشغيل هذه"
+            "value": "‏%@، غلاف من قائمة التشغيل هذه"
           }
         },
         "da": {
@@ -20776,7 +20776,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، تم بلوغ الحد اليومي للذكاء الاصطناعي، يُستأنف عند %@"
+            "value": "‏%@، تم بلوغ الحد اليومي للذكاء الاصطناعي، يُستأنف عند %@"
           }
         },
         "da": {
@@ -21036,7 +21036,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، مختارة حسب %@"
+            "value": "‏%@، مختارة حسب %@"
           }
         },
         "da": {
@@ -21297,7 +21297,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@، الإصدار %2$@، البناء %3$@"
+            "value": "‏%1$@، الإصدار %2$@، البناء %3$@"
           }
         },
         "da": {
@@ -21433,7 +21433,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@، في انتظار الاتصال"
+            "value": "‏%@، في انتظار الاتصال"
           }
         },
         "da": {
@@ -21699,7 +21699,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@. %2$@. التشغيلات: %3$@، دقائق الاستماع: %4$@."
+            "value": "‏%1$@. %2$@. التشغيلات: %3$@، دقائق الاستماع: %4$@."
           }
         },
         "da": {
@@ -21835,7 +21835,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@/ث"
+            "value": "‏%@/ث"
           }
         },
         "da": {
@@ -21965,7 +21965,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@/سنة"
+            "value": "‏%@/سنة"
           }
         },
         "da": {
@@ -38575,7 +38575,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@"
+            "value": "‏%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -41435,7 +41435,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@"
+            "value": "‏%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -66224,7 +66224,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC %lld كيلوبت/ث"
+            "value": "‏AAC %lld كيلوبت/ث"
           }
         },
         "da": {
@@ -66354,7 +66354,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC 128 كيلوبت/ث"
+            "value": "‏AAC 128 كيلوبت/ث"
           }
         },
         "da": {
@@ -66484,7 +66484,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "AAC 256 كيلوبت/ث"
+            "value": "‏AAC 256 كيلوبت/ث"
           }
         },
         "da": {
@@ -89471,7 +89471,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bach، بلا فقد، مجانًا · 130 MB"
+            "value": "‏Bach، بلا فقد، مجانًا · 130 MB"
           }
         },
         "da": {
@@ -91817,7 +91817,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bluetooth و AAC"
+            "value": "‏Bluetooth و AAC"
           }
         },
         "da": {
@@ -148737,7 +148737,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "FLACCY مدى الحياة"
+            "value": "‏FLACCY مدى الحياة"
           }
         },
         "da": {
@@ -151999,7 +151999,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finder، عبر كابل"
+            "value": "‏Finder، عبر كابل"
           }
         },
         "da": {
@@ -153825,7 +153825,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy %@، أخرى %@، %@ حرة من أصل %@"
+            "value": "‏Flaccy %@، أخرى %@، %@ حرة من أصل %@"
           }
         },
         "da": {
@@ -154085,7 +154085,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy غير موجود على ساعتك"
+            "value": "‏Flaccy غير موجود على ساعتك"
           }
         },
         "da": {
@@ -154215,7 +154215,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy مدى الحياة"
+            "value": "‏Flaccy مدى الحياة"
           }
         },
         "da": {
@@ -154605,7 +154605,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Pro مفعّل. شكرًا لك."
+            "value": "‏Flaccy Pro مفعّل. شكرًا لك."
           }
         },
         "da": {
@@ -154735,7 +154735,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Pro — سنوي. شكرًا لك."
+            "value": "‏Flaccy Pro — سنوي. شكرًا لك."
           }
         },
         "da": {
@@ -154995,7 +154995,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server مجاني، وتبقى موسيقاك على أجهزتك الخاصة."
+            "value": "‏Flaccy Server مجاني، وتبقى موسيقاك على أجهزتك الخاصة."
           }
         },
         "da": {
@@ -155125,7 +155125,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server مجاني على جهاز الكمبيوتر الخاص بك. والاستماع هنا والحفاظ على كل شيء متزامنًا جزء من Flaccy Pro."
+            "value": "‏Flaccy Server مجاني على جهاز الكمبيوتر الخاص بك. والاستماع هنا والحفاظ على كل شيء متزامنًا جزء من Flaccy Pro."
           }
         },
         "da": {
@@ -155255,7 +155255,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server على حاسوبي"
+            "value": "‏Flaccy Server على حاسوبي"
           }
         },
         "da": {
@@ -160739,7 +160739,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy. مرة أخرى."
+            "value": "‏Flaccy. مرة أخرى."
           }
         },
         "da": {
@@ -187326,7 +187326,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Scrobbling في Last.fm"
+            "value": "‏Scrobbling في Last.fm"
           }
         },
         "da": {
@@ -214766,7 +214766,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome أو خادم Subsonic آخر"
+            "value": "‏Navidrome أو خادم Subsonic آخر"
           }
         },
         "da": {
@@ -214902,7 +214902,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Navidrome وJellyfin مع إضافة Subfin وخوادم Subsonic الأخرى، مع التنزيلات لوقت عدم الاتصال."
+            "value": "‏Navidrome وJellyfin مع إضافة Subfin وخوادم Subsonic الأخرى، مع التنزيلات لوقت عدم الاتصال."
           }
         },
         "da": {
@@ -341731,7 +341731,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tailscale متوقف، ولا تُشارَك شبكة Wi-Fi هذه، لذلك لا يمكن تشغيلها إلا على هذا الـMac. فعّل أحدهما."
+            "value": "‏Tailscale متوقف، ولا تُشارَك شبكة Wi-Fi هذه، لذلك لا يمكن تشغيلها إلا على هذا الـMac. فعّل أحدهما."
           }
         },
         "da": {
@@ -382140,7 +382140,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wi-Fi، من أي متصفح ويب"
+            "value": "‏Wi-Fi، من أي متصفح ويب"
           }
         },
         "da": {
@@ -398514,7 +398514,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "flaccy · الملخص"
+            "value": "‏flaccy · الملخص"
           }
         },
         "da": {
@@ -398644,7 +398644,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "flaccy، مكتبتك بلا فقد"
+            "value": "‏flaccy، مكتبتك بلا فقد"
           }
         },
         "da": {
@@ -398904,7 +398904,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "homeserver أو 100.64.0.7"
+            "value": "‏homeserver أو 100.64.0.7"
           }
         },
         "da": {
@@ -399170,7 +399170,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "iCloud Drive أو مشاركة شبكية"
+            "value": "‏iCloud Drive أو مشاركة شبكية"
           }
         },
         "da": {
@@ -399430,7 +399430,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone وiPad وMac وApple Watch بشراء واحد"
+            "value": "‏iPhone وiPad وMac وApple Watch بشراء واحد"
           }
         },
         "da": {
@@ -399560,7 +399560,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPhone وiPad وMac، وApple Watch تشغّل الموسيقى دون الهاتف. شراء واحد يشملها كلها."
+            "value": "‏iPhone وiPad وMac، وApple Watch تشغّل الموسيقى دون الهاتف. شراء واحد يشملها كلها."
           }
         },
         "da": {
@@ -400992,7 +400992,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "lrclib.net مشغول"
+            "value": "‏lrclib.net مشغول"
           }
         },
         "da": {
@@ -401122,7 +401122,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "lrclib.net يواجه مشكلة"
+            "value": "‏lrclib.net يواجه مشكلة"
           }
         },
         "da": {
@@ -402032,7 +402032,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "music.example.com أو 192.168.1.20"
+            "value": "‏music.example.com أو 192.168.1.20"
           }
         },
         "da": {
@@ -402826,7 +402826,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "scrobble منذ %@"
+            "value": "‏scrobble منذ %@"
           }
         },
         "da": {
@@ -402956,7 +402956,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "scrobble منذ %lld"
+            "value": "‏scrobble منذ %lld"
           }
         },
         "da": {
@@ -404518,7 +404518,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” ستُحذف؛ وتبقى أغانيها في مكتبتك."
+            "value": "‏“%@” ستُحذف؛ وتبقى أغانيها في مكتبتك."
           }
         },
         "da": {
@@ -404778,7 +404778,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” غير موجود في كتالوج Apple Music."
+            "value": "‏“%@” غير موجود في كتالوج Apple Music."
           }
         },
         "da": {
@@ -404908,7 +404908,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” غير موجود في قائمة التشغيل هذه"
+            "value": "‏“%@” غير موجود في قائمة التشغيل هذه"
           }
         },
         "da": {
@@ -405038,7 +405038,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” غير موجود على %@"
+            "value": "‏“%@” غير موجود على %@"
           }
         },
         "da": {
@@ -405168,7 +405168,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” غير منزّل وتعذّر الوصول إلى %@. اتصل بالإنترنت أو Tailscale وأعد المحاولة."
+            "value": "‏“%@” غير منزّل وتعذّر الوصول إلى %@. اتصل بالإنترنت أو Tailscale وأعد المحاولة."
           }
         },
         "da": {
@@ -405298,7 +405298,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%1$@” يحتاج إلى %2$@، لكن ساعة Apple Watch تملك %3$@ فقط من المساحة الحرة. احذف بعض الموسيقى أولًا."
+            "value": "‏“%1$@” يحتاج إلى %2$@، لكن ساعة Apple Watch تملك %3$@ فقط من المساحة الحرة. احذف بعض الموسيقى أولًا."
           }
         },
         "da": {

@@ -83,8 +83,8 @@ final class WantlistViewController: UIViewController {
     private let backdrop = AmbientPaletteBackdropView()
     private let emptyLabel = UILabel()
     private let spinner = UIActivityIndicatorView(style: .large)
-    private let chipBar = UIScrollView()
     private let chipStack = UIStackView()
+    private lazy var chipBar = SidewaysRow(chipStack, inset: 16)
     private var chipButtons: [UIButton] = []
 
     private var currentFilter: WantlistFilter = .all
@@ -141,18 +141,14 @@ final class WantlistViewController: UIViewController {
     }
 
     private func setupChips() {
-        chipBar.showsHorizontalScrollIndicator = false
-        chipBar.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(chipBar)
-
         chipStack.axis = .horizontal
         chipStack.spacing = 8
-        chipStack.translatesAutoresizingMaskIntoConstraints = false
-        chipBar.addSubview(chipStack)
 
         for filter in WantlistFilter.allCases {
             var config = UIButton.Configuration.filled()
             config.title = filter.title
+            config.titleLineBreakMode = .byTruncatingTail
             config.cornerStyle = .capsule
             config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 14, bottom: 7, trailing: 14)
             let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
@@ -176,11 +172,6 @@ final class WantlistViewController: UIViewController {
             chipBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             chipBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             chipBar.heightAnchor.constraint(equalToConstant: 40),
-            chipStack.topAnchor.constraint(equalTo: chipBar.contentLayoutGuide.topAnchor),
-            chipStack.bottomAnchor.constraint(equalTo: chipBar.contentLayoutGuide.bottomAnchor),
-            chipStack.leadingAnchor.constraint(equalTo: chipBar.contentLayoutGuide.leadingAnchor, constant: 16),
-            chipStack.trailingAnchor.constraint(equalTo: chipBar.contentLayoutGuide.trailingAnchor, constant: -16),
-            chipStack.heightAnchor.constraint(equalTo: chipBar.frameLayoutGuide.heightAnchor),
         ])
     }
 

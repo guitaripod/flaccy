@@ -66,7 +66,7 @@ final class DetailTrackRowView: NSView {
 
         numberLabel.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
         numberLabel.textColor = MacColors.secondaryLabel
-        numberLabel.alignment = .right
+        numberLabel.alignment = .trailing
 
         playingIcon.image = NSImage(systemSymbolName: "speaker.wave.2.fill", accessibilityDescription: String(localized: "Now playing"))
         playingIcon.symbolConfiguration = .init(pointSize: 10, weight: .semibold)

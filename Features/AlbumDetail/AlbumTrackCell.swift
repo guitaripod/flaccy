@@ -58,7 +58,7 @@ final class AlbumTrackCell: UITableViewCell {
             .scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular), maximumPointSize: 22)
         durationLabel.adjustsFontForContentSizeCategory = true
         durationLabel.textColor = .white.withAlphaComponent(0.45)
-        durationLabel.textAlignment = .right
+        durationLabel.textAlignment = .trailing
 
         let numberContainer = UIView()
         numberContainer.translatesAutoresizingMaskIntoConstraints = false
@@ -171,7 +171,7 @@ final class DiscSectionHeaderView: UITableViewHeaderFooterView {
         metaLabel.font = .scaled(.caption1, size: 11, weight: .regular)
         metaLabel.adjustsFontForContentSizeCategory = true
         metaLabel.textColor = .white.withAlphaComponent(0.45)
-        metaLabel.textAlignment = .right
+        metaLabel.textAlignment = .trailing
         metaLabel.setContentHuggingPriority(.required, for: .horizontal)
         metaLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 

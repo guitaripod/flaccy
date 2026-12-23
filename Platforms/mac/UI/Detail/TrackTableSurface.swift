@@ -82,7 +82,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
             tableColumn.width = column.width
             tableColumn.minWidth = 40
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
-            if column.isTrailing { tableColumn.headerCell.alignment = .right }
+            if column.isTrailing { tableColumn.headerCell.alignment = .trailing }
             table.addTableColumn(tableColumn)
         }
 
@@ -326,7 +326,7 @@ final class TrackTableCell: NSTableCellView {
             ? .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
             : .systemFont(ofSize: 12)
         label.lineBreakMode = .byTruncatingTail
-        label.alignment = column.isTrailing ? .right : .left
+        label.alignment = column.isTrailing ? .trailing : .natural
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         textField = label

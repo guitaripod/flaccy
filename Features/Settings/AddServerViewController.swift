@@ -397,7 +397,7 @@ final class FormFieldCell: UITableViewCell, UITextFieldDelegate {
         field.adjustsFontForContentSizeCategory = true
         field.adjustsFontSizeToFitWidth = true
         field.minimumFontSize = 11
-        field.textAlignment = .right
+        field.textAlignment = .trailing
         field.clearButtonMode = .whileEditing
         field.returnKeyType = .next
         field.delegate = self

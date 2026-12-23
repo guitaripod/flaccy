@@ -463,6 +463,7 @@ private final class HairlineProgressView: NSView {
         fill.backgroundColor = NSColor.flaccyAccent.cgColor
         layer?.addSublayer(track)
         layer?.addSublayer(fill)
+        fillFromTheLeadingEdge()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

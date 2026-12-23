@@ -719,7 +719,7 @@ private final class MacPlanCard: NSControl {
 
         priceLabel.font = .systemFont(ofSize: 13, weight: .bold)
         priceLabel.textColor = MacColors.primaryLabel
-        priceLabel.alignment = .right
+        priceLabel.alignment = .trailing
         priceLabel.setContentHuggingPriority(.required, for: .horizontal)
         priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 

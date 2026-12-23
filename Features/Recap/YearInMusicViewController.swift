@@ -18,7 +18,7 @@ final class YearInMusicViewController: UIViewController {
     private var posterCache: [String: UIImage] = [:]
     private var pageViews: [UIImageView] = []
 
-    private let pagesScrollView = UIScrollView()
+    private lazy var pagesScrollView = SidewaysRow(pagesStack)
     private let pagesStack = UIStackView()
     private let pageControl = UIPageControl()
     private let slideTitleLabel = UILabel()
@@ -177,29 +177,19 @@ final class YearInMusicViewController: UIViewController {
 
     private func setupPages() {
         pagesScrollView.isPagingEnabled = true
-        pagesScrollView.showsHorizontalScrollIndicator = false
         pagesScrollView.clipsToBounds = false
         pagesScrollView.decelerationRate = .fast
         pagesScrollView.delegate = self
-        pagesScrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(pagesScrollView)
         view.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(cardsTapped(_:))))
 
         pagesStack.axis = .horizontal
         pagesStack.alignment = .fill
         pagesStack.distribution = .fillEqually
-        pagesStack.translatesAutoresizingMaskIntoConstraints = false
-        pagesScrollView.addSubview(pagesStack)
 
         setupEmptyState()
 
         NSLayoutConstraint.activate([
-            pagesStack.topAnchor.constraint(equalTo: pagesScrollView.contentLayoutGuide.topAnchor),
-            pagesStack.bottomAnchor.constraint(equalTo: pagesScrollView.contentLayoutGuide.bottomAnchor),
-            pagesStack.leadingAnchor.constraint(equalTo: pagesScrollView.contentLayoutGuide.leadingAnchor),
-            pagesStack.trailingAnchor.constraint(equalTo: pagesScrollView.contentLayoutGuide.trailingAnchor),
-            pagesStack.heightAnchor.constraint(equalTo: pagesScrollView.frameLayoutGuide.heightAnchor),
-
             emptyStack.centerXAnchor.constraint(equalTo: pagesScrollView.centerXAnchor),
             emptyStack.centerYAnchor.constraint(equalTo: pagesScrollView.centerYAnchor),
             emptyStack.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 40),
@@ -471,8 +461,7 @@ final class YearInMusicViewController: UIViewController {
         let width = pagesScrollView.bounds.width
         guard width > 0, !UIAccessibility.isReduceMotionEnabled else { return }
         for (index, page) in pageViews.enumerated() {
-            let offset = (CGFloat(index) * width - pagesScrollView.contentOffset.x) / width
-            let distance = min(1, abs(offset))
+            let distance = min(1, abs(CGFloat(index) - pagesScrollView.travelled / width))
             let scale = 1 - 0.08 * distance
             page.transform = CGAffineTransform(scaleX: scale, y: scale)
             page.alpha = 1 - 0.35 * distance
@@ -482,7 +471,7 @@ final class YearInMusicViewController: UIViewController {
     private var currentPage: Int {
         let width = pagesScrollView.bounds.width
         guard width > 0 else { return 0 }
-        let page = Int(round(pagesScrollView.contentOffset.x / width))
+        let page = Int(round(pagesScrollView.travelled / width))
         return min(max(page, 0), StorySlide.allCases.count - 1)
     }
 
@@ -492,7 +481,8 @@ final class YearInMusicViewController: UIViewController {
         let point = gesture.location(in: view)
         let cards = pagesScrollView.frame
         guard point.y >= cards.minY, point.y <= cards.maxY, cards.width > 0 else { return }
-        let step = point.x < cards.minX + cards.width * 0.25 ? -1 : (point.x > cards.maxX - cards.width * 0.25 ? 1 : 0)
+        let toTheRight = point.x < cards.minX + cards.width * 0.25 ? -1 : (point.x > cards.maxX - cards.width * 0.25 ? 1 : 0)
+        let step = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? -toTheRight : toTheRight
         let target = currentPage + step
         guard step != 0, StorySlide.allCases.indices.contains(target) else { return }
         pageControl.currentPage = target
@@ -501,8 +491,7 @@ final class YearInMusicViewController: UIViewController {
 
     private func scrollToCurrentPage() {
         selectionFeedback.selectionChanged()
-        let offset = CGFloat(pageControl.currentPage) * pagesScrollView.bounds.width
-        pagesScrollView.setContentOffset(CGPoint(x: offset, y: 0), animated: true)
+        pagesScrollView.travel(to: CGFloat(pageControl.currentPage) * pagesScrollView.bounds.width, animated: true)
     }
 
     private func updateSlideTitle() {

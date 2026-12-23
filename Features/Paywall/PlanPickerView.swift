@@ -132,7 +132,7 @@ private final class PlanCardControl: UIControl {
         priceLabel.font = .scaled(.headline, size: 16, weight: .bold)
         priceLabel.adjustsFontForContentSizeCategory = true
         priceLabel.textColor = .white
-        priceLabel.textAlignment = .right
+        priceLabel.textAlignment = .trailing
         priceLabel.setContentHuggingPriority(.required, for: .horizontal)
         priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 

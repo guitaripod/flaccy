@@ -475,6 +475,7 @@ private final class DebutHairlineView: UIView {
         layer.addSublayer(track)
         layer.addSublayer(fill)
         fill.addSublayer(glow)
+        fillFromTheLeadingEdge()
         applyColors()
         registerForTraitChanges([UITraitUserInterfaceStyle.self, ThemeEpochTrait.self]) { (self: DebutHairlineView, _) in
             self.applyColors()

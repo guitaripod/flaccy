@@ -234,8 +234,19 @@ final class ArtistYearChartView: UIView {
 
     private func bar(at x: CGFloat) -> Int? {
         let layout = barLayout()
-        let index = Int((x - layout.start) / (layout.width + Self.gap))
-        return years.indices.contains(index) ? index : nil
+        let place = Int((x - layout.start) / (layout.width + Self.gap))
+        return years.indices.contains(place) ? inReadingOrder(place) : nil
+    }
+
+    /// The left edge of a year's bar.
+    private func edge(of index: Int, in layout: (width: CGFloat, start: CGFloat)) -> CGFloat {
+        layout.start + CGFloat(inReadingOrder(index)) * (layout.width + Self.gap)
+    }
+
+    /// Turns a year into its place counted from the left and back: the same number, or counted from the other end where
+    /// reading starts at the right.
+    private func inReadingOrder(_ index: Int) -> Int {
+        effectiveUserInterfaceLayoutDirection == .rightToLeft ? years.count - 1 - index : index
     }
 
     override func draw(_ rect: CGRect) {
@@ -249,7 +260,7 @@ final class ArtistYearChartView: UIView {
             .foregroundColor: UIColor.white.withAlphaComponent(0.45),
         ]
         for (index, year) in years.enumerated() {
-            let x = layout.start + CGFloat(index) * (layout.width + Self.gap)
+            let x = edge(of: index, in: layout)
             let height = year.plays > 0 ? max(3, area.height * CGFloat(year.plays) / top * rise) : 2
             let barRect = CGRect(x: x, y: area.maxY - height, width: layout.width, height: height)
             let isPeak = year.year == peak
@@ -287,7 +298,7 @@ final class ArtistYearChartView: UIView {
         callout.text = "\(String(year.year)) \u{00B7} \(ArtistPageCopy.plays(year.plays))"
         callout.sizeToFit()
         let layout = barLayout()
-        let center = layout.start + CGFloat(index) * (layout.width + Self.gap) + layout.width / 2
+        let center = edge(of: index, in: layout) + layout.width / 2
         callout.frame.size.width += 8
         callout.center = CGPoint(x: min(max(callout.bounds.width / 2, center), bounds.width - callout.bounds.width / 2), y: 9)
         callout.alpha = 1

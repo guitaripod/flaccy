@@ -228,7 +228,7 @@ extension EqualizerViewController {
         autoChip.addAction(UIAction { [weak self] _ in self?.toggleAutoPreamp() }, for: .touchUpInside)
 
         peakLabel.font = .monospacedDigitSystemFont(ofSize: 11.5, weight: .regular)
-        peakLabel.textAlignment = .right
+        peakLabel.textAlignment = .trailing
         peakLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
         peakLabel.isAccessibilityElement = false
 
@@ -288,23 +288,12 @@ extension EqualizerViewController {
         presetsRow.axis = .horizontal
         presetsRow.spacing = 8
         presetsRow.alignment = .fill
-        presetsRow.translatesAutoresizingMaskIntoConstraints = false
-        presetsScroll.translatesAutoresizingMaskIntoConstraints = false
-        presetsScroll.showsHorizontalScrollIndicator = false
         presetsScroll.clipsToBounds = false
-        presetsScroll.addSubview(presetsRow)
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(handleHold(_:)))
         hold.minimumPressDuration = Self.holdDuration
         hold.allowableMovement = 10_000
         presetsScroll.addGestureRecognizer(hold)
-        NSLayoutConstraint.activate([
-            presetsRow.topAnchor.constraint(equalTo: presetsScroll.contentLayoutGuide.topAnchor),
-            presetsRow.bottomAnchor.constraint(equalTo: presetsScroll.contentLayoutGuide.bottomAnchor),
-            presetsRow.leadingAnchor.constraint(equalTo: presetsScroll.contentLayoutGuide.leadingAnchor),
-            presetsRow.trailingAnchor.constraint(equalTo: presetsScroll.contentLayoutGuide.trailingAnchor),
-            presetsRow.heightAnchor.constraint(equalTo: presetsScroll.frameLayoutGuide.heightAnchor),
-            presetsScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: EqualizerPresetCard.size.height),
-        ])
+        presetsScroll.heightAnchor.constraint(greaterThanOrEqualToConstant: EqualizerPresetCard.size.height).isActive = true
 
         presetsBlock.axis = .vertical
         presetsBlock.spacing = 10
@@ -384,20 +373,9 @@ extension EqualizerViewController {
     }
 
     func horizontalScroller(for content: UIStackView, height: CGFloat) -> UIScrollView {
-        let scroller = UIScrollView()
-        scroller.translatesAutoresizingMaskIntoConstraints = false
-        scroller.showsHorizontalScrollIndicator = false
+        let scroller = SidewaysRow(content)
         scroller.clipsToBounds = false
-        content.translatesAutoresizingMaskIntoConstraints = false
-        scroller.addSubview(content)
-        NSLayoutConstraint.activate([
-            content.topAnchor.constraint(equalTo: scroller.contentLayoutGuide.topAnchor),
-            content.bottomAnchor.constraint(equalTo: scroller.contentLayoutGuide.bottomAnchor),
-            content.leadingAnchor.constraint(equalTo: scroller.contentLayoutGuide.leadingAnchor),
-            content.trailingAnchor.constraint(equalTo: scroller.contentLayoutGuide.trailingAnchor),
-            content.heightAnchor.constraint(equalTo: scroller.frameLayoutGuide.heightAnchor),
-            scroller.heightAnchor.constraint(equalToConstant: height),
-        ])
+        scroller.heightAnchor.constraint(equalToConstant: height).isActive = true
         return scroller
     }
 

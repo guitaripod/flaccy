@@ -52,7 +52,7 @@ final class EqualizerViewController: UIViewController {
 
     let presetsBlock = UIStackView()
     let presetsRow = UIStackView()
-    let presetsScroll = UIScrollView()
+    lazy var presetsScroll = SidewaysRow(presetsRow)
     let presetsHintLabel = UILabel()
     let hearingPill = EqualizerHearingPill()
     let auditioner = EqualizerAuditioner()

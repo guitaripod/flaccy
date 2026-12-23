@@ -496,7 +496,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
             let seconds = Int(track.duration.rounded())
             cell.stringValue = "\(seconds / 60):" + String(format: "%02d", seconds % 60)
             cell.textColor = .secondaryLabelColor
-            cell.alignment = .right
+            cell.alignment = .trailing
         }
         return cell
     }

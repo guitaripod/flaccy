@@ -9,8 +9,10 @@ final class FilterChipsView: UIView {
 
     var onSelect: ((LibraryFilter) -> Void)?
 
-    private let scrollView = UIScrollView()
+    private static let margin: CGFloat = 16
+
     private let stack = UIStackView()
+    private lazy var scrollView = SidewaysRow(stack, inset: Self.margin)
     private let selection = UISelectionFeedbackGenerator()
     private var chips: [(filter: LibraryFilter, capsule: GlassCapsule, button: UIButton)] = []
     /// Every chip made so far. A chip costs a few milliseconds of glass and button setup, and the row is configured on
@@ -28,29 +30,18 @@ final class FilterChipsView: UIView {
     required init?(coder: NSCoder) { fatalError() }
 
     private func setup() {
-        scrollView.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.showsHorizontalScrollIndicator = false
-        scrollView.alwaysBounceHorizontal = true
-        scrollView.contentInset = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
-        scrollView.clipsToBounds = false
-        addSubview(scrollView)
-
         stack.axis = .horizontal
         stack.spacing = 8
         stack.alignment = .center
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.addSubview(stack)
+        scrollView.alwaysBounceHorizontal = true
+        scrollView.clipsToBounds = false
+        addSubview(scrollView)
 
         NSLayoutConstraint.activate([
             scrollView.topAnchor.constraint(equalTo: topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            stack.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor),
-            stack.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor),
-            stack.leadingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: scrollView.contentLayoutGuide.trailingAnchor),
-            stack.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor),
         ])
     }
 
@@ -148,18 +139,7 @@ final class FilterChipsView: UIView {
         guard let capsule = chips.first(where: { $0.filter == selected })?.capsule else { return }
         scrollView.layoutIfNeeded()
         stack.layoutIfNeeded()
-        let inset = scrollView.adjustedContentInset
-        let width = scrollView.bounds.width
-        let lowest = -inset.left
-        let highest = max(lowest, scrollView.contentSize.width + inset.right - width)
-        var x = scrollView.contentOffset.x
-        if capsule.frame.minX - inset.left < x {
-            x = capsule.frame.minX - inset.left
-        } else if capsule.frame.maxX + inset.right > x + width {
-            x = capsule.frame.maxX + inset.right - width
-        }
-        x = min(max(x, lowest), highest)
-        guard x != scrollView.contentOffset.x else { return }
-        scrollView.setContentOffset(CGPoint(x: x, y: scrollView.contentOffset.y), animated: animated)
+        let chip = stack.convert(capsule.frame, to: scrollView).insetBy(dx: -Self.margin, dy: 0)
+        scrollView.scrollRectToVisible(chip, animated: animated)
     }
 }

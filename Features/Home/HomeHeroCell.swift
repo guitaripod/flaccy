@@ -82,7 +82,7 @@ final class HomeHeroCell: UICollectionViewCell {
         trackLabel.textColor = .flaccySecondaryLabel
         remainingLabel.font = .scaled(.footnote, size: 13, weight: .medium)
         remainingLabel.textColor = .flaccySecondaryLabel
-        remainingLabel.textAlignment = .right
+        remainingLabel.textAlignment = .trailing
         remainingLabel.setContentHuggingPriority(.required, for: .horizontal)
         remainingLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
         for label in [kickerLabel, titleLabel, lineLabel, detailLabel, startsWithLabel, trackLabel, remainingLabel] {
