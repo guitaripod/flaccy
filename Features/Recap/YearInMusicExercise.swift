@@ -25,7 +25,7 @@ enum YearInMusicExercise {
 
     private static func run(tabs: AppTabBarController) async {
         await waitForSettledLibrary()
-        let year = YearInMusicService.shared.availableYears().max() ?? Calendar.current.component(.year, from: Date())
+        let year = YearInMusicService.shared.availableYears().max() ?? Calendar.listening.component(.year, from: Date())
         let folder = outputFolder()
 
         let recorder = FrameGapRecorder { true }

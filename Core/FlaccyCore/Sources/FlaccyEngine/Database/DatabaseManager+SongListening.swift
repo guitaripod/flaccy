@@ -8,7 +8,7 @@ extension DatabaseManager {
     /// through `scrobbles_on_artistKey` and folds each title the way the artist page does, so the song's plays and its
     /// place among the artist's songs agree with that page; one grouped pass over the plays index ranks it among every
     /// song. Mirrors `Db::song_listening` in `linux/library/src/db/listens.rs`.
-    public func songListening(title: String, artist: String, now: Date = Date(), calendar: Calendar = .current) throws -> SongListening {
+    public func songListening(title: String, artist: String, now: Date = Date(), calendar: Calendar = .listening) throws -> SongListening {
         let titleKey = ListenHistory.titleKey(title)
         let artistKey = ListenHistory.artistKey(artist)
         guard !titleKey.isEmpty, !artistKey.isEmpty else { return SongListening() }

@@ -7,7 +7,7 @@ extension DatabaseManager {
     /// `artist`'s listening history, ranked among every artist played. Reads the artist's plays through the
     /// `scrobbles_on_artistKey` index, so a page costs the artist's plays plus one grouped pass for the rank. Mirrors
     /// `Db::artist_listening` in `linux/library/src/db/listens.rs`.
-    public func artistListening(artist: String, now: Date = Date(), calendar: Calendar = .current) throws -> ArtistListening {
+    public func artistListening(artist: String, now: Date = Date(), calendar: Calendar = .listening) throws -> ArtistListening {
         let key = ListenHistory.artistKey(artist)
         guard !key.isEmpty else { return ArtistListening() }
         return try dbQueue.read { db in

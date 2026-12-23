@@ -27,7 +27,7 @@ final class YearInMusicViewController: NSViewController {
     private let shareButton = NSButton(title: String(localized: "Share"), target: nil, action: nil)
 
     private var years: [Int] = []
-    private var selectedYear = Calendar.current.component(.year, from: Date())
+    private var selectedYear = Calendar.listening.component(.year, from: Date())
     private var selectedSlide: StorySlide = .overview
     private var selectedThemeIndex = 0
     private var themes: [StoryTheme] = []
@@ -228,7 +228,7 @@ final class YearInMusicViewController: NSViewController {
     }
 
     private func reloadYears() {
-        let currentYear = Calendar.current.component(.year, from: Date())
+        let currentYear = Calendar.listening.component(.year, from: Date())
         var available = YearInMusicService.shared.availableYears()
         if !available.contains(currentYear) {
             available.insert(currentYear, at: 0)

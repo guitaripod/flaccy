@@ -298,7 +298,7 @@ nonisolated final class StoryCanvas {
         let barWidth = (width - gap * CGFloat(count - 1)) / CGFloat(count)
         let peak = max(months.max() ?? 0, 1)
         let peakIndex = months.firstIndex(of: peak)
-        let symbols = Calendar.current.veryShortStandaloneMonthSymbols
+        let symbols = Calendar.listening.veryShortStandaloneMonthSymbols
         let labelFont = StoryFont.systemFont(ofSize: 9, weight: .bold)
         for (index, plays) in months.enumerated() {
             let x = StoryCardRenderer.margin + CGFloat(index) * (barWidth + gap)

@@ -740,7 +740,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     private func sinceText(for info: LastFMUserInfo?) -> String? {
         guard let info, info.registeredUts > 0 else { return nil }
-        let year = Calendar.current.component(.year, from: Date(timeIntervalSince1970: TimeInterval(info.registeredUts)))
+        let year = Calendar.listening.component(.year, from: Date(timeIntervalSince1970: TimeInterval(info.registeredUts)))
         return String(localized: "scrobbling since \(year)")
     }
 }

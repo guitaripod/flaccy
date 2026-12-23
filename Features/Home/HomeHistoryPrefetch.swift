@@ -16,7 +16,7 @@ final class HomeHistoryPrefetch {
     func start() {
         guard task == nil else { return }
         let now = Date()
-        let calendar = Calendar.current
+        let calendar = Calendar.listening
         task = Task.detached(priority: .userInitiated) {
             HomeFeedBuilder.readHistory(now: now, calendar: calendar)
         }

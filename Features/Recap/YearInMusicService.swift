@@ -25,7 +25,7 @@ nonisolated final class YearInMusicService: Sendable {
     /// fetch and aggregation are the expensive part, and everything they
     /// touch (the database, pure math) is thread-safe.
     nonisolated func compute(year: Int, libraryDurations: [String: Int]) -> YearInMusicData {
-        let calendar = Calendar.current
+        let calendar = Calendar.listening
         let start = calendar.date(from: DateComponents(year: year)) ?? .distantPast
         let end = calendar.date(from: DateComponents(year: year + 1)) ?? .distantFuture
         let rows = (try? db.fetchScrobbleRows(from: start, to: end)) ?? []
@@ -40,7 +40,7 @@ nonisolated final class YearInMusicService: Sendable {
         var trackAlbumPlays: [String: [String: Int]] = [:]
         var dayCounts: [Date: Int] = [:]
         var hourCounts = [Int](repeating: 0, count: 24)
-        var monthCounts = [Int](repeating: 0, count: 12)
+        var monthCounts = [Int](repeating: 0, count: calendar.mostMonthsInAYear)
 
         for row in rows {
             let keys = keyMemo.keys(title: row.trackTitle, artist: row.artist, album: row.albumTitle)

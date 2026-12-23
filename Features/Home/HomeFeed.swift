@@ -158,7 +158,7 @@ nonisolated struct HomeFeedInputs: Sendable {
             layout: HomeLayoutStore.shared.layout,
             promo: HomePromoInputs.current(tracks: library.allTracks),
             now: Date(),
-            calendar: .current
+            calendar: .listening
         )
     }
 }

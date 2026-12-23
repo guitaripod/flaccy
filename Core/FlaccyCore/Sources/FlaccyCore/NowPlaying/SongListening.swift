@@ -67,7 +67,7 @@ public struct SongListening: Sendable, Equatable {
 
     /// Folds a song's plays into its history, the timeline running through `throughYear`. Plays before 2002 count
     /// towards the total but carry no date.
-    public static func tally(_ plays: [SongPlay], throughYear: Int, calendar: Calendar = .current) -> SongListening {
+    public static func tally(_ plays: [SongPlay], throughYear: Int, calendar: Calendar = .listening) -> SongListening {
         var listening = SongListening(plays: plays.count)
         var years: [Int: Int] = [:]
         for play in plays {

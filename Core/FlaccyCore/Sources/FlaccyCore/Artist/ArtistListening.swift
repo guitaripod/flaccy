@@ -134,7 +134,7 @@ public struct ArtistListening: Sendable, Equatable {
 
     /// Folds an artist's plays into their history, the timeline running through `throughYear` (the current year,
     /// so a quiet spell since the last play shows as one).
-    public static func tally(_ plays: [ArtistPlay], throughYear: Int, calendar: Calendar = .current) -> ArtistListening {
+    public static func tally(_ plays: [ArtistPlay], throughYear: Int, calendar: Calendar = .listening) -> ArtistListening {
         struct Song {
             var spellings: [String: (count: Int, latest: Int64)] = [:]
             var plays = 0

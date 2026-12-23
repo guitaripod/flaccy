@@ -126,7 +126,7 @@ final class MacRecapNotificationScheduler {
     /// The full-year scrobble fetch, the library-duration keys and the aggregation all run off the main actor; only
     /// the array of tracks is gathered here, which shares storage rather than copying it.
     private func computeYearData() async -> YearInMusicData {
-        let year = Calendar.current.component(.year, from: Date())
+        let year = Calendar.listening.component(.year, from: Date())
         let tracks = Library.shared.allTracks
         return await Task.detached(priority: .utility) {
             var durations: [String: Int] = [:]
@@ -163,7 +163,7 @@ final class MacRecapNotificationScheduler {
 
     private func scheduleYearly(storyPNG: Data?) async {
         guard let fireDate = nextYearlyDeliveryDate() else { return }
-        let year = Calendar.current.component(.year, from: fireDate)
+        let year = Calendar.listening.component(.year, from: fireDate)
         let content = UNMutableNotificationContent()
         content.title = String(localized: "Your \(year) Year in Music is here ✨")
         content.body = String(localized: "Minutes, top artists, obsessions — your whole year, ready to share.")
@@ -176,7 +176,7 @@ final class MacRecapNotificationScheduler {
     }
 
     private func nextYearlyDeliveryDate() -> Date? {
-        let calendar = Calendar.current
+        let calendar = Calendar.listening
         let now = Date()
         var components = DateComponents(month: 12, day: 1, hour: 17)
         components.year = calendar.component(.year, from: now)

@@ -22,14 +22,25 @@ extension DatabaseManager {
             .fetchAll(db)
     }
 
-    public func scrobbleYears() throws -> [Int] {
+    /// The years that hold a play, newest first, as `calendar` counts them. The year SQLite reads off a date is no use
+    /// here: it is the one in Greenwich, and in Thailand or Saudi Arabia not even the number the phone shows.
+    public func scrobbleYears(calendar: Calendar = .listening) throws -> [Int] {
         try dbQueue.read { db in
-            try Int.fetchAll(
-                db,
-                sql: "SELECT DISTINCT CAST(strftime('%Y', timestamp) AS INTEGER) FROM scrobbles WHERE suppressed = 0 AND timestamp >= ? ORDER BY 1 DESC",
-                arguments: [Self.firstDatedScrobble]
-            )
+            var years: [Int] = []
+            var end = Date.distantFuture
+            while let latest = try Self.latestPlay(db, before: end), let year = calendar.dateInterval(of: .year, for: latest) {
+                years.append(calendar.component(.year, from: latest))
+                end = year.start
+            }
+            return years
         }
+    }
+
+    private static func latestPlay(_ db: Database, before end: Date) throws -> Date? {
+        try Date.fetchOne(
+            db, sql: "SELECT MAX(timestamp) FROM scrobbles WHERE suppressed = 0 AND timestamp >= ? AND timestamp < ?",
+            arguments: [firstDatedScrobble, end]
+        )
     }
 
     public func fetchAllScrobbleRows() throws -> [ScrobbleRecord] {

@@ -39,7 +39,7 @@ final class YearInMusicViewController: UIViewController {
     private let impactMedium = UIImpactFeedbackGenerator(style: .medium)
     private let notificationFeedback = UINotificationFeedbackGenerator()
 
-    init(year: Int = Calendar.current.component(.year, from: Date())) {
+    init(year: Int = Calendar.listening.component(.year, from: Date())) {
         self.year = year
         super.init(nibName: nil, bundle: nil)
         modalPresentationStyle = .fullScreen
@@ -357,7 +357,7 @@ final class YearInMusicViewController: UIViewController {
 
     private func makeYearMenu() -> UIMenu {
         var years = YearInMusicService.shared.availableYears()
-        let current = Calendar.current.component(.year, from: Date())
+        let current = Calendar.listening.component(.year, from: Date())
         if !years.contains(current) { years.insert(current, at: 0) }
         let actions = years.map { candidate in
             UIAction(title: String(candidate), state: candidate == year ? .on : .off) { [weak self] _ in
