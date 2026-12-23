@@ -25,8 +25,8 @@ final class ChartShareViewController: UIViewController {
     private let emptyLabel = UILabel()
     private let kindRow = UIStackView()
     private var kindButtons: [ChartShareKind: UIButton] = [:]
-    private let periodControl = UISegmentedControl()
-    private let formatControl = UISegmentedControl()
+    private let periodControl = FittingSegmentedControl()
+    private let formatControl = FittingSegmentedControl()
     private let themeRow = UIStackView()
     private let linkSwitch = UISwitch()
     private let kindScroll = UIScrollView()

@@ -30,7 +30,7 @@ final class EqualizerViewController: UIViewController {
     let statusIcon = UIImageView()
     let statusLabel = UILabel()
     let outputButton = UIButton(type: .system)
-    let modeControl = UISegmentedControl(items: [String(localized: "Simple"), String(localized: "Advanced")])
+    let modeControl = FittingSegmentedControl(items: [String(localized: "Simple"), String(localized: "Advanced")])
     let curveCard = UIView()
     let curveView = EqualizerCurveView()
     let hintLabel = UILabel()

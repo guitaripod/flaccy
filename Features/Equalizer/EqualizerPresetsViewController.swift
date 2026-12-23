@@ -17,7 +17,7 @@ final class EqualizerPresetsViewController: UIViewController {
 
     private let backdrop = AmbientPaletteBackdropView()
     private let titleLabel = UILabel()
-    private let tabs = UISegmentedControl(items: [String(localized: "Presets"), String(localized: "Outputs")])
+    private let tabs = FittingSegmentedControl(items: [String(localized: "Presets"), String(localized: "Outputs")])
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let outputsScroll = UIScrollView()
     private let outputsStack = UIStackView()

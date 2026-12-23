@@ -261,7 +261,7 @@ final class AddServerViewController: UITableViewController {
         let cell = tableView.dequeueReusableCell(withIdentifier: "SegmentCell", for: indexPath)
         cell.selectionStyle = .none
         cell.contentView.subviews.forEach { $0.removeFromSuperview() }
-        let segmented = UISegmentedControl(items: AddServerViewModel.Kind.allCases.map(\.title))
+        let segmented = FittingSegmentedControl(items: AddServerViewModel.Kind.allCases.map(\.title))
         segmented.selectedSegmentIndex = form.kind.rawValue
         segmented.accessibilityIdentifier = "addServer.kind"
         segmented.addAction(UIAction { [weak self, weak segmented] _ in

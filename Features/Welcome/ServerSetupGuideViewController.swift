@@ -15,13 +15,13 @@ final class ServerSetupGuideViewController: UIViewController {
 
     private let scrollView = UIScrollView()
     private let steps = UIStackView()
-    private let platformControl: UISegmentedControl
+    private let platformControl: FittingSegmentedControl
     private let pathView = ServerSetupPathView()
     private let impact = UIImpactFeedbackGenerator(style: .light)
     private var platform: ServerSetupCopy.Platform = .mac
 
     init() {
-        platformControl = UISegmentedControl(items: ServerSetupCopy.Platform.allCases.map(\.title))
+        platformControl = FittingSegmentedControl(items: ServerSetupCopy.Platform.allCases.map(\.title))
         super.init(nibName: nil, bundle: nil)
     }
 

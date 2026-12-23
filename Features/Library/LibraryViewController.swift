@@ -387,12 +387,10 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         navigationItem.standardAppearance = bar
     }
 
-    /// Hosts the segment picker as a full-width control at the top of the header
-    /// rather than as a width-constrained `titleView`, so all five titles render
-    /// without truncation across device widths and Dynamic Type sizes.
+    /// Hosts the segment picker as a full-width control at the top of the header rather than as a width-constrained
+    /// `titleView`, which leaves its five titles the most room there is.
     func setupSegmentedControl() {
         segmentedControl.selectedSegmentIndex = 0
-        segmentedControl.apportionsSegmentWidthsByContent = false
         segmentedControl.translatesAutoresizingMaskIntoConstraints = false
         for state: UIControl.State in [.normal, .selected] {
             segmentedControl.setTitleTextAttributes(

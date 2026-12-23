@@ -23,9 +23,9 @@ final class LyricShareViewController: UIViewController {
     private let stack = UIStackView()
     private var templateButtons: [LyricShareTemplate: UIButton] = [:]
     private var templateLabels: [LyricShareTemplate: UILabel] = [:]
-    private let formatControl = UISegmentedControl(items: LyricShareFormat.allCases.map(LyricShareCopy.format))
+    private let formatControl = FittingSegmentedControl(items: LyricShareFormat.allCases.map(LyricShareCopy.format))
     private var themeButtons: [LyricShareTheme: UIButton] = [:]
-    private let typefaceControl = UISegmentedControl(items: LyricShareTypeface.allCases.map(LyricShareCopy.typeface))
+    private let typefaceControl = FittingSegmentedControl(items: LyricShareTypeface.allCases.map(LyricShareCopy.typeface))
     private let coverToggle = WholeWordButton(type: .system)
     private let visualizerToggle = WholeWordButton(type: .system)
     private let markToggle = WholeWordButton(type: .system)

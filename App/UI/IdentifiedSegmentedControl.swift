@@ -8,7 +8,7 @@ import UIKit
 /// carry the identifier of the `UIAction` backing a segment into the
 /// accessibility tree — segments keep reporting `valueChanged`, so call sites
 /// keep their existing single handler.
-final class IdentifiedSegmentedControl: UISegmentedControl {
+final class IdentifiedSegmentedControl: FittingSegmentedControl {
 
     init(items: [String], identifiers: [String]) {
         super.init(frame: .zero)
