@@ -189,6 +189,7 @@ targets:
           - UI/CollapsingHeaderView.swift
           - UI/CoverImageView.swift
           - UI/CoverZoom.swift
+          - UI/DarkPage.swift
           - UI/FittingSegmentedControl.swift
           - UI/FittingTitle.swift
           - UI/DownloadedMarkView.swift

@@ -95,6 +95,7 @@ final class WantlistViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = String(localized: "Wantlist")
+        overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
         navigationItem.largeTitleDisplayMode = .never
 
@@ -116,8 +117,14 @@ final class WantlistViewController: UIViewController {
         WantlistService.shared.markAllSeen()
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        setNavigationBarDark(true)
+    }
+
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        setNavigationBarDark(false)
         PreviewPlayer.shared.stop()
     }
 

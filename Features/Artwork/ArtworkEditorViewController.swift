@@ -67,6 +67,7 @@ final class ArtworkEditorViewController: UIViewController {
         let editor = ArtworkEditorViewController(subject: subject)
         editor.onSaved = onSaved
         let navigation = UINavigationController(rootViewController: editor)
+        navigation.overrideUserInterfaceStyle = .dark
         navigation.modalPresentationStyle = .pageSheet
         if let sheet = navigation.sheetPresentationController {
             sheet.detents = [.large()]
@@ -78,7 +79,6 @@ final class ArtworkEditorViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
         title = String(localized: "Artwork")
         navigationItem.leftBarButtonItem = UIBarButtonItem(

@@ -35,6 +35,7 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
     override func viewDidLoad() {
         super.viewDidLoad()
         title = String(localized: "Scan QR Code")
+        navigationController?.overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .cancel,

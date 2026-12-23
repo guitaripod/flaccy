@@ -60,12 +60,19 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        setNavigationBarDark(true)
         applyBarFoot()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        setNavigationBarDark(false)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = String(localized: "Recap")
+        overrideUserInterfaceStyle = .dark
         view.backgroundColor = .black
         navigationItem.largeTitleDisplayMode = .never
 
