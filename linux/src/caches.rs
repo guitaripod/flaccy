@@ -1,7 +1,7 @@
 //! The folders under `~/.cache/flaccy` whose files can be fetched or made
 //! again, and the thread that keeps them small for as long as Flaccy runs.
-//! Songs from a server and music videos have limits of their own, which the
-//! person sets.
+//! Songs from a server and music videos have sizes of their own, which the
+//! person sets, and are swept where they are kept.
 
 use flaccy_library::disk_cache::CacheFolder;
 use std::path::PathBuf;

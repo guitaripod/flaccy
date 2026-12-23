@@ -3,7 +3,8 @@ import Foundation
 import MidgarCore
 
 /// The folders of files Flaccy can fetch or make again, each held to an age and a size, and the sweep that keeps them so
-/// for as long as the app runs. Songs kept from a server have a limit of their own, which the person sets.
+/// for as long as the app runs. Songs kept from a server have a size of their own, which the person sets, and are swept
+/// along with the rest.
 nonisolated enum DiskCaches {
 
     private static let megabyte: Int64 = 1_000_000
@@ -26,6 +27,7 @@ nonisolated enum DiskCaches {
             try? await Task.sleep(for: firstSweep)
             while !Task.isCancelled {
                 [images, artistProfiles, sharedFiles, lyricShares].forEach(sweep)
+                await RemoteStreamCache.shared.evictIfNeeded()
                 try? await Task.sleep(for: betweenSweeps)
             }
         }

@@ -120,16 +120,33 @@ nonisolated final class RemoteCacheFilesTests: XCTestCase {
         let old = RemoteTrackPath(serverID: "srv", songID: "old")
         let middle = RemoteTrackPath(serverID: "srv", songID: "middle")
         let recent = RemoteTrackPath(serverID: "srv", songID: "recent")
-        try writeCached(old, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSince1970: 100))
-        try writeCached(middle, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSince1970: 200))
-        try writeCached(recent, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSince1970: 300))
-        await cache.protect(current: old, next: nil)
+        try writeCached(old, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSinceNow: -300))
+        try writeCached(middle, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSinceNow: -200))
+        try writeCached(recent, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: Date(timeIntervalSinceNow: -100))
+        await cache.protect(current: nil, next: old)
 
         await cache.evictIfNeeded()
 
         XCTAssertNotNil(cache.completeFileURL(for: old), "a protected song keeps its file")
         XCTAssertNil(cache.completeFileURL(for: middle), "the next least recently used goes instead")
         XCTAssertNotNil(cache.completeFileURL(for: recent))
+    }
+
+    func testASongPlayedFromItsWholeFileCountsAsUsed() async throws {
+        let cache = makeCache()
+        let played = RemoteTrackPath(serverID: "srv", songID: "played")
+        let forgotten = RemoteTrackPath(serverID: "srv", songID: "forgotten")
+        let longAgo = Date().addingTimeInterval(-RemoteCachePolicy.maxUnused - 60)
+        for song in [played, forgotten] {
+            try writeCached(song, bytes: 1_000, coveredUpTo: 1_000, in: cache, lastUsed: longAgo)
+        }
+        await cache.protect(current: played, next: nil)
+        await cache.protect(current: nil, next: nil)
+
+        await cache.evictIfNeeded()
+
+        XCTAssertNotNil(cache.completeFileURL(for: played), "it was heard a moment ago")
+        XCTAssertNil(cache.completeFileURL(for: forgotten))
     }
 
     func testPinnedFilesAreNeverEvicted() async throws {

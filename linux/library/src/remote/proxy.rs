@@ -518,6 +518,20 @@ mod tests {
     }
 
     #[test]
+    fn a_song_fetched_ahead_is_not_taken_for_one_nobody_plays() {
+        let rig = rig("ahead", 50_000_000);
+        for (id, seed) in [("a", 1u8), ("b", 2)] {
+            rig.fixture.put(id, song_bytes(1_000_000, seed));
+        }
+        rig.manager.prefetch(Some(("s1".into(), "a".into())), Some(("s1".into(), "b".into())));
+        let ahead = || rig.manager.store().find("s1", "b").map(|(_, _, sidecar)| sidecar);
+        crate::remote::testing::wait_until(|| ahead().is_some_and(|sidecar| !sidecar.ranges.ranges().is_empty()));
+        rig.manager.prefetch(None, None);
+        rig.manager.enforce_cap_now();
+        assert!(ahead().is_some_and(|sidecar| sidecar.last_used_ms > 0));
+    }
+
+    #[test]
     fn the_range_parser_reads_the_three_forms() {
         assert_eq!(parse_range("bytes=1-5"), Some(ByteSpec::Between(1, 5)));
         assert_eq!(parse_range("bytes=7-"), Some(ByteSpec::From(7)));

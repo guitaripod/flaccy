@@ -321,7 +321,9 @@ impl Manager {
             None => {
                 let meta = (self.meta)(server, song).ok_or(FetchError::UnknownSong)?;
                 let path = self.store.file_path(Location::Cache, server, song, &meta.suffix);
-                (Location::Cache, path, Sidecar::new(server, song, &meta.suffix))
+                let mut sidecar = Sidecar::new(server, song, &meta.suffix);
+                sidecar.last_used_ms = crate::db::now_ms();
+                (Location::Cache, path, sidecar)
             }
         };
         let file = open_file(&path)?;
@@ -600,8 +602,9 @@ impl Manager {
         self.enforce_cap_now();
     }
 
-    /// Deletes least recently used cache files until the cache fits its cap,
-    /// passing by the playing and next songs and any song being read.
+    /// Deletes the cached songs nobody has played for a long time, and more of
+    /// them, least recently used first, until the cache fits its cap, passing by
+    /// the playing and next songs and any song being read.
     pub fn enforce_cap_now(&self) {
         let mut protected = self
             .protected
@@ -616,7 +619,9 @@ impl Manager {
                 .filter(|entry| entry.readers.load(Ordering::SeqCst) > 0)
                 .map(|entry| entry.key.clone()),
         );
-        let victims = self.store.eviction_victims(self.cap_bytes.load(Ordering::SeqCst), &protected);
+        let victims = self
+            .store
+            .eviction_victims(self.cap_bytes.load(Ordering::SeqCst), crate::db::now_ms(), &protected);
         if victims.is_empty() {
             return;
         }
@@ -625,7 +630,7 @@ impl Manager {
                 self.forget(&server, &song, Location::Cache);
             }
         }
-        crate::logger::info("remote", &format!("cache over its cap: evicted {} songs", victims.len()));
+        crate::logger::info("remote", &format!("evicted {} cached songs", victims.len()));
         self.emit(CacheEvent::Changed);
     }
 

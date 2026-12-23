@@ -5,7 +5,8 @@
 //! gave for that version and how long the whole file is. Songs the person asked
 //! to keep sit in a second folder under the data directory and are never
 //! evicted; everything else sits under the cache directory and goes, least
-//! recently used first, once the cache is over its cap.
+//! recently used first, once nobody has played it for ninety days or the cache
+//! is over its cap.
 
 use super::catalog::{cache_file_name, song_from_cache_file_name};
 use super::encode_segment;
@@ -190,10 +191,10 @@ impl Store {
             .collect()
     }
 
-    /// The songs to delete so the cache fits `cap_bytes`, never those in
-    /// `protected`.
-    pub fn eviction_victims(&self, cap_bytes: u64, protected: &HashSet<String>) -> Vec<String> {
-        cache_policy::victims(&self.cache_entries(), cap_bytes, protected)
+    /// The songs to delete so nothing forgotten stays and the cache fits
+    /// `cap_bytes`, never those in `protected`.
+    pub fn eviction_victims(&self, cap_bytes: u64, now_ms: i64, protected: &HashSet<String>) -> Vec<String> {
+        cache_policy::victims(&self.cache_entries(), cap_bytes, now_ms, protected)
     }
 
     /// Deletes a song's file and sidecar from `location`.
@@ -302,9 +303,9 @@ mod tests {
         put(&store, Location::Cache, "playing", 500, 0);
         put(&store, Location::Pinned, "kept", 1000, 0);
         let protected: HashSet<String> = [remote_path::encode("s1", "playing")].into_iter().collect();
-        let victims = store.eviction_victims(1000, &protected);
+        let victims = store.eviction_victims(1000, 10, &protected);
         assert_eq!(victims, vec![remote_path::encode("s1", "old")]);
-        let all_gone = store.eviction_victims(0, &protected);
+        let all_gone = store.eviction_victims(0, 10, &protected);
         assert_eq!(
             all_gone,
             vec![remote_path::encode("s1", "old"), remote_path::encode("s1", "mid")]

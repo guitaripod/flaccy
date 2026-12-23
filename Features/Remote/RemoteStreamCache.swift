@@ -258,9 +258,22 @@ actor RemoteStreamCache {
         if !stillWanted { try await relocate(entry, toPinned: false) }
     }
 
-    /// Tells the cache which songs must keep their file: the one playing and the one preloaded behind it.
+    /// Tells the cache which songs must keep their file: the one playing and the one preloaded behind it. The one playing
+    /// counts as used now. Reading a song through the cache says so too, but one whose file is whole plays straight from it.
     func protect(current: RemoteTrackPath?, next: RemoteTrackPath?) {
         protectedKeys = Set([current, next].compactMap { $0.map(RemoteCacheLayout.key(for:)) })
+        if let current { noteUse(of: current) }
+    }
+
+    /// Writes down that a song was used now where the sweep of the cache reads it, in the file beside the song's own.
+    private func noteUse(of song: RemoteTrackPath) {
+        if let entry = entries[song.path] { touch(entry) }
+        for root in [pinnedRoot, cachesRoot] {
+            let url = RemoteCacheLayout.sidecarURL(in: root, song: song)
+            guard let data = try? Data(contentsOf: url), var sidecar = try? RemoteCacheSidecar.decode(data) else { continue }
+            sidecar.lastUsedDate = Date()
+            persistSidecar(sidecar, at: url)
+        }
     }
 
     /// Fetches the rest of the playing song and the first 2 MB of the next one, behind anything playback itself asks
@@ -308,14 +321,15 @@ actor RemoteStreamCache {
         RemoteAvailability.shared.forget(serverID: serverID)
     }
 
-    /// Deletes the least recently used cached songs until the cache fits its cap again.
+    /// Deletes the cached songs nobody has played for a long time, and more of them, least recently used first, until
+    /// the cache fits its cap again.
     func evictIfNeeded() {
         var busy = protectedKeys
         for entry in entries.values where !entry.demands.isEmpty || entry.fetchTask != nil {
             busy.insert(RemoteCacheLayout.key(for: entry.song))
         }
         let victims = RemoteCachePolicy.victims(
-            entries: cachedEntries(), capBytes: Self.capBytes, protected: busy
+            entries: cachedEntries(), capBytes: Self.capBytes, now: Date(), protected: busy
         )
         for key in victims {
             guard let song = RemoteTrackPath(path: RemoteTrackPath.scheme + key) else { continue }

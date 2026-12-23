@@ -24,6 +24,8 @@ use std::time::Duration;
 const COVER_SIZE: u32 = 600;
 const COVER_PARALLELISM: usize = 4;
 const PING_INTERVAL: Duration = Duration::from_secs(60);
+/// How many pings lie between two sweeps of the cached songs: six hours.
+const PINGS_BETWEEN_SWEEPS: u64 = 360;
 const REFUSED_PING_EVERY: u64 = 10;
 
 /// Keeps a downloaded cover under an album's title and artist.
@@ -156,9 +158,9 @@ impl Remote {
     }
 
     /// Starts the work that keeps going while the app runs: finishing
-    /// interrupted downloads and checking each server is still there.
+    /// interrupted downloads, checking each server is still there and sweeping
+    /// the cached songs four times a day.
     pub fn start_background(self: &Arc<Self>) {
-        self.manager.enforce_cap_now();
         self.manager.resume_pins();
         let weak = Arc::downgrade(self);
         let _ = std::thread::Builder::new()
@@ -167,9 +169,12 @@ impl Remote {
                 let mut cycle: u64 = 0;
                 loop {
                     let Some(remote) = weak.upgrade() else { return };
+                    if cycle.is_multiple_of(PINGS_BETWEEN_SWEEPS) {
+                        remote.manager.enforce_cap_now();
+                    }
                     remote.ping_all(cycle);
-                    drop(remote);
                     cycle += 1;
+                    drop(remote);
                     std::thread::sleep(PING_INTERVAL);
                 }
             });
