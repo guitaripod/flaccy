@@ -64,7 +64,6 @@ const ACRONYMS: &[(&str, &str)] = &[
     ("edm", "EDM"),
     ("idm", "IDM"),
     ("randb", "R&B"),
-    ("rnb", "R&B"),
     ("uk", "UK"),
     ("vgm", "VGM"),
 ];
@@ -72,17 +71,23 @@ const ACRONYMS: &[(&str, &str)] = &[
 const MINOR_WORDS: &[&str] = &["and", "de", "el", "in", "la", "n", "of", "on", "the", "y"];
 
 /// The identity two genre spellings share: folded like smart-playlist text,
-/// with «&» read as «and» and everything but letters and digits dropped.
+/// with «&» and the «n» of «Rock 'n' Roll» read as «and», «RnB» as «R&B», and
+/// everything but letters and digits dropped. The name a genre is shown by has
+/// the key of the genre, so whoever asks for that name finds it.
 pub fn key(name: &str) -> String {
-    let mut out = String::new();
-    for c in fold(name).chars() {
-        if c == '&' {
-            out.push_str("and");
-        } else if c.is_alphabetic() || c.is_numeric() {
-            out.push(c);
-        }
-    }
-    out
+    let folded = fold(name).replace('&', " and ");
+    let words: Vec<&str> =
+        folded.split(|c: char| !(c.is_alphabetic() || c.is_numeric())).filter(|word| !word.is_empty()).collect();
+    let is_between = |index: usize| index > 0 && index + 1 < words.len();
+    words
+        .iter()
+        .enumerate()
+        .map(|(index, word)| match *word {
+            "n" if is_between(index) => "and",
+            "rnb" => "randb",
+            word => word,
+        })
+        .collect()
 }
 
 /// The genres one album tag names, trimmed, junk dropped, each key once, in tag order.
@@ -252,6 +257,15 @@ mod tests {
         assert_eq!(key("R&B"), "randb");
         assert_eq!(key("Rhythm & Blues"), "rhythmandblues");
         assert_eq!(key("Mu\u{301}sica"), "musica");
+        for spelling in ["R&B", "RnB", "R'n'B", "R \u{2019}n\u{2019} B", "r.n.b.", "R and B"] {
+            assert_eq!(key(spelling), "randb", "{spelling}");
+        }
+        assert_eq!(key("Contemporary RnB/Soul"), key("contemporary r&b/soul"));
+        for spelling in ["Rock & Roll", "Rock 'n' Roll", "Rock n Roll", "rock and roll", "Rock'n'Roll"] {
+            assert_eq!(key(spelling), "rockandroll", "{spelling}");
+        }
+        assert_eq!(key("Drum'n'Bass"), "drumandbass");
+        assert_eq!((key("N"), key("N'Sync"), key("Pop N")), ("n".into(), "nsync".into(), "popn".into()));
     }
 
     #[test]
@@ -329,6 +343,19 @@ mod tests {
         assert_eq!(keys, ["electro", "hiphop", "jazz"]);
         assert_eq!(names, ["Électro", "Hip Hop", "Jazz"]);
         assert_eq!(members, vec![vec![5, 6], vec![0, 2, 3], vec![2]]);
+    }
+
+    #[test]
+    fn g9_the_name_a_genre_shows_leads_back_to_it() {
+        let tags = ["rnb", "r&b; contemporary rnb", "dnb; uk garage", "rock n roll", "80s; j-pop", "Électro", "folk, world, & country"];
+        let albums: Vec<Album> = tags.iter().map(|tag| album(Some(tag), "A")).collect();
+        let groups = group(&albums);
+        for shown in &groups {
+            assert_eq!(names(Some(&shown.name), &[]).iter().map(|name| key(name)).collect::<Vec<_>>(), [shown.key.as_str()]);
+        }
+        let rhythm = groups.iter().find(|group| group.name == "R&B").expect("one shelf");
+        assert_eq!(rhythm.members, [0, 1]);
+        assert_eq!(groups.iter().filter(|group| group.name.contains("R&B")).count(), 2);
     }
 
     #[test]

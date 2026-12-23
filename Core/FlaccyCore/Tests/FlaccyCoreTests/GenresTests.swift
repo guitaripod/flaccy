@@ -11,6 +11,15 @@ final class GenresTests: XCTestCase {
         XCTAssertEqual(Genres.key("R&B"), "randb")
         XCTAssertEqual(Genres.key("Rhythm & Blues"), "rhythmandblues")
         XCTAssertEqual(Genres.key("Mu\u{301}sica"), "musica")
+        for spelling in ["R&B", "RnB", "R'n'B", "R \u{2019}n\u{2019} B", "r.n.b.", "R and B"] {
+            XCTAssertEqual(Genres.key(spelling), "randb", spelling)
+        }
+        XCTAssertEqual(Genres.key("Contemporary RnB/Soul"), Genres.key("contemporary r&b/soul"))
+        for spelling in ["Rock & Roll", "Rock 'n' Roll", "Rock n Roll", "rock and roll", "Rock'n'Roll"] {
+            XCTAssertEqual(Genres.key(spelling), "rockandroll", spelling)
+        }
+        XCTAssertEqual(Genres.key("Drum'n'Bass"), "drumandbass")
+        XCTAssertEqual([Genres.key("N"), Genres.key("N'Sync"), Genres.key("Pop N")], ["n", "nsync", "popn"])
     }
 
     func testG2TagsSplitOnSemicolonCommaAndNulButNeverSlash() {
@@ -70,6 +79,16 @@ final class GenresTests: XCTestCase {
         XCTAssertEqual(groups.map(\.key), ["electro", "hiphop", "jazz"])
         XCTAssertEqual(groups.map(\.name), ["Électro", "Hip Hop", "Jazz"])
         XCTAssertEqual(groups.map(\.members), [[5, 6], [0, 2, 3], [2]])
+    }
+
+    func testG9TheNameAGenreShowsLeadsBackToIt() {
+        let tags = ["rnb", "r&b; contemporary rnb", "dnb; uk garage", "rock n roll", "80s; j-pop", "Électro", "folk, world, & country"]
+        let groups = Genres.group(tags.map { Genres.Album(tag: $0, artists: ["A"]) })
+        for shown in groups {
+            XCTAssertEqual(Genres.names(in: shown.name, artists: []).map(Genres.key), [shown.key])
+        }
+        XCTAssertEqual(groups.first { $0.name == "R&B" }?.members, [0, 1])
+        XCTAssertEqual(groups.filter { $0.name.contains("R&B") }.count, 2)
     }
 
     func testG8EmptyLibraryHasNoGenres() {

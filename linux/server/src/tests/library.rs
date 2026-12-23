@@ -59,11 +59,14 @@ async fn genres_are_listed_one_by_one_and_find_their_albums_and_songs() {
     server.write_dated_song("One/02.wav", "Bandlet", "One", "1999", "Trip-Hop; Dub");
     server.write_dated_song("Two/01.wav", "Solo", "Two", "2004", "trip hop");
     server.write_dated_song("Three/01.wav", "Trio", "Three", "2004", "R&B/Soul");
+    server.write_dated_song("Five/01.wav", "Quintet", "Five", "2004", "rnb");
+    server.write_dated_song("Six/01.wav", "Sextet", "Six", "2004", "r'n'b");
     server.write_dated_song("Four/01.wav", "Quartet", "Four", "2004", "favorites");
     server.scan();
 
     let counted = serde_json::json!([
         {"value": "Dub", "songCount": 2, "albumCount": 1},
+        {"value": "R&B", "songCount": 2, "albumCount": 2},
         {"value": "R&B/Soul", "songCount": 1, "albumCount": 1},
         {"value": "Trip-Hop", "songCount": 3, "albumCount": 2},
     ]);
@@ -82,6 +85,7 @@ async fn genres_are_listed_one_by_one_and_find_their_albums_and_songs() {
     assert_eq!(albums("Trip-Hop").await, ["One", "Two"]);
     assert_eq!(albums("trip%20hop").await, ["One", "Two"]);
     assert_eq!(albums("Dub").await, ["One"]);
+    assert_eq!(albums("R%26B").await, ["Five", "Six"], "by the name getGenres gave, whatever the tags say");
     assert_eq!(albums("Trip-Hop%3B%20Dub").await, ["One"], "the whole text of an album finds it as before");
     assert_eq!(albums("favorites").await, ["Four"]);
     assert_eq!(albums("Jazz").await, Vec::<String>::new());

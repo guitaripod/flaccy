@@ -28,17 +28,39 @@ public enum Genres {
     }
 
     /// The identity two genre spellings share: folded like smart-playlist text,
-    /// with «&» read as «and» and everything but letters and digits dropped.
+    /// with «&» and the «n» of «Rock 'n' Roll» read as «and», «RnB» as «R&B»,
+    /// and everything but letters and digits dropped. The name a genre is shown
+    /// by has the key of the genre, so whoever asks for that name finds it.
     public static func key(_ name: String) -> String {
-        var out = String.UnicodeScalarView()
-        for scalar in SmartText.fold(name).unicodeScalars {
-            if scalar == "&" {
-                out.append(contentsOf: "and".unicodeScalars)
-            } else if isAlphanumeric(scalar) {
-                out.append(scalar)
+        let words = words(of: SmartText.fold(name))
+        return words.enumerated().map { index, word in
+            switch word {
+            case "n" where index > 0 && index + 1 < words.count: "and"
+            case "rnb": "randb"
+            default: word
+            }
+        }.joined()
+    }
+
+    /// The runs of letters and digits in `text`, each «&» as a word of its own.
+    private static func words(of text: String) -> [String] {
+        var words: [String] = []
+        var word = String.UnicodeScalarView()
+        func endWord() {
+            guard !word.isEmpty else { return }
+            words.append(String(word))
+            word = String.UnicodeScalarView()
+        }
+        for scalar in text.unicodeScalars {
+            if isAlphanumeric(scalar) {
+                word.append(scalar)
+            } else {
+                endWord()
+                if scalar == "&" { words.append("and") }
             }
         }
-        return String(out)
+        endWord()
+        return words
     }
 
     /// The genres one album tag names, trimmed, junk dropped, each key once, in tag order.
@@ -102,8 +124,7 @@ public enum Genres {
     ]
 
     static let acronyms: [String: String] = [
-        "dnb": "DnB", "ebm": "EBM", "edm": "EDM", "idm": "IDM", "randb": "R&B", "rnb": "R&B", "uk": "UK",
-        "vgm": "VGM",
+        "dnb": "DnB", "ebm": "EBM", "edm": "EDM", "idm": "IDM", "randb": "R&B", "uk": "UK", "vgm": "VGM",
     ]
 
     static let minorWords: Set<String> = ["and", "de", "el", "in", "la", "n", "of", "on", "the", "y"]
