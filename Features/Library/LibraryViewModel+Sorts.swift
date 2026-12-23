@@ -36,7 +36,7 @@ extension LibraryViewModel {
             case .title: "textformat.abc"
             case .artist: "person"
             case .year: "calendar"
-            case .recentlyAdded: "clock.badge.plus"
+            case .recentlyAdded: "calendar.badge.plus"
             case .recentlyPlayed: "clock.arrow.circlepath"
             }
         }
@@ -61,7 +61,7 @@ extension LibraryViewModel {
             case .artist: "person"
             case .mostScrobbled: "flame"
             case .recentlyPlayed: "clock"
-            case .dateAdded: "calendar"
+            case .dateAdded: "calendar.badge.plus"
             }
         }
     }

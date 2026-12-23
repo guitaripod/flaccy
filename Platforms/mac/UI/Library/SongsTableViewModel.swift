@@ -43,7 +43,7 @@ final class SongsTableViewModel {
             case .favorites: "heart.fill"
             case .lossless: "waveform.badge.magnifyingglass"
             case .offline: "arrow.down.circle"
-            case .recentlyAdded: "clock.badge.plus"
+            case .recentlyAdded: "calendar.badge.plus"
             case .recentlyPlayed: "clock.arrow.circlepath"
             case .rediscover: "sparkle.magnifyingglass"
             }

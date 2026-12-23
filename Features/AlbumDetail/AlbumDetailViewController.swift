@@ -157,7 +157,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     }
 
     func editArtworkAction() -> UIAction {
-        UIAction(title: String(localized: "Edit Artwork"), image: UIImage(systemName: "photo.badge.pencil")) { [weak self] _ in
+        UIAction(title: String(localized: "Edit Artwork"), image: UIImage(systemName: "photo")) { [weak self] _ in
             self?.presentArtworkEditor()
         }
     }
