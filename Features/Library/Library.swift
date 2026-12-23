@@ -125,7 +125,8 @@ protocol LibraryProviding: AnyObject {
     func reload(leavingFreshFiles: Bool) async
     func resetAndReload() async
     func reloadFromDatabase() async
-    func rescanIfFolderChanged(checkingVersions: Bool) async
+    @discardableResult
+    func rescanIfFolderChanged(checkingVersions: Bool) async -> Bool
     func debutSummary() async -> LibraryDebutSummary
     @discardableResult
     func importFiles(
@@ -149,10 +150,18 @@ extension LibraryProviding {
         artistRoster.name(for: credit)
     }
 
-    func rescanIfFolderChanged(checkingVersions: Bool) async {}
+    @discardableResult
+    func rescanIfFolderChanged(checkingVersions: Bool) async -> Bool { false }
 
     func reload() async {
         await reload(leavingFreshFiles: false)
+    }
+
+    /// Lets the lookups online go on, unless songs are still being copied in: they would ask about half an album while the rest
+    /// of it is on its way. The look that finds the copy finished comes here again.
+    func resumeLookups() async {
+        guard !isReceivingSongs else { return }
+        await EnrichmentCoordinator.shared.resume()
     }
 
     /// An import with nobody to ask: a newer version of a song already in the
@@ -280,7 +289,7 @@ final class Library: LibraryProviding {
 
     var isImporting: Bool { importsRunning > 0 }
     var receivingSince: ContinuousClock.Instant?
-    var unsettledFolderChange: Set<String> = []
+    var reloadedChanges = LibraryFolderListing.ReloadedChanges()
 
     var revisionTask: Task<Void, Never>?
     var pendingRevisionPaths: Set<String>?

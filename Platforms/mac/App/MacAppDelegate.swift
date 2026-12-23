@@ -220,8 +220,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     /// songs are still being copied in it waits for the rest of their albums.
     private static func reloadAndEnrich(whileSongsArrive: Bool = false) async {
         await Library.shared.reload(leavingFreshFiles: whileSongsArrive)
-        guard !Library.shared.isReceivingSongs else { return }
-        await EnrichmentCoordinator.shared.resume()
+        await Library.shared.resumeLookups()
     }
 
     private func observeAppEvents() {

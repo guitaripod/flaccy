@@ -56,8 +56,7 @@ final class FolderReturnObserver {
 
     private func lookUntilNothingArrives() async {
         while !Task.isCancelled {
-            await Library.shared.rescanIfFolderChanged(checkingVersions: true)
-            lastLook = .now
+            if await Library.shared.rescanIfFolderChanged(checkingVersions: true) { lastLook = .now }
             guard Library.shared.isReceivingSongs else { return }
             try? await Task.sleep(for: Self.arrivalPause)
         }

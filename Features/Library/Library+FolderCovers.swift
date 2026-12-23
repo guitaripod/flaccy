@@ -32,8 +32,8 @@ extension Library {
             guard !Task.isCancelled else { return }
             isReadingCovers = false
             await askKnownSongsForDetails()
-            guard !Task.isCancelled, !isReceivingSongs else { return }
-            await EnrichmentCoordinator.shared.resume()
+            guard !Task.isCancelled else { return }
+            await resumeLookups()
         }
     }
 

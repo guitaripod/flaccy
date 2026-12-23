@@ -38,33 +38,33 @@ extension Library {
     /// it are listed meanwhile: a library takes minutes over a cable.
     /// `checkingVersions` also runs the revision pass, for a song replaced in
     /// place. A picture put beside songs that are already here is looked at for
-    /// their cover.
-    func rescanIfFolderChanged(checkingVersions: Bool) async {
-        guard hasSettledFirstLoad, !isScanning, !isImporting else { return }
+    /// their cover. Answers whether it got to see the folder.
+    @discardableResult
+    func rescanIfFolderChanged(checkingVersions: Bool) async -> Bool {
+        guard hasSettledFirstLoad, !isScanning, !isImporting else { return false }
         let hasReceived = isReceivingSongs
         switch await compareFolderWithIndex() {
         case .unread:
-            return
+            return false
         case .inSync(let indexedOnDisk, let pictures):
             noteReceivingSongs(false)
-            unsettledFolderChange = []
+            reloadedChanges.folderIsInSync()
             if pictures != folderPictures {
                 scheduleFolderCovers(pictures)
             } else if hasReceived {
-                await EnrichmentCoordinator.shared.resume()
+                await resumeLookups()
             }
             if checkingVersions { scheduleRevisionPass(for: indexedOnDisk) }
         case .changed(let changes):
             noteReceivingSongs(!changes.arriving.isEmpty)
-            let settled = changes.added.union(changes.removed)
-            guard !settled.isEmpty, settled != unsettledFolderChange else { return }
-            unsettledFolderChange = settled
+            guard reloadedChanges.isNew(changes) else { return true }
             MidgarLog.info(
-                "Library folder changed while running: \(settled.count) songs added or removed, \(changes.arriving.count) still arriving, rescanning",
+                "Library folder changed while running: \(changes.added.count) songs added, \(changes.removed.count) removed, \(changes.arriving.count) still arriving, rescanning",
                 category: .content
             )
             await reload(leavingFreshFiles: !changes.arriving.isEmpty)
         }
+        return true
     }
 
     @concurrent
@@ -78,7 +78,7 @@ extension Library {
             return .unread
         }
         let changes = listing.changes(since: knownPaths, isBeingWritten: wasWrittenJustNow)
-        guard changes == LibraryFolderListing.Changes(added: [], removed: [], arriving: []) else { return .changed(changes) }
+        guard changes == LibraryFolderListing.Changes() else { return .changed(changes) }
         return .inSync(
             indexedOnDisk: listing.songs.subtracting(ScanJournal.quarantinedPaths()), pictures: listing.pictures
         )

@@ -191,6 +191,6 @@ extension Library {
                 userInfo: [Library.RevisionKey.paths: tally.newVersions]
             )
         }
-        Task { await EnrichmentCoordinator.shared.resume() }
+        Task { await resumeLookups() }
     }
 }

@@ -40,10 +40,27 @@ nonisolated struct LibraryFolderListing: Sendable {
 
     /// How the folder differs from the index.
     struct Changes: Equatable, Sendable {
-        var added: Set<String>
-        var removed: Set<String>
+        var added: Set<String> = []
+        var removed: Set<String> = []
         /// The songs that are new and still being written, which a later look finds complete.
-        var arriving: Set<String>
+        var arriving: Set<String> = []
+    }
+
+    /// Which differences are worth a reload: each of them once, since what one reload could not settle the next would not
+    /// either. A song that is gone and a song of the same name that is back are two differences.
+    struct ReloadedChanges {
+        private var last = Changes()
+
+        mutating func isNew(_ changes: Changes) -> Bool {
+            let settled = Changes(added: changes.added, removed: changes.removed)
+            guard settled != Changes(), settled != last else { return false }
+            last = settled
+            return true
+        }
+
+        mutating func folderIsInSync() {
+            last = Changes()
+        }
     }
 
     func changes(since known: Set<String>, isBeingWritten: (String) -> Bool) -> Changes {

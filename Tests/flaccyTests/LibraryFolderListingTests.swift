@@ -55,7 +55,22 @@ nonisolated final class LibraryFolderListingTests: XCTestCase {
         XCTAssertEqual(changes.removed, ["Gone/9.flac"])
         XCTAssertEqual(changes.arriving, ["Else/4.flac"])
         let later = listing.changes(since: listing.songs.subtracting(["Else/4.flac"])) { _ in false }
-        XCTAssertEqual(later, LibraryFolderListing.Changes(added: ["Else/4.flac"], removed: [], arriving: []))
+        XCTAssertEqual(later, LibraryFolderListing.Changes(added: ["Else/4.flac"]))
+    }
+
+    func testADifferenceIsReloadedOnceAndASongThatIsBackIsAnother() {
+        typealias Changes = LibraryFolderListing.Changes
+        var reloaded = LibraryFolderListing.ReloadedChanges()
+        XCTAssertFalse(reloaded.isNew(Changes()))
+        XCTAssertFalse(reloaded.isNew(Changes(arriving: ["1.flac"])), "nothing to read yet")
+        XCTAssertTrue(reloaded.isNew(Changes(added: ["1.flac"], arriving: ["2.flac"])))
+        XCTAssertFalse(reloaded.isNew(Changes(added: ["1.flac"], arriving: ["3.flac"])), "the reload could not settle it")
+        XCTAssertTrue(reloaded.isNew(Changes(added: ["1.flac", "2.flac"])))
+        XCTAssertTrue(reloaded.isNew(Changes(removed: ["1.flac"])))
+        XCTAssertTrue(reloaded.isNew(Changes(added: ["1.flac"])), "deleted, and copied back before the next look")
+        XCTAssertTrue(reloaded.isNew(Changes(removed: ["1.flac"])))
+        reloaded.folderIsInSync()
+        XCTAssertTrue(reloaded.isNew(Changes(removed: ["1.flac"])))
     }
 
     func testTheFolderIsLookedAtOftenWhileSomebodyWaitsForSongs() {
