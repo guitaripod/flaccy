@@ -86,7 +86,9 @@ struct PurchaseStoreKitTests {
     /// A simulator's StoreKit never reports the session's storefront (`Storefront.current` stayed USA for eight seconds
     /// on iOS 26.5, 27.0 and 27.1 on 2026-11-21), so there the session buys a product itself, which no store and no
     /// sheet is part of, and StoreKit is asked whether it holds a transaction made by Xcode. The purchase is cleared
-    /// before any test runs.
+    /// before any test runs. This holds on the first run after an install too, and what the app itself buys fails all the
+    /// same: the session connects to StoreKit before it has saved its configuration, so StoreKit takes this process for
+    /// a customer of the sandbox. The next run finds the configuration and passes.
     private static func requireSessionPurchaseSeen(_ session: SKTestSession) async throws {
         session.disableDialogs = true
         _ = try await session.buyProduct(identifier: probeProduct)
