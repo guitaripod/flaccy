@@ -33,6 +33,7 @@ enum WatchPlayIngestor {
         MidgarLog.info("Counting \(counted.count) plays from the watch", category: .connectivity)
         Task {
             await Task.detached { persist(counted) }.value
+            NotificationCenter.default.post(name: ListenHistorySync.didChange, object: nil)
             if submitsToLastFM {
                 await AudioPlayer.shared.retryPendingScrobbles()
             }

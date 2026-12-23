@@ -55,8 +55,9 @@ final class ChartsViewModel {
         loadIfOnScreen()
     }
 
-    /// Redraws the visible period when the sync stored new plays: the snapshot
-    /// cache keys on the scrobble revision, so only a changed history recomputes.
+    /// Redraws the visible period when plays were stored, by the sync or by a song
+    /// just heard: the snapshot cache keys on the scrobble revision, so only a
+    /// changed history recomputes.
     private func handleHistoryChange() {
         loadIfOnScreen()
     }

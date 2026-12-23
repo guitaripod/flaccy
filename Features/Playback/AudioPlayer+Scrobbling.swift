@@ -66,12 +66,18 @@ extension AudioPlayer {
         )
 
         Task { [record, dbID, scrobblesToLastFM] in
-            await Task.detached {
-                Self.persistScrobble(record, playCountTrackID: dbID)
-            }.value
+            await Self.store(record, playCountTrackID: dbID)
             guard scrobblesToLastFM else { return }
             await self.retryPendingScrobbles()
         }
+    }
+
+    /// Stores a heard song and tells the screens that count plays. Recap reads the history again only when it is told, and
+    /// its tab is opened once behind the launch screen, so without this it showed the plays of that moment until the app
+    /// was started again.
+    static func store(_ record: ScrobbleRecord, playCountTrackID: Int64?) async {
+        await Task.detached { persistScrobble(record, playCountTrackID: playCountTrackID) }.value
+        NotificationCenter.default.post(name: ListenHistorySync.didChange, object: nil)
     }
 
     /// Bumps the play count and inserts the write-ahead scrobble row off the

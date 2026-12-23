@@ -248,7 +248,8 @@ nonisolated enum ListenHistoryPuller {
 /// Keeps the person's Last.fm history flowing into the local `scrobbles` table:
 /// a first full pull, then catch-up pulls on launch, on focus and on a timer.
 /// It owns the persisted sync state, publishes a status for the screens and
-/// posts `didChange` when new plays were stored.
+/// posts `didChange` when new plays were stored, as the player and the watch do
+/// for a song heard on this person's own devices.
 @MainActor
 final class ListenHistorySync {
 
