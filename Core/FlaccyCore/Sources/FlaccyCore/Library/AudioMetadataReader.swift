@@ -19,7 +19,8 @@ public enum AudioMetadataReader {
         public let bitDepth: Int?
         public let sampleRate: Int?
         public let channels: Int?
-        public let details: SongDetails
+        /// Nil when the file could not be read as a song, which says nothing about its tags.
+        public let details: SongDetails?
 
         public init(
             title: String?,
@@ -33,7 +34,7 @@ public enum AudioMetadataReader {
             bitDepth: Int? = nil,
             sampleRate: Int? = nil,
             channels: Int? = nil,
-            details: SongDetails = SongDetails()
+            details: SongDetails? = nil
         ) {
             self.title = title
             self.artist = artist
@@ -90,7 +91,7 @@ public enum AudioMetadataReader {
         async let namesTask = names(in: metadata)
         async let trackTask = trackNumberValue(from: metadata.items)
 
-        let format = readFormat(from: url)
+        let format = await DiskWork.run { readFormat(from: url) }
         let names = await namesTask
         let texts = tagTexts(names)
         let albumTitle = texts[2]
@@ -165,7 +166,8 @@ public enum AudioMetadataReader {
         return FormatInfo(codec: codec, bitDepth: bitDepth, sampleRate: sampleRate, channels: channels)
     }
 
-    private static func codecName(forExtension ext: String) -> String? {
+    /// The codec a file with this extension, in small letters, always holds. Nil where the file has to say it.
+    public static func codecName(forExtension ext: String) -> String? {
         switch ext {
         case "flac": return "FLAC"
         case "alac": return "ALAC"
@@ -213,8 +215,9 @@ public enum AudioMetadataReader {
     /// (`ID3Details`), every other from what AVFoundation found in it. A genre is put back into its script together with the
     /// `names` beside it, which the same tagger wrote.
     private static func details(of url: URL, in metadata: [AVMetadataItem], beside names: [String?]) async -> SongDetails {
-        let tag = id3Extensions.contains(url.pathExtension.lowercased()) ? ID3Details(of: url) : nil
-        var fields = tag?.fields ?? []
+        let isID3 = id3Extensions.contains(url.pathExtension.lowercased())
+        let tag = isID3 ? await DiskWork.run { ID3Details(of: url)?.fields } : nil
+        var fields = tag ?? []
         if tag == nil {
             for item in metadata {
                 guard let name = await fieldName(of: item), SongDetails.Meaning(of: name) != nil,

@@ -2,17 +2,26 @@ import FlaccyCore
 import Foundation
 import GRDB
 
+/// A song of the library folder whose tags have not been asked for a year and a genre.
+public struct UnaskedSong: Sendable, Equatable {
+    public let path: String
+    /// Whether all that is known of it comes from its name and its folders, because its file did not answer the scan in time or
+    /// once stopped the app. Such a song has no length.
+    public let isFiledByName: Bool
+}
+
 /// The year and the genres each song's own file states, kept in its row. An album shows them wherever neither the person nor a
 /// lookup has named its own (`albumInfo`). Both columns are NULL until the file has been asked and empty when it names none.
 /// Mirrors `linux/library/src/db/song_details.rs`.
 extension DatabaseManager {
 
-    /// The songs of the library folder whose tags have not been asked for a year and a genre, by path.
-    public func pathsWithoutDetails() throws -> [String] {
+    /// The songs that are still to be asked, by path.
+    public func songsWithoutDetails() throws -> [UnaskedSong] {
         try dbQueue.read { db in
-            try String.fetchAll(
-                db, sql: "SELECT fileURL FROM tracks WHERE taggedGenre IS NULL AND remoteServer IS NULL ORDER BY fileURL"
-            )
+            try Row.fetchAll(
+                db,
+                sql: "SELECT fileURL, duration = 0 AS isFiledByName FROM tracks WHERE taggedGenre IS NULL AND remoteServer IS NULL ORDER BY fileURL"
+            ).map { UnaskedSong(path: $0["fileURL"], isFiledByName: $0["isFiledByName"]) }
         }
     }
 
@@ -22,6 +31,14 @@ extension DatabaseManager {
             try Bool.fetchOne(
                 db, sql: "SELECT EXISTS(SELECT 1 FROM tracks WHERE taggedGenre IS NULL AND remoteServer IS NULL)"
             ) ?? false
+        }
+    }
+
+    /// Has the songs at `paths` asked again, whose files are others now.
+    public func forgetSongDetails(of paths: some Sequence<String>) throws {
+        try dbQueue.write { db in
+            let update = try db.makeStatement(sql: "UPDATE tracks SET taggedYear = NULL, taggedGenre = NULL WHERE fileURL = ?")
+            for path in paths { try update.execute(arguments: [path]) }
         }
     }
 

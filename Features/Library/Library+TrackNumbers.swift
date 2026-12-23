@@ -29,11 +29,13 @@ extension Library {
 
     /// The number of rows that gained a track number, or nil when the
     /// database could not be read or written and the repair should run again.
+    /// A file that once stopped the app keeps the number its name gave it.
     @concurrent
     nonisolated private func readMissingTrackNumbers() async -> Int? {
+        let quarantined = ScanJournal.quarantinedPaths()
         let paths: [String]
         do {
-            paths = try db.fetchLocalPathsWithoutTrackNumber()
+            paths = try db.fetchLocalPathsWithoutTrackNumber().filter { !quarantined.contains($0) }
         } catch {
             MidgarLog.error("Track number repair could not read the library: \(error.localizedDescription)", category: .database)
             return nil

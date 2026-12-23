@@ -316,10 +316,7 @@ final class Library: LibraryProviding {
     /// reloads, so work that changes the folder and the database together is never read half done. A scan already running finishes first; one asked for meanwhile runs
     /// as the reload at the end.
     func withReloadsHeld<T: Sendable>(_ work: () async -> T) async -> T {
-        while isReloading {
-            try? await Task.sleep(for: .milliseconds(25))
-        }
-        isReloading = true
+        await holdReloads()
         revisionTask?.cancel()
         let result = await work()
         await loadFromDatabase()
@@ -328,6 +325,12 @@ final class Library: LibraryProviding {
         reloadPending = false
         await reload()
         return result
+    }
+
+    /// Waits for a running scan to finish and lets none start until `isReloading` is false again.
+    private func holdReloads() async {
+        while isReloading { try? await Task.sleep(for: .milliseconds(25)) }
+        isReloading = true
     }
 
     /// Brings the index level with the folder after the app has been running:
@@ -530,9 +533,10 @@ final class Library: LibraryProviding {
         NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
     }
 
+    /// Reads the library afresh and forgets what was found out about it. A reload asked for meanwhile runs behind it.
     func resetAndReload() async {
+        await holdReloads()
         isLoading = true
-        defer { finishProgress() }
         emitProgress(force: true) { $0 = LibraryLoadProgress(phase: .openingLibrary) }
         MidgarLog.info("=== RESETTING LIBRARY ENRICHMENT STATE ===", category: .database)
         discardEnrichmentState()
@@ -542,14 +546,17 @@ final class Library: LibraryProviding {
         emitProgress(force: true) { $0.phase = .buildingAlbums; $0.completed = 0; $0.total = 0 }
         await loadFromDatabase()
         publishLibraryTallies()
-        logLibraryState()
+        MidgarLog.info("Library: \(albums.count) albums, \(allTracks.count) tracks", category: .content)
         NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
         isLoading = false
-        forgetIndexedLibrary()
 
         scheduleFolderCovers(sync.pictures, isFolderRead: sync.isFolderRead)
         LyricsPrecache.shared.refresh()
         scheduleRevisionPass(for: sync.indexedOnDisk)
+        isReloading = false
+        finishProgress()
+        if reloadPending { await reload() }
+        forgetIndexedLibrary()
     }
 
     /// Puts every durable enrichment verdict back to "never attempted": the AI
@@ -805,7 +812,7 @@ final class Library: LibraryProviding {
         if artworkData != nil {
             covers.noteCovered(albumTitle: metadata.albumTitle, artist: metadata.artist)
         }
-        let fingerprint = AudioFingerprinter.quickFingerprint(of: fileURL)
+        let fingerprint = await DiskWork.run { AudioFingerprinter.quickFingerprint(of: fileURL) }
         let signature = fingerprint == nil ? nil : AudioFingerprinter.signature(of: fileURL)
         return Self.trackRecord(
             relPath, metadata: metadata, tagged: reading.details, artworkData: artworkData, signature: signature, fingerprint: fingerprint
@@ -975,10 +982,6 @@ final class Library: LibraryProviding {
             albums = LibraryHygiene.consolidateAlbums(albums)
         }
         return Listing(albums: LibraryHygiene.mergeSameNamedAlbums(albums))
-    }
-
-    private func logLibraryState() {
-        MidgarLog.info("Library: \(albums.count) albums, \(allTracks.count) tracks", category: .content)
     }
 
     nonisolated private func relativePath(for url: URL) -> String {

@@ -10,8 +10,9 @@ import UIKit
 /// loudness (kept in the library database), and one background worker that
 /// measures what is missing. The playing song and the next two always come
 /// first; the rest of the library is swept on the Mac at any time and on the
-/// iPhone and iPad while they charge. A measured song's level reaches the
-/// equalizer's taps at once, so the playing song glides to it.
+/// iPhone and iPad while they charge. A song whose file once stopped the app is
+/// left at its own level. A measured song's level reaches the equalizer's taps
+/// at once, so the playing song glides to it.
 @MainActor
 final class SoundCheckStore {
 
@@ -185,9 +186,10 @@ final class SoundCheckStore {
     }
 
     private func drain() async {
+        let quarantined = ScanJournal.quarantinedPaths()
         while isOn, !Task.isCancelled, let track = nextTrack() {
             let key = key(for: track)
-            guard let url = Self.audioURL(for: track) else {
+            guard !quarantined.contains(key), let url = Self.audioURL(for: track) else {
                 failed.insert(key)
                 continue
             }

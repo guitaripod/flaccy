@@ -25,7 +25,7 @@ struct LegacyTagFileTests {
         #expect(read.title == title, sourceLocation: sourceLocation)
         #expect(read.artist == artist, sourceLocation: sourceLocation)
         #expect(read.albumTitle == album, sourceLocation: sourceLocation)
-        #expect(read.details.genre == genre, sourceLocation: sourceLocation)
+        #expect(read.details?.genre == genre, sourceLocation: sourceLocation)
         #expect(await AudioMetadataReader.details(of: url)?.genre == genre, sourceLocation: sourceLocation)
     }
 

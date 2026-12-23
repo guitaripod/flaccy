@@ -53,8 +53,16 @@ struct FolderCoverAdoptionTests {
         }
 
         func adoptFromInsideTheSongs() async -> Bool {
-            await EmbeddedCoverAdoption(adoption: adoption, root: root).run()
+            await EmbeddedCoverAdoption(adoption: adoption, root: root, records: records).run()
         }
+
+        /// Has the next pass find that the last scan stopped the app at `path`, read on its own.
+        func stopTheApp(at path: String) throws {
+            try ScanJournal.leave([(ScanJournalReplay.aloneMark, path)], by: .scan, in: records)
+            ScanJournal(.scan, paths: [path], in: records).close()
+        }
+
+        private var records: URL { root.appendingPathComponent("records", isDirectory: true) }
 
         private var adoption: CoverAdoption {
             CoverAdoption(database: database) { [told] covers in told.withLock { $0 += covers } }
@@ -180,6 +188,19 @@ struct FolderCoverAdoptionTests {
         expect(try shelf.hue(of: "Found"), 0.6)
         #expect(try shelf.hue(of: "Bare") == nil)
         #expect(shelf.announced.map(\.albumTitle) == ["Paper Boats"])
+    }
+
+    @Test func aSongThatOnceStoppedTheAppIsNotOpenedForItsPicture() async throws {
+        let shelf = try Shelf()
+        try shelf.song("Alone/01.flac", album: "Alone")
+        try shelf.put(Self.flac(holding: Self.picture(hue: 0.3)), at: "Alone/01.flac")
+        try shelf.stopTheApp(at: "Alone/01.flac")
+        #expect(await shelf.adoptFromInsideTheSongs())
+        #expect(try shelf.hue(of: "Alone") == nil)
+        try shelf.song("Alone/02.flac", album: "Alone")
+        try shelf.put(Self.flac(holding: Self.picture(hue: 0.6)), at: "Alone/02.flac")
+        #expect(await shelf.adoptFromInsideTheSongs())
+        expect(try shelf.hue(of: "Alone"), 0.6)
     }
 
     @Test func onlyAsManyPicturesAreReadAsAskedForInTheOrderOfTheSongs() async throws {

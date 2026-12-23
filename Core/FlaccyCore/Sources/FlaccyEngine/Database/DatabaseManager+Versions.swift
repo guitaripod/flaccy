@@ -24,7 +24,8 @@ public struct PreviousVersionRecord: Codable, FetchableRecord, PersistableRecord
 ///
 /// The technical fields, the year and the genres always replace what is stored.
 /// The other descriptive ones replace it only while the row has not been through
-/// the AI cleanup, whose answers are better than the tags it started from.
+/// the AI cleanup, whose answers are better than the tags it started from. A song
+/// that was filed by its name (`UnaskedSong`) had no tags to start from.
 public struct TrackMetadataRefresh: Sendable {
     public var title: String
     public var artist: String
@@ -37,7 +38,8 @@ public struct TrackMetadataRefresh: Sendable {
     public var bitDepth: Int?
     public var sampleRate: Int?
     public var channels: Int?
-    public var tagged: SongDetails
+    /// Nil when the file could not be read as a song, which leaves it to be asked again.
+    public var tagged: SongDetails?
 
     public init(
         title: String,
@@ -51,7 +53,7 @@ public struct TrackMetadataRefresh: Sendable {
         bitDepth: Int?,
         sampleRate: Int?,
         channels: Int?,
-        tagged: SongDetails = SongDetails()
+        tagged: SongDetails? = nil
     ) {
         self.title = title
         self.artist = artist
@@ -161,26 +163,27 @@ extension DatabaseManager {
             guard let current = try Row.fetchOne(
                 db,
                 sql: """
-                    SELECT aiAnalyzed, albumTitle, artist, COALESCE(NULLIF(albumArtist, ''), artist) AS credit, taggedYear, taggedGenre
+                    SELECT duration = 0 AS isFiledByName, aiAnalyzed, albumTitle, artist,
+                        COALESCE(NULLIF(albumArtist, ''), artist) AS credit, taggedYear, taggedGenre
                     FROM tracks WHERE fileURL = ?
                     """,
                 arguments: [relativePath]
             ) else { return false }
-            let isAIAnalyzed: Bool = current["aiAnalyzed"]
             try Self.writeTechnicalFields(of: refresh, relativePath: relativePath, in: db)
-            var albumTitle: String = current["albumTitle"]
-            var artist: String = current["artist"]
-            if !isAIAnalyzed {
+            if !current["aiAnalyzed"] || current["isFiledByName"] {
                 try Self.writeDescriptiveFields(of: refresh, relativePath: relativePath, in: db)
-                albumTitle = refresh.albumTitle
-                artist = refresh.artist
             }
+            guard let filed = try Row.fetchOne(
+                db, sql: "SELECT albumTitle, artist FROM tracks WHERE fileURL = ?", arguments: [relativePath]
+            ) else { return false }
+            let albumTitle: String = filed["albumTitle"]
+            let artist: String = filed["artist"]
             try Self.hoistRefreshedArt(refresh.artworkData, relativePath: relativePath, albumTitle: albumTitle, artist: artist, in: db)
-            if albumTitle == current["albumTitle"], artist == current["artist"] {
+            if let tagged = refresh.tagged, albumTitle == current["albumTitle"], artist == current["artist"] {
                 let genre: String? = current["taggedGenre"]
                 try Self.followNewTags(
                     path: relativePath, credit: current["credit"],
-                    before: genre.map { SongDetails(year: current["taggedYear"], genre: $0) }, now: refresh.tagged, in: db
+                    before: genre.map { SongDetails(year: current["taggedYear"], genre: $0) }, now: tagged, in: db
                 )
             }
             if let version {
@@ -194,7 +197,7 @@ extension DatabaseManager {
     private static func writeTechnicalFields(of refresh: TrackMetadataRefresh, relativePath: String, in db: Database) throws {
         let values: [(any DatabaseValueConvertible)?] = [
             refresh.duration, refresh.codec, refresh.bitDepth, refresh.sampleRate, refresh.channels,
-            refresh.tagged.year ?? "", refresh.tagged.genre ?? "", relativePath,
+            refresh.tagged.map { $0.year ?? "" }, refresh.tagged.map { $0.genre ?? "" }, relativePath,
         ]
         try db.execute(sql: """
             UPDATE tracks SET duration = ?, codec = ?, bitDepth = ?, sampleRate = ?, channels = ?, taggedYear = ?, taggedGenre = ?

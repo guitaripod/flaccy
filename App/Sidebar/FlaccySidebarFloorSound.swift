@@ -8,7 +8,7 @@ import MidgarStage
 /// The song that plays, as the sidebar's floor hears it: Share Lyrics' bands (`LyricShareSpectrum`) worked out from
 /// the song's own file a few seconds ahead of the playhead. Reading the file instead of the audio path means a song
 /// that plays bit-perfect stays untouched, with no tap put on it for a picture. The work happens only while the floor
-/// asks, and a song with no complete copy on the device is heard as silence.
+/// asks, and a song with no complete copy on the device, or whose file once stopped the app, is heard as silence.
 @MainActor
 final class FlaccySidebarFloorSound {
     private let reader = FlaccySidebarFloorReader()
@@ -51,7 +51,7 @@ final class FlaccySidebarFloorSound {
         if let song, song.track == track, song.file != nil || Date().timeIntervalSince(song.at) < Self.lookAgain {
             return song.file
         }
-        let file = RemoteStreamCache.shared.readableFile(for: track)
+        let file = ScanJournal.isQuarantined(track) ? nil : RemoteStreamCache.shared.readableFile(for: track)
         song = (track, file, Date())
         return file
     }

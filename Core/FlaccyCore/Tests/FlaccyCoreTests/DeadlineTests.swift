@@ -39,6 +39,19 @@ final class DeadlineTests: XCTestCase {
         await fulfillment(of: [cancelled], timeout: 2)
     }
 
+    /// A suspended app wakes to a sleep that is over: whatever time went by, it was one step of the limit.
+    func testTimeTheAppWasSuspendedTakesNoMoreThanAStep() async {
+        var slept: [Duration] = []
+        let hasPassed = await Deadline.letPass(.milliseconds(1_700)) { slept.append($0) }
+        XCTAssertTrue(hasPassed)
+        XCTAssertEqual(slept, [.milliseconds(500), .milliseconds(500), .milliseconds(500), .milliseconds(200)])
+    }
+
+    func testAWaitThatIsCalledOffDoesNotPass() async {
+        let hasPassed = await Deadline.letPass(.seconds(20)) { _ in throw CancellationError() }
+        XCTAssertFalse(hasPassed)
+    }
+
     func testManyQuickReadsAllArrive() async {
         let values = await withTaskGroup(of: Int?.self) { group in
             for index in 0..<500 {

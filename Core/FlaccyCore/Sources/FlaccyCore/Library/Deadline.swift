@@ -6,7 +6,14 @@ import Foundation
 /// so work stuck inside a framework that ignores cancellation (a decoder
 /// wedged on one malformed file) cannot hold its caller, and a library scan
 /// waiting on it always finishes.
+///
+/// Only the time the app runs counts. iOS suspends an app that has left the
+/// screen, its reads with it, and a clock that went on meanwhile would give up
+/// on everything being read the moment the person comes back.
 public enum Deadline {
+
+    /// The most time a suspension can take from the limit.
+    static let step: Duration = .milliseconds(500)
 
     public static func value<Value: Sendable>(
         within limit: Duration,
@@ -16,11 +23,24 @@ public enum Deadline {
             let race = DeadlineRace(continuation)
             race.track(Task { race.settle(await operation()) })
             race.track(Task {
-                try? await Task.sleep(for: limit)
-                guard !Task.isCancelled else { return }
+                guard await letPass(limit) else { return }
                 race.settle(nil)
             })
         }
+    }
+
+    /// Sleeps through `limit` a step at a time, each of which counts for its own length however long it took. Answers false
+    /// when it was called off.
+    static func letPass(
+        _ limit: Duration, sleeping: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    ) async -> Bool {
+        var left = limit
+        while left > .zero {
+            let next = min(left, step)
+            guard (try? await sleeping(next)) != nil else { return false }
+            left -= next
+        }
+        return !Task.isCancelled
     }
 }
 

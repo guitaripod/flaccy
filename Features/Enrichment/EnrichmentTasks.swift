@@ -403,8 +403,11 @@ nonisolated enum AIIdentificationTask {
     /// longer says which of its values came from a tag and which from the file's
     /// name or its folder. The first file that falls short ends the reading, so
     /// a folder of scrambled names costs one read before it goes to the model,
-    /// and a file that cannot be read counts as untagged.
+    /// and a file that cannot be read counts as untagged, as does one that once
+    /// stopped the app and is never opened again.
     private static func isFiledFromItsTags(_ tracks: [TrackRecord]) async -> Bool {
+        let quarantined = ScanJournal.quarantinedPaths()
+        guard !tracks.contains(where: { quarantined.contains($0.fileURL) }) else { return false }
         for track in tracks {
             let tags = await AudioMetadataReader.read(
                 from: Track.fileURL(forStoredPath: track.fileURL), wantsArtwork: { _, _ in false }

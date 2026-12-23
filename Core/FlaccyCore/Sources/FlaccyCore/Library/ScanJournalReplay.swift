@@ -9,8 +9,8 @@ import Foundation
 /// stopped mid-scan: every file begun and never done is a suspect, and a file
 /// begun on its own and never done is the one that stopped it. Suspects are
 /// read again one at a time, so a crash names its file instead of taking seven
-/// innocent neighbours with it; a file that crashed alone is never read again
-/// until the person asks for a rescan.
+/// innocent neighbours with it; a file that crashed alone is not read again
+/// until it is replaced.
 public struct ScanJournalReplay: Sendable, Equatable {
 
     public static let readingMark: Character = "R"

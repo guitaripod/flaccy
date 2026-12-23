@@ -76,12 +76,12 @@ enum MetadataService {
         return SongReading(song: metadataFromPath(of: url), details: nil)
     }
 
-    /// A track built from the file's name and the folders it sits in, with the
-    /// format read from its header, for a file whose tags could not be read.
+    /// A track built from the file's name and the folders it sits in alone. The
+    /// file is not opened: it took too long to answer or once stopped the app,
+    /// and would do so again.
     nonisolated static func metadataFromPath(of url: URL) -> Track {
         let pathInfo = parsePathInfo(from: url)
         let fileInfo = parseFilename(url.deletingPathExtension().lastPathComponent)
-        let format = AudioMetadataReader.readFormat(from: url)
         return Track(
             fileURL: url,
             title: fileInfo.title,
@@ -92,10 +92,10 @@ enum MetadataService {
             duration: 0,
             artwork: nil,
             dbID: nil,
-            codec: format.codec,
-            bitDepth: format.bitDepth,
-            sampleRate: format.sampleRate,
-            channels: format.channels
+            codec: AudioMetadataReader.codecName(forExtension: url.pathExtension.lowercased()),
+            bitDepth: nil,
+            sampleRate: nil,
+            channels: nil
         )
     }
 
@@ -128,7 +128,7 @@ enum MetadataService {
             bitDepth: metadata.bitDepth,
             sampleRate: metadata.sampleRate,
             channels: metadata.channels,
-            tagged: reading.details ?? SongDetails()
+            tagged: reading.details
         )
     }
 

@@ -563,8 +563,9 @@ nonisolated final class LyricsService: Sendable {
     }
 
     /// Lyrics the user curated themselves, in the order other players look: an
-    /// `.lrc`/`.elrc` sidecar next to the audio, then the file's own tags. Never
-    /// written back — the library is the user's.
+    /// `.lrc`/`.elrc` sidecar next to the audio, then the file's own tags, unless
+    /// reading them once stopped the app. Never written back — the library is the
+    /// user's.
     private static func readLocalLyrics(at fileURL: URL) async -> LocalLyrics? {
         for ext in ["lrc", "elrc"] {
             let sidecar = fileURL.deletingPathExtension().appendingPathExtension(ext)
@@ -574,7 +575,7 @@ nonisolated final class LyricsService: Sendable {
                 return classify(text)
             }
         }
-        if let tagged = await taggedLyrics(at: fileURL) { return classify(tagged) }
+        if !ScanJournal.isQuarantined(fileURL), let tagged = await taggedLyrics(at: fileURL) { return classify(tagged) }
         return nil
     }
 

@@ -74,41 +74,50 @@ extension Library {
     private nonisolated func inspect(
         _ paths: [String], stored: [String: StoredVersion], root: URL
     ) async -> LibraryRevisionTally {
+        let journal = ScanJournal(.revisions, paths: Set(paths), under: root)
+        defer { journal.close() }
         var tally = LibraryRevisionTally()
         var baselines: [(relativePath: String, version: StoredVersion)] = []
-        await withTaskGroup(of: LibraryRevision?.self) { group in
-            var pending = paths.makeIterator()
-            var inflight = 0
-            func addNext(_ group: inout TaskGroup<LibraryRevision?>) -> Bool {
-                while let path = pending.next() {
-                    guard let known = stored[path] else { continue }
-                    group.addTask { await Self.revision(of: path, stored: known, root: root) }
-                    return true
+        func take(_ revision: LibraryRevision?) {
+            guard let revision else { return }
+            switch revision.outcome {
+            case .baseline:
+                baselines.append((revision.relativePath, revision.version))
+                if baselines.count >= Self.baselineBatchSize {
+                    tally.baselined += persistBaselines(baselines)
+                    baselines.removeAll(keepingCapacity: true)
                 }
-                return false
+            case .retagged, .newVersion:
+                guard persist(revision) else { return }
+                if revision.outcome == .newVersion {
+                    tally.newVersions.append(revision.relativePath)
+                } else {
+                    tally.retagged += 1
+                }
+            case .unchanged:
+                break
             }
-            while inflight < Self.maxInspectionsInFlight && addNext(&group) { inflight += 1 }
-            for await revision in group {
-                inflight -= 1
-                if addNext(&group) { inflight += 1 }
-                guard let revision else { continue }
-                switch revision.outcome {
-                case .baseline:
-                    baselines.append((revision.relativePath, revision.version))
-                    if baselines.count >= Self.baselineBatchSize {
-                        tally.baselined += persistBaselines(baselines)
-                        baselines.removeAll(keepingCapacity: true)
-                    }
-                case .retagged, .newVersion:
-                    guard persist(revision) else { continue }
-                    if revision.outcome == .newVersion {
-                        tally.newVersions.append(revision.relativePath)
-                    } else {
-                        tally.retagged += 1
-                    }
-                case .unchanged:
-                    break
+        }
+
+        let known = paths.compactMap { path in stored[path].map { (path: path, version: $0) } }
+            .filter { !journal.quarantined.contains($0.path) }
+        for song in known where journal.replay.suspects.contains(song.path) {
+            take(await Self.revision(of: song.path, stored: song.version, root: root, mark: ScanJournalReplay.aloneMark, in: journal))
+        }
+        await withTaskGroup(of: LibraryRevision?.self) { group in
+            var pending = known.lazy.filter { !journal.replay.suspects.contains($0.path) }.makeIterator()
+            func addNext() {
+                guard let song = pending.next() else { return }
+                group.addTask {
+                    await Self.revision(
+                        of: song.path, stored: song.version, root: root, mark: ScanJournalReplay.readingMark, in: journal
+                    )
                 }
+            }
+            for _ in 0..<Self.maxInspectionsInFlight { addNext() }
+            for await revision in group {
+                addNext()
+                take(revision)
             }
         }
         tally.baselined += persistBaselines(baselines)
@@ -118,19 +127,28 @@ extension Library {
     /// The decision for one indexed file: the signature first, the fingerprint
     /// only when the signature moved, and nothing when the file changed again
     /// while it was being read, since a copy still being written is not yet a version.
-    private nonisolated static func revision(of relativePath: String, stored: StoredVersion, root: URL) async -> LibraryRevision? {
+    /// The tags of a file that did change are read as a scan reads them, on record.
+    private nonisolated static func revision(
+        of relativePath: String, stored: StoredVersion, root: URL, mark: Character, in journal: ScanJournal
+    ) async -> LibraryRevision? {
         let url = root.appendingPathComponent(relativePath)
         guard let signature = AudioFingerprinter.signature(of: url), signature.size > 0,
               TrackRevision.needsInspection(stored: stored, current: signature)
         else { return nil }
-        let fingerprint = AudioFingerprinter.fingerprint(of: url)
+        let fingerprint = await DiskWork.run { AudioFingerprinter.fingerprint(of: url) }
         guard AudioFingerprinter.signature(of: url) == signature else { return nil }
         let outcome = TrackRevision.classify(stored: stored, currentFingerprint: fingerprint)
         let version = TrackRevision.applying(
             outcome, to: stored, signature: signature, fingerprint: fingerprint, now: Date()
         )
-        let refresh = outcome == .baseline ? nil : await MetadataService.refresh(from: url)
-        return LibraryRevision(relativePath: relativePath, outcome: outcome, version: version, refresh: refresh)
+        guard outcome != .baseline else {
+            return LibraryRevision(relativePath: relativePath, outcome: outcome, version: version, refresh: nil)
+        }
+        journal.note(mark, relativePath)
+        defer { journal.note(ScanJournalReplay.doneMark, relativePath) }
+        return LibraryRevision(
+            relativePath: relativePath, outcome: outcome, version: version, refresh: await MetadataService.refresh(from: url)
+        )
     }
 
     private nonisolated func persistBaselines(_ baselines: [(relativePath: String, version: StoredVersion)]) -> Int {

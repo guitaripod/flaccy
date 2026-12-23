@@ -9,9 +9,10 @@ nonisolated struct EmbeddedCoverAdoption: Sendable {
 
     let adoption: CoverAdoption
     let root: URL
+    var records = ScanJournal.home
 
-    /// Asks the songs of every album without a cover for theirs. False when the library could not be read, which is worth
-    /// another try.
+    /// Asks the songs of every album without a cover for theirs, except those that once stopped the app. False when the library
+    /// could not be read, which is worth another try.
     func run() async -> Bool {
         let songs: [FolderSong]
         do {
@@ -20,7 +21,8 @@ nonisolated struct EmbeddedCoverAdoption: Sendable {
             MidgarLog.error("Covers inside the songs could not be looked for: \(error.localizedDescription)", category: .database)
             return false
         }
-        let wanted = Self.covers(of: songs)
+        let quarantined = ScanJournal.quarantinedPaths(in: records)
+        let wanted = Self.covers(of: songs.filter { !quarantined.contains($0.path) })
         guard !wanted.isEmpty else { return true }
         let result = await adoption.store(wanted, read: read)
         MidgarLog.info("Covers: \(result.stored) of \(wanted.count) albums had one inside their songs", category: .content)

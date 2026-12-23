@@ -37,10 +37,10 @@ final class SongDetailsDatabaseTests: XCTestCase {
     }
 
     private func reread(
-        _ path: String, by artist: String = "Band", on album: String, credit: String? = nil, _ tagged: SongDetails
+        _ path: String, by artist: String = "Band", on album: String, credit: String? = nil, cover: Data? = nil, _ tagged: SongDetails?
     ) throws {
         try db.refreshMetadata(relativePath: path, with: TrackMetadataRefresh(
-            title: path, artist: artist, albumTitle: album, albumArtist: credit, trackNumber: 1, duration: 100, artworkData: nil,
+            title: path, artist: artist, albumTitle: album, albumArtist: credit, trackNumber: 1, duration: 100, artworkData: cover,
             codec: "FLAC", bitDepth: 16, sampleRate: 44_100, channels: 2, tagged: tagged
         ))
     }
@@ -111,16 +111,55 @@ final class SongDetailsDatabaseTests: XCTestCase {
     func testASongFromBeforeIsAskedOnce() throws {
         for path in ["b.flac", "a.flac", "c.flac"] { try insert(path, on: "Tide", nil) }
         try db.dbQueue.write { try $0.execute(sql: "UPDATE tracks SET remoteServer = 'home' WHERE fileURL = 'c.flac'") }
-        XCTAssertEqual(try db.pathsWithoutDetails(), ["a.flac", "b.flac"])
+        XCTAssertEqual(try unasked(), ["a.flac", "b.flac"])
 
         try db.keepSongDetails(["a.flac": details("1999", ""), "gone.flac": details("1", "x")])
-        XCTAssertEqual(try db.pathsWithoutDetails(), ["b.flac"])
+        XCTAssertEqual(try unasked(), ["b.flac"])
+        XCTAssertTrue(try db.hasUnaskedSongs())
         try db.keepSongDetails(["a.flac": details("2000", "Pop"), "b.flac": details("", "")])
-        XCTAssertEqual(try db.pathsWithoutDetails(), [])
+        XCTAssertEqual(try unasked(), [])
+        XCTAssertFalse(try db.hasUnaskedSongs())
         XCTAssertEqual(try shown("Tide"), details("1999", ""))
 
         try insert("d.flac", on: "Tide", details("", ""))
-        XCTAssertEqual(try db.pathsWithoutDetails(), [], "a scan asks as it reads the tags")
+        XCTAssertEqual(try unasked(), [], "a scan asks as it reads the tags")
+        try reread("d.flac", on: "Tide", nil)
+        XCTAssertEqual(try unasked(), ["d.flac"], "a file that could not be read has said nothing")
+        try db.forgetSongDetails(of: ["a.flac", "gone.flac"])
+        XCTAssertEqual(try unasked(), ["a.flac", "d.flac"])
+    }
+
+    private func unasked() throws -> [String] {
+        try db.songsWithoutDetails().map(\.path)
+    }
+
+    /// A song without a length was filed by its name, whatever the AI cleanup made of that name since.
+    func testASongFiledByItsNameTakesItsTagsWhenItsFileAnswers() throws {
+        try db.insertTracks([TrackRecord(
+            fileURL: "One/Two/03.mp3", title: "03", artist: "One", albumTitle: "Two", trackNumber: 0, duration: 0,
+            dateAdded: Date(), playCount: 4, aiAnalyzed: false
+        )])
+        try insert("One/Two/04.mp3", on: "Two", nil)
+        XCTAssertEqual(try db.songsWithoutDetails().map(\.isFiledByName), [true, false])
+        try db.applyIdentification(fileURL: "One/Two/03.mp3", title: "Three", artist: "One", albumTitle: "Two", trackNumber: 3)
+        try reread("One/Two/03.mp3", by: "Band", on: "Tide", details("1973", "Soul"))
+        let song = try XCTUnwrap(db.fetchAllTracks().first { $0.fileURL == "One/Two/03.mp3" })
+        XCTAssertEqual([song.artist, song.albumTitle], ["Band", "Tide"])
+        XCTAssertEqual(song.duration, 100)
+        XCTAssertEqual(song.playCount, 4)
+        XCTAssertEqual(try shown("Tide"), details("1973", "Soul"))
+    }
+
+    /// The name the person gave an album is the one its songs are filed under, whatever their files go on saying.
+    func testNewTagsSpeakForAnAlbumThePersonRenamed() throws {
+        let id = try insert("1.flac", on: "Tide", credit: "Band", details("1999", "Rock"))
+        let name = TrackInfoValues(title: "", artist: "", albumTitle: "Tide (Remaster)", albumArtist: nil, trackNumber: 0, discNumber: nil)
+        try db.editTrackInfo(trackIDs: [id], edit: TrackInfoEdit(fields: .albumTitle, values: name))
+        try lookUp("Tide (Remaster)", year: "1980", genre: nil)
+        try reread("1.flac", on: "Tide", credit: "Band", cover: Data([1]), details("2011", "Rock"))
+        XCTAssertEqual(try shown("Tide (Remaster)"), details("2011", "Rock"))
+        XCTAssertTrue(try db.hasAlbumCover(title: "Tide (Remaster)", artist: "Band"))
+        XCTAssertFalse(try db.hasAlbumCover(title: "Tide", artist: "Band"))
     }
 
     func testWhatAServerSaysFillsOnlyWhatTheSongsHereDoNotState() throws {
@@ -217,7 +256,7 @@ final class SongDetailsDatabaseTests: XCTestCase {
         let record = try XCTUnwrap(newer.fetchEnrichmentRecord(scope: .album, key: settled))
         XCTAssertEqual(record.fields, [.cover, .year, .genreAsked])
         XCTAssertFalse(EnrichmentPolicy.isDue(record, scope: .album, now: Date()))
-        XCTAssertEqual(try newer.pathsWithoutDetails(), ["1.flac"])
+        XCTAssertEqual(try newer.songsWithoutDetails().map(\.path), ["1.flac"])
     }
 
     func testACoverIsFoundWithoutAskingTheSongs() throws {
