@@ -280,7 +280,7 @@ extension TrackTableSurface: NSTableViewDelegate {
         case .title: text = track.title
         case .artist: text = track.artist
         case .album: text = track.albumTitle
-        case .disc: text = model.discLabel(forEntry: displayed[row])
+        case .disc: text = DiscCopy.name(model.discLabel(forEntry: displayed[row]))
         case .plays: text = track.playCount > 0 ? "\(track.playCount)" : ""
         case .quality: text = track.qualityBadge ?? ""
         case .time: text = PlaybackFormat.duration(track.duration)

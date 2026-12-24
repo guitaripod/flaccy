@@ -235,7 +235,7 @@ final class DiscHeaderView: NSView {
         icon.symbolConfiguration = .init(pointSize: 11, weight: .semibold)
         icon.contentTintColor = .flaccyAccent
 
-        let name = NSTextField(labelWithString: label.uppercased())
+        let name = NSTextField(labelWithString: DiscCopy.name(label).localizedUppercase)
         name.font = .systemFont(ofSize: 11, weight: .bold)
         name.textColor = .flaccyAccent
 
