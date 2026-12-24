@@ -17,7 +17,7 @@ const HOW_IT_WORKS: &str =
     "Choosing a device moves what's playing to it. When nothing is playing, you take control of it as it is.";
 const THIS_COMPUTER: &str = "This Computer";
 const CONTROL: &str = "Control Without Moving";
-const BRING_HERE: &str = "Bring Its Music Here";
+pub const PLAY_HERE: &str = "Play Here";
 const VOLUME: &str = "Volume";
 const UP_NEXT: &str = "Up Next";
 const CLEAR: &str = "Clear";
@@ -371,16 +371,25 @@ fn other_row(ui: &Rc<Ui>, popover: &gtk::Popover, view: &View, device: &DeviceVi
     let control = gio::MenuItem::new(Some(CONTROL), None);
     control.set_action_and_target_value(Some("playon.control"), Some(&device.id.to_variant()));
     menu.append_item(&control);
-    if device.state != State::Idle {
-        let bring = gio::MenuItem::new(Some(BRING_HERE), None);
-        bring.set_action_and_target_value(Some("playon.bring"), Some(&device.id.to_variant()));
-        menu.append_item(&bring);
-    }
     let more = gtk::MenuButton::builder().icon_name("flaccy-more-symbolic").menu_model(&menu).valign(gtk::Align::Center).build();
     more.add_css_class("flat");
     more.set_tooltip_text(Some("More"));
+    if device.state != State::Idle && view.moving.is_none() {
+        row.add_suffix(&play_here(&device.name, &device.id));
+    }
     row.add_suffix(&more);
     row
+}
+
+/// Brings the music of a device to this computer, one press from the list.
+fn play_here(name: &str, device: &str) -> gtk::Button {
+    let button = gtk::Button::with_label(PLAY_HERE);
+    button.set_valign(gtk::Align::Center);
+    button.add_css_class("play-on-here");
+    button.set_tooltip_text(Some(&format!("Move the music on {name} to this computer")));
+    button.set_action_target_value(Some(&device.to_variant()));
+    button.set_action_name(Some("playon.bring"));
+    button
 }
 
 fn device_row(name: &str, caption: &str, line: &str, kind: Kind, chosen: bool, moving: bool) -> adw::ActionRow {

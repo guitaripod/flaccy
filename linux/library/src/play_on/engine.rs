@@ -10,7 +10,7 @@ use super::outbox::{Outbox, Riding};
 use super::publisher::Publisher;
 use crate::library::Track;
 use crate::logger;
-use flaccy_shared::play_on::{Choice, Command, Context, Kind, Place, Presence, Received, Repeat, Roster, Song, State};
+use flaccy_shared::play_on::{Choice, Command, Context, Kind, Offer, Place, Presence, Received, Repeat, Roster, Song, State};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -114,6 +114,7 @@ pub struct Engine {
     pub(super) target: Option<String>,
     pub(super) moving: Option<Moving>,
     pub(super) held: Held,
+    pub(super) offer: Offer,
     pub(super) outgoing: Option<Outgoing>,
     pub(super) rest: Option<Rest>,
     pub(super) follow: Option<Follow>,
@@ -145,6 +146,7 @@ impl Engine {
             target: None,
             moving: None,
             held: Held::default(),
+            offer: Offer::default(),
             outgoing: None,
             rest: None,
             follow: None,
@@ -193,6 +195,7 @@ impl Engine {
         self.names_asked.clear();
         self.names_asked_at = None;
         self.lost_touch = None;
+        self.offer = Offer::default();
     }
 
     /// The live channel opened.
@@ -269,6 +272,7 @@ impl Engine {
             }
         }
         self.follow_if_landed(&presence);
+        self.offer.settle(&self.roster.ordered());
         self.changed = true;
     }
 

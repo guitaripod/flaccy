@@ -1,5 +1,6 @@
 //! Demo mode for Play On, against the throwaway XDG directories and the server `FLACCY_DEMO_SERVER` connects to.
-//! `FLACCY_DEMO_PLAY_ON=popover` opens the Play On popover once another device is online, `move` plays the first album
+//! `FLACCY_DEMO_PLAY_ON=popover` opens the Play On popover once another device is online, `host` plays the first album here for
+//! a second instance to find, `offer` waits for the strip that offers to take it over, `move` plays the first album
 //! with three songs or more and moves it to the first other device, then opens the popover, and `drill` moves it, works
 //! every control from this computer's transport, brings the music back and logs `PLAY ON DRILL PASSED`.
 
@@ -24,9 +25,11 @@ pub fn start(ui: &Rc<Ui>, mode: &str) {
     glib::spawn_future_local(async move {
         let result = match mode.as_str() {
             "popover" => online(&ui).await.map(|_| popover::open()),
+            "host" => host(&ui).await,
+            "offer" => wait_for("the offer", Duration::from_secs(60), || offered_play_here(&ui).is_some()).await.map(|_| ()),
             "move" => move_album(&ui).await.map(|_| popover::open()),
             "drill" => drill(&ui).await,
-            _ => Err("FLACCY_DEMO_PLAY_ON needs popover, move or drill".to_owned()),
+            _ => Err("FLACCY_DEMO_PLAY_ON needs popover, host, offer, move or drill".to_owned()),
         };
         match (result, mode.as_str()) {
             (Ok(()), "drill") => crate::logger::info(LOG, "PLAY ON DRILL PASSED"),
@@ -93,6 +96,14 @@ async fn online(ui: &Rc<Ui>) -> Result<(), String> {
     Ok(())
 }
 
+/// Plays the first album here, for a second instance to find.
+async fn host(ui: &Rc<Ui>) -> Result<(), String> {
+    wait_for("the library loading", Duration::from_secs(30), || albums(ui).is_some()).await?;
+    let (first, _) = albums(ui).ok_or("the library needs two albums of three songs")?;
+    ui.core.play_tracks_here(first, 0, 0.0, None);
+    Ok(())
+}
+
 /// The albums the drill plays: the first with three songs or more, and another one.
 fn albums(ui: &Rc<Ui>) -> Option<(Vec<Track>, Vec<Track>)> {
     let library = ui.core.library.borrow();
@@ -137,15 +148,32 @@ fn transport_says(ui: &Rc<Ui>) -> Option<String> {
     find_label(&root, "play-on-artist").map(|label| label.label().to_string())
 }
 
+/// What the desktop's media keys and panels are shown: the song's title and whether it plays.
+fn desktop_says(ui: &Rc<Ui>) -> Option<(String, bool)> {
+    let player = ui.core.mpris.borrow().clone()?;
+    let title = player.metadata().title().unwrap_or_default().to_owned();
+    Some((title, player.playback_status() == mpris_server::PlaybackStatus::Playing))
+}
+
+/// The strip's Play Here button while it is on screen and can be pressed.
+fn offered_play_here(ui: &Rc<Ui>) -> Option<gtk::Button> {
+    let root: gtk::Widget = ui.window.clone().upcast();
+    find::<gtk::Button>(&root, "play-on-offer-here").filter(|button| button.is_mapped() && button.is_sensitive())
+}
+
 fn find_label(widget: &gtk::Widget, class: &str) -> Option<gtk::Label> {
+    find(widget, class)
+}
+
+fn find<W: IsA<gtk::Widget>>(widget: &gtk::Widget, class: &str) -> Option<W> {
     if widget.has_css_class(class) {
-        if let Ok(label) = widget.clone().downcast::<gtk::Label>() {
-            return Some(label);
+        if let Ok(found) = widget.clone().downcast::<W>() {
+            return Some(found);
         }
     }
     let mut child = widget.first_child();
     while let Some(current) = child {
-        if let Some(found) = find_label(&current, class) {
+        if let Some(found) = find(&current, class) {
             return Some(found);
         }
         child = current.next_sibling();
@@ -236,7 +264,24 @@ async fn drill(ui: &Rc<Ui>) -> Result<(), String> {
     .await?;
 
     let bringing = remote_title(ui).unwrap_or_default();
-    play_on.choose(None);
+    wait_for("the desktop showing the device controlled", Duration::from_secs(3), || {
+        desktop_says(ui) == Some((bringing.clone(), true))
+    })
+    .await?;
+    let device = play_on.view().target.ok_or("no device is controlled")?;
+    play_on.control(None);
+    wait_for("the offer to take the music over", Duration::from_secs(3), || {
+        play_on.view().offer.as_deref() == Some(device.as_str()) && offered_play_here(ui).is_some()
+    })
+    .await?;
+    play_on.control(Some(device));
+    wait_for("the offer going away while the device is controlled", Duration::from_secs(3), || {
+        offered_play_here(ui).is_none() && remote(ui).is_some()
+    })
+    .await?;
+    play_on.control(None);
+    wait_for("the offer coming back", Duration::from_secs(3), || offered_play_here(ui).is_some()).await?;
+    offered_play_here(ui).ok_or("the offer has no Play Here")?.emit_clicked();
     let took = wait_for("the music coming back", Duration::from_secs(15), || {
         !play_on.controls_another()
             && ui.core.player.is_playing()
@@ -244,6 +289,11 @@ async fn drill(ui: &Rc<Ui>) -> Result<(), String> {
     })
     .await?;
     wait_for("the transport showing this computer", Duration::from_secs(2), || transport_says(ui).is_none()).await?;
+    wait_for("the desktop showing this computer", Duration::from_secs(3), || {
+        desktop_says(ui) == Some((bringing.clone(), true))
+    })
+    .await?;
+    wait_for("the offer ending once the music is here", Duration::from_secs(3), || offered_play_here(ui).is_none()).await?;
     crate::logger::info(LOG, &format!("drill: the music came back in {} ms", took.as_millis()));
     Ok(())
 }

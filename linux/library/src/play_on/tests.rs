@@ -590,6 +590,55 @@ fn the_music_comes_here_when_asked_for() {
 }
 
 #[test]
+fn a_quiet_device_offers_the_music_that_plays_elsewhere_until_it_comes_here() {
+    let songs = library(4);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.play("desk", &songs, 1);
+    relay.wait(1_000);
+    assert_eq!(relay.device("desk").engine.view().offer, None, "the device that plays offers nothing");
+    let view = relay.device("den").engine.view();
+    assert_eq!(view.offered().map(|device| device.name.as_str()), Some("Desk"));
+    relay.device("den").engine.bring_here("desk");
+    assert_eq!(relay.device("den").engine.view().offer.as_deref(), Some("desk"), "the offer stays while the music comes");
+    relay.wait(1_000);
+    let den = relay.device("den");
+    assert!(den.player.playing);
+    assert_eq!(den.player.title(), Some(songs[1].as_str()));
+    assert_eq!(den.engine.view().offer, None);
+    assert!(!relay.device("desk").player.playing);
+}
+
+#[test]
+fn an_offer_put_away_stays_away_while_that_music_plays() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    relay.play("desk", &songs, 0);
+    relay.wait(1_000);
+    relay.device("den").engine.decline_offer("desk");
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.close("den");
+    let den = relay.at("den");
+    relay.open(den);
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+}
+
+#[test]
+fn controlling_a_device_ends_its_offer() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    relay.play("desk", &songs, 0);
+    relay.wait(1_000);
+    relay.device("den").engine.control(Some("desk"));
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.device("den").engine.control(None);
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer.as_deref(), Some("desk"));
+}
+
+#[test]
 fn a_refused_or_unanswered_move_leaves_the_music_here() {
     let songs = library(3);
     let none: Vec<String> = Vec::new();
