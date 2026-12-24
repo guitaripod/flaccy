@@ -368,6 +368,7 @@ targets:
           - PlayOn/PlayOnRouteButton.swift
           - PlayOn/PlayOnViewController.swift
           - Paywall/PaywallViewController.swift
+          - Paywall/PlanBadgeView.swift
           - Paywall/PlanPickerView.swift
           - Playback/InterruptionExercise.swift
           - Playback/InterruptionResumeWatcher.swift

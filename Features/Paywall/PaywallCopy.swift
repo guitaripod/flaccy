@@ -74,7 +74,7 @@ enum PaywallCopy {
         if let lifetime, lifetime.isWelcomeBack, let welcomeBackEnds {
             lines.append(String(localized: "Welcome-back price, available until \(welcomeBackEnds.formatted(.dateTime.day().month(.wide)))."))
             if let regular = lifetime.regularPrice {
-                lines.append(String(localized: "Usually \(regular)."))
+                lines.append(usualPriceLine(regular))
             }
         } else if let years = yearsOfYearly(lifetime: lifetime, yearly: yearly) {
             lines.append(String(localized: "Pay once, use it for life. Less than \(years) years of Yearly."))
@@ -85,6 +85,13 @@ enum PaywallCopy {
             lines.append(String(localized: "Shareable with your family"))
         }
         return lines.joined(separator: "\n")
+    }
+
+    /// What Lifetime usually costs. A price may bring a period of its own, as the Danish "299,00 kr." does, and the
+    /// sentence then ends with that one.
+    static func usualPriceLine(_ price: String) -> String {
+        let sentence = String(localized: "Usually \(price).")
+        return sentence.hasSuffix("..") ? String(sentence.dropLast()) : sentence
     }
 
     private static func yearsOfYearly(lifetime: PurchaseOffer?, yearly: PurchaseOffer?) -> Int? {

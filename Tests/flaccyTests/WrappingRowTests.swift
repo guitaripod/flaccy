@@ -2,7 +2,8 @@ import UIKit
 import XCTest
 @testable import flaccy
 
-/// Small views stand side by side and go on below where the line is full, from the side the language reads from.
+/// Small views stand side by side, centred on their line, and go on below where it is full, from the side the language
+/// reads from.
 nonisolated final class WrappingRowTests: XCTestCase {
 
     private final class Block: UIView {
@@ -23,7 +24,7 @@ nonisolated final class WrappingRowTests: XCTestCase {
         let blocks = [Block(100), Block(90, 26), Block(120), Block(60)]
         let row = laidOut(blocks, width: 200)
         XCTAssertEqual(blocks.map(\.frame), [
-            CGRect(x: 0, y: 0, width: 100, height: 20),
+            CGRect(x: 0, y: 3, width: 100, height: 20),
             CGRect(x: 108, y: 0, width: 90, height: 26),
             CGRect(x: 0, y: 34, width: 120, height: 20),
             CGRect(x: 128, y: 34, width: 60, height: 20),
@@ -32,7 +33,7 @@ nonisolated final class WrappingRowTests: XCTestCase {
 
         row.frame.size.width = 400
         row.layoutIfNeeded()
-        XCTAssertEqual(Set(blocks.map(\.frame.minY)), [0])
+        XCTAssertEqual(Set(blocks.map(\.frame.midY)), [13])
         XCTAssertEqual(row.intrinsicContentSize.height, 26)
     }
 
@@ -52,6 +53,16 @@ nonisolated final class WrappingRowTests: XCTestCase {
         row.layoutIfNeeded()
         XCTAssertEqual(blocks.map(\.frame.maxX), [200, 92, 200])
         XCTAssertEqual(blocks.map(\.frame.minY), [0, 0, 28])
+    }
+
+    @MainActor func testTheLinesMayStandCloserThanTheViewsOnThem() {
+        let blocks = [Block(100), Block(90), Block(120)]
+        let row = WrappingRow(spacing: 8, lineSpacing: 4)
+        row.show(blocks)
+        row.frame = CGRect(x: 0, y: 0, width: 200, height: 0)
+        row.layoutIfNeeded()
+        XCTAssertEqual(blocks.map(\.frame.origin), [CGPoint(x: 0, y: 0), CGPoint(x: 108, y: 0), CGPoint(x: 0, y: 24)])
+        XCTAssertEqual(row.intrinsicContentSize.height, 44)
     }
 
     @MainActor func testAnEmptyRowTakesNoRoom() {

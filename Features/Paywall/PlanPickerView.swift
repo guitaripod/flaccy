@@ -77,10 +77,13 @@ private final class PlanCardControl: UIControl {
 
     let plan: PurchasePlan
     private let radio = UIImageView()
-    private let titleLabel = UILabel()
-    private let captionLabel = UILabel()
-    private let priceLabel = UILabel()
+    private let nameLabel = WholeWordLabel()
     private let badge = PlanBadgeView(tint: PlanCardControl.accent)
+    private let nameRow = WrappingRow(spacing: 8, lineSpacing: 4)
+    private let captionLabel = WholeWordLabel()
+    private let priceLabel = UILabel()
+    private let words = UIStackView()
+    private let row = UIStackView()
 
     var isSelectedPlan = false {
         didSet { applySelection() }
@@ -109,34 +112,27 @@ private final class PlanCardControl: UIControl {
         radio.translatesAutoresizingMaskIntoConstraints = false
         radio.widthAnchor.constraint(equalToConstant: 24).isActive = true
 
-        titleLabel.font = .scaled(.headline, size: 16, weight: .semibold)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = .white
-        titleLabel.numberOfLines = 0
-        titleLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+        nameLabel.font = .scaled(.headline, size: 16, weight: .semibold)
+        nameLabel.adjustsFontForContentSizeCategory = true
+        nameLabel.textColor = .white
+        nameLabel.numberOfLines = 0
 
         captionLabel.font = .scaled(.footnote, size: 13, weight: .regular)
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = UIColor.white.withAlphaComponent(0.6)
         captionLabel.numberOfLines = 0
 
-        let titleRow = UIStackView(arrangedSubviews: [titleLabel, badge, UIView()])
-        titleRow.axis = .horizontal
-        titleRow.spacing = 8
-        titleRow.alignment = .center
-
-        let textStack = UIStackView(arrangedSubviews: [titleRow, captionLabel])
-        textStack.axis = .vertical
-        textStack.spacing = 2
+        for view in [nameRow, captionLabel] { words.addArrangedSubview(view) }
+        words.axis = .vertical
+        words.spacing = 2
 
         priceLabel.font = .scaled(.headline, size: 16, weight: .bold)
         priceLabel.adjustsFontForContentSizeCategory = true
         priceLabel.textColor = .white
-        priceLabel.textAlignment = .trailing
         priceLabel.setContentHuggingPriority(.required, for: .horizontal)
         priceLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [radio, textStack, priceLabel])
+        for view in [radio, words] { row.addArrangedSubview(view) }
         row.axis = .horizontal
         row.spacing = 12
         row.alignment = .center
@@ -149,16 +145,24 @@ private final class PlanCardControl: UIControl {
             row.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
             row.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
         ])
-
-        switch plan {
-        case .yearly:
-            titleLabel.text = String(localized: "Yearly")
-            badge.isHidden = true
-        case .lifetime:
-            titleLabel.text = String(localized: "Lifetime")
+        placePrice()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.placePrice()
         }
+
         configure(offer: nil, caption: "")
         applySelection()
+    }
+
+    /// The price stands at the far end of the card. At the accessibility text sizes it goes under the plan's name, since
+    /// beside it the two would share a line that holds neither.
+    private func placePrice() {
+        if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
+            words.insertArrangedSubview(priceLabel, at: 1)
+        } else {
+            row.addArrangedSubview(priceLabel)
+        }
+        nameRow.setNeedsLayout()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -173,12 +177,9 @@ private final class PlanCardControl: UIControl {
         case (_, nil):
             priceLabel.text = "—"
         }
-        if plan == .lifetime {
-            titleLabel.text = PaywallCopy.lifetimeTitle(for: offer)
-            let badgeText = PaywallCopy.lifetimeBadge(for: offer)
-            badge.text = badgeText?.localizedUppercase
-            badge.isHidden = badgeText == nil
-        }
+        nameLabel.text = plan == .yearly ? String(localized: "Yearly") : PaywallCopy.lifetimeTitle(for: offer)
+        badge.text = plan == .yearly ? nil : PaywallCopy.lifetimeBadge(for: offer)?.localizedUppercase
+        nameRow.show(badge.text == nil ? [nameLabel] : [nameLabel, badge])
         refreshAccessibility()
     }
 
@@ -202,60 +203,9 @@ private final class PlanCardControl: UIControl {
     }
 
     private func refreshAccessibility() {
-        let badgeText = badge.isHidden ? nil : badge.text
-        accessibilityLabel = [titleLabel.text, badgeText, priceLabel.text, captionLabel.text]
+        accessibilityLabel = [nameLabel.text, badge.text, priceLabel.text, captionLabel.text]
             .compactMap { $0 }
             .filter { !$0.isEmpty }
             .joined(separator: ", ")
     }
-}
-
-/// The small filled capsule beside a plan's name. Its words sit inside real padding and its ends are half its own
-/// height, so it stays a capsule at every text size instead of a label squeezed between two spaces.
-private final class PlanBadgeView: UIView {
-
-    private let label = UILabel()
-
-    var text: String? {
-        didSet { label.attributedText = text.map(Self.spaced) }
-    }
-
-    init(tint: UIColor) {
-        super.init(frame: .zero)
-        backgroundColor = tint
-        layer.cornerCurve = .continuous
-        layer.masksToBounds = true
-        label.adjustsFontForContentSizeCategory = true
-        label.textAlignment = .center
-        label.setContentHuggingPriority(.required, for: .horizontal)
-        label.setContentCompressionResistancePriority(.required, for: .horizontal)
-        label.setContentHuggingPriority(.required, for: .vertical)
-        label.setContentCompressionResistancePriority(.required, for: .vertical)
-        label.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: Self.inset.height),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Self.inset.height),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset.width),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.inset.width),
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        layer.themedCornerRadius = bounds.height / 2
-    }
-
-    /// Capital letters this small read as a block without a little air between them.
-    private static func spaced(_ words: String) -> NSAttributedString {
-        NSAttributedString(string: words, attributes: [
-            .font: UIFont.scaled(.caption2, size: 10, weight: .bold),
-            .foregroundColor: UIColor.black,
-            .kern: 0.5,
-        ])
-    }
-
-    private static let inset = CGSize(width: 8, height: 3)
 }

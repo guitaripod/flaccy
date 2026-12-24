@@ -63,10 +63,10 @@ final class PaywallFrontAlbumView: UIControl {
         isAccessibilityElement = words != nil
     }
 
-    /// What the line says about `album`: its title, then its counted plays in the words the paywall's proof card
-    /// uses, or its artist while no play is counted.
+    /// What the line says about `album`: its title, then its counted plays in as few words as the language has for them,
+    /// since every word more is taken from the title on a small phone, or its artist while no play is counted.
     static func words(for album: PaywallCover.Art) -> (title: String, detail: String) {
-        (album.albumTitle, album.playCount > 0 ? PaywallCopy.proofLine(.playsCounted(album.playCount)) : album.artist)
+        (album.albumTitle, album.playCount > 0 ? HomeCopy.plays(album.playCount) : album.artist)
     }
 }
 #endif

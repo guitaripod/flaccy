@@ -35,6 +35,13 @@ nonisolated final class SettingsPlanTests: XCTestCase {
         XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 2), lifetime: lifetime), "2 days left · $34.99, one payment".dotsKept)
     }
 
+    @MainActor func testTheUsualPriceEndsInOnePeriod() {
+        XCTAssertEqual(PaywallCopy.usualPriceLine("$34.99"), String(localized: "Usually \("$34.99")."))
+        let danish = PaywallCopy.usualPriceLine("299,00 kr.")
+        XCTAssertTrue(danish.contains("299,00 kr."))
+        XCTAssertFalse(danish.contains(".."))
+    }
+
     @MainActor func testStageStandsTallOnAPhoneAndNeverPastSquare() {
         XCTAssertEqual(SettingsPlanViewController.stageHeight(in: CGSize(width: 402, height: 874)), 350)
         XCTAssertEqual(SettingsPlanViewController.stageHeight(in: CGSize(width: 320, height: 500)), 220)
