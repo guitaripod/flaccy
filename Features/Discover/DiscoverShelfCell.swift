@@ -24,9 +24,9 @@ final class DiscoverShelfHeader: UIView {
     private static let gapBesideButton: CGFloat = 16
     private static let smallestName: CGFloat = 0.7
 
-    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.title3, size: 22, weight: .bold, maxSize: 30, for: traits) }
-    private static func subtitleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 21, for: traits) }
-    private static func buttonFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, for: traits) }
+    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.title3, size: 22, weight: .bold, maxSize: 30, compatibleWith: traits) }
+    private static func subtitleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 21, compatibleWith: traits) }
+    private static func buttonFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, compatibleWith: traits) }
 
     /// How tall it is at the text size of `traits` when neither line has to go on in another.
     static func height(_ traits: UITraitCollection) -> CGFloat {
@@ -64,7 +64,9 @@ final class DiscoverShelfHeader: UIView {
             label.numberOfLines = 0
             label.setContentCompressionResistancePriority(.required, for: .vertical)
         }
-        var configuration = UIButton.Configuration.words(top: 8, leading: 8, bottom: 8)
+        var configuration = UIButton.Configuration.plain()
+        configuration.sitFlush(vertical: 8)
+        configuration.contentInsets.leading = 8
         configuration.title = DiscoverCopy.seeAll
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes

@@ -8,7 +8,7 @@ final class FlacTagTests: XCTestCase {
     private let streamInfo: [UInt8] = (0..<34).map { UInt8($0) }
     private let seekTable: [UInt8] = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x00]
     private let picture: [UInt8] = [0x00, 0x00, 0x00, 0x03, 0x66, 0x6F, 0x6F, 0xFF, 0xFE, 0x00]
-    private let padding: [UInt8] = [0x00, 0x00, 0x00, 0x00]
+    private let room: [UInt8] = [0x00, 0x00, 0x00, 0x00]
     private let audio: [UInt8] = [0xFF, 0xF8, 0x69, 0x18, 0x00, 0x00, 0xDE, 0xAD, 0xBE, 0xEF, 0x80, 0x7F, 0x00]
     private let vendor = "Flaccy Test"
     private let goldenComments = [
@@ -20,15 +20,13 @@ final class FlacTagTests: XCTestCase {
     private let bareHex =
         "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210600000a00000003666f6ffffe008100000400000000fff869180000deadbeef807f00"
     private let updateHex =
-        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400006e0b000000466c616363792054657374050000000f0000005449544c453d4e6577205469746c65120000004152544953543d4f6e6c792041727469737410000000582d435553544f4d3d4b6565703d4d6509000000414c42554d3d616c620d000000545241434b4e554d4245523d350600000a00000003666f6ffffe008100000400000000fff869180000deadbeef807f00"
+        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400006e0b000000466c616363792054657374050000000f0000005449544c453d4e6577205469746c65120000004152544953543d4f6e6c792041727469737410000000582d435553544f4d3d4b6565703d4d6509000000414c42554d3d616c620d000000545241434b4e554d4245523d350600000a00000003666f6ffffe0081000000fff869180000deadbeef807f00"
     private let addHex =
-        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400009c0b000000466c61636379205465737409000000090000007469746c653d6f6c64080000004152544953543d6110000000582d435553544f4d3d4b6565703d4d65080000006172746973743d6209000000414c42554d3d616c620d000000545241434b4e554d4245523d3513000000414c42554d4152544953543d566172696f757309000000444154453d323032360a00000047454e52453d526f636b0600000a00000003666f6ffffe008100000400000000fff869180000deadbeef807f00"
+        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400009c0b000000466c61636379205465737409000000090000007469746c653d6f6c64080000004152544953543d6110000000582d435553544f4d3d4b6565703d4d65080000006172746973743d6209000000414c42554d3d616c620d000000545241434b4e554d4245523d3513000000414c42554d4152544953543d566172696f757309000000444154453d323032360a00000047454e52453d526f636b0600000a00000003666f6ffffe0081000006000000000000fff869180000deadbeef807f00"
     private let removeHex =
-        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400005d0b000000466c61636379205465737405000000090000007469746c653d6f6c64080000004152544953543d6110000000582d435553544f4d3d4b6565703d4d65080000006172746973743d620d000000545241434b4e554d4245523d350600000a00000003666f6ffffe008100000400000000fff869180000deadbeef807f00"
+        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210300000800000000000010000400005d0b000000466c61636379205465737405000000090000007469746c653d6f6c64080000004152544953543d6110000000582d435553544f4d3d4b6565703d4d65080000006172746973743d620d000000545241434b4e554d4245523d350600000a00000003666f6ffffe00810000110000000000000000000000000000000000fff869180000deadbeef807f00"
     private let bareAddHex =
-        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210600000a00000003666f6ffffe0001000004000000008400002906000000466c61636379020000000a0000005449544c453d536f6e6709000000444154453d32303236fff869180000deadbeef807f00"
-    private let bareEmptyHex =
-        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210600000a00000003666f6ffffe0001000004000000008400000e06000000466c6163637900000000fff869180000deadbeef807f00"
+        "664c614300000022000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20210600000a00000003666f6ffffe000400002906000000466c61636379020000000a0000005449544c453d536f6e6709000000444154453d3230323681000006000000000000fff869180000deadbeef807f00"
 
     private func block(type: UInt8, payload: [UInt8], last: Bool) -> [UInt8] {
         [
@@ -70,7 +68,7 @@ final class FlacTagTests: XCTestCase {
             (3, seekTable, false),
             (4, vorbisComment(vendor: vendor, comments: goldenComments), false),
             (6, picture, false),
-            (1, padding, true),
+            (1, room, true),
         ]))
     }
 
@@ -78,7 +76,7 @@ final class FlacTagTests: XCTestCase {
         Data(flac(blocks: [
             (0, streamInfo, false),
             (6, picture, false),
-            (1, padding, true),
+            (1, room, true),
         ]))
     }
 
@@ -131,6 +129,16 @@ final class FlacTagTests: XCTestCase {
         return folder
     }
 
+    /// What a change leaves of a song holding `data`, with six bytes of room where the audio has to move.
+    private func applying(_ changes: [FlacTagKey: String?], to data: Data) throws -> Data {
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("song.flac")
+        try data.write(to: file)
+        try FlacTag.rewrite(changes, to: file, spare: 6)
+        return try Data(contentsOf: file)
+    }
+
     private func posixMode(of url: URL) -> Int? {
         guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path) else { return nil }
         if let number = attributes[.posixPermissions] as? NSNumber { return number.intValue }
@@ -166,7 +174,7 @@ final class FlacTagTests: XCTestCase {
     }
 
     func testUpdateExistingKeyInPlace() throws {
-        let updated = try FlacTag.applying([.title: "New Title", .artist: "Only Artist"], to: goldenFlac)
+        let updated = try applying([.title: "New Title", .artist: "Only Artist"], to: goldenFlac)
         XCTAssertEqual(hex(updated), updateHex)
         XCTAssertEqual(FlacTag.comments(in: updated), [
             "TITLE": ["New Title"],
@@ -178,7 +186,7 @@ final class FlacTagTests: XCTestCase {
     }
 
     func testAddMissingKeysAppendsInCaseOrder() throws {
-        let updated = try FlacTag.applying(
+        let updated = try applying(
             [.genre: "Rock", .date: "2026", .albumArtist: "Various"], to: goldenFlac
         )
         XCTAssertEqual(hex(updated), addHex)
@@ -195,12 +203,12 @@ final class FlacTagTests: XCTestCase {
     }
 
     func testRemoveKeyWithNilOrEmptyString() throws {
-        let removedNil = try FlacTag.applying([.album: nil], to: goldenFlac)
-        let removedEmpty = try FlacTag.applying([.album: ""], to: goldenFlac)
+        let removedNil = try applying([.album: nil], to: goldenFlac)
+        let removedEmpty = try applying([.album: ""], to: goldenFlac)
         XCTAssertEqual(hex(removedNil), removeHex)
         XCTAssertEqual(removedEmpty, removedNil)
         XCTAssertNil(FlacTag.comments(in: removedNil)["ALBUM"])
-        let removedArtist = try FlacTag.applying([.artist: nil], to: goldenFlac)
+        let removedArtist = try applying([.artist: nil], to: goldenFlac)
         XCTAssertNil(FlacTag.comments(in: removedArtist)["ARTIST"])
         XCTAssertEqual(FlacTag.comments(in: removedArtist)["ALBUM"], ["alb"])
         XCTAssertEqual(FlacTag.comments(in: removedArtist)["X-CUSTOM"], ["Keep=Me"])
@@ -210,49 +218,177 @@ final class FlacTagTests: XCTestCase {
         let dated = flacWithRawCommentPayload(vorbisComment(vendor: vendor, comments: [
             "originalyear=1973", "TITLE=old", "DATE=2011-01-31", "ORIGINALDATE=1973-03-01", "YEAR=2011", "Release Date=2011-01-31",
         ]))
-        let changed = try FlacTag.applying([.date: "1975"], to: dated)
+        let changed = try applying([.date: "1975"], to: dated)
         XCTAssertEqual(FlacTag.comments(in: changed), [
             "ORIGINALYEAR": ["1975"], "TITLE": ["old"], "DATE": ["1975"], "ORIGINALDATE": ["1975"],
             "YEAR": ["2011"], "RELEASE DATE": ["2011-01-31"],
         ])
         XCTAssertNotNil(changed.range(of: Data("ORIGINALYEAR=1975\u{9}\0\0\0TITLE=old\u{9}\0\0\0DATE=1975".utf8)))
 
-        let cleared = try FlacTag.applying([.date: nil as String?], to: dated)
+        let cleared = try applying([.date: nil as String?], to: dated)
         XCTAssertEqual(FlacTag.comments(in: cleared), ["TITLE": ["old"]])
-        let untouched = try FlacTag.applying([.genre: "Rock"], to: dated)
+        let untouched = try applying([.genre: "Rock"], to: dated)
         XCTAssertEqual(FlacTag.comments(in: untouched)["ORIGINALDATE"], ["1973-03-01"])
     }
 
     func testNoCommentBlockGainsOneWithLastFlagMoved() throws {
-        let updated = try FlacTag.applying([.date: "2026", .title: "Song"], to: bareFlac)
+        let updated = try applying([.date: "2026", .title: "Song"], to: bareFlac)
         XCTAssertEqual(hex(updated), bareAddHex)
         XCTAssertEqual(FlacTag.comments(in: updated), ["TITLE": ["Song"], "DATE": ["2026"]])
         guard let before = metadataBlocks(in: bareFlac), let after = metadataBlocks(in: updated) else {
             return XCTFail("fixture or output did not parse as FLAC metadata")
         }
-        XCTAssertEqual(after.blocks.count, 4)
-        for index in 0..<3 {
-            XCTAssertEqual(after.blocks[index].type, before.blocks[index].type)
-            XCTAssertEqual(after.blocks[index].payload, before.blocks[index].payload)
-            XCTAssertFalse(after.blocks[index].last)
-        }
-        XCTAssertEqual(after.blocks[3].type, 4)
-        XCTAssertTrue(after.blocks[3].last)
+        XCTAssertEqual(after.blocks.map(\.type), [0, 6, 4, 1])
+        XCTAssertEqual(after.blocks.map(\.last), [false, false, false, true])
+        for index in 0..<2 { XCTAssertEqual(after.blocks[index].payload, before.blocks[index].payload) }
         XCTAssertEqual(
-            after.blocks[3].payload,
+            after.blocks[2].payload,
             vorbisComment(vendor: "Flaccy", comments: ["TITLE=Song", "DATE=2026"])
         )
+        XCTAssertEqual(after.blocks[3].payload, [UInt8](repeating: 0, count: 6))
         XCTAssertEqual(after.audio, before.audio)
         XCTAssertEqual(after.audio, audio)
     }
 
-    func testEmptyChangesPreserveTaggedFile() throws {
-        let unchanged = try FlacTag.applying([:], to: goldenFlac)
-        XCTAssertEqual(unchanged, goldenFlac)
-        let emptyBare = try FlacTag.applying([:], to: bareFlac)
-        XCTAssertEqual(hex(emptyBare), bareEmptyHex)
-        XCTAssertEqual(FlacTag.comments(in: emptyBare), [:])
+    func testAFileThatSaysItAllAlreadyIsLeftAlone() throws {
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let same: [FlacTagKey: String?] = [.trackNumber: "5", .genre: nil]
+        for (data, changes) in [(goldenFlac, [:]), (goldenFlac, same), (bareFlac, [:]), (bareFlac, [.genre: nil])] {
+            let file = folder.appendingPathComponent("song.flac")
+            try data.write(to: file)
+            let before = try FileManager.default.attributesOfItem(atPath: file.path)
+            try FlacTag.write(changes, to: file)
+            let after = try FileManager.default.attributesOfItem(atPath: file.path)
+            XCTAssertEqual(try Data(contentsOf: file), data)
+            XCTAssertEqual(after[.systemFileNumber] as? Int, before[.systemFileNumber] as? Int)
+            XCTAssertEqual(after[.modificationDate] as? Date, before[.modificationDate] as? Date)
+        }
     }
+
+    func testTheAudioStaysWhereItIsWhileThePaddingCanGiveOrTakeTheRoom() throws {
+        let cases: [(title: String, padding: Int?)] = [("", 17), ("old", 4), ("older", 2), ("old son", 0), ("older songs", nil)]
+        for (title, padding) in cases {
+            let changed = try applying([.title: title], to: goldenFlac)
+            let (blocks, sound) = try XCTUnwrap(metadataBlocks(in: changed), title)
+            XCTAssertEqual(changed.count, goldenFlac.count, title)
+            XCTAssertEqual(blocks.map(\.type), padding == nil ? [0, 3, 4, 6] : [0, 3, 4, 6, 1], title)
+            XCTAssertEqual(blocks.last?.payload, padding.map { [UInt8](repeating: 0, count: $0) } ?? picture, title)
+            XCTAssertEqual(sound, audio, title)
+        }
+    }
+
+    func testAChangeThePaddingCannotHoldMovesTheAudioAndLeavesRoomForTheNext() throws {
+        for title in ["old song", "old songs", "old songs!", "older songs!"] {
+            let changed = try applying([.title: title], to: goldenFlac)
+            let (blocks, sound) = try XCTUnwrap(metadataBlocks(in: changed), title)
+            XCTAssertEqual(blocks.last?.type, 1, title)
+            XCTAssertEqual(blocks.last?.payload, [UInt8](repeating: 0, count: 6), title)
+            XCTAssertEqual(sound, audio, title)
+        }
+
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("song.flac")
+        try goldenFlac.write(to: file)
+        try FlacTag.write([.title: "older songs!"], to: file)
+        let moved = try Data(contentsOf: file)
+        XCTAssertEqual(metadataBlocks(in: moved)?.blocks.last?.payload.count, 8192)
+        let long = String(repeating: "a", count: 8000)
+        try FlacTag.write([.title: long], to: file)
+        let next = try Data(contentsOf: file)
+        XCTAssertEqual(next.count, moved.count)
+        XCTAssertEqual(FlacTag.comments(in: next)["TITLE"], [long])
+        XCTAssertEqual(Array(next.suffix(audio.count)), audio)
+    }
+
+    func testAudioOfSeveralStretchesArrivesWhole() throws {
+        let long = (0..<2_500_000).map { UInt8(truncatingIfNeeded: $0 &* 31 >> 3) }
+        let song = goldenFlac.dropLast(audio.count) + Data(long)
+        for title in ["older", "older songs!"] {
+            let changed = try applying([.title: title], to: song)
+            XCTAssertEqual(FlacTag.comments(in: changed)["TITLE"], [title])
+            XCTAssertTrue(metadataBlocks(in: changed)?.audio == long, title)
+        }
+    }
+
+    func testScatteredPaddingBecomesOneBlockAtTheEnd() throws {
+        let scattered = Data(flac(blocks: [
+            (0, streamInfo, false),
+            (1, [UInt8](repeating: 0, count: 10), false),
+            (4, vorbisComment(vendor: vendor, comments: goldenComments), false),
+            (1, [UInt8](repeating: 0, count: 3), false),
+            (6, picture, true),
+        ]))
+        let changed = try applying([.title: "older"], to: scattered)
+        let (blocks, sound) = try XCTUnwrap(metadataBlocks(in: changed))
+        XCTAssertEqual(blocks.map(\.type), [0, 4, 6, 1])
+        XCTAssertEqual(blocks.last?.payload, [UInt8](repeating: 0, count: 15))
+        XCTAssertEqual(changed.count, scattered.count)
+        XCTAssertEqual(sound, audio)
+    }
+
+    func testAReadOnlySongIsTaggedAndStaysReadOnly() throws {
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for title in ["older", "older songs!"] {
+            let file = folder.appendingPathComponent("\(title).flac")
+            try goldenFlac.write(to: file)
+            try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: file.path)
+            try FlacTag.write([.title: title], to: file)
+            XCTAssertEqual(FlacTag.comments(in: try Data(contentsOf: file))["TITLE"], [title])
+            XCTAssertEqual(posixMode(of: file), 0o444)
+        }
+    }
+
+    func testALinkToASongLeavesTheSongItLeadsToAsItWas() throws {
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let elsewhere = folder.appendingPathComponent("elsewhere.flac")
+        let link = folder.appendingPathComponent("song.flac")
+        try goldenFlac.write(to: elsewhere)
+        for title in ["older", "older songs!"] {
+            try? FileManager.default.removeItem(at: link)
+            try FileManager.default.createSymbolicLink(at: link, withDestinationURL: elsewhere)
+            try FlacTag.write([.title: title], to: link)
+            XCTAssertEqual(try Data(contentsOf: elsewhere), goldenFlac)
+            XCTAssertEqual(FlacTag.comments(in: try Data(contentsOf: link))["TITLE"], [title])
+        }
+        XCTAssertEqual(try directoryEntries(folder), ["elsewhere.flac", "song.flac"])
+    }
+
+    #if canImport(Darwin)
+    func testWhatTheFinderKnowsOfASongStaysWithIt() throws {
+        let folder = try makeTemporaryFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let note = Array("mine".utf8)
+        for title in ["older", "older songs!"] {
+            let file = folder.appendingPathComponent("\(title).flac")
+            try goldenFlac.write(to: file)
+            XCTAssertEqual(setxattr(file.path, "com.example.note", note, note.count, 0, 0), 0)
+            try FlacTag.write([.title: title], to: file)
+            XCTAssertEqual(getxattr(file.path, "com.example.note", nil, 0, 0, 0), note.count, title)
+        }
+    }
+
+    func testASongLockedInTheFinderIsRefusedAndNothingIsLeftBeside() throws {
+        let folder = try makeTemporaryFolder()
+        let file = folder.appendingPathComponent("song.flac")
+        defer {
+            try? FileManager.default.setAttributes([.immutable: false], ofItemAtPath: file.path)
+            try? FileManager.default.removeItem(at: folder)
+        }
+        try goldenFlac.write(to: file)
+        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: file.path)
+        for title in ["older", "older songs!"] {
+            XCTAssertThrowsError(try FlacTag.write([.title: title], to: file)) { error in
+                XCTAssertEqual(error as? FlacTagError, .unwritable)
+            }
+        }
+        XCTAssertEqual(try Data(contentsOf: file), goldenFlac)
+        XCTAssertEqual(try directoryEntries(folder), ["song.flac"])
+    }
+    #endif
 
     func testOtherBlocksAndAudioStayByteIdenticalWithUTF8Comments() throws {
         let customVendor = "Flaccy ✓ 1.0"
@@ -264,14 +400,15 @@ final class FlacTagTests: XCTestCase {
                 comments: ["TITLE=夜に駆ける", "ARTIST=YOASOBI", "NOTE=Café", "EMPTY=", "NOEQUALS"]
             ), false),
             (6, picture, false),
-            (1, padding, true),
+            (1, room, true),
         ]))
-        let updated = try FlacTag.applying([.title: "群青", .artist: "YOASOBI"], to: rich)
+        let updated = try applying([.title: "群青", .artist: "YOASOBI"], to: rich)
         guard let before = metadataBlocks(in: rich), let after = metadataBlocks(in: updated) else {
             return XCTFail("fixture or output did not parse as FLAC metadata")
         }
         XCTAssertEqual(after.blocks.count, before.blocks.count)
-        for index in 0..<before.blocks.count where before.blocks[index].type != 4 {
+        XCTAssertEqual(updated.count, rich.count)
+        for index in 0..<before.blocks.count where ![1, 4].contains(before.blocks[index].type) {
             XCTAssertEqual(after.blocks[index].type, before.blocks[index].type)
             XCTAssertEqual(after.blocks[index].last, before.blocks[index].last)
             XCTAssertEqual(after.blocks[index].payload, before.blocks[index].payload)
@@ -299,7 +436,7 @@ final class FlacTagTests: XCTestCase {
     func testRejectsNonFlacAndID3Prefix() {
         for data in [Data("RIFF0000WAVEfmt ".utf8), Data(), Data([0x66, 0x4C, 0x61])] {
             XCTAssertEqual(FlacTag.comments(in: data), [:])
-            XCTAssertThrowsError(try FlacTag.applying([.title: "x"], to: data)) { error in
+            XCTAssertThrowsError(try applying([.title: "x"], to: data)) { error in
                 XCTAssertEqual(error as? FlacTagError, .notFlac)
             }
         }
@@ -307,7 +444,7 @@ final class FlacTagTests: XCTestCase {
             Array("ID3".utf8) + [3, 0, 0, 0, 0, 0, 6] + [UInt8](repeating: 0, count: 6) + Array(goldenFlac)
         )
         XCTAssertEqual(FlacTag.comments(in: id3Flac), [:])
-        XCTAssertThrowsError(try FlacTag.applying([.title: "x"], to: id3Flac)) { error in
+        XCTAssertThrowsError(try applying([.title: "x"], to: id3Flac)) { error in
             XCTAssertEqual(error as? FlacTagError, .malformed)
         }
     }
@@ -322,7 +459,7 @@ final class FlacTagTests: XCTestCase {
         ]
         for data in truncated {
             XCTAssertEqual(FlacTag.comments(in: data), [:])
-            XCTAssertThrowsError(try FlacTag.applying([.title: "x"], to: data)) { error in
+            XCTAssertThrowsError(try applying([.title: "x"], to: data)) { error in
                 XCTAssertEqual(error as? FlacTagError, .malformed)
             }
         }
@@ -342,10 +479,10 @@ final class FlacTagTests: XCTestCase {
         for payload in malformed {
             let data = flacWithRawCommentPayload(payload)
             XCTAssertEqual(FlacTag.comments(in: data), [:])
-            XCTAssertThrowsError(try FlacTag.applying([.title: "x"], to: data)) { error in
+            XCTAssertThrowsError(try applying([.title: "x"], to: data)) { error in
                 XCTAssertEqual(error as? FlacTagError, .malformed)
             }
-            XCTAssertThrowsError(try FlacTag.applying([:], to: data)) { error in
+            XCTAssertThrowsError(try applying([:], to: data)) { error in
                 XCTAssertEqual(error as? FlacTagError, .malformed)
             }
         }
@@ -360,7 +497,7 @@ final class FlacTagTests: XCTestCase {
         let changes: [FlacTagKey: String?] = [.title: "New Title", .artist: "Only Artist"]
         try FlacTag.write(changes, to: file)
         let written = try Data(contentsOf: file)
-        XCTAssertEqual(written, try FlacTag.applying(changes, to: goldenFlac))
+        XCTAssertEqual(written, try applying(changes, to: goldenFlac))
         XCTAssertEqual(hex(written), updateHex)
         XCTAssertEqual(posixMode(of: file), 0o640)
         XCTAssertEqual(try directoryEntries(folder), ["song.flac"])

@@ -264,7 +264,7 @@ final class ThemesViewController: UITableViewController {
         case .copy:
             copyWornTheme()
         default:
-            break
+            (tableView.cellForRow(at: indexPath) as? ThemeChoiceCell)?.openMenu()
         }
     }
 

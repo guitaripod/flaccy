@@ -144,6 +144,90 @@ public struct AlbumDetailsDocument: Equatable, Sendable {
     }
 }
 
+/// An album title and artist a cover is asked for by.
+public struct AlbumCoverName: Hashable, Comparable, Sendable {
+
+    public var title: String
+    public var artist: String
+
+    public init(title: String, artist: String) {
+        self.title = title
+        self.artist = artist
+    }
+
+    public static func < (left: AlbumCoverName, right: AlbumCoverName) -> Bool {
+        (left.title, left.artist) < (right.title, right.artist)
+    }
+
+    public var json: ServerJSON {
+        .array([.string(title), .string(artist)])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let pair = json.array, pair.count >= 2, let title = pair[0].string, !title.isEmpty, let artist = pair[1].string else {
+            return nil
+        }
+        self.init(title: title, artist: artist)
+    }
+}
+
+/// The picture the person chose for an album, under `pref/cover/<key>`, keyed like the album's year and genre. The
+/// document names the picture by the SHA-256 it is stored under on the server and lists the names the album's songs
+/// carry. A cleared scalar means the original artwork is back. Every Flaccy Server release accepts it, but only one that
+/// lists `album.covers` in `/hello` keeps the pictures.
+public struct AlbumCoverDocument: Equatable, Sendable {
+
+    public static let scalarPrefix = "pref/cover/"
+
+    /// How many bytes of names a document lists, which keeps it well under the 4 KiB a server takes for a `pref/` value.
+    private static let namesBudget = 2_400
+
+    public var name: AlbumCoverName
+    /// The album title and performer pairs the album's songs carry, as many as fit.
+    public var names: [AlbumCoverName]
+    /// The SHA-256 of the picture, nil when the device could not upload it.
+    public var blob: String?
+
+    /// `names` begins with the title and artist the album page shows. Nil when there is no name to file the picture under.
+    public init?(names: [AlbumCoverName], blob: String) {
+        guard let first = names.first, !first.title.isEmpty else { return nil }
+        var room = Self.namesBudget
+        name = first
+        self.names = Array(names.dropFirst().prefix { other in
+            let size = other.title.utf8.count + other.artist.utf8.count + 6
+            defer { room -= min(size, room) }
+            return size <= room
+        })
+        self.blob = blob
+    }
+
+    public static func scalarKey(albumKey: String) -> String {
+        scalarPrefix + albumKey
+    }
+
+    public var json: ServerJSON {
+        .object([
+            "v": .int(1),
+            "title": .string(name.title),
+            "artist": .string(name.artist),
+            "names": .array(names.map(\.json)),
+            "blob": blob.map(ServerJSON.string) ?? .null,
+        ])
+    }
+
+    public init?(json: ServerJSON) {
+        guard let title = json["title"]?.string, !title.isEmpty, let artist = json["artist"]?.string else { return nil }
+        name = AlbumCoverName(title: title, artist: artist)
+        names = (json["names"]?.array ?? []).compactMap(AlbumCoverName.init(json:))
+        blob = (json["blob"]?.string).flatMap { Self.isBlobHash($0) ? $0 : nil }
+    }
+
+    /// True for the 64 lowercase hex characters a stored picture is named by.
+    private static func isBlobHash(_ text: String) -> Bool {
+        text.utf8.count == 64 && text.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
+    }
+}
+
 /// A smart playlist as Flaccy Server carries it, under `pref/smart/<sync id>`: its name, its rules and when it was
 /// made. A cleared scalar means it was deleted. A playlist whose document would pass the 4 KiB preference limit stays
 /// on its device.

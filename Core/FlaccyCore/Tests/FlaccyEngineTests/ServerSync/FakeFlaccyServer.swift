@@ -58,7 +58,8 @@ final class FakeFlaccyServer: @unchecked Sendable {
     var queuedHelloRoles: [ServerRole] = []
     var refuseCoversTimes = 0
     var protocols = [1]
-    var features = ["sync", "live", "lastfm.history"]
+    var features = ["sync", "live", "lastfm.history", "album.covers"]
+    var refuseBlobs = false
     var oversizedPageOnce = false
     var calls: [String] = []
     var pushes: [ServerPushRequest] = []
@@ -255,6 +256,7 @@ final class FakeFlaccyServer: @unchecked Sendable {
         try locked {
             try gate("putBlob")
             _ = try authenticate(token)
+            if refuseBlobs { throw ServerSyncError.refused(status: 413, code: "too_large") }
             state.blobs[hash] = data
         }
     }

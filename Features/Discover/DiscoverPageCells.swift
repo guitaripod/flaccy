@@ -119,7 +119,9 @@ final class DiscoverNoticeCell: DiscoverBlockCell {
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccySecondaryLabel
         label.numberOfLines = 0
-        var configuration = UIButton.Configuration.words(top: 10, leading: 8, bottom: 10)
+        var configuration = UIButton.Configuration.plain()
+        configuration.sitFlush(vertical: 10)
+        configuration.contentInsets.leading = 8
         configuration.title = String(localized: "Try Again")
         let button = UIButton(configuration: configuration, primaryAction: UIAction { [weak self] _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()

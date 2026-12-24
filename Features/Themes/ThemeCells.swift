@@ -94,7 +94,7 @@ final class ThemeCardCell: UICollectionViewCell {
         ring.layer.themedCornerRadius = 16
         ring.layer.cornerCurve = .continuous
         ring.isUserInteractionEnabled = false
-        nameLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
+        nameLabel.font = .scaled(.footnote, size: 13, weight: .semibold, maxSize: 20)
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textAlignment = .center
         nameLabel.textColor = .flaccyLabel
@@ -288,10 +288,13 @@ final class ThemeChoiceCell: UITableViewCell {
     static let reuseID = "ThemeChoiceCell"
 
     private let button = UIButton(configuration: .plain())
+    private var title = ""
+    private var shown = ""
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: Self, _) in cell.placeValue() }
         button.showsMenuAsPrimaryAction = true
         button.configuration?.image = UIImage(
             systemName: "chevron.up.chevron.down",
@@ -312,17 +315,31 @@ final class ThemeChoiceCell: UITableViewCell {
     func configure(
         title: String, options: [String], selected: Int, themesValue: String?, onPick: @escaping (Int) -> Void
     ) {
-        var content = defaultContentConfiguration()
-        content.text = title
-        content.textProperties.color = .flaccyLabel
-        contentConfiguration = content
-        let shown = themesValue ?? options[min(selected, options.count - 1)]
-        button.configuration?.title = shown
+        self.title = title
+        shown = themesValue ?? options[min(selected, options.count - 1)]
+        placeValue()
         button.menu = UIMenu(
             children: options.enumerated().map { index, option in
                 UIAction(title: option, state: index == selected ? .on : .off) { _ in onPick(index) }
             }
         )
+    }
+
+    /// Opens the menu as a tap on the value does.
+    func openMenu() {
+        button.performPrimaryAction()
+    }
+
+    /// Shows the value beside the title, and under it at the accessibility text sizes, where the two cut each other short.
+    private func placeValue() {
+        let standsUnder = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        var content = defaultContentConfiguration()
+        content.text = title
+        content.textProperties.color = .flaccyLabel
+        content.secondaryText = standsUnder ? shown : nil
+        content.secondaryTextProperties.color = .flaccySecondaryLabel
+        contentConfiguration = content
+        button.configuration?.title = standsUnder ? nil : shown
         button.accessibilityLabel = title
         button.accessibilityValue = shown
         setNeedsLayout()

@@ -43,18 +43,12 @@ final class MacThemePreviewView: NSView {
         }
     }
 
-    private static func themeColor(_ color: NSColor) -> ThemeColor {
-        let rgb = color.usingColorSpace(.sRGB) ?? color
-        func byte(_ part: CGFloat) -> UInt8 { UInt8((min(max(part, 0), 1) * 255).rounded()) }
-        return ThemeColor(byte(rgb.redComponent), byte(rgb.greenComponent), byte(rgb.blueComponent))
-    }
-
     /// The palette a preview paints with. Flaccy's own theme is the system's
     /// look, so its preview takes the system's colors and accent.
     private func palette(for look: ThemeLook, dark: Bool) -> ThemePalette {
         var palette = look.palette(dark: dark)
         guard look.pack.id == ThemeLibrary.defaultID else { return palette }
-        palette.accent = Self.themeColor(.controlAccentColor)
+        palette.accent = ThemeColor(.controlAccentColor)
         palette.window = dark ? ThemeColor(0x1e, 0x1e, 0x20) : ThemeColor(0xf4, 0xf4, 0xf6)
         palette.view = palette.window
         palette.sidebar = dark ? ThemeColor(0x2a, 0x2a, 0x2d) : ThemeColor(0xe6, 0xe6, 0xea)

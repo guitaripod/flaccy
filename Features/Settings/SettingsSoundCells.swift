@@ -160,12 +160,14 @@ final class LibraryOverviewCell: UITableViewCell {
     private let bar = FormatBar()
     private let legend = UILabel()
     private let tags = WrappingRow(spacing: 8)
+    private var overview: LibraryOverviewSummary?
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
         accessibilityIdentifier = "settings.libraryOverview"
-        numbers.distribution = .fillEqually
+        numbers.axis = .vertical
+        numbers.spacing = 12
         legend.font = .preferredFont(forTextStyle: .footnote)
         legend.adjustsFontForContentSizeCategory = true
         legend.numberOfLines = 0
@@ -184,6 +186,9 @@ final class LibraryOverviewCell: UITableViewCell {
             stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -16),
             bar.heightAnchor.constraint(equalToConstant: 10),
         ])
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: Self, _) in
+            cell.overview.map(cell.configure)
+        }
     }
 
     @available(*, unavailable)
@@ -205,16 +210,14 @@ final class LibraryOverviewCell: UITableViewCell {
     }
 
     func configure(_ overview: LibraryOverviewSummary) {
-        numbers.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        self.overview = overview
         let grouped = { (value: Int) in value.formatted(.number) }
-        for (value, caption) in [
+        show(figures: [
             (grouped(overview.songs), String(localized: "Songs")),
             (grouped(overview.albums), String(localized: "Albums")),
             (grouped(overview.artists), String(localized: "Artists")),
             (grouped(overview.hours), String(localized: "Hours")),
-        ] {
-            numbers.addArrangedSubview(Self.number(value, caption: caption))
-        }
+        ])
 
         let shares = overview.formatShares
         bar.segments = shares.map { (fraction: $0.fraction, color: Self.color(for: $0.codec)) }
@@ -228,6 +231,20 @@ final class LibraryOverviewCell: UITableViewCell {
         isAccessibilityElement = true
         accessibilityLabel = String(localized: "Library overview")
         accessibilityValue = overview.accessibilitySummary
+    }
+
+    /// Stands the figures in one row, or two by two at the accessibility text sizes, where four words side by side ran
+    /// into one.
+    private func show(figures: [(value: String, caption: String)]) {
+        numbers.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        let perRow = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 2 : figures.count
+        for start in stride(from: 0, to: figures.count, by: perRow) {
+            let row = UIStackView(arrangedSubviews: figures[start..<min(start + perRow, figures.count)].map {
+                Self.number($0.value, caption: $0.caption)
+            })
+            row.distribution = .fillEqually
+            numbers.addArrangedSubview(row)
+        }
     }
 
     private static func tags(for overview: LibraryOverviewSummary) -> [UIView] {
@@ -260,7 +277,7 @@ final class LibraryOverviewCell: UITableViewCell {
         captionLabel.textColor = .flaccySecondaryLabel
         captionLabel.textAlignment = .center
         captionLabel.adjustsFontSizeToFitWidth = true
-        captionLabel.minimumScaleFactor = 0.7
+        captionLabel.minimumScaleFactor = 0.5
         let stack = UIStackView(arrangedSubviews: [valueLabel, captionLabel])
         stack.axis = .vertical
         stack.spacing = 2

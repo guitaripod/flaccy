@@ -119,13 +119,7 @@ final class TrackPageSongs: NSObject {
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
 
-        let jump = NSButton(
-            image: NSImage(
-                systemSymbolName: "scope", accessibilityDescription: String(localized: "Show the playing song")
-            ) ?? NSImage(),
-            target: self,
-            action: #selector(locatePlaying)
-        )
+        let jump = NSButton(image: Self.scope, target: self, action: #selector(locatePlaying))
         jump.bezelStyle = .texturedRounded
         jump.toolTip = String(localized: "Show the playing song")
         jump.setAccessibilityLabel(String(localized: "Show the playing song"))
@@ -145,6 +139,13 @@ final class TrackPageSongs: NSObject {
         for item in [searchField, statusLabel, spacer, jump, switcher] {
             controls.addArrangedSubview(item)
         }
+    }
+
+    /// The symbol of the button that finds the playing song, in the color of the words beside it: macOS draws a plain
+    /// symbol in this kind of button in the accent of System Settings, whatever tint the button is given.
+    private static var scope: NSImage {
+        let symbol = NSImage(systemSymbolName: "scope", accessibilityDescription: String(localized: "Show the playing song"))
+        return symbol?.withSymbolConfiguration(NSImage.SymbolConfiguration(paletteColors: [.flaccyLabel])) ?? NSImage()
     }
 
     private func buildView() {

@@ -238,6 +238,18 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(AdaptiveLayout.gridColumns(forWidth: 951), 6)
     }
 
+    @MainActor func testAGridWithNamesHasFewerColumnsAtTheAccessibilityTextSizes() {
+        let usual = UITraitCollection(preferredContentSizeCategory: .extraExtraExtraLarge)
+        let large = UITraitCollection(preferredContentSizeCategory: .accessibilityMedium)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 393, traits: usual), 3)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 393, traits: large), 2)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 951, traits: usual), 6)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 951, traits: large), 4)
+        for width in stride(from: CGFloat(500), through: 1400, by: 7) {
+            XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: width, traits: large) % 2, 0, "width \(width)")
+        }
+    }
+
     @MainActor func testArtistShelvesAreEvenAndStartAtTwo() {
         XCTAssertEqual(AdaptiveLayout.shelfColumns(forWidth: 300), 2)
         XCTAssertEqual(AdaptiveLayout.shelfColumns(forWidth: 382), 2)
@@ -245,6 +257,15 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         for width in stride(from: CGFloat(200), through: 1400, by: 11) {
             XCTAssertEqual(AdaptiveLayout.shelfColumns(forWidth: width) % 2, 0, "width \(width)")
         }
+    }
+
+    @MainActor func testTheCoverOverAPagesNameLeavesRoomForItsButtons() {
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 375, height: 453)), 213)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 393, height: 594)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 440, height: 695)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 1024, height: 1200)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 320, height: 1200)), 256)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 667, height: 200)), 120)
     }
 
     @MainActor func testDetailHeaderStyles() {

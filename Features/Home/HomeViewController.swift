@@ -59,6 +59,9 @@ final class HomeViewController: UIViewController {
         setupBanners()
         bindSources()
         viewModel.reload()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: HomeViewController, _) in
+            DispatchQueue.main.async { self.reapply() }
+        }
     }
 
     override var keyCommands: [UIKeyCommand]? {
@@ -306,6 +309,8 @@ final class HomeViewController: UIViewController {
         }
     }
 
+    /// Sets every card up again. The cards lay themselves out for the text size they are in, which reaches them after it
+    /// reaches the page.
     private func reapply() {
         guard isViewLoaded, dataSource != nil else { return }
         apply(model)

@@ -23,7 +23,7 @@ final class FlaccyServerNudgeView: UITableViewHeaderFooterView {
         guideConfiguration.title = String(localized: "Set Up Flaccy Server")
         guideConfiguration.image = UIImage(systemName: "desktopcomputer")
         guideConfiguration.imagePadding = 6
-        guideConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0)
+        guideConfiguration.sitFlush(vertical: 4)
         let guide = UIButton(configuration: guideConfiguration)
         guide.contentHorizontalAlignment = .leading
         guide.accessibilityHint = String(localized: "Opens three steps from a computer to this device")

@@ -25,11 +25,13 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
     private var coverGeneration = 0
     private var artworkObserver: ArtworkChangeObserver?
     private let mosaicView = StackedArtworkMosaicView()
+    private lazy var mosaicSide = mosaicView.widthAnchor.constraint(equalToConstant: AdaptiveLayout.stackedCoverMinimumSide)
+    private var restingRoom = RestingRoom()
     private let eyebrowLabel = UILabel()
     private let nameLabel = UILabel()
     private let rulesLabel = UILabel()
     private let sizeLabel = UILabel()
-    private let buttonStack = UIStackView()
+    private let buttonStack = ButtonRow([], spacing: 12)
     private let emptyLabel = UILabel()
 
     init(playlistID: Int64, name: String) {
@@ -55,6 +57,9 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.tracksRevised, object: nil)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.view.setNeedsLayout()
+        }
     }
 
     deinit {
@@ -65,6 +70,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         super.viewDidLayoutSubviews()
         updateBarTitle()
         guard let header = tableView.tableHeaderView else { return }
+        mosaicSide.constant = AdaptiveLayout.stackedCoverSide(in: restingRoom.room(of: view))
         let size = header.systemLayoutSizeFitting(
             CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
             withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
@@ -217,8 +223,6 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         for capsule in [GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)] {
             buttonStack.addArrangedSubview(capsule)
         }
-        buttonStack.spacing = 12
-        buttonStack.distribution = .fillEqually
 
         emptyLabel.text = SmartPlaylistCopy.noSongsMessage
         emptyLabel.font = .preferredFont(forTextStyle: .subheadline)
@@ -241,17 +245,15 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         let leading = main.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24)
         let trailing = main.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
         let bottom = main.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -16)
-        let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: main.widthAnchor, multiplier: 0.62)
-        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
-        for constraint in [bottom, mosaicWidth] { constraint.priority = .defaultHigh }
+        for constraint in [leading, trailing, mosaicSide] { constraint.priority = .almostRequired }
+        bottom.priority = .defaultHigh
         NSLayoutConstraint.activate([
             main.topAnchor.constraint(equalTo: header.topAnchor, constant: 20),
             main.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
-            column, leading, trailing, bottom, mosaicWidth,
+            column, leading, trailing, bottom, mosaicSide,
             info.widthAnchor.constraint(equalTo: main.widthAnchor),
             buttonStack.widthAnchor.constraint(equalTo: main.widthAnchor),
             emptyLabel.widthAnchor.constraint(equalTo: main.widthAnchor),
-            mosaicView.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
             mosaicView.heightAnchor.constraint(equalTo: mosaicView.widthAnchor),
         ])
         header.frame.size.width = view.bounds.width

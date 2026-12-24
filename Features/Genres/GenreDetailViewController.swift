@@ -38,6 +38,8 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     private var artworkObserver: ArtworkChangeObserver?
     private var coverGeneration = 0
     private var covers: [UIImage] = []
+    private var restingRoom = RestingRoom()
+    private var coverSide = AdaptiveLayout.stackedCoverMinimumSide
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
 
     init(genreKey: String, name: String) {
@@ -63,6 +65,9 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            DispatchQueue.main.async { self.refreshSongRows() }
+        }
         MidgarLog.info("Genre page opened: \(name), \(albums.count) albums, \(tracks.count) songs", category: .ui)
     }
 
@@ -89,14 +94,19 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         loadCovers(genre.item.covers)
     }
 
+    private var header: GenreHeaderCell? {
+        collectionView.cellForItem(at: IndexPath(item: 0, section: 0)) as? GenreHeaderCell
+    }
+
     /// The navigation bar names the genre once its big name has scrolled away.
     private func updateBarTitle() {
-        let header = collectionView.cellForItem(at: IndexPath(item: 0, section: 0)) as? GenreHeaderCell
         navigationItem.setFittingTitle(name, visibility: titleVisibility(behind: header?.nameLabel, in: collectionView))
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        coverSide = AdaptiveLayout.stackedCoverSide(in: restingRoom.room(of: view))
+        header?.coverSide = coverSide
         updateBarTitle()
     }
 
@@ -105,6 +115,11 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func playbackChanged() {
+        refreshSongRows()
+    }
+
+    /// Sets the songs' rows up again for the song that plays and the text size they are in.
+    private func refreshSongRows() {
         var snapshot = dataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers(inSection: .songs))
         dataSource.apply(snapshot, animatingDifferences: false)
@@ -217,6 +232,7 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
                 size: GenreCopy.size(albums: self.albums.count, songs: self.tracks.count),
                 covers: self.covers
             )
+            cell.coverSide = self.coverSide
             cell.onPlay = { [weak self] in self?.play(shuffled: false) }
             cell.onShuffle = { [weak self] in self?.play(shuffled: true) }
         }
@@ -255,11 +271,12 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
 
     /// A song row: its cover, title, artist and album, the bars while it plays and its length.
     private static func configure(_ cell: ListArtworkCell, with track: Track) {
+        let lines = cell.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 2 : 1
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.title
         content.secondaryText = [track.artist, track.albumTitle].joinedByDots()
-        content.textProperties.numberOfLines = 1
-        content.secondaryTextProperties.numberOfLines = 1
+        content.textProperties.numberOfLines = lines
+        content.secondaryTextProperties.numberOfLines = lines
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.cornerRadius = ThemeShape.coverRadius(4, side: 44)
         cell.show(content, coverOf: (track.albumTitle, track.artist), standIn: "music.note")
@@ -395,7 +412,18 @@ final class GenreHeaderCell: UICollectionViewCell {
 
     let nameLabel = UILabel()
     private let mosaicView = StackedArtworkMosaicView()
+    private lazy var mosaicSide = mosaicView.widthAnchor.constraint(equalToConstant: AdaptiveLayout.stackedCoverMinimumSide)
     private let sizeLabel = UILabel()
+
+    /// How large the mosaic is, which the page knows. The cell is measured again when it changes.
+    var coverSide: CGFloat {
+        get { mosaicSide.constant }
+        set {
+            guard mosaicSide.constant != newValue else { return }
+            mosaicSide.constant = newValue
+            invalidateIntrinsicContentSize()
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -431,9 +459,7 @@ final class GenreHeaderCell: UICollectionViewCell {
         play.accessibilityIdentifier = "genre.play"
         let shuffle = Self.button(title: String(localized: "Shuffle"), systemImage: "shuffle") { [weak self] in self?.onShuffle?() }
         shuffle.accessibilityIdentifier = "genre.shuffle"
-        let buttons = UIStackView(arrangedSubviews: [GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)])
-        buttons.spacing = 12
-        buttons.distribution = .fillEqually
+        let buttons = ButtonRow([GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)], spacing: 12)
 
         let main = UIStackView(arrangedSubviews: [mosaicView, info, buttons])
         main.axis = .vertical
@@ -446,14 +472,12 @@ final class GenreHeaderCell: UICollectionViewCell {
         let column = main.widthAnchor.constraint(lessThanOrEqualToConstant: 560)
         let fill = main.widthAnchor.constraint(equalTo: contentView.widthAnchor)
         fill.priority = .almostRequired
-        let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: main.widthAnchor, multiplier: 0.62)
-        mosaicWidth.priority = .defaultHigh
+        mosaicSide.priority = .almostRequired
         NSLayoutConstraint.activate([
             main.topAnchor.constraint(equalTo: contentView.topAnchor),
             main.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             main.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            column, fill, mosaicWidth,
-            mosaicView.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
+            column, fill, mosaicSide,
             mosaicView.heightAnchor.constraint(equalTo: mosaicView.widthAnchor),
             info.widthAnchor.constraint(equalTo: main.widthAnchor),
             buttons.widthAnchor.constraint(equalTo: main.widthAnchor),

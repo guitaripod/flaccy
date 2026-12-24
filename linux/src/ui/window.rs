@@ -675,7 +675,12 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     register_actions(app, &ui, &search);
     {
         let core = Rc::clone(core);
-        app.connect_shutdown(move |_| core.save_session_now(false));
+        app.connect_shutdown(move |_| {
+            core.save_session_now(false);
+            if !flaccy_library::tag_write::wait_until_written() {
+                crate::logger::error("library", "quit with tags still to be written: the drive takes no more files");
+            }
+        });
     }
     {
         let downloads_action = gio::SimpleAction::new("downloads", None);
@@ -1698,7 +1703,7 @@ fn present_about(window: &adw::ApplicationWindow) {
         .version(env!("CARGO_PKG_VERSION"))
         .comments("Lossless music, in your color.")
         .website("https://midgarcorp.cc/flaccy")
-        .issue_url("https://github.com/guitaripod/flaccy/issues")
+        .issue_url(crate::closed_library::ISSUES_URL)
         .copyright("© 2026 Midgar Oy")
         .license_type(gtk::License::Gpl30)
         .release_notes_version(env!("CARGO_PKG_VERSION"))
@@ -2417,6 +2422,9 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
     }
     if std::env::var_os("FLACCY_DEMO_CUT").is_some() {
         ui::cut_labels::schedule();
+    }
+    if std::env::var_os("FLACCY_DEMO_KEPT").is_some() {
+        ui::kept_dialogs::watch(&ui.window);
     }
     if std::env::var_os("FLACCY_DEMO_ABOUT").is_some() {
         let window = ui.window.clone();

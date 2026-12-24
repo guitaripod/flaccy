@@ -12,7 +12,7 @@ final class DiscoverAlbumHeader: UIView {
     let cover = DiscoverCoverView(radius: 14)
     private let shadow = UIView()
     private let titleLabel = UILabel()
-    private let artistButton = UIButton(configuration: .words(top: 4, bottom: 6))
+    private let artistButton = UIButton(configuration: .plain())
     private let factsLabel = UILabel()
     private let genresLabel = UILabel()
     private let standingLabel = UILabel()
@@ -56,6 +56,7 @@ final class DiscoverAlbumHeader: UIView {
         }
         factsLabel.textColor = .white.withAlphaComponent(0.7)
         genresLabel.textColor = .white.withAlphaComponent(0.7)
+        artistButton.configuration?.sitFlush(vertical: 5)
         artistButton.configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.title3, size: 20, weight: .semibold, maxSize: 30)

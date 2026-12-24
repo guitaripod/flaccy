@@ -525,12 +525,12 @@ final class WatchSyncAlbumCell: UITableViewCell {
 
         titleLabel.font = .watchSyncFont(.body, weight: .medium)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 2
+        titleLabel.setLines(2, large: 4)
 
         artistLabel.font = .preferredFont(forTextStyle: .subheadline)
         artistLabel.adjustsFontForContentSizeCategory = true
         artistLabel.textColor = .flaccySecondaryLabel
-        artistLabel.numberOfLines = 1
+        artistLabel.setLines()
 
         statusLabel.font = .preferredFont(forTextStyle: .caption1)
         statusLabel.adjustsFontForContentSizeCategory = true

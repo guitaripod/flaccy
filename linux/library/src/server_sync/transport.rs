@@ -318,6 +318,14 @@ impl Transport {
         decode::<Value>(call).map(|_| ())
     }
 
+    /// `GET /blobs/{sha256}`: the image stored under that hash.
+    pub fn blob(&self, hash: &str) -> Result<Vec<u8>, ApiError> {
+        match self.request("GET", &format!("/blobs/{hash}"), None).set("Accept", "image/*").call() {
+            Ok(response) => read_body(response),
+            Err(error) => decode::<Value>(Err(error)).map(|_| Vec::new()),
+        }
+    }
+
     /// `GET /sync/pull`.
     pub fn pull(&self, request: &PullRequest) -> Result<PullResponse, ApiError> {
         let call = self

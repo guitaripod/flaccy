@@ -406,7 +406,7 @@ final class MacShowcaseVersionView: NSView {
 
     private func applyColors() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            let accent = NSColor.controlAccentColor.usingColorSpace(.deviceRGB) ?? .systemBlue
+            let accent = NSColor.flaccyAccent.usingColorSpace(.deviceRGB) ?? .systemBlue
             gradient.colors = [accent.cgColor, Self.neighbour(of: accent).cgColor]
         }
     }
@@ -452,7 +452,7 @@ final class MacShowcaseRowView: NSView {
         let symbol = NSImageView()
         symbol.image = NSImage(systemSymbolName: feature.symbol, accessibilityDescription: nil)
         symbol.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 15, weight: .semibold)
-        symbol.contentTintColor = .controlAccentColor
+        symbol.contentTintColor = .flaccyAccent
         symbol.translatesAutoresizingMaskIntoConstraints = false
 
         let tile = MacShowcaseTileView()
@@ -510,7 +510,7 @@ final class MacShowcaseTileView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
     override func updateLayer() {
-        layer?.backgroundColor = NSColor.controlAccentColor.withAlphaComponent(0.16).cgColor
+        layer?.backgroundColor = NSColor.flaccyAccent.withAlphaComponent(0.16).cgColor
     }
 }
 
@@ -572,9 +572,9 @@ enum MacShowcaseButtons {
         button.image = NSImage(systemSymbolName: "chevron.forward", accessibilityDescription: nil)
         button.imagePosition = .imageTrailing
         button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 10, weight: .semibold)
-        button.contentTintColor = .controlAccentColor
+        button.contentTintColor = .flaccyAccent
         button.attributedTitle = NSAttributedString(
-            string: title, attributes: [.foregroundColor: NSColor.controlAccentColor, .font: NSFont.systemFont(ofSize: 13)]
+            string: title, attributes: [.foregroundColor: NSColor.flaccyAccent, .font: NSFont.systemFont(ofSize: 13)]
         )
         button.setAccessibilityIdentifier("showcase.everything")
         return button
@@ -591,7 +591,7 @@ enum MacShowcaseButtons {
     /// Gives a borderless button its title in the accent colour.
     static func retitle(_ button: NSButton, _ title: String) {
         button.attributedTitle = NSAttributedString(
-            string: title, attributes: [.foregroundColor: NSColor.controlAccentColor, .font: NSFont.systemFont(ofSize: 13)]
+            string: title, attributes: [.foregroundColor: NSColor.flaccyAccent, .font: NSFont.systemFont(ofSize: 13)]
         )
     }
 
@@ -602,9 +602,9 @@ enum MacShowcaseButtons {
         button.image = NSImage(systemSymbolName: "chevron.backward", accessibilityDescription: nil)
         button.imagePosition = .imageLeading
         button.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
-        button.contentTintColor = .controlAccentColor
+        button.contentTintColor = .flaccyAccent
         button.attributedTitle = NSAttributedString(
-            string: ShowcaseCopy.back, attributes: [.foregroundColor: NSColor.controlAccentColor, .font: NSFont.systemFont(ofSize: 13)]
+            string: ShowcaseCopy.back, attributes: [.foregroundColor: NSColor.flaccyAccent, .font: NSFont.systemFont(ofSize: 13)]
         )
         button.setAccessibilityIdentifier("showcase.back")
         return button

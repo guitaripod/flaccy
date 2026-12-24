@@ -138,6 +138,10 @@ extension SidebarViewController: NSOutlineViewDelegate {
         item is SidebarSection
     }
 
+    func outlineView(_ outlineView: NSOutlineView, rowViewForItem item: Any) -> NSTableRowView? {
+        MacThemedRowView()
+    }
+
     func outlineView(_ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any) -> NSView? {
         if let group = item as? String {
             let identifier = NSUserInterfaceItemIdentifier("group")
@@ -235,8 +239,18 @@ final class SidebarRowCellView: NSTableCellView {
         icon.image = NSImage(systemSymbolName: symbolName, accessibilityDescription: title)
     }
 
-    /// White on the emphasized selection, the label colour otherwise.
+    /// The symbol, and under a theme the name too, in the color that reads on the emphasized selection: a name in the
+    /// system's label color turns white there by itself, one in a theme's does not.
     private func applyTint() {
-        icon.contentTintColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : .flaccyLabel
+        let emphasized = backgroundStyle == .emphasized
+        let themed = ThemePalettes.isPainting
+        let onSelection: NSColor = themed ? .flaccyOnAccent : .alternateSelectedControlTextColor
+        icon.contentTintColor = emphasized ? onSelection : .flaccyLabel
+        label.textColor = emphasized && themed ? onSelection : .labelColor
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyTint()
     }
 }

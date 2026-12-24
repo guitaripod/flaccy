@@ -85,7 +85,7 @@ enum TrackInfoService {
             (title: edit.fields.contains(.title) ? edit.values.title : snapshot.values.title,
              artist: edit.fields.contains(.artist) ? edit.values.artist : snapshot.values.artist)
         }
-        let result = try await Task.detached { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
+        let result = try await Writer.shared.run { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
             let db = DatabaseManager.shared
             let saved = edit.isEmpty ? [] : try db.editTrackInfo(trackIDs: ids, edit: edit).paths
             if let times, let song {
@@ -104,7 +104,7 @@ enum TrackInfoService {
                 snapshots: snapshots, edit: edit, year: year, genre: genre, libraryRoot: libraryRoot
             )
             return (paths: saved, tagFailures: failures)
-        }.value
+        }
         for failure in result.tagFailures { logTagFailure(failure) }
         MidgarLog.info(
             "Get Info saved \(edit.fields.rawValue) on \(result.paths.count) of \(ids.count) songs, "
@@ -123,11 +123,11 @@ enum TrackInfoService {
     static func revert(_ session: Session) async throws -> Outcome {
         let ids = session.trackIDs
         let libraryRoot = LibraryPaths.root
-        let result = try await Task.detached { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
+        let result = try await Writer.shared.run { () -> (paths: [String], tagFailures: [TrackTagWriteFailure]) in
             let reverted = try DatabaseManager.shared.revertTrackInfo(trackIDs: ids)
             let failures = TrackTagWriter.applyRevert(reverted.restored, libraryRoot: libraryRoot)
             return (paths: reverted.paths, tagFailures: failures)
-        }.value
+        }
         for failure in result.tagFailures { logTagFailure(failure) }
         MidgarLog.info(
             "Get Info reverted \(result.paths.count) songs, tag failures \(result.tagFailures.count)",
@@ -135,6 +135,16 @@ enum TrackInfoService {
         )
         let tracks = await publish(paths: result.paths, albumChanged: false, timesChanged: false, session: session)
         return Outcome(tracks: tracks, tagFailures: result.tagFailures.map { tagWriteFailure($0) })
+    }
+
+    /// Carries saves and reverts out one after another, in the order they were asked for. Two that reach the same song
+    /// would otherwise each start from the file as it was, and the one that ends last would undo the other.
+    private actor Writer {
+        static let shared = Writer()
+
+        func run<Result: Sendable>(_ change: @Sendable () throws -> Result) rethrows -> Result {
+            try change()
+        }
     }
 
     private static func tagWriteFailure(_ failure: TrackTagWriteFailure) -> TagWriteFailure {

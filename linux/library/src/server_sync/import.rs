@@ -196,6 +196,11 @@ pub(crate) fn import_library_edits(conn: &Connection) -> Result<bool> {
     Ok(true)
 }
 
+/// Offers the covers the person chose before this link, or before the server could keep them, once.
+pub(crate) fn import_covers(conn: &Connection) -> Result<()> {
+    super::album_covers::import(conn, Stamp::from_wall_ms(IMPORT_FLOOR_MS))
+}
+
 /// Queues this computer's synced settings once per link, stamped at the floor so
 /// a value another device already set wins over them. Answers whether it queued.
 pub(crate) fn offer_settings(conn: &Connection, settings: &[(String, Value)]) -> Result<bool> {

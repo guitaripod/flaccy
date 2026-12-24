@@ -19,8 +19,8 @@ final class DiscoverRowView: UIView {
     private static let side: CGFloat = 50
     private static let gapBetweenLines: CGFloat = 1
 
-    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, for: traits) }
-    private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 18, for: traits) }
+    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, compatibleWith: traits) }
+    private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 18, compatibleWith: traits) }
 
     /// How tall a line with nothing before its cover is, at the text size of `traits`.
     static func height(_ traits: UITraitCollection) -> CGFloat {
@@ -182,7 +182,9 @@ final class DiscoverListView: UIView {
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.8
         titleLabel.accessibilityTraits = .header
-        var configuration = UIButton.Configuration.words(top: 8, leading: 8, bottom: 8)
+        var configuration = UIButton.Configuration.plain()
+        configuration.sitFlush(vertical: 8)
+        configuration.contentInsets.leading = 8
         configuration.title = DiscoverCopy.seeAll
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes

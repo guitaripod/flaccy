@@ -238,10 +238,8 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         upNextSummaryLabel = summaryLabel
 
         var clearConfig = UIButton.Configuration.plain()
-        clearConfig.attributedTitle = AttributedString(
-            String(localized: "Clear"),
-            attributes: AttributeContainer([.font: UIFont.scaled(.caption1, size: 12, weight: .semibold)])
-        )
+        clearConfig.title = String(localized: "Clear")
+        clearConfig.setWords(.caption1, size: 12, weight: .semibold)
         clearConfig.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 0)
         let clearButton = UIButton(configuration: clearConfig)
         clearButton.tintColor = .white.withAlphaComponent(0.55)
@@ -682,10 +680,12 @@ final class QueueTrackCell: UITableViewCell {
         trackTitleLabel.font = .preferredFont(forTextStyle: .body)
         trackTitleLabel.adjustsFontForContentSizeCategory = true
         trackTitleLabel.textColor = .white
+        trackTitleLabel.setLines()
 
         trackArtistLabel.font = .preferredFont(forTextStyle: .caption1)
         trackArtistLabel.adjustsFontForContentSizeCategory = true
         trackArtistLabel.textColor = .white.withAlphaComponent(0.55)
+        trackArtistLabel.setLines()
         trackArtistLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         durationLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .regular)

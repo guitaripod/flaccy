@@ -80,6 +80,8 @@ public actor ServerSyncEngine {
     var networkOnline = true
     var lastFailure: ServerSyncError?
     var clockBehind = false
+    /// Pictures the server names and does not hold, with when each was asked for, so a missing one is not asked for every round.
+    var absentCovers: [String: Int64] = [:]
     var mergeProbe: ServerMergeProbe?
     let connectedBox = ConnectedServerBox()
 

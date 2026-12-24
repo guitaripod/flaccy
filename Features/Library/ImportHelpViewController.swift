@@ -56,7 +56,7 @@ final class ImportHelpViewController: UIViewController {
         help.onAction = onAction
         let navigation = UINavigationController(rootViewController: help)
         navigation.modalPresentationStyle = .pageSheet
-        navigation.sheetPresentationController?.detents = [.medium(), .large()]
+        navigation.sheetPresentationController?.opensAtHalf()
         navigation.sheetPresentationController?.prefersGrabberVisible = true
         return navigation
     }

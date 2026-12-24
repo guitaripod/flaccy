@@ -581,7 +581,7 @@ final class TransportBarViewController: NSViewController {
             artistLabel.stringValue = track.artist
             return
         }
-        artistLabel.textColor = .controlAccentColor
+        artistLabel.textColor = .flaccyAccent
         artistLabel.stringValue = PlayOnCopy.playingOn(service.name(of: target))
     }
 

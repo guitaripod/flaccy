@@ -42,13 +42,13 @@ final class ArtistCardCell: UICollectionViewCell {
         rankLabel.layer.masksToBounds = true
         rankLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        nameLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
+        nameLabel.font = .scaled(.footnote, size: 13, weight: .semibold, maxSize: 26)
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = .white
         nameLabel.textAlignment = .center
         nameLabel.numberOfLines = 2
 
-        playsLabel.font = .scaled(.caption2, size: 11, weight: .regular)
+        playsLabel.font = .scaled(.caption2, size: 11, weight: .regular, maxSize: 22)
         playsLabel.adjustsFontForContentSizeCategory = true
         playsLabel.textColor = UIColor.white.withAlphaComponent(0.55)
         playsLabel.textAlignment = .center
@@ -153,10 +153,10 @@ final class AlbumCoverCell: UICollectionViewCell, CoverZoomSource {
         rankLabel.layer.masksToBounds = true
         rankLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        nameLabel.font = .scaled(.caption2, size: 11, weight: .medium)
+        nameLabel.font = .scaled(.caption2, size: 11, weight: .medium, maxSize: 26)
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = UIColor.white.withAlphaComponent(0.85)
-        nameLabel.numberOfLines = 1
+        nameLabel.setLines()
 
         let stack = UIStackView(arrangedSubviews: [cover, nameLabel])
         stack.axis = .vertical
@@ -236,12 +236,12 @@ final class TrackRowCell: UICollectionViewCell {
         titleLabel.font = .scaled(.body, size: 16, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
 
         artistLabel.font = .scaled(.caption1, size: 12, weight: .regular)
         artistLabel.adjustsFontForContentSizeCategory = true
         artistLabel.textColor = UIColor.white.withAlphaComponent(0.55)
-        artistLabel.numberOfLines = 1
+        artistLabel.setLines()
 
         playsLabel.font = .monospacedDigitSystemFont(ofSize: 14, weight: .semibold)
         playsLabel.textColor = UIColor.white.withAlphaComponent(0.85)

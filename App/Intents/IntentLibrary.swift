@@ -4,7 +4,8 @@ import MidgarCore
 
 /// What the intents need when Siri, Shortcuts or the Action button wakes Flaccy with no window open: the indexed
 /// library read back from the database, the saved queue put back the way opening the app does, and the trial
-/// asked first, so an ended trial gets a plain answer instead of a paywall that waits for the next launch.
+/// asked first, so an ended trial gets a plain answer instead of a paywall that waits for the next launch. A library
+/// that cannot be opened gets one too, and nothing here touches the player or the database until it is open.
 enum IntentLibrary {
 
     static var player: AudioPlaying { AudioPlayer.shared }
@@ -25,7 +26,13 @@ enum IntentLibrary {
         return Library.shared.artistRoster
     }
 
+    /// Tries once more to open a library that could not be opened at launch.
+    static func requireLibrary() throws {
+        guard LibraryGate.shared.open() else { throw fail(.libraryClosed) }
+    }
+
     static func requireListening() throws {
+        try requireLibrary()
         guard PurchaseManager.shared.allowsPlayback else { throw fail(.trialEnded) }
     }
 
@@ -63,7 +70,7 @@ enum IntentLibrary {
     /// Puts back the queue an earlier launch saved and waits up to five seconds for it. The engine only announces
     /// the end with a notification, so the wait reads its flag instead of holding an observer across the await.
     static func restoreSavedQueue() async {
-        guard player.queue.isEmpty else { return }
+        guard LibraryGate.shared.open(), player.queue.isEmpty else { return }
         player.restoreQueueState()
         var checks = 0
         while player.isRestoringQueue, checks < 100 {
@@ -76,6 +83,7 @@ enum IntentLibrary {
     /// the library screen is already loading it (Siri woke the app with its window), that load is awaited instead of
     /// read a second time. A database read only: the folder scan still waits for the library screen.
     private static func loadIfNeeded() async {
+        guard LibraryGate.shared.open() else { return }
         let library = Library.shared
         guard library.allTracks.isEmpty else { return }
         if library.isLoading {
@@ -92,6 +100,7 @@ enum IntentLibrary {
 
 /// Why an intent could not do what it was asked, in words Siri can say.
 nonisolated enum FlaccyIntentError: Error, CustomLocalizedStringResourceConvertible {
+    case libraryClosed
     case trialEnded
     case emptyLibrary
     case nothingToPlay
@@ -101,6 +110,8 @@ nonisolated enum FlaccyIntentError: Error, CustomLocalizedStringResourceConverti
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
+        case .libraryClosed:
+            "Flaccy can’t open your library right now. Open Flaccy to see why."
         case .trialEnded:
             "Your Flaccy trial has ended. Open Flaccy to keep listening."
         case .emptyLibrary:

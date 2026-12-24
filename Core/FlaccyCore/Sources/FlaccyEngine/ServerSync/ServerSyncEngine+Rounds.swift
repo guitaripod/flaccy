@@ -3,6 +3,8 @@ import Foundation
 
 extension ServerSyncEngine {
 
+    static let absentCoverPauseMs: Int64 = 600_000
+
     enum Flow {
         case done
         case restart
@@ -102,6 +104,7 @@ extension ServerSyncEngine {
         guard let link = currentLink() else { throw ServerSyncError.notConnected }
         let transport = try makeTransport(link: link)
         let hello = try await retrying { try await transport.hello() }
+        try store.noteFeatures(hello.features)
         guard let role = hello.caller?.role else { return }
         try store.setRole(role)
         guard role.canWrite else { throw AccountReadOnly(role: role) }
@@ -179,11 +182,13 @@ extension ServerSyncEngine {
     }
 
     private func pushNext(_ transport: any ServerSyncTransport) async throws -> PushStep {
+        try store.offerEarlierCovers()
         guard let request = try store.nextPush() else { return .nothing }
         let incarnation = try store.pullRequest().incarnation
         let unavailable = try await uploadBlobs(for: request.mutations, transport: transport)
+        try store.dropCovers(unavailable)
         var outgoing = request
-        outgoing.mutations = request.mutations.map { ReseedCovers.removing(unavailable, from: $0) }
+        outgoing.mutations = request.mutations.map { AlbumCovers.removing(unavailable, from: ReseedCovers.removing(unavailable, from: $0)) }
         do {
             let response = try await retrying { try await transport.push(outgoing, incarnation: incarnation) }
             if try await keepRefusedReseeds(outgoing, response: response, transport: transport) { return .sent }
@@ -240,7 +245,7 @@ extension ServerSyncEngine {
             do {
                 try await retrying { try await transport.putBlob(hash: blob.hash, data: data, mime: Self.mime(of: data)) }
             } catch let error as ServerSyncError where !error.isTransient && !error.isUnreachable {
-                logError("A playlist cover was refused by the server: \(error.localizedDescription)")
+                logError("A chosen cover was refused by the server: \(error.localizedDescription)")
                 unavailable.insert(blob.hash)
             }
         }
@@ -307,15 +312,33 @@ extension ServerSyncEngine {
 
     private func fetchCovers(_ transport: any ServerSyncTransport, covers: Set<ServerCoverNeed>) async throws {
         var changes = ServerSyncChanges()
+        defer { if !changes.isEmpty { changeHandler?(changes) } }
         for need in covers.union(try store.missingCovers()) {
-            try Task.checkCancellation()
-            do {
-                let data = try await retrying { try await transport.blob(hash: need.hash) }
-                if try store.applyCover(need, data: data) { changes.playlists = true }
-            } catch let error as ServerSyncError where !error.isUnreachable {
-                logError("A playlist cover could not be fetched: \(error.localizedDescription)")
+            guard let data = try await fetchCover(need.hash, transport: transport) else { continue }
+            if let playlist = try store.applyCover(need, data: data) {
+                changes.playlists = true
+                changes.playlistCovers.insert(playlist)
             }
         }
-        if !changes.isEmpty { changeHandler?(changes) }
+        for need in try store.missingAlbumCovers() {
+            guard let data = try await fetchCover(need.hash, transport: transport) else { continue }
+            changes.albumCovers.formUnion(try store.applyAlbumCover(need, data: data))
+        }
+    }
+
+    /// The picture `hash`, or nil when the server does not hand it over, which holds up none of the others.
+    private func fetchCover(_ hash: String, transport: any ServerSyncTransport) async throws -> Data? {
+        try Task.checkCancellation()
+        let now = configuration.nowMs()
+        if let asked = absentCovers[hash], now - asked < Self.absentCoverPauseMs { return nil }
+        do {
+            let data = try await retrying { try await transport.blob(hash: hash) }
+            absentCovers[hash] = nil
+            return data
+        } catch let error as ServerSyncError where !error.isUnreachable {
+            logError("A chosen cover could not be fetched: \(error.localizedDescription)")
+            if !error.isTransient { absentCovers[hash] = now }
+            return nil
+        }
     }
 }

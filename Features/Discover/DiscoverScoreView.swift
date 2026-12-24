@@ -22,7 +22,7 @@ final class DiscoverScoreView: UIStackView {
     }
 
     private static func reviewsFont(_ traits: UITraitCollection? = nil) -> UIFont {
-        .scaled(.footnote, size: 13, weight: .medium, maxSize: 19, for: traits)
+        .scaled(.footnote, size: 13, weight: .medium, maxSize: 19, compatibleWith: traits)
     }
 
     /// How tall it is, with a line for the number of reviews under the score unless that is flat.

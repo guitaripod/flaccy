@@ -119,6 +119,7 @@ pub struct Driver {
     version_recheck: Duration,
     uploaded: HashSet<String>,
     requeued: HashSet<String>,
+    absent_covers: HashSet<String>,
     unreadable_answers: u32,
 }
 
@@ -143,6 +144,7 @@ impl Driver {
             version_recheck: VERSION_RECHECK,
             uploaded: HashSet::new(),
             requeued: HashSet::new(),
+            absent_covers: HashSet::new(),
             unreadable_answers: 0,
         }
     }
@@ -259,6 +261,7 @@ impl Driver {
         })?;
         let (url, transport, hello) = reach_link(link)?;
         identity_of(hello)?;
+        self.version_checked_at = None;
         let instance = new_uuid_v7();
         let reply = transport.enroll(code, device_name, &instance)?;
         let server_pin = link.pin.clone().or_else(|| transport.seen_pin());
@@ -292,6 +295,7 @@ impl Driver {
             return Err(SyncError::Incompatible(Incompatibility::ServerTooOld));
         }
         identity_of(hello)?;
+        self.version_checked_at = None;
         let instance = new_uuid_v7();
         let reply = transport.enroll_local(key, device_name, &instance)?;
         let server_pin = transport.seen_pin();
@@ -410,7 +414,32 @@ impl Driver {
         if pushed && matches!(self.pull_all(db, &transport)?, Flow::Restart) {
             return Ok(Flow::Restart);
         }
-        self.read_listens(db, &transport)
+        if matches!(self.read_listens(db, &transport)?, Flow::Restart) {
+            return Ok(Flow::Restart);
+        }
+        self.fetch_covers(db, &transport)?;
+        Ok(Flow::Done)
+    }
+
+    /// Fetches the covers chosen on other devices. One the server does not hold is not asked for again while Flaccy runs, and does not hold up the rest.
+    fn fetch_covers(&mut self, db: &Db, transport: &Transport) -> std::result::Result<(), Stop> {
+        for need in self.engine.missing_covers(db)? {
+            if self.absent_covers.contains(&need.hash) {
+                continue;
+            }
+            match self.retry(|| transport.blob(&need.hash)) {
+                Ok(bytes) => {
+                    let dirty = self.engine.on_cover(db, &need, &bytes)?;
+                    self.publish(dirty);
+                }
+                Err(error) if error.is_transient() => return Err(error.into()),
+                Err(error) => {
+                    crate::logger::info("server-sync", &format!("a chosen cover could not be fetched: {error}"));
+                    self.absent_covers.insert(need.hash);
+                }
+            }
+        }
+        Ok(())
     }
 
     fn check_version(&mut self, db: &Db) -> std::result::Result<(), Stop> {
@@ -422,7 +451,10 @@ impl Driver {
         }
         let (url, pin) = self.endpoint(db)?;
         let hello = self.retry(|| Transport::probing(&url).pinned(pin.as_deref()).hello())?;
+        let features = hello.features.clone();
         identity_of(hello)?;
+        self.engine.note_features(db, &features)?;
+        self.absent_covers.clear();
         self.version_checked_at = Some(Instant::now());
         Ok(())
     }
@@ -464,8 +496,10 @@ impl Driver {
     }
 
     fn push_next(&mut self, db: &Db, transport: &Transport) -> std::result::Result<Push, Stop> {
+        self.engine.offer_earlier_covers(db)?;
         self.upload_covers(db, transport)?;
         let Some(request) = self.engine.next_push(db)? else {
+            self.uploaded.clear();
             return Ok(Push::Nothing);
         };
         let incarnation = self.incarnation(db)?;

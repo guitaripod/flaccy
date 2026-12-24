@@ -17,7 +17,8 @@ final class HomeSectionHeaderView: UICollectionReusableView {
         titleLabel.accessibilityTraits = .header
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        var configuration = UIButton.Configuration.words()
+        var configuration = UIButton.Configuration.plain()
+        configuration.sitFlush()
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
@@ -85,6 +86,20 @@ final class HomeEditFooterCell: UICollectionViewCell {
 
     override init(frame: CGRect) {
         super.init(frame: frame)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.addAction(UIAction { [weak self] _ in
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            self?.onTap?()
+        }, for: .touchUpInside)
+        contentView.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
+            button.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+        ])
+        setWords()
+    }
+
+    private func setWords() {
         var configuration = UIButton.Configuration.plain()
         configuration.title = HomeCopy.editHome
         configuration.image = UIImage(systemName: "slider.horizontal.3")
@@ -93,22 +108,9 @@ final class HomeEditFooterCell: UICollectionViewCell {
         configuration.cornerStyle = .capsule
         configuration.background.backgroundColor = UIColor.flaccyLabel.withAlphaComponent(0.1)
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
-            return attributes
-        }
+        configuration.setWords(.subheadline, size: 15, weight: .semibold, maxSize: 21)
         button.configuration = configuration
-        button.addAction(UIAction { [weak self] _ in
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            self?.onTap?()
-        }, for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(button)
-        NSLayoutConstraint.activate([
-            button.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            button.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
-        ])
+        button.keepSymbolInStep(.subheadline, size: 15, weight: .semibold, maxSize: 21)
     }
 
     @available(*, unavailable)

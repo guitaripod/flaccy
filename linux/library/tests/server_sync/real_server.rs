@@ -1,6 +1,6 @@
 use crate::rig::{padded_songs, png, songs, Device, Song};
-use flaccy_library::server_sync::{SyncState, TokenStore, Transport};
-use serde_json::{json, Value};
+use flaccy_library::server_sync::{SyncState, Transport};
+use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::process::{Child, Command, Stdio};
@@ -222,17 +222,6 @@ fn server_sync_real_server_takes_a_reseeded_cover_after_the_blob_is_uploaded_aga
     let bytes = png();
     let hash = hex::encode(Sha256::digest(&bytes));
     device.db.set_playlist_cover(local, &bytes).unwrap();
-    let token = TokenStore::new(device.dir.join("sync-token")).load();
-    Transport::new(&server.url())
-        .with_token(token)
-        .put_blob(&hash, "image/png", &bytes)
-        .unwrap();
-    let id = device.sync_id("Covered");
-    device.inject(
-        "playlist.setCover",
-        json!({ "id": id, "blob": hash }),
-        &[format!("playlist:{id}")],
-    );
     assert_eq!(device.sync().state, SyncState::UpToDate);
     assert_eq!(
         scalar(
@@ -258,6 +247,44 @@ fn server_sync_real_server_takes_a_reseeded_cover_after_the_blob_is_uploaded_aga
         ),
         1
     );
+}
+
+#[test]
+#[ignore]
+fn server_sync_real_server_carries_chosen_covers_and_gives_a_restored_server_its_pictures_back() {
+    let mut server = RealServer::new("covers");
+    server.start();
+    let library = songs(2);
+    let mut first = Device::new("real-covers-a", &library);
+    let mut second = Device::new("real-covers-b", &library);
+    let album = [("The Album".to_owned(), "The Artist".to_owned())];
+    let bytes = png();
+    let list = first.db.create_playlist("Covered").unwrap();
+    first.db.set_playlist_cover(list, &bytes).unwrap();
+    first.connect_link(&server.link("marcus"));
+    second.connect_link(&server.link("marcus"));
+    let backup = server.backup();
+    second.db.set_custom_cover(&album, &bytes).unwrap();
+    assert_eq!(second.sync().state, SyncState::UpToDate);
+    assert_eq!(first.sync().state, SyncState::UpToDate);
+    assert_eq!(second.sync().state, SyncState::UpToDate);
+    assert!(first.db.has_custom_cover(&album));
+    assert_eq!(second.db.playlist_cover(second.playlist_id("Covered")), Some(bytes));
+
+    server.restore(&backup);
+    for device in [&mut first, &mut second] {
+        assert_eq!(device.sync().state, SyncState::UpToDate);
+    }
+    assert!(first.db.has_custom_cover(&album) && second.db.has_custom_cover(&album));
+    let named = "SELECT COUNT(*) FROM scalars WHERE key LIKE 'pref/cover/%' AND deleted = 0";
+    assert_eq!(scalar(&server.state(), named), 1);
+    assert_eq!(scalar(&server.state(), "SELECT COUNT(*) FROM blobs"), 1);
+
+    first.db.clear_custom_cover(&album).unwrap();
+    for device in [&mut first, &mut second] {
+        assert_eq!(device.sync().state, SyncState::UpToDate);
+    }
+    assert!(!second.db.has_custom_cover(&album));
 }
 
 #[test]

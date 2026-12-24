@@ -110,7 +110,7 @@ fn covered_playlist(
         let mutation = Mutation {
             id: 1,
             name: "playlist.setCover".into(),
-            stamp: Stamp::from_wall_ms(1_900_000_000_000),
+            stamp: Stamp::from_wall_ms(flaccy_library::db::now_ms()),
             args: json!({ "id": id, "blob": hash }),
         };
         let request = PushRequest {
@@ -120,9 +120,11 @@ fn covered_playlist(
         };
         state
             .model
-            .push(&caller, &request, 1_900_000_000_000)
+            .push(&caller, &request, flaccy_library::db::now_ms())
             .unwrap();
-        state.blobs.insert(hash.clone(), bytes);
+        if keep_local_copy {
+            state.blobs.insert(hash.clone(), bytes);
+        }
     });
     device.sync();
     double.with(|state| state.blobs.clear());

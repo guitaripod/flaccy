@@ -143,6 +143,7 @@ extension SyncMaterializer {
             {
                 try db.execute(sql: "UPDATE playlists SET customCoverData = NULL WHERE id = ?", arguments: [localID])
                 outcome.changes.playlists = true
+                outcome.changes.playlistCovers.insert(localID)
             }
             return
         }
@@ -150,6 +151,7 @@ extension SyncMaterializer {
         if let data = try Data.fetchOne(db, sql: "SELECT data FROM sync_blobs WHERE hash = ?", arguments: [blob]) {
             try db.execute(sql: "UPDATE playlists SET customCoverData = ? WHERE id = ?", arguments: [data, localID])
             outcome.changes.playlists = true
+            outcome.changes.playlistCovers.insert(localID)
         } else {
             outcome.covers.append(ServerCoverNeed(playlistSyncID: id, hash: blob))
         }
@@ -159,13 +161,15 @@ extension SyncMaterializer {
         SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
     }
 
-    /// Stores a downloaded cover for the playlist that names it, if the bytes are the hash they were fetched under.
-    static func applyCover(_ db: Database, playlistSyncID: String, hash: String, data: Data) throws -> Bool {
-        guard hexDigest(data) == hash else { return false }
+    /// Stores a downloaded cover for the playlist that names it, if the bytes are the hash they were fetched under. Answers the
+    /// playlist's id here.
+    static func applyCover(_ db: Database, playlistSyncID: String, hash: String, data: Data) throws -> Int64? {
+        guard hexDigest(data) == hash else { return nil }
         try db.execute(sql: "INSERT OR IGNORE INTO sync_blobs (hash, data) VALUES (?, ?)", arguments: [hash, data])
         try db.execute(
             sql: "UPDATE playlists SET customCoverData = ? WHERE syncId = ?", arguments: [data, playlistSyncID]
         )
-        return db.changesCount > 0
+        guard db.changesCount > 0 else { return nil }
+        return try Int64.fetchOne(db, sql: "SELECT id FROM playlists WHERE syncId = ?", arguments: [playlistSyncID])
     }
 }

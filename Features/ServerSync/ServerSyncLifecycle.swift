@@ -143,6 +143,15 @@ final class ServerSyncLifecycle {
         Task { await channel.stop() }
     }
 
+    /// Everything that shows a cover another device chose or took away asks for it again.
+    private func repaintCovers(_ changes: ServerSyncChanges) {
+        let playlists = changes.playlistCovers.map { (title: PlaylistCover.title(forPlaylist: $0), artist: PlaylistCover.artist) }
+        let keys = changes.albumCovers.map { (title: $0.title, artist: $0.artist) } + playlists
+        guard !keys.isEmpty else { return }
+        MidgarLog.info("A sync brought covers for \(changes.albumCovers.count) album names and \(playlists.count) playlists", category: .sync)
+        AlbumArtworkCache.shared.invalidate(keys: keys)
+    }
+
     private func deliver(_ changes: ServerSyncChanges) {
         MidgarLog.info(
             "A sync brought changes: playlists \(changes.playlists), loves \(changes.loves), song volumes \(changes.songGains), playheads \(changes.playheads), plays \(changes.listens)",
@@ -160,6 +169,7 @@ final class ServerSyncLifecycle {
             let albums = changes.albumDetails
             Task { await TrackInfoService.adoptSynced(trackIDs: edited, albumDetails: albums) }
         }
+        repaintCovers(changes)
         if changes.smartPlaylists {
             MidgarLog.info("A sync brought smart playlist changes", category: .sync)
             NotificationCenter.default.post(name: SmartPlaylistLibrary.didChange, object: nil)

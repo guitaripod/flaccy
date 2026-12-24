@@ -159,6 +159,8 @@ final class ProfileCell: UICollectionViewCell {
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = UIColor.white.withAlphaComponent(0.55)
         captionLabel.textAlignment = .center
+        captionLabel.adjustsFontSizeToFitWidth = true
+        captionLabel.minimumScaleFactor = 0.5
         captionLabel.text = caption
 
         let stack = UIStackView(arrangedSubviews: [value, captionLabel])

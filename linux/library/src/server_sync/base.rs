@@ -84,6 +84,11 @@ pub(crate) fn doc(conn: &Connection, playlist_id: &str) -> Result<Option<Playlis
     Ok(Some(PlaylistDoc { playlist, entries }))
 }
 
+/// A playlist without its entries, as the last pull left it.
+pub(crate) fn playlist(conn: &Connection, id: &str) -> Result<Option<Playlist>> {
+    get(conn, PLAYLIST, id)
+}
+
 pub(crate) fn love(conn: &Connection, song_key: &str) -> Result<Option<Love>> {
     get(conn, LOVE, song_key)
 }

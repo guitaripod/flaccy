@@ -541,8 +541,10 @@ final class EqualizerBadgeView: UIControl {
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         label.text = "EQ"
-        label.font = .scaled(.caption2, size: 11, weight: .heavy)
+        label.font = .scaled(.caption2, size: 11, weight: .heavy, maxSize: QualityBadgeView.largestWords)
         label.adjustsFontForContentSizeCategory = true
+        label.adjustsFontSizeToFitWidth = true
+        label.minimumScaleFactor = 0.7
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
         label.isUserInteractionEnabled = false

@@ -64,6 +64,22 @@ final class ServerSyncRecorder {
         try queue("playlist.clearCover", ["id": .string(id)], touches: [SyncPending.playlistKey(id)])
     }
 
+    /// The person chose a picture for the album shown as `names[0]`, whose songs carry the other names.
+    func albumCoverSet(names: [AlbumCoverName], data: Data) throws {
+        guard AlbumCovers.fits(data), try AlbumCovers.records(db), let mutation = try AlbumCovers.mutation(db, names: names, data: data)
+        else { return }
+        try SyncPending.append(db, mutation, nowMs: gate.nowMs)
+        announce()
+    }
+
+    /// The person went back to the original artwork of the album shown as `names[0]`.
+    func albumCoverCleared(names: [AlbumCoverName]) throws {
+        guard let shown = names.first, try AlbumCovers.records(db) else { return }
+        let key = try AlbumCovers.scalarKey(of: shown)
+        try AlbumCovers.letGo(db, owner: SyncPending.scalarKey(key))
+        try scalarCleared(key: key)
+    }
+
     func tracksAdded(playlistLocalId: Int64, rows: [(rowId: Int64, fileURL: String)]) throws {
         guard let playlist = try playlistSyncID(playlistLocalId) else { return }
         var entries: [ServerJSON] = []

@@ -450,7 +450,7 @@ The server answers Subsonic error codes. Find the code your client shows:
 - **70**: the song, album or playlist no longer exists, usually because the
   folder was rescanned. Refresh the client's library and pick it again.
 
-Cover pictures are limited to 16 megapixels and 8192 pixels on a side (`413 too_large`), 50 MB per
+Cover pictures are limited to 16 megapixels and 8192 pixels on a side (`413 too_large`), 500 MB per
 user in all; `getCoverArt` sizes round up to 64, 128, 256, 512 or 1024 pixels, and images no
 playlist uses as a cover are deleted a week after their upload by the daily tidy.
 

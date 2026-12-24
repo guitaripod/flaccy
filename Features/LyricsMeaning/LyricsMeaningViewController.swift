@@ -41,7 +41,7 @@ final class LyricsMeaningViewController: UIViewController {
         let meaning = LyricsMeaningViewController(load: load)
         let navigation = UINavigationController(rootViewController: meaning)
         if let sheet = navigation.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            sheet.opensAtHalf()
             sheet.prefersGrabberVisible = true
             sheet.prefersScrollingExpandsWhenScrolledToEdge = true
         }
@@ -281,7 +281,7 @@ final class LyricsMeaningViewController: UIViewController {
             config.image = UIImage(systemName: "arrow.up.right.square")
             config.imagePlacement = .trailing
             config.imagePadding = 6
-            config.contentInsets = .zero
+            config.sitFlush()
             let button = UIButton(configuration: config, primaryAction: UIAction { [weak self] _ in
                 self?.feedback.impactOccurred()
                 UIApplication.shared.open(url)

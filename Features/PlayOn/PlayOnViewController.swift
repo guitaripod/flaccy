@@ -27,7 +27,7 @@ final class PlayOnViewController: UIViewController {
     private static let popoverWidth: CGFloat = 400
 
     private static func shapeSheet(_ sheet: UISheetPresentationController) {
-        sheet.detents = [.medium(), .large()]
+        sheet.opensAtHalf()
         sheet.prefersGrabberVisible = true
         sheet.preferredCornerRadius = 38
         sheet.prefersScrollingExpandsWhenScrolledToEdge = false

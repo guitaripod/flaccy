@@ -399,7 +399,8 @@ extension PlaylistFolderHeaderView: UIContextMenuInteractionDelegate {
 /// a 2x2 grid for four, a large-plus-column split for three, side-by-side
 /// halves for two, a single full-bleed cover for one, and a music.note
 /// placeholder tile when the playlist has no artwork at all. It serves the
-/// playlist detail page's cover.
+/// playlist detail page's cover. The page alone says how large it is: its
+/// covers bring no size of their own.
 final class StackedArtworkMosaicView: UIView {
 
     private let contentContainer = UIView()
@@ -494,6 +495,7 @@ final class StackedArtworkMosaicView: UIView {
         let imageView = UIImageView(image: image)
         imageView.contentMode = .scaleAspectFill
         imageView.clipsToBounds = true
+        imageView.leaveSizeToPage()
         return imageView
     }
 

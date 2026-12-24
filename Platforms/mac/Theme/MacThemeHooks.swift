@@ -35,7 +35,8 @@ enum MacThemeHooks {
         if dressing { install() }
     }
 
-    private static var paints: Bool { dressing && ThemePalettes.isPainting }
+    /// Whether a theme's own surfaces and text are on screen.
+    static var paints: Bool { dressing && ThemePalettes.isPainting }
     private static var setsFaces: Bool { dressing && !faces.isSystem }
 
     private static func exchange(_ type: AnyClass, _ original: Selector, _ replacement: Selector) {
@@ -63,6 +64,14 @@ enum MacThemeHooks {
             #selector(NSButton.flaccyThemedButton_setAttributedTitle(_:))
         )
         exchange(NSView.self, #selector(NSView.viewDidMoveToWindow), #selector(NSView.flaccyThemed_viewDidMoveToWindow))
+        exchange(
+            NSTableRowView.self, #selector(NSTableRowView.drawSelection(in:)),
+            #selector(NSTableRowView.flaccyThemed_drawSelection(in:))
+        )
+        exchange(
+            NSTableRowView.self, #selector(getter: NSTableRowView.interiorBackgroundStyle),
+            #selector(NSTableRowView.flaccyThemed_interiorBackgroundStyle)
+        )
     }
 
     /// The color a label is given for `color`: the theme's for one of the
@@ -76,7 +85,7 @@ enum MacThemeHooks {
     /// the control so another theme can start from it again.
     static func font(for font: NSFont?, on control: NSControl) -> NSFont? {
         guard let font else { return font }
-        guard setsFaces else {
+        guard setsFaces, !isWindowTitle(control) else {
             objc_setAssociatedObject(control, &baseFontKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             return font
         }
@@ -154,6 +163,47 @@ enum MacThemeHooks {
         (view as? NSButton)?.contentTintColor = dressed
     }
 
+    /// Gives a slider, a segmented switch and the button Return presses the
+    /// theme's accent, where macOS would draw them in the accent of System
+    /// Settings, or the system's back once no theme paints. One that was given
+    /// a color of its own keeps it. A button that stays down wears the accent
+    /// only while it is on, so whoever switches it calls this again.
+    static func dressAccent(of view: NSView) {
+        if let slider = view as? NSSlider {
+            slider.trackFillColor = accent(for: slider.trackFillColor)
+        } else if let segments = view as? NSSegmentedControl {
+            segments.selectedSegmentBezelColor = accent(for: segments.selectedSegmentBezelColor)
+        } else if let button = view as? NSButton, staysDown(button) {
+            button.bezelColor = button.state == .on ? accent(for: nil) : nil
+        } else if let button = view as? NSButton, button.keyEquivalent == "\r" {
+            button.bezelColor = accent(for: button.bezelColor)
+        }
+    }
+
+    /// Whether macOS fills this push button with the accent for as long as it
+    /// is on.
+    private static func staysDown(_ button: NSButton) -> Bool {
+        let cell = button.cell as? NSButtonCell
+        return button.bezelStyle == .push && cell?.showsStateBy.contains(.changeBackgroundCellMask) == true
+    }
+
+    private static func accent(for own: NSColor?) -> NSColor? {
+        let themed = MacThemedColor.accent.color
+        if paints { return own ?? themed }
+        return own === themed ? nil : own
+    }
+
+    /// Fills a selected row with the theme's accent, thin enough for the
+    /// theme's own text to be read on it. The system's selection is a solid
+    /// fill meant for white text, which a theme's labels never turn. Says
+    /// whether it did: without a theme the system draws its own.
+    static func drawSelection(of row: NSTableRowView) -> Bool {
+        guard paints, row.selectionHighlightStyle != .none else { return false }
+        NSColor.flaccyAccent.withAlphaComponent(row.isEmphasized ? 0.26 : 0.14).setFill()
+        row.bounds.fill()
+        return true
+    }
+
     /// Dresses a control that was handed attributed text again from the text
     /// it was handed, or puts that text back when the look has nothing to add.
     private static func dressRuns(of control: NSControl, from base: NSAttributedString) {
@@ -163,6 +213,14 @@ enum MacThemeHooks {
             objc_setAssociatedObject(control, &baseTextKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             setAttributedText(base, on: control)
         }
+    }
+
+    /// Whether `view` is the name macOS writes beside a window's buttons. Its
+    /// room is measured for the system's letters, so a theme's wider ones
+    /// would cut it.
+    private static func isWindowTitle(_ view: NSView) -> Bool {
+        guard view is NSTextField, let bar = view.superview else { return false }
+        return view.window?.standardWindowButton(.closeButton)?.superview === bar
     }
 
     /// Brings one view up to the look that is on: a label gets the theme's
@@ -177,7 +235,9 @@ enum MacThemeHooks {
         view.layer?.reapplyThemedCornerRadius()
         view.macCoverShaper?.shape()
         dressTint(of: view)
+        dressAccent(of: view)
         guard let control = view as? NSControl, control is NSTextField || control is NSButton else { return }
+        let faces = isWindowTitle(control) ? MacThemeTypography.Faces() : faces
         if let base = objc_getAssociatedObject(control, &baseTextKey) as? NSAttributedString {
             dressRuns(of: control, from: base)
             return
@@ -185,7 +245,7 @@ enum MacThemeHooks {
         if let field = control as? NSTextField { dressColor(of: field) }
         let base = (objc_getAssociatedObject(control, &baseFontKey) as? NSFont) ?? control.font
         guard let base else { return }
-        if setsFaces {
+        if dressing, !faces.isSystem {
             objc_setAssociatedObject(control, &baseFontKey, base, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             setFont(MacThemeTypography.themed(base, faces: faces), on: control)
         } else if objc_getAssociatedObject(control, &baseFontKey) != nil {
@@ -243,6 +303,17 @@ extension NSButton {
 
     @objc dynamic func flaccyThemedButton_setAttributedTitle(_ text: NSAttributedString) {
         flaccyThemedButton_setAttributedTitle(MacThemeHooks.attributedText(for: text, on: self))
+    }
+}
+
+extension NSTableRowView {
+
+    @objc dynamic func flaccyThemed_drawSelection(in dirtyRect: NSRect) {
+        if !MacThemeHooks.drawSelection(of: self) { flaccyThemed_drawSelection(in: dirtyRect) }
+    }
+
+    @objc dynamic func flaccyThemed_interiorBackgroundStyle() -> NSView.BackgroundStyle {
+        MacThemeHooks.paints ? .normal : flaccyThemed_interiorBackgroundStyle()
     }
 }
 

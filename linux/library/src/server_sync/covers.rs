@@ -1,3 +1,4 @@
+use super::album_covers;
 use super::error::Result;
 use super::pending::{self, NewMutation, RESEED};
 use flaccy_server_core::digest::arg_hash;
@@ -5,7 +6,7 @@ use rusqlite::{params, Connection};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-/// The bytes of a playlist cover this device holds, and the media type to upload them as.
+/// The bytes of a cover this device holds, and the media type to upload them as.
 pub(crate) struct LocalBlob {
     pub mime: &'static str,
     pub bytes: Vec<u8>,
@@ -55,19 +56,22 @@ fn cover_hashes(args: &Value) -> Vec<String> {
     hashes
 }
 
-/// The cover blobs named by reseeds no push has carried yet.
+/// The cover blobs named by changes no push has carried yet.
 pub(crate) fn unsent_cover_hashes(conn: &Connection) -> Result<Vec<String>> {
     let mut hashes: Vec<String> = reseeds(conn, "acked = 0")?
         .iter()
         .flat_map(|(_, args, _)| cover_hashes(args))
         .collect();
+    hashes.extend(album_covers::unsent_hashes(conn)?);
     hashes.sort();
     hashes.dedup();
     Ok(hashes)
 }
 
-/// Removes a cover from the reseeds that have not been sent, for a blob this device cannot upload: the playlist is reseeded without a picture rather than refused whole.
+/// Removes a cover from the changes that have not been sent, for a blob this device cannot upload: the playlist is reseeded without a picture rather than refused whole.
 pub(crate) fn strip_cover(conn: &Connection, hash: &str) -> Result<()> {
+    album_covers::keep_local(conn, hash)?;
+    album_covers::strip(conn, hash)?;
     for (id, mut args, _) in reseeds(conn, "acked = 0")? {
         let mut changed = false;
         for entity in args["entities"].as_array_mut().into_iter().flatten() {
@@ -113,6 +117,9 @@ pub(crate) fn requeue(conn: &Connection, id: i64) -> Result<()> {
 
 /// The cover stored on this device whose SHA-256 is `hash`.
 pub(crate) fn local_blob(conn: &Connection, hash: &str) -> Result<Option<LocalBlob>> {
+    if let Some(bytes) = album_covers::bytes_of(conn, hash)? {
+        return Ok(Some(LocalBlob { mime: sniff(&bytes), bytes }));
+    }
     let mut stmt =
         conn.prepare("SELECT customCoverData FROM playlists WHERE customCoverData IS NOT NULL")?;
     let rows = stmt.query_map([], |row| row.get::<_, Vec<u8>>(0))?;

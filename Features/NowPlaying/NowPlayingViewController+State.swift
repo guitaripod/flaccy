@@ -112,9 +112,8 @@ extension NowPlayingViewController {
         compactArtistLabel.text = state.artist
         compactHeader.accessibilityLabel = String(localized: "Now playing: \(state.title), \(state.artist)")
 
-        let hasArtist = !state.artist.isEmpty
-        let hasAlbum = !state.albumTitle.isEmpty
-        dashLabel.isHidden = !(hasArtist && hasAlbum)
+        dashLabel.isHidden = state.artist.isEmpty || state.albumTitle.isEmpty
+        shareNameLine()
         applyPlayingFromLine()
 
         refreshTrackSignals()
@@ -153,7 +152,10 @@ extension NowPlayingViewController {
         let showAvatar = image != nil
         artistAvatarButton.setImage(image, for: .normal)
         guard artistAvatarButton.isHidden == showAvatar else { return }
-        let update = { self.artistAvatarButton.isHidden = !showAvatar }
+        let update = {
+            self.artistAvatarButton.isHidden = !showAvatar
+            self.shareNameLine()
+        }
         if hasAppliedInitialState, hasAnimatedAppearance, !UIAccessibility.isReduceMotionEnabled {
             UIView.animate(withDuration: 0.2, animations: update)
         } else {

@@ -8,6 +8,8 @@ final class HomeAlbumCardCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "HomeAlbumCardCell"
     static let artSide: CGFloat = 136
+    static let largeTextArtSide: CGFloat = 200
+    static let wordsHeight: CGFloat = 56
 
     private let art = HomeArtView(cornerRadius: 10, showsShadow: false)
     private let titleLabel = UILabel()
@@ -20,10 +22,10 @@ final class HomeAlbumCardCell: UICollectionViewCell, CoverZoomSource {
         art.liftsUnderPointer(cornerRadius: 10)
         art.translatesAutoresizingMaskIntoConstraints = false
         titleLabel.font = .scaled(.subheadline, size: 14, weight: .semibold)
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
         artistLabel.font = .scaled(.caption1, size: 12, weight: .regular)
         artistLabel.textColor = .flaccySecondaryLabel
-        artistLabel.numberOfLines = 1
+        artistLabel.setLines()
         titleLabel.adjustsFontForContentSizeCategory = true
         artistLabel.adjustsFontForContentSizeCategory = true
         badgeHolder.axis = .horizontal
@@ -39,11 +41,12 @@ final class HomeAlbumCardCell: UICollectionViewCell, CoverZoomSource {
         contentView.addSubview(stack)
 
         NSLayoutConstraint.activate([
-            art.widthAnchor.constraint(equalToConstant: Self.artSide),
-            art.heightAnchor.constraint(equalToConstant: Self.artSide),
+            art.heightAnchor.constraint(equalTo: art.widthAnchor),
+            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.artSide + Self.wordsHeight),
             stack.topAnchor.constraint(equalTo: contentView.topAnchor),
             stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor),
         ])
         isAccessibilityElement = true
         accessibilityTraits = .button

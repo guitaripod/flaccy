@@ -110,9 +110,9 @@ enum IntentsExercise {
 
     /// Plays the first playlist, or a three-song one made for the check and deleted after it on a device with none.
     private static func exercisePlaylist() async {
-        let made = PlaylistEntityQuery.all().isEmpty ? makeScratchPlaylist() : nil
+        let made = await PlaylistEntityQuery.all().isEmpty ? makeScratchPlaylist() : nil
         defer { if let made { try? DatabaseManager.shared.deletePlaylist(id: made) } }
-        guard let first = PlaylistEntityQuery.all().first else {
+        guard let first = await PlaylistEntityQuery.all().first else {
             report("Play Playlist has a playlist to play", false)
             return
         }
@@ -156,7 +156,7 @@ enum IntentsExercise {
         await settleBeforeTiming()
         let songs = scaleSongs
         let pool = await IntentLibrary.offMain { scalePool(from: real, count: songs) }
-        let playlist = PlaylistEntityQuery.all().first.map { Int64($0.id) }
+        let playlist = await PlaylistEntityQuery.all().first.map { Int64($0.id) }
         let roster = Library.shared.artistRoster
         let timings = await IntentLibrary.offMain { () -> [(String, Double)] in
             let clock = ContinuousClock()

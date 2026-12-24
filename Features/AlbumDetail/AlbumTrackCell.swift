@@ -40,6 +40,7 @@ final class AlbumTrackCell: UITableViewCell {
 
         trackTitleLabel.font = .scaled(.body, size: 16, weight: .regular)
         trackTitleLabel.adjustsFontForContentSizeCategory = true
+        trackTitleLabel.setLines()
 
         qualityLabel.font = UIFontMetrics(forTextStyle: .caption2)
             .scaledFont(for: .monospacedSystemFont(ofSize: 10, weight: .semibold), maximumPointSize: 16)

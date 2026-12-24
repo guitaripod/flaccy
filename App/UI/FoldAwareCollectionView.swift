@@ -32,11 +32,14 @@ final class FoldAwareCollectionView: UICollectionView {
 
     /// The fold grid for a section whose content keeps `leading` and
     /// `trailing` from the safe area, or nil when no fold runs through it.
+    /// Without a rule of its own each side has the columns of a cover grid.
     func foldGrid(
-        leading: CGFloat, trailing: CGFloat, columnsForSide: @MainActor (CGFloat) -> Int = AdaptiveLayout.gridColumns(forWidth:)
+        leading: CGFloat, trailing: CGFloat, columnsForSide: (@MainActor (CGFloat) -> Int)? = nil
     ) -> AdaptiveLayout.FoldGrid? {
         guard let content = contentSpan(leading: leading, trailing: trailing) else { return nil }
-        return AdaptiveLayout.foldGrid(content: content, fold: foldSpan, columnsForSide: columnsForSide)
+        return AdaptiveLayout.foldGrid(content: content, fold: foldSpan) { side in
+            columnsForSide?(side) ?? AdaptiveLayout.captionedGridColumns(forWidth: side, traits: traitCollection)
+        }
     }
 
     /// The x range a section keeping `leading` and `trailing` from the safe

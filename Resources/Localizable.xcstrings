@@ -108968,6 +108968,136 @@
         }
       }
     },
+    "Can’t Open Your Library": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر فتح مكتبتك"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dit bibliotek kan ikke åbnes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Mediathek lässt sich nicht öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se puede abrir tu biblioteca"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirjastoasi ei voi avata"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ouvrir votre bibliothèque"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perpustakaan Anda Tidak Dapat Dibuka"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekki er hægt að opna safnið þitt"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aprire la tua libreria"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ライブラリを開けません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "보관함을 열 수 없음"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan ikke åpne biblioteket ditt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie można otworzyć biblioteki"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir sua biblioteca"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удаётся открыть медиатеку"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det går inte att öppna ditt bibliotek"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดคลังของคุณไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arşiviniz Açılamıyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở thư viện của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开你的资料库"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法打開你的資料庫"
+          }
+        }
+      }
+    },
     "Can’t read “%@”": {
       "comment": "Title of an alert. The name of a playlist file, or the names of several",
       "localizations": {
@@ -174845,6 +174975,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "Flaccy 無法播放 %@ 檔案，因此這一個未加入。"
+          }
+        }
+      }
+    },
+    "Flaccy can’t open your library right now. Open Flaccy to see why.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتعذّر على Flaccy فتح مكتبتك الآن. افتح Flaccy لمعرفة السبب."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy kan ikke åbne dit bibliotek lige nu. Åbn Flaccy for at se hvorfor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy kann deine Mediathek gerade nicht öffnen. Öffne Flaccy, um den Grund zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy no puede abrir tu biblioteca ahora mismo. Abre Flaccy para ver por qué."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy ei voi avata kirjastoasi juuri nyt. Avaa Flaccy, niin näet syyn."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy ne peut pas ouvrir votre bibliothèque pour le moment. Ouvrez Flaccy pour savoir pourquoi."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy tidak dapat membuka perpustakaan Anda saat ini. Buka Flaccy untuk melihat alasannya."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy getur ekki opnað safnið þitt núna. Opnaðu Flaccy til að sjá hvers vegna."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy non riesce ad aprire la tua libreria in questo momento. Apri Flaccy per scoprire perché."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy は現在ライブラリを開けません。Flaccy を開いて理由を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 Flaccy가 보관함을 열 수 없습니다. Flaccy를 열어 이유를 확인하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy kan ikke åpne biblioteket ditt akkurat nå. Åpne Flaccy for å se hvorfor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy nie może teraz otworzyć Twojej biblioteki. Otwórz Flaccy, aby sprawdzić dlaczego."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Flaccy não consegue abrir sua biblioteca agora. Abra o Flaccy para ver o motivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy сейчас не может открыть медиатеку. Откройте Flaccy, чтобы узнать почему."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy kan inte öppna ditt bibliotek just nu. Öppna Flaccy för att se varför."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตอนนี้ Flaccy เปิดคลังของคุณไม่ได้ เปิด Flaccy เพื่อดูสาเหตุ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy şu anda arşivinizi açamıyor. Nedenini görmek için Flaccy'yi açın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy hiện không thể mở thư viện của bạn. Mở Flaccy để xem lý do."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 现在无法打开你的资料库。请打开 Flaccy 查看原因。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 現在無法打開你的資料庫。請打開 Flaccy 查看原因。"
           }
         }
       }
@@ -265512,6 +265772,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "在 Mac 上開啟 Flaccy，選擇「設定 › 伺服器」並開啟「共享此 Mac 的資料庫」。無需安裝任何東西。"
+          }
+        }
+      }
+    },
+    "Open Flaccy on your iPhone to see why.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Flaccy على iPhone لمعرفة السبب."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn Flaccy på din iPhone for at se hvorfor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Flaccy auf deinem iPhone, um den Grund zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Flaccy en tu iPhone para ver por qué."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Flaccy iPhonellasi, niin näet syyn."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Flaccy sur votre iPhone pour savoir pourquoi."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Flaccy di iPhone Anda untuk melihat alasannya."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnaðu Flaccy á iPhone til að sjá hvers vegna."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Flaccy sul tuo iPhone per scoprire perché."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhoneのFlaccyを開いて理由を確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에서 Flaccy를 열어 이유를 확인하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne Flaccy på iPhonen for å se hvorfor."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Flaccy na iPhonie, aby sprawdzić dlaczego."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Flaccy no seu iPhone para ver o motivo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Flaccy на iPhone, чтобы узнать почему."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Flaccy på din iPhone för att se varför."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Flaccy บน iPhone ของคุณเพื่อดูสาเหตุ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nedenini görmek için iPhone'unuzda Flaccy'yi açın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Flaccy trên iPhone để xem lý do."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 iPhone 上打开 Flaccy 查看原因。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請在 iPhone 上打開 Flaccy 查看原因。"
           }
         }
       }
@@ -356323,6 +356713,136 @@
         }
       }
     },
+    "Something keeps Flaccy from opening your library (%@). Try again, and restart this device if that doesn’t help. Your music, playlists and plays are still here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هناك ما يمنع Flaccy من فتح مكتبتك (%@). حاول مرة أخرى، وإذا لم ينجح ذلك فأعد تشغيل هذا الجهاز. موسيقاك وقوائم التشغيل ومرات التشغيل ما زالت هنا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noget forhindrer Flaccy i at åbne dit bibliotek (%@). Prøv igen, og genstart enheden, hvis det ikke hjælper. Din musik, dine playlister og dine afspilninger er her stadig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etwas hindert Flaccy daran, deine Mediathek zu öffnen (%@). Versuche es erneut und starte das Gerät neu, wenn das nicht hilft. Deine Musik, Playlists und Wiedergaben sind noch da."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo impide que Flaccy abra tu biblioteca (%@). Vuelve a intentarlo y, si no funciona, reinicia este dispositivo. Tu música, tus playlists y tus reproducciones siguen aquí."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jokin estää Flaccya avaamasta kirjastoasi (%@). Yritä uudelleen. Jos se ei auta, käynnistä laite uudelleen. Musiikkisi, soittolistasi ja toistosi ovat tallessa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelque chose empêche Flaccy d’ouvrir votre bibliothèque (%@). Réessayez, puis redémarrez cet appareil si cela ne suffit pas. Votre musique, vos playlists et vos écoutes sont toujours là."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada yang menghalangi Flaccy membuka perpustakaan Anda (%@). Coba lagi, dan mulai ulang perangkat ini jika belum berhasil. Musik, daftar putar, dan pemutaran Anda masih ada di sini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eitthvað kemur í veg fyrir að Flaccy geti opnað safnið þitt (%@). Reyndu aftur og endurræstu tækið ef það dugar ekki. Tónlistin þín, spilunarlistarnir og spilanirnar eru enn hér."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qualcosa impedisce a Flaccy di aprire la tua libreria (%@). Riprova e, se non basta, riavvia questo dispositivo. La tua musica, le playlist e gli ascolti sono ancora qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "何かが原因で、Flaccy はライブラリを開けません（%@）。もう一度お試しください。それでも開けない場合は、このデバイスを再起動してください。音楽、プレイリスト、再生回数はそのまま残っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "문제가 있어 Flaccy가 보관함을 열지 못합니다(%@). 다시 시도하고, 그래도 안 되면 이 기기를 재시동하세요. 음악, 재생목록, 재생 횟수는 그대로 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noe hindrer Flaccy i å åpne biblioteket ditt (%@). Prøv igjen, og start enheten på nytt hvis det ikke hjelper. Musikken, spillelistene og avspillingene dine er her fortsatt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coś uniemożliwia Flaccy otwarcie biblioteki (%@). Spróbuj ponownie, a jeśli to nie pomoże, uruchom urządzenie ponownie. Twoja muzyka, playlisty i odtworzenia nadal tu są."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algo impede o Flaccy de abrir sua biblioteca (%@). Tente novamente e, se não adiantar, reinicie este dispositivo. Suas músicas, playlists e reproduções continuam aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Что-то мешает Flaccy открыть медиатеку (%@). Попробуйте снова, а если не поможет, перезагрузите устройство. Ваша музыка, плейлисты и прослушивания на месте."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Något hindrar Flaccy från att öppna ditt bibliotek (%@). Försök igen och starta om enheten om det inte hjälper. Din musik, dina spellistor och dina uppspelningar finns kvar här."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "มีบางอย่างทำให้ Flaccy เปิดคลังของคุณไม่ได้ (%@) ลองอีกครั้ง หากยังไม่ได้ผล ให้รีสตาร์ทอุปกรณ์นี้ เพลง เพลย์ลิสต์ และจำนวนการเล่นของคุณยังอยู่ครบ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir şey Flaccy'nin arşivinizi açmasını engelliyor (%@). Yeniden deneyin, işe yaramazsa bu aygıtı yeniden başlatın. Müziğiniz, çalma listeleriniz ve çalma sayılarınız hâlâ burada."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có điều gì đó khiến Flaccy không mở được thư viện của bạn (%@). Hãy thử lại, và khởi động lại thiết bị này nếu vẫn không được. Nhạc, playlist và lượt phát của bạn vẫn còn ở đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 因故无法打开你的资料库（%@）。请重试；如果仍然不行，请重新启动此设备。你的音乐、播放列表和播放次数都还在。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 因故無法打開你的資料庫（%@）。請再試一次；如果仍然不行，請重新啟動此裝置。你的音樂、播放列表和播放次數都還在。"
+          }
+        }
+      }
+    },
     "Something unexpected went wrong. Try again, and if it keeps happening, check that %@ is running Flaccy Server.": {
       "localizations": {
         "ar": {
@@ -393339,6 +393859,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "此裝置沒有可用於掃描的相機。請改為手動輸入伺服器資訊。"
+          }
+        }
+      }
+    },
+    "This device has no free space left, and Flaccy needs a little to open your library. Free some, then try again. Your music, playlists and plays are still here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تعد على هذا الجهاز مساحة خالية، ويحتاج Flaccy إلى القليل منها لفتح مكتبتك. أفرِغ بعض المساحة، ثم حاول مرة أخرى. موسيقاك وقوائم التشغيل ومرات التشغيل ما زالت هنا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der er ikke mere ledig plads på denne enhed, og Flaccy skal bruge lidt for at åbne dit bibliotek. Frigør noget, og prøv igen. Din musik, dine playlister og dine afspilninger er her stadig."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät ist kein Speicherplatz mehr frei, und Flaccy braucht ein wenig davon, um deine Mediathek zu öffnen. Gib etwas Speicherplatz frei und versuche es dann erneut. Deine Musik, Playlists und Wiedergaben sind noch da."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No queda espacio libre en este dispositivo, y Flaccy necesita un poco para abrir tu biblioteca. Libera algo de espacio y vuelve a intentarlo. Tu música, tus playlists y tus reproducciones siguen aquí."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tällä laitteella ei ole enää vapaata tilaa, ja Flaccy tarvitsee sitä hieman kirjastosi avaamiseen. Vapauta tilaa ja yritä sitten uudelleen. Musiikkisi, soittolistasi ja toistosi ovat tallessa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil n’a plus d’espace libre, et il en faut un peu à Flaccy pour ouvrir votre bibliothèque. Libérez de l’espace, puis réessayez. Votre musique, vos playlists et vos écoutes sont toujours là."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat ini tidak punya ruang kosong lagi, dan Flaccy membutuhkan sedikit untuk membuka perpustakaan Anda. Kosongkan sedikit ruang, lalu coba lagi. Musik, daftar putar, dan pemutaran Anda masih ada di sini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekkert laust pláss er eftir á þessu tæki og Flaccy þarf svolítið til að opna safnið þitt. Losaðu um pláss og reyndu svo aftur. Tónlistin þín, spilunarlistarnir og spilanirnar eru enn hér."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su questo dispositivo non c’è più spazio libero e a Flaccy ne serve un po’ per aprire la tua libreria. Libera dello spazio, poi riprova. La tua musica, le playlist e gli ascolti sono ancora qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスには空き容量がありません。Flaccy がライブラリを開くには、少しだけ空き容量が必要です。容量を空けてから、もう一度お試しください。音楽、プレイリスト、再生回数はそのまま残っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에 남은 저장 공간이 없습니다. Flaccy가 보관함을 열려면 공간이 조금 필요합니다. 저장 공간을 확보한 뒤 다시 시도하세요. 음악, 재생목록, 재생 횟수는 그대로 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det er ikke mer ledig plass på denne enheten, og Flaccy trenger litt for å åpne biblioteket ditt. Frigjør litt plass, og prøv igjen. Musikken, spillelistene og avspillingene dine er her fortsatt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Na tym urządzeniu nie ma już wolnego miejsca, a Flaccy potrzebuje go odrobinę, aby otworzyć bibliotekę. Zwolnij trochę miejsca i spróbuj ponownie. Twoja muzyka, playlisty i odtworzenia nadal tu są."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este dispositivo não tem mais espaço livre, e o Flaccy precisa de um pouco para abrir sua biblioteca. Libere espaço e tente novamente. Suas músicas, playlists e reproduções continuam aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве не осталось свободного места, а Flaccy нужно немного, чтобы открыть медиатеку. Освободите место и попробуйте снова. Ваша музыка, плейлисты и прослушивания на месте."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det finns inget ledigt utrymme kvar på den här enheten, och Flaccy behöver lite för att öppna ditt bibliotek. Frigör lite utrymme och försök sedan igen. Din musik, dina spellistor och dina uppspelningar finns kvar här."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อุปกรณ์นี้ไม่มีพื้นที่ว่างเหลือแล้ว และ Flaccy ต้องใช้พื้นที่เล็กน้อยเพื่อเปิดคลังของคุณ เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง เพลง เพลย์ลิสต์ และจำนวนการเล่นของคุณยังอยู่ครบ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta boş yer kalmadı ve Flaccy'nin arşivinizi açmak için biraz yere ihtiyacı var. Biraz yer açın, sonra yeniden deneyin. Müziğiniz, çalma listeleriniz ve çalma sayılarınız hâlâ burada."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị này không còn dung lượng trống, và Flaccy cần một ít để mở thư viện của bạn. Hãy giải phóng dung lượng rồi thử lại. Nhạc, playlist và lượt phát của bạn vẫn còn ở đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已没有可用空间，而 Flaccy 需要少量空间才能打开你的资料库。请释放一些存储空间，然后重试。你的音乐、播放列表和播放次数都还在。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已沒有可用空間，而 Flaccy 需要少量空間才能打開你的資料庫。請釋出一些儲存空間，然後再試一次。你的音樂、播放列表和播放次數都還在。"
           }
         }
       }

@@ -49,6 +49,9 @@ final class SourceChipsView: UIView {
             row.trailingAnchor.constraint(equalTo: chipsArea.trailingAnchor),
             row.bottomAnchor.constraint(equalTo: chipsArea.bottomAnchor),
         ])
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.configure(choices: self.chips.map(\.choice), selected: self.selected)
+        }
     }
 
     /// Puts the Download button at the end of the row, where it shows only while it has something to say.
@@ -149,14 +152,14 @@ final class SourceChipsView: UIView {
         config.title = choice.title
         config.image = UIImage(
             systemName: choice.icon,
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .semibold)
+            withConfiguration: UIImage.SymbolConfiguration.scaled(.subheadline, size: 11, weight: .semibold, maxSize: 17)
         )
         config.imagePadding = 5
         config.baseForegroundColor = .flaccyLabel
         config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 14, bottom: 7, trailing: 14)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .scaled(.subheadline, size: 13, weight: .semibold)
+            outgoing.font = .scaled(.subheadline, size: 13, weight: .semibold, maxSize: 20)
             return outgoing
         }
         let button = UIButton(configuration: config)

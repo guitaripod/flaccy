@@ -4,22 +4,6 @@ import FlaccyCore
 import UIKit
 import UniformTypeIdentifiers
 
-/// The proportions of the Albums carousel on a touch screen.
-nonisolated enum CarouselMetrics {
-    static let spacing: CGFloat = 14
-    static let captionHeight: CGFloat = 64
-    static let neighbourScale: CGFloat = 0.82
-    static let widthShare: CGFloat = 0.68
-    static let largestSide: CGFloat = 420
-    static let verticalBias: CGFloat = 0.36
-
-    /// The cover's edge: most of the width, but never taller than the room
-    /// left above the mini player.
-    static func coverSide(width: CGFloat, height: CGFloat) -> CGFloat {
-        max(160, min(width * widthShare, height - captionHeight - 140, largestSide)).rounded()
-    }
-}
-
 extension LibraryViewController {
 
     /// A cover-wall section of square art tiles at the given column count,
@@ -39,7 +23,7 @@ extension LibraryViewController {
         let spacing: CGFloat = 10
         let insets = NSDirectionalEdgeInsets(top: topInset, leading: 20, bottom: 24, trailing: 12)
         let available = environment.container.effectiveContentSize.width
-        let columns = AdaptiveLayout.gridColumns(forWidth: available)
+        let columns = AdaptiveLayout.captionedGridColumns(forWidth: available, traits: environment.traitCollection)
         let side = max(48, ((available - insets.leading - insets.trailing - spacing * CGFloat(columns - 1)) / CGFloat(columns)).rounded(.down))
         let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(side), heightDimension: .estimated(180))
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
@@ -72,23 +56,24 @@ extension LibraryViewController {
     /// One album at a time: a large cover in the middle of the screen that
     /// pages sideways, its neighbours smaller and dimmer on either side.
     func carouselSection(environment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection {
-        let container = environment.container.effectiveContentSize
-        let side = CarouselMetrics.coverSide(width: container.width, height: container.height)
-        let size = NSCollectionLayoutSize(
-            widthDimension: .absolute(side), heightDimension: .absolute(side + CarouselMetrics.captionHeight)
+        let bars = collectionView.adjustedContentInset
+        carouselRoom.measure(
+            size: environment.container.effectiveContentSize, header: header.fullHeight, above: bars.top, below: bars.bottom
         )
+        let caption = AlbumCell.captionHeight(for: environment.traitCollection)
+        let side = carouselRoom.coverSide(caption: caption)
+        let size = NSCollectionLayoutSize(widthDimension: .absolute(side), heightDimension: .absolute(side + caption))
         let item = NSCollectionLayoutItem(layoutSize: size)
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [item])
         let section = NSCollectionLayoutSection(group: group)
         section.orthogonalScrollingBehavior = .groupPagingCentered
-        section.interGroupSpacing = CarouselMetrics.spacing
-        let top = max(12, (container.height - size.heightDimension.dimension) * CarouselMetrics.verticalBias)
-        section.contentInsets = NSDirectionalEdgeInsets(top: top, leading: 0, bottom: 24, trailing: 0)
+        section.interGroupSpacing = CarouselRoom.spacing
+        section.contentInsets = NSDirectionalEdgeInsets(top: carouselRoom.topInset(caption: caption), leading: 0, bottom: 0, trailing: 0)
         section.visibleItemsInvalidationHandler = { items, offset, environment in
             let centre = offset.x + environment.container.contentSize.width / 2
             for item in items {
-                let distance = min(abs(item.frame.midX - centre) / (side + CarouselMetrics.spacing), 1)
-                let scale = 1 - (1 - CarouselMetrics.neighbourScale) * distance
+                let distance = min(abs(item.frame.midX - centre) / (side + CarouselRoom.spacing), 1)
+                let scale = 1 - (1 - CarouselRoom.neighbourScale) * distance
                 item.transform = CGAffineTransform(scaleX: scale, y: scale)
                 item.alpha = 1 - (1 - CGFloat(FlowGeometry.neighbourOpacity)) * distance
             }
@@ -130,7 +115,8 @@ extension LibraryViewController {
                     guard let self else { return nil }
                     let hasRecent = self.dataSource.snapshot().numberOfSections > 1
                     if sectionIndex == 0 && hasRecent {
-                        let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(110), heightDimension: .estimated(160))
+                        let large = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+                        let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(large ? 150 : 110), heightDimension: .estimated(160))
                         let item = NSCollectionLayoutItem(layoutSize: itemSize)
                         let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitems: [item])
                         let section = NSCollectionLayoutSection(group: group)

@@ -11,7 +11,7 @@ final class ServerMergeSummaryViewController: UIViewController {
         self.summary = summary
         super.init(nibName: nil, bundle: nil)
         if let sheet = sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            sheet.opensAtHalf()
             sheet.prefersGrabberVisible = true
         }
     }

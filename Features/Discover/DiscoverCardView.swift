@@ -35,9 +35,9 @@ final class DiscoverCardView: UIView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 24, for: traits) }
-    private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 13, weight: .regular, maxSize: 21, for: traits) }
-    private static func lineFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 12, weight: .regular, maxSize: 20, for: traits) }
+    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 24, compatibleWith: traits) }
+    private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 13, weight: .regular, maxSize: 21, compatibleWith: traits) }
+    private static func lineFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 12, weight: .regular, maxSize: 20, compatibleWith: traits) }
 
     /// How tall a card with a cover `side` wide is at the text size of `traits`.
     static func height(side: CGFloat, traits: UITraitCollection) -> CGFloat {

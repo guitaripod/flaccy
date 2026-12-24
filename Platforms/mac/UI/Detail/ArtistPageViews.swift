@@ -262,7 +262,7 @@ final class MacChoiceChip: NSControl {
 
     private let label = NSTextField(labelWithString: "")
     private var selected = false
-    private var accent: NSColor = .controlAccentColor
+    private var accent: NSColor = .flaccyAccent
     private var hovered = false
 
     init(title: String) {
@@ -294,11 +294,13 @@ final class MacChoiceChip: NSControl {
         redraw()
     }
 
+    /// The chosen chip's word is dark on the pale accent a cover gives the page and white on a deep one, a theme's or the
+    /// system's own.
     private func redraw() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             layer?.backgroundColor = selected ? accent.cgColor : MacColors.fill(hovered ? 0.16 : 0.1, light: hovered ? 0.1 : 0.06).cgColor
+            label.textColor = selected ? NSColor(ThemeInk(ThemeColor(accent).legibleForeground)) : MacColors.primaryLabel
         }
-        label.textColor = selected ? .black : MacColors.primaryLabel
     }
 
     override func viewDidChangeEffectiveAppearance() {
@@ -368,7 +370,7 @@ final class MacArtistHeading: NSView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
-    func configure(title: String, chips titles: [String] = [], selected: Int = 0, accent: NSColor = .controlAccentColor, trailing: String? = nil) {
+    func configure(title: String, chips titles: [String] = [], selected: Int = 0, accent: NSColor = .flaccyAccent, trailing: String? = nil) {
         titleLabel.stringValue = title
         trailingButton.title = trailing ?? ""
         trailingButton.isHidden = trailing == nil

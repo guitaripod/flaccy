@@ -28,6 +28,10 @@ final class QualityBadgeView: UIView {
 
     private static let coverGround = UIColor.black.withAlphaComponent(0.65)
 
+    /// The largest its words get, so that quality, equalizer and song volume share one line of the smallest iPhone's player
+    /// at any text size.
+    static let largestWords: CGFloat = 18
+
     private let label = UILabel()
     private let liesOnCover: Bool
     private var showsLossless = false
@@ -42,7 +46,7 @@ final class QualityBadgeView: UIView {
         setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let fontSize: CGFloat = size == .regular ? 11 : 9.5
-        label.font = .scaled(.caption2, size: fontSize, weight: .heavy)
+        label.font = .scaled(.caption2, size: fontSize, weight: .heavy, maxSize: liesOnCover ? 14 : Self.largestWords)
         label.adjustsFontForContentSizeCategory = true
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.78

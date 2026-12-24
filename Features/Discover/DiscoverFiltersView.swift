@@ -92,17 +92,19 @@ final class DiscoverFiltersView: UIScrollView {
             column.addArrangedSubview(row)
         }
         guard !isOpen else { return }
-        let more = UIButton(configuration: .words(top: 8, bottom: 8), primaryAction: UIAction(title: String(localized: "Show All")) { [weak self] _ in
+        let more = UIButton(configuration: .plain(), primaryAction: UIAction(title: String(localized: "Show All")) { [weak self] _ in
             guard let self, let model else { return }
             opened.insert(name)
             show(model)
         })
+        more.configuration?.sitFlush(vertical: 8)
         more.contentHorizontalAlignment = .leading
         column.addArrangedSubview(more)
     }
 
     private func clearButton() -> UIView {
-        let button = UIButton(configuration: .words(top: 8, bottom: 8), primaryAction: UIAction(title: String(localized: "Clear Filters")) { [weak self] _ in self?.onChoose?(Discover.Filter()) })
+        let button = UIButton(configuration: .plain(), primaryAction: UIAction(title: String(localized: "Clear Filters")) { [weak self] _ in self?.onChoose?(Discover.Filter()) })
+        button.configuration?.sitFlush(vertical: 8)
         button.contentHorizontalAlignment = .leading
         return button
     }

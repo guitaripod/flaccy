@@ -14,8 +14,8 @@ final class DiscoverDoorCell: UICollectionViewCell {
     private let titleLabel = UILabel()
     private let lineLabel = UILabel()
 
-    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 24, for: traits) }
-    private static func lineFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 12, weight: .regular, maxSize: 20, for: traits) }
+    private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 24, compatibleWith: traits) }
+    private static func lineFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 12, weight: .regular, maxSize: 20, compatibleWith: traits) }
 
     /// How tall its words are at the text size of `traits`: a name on two lines and how many there are.
     static func wordsHeight(_ traits: UITraitCollection) -> CGFloat {

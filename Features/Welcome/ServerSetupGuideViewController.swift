@@ -126,9 +126,7 @@ final class ServerSetupGuideViewController: UIViewController {
             attributes.font = UIFont.scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
             return attributes
         }
-        scan.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
-            font: .scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
-        )
+        scan.keepSymbolInStep(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
         scan.accessibilityIdentifier = "welcome.guide.scan"
         scan.addAction(UIAction { [weak self] _ in self?.openAddServer(scanning: true) }, for: .touchUpInside)
 
@@ -216,7 +214,7 @@ final class ServerSetupGuideViewController: UIViewController {
         configuration.title = ServerSetupCopy.fullGuide
         configuration.image = UIImage(systemName: "book")
         configuration.imagePadding = 8
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
+        configuration.sitFlush(vertical: 8)
         let link = UIButton(configuration: configuration)
         link.contentHorizontalAlignment = .leading
         link.accessibilityIdentifier = "welcome.guide.full"

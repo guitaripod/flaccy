@@ -201,7 +201,7 @@ final class PeriodSelectorCell: UICollectionViewCell {
         for period in RecapPeriods.all {
             let button = UIButton(type: .system)
             button.setTitle(period.shortName, for: .normal)
-            button.titleLabel?.font = .scaled(.footnote, size: 13, weight: .semibold)
+            button.titleLabel?.font = .scaled(.footnote, size: 13, weight: .semibold, maxSize: 21)
             button.titleLabel?.adjustsFontForContentSizeCategory = true
             button.setTitleColor(.white, for: .normal)
             button.accessibilityLabel = period.displayName

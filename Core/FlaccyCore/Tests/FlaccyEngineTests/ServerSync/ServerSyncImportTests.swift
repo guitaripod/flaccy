@@ -53,19 +53,19 @@ final class ServerSyncImportTests: XCTestCase {
         XCTAssertEqual(inserts[1]["place"]?["id"]?.string, entryIDs[0])
     }
 
-    func testLovesAndCoversGoOutAtTheImportFloorSoAnyRealActionWins() async throws {
+    func testLovesGoOutAtTheImportFloorSoAnyRealActionWins() async throws {
         let device = try makeDevice(FakeFlaccyServer())
         let a = try device.addTrack("A")
         try device.database.setLoved(fileURL: a.fileURL, loved: true, pendingOp: nil)
         let playlist = try XCTUnwrap(device.database.createPlaylist(name: "Mix").id)
-        try device.database.savePlaylistCover(Data([0xFF, 0xD8, 1]), id: playlist)
+        XCTAssertGreaterThan(playlist, 0)
         _ = try await device.connect()
         let floor: Int64 = 1_577_836_800_000 << 16
         let stamps = try device.read { db in
-            try Row.fetchAll(db, sql: "SELECT name, stamp FROM sync_pending WHERE name IN ('love.set', 'playlist.setCover')")
+            try Row.fetchAll(db, sql: "SELECT name, stamp FROM sync_pending WHERE name = 'love.set'")
                 .map { ($0["name"] as String, $0["stamp"] as Int64) }
         }
-        XCTAssertEqual(Set(stamps.map(\.0)), ["love.set", "playlist.setCover"])
+        XCTAssertEqual(Set(stamps.map(\.0)), ["love.set"])
         XCTAssertTrue(stamps.allSatisfy { $0.1 == floor })
         let create = try device.read { try Int64.fetchOne($0, sql: "SELECT stamp FROM sync_pending WHERE name = 'playlist.create'") }
         XCTAssertGreaterThan(try XCTUnwrap(create), floor)

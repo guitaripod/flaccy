@@ -34,7 +34,7 @@ extension LibraryViewController {
         impactLight.impactOccurred()
         let guide = UINavigationController(rootViewController: ComputerTransferGuideViewController())
         guide.modalPresentationStyle = .pageSheet
-        guide.sheetPresentationController?.detents = [.medium(), .large()]
+        guide.sheetPresentationController?.opensAtHalf()
         guide.sheetPresentationController?.prefersGrabberVisible = true
         present(guide, animated: true)
     }

@@ -47,7 +47,8 @@ class DiscoverPart: UIStackView {
     }
 
     static func button(_ title: String) -> UIButton {
-        var configuration = UIButton.Configuration.words(top: 10, bottom: 10)
+        var configuration = UIButton.Configuration.plain()
+        configuration.sitFlush(vertical: 10)
         configuration.title = title
         configuration.baseForegroundColor = .white
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in

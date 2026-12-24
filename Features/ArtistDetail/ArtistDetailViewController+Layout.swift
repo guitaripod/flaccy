@@ -157,7 +157,7 @@ extension ArtistDetailViewController {
             if showsAboutHeader(on: .facts) { layoutSection.boundarySupplementaryItems = [Self.header()] }
             return layoutSection
         case .links:
-            let size = NSCollectionLayoutSize(widthDimension: .estimated(120), heightDimension: .absolute(38))
+            let size = NSCollectionLayoutSize(widthDimension: .estimated(120), heightDimension: .estimated(38))
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
             let layoutSection = NSCollectionLayoutSection(group: group)
             layoutSection.orthogonalScrollingBehavior = .continuous

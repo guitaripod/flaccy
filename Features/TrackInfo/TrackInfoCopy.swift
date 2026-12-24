@@ -83,20 +83,27 @@ enum TrackInfoCopy {
         return String(localized: "Original details restored, but couldn't update tags in \(names) \u{2014} \(reasons). The change is in Flaccy only.")
     }
 
+    /// How many of the files that took no tags a message names.
+    private nonisolated static let filesNamed = 2
+
+    /// The first files by name: an album on a drive that takes no writing fails as a whole.
     private nonisolated static func tagNames(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
-        failures.map(\.name).joined(separator: ", ")
+        let names = failures.prefix(filesNamed).map(\.name)
+        return (failures.count > names.count ? names + ["\u{2026}"] : names).joined(separator: ", ")
     }
 
+    /// Why they took none, each reason once.
     private nonisolated static func tagReasons(_ failures: [TrackInfoService.TagWriteFailure]) -> String {
-        failures.map(\.reason).joined(separator: "; ")
+        var said = Set<String>()
+        return failures.map(\.reason).filter { said.insert($0).inserted }.joined(separator: "; ")
     }
 
     static func saveFailed(_ reason: String) -> String {
-        String(localized: "Couldn't save the details \u{2014} \(reason). Nothing was changed; try again.")
+        String(localized: "Couldn't save the details \u{2014} \(reason.withoutFullStop). Nothing was changed; try again.")
     }
 
     static func openFailed(_ reason: String) -> String {
-        String(localized: "Couldn't open Get Info \u{2014} \(reason). Rescan the library in Settings, then try again.")
+        String(localized: "Couldn't open Get Info \u{2014} \(reason.withoutFullStop). Rescan the library in Settings, then try again.")
     }
 
     static func problem(_ problem: TrackInfoForm.Problem) -> String {

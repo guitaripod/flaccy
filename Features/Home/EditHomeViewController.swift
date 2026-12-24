@@ -114,7 +114,7 @@ final class EditHomeViewController: UIViewController {
 
         var configuration = UIButton.Configuration.plain()
         configuration.title = HomeCopy.restoreDefault
-        configuration.contentInsets = .zero
+        configuration.sitFlush()
         restoreButton.configuration = configuration
         restoreButton.contentHorizontalAlignment = .leading
         restoreButton.addAction(UIAction { [weak self] _ in self?.restoreDefault() }, for: .touchUpInside)

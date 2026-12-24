@@ -25,6 +25,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
     private var session: TrackInfoService.Session
     private let isAlbum: Bool
     private let onSaved: (([Track]) -> Void)?
+    private weak var host: UIViewController?
     private var sections: [(section: Section, rows: [Row])] = []
     private var fieldCells: [Row: FormFieldCell] = [:]
     private var facts: [(label: String, value: String)] = []
@@ -53,6 +54,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
                 let session = try await TrackInfoService.open(tracks: tracks, album: album)
                 guard let host else { return }
                 let controller = TrackInfoViewController(session: session, isAlbum: album != nil, onSaved: onSaved)
+                controller.host = host
                 let navigation = UINavigationController(rootViewController: controller)
                 navigation.modalPresentationStyle = .formSheet
                 navigation.presentationController?.delegate = controller
@@ -322,7 +324,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
     private func formChanged() {
         let form = session.form
         saveButton.isEnabled = form.canSave && !isSaving
-        isModalInPresentation = form.hasChanges
+        isModalInPresentation = form.hasChanges && !isSaving
         refreshFooters()
     }
 
@@ -472,7 +474,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard sections[indexPath.section].rows[indexPath.row] == .revert else { return }
+        guard sections[indexPath.section].rows[indexPath.row] == .revert, !isSaving else { return }
         confirmRevert(from: tableView.cellForRow(at: indexPath))
     }
 
@@ -487,8 +489,9 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         }
     }
 
+    /// Asks before typed changes go. Once they are on their way into the files there is nothing left to ask.
     private func cancelTapped() {
-        guard session.form.hasChanges else {
+        guard session.form.hasChanges, !isSaving else {
             dismiss(animated: true)
             return
         }
@@ -563,15 +566,19 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
     ) {
         let failures = outcome.tagFailures
         notification.notificationOccurred(failures.isEmpty ? .success : .warning)
-        let presenter = presentingViewController
-        let onSaved = self.onSaved
-        let tracks = outcome.tracks
         let toast = failures.isEmpty ? message : tagFailureMessage(failures)
-        let style: ToastView.Style = failures.isEmpty ? .success : .error
-        dismiss(animated: true) {
-            onSaved?(tracks)
-            if let view = presenter?.view { ToastView.show(toast, in: view, style: style) }
+        let tell = { [onSaved, weak host] in
+            onSaved?(outcome.tracks)
+            if let view = host?.view { ToastView.show(toast, in: view, style: failures.isEmpty ? .success : .error) }
         }
+        guard isOpen else { return tell() }
+        dismiss(animated: true, completion: tell)
+    }
+
+    /// Whether the sheet is still there: a person may close it while its changes are on their way into the files.
+    private var isOpen: Bool {
+        guard let sheet = navigationController else { return false }
+        return sheet.presentingViewController != nil && !sheet.isBeingDismissed
     }
 
     private func fail(_ error: Error) {
@@ -579,6 +586,7 @@ final class TrackInfoViewController: UITableViewController, UIAdaptivePresentati
         isSaving = false
         formChanged()
         notification.notificationOccurred(.error)
-        ToastView.show(TrackInfoCopy.saveFailed(error.localizedDescription), in: view, style: .error)
+        let shown: UIView = isOpen ? view : host?.view ?? view
+        ToastView.show(TrackInfoCopy.saveFailed(error.localizedDescription), in: shown, style: .error)
     }
 }

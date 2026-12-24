@@ -33,7 +33,7 @@ extension AlbumDetailViewController {
         var artist = UIButton.Configuration.plain()
         artist.title = album.artist
         artist.baseForegroundColor = .white.withAlphaComponent(0.85)
-        artist.contentInsets = NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0)
+        artist.sitFlush(vertical: 3)
         artist.titleLineBreakMode = .byTruncatingTail
         artist.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
@@ -67,7 +67,6 @@ extension AlbumDetailViewController {
         chipsRow = SidewaysRow(chipsStack, inset: Self.margin)
         chipsStack.axis = .horizontal
         chipsStack.spacing = 8
-        chipsRow.heightAnchor.constraint(equalToConstant: 30).isActive = true
         chipsRow.accessibilityIdentifier = "album.chips"
         showChips(tags: [])
 
@@ -96,14 +95,16 @@ extension AlbumDetailViewController {
     /// beside a cover, so there everything stands under it. Each size works its cover out from the room, so the header is
     /// rebuilt when that changes: a page pushed while the phone turned kept a cover sized for the taller screen and hid
     /// the title and Play under the tab bar. A fold running down the page, reported only after a first layout pass, moves
-    /// the column's edge to the fold, so it is rebuilt when that changes too.
+    /// the column's edge to the fold, so it is rebuilt when that changes too. It is called from the layout pass alone:
+    /// pieces moved while a new text size is still on its way to them are measured at the old one.
     func applyHeaderStyle() {
         let usable = view.safeAreaLayoutGuide.layoutFrame.size
         guard usable.width > 1 else { return }
         let style = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
             ? .stacked
             : AdaptiveLayout.albumHeaderStyle(forSize: usable)
-        let resized = abs(usable.width - appliedHeaderSize.width) > 1 || abs(usable.height - appliedHeaderSize.height) > 1
+        let resized = abs(usable.width - appliedHeaderSize.width) > 1
+            || (style == .sideBySide && abs(usable.height - appliedHeaderSize.height) > 1)
         let fold = view.verticalFoldSpan
         guard style != appliedHeaderStyle || resized || fold != appliedHeaderFold else { return }
         appliedHeaderStyle = style

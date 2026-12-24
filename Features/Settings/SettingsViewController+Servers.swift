@@ -165,7 +165,7 @@ extension SettingsViewController {
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 4
         configuration.baseForegroundColor = .flaccySecondaryLabel
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+        configuration.sitFlush(vertical: 6)
         let button = UIButton(configuration: configuration)
         button.menu = UIMenu(children: RemoteDownloadQuality.allCases.map { quality in
             UIAction(

@@ -93,6 +93,7 @@ final class PlaylistSuggestionsHeaderView: UITableViewHeaderFooterView {
         title.font = UIFontMetrics(forTextStyle: .title3).scaledFont(for: .systemFont(ofSize: 20, weight: .bold))
         title.adjustsFontForContentSizeCategory = true
         title.accessibilityTraits = .header
+        title.numberOfLines = 0
 
         let subtitle = UILabel()
         subtitle.text = PlaylistCopy.suggestedSubtitle

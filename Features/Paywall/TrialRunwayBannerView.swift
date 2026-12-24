@@ -77,10 +77,8 @@ final class TrialRunwayBannerView: UIView {
 
     private func makeLifetimeButton() -> UIButton {
         var config = UIButton.Configuration.filled()
-        config.attributedTitle = AttributedString(
-            String(localized: "Get Lifetime"),
-            attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .bold, maxSize: 18)])
-        )
+        config.title = String(localized: "Get Lifetime")
+        config.setWords(.footnote, size: 13, weight: .bold, maxSize: 18)
         config.baseBackgroundColor = Self.accent
         config.baseForegroundColor = .black
         config.cornerStyle = .capsule

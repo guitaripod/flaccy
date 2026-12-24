@@ -50,11 +50,11 @@ final class DiscoverTodayView: UIView {
         let story: UIFont
 
         init(isLarge: Bool, traits: UITraitCollection? = nil) {
-            eyebrow = .scaled(.caption1, size: 12, weight: .bold, maxSize: 17, for: traits)
-            title = .scaled(.title1, size: isLarge ? 34 : 25, weight: .bold, maxSize: isLarge ? 46 : 36, for: traits)
-            artist = .scaled(.headline, size: isLarge ? 20 : 17, weight: .medium, maxSize: isLarge ? 28 : 25, for: traits)
-            reason = .scaled(.subheadline, size: isLarge ? 15 : 14, weight: .semibold, maxSize: 21, for: traits)
-            story = .scaled(.body, size: isLarge ? 16 : 15, weight: .regular, maxSize: 23, for: traits)
+            eyebrow = .scaled(.caption1, size: 12, weight: .bold, maxSize: 17, compatibleWith: traits)
+            title = .scaled(.title1, size: isLarge ? 34 : 25, weight: .bold, maxSize: isLarge ? 46 : 36, compatibleWith: traits)
+            artist = .scaled(.headline, size: isLarge ? 20 : 17, weight: .medium, maxSize: isLarge ? 28 : 25, compatibleWith: traits)
+            reason = .scaled(.subheadline, size: isLarge ? 15 : 14, weight: .semibold, maxSize: 21, compatibleWith: traits)
+            story = .scaled(.body, size: isLarge ? 16 : 15, weight: .regular, maxSize: 23, compatibleWith: traits)
         }
     }
 

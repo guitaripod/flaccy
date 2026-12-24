@@ -393,8 +393,9 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         while factsGrid.numberOfRows > 0 { factsGrid.removeRow(at: 0) }
     }
 
+    /// Asks before typed changes go. Once they are on their way into the files there is nothing left to ask.
     @objc private func cancelTapped() {
-        guard session.form.hasChanges else {
+        guard session.form.hasChanges, !isSaving else {
             dismiss(nil)
             return
         }
@@ -444,7 +445,7 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
         Task { @MainActor in
             do {
                 let outcome = try await action(session)
-                dismiss(nil)
+                if isOpen { dismiss(nil) }
                 if outcome.tagFailures.isEmpty {
                     NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
                     MacToast.show(message, style: .success, in: window)
@@ -456,8 +457,12 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
                 MidgarLog.error("Get Info save failed: \(error.localizedDescription)", category: .content)
                 isSaving = false
                 formChanged()
-                MacToast.show(TrackInfoCopy.saveFailed(error.localizedDescription), style: .error, in: view.window ?? window)
+                let shown = isOpen ? view.window ?? window : window
+                MacToast.show(TrackInfoCopy.saveFailed(error.localizedDescription), style: .error, in: shown)
             }
         }
     }
+
+    /// Whether the sheet is still there: a person may close it while its changes are on their way into the files.
+    private var isOpen: Bool { presentingViewController != nil }
 }

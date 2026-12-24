@@ -94,6 +94,12 @@ extension LibraryViewController {
         header.listDidScroll()
     }
 
+    /// The carousel stands between the bars, so it is laid out again when one of them grows or goes.
+    func scrollViewDidChangeAdjustedContentInset(_ scrollView: UIScrollView) {
+        guard scrollView === collectionView, viewModel.currentSegment == .albums, viewModel.currentLayoutMode == .carousel else { return }
+        collectionView.collectionViewLayout.invalidateLayout()
+    }
+
     func scrollViewDidEndDragging(_ scrollView: UIScrollView, willDecelerate decelerate: Bool) {
         guard scrollView === collectionView, !decelerate else { return }
         header.listDidRest()

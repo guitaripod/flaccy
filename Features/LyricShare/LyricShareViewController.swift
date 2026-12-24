@@ -38,7 +38,7 @@ final class LyricShareViewController: UIViewController {
     private let progressView = UIProgressView(progressViewStyle: .bar)
     private let progressLabel = UILabel()
     private let cancelExportButton = UIButton(type: .system)
-    private let exportBar = UIStackView()
+    private let exportBar = ButtonRow([], spacing: 10)
     private let progressBar = UIStackView()
     private var renderer: LyricShareRenderer?
     private var displayLink: CADisplayLink?
@@ -243,7 +243,7 @@ final class LyricShareViewController: UIViewController {
     private static func addTileLabel(_ text: String, to button: UIButton) -> UILabel {
         let label = UILabel()
         label.text = text
-        label.font = .scaled(.caption1, size: 12, weight: .semibold)
+        label.font = .scaled(.caption1, size: 12, weight: .semibold, maxSize: 22)
         label.adjustsFontForContentSizeCategory = true
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.6
@@ -278,10 +278,7 @@ final class LyricShareViewController: UIViewController {
     }
 
     private func toggleRow() -> UIView {
-        let row = UIStackView(arrangedSubviews: [coverToggle, visualizerToggle, markToggle])
-        row.axis = .horizontal
-        row.distribution = .fillEqually
-        row.spacing = 8
+        let row = ButtonRow([coverToggle, visualizerToggle, markToggle], spacing: 8)
         for toggle in [coverToggle, visualizerToggle, markToggle] {
             toggle.titleFont = { .scaled(.footnote, size: 13, weight: .semibold) }
         }
@@ -348,7 +345,10 @@ final class LyricShareViewController: UIViewController {
         image.title = LyricShareCopy.shareImage
         image.imagePadding = 6
         image.cornerStyle = .capsule
+        image.setWords(.body, size: 17, weight: .regular, maxSize: 26)
+        shareImageButton.titleFont = { .scaled(.body, size: 17, weight: .regular, maxSize: 26) }
         shareImageButton.configuration = image
+        shareImageButton.keepSymbolInStep(.body, size: 17, weight: .regular, maxSize: 26)
         shareImageButton.addAction(UIAction { [weak self] _ in self?.export(video: false) }, for: .touchUpInside)
 
         var video = UIButton.Configuration.filled()
@@ -356,14 +356,14 @@ final class LyricShareViewController: UIViewController {
         video.title = LyricShareCopy.shareVideo
         video.imagePadding = 6
         video.cornerStyle = .capsule
+        video.setWords(.body, size: 17, weight: .regular, maxSize: 26)
+        shareVideoButton.titleFont = { .scaled(.body, size: 17, weight: .regular, maxSize: 26) }
         shareVideoButton.configuration = video
+        shareVideoButton.keepSymbolInStep(.body, size: 17, weight: .regular, maxSize: 26)
         shareVideoButton.addAction(UIAction { [weak self] _ in self?.export(video: true) }, for: .touchUpInside)
 
         exportBar.addArrangedSubview(shareImageButton)
         exportBar.addArrangedSubview(shareVideoButton)
-        exportBar.axis = .horizontal
-        exportBar.spacing = 10
-        exportBar.distribution = .fillEqually
 
         progressLabel.text = LyricShareCopy.making
         progressLabel.font = .scaled(.footnote, size: 13, weight: .semibold)

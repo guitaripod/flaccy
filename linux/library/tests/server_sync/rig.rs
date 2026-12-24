@@ -109,29 +109,6 @@ impl Device {
         self.driver.enroll(&self.db, &link, "Test device").unwrap()
     }
 
-    pub fn inject(&self, name: &str, args: serde_json::Value, touches: &[String]) {
-        let raw = self.raw();
-        let next: i64 = raw
-            .query_row(
-                "SELECT value FROM sync_meta WHERE key = 'next_mutation_id'",
-                [],
-                |row| row.get::<_, String>(0),
-            )
-            .unwrap()
-            .parse()
-            .unwrap();
-        raw.execute(
-            "INSERT INTO sync_pending (mutation_id, name, stamp, args_json, touches_json) VALUES (?1, ?2, ?3, ?4, ?5)",
-            rusqlite::params![next, name, (flaccy_library::db::now_ms() << 16) + next, args.to_string(), serde_json::to_string(touches).unwrap()],
-        )
-        .unwrap();
-        raw.execute(
-            "UPDATE sync_meta SET value = ?1 WHERE key = 'next_mutation_id'",
-            [(next + 1).to_string()],
-        )
-        .unwrap();
-    }
-
     pub fn sync_id(&self, playlist: &str) -> String {
         self.raw()
             .query_row(

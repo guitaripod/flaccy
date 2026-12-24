@@ -65,7 +65,7 @@ final class AmbientBackdropView: NSView {
         CATransaction.setAnimationDuration(animated ? Self.crossfadeDuration : 0)
         CATransaction.setAnimationTimingFunction(CAMediaTimingFunction(name: .easeInEaseOut))
         if !animated { CATransaction.setDisableActions(true) }
-        layer?.backgroundColor = NSColor.flaccyWindowBackground.cgColor
+        layer?.backgroundColor = NSColor.flaccyWindowBackground.cgColor(for: effectiveAppearance)
         dressForTheme()
         gradientLayer.colors = fieldColors(from: currentPalette, dark: dark)
         scrimLayer.colors = scrimColors(dark: dark)

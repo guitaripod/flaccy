@@ -50,10 +50,10 @@ final class MacSmartPlaylistViewController: NSViewController {
 
         eyebrowLabel.stringValue = SmartPlaylistCopy.smartPlaylist.localizedUppercase
         eyebrowLabel.font = .systemFont(ofSize: 11, weight: .semibold)
-        eyebrowLabel.textColor = .controlAccentColor
+        eyebrowLabel.textColor = .flaccyAccent
         let gear = NSImageView(image: NSImage(systemSymbolName: "gearshape.fill", accessibilityDescription: nil) ?? NSImage())
         gear.symbolConfiguration = .init(pointSize: 10, weight: .semibold)
-        gear.contentTintColor = .controlAccentColor
+        gear.contentTintColor = .flaccyAccent
         let eyebrow = NSStackView(views: [gear, eyebrowLabel])
         eyebrow.spacing = 4
 

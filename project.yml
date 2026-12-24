@@ -156,6 +156,7 @@ targets:
           - flaccy-ios.entitlements
           - Secrets.swift.example
           - AppDelegate.swift
+          - ClosedLibraryScene.swift
           - LaunchLoadingController.swift
           - AppTabBarController.swift
           - ContinuedWork.swift
@@ -186,6 +187,9 @@ targets:
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
           - UI/ButtonRow.swift
+          - UI/LargeText.swift
+          - UI/RestingRoom.swift
+          - UI/TextSizeFollower.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverBlur.swift
@@ -223,7 +227,6 @@ targets:
           - UI/VerticalBar.swift
           - UI/WholeWordButton.swift
           - UI/WholeWordLabel.swift
-          - UI/WordsButton.swift
           - UI/WrappingRow.swift
           - Network/WiFiAddressMonitor.swift
           - Network/WiFiTransferServer.swift
@@ -323,6 +326,7 @@ targets:
           - Home/HomeViewController+Layout.swift
           - Home/HomeViewController.swift
           - Library/AlbumCell.swift
+          - Library/CarouselRoom.swift
           - Library/ComputerTransferGuideViewController.swift
           - Library/ImportContinuation.swift
           - Library/ImportHelpViewController.swift
@@ -378,6 +382,7 @@ targets:
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift
           - NowPlaying/MiniPlayerView.swift
           - NowPlaying/MorphSpring.swift
+          - NowPlaying/NameLine.swift
           - NowPlaying/NowPlayingBackdropView.swift
           - NowPlaying/NowPlayingVersionRow.swift
           - NowPlaying/NowPlayingViewController+Appearance.swift

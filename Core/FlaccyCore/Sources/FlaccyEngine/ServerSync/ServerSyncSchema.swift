@@ -4,7 +4,7 @@ import GRDB
 enum ServerSyncSchema {
 
     static let serverState = [
-        "sync_pending_keys", "sync_pending", "sync_base", "sync_ghosts", "sync_blobs", "sync_meta",
+        "sync_pending_keys", "sync_pending", "sync_base", "sync_ghosts", "sync_blobs", "sync_covers", "sync_meta",
     ]
 
     /// The lookup from an entity to the queued mutations that touch it, so folding an entity never reads the whole queue.
@@ -18,6 +18,17 @@ enum ServerSyncSchema {
             CREATE INDEX sync_pending_keys_on_mutation ON sync_pending_keys(mutation_id);
             INSERT OR IGNORE INTO sync_pending_keys (key, mutation_id)
                 SELECT j.value, p.mutation_id FROM sync_pending p, json_each(p.touches_json) j;
+            """)
+    }
+
+    /// The album covers that are both on this device and known to the server, with the names each picture is stored under.
+    static func createCovers(_ db: Database) throws {
+        try db.execute(sql: """
+            CREATE TABLE sync_covers (
+                owner TEXT PRIMARY KEY,
+                blob TEXT NOT NULL,
+                names_json TEXT NOT NULL DEFAULT '[]'
+            ) WITHOUT ROWID;
             """)
     }
 

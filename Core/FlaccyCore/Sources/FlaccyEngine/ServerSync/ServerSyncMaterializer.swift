@@ -75,6 +75,11 @@ enum SyncMaterializer {
                 }
                 continue
             }
+            if key.hasPrefix(AlbumCoverDocument.scalarPrefix) {
+                let cover = try visible.map { AlbumCovers.Visible(deleted: $0.deleted, document: value.flatMap(AlbumCoverDocument.init(json:))) }
+                outcome.changes.albumCovers.formUnion(try AlbumCovers.settle(db, key: key, visible: cover))
+                continue
+            }
             if key.hasPrefix(SongTimes.scalarPrefix) {
                 let songKey = String(key.dropFirst(SongTimes.scalarPrefix.count))
                 let times = value.map { SongTimes(json: $0) } ?? SongTimes()
@@ -147,7 +152,8 @@ enum SyncMaterializer {
     }
 
     /// Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the
-    /// file does, and reapplies synced lyrics offsets, Get Info edits and album details to songs and lyrics that arrived since. Does nothing while the library is unchanged.
+    /// file does, and reapplies synced lyrics offsets, Get Info edits, album details and chosen covers to
+    /// songs and lyrics that arrived since. Does nothing while the library is unchanged.
     static func resolveGhosts(_ db: Database) throws -> MaterializeOutcome {
         guard let caller = try caller(db) else { return MaterializeOutcome() }
         let signature = try tracksSignature(db)
@@ -157,6 +163,7 @@ enum SyncMaterializer {
         dirty.playlists.formUnion(try String.fetchAll(db, sql: "SELECT syncId FROM playlists WHERE syncId IS NOT NULL"))
         dirty.scalars.formUnion(try SyncBase.ids(db, kind: SyncBase.scalar).filter { key in
             key.hasPrefix(lyricsPrefix) || key.hasPrefix(SongEditDocument.scalarPrefix) || key.hasPrefix(AlbumDetailsDocument.scalarPrefix)
+                || key.hasPrefix(AlbumCoverDocument.scalarPrefix)
         })
         let outcome = try refresh(db, dirty: dirty, caller: caller)
         try SyncMeta.set(db, SyncMeta.tracksSignature, signature)
