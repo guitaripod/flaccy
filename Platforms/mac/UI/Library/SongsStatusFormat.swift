@@ -7,11 +7,11 @@ enum SongsStatusFormat {
     static func summary(count: Int, seconds: TimeInterval) -> String {
         count == 1
             ? String(localized: "1 song · \(duration(seconds))")
-            : String(localized: "\(grouped(count)) songs · \(duration(seconds))")
+            : String(localized: "\(count) songs · \(duration(seconds))")
     }
 
     static func selection(count: Int, seconds: TimeInterval) -> String {
-        String(localized: "\(grouped(count)) selected · \(duration(seconds))")
+        String(localized: "\(count) selected · \(duration(seconds))")
     }
 
     /// Whole days and hours once past a day, whole hours and minutes once past
@@ -26,9 +26,5 @@ enum SongsStatusFormat {
             return String(localized: "\(total / 3_600) hr \(total % 3_600 / 60) min")
         }
         return String(localized: "\(total / 60) min")
-    }
-
-    private static func grouped(_ count: Int) -> String {
-        RecapFormat.count(count)
     }
 }

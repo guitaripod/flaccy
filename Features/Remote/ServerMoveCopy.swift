@@ -18,23 +18,18 @@ nonisolated enum ServerMoveCopy {
         }
     }
 
-    private static func number(_ count: Int) -> String {
-        LibraryLoadPhaseCopy.number(count)
-    }
-
     static func title(server: String) -> String {
         String(localized: "Play from \(server)")
     }
 
     static func lead(songs: Int, server: String) -> String {
-        let count = number(songs)
         switch (Device.current, songs == 1) {
         case (.phone, true): return String(localized: "1 song on this iPhone is also on \(server).")
-        case (.phone, false): return String(localized: "\(count) songs on this iPhone are also on \(server).")
+        case (.phone, false): return String(localized: "\(songs) songs on this iPhone are also on \(server).")
         case (.pad, true): return String(localized: "1 song on this iPad is also on \(server).")
-        case (.pad, false): return String(localized: "\(count) songs on this iPad are also on \(server).")
+        case (.pad, false): return String(localized: "\(songs) songs on this iPad are also on \(server).")
         case (.mac, true): return String(localized: "1 song on this Mac is also on \(server).")
-        case (.mac, false): return String(localized: "\(count) songs on this Mac are also on \(server).")
+        case (.mac, false): return String(localized: "\(songs) songs on this Mac are also on \(server).")
         }
     }
 
@@ -58,7 +53,7 @@ nonisolated enum ServerMoveCopy {
         let size = RemoteCopy.byteText(bytes)
         return songs == 1
             ? String(localized: "1 song, \(size)")
-            : String(localized: "\(number(songs)) songs, \(size)")
+            : String(localized: "\(songs) songs, \(size)")
     }
 
     static var keepTitle: String {
@@ -72,7 +67,7 @@ nonisolated enum ServerMoveCopy {
     static func staying(songs: Int, server: String) -> String {
         songs == 1
             ? String(localized: "1 song isn\u{2019}t on \(server), so it stays here.")
-            : String(localized: "\(number(songs)) songs aren\u{2019}t on \(server), so they stay here.")
+            : String(localized: "\(songs) songs aren\u{2019}t on \(server), so they stay here.")
     }
 
     static var trashNote: String {
@@ -82,7 +77,7 @@ nonisolated enum ServerMoveCopy {
     static func moveButton(songs: Int, server: String) -> String {
         songs == 1
             ? String(localized: "Play 1 Song from \(server)")
-            : String(localized: "Play \(number(songs)) Songs from \(server)")
+            : String(localized: "Play \(songs) Songs from \(server)")
     }
 
     static var notNow: String {
@@ -98,8 +93,7 @@ nonisolated enum ServerMoveCopy {
     }
 
     static func progress(done: Int, total: Int) -> String {
-        let read = number(min(done, total))
-        return String(localized: "\(read) of \(number(total)) songs")
+        String(localized: "\(min(done, total)) of \(total) songs")
     }
 
     static var closeHint: String {
@@ -109,7 +103,7 @@ nonisolated enum ServerMoveCopy {
     static func finished(songs: Int, server: String) -> String {
         songs == 1
             ? String(localized: "1 song now plays from \(server).")
-            : String(localized: "\(number(songs)) songs now play from \(server).")
+            : String(localized: "\(songs) songs now play from \(server).")
     }
 
     static func freed(bytes: Int64) -> String {
@@ -119,13 +113,13 @@ nonisolated enum ServerMoveCopy {
     static func kept(songs: Int) -> String {
         songs == 1
             ? String(localized: "1 stays downloaded for listening offline.")
-            : String(localized: "\(number(songs)) stay downloaded for listening offline.")
+            : String(localized: "\(songs) stay downloaded for listening offline.")
     }
 
     static func notKept(songs: Int, server: String) -> String {
         songs == 1
             ? String(localized: "1 couldn\u{2019}t be kept downloaded, so it streams from \(server). Download it again to play it offline.")
-            : String(localized: "\(number(songs)) couldn\u{2019}t be kept downloaded, so they stream from \(server). Download them again to play them offline.")
+            : String(localized: "\(songs) couldn\u{2019}t be kept downloaded, so they stream from \(server). Download them again to play them offline.")
     }
 
     static var failedTitle: String {

@@ -20,39 +20,35 @@ enum PaywallCopy {
         case .scrobbled(let plays):
             return plays == 1
                 ? String(localized: "1 play scrobbled to Last.fm")
-                : String(localized: "\(number(plays)) plays scrobbled to Last.fm")
+                : String(localized: "\(plays) plays scrobbled to Last.fm")
         case .playsCounted(let plays):
             return plays == 1
                 ? String(localized: "1 play counted")
-                : String(localized: "\(number(plays)) plays counted")
+                : String(localized: "\(plays) plays counted")
         case .lyrics(let songs):
             return songs == 1
                 ? String(localized: "1 song with synced lyrics")
-                : String(localized: "\(number(songs)) songs with synced lyrics")
+                : String(localized: "\(songs) songs with synced lyrics")
         case .covers(let covers):
             return covers == 1
                 ? String(localized: "1 album cover found")
-                : String(localized: "\(number(covers)) album covers found")
+                : String(localized: "\(covers) album covers found")
         case .aiReviewed(let tracks):
             return tracks == 1
                 ? String(localized: "1 track reviewed by AI")
-                : String(localized: "\(number(tracks)) tracks reviewed by AI")
+                : String(localized: "\(tracks) tracks reviewed by AI")
         }
     }
 
     private static func losslessLine(tracks: Int, hours: Int) -> String {
         let tracksText = tracks == 1
             ? String(localized: "1 lossless track")
-            : String(localized: "\(number(tracks)) lossless tracks")
+            : String(localized: "\(tracks) lossless tracks")
         guard hours > 0 else { return tracksText }
         let hoursText = hours == 1
             ? String(localized: "1 hour of music")
-            : String(localized: "\(number(hours)) hours of music")
+            : String(localized: "\(hours) hours of music")
         return "\(tracksText) · \(hoursText)"
-    }
-
-    private static func number(_ value: Int) -> String {
-        LibraryLoadPhaseCopy.number(value)
     }
 
     /// The plan card names the product exactly as App Store Connect does, so

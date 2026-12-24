@@ -36,7 +36,7 @@ nonisolated enum StoryCardRenderer {
                 canvas, caption: String(localized: "MY TOP ARTISTS"),
                 entries: data.topArtists.map { ($0.name, nil, $0.playCount) },
                 rowArt: artwork.artistRows,
-                footnote: String(localized: "\(RecapFormat.count(data.distinctArtists)) artists this year"),
+                footnote: String(localized: "\(data.distinctArtists) artists this year"),
                 totalPlays: data.totalPlays,
                 cursor: &cursor
             )
@@ -45,7 +45,7 @@ nonisolated enum StoryCardRenderer {
                 canvas, caption: String(localized: "MY TOP TRACKS"),
                 entries: data.topTracks.map { ($0.name, $0.artistName, $0.playCount) },
                 rowArt: artwork.trackRows,
-                footnote: String(localized: "\(RecapFormat.count(data.distinctTracks)) tracks this year"),
+                footnote: String(localized: "\(data.distinctTracks) tracks this year"),
                 totalPlays: data.totalPlays,
                 cursor: &cursor
             )
@@ -117,7 +117,7 @@ nonisolated enum StoryCardRenderer {
             blockY = canvas.text(subtitle, style: .subtitle(14), at: blockY, x: blockX, maxWidth: blockWidth) + 2
         }
         canvas.line(
-            String(localized: "\(RecapFormat.count(first.plays)) plays"), size: 13, weight: .bold,
+            String(localized: "\(first.plays) plays"), size: 13, weight: .bold,
             color: canvas.theme.accent, at: blockY + 4, x: blockX
         )
         cursor += heroSide + 22
@@ -160,7 +160,7 @@ nonisolated enum StoryCardRenderer {
         if let peakDay = data.peakDay {
             cursor = canvas.factRow(
                 symbol: "calendar",
-                text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(RecapFormat.count(data.peakDayPlays)) plays"),
+                text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(data.peakDayPlays) plays"),
                 topY: cursor
             ) + 9
         }
@@ -188,7 +188,7 @@ nonisolated enum StoryCardRenderer {
         ) + 2
         statY = canvas.text(String(localized: "MINUTES LISTENED"), style: .caption, at: statY, x: statX) + 8
         canvas.text(
-            String(localized: "\(RecapFormat.count(data.totalPlays)) plays · \(RecapFormat.count(data.distinctArtists)) artists"),
+            String(localized: "\(data.totalPlays) plays · \(data.distinctArtists) artists"),
             style: .subtitle(13), at: statY, x: statX
         )
         cursor += side + (compact ? 12 : 16)
@@ -216,7 +216,7 @@ nonisolated enum StoryCardRenderer {
             if let peakDay = data.peakDay {
                 cursor = canvas.factRow(
                     symbol: "calendar",
-                    text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(RecapFormat.count(data.peakDayPlays)) plays"),
+                    text: String(localized: "Biggest day: \(dayLabel(peakDay)) — \(data.peakDayPlays) plays"),
                     topY: cursor
                 ) + 7
             }

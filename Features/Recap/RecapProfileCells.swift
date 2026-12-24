@@ -176,7 +176,8 @@ final class ProfileCell: UICollectionViewCell {
         avatar.setRemote(item.avatarURL, placeholder: UIImage(systemName: "person.crop.circle.fill"))
 
         isAccessibilityElement = true
-        accessibilityLabel = String(localized: "\(item.username). \(item.sinceText ?? ""). \(RecapFormat.count(item.totalPlays)) plays, \(RecapFormat.count(item.totalMinutes)) minutes listened.")
+        let listened = String(localized: "\(item.totalPlays) plays, \(item.totalMinutes) minutes listened")
+        accessibilityLabel = [item.username, item.sinceText, listened].compactMap { $0 }.joined(separator: ". ")
     }
 }
 
@@ -240,7 +241,7 @@ final class SyncBannerCell: UICollectionViewCell {
     func configure(status: ListenHistoryStatus) {
         titleLabel.text = String(localized: "Bringing in your Last.fm history")
         if case .backfilling(let plays, _, _) = status, plays > 0 {
-            subtitleLabel.text = String(localized: "\(RecapFormat.count(plays)) plays so far\u{2026}")
+            subtitleLabel.text = String(localized: "\(plays) plays so far\u{2026}")
         } else {
             subtitleLabel.text = String(localized: "This can take a moment. You can keep browsing.")
         }

@@ -103,7 +103,7 @@ final class FlaccyServerDetailViewModel {
         case .loaded(let lookups) where !lookups.enabled:
             return String(localized: "\(name) doesn\u{2019}t look up covers or lyrics. Set online_lookups = true in its config.toml to have it find them for all your devices.")
         case .loaded(let lookups) where lookups.waiting > 0:
-            return String(localized: "\(name) is finding covers, artist photos and lyrics for \(Self.grouped(lookups.waiting)) more\u{2026}")
+            return String(localized: "\(name) is finding covers, artist photos and lyrics for \(lookups.waiting) more\u{2026}")
         case .loaded:
             return String(localized: "\(name) looked these up once for all your devices.")
         }

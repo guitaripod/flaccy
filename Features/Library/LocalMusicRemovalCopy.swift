@@ -18,10 +18,6 @@ nonisolated enum LocalMusicRemovalCopy {
         }
     }
 
-    private static func number(_ count: Int) -> String {
-        LibraryLoadPhaseCopy.number(count)
-    }
-
     static var title: String {
         switch Device.current {
         case .phone: String(localized: "Remove All Music from This iPhone")
@@ -43,22 +39,22 @@ nonisolated enum LocalMusicRemovalCopy {
         if toTrash {
             return songs == 1
                 ? String(localized: "1 song in your music folder, \(size), goes to the Trash and leaves your library.")
-                : String(localized: "\(number(songs)) songs in your music folder, \(size), go to the Trash and leave your library.")
+                : String(localized: "\(songs) songs in your music folder, \(size), go to the Trash and leave your library.")
         }
         switch (Device.current, songs == 1) {
         case (.phone, true): return String(localized: "1 song stored on this iPhone, \(size), is deleted and leaves your library.")
-        case (.phone, false): return String(localized: "\(number(songs)) songs stored on this iPhone, \(size), are deleted and leave your library.")
+        case (.phone, false): return String(localized: "\(songs) songs stored on this iPhone, \(size), are deleted and leave your library.")
         case (.pad, true): return String(localized: "1 song stored on this iPad, \(size), is deleted and leaves your library.")
-        case (.pad, false): return String(localized: "\(number(songs)) songs stored on this iPad, \(size), are deleted and leave your library.")
+        case (.pad, false): return String(localized: "\(songs) songs stored on this iPad, \(size), are deleted and leave your library.")
         case (.mac, true): return String(localized: "1 song stored on this Mac, \(size), is deleted and leaves your library.")
-        case (.mac, false): return String(localized: "\(number(songs)) songs stored on this Mac, \(size), are deleted and leave your library.")
+        case (.mac, false): return String(localized: "\(songs) songs stored on this Mac, \(size), are deleted and leave your library.")
         }
     }
 
     static func onServer(songs: Int, server: String) -> String {
         songs == 1
             ? String(localized: "1 of them is also on \(server). Play it from \(server) first and it keeps its plays, love and playlist places.")
-            : String(localized: "\(number(songs)) of them are also on \(server). Play them from \(server) first and they keep their plays, loves and playlist places.")
+            : String(localized: "\(songs) of them are also on \(server). Play them from \(server) first and they keep their plays, loves and playlist places.")
     }
 
     static func moveFirst(server: String) -> String {
@@ -68,11 +64,11 @@ nonisolated enum LocalMusicRemovalCopy {
     static func onlyHere(songs: Int) -> String {
         switch (Device.current, songs == 1) {
         case (.phone, true): return String(localized: "1 song is only on this iPhone and can\u{2019}t be brought back.")
-        case (.phone, false): return String(localized: "\(number(songs)) songs are only on this iPhone and can\u{2019}t be brought back.")
+        case (.phone, false): return String(localized: "\(songs) songs are only on this iPhone and can\u{2019}t be brought back.")
         case (.pad, true): return String(localized: "1 song is only on this iPad and can\u{2019}t be brought back.")
-        case (.pad, false): return String(localized: "\(number(songs)) songs are only on this iPad and can\u{2019}t be brought back.")
+        case (.pad, false): return String(localized: "\(songs) songs are only on this iPad and can\u{2019}t be brought back.")
         case (.mac, true): return String(localized: "1 song is only on this Mac and can\u{2019}t be brought back.")
-        case (.mac, false): return String(localized: "\(number(songs)) songs are only on this Mac and can\u{2019}t be brought back.")
+        case (.mac, false): return String(localized: "\(songs) songs are only on this Mac and can\u{2019}t be brought back.")
         }
     }
 
@@ -88,7 +84,7 @@ nonisolated enum LocalMusicRemovalCopy {
         let size = RemoteCopy.byteText(bytes)
         return songs == 1
             ? String(localized: "1 server song kept for listening offline, \(size). It still streams.")
-            : String(localized: "\(number(songs)) server songs kept for listening offline, \(size). They still stream.")
+            : String(localized: "\(songs) server songs kept for listening offline, \(size). They still stream.")
     }
 
     static var stays: String {
@@ -96,7 +92,7 @@ nonisolated enum LocalMusicRemovalCopy {
     }
 
     static func removeButton(songs: Int) -> String {
-        songs == 1 ? String(localized: "Remove 1 Song") : String(localized: "Remove \(number(songs)) Songs")
+        songs == 1 ? String(localized: "Remove 1 Song") : String(localized: "Remove \(songs) Songs")
     }
 
     static var removeDownloadsButton: String {
@@ -104,7 +100,7 @@ nonisolated enum LocalMusicRemovalCopy {
     }
 
     static func confirmTitle(songs: Int) -> String {
-        songs == 1 ? String(localized: "Remove 1 song?") : String(localized: "Remove \(number(songs)) songs?")
+        songs == 1 ? String(localized: "Remove 1 song?") : String(localized: "Remove \(songs) songs?")
     }
 
     static func confirmMessage(toTrash: Bool) -> String {
@@ -130,7 +126,7 @@ nonisolated enum LocalMusicRemovalCopy {
     }
 
     static func removed(songs: Int) -> String {
-        songs == 1 ? String(localized: "Removed 1 song.") : String(localized: "Removed \(number(songs)) songs.")
+        songs == 1 ? String(localized: "Removed 1 song.") : String(localized: "Removed \(songs) songs.")
     }
 
     /// The heading after a removal: the songs it took, or the downloads when it took only those.
@@ -172,11 +168,11 @@ nonisolated enum LocalMusicRemovalCopy {
         #if os(macOS)
         items == 1
             ? String(localized: "1 item couldn\u{2019}t be removed. Try again, or remove it in Finder.")
-            : String(localized: "\(number(items)) items couldn\u{2019}t be removed. Try again, or remove them in Finder.")
+            : String(localized: "\(items) items couldn\u{2019}t be removed. Try again, or remove them in Finder.")
         #else
         items == 1
             ? String(localized: "1 item couldn\u{2019}t be removed. Try again, or remove it in the Files app.")
-            : String(localized: "\(number(items)) items couldn\u{2019}t be removed. Try again, or remove them in the Files app.")
+            : String(localized: "\(items) items couldn\u{2019}t be removed. Try again, or remove them in the Files app.")
         #endif
     }
 
@@ -211,6 +207,6 @@ nonisolated enum LocalMusicRemovalCopy {
     static func leftAfterMove(songs: Int) -> String {
         songs == 1
             ? String(localized: "Remove the Song Left Here\u{2026}")
-            : String(localized: "Remove the \(number(songs)) Songs Left Here\u{2026}")
+            : String(localized: "Remove the \(songs) Songs Left Here\u{2026}")
     }
 }

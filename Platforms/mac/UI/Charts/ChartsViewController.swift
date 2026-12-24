@@ -505,14 +505,14 @@ final class ChartsViewController: NSViewController {
                 RecapFormat.count(data.totalPlays), String(localized: "PLAYS"), "play.circle.fill",
                 deltaChip(
                     current: data.totalPlays, previous: data.previousPlays, spanDays: data.previousSpanDays,
-                    tooltip: { String(localized: "\(RecapFormat.count($0)) plays · \(RecapFormat.count($1)) in the previous \($2) days") }
+                    tooltip: { String(localized: "\($0) plays · \($1) in the previous \($2) days") }
                 )
             ),
             (
                 RecapFormat.count(data.totalMinutes), String(localized: "MINUTES"), "clock.fill",
                 deltaChip(
                     current: data.totalMinutes, previous: data.previousMinutes, spanDays: data.previousSpanDays,
-                    tooltip: { String(localized: "\(RecapFormat.count($0)) minutes · \(RecapFormat.count($1)) in the previous \($2) days") }
+                    tooltip: { String(localized: "\($0) minutes · \($1) in the previous \($2) days") }
                 )
             ),
             ("\(data.streak)", String(localized: "DAY STREAK"), "flame.fill", nil),
@@ -615,7 +615,7 @@ final class ChartsViewController: NSViewController {
         name.font = .systemFont(ofSize: 12, weight: .semibold)
         name.textColor = MacColors.primaryLabel
         name.lineBreakMode = .byTruncatingTail
-        let detail = NSTextField(labelWithString: String(localized: "\(album.artistName) · \(RecapFormat.compact(album.playCount)) plays"))
+        let detail = NSTextField(labelWithString: PlaysCopy.short(album.playCount, by: album.artistName))
         detail.font = .systemFont(ofSize: 10)
         detail.textColor = MacColors.secondaryLabel
         detail.lineBreakMode = .byTruncatingTail
@@ -669,7 +669,7 @@ final class ChartsViewController: NSViewController {
             text.addArrangedSubview(subtitleLabel)
         }
 
-        let playsLabel = NSTextField(labelWithString: String(localized: "\(RecapFormat.compact(plays)) plays"))
+        let playsLabel = NSTextField(labelWithString: PlaysCopy.short(plays))
         playsLabel.font = .systemFont(ofSize: 11, weight: .medium)
         playsLabel.textColor = MacColors.secondaryLabel
         playsLabel.setContentHuggingPriority(.required, for: .horizontal)

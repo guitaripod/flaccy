@@ -194,7 +194,7 @@ nonisolated enum ChartCardRenderer {
     /// The leader's plays, with their share of the period's plays unless that is all of them or rounds below one percent:
     /// spelled out, and as the bare percentage for a language whose words are too long for the room beside the cover.
     private static func playsWordings(_ plays: Int, of total: Int) -> [String] {
-        let count = String(localized: "\(RecapFormat.count(plays)) plays")
+        let count = String(localized: "\(plays) plays")
         let share = total > plays ? Double(plays) / Double(total) : 0
         guard share >= 0.005 else { return [count] }
         let percent = share.formatted(.percent.precision(.fractionLength(0)))

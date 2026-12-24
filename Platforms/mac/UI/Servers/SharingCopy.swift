@@ -119,7 +119,7 @@ enum SharingCopy {
         guard sharing.reachesOtherDevices else { return sharing.sharesOnLocalNetwork ? noNetwork : tailscaleMissing }
         let line: String
         if let count = sharing.songCount, count > 0 {
-            line = String(localized: "Sharing \(RemoteCopy.songs(count)) on \(sharing.name)")
+            line = String(localized: "Sharing \(count) songs on \(sharing.name)")
         } else {
             line = String(localized: "Sharing on \(sharing.name)")
         }
