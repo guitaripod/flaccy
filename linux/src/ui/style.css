@@ -177,6 +177,11 @@
   padding: 0;
 }
 
+.flaccy-narrow .artist-actions .artist-station {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
 .flaccy-narrow .artist-release .home-tile {
   padding: 4px;
 }

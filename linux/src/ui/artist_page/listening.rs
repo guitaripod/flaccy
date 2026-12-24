@@ -226,7 +226,7 @@ fn stats_grid(facts: &ListeningFacts) -> gtk::Grid {
         let tile = gtk::Box::new(gtk::Orientation::Vertical, 2);
         let value_label = gtk::Label::builder().label(value.as_str()).xalign(0.0).build();
         value_label.add_css_class("artist-stat-value");
-        let caption_label = gtk::Label::builder().label(*caption).xalign(0.0).build();
+        let caption_label = gtk::Label::builder().label(*caption).xalign(0.0).wrap(true).build();
         caption_label.add_css_class("stat-caption");
         tile.append(&value_label);
         tile.append(&caption_label);

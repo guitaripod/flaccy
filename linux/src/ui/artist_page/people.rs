@@ -249,7 +249,7 @@ impl About {
                 toggle.set_visible(!folded || more_paragraphs || label.layout().is_ellipsized());
             });
         }
-        let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+        let footer = adw::WrapBox::builder().child_spacing(12).line_spacing(4).build();
         footer.append(&toggle);
         let pages = gtk::Box::builder()
             .spacing(4)

@@ -24,6 +24,8 @@ pub(crate) const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/f
 /// ask MusicBrainz about.
 const PROFILE_RECORDS: usize = 2;
 const FACT_WIDTH: i32 = 230;
+/// How wide a fact may be before its words go on in another line.
+const WIDEST_FACT: f64 = 252.0;
 const ROLE_LIMIT: usize = 3;
 const MONTHS: [&str; 12] = [
     "January",
@@ -469,15 +471,22 @@ pub fn facts_grid(facts: &[Fact]) -> Option<gtk::Widget> {
             .label(&fact.value)
             .xalign(0.0)
             .wrap(true)
-            .max_width_chars(28)
             .build();
         value.add_css_class("artist-fact-value");
         cell.append(&label);
-        cell.append(&value);
+        cell.append(&no_wider_than_a_fact(&value));
         cell.update_property(&[gtk::accessible::Property::Label(&format!("{}: {}", fact.label, fact.value))]);
         grid.append(&cell);
     }
     Some(grid.upcast())
+}
+
+/// Holds `words` to a fact's width. `max_width_chars` would do the same with a flaw: such a label names one line as the
+/// least height it can have and still takes three at any width, and a row that asks how narrow it can be at a given
+/// height then finds no answer. The About card came out as low as its photo, with the facts running out of it.
+fn no_wider_than_a_fact(words: &gtk::Label) -> adw::Clamp {
+    let widest = (WIDEST_FACT * crate::ui::ui_scale::current()).round() as i32;
+    adw::Clamp::builder().maximum_size(widest).tightening_threshold(widest).child(words).build()
 }
 
 /// The artist's own sites and profiles, as pills that open them.
