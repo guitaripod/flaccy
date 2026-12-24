@@ -16700,7 +16700,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, elegidas por %@"
+            "value": "%@, selección: %@"
           }
         },
         "fi": {
@@ -16712,7 +16712,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, choisies par %@"
+            "value": "%@, sélection : %@"
           }
         },
         "id": {
@@ -16730,7 +16730,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, scelti per %@"
+            "value": "%@, selezione: %@"
           }
         },
         "ja": {
@@ -16754,13 +16754,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, wybrane według: %@"
+            "value": "%@, wybór: %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, escolhidas por %@"
+            "value": "%@, seleção: %@"
           }
         },
         "ru": {
@@ -16772,7 +16772,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, urvalt efter %@"
+            "value": "%@, urval: %@"
           }
         },
         "th": {
