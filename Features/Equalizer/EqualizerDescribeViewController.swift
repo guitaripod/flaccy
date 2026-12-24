@@ -108,26 +108,9 @@ final class EqualizerDescribeViewController: UIViewController, UITextViewDelegat
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
 
-        let back = UIButton(type: .system)
-        var backConfiguration = UIButton.Configuration.plain()
-        backConfiguration.image = UIImage(systemName: "chevron.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
-        backConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 8)
-        back.configuration = backConfiguration
-        back.tintColor = accent
-        back.accessibilityLabel = String(localized: "Back")
-        back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
-        let title = UILabel()
-        title.text = EqualizerDescribeCopy.title
-        title.font = .equalizerRounded(.title1, size: 28, weight: .bold)
-        title.adjustsFontForContentSizeCategory = true
-        title.adjustsFontSizeToFitWidth = true
-        title.minimumScaleFactor = 0.7
-        title.textColor = .white
-        title.accessibilityTraits = .header
-        let header = UIStackView(arrangedSubviews: [back, title])
-        header.alignment = .center
-        header.spacing = 4
-        header.translatesAutoresizingMaskIntoConstraints = false
+        let header = EqualizerPageHeader(title: EqualizerDescribeCopy.title, accent: accent, backLabel: String(localized: "Back")) {
+            [weak self] in self?.navigationController?.popViewController(animated: true)
+        }
 
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.alwaysBounceVertical = true
@@ -237,8 +220,8 @@ final class EqualizerDescribeViewController: UIViewController, UITextViewDelegat
             var configuration = UIButton.Configuration.plain()
             configuration.title = example
             configuration.baseForegroundColor = .white
-            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16)
-            configuration.titleLineBreakMode = .byTruncatingTail
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16)
+            configuration.titleLineBreakMode = .byWordWrapping
             configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                 var outgoing = incoming
                 outgoing.font = UIFont.scaled(.subheadline, size: 15, weight: .medium, maxSize: 20)
@@ -246,7 +229,7 @@ final class EqualizerDescribeViewController: UIViewController, UITextViewDelegat
             }
             button.configuration = configuration
             button.addAction(UIAction { [weak self] _ in self?.ask(example) }, for: .touchUpInside)
-            examples.addArrangedSubview(LiquidGlass.capsule(hosting: button, height: 42))
+            examples.addArrangedSubview(LiquidGlass.capsule(hosting: button, height: 42, growsWithItsWords: true))
         }
         return examples
     }

@@ -16,7 +16,9 @@ final class EqualizerPresetsViewController: UIViewController {
     private var selectedTab: Tab
 
     private let backdrop = AmbientPaletteBackdropView()
-    private let titleLabel = UILabel()
+    private lazy var header = EqualizerPageHeader(accent: accent, backLabel: EqualizerCopy.title, end: addMenuCapsule()) {
+        [weak self] in self?.navigationController?.popViewController(animated: true)
+    }
     private let tabs = FittingSegmentedControl(items: [String(localized: "Presets"), String(localized: "Outputs")])
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let outputsScroll = UIScrollView()
@@ -104,24 +106,8 @@ final class EqualizerPresetsViewController: UIViewController {
         }
     }
 
-    private func buildLayout() {
-        backdrop.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(backdrop)
-
-        let back = UIButton(type: .system)
-        var backConfiguration = UIButton.Configuration.plain()
-        backConfiguration.image = UIImage(systemName: "chevron.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
-        backConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 8)
-        back.configuration = backConfiguration
-        back.tintColor = accent
-        back.accessibilityLabel = EqualizerCopy.title
-        back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
-
-        titleLabel.font = .equalizerRounded(.title1, size: 28, weight: .bold)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = .white
-        titleLabel.accessibilityTraits = .header
-
+    /// The round plus at the end of the page's top, whose menu saves the curve in hand or brings another in.
+    private func addMenuCapsule() -> UIView {
         let plus = UIButton(type: .system)
         plus.setImage(UIImage(systemName: "plus", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)), for: .normal)
         plus.tintColor = .white
@@ -146,13 +132,14 @@ final class EqualizerPresetsViewController: UIViewController {
                 if let url = URL(string: "https://autoeq.app") { UIApplication.shared.open(url) }
             },
         ])
-        let plusCapsule = LiquidGlass.capsule(hosting: plus, height: 40)
-        plusCapsule.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        let capsule = LiquidGlass.capsule(hosting: plus, height: 40)
+        capsule.widthAnchor.constraint(equalToConstant: 40).isActive = true
+        return capsule
+    }
 
-        let header = UIStackView(arrangedSubviews: [back, titleLabel, UIView(), plusCapsule])
-        header.alignment = .center
-        header.spacing = 4
-        header.translatesAutoresizingMaskIntoConstraints = false
+    private func buildLayout() {
+        backdrop.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(backdrop)
 
         tabs.selectedSegmentIndex = selectedTab.rawValue
         tabs.selectedSegmentTintColor = UIColor.white.withAlphaComponent(0.18)
@@ -219,7 +206,7 @@ final class EqualizerPresetsViewController: UIViewController {
     // MARK: Reload
 
     private func reload() {
-        titleLabel.text = selectedTab == .presets ? String(localized: "Presets") : String(localized: "Outputs")
+        header.title = selectedTab == .presets ? String(localized: "Presets") : String(localized: "Outputs")
         tableView.isHidden = selectedTab != .presets
         outputsScroll.isHidden = selectedTab != .outputs
         if selectedTab == .presets {
@@ -628,8 +615,8 @@ private final class EqualizerPresetRowCell: UITableViewCell {
 
     private let thumb = UIView()
     private let curveLayer = CAShapeLayer()
-    private let nameLabel = UILabel()
-    private let subtitleLabel = UILabel()
+    private let nameLabel = WholeWordLabel()
+    private let subtitleLabel = WholeWordLabel()
     private let tick = UIImageView()
     private let bars = NowPlayingBarsView()
     private let highlightView = UIView()
@@ -662,10 +649,11 @@ private final class EqualizerPresetRowCell: UITableViewCell {
         nameLabel.font = .scaled(.body, size: 16, weight: .semibold)
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textColor = .white
+        nameLabel.numberOfLines = 2
         subtitleLabel.font = .scaled(.footnote, size: 12.5, weight: .regular)
         subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = UIColor.white.withAlphaComponent(0.66)
-        subtitleLabel.numberOfLines = 2
+        subtitleLabel.numberOfLines = 0
         let texts = UIStackView(arrangedSubviews: [nameLabel, subtitleLabel])
         texts.axis = .vertical
         texts.spacing = 1

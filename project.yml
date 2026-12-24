@@ -185,6 +185,7 @@ targets:
           - UI/AppAccent.swift
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
+          - UI/ButtonRow.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverImageView.swift
@@ -252,6 +253,7 @@ targets:
           - Equalizer/EqualizerCurveView.swift
           - Equalizer/EqualizerDescribeViewController.swift
           - Equalizer/EqualizerImportViewController.swift
+          - Equalizer/EqualizerPageHeader.swift
           - Equalizer/EqualizerPresetsViewController.swift
           - Equalizer/EqualizerViewController+Actions.swift
           - Equalizer/EqualizerViewController+Advanced.swift
