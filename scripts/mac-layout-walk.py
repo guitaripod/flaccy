@@ -1,13 +1,13 @@
 #!/opt/homebrew/bin/python3
 """Looks at every screen of the Mac app for cut texts, lost padding and whatever a small window pushes out of sight.
 
-    scripts/mac-layout-walk.py APP_PATH OUT [--size 960x620] [--queue] [--light] [--screens home,album] [LANGUAGE:REGION ...]
+    scripts/mac-layout-walk.py APP_PATH OUT [--size 960x620] [--display 1] [--queue] [--light] [--screens home,album] [LANGUAGE:REGION ...]
 
 APP_PATH is a Debug build of Flaccy.app. It starts once for each screen, on the demo library under a throwaway home and
 with empty settings, with tools/layout/mac_layout_check.m in its process, photographs its own window and is closed
 again: about ten seconds a screen, and as many minutes a language. The smallest window (960x600) and one beside the open
-queue (--queue) are where texts break first, --light shows what was only ever drawn for the dark. Without --screens it
-takes all of them, without languages the 22 the app speaks.
+queue (--queue) are where texts break first, --light shows what was only ever drawn for the dark, and a window of 1500x900
+or more what has too much room. Without --screens it takes all of them, without languages the 22 the app speaks.
 
 OUT gets a folder of pictures and LANGUAGE.json with the findings for each language, and sheets/ with four captioned
 windows on a page. The findings are printed by place, over all languages, and the exit code is 1 when there are any.
@@ -141,7 +141,8 @@ def look(a, library, home, language, region, screen, pictures):
             "LAYOUT_POST": OPEN_QUEUE if a.queue else "", "LAYOUT_DEFAULTS": SETTINGS}
     process = subprocess.Popen(
         [a.app / "Contents/MacOS/Flaccy", "--skip-keychain", "--window-size", a.size, "-AppleLanguages", f"({language})",
-         "-AppleLocale", region, *MIRRORED.get(language, []), *(LIGHT if a.light else []), *asked],
+         "-AppleLocale", region, *MIRRORED.get(language, []), *(LIGHT if a.light else []),
+         *([] if a.display is None else ["--window-screen", str(a.display)]), *asked],
         env={**os.environ, **{name: str(value) for name, value in told.items()}},
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     count, still, started = 0, 0.0, time.time()
@@ -181,6 +182,8 @@ def main():
     parser.add_argument("out", type=pathlib.Path)
     parser.add_argument("languages", nargs="*", metavar="LANGUAGE:REGION")
     parser.add_argument("--size", default="1100x700", metavar="WxH", help="how large the main window is, in points")
+    parser.add_argument("--display", type=int, metavar="N",
+                        help="which display to open the window on; what hangs out of the display is missing from the picture")
     parser.add_argument("--queue", action="store_true", help="look at each screen beside the open queue")
     parser.add_argument("--light", action="store_true", help="look at each screen in light mode, whatever the Mac is set to")
     parser.add_argument("--screens", type=lambda names: names.split(","), default=[*SCREENS, *WITHOUT_MUSIC])
