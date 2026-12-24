@@ -33,7 +33,6 @@ final class QueuePanelViewController: NSViewController {
         tableView.headerView = nil
         tableView.rowHeight = 52
         tableView.backgroundColor = .clear
-        tableView.selectionHighlightStyle = .none
         tableView.intercellSpacing = NSSize(width: 0, height: 2)
         tableView.dataSource = self
         tableView.delegate = self
@@ -46,6 +45,8 @@ final class QueuePanelViewController: NSViewController {
         tableView.onDeleteRow = { [weak self] row in
             self?.deleteRow(row)
         }
+        tableView.onOpenRow = { [weak self] row in self?.jump(toRow: row) }
+        tableView.setAccessibilityLabel(String(localized: "Queue"))
 
         let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("queue"))
         column.resizingMask = .autoresizingMask
@@ -133,9 +134,11 @@ final class QueuePanelViewController: NSViewController {
             return
         }
         let offset = scrollView.contentView.bounds.origin.y
+        let selected = queueIndex(ofRow: tableView.selectedRow)
         rows = Self.buildRows(queue: player.queue, currentIndex: player.currentIndex)
         emptyLabel.isHidden = !player.queue.isEmpty
         tableView.reloadData()
+        select(queueIndex: selected)
         if pinNowPlaying {
             pinNowPlayingToTop()
         } else {
@@ -227,12 +230,30 @@ final class QueuePanelViewController: NSViewController {
         return String(localized: "\(upcoming.count) tracks · \(time)")
     }
 
+    /// A click plays the song it falls on, and leaves no row marked: the mark is the keyboard's place in the list.
     @objc private func rowClicked() {
         let row = tableView.clickedRow
-        guard row >= 0, row < rows.count, case .track(let index, let group) = rows[row] else { return }
-        guard group != .current else { return }
+        tableView.deselectAll(nil)
+        jump(toRow: row)
+    }
+
+    private func jump(toRow row: Int) {
+        guard rows.indices.contains(row), case .track(let index, let group) = rows[row], group != .current else { return }
         player.jumpToIndex(index)
         MidgarLog.info("Queue panel jump to index \(index)", category: .ui)
+    }
+
+    private func queueIndex(ofRow row: Int) -> Int? {
+        guard rows.indices.contains(row), case .track(let index, _) = rows[row] else { return nil }
+        return index
+    }
+
+    /// Puts the keyboard's mark back on the song it stood on, or on the one that moved up into the place of a removed one.
+    private func select(queueIndex: Int?) {
+        guard let queueIndex, !player.queue.isEmpty else { return tableView.deselectAll(nil) }
+        let kept = min(queueIndex, player.queue.count - 1)
+        guard let row = rows.indices.first(where: { self.queueIndex(ofRow: $0) == kept }) else { return }
+        tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
     }
 
     @objc private func clearUpNext() {
@@ -286,6 +307,14 @@ extension QueuePanelViewController: NSTableViewDataSource, NSTableViewDelegate {
             if group == .current { cell.setPlaying(player.isPlaying) }
             return cell
         }
+    }
+
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        queueIndex(ofRow: row) != nil
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        tableView.reusableView(id: "row") { QueueRowView() }
     }
 
     func tableView(_ tableView: NSTableView, pasteboardWriterForRow row: Int) -> NSPasteboardWriting? {
@@ -387,13 +416,32 @@ enum QueueRowGroup {
     case upNext
 }
 
-/// Table that forwards the delete key to a closure so Up Next rows can be
-/// removed from the keyboard.
+/// A row that shows the keyboard's place in the queue as a ring around the song, and nothing while the keyboard is elsewhere.
+private final class QueueRowView: NSTableRowView {
+
+    override var interiorBackgroundStyle: NSView.BackgroundStyle { .normal }
+
+    override func drawSelection(in dirtyRect: NSRect) {
+        guard isEmphasized else { return }
+        let ring = NSBezierPath(roundedRect: bounds.insetBy(dx: 7, dy: 2), xRadius: ThemeShape.radius(9), yRadius: ThemeShape.radius(9))
+        ring.lineWidth = 2
+        NSColor.flaccyAccent.setStroke()
+        ring.stroke()
+    }
+}
+
+/// Table that forwards Return and the delete key to closures so a song can be
+/// played, and an Up Next row removed, from the keyboard.
 final class QueueTableView: NSTableView {
 
+    var onOpenRow: ((Int) -> Void)?
     var onDeleteRow: ((Int) -> Void)?
 
     override func keyDown(with event: NSEvent) {
+        if event.isReturn, selectedRow >= 0 {
+            onOpenRow?(selectedRow)
+            return
+        }
         if event.charactersIgnoringModifiers == String(UnicodeScalar(NSDeleteCharacter)!) ||
             event.specialKey == .deleteForward {
             let row = selectedRow >= 0 ? selectedRow : clickedRow

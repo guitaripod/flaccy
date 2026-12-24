@@ -204,7 +204,7 @@ final class ArtistsViewController: NSViewController {
         let snapshot = dataSource.snapshot()
         for (row, item) in snapshot.itemIdentifiers.enumerated() {
             guard case .artist(let artist) = item else { continue }
-            if artist.name.lowercased().hasPrefix(prefix.lowercased()) {
+            if SmartText.fold(artist.name).hasPrefix(SmartText.fold(prefix)) {
                 let indexPath = IndexPath(item: row, section: 0)
                 collectionView.deselectItems(at: collectionView.selectionIndexPaths)
                 collectionView.selectItems(at: [indexPath], scrollPosition: .top)
@@ -214,8 +214,7 @@ final class ArtistsViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        let isReturn = event.keyCode == 36 || event.keyCode == 76
-        if isReturn,
+        if event.isReturn,
            let indexPath = collectionView.selectionIndexPaths.first,
            let item = dataSource?.itemIdentifier(for: indexPath),
            case .artist(let artist) = item {

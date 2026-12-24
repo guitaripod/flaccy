@@ -168,8 +168,7 @@ final class GenresViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        let isReturn = event.keyCode == 36 || event.keyCode == 76
-        if isReturn,
+        if event.isReturn,
            let indexPath = collectionView.selectionIndexPaths.first,
            case .genre(let genre) = dataSource?.itemIdentifier(for: indexPath) {
             onOpenGenre?(genre.key)

@@ -42,8 +42,7 @@ final class SongsTableViewController: NSViewController {
         tableView.rowHeight = 26
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.target = self
-        tableView.doubleAction = #selector(rowDoubleClicked)
+        tableView.onOpenRow = { [weak self] row in self?.play(from: row) }
         tableView.onDeleteRows = { [weak self] indexes in
             self?.deleteRows(at: indexes)
         }
@@ -403,9 +402,8 @@ final class SongsTableViewController: NSViewController {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = tableView.clickedRow
-        guard row >= 0, row < rows.count else { return }
+    private func play(from row: Int) {
+        guard rows.indices.contains(row) else { return }
         let tracks = rows.map(\.track)
         MidgarLog.info("Playing songs table from row \(row): \(tracks[row].title)", category: .playback)
         AudioPlayer.shared.play(tracks, startingAt: row)
@@ -547,19 +545,33 @@ extension SongsTableViewController: NSTableViewDelegate {
     }
 }
 
-/// Table subclass adding delete-key handling and per-row context menus while
-/// letting Space bubble up to the window's play/pause monitor.
+/// Table subclass adding Return, delete-key handling and per-row context menus
+/// while letting Space bubble up to the window's play/pause monitor.
 final class SongsTableView: NSTableView {
 
+    /// What a double click on a row does, and Return on the selected one.
+    var onOpenRow: ((Int) -> Void)? {
+        didSet {
+            target = self
+            doubleAction = #selector(openClickedRow)
+        }
+    }
     var onDeleteRows: ((IndexSet) -> Void)?
     var menuProvider: ((Int) -> NSMenu?)?
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 51 || event.keyCode == 117, !selectedRowIndexes.isEmpty {
             onDeleteRows?(selectedRowIndexes)
-            return
+        } else if event.isReturn, let onOpenRow, let row = selectedRowIndexes.first {
+            onOpenRow(row)
+        } else {
+            super.keyDown(with: event)
         }
-        super.keyDown(with: event)
+    }
+
+    @objc private func openClickedRow() {
+        guard clickedRow >= 0 else { return }
+        onOpenRow?(clickedRow)
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

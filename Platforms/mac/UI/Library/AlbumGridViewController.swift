@@ -523,8 +523,7 @@ final class AlbumGridViewController: NSViewController {
             guard !hasMultipleSections || section != 0 else { continue }
             for (row, item) in snapshot.itemIdentifiers(inSection: section).enumerated() {
                 guard let album = Self.album(from: item) else { continue }
-                let key = byArtist ? album.artist : album.title
-                if key.lowercased().hasPrefix(prefix.lowercased()) {
+                if SmartText.fold(byArtist ? album.artist : album.title).hasPrefix(SmartText.fold(prefix)) {
                     let indexPath = IndexPath(item: row, section: section)
                     collectionView.deselectItems(at: collectionView.selectionIndexPaths)
                     if shownView == .carousel {
@@ -540,9 +539,8 @@ final class AlbumGridViewController: NSViewController {
     }
 
     override func keyDown(with event: NSEvent) {
-        let isReturn = event.keyCode == 36 || event.keyCode == 76
         let resting = shownView == .carousel ? IndexPath(item: carouselPlace, section: 0) : nil
-        if isReturn,
+        if event.isReturn,
            let indexPath = collectionView.selectionIndexPaths.first ?? resting,
            let item = dataSource?.itemIdentifier(for: indexPath),
            let album = Self.album(from: item) {

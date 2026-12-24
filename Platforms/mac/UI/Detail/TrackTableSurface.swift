@@ -73,8 +73,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         table.columnAutoresizingStyle = .noColumnAutoresizing
         table.dataSource = self
         table.delegate = self
-        table.target = self
-        table.doubleAction = #selector(rowDoubleClicked)
+        table.onOpenRow = { [weak self] row in self?.play(from: row) }
         table.onDeleteRows = { [weak self] rows in self?.removeRows(at: rows) }
         table.menuProvider = { [weak self] row in self?.contextMenu(forRow: row) }
         for column in Column.allCases {
@@ -227,8 +226,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = table.clickedRow
+    private func play(from row: Int) {
         guard displayed.indices.contains(row) else { return }
         let tracks = displayed.map { model.entries[$0].track }
         MidgarLog.info("Playing \(tracks[row].title) from \(model.pageName()) table", category: .playback)

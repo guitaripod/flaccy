@@ -66,8 +66,7 @@ final class PlaylistsViewController: NSViewController {
         tableView.allowsMultipleSelection = true
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.target = self
-        tableView.doubleAction = #selector(rowDoubleClicked)
+        tableView.onOpenRow = { [weak self] row in self?.openRow(row) }
         tableView.onDeleteRows = { [weak self] indexes in
             self?.confirmDeleteRows(indexes)
         }
@@ -334,9 +333,8 @@ final class PlaylistsViewController: NSViewController {
         rows = built
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = tableView.clickedRow
-        guard row >= 0, row < rows.count, case .entry(let entry) = rows[row] else { return }
+    private func openRow(_ row: Int) {
+        guard rows.indices.contains(row), case .entry(let entry) = rows[row] else { return }
         open(entry)
     }
 

@@ -34,8 +34,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
         table.allowsMultipleSelection = true
         table.dataSource = self
         table.delegate = self
-        table.target = self
-        table.doubleAction = #selector(rowDoubleClicked)
+        table.onOpenRow = { [weak self] row in self?.play(from: row) }
         table.registerForDraggedTypes([Self.dragType])
         table.onDeleteRows = { [weak self] rows in self?.removeRows(at: rows) }
         table.menuProvider = { [weak self] row in self?.contextMenu(forRow: row) }
@@ -95,8 +94,7 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
         )
     }
 
-    @objc private func rowDoubleClicked() {
-        let row = table.clickedRow
+    private func play(from row: Int) {
         guard displayed.indices.contains(row) else { return }
         let tracks = model.entries.map(\.track)
         MidgarLog.info("Playing \(tracks[displayed[row]].title) from \(model.pageName())", category: .playback)
