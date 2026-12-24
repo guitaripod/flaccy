@@ -20,8 +20,9 @@ extension Discover {
             artists = world.catalog.artists.map { LibrarySearch.haystack([$0.name, $0.also]) }
         }
 
-        /// Up to `artists` artists who have albums here and `albums` albums that answer `text`. An album whose artist alone
-        /// answers comes after those whose title does, the artist's best known first.
+        /// Up to `artists` artists who have albums here and `albums` albums that answer `text`. An album answers as well as
+        /// its title or its artist does, whichever answers better, and the better known comes first: an artist's name finds
+        /// their best known albums before a box set that carries the name.
         public func found(_ world: World, _ text: String, artists mostArtists: Int, albums mostAlbums: Int) -> Found {
             let query = LibrarySearch.Query(text)
             guard !query.isEmpty else { return Found() }
@@ -33,7 +34,8 @@ extension Discover {
             }
             found.albums = best(albums, query, most: mostAlbums) { place in
                 let album = world.album(place)
-                return query.rank(name: album.title, other: [album.credit, album.also]).map { ($0, album.popularity) }
+                let ranks = [query.rank(name: album.title, other: [album.credit, album.also]), query.rank(name: album.credit)]
+                return ranks.compactMap(\.self).min().map { ($0, album.popularity) }
             }
             return found
         }

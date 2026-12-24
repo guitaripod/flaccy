@@ -15,6 +15,7 @@ use flaccy_shared::discover::catalog::Catalog;
 use flaccy_shared::discover::details::{shard, AlbumDetails, Shard, StorePage};
 use flaccy_shared::discover::filter::{Filter, Sort, SCORES};
 use flaccy_shared::discover::find::Finder;
+use flaccy_shared::discover::front_page::{Block, FrontPage};
 use flaccy_shared::discover::person::{Person, Place};
 use flaccy_shared::discover::shelves::{shelf, Card, Door, Leads, Move, Page, Shelf, ShelfKind, IN_ALL};
 use flaccy_shared::discover::stores::{offers, Gives};
@@ -97,12 +98,34 @@ fn describe_door(world: &World, door: &Door) -> String {
     format!("{leads}: {} of {}, {}", door.owned, door.albums, covers.join(" "))
 }
 
-fn describe_shelf(world: &World, shelf: &Shelf) -> String {
-    let name = match shelf.kind {
+fn describe_kind(world: &World, kind: ShelfKind) -> String {
+    match kind {
         ShelfKind::Because(artist) => format!("because {}", world.catalog.artists[artist].id),
         ShelfKind::Critics(year) => format!("critics {year}"),
         kind => kind.key().into(),
-    };
+    }
+}
+
+/// What stands on a page in windows from a phone's to a 4K display's, line by
+/// line.
+fn describe_front(page: &FrontPage) -> Vec<String> {
+    [(393.0, 650.0), (1_194.0, 634.0), (1_440.0, 900.0), (1_920.0, 1_000.0), (2_560.0, 1_400.0), (3_560.0, 1_900.0)]
+        .into_iter()
+        .map(|(width, height)| {
+            let front = Front::new(width, height);
+            let beside: Vec<String> = page.stage(&front).iter().map(|shelf| describe_kind(page.world, shelf.kind)).collect();
+            let describe = |block: &Block| match block {
+                Block::Shelf(kind) => describe_kind(page.world, *kind),
+                block => format!("{block:?}").to_uppercase(),
+            };
+            let lines: Vec<String> = page.lines(&front).iter().map(|line| line.iter().map(describe).collect::<Vec<_>>().join(" + ")).collect();
+            format!("{width}: {} | {}", beside.join(", "), lines.join(" / "))
+        })
+        .collect()
+}
+
+fn describe_shelf(world: &World, shelf: &Shelf) -> String {
+    let name = describe_kind(world, shelf.kind);
     let inside: Vec<String> = shelf.cards.iter().map(|card| describe_card(world, card)).chain(shelf.doors.iter().map(|door| describe_door(world, door))).collect();
     format!("{name} = {}", inside.join("; "))
 }
@@ -138,11 +161,12 @@ fn pages(world: &World, people: &[(&str, &Person)]) -> Vec<Value> {
             let past: Vec<String> = first.iter().map(|pick| id(world, pick.album).to_string()).collect();
             let second = today(world, person, &day, &past.iter().cloned().collect());
             let page = Page::new(world, person, &day, family, first);
+            let front = FrontPage { world, page: &page, day, is_whole: true, is_known: person.is_known(), is_old: false };
             pages.push(json!({
                 "who": who, "date": date, "number": day.number, "family": family.map(Family::key),
                 "today": describe_pick(world, first), "past": past, "instead": describe_pick(world, second),
                 "families": page.families.iter().map(|family| family.key()).collect::<Vec<_>>(),
-                "personal": page.personal(),
+                "personal": page.personal(), "front": describe_front(&front),
                 "shelves": page.shelves.iter().map(|shelf| describe_shelf(world, shelf)).collect::<Vec<_>>(),
             }));
         }
@@ -243,18 +267,19 @@ fn around(world: &World) -> Vec<Value> {
 
 fn boards() -> Value {
     let mut boards = Vec::new();
-    for width in [320.0, 393.0, 440.0, 699.0, 700.0, 820.0, 1_024.0, 1_099.0, 1_100.0, 1_194.0, 1_366.0, 1_499.0, 1_500.0, 1_600.0, 1_728.0, 1_800.0, 2_056.0, 2_560.0, 3_840.0] {
-        for height in [500.0, 620.0, 852.0, 1_024.0, 1_440.0, 2_160.0] {
-            let (front, sheet, grid) = (Front::new(width, height), Sheet::new(width, height), Grid::new(width));
+    for width in [320.0, 393.0, 440.0, 699.0, 700.0, 820.0, 1_024.0, 1_099.0, 1_100.0, 1_194.0, 1_366.0, 1_499.0, 1_500.0, 1_600.0, 1_728.0, 1_800.0, 2_056.0, 2_499.0, 2_560.0, 2_700.0, 3_199.0, 3_200.0, 3_840.0, 4_880.0] {
+        for height in [539.0, 540.0, 634.0, 852.0, 1_024.0, 1_440.0, 2_160.0] {
+            let (front, sheet, grid, plain, within) = (Front::new(width, height), Sheet::new(width, height), Grid::new(width), Grid::plain(width), Grid::within(width));
             let columns: Vec<String> = sheet.columns.iter().map(|column| format!("{:.2} {}", column.width, column.sections.iter().map(|section| format!("{section:?}").to_lowercase()).collect::<Vec<_>>().join("+"))).collect();
             boards.push(json!({
                 "width": width, "height": height,
                 "front": format!(
-                    "{:.2} {:.2} {:.2} {} {:.2} {} {:.2} {} {:.2} {:.2}",
-                    front.margin, front.gap, front.today, front.lies, front.ranked, front.places, front.calendar, front.lanes, front.cover, front.stage_height()
+                    "{:.2} {:.2} {:.2} {} {} {:.2} {} {} {:.2} {:.2} {:.2} {:.2}",
+                    front.margin, front.gap, front.today, front.lies, front.lists, front.list, front.places, front.lanes, front.cover, front.stage_height(),
+                    front.shelf(18.0).0, front.shelf(18.0).1
                 ),
                 "sheet": format!("{:.2} {:.2} {}", sheet.margin, sheet.gap, columns.join(", ")),
-                "grid": format!("{:.2} {:.2} {:.2} {} {:.2}", grid.margin, grid.gap, grid.filters, grid.columns, grid.cover),
+                "grid": format!("{:.2} {:.2} {:.2} {} {:.2}, {} {:.2}, {} {:.2}", grid.margin, grid.gap, grid.filters, grid.columns, grid.cover, plain.columns, plain.cover, within.columns, within.cover),
             }));
         }
     }
@@ -305,6 +330,7 @@ fn answer() -> Value {
                 "hologram": true,
             },
             "Q1": {},
+            "Q2": { "tracks": [{ "number": 1, "title": "One", "writers": ["Ada Vale", "Tom Reyes"] }, { "number": 2, "title": "Two", "writers": ["Tom Reyes", "Ada Vale"] }] },
         },
     })
 }
@@ -312,7 +338,7 @@ fn answer() -> Value {
 fn describe_details(details: &AlbumDetails) -> Vec<String> {
     let mut lines = vec![
         format!("{} | {} | {} | {} | {} | {}", details.wikidata, details.article, details.about, details.recorded, details.seconds, details.editions),
-        format!("{} | {} | {}", details.labels.join(", "), details.producers.join(", "), details.studios.join(", ")),
+        format!("{} | {} | {} | {}", details.labels.join(", "), details.producers.join(", "), details.studios.join(", "), details.songwriters().join(", ")),
     ];
     if let Some(critics) = &details.critics {
         lines.push(format!("{} of {}, {}", critics.score, critics.count, critics.metacritic.map_or("none".into(), |score| score.to_string())));

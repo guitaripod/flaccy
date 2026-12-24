@@ -12,6 +12,8 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
+use super::stores::encoded;
+
 fn is_zero(value: &u32) -> bool {
     *value == 0
 }
@@ -66,6 +68,22 @@ pub struct AlbumDetails {
     /// The pages that sell or give this very album.
     #[serde(deserialize_with = "readable", skip_serializing_if = "Vec::is_empty")]
     pub stores: Vec<StorePage>,
+}
+
+impl AlbumDetails {
+    /// Where its article is on the English Wikipedia, nothing for an album
+    /// without one.
+    pub fn address(&self) -> Option<String> {
+        (!self.article.is_empty()).then(|| format!("https://en.wikipedia.org/wiki/{}", encoded(&self.article.replace(' ', "_"))))
+    }
+
+    /// Who wrote every song of the album, empty when its songs have different
+    /// writers or one of them names nobody.
+    pub fn songwriters(&self) -> &[String] {
+        let Some(first) = self.tracks.first() else { return &[] };
+        let is_same = |song: &Song| song.writers.len() == first.writers.len() && song.writers.iter().all(|writer| first.writers.contains(writer));
+        if self.tracks.iter().all(is_same) { &first.writers } else { &[] }
+    }
 }
 
 /// What the critics made of it: a score out of 100 with how many reviews it

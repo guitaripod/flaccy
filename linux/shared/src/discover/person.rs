@@ -64,7 +64,7 @@ pub enum Place {
     None,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Person {
     pub artists: HashMap<usize, Standing>,
     /// How many songs of each album the library has.

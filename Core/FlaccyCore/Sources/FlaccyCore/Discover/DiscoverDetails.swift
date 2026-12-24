@@ -31,6 +31,12 @@ extension Discover {
         public var stores: [StorePage] = []
 
         public init() {}
+
+        /// Who wrote every song of the album, empty when its songs have different writers or one of them names nobody.
+        public var songwriters: [String] {
+            guard let first = tracks.first?.writers else { return [] }
+            return tracks.allSatisfy { $0.writers.count == first.count && $0.writers.allSatisfy(first.contains) } ? first : []
+        }
     }
 
     /// What the critics made of it: a score out of 100 with how many reviews it stands on, and the reviews themselves.

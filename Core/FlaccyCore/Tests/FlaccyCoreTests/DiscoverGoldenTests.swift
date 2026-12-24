@@ -12,7 +12,8 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Plays: Decodable { var credit: String, all: Int, recent: Int }
         struct Names: Decodable { var credit: String, names: [String] }
         struct Page: Decodable {
-            var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, families: [String], personal: Int, shelves: [String]
+            var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, families: [String], personal: Int, front: [String],
+                shelves: [String]
         }
         struct Shelf: Decodable { var kind: String, number: Int, family: String?, shelf: String }
         struct Search: Decodable { var text: String, artists: [String], albums: [String] }
@@ -104,6 +105,8 @@ final class DiscoverGoldenTests: XCTestCase {
             XCTAssertEqual(page.families.map(\.rawValue), item.families, label)
             XCTAssertEqual(page.personal, item.personal, label)
             XCTAssertEqual(page.shelves.map(describe), item.shelves, label)
+            let front = Discover.FrontPage(page: page, criticsYear: Discover.Page.criticsYear(world, day), isWhole: true, isKnown: person.isKnown, isOld: false, isOpen: true)
+            XCTAssertEqual(describe(front), item.front, label)
         }
     }
 
@@ -159,14 +162,16 @@ final class DiscoverGoldenTests: XCTestCase {
             let label = "\(item.width) by \(item.height)"
             let front = Discover.Front(width: item.width, height: item.height)
             let sizes = [front.margin, front.gap, front.today].map(fixed).joined(separator: " ")
-            XCTAssertEqual(
-                "\(sizes) \(front.lies) \(fixed(front.ranked)) \(front.places) \(fixed(front.calendar)) \(front.lanes) \(fixed(front.cover)) \(fixed(front.stageHeight))", item.front, label
-            )
+            let covers = [front.cover, front.stageHeight, front.shelf(between: 18).cover, front.shelf(between: 18).gap].map(fixed).joined(separator: " ")
+            XCTAssertEqual("\(sizes) \(front.lies) \(front.lists) \(fixed(front.list)) \(front.places) \(front.lanes) \(covers)", item.front, label)
             let sheet = Discover.Sheet(width: item.width, height: item.height)
             let columns = sheet.columns.map { "\(fixed($0.width)) \($0.sections.map(\.rawValue).joined(separator: "+"))" }.joined(separator: ", ")
             XCTAssertEqual("\(fixed(sheet.margin)) \(fixed(sheet.gap)) \(columns)", item.sheet, label)
-            let grid = Discover.Grid(width: item.width)
-            XCTAssertEqual("\(fixed(grid.margin)) \(fixed(grid.gap)) \(fixed(grid.filters)) \(grid.columns) \(fixed(grid.cover))", item.grid, label)
+            let (grid, plain, within) = (Discover.Grid(width: item.width), Discover.Grid(width: item.width, hasFilters: false), Discover.Grid(within: item.width))
+            XCTAssertEqual(
+                "\(fixed(grid.margin)) \(fixed(grid.gap)) \(fixed(grid.filters)) \(grid.columns) \(fixed(grid.cover)), \(plain.columns) \(fixed(plain.cover)), \(within.columns) \(fixed(within.cover))",
+                item.grid, label
+            )
         }
     }
 
@@ -272,19 +277,32 @@ extension DiscoverGoldenTests {
         return "\(leads): \(door.owned) of \(door.albums), \(door.covers.map(id).joined(separator: " "))"
     }
 
-    private func describe(_ shelf: Discover.Shelf) -> String {
-        let name = switch shelf.kind {
+    private func describe(_ kind: Discover.ShelfKind) -> String {
+        switch kind {
         case .because(let artist): "because \(world.catalog.artists[artist].id)"
         case .critics(let year): "critics \(year)"
-        default: shelf.kind.key
+        default: kind.key
         }
-        return "\(name) = \((shelf.cards.map(describe) + shelf.doors.map(describe)).joined(separator: "; "))"
+    }
+
+    private func describe(_ front: Discover.FrontPage) -> [String] {
+        [(393, 650), (1_194, 634), (1_440, 900), (1_920, 1_000), (2_560, 1_400), (3_560, 1_900)].map { width, height in
+            let room = Discover.Front(width: Double(width), height: Double(height))
+            let lines = front.lines(on: room).map { line in
+                line.map { block in if case .shelf(let kind) = block { describe(kind) } else { "\(block)".uppercased() } }.joined(separator: " + ")
+            }
+            return "\(width): \(front.stage(on: room).map { describe($0.kind) }.joined(separator: ", ")) | \(lines.joined(separator: " / "))"
+        }
+    }
+
+    private func describe(_ shelf: Discover.Shelf) -> String {
+        "\(describe(shelf.kind)) = \((shelf.cards.map(describe) + shelf.doors.map(describe)).joined(separator: "; "))"
     }
 
     private func describe(_ details: Discover.AlbumDetails) -> [String] {
         var lines = [
             "\(details.wikidata) | \(details.article) | \(details.about) | \(details.recorded) | \(details.seconds) | \(details.editions)",
-            "\(details.labels.joined(separator: ", ")) | \(details.producers.joined(separator: ", ")) | \(details.studios.joined(separator: ", "))",
+            [details.labels, details.producers, details.studios, details.songwriters].map { $0.joined(separator: ", ") }.joined(separator: " | "),
         ]
         if let critics = details.critics {
             lines.append("\(critics.score) of \(critics.count), \(critics.metacritic.map(String.init) ?? "none")")

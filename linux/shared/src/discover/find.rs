@@ -28,8 +28,10 @@ impl Finder {
     }
 
     /// Up to `artists` artists who have albums here and `albums` albums that
-    /// answer `text`. An album whose artist alone answers comes after those
-    /// whose title does, the artist's best known first.
+    /// answer `text`. An album answers as well as its title or its artist
+    /// does, whichever answers better, and the better known comes first: an
+    /// artist's name finds their best known albums before a box set that
+    /// carries the name.
     pub fn found(&self, world: &World, text: &str, artists: usize, albums: usize) -> Found {
         let query = Query::new(text);
         if query.is_empty() {
@@ -46,7 +48,8 @@ impl Finder {
         let mut titled: Vec<(Rank, std::cmp::Reverse<u32>, usize)> = matching(&self.albums, &query)
             .filter_map(|place| {
                 let album = world.album(place);
-                Some((query.rank(&album.title, &[&album.credit, &album.also])?, std::cmp::Reverse(album.popularity), place))
+                let ranks = [query.rank(&album.title, &[&album.credit, &album.also]), query.rank(&album.credit, &[])];
+                Some((ranks.into_iter().flatten().min()?, std::cmp::Reverse(album.popularity), place))
             })
             .collect();
         titled.sort_unstable();
@@ -61,10 +64,11 @@ fn matching<'a>(rows: &'a [String], query: &'a Query) -> impl Iterator<Item = us
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::discover::world::sample::world;
+    use crate::discover::album::Album;
+    use crate::discover::world::sample::{world, KEYS};
 
     #[test]
-    fn n1_a_title_comes_before_an_artist_and_the_better_known_first() {
+    fn n1_the_better_answer_comes_first_and_then_the_better_known() {
         let world = world();
         let finder = Finder::new(&world);
         let ids = |text: &str| finder.found(&world, text, 5, 4).albums.into_iter().map(|place| world.album(place).id.clone()).collect::<Vec<_>>();
@@ -74,5 +78,17 @@ mod tests {
         assert_eq!(ids("nothing"), Vec::<String>::new());
         assert_eq!(finder.found(&world, "e", 9, 0).artists, [5, 1, 2, 7]);
         assert_eq!(finder.found(&world, "ye", 9, 0).artists, [7]);
+    }
+
+    #[test]
+    fn n2_an_artists_name_finds_their_best_known_albums_before_a_box_set_that_carries_it() {
+        let mut catalog = world().catalog;
+        for album in catalog.albums.iter_mut().filter(|album| album.credit == "Rook") {
+            album.title = album.title.replace(" Rook", "");
+        }
+        catalog.albums.push(Album { id: "box".into(), title: "Rook: The Box".into(), credit: "Rook".into(), artists: vec![0], popularity: 5, ..Album::default() });
+        let world = World::new(catalog, KEYS);
+        let found = Finder::new(&world).found(&world, "rook", 5, 9).albums;
+        assert_eq!(found.iter().map(|place| world.album(*place).id.as_str()).collect::<Vec<_>>(), ["Q11", "Q12", "Q13", "box"]);
     }
 }

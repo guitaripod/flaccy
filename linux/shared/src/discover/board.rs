@@ -14,12 +14,14 @@ pub struct Front {
     pub today: f64,
     /// Whether today's album lies on its side, its cover beside its words.
     pub lies: bool,
-    /// The ranked list of what is trending beside it, 0 when there is no stage.
-    pub ranked: f64,
-    /// How many of the ranking fit beside today's album.
+    /// How many lists stand beside it: the ranking of what is trending, the
+    /// calendar of what is coming, and more on the biggest displays. 0 when
+    /// there is no stage.
+    pub lists: usize,
+    /// How wide each of them is.
+    pub list: f64,
+    /// How many albums each of them has room for.
     pub places: usize,
-    /// The calendar of what is coming beside that, 0 when there is no room.
-    pub calendar: f64,
     /// How many shelves share a line.
     pub lanes: usize,
     /// How wide a cover is on a shelf.
@@ -28,11 +30,21 @@ pub struct Front {
 
 /// The least room a stage needs.
 pub const STAGE_WIDTH: f64 = 1_100.0;
-pub const STAGE_HEIGHT: f64 = 620.0;
-const CALENDAR_WIDTH: f64 = 1_600.0;
-const SIDE_WIDTH: f64 = 700.0;
+pub const STAGE_HEIGHT: f64 = 540.0;
+pub const SIDE_WIDTH: f64 = 700.0;
+/// From how wide on a second, a third and a fourth list stand beside today's
+/// album, and two and three shelves share a line.
+const LISTS: [f64; 3] = [1_600.0, 2_500.0, 3_200.0];
+const LANES: [f64; 2] = [1_600.0, 3_200.0];
+/// The widest today's album gets beside its lists, which take what is over.
+const MOST_TODAY: f64 = 1_480.0;
+/// From how wide on an album's page has its other albums in a column of their
+/// own.
+const WALL_WIDTH: f64 = 2_700.0;
 /// How tall a line of the ranked list is.
 pub const PLACE_HEIGHT: f64 = 64.0;
+/// The narrowest cover of two shelves that share a line.
+const LEAST_COVER: f64 = 164.0;
 
 impl Front {
     pub fn new(width: f64, height: f64) -> Self {
@@ -40,20 +52,46 @@ impl Front {
         let margin = if width >= STAGE_WIDTH { 32.0 } else if width >= SIDE_WIDTH { 24.0 } else { 16.0 };
         let gap = if has_stage { 28.0 } else { 16.0 };
         let usable = width - 2.0 * margin;
-        let cover = if width >= CALENDAR_WIDTH { 184.0 } else if width >= SIDE_WIDTH { 172.0 } else { 152.0 };
+        let cover = if width >= LANES[0] { 184.0 } else if width >= SIDE_WIDTH { 172.0 } else { 152.0 };
         if !has_stage {
-            return Self { margin, gap, today: usable, lies: width >= SIDE_WIDTH, ranked: 0.0, places: 0, calendar: 0.0, lanes: 1, cover };
+            return Self { margin, gap, today: usable, lies: width >= SIDE_WIDTH, lists: 0, list: 0.0, places: 0, lanes: 1, cover };
         }
-        let calendar = if width >= CALENDAR_WIDTH { (usable * 0.22).clamp(320.0, 460.0) } else { 0.0 };
-        let ranked = (usable * 0.3).clamp(340.0, 520.0);
-        let today = usable - ranked - gap - if calendar > 0.0 { calendar + gap } else { 0.0 };
+        let passed = |steps: &[f64]| 1 + steps.iter().filter(|step| width >= **step).count();
+        let lists = passed(&LISTS);
+        let list = (usable * if lists == 1 { 0.3 } else { 0.25 }).clamp(340.0, 480.0);
+        let today = (usable - lists as f64 * (list + gap)).min(MOST_TODAY);
+        let list = (usable - today) / lists as f64 - gap;
         let places = ((height * 0.62 - 44.0) / PLACE_HEIGHT).floor().clamp(5.0, 10.0) as usize;
-        Self { margin, gap, today, lies: true, ranked, places, calendar, lanes: if width >= CALENDAR_WIDTH { 2 } else { 1 }, cover }
+        Self { margin, gap, today, lies: true, lists, list, places, lanes: passed(&LANES), cover }
     }
 
-    /// How tall the stage is: as tall as its ranked list.
+    /// Whether today's album stands on a stage beside its lists.
+    pub fn has_stage(&self) -> bool {
+        self.lists > 0
+    }
+
+    /// How tall the stage is: as tall as its lists.
     pub fn stage_height(&self) -> f64 {
         44.0 + self.places as f64 * PLACE_HEIGHT
+    }
+
+    /// How wide each of the shelves that share a line is.
+    pub fn lane(&self) -> f64 {
+        let lanes = self.lanes as f64;
+        (self.today + self.lists as f64 * (self.list + self.gap) - self.gap * (lanes - 1.0)) / lanes
+    }
+
+    /// How wide a cover is on a shelf and what is between two, at least
+    /// `between`. Where shelves share a line, whole covers fill each lane, so
+    /// none ends in a sliver of one beside the next one's first.
+    pub fn shelf(&self, between: f64) -> (f64, f64) {
+        if self.lanes < 2 {
+            return (self.cover, between);
+        }
+        let room = self.lane();
+        let count = ((room + between) / (LEAST_COVER + between)).floor().max(2.0);
+        let cover = ((room - between * (count - 1.0)) / count).floor();
+        (cover, (room - cover * count) / (count - 1.0))
     }
 }
 
@@ -80,6 +118,14 @@ pub enum Section {
 pub struct Column {
     pub width: f64,
     pub sections: Vec<Section>,
+}
+
+impl Column {
+    /// Whether it holds other albums alone, which then stand in a grid as wide
+    /// as it is.
+    pub fn is_wall(&self) -> bool {
+        self.sections.iter().all(|section| matches!(section, Section::More | Section::Near))
+    }
 }
 
 /// How an album's page stands: its columns from the leading edge, each
@@ -112,7 +158,7 @@ impl Sheet {
                 Column { width: usable - tracks - aside - 2.0 * gap, sections: vec![Story, People, More, Near] },
                 Column { width: aside, sections: facts },
             ]
-        } else {
+        } else if width < WALL_WIDTH {
             let tracks = (usable * 0.25).clamp(420.0, 640.0);
             let people = (usable * 0.17).clamp(280.0, 420.0);
             vec![
@@ -120,6 +166,17 @@ impl Sheet {
                 Column { width: usable - tracks - people - aside - 3.0 * gap, sections: vec![Story, More, Near] },
                 Column { width: people, sections: vec![People] },
                 Column { width: aside, sections: facts },
+            ]
+        } else {
+            let tracks = (usable * 0.16).clamp(440.0, 560.0);
+            let story = (usable * 0.22).clamp(600.0, 760.0);
+            let people = (usable * 0.12).clamp(320.0, 420.0);
+            vec![
+                Column { width: tracks, sections: vec![Tracks] },
+                Column { width: story, sections: vec![Story] },
+                Column { width: people, sections: vec![People] },
+                Column { width: aside, sections: facts },
+                Column { width: usable - tracks - story - people - aside - 4.0 * gap, sections: vec![More, Near] },
             ]
         };
         Self { margin, gap, columns }
@@ -140,14 +197,33 @@ pub struct Grid {
 
 impl Grid {
     pub fn new(width: f64) -> Self {
+        Self::laid(width, true)
+    }
+
+    /// A grid that has nothing to filter, as a search shows, which leaves the whole width to the covers.
+    pub fn plain(width: f64) -> Self {
+        Self::laid(width, false)
+    }
+
+    /// A grid in a column of a page, which has no margins of its own.
+    pub fn within(room: f64) -> Self {
+        Self::filling(room, Self { margin: 0.0, gap: 20.0, filters: 0.0, columns: 0, cover: 164.0 })
+    }
+
+    fn laid(width: f64, has_filters: bool) -> Self {
         let margin = if width >= STAGE_WIDTH { 32.0 } else if width >= SIDE_WIDTH { 24.0 } else { 16.0 };
         let gap = if width >= SIDE_WIDTH { 20.0 } else { 14.0 };
-        let filters = if width >= STAGE_WIDTH { 248.0 } else { 0.0 };
+        let filters = if has_filters && width >= STAGE_WIDTH { 248.0 } else { 0.0 };
         let usable = width - 2.0 * margin - if filters > 0.0 { filters + 32.0 } else { 0.0 };
-        let least = if width >= SIDE_WIDTH { 164.0 } else { 148.0 };
-        let columns = (((usable + gap) / (least + gap)).floor() as usize).max(2);
-        let cover = ((usable - gap * (columns as f64 - 1.0)) / columns as f64).floor();
-        Self { margin, gap, filters, columns, cover }
+        Self::filling(usable, Self { margin, gap, filters, columns: 0, cover: if width >= SIDE_WIDTH { 164.0 } else { 148.0 } })
+    }
+
+    /// As many covers as fit in `room` at the size `least` gives them, grown to
+    /// fill it.
+    fn filling(room: f64, least: Self) -> Self {
+        let columns = (((room + least.gap) / (least.cover + least.gap)).floor() as usize).max(2);
+        let cover = ((room - least.gap * (columns as f64 - 1.0)) / columns as f64).floor();
+        Self { columns, cover, ..least }
     }
 }
 
@@ -158,21 +234,31 @@ mod tests {
     #[test]
     fn b1_a_narrow_page_has_one_column_and_a_wide_one_a_stage() {
         let phone = Front::new(402.0, 800.0);
-        assert_eq!((phone.margin, phone.today, phone.lies, phone.ranked, phone.lanes), (16.0, 370.0, false, 0.0, 1));
+        assert_eq!((phone.margin, phone.today, phone.lies, phone.lists, phone.lanes), (16.0, 370.0, false, 0, 1));
         let pad = Front::new(1_024.0, 1_366.0);
-        assert_eq!((pad.today, pad.lies, pad.ranked), (976.0, true, 0.0));
+        assert_eq!((pad.today, pad.lies, pad.lists), (976.0, true, 0));
         let desk = Front::new(1_440.0, 900.0);
-        assert_eq!((desk.today, desk.ranked, desk.calendar, desk.places, desk.lanes), (1_376.0 - 412.8 - 28.0, 412.8, 0.0, 8, 1));
+        assert_eq!((desk.lists, desk.places, desk.lanes), (1, 8, 1));
+        assert!((desk.list - 412.8).abs() < 1e-9 && (desk.today - 935.2).abs() < 1e-9);
         assert_eq!(desk.stage_height(), 44.0 + 512.0);
-        let wall = Front::new(2_560.0, 1_300.0);
-        assert_eq!((wall.ranked, wall.calendar, wall.places, wall.lanes), (520.0, 460.0, 10, 2));
-        assert_eq!(wall.today + wall.ranked + wall.calendar + 2.0 * wall.gap + 2.0 * wall.margin, 2_560.0);
-        assert_eq!(Front::new(1_440.0, 500.0).ranked, 0.0);
+        assert_eq!(Front::new(1_440.0, 500.0).lists, 0);
+    }
+
+    #[test]
+    fn b5_the_bigger_the_display_the_more_lists_and_shelves_stand_side_by_side() {
+        let sides = |width: f64| (Front::new(width, 1_300.0).lists, Front::new(width, 1_300.0).lanes);
+        assert_eq!([1_599.0, 1_600.0, 2_499.0, 2_500.0, 3_199.0, 3_200.0].map(sides), [(1, 1), (2, 2), (2, 2), (3, 2), (3, 2), (4, 3)]);
+        for width in 1_100..5_200 {
+            let front = Front::new(f64::from(width), 1_300.0);
+            let used = front.today + front.lists as f64 * (front.list + front.gap) + 2.0 * front.margin;
+            assert!((used - f64::from(width)).abs() < 1e-9, "{width}: {used}");
+            assert!((640.0..=1_480.0).contains(&front.today) && front.list >= 340.0, "{width}: {front:?}");
+        }
     }
 
     #[test]
     fn b2_a_wider_page_stands_in_more_columns_that_fill_it() {
-        for (width, count) in [(390.0, 1), (1_099.0, 1), (1_100.0, 2), (1_499.0, 2), (1_500.0, 3), (1_800.0, 4), (3_440.0, 4)] {
+        for (width, count) in [(390.0, 1), (1_099.0, 1), (1_100.0, 2), (1_499.0, 2), (1_500.0, 3), (1_800.0, 4), (2_699.0, 4), (2_700.0, 5), (4_880.0, 5)] {
             let sheet = Sheet::new(width, 900.0);
             assert_eq!(sheet.columns.len(), count, "{width}");
             let used: f64 = sheet.columns.iter().map(|column| column.width).sum::<f64>() + sheet.gap * (count - 1) as f64 + 2.0 * sheet.margin;
@@ -182,7 +268,24 @@ mod tests {
             sections.dedup();
             assert_eq!(sections.len(), 10, "{width}");
         }
-        assert_eq!(Sheet::new(1_440.0, 600.0).columns.len(), 1);
+        assert_eq!(Sheet::new(1_440.0, 500.0).columns.len(), 1);
+        let walls = |width: f64| Sheet::new(width, 900.0).columns.iter().map(Column::is_wall).collect::<Vec<_>>();
+        assert_eq!((walls(2_699.0), walls(2_700.0)), (vec![false; 4], vec![false, false, false, false, true]));
+        assert!(Grid::within(Sheet::new(2_700.0, 900.0).columns[4].width).columns >= 3);
+    }
+
+    #[test]
+    fn b4_shelves_that_share_a_line_are_filled_by_whole_covers() {
+        assert_eq!(Front::new(1_440.0, 900.0).shelf(18.0), (172.0, 18.0));
+        for width in 1_600..4_200 {
+            let front = Front::new(f64::from(width), 1_000.0);
+            let (cover, between) = front.shelf(18.0);
+            let (room, lanes) = (front.lane(), front.lanes as f64);
+            assert!((room * lanes + front.gap * (lanes - 1.0) + 2.0 * front.margin - f64::from(width)).abs() < 1e-6, "{width}");
+            let count = ((room + between) / (cover + between)).round();
+            assert!((count * cover + (count - 1.0) * between - room).abs() < 1e-6, "{width}");
+            assert!((164.0..=210.0).contains(&cover) && (18.0..=22.0).contains(&between), "{width}: {cover} {between}");
+        }
     }
 
     #[test]
@@ -190,5 +293,7 @@ mod tests {
         assert_eq!(Grid::new(402.0), Grid { margin: 16.0, gap: 14.0, filters: 0.0, columns: 2, cover: 178.0 });
         assert_eq!(Grid::new(1_440.0), Grid { margin: 32.0, gap: 20.0, filters: 248.0, columns: 6, cover: 166.0 });
         assert_eq!(Grid::new(320.0).columns, 2);
+        assert_eq!(Grid::plain(1_440.0), Grid { margin: 32.0, gap: 20.0, filters: 0.0, columns: 7, cover: 179.0 });
+        assert_eq!(Grid::plain(402.0), Grid::new(402.0));
     }
 }
