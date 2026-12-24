@@ -161,8 +161,10 @@ fn attach_search_results(
 /// Lays out every sidebar page the stack is not showing, one at a time and
 /// only while the person has left the window alone for a moment, so GTK
 /// builds, styles and sizes their widgets ahead of time and the first switch
-/// to a page costs no more than the next. Songs is left out: its column view
-/// opens in 14 ms cold but in 54 ms after being laid out unseen.
+/// to a page costs no more than the next. They are gone through twice: the
+/// frame after a page's first layout settles the styles of its new widgets,
+/// which has GTK size them all once more, and that would fall to the first
+/// switch.
 fn warm_hidden_pages(ui: &Rc<Ui>, stack: &gtk::Stack) {
     let last_input = Rc::new(Cell::new(std::time::Instant::now()));
     let watcher = gtk::EventControllerLegacy::new();
@@ -177,7 +179,7 @@ fn warm_hidden_pages(ui: &Rc<Ui>, stack: &gtk::Stack) {
     ui.window.add_controller(watcher.clone());
     let ui = Rc::clone(ui);
     let stack = stack.clone();
-    let mut pending: Vec<&'static str> = SIDEBAR_PAGES.iter().rev().map(|page| page.name).collect();
+    let mut pending: Vec<&'static str> = SIDEBAR_PAGES.iter().chain(&SIDEBAR_PAGES).rev().map(|page| page.name).collect();
     glib::timeout_add_local(std::time::Duration::from_millis(250), move || {
         let quiet = last_input.get().elapsed() >= std::time::Duration::from_secs(2);
         if !quiet || !stack.is_mapped() || stack.width() <= 0 {
@@ -187,7 +189,7 @@ fn warm_hidden_pages(ui: &Rc<Ui>, stack: &gtk::Stack) {
             ui.window.remove_controller(&watcher);
             return glib::ControlFlow::Break;
         };
-        if name != "songs" && stack.visible_child_name().as_deref() != Some(name) {
+        if stack.visible_child_name().as_deref() != Some(name) {
             if let Some(page) = stack.child_by_name(name) {
                 lay_out_unseen(&ui, &page, stack.width(), stack.height());
             }
