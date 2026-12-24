@@ -149620,7 +149620,7 @@
         }
       }
     },
-    "Favourites you haven't heard in months": {
+    "Favorites you haven't heard in months": {
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -335102,7 +335102,7 @@
         }
       }
     },
-    "Subscribes for a year, renewing automatically until cancelled": {
+    "Subscribes for a year, renewing automatically until canceled": {
       "localizations": {
         "ar": {
           "stringUnit": {
@@ -384437,7 +384437,7 @@
         }
       }
     },
-    "Yearly renews automatically at %@/year until cancelled. Manage or cancel in your Apple Account settings.": {
+    "Yearly renews automatically at %@/year until canceled. Manage or cancel in your Apple Account settings.": {
       "localizations": {
         "ar": {
           "stringUnit": {

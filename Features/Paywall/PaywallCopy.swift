@@ -104,7 +104,7 @@ enum PaywallCopy {
     }
 
     static func yearlyFootnote(yearly: PurchaseOffer) -> String {
-        String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year until cancelled. Manage or cancel in your Apple Account settings.")
+        String(localized: "Yearly renews automatically at \(yearly.displayPrice)/year until canceled. Manage or cancel in your Apple Account settings.")
     }
 
     /// Shown once, above the button, after someone backs out of Lifetime at Apple's sheet and Yearly is selected for them.
@@ -130,7 +130,7 @@ enum PaywallCopy {
 
     static func purchaseHint(plan: PurchasePlan) -> String {
         switch plan {
-        case .yearly: return String(localized: "Subscribes for a year, renewing automatically until cancelled")
+        case .yearly: return String(localized: "Subscribes for a year, renewing automatically until canceled")
         case .lifetime: return String(localized: "Buys lifetime access with a one-time purchase")
         }
     }
