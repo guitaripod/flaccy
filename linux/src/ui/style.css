@@ -638,9 +638,11 @@ button.top-list-row:hover {
 }
 
 /* ---- queue -------------------------------------------------------------- */
-/* Room below the last row so NOW PLAYING can sit at the top of the viewport
-   even at the end of a queue. It is a list row, so it has to shed the card
-   styling `boxed-list-separate` gives every other one. */
+/* The headings, and the room below the last row that lets NOW PLAYING sit at
+   the top of the viewport even at the end of a queue. They are list rows, so
+   they have to shed the card styling `boxed-list-separate` gives every other
+   one. */
+.queue-heading,
 .queue-tail-spacer {
   background: none;
   background-image: none;

@@ -330,11 +330,17 @@ fn section_row(text: &str) -> gtk::ListBoxRow {
         .margin_start(6)
         .build();
     label.add_css_class("stat-caption");
-    gtk::ListBoxRow::builder()
-        .child(&label)
-        .activatable(false)
-        .selectable(false)
-        .build()
+    let row = marker(&label);
+    row.add_css_class("queue-heading");
+    row
+}
+
+/// A row that tells something about the ones below it and does nothing by itself.
+fn marker(label: &gtk::Label) -> gtk::ListBoxRow {
+    let row = press::row(label);
+    row.set_activatable(false);
+    row.set_selectable(false);
+    row
 }
 
 /// Frames a scroll goal is allowed to converge over before giving up.
@@ -512,11 +518,7 @@ fn info_row(text: &str) -> gtk::ListBoxRow {
         .build();
     label.add_css_class("dim");
     label.add_css_class("caption");
-    gtk::ListBoxRow::builder()
-        .child(&label)
-        .activatable(false)
-        .selectable(false)
-        .build()
+    marker(&label)
 }
 
 fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize) -> gtk::ListBoxRow {
