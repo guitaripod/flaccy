@@ -8363,132 +8363,132 @@
         }
       }
     },
-    "AI cleanup needs Flaccy Lifetime": {
+    "AI cleanup needs Flaccy Pro": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تنظيف الذكاء الاصطناعي يتطلب Flaccy مدى الحياة"
+            "value": "التنظيم بالذكاء الاصطناعي يتطلب Flaccy Pro"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-oprydning kræver Flaccy Livstid"
+            "value": "AI-oprydning kræver Flaccy Pro"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Bereinigung erfordert Flaccy Lifetime"
+            "value": "KI-Bereinigung erfordert Flaccy Pro"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La limpieza con IA necesita Flaccy de por vida"
+            "value": "La limpieza con IA necesita Flaccy Pro"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekoälysiivous vaatii elinikäisen Flaccyn"
+            "value": "Tekoälysiivous vaatii Flaccy Pron"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nettoyage par l’IA nécessite Flaccy à vie"
+            "value": "Le nettoyage par l’IA nécessite Flaccy Pro"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembersihan AI memerlukan Flaccy Seumur Hidup"
+            "value": "Pembersihan AI memerlukan Flaccy Pro"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsun með gervigreind krefst Flaccy Ævilangt"
+            "value": "Hreinsun með gervigreind krefst Flaccy Pro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La pulizia con l’IA richiede Flaccy a vita"
+            "value": "La pulizia con l’IA richiede Flaccy Pro"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AIによる整理にはFlaccy 買い切りが必要です"
+            "value": "AIによる整理にはFlaccy Proが必要です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 정리에는 Flaccy 평생 이용이 필요합니다"
+            "value": "AI 정리에는 Flaccy Pro가 필요합니다"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-opprydding krever Flaccy Livstid"
+            "value": "KI-opprydding krever Flaccy Pro"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie przez AI wymaga dostępu dożywotniego"
+            "value": "Czyszczenie przez AI wymaga Flaccy Pro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A limpeza com IA precisa do Flaccy Vitalício"
+            "value": "A limpeza com IA precisa do Flaccy Pro"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для очистки с ИИ нужна покупка «Навсегда»"
+            "value": "Для очистки с ИИ нужен Flaccy Pro"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-rensning kräver Flaccy Livstid"
+            "value": "AI-rensning kräver Flaccy Pro"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy ตลอดชีพ"
+            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yapay zekâ ile düzenleme için Flaccy Ömür Boyu gerekir"
+            "value": "AI temizliği için Flaccy Pro gerekir"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dọn dẹp bằng AI cần Flaccy Trọn đời"
+            "value": "Dọn dẹp bằng AI cần Flaccy Pro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         }
       }
@@ -9529,6 +9529,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在整理你的唱片架"
+          }
+        }
+      }
+    },
+    "Cleaning up tags uses Flaccy's AI, which comes with Flaccy Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم تنظيف الوسوم ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprydning af tags bruger Flaccys AI, som følger med Flaccy Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigen von Tags nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La limpieza de etiquetas usa la IA de Flaccy, que viene con Flaccy Pro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnisteiden siivous käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nettoyage des tags utilise l’IA de Flaccy, incluse avec Flaccy Pro."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembersihan tag menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hreinsun merkja notar gervigreind Flaccy, sem fylgir Flaccy Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulizia dei tag usa l’IA di Flaccy, inclusa in Flaccy Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タグの整理にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "태그 정리에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opprydding i tagger bruker Flaccys KI, som følger med Flaccy Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czyszczenie tagów korzysta z AI Flaccy, która jest częścią Flaccy Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A limpeza de tags usa a IA do Flaccy, que vem com o Flaccy Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистка тегов использует ИИ Flaccy, который входит в Flaccy Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taggrensningen använder Flaccys AI, som ingår i Flaccy Pro."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การล้างแท็กใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiket temizleme, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc dọn dẹp thẻ dùng AI của Flaccy, có trong Flaccy Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理标签要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理標籤要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         }
       }
@@ -22165,136 +22295,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "儲存空間"
-          }
-        }
-      }
-    },
-    "Tag cleanup is powered by Flaccy AI — included in Flaccy Lifetime.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تنظيف الوسوم يعمل بفضل ذكاء Flaccy الاصطناعي — مشمول في Flaccy مدى الحياة."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag-oprydningen kører på Flaccy AI – inkluderet i Flaccy Livstid."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Tag-Bereinigung läuft mit Flaccys KI – in Flaccy Lifetime enthalten."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La limpieza de etiquetas funciona con la IA de Flaccy: incluida en Flaccy de por vida."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy elinikäiseen Flaccyyn."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le nettoyage des tags est assuré par Flaccy AI — inclus dans Flaccy à vie."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pembersihan tag didukung oleh Flaccy AI — termasuk dalam Flaccy Seumur Hidup."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hreinsun merkja er knúin af Flaccy AI – innifalin í Flaccy Ævilangt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La pulizia dei tag è alimentata da Flaccy AI: inclusa in Flaccy a vita."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タグの整理はFlaccy AIによるものです。Flaccy 買い切りに含まれます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그 정리는 Flaccy AI가 담당합니다 — Flaccy 평생 이용에 포함됩니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggopprydding drevet av Flaccy AI – inkludert i Flaccy Livstid."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie dostępu dożywotniego."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A limpeza de tags é feita pela IA do Flaccy — incluída no Flaccy Vitalício."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в покупку «Навсегда»."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggrensningen drivs av Flaccy AI – ingår i Flaccy Livstid."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การจัดระเบียบแท็กทำงานด้วย Flaccy AI ซึ่งรวมอยู่ใน Flaccy ตลอดชีพ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Etiket temizliği Flaccy Yapay Zekâ ile çalışır ve Flaccy Ömür Boyu'na dahildir."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Việc dọn dẹp thẻ do Flaccy AI cung cấp — có trong Flaccy Trọn đời."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标签整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標籤整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
           }
         }
       }

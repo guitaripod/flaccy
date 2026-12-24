@@ -75681,132 +75681,132 @@
         }
       }
     },
-    "AI cleanup needs Flaccy Lifetime": {
+    "AI cleanup needs Flaccy Pro": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تنظيم الذكاء الاصطناعي يتطلب Flaccy مدى الحياة"
+            "value": "التنظيم بالذكاء الاصطناعي يتطلب Flaccy Pro"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-oprydning kræver Flaccy Livstid"
+            "value": "AI-oprydning kræver Flaccy Pro"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Bereinigung erfordert Flaccy Lifetime"
+            "value": "KI-Bereinigung erfordert Flaccy Pro"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La limpieza con IA necesita Flaccy de por vida"
+            "value": "La limpieza con IA necesita Flaccy Pro"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekoälysiivous vaatii elinikäisen Flaccyn"
+            "value": "Tekoälysiivous vaatii Flaccy Pron"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nettoyage par l’IA nécessite Flaccy à vie"
+            "value": "Le nettoyage par l’IA nécessite Flaccy Pro"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembersihan AI memerlukan Flaccy Seumur Hidup"
+            "value": "Pembersihan AI memerlukan Flaccy Pro"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsun með gervigreind krefst ævilangs aðgangs að Flaccy"
+            "value": "Hreinsun með gervigreind krefst Flaccy Pro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La pulizia con l’IA richiede Flaccy a vita"
+            "value": "La pulizia con l’IA richiede Flaccy Pro"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AIによる整理にはFlaccy 買い切りが必要です"
+            "value": "AIによる整理にはFlaccy Proが必要です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 정리에는 Flaccy 평생 이용이 필요합니다"
+            "value": "AI 정리에는 Flaccy Pro가 필요합니다"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-opprydding krever Flaccy Livstid"
+            "value": "KI-opprydding krever Flaccy Pro"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie przez AI wymaga dostępu dożywotniego"
+            "value": "Czyszczenie przez AI wymaga Flaccy Pro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A limpeza com IA precisa do Flaccy Vitalício"
+            "value": "A limpeza com IA precisa do Flaccy Pro"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для очистки с ИИ нужна покупка «Навсегда»"
+            "value": "Для очистки с ИИ нужен Flaccy Pro"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-rensning kräver Flaccy Livstid"
+            "value": "AI-rensning kräver Flaccy Pro"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy ตลอดชีพ"
+            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI temizliği için Flaccy Ömür Boyu gerekir"
+            "value": "AI temizliği için Flaccy Pro gerekir"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dọn dẹp bằng AI cần Flaccy Trọn đời"
+            "value": "Dọn dẹp bằng AI cần Flaccy Pro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         }
       }
@@ -112367,6 +112367,136 @@
         }
       }
     },
+    "Cleaning up tags uses Flaccy's AI, which comes with Flaccy Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم تنظيف الوسوم ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprydning af tags bruger Flaccys AI, som følger med Flaccy Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigen von Tags nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La limpieza de etiquetas usa la IA de Flaccy, que viene con Flaccy Pro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnisteiden siivous käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nettoyage des tags utilise l’IA de Flaccy, incluse avec Flaccy Pro."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembersihan tag menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hreinsun merkja notar gervigreind Flaccy, sem fylgir Flaccy Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulizia dei tag usa l’IA di Flaccy, inclusa in Flaccy Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タグの整理にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "태그 정리에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opprydding i tagger bruker Flaccys KI, som følger med Flaccy Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czyszczenie tagów korzysta z AI Flaccy, która jest częścią Flaccy Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A limpeza de tags usa a IA do Flaccy, que vem com o Flaccy Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистка тегов использует ИИ Flaccy, который входит в Flaccy Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taggrensningen använder Flaccys AI, som ingår i Flaccy Pro."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การล้างแท็กใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiket temizleme, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc dọn dẹp thẻ dùng AI của Flaccy, có trong Flaccy Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理标签要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理標籤要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
+          }
+        }
+      }
+    },
     "Cleaning up your tags": {
       "localizations": {
         "ar": {
@@ -142232,132 +142362,132 @@
         }
       }
     },
-    "Describing a sound uses Flaccy's AI, which comes with Flaccy Lifetime.": {
+    "Describing a sound uses Flaccy's AI, which comes with Flaccy Pro.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم وصف الصوت الذكاء الاصطناعي في Flaccy، وهو متاح مع Flaccy مدى الحياة."
+            "value": "يستخدم وصف الصوت ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "At beskrive en lyd bruger Flaccys AI, som følger med Flaccy Livstid."
+            "value": "Beskrivelse af en lyd bruger Flaccys AI, som følger med Flaccy Pro."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Beschreiben eines Klangs nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
+            "value": "Das Beschreiben eines Klangs nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Describir un sonido usa la IA de Flaccy, que viene con Flaccy de por vida."
+            "value": "Describir un sonido usa la IA de Flaccy, que viene con Flaccy Pro."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Äänen kuvailu käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
+            "value": "Äänen kuvailu käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Décrire un son utilise l’IA de Flaccy, incluse avec Flaccy à vie."
+            "value": "Décrire un son utilise l’IA de Flaccy, incluse avec Flaccy Pro."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mendeskripsikan suara menggunakan AI Flaccy, yang disertakan dengan Flaccy Seumur Hidup."
+            "value": "Mendeskripsikan suara menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Að lýsa hljóði notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
+            "value": "Lýsing á hljóði notar gervigreind Flaccy, sem fylgir Flaccy Pro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descrivere un suono usa l’IA di Flaccy, inclusa in Flaccy a vita."
+            "value": "Descrivere un suono usa l’IA di Flaccy, inclusa in Flaccy Pro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "サウンドの説明にはFlaccyのAIを使用します。このAIはFlaccy 買い切りに含まれています。"
+            "value": "サウンドの説明にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "소리를 설명하려면 Flaccy의 AI를 사용하며, 이 AI는 Flaccy 평생 이용에 포함됩니다."
+            "value": "소리 설명에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å beskrive en lyd bruker Flaccys KI, som følger med Flaccy Livstid."
+            "value": "Å beskrive en lyd bruker Flaccys KI, som følger med Flaccy Pro."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opisywanie brzmienia korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
+            "value": "Opisywanie brzmienia korzysta z AI Flaccy, która jest częścią Flaccy Pro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Descrever um som usa a IA do Flaccy, que vem com o Flaccy Vitalício."
+            "value": "Descrever um som usa a IA do Flaccy, que vem com o Flaccy Pro."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Описание звука использует ИИ Flaccy, который входит в покупку «Навсегда»."
+            "value": "Описание звука использует ИИ Flaccy, который входит в Flaccy Pro."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att beskriva ett ljud använder Flaccys AI, som ingår i Flaccy Livstid."
+            "value": "Att beskriva ett ljud använder Flaccys AI, som ingår i Flaccy Pro."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การอธิบายเสียงใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy ตลอดชีพ"
+            "value": "การอธิบายเสียงใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bir sesi tanımlamak, Flaccy Ömür Boyu ile gelen Flaccy yapay zekâsını kullanır."
+            "value": "Bir sesi tanımlamak, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mô tả âm thanh sử dụng AI của Flaccy, AI này có trong Flaccy Trọn đời."
+            "value": "Mô tả âm thanh dùng AI của Flaccy, có trong Flaccy Pro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "描述声音要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
+            "value": "描述声音要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "描述聲音要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
+            "value": "描述聲音要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         }
       }
@@ -160117,132 +160247,132 @@
         }
       }
     },
-    "Explaining lyrics uses Flaccy's AI, which comes with Flaccy Lifetime.": {
+    "Explaining lyrics uses Flaccy's AI, which comes with Flaccy Pro.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم شرح كلمات الأغاني ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy مدى الحياة."
+            "value": "يستخدم شرح كلمات الأغاني ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forklaring af sangtekster bruger Flaccys AI, som følger med Flaccy Livstid."
+            "value": "Forklaring af sangtekster bruger Flaccys AI, som følger med Flaccy Pro."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Erklären von Songtexten nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
+            "value": "Das Erklären von Songtexten nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Explicar letras usa la IA de Flaccy, que viene con Flaccy de por vida."
+            "value": "Explicar letras usa la IA de Flaccy, que viene con Flaccy Pro."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sanoitusten selittäminen käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
+            "value": "Sanoitusten selittäminen käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’explication des paroles utilise l’IA de Flaccy, incluse avec Flaccy à vie."
+            "value": "L’explication des paroles utilise l’IA de Flaccy, incluse avec Flaccy Pro."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menjelaskan lirik menggunakan AI Flaccy, yang disertakan dalam Flaccy Seumur Hidup."
+            "value": "Menjelaskan lirik menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Útskýring texta notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
+            "value": "Útskýring texta notar gervigreind Flaccy, sem fylgir Flaccy Pro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spiegare i testi usa l’IA di Flaccy, inclusa in Flaccy a vita."
+            "value": "Spiegare i testi usa l’IA di Flaccy, inclusa in Flaccy Pro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "歌詞の解説にはFlaccyのAIを使います。AIはFlaccy 買い切りに含まれています。"
+            "value": "歌詞の解説にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "가사 설명에는 Flaccy의 AI가 쓰이며, AI는 Flaccy 평생 이용에 포함됩니다."
+            "value": "가사 설명에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å forklare sangtekster bruker Flaccys KI, som følger med Flaccy Livstid."
+            "value": "Å forklare sangtekster bruker Flaccys KI, som følger med Flaccy Pro."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wyjaśnianie tekstów korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
+            "value": "Wyjaśnianie tekstów korzysta z AI Flaccy, która jest częścią Flaccy Pro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Explicar letras usa a IA do Flaccy, que vem com o Flaccy Vitalício."
+            "value": "Explicar letras usa a IA do Flaccy, que vem com o Flaccy Pro."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Объяснение текстов песен использует ИИ Flaccy, который входит в покупку «Навсегда»."
+            "value": "Объяснение текстов песен использует ИИ Flaccy, который входит в Flaccy Pro."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att förklara låttexter använder Flaccys AI, som ingår i Flaccy Livstid."
+            "value": "Att förklara låttexter använder Flaccys AI, som ingår i Flaccy Pro."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การอธิบายเนื้อเพลงใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy ตลอดชีพ"
+            "value": "การอธิบายเนื้อเพลงใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şarkı sözlerini açıklamak, Flaccy Ömür Boyu ile gelen Flaccy'nin yapay zekâsını kullanır."
+            "value": "Şarkı sözlerini açıklamak, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giải thích lời bài hát sử dụng AI của Flaccy, có trong Flaccy Trọn đời."
+            "value": "Giải thích lời bài hát dùng AI của Flaccy, có trong Flaccy Pro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "解释歌词要用到 Flaccy 的 AI，它包含在 Flaccy 永久版中。"
+            "value": "解释歌词要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "解釋歌詞要用到 Flaccy 的 AI，它包含在 Flaccy 永久版中。"
+            "value": "解釋歌詞要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         }
       }
@@ -217004,132 +217134,132 @@
         }
       }
     },
-    "Making playlists uses Flaccy's AI, which comes with Flaccy Lifetime.": {
+    "Making playlists uses Flaccy's AI, which comes with Flaccy Pro.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يستخدم إنشاء قوائم التشغيل ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy مدى الحياة."
+            "value": "يستخدم إنشاء قوائم التشغيل ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "At lave playlister bruger Flaccys AI, som følger med Flaccy Livstid."
+            "value": "Oprettelse af playlister bruger Flaccys AI, som følger med Flaccy Pro."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Erstellen von Playlists nutzt Flaccys KI, die in Flaccy Lifetime enthalten ist."
+            "value": "Das Erstellen von Playlists nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Crear playlists usa la IA de Flaccy, que viene con Flaccy de por vida."
+            "value": "Crear playlists usa la IA de Flaccy, que viene con Flaccy Pro."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soittolistojen tekeminen käyttää Flaccyn tekoälyä, joka sisältyy elinikäiseen Flaccyyn."
+            "value": "Soittolistojen tekeminen käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La création de playlists utilise l’IA de Flaccy, incluse avec Flaccy à vie."
+            "value": "La création de playlists utilise l’IA de Flaccy, incluse avec Flaccy Pro."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Membuat daftar putar menggunakan AI Flaccy, yang termasuk dalam Flaccy Seumur Hidup."
+            "value": "Membuat daftar putar menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerð spilunarlista notar gervigreind Flaccy, sem fylgir Flaccy Ævilangt."
+            "value": "Gerð spilunarlista notar gervigreind Flaccy, sem fylgir Flaccy Pro."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Creare playlist usa l’IA di Flaccy, inclusa in Flaccy a vita."
+            "value": "Creare playlist usa l’IA di Flaccy, inclusa in Flaccy Pro."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "プレイリストの作成にはFlaccyのAIを使用します。このAIはFlaccy 買い切りに含まれています。"
+            "value": "プレイリストの作成にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "재생목록 만들기에는 Flaccy의 AI가 쓰이며, AI는 Flaccy 평생 이용에 포함됩니다."
+            "value": "재생목록 만들기에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Å lage spillelister bruker Flaccys KI, som følger med Flaccy Livstid."
+            "value": "Å lage spillelister bruker Flaccys KI, som følger med Flaccy Pro."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tworzenie playlist korzysta z AI Flaccy, która jest częścią dostępu dożywotniego."
+            "value": "Tworzenie playlist korzysta z AI Flaccy, która jest częścią Flaccy Pro."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Criar playlists usa a IA do Flaccy, que vem com o Flaccy Vitalício."
+            "value": "Criar playlists usa a IA do Flaccy, que vem com o Flaccy Pro."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создание плейлистов использует ИИ Flaccy, который входит в покупку «Навсегда»."
+            "value": "Создание плейлистов использует ИИ Flaccy, который входит в Flaccy Pro."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Att skapa spellistor använder Flaccys AI, som ingår i Flaccy Livstid."
+            "value": "Att skapa spellistor använder Flaccys AI, som ingår i Flaccy Pro."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การสร้างเพลย์ลิสต์ใช้ AI ของ Flaccy ซึ่งรวมอยู่ใน Flaccy ตลอดชีพ"
+            "value": "การสร้างเพลย์ลิสต์ใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalma listesi oluşturma, Flaccy Ömür Boyu ile gelen Flaccy yapay zekâsını kullanır."
+            "value": "Çalma listesi oluşturma, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tạo playlist dùng AI của Flaccy, có trong Flaccy Trọn đời."
+            "value": "Tạo playlist dùng AI của Flaccy, có trong Flaccy Pro."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "制作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
+            "value": "制作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "製作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy 永久版 中。"
+            "value": "製作播放列表要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
           }
         }
       }
@@ -360600,136 +360730,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "表格版面"
-          }
-        }
-      }
-    },
-    "Tag cleanup is powered by Flaccy AI — included in Flaccy Lifetime.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تنظيف الوسوم يعمل بتقنية Flaccy AI — ومشمول في Flaccy مدى الحياة."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oprydning af tags er drevet af Flaccy AI og er inkluderet i Flaccy Livstid."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Tag-Bereinigung läuft mit Flaccys KI – in Flaccy Lifetime enthalten."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La limpieza de etiquetas funciona con la IA de Flaccy: incluida en Flaccy de por vida."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy elinikäiseen Flaccyyn."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le nettoyage des tags est assuré par Flaccy AI — inclus dans Flaccy à vie."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pembersihan tag didukung oleh Flaccy AI — termasuk dalam Flaccy Seumur Hidup."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hreinsun merkja er knúin af Flaccy AI og er innifalin í Flaccy Ævilangt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La pulizia dei tag è alimentata da Flaccy AI: inclusa in Flaccy a vita."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タグの整理はFlaccy AIによるものです。Flaccy 買い切りに含まれます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그 정리는 Flaccy AI가 담당합니다 — Flaccy 평생 이용에 포함됩니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tagg-opprydding er drevet av Flaccy AI – inkludert i Flaccy Livstid."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie dostępu dożywotniego."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A limpeza de tags é feita pela IA do Flaccy — incluída no Flaccy Vitalício."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в покупку «Навсегда»."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggrensning drivs av Flaccy AI och ingår i Flaccy Livstid."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การล้างแท็กทำงานด้วย Flaccy AI รวมอยู่ใน Flaccy ตลอดชีพ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Etiket temizleme Flaccy AI ile çalışır; Flaccy Ömür Boyu ile birlikte gelir."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Làm sạch thẻ được Flaccy AI hỗ trợ, đã có trong Flaccy Trọn đời."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标签整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標籤整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
           }
         }
       }
