@@ -78,7 +78,7 @@ final class MacBandCell: NSStackView, NSTextFieldDelegate {
     @objc func stepDown() { onStep?(-0.5) }
 
     @objc func valueCommitted() {
-        if let value = MacEqualizerViewController.parseNumber(valueField.stringValue) { onType?(value) }
+        if let value = EqualizerEntry.number(valueField.stringValue) { onType?(value) }
     }
 
     func controlTextDidBeginEditing(_ obj: Notification) {

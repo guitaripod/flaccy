@@ -194,33 +194,12 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         guard parts.count == 2, let rawKind = Int(parts[0]), let kind = FieldKind(rawValue: rawKind), let row = Int(parts[1]) else { return }
         switch kind {
         case .frequency:
-            if let value = Self.parseFrequency(sender.stringValue) { editBand(row) { $0.frequency = value } }
+            if let value = EqualizerEntry.frequency(sender.stringValue) { editBand(row) { $0.frequency = value } }
         case .gain:
-            if let value = Self.parseNumber(sender.stringValue) { editBand(row) { $0.gain = value } }
+            if let value = EqualizerEntry.number(sender.stringValue) { editBand(row) { $0.gain = value } }
         case .q:
-            if let value = Self.parseNumber(sender.stringValue) { editBand(row) { $0.q = value } }
+            if let value = EqualizerEntry.number(sender.stringValue) { editBand(row) { $0.q = value } }
         }
         refresh(animated: false)
-    }
-
-    static func parseNumber(_ text: String) -> Double? {
-        let cleaned = text.lowercased().replacingOccurrences(of: "db", with: "").replacingOccurrences(of: "\u{2212}", with: "-").trimmingCharacters(in: .whitespaces)
-        return Double(decimalPoint(cleaned))
-    }
-
-    static func parseFrequency(_ text: String) -> Double? {
-        var cleaned = text.lowercased().replacingOccurrences(of: "hz", with: "").trimmingCharacters(in: .whitespaces)
-        var factor = 1.0
-        if cleaned.hasSuffix("k") {
-            factor = 1_000
-            cleaned.removeLast()
-        }
-        return Double(decimalPoint(cleaned.trimmingCharacters(in: .whitespaces))).map { $0 * factor }
-    }
-
-    /// The number typed with a decimal point, so "2,5" from a German keyboard reads as 2.5 like
-    /// the "2.5" an English one types.
-    private static func decimalPoint(_ text: String) -> String {
-        text.replacingOccurrences(of: ",", with: ".")
     }
 }

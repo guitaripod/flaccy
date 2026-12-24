@@ -18225,7 +18225,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Гц"
+            "value": "%lld Hz"
           }
         },
         "sv": {
@@ -306193,7 +306193,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить до 0 дБ"
+            "value": "Сбросить до 0 dB"
           }
         },
         "sv": {
