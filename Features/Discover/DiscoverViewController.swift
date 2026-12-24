@@ -66,7 +66,7 @@ final class DiscoverViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        positionBackdrop()
+        followTheScroll()
         measure()
     }
 
@@ -95,9 +95,13 @@ final class DiscoverViewController: UIViewController {
         }
     }
 
-    private func positionBackdrop() {
+    /// Moves the backdrop with the page, and names the page in its bar once the large name has gone under it. A phone held
+    /// sideways has no large one.
+    private func followTheScroll() {
         let scrolled = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         backdrop.frame = CGRect(x: 0, y: -scrolled, width: view.bounds.width, height: HomeBackdropView.fadeHeight)
+        let isSideways = traitCollection.verticalSizeClass == .compact
+        navigationItem.setFittingTitle(DiscoverCopy.discover, visibility: isSideways ? 1 : min(1, max(0, scrolled / 20)))
     }
 
     private func setupCollectionView() {
@@ -273,7 +277,7 @@ extension DiscoverViewController: UISearchControllerDelegate {
 extension DiscoverViewController: UICollectionViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        positionBackdrop()
+        followTheScroll()
     }
 
     func collectionView(_ collectionView: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
