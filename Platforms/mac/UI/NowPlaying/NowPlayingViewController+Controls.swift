@@ -114,9 +114,7 @@ extension NowPlayingViewController {
             popover.close()
             return
         }
-        let popover = NSPopover()
-        popover.behavior = .transient
-        popover.contentViewController = MacEqualizerQuickPanel()
+        let popover = MacEqualizerQuickPanel.popover()
         popover.show(relativeTo: equalizerButton.bounds, of: equalizerButton, preferredEdge: .maxY)
         equalizerPopover = popover
     }

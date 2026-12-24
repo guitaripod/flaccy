@@ -55,7 +55,7 @@ extension MacEqualizerViewController {
             topAnchorInset,
             deckCard.topAnchor.constraint(equalTo: top.topAnchor),
             deckCard.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            deckCard.widthAnchor.constraint(equalToConstant: 236),
+            deckCard.widthAnchor.constraint(equalToConstant: 268),
             deckCard.bottomAnchor.constraint(equalTo: status.topAnchor, constant: -14),
             middle.topAnchor.constraint(equalTo: top.bottomAnchor, constant: 14),
             lower.topAnchor.constraint(equalTo: middle.bottomAnchor, constant: 14),
@@ -86,6 +86,8 @@ extension MacEqualizerViewController {
         outputButton.target = self
         outputButton.action = #selector(showOutputMenu(_:))
         outputButton.setAccessibilityHelp(String(localized: "Choose the profile for this output"))
+        outputButton.cell?.lineBreakMode = .byTruncatingTail
+        outputButton.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         compareButton.title = String(localized: "Hold to compare")
         compareButton.bezelStyle = .rounded
@@ -189,7 +191,7 @@ extension MacEqualizerViewController {
 
         let card = glassCard(hosting: rail)
         NSLayoutConstraint.activate([
-            card.widthAnchor.constraint(equalToConstant: 96),
+            card.widthAnchor.constraint(equalToConstant: max(96, tag.intrinsicContentSize.width + 24)),
             preampSlider.heightAnchor.constraint(greaterThanOrEqualToConstant: 170),
             meterLeft.heightAnchor.constraint(equalTo: preampSlider.heightAnchor),
         ])
@@ -201,6 +203,7 @@ extension MacEqualizerViewController {
         hintLabel.font = .systemFont(ofSize: 11.5)
         hintLabel.textColor = .white.withAlphaComponent(0.42)
         hintLabel.alignment = .center
+        hintLabel.wrap(atMost: 2)
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
 
         profileTitle.font = .systemFont(ofSize: 17, weight: .bold)
