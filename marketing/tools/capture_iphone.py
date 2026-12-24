@@ -7,12 +7,18 @@ A screen with `song_time` is shot when the playing song reaches that second, tim
 app's "Demo: playing at <seconds>" log line, so a screen that moves with the song (the lyrics,
 Behind the Song) lands on the same line in every language and on every device.
 
-  capture_iphone.py --udid UDID --out DIR [--lang de] [--appearance dark|light] [--only a,b]
+  capture_iphone.py --udid UDID --out DIR [--lang de] [--appearance dark|light] [--only a,b] [--discover URL]
+
+Every launch poses the first day of a trial, the one on which nothing on screen speaks of it.
+
+`--discover` points Discover and the day's album on Home at the invented world, served beside this by
+`scripts/discover/serve.py --demo --today 2026-12-24 --port 8771` (`--day` when it is served as of another day).
 """
 import argparse
 import datetime
 import os
 import re
+import shutil
 import subprocess
 import time
 
@@ -20,7 +26,11 @@ APP = "com.midgarcorp.flaccy"
 
 SCREENS = {
     "home":         dict(env={"FLACCY_ROUTE": "home"}, wait=14),
+    "discover":     dict(env={"FLACCY_ROUTE": "discover"}, wait=16),
+    "discover-album": dict(env={"FLACCY_ROUTE": "discover-album"}, wait=18),
     "library":      dict(env={"FLACCY_ROUTE": "library"}, wait=14),
+    "theme-liner-notes": dict(env={"FLACCY_ROUTE": "library", "FLACCY_THEME": "liner-notes"}, wait=14),
+    "theme-hi-fi":  dict(env={"FLACCY_ROUTE": "library", "FLACCY_THEME": "hi-fi"}, wait=14),
     "songs":        dict(env={"FLACCY_ROUTE": "songs"}, wait=10),
     "artists":      dict(env={"FLACCY_ROUTE": "artists"}, wait=10),
     "playlists":    dict(env={"FLACCY_ROUTE": "playlists"}, wait=10),
@@ -56,14 +66,27 @@ def run(*args, env=None, check=True):
     return subprocess.run(args, env=env, check=check, capture_output=True, text=True)
 
 
+def in_container(udid, *path):
+    """A path in the app's own folder on the simulator."""
+    container = run("xcrun", "simctl", "get_app_container", udid, APP, "data", check=False).stdout.strip()
+    return os.path.join(container, *path)
+
+
 def app_log(udid):
     """The app's own log on the simulator, or an empty string before the first launch."""
-    container = run("xcrun", "simctl", "get_app_container", udid, APP, "data", check=False).stdout.strip()
     try:
-        with open(os.path.join(container, "Library", "Logs", "flaccy.log"), errors="replace") as log:
+        with open(in_container(udid, "Library", "Logs", "flaccy.log"), errors="replace") as log:
             return log.read()
     except OSError:
         return ""
+
+
+def invented_world(udid, address, lang, day):
+    """What points the app at the invented world with its stories in `lang`, on the day it is served for. What the app
+    kept of the same world in another language goes first."""
+    shutil.rmtree(in_container(udid, "Library", "Caches", "Discover"), ignore_errors=True)
+    return {"FLACCY_DISCOVER_URL": f"{address}/{lang}", "FLACCY_DISCOVER_COVERS": f"{address}/covers",
+            "FLACCY_DISCOVER_APPLE": f"{address}/apple", "FLACCY_DISCOVER_DAY": day}
 
 
 PLAYING = re.compile(r"^(\S+Z) .*Demo: playing at ([0-9.]+)", re.MULTILINE)
@@ -92,20 +115,23 @@ def main():
     parser.add_argument("--locale", default=None)
     parser.add_argument("--appearance", default="dark")
     parser.add_argument("--only", default="")
+    parser.add_argument("--discover", default="")
+    parser.add_argument("--day", default="2026-12-24")
     args = parser.parse_args()
 
     os.makedirs(args.out, exist_ok=True)
     run("xcrun", "simctl", "ui", args.udid, "appearance", args.appearance)
     names = [n for n in args.only.split(",") if n] or list(SCREENS)
     locale = args.locale or args.lang.replace("-", "_")
+    world = invented_world(args.udid, args.discover, args.lang, args.day) if args.discover else {}
 
     for name in names:
         screen = SCREENS[name]
         env = dict(os.environ)
-        for key, value in screen["env"].items():
+        for key, value in {**world, **screen["env"]}.items():
             env["SIMCTL_CHILD_" + key] = value
         launch = ["xcrun", "simctl", "launch", "--terminate-running-process", args.udid, APP,
-                  "--seed-screenshots", "-AppleLanguages", f"({args.lang})", "-AppleLocale", locale,
+                  "--seed-screenshots", "--trial-day", "1", "-AppleLanguages", f"({args.lang})", "-AppleLocale", locale,
                   "-albumSort", "title", "-artistDetailAlbumSort", "title"] + screen.get("extra", [])
         logged = len(app_log(args.udid)) if "song_time" in screen else 0
         subprocess.run(launch, env=env, check=True, capture_output=True)

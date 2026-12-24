@@ -83,6 +83,11 @@
       "kicker": "Auf Geräten abspielen",
       "headline": "Nimm die Musik\n*auf jedes Gerät mit.*",
       "sub": "An derselben Stelle, über deinen eigenen Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Entdecken",
+      "headline": "Finde deine\n*nächste Platte.*",
+      "sub": "Ein Album pro Tag, auf deinem Gerät ausgewählt."
     }
   },
   "es": {
@@ -169,6 +174,11 @@
       "kicker": "Reproducir en dispositivos",
       "headline": "Lleva la música\n*a cualquier dispositivo.*",
       "sub": "Sin perder el punto, con tu propio Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Descubrir",
+      "headline": "Encuentra tu\n*próximo disco.*",
+      "sub": "Un álbum al día, elegido en tu dispositivo."
     }
   },
   "fr": {
@@ -255,6 +265,11 @@
       "kicker": "Lire sur vos appareils",
       "headline": "Passez la musique\n*d'un appareil à l'autre.*",
       "sub": "Au même instant, via votre propre Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Découvrir",
+      "headline": "Trouvez votre\n*prochain album.*",
+      "sub": "Un album par jour, choisi sur votre appareil."
     }
   },
   "it": {
@@ -341,6 +356,11 @@
       "kicker": "Riproduci sui dispositivi",
       "headline": "Sposta la musica\n*su ogni dispositivo.*",
       "sub": "Dal punto esatto, tramite il tuo Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Scopri",
+      "headline": "Trova il tuo\n*prossimo disco.*",
+      "sub": "Un album al giorno, scelto sul tuo dispositivo."
     }
   },
   "ja": {
@@ -427,6 +447,11 @@
       "kicker": "デバイスで再生",
       "headline": "音楽を、\n*どのデバイスへも。*",
       "sub": "曲の途中から、自分のFlaccy Serverで。"
+    },
+    "discover": {
+      "kicker": "見つける",
+      "headline": "次の一枚に、\n*出会う。*",
+      "sub": "毎日1枚、あなたのデバイス上で選びます。"
     }
   },
   "ko": {
@@ -513,6 +538,11 @@
       "kicker": "기기에서 재생",
       "headline": "음악을\n*어느 기기로든.*",
       "sub": "듣던 곳 그대로, 나만의 Flaccy Server로."
+    },
+    "discover": {
+      "kicker": "발견",
+      "headline": "다음에 소장할\n*앨범을 찾으세요.*",
+      "sub": "매일 한 장, 내 기기에서 골라 드립니다."
     }
   },
   "pl": {
@@ -599,6 +629,11 @@
       "kicker": "Odtwarzaj na urządzeniach",
       "headline": "Przenieś muzykę\n*na każde urządzenie.*",
       "sub": "W tym samym miejscu, przez własny Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Odkrywaj",
+      "headline": "Znajdź swoją\n*następną płytę.*",
+      "sub": "Jeden album dziennie, wybrany na Twoim urządzeniu."
     }
   },
   "pt-BR": {
@@ -685,6 +720,11 @@
       "kicker": "Reproduzir nos dispositivos",
       "headline": "Leve a música\n*para qualquer dispositivo.*",
       "sub": "Do mesmo ponto, pelo seu próprio Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Descobrir",
+      "headline": "Encontre seu\n*próximo disco.*",
+      "sub": "Um álbum por dia, escolhido no seu dispositivo."
     }
   },
   "zh-Hans": {
@@ -771,6 +811,11 @@
       "kicker": "在设备上播放",
       "headline": "音乐，\n*在任意设备间接力。*",
       "sub": "从同一处继续，经由你的 Flaccy Server。"
+    },
+    "discover": {
+      "kicker": "发现",
+      "headline": "找到你的\n*下一张专辑。*",
+      "sub": "每天一张专辑，在你的设备上挑选。"
     }
   },
   "zh-Hant": {
@@ -857,6 +902,11 @@
       "kicker": "在裝置上播放",
       "headline": "音樂，\n*在任何裝置間接力。*",
       "sub": "從同一處繼續，透過你的 Flaccy Server。"
+    },
+    "discover": {
+      "kicker": "發現",
+      "headline": "找到你的\n*下一張專輯。*",
+      "sub": "每天一張專輯，在你的裝置上挑選。"
     }
   },
   "sv": {
@@ -943,6 +993,11 @@
       "kicker": "Spela upp på enheter",
       "headline": "Flytta musiken\n*till valfri enhet.*",
       "sub": "Mitt i låten, via din egen Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Upptäck",
+      "headline": "Hitta din\n*nästa skiva.*",
+      "sub": "Ett album om dagen, valt på din enhet."
     }
   },
   "da": {
@@ -1029,6 +1084,11 @@
       "kicker": "Afspil på enheder",
       "headline": "Flyt musikken\n*til enhver enhed.*",
       "sub": "Midt i sangen, via din egen Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Opdag",
+      "headline": "Find din\n*næste plade.*",
+      "sub": "Ét album om dagen, valgt på din enhed."
     }
   },
   "no": {
@@ -1115,6 +1175,11 @@
       "kicker": "Spill på enheter",
       "headline": "Flytt musikken\n*til enhver enhet.*",
       "sub": "Midt i sangen, via din egen Flaccy Server."
+    },
+    "discover": {
+      "kicker": "Oppdag",
+      "headline": "Finn din\n*neste plate.*",
+      "sub": "Ett album om dagen, valgt på enheten din."
     }
   },
   "fi": {
@@ -1201,6 +1266,11 @@
       "kicker": "Toista laitteissa",
       "headline": "Siirrä musiikki\n*mihin tahansa laitteeseen.*",
       "sub": "Kesken kappaleen, oman Flaccy Serverisi kautta."
+    },
+    "discover": {
+      "kicker": "Löydä",
+      "headline": "Seuraava levysi\n*löytyy täältä.*",
+      "sub": "Albumi päivässä, valittuna laitteellasi."
     }
   }
 }

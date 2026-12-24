@@ -82,5 +82,10 @@
     "kicker": "Play On",
     "headline": "Move the music\n*to any device.*",
     "sub": "Mid-song, through your own Flaccy Server."
+  },
+  "discover": {
+    "kicker": "Discover",
+    "headline": "Find what to\n*own next.*",
+    "sub": "One album a day, picked on your device."
   }
 }

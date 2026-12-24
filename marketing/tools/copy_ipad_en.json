@@ -53,5 +53,10 @@
     "kicker": "Play On",
     "headline": "Move the music *to any device.*",
     "maxLines": 1
+  },
+  "discover": {
+    "kicker": "Discover",
+    "headline": "Find what to *own next.*",
+    "maxLines": 1
   }
 }

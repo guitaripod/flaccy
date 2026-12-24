@@ -54,6 +54,11 @@
       "headline": "Nimm die Musik *auf jedes Gerät mit.*",
       "kicker": "Auf Geräten abspielen",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Entdecken",
+      "headline": "Finde deine *nächste Platte.*",
+      "maxLines": 1
     }
   },
   "es": {
@@ -110,6 +115,11 @@
     "playon": {
       "headline": "Lleva la música *a cualquier dispositivo.*",
       "kicker": "Reproducir en dispositivos",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Descubrir",
+      "headline": "Encuentra tu *próximo disco.*",
       "maxLines": 1
     }
   },
@@ -168,6 +178,11 @@
       "headline": "Passez la musique *d'un appareil à l'autre.*",
       "kicker": "Lire sur vos appareils",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Découvrir",
+      "headline": "Trouvez votre *prochain album.*",
+      "maxLines": 1
     }
   },
   "it": {
@@ -224,6 +239,11 @@
     "playon": {
       "headline": "Sposta la musica *su ogni dispositivo.*",
       "kicker": "Riproduci sui dispositivi",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Scopri",
+      "headline": "Trova il tuo *prossimo disco.*",
       "maxLines": 1
     }
   },
@@ -282,6 +302,11 @@
       "headline": "音楽を、*どのデバイスへも。*",
       "kicker": "デバイスで再生",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "見つける",
+      "headline": "次の一枚に、*出会う。*",
+      "maxLines": 1
     }
   },
   "ko": {
@@ -338,6 +363,11 @@
     "playon": {
       "headline": "음악을 *어느 기기로든.*",
       "kicker": "기기에서 재생",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "발견",
+      "headline": "다음에 소장할 *앨범을 찾으세요.*",
       "maxLines": 1
     }
   },
@@ -396,6 +426,11 @@
       "headline": "Przenieś muzykę *na każde urządzenie.*",
       "kicker": "Odtwarzaj na urządzeniach",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Odkrywaj",
+      "headline": "Znajdź swoją *następną płytę.*",
+      "maxLines": 1
     }
   },
   "pt-BR": {
@@ -452,6 +487,11 @@
     "playon": {
       "headline": "Leve a música *para qualquer dispositivo.*",
       "kicker": "Reproduzir nos dispositivos",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Descobrir",
+      "headline": "Encontre seu *próximo disco.*",
       "maxLines": 1
     }
   },
@@ -510,6 +550,11 @@
       "headline": "音乐，*在任意设备间接力。*",
       "kicker": "在设备上播放",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "发现",
+      "headline": "找到你的*下一张专辑。*",
+      "maxLines": 1
     }
   },
   "zh-Hant": {
@@ -566,6 +611,11 @@
     "playon": {
       "headline": "音樂，*在任何裝置間接力。*",
       "kicker": "在裝置上播放",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "發現",
+      "headline": "找到你的*下一張專輯。*",
       "maxLines": 1
     }
   },
@@ -624,6 +674,11 @@
       "headline": "Flytta musiken *till valfri enhet.*",
       "kicker": "Spela upp på enheter",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Upptäck",
+      "headline": "Hitta din *nästa skiva.*",
+      "maxLines": 1
     }
   },
   "da": {
@@ -680,6 +735,11 @@
     "playon": {
       "headline": "Flyt musikken *til enhver enhed.*",
       "kicker": "Afspil på enheder",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Opdag",
+      "headline": "Find din *næste plade.*",
       "maxLines": 1
     }
   },
@@ -738,6 +798,11 @@
       "headline": "Flytt musikken *til enhver enhet.*",
       "kicker": "Spill på enheter",
       "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Oppdag",
+      "headline": "Finn din *neste plate.*",
+      "maxLines": 1
     }
   },
   "fi": {
@@ -794,6 +859,11 @@
     "playon": {
       "headline": "Siirrä musiikki *mihin tahansa laitteeseen.*",
       "kicker": "Toista laitteissa",
+      "maxLines": 1
+    },
+    "discover": {
+      "kicker": "Löydä",
+      "headline": "Seuraava levysi *löytyy täältä.*",
       "maxLines": 1
     }
   }
