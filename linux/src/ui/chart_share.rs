@@ -89,7 +89,7 @@ fn capture_window_later(ui: &Rc<Ui>, path: std::path::PathBuf) {
 fn build(ui: &Rc<Ui>, snapshot: Snapshot) -> Rc<Dialog> {
     let dialog = adw::Dialog::builder()
         .title("Share Chart")
-        .content_width(820)
+        .content_width(900)
         .content_height(700)
         .build();
 
@@ -177,7 +177,7 @@ impl Dialog {
         controls.append(&self.section("Theme", &self.swatches()));
         let spacer = gtk::Box::builder().vexpand(true).build();
         controls.append(&spacer);
-        let buttons = adw::WrapBox::builder().child_spacing(8).line_spacing(8).halign(gtk::Align::End).build();
+        let buttons = adw::WrapBox::builder().child_spacing(8).line_spacing(8).align(1.0).halign(gtk::Align::End).build();
         for button in self.actions.iter().rev() {
             buttons.append(button);
         }
