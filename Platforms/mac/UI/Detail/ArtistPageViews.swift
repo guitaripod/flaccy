@@ -13,6 +13,19 @@ struct MacArtistHeroContent {
     var accent: NSColor
 }
 
+/// The one margin of the artist page, so that the name, the sleeve beside it and everything below them share two edges.
+enum MacArtistPageMargin {
+
+    /// Below this width the page keeps a smaller margin and the hero a smaller sleeve, so that the name has room.
+    static let narrowWidth: CGFloat = 720
+    private static let widestBody: CGFloat = 1180
+
+    /// How far the page's words and pictures stand from the sides of a page `width` points wide.
+    static func inset(for width: CGFloat) -> CGFloat {
+        width < narrowWidth ? 28 : max(40, ((width - widestBody) / 2).rounded(.down))
+    }
+}
+
 /// The full-bleed top of the artist page: the photo across the window under the name, or a blurred field of the
 /// signature sleeve with the sleeve itself at the trailing edge when there is no photo. Always dark, whatever the
 /// system appearance, so the words stay readable over any picture.
@@ -22,10 +35,6 @@ final class MacArtistHeroView: NSView {
 
     /// Lies over the photo without taking its clicks, so that VoiceOver finds the picture and can open it.
     private let photoButton = MacPressView()
-
-    /// Below this width the page keeps smaller margins and the hero a smaller sleeve, so that the name has room.
-    static let narrowWidth: CGFloat = 720
-    static let narrowInset: CGFloat = 28
 
     private static let nameSizes: [CGFloat] = [56, 52, 48, 44, 40, 36, 32, 28]
     private static let textBottom: CGFloat = 32
@@ -111,9 +120,9 @@ final class MacArtistHeroView: NSView {
 
         heightConstraint = heightAnchor.constraint(equalToConstant: 420)
         tileSide = sleeveTile.widthAnchor.constraint(equalToConstant: 260)
-        tileTrailing = trailingAnchor.constraint(equalTo: sleeveTile.trailingAnchor, constant: 56)
-        textLeading = text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 48)
-        textTrailing = trailingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 48)
+        tileTrailing = trailingAnchor.constraint(equalTo: sleeveTile.trailingAnchor, constant: 40)
+        textLeading = text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 40)
+        textTrailing = trailingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 40)
         NSLayoutConstraint.activate([
             heightConstraint, tileSide, tileTrailing, textLeading, textTrailing,
             sleeveTile.heightAnchor.constraint(equalTo: sleeveTile.widthAnchor),
@@ -142,16 +151,15 @@ final class MacArtistHeroView: NSView {
     /// Shares the hero's width out between the words and the sleeve, and gives the name the largest size at which no word
     /// of it is cut in two and the lines stay clear of the Back button above them.
     private func arrangeWords(heroHeight: CGFloat) {
-        let narrow = bounds.width < Self.narrowWidth
-        let leading = narrow ? Self.narrowInset : 48
-        let trailing = narrow ? Self.narrowInset : 56
+        let narrow = bounds.width < MacArtistPageMargin.narrowWidth
+        let inset = MacArtistPageMargin.inset(for: bounds.width)
         let side = narrow ? min(Self.tileSide(heroHeight: heroHeight), bounds.width * 0.3).rounded(.down) : Self.tileSide(heroHeight: heroHeight)
         let besideTile = sleeveTile.isHidden ? 0 : side + (narrow ? 20 : 32)
         Self.set(tileSide, to: side)
-        Self.set(tileTrailing, to: trailing)
-        Self.set(textLeading, to: leading)
-        Self.set(textTrailing, to: trailing + besideTile)
-        let size = nameSize(in: min(bounds.width - leading - trailing - besideTile, 900), heroHeight: heroHeight)
+        Self.set(tileTrailing, to: inset)
+        Self.set(textLeading, to: inset)
+        Self.set(textTrailing, to: inset + besideTile)
+        let size = nameSize(in: min(bounds.width - inset * 2 - besideTile, 900), heroHeight: heroHeight)
         if nameLabel.font?.pointSize != size { nameLabel.font = Self.nameFont(size) }
     }
 
@@ -660,8 +668,11 @@ final class MacArtistFactView: NSView {
 }
 
 /// The story under About: six lines until Read More, the pages it opens beneath it, Grokipedia before Wikipedia,
-/// each wearing its own mark.
+/// each wearing its own mark. Its lines end where they are still easy to read, however wide the page is, so its wish to
+/// fill the page must rank below the page's own wish for the window's width (999), or it holds the whole page at its width.
 final class MacArtistStoryView: NSView {
+
+    private static let longestLine: CGFloat = 760
 
     var onToggle: (() -> Void)?
     var onLink: ((URL) -> Void)?
@@ -690,14 +701,17 @@ final class MacArtistStoryView: NSView {
         stack.spacing = 10
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
+        let filling = stack.widthAnchor.constraint(equalTo: widthAnchor)
+        filling.priority = NSLayoutConstraint.Priority(900)
         NSLayoutConstraint.activate([
             footer.widthAnchor.constraint(equalTo: stack.widthAnchor),
             body.widthAnchor.constraint(equalTo: stack.widthAnchor),
             stack.topAnchor.constraint(equalTo: topAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.widthAnchor.constraint(lessThanOrEqualToConstant: 760),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+            stack.widthAnchor.constraint(lessThanOrEqualToConstant: Self.longestLine),
+            filling,
         ])
     }
 

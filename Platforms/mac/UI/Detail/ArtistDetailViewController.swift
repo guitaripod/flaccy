@@ -13,9 +13,6 @@ final class ArtistDetailViewController: NSViewController {
     /// Opens another artist with the MusicBrainz id that names them, so a member shares no page with a namesake.
     var onSelectArtistWithID: ((String, String?) -> Void)?
 
-    static let bodyMaxWidth: CGFloat = 1180
-    static let bodyInset: CGFloat = 40
-
     /// Where the feature cards stand: in a column beside Top Songs, in a row under it, or one under the other where a row
     /// would leave each card too little for its words.
     private enum FeaturePlacement {
@@ -121,7 +118,7 @@ final class ArtistDetailViewController: NSViewController {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
-        bodyWidth = body.widthAnchor.constraint(equalTo: document.widthAnchor, constant: -Self.bodyInset * 2)
+        bodyWidth = body.widthAnchor.constraint(equalTo: document.widthAnchor, constant: -MacArtistPageMargin.inset(for: 0) * 2)
         bodyWidth.priority = NSLayoutConstraint.Priority(999)
         NSLayoutConstraint.activate([
             backdrop.topAnchor.constraint(equalTo: view.topAnchor),
@@ -138,7 +135,6 @@ final class ArtistDetailViewController: NSViewController {
             hero.trailingAnchor.constraint(equalTo: document.trailingAnchor),
             body.topAnchor.constraint(equalTo: hero.bottomAnchor, constant: 24),
             body.centerXAnchor.constraint(equalTo: document.centerXAnchor),
-            body.widthAnchor.constraint(lessThanOrEqualToConstant: Self.bodyMaxWidth),
             bodyWidth,
             body.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -48),
         ])
@@ -262,9 +258,9 @@ final class ArtistDetailViewController: NSViewController {
     private func fitBody() {
         let width = document.bounds.width
         guard width > 0 else { return }
-        let inset = width < MacArtistHeroView.narrowWidth ? MacArtistHeroView.narrowInset : Self.bodyInset
+        let inset = MacArtistPageMargin.inset(for: width)
         if bodyWidth.constant != -inset * 2 { bodyWidth.constant = -inset * 2 }
-        let room = min(width - inset * 2, Self.bodyMaxWidth)
+        let room = width - inset * 2
         let cards = featuresColumn.arrangedSubviews.count
         let placement: FeaturePlacement = room >= 980 && cards > 0 ? .beside : room >= 300 * CGFloat(cards) ? .across : .stacked
         if placement != featurePlacement { placeFeatures(placement) }
