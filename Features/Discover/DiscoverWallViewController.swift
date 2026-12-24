@@ -87,7 +87,7 @@ final class DiscoverWallViewController: UIViewController {
 
     private func section(_ environment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection? {
         guard let grid else { return nil }
-        let height = NSCollectionLayoutDimension.absolute(DiscoverCardView.height(side: cover, traits: traitCollection))
+        let height = NSCollectionLayoutDimension.albums(DiscoverCardView.height(side: cover, traits: traitCollection), for: traitCollection)
         let section = pages.map { pages in
             NSCollectionLayoutSection.foldGrid(
                 pages, spacing: grid.gap, rowSpacing: Self.gapBetweenRows, height: height,
@@ -187,7 +187,7 @@ final class DiscoverWallViewController: UIViewController {
         let sheet = DiscoverFiltersViewController(model)
         sheet.onChoose = { [weak self] in self?.choose($0) }
         let navigation = UINavigationController(rootViewController: sheet)
-        navigation.sheetPresentationController?.detents = [.medium(), .large()]
+        navigation.sheetPresentationController?.opensAtHalf()
         navigation.sheetPresentationController?.prefersGrabberVisible = true
         present(navigation, animated: true)
     }

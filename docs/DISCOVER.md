@@ -156,6 +156,8 @@ Each place of the stage takes the next best shelf when a chip leaves too little 
 
 **An open iPhone Duo on its side** is two pages with nothing playing, and Discover keeps clear of the fold between them: today's card has its cover, its score and its facts on one page and its words and buttons on the other; an album's page becomes two that scroll on their own, the album and what was said of it, then its songs, its story and its people; walls and search put as many covers on one side as on the other. Where the bars run down a side edge, the Wantlist stands at their foot under the thumb, and on an album's page Get It and the Wantlist do.
 
+**At the accessibility text sizes** on iPhone and iPad a name takes a second line under its cover and in search, a shelf's covers are up to 1.45 times as wide so the words under them keep their room, walls and search give each row the height of its longest name, and Get It and the filters open as a whole sheet. An open page follows when the size changes over it.
+
 In a narrow Linux window (from 360) the facts wrap between facts and never inside one, and the way back leaves the corner while the page is read on.
 
 Pointer and keyboard: hovering a card shows its actions, arrows move between cards and columns, Return opens, Escape goes back, a right click opens the menu.

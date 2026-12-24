@@ -53,7 +53,7 @@ struct DiscoverMetrics: Equatable {
         let margin = min(front.margin, Self.widestMargin)
         leading = margin + (isReversed ? safeArea.right : safeArea.left)
         trailing = margin + (isReversed ? safeArea.left : safeArea.right)
-        let grown = min(max(UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 1, compatibleWith: traits), 1), 1.45)
+        let grown = Self.growth(traits)
         let shelf = front.shelf(between: Self.gapBetweenCards, margin: margin)
         cover = (shelf.cover * grown).rounded()
         between = grown > 1 ? Self.gapBetweenCards : shelf.gap
@@ -61,6 +61,16 @@ struct DiscoverMetrics: Equatable {
         header = DiscoverShelfHeader.height(traits)
         door = cover + DiscoverDoorCell.wordsHeight(traits)
         sight = max(size.height - top - Self.phoneBars, 0)
+    }
+
+    /// How much wider a cover on a shelf is for bigger text, so that the words under it keep their room.
+    private static func growth(_ traits: UITraitCollection) -> CGFloat {
+        min(max(UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 1, compatibleWith: traits), 1), 1.45)
+    }
+
+    /// How wide a cover is on a shelf that stands on a page of something else: an album's or an artist's.
+    static func coverElsewhere(_ traits: UITraitCollection) -> CGFloat {
+        (148 * growth(traits)).rounded()
     }
 
     /// The board's front page. On a phone's side, where a standing card would fill the screen before it says its own name,
@@ -97,5 +107,14 @@ struct DiscoverMetrics: Equatable {
         if foldAcrossToday != nil { return DiscoverTodayView.openHeight(traits: traits) }
         if front.lies { return DiscoverTodayView.lyingHeight(width: usable, lines: front.lines, name: name, traits: traits) }
         return DiscoverTodayView.standingHeight(width: usable, room: sight, traits: traits)
+    }
+}
+
+extension NSCollectionLayoutDimension {
+
+    /// The height of a line of albums: `height`, which is known before anything is drawn, and at the accessibility text
+    /// sizes, where a name may take a second line, as tall as its names turn out.
+    static func albums(_ height: CGFloat, for traits: UITraitCollection) -> NSCollectionLayoutDimension {
+        traits.preferredContentSizeCategory.isAccessibilityCategory ? .estimated(height) : .absolute(height)
     }
 }

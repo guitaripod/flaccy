@@ -427,7 +427,7 @@ extension ArtistDetailViewController {
 
     /// How big the shelf of what the library lacks is, in line with the rest of the page.
     private var lackingSize: DiscoverShelfView.Size {
-        let cover: CGFloat = 148
+        let cover = DiscoverMetrics.coverElsewhere(traitCollection)
         let header = DiscoverShelfHeader.height(
             title: DiscoverCopy.notInYourLibrary, subtitle: lackingCount, hasButton: true, width: collectionView.bounds.width - 2 * Self.sideInset,
             traits: traitCollection

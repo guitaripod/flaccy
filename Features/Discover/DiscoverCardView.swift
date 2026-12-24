@@ -39,16 +39,17 @@ final class DiscoverCardView: UIView {
     private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 13, weight: .regular, maxSize: 21, compatibleWith: traits) }
     private static func lineFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.caption1, size: 12, weight: .regular, maxSize: 20, compatibleWith: traits) }
 
-    /// How tall a card with a cover `side` wide is at the text size of `traits`.
+    /// How tall a card with a cover `side` wide is at the text size of `traits`, both names with every line they may take.
     static func height(side: CGFloat, traits: UITraitCollection) -> CGFloat {
-        let words = [titleFont(traits), artistFont(traits), lineFont(traits)].reduce(0) { $0 + $1.lineHeight.rounded(.up) }
-        return (side + gapUnderCover + 2 * gapBetweenLines + words).rounded(.up)
+        let names = [titleFont(traits), artistFont(traits)].reduce(0) { $0 + ($1.lineHeight * CGFloat(traits.lines())).rounded(.up) }
+        return (side + gapUnderCover + 2 * gapBetweenLines + names + lineFont(traits).lineHeight.rounded(.up)).rounded(.up)
     }
 
     private func dressLabels() {
         titleLabel.font = Self.titleFont()
         artistLabel.font = Self.artistFont()
         artistLabel.textColor = .flaccySecondaryLabel
+        for name in [titleLabel, artistLabel] { name.setLines() }
         lineLabel.font = Self.lineFont()
         rankLabel.font = UIFontMetrics(forTextStyle: .title2).scaledFont(for: .monospacedDigitSystemFont(ofSize: 22, weight: .bold), maximumPointSize: 32)
         moveLabel.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(for: .monospacedDigitSystemFont(ofSize: 11, weight: .semibold), maximumPointSize: 16)
@@ -73,6 +74,8 @@ final class DiscoverCardView: UIView {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
+        let ends = foot.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ends.priority = .defaultLow
         NSLayoutConstraint.activate([
             cover.topAnchor.constraint(equalTo: topAnchor),
             cover.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -85,6 +88,7 @@ final class DiscoverCardView: UIView {
             foot.topAnchor.constraint(equalTo: cover.bottomAnchor, constant: Self.gapUnderCover),
             foot.leadingAnchor.constraint(equalTo: leadingAnchor),
             foot.trailingAnchor.constraint(equalTo: trailingAnchor),
+            foot.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor), ends,
             rankColumn.widthAnchor.constraint(greaterThanOrEqualToConstant: 18),
             rankColumn.widthAnchor.constraint(lessThanOrEqualTo: widthAnchor, multiplier: 0.24),
         ])
@@ -134,10 +138,12 @@ final class DiscoverCardCell: UICollectionViewCell, CoverZoomSource {
         super.init(frame: frame)
         card.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(card)
+        let ends = card.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        ends.priority = .almostRequired
         NSLayoutConstraint.activate([
             card.topAnchor.constraint(equalTo: contentView.topAnchor),
             card.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            card.trailingAnchor.constraint(equalTo: contentView.trailingAnchor), ends,
         ])
     }
 

@@ -13,16 +13,16 @@ final class DiscoverOffersViewController: UITableViewController {
     private let model: DiscoverAlbumModel
     private var parts: [(part: Part, offers: [Discover.Offer])] = []
 
-    /// Shows the sheet, or a popover at `source` where there is room for one. Its glass lets the page behind it through, so
-    /// over a page that is always dark it is dark too: a light sheet turns grey there, with its words hard to read.
+    /// Shows the sheet, or a popover at `source` where there is room for one, dark over a page that is always dark.
     static func present(_ album: Discover.Album, from host: UIViewController, at source: UIView?) {
         let offers = DiscoverOffersViewController(album)
         let navigation = UINavigationController(rootViewController: offers)
         navigation.modalPresentationStyle = .popover
         navigation.preferredContentSize = CGSize(width: 400, height: 520)
         navigation.anchorPopover(at: source, fallback: host.view)
+        navigation.popoverPresentationController?.backgroundColor = .flaccyGroupedBackground
         let sheet = navigation.popoverPresentationController?.adaptiveSheetPresentationController
-        sheet?.detents = [.medium(), .large()]
+        sheet?.opensAtHalf()
         sheet?.prefersGrabberVisible = true
         sheet?.prefersEdgeAttachedInCompactHeight = true
         if host.overrideUserInterfaceStyle != .unspecified {
@@ -45,6 +45,7 @@ final class DiscoverOffersViewController: UITableViewController {
         super.viewDidLoad()
         navigationItem.setFittingTitle(DiscoverCopy.getIt)
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
+        tableView.backgroundColor = .flaccyGroupedBackground
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "offer")
         tableView.tableHeaderView = heading()
         model.onChange = { [weak self] in self?.arrange() }
@@ -70,10 +71,11 @@ final class DiscoverOffersViewController: UITableViewController {
         let (name, artist) = (UILabel(), UILabel())
         name.text = model.album.title
         name.font = .scaled(.headline, size: 17, weight: .semibold)
-        name.numberOfLines = 2
+        name.setLines(2, large: 4)
         artist.text = model.album.credit
         artist.font = .scaled(.subheadline, size: 15, weight: .regular)
         artist.textColor = .flaccySecondaryLabel
+        artist.setLines()
         for label in [name, artist] { label.adjustsFontForContentSizeCategory = true }
         let words = UIStackView(arrangedSubviews: [name, artist])
         words.axis = .vertical
@@ -127,6 +129,7 @@ final class DiscoverOffersViewController: UITableViewController {
         content.imageProperties.tintColor = .tintColor
         content.imageProperties.reservedLayoutSize.width = 28
         cell.contentConfiguration = content
+        cell.backgroundColor = .flaccySecondaryGroupedBackground
         let arrow = UIImageView(image: UIImage(systemName: offer.isExact ? "arrow.up.forward" : "magnifyingglass"))
         arrow.tintColor = .flaccyTertiaryLabel
         cell.accessoryView = arrow

@@ -393,7 +393,7 @@ final class DiscoverShelfPart: DiscoverPart {
         let found = read(model)
         guard let world = model.world, !found.albums.isEmpty else { return isHidden = true }
         isHidden = false
-        let cover: CGFloat = 148
+        let cover = DiscoverMetrics.coverElsewhere(traitCollection)
         let size = DiscoverShelfView.Size(cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), leading: bleed, trailing: bleed)
         sides.leading.constant = -bleed
         sides.trailing.constant = bleed

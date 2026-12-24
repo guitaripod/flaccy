@@ -18,14 +18,15 @@ final class DiscoverRowView: UIView {
     static let height: CGFloat = Discover.Board.placeHeight
     private static let side: CGFloat = 50
     private static let gapBetweenLines: CGFloat = 1
+    private static let gapOverWords: CGFloat = 6
 
     private static func titleFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21, compatibleWith: traits) }
     private static func artistFont(_ traits: UITraitCollection? = nil) -> UIFont { .scaled(.footnote, size: 13, weight: .regular, maxSize: 18, compatibleWith: traits) }
 
-    /// How tall a line with nothing before its cover is, at the text size of `traits`.
+    /// How tall a line with nothing before its cover is at the text size of `traits`, each of its words on one line.
     static func height(_ traits: UITraitCollection) -> CGFloat {
         let words = titleFont(traits).lineHeight.rounded(.up) + 2 * artistFont(traits).lineHeight.rounded(.up)
-        return max(words + 2 * gapBetweenLines + 12, height)
+        return max(words + 2 * gapBetweenLines + 2 * gapOverWords, height)
     }
 
     private let face = DiscoverFace()
@@ -39,7 +40,9 @@ final class DiscoverRowView: UIView {
     private let corner = DiscoverCornerButton()
     private let wash = UIView()
     private lazy var lead = UIStackView(arrangedSubviews: [leadLabel, underLabel])
-    private lazy var tall = heightAnchor.constraint(equalToConstant: Self.height)
+    /// As tall as its words on one line each, and taller where one of them goes on.
+    private lazy var usual = heightAnchor.constraint(equalToConstant: Self.height)
+    private lazy var least = heightAnchor.constraint(greaterThanOrEqualToConstant: Self.height)
 
     var onOpen: (() -> Void)?
     var onCorner: (() -> Void)?
@@ -79,6 +82,7 @@ final class DiscoverRowView: UIView {
         artistLabel.textColor = .flaccySecondaryLabel
         factsLabel.font = Self.artistFont()
         for label in [leadLabel, underLabel, titleLabel, artistLabel, factsLabel] { label.adjustsFontForContentSizeCategory = true }
+        usual.priority = .defaultHigh - 1
         lead.axis = .vertical
         lead.alignment = .fill
         lead.isUserInteractionEnabled = false
@@ -110,7 +114,8 @@ final class DiscoverRowView: UIView {
                 view.leadingAnchor.constraint(equalTo: leadingAnchor, constant: -8), view.trailingAnchor.constraint(equalTo: trailingAnchor, constant: 8),
             ]
         } + [
-            tall,
+            usual, least,
+            row.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: Self.gapOverWords),
             lead.widthAnchor.constraint(equalToConstant: 34),
             cover.widthAnchor.constraint(equalToConstant: Self.side),
             cover.heightAnchor.constraint(equalToConstant: Self.side),
@@ -129,7 +134,8 @@ final class DiscoverRowView: UIView {
         factsLabel.text = look.words.line
         factsLabel.textColor = look.words.isAboutThem ? .tintColor : .flaccySecondaryLabel
         factsLabel.isHidden = kind != .nothing || look.words.line.isEmpty
-        tall.constant = kind == .nothing ? Self.height(traitCollection) : Self.height
+        for name in [titleLabel, artistLabel] { name.numberOfLines = kind == .nothing ? traitCollection.lines() : 1 }
+        for height in [usual, least] { height.constant = kind == .nothing ? Self.height(traitCollection) : Self.height }
         badge.show(look.album.score)
         corner.job = DiscoverCornerButton.Job(look.place)
         lead.isHidden = kind == .nothing

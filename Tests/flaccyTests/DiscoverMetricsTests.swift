@@ -3,7 +3,7 @@ import UIKit
 import XCTest
 @testable import flaccy
 
-/// How today's album is laid out on a page that is low or folded.
+/// How today's album is laid out on a page that is low or folded, and how tall a card and a line are at every text size.
 nonisolated final class DiscoverMetricsTests: XCTestCase {
 
     private static let name = "A Map of the Quiet Zone"
@@ -61,6 +61,61 @@ nonisolated final class DiscoverMetricsTests: XCTestCase {
     func testNoFoldRunsDownACardThatStands() {
         let upright = metrics(CGSize(width: 669, height: 951), UIEdgeInsets(top: 100, left: 0, bottom: 34, right: 0), fold: 300...340)
         XCTAssertNil(upright.foldAcrossToday)
+    }
+
+    private static let textSizes: [UIContentSizeCategory] = [
+        .extraSmall, .large, .extraExtraExtraLarge, .accessibilityMedium, .accessibilityLarge, .accessibilityExtraExtraExtraLarge,
+    ]
+
+    /// How tall a view is that has to stand in `width` for a reader of this text size, and how tall it was said to be.
+    @MainActor
+    private func heights(
+        of view: UIView, in width: CGFloat, for size: UIContentSizeCategory, said: (UITraitCollection) -> CGFloat, dressed: () -> Void
+    ) -> (needed: CGFloat, said: CGFloat) {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        window.traitOverrides.preferredContentSizeCategory = size
+        window.addSubview(view)
+        window.layoutIfNeeded()
+        dressed()
+        let room = CGSize(width: width, height: 0)
+        let needed = view.systemLayoutSizeFitting(room, withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height
+        return (needed, said(window.traitCollection))
+    }
+
+    private static func look(_ title: String, _ credit: String) -> DiscoverCardLook {
+        DiscoverCardLook(unlisted: Discover.Album(id: "Q1", title: title, credit: credit, date: "1971-06-15", score: 91), at: .none)
+    }
+
+    private static let short = look("Eaves", "Rook")
+    private static let long = look("The Long Way Round the Moon and Back Again", "Rex Calloway and His Orchestra of Nightriders")
+
+    /// A shelf is laid out before any of its cards is drawn, so a card may never need more than it was said to.
+    @MainActor
+    func testACardIsNeverTallerThanItsShelfWasToldAndFillsItWithLongNames() {
+        for size in Self.textSizes {
+            for look in [Self.short, Self.long] {
+                let card = DiscoverCardView()
+                let height = heights(of: card, in: 148, for: size, said: { DiscoverCardView.height(side: 148, traits: $0) }) { card.show(look, side: 148) }
+                XCTAssertLessThanOrEqual(height.needed, height.said + 0.5, "\(size.rawValue)")
+                if look == Self.long { XCTAssertGreaterThan(height.needed, height.said - 4, "\(size.rawValue)") }
+            }
+        }
+    }
+
+    /// A line of the search is as tall as it was said to be, and grows only where a name goes on at the accessibility sizes.
+    @MainActor
+    func testALineGrowsOnlyWithANameThatGoesOn() {
+        for size in Self.textSizes {
+            for look in [Self.short, Self.long] {
+                let row = DiscoverRowView()
+                let height = heights(of: row, in: 340, for: size, said: DiscoverRowView.height) { row.show(look, lead: .nothing) }
+                if look == Self.long, size.isAccessibilityCategory {
+                    XCTAssertGreaterThan(height.needed, height.said + 10, "\(size.rawValue)")
+                } else {
+                    XCTAssertEqual(height.needed, height.said, accuracy: 0.5, "\(size.rawValue)")
+                }
+            }
+        }
     }
 
     @MainActor

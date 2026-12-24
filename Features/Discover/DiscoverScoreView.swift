@@ -8,6 +8,7 @@ final class DiscoverScoreView: UIStackView {
 
     private let numberLabel = UILabel()
     private let reviewsLabel = UILabel()
+    private var score = 0
     /// Whether the number of reviews stands beside the score and not under it.
     var isFlat = false {
         didSet {
@@ -45,6 +46,7 @@ final class DiscoverScoreView: UIStackView {
             label.setContentCompressionResistancePriority(.almostRequired, for: .horizontal)
             addArrangedSubview(label)
         }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: DiscoverScoreView, _) in view.write() }
     }
 
     @available(*, unavailable)
@@ -52,14 +54,21 @@ final class DiscoverScoreView: UIStackView {
 
     func show(_ score: Int, reviews: String) {
         isHidden = score == 0
-        let side = numberLabel.font.capHeight * 0.92
+        self.score = score
+        write()
+        reviewsLabel.text = reviews
+        reviewsLabel.isHidden = reviews.isEmpty
+    }
+
+    /// Writes the score behind a star about as tall as its digits.
+    private func write() {
+        let digits = Self.numberFont(traitCollection).capHeight
+        let side = digits * 0.92
         let star = NSTextAttachment(image: UIImage(systemName: "star.fill")?.withTintColor(.systemYellow, renderingMode: .alwaysOriginal) ?? UIImage())
-        star.bounds = CGRect(x: 0, y: (numberLabel.font.capHeight - side) / 2, width: side * 1.06, height: side)
+        star.bounds = CGRect(x: 0, y: (digits - side) / 2, width: side * 1.06, height: side)
         let text = NSMutableAttributedString(attachment: star)
         text.append(NSAttributedString(string: "\u{2009}\(score.formatted())"))
         numberLabel.attributedText = text
-        reviewsLabel.text = reviews
-        reviewsLabel.isHidden = reviews.isEmpty
     }
 
     /// Leaves the number of reviews out of a flat one that would be wider than `room` with it, and says how wide it is.

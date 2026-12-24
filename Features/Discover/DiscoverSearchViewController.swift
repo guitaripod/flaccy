@@ -56,7 +56,8 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         setContentScrollView(collectionView)
         setupSource()
         model.onChange = { [weak self] in self?.render() }
-        NotificationCenter.default.addObserver(self, selector: #selector(storeChanged), name: DiscoverStore.didChange, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(drawAgain), name: DiscoverStore.didChange, object: nil)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (page: DiscoverSearchViewController, _) in page.drawAgain() }
         render()
     }
 
@@ -74,7 +75,8 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         render()
     }
 
-    @objc private func storeChanged() {
+    /// Dresses every line anew, for an album whose standing changed or names with another number of lines.
+    @objc private func drawAgain() {
         var snapshot = source.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
         source.apply(snapshot, animatingDifferences: false)
@@ -84,7 +86,8 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         guard let part = source.sectionIdentifier(for: index) else { return nil }
         let room = environment.container.effectiveContentSize.width
         let columns = part == .recent ? 1 : Self.columns(in: room)
-        let height: NSCollectionLayoutDimension = part == .recent || part == .artists ? .estimated(48) : .absolute(DiscoverRowView.height(traitCollection))
+        let height: NSCollectionLayoutDimension = part == .recent || part == .artists
+            ? .estimated(48) : .albums(DiscoverRowView.height(traitCollection), for: traitCollection)
         let insets = NSDirectionalEdgeInsets(top: 4, leading: Self.margin, bottom: 20, trailing: Self.margin)
         let pages = columns == 2 ? collectionView.foldGrid(leading: Self.margin, trailing: Self.margin) { _ in 1 } : nil
         let section = pages.map { NSCollectionLayoutSection.foldGrid($0, spacing: 0, rowSpacing: 0, height: height, insets: insets) }
@@ -177,7 +180,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
 
     private func show(_ item: Item, in cell: UICollectionViewListCell) {
         var content = cell.defaultContentConfiguration()
-        content.textProperties.numberOfLines = 1
+        content.textProperties.numberOfLines = traitCollection.lines(large: 0)
         content.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0)
         switch item {
         case .recent(let words):
@@ -254,9 +257,11 @@ final class DiscoverRowCell: UICollectionViewCell {
         super.init(frame: frame)
         row.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(row)
+        let foot = row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
+        foot.priority = .almostRequired
         NSLayoutConstraint.activate([
             row.topAnchor.constraint(equalTo: contentView.topAnchor), row.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            row.trailingAnchor.constraint(equalTo: contentView.trailingAnchor), foot,
         ])
     }
 
