@@ -669,6 +669,7 @@ impl Slot {
             .row_spacing(12)
             .valign(gtk::Align::Start)
             .build();
+        flow.add_css_class("home-strips");
         for card in self.cards {
             card.set_hexpand(true);
             let child = gtk::FlowBoxChild::builder().child(&card).build();

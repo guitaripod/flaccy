@@ -1848,6 +1848,15 @@ row:hover .playlist-drag-handle {
   border-radius: 16px;
 }
 
+/* The covers of a shelf stand under its title, and what lights up around the first one beside it. */
+.home-shelf {
+  margin-left: -8px;
+}
+
+.home-strips > flowboxchild {
+  padding: 0;
+}
+
 .home-tile-title {
   font-weight: 600;
 }
