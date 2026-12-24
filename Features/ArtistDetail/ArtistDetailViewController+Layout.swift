@@ -448,7 +448,7 @@ extension ArtistDetailViewController {
 
     /// "2016 · Album · 12 songs".
     func latestDetail(_ album: Album) -> String {
-        [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joined(separator: " \u{00B7} ")
+        [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joinedByDots()
     }
 
     /// "1,204 plays · 1991".

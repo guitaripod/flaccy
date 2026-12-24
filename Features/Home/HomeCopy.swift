@@ -75,7 +75,7 @@ enum HomeCopy {
     }
 
     static func trackLine(index: Int, title: String) -> String {
-        "\(index) · \(title)"
+        [index.formatted(), title].joinedByDots()
     }
 
     /// "18 min left", "1 h 5 min left": minutes rounded up, never zero.

@@ -179,7 +179,7 @@ final class AlbumDetailViewController: NSViewController {
         var metaParts: [String] = []
         if let year = album.year, !year.isEmpty { metaParts.append(year) }
         if let genre = album.genre, !genre.isEmpty { metaParts.append(genre) }
-        metaLabel.stringValue = metaParts.joined(separator: " · ")
+        metaLabel.stringValue = metaParts.joinedByDots()
         metaLabel.isHidden = metaParts.isEmpty || isAwaitingMetadata
 
         rebuildChips(playCount: listenCount)

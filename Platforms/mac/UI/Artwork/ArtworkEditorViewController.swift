@@ -471,7 +471,7 @@ final class ArtworkEditorViewController: NSViewController {
     }
 
     private func describe(_ image: CGImage, source: String) -> String {
-        "\(source) · \(image.width) × \(image.height)"
+        [source, "\(image.width) × \(image.height)"].joinedByDots()
     }
 
     private func setBackdrop(_ image: CGImage) {

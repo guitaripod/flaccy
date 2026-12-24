@@ -277,7 +277,7 @@ extension SettingsViewController {
         case .watchSync(let syncedCount, let profile):
             content.image = RowIcon.image(systemName: "applewatch", tint: .systemGray)
             content.text = String(localized: "Apple Watch")
-            content.secondaryText = syncedCount > 0 ? "\(syncedCount) · \(profile.displayName)" : profile.displayName
+            content.secondaryText = syncedCount > 0 ? [syncedCount.formatted(), profile.displayName].joinedByDots() : profile.displayName
             cell.accessoryType = .disclosureIndicator
             cell.accessibilityLabel = String(localized: "Apple Watch")
             cell.accessibilityIdentifier = "settings.row.watch"

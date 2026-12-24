@@ -61,7 +61,7 @@ final class WantlistRowCell: UICollectionViewCell {
 
     func configure(title: String, artist: String, reason: String, artworkTitle: String, artworkArtist: String, remoteURL: String?, fallback: RecapArtworkQuery?) {
         titleLabel.text = title
-        reasonLabel.text = reason.isEmpty ? artist : "\(artist) · \(reason)"
+        reasonLabel.text = reason.isEmpty ? artist : [artist, reason].joinedByDots()
         artwork.setAlbum(
             title: artworkTitle, artist: artworkArtist, remoteURL: remoteURL,
             placeholder: UIImage(systemName: "music.note"), remoteFallback: fallback

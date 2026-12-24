@@ -345,7 +345,7 @@ final class YearInMusicViewController: NSViewController {
             button.state = button.tag == selectedSlide.rawValue ? .on : .off
         }
         let themeName = themes.indices.contains(selectedThemeIndex) ? themes[selectedThemeIndex].name : ""
-        slideTitleLabel.stringValue = "\(selectedSlide.displayName) · \(themeName)"
+        slideTitleLabel.stringValue = [selectedSlide.displayName, themeName].joinedByDots()
     }
 
     private func renderPreview() {

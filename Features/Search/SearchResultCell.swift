@@ -114,7 +114,7 @@ nonisolated enum SearchItem: Hashable, Sendable {
         switch self {
         case .album(let album): album.artist
         case .artist(let artist, _): SearchCopy.albumCount(artist.albumCount, appearances: artist.appearanceCount)
-        case .song(let track): "\(track.artist) · \(track.albumTitle)"
+        case .song(let track): [track.artist, track.albumTitle].joinedByDots()
         case .playlist(let playlist): HomeCopy.songCount(playlist.trackCount)
         }
     }

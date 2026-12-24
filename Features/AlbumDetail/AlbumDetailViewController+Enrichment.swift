@@ -40,7 +40,7 @@ extension AlbumDetailViewController {
         var parts: [String] = []
         if let year, !year.isEmpty { parts.append(year) }
         if let genre, !genre.isEmpty { parts.append(genre) }
-        metaLabel.text = parts.joined(separator: " \u{00B7} ")
+        metaLabel.text = parts.joinedByDots()
         metaLabel.isHidden = parts.isEmpty
     }
 

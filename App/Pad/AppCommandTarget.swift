@@ -252,7 +252,7 @@ final class AppCommandTarget {
         do {
             let level = try store.set(SongGain.stepped(store.level(for: track), by: steps), for: track)
             UISelectionFeedbackGenerator().selectionChanged()
-            ToastView.show("\(SongVolumeCopy.title) \(SongVolumeCopy.level(level)) · \(track.title)", in: view)
+            ToastView.show(["\(SongVolumeCopy.title) \(SongVolumeCopy.level(level))", track.title].joinedByDots(), in: view)
         } catch {
             MidgarLog.error("Song volume nudge failed: \(error.localizedDescription)", category: .playback)
             UINotificationFeedbackGenerator().notificationOccurred(.error)

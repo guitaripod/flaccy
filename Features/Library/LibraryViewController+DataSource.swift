@@ -236,7 +236,7 @@ extension LibraryViewController {
 
         let songRegistration = UICollectionView.CellRegistration<ListArtworkCell, Track> { [weak self] cell, _, track in
             self?.configureArtworkRow(
-                cell: cell, title: track.title, subtitle: "\(track.artist) · \(track.albumTitle)",
+                cell: cell, title: track.title, subtitle: [track.artist, track.albumTitle].joinedByDots(),
                 albumTitle: track.albumTitle, artist: track.artist, cornerRadius: 4
             )
             let downloaded = track.isDownloadedRemote

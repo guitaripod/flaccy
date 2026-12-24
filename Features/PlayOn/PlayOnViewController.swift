@@ -241,7 +241,7 @@ final class PlayOnViewController: UIViewController {
     private func localStatus() -> String {
         let engine = AudioPlayer.local.engine
         guard let track = engine.currentTrack else { return String(localized: "Not playing") }
-        let line = track.artist.isEmpty ? track.title : "\(track.title) · \(track.artist)"
+        let line = track.artist.isEmpty ? track.title : [track.title, track.artist].joinedByDots()
         return engine.isPlaying ? line : String(localized: "Paused: \(line)")
     }
 

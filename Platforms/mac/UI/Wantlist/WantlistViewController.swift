@@ -303,12 +303,12 @@ final class WantlistViewController: NSViewController {
         switch item {
         case .album(let album, let rowMeta):
             title = album.name
-            subtitle = "\(album.artist) · \(rowMeta.reason)"
+            subtitle = [album.artist, rowMeta.reason].joinedByDots()
             meta = rowMeta
             seed = "\(album.name)|\(album.artist)"
         case .track(let track, let rowMeta):
             title = track.name
-            subtitle = "\(track.artist) · \(rowMeta.reason)"
+            subtitle = [track.artist, rowMeta.reason].joinedByDots()
             meta = rowMeta
             seed = "\(track.name)|\(track.artist)"
             isTrack = true

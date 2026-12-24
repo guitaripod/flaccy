@@ -297,7 +297,7 @@ final class PlaylistDetailViewController: NSViewController {
         let track = tracks[plan.index]
         let remaining = max(0, track.duration - plan.offset)
         let whereFrom = here ? PlaylistCopy.resume : PlaylistCopy.resumeOn(head.device)
-        resumeButton.title = "\(whereFrom) · \(track.title)"
+        resumeButton.title = [whereFrom, track.title].joinedByDots()
         resumeButton.toolTip = PlaylistCopy.resumeDetail(
             place: plan.index + 1, songs: tracks.count, remaining: HomeCopy.remaining(remaining)
         )

@@ -44,7 +44,7 @@ enum EqualizerDescribeCopy {
     static func bandTitle(_ band: EqualizerBand) -> String {
         var parts = [EqualizerCopy.typeName(band.type), EqualizerCopy.hertz(band.frequency)]
         if band.type.hasGain { parts.append("\(EqualizerCopy.decibels(band.gain)) dB") }
-        return parts.joined(separator: " · ")
+        return parts.joinedByDots()
     }
 
     static func added(_ name: String) -> String {

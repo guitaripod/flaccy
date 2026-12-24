@@ -67,7 +67,7 @@ extension SonglinkShareable {
 
     private func albumSubtitle(_ album: Album) -> String {
         let songs = String(localized: "\(album.tracks.count) songs")
-        return [album.year, songs].compactMap { $0 }.joined(separator: " · ")
+        return [album.year, songs].compactMap { $0 }.joinedByDots()
     }
 
     private var songlinkLookupHandle: SonglinkLookupHandle? {

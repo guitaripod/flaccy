@@ -26,7 +26,7 @@ nonisolated enum RemoteCopy {
     }
 
     static func detail(for server: RemoteServerRow, now: Date = Date()) -> String {
-        [server.address, songs(server.songCount), syncLine(for: server, now: now)].joined(separator: " \u{00B7} ")
+        [server.address, songs(server.songCount), syncLine(for: server, now: now)].joinedByDots()
     }
 
     static func removalMessage(songCount: Int) -> String {

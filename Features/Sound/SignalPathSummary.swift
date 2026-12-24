@@ -48,7 +48,7 @@ nonisolated struct SignalPathSummary: Hashable {
         let quality = track.isLossless
             ? (hiRes ? String(localized: "Lossless, hi-res") : String(localized: "Lossless"))
             : String(localized: "Lossy")
-        return "\(track.title) · \(quality)"
+        return [track.title, quality].joinedByDots()
     }
 
     @MainActor static func processingDetail(profile: EqualizerProfile?, tenths: Int, soundCheck: Int = 0) -> String? {
@@ -62,7 +62,7 @@ nonisolated struct SignalPathSummary: Hashable {
         if soundCheck != 0 {
             parts.append(String(localized: "Sound Check \(SongGain.label(soundCheck))"))
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joinedByDots()
     }
 
     /// The kind of output and the rate it runs at, such as "Bluetooth · 48 kHz".
@@ -79,7 +79,7 @@ nonisolated struct SignalPathSummary: Hashable {
         }
         let rate = hertz.map { "\(($0 / 1000).formatted(.number.precision(.fractionLength(0...1)))) kHz" }
         let parts = [name, rate].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        return parts.isEmpty ? nil : parts.joinedByDots()
     }
 
     static func sentence(for verdict: SignalPathVerdict) -> String {

@@ -33,7 +33,7 @@ extension MacEqualizerViewController {
                 let profileName = other.binding == EqualizerState.offBinding
                     ? String(localized: "Off · bit-perfect")
                     : (engine.state.profile(withID: other.binding).map { EqualizerCopy.name(of: $0) } ?? "")
-                let item = NSMenuItem(title: "\(other.name) · \(profileName)", action: nil, keyEquivalent: "")
+                let item = NSMenuItem(title: [other.name, profileName].joinedByDots(), action: nil, keyEquivalent: "")
                 item.submenu = profileSubmenu(includeOff: true, includeForget: true) { [weak self] choice in
                     self?.apply(choice, toOutput: other.id)
                 }

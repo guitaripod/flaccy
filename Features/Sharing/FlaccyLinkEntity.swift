@@ -53,7 +53,7 @@ nonisolated struct FlaccyLinkEntity: Decodable, Sendable {
     var shareFacts: String? {
         [year.map(String.init), genre, trackCount.map { count in
             count == 1 ? String(localized: "1 song") : String(localized: "\(count) songs")
-        }].compactMap { $0 }.joined(separator: " · ")
+        }].compactMap { $0 }.joinedByDots()
     }
 }
 

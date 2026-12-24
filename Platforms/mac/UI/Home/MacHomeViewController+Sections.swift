@@ -149,7 +149,7 @@ extension MacHomeViewController {
         model.onCoverClick = { [weak self] in self?.goToContext(context, album: album) }
         if isAlbum, let album {
             model.badge = hiResBadge(for: album)
-            model.metaText = [album.year, album.genre].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            model.metaText = [album.year, album.genre].compactMap { $0 }.filter { !$0.isEmpty }.joinedByDots()
         } else {
             model.metaText = HomeCopy.songCount(point.trackCount)
         }

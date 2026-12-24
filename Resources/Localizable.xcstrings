@@ -11692,7 +11692,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %@"
+            "value": "‏%1$@ · %2$@"
           }
         },
         "da": {

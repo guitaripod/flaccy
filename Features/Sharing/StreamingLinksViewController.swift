@@ -283,7 +283,7 @@ final class StreamingLinksViewController: UIViewController {
                 icon: UIImage(systemName: "play.fill"),
                 iconTint: view.tintColor ?? .systemBlue,
                 title: String(localized: "Play"),
-                subtitle: "\(track.title) · \(track.albumTitle)",
+                subtitle: [track.title, track.albumTitle].joinedByDots(),
                 accessory: UIImage(systemName: "play.circle.fill"),
                 accessibilityLabel: String(localized: "Play \(track.title) from your library")
             )
@@ -305,7 +305,7 @@ final class StreamingLinksViewController: UIViewController {
     }
 
     private func albumSubtitle(_ album: Album) -> String {
-        "\(album.title) · \(String(localized: "\(album.tracks.count) songs"))"
+        [album.title, String(localized: "\(album.tracks.count) songs")].joinedByDots()
     }
 
     private func copyPageLink() {

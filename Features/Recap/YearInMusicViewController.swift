@@ -497,7 +497,7 @@ final class YearInMusicViewController: UIViewController {
     private func updateSlideTitle() {
         let slide = StorySlide.allCases[currentPage]
         let theme = themes.indices.contains(selectedThemeIndex) ? themes[selectedThemeIndex].name : ""
-        slideTitleLabel.text = theme.isEmpty ? slide.displayName : "\(slide.displayName) · \(theme)"
+        slideTitleLabel.text = theme.isEmpty ? slide.displayName : [slide.displayName, theme].joinedByDots()
         pageControl.currentPage = currentPage
     }
 

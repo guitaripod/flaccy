@@ -86,7 +86,7 @@ final class DuplicateCopiesViewController: UITableViewController {
         let minutes = Int(track.duration) / 60
         let seconds = Int(track.duration) % 60
         parts.append(String(format: "%d:%02d", minutes, seconds))
-        return parts.joined(separator: " \u{00B7} ")
+        return parts.joinedByDots()
     }
 
     /// This device, or the name of the server the copy plays from.

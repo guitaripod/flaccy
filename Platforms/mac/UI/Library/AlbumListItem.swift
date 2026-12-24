@@ -199,7 +199,7 @@ enum AlbumFacts {
             formatter.unitsStyle = .abbreviated
             if let length = formatter.string(from: seconds) { parts.append(length) }
         }
-        return parts.joined(separator: " · ")
+        return parts.joinedByDots()
     }
 }
 

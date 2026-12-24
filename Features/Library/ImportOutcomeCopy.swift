@@ -13,7 +13,7 @@ enum ImportOutcomeCopy {
         var deadEnd: DeadEnd? = nil
 
         /// The whole report as the one line of a toast.
-        var message: String { parts.joined(separator: " · ") }
+        var message: String { parts.joinedByDots() }
         /// The same report with a line for each part, where there is room to read it.
         var reason: String { parts.joined(separator: "\n") }
         var isDeadEnd: Bool { deadEnd != nil }

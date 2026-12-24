@@ -251,7 +251,7 @@ nonisolated enum ArtistPageCopy {
     static func eyebrow(_ profile: ArtistProfile?) -> String? {
         guard let profile else { return nil }
         let place = profile.beginArea ?? profile.area
-        return [kind(profile.kind), place].compactMap { $0 }.joined(separator: " \u{00B7} ")
+        return [kind(profile.kind), place].compactMap { $0 }.joinedByDots()
     }
 
     /// The line under the name: when a band formed and how many play in it, or when a person was born and their age.
@@ -289,7 +289,7 @@ nonisolated enum ArtistPageCopy {
             parts.append(songs(library.owned.count))
             parts.append(duration(library.totalSeconds))
         }
-        return parts.joined(separator: " \u{00B7} ")
+        return parts.joinedByDots()
     }
 
     /// "2 albums · 31 songs" under an artist's tile, or "Appears on 3 albums" for someone with no record of their own.
@@ -340,7 +340,7 @@ nonisolated enum ArtistPageCopy {
         if listening.years.count > 1, let peak = listening.peakYear {
             parts.append(String(localized: "Peak year \(String(peak.year)) with \(plays(peak.plays))"))
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+        return parts.isEmpty ? nil : parts.joinedByDots()
     }
 
     static func releaseKind(_ kind: ReleaseKind) -> String {
@@ -507,7 +507,7 @@ nonisolated enum ArtistPageCopy {
         if story { parts.append(String(localized: "Story from Wikipedia")) }
         if portraits { parts.append(String(localized: "Member photos from Wikimedia Commons")) }
         if lastFM { parts.append(String(localized: "Listeners from Last.fm")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+        return parts.isEmpty ? nil : parts.joinedByDots()
     }
 
     static func musicBrainzURL(_ mbid: String) -> URL? {

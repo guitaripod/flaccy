@@ -115,7 +115,7 @@ final class PlaylistTrackCell: UITableViewCell {
     func configure(with track: Track, isCurrent: Bool, isPlaying: Bool, isSuggestion: Bool = false) {
         titleLabel.text = track.title
         let album = track.albumTitle.trimmingCharacters(in: .whitespaces)
-        subtitleLabel.text = album.isEmpty ? track.artist : "\(track.artist) · \(album)"
+        subtitleLabel.text = album.isEmpty ? track.artist : [track.artist, album].joinedByDots()
         let newMix = track.showsNewMix
         let downloaded = track.isDownloadedRemote
         titleRow.setNewMix(newMix)

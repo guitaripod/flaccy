@@ -447,7 +447,7 @@ final class ArtistDetailViewController: NSViewController {
                 duration: entry.track.duration,
                 loved: LovedTracksService.shared.isLoved(track: entry.track),
                 isPlaying: current == entry.track.fileURL,
-                subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joined(separator: " \u{00B7} "),
+                subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joinedByDots(),
                 newMix: entry.track.showsNewMix,
                 downloaded: entry.track.isDownloadedRemote,
                 unavailable: entry.track.isUnavailableOffline
@@ -474,7 +474,7 @@ final class ArtistDetailViewController: NSViewController {
         featuresColumn.arrangedSubviews.forEach { $0.removeFromSuperview() }
         featureWidths.removeAll()
         if let album = library.latest {
-            let detail = [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joined(separator: " \u{00B7} ")
+            let detail = [ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), ArtistPageCopy.songs(album.tracks.count)].joinedByDots()
             addFeature(album, eyebrow: String(localized: "Latest Release"), detail: detail)
         }
         if let album = library.favourite {
