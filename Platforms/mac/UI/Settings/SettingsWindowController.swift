@@ -172,6 +172,7 @@ final class SettingsSidebarView: NSVisualEffectView, NSSearchFieldDelegate {
         state = .followsWindowActiveState
         searchField.translatesAutoresizingMaskIntoConstraints = false
         searchField.placeholderString = String(localized: "Search")
+        searchField.writeFromTheLeadingEdge()
         searchField.delegate = self
         searchField.controlSize = .large
         searchField.setAccessibilityIdentifier("settings.search")

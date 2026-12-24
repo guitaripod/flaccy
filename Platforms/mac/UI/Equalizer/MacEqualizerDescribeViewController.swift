@@ -115,6 +115,7 @@ final class MacEqualizerDescribeViewController: NSViewController, NSTextFieldDel
         stack.addArrangedSubview(title)
 
         field.placeholderString = EqualizerDescribeCopy.placeholder
+        field.writeFromTheLeadingEdge()
         field.font = .systemFont(ofSize: 13.5)
         field.delegate = self
         field.target = self

@@ -188,12 +188,13 @@ final class GenreAlbumGridView: NSView {
     override func layout() {
         super.layout()
         let size = Self.cardSize
+        let fromTheRight = userInterfaceLayoutDirection == .rightToLeft
         let columns = max(1, Int((bounds.width + Self.spacing.width) / (size.width + Self.spacing.width)))
         for (index, card) in cards.enumerated() {
-            let column = CGFloat(index % columns)
+            let start = CGFloat(index % columns) * (size.width + Self.spacing.width)
             let row = CGFloat(index / columns)
             card.frame = NSRect(
-                x: column * (size.width + Self.spacing.width),
+                x: fromTheRight ? bounds.width - start - size.width : start,
                 y: row * (size.height + Self.spacing.height),
                 width: size.width,
                 height: size.height

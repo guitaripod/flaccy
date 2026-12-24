@@ -300,7 +300,7 @@ final class FlaccyServerDetailPanelViewController: NSViewController {
         let alert = NSAlert()
         alert.messageText = String(localized: "Rename This Device")
         alert.informativeText = String(localized: "This is the name \(model.name) shows for this device.")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        let field = NSTextField.entry(width: 260)
         field.stringValue = device.name
         field.placeholderString = String(localized: "Name")
         alert.accessoryView = field

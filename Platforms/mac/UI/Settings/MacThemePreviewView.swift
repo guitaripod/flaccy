@@ -67,6 +67,10 @@ final class MacThemePreviewView: NSView {
         guard let look, let context = NSGraphicsContext.current?.cgContext else { return }
         let design = MacThemePreviewView.designSize
         context.saveGState()
+        if userInterfaceLayoutDirection == .rightToLeft {
+            context.translateBy(x: bounds.width, y: 0)
+            context.scaleBy(x: -1, y: 1)
+        }
         context.scaleBy(x: bounds.width / design.width, y: bounds.height / design.height)
         let dark = drawsDark(look)
         Painter(look: look, palette: palette(for: look, dark: dark), dark: dark).paint()

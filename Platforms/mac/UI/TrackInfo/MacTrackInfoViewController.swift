@@ -266,6 +266,7 @@ final class MacTrackInfoViewController: NSViewController, NSTextFieldDelegate {
     private func configure(_ field: NSTextField, value: String, placeholder: String, identifier: String) {
         field.stringValue = value
         field.placeholderString = placeholder
+        field.writeFromTheLeadingEdge()
         field.delegate = self
         field.lineBreakMode = .byTruncatingTail
         field.usesSingleLineMode = true

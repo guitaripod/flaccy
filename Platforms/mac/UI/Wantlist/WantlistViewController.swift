@@ -472,9 +472,9 @@ final class WantlistViewController: NSViewController {
         form.alignment = .leading
         let kindPopUp = NSPopUpButton()
         kindPopUp.addItems(withTitles: [String(localized: "Album"), String(localized: "Song"), String(localized: "Artist")])
-        let titleField = NSTextField(frame: .zero)
+        let titleField = NSTextField.entry(width: 260)
         titleField.placeholderString = String(localized: "Title")
-        let artistField = NSTextField(frame: .zero)
+        let artistField = NSTextField.entry(width: 260)
         artistField.placeholderString = String(localized: "Artist")
         form.addArrangedSubview(kindPopUp)
         form.addArrangedSubview(titleField)

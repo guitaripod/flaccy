@@ -325,6 +325,7 @@ final class ArtworkEditorViewController: NSViewController {
             ? String(localized: "Search for cover art")
             : String(localized: "Artist and album")
         searchField.stringValue = defaultQuery
+        searchField.writeFromTheLeadingEdge()
         searchField.sendsWholeSearchString = true
         searchField.sendsSearchStringImmediately = false
         searchField.setAccessibilityLabel(String(localized: "Search online covers"))

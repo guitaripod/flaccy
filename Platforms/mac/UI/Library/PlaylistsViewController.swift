@@ -480,7 +480,7 @@ final class PlaylistsViewController: NSViewController {
         alert.messageText = String(localized: "Rename Playlist")
         alert.addButton(withTitle: String(localized: "Rename"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.stringValue = record.name
         alert.accessoryView = field
         alert.window.initialFirstResponder = field
@@ -530,7 +530,7 @@ final class PlaylistsViewController: NSViewController {
         alert.messageText = String(localized: "Rename Folder")
         alert.addButton(withTitle: String(localized: "Rename"))
         alert.addButton(withTitle: String(localized: "Cancel"))
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.stringValue = folder.name
         alert.accessoryView = field
         alert.window.initialFirstResponder = field

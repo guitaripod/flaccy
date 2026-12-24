@@ -162,7 +162,7 @@ extension MacEqualizerViewController {
         let alert = NSAlert()
         alert.messageText = String(localized: "Save as Preset")
         alert.informativeText = String(localized: "Give this curve a name. It appears at the start of your presets.")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        let field = NSTextField.entry(width: 260)
         field.stringValue = EqualizerCopy.name(of: profile)
         alert.accessoryView = field
         alert.addButton(withTitle: String(localized: "Save"))
@@ -228,7 +228,7 @@ extension MacEqualizerViewController {
         guard let target = engine.state.userProfiles.first(where: { $0.id == id }), let window = view.window else { return }
         let alert = NSAlert()
         alert.messageText = String(localized: "Rename Preset")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        let field = NSTextField.entry(width: 260)
         field.stringValue = target.name
         alert.accessoryView = field
         alert.addButton(withTitle: String(localized: "Rename"))

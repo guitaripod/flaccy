@@ -52,7 +52,7 @@ enum PlaylistActions {
         alert.addButton(withTitle: String(localized: "Create"))
         alert.addButton(withTitle: String(localized: "Cancel"))
 
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.placeholderString = String(localized: "Playlist name")
         field.stringValue = suggestedName
         alert.accessoryView = field
@@ -91,7 +91,7 @@ enum PlaylistActions {
         alert.addButton(withTitle: String(localized: "Create"))
         alert.addButton(withTitle: String(localized: "Cancel"))
 
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        let field = NSTextField.entry(width: 240)
         field.placeholderString = String(localized: "Folder name")
         alert.accessoryView = field
         alert.window.initialFirstResponder = field

@@ -84,6 +84,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
         grid.columnSpacing = 12
         grid.column(at: 0).xPlacement = .trailing
         grid.column(at: 1).width = 320
+        grid.column(at: 1).xPlacement = .fill
 
         statusIcon.symbolConfiguration = .init(pointSize: 14, weight: .semibold)
         statusIcon.setContentHuggingPriority(.required, for: .horizontal)
@@ -141,6 +142,7 @@ final class AddFlaccyServerPanelViewController: NSViewController, NSTextFieldDel
 
     private func configure(_ field: NSTextField, placeholder: String, id: String, label: String) {
         field.placeholderString = placeholder
+        field.writeFromTheLeadingEdge()
         field.delegate = self
         field.lineBreakMode = .byTruncatingTail
         field.setAccessibilityIdentifier(id)

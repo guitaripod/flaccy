@@ -100,6 +100,7 @@ final class TrackPageSongs: NSObject {
         searchField.placeholderString = model.filterPlaceholder ?? (model.kind == .album
             ? String(localized: "Filter this album")
             : String(localized: "Filter this playlist"))
+        searchField.writeFromTheLeadingEdge()
         searchField.sendsSearchStringImmediately = true
         searchField.target = self
         searchField.action = #selector(filterChanged)

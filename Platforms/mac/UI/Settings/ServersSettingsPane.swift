@@ -190,7 +190,7 @@ final class ServersSettingsPane: SettingsPane {
         let alert = NSAlert()
         alert.messageText = String(localized: "Rename Server")
         alert.informativeText = String(localized: "The name shows in the library\u{2019}s source filter and in messages. Its songs stay where they are.")
-        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 260, height: 24))
+        let field = NSTextField.entry(width: 260)
         field.stringValue = server.name
         field.placeholderString = String(localized: "Name")
         alert.accessoryView = field

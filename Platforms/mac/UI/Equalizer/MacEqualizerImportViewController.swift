@@ -69,6 +69,7 @@ final class MacEqualizerImportViewController: NSViewController, NSTextViewDelega
         preview.translatesAutoresizingMaskIntoConstraints = false
         preview.heightAnchor.constraint(equalToConstant: 84).isActive = true
         nameField.placeholderString = String(localized: "Name")
+        nameField.writeFromTheLeadingEdge()
 
         addButton.title = String(localized: "Add to Presets")
         addButton.target = self

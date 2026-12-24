@@ -101,6 +101,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         stack.addArrangedSubview(title)
 
         field.placeholderString = PlaylistMakerCopy.placeholder
+        field.writeFromTheLeadingEdge()
         field.font = .systemFont(ofSize: 13.5)
         field.delegate = self
         field.target = self
@@ -337,7 +338,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         alert.messageText = PlaylistMakerCopy.changeIt
         alert.addButton(withTitle: PlaylistMakerCopy.change)
         alert.addButton(withTitle: PlaylistMakerCopy.cancel)
-        let instruction = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        let instruction = NSTextField.entry(width: 280)
         instruction.placeholderString = PlaylistMakerCopy.changePlaceholder
         alert.accessoryView = instruction
         alert.window.initialFirstResponder = instruction
@@ -428,7 +429,7 @@ final class MacPlaylistMakerViewController: NSViewController, NSTableViewDataSou
         alert.messageText = String(localized: "Name the playlist")
         alert.addButton(withTitle: String(localized: "Name"))
         alert.addButton(withTitle: PlaylistMakerCopy.cancel)
-        let entry = NSTextField(frame: NSRect(x: 0, y: 0, width: 280, height: 24))
+        let entry = NSTextField.entry(width: 280)
         entry.stringValue = customName ?? draft.title
         entry.placeholderString = draft.title
         alert.accessoryView = entry
