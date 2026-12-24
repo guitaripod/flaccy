@@ -528,14 +528,14 @@ final class ChartsViewController: NSViewController {
                 RecapFormat.count(data.totalPlays), String(localized: "PLAYS"), "play.circle.fill",
                 deltaChip(
                     current: data.totalPlays, previous: data.previousPlays, spanDays: data.previousSpanDays,
-                    tooltip: { String(localized: "\($0) plays · \($1) in the previous \($2) days") }
+                    tooltip: { String(localized: "\($0) plays · \($1) in the previous \($2) days").dotsKept }
                 )
             ),
             (
                 RecapFormat.count(data.totalMinutes), String(localized: "MINUTES"), "clock.fill",
                 deltaChip(
                     current: data.totalMinutes, previous: data.previousMinutes, spanDays: data.previousSpanDays,
-                    tooltip: { String(localized: "\($0) minutes · \($1) in the previous \($2) days") }
+                    tooltip: { String(localized: "\($0) minutes · \($1) in the previous \($2) days").dotsKept }
                 )
             ),
             (data.streak.formatted(), String(localized: "DAY STREAK"), "flame.fill", nil),

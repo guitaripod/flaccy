@@ -179,7 +179,7 @@ extension LibraryViewController {
         let suggestedRegistration = UICollectionView.CellRegistration<UICollectionViewListCell, SuggestedPlaylist> { cell, _, suggestion in
             var content = UIListContentConfiguration.subtitleCell()
             content.text = suggestion.title
-            content.secondaryText = String(localized: "\(suggestion.subtitle) · \(suggestion.tracks.count) songs")
+            content.secondaryText = String(localized: "\(suggestion.subtitle) · \(suggestion.tracks.count) songs").dotsKept
             content.secondaryTextProperties.color = .flaccySecondaryLabel
             content.image = UIImage(systemName: suggestion.systemImage)
             content.imageProperties.tintColor = .tintColor

@@ -142,7 +142,7 @@ final class ListeningGuideViewController: UIViewController {
         )
         captionLabel.adjustsFontForContentSizeCategory = true
 
-        let titleLabel = UILabel()
+        let titleLabel = WholeWordLabel()
         titleLabel.text = ListeningGuideContent.headline
         titleLabel.font = .scaled(.largeTitle, size: 32, weight: .heavy)
         titleLabel.adjustsFontForContentSizeCategory = true

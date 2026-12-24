@@ -47,7 +47,7 @@ nonisolated struct RemoteServerSummary: Sendable, Equatable {
     var text: String {
         let family = isOpenSubsonic ? "OpenSubsonic" : "Subsonic"
         let name = [type.map(Self.displayName), version.map(Self.cleanVersion)].compactMap { $0 }.joined(separator: " ")
-        return name.isEmpty ? family : name + " \u{00B7} " + family
+        return name.isEmpty ? family : [name, family].joinedByDots()
     }
 
     private static func displayName(_ type: String) -> String {

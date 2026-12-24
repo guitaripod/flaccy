@@ -57,7 +57,7 @@ nonisolated enum PlaylistMakerCopy {
     /// "12 songs · 41 min", the line under a made playlist's name.
     static func summary(songs: Int, seconds: Int) -> String {
         let minutes = max(1, Int((Double(seconds) / 60).rounded()))
-        return String(localized: "\(songs) songs · \(minutes) min")
+        return String(localized: "\(songs) songs · \(minutes) min").dotsKept
     }
 
     static func savedAs(_ name: String) -> String {

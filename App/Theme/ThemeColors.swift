@@ -140,6 +140,35 @@ nonisolated enum ThemedColor: CaseIterable, Sendable {
     static func replacing(_ system: UIColor) -> UIColor? {
         allCases.first { $0.systemColor == system }?.color
     }
+
+    /// The themed ground for a color the system paints with under a name of its own, as it does a list's rows: told
+    /// by how the color looks in light and in dark. Nothing for any other color.
+    static func ground(like color: UIColor) -> UIColor? {
+        grounds[Paint(color)]
+    }
+
+    private static let grounds: [Paint: UIColor] = Dictionary(
+        [ThemedColor.background, .groupedBackground, .secondaryGroupedBackground, .secondaryBackground]
+            .map { (Paint($0.systemColor), $0.color) },
+        uniquingKeysWith: { first, _ in first }
+    )
+
+    /// How a color looks in light and in dark.
+    private struct Paint: Hashable {
+        let light: UInt32
+        let dark: UInt32
+
+        init(_ color: UIColor) {
+            light = Paint.bytes(of: color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)))
+            dark = Paint.bytes(of: color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark)))
+        }
+
+        private static func bytes(of color: UIColor) -> UInt32 {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            return [red, green, blue, alpha].reduce(0) { $0 << 8 | UInt32((min(max($1, 0), 1) * 255).rounded()) }
+        }
+    }
 }
 
 extension UIColor {

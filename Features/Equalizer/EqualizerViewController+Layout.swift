@@ -163,7 +163,7 @@ extension EqualizerViewController {
         hintLabel.adjustsFontForContentSizeCategory = true
         hintLabel.textColor = UIColor.white.withAlphaComponent(0.42)
         hintLabel.textAlignment = .center
-        hintLabel.numberOfLines = 2
+        hintLabel.numberOfLines = 0
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
         hearingPill.translatesAutoresizingMaskIntoConstraints = false
         curveCard.addSubview(curveView)
@@ -458,7 +458,7 @@ extension EqualizerViewController {
     }
 
     private static func width(of title: String) -> CGFloat {
-        ceil((title as NSString).size(withAttributes: [.font: actionFont]).width)
+        ceil((title as NSString).size(withAttributes: [.font: ThemeTypography.drawn(actionFont)]).width)
     }
 
     func pin(_ child: UIView, in parent: UIView) {

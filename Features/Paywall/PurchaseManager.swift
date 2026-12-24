@@ -477,6 +477,7 @@ final class PurchaseManager {
         guard let store else {
             refreshTrialPhase()
             noteEntitlementsLoaded()
+            await loadLapsedOfferIfNeeded()
             return
         }
         await store.refresh()
@@ -487,9 +488,8 @@ final class PurchaseManager {
     @discardableResult
     func loadOffersIfNeeded() async -> [PurchaseOffer] {
         if !offers.isEmpty { return offers }
-        guard let store else { return [] }
         do {
-            let products = try await store.products()
+            guard let products = try await productsOnSale() else { return [] }
             noteWelcomeProduct(in: products)
             var loaded: [PurchaseOffer] = []
             if let yearly = products.first(where: { $0.id == FlaccyProducts.yearly }) {
@@ -512,6 +512,15 @@ final class PurchaseManager {
             MidgarLog.error("Offers load failed: \(error)", category: .purchases)
         }
         return offers
+    }
+
+    /// What the App Store sells, or the posed products a Debug launch was asked to show in their place. Nil without a
+    /// store to ask.
+    private func productsOnSale() async throws -> [StoreProduct]? {
+        #if DEBUG
+        if PosedPrices.areAskedFor { return PosedPrices.products() }
+        #endif
+        return try await store?.products()
     }
 
     /// Every products fetch records whether the welcome-back product exists
@@ -538,9 +547,10 @@ final class PurchaseManager {
     func loadLapsedOfferIfNeeded() async {
         await loadOffersIfNeeded()
         refreshTrialPhase()
-        guard case .available = lapsedOfferState, welcomeProduct == nil, let store else { return }
+        guard case .available = lapsedOfferState, welcomeProduct == nil else { return }
         do {
-            noteWelcomeProduct(in: try await store.products())
+            guard let products = try await productsOnSale() else { return }
+            noteWelcomeProduct(in: products)
             guard let offer = lapsedLifetimeOffer else {
                 MidgarLog.info("Welcome-back window open but the App Store has no welcome-back product cheaper than Lifetime", category: .purchases)
                 return

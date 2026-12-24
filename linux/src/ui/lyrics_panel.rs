@@ -162,6 +162,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         .title(idle.title)
         .description(idle.body)
         .build();
+    status.add_css_class("compact");
     let retry = gtk::Button::with_label("Try Again");
     retry.add_css_class("pill");
     retry.add_css_class("suggested-action");
@@ -631,6 +632,27 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
             });
         })
     };
+    let rest = {
+        let state = Rc::clone(&state);
+        let subtitle = subtitle.clone();
+        let status = status.clone();
+        let show_content = Rc::clone(&show_content);
+        let retry = retry.clone();
+        let sync_driver = Rc::clone(&sync_driver);
+        move || {
+            {
+                let mut state = state.borrow_mut();
+                state.stop.store(true, Ordering::Relaxed);
+                state.generation += 1;
+                state.lyrics = Lyrics::default();
+            }
+            subtitle.set_label("");
+            show_status(&status, &idle_status());
+            retry.set_visible(false);
+            show_content(Content::Status);
+            sync_driver();
+        }
+    };
     {
         let fetch_for = Rc::clone(&fetch_for);
         let state = Rc::clone(&state);
@@ -696,10 +718,10 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
             .subscribe_widget(&panel, move |_, event| match event {
                 AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
                     state.borrow_mut().track = track.clone();
-                    if visible.get() && panel_map.is_mapped() {
-                        if let Some(track) = track {
-                            fetch_for(track, Pace::Settled);
-                        }
+                    match track {
+                        Some(track) if visible.get() && panel_map.is_mapped() => fetch_for(track, Pace::Settled),
+                        Some(_) => {}
+                        None => rest(),
                     }
                 }
                 AppEvent::LyricsToggled(shown) => {

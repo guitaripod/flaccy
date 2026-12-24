@@ -6,6 +6,39 @@ nonisolated final class FittingSegmentedControlTests: XCTestCase {
 
     @MainActor
     func testTheLibrarysTabsAreWholeInEveryLanguageOnEveryPhone() throws {
+        try checkTheLibrarysTabs(in: "Flaccy's own look")
+    }
+
+    @MainActor
+    func testTheLibrarysTabsAreWholeInTheLettersOfEveryTheme() throws {
+        XCTAssertGreaterThan(themesToWear.count, 3)
+        for theme in themesToWear {
+            try wearing(theme) { try checkTheLibrarysTabs(in: theme) }
+        }
+    }
+
+    @MainActor
+    func testTheTitlesAreFittedAgainWhenTheThemeChanges() throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let control = shown(["Albums", "Songs", "Artists", "Genres", "Playlists"], width: 343, font: .systemFont(ofSize: 13, weight: .semibold))
+        window.addSubview(try XCTUnwrap(control.superview))
+        window.layoutIfNeeded()
+        let own = sizes(of: control)
+        wearing("phosphor") {
+            window.layoutIfNeeded()
+            XCTAssertNotEqual(sizes(of: control), own)
+            XCTAssertEqual(cutTitles(of: control), [])
+        }
+        window.layoutIfNeeded()
+        XCTAssertEqual(sizes(of: control), own)
+        XCTAssertEqual(cutTitles(of: control), [])
+    }
+
+    @MainActor
+    private func checkTheLibrarysTabs(in look: String) throws {
         let languages = Bundle.main.localizations.filter { $0 != "Base" }
         XCTAssertGreaterThan(languages.count, 20)
         for language in languages {
@@ -16,7 +49,7 @@ nonisolated final class FittingSegmentedControlTests: XCTestCase {
             }
             for width in [288.0, 343, 361, 398, 700] {
                 let control = shown(titles, width: width, font: .systemFont(ofSize: 13, weight: .semibold))
-                XCTAssertEqual(cutTitles(of: control), [], "\(language) at \(width)")
+                XCTAssertEqual(cutTitles(of: control), [], "\(language) at \(width) in \(look)")
             }
         }
     }

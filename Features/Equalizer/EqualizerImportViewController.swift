@@ -53,24 +53,9 @@ final class EqualizerImportViewController: UIViewController {
         backdrop.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(backdrop)
 
-        let back = UIButton(type: .system)
-        var backConfiguration = UIButton.Configuration.plain()
-        backConfiguration.image = UIImage(systemName: "chevron.backward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .semibold))
-        backConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 8)
-        back.configuration = backConfiguration
-        back.tintColor = accent
-        back.accessibilityLabel = String(localized: "Back")
-        back.addAction(UIAction { [weak self] _ in self?.navigationController?.popViewController(animated: true) }, for: .touchUpInside)
-        let title = UILabel()
-        title.text = String(localized: "Import")
-        title.font = .equalizerRounded(.title1, size: 28, weight: .bold)
-        title.adjustsFontForContentSizeCategory = true
-        title.textColor = .white
-        title.accessibilityTraits = .header
-        let header = UIStackView(arrangedSubviews: [back, title, UIView()])
-        header.alignment = .center
-        header.spacing = 4
-        header.translatesAutoresizingMaskIntoConstraints = false
+        let header = EqualizerPageHeader(title: String(localized: "Import"), accent: accent, backLabel: String(localized: "Back")) {
+            [weak self] in self?.navigationController?.popViewController(animated: true)
+        }
 
         scroll.translatesAutoresizingMaskIntoConstraints = false
         scroll.alwaysBounceVertical = true
@@ -145,11 +130,7 @@ final class EqualizerImportViewController: UIViewController {
         let site = pill("autoeq.app", symbol: "arrow.up.right") {
             if let url = URL(string: "https://autoeq.app") { UIApplication.shared.open(url) }
         }
-        let buttons = UIStackView(arrangedSubviews: [paste, file, site])
-        buttons.spacing = 8
-        buttons.distribution = .fillEqually
-
-        let block = UIStackView(arrangedSubviews: [textView, unreadableLabel, buttons])
+        let block = UIStackView(arrangedSubviews: [textView, unreadableLabel, ButtonRow([paste, file, site], spacing: 8)])
         block.axis = .vertical
         block.spacing = 10
         return block
@@ -214,10 +195,7 @@ final class EqualizerImportViewController: UIViewController {
         configure(useButton, title: String(localized: "Add and Use"), filled: true)
         addButton.addAction(UIAction { [weak self] _ in self?.commit(use: false) }, for: .touchUpInside)
         useButton.addAction(UIAction { [weak self] _ in self?.commit(use: true) }, for: .touchUpInside)
-        let actions = UIStackView(arrangedSubviews: [addButton, useButton])
-        actions.spacing = 8
-        actions.distribution = .fillEqually
-
+        let actions = ButtonRow([addButton, useButton], spacing: 8)
         let content = UIStackView(arrangedSubviews: [detectedLabel, previewCurve, warningLabel, nameField, actions])
         content.axis = .vertical
         content.spacing = 12
@@ -249,6 +227,7 @@ final class EqualizerImportViewController: UIViewController {
         title.font = .scaled(.body, size: 15, weight: .semibold)
         title.adjustsFontForContentSizeCategory = true
         title.textColor = .white
+        title.numberOfLines = 0
         let body = UILabel()
         body.text = String(localized: "AutoEq publishes corrections for hundreds of headphones. Copy a ParametricEQ.txt from autoeq.app, come back, and paste it here.")
         body.font = .scaled(.footnote, size: 13, weight: .regular)
@@ -271,7 +250,7 @@ final class EqualizerImportViewController: UIViewController {
         unreadableLabel.isHidden = parsed != nil || text.isEmpty
         guard let parsed else { return }
         let filters = parsed.profile.kind == .graphic ? GraphicSolver.centres.count : parsed.profile.bands.count
-        detectedLabel.text = String(localized: "Profile detected · \(filters) filters")
+        detectedLabel.text = String(localized: "Profile detected · \(filters) filters").dotsKept
         warningLabel.isHidden = parsed.droppedFilters == 0
         warningLabel.text = String(localized: "\(parsed.droppedFilters) filters could not be kept: a profile holds up to 10, and Flaccy kept the strongest.")
         if nameField.text?.isEmpty ?? true { nameField.text = parsed.profile.name }

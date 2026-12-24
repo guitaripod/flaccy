@@ -195,8 +195,8 @@ final class EqualizerViewController: UIViewController {
         deleteCapsule.isHidden = mode != .advanced
         moreCapsule.isHidden = mode != .advanced
         hintLabel.text = mode == .simple
-            ? String(localized: "Drag a point · double-tap or tap its label to reset")
-            : String(localized: "Drag a node · pinch to change Q · double-tap empty space to add a band")
+            ? String(localized: "Drag a point · double-tap or tap its label to reset").dotsKept
+            : String(localized: "Drag a node · pinch to change Q · double-tap empty space to add a band").dotsKept
 
         updateStatus(profile: profile, running: running)
         updatePreamp(profile: profile)

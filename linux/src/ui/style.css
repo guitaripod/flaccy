@@ -166,7 +166,11 @@
 
 /* Soften header/search/grid when the shell is phone-narrow. */
 .flaccy-narrow .album-grid:not(.album-wall) {
-  margin: -12px;
+  padding: 4px 12px 12px 12px;
+}
+
+.flaccy-narrow .playlist-grid:not(.album-wall) {
+  padding-top: 0;
 }
 
 .flaccy-narrow .album-grid:not(.album-wall) > child {
@@ -224,8 +228,24 @@ toggle-group.share-choices > toggle {
   min-width: 0;
 }
 
+/* The room round the tiles is the grid's own padding, so that it scrolls with
+   them: as a margin it stands outside the scroller, and the covers end in a
+   hard line above the bar. */
 .album-grid {
   min-width: 0;
+}
+
+.album-grid:not(.album-wall) {
+  padding: 16px 24px 24px 24px;
+}
+
+.playlist-grid:not(.album-wall) {
+  padding-top: 4px;
+}
+
+.playlist-grid.snug {
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 .flaccy-narrow .np-card.under-cover .np-card-title {

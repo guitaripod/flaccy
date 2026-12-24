@@ -286,7 +286,7 @@ final class PaywallViewController: NSViewController {
         purchaseButton.target = self
         purchaseButton.action = #selector(purchaseTapped)
         purchaseButton.font = .systemFont(ofSize: 15, weight: .bold)
-        purchaseButton.widthAnchor.constraint(equalToConstant: 260).isActive = true
+        purchaseButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 260).isActive = true
 
         spinner.style = .spinning
         spinner.controlSize = .small

@@ -7,7 +7,6 @@ enum SmartPlaylistCopy {
 
     static var newSmartPlaylist: String { String(localized: "New Smart Playlist") }
     static var newSmartPlaylistMenu: String { String(localized: "New Smart Playlist…") }
-    static var editTitle: String { String(localized: "Edit Smart Playlist") }
     static var smartPlaylist: String { String(localized: "Smart Playlist") }
     static var create: String { String(localized: "Create") }
     static var save: String { String(localized: "Save") }
@@ -54,12 +53,12 @@ enum SmartPlaylistCopy {
     /// "24 songs · 1 h 42 min", or that nothing matches.
     static func size(songs: Int, seconds: Double) -> String {
         guard songs > 0 else { return String(localized: "No songs match") }
-        return "\(HomeCopy.songCount(songs)) · \(HomeCopy.duration(seconds))"
+        return [HomeCopy.songCount(songs), HomeCopy.duration(seconds)].joinedByDots()
     }
 
     /// The list row's second line: "Smart · 24 songs · 1 h 42 min".
     static func rowSummary(songs: Int, seconds: Double) -> String {
-        String(localized: "Smart · \(size(songs: songs, seconds: seconds))")
+        String(localized: "Smart · \(size(songs: songs, seconds: seconds))").dotsKept
     }
 
     static func field(_ field: SmartField) -> String {
@@ -150,7 +149,7 @@ enum SmartPlaylistCopy {
         case (_, .any): text = parts.joined(separator: String(localized: " or "))
         }
         if let limit = rules.limit {
-            text += " · " + String(localized: "\(limitAmount(limit)), picked by \(selection(limit.by))")
+            text = [text, String(localized: "\(limitAmount(limit)), picked by \(selection(limit.by))")].joinedByDots()
         }
         return text
     }

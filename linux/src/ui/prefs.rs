@@ -6,6 +6,7 @@ use crate::meaning;
 use crate::musicvideo;
 use crate::ui::{press, ui_scale, Ui};
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::enrichment_job::{copy as job_copy, Activity, JobProgress, Scope};
 use flaccy_shared::library_debut::copy as debut_copy;
 use gtk::gio;
@@ -1386,11 +1387,11 @@ fn fill_gave_up(ui: &Rc<Ui>, row: &adw::ExpanderRow, listed: &RefCell<Vec<adw::A
             .unwrap_or_else(|| name_from_key(&record.key));
         let entry = adw::ActionRow::builder()
             .title(glib::markup_escape_text(&title).as_str())
-            .subtitle(&job_copy::report_row(
+            .subtitle(dots_kept(&job_copy::report_row(
                 record.fields,
                 record.attempts.max(0) as usize,
                 &when,
-            ))
+            )))
             .build();
         row.add_row(&entry);
         listed.borrow_mut().push(entry);
@@ -1443,7 +1444,7 @@ fn render_metadata_counts(ui: &Rc<Ui>, row: &adw::ActionRow) {
     let unfinished = ui.core.db.count_unfinished(Scope::Album);
     let exhausted = ui.core.db.count_exhausted(Scope::Album);
     let complete = ui.core.library.borrow().albums.len().saturating_sub(unfinished + exhausted);
-    row.set_title(&job_copy::report_counts(complete, unfinished, exhausted));
+    row.set_title(&dots_kept(&job_copy::report_counts(complete, unfinished, exhausted)));
     row.set_subtitle(&job_copy::settled(unfinished, exhausted));
 }
 
@@ -1588,7 +1589,7 @@ fn history_sync_row(ui: &Rc<Ui>) -> adw::ActionRow {
                 return false;
             };
             let status = ui.core.history_status.borrow().clone();
-            row.set_subtitle(&status.line(chrono::Utc::now().timestamp()));
+            row.set_subtitle(&dots_kept(&status.line(chrono::Utc::now().timestamp())));
             let running = status.is_running();
             spinner.set_visible(running);
             spinner.set_spinning(running);
@@ -1717,10 +1718,10 @@ fn about_group() -> adw::PreferencesGroup {
     let group = adw::PreferencesGroup::builder().title("About").build();
     let version_row = adw::ActionRow::builder()
         .title("Flaccy for Linux")
-        .subtitle(format!(
+        .subtitle(dots_kept(&format!(
             "Version {} · GTK4 + GStreamer · sibling of the iOS FLAC player",
             env!("CARGO_PKG_VERSION")
-        ))
+        )))
         .build();
     group.add(&version_row);
     group

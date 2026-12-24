@@ -1,13 +1,15 @@
 import UIKit
 
-/// Small views side by side, each at its own size, that go on below where a line is full.
+/// Small views side by side, each at its own size and centred on its line, that go on below where a line is full.
 final class WrappingRow: UIView {
 
     private let spacing: CGFloat
+    private let lineSpacing: CGFloat
     private var height: CGFloat = 0
 
-    init(spacing: CGFloat) {
+    init(spacing: CGFloat, lineSpacing: CGFloat? = nil) {
         self.spacing = spacing
+        self.lineSpacing = lineSpacing ?? spacing
         super.init(frame: .zero)
     }
 
@@ -39,20 +41,32 @@ final class WrappingRow: UIView {
     }
 
     private func frames(in width: CGFloat) -> [CGRect] {
-        var origin = CGPoint.zero
-        var lineHeight: CGFloat = 0
-        return subviews.map { view in
+        var top: CGFloat = 0
+        return lines(in: width).flatMap { sizes in
+            let height = sizes.map(\.height).max() ?? 0
+            var x: CGFloat = 0
+            defer { top += height + lineSpacing }
+            return sizes.map { size in
+                defer { x += size.width + spacing }
+                return CGRect(origin: CGPoint(x: x, y: top + ((height - size.height) / 2).rounded()), size: size)
+            }
+        }
+    }
+
+    /// The sizes of the views, line by line.
+    private func lines(in width: CGFloat) -> [[CGSize]] {
+        var lines: [[CGSize]] = []
+        var end: CGFloat = 0
+        for view in subviews {
             let wish = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
             let size = CGSize(width: min(wish.width.rounded(.up), width), height: wish.height.rounded(.up))
-            if origin.x > 0, origin.x + size.width > width {
-                origin = CGPoint(x: 0, y: origin.y + lineHeight + spacing)
-                lineHeight = 0
+            if lines.isEmpty || end + size.width > width {
+                lines.append([])
+                end = 0
             }
-            defer {
-                origin.x += size.width + spacing
-                lineHeight = max(lineHeight, size.height)
-            }
-            return CGRect(origin: origin, size: size)
+            lines[lines.count - 1].append(size)
+            end += size.width + spacing
         }
+        return lines
     }
 }

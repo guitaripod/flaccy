@@ -27,7 +27,7 @@ nonisolated enum LibraryDebutCopy {
     }
 
     static var trialChip: String {
-        String(localized: "AI · included in the free trial")
+        String(localized: "AI · included in the free trial").dotsKept
     }
 
     static var aiSkippedHeadline: String {
@@ -71,7 +71,7 @@ nonisolated enum LibraryDebutCopy {
     }
 
     static func coversLine(coversResolved: Int, albumsDated: Int) -> String {
-        String(localized: "\(coversResolved) covers found · \(albumsDated) albums dated")
+        String(localized: "\(coversResolved) covers found · \(albumsDated) albums dated").dotsKept
     }
 
     static func aiLine(cleanedTracks: Int) -> String {
@@ -81,7 +81,7 @@ nonisolated enum LibraryDebutCopy {
     static func qualityLine(losslessPercent: Int, averageBitrate: Int) -> String {
         let share = losslessPercent.formatted(.percent)
         let bitrate = LibraryLoadPhaseCopy.number(averageBitrate)
-        return String(localized: "\(share) lossless · \(bitrate) kbps average")
+        return String(localized: "\(share) lossless · \(bitrate) kbps average").dotsKept
     }
 
     static var paywallLine: String {
@@ -100,9 +100,9 @@ nonisolated enum LibraryDebutCopy {
     static func settingsSummary(builtOn: Date, trackCount: Int, aiCleanedTracks: Int) -> String {
         let day = LibraryLoadPhaseCopy.day(builtOn)
         guard aiCleanedTracks > 0 else {
-            return String(localized: "Library built \(day) · \(trackCount) tracks")
+            return String(localized: "Library built \(day) · \(trackCount) tracks").dotsKept
         }
-        return String(localized: "Library built \(day) · \(trackCount) tracks · \(aiCleanedTracks) cleaned up by AI")
+        return String(localized: "Library built \(day) · \(trackCount) tracks · \(aiCleanedTracks) cleaned up by AI").dotsKept
     }
 
     /// The Debut is gated on one row in this library's database, so a reinstall
@@ -119,6 +119,6 @@ nonisolated enum LibraryDebutCopy {
     static func watchCardDetail(trackCount: Int, albumCount: Int) -> String {
         let tracks = String(localized: "\(trackCount) tracks")
         let albums = String(localized: "\(albumCount) albums")
-        return String(localized: "\(tracks) · \(albums) on your wrist")
+        return String(localized: "\(tracks) · \(albums) on your wrist").dotsKept
     }
 }

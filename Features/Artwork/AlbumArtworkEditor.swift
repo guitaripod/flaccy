@@ -181,7 +181,7 @@ nonisolated struct ArtworkSubject: Sendable {
     /// The line under the sheet's title: the artist for a release, the track
     /// count for a playlist.
     var subtitle: String {
-        isPlaylist ? String(localized: "Playlist · \(tracks.count) tracks") : [title, credit].joinedByDots()
+        isPlaylist ? String(localized: "Playlist · \(tracks.count) tracks").dotsKept : [title, credit].joinedByDots()
     }
 
     /// What the online search starts with. A playlist's name matches no

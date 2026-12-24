@@ -9,6 +9,7 @@ use crate::ui::press::{named, pressable};
 use crate::ui::Ui;
 use adw::prelude::*;
 use chrono::Datelike;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::library_filter::PeriodDelta;
 use flaccy_shared::listening_hour;
 use flaccy_shared::load_progress::group_digits;
@@ -919,7 +920,7 @@ fn sync_status_row(ui: &Rc<Ui>) -> gtk::Widget {
             let status = ui.core.history_status.borrow().clone();
             let connected = crate::lastfm::keys_available() && ui.core.session.borrow().is_some();
             row.set_visible(connected);
-            line.set_label(&status.line(chrono::Utc::now().timestamp()));
+            line.set_label(&dots_kept(&status.line(chrono::Utc::now().timestamp())));
             spinner.set_visible(status.is_running());
             spinner.set_spinning(status.is_running());
             retry.set_visible(matches!(status, crate::history_sync::HistoryStatus::Failed { .. }));

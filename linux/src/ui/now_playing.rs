@@ -5,7 +5,7 @@ use crate::ui::controls::{
     apply_repeat, build_volume_control, set_love_appearance,
 };
 use crate::ui::lyrics_panel::{self, LyricsOptions, Presentation};
-use crate::ui::press::link;
+use crate::ui::press::{gone_while_empty, link};
 use crate::ui::queue_panel::{self, QueueOptions};
 use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
@@ -670,6 +670,8 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     meta.add_css_class("np-card-meta");
+    gone_while_empty(&artist);
+    gone_while_empty(&meta);
     let artist_link = link(&artist, "Go to Artist");
     artist_link.set_halign(gtk::Align::Fill);
     artist_link.connect_clicked({
@@ -1554,7 +1556,8 @@ fn wire_events(
     let current_rel = Rc::clone(current_rel);
     let queue_label = queue_label.clone();
     hub.subscribe_widget(host, move |_, event| match event {
-        AppEvent::TrackChanged(_) | AppEvent::PlayingDetailsChanged(_) => {
+        AppEvent::TrackChanged(None) => crate::ui::leave_now_playing(&ui),
+        AppEvent::TrackChanged(Some(_)) | AppEvent::PlayingDetailsChanged(_) => {
             update();
             update_up_next_label(&ui, &queue_label);
         }

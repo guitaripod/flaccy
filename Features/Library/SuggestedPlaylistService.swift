@@ -129,7 +129,7 @@ nonisolated enum SuggestedPlaylistService {
         guard let pick = ranked.first?.album else { return nil }
         let subtitle = pick.artist.isEmpty
             ? String(localized: "Full album night")
-            : String(localized: "Full album · \(pick.artist)")
+            : String(localized: "Full album · \(pick.artist)").dotsKept
         return SuggestedPlaylist(
             id: "tonights-spin", title: pick.title,
             subtitle: subtitle, systemImage: "record.circle", tracks: CleanLibrarySetting.eachSongOnce(in: pick).tracks

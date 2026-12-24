@@ -20,6 +20,7 @@ pub mod cover_wash;
 pub mod day_order;
 pub mod discover;
 pub mod dominant;
+pub mod dotted_line;
 pub mod enrichment_job;
 pub mod equalizer;
 pub mod flac_tag;

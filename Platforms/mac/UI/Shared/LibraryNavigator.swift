@@ -118,6 +118,6 @@ enum PlaybackFormat {
     }
 
     static func songsAndMinutes(count: Int, totalSeconds: TimeInterval) -> String {
-        "\(HomeCopy.songCount(count)) · \(HomeCopy.duration(totalSeconds))"
+        HomeCopy.mixMeta(count: count, seconds: totalSeconds)
     }
 }

@@ -73,6 +73,13 @@ nonisolated enum ThemeTypography {
         return UIFont(descriptor: descriptor, size: font.pointSize)
     }
 
+    /// `font` in the face the worn theme draws it in, for whatever measures a text before it is drawn. A font a text
+    /// is then set in stays as it was asked for: the hooks put it in the theme's face themselves.
+    static func drawn(_ font: UIFont) -> UIFont {
+        let faces = current
+        return faces.isSystem ? font : themed(font, faces: faces)
+    }
+
     /// `font` in the worn theme's face, at the same size and weight.
     static func themed(_ font: UIFont, faces: Faces) -> UIFont {
         guard isSystemFont(font) else { return font }

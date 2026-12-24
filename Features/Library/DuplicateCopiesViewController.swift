@@ -21,10 +21,10 @@ final class DuplicateCopiesViewController: UITableViewController {
     static func present(shown: Track, others: [Track], from presenter: UIViewController) {
         let controller = DuplicateCopiesViewController(shown: shown, others: others)
         let navigation = UINavigationController(rootViewController: controller)
-        navigation.overrideUserInterfaceStyle = .dark
-        navigation.modalPresentationStyle = .pageSheet
+        navigation.modalPresentationStyle = .formSheet
         if let sheet = navigation.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            let standsInTheMiddle = presenter.traitCollection.horizontalSizeClass == .regular
+            sheet.detents = standsInTheMiddle ? [.large()] : [.medium(), .large()]
             sheet.prefersGrabberVisible = true
         }
         presenter.present(navigation, animated: true)
@@ -37,7 +37,6 @@ final class DuplicateCopiesViewController: UITableViewController {
             systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
         )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "copy")
-        tableView.backgroundColor = .black
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -58,17 +57,15 @@ final class DuplicateCopiesViewController: UITableViewController {
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.albumTitle.isEmpty ? track.title : track.albumTitle
         content.textProperties.font = .scaled(.body, size: 16, weight: .semibold)
-        content.textProperties.color = .white
         content.secondaryText = detail(for: track)
         content.secondaryTextProperties.font = .scaled(.footnote, size: 13, weight: .regular)
-        content.secondaryTextProperties.color = UIColor.white.withAlphaComponent(0.6)
+        content.secondaryTextProperties.color = .flaccySecondaryLabel
         cell.contentConfiguration = content
-        cell.backgroundColor = UIColor.white.withAlphaComponent(0.08)
         if track.fileURL == shownURL {
             let label = UILabel()
             label.text = String(localized: "Shown")
             label.font = .scaled(.caption1, size: 11, weight: .semibold)
-            label.textColor = .systemBlue
+            label.textColor = .tintColor
             label.sizeToFit()
             cell.accessoryView = label
         } else {

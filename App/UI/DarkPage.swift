@@ -7,10 +7,13 @@ extension UIViewController {
     /// be black over the dark page. Call with `true` from `viewWillAppear` and with `false` from `viewWillDisappear`.
     func setBarsDark(_ dark: Bool) {
         guard let bars = dark ? DarkPageBars(around: self) : barsOfDarkPages.object(forKey: self) else { return }
-        barsOfDarkPages.setObject(dark ? bars : nil, forKey: self)
-        bars.navigationBar?.overrideUserInterfaceStyle = dark ? .dark : .unspecified
+        if dark { barsOfDarkPages.setObject(bars, forKey: self) } else { barsOfDarkPages.removeObject(forKey: self) }
+        bars.dressNavigationBar()
         bars.tabs?.keepBarsDark(dark, for: self)
     }
+
+    /// Whether this page is the one its stack shows, or is about to show. A page taken off it is not.
+    var isOnTopOfItsStack: Bool { navigationController?.topViewController === self }
 }
 
 /// The bars one dark page dressed. A page popped without an animation has already left its navigation controller when it
@@ -23,6 +26,13 @@ private final class DarkPageBars {
     init(around page: UIViewController) {
         navigationBar = page.navigationController?.navigationBar
         tabs = page.tabBarController as? AppTabBarController
+    }
+
+    /// Dark for as long as any dark page still counts this bar as its own.
+    func dressNavigationBar() {
+        let pages = barsOfDarkPages.keyEnumerator().allObjects.compactMap { $0 as? UIViewController }
+        let isClaimed = pages.contains { barsOfDarkPages.object(forKey: $0)?.navigationBar === navigationBar }
+        navigationBar?.overrideUserInterfaceStyle = isClaimed ? .dark : .unspecified
     }
 }
 

@@ -4,7 +4,8 @@ import UIKit
 /// A button that keeps the words of its title whole. A configured button breaks a word that is wider than itself at any
 /// letter ("Shuffl/e"), which a row of buttons sharing a phone's width soon comes to; this one draws the title smaller
 /// instead, as small as `smallestScale`. A title on several lines is set by its middle when the button's content is,
-/// where UIKit starts every line at the leading edge.
+/// where UIKit starts every line at the leading edge. The words are measured in the worn theme's face, which they are
+/// drawn in.
 final class WholeWordButton: UIButton {
 
     /// The title's font where there is room for it, asked again whenever the button is drawn anew. It takes the place of
@@ -81,7 +82,7 @@ final class WholeWordButton: UIButton {
         var scale = scale(of: text, in: room - symbolRoom(in: configuration))
         let leavesOut = symbolYields && scale < Self.scaleWorthASymbol
         if leavesOut { scale = self.scale(of: text, in: room) }
-        guard abs(scale - wordScale) > 0.005 || leavesOut != leavesSymbolOut else { return }
+        guard scale < wordScale || scale > wordScale + 0.005 || leavesOut != leavesSymbolOut else { return }
         let grows = leavesOut == leavesSymbolOut ? scale > wordScale : leavesSymbolOut
         guard !grows || mayGrow() else { return }
         wordScale = scale
@@ -128,16 +129,22 @@ final class WholeWordButton: UIButton {
 
     private func fullTitle(of configuration: UIButton.Configuration) -> NSAttributedString? {
         guard let title = configuration.title, !title.isEmpty else { return nil }
-        return NSAttributedString(string: title, attributes: [.font: titleFont()])
+        return NSAttributedString(string: title, attributes: [.font: ThemeTypography.drawn(titleFont())])
     }
 
-    /// A smaller font is set a little wider for its size, so the scale is measured again at the size it asks for.
+    /// A smaller font is set a little wider for its size, so the scale is measured again at the size it asks for until
+    /// the words fit there: a word a tenth of a point wider than its line is broken like any other ("Reproduci/r").
     private func scale(of text: NSAttributedString, in room: CGFloat) -> CGFloat {
-        let scale = scaleOnce(of: text, in: room)
-        guard scale < 1 else { return 1 }
+        var scale = scaleOnce(of: text, in: room)
         let font = titleFont()
-        let drawn = NSAttributedString(string: text.string, attributes: [.font: font.withSize(font.pointSize * scale)])
-        return max(scale * scaleOnce(of: drawn, in: room), Self.smallestScale)
+        while scale < 1, scale > Self.smallestScale {
+            let size = ThemeTypography.drawn(font.withSize(font.pointSize * scale))
+            let drawn = NSAttributedString(string: text.string, attributes: [.font: size])
+            let step = scaleOnce(of: drawn, in: room)
+            guard step < 1 else { break }
+            scale *= step
+        }
+        return max(scale, Self.smallestScale)
     }
 
     /// What has to fit: the whole title where it has one line, its widest word where it has more.

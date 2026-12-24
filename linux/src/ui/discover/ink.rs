@@ -94,7 +94,7 @@ pub fn poured(widget: &impl IsA<gtk::Widget>, words: &str, font: Font, width: i3
 
 /// Facts on a line that may go on in another, none of them broken in two.
 pub fn unbroken(facts: &str) -> String {
-    facts.split(" \u{b7} ").map(|fact| fact.replace(' ', "\u{a0}")).collect::<Vec<_>>().join(" \u{b7} ")
+    facts.split("\u{b7} ").map(|fact| fact.replace(' ', "\u{a0}")).collect::<Vec<_>>().join("\u{b7} ")
 }
 
 /// `words` set in `width` pixels and on `lines` lines at most, the last of them

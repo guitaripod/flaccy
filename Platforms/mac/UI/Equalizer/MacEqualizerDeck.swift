@@ -157,7 +157,7 @@ final class MacEqualizerDeck: NSView {
     func setHoverPreview(_ on: Bool) {
         hoverSwitch.state = on ? .on : .off
         hintLabel.stringValue = on
-            ? String(localized: "Hover to hear it · click to keep it")
+            ? String(localized: "Hover to hear it · click to keep it").dotsKept
             : String(localized: "Click a preset to hear it")
     }
 
@@ -563,7 +563,7 @@ final class MacDeckRow: NSView {
 
     private static func note(for profile: EqualizerProfile) -> String {
         if let key = EqualizerPresets.key(forID: profile.id) { return EqualizerCopy.presetSubtitle(forKey: key) }
-        return profile.kind == .graphic ? String(localized: "Simple") : String(localized: "Advanced · \(profile.bands.count) bands")
+        return profile.kind == .graphic ? String(localized: "Simple") : String(localized: "Advanced · \(profile.bands.count) bands").dotsKept
     }
 }
 

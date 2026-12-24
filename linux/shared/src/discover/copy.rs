@@ -12,6 +12,7 @@ use super::shelves::{Door, Leads, ShelfKind};
 use super::stores::{Gives, Offer};
 use super::taste::Day;
 use super::world::World;
+use crate::dotted_line::dots_kept;
 use crate::load_progress::group_digits;
 
 pub const DISCOVER: &str = "Discover";
@@ -42,12 +43,11 @@ pub const PAGE_SOURCES: &str = "Picked on this device, from the music you play. 
 pub const ALBUM_SOURCES: &str = "From MusicBrainz, Wikidata and Wikipedia, whose words are shortened here and shared under CC BY-SA 4.0. Previews provided courtesy of iTunes.";
 pub const PREVIEWS_NOTE: &str = "Previews provided courtesy of iTunes.";
 
-const DOT: &str = " \u{00B7} ";
 const MONTHS: [&str; 12] = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
-/// What is there of `parts`, with a dot between them.
+/// What is there of `parts`, with a dot between them that stays beside the part before it.
 pub fn joined<const N: usize>(parts: [String; N]) -> String {
-    parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(DOT)
+    dots_kept(&parts.into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" \u{00B7} "))
 }
 
 pub fn want(is_wanted: bool) -> &'static str {
@@ -167,8 +167,7 @@ pub fn gives(gives: Gives) -> &'static str {
 /// "Lossless files", and that the way there is a search when no page of the
 /// album's own is known.
 pub fn line_of_offer(offer: &Offer) -> String {
-    let given = gives(offer.store.gives);
-    if offer.is_exact { given.to_string() } else { format!("{given}{DOT}Search") }
+    joined([gives(offer.store.gives).to_string(), if offer.is_exact { String::new() } else { "Search".into() }])
 }
 
 pub fn shelf_title(kind: ShelfKind, world: &World) -> String {
@@ -201,8 +200,8 @@ pub fn shelf_subtitle(kind: ShelfKind, country: &str) -> String {
         ShelfKind::Critics(_) => "The best-reviewed albums of the year".into(),
         ShelfKind::Soon => "Announced albums, the next one first".into(),
         ShelfKind::Missing => "The best you don't have by artists you do".into(),
-        ShelfKind::BestSellers => format!("iTunes Store{DOT}{}", countries::name(country)),
-        ShelfKind::MostPlayed => format!("Apple Music{DOT}{}", countries::name(country)),
+        ShelfKind::BestSellers => joined(["iTunes Store".into(), countries::name(country).to_string()]),
+        ShelfKind::MostPlayed => joined(["Apple Music".into(), countries::name(country).to_string()]),
         ShelfKind::Prizes => "Every winner, the newest first".into(),
         ShelfKind::OnThisDay => "Round birthdays this week".into(),
         ShelfKind::Gems => "Loved by critics, heard by few".into(),
@@ -449,7 +448,7 @@ mod tests {
     #[test]
     fn counts_are_words() {
         assert_eq!((albums(1), albums(35_199), songs(10)), ("1 album".into(), "35,199 albums".into(), "10 songs".into()));
-        assert_eq!((length(10, 2_550), length(0, 30), length(12, 4_350)), ("10 songs · 42 min".into(), "1 min".into(), "12 songs · 1 hr 12 min".into()));
+        assert_eq!([length(10, 2_550), length(0, 30), length(12, 4_350)], ["10 songs · 42 min", "1 min", "12 songs · 1 hr 12 min"].map(dots_kept));
         assert_eq!((clock(296), clock(3_725)), ("4:56".into(), "1:02:05".into()));
         assert_eq!((age(1), age(50)), ("1 year".into(), "50 years".into()));
     }
@@ -457,9 +456,9 @@ mod tests {
     #[test]
     fn what_is_not_known_leaves_no_dot_behind() {
         let album = Album { date: "2007".into(), songs: 0, ..Album::default() };
-        assert_eq!(facts(&album, None), "2007 · Album");
+        assert_eq!(facts(&album, None), "2007\u{a0}· Album");
         let honour = Honour { by: "Pitchfork".into(), what: "The 200 Best Albums of the 2000s".into(), year: "2000".into(), place: 4 };
-        assert_eq!(honour_line(&honour), "The 200 Best Albums of the 2000s · No. 4");
+        assert_eq!(honour_line(&honour), dots_kept("The 200 Best Albums of the 2000s · No. 4"));
         assert_eq!(award(&Certification { country: "US".into(), award: "platinum".into(), times: 3 }), "3× Platinum");
         assert_eq!(award(&Certification { country: "US".into(), award: "gold".into(), times: 1 }), "Gold");
     }

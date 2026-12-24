@@ -133,9 +133,9 @@ nonisolated enum ChartShareText {
     /// "My top artists · Last 30 Days" followed by the first five, numbered, the way a message reads it.
     static func caption(kind: ChartShareKind, data: RecapData) -> String {
         let heading: String = switch kind.linkKind {
-        case .artists: String(localized: "My top artists · \(data.period.shareTitle)")
-        case .albums: String(localized: "My top albums · \(data.period.shareTitle)")
-        case .tracks: String(localized: "My top tracks · \(data.period.shareTitle)")
+        case .artists: String(localized: "My top artists · \(data.period.shareTitle)").dotsKept
+        case .albums: String(localized: "My top albums · \(data.period.shareTitle)").dotsKept
+        case .tracks: String(localized: "My top tracks · \(data.period.shareTitle)").dotsKept
         }
         let lines = entries(kind: kind, data: data).prefix(5).enumerated().map { index, entry in
             entry.artist.isEmpty ? "\(index + 1). \(entry.title)" : "\(index + 1). \(entry.title) — \(entry.artist)"

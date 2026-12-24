@@ -48,7 +48,7 @@ enum PlaylistCopy {
     }
     static func alreadyIn(_ name: String) -> String { String(localized: "Already in \u{201C}\(name)\u{201D}") }
     static func addedSkipping(_ added: Int, skipped: Int, to name: String) -> String {
-        String(localized: "Added \(added) songs to \(name) · \(skipped) already there")
+        String(localized: "Added \(added) songs to \(name) · \(skipped) already there").dotsKept
     }
     static var inPlaylist: String { String(localized: "In this playlist") }
 
@@ -73,7 +73,7 @@ enum PlaylistCopy {
     static func resumeOn(_ device: String) -> String { String(localized: "Continue on \(device)") }
     static func playingOn(_ device: String) -> String { String(localized: "Playing on \(device)") }
     static func resumeDetail(place: Int, songs: Int, remaining: String) -> String {
-        String(localized: "\(place) of \(songs) · \(remaining)")
+        String(localized: "\(place) of \(songs) · \(remaining)").dotsKept
     }
     static func resumeAccessibility(track: String, device: String) -> String {
         String(localized: "Continue the playlist at \(track), where \(device) left it")

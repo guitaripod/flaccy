@@ -95,6 +95,6 @@ nonisolated enum GenreCopy {
     }
 
     static func size(albums: Int, songs: Int) -> String {
-        String(localized: "\(albums) albums · \(songs) songs")
+        String(localized: "\(albums) albums · \(songs) songs").dotsKept
     }
 }

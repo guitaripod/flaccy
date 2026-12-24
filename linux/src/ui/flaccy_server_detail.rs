@@ -4,6 +4,7 @@ use crate::ui::Ui;
 use adw::prelude::*;
 use flaccy_library::remote::client::{RemoteError, ServerLookups};
 use flaccy_library::server_sync::DeviceInfo;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -44,7 +45,7 @@ impl Page {
         let name = service.name();
         let status_row = adw::ActionRow::builder()
             .title(copy::DETAIL_TITLE_STATUS)
-            .subtitle(glib::markup_escape_text(&service.status_line()))
+            .subtitle(glib::markup_escape_text(&dots_kept(&service.status_line())))
             .build();
         let synced_row = adw::ActionRow::builder()
             .title(copy::DETAIL_LAST_SYNCED)
@@ -177,12 +178,12 @@ impl Page {
 
     fn refresh_library(&self) {
         let visible = self.service.library_visible();
-        self.songs_row.set_subtitle(&glib::markup_escape_text(&copy::library_line(
+        self.songs_row.set_subtitle(&glib::markup_escape_text(&dots_kept(&copy::library_line(
             visible,
             self.service.library_songs(),
             self.service.library_trouble(),
             &self.service.name(),
-        )));
+        ))));
         if self.visible_row.is_active() != visible {
             self.syncing_switch.set(true);
             self.visible_row.set_active(visible);
@@ -410,7 +411,7 @@ impl Page {
 
 /// Writes the status line into its row and, when the words changed, tells assistive technology: the line is a live region.
 fn announce_if_changed(row: &adw::ActionRow, line: &str) {
-    let escaped = glib::markup_escape_text(line);
+    let escaped = glib::markup_escape_text(&dots_kept(line));
     if row.subtitle().as_deref() == Some(escaped.as_str()) {
         return;
     }
@@ -436,10 +437,10 @@ fn device_row(device: &DeviceInfo) -> adw::ActionRow {
     };
     adw::ActionRow::builder()
         .title(glib::markup_escape_text(&device.name))
-        .subtitle(glib::markup_escape_text(&copy::device_subtitle(
+        .subtitle(glib::markup_escape_text(&dots_kept(&copy::device_subtitle(
             &copy::platform_label(&device.platform),
             &seen,
-        )))
+        ))))
         .build()
 }
 

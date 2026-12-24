@@ -23,9 +23,10 @@ enum LiquidGlass {
         return view
     }
 
-    /// A fixed-height glass capsule hosting the given control, with a solid-fill
-    /// fallback when Reduce Transparency is enabled.
-    static func capsule(hosting control: UIView, height: CGFloat = 44) -> UIView {
+    /// A glass capsule of a set height hosting the given control, with a solid-fill
+    /// fallback when Reduce Transparency is enabled. One that `growsWithItsWords`
+    /// gets taller when they need a second line.
+    static func capsule(hosting control: UIView, height: CGFloat = 44, growsWithItsWords: Bool = false) -> UIView {
         let container = UIView()
         container.translatesAutoresizingMaskIntoConstraints = false
         let background: UIView
@@ -43,8 +44,11 @@ enum LiquidGlass {
         control.translatesAutoresizingMaskIntoConstraints = false
         container.addSubview(background)
         container.addSubview(control)
+        let asLowAsItMayBe = container.heightAnchor.constraint(equalToConstant: height)
+        asLowAsItMayBe.priority = growsWithItsWords ? .fittingSizeLevel : .required
         NSLayoutConstraint.activate([
-            container.heightAnchor.constraint(equalToConstant: height),
+            asLowAsItMayBe,
+            container.heightAnchor.constraint(greaterThanOrEqualToConstant: height),
             background.topAnchor.constraint(equalTo: container.topAnchor),
             background.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             background.trailingAnchor.constraint(equalTo: container.trailingAnchor),

@@ -269,10 +269,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .min_columns(1)
         .max_columns(3)
         .single_click_activate(true)
-        .margin_top(24)
-        .margin_bottom(24)
-        .margin_start(24)
-        .margin_end(24)
         .build();
     grid.add_css_class("album-grid");
     crate::ui::controls::bind_adaptive_grid_columns(&grid, TILE_SIDE + 16);
@@ -314,6 +310,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .orientation(gtk::Orientation::Horizontal)
         .spacing(8)
         .margin_top(18)
+        .margin_bottom(8)
         .margin_start(24)
         .margin_end(24)
         .halign(gtk::Align::End)

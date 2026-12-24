@@ -127,7 +127,7 @@ final class MacEqualizerImportViewController: NSViewController, NSTextViewDelega
             return
         }
         let filters = parsed.profile.kind == .graphic ? GraphicSolver.centres.count : parsed.profile.bands.count
-        detectedLabel.stringValue = String(localized: "Profile detected · \(filters) filters")
+        detectedLabel.stringValue = String(localized: "Profile detected · \(filters) filters").dotsKept
         warningLabel.isHidden = parsed.droppedFilters == 0
         warningLabel.stringValue = String(localized: "\(parsed.droppedFilters) filters could not be kept: a profile holds up to 10, and Flaccy kept the strongest.")
         if nameField.stringValue.isEmpty { nameField.stringValue = parsed.profile.name }

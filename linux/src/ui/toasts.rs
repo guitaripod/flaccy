@@ -1,6 +1,7 @@
 //! What a toast shows, for how long, and that a screen reader says it.
 
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::reading_pace;
 
 /// Lines longer than this are hard to read, however wide the window.
@@ -31,7 +32,7 @@ pub fn say_instead(overlay: &adw::ToastOverlay, toast: &adw::Toast, message: &st
 
 fn set_words(toast: &adw::Toast, message: &str) {
     let words = gtk::Label::builder()
-        .label(message)
+        .label(dots_kept(message))
         .wrap(true)
         .xalign(0.0)
         .max_width_chars(LETTERS_ACROSS)

@@ -138,7 +138,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     lazy var sampleMusicButton: UIButton = {
         var config = UIButton.Configuration.bordered()
         config.title = String(localized: "Add Sample Music")
-        config.subtitle = String(localized: "Bach, lossless, free · 130 MB")
+        config.subtitle = String(localized: "Bach, lossless, free · 130 MB").dotsKept
         config.image = UIImage(systemName: "arrow.down.circle")
         config.imagePadding = 8
         config.titleAlignment = .center

@@ -60,7 +60,7 @@ walk() {
   shift 2
   # shellcheck disable=SC2086
   "$CHECK" "$APP" "$out" --bundle "$BUNDLE" --on "$SIMULATOR" --variable FLACCY_ROUTE --pause "$PAUSE" \
-    --with=--seed-screenshots --screens "$screens" "$@" ${LAYOUT_ARGS:-} "${LANGUAGES[@]}"
+    --with=--seed-screenshots --with=--posed-prices --screens "$screens" "$@" ${LAYOUT_ARGS:-} "${LANGUAGES[@]}"
 }
 
 ### Starts the app once and gives the demo library time to be made, which the first launch on a simulator needs.
@@ -76,6 +76,8 @@ settle_library
 walk "$OUT" "$(listed "${NEWCOMER[@]}" "${LIBRARY[@]}" "${RECAP[@]}" "${SETTINGS[@]}" "${PLAYER[@]}")" --router "$ROUTER" || status=1
 PAUSE=6 walk "$OUT/discover" "$(listed "${DISCOVER[@]}")" --router "$ROUTER" || status=1
 walk "$OUT/trial" "$(listed home paywall settings-plan showcase)" --router "$ROUTER" --with=--trial-day --with=6 || status=1
-walk "$OUT/ended" "$(listed home paywall settings-plan showcase)" --router "$ROUTER" --with=--trial-day --with=9 || status=1
+walk "$OUT/welcome-back" "$(listed home paywall settings-plan showcase)" --router "$ROUTER" --with=--trial-day --with=9 || status=1
+walk "$OUT/ended" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=20 || status=1
+walk "$OUT/second-look" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=38 || status=1
 walk "$OUT/empty" "$(listed home-empty library-empty)" || status=1
 exit "$status"

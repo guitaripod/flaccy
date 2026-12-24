@@ -37,7 +37,7 @@ final class DiscoverOffersViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = DiscoverCopy.getIt
+        navigationItem.setFittingTitle(DiscoverCopy.getIt)
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .close, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "offer")
         tableView.tableHeaderView = heading()

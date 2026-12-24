@@ -185,6 +185,7 @@ targets:
           - UI/AppAccent.swift
           - UI/AppAppearance.swift
           - UI/AsyncImageView.swift
+          - UI/ButtonRow.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverBlur.swift
@@ -279,6 +280,7 @@ targets:
           - Equalizer/EqualizerCurveView.swift
           - Equalizer/EqualizerDescribeViewController.swift
           - Equalizer/EqualizerImportViewController.swift
+          - Equalizer/EqualizerPageHeader.swift
           - Equalizer/EqualizerPresetsViewController.swift
           - Equalizer/EqualizerViewController+Actions.swift
           - Equalizer/EqualizerViewController+Advanced.swift
@@ -394,6 +396,7 @@ targets:
           - PlayOn/PlayOnRouteButton.swift
           - PlayOn/PlayOnViewController.swift
           - Paywall/PaywallViewController.swift
+          - Paywall/PlanBadgeView.swift
           - Paywall/PlanPickerView.swift
           - Playback/InterruptionExercise.swift
           - Playback/InterruptionResumeWatcher.swift

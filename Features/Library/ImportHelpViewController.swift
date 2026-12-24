@@ -127,7 +127,7 @@ final class ImportHelpViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyGroupedBackground
-        navigationItem.title = report == nil ? String(localized: "Can't Find Your Music?") : String(localized: "Nothing Was Added")
+        navigationItem.setFittingTitle(report == nil ? String(localized: "Can't Find Your Music?") : String(localized: "Nothing Was Added"))
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .done, primaryAction: UIAction { [weak self] _ in

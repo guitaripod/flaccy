@@ -100,9 +100,9 @@ nonisolated enum LyricShareCopy {
     static func linesHint(duration: Double, timed: Bool) -> String {
         let length = clock(duration)
         if timed {
-            return String(localized: "\(length) clip · Tap lines to choose up to 30 seconds.")
+            return String(localized: "\(length) clip · Tap lines to choose up to 30 seconds.").dotsKept
         }
-        return String(localized: "\(length) clip · Tap lines to choose up to 6.")
+        return String(localized: "\(length) clip · Tap lines to choose up to 6.").dotsKept
     }
 
     static func startsAt(_ seconds: Double) -> String {

@@ -287,7 +287,7 @@ final class WantlistViewModel {
         for album in albums.filter({ !ownership.ownsAlbum(name: $0.name, artist: $0.artistName) }).prefix(Self.missingAlbumLimit) {
             let ownedTracks = ownership.ownedTrackCount(albumName: album.name, artist: album.artistName)
             var reason = String(localized: "\(album.playCount) plays on Last.fm")
-            if ownedTracks > 0 { reason += String(localized: " · you own \(ownedTracks) of its tracks") }
+            if ownedTracks > 0 { reason += String(localized: " · you own \(ownedTracks) of its tracks").dotsKept }
             records.append(WantlistRecord(
                 normKey: WantlistService.normKey(kind: .album, title: album.name, artist: album.artistName),
                 kind: WantlistKind.album.rawValue, title: album.name, artist: album.artistName,

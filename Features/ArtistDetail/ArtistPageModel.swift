@@ -263,16 +263,16 @@ nonisolated enum ArtistPageCopy {
             guard let born else { return nil }
             let line = String(localized: "Born \(format(born))")
             guard let age, !hasDied else { return line }
-            return line + " \u{00B7} " + String(localized: "Age \(age)")
+            return [line, String(localized: "Age \(age)")].joinedByDots()
         case let .group(formed, disbanded, hasDisbanded, _):
             guard let formed else { return nil }
             if hasDisbanded {
                 if let disbanded { return "\(formed.year.asYear())\u{2013}\(disbanded.year.asYear())" }
-                return String(localized: "Formed \(year(formed))") + " \u{00B7} " + String(localized: "Disbanded")
+                return [String(localized: "Formed \(year(formed))"), String(localized: "Disbanded")].joinedByDots()
             }
             let members = profile.currentMemberCount
             let line = String(localized: "Formed \(year(formed))")
-            return members > 1 ? line + " \u{00B7} " + String(localized: "\(members) members") : line
+            return members > 1 ? [line, String(localized: "\(members) members")].joinedByDots() : line
         }
     }
 
@@ -315,8 +315,8 @@ nonisolated enum ArtistPageCopy {
     /// "Your #4 artist · 1,203 plays".
     static func standing(_ listening: ArtistListening?) -> String? {
         switch listening?.standing {
-        case .mostPlayed(let plays)?: String(localized: "Your most played artist") + " \u{00B7} " + self.plays(plays)
-        case .ranked(let rank, let plays)?: String(localized: "Your #\(rank) artist") + " \u{00B7} " + self.plays(plays)
+        case .mostPlayed(let plays)?: [String(localized: "Your most played artist"), self.plays(plays)].joinedByDots()
+        case .ranked(let rank, let plays)?: [String(localized: "Your #\(rank) artist"), self.plays(plays)].joinedByDots()
         case .played(let plays)?: self.plays(plays)
         case nil: nil
         }
@@ -366,7 +366,7 @@ nonisolated enum ArtistPageCopy {
     /// "2016 · Album".
     static func releaseSubtitle(_ album: Album, kind: ReleaseKind) -> String {
         guard let year = ArtistDiscography.year(of: album.year) else { return releaseKind(kind) }
-        return year.asYear() + " \u{00B7} " + releaseKind(kind)
+        return [year.asYear(), releaseKind(kind)].joinedByDots()
     }
 
     static func role(_ key: String) -> String {

@@ -188,7 +188,7 @@ nonisolated enum StoryCardRenderer {
         ) + 2
         statY = canvas.text(String(localized: "MINUTES LISTENED"), style: .caption, at: statY, x: statX) + 8
         canvas.text(
-            String(localized: "\(data.totalPlays) plays · \(data.distinctArtists) artists"),
+            String(localized: "\(data.totalPlays) plays · \(data.distinctArtists) artists").dotsKept,
             style: .subtitle(13), at: statY, x: statX
         )
         cursor += side + (compact ? 12 : 16)

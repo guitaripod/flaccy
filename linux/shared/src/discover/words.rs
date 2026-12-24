@@ -307,7 +307,7 @@ mod tests {
             ..AlbumDetails::default()
         };
         let lines: Vec<String> = around_the_world(&details, "fi").into_iter().map(|line| format!("{}: {}", line.name, line.value)).collect();
-        assert_eq!(lines, ["🇫🇮 Finland: No. 28", "🇺🇸 United States: No. 13", "🇬🇧 United Kingdom: No. 20 · Gold", "🇸🇪 Sweden: 2× Platinum"]);
+        assert_eq!(lines, ["🇫🇮 Finland: No. 28", "🇺🇸 United States: No. 13", "🇬🇧 United Kingdom: No. 20\u{a0}· Gold", "🇸🇪 Sweden: 2× Platinum"]);
     }
 
     #[test]

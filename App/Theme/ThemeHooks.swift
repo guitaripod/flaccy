@@ -5,7 +5,8 @@ import UIKit
 /// How a theme reaches every label in the app, the system's own included: the
 /// two setters a label's look goes through are intercepted, so the text color
 /// the system calls "label" becomes the theme's and the system font becomes
-/// the theme's face, wherever the label was made.
+/// the theme's face, wherever the label was made. A button's configuration is
+/// intercepted the same way, for the title on a fill in the accent.
 ///
 /// Nothing is intercepted until a theme other than Flaccy's own is first worn,
 /// and under Flaccy's own every hook hands its argument straight through, so
@@ -21,7 +22,6 @@ enum ThemeHooks {
     private nonisolated(unsafe) static var baseFontKey: UInt8 = 0
     private nonisolated(unsafe) static var baseTextKey: UInt8 = 0
     private nonisolated(unsafe) static var epochKey: UInt8 = 0
-    private nonisolated(unsafe) static var filledKey: UInt8 = 0
 
     /// Starts dressing labels in `faces` and the theme's text colors, or stops
     /// when `dressing` is false. `epoch` marks the look, so a label that was
@@ -53,6 +53,9 @@ enum ThemeHooks {
             #selector(UILabel.flaccyThemed_setAttributedText(_:))
         )
         exchange(UIView.self, #selector(UIView.didMoveToWindow), #selector(UIView.flaccyThemed_didMoveToWindow))
+        exchange(
+            UIButton.self, NSSelectorFromString("setConfiguration:"), #selector(UIButton.flaccyThemed_setConfiguration(_:))
+        )
     }
 
     /// The color a label is given for `color`: the theme's for one of the
@@ -168,8 +171,9 @@ enum ThemeHooks {
         objc_setAssociatedObject(view, &epochKey, epoch, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         view.layer.reapplyThemedCornerRadius()
         view.coverShaper?.shape()
-        if let cell = view as? UITableViewCell { dressGroupedCell(cell, mayWait: true) }
-        if let button = view as? UIButton { dressFilledButton(button) }
+        if view is UITableView || view is UICollectionView { dressGround(of: view) }
+        if let row = view as? any PaintedRow { dressRow(row) }
+        if let button = view as? UIButton { dressFill(of: button) }
         guard let label = view as? UILabel else { return }
         if dressing, let themed = ThemedColor.replacing(label.textColor) {
             label.flaccyThemed_setTextColor(themed)
@@ -189,50 +193,63 @@ enum ThemeHooks {
         }
     }
 
+    /// Dresses a button that was given another configuration: now when it is on
+    /// screen, else when it comes back.
+    static func dressAgain(_ button: UIButton) {
+        if button.window == nil {
+            objc_setAssociatedObject(button, &epochKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        } else {
+            dressFill(of: button)
+        }
+    }
+
     /// Gives a button filled with the accent a title that reads on it. The
     /// system sets such a title in white, which a theme's bright accent
     /// washes out; a button the app gave a title color of its own is left
     /// alone, and the system's white comes back once no theme paints.
-    private static func dressFilledButton(_ button: UIButton) {
+    private static func dressFill(of button: UIButton) {
         guard var configuration = button.configuration else { return }
-        let wasDressed = objc_getAssociatedObject(button, &filledKey) != nil
-        guard dressing, ThemePalettes.isPainting else {
-            guard wasDressed else { return }
-            objc_setAssociatedObject(button, &filledKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-            configuration.baseForegroundColor = nil
-            button.configuration = configuration
-            return
-        }
-        guard wasDressed || configuration.baseForegroundColor == nil else { return }
-        let traits = button.traitCollection
-        let fill = configuration.updated(for: button).background.backgroundColor?.resolvedColor(with: traits)
-        guard let fill, fill == button.tintColor.resolvedColor(with: traits) else { return }
-        objc_setAssociatedObject(button, &filledKey, true, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        configuration.baseForegroundColor = .flaccyOnAccent
+        let isDressed = configuration.baseForegroundColor == .flaccyOnAccent
+        guard isDressed || configuration.baseForegroundColor == nil else { return }
+        let needsDressing = dressing && ThemePalettes.isPainting && isFilledWithTheAccent(button, configuration)
+        guard needsDressing != isDressed else { return }
+        configuration.baseForegroundColor = needsDressing ? .flaccyOnAccent : nil
         button.configuration = configuration
     }
 
-    /// Gives a row of a grouped table the theme's card color. The system
-    /// paints such a row with a color of its own that nothing else can
-    /// reach, so the row is matched by that color and anything the app
-    /// colored itself is left alone. A row that enters the window before the
-    /// table has painted it is looked at once more on the next turn.
-    private static func dressGroupedCell(_ cell: UITableViewCell, mayWait: Bool) {
+    /// A button that is switched off is gray for now, so its fill is asked of
+    /// a stand-in that is switched on.
+    private static func isFilledWithTheAccent(_ button: UIButton, _ configuration: UIButton.Configuration) -> Bool {
+        let traits = button.traitCollection
+        let accent = button.tintColor.resolvedColor(with: traits)
+        switchedOn.tintColor = accent
+        return configuration.updated(for: switchedOn).background.backgroundColor?.resolvedColor(with: traits) == accent
+    }
+
+    private static let switchedOn = UIButton()
+
+    /// Gives a list that stands on one of the system's grounds the theme's.
+    private static func dressGround(of list: UIView) {
+        guard dressing, let ground = list.backgroundColor, let themed = ThemedColor.replacing(ground) else { return }
+        list.backgroundColor = themed
+    }
+
+    /// Gives a list's row the theme's page or card color. The system paints a row with colors of its own that
+    /// nothing else can reach, so its color is exchanged where the row's background is drawn, and the gray of a
+    /// pressed row stays. A row the app colored itself is left alone.
+    private static func dressRow(_ row: any PaintedRow) {
         guard dressing else { return }
-        guard let table = cell.superview as? UITableView, let painted = cell.backgroundColor else {
-            guard mayWait else { return }
-            DispatchQueue.main.async { [weak cell] in
-                if let cell { dressGroupedCell(cell, mayWait: false) }
-            }
+        if let painted = row.backgroundColor {
+            if let themed = ThemedColor.ground(like: painted) { row.backgroundColor = themed }
             return
         }
-        guard table.style != .plain else { return }
-        let traits = cell.traitCollection
-        let system = UIColor.secondarySystemGroupedBackground.resolvedColor(with: traits)
-        if painted.resolvedColor(with: traits) == system {
-            cell.backgroundColor = .flaccySecondaryGroupedBackground
-        }
+        var background = row.backgroundConfiguration ?? row.defaultBackgroundConfiguration()
+        guard background.backgroundColorTransformer == nil else { return }
+        background.backgroundColorTransformer = rowGround
+        row.backgroundConfiguration = background
     }
+
+    private static let rowGround = UIConfigurationColorTransformer { ThemedColor.ground(like: $0) ?? $0 }
 
     /// Dresses everything on screen.
     static func dressEverything(in windows: [UIWindow]) {
@@ -244,6 +261,15 @@ enum ThemeHooks {
         windows.forEach(walk)
     }
 }
+
+/// A row the system paints: one of a table, or of a list in a collection view.
+private protocol PaintedRow: UIView {
+    var backgroundConfiguration: UIBackgroundConfiguration? { get set }
+    func defaultBackgroundConfiguration() -> UIBackgroundConfiguration
+}
+
+extension UITableViewCell: PaintedRow {}
+extension UICollectionViewListCell: PaintedRow {}
 
 extension UILabel {
 
@@ -257,6 +283,14 @@ extension UILabel {
 
     @objc dynamic func flaccyThemed_setAttributedText(_ text: NSAttributedString?) {
         flaccyThemed_setAttributedText(ThemeHooks.attributedText(for: text, on: self))
+    }
+}
+
+extension UIButton {
+
+    @objc dynamic func flaccyThemed_setConfiguration(_ configuration: AnyObject?) {
+        flaccyThemed_setConfiguration(configuration)
+        ThemeHooks.dressAgain(self)
     }
 }
 

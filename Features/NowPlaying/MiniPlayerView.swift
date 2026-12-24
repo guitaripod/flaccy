@@ -241,8 +241,9 @@ final class MiniPlayerView: UIView {
         )
     }
 
-    /// The line under the title: the artist, or while another device plays, that device with its symbol, so the music being
-    /// elsewhere is never a surprise when the play button is pressed.
+    /// The line under the title: the artist, or while another device plays, that device's symbol and name, so the music
+    /// being elsewhere is never a surprise when the play button is pressed. "Playing on" is left to VoiceOver: on a small
+    /// phone the words took the room of the name ("Lecture sur MacBo…").
     @objc private func showArtistLine() {
         let (title, artist) = shownTrack
         let service = PlayOnService.shared
@@ -253,7 +254,7 @@ final class MiniPlayerView: UIView {
             expandElement.accessibilityLabel = "\(title), \(artist)"
             return
         }
-        let place = PlayOnCopy.playingOn(service.name(of: device))
+        let name = service.name(of: device)
         let line = NSMutableAttributedString()
         let configuration = UIImage.SymbolConfiguration(font: artistLabel.font, scale: .small)
         let symbol = PlayOnCopy.symbol(for: service.kind(of: device))
@@ -261,9 +262,9 @@ final class MiniPlayerView: UIView {
             line.append(NSAttributedString(attachment: NSTextAttachment(image: image)))
             line.append(NSAttributedString(string: " "))
         }
-        line.append(NSAttributedString(string: place, attributes: [.font: artistLabel.font as Any, .foregroundColor: tintColor as Any]))
+        line.append(NSAttributedString(string: name, attributes: [.font: artistLabel.font as Any, .foregroundColor: tintColor as Any]))
         artistLabel.attributedText = line
-        expandElement.accessibilityLabel = "\(title), \(place)"
+        expandElement.accessibilityLabel = "\(title), \(PlayOnCopy.playingOn(name))"
     }
 
     @objc private func sceneDidActivate() {

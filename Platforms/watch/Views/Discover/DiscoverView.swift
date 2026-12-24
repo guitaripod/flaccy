@@ -71,6 +71,7 @@ private struct TrendingRow: View {
                 Text(album.title)
                     .font(.footnote.weight(.semibold))
                     .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                    .minimumScaleFactor(0.85)
                 Text(album.credit)
                     .font(.caption2)
                     .foregroundStyle(.secondary)

@@ -348,7 +348,7 @@ final class SettingsPlanViewController: UIViewController {
         case .purchased(.lifetime):
             (String(localized: "Lifetime member"), String(localized: "Own your music.\nForever."), String(localized: "Everything in Flaccy, yours for good"))
         case .purchased(.yearly):
-            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open"))
+            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open").dotsKept)
         case .trialNotStarted, .trial, .expired, .secondLookReady:
             (String(localized: "Flaccy Lifetime"), String(localized: "Own your music.\nForever."), facts.sentence ?? PaywallCopy.subhead)
         }

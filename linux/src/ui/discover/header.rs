@@ -84,7 +84,7 @@ impl Header {
     /// is one.
     pub fn show(&self, album: &Album, genres: &str, details: Option<&AlbumDetails>, place: Place) {
         self.facts.set_label(&unbroken(&copy::facts(album, details)));
-        self.genres.set_label(genres);
+        self.genres.set_label(&unbroken(genres));
         self.genres.set_visible(!genres.is_empty());
         let standing = copy::standing(place, album.songs);
         self.standing.set_visible(standing.is_some());

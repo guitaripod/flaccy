@@ -16700,7 +16700,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, elegidas por %@"
+            "value": "%@, selección: %@"
           }
         },
         "fi": {
@@ -16712,7 +16712,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, choisies par %@"
+            "value": "%@, sélection : %@"
           }
         },
         "id": {
@@ -16730,7 +16730,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, scelti per %@"
+            "value": "%@, selezione: %@"
           }
         },
         "ja": {
@@ -16754,13 +16754,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, wybrane według: %@"
+            "value": "%@, wybór: %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, escolhidas por %@"
+            "value": "%@, seleção: %@"
           }
         },
         "ru": {
@@ -16772,7 +16772,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, urvalt efter %@"
+            "value": "%@, urval: %@"
           }
         },
         "th": {
@@ -76216,7 +76216,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Цена «С возвращением» на «Навсегда» действует до %@."
+            "value": "Цена «С возвращением» на «Навсегда» действует до %@."
           }
         },
         "sv": {
@@ -158928,136 +158928,6 @@
         }
       }
     },
-    "Edit Smart Playlist": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحرير قائمة التشغيل الذكية"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rediger smart playliste"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intelligente Playlist bearbeiten"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Editar playlist inteligente"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Muokkaa älykästä soittolistaa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifier la playlist intelligente"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edit Daftar Putar Pintar"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Breyta snjallspilunarlista"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modifica playlist intelligente"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "スマート・プレイリストを編集"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "스마트 재생목록 편집"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rediger smart-spilleliste"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Edytuj inteligentną playlistę"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Editar playlist inteligente"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Изменить смарт-плейлист"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Redigera smart spellista"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "แก้ไขเพลย์ลิสต์อัจฉริยะ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Akıllı Çalma Listesini Düzenle"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sửa playlist thông minh"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "编辑智能播放列表"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "編輯智慧播放列表"
-          }
-        }
-      }
-    },
     "Edit cover": {
       "localizations": {
         "ar": {
@@ -213123,7 +212993,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Навсегда · С возвращением"
+            "value": "Навсегда · С возвращением"
           }
         },
         "sv": {
@@ -271961,7 +271831,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "買い切り"
+            "value": "1回払い"
           }
         },
         "ko": {
@@ -274492,29 +274362,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Maksa kerran, käytä elinikäisesti. Alle %1$#@years@ vuosittaista tilausta."
-          },
-          "substitutions": {
-            "years": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Maksa kerran, käytä elinikäisesti. Alle %arg vuoden vuosittaista tilausta."
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Maksa kerran, käytä elinikäisesti. Alle %arg vuotta vuosittaista tilausta."
-                    }
-                  }
-                }
-              }
-            }
+            "value": "Maksa kerran, käytä elinikäisesti. Halvempi kuin %lld vuoden tilaus."
           }
         },
         "fr": {
@@ -414728,7 +414576,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С возвращением в Flaccy"
+            "value": "С возвращением в Flaccy"
           }
         },
         "sv": {
@@ -414858,7 +414706,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С возвращением · бесплатных дней: %lld"
+            "value": "С возвращением · бесплатных дней: %lld"
           }
         },
         "sv": {
@@ -414988,7 +414836,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "С возвращением · Навсегда за %@"
+            "value": "С возвращением · Навсегда за %@"
           }
         },
         "sv": {
@@ -431920,7 +431768,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пробный период завершён · Цена «С возвращением» %@"
+            "value": "Пробный период завершён · Цена «С возвращением» %@"
           }
         },
         "sv": {
@@ -432050,7 +431898,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пробный период завершён · Цена «С возвращением» %@, обычно %@"
+            "value": "Пробный период завершён · Цена «С возвращением» %@, обычно %@"
           }
         },
         "sv": {

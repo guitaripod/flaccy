@@ -5,6 +5,7 @@ use adw::prelude::*;
 use flaccy_library::remote::client::{RemoteError, ServerInfo};
 use flaccy_library::remote::servers::Server;
 use flaccy_library::remote::service::Remote;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::remote::server_address;
 use gtk::glib;
 use std::cell::RefCell;
@@ -117,10 +118,10 @@ fn server_row(ui: &Rc<Ui>, remote: &Arc<Remote>, server: &Server, songs: usize) 
     let noun = if songs == 1 { "song" } else { "songs" };
     let row = adw::ActionRow::builder()
         .title(glib::markup_escape_text(&server.name))
-        .subtitle(glib::markup_escape_text(&format!(
+        .subtitle(glib::markup_escape_text(&dots_kept(&format!(
             "{} · {songs} {noun}{status}",
             server.address
-        )))
+        ))))
         .build();
     row.add_prefix(&gtk::Image::from_icon_name("flaccy-server-symbolic"));
 

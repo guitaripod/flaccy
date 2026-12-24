@@ -5,7 +5,7 @@ import UIKit
 /// Section header shown above the top-lists and visualizations.
 final class RecapHeaderView: UICollectionReusableView {
     static let reuseID = "RecapHeaderView"
-    let label = UILabel()
+    let label = WholeWordLabel()
     let actions = UIStackView()
     var onPlay: (() -> Void)?
     var onShuffle: (() -> Void)?
@@ -18,8 +18,7 @@ final class RecapHeaderView: UICollectionReusableView {
         label.font = .scaled(.title3, size: 20, weight: .bold)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.7
+        label.numberOfLines = 2
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let play = LiquidGlass.iconCapsule(systemImage: "play.fill", accessibilityLabel: String(localized: "Play"), height: 34) { [weak self] in

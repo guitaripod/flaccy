@@ -89,7 +89,7 @@ final class MacPlanStageView: NSView {
         case .purchased(.lifetime):
             (String(localized: "Lifetime member"), String(localized: "Own your music. Forever."), String(localized: "Everything in Flaccy, yours for good"))
         case .purchased(.yearly):
-            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open"))
+            (String(localized: "Flaccy Pro"), String(localized: "Flaccy Pro is active. Thank you."), String(localized: "Yearly · everything in Flaccy is open").dotsKept)
         case .trialNotStarted, .trial, .expired, .secondLookReady:
             (String(localized: "Flaccy Lifetime"), String(localized: "Own your music. Forever."), sentence ?? PaywallCopy.subhead)
         }

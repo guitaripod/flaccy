@@ -130,7 +130,7 @@ struct TodaysAlbumRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(album.title)
                             .font(.headline)
-                            .lineLimit(typeSize.isAccessibilitySize ? 4 : 2)
+                            .lineLimit(typeSize.isAccessibilitySize ? 4 : 3)
                         Text(album.credit)
                             .font(.caption)
                             .foregroundStyle(.secondary)

@@ -364,7 +364,7 @@ final class WatchSyncRunCell: UITableViewCell {
         let total = SyncFormat.size(service.sessionTotalBytesPending)
         let speed = SyncFormat.speed(service.speedBytesPerSec)
         let eta = SyncFormat.eta(service.etaSeconds)
-        detail.text = String(localized: "\(transferred) of \(total)  ·  \(speed)  ·  \(eta)")
+        detail.text = String(localized: "\(transferred) of \(total)  ·  \(speed)  ·  \(eta)").dotsKept
         isAccessibilityElement = true
         accessibilityLabel = header.text
         accessibilityValue = String(localized: "\(SyncFormat.percent(fraction)), \(transferred) of \(total), \(speed), \(eta)")

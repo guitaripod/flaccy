@@ -8,6 +8,7 @@ use crate::recap::MIN_DATED_UNIX;
 use adw::prelude::*;
 use flaccy_library::artist_listening::{ArtistListening, ListeningFacts, Standing};
 use flaccy_library::listen_history::title_key;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::load_progress::group_digits;
 use gtk::pango;
 use std::cell::Cell;
@@ -130,7 +131,7 @@ pub fn card(
     }
     if let Some(story) = story_line(listening) {
         let label = gtk::Label::builder()
-            .label(story)
+            .label(dots_kept(&story))
             .xalign(0.0)
             .wrap(true)
             .build();

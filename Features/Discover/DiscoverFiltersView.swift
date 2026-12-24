@@ -195,7 +195,7 @@ final class DiscoverFiltersViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = String(localized: "Filters")
+        navigationItem.setFittingTitle(String(localized: "Filters"))
         view.backgroundColor = .flaccyBackground
         navigationItem.rightBarButtonItem = UIBarButtonItem(systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) })
         filters.translatesAutoresizingMaskIntoConstraints = false
@@ -211,7 +211,7 @@ final class DiscoverFiltersViewController: UIViewController {
     /// Shows the choices as they stand now, with how many albums are left in place of the title.
     func render() {
         guard isViewLoaded else { return }
-        title = DiscoverCopy.albums(model.cards.count)
+        navigationItem.setFittingTitle(DiscoverCopy.albums(model.cards.count))
         filters.show(model)
     }
 }

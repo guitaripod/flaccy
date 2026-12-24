@@ -73,7 +73,8 @@ final class EqualizerChip: UIControl {
 final class EqualizerPresetCard: UIControl {
 
     private let curveLayer = CAShapeLayer()
-    private let nameLabel = UILabel()
+    private let nameLabel = WholeWordLabel()
+    private lazy var width = widthAnchor.constraint(equalToConstant: Self.size.width)
     private var points: [Double] = []
     private var name = ""
     private var tint = EqualizerTheme.fallbackAccent
@@ -81,8 +82,9 @@ final class EqualizerPresetCard: UIControl {
     private var held = false
 
     static let size = CGSize(width: 92, height: 84)
+    private static let widest: CGFloat = 124
+    private static let nameMargin: CGFloat = 6
     private static let liftScale: CGFloat = 1.06
-
 
     /// Runs when VoiceOver's Preview action is chosen, since a screen reader cannot hold and slide.
     var onPreviewRequested: (() -> Void)?
@@ -104,17 +106,15 @@ final class EqualizerPresetCard: UIControl {
         nameLabel.adjustsFontForContentSizeCategory = true
         nameLabel.textAlignment = .center
         nameLabel.numberOfLines = 2
-        nameLabel.adjustsFontSizeToFitWidth = true
-        nameLabel.minimumScaleFactor = 0.8
         nameLabel.translatesAutoresizingMaskIntoConstraints = false
         addSubview(nameLabel)
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (card: EqualizerPresetCard, _) in card.showName() }
 
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: Self.size.width),
+            width,
             heightAnchor.constraint(greaterThanOrEqualToConstant: Self.size.height),
-            nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
-            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+            nameLabel.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.nameMargin),
+            nameLabel.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.nameMargin),
             nameLabel.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
             nameLabel.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: 40),
         ])
@@ -163,27 +163,15 @@ final class EqualizerPresetCard: UIControl {
         setNeedsLayout()
     }
 
-    /// Shows the name centred, hyphenated only when one of its words is wider than a line even at the smallest size the
-    /// label may shrink to: "Bassförstärkning" then breaks where the word may break instead of at whatever letter
-    /// reaches the edge. Every other name stays plain text, since a label given attributed text no longer shrinks it
-    /// to fit: "Renforcement des basses" and "Bassverstärker" need that shrink to keep their words whole, and
-    /// "Bas-forstærkning" breaks at its own hyphen.
+    /// Shows the name and makes the card as wide as its longest word: "Bassverstärkung" and "Тонкомпенсация" do not fit a
+    /// card made for "Bass Boost", and a word broken at any letter reads worse than a card a little wider than the next.
     private func showName() {
         let font = UIFontMetrics(forTextStyle: .caption1).scaledFont(
             for: .systemFont(ofSize: 12, weight: .semibold), maximumPointSize: 15, compatibleWith: traitCollection
         )
-        let room = Self.size.width - 12
-        let wordTooLong = name.split(whereSeparator: { $0.isWhitespace || $0 == "-" }).contains { word in
-            (String(word) as NSString).size(withAttributes: [.font: font]).width * nameLabel.minimumScaleFactor > room
-        }
-        guard wordTooLong else {
-            nameLabel.text = name
-            return
-        }
-        let style = NSParagraphStyle.endingLinesLikeALabel()
-        style.alignment = .center
-        style.hyphenationFactor = 1
-        nameLabel.attributedText = NSAttributedString(string: name, attributes: [.paragraphStyle: style])
+        let word = WholeWords.widestPiece(of: NSAttributedString(string: name, attributes: [.font: font])).rounded(.up)
+        width.constant = min(max(word + Self.nameMargin * 2 + 1, Self.size.width), Self.widest)
+        nameLabel.text = name
     }
 
     private func applyStyle() {
