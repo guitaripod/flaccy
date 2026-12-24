@@ -82,7 +82,69 @@ fn story_text(text: &str, most: usize) -> String {
         }
         out.push_str(&piece);
     }
+    printed(&out)
+}
+
+/// `text` with its quotation marks and apostrophes as a printed page has them,
+/// where an article has them straight. One after a number that no other opened is
+/// a measure, as in a 12" single, and stays.
+fn printed(text: &str) -> String {
+    let characters: Vec<char> = with_single_marks(text).chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut is_open = false;
+    for (at, &character) in characters.iter().enumerate() {
+        let before = at.checked_sub(1).map(|before| characters[before]);
+        let is_loose = characters.get(at + 1).is_none_or(|next| next.is_whitespace());
+        let begins = before.is_none_or(|before| before.is_whitespace() || matches!(before, '(' | '[' | '/' | '\u{2013}' | '\u{2014}' | '\u{201C}'));
+        match character {
+            '\n' => is_open = false,
+            ' ' if is_open && out.ends_with('\u{201C}') => continue,
+            _ => {}
+        }
+        let printed = match character {
+            '"' if begins && !(is_open && is_loose) => {
+                is_open = true;
+                '\u{201C}'
+            }
+            '"' if is_open || !before.is_some_and(|before| before.is_ascii_digit()) => {
+                is_open = false;
+                out.truncate(out.trim_end_matches(' ').len());
+                '\u{201D}'
+            }
+            '\'' if begins && opens_a_quotation(&characters[at + 1..]) => '\u{2018}',
+            '\'' => '\u{2019}',
+            _ => character,
+        };
+        out.push(printed);
+    }
     out
+}
+
+/// `text` with a doubled quotation mark once, and without the pairs that have
+/// nothing in them, which is what a left out template leaves behind.
+fn with_single_marks(text: &str) -> String {
+    let mut parts = text.split("\"\"");
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let begins = out.is_empty() || out.ends_with([' ', '(', '\n']);
+        if begins && !part.starts_with(char::is_alphanumeric) {
+            out.push_str(part.trim_start_matches(' '));
+        } else {
+            out.push('"');
+            out.push_str(part);
+        }
+    }
+    out
+}
+
+/// Whether a single mark before `rest` begins a quotation that ends in the same
+/// paragraph, and is not the apostrophe of the '90s or of rock 'n' roll.
+fn opens_a_quotation(rest: &[char]) -> bool {
+    if rest.first().is_none_or(char::is_ascii_digit) || rest.starts_with(&['n', '\'']) {
+        return false;
+    }
+    let paragraph = rest.split(|character| *character == '\n').next().unwrap_or(rest);
+    paragraph.windows(2).any(|pair| pair[0] == '\'' && !pair[1].is_alphanumeric()) || paragraph.last() == Some(&'\'')
 }
 
 /// As many whole sentences as fit in `most` characters. A full stop after an
@@ -140,6 +202,23 @@ mod tests {
         ];
         let told: Vec<(StoryKind, String)> = story(&sections).into_iter().map(|part| (part.kind, part.text)).collect();
         assert_eq!(told, [(StoryKind::Music, "They had heard a jazz record from 1970 on the way to the studio, and it stayed with all of them.".into()), (StoryKind::Legacy, "Many bands heard it at the time, and a few of them have said that it is why they began to record.".into())]);
+    }
+
+    #[test]
+    fn quotation_marks_are_set_as_in_print() {
+        for (straight, curled) in [
+            ("The song \"Fog Signal\" begins it.", "The song \u{201C}Fog Signal\u{201D} begins it."),
+            ("\"Catch 22\" (\"the hit\") didn't", "\u{201C}Catch 22\u{201D} (\u{201C}the hit\u{201D}) didn\u{2019}t"),
+            ("a 12\" single by the Neighbours' cat", "a 12\" single by the Neighbours\u{2019} cat"),
+            ("in the '90s, rock 'n' roll", "in the \u{2019}90s, rock \u{2019}n\u{2019} roll"),
+            ("he called it 'a mess', and left", "he called it \u{2018}a mess\u{2019}, and left"),
+            ("never \"closed\n\n\"Next\" begins", "never \u{201C}closed\n\n\u{201C}Next\u{201D} begins"),
+            ("the single \"Say Man\"/\"The Clock\"", "the single \u{201C}Say Man\u{201D}/\u{201C}The Clock\u{201D}"),
+            ("they said \" a loose one \" and \"\"another.\"\"", "they said \u{201C}a loose one\u{201D} and \u{201C}another.\u{201D}"),
+            ("the songs \"First\" and \"\" would follow", "the songs \u{201C}First\u{201D} and would follow"),
+        ] {
+            assert_eq!(printed(straight), curled);
+        }
     }
 
     #[test]
