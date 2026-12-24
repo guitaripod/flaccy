@@ -400,7 +400,7 @@ fn a_song_the_server_cannot_send_is_given_up_and_the_rest_arrives() {
     let here: Vec<bool> = paths.iter().map(|path| rig.remote.is_downloaded(path)).collect();
     assert_eq!(here, [true, false, true, true]);
     assert!(!rig.remote.is_pinned(&paths[1]));
-    assert!(toasts(&rig).last().unwrap().starts_with("Couldn’t download “Title 1” — "));
+    wait_until(|| toasts(&rig).last().is_some_and(|words| words.starts_with("Couldn’t download “Title 1” — ")));
 }
 
 #[test]
