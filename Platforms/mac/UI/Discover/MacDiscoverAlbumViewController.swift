@@ -42,7 +42,7 @@ final class MacDiscoverAlbumViewController: NSViewController {
         view.appearance = NSAppearance(named: .darkAqua)
         view.addSubview(backdrop)
         view.addSubview(clear)
-        backdrop.apply(ArtworkPaletteExtractor.fallbackPalette(seed: model.album.title), animated: false)
+        backdrop.apply(.beginning(of: model.album), animated: false)
         header.cover.onPicture = { [weak self] picture in self?.takeColours(of: picture) }
         header.onArtist = { [weak self] in self.map { $0.actions.openArtist(of: $0.model.album) } }
         header.onMain = { [weak self] in self.map { $0.actions.press($0.model.album, at: $0.model.standing) } }

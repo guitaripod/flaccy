@@ -79,17 +79,8 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     private func setupBackdrop() {
         backdrop.frame = view.bounds
         view.addSubview(backdrop)
-        backdrop.apply(Self.beginning(of: model.album), animated: false)
+        backdrop.apply(.beginning(of: model.album), animated: false)
         header.cover.onPicture = { [weak self] picture in self?.takeColours(of: picture) }
-    }
-
-    /// What the page wears until the cover has come: shades of the colour the cover is mostly in, where that is known.
-    private static func beginning(of album: Discover.Album) -> ArtworkPalette {
-        guard album.colour != 0 else { return ArtworkPaletteExtractor.fallbackPalette(seed: album.title) }
-        let (red, green, blue) = (album.colour >> 16 & 0xFF, album.colour >> 8 & 0xFF, album.colour & 0xFF)
-        return ArtworkPalette(colors: [1, 0.66, 0.85, 0.5].map { shade in
-            UIColor(red: CGFloat(red) / 255 * shade, green: CGFloat(green) / 255 * shade, blue: CGFloat(blue) / 255 * shade, alpha: 1)
-        })
     }
 
     private func takeColours(of picture: UIImage) {

@@ -101,3 +101,11 @@ actor DiscoverCovers {
         ] as CFDictionary)
     }
 }
+
+extension ArtworkPalette {
+
+    /// What an album's page wears until its cover has come: shades of the colour the cover is mostly in, where that is known.
+    static func beginning(of album: Discover.Album) -> ArtworkPalette {
+        album.colour == 0 ? ArtworkPaletteExtractor.fallbackPalette(seed: album.title) : shades(of: album.colour)
+    }
+}

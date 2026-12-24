@@ -27,6 +27,14 @@ nonisolated struct ArtworkPalette: Equatable, Sendable {
     }
 
     var dominant: PlatformColor { colors.first ?? .systemIndigo }
+
+    /// Shades of one colour, written as 0xRRGGBB.
+    static func shades(of packed: UInt32) -> ArtworkPalette {
+        let parts = [packed >> 16, packed >> 8, packed].map { CGFloat($0 & 0xFF) / 255 }
+        return ArtworkPalette(colors: [1, 0.66, 0.85, 0.5].map { shade in
+            PlatformColor(red: parts[0] * shade, green: parts[1] * shade, blue: parts[2] * shade, alpha: 1)
+        })
+    }
 }
 
 nonisolated enum ArtworkPaletteExtractor {
