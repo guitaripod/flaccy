@@ -99,7 +99,7 @@ final class AlbumTrackCell: UITableViewCell {
     required init?(coder: NSCoder) { fatalError() }
 
     func configure(with track: Track, index: Int, isCurrent: Bool, isPlaying: Bool, loved: Bool, accent: UIColor) {
-        numberLabel.text = track.trackNumber > 0 ? "\(track.trackNumber)" : "\(index + 1)"
+        numberLabel.text = (track.trackNumber > 0 ? track.trackNumber : index + 1).formatted()
         trackTitleLabel.text = track.title
         let newMix = track.showsNewMix
         let downloaded = track.isDownloadedRemote

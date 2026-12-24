@@ -190,7 +190,7 @@ extension SettingsViewController {
         case .pendingScrobbles(let count):
             content.image = RowIcon.image(systemName: "clock.arrow.circlepath", tint: .systemOrange)
             content.text = String(localized: "Retry Pending Scrobbles")
-            content.secondaryText = "\(count)"
+            content.secondaryText = count.formatted()
             content.textProperties.color = .tintColor
             cell.accessibilityLabel = String(localized: "Retry pending scrobbles")
             cell.accessibilityValue = String(localized: "\(count) pending scrobbles")

@@ -515,7 +515,7 @@ final class ChartsViewController: NSViewController {
                     tooltip: { String(localized: "\($0) minutes · \($1) in the previous \($2) days") }
                 )
             ),
-            ("\(data.streak)", String(localized: "DAY STREAK"), "flame.fill", nil),
+            (data.streak.formatted(), String(localized: "DAY STREAK"), "flame.fill", nil),
             (RecapPersona.title(for: data.persona), String(localized: "PERSONA"), RecapPersona.symbol(for: data.persona), nil),
         ]
         for (value, caption, symbol, chip) in tiles {
@@ -638,7 +638,7 @@ final class ChartsViewController: NSViewController {
         localAlbum: String?, localArtist: String?, remoteURL: String?,
         seed: String, circular: Bool
     ) -> ClickableStackView {
-        let rankLabel = NSTextField(labelWithString: "\(rank)")
+        let rankLabel = NSTextField(labelWithString: rank.formatted())
         rankLabel.font = .monospacedDigitSystemFont(ofSize: 13, weight: .heavy)
         rankLabel.textColor = accent
         rankLabel.widthAnchor.constraint(equalToConstant: 22).isActive = true

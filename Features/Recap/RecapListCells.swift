@@ -92,8 +92,8 @@ final class ArtistCardCell: UICollectionViewCell {
     func configure(_ item: RecapArtistItem, tint: UIColor) {
         initialLabel.text = String(item.name.prefix(1)).uppercased()
         nameLabel.text = item.name
-        playsLabel.text = item.playCount > 0 ? String(localized: "\(RecapFormat.compact(item.playCount)) plays") : String(localized: "New to you")
-        rankLabel.text = "\(item.rank)"
+        playsLabel.text = item.playCount > 0 ? PlaysCopy.short(item.playCount) : String(localized: "New to you")
+        rankLabel.text = item.rank.formatted()
         disc.backgroundColor = tint.withAlphaComponent(0.28)
 
         if let title = item.artworkTitle, let artist = item.artworkArtist {
@@ -187,7 +187,7 @@ final class AlbumCoverCell: UICollectionViewCell {
 
     func configure(_ item: AlbumItem) {
         nameLabel.text = item.name
-        rankLabel.text = "\(item.rank)"
+        rankLabel.text = item.rank.formatted()
         playBadge.isHidden = !item.isLocal
         let artTitle = item.artworkTitle ?? item.name
         let artArtist = item.artworkArtist ?? item.artist
@@ -287,7 +287,7 @@ final class TrackRowCell: UICollectionViewCell {
     }
 
     func configure(_ item: TrackItem) {
-        rankLabel.text = "\(item.rank)"
+        rankLabel.text = item.rank.formatted()
         rankLabel.textColor = Self.medalColor(for: item.rank) ?? UIColor.white.withAlphaComponent(0.5)
         titleLabel.text = item.name
         artistLabel.text = item.artist

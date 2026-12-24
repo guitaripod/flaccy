@@ -277,7 +277,7 @@ private final class ScrobbleMark: UIView {
     init(count: Int, traits: UITraitCollection) {
         super.init(frame: .zero)
         glyph.tintColor = UIColor.flaccyTertiaryLabel.resolvedColor(with: traits)
-        label.text = count > 999 ? String(localized: "\(count / 1000)k") : "\(count)"
+        label.text = count > 999 ? String(localized: "\(count / 1000)k") : count.formatted()
         label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
         label.textColor = UIColor.flaccySecondaryLabel.resolvedColor(with: traits)
         addSubview(glyph)

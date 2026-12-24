@@ -527,7 +527,7 @@ extension SongsTableViewController: NSTableViewDelegate {
         case .duration: PlaybackFormat.duration(row.track.duration)
         case .codec: row.track.codec ?? "—"
         case .quality: qualityDetail(row.track)
-        case .plays: row.plays > 0 ? "\(row.plays)" : "—"
+        case .plays: row.plays > 0 ? row.plays.formatted() : "—"
         case .lastPlayed: row.lastPlayed.map { relativeDateFormatter.localizedString(for: $0, relativeTo: Date()) } ?? "—"
         case .dateAdded: dateFormatter.string(from: row.dateAdded)
         }

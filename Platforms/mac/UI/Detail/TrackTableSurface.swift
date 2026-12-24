@@ -276,7 +276,7 @@ extension TrackTableSurface: NSTableViewDelegate {
         let isPlaying = AudioPlayer.shared.currentTrack?.fileURL == track.fileURL
         let text: String
         switch column {
-        case .number: text = "\(entry.number)"
+        case .number: text = entry.number.formatted()
         case .title: text = track.title
         case .artist: text = track.artist
         case .album: text = track.albumTitle

@@ -89,7 +89,7 @@ final class StreakCell: UICollectionViewCell {
 
     func configure(_ item: StreakItem, tint: UIColor) {
         let days = item.streakDays
-        streakValue.text = "\(days)"
+        streakValue.text = days.formatted()
         streakCaption.text = days == 1 ? String(localized: "DAY STREAK") : String(localized: "DAY STREAK")
         heatmap.configure(counts: item.heatmap, tint: tint, dimBefore: item.dimBefore)
         isAccessibilityElement = false

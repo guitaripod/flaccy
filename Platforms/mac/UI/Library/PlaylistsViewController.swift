@@ -660,7 +660,7 @@ extension PlaylistsViewController: NSTableViewDelegate {
             ?? TextCellView(identifier: cellID)
         cell.isDimmed = true
         switch column {
-        case .count: cell.text = "\(entry.trackCount)"
+        case .count: cell.text = entry.trackCount.formatted()
         case .duration: cell.text = PlaybackFormat.duration(entry.totalDuration)
         case .created: cell.text = Self.dateFormatter.string(from: entry.createdAt)
         case .playlist: cell.text = ""

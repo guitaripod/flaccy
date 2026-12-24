@@ -134,7 +134,7 @@ final class DetailTrackRowView: NSView {
         downloaded: Bool = false,
         unavailable: Bool = false
     ) {
-        numberLabel.stringValue = "\(number)"
+        numberLabel.stringValue = number.formatted()
         subtitleLabel.stringValue = subtitle ?? ""
         subtitleLabel.isHidden = subtitle?.isEmpty ?? true
         numberLabel.isHidden = isPlaying
