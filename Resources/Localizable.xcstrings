@@ -19477,7 +19477,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "あなたのために選んだアルバム%lld枚"
+            "value": "あなたのために選んだ%lld⁠枚"
           }
         },
         "ko": {
