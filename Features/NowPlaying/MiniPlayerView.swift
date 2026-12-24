@@ -20,7 +20,7 @@ final class MiniPlayerView: UIView {
         }
     }
 
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let glassView = LiquidGlass.view(cornerRadius: 16)
 
     /// Holds the parts above the glass rather than in its content view: inside

@@ -76,6 +76,7 @@ final class RecapHeaderView: UICollectionReusableView {
 
 final class ProfileCell: UICollectionViewCell {
     static let reuseID = "ProfileCell"
+    private static let noPortrait = UIImage(systemName: "person.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 30, weight: .medium))
 
     let avatar = AsyncImageView()
     let nameLabel = UILabel()
@@ -89,6 +90,7 @@ final class ProfileCell: UICollectionViewCell {
         avatar.layer.themedCornerRadius = 34
         avatar.layer.borderWidth = 1
         avatar.layer.borderColor = UIColor.white.withAlphaComponent(0.2).cgColor
+        avatar.tintColor = UIColor.white.withAlphaComponent(0.7)
         avatar.translatesAutoresizingMaskIntoConstraints = false
 
         nameLabel.font = .scaled(.largeTitle, size: 28, weight: .heavy)
@@ -173,7 +175,7 @@ final class ProfileCell: UICollectionViewCell {
         sinceLabel.isHidden = item.sinceText == nil
         playsValue.text = RecapFormat.count(item.totalPlays)
         minutesValue.text = RecapFormat.count(item.totalMinutes)
-        avatar.setRemote(item.avatarURL, placeholder: UIImage(systemName: "person.crop.circle.fill"))
+        avatar.setRemote(item.avatarURL, placeholder: Self.noPortrait)
 
         isAccessibilityElement = true
         let listened = String(localized: "\(item.totalPlays) plays, \(item.totalMinutes) minutes listened")

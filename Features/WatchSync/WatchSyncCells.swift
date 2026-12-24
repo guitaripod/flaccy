@@ -485,7 +485,7 @@ final class WatchSyncAlbumCell: UITableViewCell {
 
     static let reuseID = "WatchSyncAlbumCell"
 
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let titleLabel = UILabel()
     private let artistLabel = UILabel()
     private let statusLabel = UILabel()

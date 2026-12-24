@@ -14,7 +14,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     var discSections: [DiscSection<Track>] = []
     let backdropView = AmbientPaletteBackdropView()
     let artworkCard = UIView()
-    let artworkView = UIImageView()
+    let artworkView = CoverImageView()
     let titleMarquee = MarqueeLabel()
     var accentColor: UIColor = .white
     let genreChipsHolder = UIView()

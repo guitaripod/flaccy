@@ -10,7 +10,7 @@ final class PlaylistTrackCell: UITableViewCell {
     static let reuseID = "PlaylistTrackCell"
     static let artworkSide: CGFloat = 44
 
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let titleLabel = UILabel()
     private lazy var titleRow = TitleWithChipView(titleLabel: titleLabel)
     private let subtitleLabel = UILabel()

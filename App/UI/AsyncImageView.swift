@@ -119,6 +119,10 @@ final class AsyncImageView: UIImageView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
+    /// The frame is the one the constraints ask for, whatever is shown in it: a symbol has insets of its own, which would
+    /// draw a round portrait flatter than it is wide.
+    override var alignmentRectInsets: UIEdgeInsets { .zero }
+
     override func layoutSubviews() {
         super.layoutSubviews()
         shimmerLayer.frame = bounds

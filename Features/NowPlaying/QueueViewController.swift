@@ -655,7 +655,7 @@ final class QueueTrackCell: UITableViewCell {
     static let reuseID = "QueueTrackCell"
 
     private let highlightView = UIView()
-    private let artworkView = UIImageView()
+    private let artworkView = CoverImageView()
     private let trackTitleLabel = UILabel()
     private lazy var titleRow = TitleWithChipView(titleLabel: trackTitleLabel)
     private let trackArtistLabel = UILabel()

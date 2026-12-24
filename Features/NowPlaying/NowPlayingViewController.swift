@@ -123,7 +123,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let centerContainer = CenterContainerView()
     let artworkGroup = UIStackView()
     let compactHeader = UIControl()
-    let compactArtworkView = UIImageView()
+    let compactArtworkView = CoverImageView()
     let compactTitleLabel = UILabel()
     let compactArtistLabel = UILabel()
     let stateContentContainer = UIView()
@@ -166,7 +166,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     var breatheAnimator: UIViewPropertyAnimator?
     var artworkRestScale: CGFloat = 1
 
-    let peekArtworkView = UIImageView()
+    let peekArtworkView = CoverImageView()
     var trackPanAnimator: UIViewPropertyAnimator?
     var trackPanDirection: CGFloat = 0
     var trackPanBlocked = false
