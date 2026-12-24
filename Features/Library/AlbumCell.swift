@@ -204,6 +204,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
         )
         lovedBadge.tintColor = .systemPink
+        lovedBadge.keepOwnWidth()
         lovedBadge.translatesAutoresizingMaskIntoConstraints = false
         lovedBadge.isHidden = true
         lovedBadge.layer.shadowColor = UIColor.black.cgColor
