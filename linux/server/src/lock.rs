@@ -127,6 +127,18 @@ mod tests {
         dir
     }
 
+    /// Whether `check` comes true within two seconds. A program that another test starts at this very moment
+    /// holds a copy of every file this process has open, the lock included, until it begins to run.
+    fn soon(check: impl Fn() -> bool) -> bool {
+        (0..200).any(|_| {
+            let answer = check();
+            if !answer {
+                std::thread::sleep(std::time::Duration::from_millis(10));
+            }
+            answer
+        })
+    }
+
     #[test]
     fn a_second_holder_is_refused_with_the_first_ones_pid() {
         let dir = scratch("second");
@@ -138,8 +150,8 @@ mod tests {
         assert!(text.contains(&format!("(pid {})", std::process::id())), "{text}");
         assert!(!DataDirLock::is_free(&dir));
         drop(first);
-        assert!(DataDirLock::is_free(&dir));
-        assert!(DataDirLock::acquire(&dir).is_ok(), "dropping the lock frees it");
+        assert!(soon(|| DataDirLock::is_free(&dir)));
+        assert!(soon(|| DataDirLock::acquire(&dir).is_ok()), "dropping the lock frees it");
         std::fs::remove_dir_all(dir).unwrap();
     }
 
