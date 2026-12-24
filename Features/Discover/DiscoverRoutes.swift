@@ -29,9 +29,10 @@ enum DiscoverRoutes {
             tabs.discoverNavigation.pushViewController(DiscoverAlbumViewController(album), animated: false)
         case "discover-get-it":
             guard let album = DiscoverDemo.album(value) else { return miss(screen, value) }
-            tabs.discoverNavigation.pushViewController(DiscoverAlbumViewController(album), animated: false)
+            let opened = DiscoverAlbumViewController(album)
+            tabs.discoverNavigation.pushViewController(opened, animated: false)
             await pause(0.8)
-            DiscoverOffersViewController.present(album, from: page, at: nil)
+            DiscoverOffersViewController.present(album, from: opened, at: nil)
         case "discover-wall", "discover-filters":
             guard let wall = DiscoverDemo.wall(value) else { return miss(screen, value) }
             let hung = DiscoverWallViewController(wall)

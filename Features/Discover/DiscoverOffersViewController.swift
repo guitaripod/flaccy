@@ -13,7 +13,8 @@ final class DiscoverOffersViewController: UITableViewController {
     private let model: DiscoverAlbumModel
     private var parts: [(part: Part, offers: [Discover.Offer])] = []
 
-    /// Shows the sheet, or a popover at `source` where there is room for one.
+    /// Shows the sheet, or a popover at `source` where there is room for one. Its glass lets the page behind it through, so
+    /// over a page that is always dark it is dark too: a light sheet turns grey there, with its words hard to read.
     static func present(_ album: Discover.Album, from host: UIViewController, at source: UIView?) {
         let offers = DiscoverOffersViewController(album)
         let navigation = UINavigationController(rootViewController: offers)
@@ -24,6 +25,11 @@ final class DiscoverOffersViewController: UITableViewController {
         sheet?.detents = [.medium(), .large()]
         sheet?.prefersGrabberVisible = true
         sheet?.prefersEdgeAttachedInCompactHeight = true
+        if host.overrideUserInterfaceStyle != .unspecified {
+            navigation.overrideUserInterfaceStyle = host.overrideUserInterfaceStyle
+            navigation.popoverPresentationController?.traitOverrides.userInterfaceStyle = host.overrideUserInterfaceStyle
+            sheet?.traitOverrides.userInterfaceStyle = host.overrideUserInterfaceStyle
+        }
         host.present(navigation, animated: true)
     }
 
