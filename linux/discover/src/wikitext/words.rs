@@ -19,10 +19,11 @@ pub fn plain_line(value: &str) -> String {
     plain(value).split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// The items of a value that lists several: a list template, bullets, broken
-/// lines, or names set apart by commas and semicolons.
+/// The items of a value that lists several: a list template, bullets at the
+/// start of a line or between the names, broken lines, or names set apart by
+/// commas and semicolons.
 pub fn items(value: &str) -> Vec<String> {
-    let text = plain(value);
+    let text = plain(value).replace('•', "\n").replace(" · ", "\n").replace(" ・ ", "\n");
     let lines: Vec<&str> = text.lines().map(|line| line.trim_start_matches(['*', '#', ':', '•', '·', ' '])).collect();
     let several = lines.iter().filter(|line| !line.trim().is_empty()).count() > 1;
     let mut seen = Vec::new();
@@ -65,7 +66,7 @@ fn spoken(template: &Template) -> String {
     let value = |key: &str| template.get(key).unwrap_or_default().to_string();
     let first = || value("1");
     match template.name.as_str() {
-        "flatlist" | "plainlist" | "plain list" | "startflatlist" | "startplainlist" => first(),
+        "flatlist" | "flat list" | "plainlist" | "plain list" | "startflatlist" | "startplainlist" => first(),
         "hlist" | "hlist-comma" | "ubl" | "unbulleted list" | "ublist" | "plainlist2" | "collapsible list" | "bulleted list"
         | "ordered list" | "cslist" | "comma separated entries" | "csv" => {
             format!("\n{}\n", template.numbered().collect::<Vec<_>>().join("\n"))
@@ -86,6 +87,7 @@ fn spoken(template: &Template) -> String {
         "'" | "apostrophe" => "\u{2019}".into(),
         "'s" => "\u{2019}s".into(),
         "\"" | "' \"" | "\" '" | "\"'" | "'\"" => "\"".into(),
+        "·" | "middot" | "dot" | "•" | "bull" | "bullet" | "bullets" => " • ".into(),
         "&" | "and" => "&".into(),
         "!" => "|".into(),
         "=" => "=".into(),

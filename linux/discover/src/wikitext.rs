@@ -432,9 +432,13 @@ mod tests {
 
     #[test]
     fn lists_in_every_shape() {
-        let wanted = ["Art pop", "Ambient"];
-        for value in ["{{hlist|[[Art pop]]|[[ambient music|Ambient]]}}", "{{flatlist|\n* [[Art pop]]\n* Ambient\n}}", "[[Art pop]], Ambient", "Art pop<br />Ambient", "* Art pop<ref>x</ref>\n*Ambient"] {
-            assert_eq!(items(value), wanted, "{value}");
+        let wanted = ["art pop", "ambient"];
+        let values = [
+            "{{hlist|[[Art pop]]|[[ambient music|Ambient]]}}", "{{flatlist|\n* [[Art pop]]\n* Ambient\n}}", "{{Flat list|\n*[[Art pop]]\n*Ambient\n}}", "[[Art pop]], Ambient",
+            "Art pop<br />Ambient", "* Art pop<ref>x</ref>\n*Ambient", "[[Art pop]] · [[ambient]]", "{{hlist|[[Art pop]]{{sfn|A|p=1}} • Ambient}}", "Art pop{{·}}Ambient",
+        ];
+        for value in values {
+            assert_eq!(items(value).iter().map(|item| item.to_lowercase()).collect::<Vec<_>>(), wanted, "{value}");
         }
     }
 

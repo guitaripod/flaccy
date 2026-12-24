@@ -154,7 +154,8 @@ pub fn seconds(text: &str) -> u32 {
 /// genre left out.
 fn genre_names(value: &str) -> Vec<String> {
     items(value)
-        .into_iter()
+        .iter()
+        .flat_map(|name| name.split('/'))
         .map(|name| name.trim_matches(|c: char| !c.is_alphanumeric() && c != ')' && c != '(').to_string())
         .filter(|name| name.chars().count() > 1 && name.chars().count() < 40 && !name.contains(':'))
         .take(6)

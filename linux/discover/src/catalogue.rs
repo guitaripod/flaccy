@@ -1,6 +1,7 @@
 //! Puts the catalogue together: which albums are in it, how well known each
 //! is, whose they are, who is heard with whom and which prizes they won.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
 use flaccy_library::keys::normalize;
@@ -65,8 +66,31 @@ pub fn built(state: &State, albums: &[(Whole, f64)], date: &str) -> Result<Catal
         let mine: Vec<usize> = album.artists.iter().filter_map(|artist| artists.get(&artist.id)).copied().collect();
         catalog.albums.push(row(album, mine, &catalog.artists, genres, popularity, &colours));
     }
+    let usual = usual_genres(&catalog);
+    for album in catalog.albums.iter_mut().filter(|album| album.genres.is_empty()) {
+        album.genres = album.artists.first().and_then(|artist| usual.get(artist)).cloned().unwrap_or_default();
+    }
     catalog.prizes = prizes(state, albums)?;
     Ok(catalog)
+}
+
+/// The genres an artist's records are filed under at least every other time,
+/// two at most, by the artist's place: they stand in on a record whose article
+/// names none, which editors leave open until a critic has said it.
+pub fn usual_genres(catalog: &Catalog) -> HashMap<usize, Vec<usize>> {
+    let mut filed: HashMap<usize, (usize, BTreeMap<usize, usize>)> = HashMap::new();
+    for album in catalog.albums.iter().filter(|album| !album.genres.is_empty()) {
+        let Some(artist) = album.artists.first() else { continue };
+        let (records, times) = filed.entry(*artist).or_default();
+        *records += 1;
+        album.genres.iter().for_each(|genre| *times.entry(*genre).or_default() += 1);
+    }
+    let usual = |(artist, (records, times)): (usize, (usize, BTreeMap<usize, usize>))| {
+        let mut found: Vec<(usize, usize)> = times.into_iter().filter(|(_, count)| count * 2 >= records).collect();
+        found.sort_by_key(|(genre, count)| (Reverse(*count), *genre));
+        (artist, found.into_iter().take(2).map(|(genre, _)| genre).collect())
+    };
+    filed.into_iter().filter(|(_, (records, _))| *records > 1).map(usual).collect()
 }
 
 /// An album's line of the catalogue.
@@ -215,6 +239,18 @@ mod tests {
         assert_eq!(found[0].iter().map(|(other, _)| *other).collect::<Vec<_>>(), [1, 2]);
         assert_eq!(found[1], [(0, 99)]);
         assert_eq!(found[2].len(), 2);
+    }
+
+    #[test]
+    fn what_an_artist_mostly_makes_stands_in_for_a_genre_nobody_named() {
+        let record = |artist: usize, genres: &[usize]| Album { artists: vec![artist], genres: genres.to_vec(), ..Album::default() };
+        let catalog = Catalog {
+            albums: vec![record(0, &[4, 1]), record(0, &[4]), record(0, &[2, 4, 1]), record(0, &[]), record(1, &[3]), record(1, &[])],
+            ..Catalog::default()
+        };
+        let usual = usual_genres(&catalog);
+        assert_eq!(usual[&0], [4, 1]);
+        assert!(!usual.contains_key(&1));
     }
 
     #[test]

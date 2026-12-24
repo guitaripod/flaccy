@@ -10,7 +10,7 @@ use flaccy_shared::discover::catalog::{Catalog, Placed};
 use flaccy_shared::discover::details::{shard, AlbumDetails, Shard};
 use flaccy_shared::discover::world::World;
 
-use crate::catalogue::{fame, row};
+use crate::catalogue::{fame, row, usual_genres};
 use crate::charts::{self, cut};
 use crate::gather::say;
 use crate::readers::{worth, Readers, Week};
@@ -93,11 +93,15 @@ fn rows(catalogue: &Catalog, news: &[(String, Whole)], readers: &Readers, fames:
     let mut common: HashMap<String, usize> = HashMap::new();
     catalogue.albums.iter().flat_map(|album| &album.genres).for_each(|genre| *common.entry(catalogue.genres[*genre].name.clone()).or_default() += 1);
     common.values_mut().for_each(|count| *count = (*count).max(genres::FEWEST));
+    let usual = usual_names(catalogue);
     let mut part = Catalog::default();
     let mut filed: HashMap<String, usize> = HashMap::new();
     let mut artists: HashMap<String, usize> = HashMap::new();
     for (id, album) in news {
-        let genres = genres::chosen(&album.genres, &common, 4)
+        let named = Some(genres::chosen(&album.genres, &common, 4)).filter(|names| !names.is_empty());
+        let genres = named
+            .or_else(|| album.artists.first().and_then(|artist| usual.get(artist.id.as_str())).cloned())
+            .unwrap_or_default()
             .into_iter()
             .map(|name| {
                 *filed.entry(name.clone()).or_insert_with(|| {
@@ -123,6 +127,12 @@ fn rows(catalogue: &Catalog, news: &[(String, Whole)], readers: &Readers, fames:
         part.albums.push(flaccy_shared::discover::album::Album { id: id.clone(), ..row });
     }
     part
+}
+
+/// What each artist of the catalogue mostly makes, by their MusicBrainz id.
+fn usual_names(catalogue: &Catalog) -> HashMap<&str, Vec<String>> {
+    let named = |genres: Vec<usize>| genres.into_iter().map(|genre| catalogue.genres[genre].name.clone()).collect();
+    usual_genres(catalogue).into_iter().map(|(artist, genres)| (catalogue.artists[artist].id.as_str(), named(genres))).collect()
 }
 
 /// The albums most read about in the last seven days, the first of each
