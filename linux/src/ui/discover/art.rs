@@ -20,6 +20,11 @@ const FADE_MS: u32 = 200;
 /// does not fetch every one of them again.
 const STEP: u32 = 64;
 
+/// How many pixels wide the cover is asked for that is shown `side` wide.
+pub fn pixels(side: i32) -> u32 {
+    (side.max(1) as u32 * artwork::display_scale()).next_multiple_of(STEP)
+}
+
 pub struct Art {
     album: Rc<Album>,
     texture: RefCell<Option<gdk::Texture>>,
@@ -53,7 +58,7 @@ impl Art {
     /// Gets the picture for a place `side` pixels wide on `widget`, unless one
     /// as large is there or on its way.
     pub fn wake(self: &Rc<Self>, covers: &Covers, widget: &impl IsA<gtk::Widget>, side: i32) {
-        let pixels = (side.max(1) as u32 * artwork::display_scale()).next_multiple_of(STEP);
+        let pixels = pixels(side);
         if self.album.art.is_empty() || self.asked_for.get() >= pixels {
             return;
         }

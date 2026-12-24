@@ -227,9 +227,95 @@ impl Grid {
     }
 }
 
+/// A part of a card from its leading edge.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Span {
+    pub start: f64,
+    pub width: f64,
+}
+
+/// How today's album lies on Home: a low card, its cover beside its words. With
+/// room to spare it goes on to how its story begins and what the critics gave
+/// it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Banner {
+    pub pad: f64,
+    pub height: f64,
+    pub cover: f64,
+    pub words: Span,
+    /// Where its buttons begin: under the words, or in a narrow window under
+    /// the cover.
+    pub buttons: f64,
+    pub story: Option<Span>,
+    pub score: Option<Span>,
+}
+
+/// The narrowest banner whose buttons stand beside its cover, and the narrowest
+/// one that says the score beside its words.
+const BANNER_WIDTH: f64 = 520.0;
+const SCORE_WIDTH: f64 = 640.0;
+/// How wide the score of a banner is, how little its words and its story get,
+/// how much of either is still read with ease, and what is between two of them.
+const SCORE_ROOM: f64 = 88.0;
+const LEAST_WORDS: f64 = 320.0;
+const LEAST_STORY: f64 = 260.0;
+const MOST_STORY: f64 = 560.0;
+const BETWEEN: f64 = 32.0;
+/// How wide a banner's cover is at most, which is the size it is brought in
+/// ahead in.
+pub const WIDEST_COVER: f64 = 148.0;
+
+impl Banner {
+    pub fn new(width: f64, has_story: bool, has_score: bool) -> Self {
+        if width < BANNER_WIDTH {
+            let (pad, cover) = (16.0, 108.0);
+            let start = 2.0 * pad + cover;
+            return Self { pad, height: 190.0, cover, words: Span { start, width: width - pad - start }, buttons: pad, story: None, score: None };
+        }
+        let (pad, cover) = (18.0, WIDEST_COVER);
+        let start = pad + cover + 22.0;
+        let score = (has_score && width >= SCORE_WIDTH).then_some(Span { start: width - pad - SCORE_ROOM, width: SCORE_ROOM });
+        let room = score.map_or(width - pad, |score| score.start - BETWEEN) - start;
+        let story = has_story.then(|| (room * 0.54).min(room - LEAST_WORDS - BETWEEN).min(MOST_STORY)).filter(|width| *width >= LEAST_STORY);
+        let words = story.map_or(room, |story| room - story - BETWEEN);
+        Self {
+            pad,
+            height: 2.0 * pad + cover,
+            cover,
+            words: Span { start, width: words },
+            buttons: start,
+            story: story.map(|width| Span { start: start + words + BETWEEN, width }),
+            score,
+        }
+    }
+
+    /// Whether the buttons stand beside the cover.
+    pub fn is_flat(&self) -> bool {
+        self.buttons > self.pad
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn b6_a_banner_says_more_the_wider_it_is_and_nothing_twice() {
+        let parts = |width: f64| {
+            let banner = Banner::new(width, true, true);
+            (banner.buttons == banner.words.start, banner.score.is_some(), banner.story.is_some())
+        };
+        assert_eq!([519.0, 520.0, 640.0, 937.0, 938.0].map(parts), [(false, false, false), (true, false, false), (true, true, false), (true, true, false), (true, true, true)]);
+        for width in 300..2_400 {
+            for (has_story, has_score) in [(false, false), (false, true), (true, false), (true, true)] {
+                let banner = Banner::new(f64::from(width), has_story, has_score);
+                let spans: Vec<Span> = [Some(banner.words), banner.story, banner.score].into_iter().flatten().collect();
+                assert!(spans.windows(2).all(|pair| (pair[0].start + pair[0].width + BETWEEN - pair[1].start).abs() < 1e-9), "{width}: {banner:?}");
+                assert!((spans[spans.len() - 1].start + spans[spans.len() - 1].width + banner.pad - f64::from(width)).abs() < 1e-9, "{width}: {banner:?}");
+                assert!(banner.words.width >= 130.0, "{width}: {banner:?}");
+            }
+        }
+    }
 
     #[test]
     fn b1_a_narrow_page_has_one_column_and_a_wide_one_a_stage() {

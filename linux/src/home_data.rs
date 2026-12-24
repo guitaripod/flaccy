@@ -14,6 +14,8 @@ use crate::suggested::SuggestedPlaylist;
 use crate::ui::mosaic::AlbumRef;
 use crate::ui::playlists::PlaylistCard;
 use chrono::Datelike;
+use flaccy_shared::discover::leaf::Leaf;
+use flaccy_shared::discover::person::Place;
 use flaccy_shared::home::{
     self, album_key, fold, hero, hero_mix, Availability, Block, ContextKind, Hero, HomePlay,
     Layout, OnThisDayPick, PlaybackContext, RecentContexts, RecentEntry, ResumePoint, WeekGlance,
@@ -413,6 +415,9 @@ pub struct HomeModel {
     pub recent: Vec<AlbumCard>,
     pub otd: Option<OtdCard>,
     pub week: WeekGlance,
+    /// The album Discover picked for the day and where it stands with the
+    /// person; none until one was picked.
+    pub today: Option<(Leaf, Place)>,
     pub downloads: usize,
     pub hero_lead: Option<AlbumRef>,
 }
@@ -427,6 +432,7 @@ pub struct Inputs<'a> {
     pub layout: &'a Layout,
     pub has_history: bool,
     pub is_playing: bool,
+    pub today: Option<(Leaf, Place)>,
     pub downloads: usize,
     pub now: i64,
     pub offset: i32,
@@ -492,6 +498,7 @@ pub fn compose(inputs: &Inputs) -> HomeModel {
         recent,
         otd,
         week,
+        today: inputs.today.clone(),
         downloads: inputs.downloads,
         hero_lead,
     }
@@ -986,6 +993,9 @@ impl HomeModel {
             self.week.daily,
             self.week.plays_delta()
         ));
+        if let Some((leaf, place)) = &self.today {
+            parts.push(format!("t|{}|{}|{place:?}", leaf.day, leaf.album));
+        }
         parts.push(format!("d|{}", self.downloads));
         parts.join("\n")
     }
@@ -1057,6 +1067,7 @@ mod tests {
         layout: Layout,
         has_history: bool,
         is_playing: bool,
+        today: Option<(Leaf, Place)>,
     }
 
     impl Fixture {
@@ -1071,6 +1082,7 @@ mod tests {
                 layout: Layout::standard(),
                 has_history: false,
                 is_playing: false,
+                today: None,
             }
         }
 
@@ -1085,6 +1097,7 @@ mod tests {
                 layout: &self.layout,
                 has_history: self.has_history,
                 is_playing: self.is_playing,
+                today: self.today.clone(),
                 downloads: 0,
                 now: NOW,
                 offset: 0,
@@ -1107,6 +1120,19 @@ mod tests {
                 context: crate::app::album_context(&album.title, &album.artist),
             });
         }
+    }
+
+    #[test]
+    fn a_new_album_of_the_day_or_a_new_place_of_it_draws_the_page_again() {
+        let mut fixture = Fixture::new(vec![album("Fear Inoculum", "Tool", 3, 0)]);
+        let leaf = Leaf { day: 20_811, album: "Q1".into(), ..Leaf::default() };
+        let mut prints = HashSet::from([fixture.model().fingerprint()]);
+        for today in [(leaf.clone(), Place::None), (leaf.clone(), Place::Wanted), (Leaf { album: "Q2".into(), ..leaf }, Place::None)] {
+            fixture.today = Some(today);
+            prints.insert(fixture.model().fingerprint());
+        }
+        assert_eq!(prints.len(), 4);
+        assert!(fixture.model().blocks.contains(&Block::Single(Section::TodaysAlbum)));
     }
 
     #[test]

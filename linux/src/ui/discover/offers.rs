@@ -44,7 +44,7 @@ pub fn present(ui: &Rc<Ui>, album: &Rc<Album>) {
     };
     show(&[]);
     dialog.present(Some(&ui.window));
-    if album.id.starts_with('a') {
+    if album.is_only_apples() {
         return;
     }
     let (files, id, still_open) = (Arc::clone(&deeds.discover.files), album.id.clone(), dialog.downgrade());

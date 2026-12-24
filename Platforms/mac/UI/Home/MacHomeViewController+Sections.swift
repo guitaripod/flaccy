@@ -303,6 +303,15 @@ extension MacHomeViewController {
         return MacHomeWeekCard(week: week, onOpenRecap: { MacHomeActions.openRecap() })
     }
 
+    func todaysAlbumSection(_ feed: HomeFeed) -> NSView {
+        let header = MacHomeSectionHeader(title: HomeCopy.title(for: .todaysAlbum), actionTitle: DiscoverCopy.discover) {
+            MacHomeActions.showSection(.discover)
+        }
+        let stack = section(header: header, shelf: todaysAlbum.view(for: feed))
+        stack.spacing = 12
+        return stack
+    }
+
     func madeForYou(_ feed: HomeFeed, index: MacHomeCoverIndex) -> NSView {
         let header = MacHomeSectionHeader(
             title: HomeCopy.title(for: .madeForYou), actionTitle: HomeCopy.seeAll
@@ -366,7 +375,7 @@ extension MacHomeViewController {
         return section(header: header, shelf: MacHomeShelf(cards: cards, spacing: 16))
     }
 
-    private func section(header: NSView, shelf: NSView) -> NSView {
+    private func section(header: NSView, shelf: NSView) -> NSStackView {
         let stack = NSStackView(views: [header, shelf])
         stack.orientation = .vertical
         stack.alignment = .leading

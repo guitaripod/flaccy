@@ -17,6 +17,12 @@ public enum DayStableOrder {
         return Int64((local / 86_400).rounded(.down))
     }
 
+    /// When the listening day after the one `date` falls in begins.
+    public static func nextDay(after date: Date, secondsFromGMT: Int) -> Date {
+        let begins = (day(of: date, secondsFromGMT: secondsFromGMT) + 1) * 86_400 + Int64(dayStartsAtHour * 3_600 - secondsFromGMT)
+        return Date(timeIntervalSince1970: Double(begins))
+    }
+
     /// A draw strictly between 0 and 1, fixed by the day and a candidate's name.
     public static func draw(day: Int64, name: String) -> Double {
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325

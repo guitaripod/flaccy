@@ -1,9 +1,11 @@
 //! The catalogue as it stands today, what the person's own music says of it,
-//! and the album picked for the day. Every page of Discover reads it, and it
-//! reads the network only when one of them is open. Whatever changes is told
-//! by `AppEvent::DiscoverChanged`. Mirrors `DiscoverStore` of the Apple
-//! clients.
+//! and the album picked for the day. Every page of Discover reads it, and Home
+//! the one album it shows. It reads the network while a page of Discover is
+//! open, and otherwise only when Home runs out of albums for the days to come.
+//! Whatever changes is told by `AppEvent::DiscoverChanged`. Mirrors
+//! `DiscoverStore` of the Apple clients.
 
+use super::covers::Covers;
 use crate::app::AppCore;
 use crate::db::{Db, WantlistItemRow};
 use crate::events::AppEvent;
@@ -12,17 +14,20 @@ use chrono::Offset;
 use flaccy_library::discover::edition::{self, Edition};
 use flaccy_library::discover::files::{Failure, Files};
 use flaccy_library::discover::listening::{self, Mine};
-use flaccy_library::discover::memory::{Memory, Shown};
+use flaccy_library::discover::memory::Memory;
 use flaccy_library::library::Album as Shelved;
 use flaccy_shared::day_order;
 use flaccy_shared::discover::album::Album;
 use flaccy_shared::discover::find::Finder;
+use flaccy_shared::discover::leaf::{self, Leaf};
 use flaccy_shared::discover::person::{Person, Place};
 use flaccy_shared::discover::taste::{self, Day, Pick};
 use flaccy_shared::discover::{covers, dates};
-use gtk::glib;
+use flaccy_shared::home::album_key;
+use gtk::prelude::*;
+use gtk::{gio, glib};
 use std::cell::{Cell, RefCell};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::{Rc, Weak};
 use std::sync::Arc;
@@ -33,6 +38,8 @@ const STANDS_FOR: Duration = Duration::from_secs(3 * 60 * 60);
 /// How long the library is left to settle before it is held against the
 /// catalogue again.
 const SETTLING: Duration = Duration::from_millis(800);
+/// How long Home waits before it has the network asked for its albums again.
+const HOME_ASKS_EVERY: Duration = Duration::from_secs(60 * 60);
 
 /// The person's own date and listening day, held so a page can be made for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -56,12 +63,14 @@ impl Today {
 /// What the reading thread hands over.
 enum News {
     Edition(Arc<Edition>, Person),
-    Done(Option<Failure>),
+    /// Nothing more comes. The answer of the server when it was asked.
+    Done(Option<Result<(), Failure>>),
 }
 
 pub struct Store {
     core: Weak<AppCore>,
     files: Arc<Files>,
+    covers: Rc<Covers>,
     country: String,
     memory: RefCell<Memory>,
     edition: RefCell<Option<Arc<Edition>>>,
@@ -74,14 +83,29 @@ pub struct Store {
     /// Counts what changed about the library, so only the last change is
     /// answered.
     hearing: Cell<u64>,
+    /// Counts the weeks picked ahead, so only the last of them is kept.
+    looking: Cell<u64>,
+    /// Whether a page of Discover has been open, which then keeps the
+    /// catalogue in hand.
+    is_wanted: Cell<bool>,
+    stocked_at: Cell<Option<Instant>>,
+    /// How many pixels wide Home shows a cover, once it has said so.
+    home_pixels: Cell<Option<u32>>,
+    /// The day's album when it was said no to, for it to come back if that is
+    /// taken back.
+    refused: RefCell<Option<Leaf>>,
+    /// The library's albums by title and credit, for an album the catalogue in
+    /// hand does not hold.
+    shelf: RefCell<Option<HashMap<String, Shelved>>>,
     finder: RefCell<Option<Arc<Finder>>>,
 }
 
 impl Store {
-    pub fn new(core: &Rc<AppCore>, files: Arc<Files>, country: &str) -> Rc<Self> {
+    pub fn new(core: &Rc<AppCore>, files: Arc<Files>, covers: Rc<Covers>, country: &str) -> Rc<Self> {
         let store = Rc::new(Self {
             core: Rc::downgrade(core),
             files,
+            covers,
             country: country.into(),
             memory: RefCell::new(Memory::open(&crate::home_state::data_dir().join("discover.json"))),
             edition: RefCell::default(),
@@ -92,12 +116,19 @@ impl Store {
             answered_at: Cell::new(None),
             is_reading: Cell::new(false),
             hearing: Cell::new(0),
+            looking: Cell::new(0),
+            is_wanted: Cell::new(false),
+            stocked_at: Cell::new(None),
+            home_pixels: Cell::new(None),
+            refused: RefCell::default(),
+            shelf: RefCell::default(),
             finder: RefCell::default(),
         });
         let weak = Rc::downgrade(&store);
         core.hub.subscribe(move |event| {
             let Some(store) = weak.upgrade() else { return false };
             if matches!(event, AppEvent::LibraryReloaded | AppEvent::WantlistChanged) {
+                store.shelf.take();
                 store.listen_again();
             }
             true
@@ -122,6 +153,11 @@ impl Store {
         self.pick.get()
     }
 
+    /// The album of the day as Home shows it, which asks no catalogue.
+    pub fn leaf(&self) -> Option<Leaf> {
+        self.memory.borrow().leaf(Today::now().number).cloned()
+    }
+
     /// Why the last question to the server came to nothing.
     pub fn failure(&self) -> Option<Failure> {
         self.failure.get()
@@ -141,9 +177,37 @@ impl Store {
     /// newer. Called when a page of it comes on, and with `anew` when the
     /// person asks.
     pub fn open(self: &Rc<Self>, anew: bool) {
+        self.is_wanted.set(true);
+        self.read(anew, true);
+    }
+
+    /// Has the albums of the days to come picked for Home before it runs out
+    /// of them: once there is none for tomorrow, and at most once in a while.
+    /// Over a connection that is paid for by the byte they are picked from what
+    /// is kept. What is read for it is let go of again when no page of Discover
+    /// wants it. Their covers are brought in as wide as Home shows them.
+    pub fn stock_home(self: &Rc<Self>, pixels: u32) {
+        self.home_pixels.set(Some(pixels));
+        self.bring_covers();
+        let has_tomorrow = self.memory.borrow().leaf(Today::now().number + 1).is_some();
+        let is_early = self.stocked_at.get().is_some_and(|at| at.elapsed() < HOME_ASKS_EVERY);
+        if !has_tomorrow && !is_early {
+            self.stocked_at.set(Some(Instant::now()));
+            self.read(false, !gio::NetworkMonitor::default().is_network_metered());
+        }
+    }
+
+    /// Whether the whole catalogue is in hand.
+    fn has_all(&self) -> bool {
+        self.edition.borrow().as_ref().is_some_and(|edition| edition.is_whole)
+    }
+
+    /// Reads what is kept, and with `asks` whatever the server has that is
+    /// newer.
+    fn read(self: &Rc<Self>, anew: bool, asks: bool) {
         self.turn_the_day();
         let is_due = self.answered_at.get().is_none_or(|at| at.elapsed() >= STANDS_FOR);
-        let is_whole = self.edition.borrow().as_ref().is_some_and(|edition| edition.is_whole);
+        let is_whole = self.has_all();
         if self.is_reading.get() || !(anew || is_due || !is_whole) {
             return;
         }
@@ -159,8 +223,8 @@ impl Store {
             let kept = if has_edition { None } else { Edition::kept(&files, &country) };
             let is_whole = is_whole || kept.as_ref().is_some_and(|edition| edition.is_whole);
             kept.into_iter().for_each(&hand_over);
-            let failure = edition::renew(&files, &country, is_whole, hand_over);
-            let _ = news.send_blocking(News::Done(failure));
+            let answer = asks.then(|| edition::renew(&files, &country, is_whole, hand_over).map_or(Ok(()), Err));
+            let _ = news.send_blocking(News::Done(answer));
         });
         if let Err(error) = reading {
             logger::error("discover", &format!("could not start reading: {error}"));
@@ -177,9 +241,10 @@ impl Store {
         self.changed();
     }
 
-    fn take(&self, news: News) {
+    fn take(self: &Rc<Self>, news: News) {
         match news {
-            News::Edition(edition, person) => {
+            News::Edition(edition, mut person) => {
+                person.dismissed.extend(self.memory.borrow().dismissed().iter().filter_map(|album| edition.world.place(album)));
                 logger::info(
                     "discover",
                     &format!("{}: {} albums, {} of them owned, {} artists known", edition.date(), edition.world.catalog.albums.len(), person.owned.len(), person.artists.len()),
@@ -189,17 +254,30 @@ impl Store {
                 self.finder.borrow_mut().take();
                 self.pick_for_the_day();
             }
-            News::Done(failure) => {
-                if let Some(failure) = failure {
-                    logger::warn("discover", &format!("could not be read: {failure:?}"));
-                } else {
-                    self.answered_at.set(Some(Instant::now()));
+            News::Done(answer) => {
+                match answer {
+                    Some(Err(failure)) => logger::warn("discover", &format!("could not be read: {failure:?}")),
+                    Some(Ok(())) => self.answered_at.set(Some(Instant::now())),
+                    None => {}
                 }
-                self.failure.set(failure);
+                if let Some(answer) = answer {
+                    self.failure.set(answer.err());
+                }
                 self.is_reading.set(false);
+                self.rest();
             }
         }
         self.changed();
+    }
+
+    /// Lets go of a catalogue that no page of Discover wants.
+    fn rest(&self) {
+        if !self.is_wanted.get() {
+            self.edition.take();
+            self.finder.take();
+            self.pick.set(None);
+            self.person.replace(Arc::default());
+        }
     }
 
     /// What the person's library, plays and Wantlist are read by, off the main
@@ -210,35 +288,69 @@ impl Store {
         Some(Listener { albums, dismissed: self.memory.borrow().dismissed(), db_path: core.db_path.clone() })
     }
 
-    fn turn_the_day(&self) {
+    /// Goes on to the day the clock says, which turns at five in the morning.
+    /// Says whether there was one to go on to.
+    pub fn turn_the_day(self: &Rc<Self>) -> bool {
         let today = Today::now();
         if today == *self.today.borrow() {
-            return;
+            return false;
         }
         *self.today.borrow_mut() = today;
         self.pick_for_the_day();
         self.changed();
+        true
     }
 
     /// Keeps the album already picked for the day, or picks one. It waits for
     /// the whole catalogue: a feed alone knows too little to choose from.
-    fn pick_for_the_day(&self) {
+    fn pick_for_the_day(self: &Rc<Self>) {
         let Some(edition) = self.edition().filter(|edition| edition.is_whole) else { return };
         let (world, person, today) = (&edition.world, self.person(), self.today());
-        let mut memory = self.memory.borrow_mut();
-        let kept = memory.pick(today.number).and_then(|kept| {
-            let album = world.place(&kept.album).filter(|album| !person.dismissed.contains(album))?;
-            let because = kept.because.as_ref().and_then(|id| world.catalog.artists.iter().position(|artist| artist.id == *id));
+        let past = self.memory.borrow().past(today.number);
+        let kept = self.memory.borrow().leaf(today.number).and_then(|leaf| {
+            let album = world.place(&leaf.album).filter(|album| !person.dismissed.contains(album))?;
+            let because = world.catalog.artists.iter().position(|artist| !artist.id.is_empty() && artist.id == leaf.because_id);
             Some(Pick { album, because, score: 0.0 })
         });
-        if kept.is_some() {
-            return self.pick.set(kept);
-        }
-        let pick = taste::today(world, &person, &today.day(), &memory.past(today.number));
+        let pick = kept.or_else(|| taste::today(world, &person, &today.day(), &past));
         self.pick.set(pick);
         if let Some(pick) = pick {
-            let because = pick.because.map(|artist| world.catalog.artists[artist].id.clone());
-            memory.remember(Shown { day: today.number, album: world.album(pick.album).id.clone(), because });
+            self.look_ahead(edition, person, today, pick, past);
+        }
+    }
+
+    /// Picks the albums of the days to come behind the one of today, away from
+    /// the main thread, for Home to show each on its own morning.
+    fn look_ahead(self: &Rc<Self>, edition: Arc<Edition>, person: Arc<Person>, today: Today, pick: Pick, past: HashSet<String>) {
+        self.looking.set(self.looking.get() + 1);
+        let looking = self.looking.get();
+        let weak = Rc::downgrade(self);
+        glib::spawn_future_local(async move {
+            let week = gio::spawn_blocking(move || leaf::week(&edition.world, &person, &today.day(), pick, &past)).await;
+            let (Ok(week), Some(store)) = (week, weak.upgrade()) else { return };
+            if store.looking.get() == looking {
+                store.lay(week);
+            }
+        });
+    }
+
+    /// Brings in the covers of the days to come, for Home's card to be whole on
+    /// a morning without a network. A connection that is paid for by the byte is
+    /// left alone.
+    fn bring_covers(&self) {
+        let Some(pixels) = self.home_pixels.get().filter(|_| !gio::NetworkMonitor::default().is_network_metered()) else { return };
+        let arts = self.memory.borrow().week().iter().map(|leaf| leaf.art.clone()).filter(|art| !art.is_empty()).collect();
+        self.covers.bring(arts, pixels);
+    }
+
+    fn lay(&self, week: Vec<Leaf>) {
+        let was = self.leaf();
+        self.memory.borrow_mut().lay(week);
+        self.bring_covers();
+        if self.leaf() != was {
+            if let Some(core) = self.core.upgrade() {
+                core.hub.emit(&AppEvent::HomeChanged);
+            }
         }
     }
 
@@ -273,15 +385,26 @@ impl Store {
         });
     }
 
-    /// Where an album stands with the person, one the catalogue does not hold
-    /// included.
+    /// Where an album stands with the person, one the catalogue in hand does not
+    /// hold included, which is then known by its name.
     pub fn standing(&self, album: &Album) -> Place {
         if let Some((edition, place)) = self.edition().and_then(|edition| edition.world.place(&album.id).map(|place| (Arc::clone(&edition), place))) {
             return self.person().place(&edition.world, place);
         }
         let Some(core) = self.core.upgrade() else { return Place::None };
+        if self.named(album).is_some() {
+            return Place::Owned;
+        }
         let key = wanted_key(album);
         if core.db.fetch_wanted_items().iter().any(|item| item.norm_key == key) { Place::Wanted } else { Place::None }
+    }
+
+    /// The library's album of the same title and credit.
+    fn named(&self, album: &Album) -> Option<Shelved> {
+        let library = self.core.upgrade()?.library.borrow().clone();
+        let mut shelf = self.shelf.borrow_mut();
+        let shelf = shelf.get_or_insert_with(|| library.albums.iter().rev().map(|own| (album_key(&own.title, &own.artist), own.clone())).collect());
+        shelf.get(&album_key(&album.title, &album.credit)).cloned()
     }
 
     /// Puts an album on the Wantlist or takes it off again, one the catalogue
@@ -318,10 +441,19 @@ impl Store {
     }
 
     /// Says no to an album by its id, or takes that back. What is said no to is
-    /// not offered again.
-    pub fn dismiss(&self, id: &str, is_dismissed: bool) {
+    /// not offered again, and another album takes the place of one that was the
+    /// day's.
+    pub fn dismiss(self: &Rc<Self>, id: &str, is_dismissed: bool) {
         self.memory.borrow_mut().dismiss(id, is_dismissed);
-        if let Some(place) = self.edition().and_then(|edition| edition.world.place(id)) {
+        if is_dismissed {
+            if let Some(leaf) = self.leaf().filter(|leaf| leaf.album == id) {
+                self.refused.replace(Some(leaf));
+            }
+        } else if let Some(leaf) = self.refused.borrow_mut().take_if(|leaf| leaf.album == id).filter(|leaf| leaf.day == Today::now().number) {
+            self.lay(vec![leaf]);
+        }
+        let Some(edition) = self.edition() else { return self.read(false, false) };
+        if let Some(place) = edition.world.place(id) {
             let mut person = self.person.borrow_mut();
             let dismissed = &mut Arc::make_mut(&mut person).dismissed;
             if is_dismissed { dismissed.insert(place) } else { dismissed.remove(&place) };
@@ -332,9 +464,11 @@ impl Store {
 
     /// The library's own copy of an album, the fullest when it has several.
     pub fn shelved(&self, album: &Album) -> Option<Shelved> {
-        let (core, edition) = (self.core.upgrade()?, self.edition()?);
-        let place = edition.world.place(&album.id).filter(|place| self.person.borrow().owned.contains_key(place))?;
-        let library = core.library.borrow().clone();
+        let Some((edition, place)) = self.edition().and_then(|edition| edition.world.place(&album.id).map(|place| (Arc::clone(&edition), place))) else { return self.named(album) };
+        if !self.person.borrow().owned.contains_key(&place) {
+            return None;
+        }
+        let library = self.core.upgrade()?.library.borrow().clone();
         listening::shelved(&edition.world, place, &library).cloned()
     }
 

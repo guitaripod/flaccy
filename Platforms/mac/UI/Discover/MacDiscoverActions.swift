@@ -14,7 +14,9 @@ struct MacDiscoverPages {
 final class MacDiscoverActions: MacDiscoverShelfDelegate {
 
     private weak var host: NSViewController?
-    let pages: MacDiscoverPages
+    /// The pages opened on the stack the screen stands on; `nil` for one that stands on none, like Home, from which each page
+    /// opens in the section it belongs to.
+    private let pages: MacDiscoverPages?
     private let store: DiscoverStore
     private let deeds: DiscoverDeeds
     /// The chip that is on, which the walls opened from here begin with.
@@ -22,7 +24,7 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
     /// Called before a page opens, for a search to remember what it was asked.
     var onOpen: (() -> Void)?
 
-    init(host: NSViewController, pages: MacDiscoverPages, store: DiscoverStore = .shared) {
+    init(host: NSViewController, pages: MacDiscoverPages?, store: DiscoverStore = .shared) {
         self.host = host
         self.pages = pages
         self.store = store
@@ -58,15 +60,23 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
     }
 
     func open(_ album: Discover.Album) {
+        guard let pages else { return LibraryNavigator.reveal(.album(album)) }
         push(MacDiscoverAlbumViewController(album, pages: pages))
     }
 
     func open(_ wall: DiscoverWall) {
+        guard let pages else { return LibraryNavigator.reveal(.wall(wall)) }
         push(MacDiscoverWallViewController(wall, family: family, pages: pages))
     }
 
     func openArtist(_ name: String, id: String?) {
+        guard let pages else { return LibraryNavigator.revealArtist(name, mbid: id) }
         push(pages.artist(name, id))
+    }
+
+    private func openShelved(_ album: Album) {
+        guard let pages else { return LibraryNavigator.revealAlbum(title: album.title, artist: album.artist) }
+        push(pages.album(album))
     }
 
     func openArtist(of album: Discover.Album) {
@@ -129,7 +139,7 @@ final class MacDiscoverActions: MacDiscoverShelfDelegate {
     private func perform(_ deed: DiscoverDeeds.Deed, _ album: Discover.Album, from source: NSView) {
         switch deed {
         case .play: deeds.play(album)
-        case .openShelved: deeds.shelved(album).map { push(pages.album($0)) }
+        case .openShelved: deeds.shelved(album).map(openShelved)
         case .want(let isWanted): deeds.want(album, isWanted)
         case .get: get(album, from: source)
         case .hear: deeds.hear(album)

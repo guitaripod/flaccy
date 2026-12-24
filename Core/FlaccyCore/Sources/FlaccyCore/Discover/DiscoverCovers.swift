@@ -26,4 +26,33 @@ extension Discover {
         guard parts.count == 8, parts[1] == "v4", parts[5].hasPrefix(parts[2...4].joined()) else { return nil }
         return "\(parts[0])/\(parts[5])/\(parts[6])"
     }
+
+    /// How a cover's colours, blurred into a wash, may stand behind words.
+    public enum Wash {
+
+        /// How light a wash is, from 0 for black to 1 for white: the grey as bright as where its lightest fifth begins. A
+        /// small bright spot counts for nothing.
+        public static func light(_ colours: some Sequence<(red: UInt8, green: UInt8, blue: UInt8)>) -> Double {
+            let greys = colours.map { grey($0.red, $0.green, $0.blue) }.sorted()
+            return greys.isEmpty ? 0 : greys[greys.count * 4 / 5]
+        }
+
+        /// The grey as bright as a colour, out of 1.
+        private static func grey(_ red: UInt8, _ green: UInt8, _ blue: UInt8) -> Double {
+            func linear(_ part: UInt8) -> Double { pow(Double(part) / 255, 2.2) }
+            return pow(0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue), 1 / 2.2)
+        }
+
+        /// How much black has to lie over a wash that light for white words to stand out from it seven to one, and the fainter
+        /// lines among them four and a half.
+        public static func shade(_ light: Double) -> Double {
+            1 - 0.35 / max(light, 0.35)
+        }
+
+        /// How strongly a page may wear a wash that light behind its top, for its words and links to stand out from it: a
+        /// white cover would light up a dark page, and a black one put out a light one.
+        public static func strength(_ light: Double, isDark: Bool) -> Double {
+            isDark ? min(0.28 / max(light, 0.01), 0.6) : min(0.2 / max(1 - light, 0.01), 0.4)
+        }
+    }
 }

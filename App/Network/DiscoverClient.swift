@@ -45,10 +45,13 @@ nonisolated struct DiscoverClient: Sendable {
     }()
 
     private let baseURL: URL?
+    private let covers: URL?
 
-    /// `baseURL` stands in for flaccy-api in tests and in a debug launch with `FLACCY_DISCOVER_URL`.
-    init(baseURL: URL? = DiscoverClient.standIn) {
+    /// `baseURL` stands in for flaccy-api, and `covers` for where Apple keeps its pictures, in tests and in a debug launch
+    /// with `FLACCY_DISCOVER_URL` and `FLACCY_DISCOVER_COVERS`.
+    init(baseURL: URL? = DiscoverClient.standIn, covers: URL? = DiscoverClient.coversStandIn) {
         self.baseURL = baseURL
+        self.covers = covers
     }
 
     /// Asks for `file`, sending the tag of what is kept so an answer that has not changed costs a few bytes.
@@ -66,7 +69,7 @@ nonisolated struct DiscoverClient: Sendable {
 
     /// The bytes of a cover, or `nil` when it cannot be had.
     func picture(_ address: URL) async -> Data? {
-        guard let (data, response) = try? await Self.session.data(from: Self.coversStandIn.map { $0.appending(path: address.path()) } ?? address),
+        guard let (data, response) = try? await Self.session.data(from: covers.map { $0.appending(path: address.path()) } ?? address),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return data
     }

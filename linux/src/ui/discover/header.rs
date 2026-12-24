@@ -31,6 +31,7 @@ pub struct Header {
     foot: gtk::Box,
     cover: Canvas,
     facts: gtk::Label,
+    genres: gtk::Label,
     standing: gtk::Label,
     score: Canvas,
     actions: Rc<Actions>,
@@ -40,18 +41,16 @@ pub struct Header {
 }
 
 impl Header {
-    pub fn new(deeds: &Rc<Deeds>, album: &Rc<Album>, genres: &str) -> Rc<Self> {
+    pub fn new(deeds: &Rc<Deeds>, album: &Rc<Album>) -> Rc<Self> {
         let title = paragraph("discover-name");
         title.set_label(&album.title);
         title.set_lines(2);
         title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        let (facts, genre, standing) = (paragraph("discover-facts"), paragraph("discover-facts"), paragraph("discover-standing"));
-        genre.set_label(genres);
-        genre.set_visible(!genres.is_empty());
+        let (facts, genres, standing) = (paragraph("discover-facts"), paragraph("discover-facts"), paragraph("discover-standing"));
         let words = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).spacing(px(3.0)).build();
         words.append(&title);
         words.append(&artist_link(deeds, album));
-        for label in [&facts, &genre, &standing] {
+        for label in [&facts, &genres, &standing] {
             words.append(label);
         }
         let row = gtk::Box::builder().spacing(px(GAP)).build();
@@ -68,7 +67,7 @@ impl Header {
         foot.append(&more(deeds, album));
         let root = gtk::Box::builder().orientation(gtk::Orientation::Vertical).vexpand(false).spacing(px(16.0)).build();
         root.append(&row);
-        Rc::new(Self { deeds: Rc::clone(deeds), art: Art::new(Rc::clone(album)), root, row, words, foot, cover, facts, standing, score, actions, reviews: Cell::new(album.reviews), is_narrow: Cell::new(None) })
+        Rc::new(Self { deeds: Rc::clone(deeds), art: Art::new(Rc::clone(album)), root, row, words, foot, cover, facts, genres, standing, score, actions, reviews: Cell::new(album.reviews), is_narrow: Cell::new(None) })
     }
 
     pub fn widget(&self) -> &gtk::Box {
@@ -81,9 +80,12 @@ impl Header {
         self.actions.on_hear(hear);
     }
 
-    pub fn show(&self, details: Option<&AlbumDetails>, place: Place) {
-        let album = self.art.album();
+    /// Shows what is known by now: `album` as the catalogue has it, once there
+    /// is one.
+    pub fn show(&self, album: &Album, genres: &str, details: Option<&AlbumDetails>, place: Place) {
         self.facts.set_label(&copy::facts(album, details));
+        self.genres.set_label(genres);
+        self.genres.set_visible(!genres.is_empty());
         let standing = copy::standing(place, album.songs);
         self.standing.set_visible(standing.is_some());
         self.standing.set_label(standing.as_deref().unwrap_or_default());

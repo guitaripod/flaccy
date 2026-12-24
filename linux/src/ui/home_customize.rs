@@ -177,7 +177,7 @@ impl Editor {
             return;
         };
         let from = row.index().max(0) as usize;
-        let to = (from as isize + step).clamp(0, 5);
+        let to = (from as isize + step).clamp(0, Section::ALL.len() as isize - 1);
         if to as usize == from {
             return;
         }

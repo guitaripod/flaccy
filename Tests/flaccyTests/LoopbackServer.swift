@@ -10,6 +10,8 @@ nonisolated final class LoopbackServer: @unchecked Sendable {
         var type = "application/json"
         var body: String
         var picture: Data?
+        /// The tag it goes out with. Whoever sends the same one back is told that nothing changed.
+        var tag: String?
 
         static let missing = Answer(status: 404, type: "text/html", body: "<html>404</html>")
     }
@@ -61,8 +63,10 @@ nonisolated final class LoopbackServer: @unchecked Sendable {
             else { return connection.cancel() }
             lock.withLock { heads.append(head) }
             let reply = answer(components) ?? .missing
-            let body = reply.picture ?? Data(reply.body.utf8)
-            let top = "HTTP/1.1 \(reply.status) X\r\nContent-Type: \(reply.type)\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
+            let isKnown = reply.tag.map { head.lowercased().contains("if-none-match: \($0.lowercased())") } ?? false
+            let body = isKnown ? Data() : reply.picture ?? Data(reply.body.utf8)
+            let tag = reply.tag.map { "ETag: \($0)\r\n" } ?? ""
+            let top = "HTTP/1.1 \(isKnown ? 304 : reply.status) X\r\nContent-Type: \(reply.type)\r\n\(tag)Content-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             connection.send(content: Data(top.utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
         }
     }

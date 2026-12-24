@@ -12,8 +12,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     private static let radius: CGFloat = 22
     private static let gapOverButtons: CGFloat = 16
 
-    private let washLayer = CALayer()
-    private let shade = CAGradientLayer()
+    private let ground = MacDiscoverGround()
     private let cover = MacDiscoverCoverView(radius: 12, hasShadow: true)
     private let eyebrow = MacDiscoverText.label(11, .bold, .white.withAlphaComponent(0.72))
     private let titleLabel = MacDiscoverText.label(26, .bold, .white, lines: 2)
@@ -27,7 +26,6 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     private let actions = MacDiscoverActionRow()
     private var words: DiscoverTodayWords?
     private var album: Discover.Album?
-    private var blurring: Task<Void, Never>?
 
     /// Whether the card is on a stage, where its words are larger.
     var isLarge = false {
@@ -61,19 +59,16 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         wantsLayer = true
         layer?.masksToBounds = true
         layer?.cornerCurve = .continuous
-        washLayer.contentsGravity = .resizeAspectFill
-        shade.colors = [NSColor.black.withAlphaComponent(0.3).cgColor, NSColor.black.withAlphaComponent(0.6).cgColor]
-        for part in [washLayer, shade] { layer?.addSublayer(part) }
         eyebrow.attributedStringValue = NSAttributedString(string: DiscoverCopy.todaysAlbum.localizedUppercase, attributes: [
             .kern: 0.8, .font: NSFont.systemFont(ofSize: 11, weight: .bold), .foregroundColor: NSColor.white.withAlphaComponent(0.72),
         ])
         reasonIcon.contentTintColor = .white
         reasonIcon.imageScaling = .scaleNone
-        for view in [cover, eyebrow, titleLabel, artistLabel, reasonIcon, reasonLabel, score, factsLabel, storyLabel, verdicts, actions] { addSubview(view) }
+        for view in [ground, cover, eyebrow, titleLabel, artistLabel, reasonIcon, reasonLabel, score, factsLabel, storyLabel, verdicts, actions] { addSubview(view) }
         for label in [eyebrow, titleLabel, artistLabel, reasonIcon, reasonLabel, factsLabel, storyLabel] { label.setAccessibilityElement(false) }
         cover.cast(0.4)
         cover.onPicture = { [weak self] picture in
-            self?.blur(picture)
+            self?.ground.take(picture)
             self?.onPicture?(picture)
         }
         setAccessibilityElement(true)
@@ -82,8 +77,6 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    isolated deinit { blurring?.cancel() }
 
     override var isFlipped: Bool { true }
     override var ringRadius: CGFloat { Self.radius }
@@ -100,8 +93,6 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         storyLabel.font = .systemFont(ofSize: isLarge ? 15 : 13.5)
     }
 
-    private var isReversed: Bool { userInterfaceLayoutDirection == .rightToLeft }
-
     /// Whether the words stand beside the cover and not under it.
     private var lies: Bool { !isLarge || bounds.width >= bounds.height * 1.35 }
 
@@ -110,29 +101,11 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         layer?.cornerRadius = ThemeShape.radius(Self.radius)
-        washLayer.frame = bounds.insetBy(dx: -40, dy: -40)
-        shade.frame = bounds
         CATransaction.commit()
+        ground.frame = bounds
         let room = bounds.insetBy(dx: Self.pad, dy: Self.pad)
         guard words != nil, room.width > 160, room.height > 160 else { return }
         if lies { layLying(in: room) } else { layStanding(in: room) }
-    }
-
-    /// Puts a view into the card, mirrored for a page that is read from the right.
-    private func put(_ view: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
-        let x = isReversed ? bounds.width - x - width : x
-        if let label = view as? NSTextField {
-            label.place(x: x, y: y, width: width, height: height)
-        } else {
-            view.frame = NSRect(x: x, y: y, width: max(width, 0), height: max(height, 0))
-        }
-    }
-
-    /// Lays a label from `y` down and answers where the next one starts.
-    private func stack(_ label: NSTextField, at x: CGFloat, _ y: CGFloat, _ width: CGFloat, gap: CGFloat) -> CGFloat {
-        let height = MacDiscoverText.height(of: label, in: width)
-        put(label, x, y, width, height)
-        return height > 0 ? y + height + gap : y
     }
 
     private func layReason(at x: CGFloat, _ y: CGFloat, _ width: CGFloat, gap: CGFloat) -> CGFloat {
@@ -223,8 +196,8 @@ final class MacDiscoverTodayView: MacDiscoverTile {
     }
 
     func show(_ words: DiscoverTodayWords, of album: Discover.Album) {
+        ground.show(album.colour, isAnother: album.id != self.album?.id)
         self.album = album
-        layer?.backgroundColor = (album.colour == 0 ? NSColor.darkGray : NSColor(cover: album.colour)).cgColor
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         guard words != self.words else { return }
         self.words = words
@@ -241,27 +214,8 @@ final class MacDiscoverTodayView: MacDiscoverTile {
 
     override func stateDidChange() {
         cover.cast(isHovered ? 1 : 0.4)
-        shade.opacity = isHovered ? 0.86 : 1
+        ground.isLit = isHovered
         alphaValue = isPressed ? 0.9 : 1
-    }
-
-    /// Lays the cover, blurred, behind the words. It is made once for a cover, away from the main thread.
-    private func blur(_ picture: CGImage) {
-        blurring?.cancel()
-        blurring = Task { [weak self] in
-            let wash = await Self.wash(picture)
-            guard !Task.isCancelled, let self else { return }
-            let fade = CATransition()
-            fade.type = .fade
-            fade.duration = 0.35
-            washLayer.add(fade, forKey: "wash")
-            washLayer.contents = wash
-        }
-    }
-
-    @concurrent
-    nonisolated private static func wash(_ picture: CGImage) async -> CGImage? {
-        MacCoverWash.of(picture)
     }
 }
 
@@ -280,7 +234,7 @@ final class MacDiscoverVerdictsView: NSView {
         guard verdicts != shown || columns != self.columns else { return }
         (shown, self.columns) = (verdicts, columns)
         while lines.count < verdicts.count {
-            let (by, said) = (MacDiscoverText.label(12.5, .regular, .white.withAlphaComponent(0.66)), MacDiscoverText.label(12.5, .semibold, .white))
+            let (by, said) = (MacDiscoverText.label(12.5, .regular, .white.withAlphaComponent(0.72)), MacDiscoverText.label(12.5, .semibold, .white))
             said.font = .monospacedDigitSystemFont(ofSize: 12.5, weight: .semibold)
             for label in [by, said] {
                 label.setAccessibilityElement(false)

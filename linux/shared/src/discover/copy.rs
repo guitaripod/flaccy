@@ -17,6 +17,8 @@ use crate::load_progress::group_digits;
 pub const DISCOVER: &str = "Discover";
 pub const CLAIM: &str = "Find what to own next.";
 pub const TODAYS_ALBUM: &str = "Today's Album";
+/// What Home says of Discover until the first album is picked.
+pub const INVITATION: &str = "One album a day, picked on this computer from the music you play.";
 pub const ALL: &str = "All";
 pub const SEE_ALL: &str = "See All";
 pub const BROWSE_ALL: &str = "Browse All";

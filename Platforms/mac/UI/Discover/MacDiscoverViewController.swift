@@ -65,9 +65,7 @@ final class MacDiscoverViewController: NSViewController {
         observe(NSView.boundsDidChangeNotification, from: scroll.contentView) { $0.scrolled() }
         observe(PreviewPlayer.didChange) { $0.followPreview() }
         observe(.flaccySearchQueryChanged) { $0.search() }
-        for name in [NSApplication.didBecomeActiveNotification, .NSCalendarDayChanged] {
-            observe(name) { page in if page.view.window?.isVisible == true { page.model.open() } }
-        }
+        observe(NSApplication.didBecomeActiveNotification) { page in if page.view.window?.isVisible == true { page.model.open() } }
         render()
     }
 

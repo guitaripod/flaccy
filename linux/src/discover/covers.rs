@@ -125,6 +125,7 @@ struct Source {
 }
 
 pub struct Covers {
+    source: Source,
     held: RefCell<HashMap<Key, Held>>,
     held_bytes: Cell<usize>,
     clock: Cell<u64>,
@@ -143,7 +144,10 @@ impl Covers {
     /// Keeps covers in `folder`. `stand_in` serves them in place of Apple, for
     /// a demo's invented catalogue.
     pub fn new(folder: CacheFolder, user_agent: &str, stand_in: Option<String>) -> Rc<Self> {
+        let agent = ureq::AgentBuilder::new().timeout(PATIENCE).max_idle_connections_per_host(WORKERS).user_agent(user_agent).build();
+        let source = Source { folder, agent, stand_in };
         let covers = Rc::new(Self {
+            source: source.clone(),
             held: RefCell::default(),
             held_bytes: Cell::new(0),
             clock: Cell::new(0),
@@ -151,8 +155,6 @@ impl Covers {
             fetches: RefCell::default(),
             queue: Arc::new(Queue::default()),
         });
-        let agent = ureq::AgentBuilder::new().timeout(PATIENCE).max_idle_connections_per_host(WORKERS).user_agent(user_agent).build();
-        let source = Source { folder, agent, stand_in };
         let (answers, incoming) = async_channel::unbounded::<Answer>();
         for number in 0..WORKERS {
             let (queue, source, answers) = (Arc::clone(&covers.queue), source.clone(), answers.clone());
@@ -190,6 +192,19 @@ impl Covers {
         fetches.insert(key.clone(), Fetch { id, wanted: Arc::downgrade(&wanted), waiters: vec![waiter] });
         self.queue.push(Job { key, id, turn: self.turn(), wanted: Arc::downgrade(&wanted) });
         Ask { _wanted: wanted, _own: own }
+    }
+
+    /// Brings covers into the folder for a place `pixels` wide and for their
+    /// colours, for a page that is shown when there may be no network.
+    pub fn bring(&self, arts: Vec<String>, pixels: u32) {
+        let source = self.source.clone();
+        let _ = std::thread::Builder::new().name("flaccy-discover-ahead".into()).spawn(move || {
+            for art in arts {
+                for size in [pixels, WASH_SOURCE] {
+                    source.bytes(&art, size);
+                }
+            }
+        });
     }
 
     fn take(&self, answer: Answer) {

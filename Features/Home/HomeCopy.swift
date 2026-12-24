@@ -33,6 +33,7 @@ enum HomeCopy {
         case .recentlyAdded: String(localized: "Recently Added")
         case .onThisDay: String(localized: "On This Day")
         case .thisWeek: String(localized: "This Week")
+        case .todaysAlbum: DiscoverCopy.todaysAlbum
         }
     }
 
@@ -44,6 +45,7 @@ enum HomeCopy {
         case .recentlyAdded: String(localized: "New in your library")
         case .onThisDay: String(localized: "From your listening history")
         case .thisWeek: String(localized: "A glance at Recap")
+        case .todaysAlbum: String(localized: "Picked for you, from Discover")
         }
     }
 

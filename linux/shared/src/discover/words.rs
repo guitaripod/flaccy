@@ -9,6 +9,7 @@ use super::album::Album;
 use super::copy;
 use super::countries;
 use super::details::{AlbumDetails, Part};
+use super::leaf::Leaf;
 use super::person::{Person, Place};
 use super::shelves::{Card, Move, ShelfKind};
 use super::taste::Day;
@@ -149,11 +150,20 @@ pub struct TodayWords {
 
 impl TodayWords {
     pub fn new(album: &Album, details: Option<&AlbumDetails>, because: Option<usize>, world: &World, place: Place) -> Self {
+        Self::made(album, facts(album, Some(world)), because.map(|artist| world.catalog.artists[artist].name.as_str()), details, place)
+    }
+
+    /// The words of the day's album where there is no catalogue to ask.
+    pub fn of(leaf: &Leaf, details: Option<&AlbumDetails>, place: Place) -> Self {
+        Self::made(&leaf.as_album(), leaf.facts(), Some(leaf.because.as_str()).filter(|artist| !artist.is_empty()), details, place)
+    }
+
+    fn made(album: &Album, facts: String, because: Option<&str>, details: Option<&AlbumDetails>, place: Place) -> Self {
         let critics = details.and_then(|details| details.critics.as_ref());
         let listed = details.map_or(0, |details| details.tracks.len());
         let count = critics.map_or(0, |critics| critics.count).max(album.reviews) as usize;
-        let reason = because.map_or_else(|| "Trending this week".into(), |artist| copy::because(&world.catalog.artists[artist].name));
-        let (facts, story) = (facts(album, Some(world)), details.map(|details| details.about.clone()).unwrap_or_default());
+        let reason = because.map_or_else(|| "Trending this week".into(), copy::because);
+        let story = details.map(|details| details.about.clone()).unwrap_or_default();
         let mut said = vec![copy::TODAYS_ALBUM.to_string(), copy::by(&album.title, &album.credit), reason.clone()];
         said.extend((!facts.is_empty()).then(|| facts.clone()));
         said.extend((album.score > 0).then(|| format!("critics {} out of 100", album.score)));
@@ -265,6 +275,7 @@ pub fn details(album: &Album, details: &AlbumDetails, world: &World) -> Vec<Line
 #[cfg(test)]
 mod tests {
     use super::super::details::{Certification, Peak, Person as Credited};
+    use super::super::taste::Pick;
     use super::super::world::sample;
     use super::*;
 
@@ -297,6 +308,18 @@ mod tests {
         };
         let lines: Vec<String> = around_the_world(&details, "fi").into_iter().map(|line| format!("{}: {}", line.name, line.value)).collect();
         assert_eq!(lines, ["🇫🇮 Finland: No. 28", "🇺🇸 United States: No. 13", "🇬🇧 United Kingdom: No. 20 · Gold", "🇸🇪 Sweden: 2× Platinum"]);
+    }
+
+    #[test]
+    fn the_days_album_says_the_same_without_the_catalogue() {
+        let world = sample::world();
+        let pick = Pick { album: 0, because: Some(1), score: 0.0 };
+        let album = world.album(0);
+        let whole = TodayWords::new(album, None, pick.because, &world, Place::Wanted);
+        let of_leaf = TodayWords::of(&Leaf::new(&world, pick, 20_810), None, Place::Wanted);
+        assert_eq!(of_leaf, TodayWords { length: String::new(), ..whole });
+        let nobody = TodayWords::of(&Leaf::new(&world, Pick { because: None, ..pick }, 20_810), None, Place::None);
+        assert_eq!((nobody.reason.as_str(), nobody.is_theirs), ("Trending this week", false));
     }
 
     #[test]

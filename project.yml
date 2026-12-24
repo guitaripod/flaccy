@@ -249,8 +249,10 @@ targets:
           - Discover/DiscoverButtons.swift
           - Discover/DiscoverCardView.swift
           - Discover/DiscoverCoverView.swift
+          - Discover/DiscoverDailyView.swift
           - Discover/DiscoverDoorCell.swift
           - Discover/DiscoverFiltersView.swift
+          - Discover/DiscoverGround.swift
           - Discover/DiscoverMetrics.swift
           - Discover/DiscoverOffersViewController.swift
           - Discover/DiscoverPageCells.swift
@@ -304,6 +306,7 @@ targets:
           - Home/HomeMixCardCell.swift
           - Home/HomeSegmentedProgressView.swift
           - Home/HomeSnapshotPlan.swift
+          - Home/HomeTodaysAlbumCell.swift
           - Home/HomeTrackQuality.swift
           - Home/HomeViewModel.swift
           - Home/HomeSparkView.swift

@@ -5,6 +5,7 @@ extension Notification.Name {
     static let flaccyRevealAlbum = Notification.Name("flaccy.mac.revealAlbum")
     static let flaccyRevealArtist = Notification.Name("flaccy.mac.revealArtist")
     static let flaccyRevealGenre = Notification.Name("flaccy.mac.revealGenre")
+    static let flaccyRevealInDiscover = Notification.Name("flaccy.mac.revealInDiscover")
     static let flaccySearchQueryChanged = Notification.Name("flaccy.mac.searchQueryChanged")
     static let flaccyClearSearch = Notification.Name("flaccy.mac.clearSearch")
 }
@@ -21,6 +22,13 @@ enum LibraryNavigator {
         static let mbid = "mbid"
         static let query = "query"
         static let trackPath = "trackPath"
+        static let discovered = "discovered"
+    }
+
+    /// A page of Discover that is opened from elsewhere in the window.
+    enum Discovered {
+        case album(Discover.Album)
+        case wall(DiscoverWall)
     }
 
     /// Reveals an album, and the song on it a link named, so the page opens on
@@ -53,6 +61,11 @@ enum LibraryNavigator {
     /// Opens a genre's page, named by its `Genres.key`.
     static func revealGenre(key: String) {
         NotificationCenter.default.post(name: .flaccyRevealGenre, object: nil, userInfo: [Key.genre: key])
+    }
+
+    /// Opens a page of Discover, one of an album the library need not have among them.
+    static func reveal(_ page: Discovered) {
+        NotificationCenter.default.post(name: .flaccyRevealInDiscover, object: nil, userInfo: [Key.discovered: page])
     }
 }
 

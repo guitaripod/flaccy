@@ -91,6 +91,9 @@ extension Discover {
             self.colour = colour
         }
 
+        /// Whether only Apple's store has it, and not the catalogue.
+        public var isOnlyApples: Bool { id.hasPrefix("a") }
+
         /// The year it came out, 0 when nobody knows.
         public var year: Int {
             Int(date.prefix(4)) ?? 0

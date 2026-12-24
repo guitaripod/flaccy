@@ -68,7 +68,10 @@ final class HomeViewModel {
             RecentContextStore.didChange,
             HomeLayoutStore.didChange,
             PurchaseManager.stateDidChange,
+            DiscoverStore.leafDidChange,
+            WantlistService.didChange,
             UIApplication.willEnterForegroundNotification,
+            UIApplication.significantTimeChangeNotification,
         ] + HomeLaunchGate.openingNotifications
         for name in names {
             NotificationCenter.default.publisher(for: name)

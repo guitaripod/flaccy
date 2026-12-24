@@ -48,6 +48,7 @@ extension HomeViewController {
         case .recentlyAdded:
             return shelfSection(width: HomeAlbumCardCell.artSide, height: HomeAlbumCardCell.artSide + 56, pageInset: pageInset)
         case .onThisDay, .thisWeek: return glanceSection(columns: 1, pageInset: pageInset)
+        case .todaysAlbum: return todaysAlbumSection(pageInset: pageInset)
         case .pair: return glanceSection(columns: 2, pageInset: pageInset)
         case .footer: return footerSection(pageInset: pageInset)
         }
@@ -230,6 +231,17 @@ extension HomeViewController {
         group.interItemSpacing = .fixed(12)
         let section = NSCollectionLayoutSection(group: group)
         section.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: pageInset, bottom: 20, trailing: pageInset)
+        return section
+    }
+
+    /// Today's album across the page, or on the leading side of a fold, so its words never run over the hinge.
+    private func todaysAlbumSection(pageInset: CGFloat) -> NSCollectionLayoutSection {
+        let size = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(198))
+        let group = NSCollectionLayoutGroup.vertical(layoutSize: size, subitems: [NSCollectionLayoutItem(layoutSize: size)])
+        let section = NSCollectionLayoutSection(group: group)
+        let trailing = foldHalves(pageInset: pageInset).map { pageInset + $0.gap + $0.trailing } ?? pageInset
+        section.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: pageInset, bottom: 20, trailing: trailing)
+        section.boundarySupplementaryItems = [header()]
         return section
     }
 

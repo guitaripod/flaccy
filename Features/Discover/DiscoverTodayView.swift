@@ -48,8 +48,7 @@ final class DiscoverTodayView: UIView {
     private static let leastForVerdicts: CGFloat = 200
 
     let stance: Stance
-    private let backdrop = UIImageView()
-    private let shade = CAGradientLayer()
+    private let ground = DiscoverGround()
     private let face = DiscoverFace()
     private let cover = DiscoverCoverView(radius: 12)
     private let score = DiscoverScoreView()
@@ -62,7 +61,7 @@ final class DiscoverTodayView: UIView {
     private let reasonLabel = UILabel()
     private let storyLabel = UILabel()
     private let actions = DiscoverActionRow()
-    private var blurring: Task<Void, Never>?
+    private var shown: String?
 
     var onOpen: (() -> Void)?
     /// Called with the cover once it is there, for the page to take its colour from.
@@ -93,14 +92,13 @@ final class DiscoverTodayView: UIView {
         clipsToBounds = true
         layer.cornerRadius = Self.radius
         layer.cornerCurve = .continuous
-        dressBackdrop()
         dressLabels()
         arrange()
         face.lifted = self
         face.onHold = { [weak self] isHeld in self?.midgarShowsPress(isHeld) }
         face.addAction(UIAction { [weak self] _ in self?.onOpen?() }, for: .touchUpInside)
         cover.onPicture = { [weak self] picture in
-            self?.blur(picture)
+            self?.ground.take(picture)
             self?.onPicture?(picture)
         }
         accessibilityElements = [face, actions]
@@ -108,8 +106,6 @@ final class DiscoverTodayView: UIView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
-
-    isolated deinit { blurring?.cancel() }
 
     var zoomCover: UIView? { cover.zoomCover }
 
@@ -124,20 +120,6 @@ final class DiscoverTodayView: UIView {
         let words = fonts.eyebrow.lineHeight + 2 * fonts.title.lineHeight + fonts.artist.lineHeight + fonts.reason.lineHeight + storyLines * fonts.story.lineHeight
         let gaps = gapUnderEyebrow + gapUnderCover + 2 + 8 + 8 + gapOverButtons
         return (2 * pad + standingCover(in: width) + words + gaps + DiscoverActionRow.height).rounded(.up)
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        shade.frame = bounds
-        CATransaction.commit()
-    }
-
-    private func dressBackdrop() {
-        backdrop.contentMode = .scaleAspectFill
-        shade.colors = [UIColor.black.withAlphaComponent(0.3).cgColor, UIColor.black.withAlphaComponent(0.62).cgColor]
-        backdrop.layer.addSublayer(shade)
     }
 
     private func dressLabels() {
@@ -166,11 +148,11 @@ final class DiscoverTodayView: UIView {
     }
 
     private func arrange() {
-        for view in [backdrop, cover, face, actions] {
+        for view in [ground, cover, face, actions] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
-        NSLayoutConstraint.activate([backdrop, face].flatMap { view in
+        NSLayoutConstraint.activate([ground, face].flatMap { view in
             [
                 view.topAnchor.constraint(equalTo: topAnchor), view.leadingAnchor.constraint(equalTo: leadingAnchor),
                 view.trailingAnchor.constraint(equalTo: trailingAnchor), view.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -253,7 +235,8 @@ final class DiscoverTodayView: UIView {
     }
 
     func show(_ words: DiscoverTodayWords, of album: Discover.Album) {
-        backgroundColor = album.colour == 0 ? .darkGray : UIColor(cover: album.colour)
+        ground.show(album.colour, isAnother: album.id != shown)
+        shown = album.id
         cover.show(album, side: stance.cover)
         titleLabel.text = words.title
         artistLabel.text = words.artist
@@ -268,21 +251,6 @@ final class DiscoverTodayView: UIView {
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         face.accessibilityLabel = words.spoken
         accessibilityElements = [face] + actions.buttons
-    }
-
-    /// Lays the cover, blurred, behind the words. It is made once for a cover, away from the main thread.
-    private func blur(_ picture: UIImage) {
-        blurring?.cancel()
-        blurring = Task { [weak self] in
-            let wash = await Self.wash(picture)
-            guard !Task.isCancelled, let self else { return }
-            backdrop.fadeIn(wash)
-        }
-    }
-
-    @concurrent
-    nonisolated private static func wash(_ picture: UIImage) async -> UIImage? {
-        CoverBlur.blurred(picture)
     }
 }
 

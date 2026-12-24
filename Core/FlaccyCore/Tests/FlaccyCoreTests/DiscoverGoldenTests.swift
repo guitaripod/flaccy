@@ -12,7 +12,7 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Plays: Decodable { var credit: String, all: Int, recent: Int }
         struct Names: Decodable { var credit: String, names: [String] }
         struct Page: Decodable {
-            var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, families: [String], personal: Int, front: [String],
+            var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, week: [String], families: [String], personal: Int, front: [String],
                 shelves: [String]
         }
         struct Shelf: Decodable { var kind: String, number: Int, family: String?, shelf: String }
@@ -22,7 +22,7 @@ final class DiscoverGoldenTests: XCTestCase {
                 genres: [String], decades: [String], kinds: [String]
         }
         struct Find: Decodable { var title: String, credit: String, year: Int, id: String? }
-        struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String }
+        struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String, banners: [String] }
         struct Cover: Decodable { var art: String, pixels: Int, url: String? }
         struct Date: Decodable { var date: String, day: String, ahead: Int? }
         struct Shard: Decodable { var id: String, shard: String }
@@ -101,6 +101,8 @@ final class DiscoverGoldenTests: XCTestCase {
             let today = Discover.Taste.today(world, person, day, past: [])
             XCTAssertEqual(describe(today), item.today, label)
             XCTAssertEqual(describe(Discover.Taste.today(world, person, day, past: Set(item.past))), item.instead, label)
+            let week = today.map { Discover.Leaf.week(world, person, from: day, pick: $0, past: []) } ?? []
+            XCTAssertEqual(week.map(describe), item.week, label)
             let page = Discover.Page(world, person, day, family: item.family.flatMap(Discover.Family.init), today: today)
             XCTAssertEqual(page.families.map(\.rawValue), item.families, label)
             XCTAssertEqual(page.personal, item.personal, label)
@@ -172,7 +174,14 @@ final class DiscoverGoldenTests: XCTestCase {
                 "\(fixed(grid.margin)) \(fixed(grid.gap)) \(fixed(grid.filters)) \(grid.columns) \(fixed(grid.cover)), \(plain.columns) \(fixed(plain.cover)), \(within.columns) \(fixed(within.cover))",
                 item.grid, label
             )
+            let banners = [(true, true), (true, false), (false, true)].map { Discover.Banner(width: item.width, hasStory: $0.0, hasScore: $0.1) }
+            XCTAssertEqual(banners.map(describe), item.banners, label)
         }
+    }
+
+    private func describe(_ banner: Discover.Banner) -> String {
+        let parts = [banner.words, banner.story, banner.score].map { $0.map { "\(fixed($0.start))+\(fixed($0.width))" } ?? "-" }
+        return ([banner.pad, banner.height, banner.cover, banner.buttons].map(fixed) + parts).joined(separator: " ")
     }
 
     func testAddressesDatesAndShardsAreTheSame() {
@@ -251,6 +260,12 @@ extension DiscoverGoldenTests {
     private func describe(_ pick: Discover.Pick?) -> String {
         guard let pick else { return "none" }
         return "\(id(pick.album)) < \(pick.because.map { world.catalog.artists[$0].id } ?? "nobody") \(String(format: "%.6f", pick.score))"
+    }
+
+    private func describe(_ leaf: Discover.Leaf) -> String {
+        let because = leaf.because.isEmpty ? "nobody" : "\(leaf.becauseID) \(leaf.because)"
+        let album = [leaf.title, leaf.credit, leaf.facts, "\(leaf.score)/\(leaf.reviews)", "\(leaf.apple)", leaf.art, String(format: "%06x", leaf.colour)].joined(separator: " | ")
+        return "\(leaf.day) \(leaf.id) | \(album) < \(because)"
     }
 
     private func describe(_ card: Discover.Card) -> String {

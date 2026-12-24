@@ -37,6 +37,12 @@ nonisolated final class HomeSnapshotPlanTests: XCTestCase {
         XCTAssertEqual(plan[0].items, [.secondLook])
     }
 
+    @MainActor func testTheAlbumOfTheDayStandsWhereItsSectionDoes() {
+        let plan = plan(feed(hero: .dayOne, blocks: [.single(.todaysAlbum), .single(.madeForYou)]))
+        XCTAssertEqual(plan.map(\.section), [.hero, .todaysAlbum, .madeForYou, .footer])
+        XCTAssertEqual(plan[1].items, [.todaysAlbum])
+    }
+
     @MainActor func testGetStartedTakesTheHeroSlotAndTheRestOfHomeStays() {
         let plan = plan(feed(hero: .dayOne, blocks: [.single(.madeForYou)], promo: .getStarted))
         XCTAssertEqual(plan.map(\.section), [.hero, .madeForYou, .footer])

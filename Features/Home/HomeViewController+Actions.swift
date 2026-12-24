@@ -207,6 +207,8 @@ extension HomeViewController {
             start(memory.album.tracks, context: context, shuffled: false)
         case .week:
             tabController?.show(.recap)
+        case .todaysAlbum:
+            openTodaysAlbum()
         default:
             break
         }
@@ -258,7 +260,7 @@ extension HomeViewController {
 
     func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .jump, .mix, .libraryRadio, .recent, .memory, .week: true
+        case .jump, .mix, .libraryRadio, .recent, .memory, .week, .todaysAlbum: true
         default: false
         }
     }

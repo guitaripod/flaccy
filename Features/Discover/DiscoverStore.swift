@@ -3,17 +3,22 @@ import Foundation
 import MidgarCore
 
 /// Discover on this device: the catalogue as it stands today, what the person's own music says of it, and the album picked
-/// for the day. Every screen of Discover reads it, and it reads the network only when one of them is open.
+/// for the day. Every screen of Discover reads it, and Home the one album it shows. It reads the network while a screen of
+/// Discover is open, and otherwise only when Home runs out of albums for the days to come.
 final class DiscoverStore {
 
     static let shared = DiscoverStore()
 
     static let didChange = Notification.Name("DiscoverDidChange")
+    /// Posted when another album is the day's, for Home.
+    static let leafDidChange = Notification.Name("DiscoverLeafDidChange")
 
     /// How long an answer stands before the server is asked again.
     private static let standsFor: TimeInterval = 3 * 60 * 60
     /// How long the library is left to settle before it is held against the catalogue again.
     private static let settling: Duration = .milliseconds(800)
+    /// How long Home waits before it has the network asked for its albums again.
+    private static let homeAsksEvery: TimeInterval = 60 * 60
 
     private(set) var edition: DiscoverEdition?
     private(set) var person = Discover.Person()
@@ -24,21 +29,36 @@ final class DiscoverStore {
     private(set) var failure: DiscoverClient.Failure?
 
     private let files: DiscoverFiles
+    private let covers: DiscoverCovers
     private let memory: DiscoverMemory
     private let library: LibraryProviding
     private let country: String
     private let now: () -> Date
     private var askedAt: Date?
+    private var stockedAt: Date?
+    /// How many pixels wide Home shows a cover, once it has said so.
+    private var homePixels: Int?
+    /// Whether a screen of Discover has been open, which then keeps the catalogue in hand.
+    private var isWanted = false
+    /// The day's album when it was said no to, for it to come back if that is taken back.
+    private var refused: Discover.Leaf?
+    /// The library's albums by title and credit, for an album the catalogue in hand does not hold.
+    private var shelf: [String: Album]?
+    private var stocking: Task<Void, Never>?
     private var reading: Task<Void, Never>?
     private var listening: Task<Void, Never>?
+    private var looking: Task<Void, Never>?
+    private var bringing: Task<Void, Never>?
+    private var turning: Task<Void, Never>?
     private var finder: Task<Discover.Finder, Never>?
     private var observers: [NSObjectProtocol] = []
 
     init(
-        files: DiscoverFiles = .shared, memory: DiscoverMemory = DiscoverMemory(), library: LibraryProviding = Library.shared,
-        country: String? = nil, now: @escaping () -> Date = { Date() }
+        files: DiscoverFiles = .shared, covers: DiscoverCovers = .shared, memory: DiscoverMemory = DiscoverMemory(),
+        library: LibraryProviding = Library.shared, country: String? = nil, now: @escaping () -> Date = { Date() }
     ) {
         self.files = files
+        self.covers = covers
         self.memory = memory
         self.library = library
         self.country = country ?? Locale.current.region?.identifier.lowercased() ?? DiscoverEdition.otherCountry
@@ -49,29 +69,62 @@ final class DiscoverStore {
     /// Whether anything is still on its way: the page keeps its placeholders while it is.
     var isReading: Bool { reading != nil }
 
+    /// The album of the day as Home shows it, which asks no catalogue.
+    var leaf: Discover.Leaf? { memory.leaf(of: Self.day(at: now()).number) }
+
     /// Brings Discover up to date: what is kept at once, then whatever is newer. Called when a screen of it comes on, and
     /// with `anew` when the person asks.
     func open(anew: Bool = false) {
+        isWanted = true
+        read(anew: anew)
+    }
+
+    /// Has the albums of the days to come picked for Home before it runs out of them: once there is none for tomorrow, and at
+    /// most once in a while. Over a connection that costs by the byte they are picked from what is kept. What is read for it
+    /// is let go of again when no screen of Discover wants it. Their covers are brought in as wide as Home shows them.
+    func stockHome(coversOf pixels: Int) {
+        homePixels = pixels
+        watchTheDay()
+        bringCovers()
+        let isEarly = stockedAt.map { now().timeIntervalSince($0) < Self.homeAsksEvery } ?? false
+        guard !isEarly, memory.leaf(of: Self.day(at: now()).number + 1) == nil else { return }
+        stockedAt = now()
+        stocking = Task { read(asks: await SampleDownloadPolicy.currentConfirmation() == nil) }
+    }
+
+    /// Waits for what `open` or `stockHome` began.
+    func settle() async {
+        await stocking?.value
+        await reading?.value
+        await listening?.value
+        await looking?.value
+        await bringing?.value
+    }
+
+    private func read(anew: Bool = false, asks: Bool = true) {
         watchTheLibrary()
+        watchTheDay()
         turnTheDay()
         guard reading == nil else { return }
         let isDue = askedAt.map { now().timeIntervalSince($0) >= Self.standsFor } ?? true
         guard anew || isDue || edition?.isWhole != true else { return }
         reading = Task {
-            await read()
+            if edition == nil { await take(DiscoverEdition.kept(in: files, country: country)) }
+            if asks { await askForNews() }
             reading = nil
+            await looking?.value
+            rest()
             changed()
         }
     }
 
-    /// Waits for what `open` began.
-    func settle() async {
-        await reading?.value
-        await listening?.value
+    /// Lets go of a catalogue that no screen of Discover wants.
+    private func rest() {
+        guard !isWanted, reading == nil else { return }
+        (edition, finder, pick, person) = (nil, nil, nil, Discover.Person())
     }
 
-    private func read() async {
-        if edition == nil { await take(DiscoverEdition.kept(in: files, country: country)) }
+    private func askForNews() async {
         async let whole = renew(.catalog)
         async let ranked = renewCharts()
         let feed = await renew(.feed)
@@ -107,6 +160,7 @@ final class DiscoverStore {
     private func take(_ fresh: DiscoverEdition?) async {
         guard let fresh else { return }
         person = await DiscoverListening(library: library, dismissed: memory.dismissed).person(in: fresh.world)
+        memory.dismissed.compactMap(fresh.world.place).forEach { person.dismiss($0, true) }
         edition = fresh
         finder = nil
         pickForTheDay()
@@ -124,6 +178,23 @@ final class DiscoverStore {
         day = today
         pickForTheDay()
         changed()
+        NotificationCenter.default.post(name: Self.leafDidChange, object: self)
+    }
+
+    /// Turns the day while Flaccy stands open, so a page left on overnight shows the morning's album.
+    private func watchTheDay() {
+        guard turning == nil else { return }
+        turning = Task { [weak self] in
+            while let left = self?.untilTheDayTurns {
+                try? await Task.sleep(for: .seconds(left))
+                self?.turnTheDay()
+            }
+        }
+    }
+
+    private var untilTheDayTurns: TimeInterval {
+        let now = now()
+        return max(DayStableOrder.nextDay(after: now, secondsFromGMT: TimeZone.current.secondsFromGMT(for: now)).timeIntervalSince(now), 1)
     }
 
     /// Keeps the album already picked for the day, or picks one. It waits for the whole catalogue: a feed alone knows too
@@ -131,20 +202,57 @@ final class DiscoverStore {
     private func pickForTheDay() {
         guard let edition, edition.isWhole else { return }
         let world = edition.world
-        if let kept = memory.pick(of: day), let album = world.place(kept.album), !person.dismissed.contains(album) {
-            pick = Discover.Pick(album: album, because: kept.because.flatMap(world.artist(id:)), score: 0)
-            return
+        let past = memory.past(before: day.number)
+        if let kept = memory.leaf(of: day.number), let album = world.place(kept.id), !person.dismissed.contains(album) {
+            pick = Discover.Pick(album: album, because: kept.becauseID.isEmpty ? nil : world.artist(id: kept.becauseID), score: 0)
+        } else {
+            pick = Discover.Taste.today(world, person, day, past: past)
         }
-        pick = Discover.Taste.today(world, person, day, past: memory.past(before: day))
-        guard let pick else { return }
-        memory.remember(DiscoverMemory.Shown(day: day.number, album: world.album(pick.album).id, because: pick.because.map { world.catalog.artists[$0].id }))
+        if let pick { lookAhead(from: pick, in: world, past: past) }
+    }
+
+    /// Picks the albums of the days to come behind the one of today, away from the main thread, for Home to show each on its
+    /// own morning.
+    private func lookAhead(from pick: Discover.Pick, in world: Discover.World, past: Set<String>) {
+        looking?.cancel()
+        looking = Task { [person, day] in
+            let week = await Self.week(world, person, from: day, pick: pick, past: past)
+            if !Task.isCancelled { lay(week) }
+        }
+    }
+
+    @concurrent
+    private static func week(_ world: Discover.World, _ person: Discover.Person, from day: Discover.Day, pick: Discover.Pick, past: Set<String>) async -> [Discover.Leaf] {
+        Discover.Leaf.week(world, person, from: day, pick: pick, past: past)
+    }
+
+    /// Brings in the covers of the days to come, for Home's card to be whole on a morning without a network. A connection that
+    /// costs by the byte is left alone.
+    private func bringCovers() {
+        guard let homePixels else { return }
+        bringing?.cancel()
+        bringing = Task { [covers, arts = memory.week.map(\.art)] in
+            let missing = await covers.missing(arts, pixels: homePixels)
+            guard !missing.isEmpty, await SampleDownloadPolicy.currentConfirmation() == nil else { return }
+            for art in missing where !Task.isCancelled { _ = await covers.cover(art, pixels: homePixels) }
+        }
+    }
+
+    private func lay(_ week: [Discover.Leaf]) {
+        let was = leaf
+        memory.lay(week)
+        bringCovers()
+        if leaf != was { NotificationCenter.default.post(name: Self.leafDidChange, object: self) }
     }
 
     private func watchTheLibrary() {
         guard observers.isEmpty else { return }
         observers = [Library.didUpdateNotification, WantlistService.didChange].map { name in
             NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.listenAgain() }
+                MainActor.assumeIsolated {
+                    self?.shelf = nil
+                    self?.listenAgain()
+                }
             }
         }
     }
@@ -163,11 +271,27 @@ final class DiscoverStore {
         }
     }
 
-    /// Where an album stands with the person, one the catalogue does not hold included.
+    /// Where an album stands with the person, one the catalogue in hand does not hold included, which is then known by its
+    /// name.
     func standing(of album: Discover.Album) -> Discover.Place {
         if let world = edition?.world, let place = world.place(album.id) { return person.place(world, place) }
+        if named(album) != nil { return .owned }
         let key = WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)
         return WantlistService.shared.wantedItems().contains { $0.normKey == key } ? .wanted : .none
+    }
+
+    /// The library's own copy of an album, the fullest when it has several.
+    func shelved(_ album: Discover.Album) -> Album? {
+        guard let world = edition?.world, let place = world.place(album.id) else { return named(album) }
+        return person.owned[place] == nil ? nil : DiscoverListening.shelved(place, in: world, library: library)
+    }
+
+    /// The library's album of the same title and credit.
+    private func named(_ album: Discover.Album) -> Album? {
+        watchTheLibrary()
+        let shelf = shelf ?? Dictionary(library.albums.map { (HomeKeys.album(title: $0.title, credit: $0.artist), $0) }, uniquingKeysWith: { first, _ in first })
+        self.shelf = shelf
+        return shelf[HomeKeys.album(title: album.title, credit: album.credit)]
     }
 
     /// Puts an album on the Wantlist or takes it off again, one the catalogue does not hold included.
@@ -181,16 +305,18 @@ final class DiscoverStore {
         changed()
     }
 
-    /// Says no to an album, or takes that back. What is said no to is not offered again.
-    func dismiss(_ album: Int, _ isDismissed: Bool) {
-        guard let edition else { return }
-        let id = edition.world.album(album).id
+    /// Says no to an album by its id, or takes that back. What is said no to is not offered again, and another album takes the
+    /// place of one that was the day's.
+    func dismiss(_ album: String, _ isDismissed: Bool) {
+        memory.dismiss(album, isDismissed)
         if isDismissed {
-            memory.dismiss(id)
-        } else {
-            memory.bringBack(id)
+            refused = leaf.flatMap { $0.id == album ? $0 : nil } ?? refused
+        } else if let refused, refused.id == album {
+            self.refused = nil
+            if refused.day == Self.day(at: now()).number { lay([refused]) }
         }
-        person.dismiss(album, isDismissed)
+        guard let world = edition?.world else { return read(asks: false) }
+        if let place = world.place(album) { person.dismiss(place, isDismissed) }
         pickForTheDay()
         changed()
     }

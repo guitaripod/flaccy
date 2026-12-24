@@ -25,14 +25,16 @@ pub enum Section {
     RecentlyAdded,
     OnThisDay,
     ThisWeek,
+    TodaysAlbum,
 }
 
 impl Section {
-    pub const ALL: [Section; 6] = [
+    pub const ALL: [Section; 7] = [
         Section::Resume,
         Section::JumpBackIn,
         Section::OnThisDay,
         Section::ThisWeek,
+        Section::TodaysAlbum,
         Section::MadeForYou,
         Section::RecentlyAdded,
     ];
@@ -45,6 +47,7 @@ impl Section {
             Section::RecentlyAdded => "recentlyAdded",
             Section::OnThisDay => "onThisDay",
             Section::ThisWeek => "thisWeek",
+            Section::TodaysAlbum => "todaysAlbum",
         }
     }
 
@@ -145,8 +148,8 @@ impl Layout {
     }
 
     /// Reads `encoded` back. Unknown identifiers are dropped, duplicates keep
-    /// their first place, and a section the text does not mention joins at
-    /// the end, visible.
+    /// their first place, and a section the text does not mention joins where
+    /// the standard order has it, visible.
     pub fn decode(text: Option<&str>) -> Layout {
         let Some(text) = text.filter(|t| !t.trim().is_empty()) else {
             return Layout::standard();
@@ -164,13 +167,25 @@ fn sections_in(list: &str) -> Vec<Section> {
         .collect()
 }
 
+/// `order` with every section in it once: one it does not know, added by a
+/// later version, stands behind the one it follows in the standard order.
 fn completed(order: Vec<Section>) -> Vec<Section> {
     let mut seen = HashSet::new();
-    order
+    let mut completed: Vec<Section> = order
         .into_iter()
-        .chain(Section::ALL)
         .filter(|section| seen.insert(*section))
-        .collect()
+        .collect();
+    let mut place = 0;
+    for section in Section::ALL {
+        match completed.iter().position(|known| *known == section) {
+            Some(at) => place = at + 1,
+            None => {
+                completed.insert(place, section);
+                place += 1;
+            }
+        }
+    }
+    completed
 }
 
 /// What leads Home. See `HomeHero` in Swift.
@@ -234,7 +249,7 @@ pub fn shows(section: Section, facts: &Availability) -> bool {
     match section {
         Section::Resume => hero(facts) != Hero::Empty,
         Section::JumpBackIn => facts.jump_back_in_count >= MINIMUM_JUMP_BACK_IN,
-        Section::MadeForYou => facts.library_track_count > 0,
+        Section::MadeForYou | Section::TodaysAlbum => facts.library_track_count > 0,
         Section::RecentlyAdded => facts.recently_added_count > 0,
         Section::OnThisDay => facts.has_on_this_day,
         Section::ThisWeek => facts.has_week_plays,
@@ -779,7 +794,7 @@ mod tests {
     fn l1_standard_encodes_every_section_and_nothing_hidden() {
         assert_eq!(
             Layout::standard().encoded(),
-            "continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|"
+            "continue,jumpBackIn,onThisDay,thisWeek,todaysAlbum,madeForYou,recentlyAdded|"
         );
         assert!(Layout::standard().is_standard());
     }
@@ -792,53 +807,47 @@ mod tests {
     }
 
     #[test]
-    fn l3_decode_keeps_the_order_and_appends_unmentioned_sections() {
-        let l = layout("thisWeek,continue|thisWeek");
+    fn l3_a_section_the_text_does_not_know_joins_behind_the_one_it_follows() {
+        let l = layout("recentlyAdded,thisWeek,onThisDay,continue,madeForYou,jumpBackIn|thisWeek");
         assert_eq!(
             l.order(),
             &[
+                Section::RecentlyAdded,
                 Section::ThisWeek,
-                Section::Resume,
-                Section::JumpBackIn,
+                Section::TodaysAlbum,
                 Section::OnThisDay,
+                Section::Resume,
                 Section::MadeForYou,
-                Section::RecentlyAdded
+                Section::JumpBackIn
             ]
         );
         assert_eq!(l.hidden(), &HashSet::from([Section::ThisWeek]));
         assert_eq!(
             l.visible(),
             vec![
-                Section::Resume,
-                Section::JumpBackIn,
+                Section::RecentlyAdded,
+                Section::TodaysAlbum,
                 Section::OnThisDay,
+                Section::Resume,
                 Section::MadeForYou,
-                Section::RecentlyAdded
+                Section::JumpBackIn
             ]
         );
+        let older = "continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|";
+        assert!(layout(older).is_standard());
     }
 
     #[test]
     fn l4_unknown_identifiers_and_duplicates_are_dropped() {
         let l = layout("bogus,madeForYou,madeForYou|bogus,continue");
-        assert_eq!(
-            l.order(),
-            &[
-                Section::MadeForYou,
-                Section::Resume,
-                Section::JumpBackIn,
-                Section::OnThisDay,
-                Section::ThisWeek,
-                Section::RecentlyAdded
-            ]
-        );
+        assert_eq!(l.order(), &Section::ALL);
         assert_eq!(l.hidden(), &HashSet::from([Section::Resume]));
     }
 
     #[test]
     fn l5_moves_clamp_to_either_end() {
         assert_eq!(Layout::standard().moving(0, 99).order().last(), Some(&Section::Resume));
-        assert_eq!(Layout::standard().moving(5, -3).order().first(), Some(&Section::RecentlyAdded));
+        assert_eq!(Layout::standard().moving(6, -3).order().first(), Some(&Section::RecentlyAdded));
         assert_eq!(Layout::standard().moving(9, 0), Layout::standard());
     }
 
@@ -847,7 +856,7 @@ mod tests {
         let hidden = Layout::standard().setting(Section::OnThisDay, false);
         assert_eq!(
             hidden.encoded(),
-            "continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|onThisDay"
+            "continue,jumpBackIn,onThisDay,thisWeek,todaysAlbum,madeForYou,recentlyAdded|onThisDay"
         );
         assert_eq!(Layout::decode(Some(&hidden.encoded())), hidden);
         assert_eq!(hidden.setting(Section::OnThisDay, true), Layout::standard());
@@ -875,6 +884,7 @@ mod tests {
         assert_eq!(hero(&f), Hero::Empty);
         assert!(!shows(Section::Resume, &f));
         assert!(!shows(Section::MadeForYou, &f));
+        assert!(!shows(Section::TodaysAlbum, &f));
     }
 
     #[test]
@@ -916,6 +926,7 @@ mod tests {
                 Block::Single(Section::Resume),
                 Block::Single(Section::JumpBackIn),
                 Block::Pair(Section::OnThisDay, Section::ThisWeek),
+                Block::Single(Section::TodaysAlbum),
                 Block::Single(Section::MadeForYou),
                 Block::Single(Section::RecentlyAdded),
             ]
@@ -935,6 +946,7 @@ mod tests {
             vec![
                 Block::Single(Section::Resume),
                 Block::Single(Section::ThisWeek),
+                Block::Single(Section::TodaysAlbum),
                 Block::Single(Section::MadeForYou),
             ]
         );
@@ -942,7 +954,7 @@ mod tests {
 
     #[test]
     fn c7_compact_sections_pair_only_when_neighbours() {
-        let l = layout("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou|");
+        let l = layout("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou,todaysAlbum|todaysAlbum");
         assert_eq!(
             blocks(&l, &facts()),
             vec![
@@ -954,7 +966,7 @@ mod tests {
                 Block::Single(Section::MadeForYou),
             ]
         );
-        let between = layout("onThisDay,recentlyAdded,thisWeek|recentlyAdded");
+        let between = layout("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou|recentlyAdded");
         assert_eq!(
             blocks(&between, &facts()).first(),
             Some(&Block::Pair(Section::OnThisDay, Section::ThisWeek))

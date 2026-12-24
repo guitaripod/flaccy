@@ -23,6 +23,14 @@ final class DayStableOrderTests: XCTestCase {
         XCTAssertEqual(DayStableOrder.day(of: Date(timeIntervalSince1970: 1_795_237_200), secondsFromGMT: 0), 20_778)
     }
 
+    func testD1bTheNextDayBeginsAtTheNextFiveInTheMorning() {
+        let five = Date(timeIntervalSince1970: 1_795_237_200)
+        XCTAssertEqual(DayStableOrder.nextDay(after: five.addingTimeInterval(-1), secondsFromGMT: 0), five)
+        XCTAssertEqual(DayStableOrder.nextDay(after: five, secondsFromGMT: 0), five.addingTimeInterval(86_400))
+        XCTAssertEqual(DayStableOrder.nextDay(after: five.addingTimeInterval(-7_201), secondsFromGMT: 7_200), five.addingTimeInterval(-7_200))
+        XCTAssertEqual(DayStableOrder.nextDay(after: five, secondsFromGMT: -28_800), five.addingTimeInterval(28_800))
+    }
+
     func testD2DrawsMatchTheSharedVectors() {
         XCTAssertEqual(DayStableOrder.draw(day: 20_412, name: "kind of blue\u{0}miles davis"), 0.20503830680303542)
         XCTAssertEqual(DayStableOrder.draw(day: 20_413, name: "kind of blue\u{0}miles davis"), 0.8589927958451198)

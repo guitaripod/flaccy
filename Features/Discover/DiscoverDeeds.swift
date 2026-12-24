@@ -67,7 +67,7 @@ final class DiscoverDeeds {
             first = [.want(place != .wanted), .get]
         }
         if album.apple > 0, !isOnItsPage { first.append(.hear(isOn: isHeard(album))) }
-        let canRefuse = place != .owned && world?.place(album.id) != nil
+        let canRefuse = place != .owned && !album.isOnlyApples
         return [first, [.openArtist, .share], canRefuse ? [.dismiss] : []].filter { !$0.isEmpty }
     }
 
@@ -78,13 +78,10 @@ final class DiscoverDeeds {
     }
 
     /// The library's own copy of an album, when it has one.
-    func shelved(_ album: Discover.Album) -> Album? {
-        guard let world, let place = world.place(album.id), store.person.owned[place] != nil else { return nil }
-        return DiscoverListening.shelved(place, in: world, library: Library.shared)
-    }
+    func shelved(_ album: Discover.Album) -> Album? { store.shelved(album) }
 
     func play(_ album: Discover.Album) {
-        guard let own = shelved(album) else { return }
+        guard let own = store.shelved(album) else { return }
         PreviewPlayer.shared.stop()
         AudioPlayer.shared.play(own.tracks, startingAt: 0)
     }
@@ -113,9 +110,8 @@ final class DiscoverDeeds {
 
     /// Says no to an album, with a way back.
     func dismiss(_ album: Discover.Album) {
-        guard let place = world?.place(album.id) else { return }
-        store.dismiss(place, true)
-        offerBack(String(localized: "\(album.title) won't be picked for you again")) { [store] in store.dismiss(place, false) }
+        store.dismiss(album.id, true)
+        offerBack(String(localized: "\(album.title) won't be picked for you again")) { [store] in store.dismiss(album.id, false) }
     }
 
     /// What is passed on: Flaccy's own page of the album, which opens it in whatever the other person listens with, or its

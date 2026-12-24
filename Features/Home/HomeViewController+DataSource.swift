@@ -61,6 +61,9 @@ extension HomeViewController {
         let week = UICollectionView.CellRegistration<HomeWeekCardCell, WeekGlance> { cell, _, week in
             cell.configure(with: week)
         }
+        let todaysAlbum = UICollectionView.CellRegistration<HomeTodaysAlbumCell, HomeItem> { [weak self] cell, _, _ in
+            self?.dress(cell)
+        }
         let edit = UICollectionView.CellRegistration<HomeEditFooterCell, HomeItem> { [weak self] cell, _, _ in
             cell.onTap = { [weak self] in self?.presentEditHome() }
         }
@@ -99,6 +102,8 @@ extension HomeViewController {
             case .week:
                 guard let entry = feed.week else { return nil }
                 return collectionView.dequeueConfiguredReusableCell(using: week, for: indexPath, item: entry)
+            case .todaysAlbum:
+                return collectionView.dequeueConfiguredReusableCell(using: todaysAlbum, for: indexPath, item: item)
             case .edit:
                 return collectionView.dequeueConfiguredReusableCell(using: edit, for: indexPath, item: item)
             }
@@ -116,6 +121,10 @@ extension HomeViewController {
             case .recentlyAdded:
                 header.configure(title: HomeCopy.title(for: .recentlyAdded), actionTitle: HomeCopy.seeAll) { [weak self] in
                     self?.tabController?.showRecentlyAddedInLibrary()
+                }
+            case .todaysAlbum:
+                header.configure(title: HomeCopy.title(for: .todaysAlbum), actionTitle: DiscoverCopy.discover) { [weak self] in
+                    self?.tabController?.show(.discover)
                 }
             default:
                 break

@@ -12,6 +12,7 @@ nonisolated enum HomeSectionID: Hashable, Sendable {
     case recentlyAdded
     case onThisDay
     case thisWeek
+    case todaysAlbum
     case pair
     case footer
 }
@@ -32,6 +33,7 @@ nonisolated enum HomeItem: Hashable, Sendable {
     case recent(String)
     case memory
     case week
+    case todaysAlbum
     case edit
 }
 
@@ -117,6 +119,8 @@ nonisolated enum HomeSnapshotPlan {
             return (.onThisDay, [.memory])
         case .thisWeek:
             return (.thisWeek, [.week])
+        case .todaysAlbum:
+            return (.todaysAlbum, [.todaysAlbum])
         }
     }
 }

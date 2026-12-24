@@ -42,6 +42,12 @@ nonisolated struct HomeFeed: Sendable {
         let album: Album
     }
 
+    /// The album Discover picked for today, and where it stands with the person.
+    nonisolated struct TodaysAlbum: Sendable, Hashable {
+        let leaf: Discover.Leaf
+        let place: Discover.Place
+    }
+
     let facts: HomeAvailability
     let hero: HomeHero
     let blocks: [HomeBlock]
@@ -53,6 +59,7 @@ nonisolated struct HomeFeed: Sendable {
     let recentlyAdded: [Album]
     let onThisDay: Memory?
     let week: WeekGlance?
+    var todaysAlbum: TodaysAlbum? = nil
     var promo: HomePromo? = nil
     var proofLines: [PaywallProof.Line] = []
 
@@ -141,6 +148,7 @@ nonisolated struct HomeFeedInputs: Sendable {
     let promo: HomePromoInputs
     let now: Date
     let calendar: Calendar
+    var todaysLeaf: Discover.Leaf? = nil
 
     @MainActor
     static func current(player: AudioPlaying = AudioPlayer.shared, library: LibraryProviding = Library.shared) -> HomeFeedInputs {
@@ -158,7 +166,8 @@ nonisolated struct HomeFeedInputs: Sendable {
             layout: HomeLayoutStore.shared.layout,
             promo: HomePromoInputs.current(tracks: library.allTracks),
             now: Date(),
-            calendar: .listening
+            calendar: .listening,
+            todaysLeaf: HomeLayoutStore.shared.layout.isVisible(.todaysAlbum) ? DiscoverStore.shared.leaf : nil
         )
     }
 }
@@ -253,6 +262,7 @@ nonisolated enum HomeFeedBuilder {
             recentlyAdded: recentlyAdded,
             onThisDay: memory,
             week: week.hasPlays ? week : nil,
+            todaysAlbum: inputs.todaysLeaf.map { todaysAlbum($0, index: index, database: database) },
             promo: promo.card,
             proofLines: promo.proof
         )
@@ -551,6 +561,14 @@ nonisolated enum HomeFeedBuilder {
         guard let pick = OnThisDay.pick(plays, now: inputs.now, calendar: inputs.calendar),
               let album = index.album(title: pick.album, artist: pick.artist) else { return nil }
         return HomeFeed.Memory(pick: pick, album: album)
+    }
+
+    /// Where the day's album stands is known by its name alone: Home has no catalogue in hand.
+    nonisolated private static func todaysAlbum(_ leaf: Discover.Leaf, index: AlbumIndex, database: DatabaseManager) -> HomeFeed.TodaysAlbum {
+        guard index.byKey[HomeKeys.album(title: leaf.title, credit: leaf.credit)] == nil else { return HomeFeed.TodaysAlbum(leaf: leaf, place: .owned) }
+        let key = WantlistService.normKey(kind: .album, title: leaf.title, artist: leaf.credit)
+        let wanted = (try? database.fetchWantlist(states: [WantlistState.wanted.rawValue])) ?? []
+        return HomeFeed.TodaysAlbum(leaf: leaf, place: wanted.contains { $0.normKey == key } ? .wanted : .none)
     }
 
     nonisolated private static func homePlays(_ rows: [ScrobbleRecord]) -> [HomePlay] {

@@ -14,19 +14,28 @@ use crate::ui::home_backdrop::HomeBackdrop;
 use crate::ui::home_parts as parts;
 use crate::ui::home_wait::{HomeWait, CROSSFADE_MS};
 use crate::ui::mosaic::AlbumRef;
-use crate::ui::{albums, controls, playlists, resize, Ui};
+use crate::ui::{albums, controls, discover, playlists, resize, Ui};
 use adw::prelude::*;
+use flaccy_shared::discover::copy;
+use flaccy_shared::discover::leaf::Leaf;
+use flaccy_shared::discover::person::Place;
 use flaccy_shared::home::{Block, Layout, Section};
 use flaccy_shared::home_copy;
 use flaccy_shared::track_page_layout::{page_mode, PageMode};
 use gtk::glib;
-use std::cell::{Cell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::time::Duration;
 
 /// How tall the wash of the hero's colors behind the top of the page is.
 const BACKDROP_HEIGHT: i32 = 460;
 const CONTENT_MAX_WIDTH: i32 = 1240;
+/// How long Home has been looked at before Discover picks the albums of the
+/// days to come, so its first moments stay its own.
+const LOOKS_AHEAD_AFTER: Duration = Duration::from_secs(4);
+/// How often an open Home looks whether a new day has begun.
+const LOOKS_AT_THE_DAY_EVERY: u32 = 60;
 const FEED_PAGE: &str = "feed";
 const WAIT_PAGE: &str = "wait";
 
@@ -52,6 +61,8 @@ struct State {
     backdrop_for: RefCell<Option<AlbumRef>>,
     download_fractions: RefCell<HashMap<i64, f64>>,
     downloads_live: RefCell<Option<(gtk::Label, gtk::ProgressBar)>>,
+    daily: OnceCell<Rc<discover::Daily>>,
+    looking_ahead: Cell<bool>,
 }
 
 pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
@@ -127,6 +138,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         backdrop_for: RefCell::new(None),
         download_fractions: RefCell::new(HashMap::new()),
         downloads_live: RefCell::new(None),
+        daily: OnceCell::new(),
+        looking_ahead: Cell::new(false),
     });
 
     {
@@ -153,6 +166,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 AppEvent::TrackChanged(_)
                 | AppEvent::PlayingChanged(_)
                 | AppEvent::HomeChanged
+                | AppEvent::WantlistChanged
                 | AppEvent::DownloadsChanged
                 | AppEvent::ScanFinished { .. } => state.render_soon(),
                 AppEvent::DownloadProgress { id, fraction } => {
@@ -164,8 +178,25 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     if !holding_first_frame {
         state.refresh(true);
     }
+    watch_the_day(&state);
     schedule_demo(ui);
     scroll.upcast()
+}
+
+/// Asks for everything anew when a day begins while Home stands open, its date
+/// at midnight and the listening day at five: its album, its week and what was
+/// heard on it in other years are another's then.
+fn watch_the_day(state: &Rc<State>) {
+    let (state, date) = (Rc::downgrade(state), Cell::new(chrono::Local::now().date_naive()));
+    glib::timeout_add_seconds_local(LOOKS_AT_THE_DAY_EVERY, move || {
+        let Some(state) = state.upgrade() else { return glib::ControlFlow::Break };
+        let now = chrono::Local::now().date_naive();
+        let has_turned = state.ui.core.discover().store.turn_the_day();
+        if date.replace(now) != now || has_turned {
+            state.refresh(true);
+        }
+        glib::ControlFlow::Continue
+    });
 }
 
 impl State {
@@ -263,11 +294,40 @@ impl State {
             layout,
             has_history: ui.core.db.has_scrobbles(),
             is_playing: ui.core.player.is_playing(),
+            today: self.today(layout),
             downloads: demo_downloads()
                 .unwrap_or_else(|| ui.core.db.active_download_count().max(0) as usize),
             now: chrono::Utc::now().timestamp(),
             offset: local_offset(),
         })
+    }
+
+    /// The album Discover picked for the day and where it stands with the
+    /// person, for a Home that shows it.
+    fn today(&self, layout: &Layout) -> Option<(Leaf, Place)> {
+        if !layout.is_visible(Section::TodaysAlbum) {
+            return None;
+        }
+        let store = &self.ui.core.discover().store;
+        let leaf = store.leaf()?;
+        let place = store.standing(&leaf.as_album());
+        Some((leaf, place))
+    }
+
+    /// Has Discover pick the albums of the days to come, once Home has been
+    /// looked at for a moment.
+    fn look_ahead(self: &Rc<Self>) {
+        if self.looking_ahead.replace(true) {
+            return;
+        }
+        let state = Rc::downgrade(self);
+        glib::timeout_add_local_once(LOOKS_AHEAD_AFTER, move || {
+            let Some(state) = state.upgrade() else { return };
+            state.looking_ahead.set(false);
+            if state.scroll.is_mapped() {
+                discover::stock(&state.ui);
+            }
+        });
     }
 
     fn arrange_wait(&self, mode: PageMode) {
@@ -308,6 +368,9 @@ impl State {
         self.dirty.set(false);
         let layout = self.layout();
         let model = self.compose(&layout);
+        if model.blocks.contains(&Block::Single(Section::TodaysAlbum)) {
+            self.look_ahead();
+        }
         let fingerprint = format!(
             "{mode:?}|{}|{}|{}",
             layout.encoded(),
@@ -544,6 +607,9 @@ impl State {
                 Block::Single(Section::RecentlyAdded) => {
                     sections.push(Slot::widget(self.recently_added(model)));
                 }
+                Block::Single(Section::TodaysAlbum) => {
+                    sections.push(Slot::widget(self.todays_album(model)));
+                }
                 Block::Single(section) => {
                     if let Some(card) = self.strip_card(model, section) {
                         sections.push(Slot::strip(vec![card]));
@@ -572,6 +638,25 @@ impl State {
             Section::ThisWeek => Some(parts::this_week_card(&self.ui, &model.week)),
             _ => None,
         }
+    }
+
+    /// Discover's card for the day under its heading. The card is one for as
+    /// long as Home is, so nothing it shows is fetched or decoded again when
+    /// the page is put together anew.
+    fn todays_album(self: &Rc<Self>, model: &HomeModel) -> gtk::Widget {
+        let daily = self.daily.get_or_init(|| discover::Daily::new(&self.ui));
+        if let Some(before) = daily.widget().parent().and_downcast::<gtk::Box>() {
+            before.remove(daily.widget());
+        }
+        daily.show(model.today.as_ref());
+        let column = gtk::Box::new(gtk::Orientation::Vertical, 8);
+        let ui = Rc::clone(&self.ui);
+        column.append(&parts::section_heading(
+            home_copy::section_title(Section::TodaysAlbum),
+            Some((copy::DISCOVER, Box::new(move || discover::show(&ui)))),
+        ));
+        column.append(daily.widget());
+        column.upcast()
     }
 
     fn made_for_you(self: &Rc<Self>, model: &HomeModel, mode: PageMode) -> gtk::Widget {

@@ -156,6 +156,11 @@ pub struct Album {
 }
 
 impl Album {
+    /// Whether only Apple's store has it, and not the catalogue.
+    pub fn is_only_apples(&self) -> bool {
+        self.id.starts_with('a')
+    }
+
     /// The year it came out, 0 when nobody knows.
     pub fn year(&self) -> i32 {
         self.date.get(..4).and_then(|year| year.parse().ok()).unwrap_or(0)

@@ -7,14 +7,12 @@ extension DebugDrive {
 
     /// Walks Discover's screens and captures each as `flaccy-shot-discover-<size>-<screen>`. `screens` is a list with
     /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
-    /// each with `@0.5` after it to stand halfway down. `--shot-discover-sizes 1000x640,1440x900` captures them all at each
-    /// size, and `--shot-discover-look light` or `dark` in that look. A window wider than its display is captured as far as
-    /// the display goes and drawn whole beside it.
+    /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home. `--shot-discover-sizes 1000x640,1440x900` captures them all at each size, and
+    /// `--shot-discover-look light` or `dark` in that look. A window wider than its display is captured as far as the
+    /// display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
         if let look = value(after: "--shot-discover-look") { NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua) }
-        NotificationCenter.default.post(
-            name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: SidebarSection.discover.rawValue]
-        )
+        show(.discover)
         window?.orderFront(nil)
         try? await Task.sleep(for: .seconds(1))
         DiscoverStore.shared.open()
@@ -52,6 +50,8 @@ extension DebugDrive {
     private static func showDiscover(_ screen: String, in window: NSWindow?) async -> Bool {
         let (what, share) = parted(screen, at: "@")
         let (kind, value) = parted(what, at: ":")
+        show(kind == "home" ? .home : .discover)
+        if kind == "home" { return await showHome(in: window) }
         guard let stack = findStack(window: window), let page = stack.stack.first as? MacDiscoverViewController else { return false }
         LibrarySearchState.requestClear()
         stack.popToRoot()
@@ -88,6 +88,19 @@ extension DebugDrive {
         try? await Task.sleep(for: .seconds(1.5))
         MidgarLog.info("DebugDrive: Discover shows \(screen)", category: .general)
         return hasPopover
+    }
+
+    private static func show(_ section: SidebarSection) {
+        NotificationCenter.default.post(name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: section.rawValue])
+    }
+
+    /// Scrolls Home to the album of the day, once it has had the time to tell how its story begins.
+    private static func showHome(in window: NSWindow?) async -> Bool {
+        try? await Task.sleep(for: .seconds(3))
+        guard let home: MacHomeViewController = findController(in: window?.contentViewController) else { return miss("home") }
+        home.demoShowTodaysAlbum()
+        try? await Task.sleep(for: .seconds(1.5))
+        return false
     }
 
     private static func scrollDiscover(_ screen: NSViewController?, to share: Double) {

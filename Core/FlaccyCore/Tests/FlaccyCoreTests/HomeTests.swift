@@ -4,7 +4,7 @@ import XCTest
 final class HomeLayoutTests: XCTestCase {
 
     func testL1StandardEncodesEverySectionAndNothingHidden() {
-        XCTAssertEqual(HomeLayout.standard.encoded, "continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|")
+        XCTAssertEqual(HomeLayout.standard.encoded, "continue,jumpBackIn,onThisDay,thisWeek,todaysAlbum,madeForYou,recentlyAdded|")
         XCTAssertTrue(HomeLayout.standard.isStandard)
     }
 
@@ -14,28 +14,29 @@ final class HomeLayoutTests: XCTestCase {
         XCTAssertEqual(HomeLayout.decode("  "), .standard)
     }
 
-    func testL3DecodeKeepsTheOrderAndAppendsUnmentionedSections() {
-        let layout = HomeLayout.decode("thisWeek,continue|thisWeek")
-        XCTAssertEqual(layout.order, [.thisWeek, .resume, .jumpBackIn, .onThisDay, .madeForYou, .recentlyAdded])
+    func testL3ASectionTheTextDoesNotKnowJoinsBehindTheOneItFollows() {
+        let layout = HomeLayout.decode("recentlyAdded,thisWeek,onThisDay,continue,madeForYou,jumpBackIn|thisWeek")
+        XCTAssertEqual(layout.order, [.recentlyAdded, .thisWeek, .todaysAlbum, .onThisDay, .resume, .madeForYou, .jumpBackIn])
         XCTAssertEqual(layout.hidden, [.thisWeek])
-        XCTAssertEqual(layout.visible, [.resume, .jumpBackIn, .onThisDay, .madeForYou, .recentlyAdded])
+        XCTAssertEqual(layout.visible, [.recentlyAdded, .todaysAlbum, .onThisDay, .resume, .madeForYou, .jumpBackIn])
+        XCTAssertTrue(HomeLayout.decode("continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|").isStandard)
     }
 
     func testL4UnknownIdentifiersAndDuplicatesAreDropped() {
         let layout = HomeLayout.decode("bogus,madeForYou,madeForYou|bogus,continue")
-        XCTAssertEqual(layout.order, [.madeForYou, .resume, .jumpBackIn, .onThisDay, .thisWeek, .recentlyAdded])
+        XCTAssertEqual(layout.order, HomeSection.allCases)
         XCTAssertEqual(layout.hidden, [.resume])
     }
 
     func testL5MovesClampToEitherEnd() {
         XCTAssertEqual(HomeLayout.standard.moving(from: 0, to: 99).order.last, .resume)
-        XCTAssertEqual(HomeLayout.standard.moving(from: 5, to: -3).order.first, .recentlyAdded)
+        XCTAssertEqual(HomeLayout.standard.moving(from: 6, to: -3).order.first, .recentlyAdded)
         XCTAssertEqual(HomeLayout.standard.moving(from: 9, to: 0), .standard)
     }
 
     func testL6HidingRoundTripsAndShowingAgainRestoresTheStandard() {
         let hidden = HomeLayout.standard.setting(.onThisDay, visible: false)
-        XCTAssertEqual(hidden.encoded, "continue,jumpBackIn,onThisDay,thisWeek,madeForYou,recentlyAdded|onThisDay")
+        XCTAssertEqual(hidden.encoded, "continue,jumpBackIn,onThisDay,thisWeek,todaysAlbum,madeForYou,recentlyAdded|onThisDay")
         XCTAssertEqual(HomeLayout.decode(hidden.encoded), hidden)
         XCTAssertEqual(hidden.setting(.onThisDay, visible: true), .standard)
     }
@@ -69,6 +70,7 @@ final class HomeComposerTests: XCTestCase {
         XCTAssertEqual(HomeComposer.hero(for: facts(tracks: 0)), .empty)
         XCTAssertFalse(HomeComposer.shows(.resume, given: facts(tracks: 0)))
         XCTAssertFalse(HomeComposer.shows(.madeForYou, given: facts(tracks: 0)))
+        XCTAssertFalse(HomeComposer.shows(.todaysAlbum, given: facts(tracks: 0)))
     }
 
     func testC2PlayingOffersTheNextDecision() {
@@ -88,23 +90,23 @@ final class HomeComposerTests: XCTestCase {
     func testC5TheStandardLayoutPairsOnThisDayWithThisWeek() {
         XCTAssertEqual(HomeComposer.blocks(layout: .standard, facts: facts()), [
             .single(.resume), .single(.jumpBackIn), .pair(.onThisDay, .thisWeek),
-            .single(.madeForYou), .single(.recentlyAdded),
+            .single(.todaysAlbum), .single(.madeForYou), .single(.recentlyAdded),
         ])
     }
 
     func testC6SectionsWithNothingToShowStayOut() {
         XCTAssertEqual(HomeComposer.blocks(layout: .standard, facts: facts(jump: 1, added: 0, onThisDay: false)), [
-            .single(.resume), .single(.thisWeek), .single(.madeForYou),
+            .single(.resume), .single(.thisWeek), .single(.todaysAlbum), .single(.madeForYou),
         ])
     }
 
     func testC7CompactSectionsPairOnlyWhenNeighbours() {
-        let layout = HomeLayout.decode("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou|")
+        let layout = HomeLayout.decode("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou,todaysAlbum|todaysAlbum")
         XCTAssertEqual(HomeComposer.blocks(layout: layout, facts: facts()), [
             .single(.onThisDay), .single(.recentlyAdded), .single(.thisWeek),
             .single(.resume), .single(.jumpBackIn), .single(.madeForYou),
         ])
-        let hiddenBetween = HomeLayout.decode("onThisDay,recentlyAdded,thisWeek|recentlyAdded")
+        let hiddenBetween = HomeLayout.decode("onThisDay,recentlyAdded,thisWeek,continue,jumpBackIn,madeForYou|recentlyAdded")
         XCTAssertEqual(HomeComposer.blocks(layout: hiddenBetween, facts: facts()).first, .pair(.onThisDay, .thisWeek))
     }
 

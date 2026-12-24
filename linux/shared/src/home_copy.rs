@@ -60,6 +60,7 @@ pub fn section_title(section: Section) -> &'static str {
         Section::RecentlyAdded => RECENTLY_ADDED,
         Section::OnThisDay => ON_THIS_DAY,
         Section::ThisWeek => THIS_WEEK,
+        Section::TodaysAlbum => crate::discover::copy::TODAYS_ALBUM,
     }
 }
 
@@ -71,6 +72,7 @@ pub fn section_subtitle(section: Section) -> &'static str {
         Section::RecentlyAdded => "New in your library",
         Section::OnThisDay => "From your listening history",
         Section::ThisWeek => "A glance at Stats",
+        Section::TodaysAlbum => "Picked for you, from Discover",
     }
 }
 

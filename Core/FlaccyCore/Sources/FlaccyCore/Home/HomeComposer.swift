@@ -71,7 +71,7 @@ public enum HomeComposer {
         switch section {
         case .resume: hero(for: facts) != .empty
         case .jumpBackIn: facts.jumpBackInCount >= minimumJumpBackIn
-        case .madeForYou: facts.libraryTrackCount > 0
+        case .madeForYou, .todaysAlbum: facts.libraryTrackCount > 0
         case .recentlyAdded: facts.recentlyAddedCount > 0
         case .onThisDay: facts.hasOnThisDay
         case .thisWeek: facts.hasWeekPlays

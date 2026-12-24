@@ -1,0 +1,227 @@
+import FlaccyCore
+import XCTest
+@testable import flaccy
+
+/// Discover on the device, from its first question to a server on: what it picks, what it keeps and what it lets go of.
+nonisolated final class DiscoverStoreTests: XCTestCase {
+
+    @MainActor
+    private final class Rig {
+        let server: LoopbackServer
+        let library = StandInLibrary()
+        let memory: DiscoverMemory
+        let suite = "DiscoverStoreTests-\(UUID().uuidString)"
+        let folder = DiscoverFixture.folder()
+        var now: Date
+
+        /// A person with an album by each of four artists, at noon on 24 December 2026.
+        init() async throws {
+            server = try LoopbackServer { DiscoverFixture.answer($0.path) }
+            await server.start()
+            memory = DiscoverMemory(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
+            now = try Self.moment(hour: 12)
+            library.albums = (0..<4).map { DiscoverFixture.shelved($0, 0) }
+        }
+
+        static func moment(hour: Int, minute: Int = 0) throws -> Date {
+            try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 24, hour: hour, minute: minute)))
+        }
+
+        func store(country: String = "us") -> DiscoverStore {
+            let address = URL(string: "http://127.0.0.1:\(server.port)")
+            let client = DiscoverClient(baseURL: address, covers: address)
+            return DiscoverStore(
+                files: DiscoverFiles(client: client, folder: folder.appending(path: "files")),
+                covers: DiscoverCovers(client: client, folder: folder.appending(path: "covers")),
+                memory: memory, library: library, country: country, now: { [weak self] in self?.now ?? Date() }
+            )
+        }
+
+        func clear() {
+            server.stop()
+            UserDefaults.standard.removePersistentDomain(forName: suite)
+            try? FileManager.default.removeItem(at: folder)
+        }
+    }
+
+    @MainActor
+    func testTheFirstOpenReadsWhatTheServerHasAndPicksAWeek() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store()
+        store.open()
+        XCTAssertTrue(store.isReading)
+        await store.settle()
+        XCTAssertFalse(store.isReading)
+        XCTAssertNil(store.failure)
+
+        let edition = try XCTUnwrap(store.edition)
+        XCTAssertTrue(edition.isWhole)
+        XCTAssertEqual(edition.date, "2026-12-24")
+        XCTAssertNotNil(edition.world.place("Q99"), "the day's feed lies over the catalogue")
+        XCTAssertNotNil(edition.world.catalog.lists["bestsellers"], "and so do the charts")
+        XCTAssertEqual(Set(store.person.owned.keys.map { edition.world.album($0).id }), ["Q11", "Q21", "Q31", "Q41"])
+
+        let pick = try XCTUnwrap(store.pick)
+        XCTAssertNil(store.person.owned[pick.album])
+        XCTAssertEqual(store.leaf?.id, edition.world.album(pick.album).id)
+        XCTAssertEqual(store.leaf?.because, pick.because.map { edition.world.catalog.artists[$0].name })
+        let week = rig.memory.week
+        XCTAssertEqual(week.map(\.day), (0..<Discover.Leaf.days).map { store.day.number + $0 })
+        XCTAssertEqual(Set(week.map(\.id)).count, week.count, "no album comes twice in a week")
+
+        let asked = rig.server.asked.count
+        store.open()
+        await store.settle()
+        XCTAssertEqual(rig.server.asked.count, asked, "an answer stands for hours")
+        store.open(anew: true)
+        await store.settle()
+        XCTAssertEqual(rig.server.asked.count, asked + 3, "unless the person asks")
+        XCTAssertEqual(store.leaf?.id, week.first?.id)
+    }
+
+    @MainActor
+    func testWithoutANetworkWhatIsKeptOpensWithTheSameAlbum() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let first = rig.store()
+        first.open()
+        await first.settle()
+        rig.server.stop()
+
+        let next = rig.store()
+        next.open()
+        await next.settle()
+        XCTAssertEqual(next.failure, .unreachable)
+        XCTAssertEqual(next.edition?.isWhole, true)
+        XCTAssertNotNil(next.pick)
+        XCTAssertEqual(next.leaf, first.leaf)
+    }
+
+    @MainActor
+    func testWithNothingKeptAndNobodyThereItSaysSo() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        rig.server.stop()
+        let store = rig.store()
+        store.open()
+        await store.settle()
+        XCTAssertNil(store.edition)
+        XCTAssertNil(store.leaf)
+        XCTAssertEqual(store.failure, .unreachable)
+    }
+
+    @MainActor
+    func testTheChartsOfAnotherCountryStandInForOneThatHasNone() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store(country: "fi")
+        store.open()
+        await store.settle()
+        XCTAssertEqual(store.edition?.country, "us")
+        XCTAssertEqual(rig.server.asked.filter { $0.contains("charts") }, ["/v1/discover/charts/fi", "/v1/discover/charts/us"])
+    }
+
+    @MainActor
+    func testHomeHasItsWeekPickedAndTheCatalogueIsLetGoOf() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store()
+        XCTAssertNil(store.leaf)
+        let told = expectation(forNotification: DiscoverStore.leafDidChange, object: store)
+        store.stockHome(coversOf: 300)
+        await store.settle()
+        await fulfillment(of: [told], timeout: 2)
+        XCTAssertNotNil(store.leaf)
+        XCTAssertNil(store.edition, "nobody has opened Discover")
+        XCTAssertEqual(store.person, Discover.Person())
+        XCTAssertEqual(rig.memory.week.count, Int(Discover.Leaf.days))
+        XCTAssertEqual(rig.server.asked.filter { $0.hasSuffix("/400x400bb.jpg") }.count, rig.memory.week.count, "every morning's cover is in")
+
+        let asked = rig.server.asked.count
+        store.stockHome(coversOf: 300)
+        rig.now.addTimeInterval(24 * 60 * 60)
+        store.stockHome(coversOf: 300)
+        await store.settle()
+        XCTAssertEqual(rig.server.asked.count, asked, "there is an album for tomorrow")
+    }
+
+    @MainActor
+    func testANoPutsAnotherAlbumInItsPlaceAndTakingItBackReturnsIt() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store()
+        store.stockHome(coversOf: 300)
+        await store.settle()
+        let first = try XCTUnwrap(store.leaf)
+
+        store.dismiss(first.id, true)
+        await store.settle()
+        let second = try XCTUnwrap(store.leaf)
+        XCTAssertNotEqual(second.id, first.id)
+        XCTAssertFalse(rig.memory.week.contains { $0.id == first.id }, "it is not offered on another day either")
+        XCTAssertNil(store.edition)
+
+        store.open()
+        await store.settle()
+        XCTAssertEqual(store.leaf?.id, second.id)
+        store.dismiss(first.id, false)
+        await store.settle()
+        XCTAssertEqual(store.leaf?.id, first.id)
+        XCTAssertEqual(store.pick.map { store.edition?.world.album($0.album).id }, first.id)
+        XCTAssertTrue(rig.memory.dismissed.isEmpty)
+    }
+
+    @MainActor
+    func testTheDayTurnsAtFiveInTheMorning() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        rig.now = try Rig.moment(hour: 4, minute: 59)
+        let store = rig.store()
+        store.open()
+        await store.settle()
+        let week = rig.memory.week
+        XCTAssertEqual(store.day.date, "2026-12-23")
+        XCTAssertEqual(store.leaf, week[0])
+
+        rig.now = try Rig.moment(hour: 5)
+        XCTAssertEqual(store.leaf, week[1], "Home needs nothing opened for it")
+        store.open()
+        await store.settle()
+        XCTAssertEqual(store.day.date, "2026-12-24")
+        XCTAssertEqual(store.pick.map { store.edition?.world.album($0.album).id }, week[1].id)
+        XCTAssertEqual(rig.memory.past(before: store.day.number), [week[0].id])
+    }
+
+    @MainActor
+    func testALibraryThatChangesIsHeardAgain() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store()
+        store.open()
+        await store.settle()
+        rig.library.albums.append(DiscoverFixture.shelved(5, 1))
+        NotificationCenter.default.post(name: Library.didUpdateNotification, object: nil)
+        await store.settle()
+        XCTAssertEqual(store.person.owned.count, 5)
+    }
+
+    @MainActor
+    func testAnAlbumTheCatalogueInHandDoesNotHoldIsKnownByItsName() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let store = rig.store()
+        let owned = Discover.Album(id: "Q11", title: "First Rook", credit: "Rook")
+        let other = Discover.Album(id: "Q12", title: "Second Rook", credit: "Rook")
+        XCTAssertEqual(store.standing(of: owned), .owned)
+        XCTAssertEqual(store.shelved(owned)?.title, "First Rook")
+        XCTAssertEqual(store.standing(of: other), .none)
+        XCTAssertNil(store.shelved(other))
+
+        store.open()
+        await store.settle()
+        XCTAssertEqual(store.standing(of: owned), .owned)
+        XCTAssertEqual(store.standing(of: Discover.Album(id: "a1", title: "First Heron", credit: "Heron")), .owned, "one only Apple's stores name")
+        XCTAssertEqual(store.shelved(owned)?.tracks.count, 10)
+    }
+}

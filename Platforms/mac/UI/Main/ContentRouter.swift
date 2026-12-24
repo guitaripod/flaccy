@@ -13,7 +13,7 @@ final class ContentRouter: NSViewController {
 
     private(set) var currentSection: SidebarSection?
     private var currentChild: NSViewController?
-    private var sectionControllers: [SidebarSection: NSViewController] = [:]
+    private(set) var sectionControllers: [SidebarSection: NSViewController] = [:]
     private var onboardingView: OnboardingPanelView?
     private let backdrop = AmbientBackdropView(vivid: true)
     private let column = MacColumnHostView()
@@ -53,6 +53,9 @@ final class ContentRouter: NSViewController {
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleRevealGenre(_:)), name: .flaccyRevealGenre, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(handleRevealInDiscover(_:)), name: .flaccyRevealInDiscover, object: nil
         )
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleRevealPlaylist(_:)), name: .flaccyRevealPlaylist, object: nil
@@ -185,7 +188,7 @@ final class ContentRouter: NSViewController {
     /// Always posts the section notification — even when the target section is
     /// already current — because MainSplitViewController relies on it to close
     /// the Now Playing overlay before the reveal is pushed underneath it.
-    private func switchTo(_ section: SidebarSection) {
+    func switchTo(_ section: SidebarSection) {
         NotificationCenter.default.post(
             name: .flaccyShowSection,
             object: nil,
@@ -260,19 +263,7 @@ final class ContentRouter: NSViewController {
         }
     }
 
-    /// Discover, whose pages open the library's own pages of an artist and an album on the same stack.
-    private func makeDiscover() -> ContentStackController {
-        weak var stack: ContentStackController?
-        let pages = MacDiscoverPages(
-            artist: { [weak self] name, id in stack.flatMap { stack in self?.makeArtistDetail(name, mbid: id, in: stack) } },
-            album: { [weak self] album in stack.flatMap { stack in self?.makeAlbumDetail(album, in: stack) } }
-        )
-        let made = ContentStackController(root: MacDiscoverViewController(pages: pages))
-        stack = made
-        return made
-    }
-
-    private func makeAlbumDetail(_ album: Album, in stack: ContentStackController) -> AlbumDetailViewController {
+    func makeAlbumDetail(_ album: Album, in stack: ContentStackController) -> AlbumDetailViewController {
         let detail = AlbumDetailViewController(album: album)
         detail.onSelectArtist = { [weak self] name in
             self?.revealArtist(name)
@@ -293,7 +284,7 @@ final class ContentRouter: NSViewController {
         return detail
     }
 
-    private func makeArtistDetail(_ name: String, mbid: String? = nil, in stack: ContentStackController) -> ArtistDetailViewController {
+    func makeArtistDetail(_ name: String, mbid: String? = nil, in stack: ContentStackController) -> ArtistDetailViewController {
         let detail = ArtistDetailViewController(artist: name, mbid: mbid)
         detail.onOpenAlbum = { [weak self, weak stack] album in
             guard let self, let stack else { return }

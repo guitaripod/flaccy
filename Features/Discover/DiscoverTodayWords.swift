@@ -30,22 +30,39 @@ struct DiscoverTodayWords: Equatable {
     let canPreview: Bool
     let isPreviewing: Bool
 
+    /// What an album says once its page knows it, with the catalogue in hand.
     init(_ model: DiscoverAlbumModel, because artist: Int?) {
-        let (album, details) = (model.album, model.details)
+        self.init(
+            model.album, facts: DiscoverCardWords.facts(model.album, in: model.world),
+            because: artist.flatMap { place in model.world.map { $0.catalog.artists[place].name } } ?? "",
+            details: model.details, story: model.story?.text ?? "", place: model.standing, canPreview: !model.clips.isEmpty, isPreviewing: model.isPlaying
+        )
+    }
+
+    /// What it says on Home, where only its leaf is in hand and `details` come later or not at all.
+    init(_ leaf: Discover.Leaf, details: Discover.AlbumDetails?, story: String, place: Discover.Place, isPreviewing: Bool) {
+        self.init(
+            leaf.album, facts: leaf.facts, because: leaf.because, details: details, story: story, place: place, canPreview: leaf.apple > 0, isPreviewing: isPreviewing
+        )
+    }
+
+    private init(
+        _ album: Discover.Album, facts: String, because name: String, details: Discover.AlbumDetails?, story: String, place: Discover.Place, canPreview: Bool, isPreviewing: Bool
+    ) {
         title = album.title
-        self.artist = album.credit
-        isTheirs = artist != nil
-        reason = artist.flatMap { place in model.world.map { DiscoverCopy.because($0.catalog.artists[place].name) } } ?? String(localized: "Trending this week")
-        facts = DiscoverCardWords.facts(album, in: model.world)
+        artist = album.credit
+        isTheirs = !name.isEmpty
+        reason = name.isEmpty ? String(localized: "Trending this week") : DiscoverCopy.because(name)
+        self.facts = facts
         length = DiscoverCopy.length(songs: details.map { $0.tracks.count }.flatMap { $0 > 0 ? $0 : nil } ?? album.songs, seconds: details?.seconds ?? 0)
-        story = model.story?.text ?? ""
+        self.story = story
         score = album.score
         let count = max(details?.critics?.count ?? 0, album.reviews)
         reviews = count > 0 ? DiscoverCopy.reviews(count) : ""
         verdicts = details?.critics?.reviews.filter { !$0.verdict.isEmpty }.map { Verdict(by: $0.by, said: $0.verdict) } ?? []
-        place = model.standing
-        canPreview = !model.clips.isEmpty
-        isPreviewing = model.isPlaying
+        self.place = place
+        self.canPreview = canPreview
+        self.isPreviewing = isPreviewing
     }
 
     /// The whole card in one sentence, for VoiceOver.

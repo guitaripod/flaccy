@@ -9,6 +9,7 @@ mod art;
 mod buttons;
 mod canvas;
 mod chips;
+mod daily;
 mod deeds;
 mod demo;
 mod faces;
@@ -35,6 +36,7 @@ mod tracks;
 mod wall;
 mod wash;
 
+pub use daily::{show, stock, Daily};
 pub use front::build;
 
 use crate::app::AppCore;

@@ -207,6 +207,7 @@ final class EditHomeViewController: UIViewController {
         case .recentlyAdded: ("plus", .systemGreen)
         case .onThisDay: ("calendar", .systemRed)
         case .thisWeek: ("chart.bar.fill", .systemPurple)
+        case .todaysAlbum: (FlaccySidebarOutline.discover.symbol, .systemIndigo)
         }
         let side: CGFloat = 30
         let renderer = UIGraphicsImageRenderer(size: CGSize(width: side, height: side))

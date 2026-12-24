@@ -30,16 +30,16 @@ pub struct Discover {
 }
 
 impl AppCore {
-    /// Discover, made the first time a page asks for it. It reads the network
-    /// only while one of its pages is open.
+    /// Discover, made the first time a page asks for it.
     pub fn discover(self: &Rc<Self>) -> Rc<Discover> {
         Rc::clone(self.discover.get_or_init(|| {
             let country = stand_in("FLACCY_DISCOVER_COUNTRY").unwrap_or_else(|| region::country(|name| std::env::var(name).ok()));
             let address = stand_in("FLACCY_DISCOVER_URL").unwrap_or_else(|| files::ADDRESS.into());
             let files = Arc::new(Files::new(crate::caches::discover(), &address, USER_AGENT));
+            let covers = Covers::new(crate::caches::discover_covers(), USER_AGENT, stand_in("FLACCY_DISCOVER_COVERS"));
             Rc::new(Discover {
-                store: Store::new(self, Arc::clone(&files), &country),
-                covers: Covers::new(crate::caches::discover_covers(), USER_AGENT, stand_in("FLACCY_DISCOVER_COVERS")),
+                store: Store::new(self, Arc::clone(&files), Rc::clone(&covers), &country),
+                covers,
                 previews: Previews::new(self),
                 samples: Arc::new(Samples::new(&country, USER_AGENT)),
                 files,

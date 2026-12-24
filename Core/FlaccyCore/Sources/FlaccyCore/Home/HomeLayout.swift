@@ -8,6 +8,7 @@ public enum HomeSection: String, CaseIterable, Sendable, Codable {
     case jumpBackIn
     case onThisDay
     case thisWeek
+    case todaysAlbum
     case madeForYou
     case recentlyAdded
 
@@ -72,8 +73,8 @@ public struct HomeLayout: Equatable, Sendable {
     }
 
     /// Reads `encoded` back. Unknown identifiers are dropped, duplicates keep
-    /// their first place, and a section the text does not mention (one added
-    /// by a later version) joins at the end, visible.
+    /// their first place, and a section the text does not mention joins where
+    /// the standard order has it, visible.
     public static func decode(_ text: String?) -> HomeLayout {
         guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .standard }
         let parts = text.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false)
@@ -86,11 +87,19 @@ public struct HomeLayout: Equatable, Sendable {
         list.split(separator: ",").compactMap { HomeSection(rawValue: $0.trimmingCharacters(in: .whitespaces)) }
     }
 
+    /// `order` with every section in it once: one it does not know, added by a
+    /// later version, stands behind the one it follows in the standard order.
     private static func completed(_ order: [HomeSection]) -> [HomeSection] {
         var seen = Set<HomeSection>()
-        var result: [HomeSection] = []
-        for section in order + HomeSection.allCases where seen.insert(section).inserted {
-            result.append(section)
+        var result = order.filter { seen.insert($0).inserted }
+        var place = 0
+        for section in HomeSection.allCases {
+            if let known = result.firstIndex(of: section) {
+                place = known + 1
+            } else {
+                result.insert(section, at: place)
+                place += 1
+            }
         }
         return result
     }

@@ -1,8 +1,9 @@
 //! Walks Discover's screens for pictures of them. `FLACCY_DEMO_DISCOVER` names
 //! them, with a semicolon between two: `page[:family]`, `album[:title]`,
-//! `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`, each
-//! with `@0.5` after it to stand halfway down. A wall is `everything`,
-//! `decade 1970`, `prize 3`, `artist Portishead` or the key of a shelf.
+//! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]` and `home` for
+//! the day's album there, each with `@0.5` after it to stand halfway down.
+//! A wall is `everything`, `decade 1970`, `prize 3`, `artist Portishead` or the
+//! key of a shelf.
 //! `FLACCY_DEMO_DISCOVER_SIZES=1000x700,1440x900` shows them all at each size,
 //! and with `FLACCY_DEMO_DISCOVER_SHOTS=<folder>` each is written there.
 
@@ -84,6 +85,8 @@ impl Demo {
             dialog.force_close();
         }
         self.ui().nav.pop_to_tag("root");
+        let page = if kind == "home" { "home" } else { "discover" };
+        let _ = WidgetExt::activate_action(&self.ui().window, "win.show-page", Some(&page.to_variant()));
         (self.narrow)(Family::from_key(if kind == "page" { value } else { "" }));
         wait(700).await;
         match kind {

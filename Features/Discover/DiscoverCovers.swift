@@ -58,6 +58,11 @@ actor DiscoverCovers {
         return image
     }
 
+    /// Those of `arts` that would have to be fetched to be shown `pixels` wide.
+    func missing(_ arts: [String], pixels: Int) -> [String] {
+        arts.filter { art in Self.file(art, pixels: pixels, in: folder).map { !FileManager.default.fileExists(atPath: $0.kept.path) } ?? false }
+    }
+
     private func leave(_ key: String) {
         guard var fetch = fetches[key] else { return }
         fetch.waiting -= 1
@@ -70,8 +75,7 @@ actor DiscoverCovers {
     }
 
     private static func read(_ art: String, pixels: Int, client: DiscoverClient, folder: URL) async -> CGImage? {
-        guard let address = Discover.cover(art, pixels: pixels) else { return nil }
-        let file = folder.appending(path: fileName(art, at: address), directoryHint: .notDirectory)
+        guard let (address, file) = file(art, pixels: pixels, in: folder) else { return nil }
         if let kept = try? Data(contentsOf: file), let image = decode(kept, pixels: pixels) {
             CacheFolder.markUsed(file)
             return image
@@ -82,9 +86,11 @@ actor DiscoverCovers {
         return image
     }
 
-    /// "dd50c790-…-600x600bb.jpg": the cover's own id, which no other has, and its size.
-    private static func fileName(_ art: String, at address: URL) -> String {
-        "\(art.split(separator: "/")[1])-\(address.lastPathComponent)"
+    /// Where a cover is fetched and where it is kept: "dd50c790-…-600x600bb.jpg", its own id, which no other has, and its size.
+    private static func file(_ art: String, pixels: Int, in folder: URL) -> (address: URL, kept: URL)? {
+        Discover.cover(art, pixels: pixels).map { address in
+            (address, folder.appending(path: "\(art.split(separator: "/")[1])-\(address.lastPathComponent)", directoryHint: .notDirectory))
+        }
     }
 
     private static func decode(_ data: Data, pixels: Int) -> CGImage? {

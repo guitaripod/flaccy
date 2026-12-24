@@ -11,7 +11,7 @@ import UIKit
 /// Launch with `--exercise-library-walk` after copying a library into Documents. `FLACCY_LANDSCAPE=1`
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
 /// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given),
-/// `search:<query>`, `recap`, `settings`,
+/// `home:today`, `search:<query>`, `recap`, `settings`,
 /// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
 /// `now-playing:<album title>`, which plays that album and opens the full player, or one of `DiscoverRoutes`.
 ///
@@ -131,6 +131,7 @@ enum LibraryWalkExercise {
         switch kind {
         case "home":
             tabs.show(.home)
+            if value == "today" { await tabs.home.demoShowTodaysAlbum() }
         case "albums", "songs", "artists":
             tabs.show(.library)
             tabs.library.select(segment: kind == "albums" ? .albums : kind == "songs" ? .songs : .artists)

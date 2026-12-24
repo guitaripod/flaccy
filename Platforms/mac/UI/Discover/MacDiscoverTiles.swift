@@ -18,6 +18,23 @@ class MacDiscoverTile: MacHomeInteractiveView {
     var ring: NSRect { bounds }
     var ringRadius: CGFloat { 10 }
 
+    /// Puts a view into the tile, mirrored for a page that is read from the right.
+    func put(_ view: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+        let x = userInterfaceLayoutDirection == .rightToLeft ? bounds.width - x - width : x
+        if let label = view as? NSTextField {
+            label.place(x: x, y: y, width: width, height: height)
+        } else {
+            view.frame = NSRect(x: x, y: y, width: max(width, 0), height: max(height, 0))
+        }
+    }
+
+    /// Lays a label from `y` down and answers where the next one starts.
+    func stack(_ label: NSTextField, at x: CGFloat, _ y: CGFloat, _ width: CGFloat, gap: CGFloat) -> CGFloat {
+        let height = MacDiscoverText.height(of: label, in: width)
+        put(label, x, y, width, height)
+        return height > 0 ? y + height + gap : y
+    }
+
     /// Lets go of what it shows before it is put away.
     func reset() {
         onClick = nil

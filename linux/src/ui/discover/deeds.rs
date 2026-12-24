@@ -117,7 +117,10 @@ impl Deeds {
     /// comes with their id, so a name two share still opens the right one.
     pub fn open_artist(&self, album: &Album) {
         let edition = self.discover.store.edition();
-        let known = edition.as_ref().filter(|edition| edition.world.place(&album.id).is_some()).and_then(|edition| Some(&edition.world.catalog.artists[*album.artists.first()?]));
+        let known = edition.as_ref().and_then(|edition| {
+            let world = &edition.world;
+            Some(&world.catalog.artists[*world.album(world.place(&album.id)?).artists.first()?])
+        });
         match known {
             Some(artist) => self.open_artist_named(&artist.name, Some(artist.id.as_str())),
             None => self.open_artist_named(&album.credit, None),
@@ -174,8 +177,7 @@ impl Deeds {
         }
         let mut second = vec![row(copy::GO_TO_ARTIST, |deeds, album| deeds.open_artist(album))];
         second.push(row(if album.apple > 0 { copy::COPY_LINK } else { "Copy Name" }, |deeds, album| deeds.copy(album)));
-        let is_catalogued = self.discover.store.edition().is_some_and(|edition| edition.world.place(&album.id).is_some());
-        let third = if place != Place::Owned && is_catalogued { vec![row(copy::NOT_INTERESTED, |deeds, album| deeds.dismiss(album))] } else { Vec::new() };
+        let third = if place != Place::Owned && !album.is_only_apples() { vec![row(copy::NOT_INTERESTED, |deeds, album| deeds.dismiss(album))] } else { Vec::new() };
         context::popup_rows_at(parent, vec![first, second, third], x, y);
     }
 }

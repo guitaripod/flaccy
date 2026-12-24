@@ -30,6 +30,9 @@ final class HomeViewController: UIViewController {
     let firstFrameReady = DisplayWarmupSignal()
     var isRestoring = false
     private(set) var isWide = false
+    let daily = DiscoverDaily()
+    private(set) lazy var discoverActions = DiscoverActions(host: self)
+    private var lookingAhead: Task<Void, Never>?
     private var barFoot: BarFoot?
     private var cancellables = Set<AnyCancellable>()
 
@@ -73,6 +76,34 @@ final class HomeViewController: UIViewController {
         if barFoot == nil { barFoot = makeBarFoot() }
         barFoot?.read(showsVerticalBar)
         barFoot?.apply(to: navigationController, on: self)
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        lookAhead()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        lookingAhead?.cancel()
+        lookingAhead = nil
+        if navigationController?.topViewController === self { daily.hush() }
+    }
+
+    /// Has Discover pick the albums of the days to come, once a Home that shows the day's has been looked at for a moment, so
+    /// its first moments stay its own.
+    private func lookAhead() {
+        guard lookingAhead == nil, view.window != nil, showsTodaysAlbum else { return }
+        lookingAhead = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(4))
+            guard !Task.isCancelled, let self else { return }
+            lookingAhead = nil
+            DiscoverStore.shared.stockHome(coversOf: Int((Discover.Banner.widestCover * traitCollection.displayScale).rounded(.up)))
+        }
+    }
+
+    private var showsTodaysAlbum: Bool {
+        dataSource.snapshot().sectionIdentifiers.contains(.todaysAlbum)
     }
 
     override func viewDidLayoutSubviews() {
@@ -283,6 +314,7 @@ final class HomeViewController: UIViewController {
     private func apply(_ newModel: HomeScreenModel) {
         guard viewModel.hasLoaded else { return }
         model = newModel
+        daily.show(newModel.feed.todaysAlbum)
         let isFirstFrame = !hasRendered
         let plan = HomeSnapshotPlan.sections(
             for: newModel, showsRunwayBanner: showsRunwayBanner, showsStatusBanner: showsStatusBanner,
@@ -310,6 +342,7 @@ final class HomeViewController: UIViewController {
             revealFirstFrame()
             firstFrameReady.signal()
         }
+        lookAhead()
     }
 
     /// Fades from one page to another as a picture. The card on top is glass,
@@ -370,6 +403,14 @@ final class HomeViewController: UIViewController {
         let top = -collectionView.adjustedContentInset.top
         let maximum = collectionView.contentSize.height - collectionView.bounds.height + collectionView.adjustedContentInset.bottom
         collectionView.setContentOffset(CGPoint(x: 0, y: top + max(maximum - top, 0) * fraction), animated: false)
+    }
+
+    /// Moves the page so the album of the day stands in its middle, once there is one, for a capture.
+    func demoShowTodaysAlbum() async {
+        for _ in 0..<100 where dataSource.indexPath(for: .todaysAlbum) == nil { try? await Task.sleep(for: .milliseconds(200)) }
+        guard let place = dataSource.indexPath(for: .todaysAlbum) else { return }
+        view.layoutIfNeeded()
+        collectionView.scrollToItem(at: place, at: .centeredVertically, animated: false)
     }
     #endif
 

@@ -1,7 +1,8 @@
 //! Today's album: what it is, why it was picked for this person, what the
 //! critics gave it and how its story begins, over its own cover in a blur. It
 //! lies beside its cover, and stands under it in a narrow window and on a stage
-//! nearly as tall as it is wide; what room is left over goes to the critics.
+//! nearly as tall as it is wide; what room is left over goes to the critics. On
+//! Home it lies lower and says less.
 
 use super::art::{self, Art};
 use super::buttons::{self, Actions};
@@ -9,12 +10,14 @@ use super::deeds::Deeds;
 use super::ink::{self, px, Font, Frame, Ink, BLACK, WHITE};
 use super::marks::{self, VERDICT};
 use super::touch::{self, Touch};
+use crate::ui::ui_scale;
 use adw::prelude::*;
 use adw::subclass::prelude::*;
 use flaccy_shared::discover::album::Album;
-use flaccy_shared::discover::copy;
+use flaccy_shared::discover::board::{Banner, Span};
 use flaccy_shared::discover::person::Place;
 use flaccy_shared::discover::words::TodayWords;
+use flaccy_shared::discover::{copy, covers};
 use gtk::pango::Weight;
 use gtk::{gdk, glib, graphene, gsk};
 use std::rc::Rc;
@@ -24,6 +27,8 @@ const LYING: f64 = 300.0;
 const PAD: f64 = 22.0;
 const RADIUS: f64 = 22.0;
 const OVER_BUTTONS: f64 = 16.0;
+/// How far a score on the cover stands from its edges.
+const ON_COVER: f64 = 7.0;
 /// How large the cover of a card that stands in a narrow window may be.
 const STANDING_COVER: f64 = 260.0;
 const LIFT_MS: u32 = 200;
@@ -40,6 +45,8 @@ pub enum Pose {
     Standing,
     /// On a stage beside a ranking, where its words are larger.
     Stage,
+    /// On Home, no taller than its cover, as a `Banner` lays it out.
+    Low,
 }
 
 /// The sizes its words are set in.
@@ -48,6 +55,7 @@ struct Type {
     title_lines: i32,
     artist: Font,
     reason: Font,
+    reason_lines: i32,
     facts: Font,
     story: Font,
     under_artist: f64,
@@ -59,6 +67,7 @@ const SMALL: Type = Type {
     title_lines: 2,
     artist: Font::new(16.0, Weight::Medium),
     reason: Font::new(13.0, Weight::Semibold),
+    reason_lines: 1,
     facts: Font::new(13.0, Weight::Medium),
     story: Font::new(14.0, Weight::Normal),
     under_artist: 9.0,
@@ -70,11 +79,19 @@ const LARGE: Type = Type {
     title_lines: 3,
     artist: Font::new(19.0, Weight::Medium),
     reason: Font::new(15.0, Weight::Semibold),
+    reason_lines: 1,
     facts: Font::new(14.0, Weight::Medium),
     story: Font::new(15.0, Weight::Normal),
     under_artist: 12.0,
     under_reason: 16.0,
 };
+
+/// On Home beside a cover with the buttons under them.
+const LOW: Type = Type { title: Font::new(21.0, Weight::Bold), artist: Font::new(15.0, Weight::Medium), under_artist: 6.0, under_reason: 4.0, ..SMALL };
+
+/// On Home in a narrow window, where they have the cover's height to
+/// themselves and little width.
+const LOW_NARROW: Type = Type { title: Font::new(17.0, Weight::Bold), artist: Font::new(14.0, Weight::Medium), reason_lines: 2, under_artist: 5.0, ..LOW };
 
 mod imp {
     use super::*;
@@ -87,6 +104,8 @@ mod imp {
         pub words: RefCell<Option<Rc<TodayWords>>>,
         pub art: RefCell<Option<Rc<Art>>>,
         pub wash: RefCell<Option<gdk::Texture>>,
+        /// How much black lies over its ground for its words to be read.
+        pub shade: Cell<f32>,
         pub pose: Cell<Pose>,
         pub hover: Cell<f64>,
         pub is_pressed: Cell<bool>,
@@ -130,8 +149,8 @@ mod imp {
             let card = self.obj();
             let Some(actions) = self.actions.get() else { return };
             let least = |orientation| actions.widget().measure(orientation, -1).0;
-            let (x, _) = card.words_from(width, height);
-            let frame = Frame::new(x, height - px(PAD) - px(buttons::HEIGHT), least(gtk::Orientation::Horizontal), px(buttons::HEIGHT).max(least(gtk::Orientation::Vertical)));
+            let (x, foot) = card.buttons_from(width, height);
+            let frame = Frame::new(x, height - foot - px(buttons::HEIGHT), least(gtk::Orientation::Horizontal), px(buttons::HEIGHT).max(least(gtk::Orientation::Vertical)));
             let frame = frame.mirrored(width, ink::is_reversed(&*card));
             actions.widget().size_allocate(&gtk::Allocation::new(frame.x, frame.y, frame.width, frame.height), -1);
             if let (Some(art), Some(deeds)) = (&*self.art.borrow(), self.deeds.get()) {
@@ -199,6 +218,8 @@ impl TodayCard {
         if is_another {
             *imp.art.borrow_mut() = Some(Art::new(Rc::clone(album)));
             imp.wash.borrow_mut().take();
+            let [_, red, green, blue] = album.colour.to_be_bytes();
+            imp.shade.set(covers::shade(covers::light([[red, green, blue]])) as f32);
         }
         if let (Some(deeds), Some(actions)) = (imp.deeds.get(), imp.actions.get()) {
             actions.show(album, place, deeds.is_heard(album));
@@ -217,6 +238,9 @@ impl TodayCard {
 
     /// Lays the cover's colours behind the words.
     pub fn set_wash(&self, wash: Option<gdk::Texture>) {
+        if let Some(wash) = &wash {
+            self.imp().shade.set(covers::shade(super::wash::light(wash)) as f32);
+        }
         *self.imp().wash.borrow_mut() = wash;
         self.queue_draw();
     }
@@ -245,10 +269,20 @@ impl TodayCard {
         if self.imp().pose.get() == Pose::Stage { &LARGE } else { &SMALL }
     }
 
-    /// How tall it is when nothing else says so: a stage does.
+    /// How it lies on Home with `width` pixels.
+    fn banner(&self, width: i32) -> Banner {
+        let words = self.imp().words.borrow();
+        let has = |has: fn(&TodayWords) -> bool| words.as_ref().is_some_and(|words| has(words));
+        Banner::new(f64::from(width) / ui_scale::current(), has(|words| !words.story.is_empty()), has(|words| words.score > 0))
+    }
+
+    /// How tall it is when nothing else says so: a stage does. A width below 0
+    /// is any width at all.
     fn tall(&self, width: i32) -> i32 {
-        if self.imp().pose.get() != Pose::Standing {
-            return px(LYING);
+        match self.imp().pose.get() {
+            Pose::Lying | Pose::Stage => return px(LYING),
+            Pose::Low => return px(self.banner(if width < 0 { i32::MAX } else { width }).height),
+            Pose::Standing => {}
         }
         let set = self.type_();
         let side = (f64::from(width - 2 * px(PAD)) * 0.54).min(f64::from(px(STANDING_COVER))) as i32;
@@ -259,7 +293,7 @@ impl TodayCard {
     /// Whether the words stand beside the cover and not under it.
     fn lies(&self, width: i32, height: i32) -> bool {
         match self.imp().pose.get() {
-            Pose::Lying => true,
+            Pose::Lying | Pose::Low => true,
             Pose::Standing => false,
             Pose::Stage => f64::from(width) >= f64::from(height) * 1.35,
         }
@@ -272,6 +306,7 @@ impl TodayCard {
             Pose::Stage if self.lies(width, height) => tall.min(wide * 0.5),
             Pose::Stage => (tall * 0.52).min(wide * 0.54),
             Pose::Standing => (wide * 0.54).min(f64::from(px(STANDING_COVER))),
+            Pose::Low => f64::from(px(self.banner(width).cover)),
         };
         side.round().max(0.0) as i32
     }
@@ -282,11 +317,26 @@ impl TodayCard {
         (x, width - px(PAD) - x)
     }
 
+    /// Where the buttons begin, and what they leave free under them.
+    fn buttons_from(&self, width: i32, height: i32) -> (i32, i32) {
+        if self.imp().pose.get() == Pose::Low {
+            let banner = self.banner(width);
+            return (px(banner.buttons), px(banner.pad));
+        }
+        (self.words_from(width, height).0, px(PAD))
+    }
+
     fn paint(&self, ink: &Ink) {
         let (words, art) = (self.imp().words.borrow().clone(), self.imp().art.borrow().clone());
         let (Some(words), Some(art)) = (words, art) else { return };
         self.paint_ground(ink, art.album());
-        if self.lies(self.width(), self.height()) { self.paint_lying(ink, &words, &art) } else { self.paint_standing(ink, &words, &art) }
+        if self.imp().pose.get() == Pose::Low {
+            self.paint_low(ink, &words, &art);
+        } else if self.lies(self.width(), self.height()) {
+            self.paint_lying(ink, &words, &art);
+        } else {
+            self.paint_standing(ink, &words, &art);
+        }
     }
 
     /// The cover's own colours in a blur, darkened for white words to be read
@@ -301,8 +351,8 @@ impl TodayCard {
             let around = graphene::Rect::new((rect.width() - side) / 2.0, (rect.height() - side) / 2.0, side, side);
             ink.snapshot.append_scaled_texture(wash, gsk::ScalingFilter::Linear, &around);
         }
-        let shade = 1.0 - 0.14 * self.imp().hover.get() as f32;
-        let stops = [gsk::ColorStop::new(0.0, BLACK.with_alpha(0.3 * shade)), gsk::ColorStop::new(1.0, BLACK.with_alpha(0.6 * shade))];
+        let (shade, lit) = (self.imp().shade.get(), 1.0 - 0.14 * self.imp().hover.get() as f32);
+        let stops = [gsk::ColorStop::new(0.0, BLACK.with_alpha(shade.max(0.3) * lit)), gsk::ColorStop::new(1.0, BLACK.with_alpha(shade.max(0.6) * lit))];
         ink.snapshot.append_linear_gradient(&rect, &graphene::Point::new(0.0, 0.0), &graphene::Point::new(0.0, rect.height()), &stops);
         ink.snapshot.pop();
     }
@@ -342,6 +392,30 @@ impl TodayCard {
         pen.y += side + px(16.0);
         pen.names(set, words);
         pen.story(set, words, height - px(PAD) - px(buttons::HEIGHT) - px(OVER_BUTTONS));
+    }
+
+    /// The words beside the cover, and as far as there is room how its story
+    /// begins and what the critics gave it, which a narrow one says on its
+    /// cover.
+    fn paint_low(&self, ink: &Ink, words: &TodayWords, art: &Rc<Art>) {
+        let banner = self.banner(self.width());
+        let (pad, side) = (px(banner.pad), px(banner.cover));
+        self.paint_cover(ink, art, pad, pad, side);
+        let pen = |span: Span| Pen { ink, x: px(span.start), y: pad, room: px(span.width) };
+        match banner.score {
+            Some(span) => marks::paint_score(ink, words.score, &words.reviews, (px(span.start), pad), px(span.width), &WHITE, true),
+            None => marks::paint_badge(ink, words.score, pad + px(ON_COVER), pad + side - px(ON_COVER) - px(marks::BADGE)),
+        }
+        if let Some(span) = banner.story {
+            pen(span).story(&LOW, words, pad + side);
+        }
+        let set = if banner.is_flat() { &LOW } else { &LOW_NARROW };
+        let foot = pad + side - if banner.is_flat() { px(buttons::HEIGHT + 6.0) } else { 0 };
+        let mut pen = pen(banner.words);
+        pen.names(set, words);
+        if pen.y + set.facts.height(ink.widget) <= foot {
+            pen.put(&words.facts, set.facts, 1, 0.72, 0.0);
+        }
     }
 
     /// The score, the critics and the kind of album, as tall as the cover they
@@ -397,9 +471,9 @@ impl Pen<'_, '_> {
         let (icon, tall) = (px(17.0), set.reason.height(self.ink.widget));
         self.ink.glyph(if words.is_theirs { "flaccy-headphones-symbolic" } else { "flaccy-trending-symbolic" }, self.x, self.y + (tall - icon) / 2, icon, &WHITE);
         let indent = px(24.0);
-        let reason = ink::set(self.ink.widget, &words.reason, set.reason, self.room - indent, 1);
+        let reason = ink::set(self.ink.widget, &words.reason, set.reason, self.room - indent, set.reason_lines);
         self.ink.words(&reason, self.x + indent, self.y, self.room - indent, &WHITE);
-        self.y += tall + px(set.under_reason);
+        self.y += reason.pixel_size().1 + px(set.under_reason);
     }
 
     /// The score and beside it what kind of album it is.

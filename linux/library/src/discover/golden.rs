@@ -10,12 +10,13 @@ use std::path::PathBuf;
 use serde_json::{json, Value};
 
 use flaccy_shared::discover::album::{Album, Family, Kind};
-use flaccy_shared::discover::board::{Front, Grid, Sheet};
+use flaccy_shared::discover::board::{Banner, Front, Grid, Sheet, Span};
 use flaccy_shared::discover::catalog::Catalog;
 use flaccy_shared::discover::details::{shard, AlbumDetails, Shard, StorePage};
 use flaccy_shared::discover::filter::{Filter, Sort, SCORES};
 use flaccy_shared::discover::find::Finder;
 use flaccy_shared::discover::front_page::{Block, FrontPage};
+use flaccy_shared::discover::leaf::{self, Leaf};
 use flaccy_shared::discover::person::{Person, Place};
 use flaccy_shared::discover::shelves::{shelf, Card, Door, Leads, Move, Page, Shelf, ShelfKind, IN_ALL};
 use flaccy_shared::discover::stores::{offers, Gives};
@@ -134,6 +135,11 @@ fn describe_pick(world: &World, pick: Option<Pick>) -> String {
     pick.map_or("none".into(), |pick| format!("{} < {} {:.6}", id(world, pick.album), pick.because.map_or("nobody", |artist| world.catalog.artists[artist].id.as_str()), pick.score))
 }
 
+fn describe_leaf(leaf: &Leaf) -> String {
+    let because = if leaf.because.is_empty() { "nobody".into() } else { format!("{} {}", leaf.because_id, leaf.because) };
+    format!("{} {} | {} | {} | {} | {}/{} | {} | {} | {:06x} < {because}", leaf.day, leaf.album, leaf.title, leaf.credit, leaf.facts(), leaf.score, leaf.reviews, leaf.apple, leaf.art, leaf.colour)
+}
+
 fn describe_person(world: &World, person: &Person) -> Vec<String> {
     let mut artists: Vec<_> = person.artists.iter().collect();
     artists.sort_by_key(|(place, _)| **place);
@@ -165,6 +171,7 @@ fn pages(world: &World, people: &[(&str, &Person)]) -> Vec<Value> {
             pages.push(json!({
                 "who": who, "date": date, "number": day.number, "family": family.map(Family::key),
                 "today": describe_pick(world, first), "past": past, "instead": describe_pick(world, second),
+                "week": first.map_or(vec![], |pick| leaf::week(world, person, &day, pick, &HashSet::new()).iter().map(describe_leaf).collect()),
                 "families": page.families.iter().map(|family| family.key()).collect::<Vec<_>>(),
                 "personal": page.personal(), "front": describe_front(&front),
                 "shelves": page.shelves.iter().map(|shelf| describe_shelf(world, shelf)).collect::<Vec<_>>(),
@@ -265,11 +272,18 @@ fn around(world: &World) -> Vec<Value> {
         .collect()
 }
 
+fn describe_banner(banner: &Banner) -> String {
+    let span = |span: Span| format!("{:.2}+{:.2}", span.start, span.width);
+    let parts = [Some(banner.words), banner.story, banner.score].map(|part| part.map_or("-".into(), span));
+    format!("{:.2} {:.2} {:.2} {:.2} {}", banner.pad, banner.height, banner.cover, banner.buttons, parts.join(" "))
+}
+
 fn boards() -> Value {
     let mut boards = Vec::new();
     for width in [320.0, 393.0, 440.0, 699.0, 700.0, 820.0, 1_024.0, 1_099.0, 1_100.0, 1_194.0, 1_366.0, 1_499.0, 1_500.0, 1_600.0, 1_728.0, 1_800.0, 2_056.0, 2_499.0, 2_560.0, 2_700.0, 3_199.0, 3_200.0, 3_840.0, 4_880.0] {
         for height in [539.0, 540.0, 634.0, 852.0, 1_024.0, 1_440.0, 2_160.0] {
             let (front, sheet, grid, plain, within) = (Front::new(width, height), Sheet::new(width, height), Grid::new(width), Grid::plain(width), Grid::within(width));
+            let banners = [(true, true), (true, false), (false, true)].map(|(has_story, has_score)| describe_banner(&Banner::new(width, has_story, has_score)));
             let columns: Vec<String> = sheet.columns.iter().map(|column| format!("{:.2} {}", column.width, column.sections.iter().map(|section| format!("{section:?}").to_lowercase()).collect::<Vec<_>>().join("+"))).collect();
             boards.push(json!({
                 "width": width, "height": height,
@@ -280,6 +294,7 @@ fn boards() -> Value {
                 ),
                 "sheet": format!("{:.2} {:.2} {}", sheet.margin, sheet.gap, columns.join(", ")),
                 "grid": format!("{:.2} {:.2} {:.2} {} {:.2}, {} {:.2}, {} {:.2}", grid.margin, grid.gap, grid.filters, grid.columns, grid.cover, plain.columns, plain.cover, within.columns, within.cover),
+                "banners": banners,
             }));
         }
     }

@@ -7,6 +7,7 @@ nonisolated enum DiscoverCopy {
 
     static var discover: String { String(localized: "Discover") }
     static var claim: String { String(localized: "Find what to own next.") }
+    static var invitation: String { String(localized: "One album a day, picked on this device from the music you play.") }
     static var todaysAlbum: String { String(localized: "Today's Album") }
     static var all: String { String(localized: "All") }
     static var seeAll: String { String(localized: "See All") }

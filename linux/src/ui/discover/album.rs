@@ -29,6 +29,7 @@ use flaccy_shared::discover::details::AlbumDetails;
 use flaccy_shared::discover::person::{Place, Standing};
 use flaccy_shared::discover::shelves::{Card, ON_SHELF};
 use flaccy_shared::discover::wall::Wall;
+use flaccy_shared::discover::world::World;
 use flaccy_shared::discover::{copy, taste, words};
 use gtk::{gio, glib};
 use std::cell::RefCell;
@@ -70,6 +71,7 @@ pub fn push(ui: &Rc<Ui>, album: &Rc<Album>) {
         _ => {}
     });
     ui.nav.push(&place);
+    page.deeds.discover.store.open(false);
     page.read();
 }
 
@@ -115,7 +117,6 @@ struct Page {
 impl Page {
     fn new(ui: &Rc<Ui>, album: &Rc<Album>) -> Rc<Self> {
         let deeds = Deeds::new(ui);
-        let genres = deeds.discover.store.edition().map(|edition| album.genres.iter().map(|genre| edition.world.catalog.genres[*genre].name.clone()).collect::<Vec<_>>().join(" \u{00B7} "));
         let wash = Wash::new();
         let columns = gtk::Box::builder().vexpand(true).build();
         let frame = gtk::Box::builder().orientation(gtk::Orientation::Vertical).css_classes(["discover-page"]).build();
@@ -124,7 +125,7 @@ impl Page {
         root.add_overlay(&frame);
         root.add_overlay(&back(ui));
         let page = Rc::new(Self {
-            header: Header::new(&deeds, album, &genres.unwrap_or_default()),
+            header: Header::new(&deeds, album),
             status: Status::new(),
             parts: PARTS.into_iter().map(|section| (section, Part::new(&deeds))).collect(),
             songs: Songs::new(&deeds, album),
@@ -183,12 +184,12 @@ impl Page {
             return;
         }
         self.show();
-        let (discover, id, apple) = (&self.deeds.discover, self.album.id.clone(), self.album.apple);
+        let (discover, id, apple, is_catalogued) = (&self.deeds.discover, self.album.id.clone(), self.album.apple, !self.album.is_only_apples());
         let (files, samples, page) = (Arc::clone(&discover.files), Arc::clone(&discover.samples), Rc::downgrade(self));
         let songs = gio::spawn_blocking(move || samples.of(apple));
         glib::spawn_future_local(async move {
             let file = File::of_album(&id);
-            if !id.starts_with('a') {
+            if is_catalogued {
                 let (own, of, kept) = (Arc::clone(&files), id.clone(), file.clone());
                 let found = gio::spawn_blocking(move || own.kept(&kept).and_then(|shard| files::details(&of, &shard))).await;
                 match page.upgrade() {
@@ -413,10 +414,12 @@ impl Page {
         let place = store.standing(&self.album);
         let known = self.known.borrow();
         let details = known.details.as_deref();
-        self.header.show(details, place);
+        let scene = Scene::now(store);
+        let listed = scene.as_ref().and_then(|scene| scene.world().place(&self.album.id).map(|place| (scene.world().album(place), scene.world())));
+        let genres = listed.map(|(album, world)| genres(album, world)).unwrap_or_default();
+        self.header.show(listed.map_or(&*self.album, |(album, _)| album), &genres, details, place);
         self.status.show(&known);
         let Some(room) = self.sheet.borrow().as_ref().map(|sheet| Room { is_own: sheet.columns.len() > 1, lanes: if sheet.columns.len() == 1 && sheet.columns[0].width >= FOR_LANES { 2 } else { 1 } }) else { return };
-        let scene = Scene::now(store);
         let artist = scene.as_ref().and_then(|scene| self.artist(scene));
         let who = artist.as_ref().map(|artist| artist.name.as_str());
         for (section, part) in &self.parts {
@@ -485,6 +488,11 @@ impl Page {
     fn place_of_it(&self) -> Place {
         self.deeds.discover.store.standing(&self.album)
     }
+}
+
+/// "Art Rock · Alternative Rock".
+fn genres(album: &Album, world: &World) -> String {
+    album.genres.iter().map(|genre| world.catalog.genres[*genre].name.as_str()).collect::<Vec<_>>().join(" \u{00B7} ")
 }
 
 /// The way back, over the page's upper corner: the window's own header is the

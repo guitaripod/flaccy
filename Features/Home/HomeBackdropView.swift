@@ -18,6 +18,8 @@ final class HomeBackdropView: UIView {
     private let fade = CAGradientLayer()
     private var album: Album?
     private var shownKey: String?
+    /// How light the blur is, which says how strongly the page may wear it.
+    private var light = 0.0
     private var token = UUID()
     private var artworkObserver: ArtworkChangeObserver?
 
@@ -45,6 +47,9 @@ final class HomeBackdropView: UIView {
         fade.startPoint = CGPoint(x: 0.5, y: 0)
         fade.endPoint = CGPoint(x: 0.5, y: 1)
         layer.mask = fade
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: HomeBackdropView, _) in
+            if view.imageView.alpha > 0 { view.imageView.alpha = view.strength }
+        }
     }
 
     @available(*, unavailable)
@@ -99,9 +104,13 @@ final class HomeBackdropView: UIView {
         }
     }
 
+    private var strength: CGFloat {
+        Discover.Wash.strength(light, isDark: traitCollection.userInterfaceStyle == .dark)
+    }
+
     private func present(_ image: UIImage) {
         imageView.image = image
-        let opacity: CGFloat = traitCollection.userInterfaceStyle == .dark ? 0.6 : 0.4
-        UIView.animate(withDuration: 0.4) { self.imageView.alpha = opacity }
+        light = image.cgImage.map(CoverLight.of) ?? 0
+        UIView.animate(withDuration: 0.4) { self.imageView.alpha = self.strength }
     }
 }

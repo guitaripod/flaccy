@@ -52,6 +52,7 @@ final class MacHomeViewController: NSViewController {
     private var hasRevealed = false
     private var leadLog = HomeLeadLog()
     private let historyPrefetch = HomeHistoryPrefetch()
+    private(set) lazy var todaysAlbum = MacHomeTodaysAlbum(host: self)
 
     override func loadView() {
         historyPrefetch.start()
@@ -160,6 +161,7 @@ final class MacHomeViewController: NSViewController {
         super.viewDidDisappear()
         isVisible = false
         stopObserving()
+        todaysAlbum.leave()
     }
 
     isolated deinit {
@@ -172,6 +174,14 @@ final class MacHomeViewController: NSViewController {
     }
 
     #if DEBUG
+    /// Moves the page so the album of the day stands in its middle, for a capture.
+    func demoShowTodaysAlbum() {
+        view.layoutSubtreeIfNeeded()
+        guard let section = todaysAlbum.shown?.superview else { return }
+        let frame = section.convert(section.bounds, to: document)
+        scrollForCapture(to: max(frame.midY - scrollView.contentView.bounds.height / 2, 0))
+    }
+
     func scrollForCapture(to offset: CGFloat) {
         view.layoutSubtreeIfNeeded()
         let clip = scrollView.contentView
@@ -191,6 +201,7 @@ final class MacHomeViewController: NSViewController {
 
     private func widthDidChange(_ width: CGFloat) {
         topRow?.setWide(isWide)
+        todaysAlbum.fit(contentWidth)
         let stacked = contentWidth < Self.stackedStripBreakpoint
         for strip in strips {
             strip.orientation = stacked ? .vertical : .horizontal
@@ -207,6 +218,9 @@ final class MacHomeViewController: NSViewController {
             RecentContextStore.didChange,
             HomeLayoutStore.didChange,
             PurchaseManager.stateDidChange,
+            DiscoverStore.leafDidChange,
+            WantlistService.didChange,
+            .NSCalendarDayChanged,
             NSApplication.didBecomeActiveNotification,
             OnboardingPanelView.didDismiss,
         ] + HomeLaunchGate.openingNotifications
@@ -391,6 +405,8 @@ final class MacHomeViewController: NSViewController {
             addFull(madeForYou(feed, index: index))
         case .single(.recentlyAdded):
             addFull(recentlyAdded(feed))
+        case .single(.todaysAlbum):
+            addFull(todaysAlbumSection(feed))
         case .single(.onThisDay):
             if let card = memoryCard(feed) { addFull(card) }
         case .single(.thisWeek):

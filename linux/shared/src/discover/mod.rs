@@ -13,6 +13,7 @@ pub mod details;
 pub mod filter;
 pub mod find;
 pub mod front_page;
+pub mod leaf;
 pub mod person;
 pub mod shelves;
 pub mod stores;

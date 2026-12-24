@@ -223,6 +223,8 @@ final class MacHomeBackdropView: NSView {
     private var currentKey: String?
     private var artworkObserver: ArtworkChangeObserver?
     private var album: Album?
+    /// How light the wash is, which says how strongly the page may wear it.
+    private var light = 0.0
 
     private static var blurred: [String: CGImage] = [:]
 
@@ -268,7 +270,13 @@ final class MacHomeBackdropView: NSView {
     /// go without.
     private func restyle() {
         let washes = !ThemePalettes.isPainting || WornTheme.look.glow
-        imageLayer.opacity = washes ? (effectiveAppearance.isDark ? 0.5 : 0.4) : 0
+        imageLayer.opacity = washes ? Float(min(Discover.Wash.strength(light, isDark: effectiveAppearance.isDark), 0.5)) : 0
+    }
+
+    private func wear(_ wash: CGImage) {
+        imageLayer.contents = wash
+        light = CoverLight.of(wash)
+        restyle()
     }
 
     func show(_ album: Album?) {
@@ -286,7 +294,7 @@ final class MacHomeBackdropView: NSView {
         generation += 1
         let token = generation
         if let cached = Self.blurred[key], currentKey == nil || currentKey == key {
-            imageLayer.contents = cached
+            wear(cached)
             currentKey = key
         }
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
@@ -301,7 +309,7 @@ final class MacHomeBackdropView: NSView {
     private func fade(to wash: CGImage) {
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.4)
-        imageLayer.contents = wash
+        wear(wash)
         CATransaction.commit()
     }
 

@@ -16,10 +16,10 @@ final class DiscoverAlbumModel {
         let under: String
     }
 
-    let album: Discover.Album
+    /// The album the page is about: the catalogue's own once that is in hand, and until then what the page was opened with.
+    private(set) var album: Discover.Album
     private let store: DiscoverStore
     private let files: DiscoverFiles
-    private let library: LibraryProviding
     private(set) var details: Discover.AlbumDetails?
     private(set) var story: DiscoverStory?
     private(set) var lines: [Line] = []
@@ -37,11 +37,10 @@ final class DiscoverAlbumModel {
 
     var onChange: () -> Void = {}
 
-    init(_ album: Discover.Album, store: DiscoverStore = .shared, files: DiscoverFiles = .shared, library: LibraryProviding = Library.shared) {
+    init(_ album: Discover.Album, store: DiscoverStore = .shared, files: DiscoverFiles = .shared) {
         self.album = album
         self.store = store
         self.files = files
-        self.library = library
         observer = NotificationCenter.default.addObserver(forName: DiscoverStore.didChange, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.standAgain() }
         }
@@ -70,10 +69,12 @@ final class DiscoverAlbumModel {
         return (world.catalog.artists[first].name, standing, works.count { store.person.owned[$0] != nil }, works.count)
     }
 
-    /// Reads what is kept of the album and then whatever is newer, with the songs' half minutes at the same time.
+    /// Reads what is kept of the album and then whatever is newer, with the songs' half minutes at the same time, and has the
+    /// catalogue brought in when it is not in hand yet.
     func read() {
         guard !isReading else { return }
         isReading = true
+        store.open()
         reading = Task {
             async let samples = DiscoverSamples.shared.samples(of: album.apple)
             await readDetails()
@@ -86,7 +87,7 @@ final class DiscoverAlbumModel {
     }
 
     private func readDetails() async {
-        guard !album.id.hasPrefix("a") else { return }
+        guard !album.isOnlyApples else { return }
         let shard = DiscoverClient.File.albums(Discover.shard(album.id))
         if let kept = await files.kept(shard) { await take(kept) }
         do {
@@ -135,6 +136,7 @@ final class DiscoverAlbumModel {
     private func stand() {
         ownTitles = Set(shelved?.tracks.map { ListenHistory.titleKey($0.title) } ?? [])
         guard let world, let place else { return }
+        album = world.album(place)
         others = Discover.Taste.others(world, place)
         near = Discover.Taste.heardWith(world, album.artists, store.day, most: Discover.Page.onShelf)
     }
@@ -146,10 +148,7 @@ final class DiscoverAlbumModel {
     }
 
     /// The library's own copy of the album, the fullest when it has several.
-    var shelved: Album? {
-        guard let world, let place, store.person.owned[place] != nil else { return nil }
-        return DiscoverListening.shelved(place, in: world, library: library)
-    }
+    var shelved: Album? { store.shelved(album) }
 
     /// Every half minute there is, in the album's order.
     var clips: [PreviewPlayer.Clip] { lines.compactMap(\.clip) }

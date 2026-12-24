@@ -54,6 +54,17 @@ button.discover-foot {
   padding: 24px;
 }
 
+button.discover-invitation {
+  padding: 14px 16px;
+  font-weight: 400;
+}
+
+.discover-symbol {
+  border-radius: 14px;
+  background-color: alpha(@accent_bg_color, 0.2);
+  color: @accent_color;
+}
+
 /* ---- Discover: tiles ---------------------------------------------------- */
 discover-tile:focus-visible {
   outline: 2px solid alpha(@accent_color, 0.8);
