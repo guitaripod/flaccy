@@ -119,8 +119,21 @@ impl FixtureServer {
         self.state.offline.store(true, Ordering::SeqCst);
     }
 
+    pub fn come_back(&self) {
+        self.state.offline.store(false, Ordering::SeqCst);
+    }
+
     pub fn reject_logins(&self) {
         self.state.reject.store(true, Ordering::SeqCst);
+    }
+
+    pub fn accept_logins(&self) {
+        self.state.reject.store(false, Ordering::SeqCst);
+    }
+
+    /// Takes a song's file away while the catalog still lists it.
+    pub fn lose(&self, id: &str) {
+        self.state.songs.lock().unwrap().remove(id);
     }
 
     pub fn answer_plain_subsonic(&self) {
@@ -459,6 +472,10 @@ fn stream_song(
 ) -> std::io::Result<()> {
     state.stream_requests.fetch_add(1, Ordering::SeqCst);
     let id = params.get("id").cloned().unwrap_or_default();
+    if state.reject.load(Ordering::SeqCst) {
+        let refusal = br#"{"subsonic-response": {"status":"failed","version":"1.16.1","error":{"code":40,"message":"Wrong username or password"}}}"#;
+        return reply(out, 200, "application/json", refusal, &[]);
+    }
     let (bytes, modified) = match state.songs.lock().unwrap().get(&id) {
         Some(song) => (song.bytes.clone(), song.modified.clone()),
         None => return reply(out, 404, "text/plain", b"missing", &[]),

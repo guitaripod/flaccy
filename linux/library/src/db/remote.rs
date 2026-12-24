@@ -10,6 +10,7 @@ use super::{now_string, song_details, string_from_unix, unix_from_string, unix_m
 use crate::remote::catalog::RemoteSong;
 use flaccy_shared::enrichment_job as job;
 use flaccy_shared::remote::catalog_diff::{CatalogSong, Diff};
+use flaccy_shared::remote::download_quality::DownloadQuality;
 use flaccy_shared::remote::remote_path;
 use rusqlite::{params, OptionalExtension};
 use std::collections::HashMap;
@@ -167,6 +168,25 @@ impl Db {
             .optional()
             .ok()
             .flatten()
+    }
+
+    /// What keeping these songs in `quality` is expected to take, by what the
+    /// server said of their files.
+    pub fn expected_download_bytes(&self, rel_paths: &[String], quality: DownloadQuality) -> u64 {
+        let Ok(mut statement) = self.conn.prepare("SELECT remoteSize, duration FROM tracks WHERE fileURL = ?1") else {
+            return 0;
+        };
+        rel_paths
+            .iter()
+            .filter_map(|path| {
+                statement
+                    .query_row(params![path], |row| {
+                        let size = row.get::<_, Option<i64>>(0)?.and_then(|size| u64::try_from(size).ok());
+                        Ok(quality.expected_bytes(size, row.get::<_, Option<f64>>(1)?.unwrap_or(0.0)))
+                    })
+                    .ok()
+            })
+            .sum()
     }
 
     /// Every remote song's path, for one server or for all of them.

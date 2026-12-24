@@ -572,19 +572,22 @@ impl Client {
                 host: self.host.clone(),
                 cause: redact(&error.to_string()),
             })?;
-        let media = content_type.as_deref().unwrap_or_default();
-        if media.starts_with("application/json") || media.ends_with("/xml") {
-            let text = String::from_utf8_lossy(&bytes);
-            let root = serde_json::from_str::<Root>(&text).map_err(|_| RemoteError::NotOpenSubsonic {
-                host: self.host.clone(),
-            })?;
-            self.check(root.response)?;
-            return Err(RemoteError::Rejected {
-                host: self.host.clone(),
-                cause: "it answered the conversion with a message instead of audio".to_string(),
-            });
+        if is_message(content_type.as_deref()) {
+            return Err(self.failure_in(&bytes));
         }
         Ok((bytes, content_type))
+    }
+
+    /// What a server that answered a request for audio with a message meant by it.
+    fn failure_in(&self, body: &[u8]) -> RemoteError {
+        let host = self.host.clone();
+        let Ok(root) = serde_json::from_slice::<Root>(body) else {
+            return RemoteError::NotOpenSubsonic { host };
+        };
+        self.check(root.response).err().unwrap_or_else(|| RemoteError::Rejected {
+            host,
+            cause: "it answered with a message instead of audio".to_string(),
+        })
     }
 
     /// Opens the song's untranscoded stream. `range` asks for those bytes only
@@ -606,6 +609,11 @@ impl Client {
             }
         }
         let response = request.call().map_err(|error| self.map_transport(error))?;
+        if is_message(response.header("Content-Type")) {
+            let mut body = Vec::new();
+            let _ = response.into_reader().take(MAX_BODY_BYTES).read_to_end(&mut body);
+            return Err(self.failure_in(&body));
+        }
         let status = response.status();
         let content_length = response
             .header("Content-Length")
@@ -624,6 +632,13 @@ impl Client {
             reader: Box::new(response.into_reader()),
         })
     }
+}
+
+/// Whether an answer of this media type is a message, such as a Subsonic error or the sign-in page of a network, and
+/// never a song.
+fn is_message(content_type: Option<&str>) -> bool {
+    let media = content_type.unwrap_or_default().split(';').next().unwrap_or_default().trim().to_ascii_lowercase();
+    media == "application/json" || media == "text/html" || media.ends_with("/xml")
 }
 
 /// The first byte, last byte and total of a `bytes first-last/total` header.

@@ -87,7 +87,7 @@ impl Store {
         }
     }
 
-    fn root(&self, location: Location) -> &Path {
+    pub(super) fn root(&self, location: Location) -> &Path {
         match location {
             Location::Cache => &self.cache_root,
             Location::Pinned => &self.pinned_root,
