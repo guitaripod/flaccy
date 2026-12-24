@@ -41,7 +41,7 @@ nonisolated enum PlaylistMakerCopy {
             (String(localized: "After Hours"), String(localized: "Low and slow, for the end of the evening"), "moon.stars.fill"),
             (String(localized: "Throwback"), String(localized: "What I loved years ago but haven't played in a while"), "clock.arrow.circlepath"),
             (String(localized: "Sunday"), String(localized: "A rainy Sunday morning, calm, about 40 minutes"), "cloud.rain.fill"),
-            (String(localized: "Loved"), String(localized: "Only songs I have loved, no fillers"), "heart.fill"),
+            (String(localized: "playlistIdea.loved", defaultValue: "Loved"), String(localized: "Only songs I have loved, no fillers"), "heart.fill"),
             (String(localized: "Fresh"), String(localized: "Something I haven't played much yet"), "sparkles"),
         ]
     }

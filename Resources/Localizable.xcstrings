@@ -272,7 +272,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": " Slut på sang "
+            "value": " Slut på sangen "
           }
         },
         "de": {
@@ -1743,7 +1743,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (Lisäasetukset)"
+            "value": "%@ (edistynyt)"
           }
         },
         "fr": {
@@ -1791,7 +1791,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ (Zaawansowane)"
+            "value": "%@ (zaawansowany)"
           }
         },
         "pt-BR": {
@@ -2276,7 +2276,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ a répondu avec une autre clé de sécurité que lors de l’ajout, donc Flaccy s’est arrêté. S’il a été réinstallé ou déplacé sur un autre ordinateur, supprime-le et ajoute-le de nouveau avec un nouveau code."
+            "value": "%@ a répondu avec une autre clé de sécurité que lors de l’ajout, donc Flaccy s’est arrêté. S’il a été réinstallé ou déplacé sur un autre ordinateur, supprimez-le et ajoutez-le de nouveau avec un nouveau code."
           }
         },
         "id": {
@@ -4498,7 +4498,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ tidak mencari sampul atau lirik. Setel online_lookups = true di config.toml-nya agar ia menemukannya untuk semua perangkatmu."
+            "value": "%@ tidak mencari sampul atau lirik. Setel online_lookups = true di config.toml-nya agar ia menemukannya untuk semua perangkat Anda."
           }
         },
         "is": {
@@ -8180,7 +8180,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ikke „%@“"
+            "value": "%@ er ekki „%@“"
           }
         },
         "it": {
@@ -9746,7 +9746,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ mencarinya sekali untuk semua perangkatmu."
+            "value": "%@ mencarinya sekali untuk semua perangkat Anda."
           }
         },
         "is": {
@@ -18401,7 +18401,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عُثر على %lld من أغلفة الألبومات"
+            "value": "عُثر على %1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغلفة ألبومات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg غلاف ألبوم"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "غلاف ألبوم واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg غلاف ألبوم"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "غلافي ألبومين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg غلاف ألبوم"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -18495,7 +18541,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Znaleziono %1$#@arg1@ albumów"
+            "value": "Znaleziono %1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -18506,25 +18552,25 @@
                   "few": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg okładki"
+                      "value": "%arg okładki albumów"
                     }
                   },
                   "many": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg okładek"
+                      "value": "%arg okładek albumów"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg okładkę"
+                      "value": "%arg okładkę albumu"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg okładki"
+                      "value": "%arg okładki albumów"
                     }
                   }
                 }
@@ -19217,7 +19263,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ falta la carátula."
+            "value": "%1$#@arg1@ falta la portada."
           },
           "substitutions": {
             "arg1": {
@@ -24740,13 +24786,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg carátula encontrada"
+                      "value": "%arg portada encontrada"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg carátulas encontradas"
+                      "value": "%arg portadas encontradas"
                     }
                   }
                 }
@@ -28935,7 +28981,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عُثر على %lld من الملفات"
+            "value": "عُثر على %1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملفًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملف واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "ملفين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ملف"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -37797,7 +37889,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld de ellas también están en %2$@. Reprodúcelas primero desde %3$@ y conservarán sus reproducciones, me gusta y posiciones en las playlists."
+            "value": "%1$lld de ellas también están en %2$@. Reprodúcelas primero desde %3$@ y conservarán sus reproducciones, su marca de favorita y sus posiciones en las playlists."
           }
         },
         "fi": {
@@ -37809,19 +37901,19 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld d’entre eux sont aussi sur %2$@. Lisez-les d’abord depuis %3$@ : ils gardent leurs écoutes, leurs j’aime et leur place dans les playlists."
+            "value": "%1$lld d’entre eux sont aussi sur %2$@. Lisez-les d’abord depuis %3$@ : ils gardent leurs écoutes, leur mention « Aimé » et leur place dans les playlists."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld di antaranya juga ada di %2$@. Putar dulu dari %3$@, maka pemutarannya, suka, dan posisinya di daftar putar tetap tersimpan."
+            "value": "%1$lld di antaranya juga ada di %2$@. Putar dulu dari %3$@, maka jumlah pemutaran, status favorit, dan posisinya di daftar putar tetap tersimpan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$#@arg1@ líka á %2$@. Spilaðu þau fyrst frá %3$@ og þá halda þau spilunum, líkunum og sætunum sínum á spilunarlistum."
+            "value": "%1$#@arg1@ líka á %2$@. Spilaðu þau fyrst frá %3$@ og þá halda þau spilunum sínum, Líkað-merkingunni og sætum sínum á spilunarlistum."
           },
           "substitutions": {
             "arg1": {
@@ -37849,7 +37941,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld di essi sono presenti anche su %2$@. Riproducili prima da %3$@: manterranno ascolti, mi piace e posizione nelle playlist."
+            "value": "%1$lld di essi sono presenti anche su %2$@. Riproducili prima da %3$@: manterranno ascolti, preferiti e posizione nelle playlist."
           }
         },
         "ja": {
@@ -37919,7 +38011,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld из них есть и на %2$@. Сначала воспроизведите их с %3$@, и они сохранят число прослушиваний, отметки «Нравится» и место в плейлистах."
+            "value": "%1$lld из них есть и на %2$@. Сначала воспроизведите их с %3$@, и они сохранят число прослушиваний, место в избранном и в плейлистах."
           }
         },
         "sv": {
@@ -37931,19 +38023,19 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld เพลงในนั้นมีอยู่บน %2$@ ด้วย เล่นจาก %3$@ ก่อน แล้วเพลงจะยังคงจำนวนการเล่น การถูกใจ และตำแหน่งในเพลย์ลิสต์ไว้"
+            "value": "%1$lld เพลงในนั้นมีอยู่บน %2$@ ด้วย เล่นจาก %3$@ ก่อน แล้วเพลงจะยังคงจำนวนการเล่น สถานะรายการโปรด และตำแหน่งในเพลย์ลิสต์ไว้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bunlardan %1$lld tanesi %2$@ üzerinde de var. Önce %3$@ üzerinden çalın; böylece çalma sayıları, beğenileri ve çalma listesindeki yerleri korunur."
+            "value": "Bunlardan %1$lld tanesi %2$@ üzerinde de var. Önce %3$@ üzerinden çalın; böylece çalma sayıları, favori durumları ve çalma listesindeki yerleri korunur."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$lld trong số đó cũng có trên %2$@. Hãy phát chúng từ %3$@ trước để giữ lượt phát, lượt thích và vị trí trong playlist."
+            "value": "%1$lld trong số đó cũng có trên %2$@. Hãy phát chúng từ %3$@ trước để giữ lượt phát, trạng thái yêu thích và vị trí trong playlist."
           }
         },
         "zh-Hans": {
@@ -43398,13 +43490,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg sürüm"
+                      "value": "%arg yayın"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg sürüm"
+                      "value": "%arg yayın"
                     }
                   }
                 }
@@ -46565,7 +46657,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إضافة %lld من الأغاني إلى المفضلة هنا، من أجهزتك الأخرى."
+            "value": "تمت إضافة %1$#@arg1@ إلى المفضلة هنا، من أجهزتك الأخرى."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -53926,7 +54064,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld공을 최신 버전으로 교체했습니다"
+            "value": "%lld곡을 최신 버전으로 교체했습니다"
           }
         },
         "nb": {
@@ -54184,7 +54322,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "توقّفت %lld من الأغاني بعد محاولات متكررة. أعد المحاولة لإرسالها من جديد."
+            "value": "توقّف إرسال %1$#@arg1@ بعد محاولات متكررة. أعد المحاولة لإرسالها من جديد."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -60846,7 +61030,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI รีวิวแล้ว %lld เพลง"
+            "value": "AI ตรวจสอบแล้ว %lld เพลง"
           }
         },
         "tr": {
@@ -63582,7 +63766,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر فتح %lld من أرشيفات ZIP: فكّ ضغطها أولًا."
+            "value": "تعذّر فتح %1$#@arg1@: فكّ ضغطها أولًا."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أرشيفات ZIP"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أرشيف ZIP"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أرشيف ZIP واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أرشيف ZIP"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أرشيفي ZIP"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أرشيف ZIP"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -66282,7 +66512,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 de ellas también está en %@. Reprodúcela primero desde %@ y conservará sus reproducciones, su me gusta y su posición en las playlists."
+            "value": "1 de ellas también está en %@. Reprodúcela primero desde %@ y conservará sus reproducciones, su marca de favorita y su posición en las playlists."
           }
         },
         "fi": {
@@ -66294,25 +66524,25 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 d’entre eux est aussi sur %@. Lisez-le d’abord depuis %@ : il garde ses écoutes, son j’aime et sa place dans les playlists."
+            "value": "1 d’entre eux est aussi sur %@. Lisez-le d’abord depuis %@ : il garde ses écoutes, sa mention « Aimé » et sa place dans les playlists."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 di antaranya juga ada di %@. Putar dulu dari %@, maka pemutarannya, suka, dan posisinya di daftar putar tetap tersimpan."
+            "value": "1 di antaranya juga ada di %@. Putar dulu dari %@, maka jumlah pemutaran, status favorit, dan posisinya di daftar putar tetap tersimpan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 af þeim er líka á %@. Spilaðu það fyrst frá %@ og þá heldur það spilunum, líkinu og sætinu sínu á spilunarlistum."
+            "value": "1 af þeim er líka á %@. Spilaðu það fyrst frá %@ og þá heldur það spilunum sínum, Líkað-merkingunni og sæti sínu á spilunarlistum."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 di essi è presente anche su %@. Riproducilo prima da %@: manterrà ascolti, mi piace e posizione nelle playlist."
+            "value": "1 di essi è presente anche su %@. Riproducilo prima da %@: manterrà ascolti, stato di preferito e posizione nelle playlist."
           }
         },
         "ja": {
@@ -66348,7 +66578,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 из них есть и на %@. Сначала воспроизведите её с %@, и она сохранит число прослушиваний, отметку «Нравится» и место в плейлистах."
+            "value": "1 из них есть и на %@. Сначала воспроизведите её с %@, и она сохранит число прослушиваний, место в избранном и в плейлистах."
           }
         },
         "sv": {
@@ -66360,19 +66590,19 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "มี 1 เพลงในนั้นอยู่บน %@ ด้วย เล่นจาก %@ ก่อน แล้วเพลงนั้นจะยังคงจำนวนการเล่น การถูกใจ และตำแหน่งในเพลย์ลิสต์ไว้"
+            "value": "มี 1 เพลงในนั้นอยู่บน %@ ด้วย เล่นจาก %@ ก่อน แล้วเพลงนั้นจะยังคงจำนวนการเล่น สถานะรายการโปรด และตำแหน่งในเพลย์ลิสต์ไว้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bunlardan 1 tanesi de %@ üzerinde var. Önce %@ üzerinden çalın; böylece çalma sayısı, beğenisi ve çalma listesindeki yeri korunur."
+            "value": "Bunlardan 1 tanesi de %@ üzerinde var. Önce %@ üzerinden çalın; böylece çalma sayısı, favori durumu ve çalma listesindeki yeri korunur."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 trong số đó cũng có trên %@. Hãy phát nó từ %@ trước để giữ lượt phát, lượt thích và vị trí trong playlist."
+            "value": "1 trong số đó cũng có trên %@. Hãy phát nó từ %@ trước để giữ lượt phát, trạng thái yêu thích và vị trí trong playlist."
           }
         },
         "zh-Hans": {
@@ -67016,7 +67246,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 sürüm"
+            "value": "1 yayın"
           }
         },
         "vi": {
@@ -67056,7 +67286,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 Titel vom Server, zum Offline-Hören gespeichert, %@. Sie wird weiterhin gestreamt."
+            "value": "1 Titel vom Server, zum Offline-Hören gespeichert, %@. Er wird weiterhin gestreamt."
           }
         },
         "es": {
@@ -69822,7 +70052,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 haldast sótt til hlustunar án nettengingar."
+            "value": "1 helst sótt til hlustunar án nettengingar."
           }
         },
         "it": {
@@ -70006,7 +70236,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ตรวจสอบโดย AI แล้ว 1 แทร็ก"
+            "value": "AI ตรวจสอบแล้ว 1 เพลง"
           }
         },
         "tr": {
@@ -73702,7 +73932,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "En delbar opsummering bygget på din lokale afspilningshistorik."
+            "value": "Et delbart tilbageblik bygget på din lokale afspilningshistorik."
           }
         },
         "de": {
@@ -76244,7 +76474,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI · inkludert i den gratis prøveperioden"
+            "value": "KI · inkludert i den gratis prøveperioden"
           }
         },
         "pl": {
@@ -79056,7 +79286,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إضافة %lld من الأغاني إلى قائمة الانتظار"
+            "value": "إضافة %1$#@arg1@ إلى قائمة الانتظار"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -81507,13 +81783,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف رابطًا إلى صفحة المخطط"
+            "value": "أضف رابطًا إلى صفحة القائمة"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj et link til grafens side"
+            "value": "Tilføj et link til hitlistens side"
           }
         },
         "de": {
@@ -81525,13 +81801,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Añadir un enlace a la página del gráfico"
+            "value": "Añadir un enlace a la página de la clasificación"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää linkki kaavion sivulle"
+            "value": "Lisää linkki listan sivulle"
           }
         },
         "fr": {
@@ -81543,13 +81819,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambahkan tautan ke halaman grafik"
+            "value": "Tambahkan tautan ke halaman tangga lagu"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bæta við hlekk á síðu línuritsins"
+            "value": "Bæta við hlekk á síðu listans"
           }
         },
         "it": {
@@ -81573,19 +81849,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til en lenke til diagrammets side"
+            "value": "Legg til en lenke til topplistens side"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dodaj link do strony wykresu"
+            "value": "Dodaj link do strony zestawienia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adicionar um link para a página do gráfico"
+            "value": "Adicionar um link para a página do ranking"
           }
         },
         "ru": {
@@ -81597,7 +81873,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lägg till en länk till diagrammets sida"
+            "value": "Lägg till en länk till topplistans sida"
           }
         },
         "th": {
@@ -81609,25 +81885,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grafiğin sayfasına bağlantı ekle"
+            "value": "Listenin sayfasına bağlantı ekle"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm liên kết đến trang biểu đồ"
+            "value": "Thêm liên kết đến trang bảng xếp hạng"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "添加图表页面的链接"
+            "value": "添加榜单页面的链接"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "加入圖表頁面的連結"
+            "value": "加入排行榜頁面的連結"
           }
         }
       }
@@ -82039,7 +82315,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tilføj band"
+            "value": "Tilføj bånd"
           }
         },
         "de": {
@@ -82057,7 +82333,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisää yhtye"
+            "value": "Lisää taajuuskaista"
           }
         },
         "fr": {
@@ -82069,13 +82345,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tambah band"
+            "value": "Tambah pita"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bæta við hljómsveit"
+            "value": "Bæta við tíðnisviði"
           }
         },
         "it": {
@@ -82099,7 +82375,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Legg til band"
+            "value": "Legg til bånd"
           }
         },
         "pl": {
@@ -82129,7 +82405,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพิ่มวงดนตรี"
+            "value": "เพิ่มแบนด์"
           }
         },
         "tr": {
@@ -83826,7 +84102,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавить в список желаний"
+            "value": "Добавить в список желаемого"
           }
         },
         "sv": {
@@ -83850,7 +84126,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thêm vào danh sách muốn nghe"
+            "value": "Thêm vào danh sách mong muốn"
           }
         },
         "zh-Hans": {
@@ -84290,7 +84566,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إضافة %1$lld من الأغاني إلى %2$@"
+            "value": "تمت إضافة %1$#@arg1@ إلى %2$@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -85108,7 +85430,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إضافة %lld من المقاطع إلى قائمة الانتظار"
+            "value": "تمت إضافة %1$#@arg1@ إلى قائمة الانتظار"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقاطع"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطعًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطع واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "مقطعين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg مقطع"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -85972,7 +86340,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Добавлено в список желаний"
+            "value": "Добавлено в список желаемого"
           }
         },
         "sv": {
@@ -85996,7 +86364,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã thêm vào danh sách muốn nghe"
+            "value": "Đã thêm vào danh sách mong muốn"
           }
         },
         "zh-Hans": {
@@ -87238,7 +87606,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisäasetukset"
+            "value": "Edistynyt"
           }
         },
         "fr": {
@@ -87286,7 +87654,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaawansowane"
+            "value": "Zaawansowany"
           }
         },
         "pt-BR": {
@@ -87298,7 +87666,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дополнительно"
+            "value": "Расширенный"
           }
         },
         "sv": {
@@ -87508,7 +87876,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisäasetukset · %#@arg1@"
+            "value": "Edistynyt · %#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -87575,7 +87943,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg band"
+                      "value": "%arg pita"
                     }
                   }
                 }
@@ -87714,7 +88082,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zaawansowane · %#@arg1@"
+            "value": "Zaawansowany · %#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -87782,7 +88150,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дополнительно · %#@arg1@"
+            "value": "Расширенный · %#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -87861,7 +88229,7 @@
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg วงดนตรี"
+                      "value": "%arg แบนด์"
                     }
                   }
                 }
@@ -88100,55 +88468,55 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بعد ساعات العمل"
+            "value": "آخر السهرة"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Efter fyraften"
+            "value": "Sent på aftenen"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nach Feierabend"
+            "value": "Spätabends"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Después del trabajo"
+            "value": "De madrugada"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Työajan jälkeen"
+            "value": "Myöhäisilta"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Après le travail"
+            "value": "Fin de soirée"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setelah Jam Kerja"
+            "value": "Larut Malam"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eftir vinnu"
+            "value": "Síðkvöld"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dopo il lavoro"
+            "value": "Tarda serata"
           }
         },
         "ja": {
@@ -88160,25 +88528,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "업무 시간 이후"
+            "value": "늦은 밤"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etter arbeidstid"
+            "value": "Sent på kvelden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Po godzinach"
+            "value": "Późny wieczór"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Depois do expediente"
+            "value": "Fim de noite"
           }
         },
         "ru": {
@@ -88190,37 +88558,37 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Efter jobbet"
+            "value": "Sen kväll"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หลังเลิกงาน"
+            "value": "ยามดึก"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mesai Sonrası"
+            "value": "Gece Geç Vakit"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sau giờ làm việc"
+            "value": "Đêm khuya"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下班之后"
+            "value": "深夜"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "下班之後"
+            "value": "深夜"
           }
         }
       }
@@ -89164,7 +89532,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "AirPods vastaanottavat äänen Bluetoothilla Applen AAC-koekilla enintään noin 256 kbit/s nopeudella. Nopeus mukautuu tilanteeseen ja voi laskea, kun langaton yhteys heikkenee."
+            "value": "AirPods vastaanottavat äänen Bluetoothilla Applen AAC-koodekilla enintään noin 256 kbit/s nopeudella. Nopeus mukautuu tilanteeseen ja voi laskea, kun langaton yhteys heikkenee."
           }
         },
         "fr": {
@@ -90618,7 +90986,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plötur safnast hér saman eftir tegund um leið og þær fá hana, úr eigin merkjum eða frá Last.fm."
+            "value": "Plötur safnast hér saman eftir tónlistarstefnu um leið og þær fá hana, úr eigin merkjum eða frá Last.fm."
           }
         },
         "it": {
@@ -90690,7 +91058,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "专辑一旦有了风格，就会根据自身标签或 Last.fm 按风格汇集到这里。"
+            "value": "专辑一旦有了流派，就会根据自身标签或 Last.fm 按流派汇集到这里。"
           }
         },
         "zh-Hant": {
@@ -91114,7 +91482,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Álbumes, artistas y playlists con búsqueda rápida, carátulas grandes y canciones duplicadas listadas una sola vez."
+            "value": "Álbumes, artistas y playlists con búsqueda rápida, portadas grandes y canciones duplicadas listadas una sola vez."
           }
         },
         "fi": {
@@ -99631,7 +99999,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bassverstärker"
+            "value": "Bassverstärkung"
           }
         },
         "es": {
@@ -99761,7 +100129,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bassreduzierer"
+            "value": "Bassreduzierung"
           }
         },
         "es": {
@@ -107266,7 +107634,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Checking %@…"
+            "value": "Kontrollerer %@…"
           }
         },
         "de": {
@@ -110360,7 +110728,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Задаёт частоту напоминаний flaccy о вашем обзоре"
+            "value": "Задаёт частоту напоминаний flaccy о ваших итогах"
           }
         },
         "sv": {
@@ -111446,7 +111814,97 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم تنظيف %1$lld من النسخ المكررة و%2$lld من الإصدارات."
+            "value": "تم تنظيف %1$#@arg1@ و%2$#@arg2@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخ مكررة"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسخة مكررة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسختين مكررتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  }
+                }
+              }
+            },
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg إصدارات"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg إصدارًا"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "إصدار واحد"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg إصدار"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "إصدارين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg إصدار"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -112832,7 +113290,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uporządkuj następne"
+            "value": "Wyczyść następne"
           }
         },
         "pt-BR": {
@@ -115327,13 +115785,13 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Concluídos %1$@ · Em andamento %2$@ · Desistidos %3$@"
+            "value": "Concluídos %1$@ · Em andamento %2$@ · Sem resultado %3$@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Завершено %@ · В процессе %@ · Сдались %@"
+            "value": "Завершено %@ · В процессе %@ · Не найдено %@"
           }
         },
         "sv": {
@@ -115345,7 +115803,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เสร็จแล้ว %@ · กำลังดำเนินการ %@ · ยอมแพ้ %@"
+            "value": "เสร็จแล้ว %@ · กำลังดำเนินการ %@ · หาไม่พบ %@"
           }
         },
         "tr": {
@@ -116331,7 +116789,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hubungkan Flaccy Server-mu"
+            "value": "Hubungkan Flaccy Server Anda"
           }
         },
         "is": {
@@ -116485,7 +116943,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "음악을 보내려면 이 iPad을 Wi-Fi에 연결하세요."
+            "value": "음악을 보내려면 이 iPad를 Wi-Fi에 연결하세요."
           }
         },
         "nb": {
@@ -116875,7 +117333,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "iPad을 Mac에 연결하고 Finder 사이드바에서 선택한 다음 파일 탭을 열어 곡이나 폴더를 Flaccy로 드래그하세요."
+            "value": "iPad를 Mac에 연결하고 Finder 사이드바에서 선택한 다음 파일 탭을 열어 곡이나 폴더를 Flaccy로 드래그하세요."
           }
         },
         "nb": {
@@ -124824,7 +125282,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible de dessiner la carte récapitulative : le système n’a pas pu allouer son image. Réessayez."
+            "value": "Impossible de dessiner la carte de récap : le système n’a pas pu allouer son image. Réessayez."
           }
         },
         "id": {
@@ -124848,13 +125306,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "振り返りカードを描画できませんでした。システムが画像用のメモリを確保できませんでした。もう一度お試しください。"
+            "value": "リキャップカードを描画できませんでした。システムが画像用のメモリを確保できませんでした。もう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "회고 카드를 그릴 수 없습니다. 시스템이 이미지를 할당하지 못했습니다. 다시 시도하세요."
+            "value": "리캡 카드를 그릴 수 없습니다. 시스템이 이미지를 할당하지 못했습니다. 다시 시도하세요."
           }
         },
         "nb": {
@@ -124872,7 +125330,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível desenhar o cartão do resumo: o sistema não conseguiu alocar a imagem. Tente novamente."
+            "value": "Não foi possível desenhar o card da retrospectiva: o sistema não conseguiu alocar a imagem. Tente novamente."
           }
         },
         "ru": {
@@ -127010,13 +127468,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر فتح الحصول على المعلومات — %@. أعد فحص المكتبة في الإعدادات، ثم حاول مرة أخرى."
+            "value": "تعذّر فتح «الحصول على المعلومات» — %@. أعد فحص المكتبة في الإعدادات، ثم حاول مرة أخرى."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke åbne Vis info — %@. Scan Bibliotek igen under Indstillinger, og prøv igen."
+            "value": "Kunne ikke åbne »Vis info« — %@. Scan biblioteket igen under Indstillinger, og prøv igen."
           }
         },
         "de": {
@@ -127028,37 +127486,37 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo abrir Obtener información — %@. Vuelve a escanear Biblioteca en Ajustes e inténtalo de nuevo."
+            "value": "No se pudo abrir “Obtener información” — %@. Vuelve a escanear la biblioteca en Ajustes e inténtalo de nuevo."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Näytä tiedot ei onnistunut — %@. Skannaa Kirjasto uudelleen kohdassa Asetukset ja yritä sitten uudelleen."
+            "value": "”Näytä tiedot” ei avautunut — %@. Skannaa kirjasto uudelleen asetuksissa ja yritä sitten uudelleen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossible d'ouvrir Lire les informations — %@. Réanalysez Bibliothèque dans Réglages, puis réessayez."
+            "value": "Impossible d’ouvrir « Lire les informations » — %@. Réanalysez la bibliothèque dans Réglages, puis réessayez."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gagal membuka Dapatkan Info — %@. Pindai ulang Perpustakaan di Pengaturan, lalu coba lagi."
+            "value": "Gagal membuka “Dapatkan Info” — %@. Pindai ulang perpustakaan di Pengaturan, lalu coba lagi."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekki tókst að opna Sækja upplýsingar — %@. Skannaðu Safn aftur í Stillingar og reyndu aftur."
+            "value": "Ekki tókst að opna „Skoða upplýsingar“ — %@. Skannaðu safnið aftur í Stillingum og reyndu aftur."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Impossibile aprire Ottieni informazioni — %@. Esegui di nuovo la scansione di Libreria in Impostazioni, poi riprova."
+            "value": "Impossibile aprire “Ottieni informazioni” — %@. Esegui di nuovo la scansione della libreria in Impostazioni, poi riprova."
           }
         },
         "ja": {
@@ -127076,31 +127534,31 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke åpne Vis info — %@. Skann Bibliotek på nytt i Innstillinger, og prøv igjen."
+            "value": "Kunne ikke åpne «Vis info» — %@. Skann biblioteket på nytt i Innstillinger, og prøv igjen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie udało się otworzyć Pokaż informacje — %@. Ponownie przeskanuj Biblioteka w sekcji Ustawienia i spróbuj jeszcze raz."
+            "value": "Nie udało się otworzyć „Pokaż informacje” — %@. Ponownie przeskanuj bibliotekę w Ustawieniach i spróbuj jeszcze raz."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não foi possível abrir Obter Informações — %@. Reanalise a Biblioteca em Ajustes e tente novamente."
+            "value": "Não foi possível abrir “Obter Informações” — %@. Reanalise a biblioteca em Ajustes e tente novamente."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не удалось открыть «Свойства» — %@. Пересканируйте Медиатека в разделе «Настройки» и попробуйте снова."
+            "value": "Не удалось открыть «Свойства» — %@. Пересканируйте медиатеку в настройках и попробуйте снова."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunde inte öppna Visa info — %@. Skanna om Bibliotek i Inställningar och försök igen."
+            "value": "Kunde inte öppna ”Visa info” — %@. Skanna om biblioteket i Inställningar och försök igen."
           }
         },
         "th": {
@@ -127112,13 +127570,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilgi Al açılamadı — %@. Ayarlar içinde Arşiv öğesini yeniden tarayıp tekrar deneyin."
+            "value": "“Bilgi Al” açılamadı — %@. Arşivi Ayarlar'da yeniden tarayıp tekrar deneyin."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không thể mở Lấy thông tin — %@. Quét lại Thư viện trong Cài đặt, rồi thử lại."
+            "value": "Không thể mở “Lấy thông tin” — %@. Quét lại thư viện trong Cài đặt, rồi thử lại."
           }
         },
         "zh-Hans": {
@@ -129325,7 +129783,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法連線至中繼資料來源。連上網路後會載入年份與風格。"
+            "value": "無法連線至中繼資料來源。連上網路後會載入年份與類型。"
           }
         }
       }
@@ -130789,7 +131247,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo restaurar la carátula original: la base de datos de la biblioteca no se pudo escribir. Revisa el espacio libre del disco e inténtalo de nuevo."
+            "value": "No se pudo restaurar la portada original: la base de datos de la biblioteca no se pudo escribir. Revisa el espacio libre del disco e inténtalo de nuevo."
           }
         },
         "fi": {
@@ -131185,7 +131643,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo guardar la carátula: la imagen recortada no se pudo generar. Elige otra imagen."
+            "value": "No se pudo guardar la portada: la imagen recortada no se pudo generar. Elige otra imagen."
           }
         },
         "fi": {
@@ -131315,7 +131773,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se pudo guardar la carátula: la base de datos de la biblioteca no se pudo escribir. Revisa el espacio libre del disco e inténtalo de nuevo."
+            "value": "No se pudo guardar la portada: la base de datos de la biblioteca no se pudo escribir. Revisa el espacio libre del disco e inténtalo de nuevo."
           }
         },
         "fi": {
@@ -134604,7 +135062,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Umslög, textar, ár og tegundir finnast á þjóninum og berast í hvert Flaccy sem þú notar."
+            "value": "Umslög, textar, ár og tónlistarstefnur finnast á þjóninum og berast í hvert Flaccy sem þú notar."
           }
         },
         "it": {
@@ -134682,7 +135140,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "封面、歌詞、年份和風格都在伺服器上查找，並同步到你使用的每個 Flaccy。"
+            "value": "封面、歌詞、年份和類型都在伺服器上查找，並同步到你使用的每個 Flaccy。"
           }
         }
       }
@@ -135296,7 +135754,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вычеркнуто из вашего списка желаний: %@"
+            "value": "Вычеркнуто из вашего списка желаемого: %@"
           }
         },
         "sv": {
@@ -135432,7 +135890,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вычеркнуто из списка желаний: %1$@ и ещё %2$lld"
+            "value": "Вычеркнуто из списка желаемого: %1$@ и ещё %2$lld"
           }
         },
         "sv": {
@@ -136887,7 +137345,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "GÜN MÜZİK"
+            "value": "GÜNLÜK MÜZİK"
           }
         },
         "vi": {
@@ -138735,7 +139193,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حذف %lld من قوائم التشغيل؟"
+            "value": "حذف %1$#@arg1@؟"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قوائم تشغيل"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "قائمة تشغيل واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "قائمتي تشغيل"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -139731,7 +140235,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poista kaista"
+            "value": "Poista taajuuskaista"
           }
         },
         "fr": {
@@ -139743,13 +140247,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus band"
+            "value": "Hapus pita"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eyða band"
+            "value": "Eyða tíðnisviði"
           }
         },
         "it": {
@@ -139809,7 +140313,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bantı sil"
+            "value": "Bandı sil"
           }
         },
         "vi": {
@@ -140529,7 +141033,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer toutes les chansons téléchargées de cet appareil"
+            "value": "Supprime tous les morceaux téléchargés de cet appareil"
           }
         },
         "id": {
@@ -143107,7 +143611,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Người trung thành"
+            "value": "Người say mê"
           }
         },
         "zh-Hans": {
@@ -143461,7 +143965,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dysk"
+            "value": "Płyta"
           }
         },
         "pt-BR": {
@@ -143592,7 +144096,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dysk %lld"
+            "value": "Płyta %lld"
           }
         },
         "pt-BR": {
@@ -143722,7 +144226,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Numer dysku musi być liczbą od 1 do 999."
+            "value": "Numer płyty musi być liczbą od 1 do 999."
           }
         },
         "pt-BR": {
@@ -145560,7 +146064,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stuknij dwukrotnie, aby pokochać ten utwór"
+            "value": "Stuknij dwukrotnie, aby polubić ten utwór"
           }
         },
         "pt-BR": {
@@ -149710,7 +150214,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dragðu hnút · klíptu til að breyta Q · tvípikkaðu á autt svæði til að bæta við bandi"
+            "value": "Dragðu hnút · klíptu til að breyta Q · tvípikkaðu á autt svæði til að bæta við tíðnisviði"
           }
         },
         "it": {
@@ -149840,7 +150344,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dragðu hnút · skrunaðu yfir hann til að breyta Q · tvísmelltu á autt svæði til að bæta við bandi"
+            "value": "Dragðu hnút · skrunaðu yfir hann til að breyta Q · tvísmelltu á autt svæði til að bæta við tíðnisviði"
           }
         },
         "it": {
@@ -150360,7 +150864,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dragðu ferilinn, stilltu allt að tíu bönd eða lýstu hljóðinu sem þú vilt. Hvert úttak heldur sinni eigin stillingu."
+            "value": "Dragðu ferilinn, stilltu allt að tíu tíðnisvið eða lýstu hljóðinu sem þú vilt. Hvert úttak heldur sinni eigin stillingu."
           }
         },
         "it": {
@@ -151501,7 +152005,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تكرار"
+            "value": "إنشاء نسخة"
           }
         },
         "da": {
@@ -151603,7 +152107,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ทำซ้ำ"
+            "value": "ทำสำเนา"
           }
         },
         "tr": {
@@ -152429,7 +152933,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعديل"
+            "value": "تحرير"
           }
         },
         "da": {
@@ -152501,7 +153005,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Edytuj"
+            "value": "Edycja"
           }
         },
         "pt-BR": {
@@ -152513,7 +153017,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменить"
+            "value": "Правка"
           }
         },
         "sv": {
@@ -152531,7 +153035,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düzenle"
+            "value": "Düzen"
           }
         },
         "vi": {
@@ -154972,7 +155476,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bönd tónjafnara"
+            "value": "Tíðnisvið tónjafnara"
           }
         },
         "it": {
@@ -155970,7 +156474,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تُسجَّل كل عملية تشغيل (scrobble) حتى دون اتصال، مع مخططات الاستماع وقائمة الرغبات."
+            "value": "تُسجَّل كل عملية تشغيل (scrobble) حتى دون اتصال، مع قوائم الأكثر استماعًا وقائمة الرغبات."
           }
         },
         "da": {
@@ -155988,7 +156492,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada reproducción scrobbleada, incluso sin conexión, con gráficas de escucha y una lista de deseos."
+            "value": "Cada reproducción scrobbleada, incluso sin conexión, con clasificaciones de escucha y una lista de deseos."
           }
         },
         "fi": {
@@ -156006,7 +156510,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setiap pemutaran di-scrobble, bahkan saat luring, dengan grafik pemutaran dan daftar keinginan."
+            "value": "Setiap pemutaran di-scrobble, bahkan saat luring, dengan tangga lagu pemutaran dan daftar keinginan."
           }
         },
         "is": {
@@ -156018,7 +156522,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ogni ascolto scrobblato, anche offline, con grafici di ascolto e la Lista dei desideri."
+            "value": "Ogni ascolto scrobblato, anche offline, con classifiche di ascolto e la Lista dei desideri."
           }
         },
         "ja": {
@@ -156036,19 +156540,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hver avspilling scrobblet, også frakoblet, med lyttediagrammer og Ønskeliste."
+            "value": "Hver avspilling scrobblet, også frakoblet, med topplister og Ønskeliste."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Każde odtworzenie scrobblowane, nawet offline, z wykresami słuchania i Listą życzeń."
+            "value": "Każde odtworzenie scrobblowane, nawet offline, z zestawieniami słuchania i Listą życzeń."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada reprodução vira scrobble, mesmo offline, com gráficos de escuta e Lista de Desejos."
+            "value": "Cada reprodução vira scrobble, mesmo offline, com rankings de escuta e Lista de Desejos."
           }
         },
         "ru": {
@@ -156060,7 +156564,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Varje uppspelning scrobblad, även offline, med lyssningsdiagram och Önskelistan."
+            "value": "Varje uppspelning scrobblad, även offline, med topplistor och Önskelistan."
           }
         },
         "th": {
@@ -156072,25 +156576,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Her çalma, çevrimdışıyken bile scrobble edilir; dinleme grafikleri ve istek listesiyle birlikte."
+            "value": "Her çalma, çevrimdışıyken bile scrobble edilir; dinleme listeleri ve istek listesiyle birlikte."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mọi lượt phát đều được scrobble, kể cả khi ngoại tuyến, kèm biểu đồ nghe nhạc và danh sách mong muốn."
+            "value": "Mọi lượt phát đều được scrobble, kể cả khi ngoại tuyến, kèm bảng xếp hạng nghe nhạc và danh sách mong muốn."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每次播放都会 Scrobble，即使离线也一样，并提供听歌图表和心愿单。"
+            "value": "每次播放都会 Scrobble，即使离线也一样，并提供听歌榜单和心愿单。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每次播放都會 Scrobble，即使離線也一樣，並提供聆聽圖表和願望清單。"
+            "value": "每次播放都會 Scrobble，即使離線也一樣，並提供聆聽排行榜和願望清單。"
           }
         }
       }
@@ -161058,7 +161562,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obteniendo carátulas"
+            "value": "Obteniendo portadas"
           }
         },
         "fi": {
@@ -161176,13 +161680,13 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arkiv"
+            "value": "Fil"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ablage"
+            "value": "Datei"
           }
         },
         "es": {
@@ -161218,7 +161722,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Archivio"
+            "value": "File"
           }
         },
         "ja": {
@@ -161260,7 +161764,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arkiv"
+            "value": "Fil"
           }
         },
         "th": {
@@ -161992,7 +162496,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sía þessa tegund"
+            "value": "Sía þessa tónlistarstefnu"
           }
         },
         "it": {
@@ -162064,7 +162568,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "过滤此风格"
+            "value": "过滤此流派"
           }
         },
         "zh-Hant": {
@@ -162748,7 +163252,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar carátulas que faltan"
+            "value": "Buscar portadas que faltan"
           }
         },
         "fi": {
@@ -163670,7 +164174,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando carátulas"
+            "value": "Buscando portadas"
           }
         },
         "fi": {
@@ -164060,7 +164564,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando tus carátulas"
+            "value": "Buscando tus portadas"
           }
         },
         "fi": {
@@ -166750,13 +167254,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server เล่นเพลงจากคอมพิวเตอร์ของคุณที่นี่ โดยเพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกันเสมอ."
+            "value": "Flaccy Server เล่นเพลงจากคอมพิวเตอร์ของคุณที่นี่ โดยเพลย์ลิสต์ รายการโปรด จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกันเสมอ."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy Server bilgisayarınızdaki müziği burada çalar; çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalır."
+            "value": "Flaccy Server bilgisayarınızdaki müziği burada çalar; çalma listeleri, favori parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalır."
           }
         },
         "vi": {
@@ -167062,7 +167566,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy pide a Apple Music las carátulas que no encuentra en ningún otro sitio. Al activarlo se te pedirá permiso una vez."
+            "value": "Flaccy pide a Apple Music las portadas que no encuentra en ningún otro sitio. Al activarlo se te pedirá permiso una vez."
           }
         },
         "fi": {
@@ -168910,7 +169414,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy encuentra la biblioteca de este Mac y mantiene playlists, favoritos e historial al mismo ritmo."
+            "value": "Flaccy encuentra la biblioteca de este Mac y mantiene playlists, favoritas e historial al mismo ritmo."
           }
         },
         "fi": {
@@ -168922,7 +169426,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy trouve la bibliothèque de ce Mac et garde listes de lecture, favoris et historique au même rythme."
+            "value": "Flaccy trouve la bibliothèque de ce Mac et garde playlists, morceaux aimés et historique au même rythme."
           }
         },
         "id": {
@@ -168934,7 +169438,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy finnur safnið á þessari Mac og heldur spilunarlistum, uppáhaldi og ferli í takti."
+            "value": "Flaccy finnur safn þessarar Mac-tölvu og heldur spilunarlistum, líkuðum lögum og hlustunarferli í takti."
           }
         },
         "it": {
@@ -168970,7 +169474,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Flaccy encontra a biblioteca deste Mac e mantém playlists, favoritos e histórico no mesmo ritmo."
+            "value": "O Flaccy encontra a biblioteca deste Mac e mantém playlists, curtidas e histórico no mesmo ritmo."
           }
         },
         "ru": {
@@ -168994,7 +169498,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy bu Mac'in arşivini bulur ve çalma listelerini, beğenileri ve geçmişi aynı ritimde tutar."
+            "value": "Flaccy bu Mac'in arşivini bulur ve çalma listelerini, favorileri ve geçmişi aynı ritimde tutar."
           }
         },
         "vi": {
@@ -169544,7 +170048,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy se ha rendido con %1$#@arg1@: ninguna fuente %1$#@arg1b@ tiene."
+            "value": "Flaccy ha dejado de buscar %1$#@arg1@: ninguna fuente %1$#@arg1b@ tiene."
           },
           "substitutions": {
             "arg1": {
@@ -169620,7 +170124,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy a renoncé pour %1$#@arg1@ — aucune source ne %1$#@arg1b@."
+            "value": "Flaccy a abandonné %1$#@arg1@ — aucune source ne %1$#@arg1b@."
           },
           "substitutions": {
             "arg1": {
@@ -169722,7 +170226,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy si è arreso con %1$lld album: nessuna fonte %1$#@arg1@ ha."
+            "value": "Flaccy ha smesso di cercare %1$lld album: nessuna fonte %1$#@arg1@ ha."
           },
           "substitutions": {
             "arg1": {
@@ -170913,7 +171417,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy necesita acceso a Apple Music para usar sus carátulas."
+            "value": "Flaccy necesita acceso a Apple Music para usar sus portadas."
           }
         },
         "fi": {
@@ -172198,7 +172702,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يتوقف Flaccy بعد %lld من الدقائق."
+            "value": "يتوقف Flaccy بعد %1$#@arg1@."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقائق"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "دقيقة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "دقيقتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg دقيقة"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -174601,7 +175151,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Ledig"
           }
         },
         "de": {
@@ -174619,7 +175169,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ilmainen"
+            "value": "Vapaana"
           }
         },
         "fr": {
@@ -174631,13 +175181,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Tersedia"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ókeypis"
+            "value": "Laust"
           }
         },
         "it": {
@@ -174661,7 +175211,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Ledig"
           }
         },
         "pl": {
@@ -174685,7 +175235,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Ledigt"
           }
         },
         "th": {
@@ -175157,7 +175707,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ókeypis, opinn og persónulegur"
+            "value": "Ókeypis, opinn kóði og friðhelgi"
           }
         },
         "it": {
@@ -175435,7 +175985,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 確保中…"
+            "value": "%@ 확보 중…"
           }
         },
         "nb": {
@@ -178751,7 +179301,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "风格"
+            "value": "流派"
           }
         },
         "zh-Hant": {
@@ -178809,7 +179359,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mynd tegundar"
+            "value": "Mynd tónlistarstefnu"
           }
         },
         "it": {
@@ -178881,7 +179431,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "风格插图"
+            "value": "流派插图"
           }
         },
         "zh-Hant": {
@@ -179330,7 +179880,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sækja upplýsingar"
+            "value": "Skoða upplýsingar"
           }
         },
         "it": {
@@ -183620,7 +184170,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Écoute de l'original · niveau égalisé"
+            "value": "Écoute de l'original · à niveau égal"
           }
         },
         "id": {
@@ -185364,7 +185914,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Logg"
+            "value": "Historikk"
           }
         },
         "pl": {
@@ -187816,7 +188366,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ef eitt plata er með bili en hinar ekki, athugaðu snið hennar áður en þú kennir spilaranum um."
+            "value": "Ef ein plata er með bili en hinar ekki, athugaðu snið hennar áður en þú kennir spilaranum um."
           }
         },
         "it": {
@@ -189644,7 +190194,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تم استيراد %lld من قوائم التشغيل"
+            "value": "تم استيراد %1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قوائم تشغيل"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "قائمة تشغيل واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "قائمتي تشغيل"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg قائمة تشغيل"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -193718,7 +194314,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Elle ne correspond pas à la clé de l’ajout de cet appareil, donc rien n’a été envoyé. Si %@ a été réinstallé ou déplacé, supprime-le et ajoute-le de nouveau avec un nouveau code."
+            "value": "Elle ne correspond pas à la clé de l’ajout de cet appareil, donc rien n’a été envoyé. Si %@ a été réinstallé ou déplacé, supprimez-le et ajoutez-le de nouveau avec un nouveau code."
           }
         },
         "id": {
@@ -193960,7 +194556,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dets playlister bevares."
+            "value": "Dens playlister bevares."
           }
         },
         "de": {
@@ -195416,7 +196012,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantener descargadas las canciones con me gusta"
+            "value": "Mantener descargadas las canciones favoritas"
           }
         },
         "fi": {
@@ -195446,7 +196042,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantieni scaricati i brani con Mi piace"
+            "value": "Mantieni scaricati i brani preferiti"
           }
         },
         "ja": {
@@ -198135,7 +198731,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thấy lần cuối %@"
+            "value": "Kết nối lần cuối %@"
           }
         },
         "zh-Hans": {
@@ -199949,13 +200545,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รายการล่าสุด"
+            "value": "ผลงานล่าสุด"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Son sürüm"
+            "value": "Son Çıkan"
           }
         },
         "vi": {
@@ -200197,7 +200793,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Реже всего воспроизводимые"
+            "value": "Реже всего слушаемые"
           }
         },
         "sv": {
@@ -200327,7 +200923,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Давно не воспроизводимые"
+            "value": "Давно прослушанные"
           }
         },
         "sv": {
@@ -207968,7 +208564,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dicarikan untukmu"
+            "value": "Dicarikan untuk Anda"
           }
         },
         "is": {
@@ -208034,7 +208630,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senin İçin Bulundu"
+            "value": "Sizin İçin Bulundu"
           }
         },
         "vi": {
@@ -208730,7 +209326,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando carátula, año y género de cada álbum."
+            "value": "Buscando portada, año y género de cada álbum."
           }
         },
         "fi": {
@@ -208826,7 +209422,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在为每张专辑查找封面、年份和风格。"
+            "value": "正在为每张专辑查找封面、年份和流派。"
           }
         },
         "zh-Hant": {
@@ -208860,7 +209456,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando carátulas, años y géneros"
+            "value": "Buscando portadas, años y géneros"
           }
         },
         "fi": {
@@ -208956,7 +209552,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在查找封面、年份和风格"
+            "value": "正在查找封面、年份和流派"
           }
         },
         "zh-Hant": {
@@ -210420,7 +211016,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marcar todas"
+            "value": "Marcar todas como favoritas"
           }
         },
         "fi": {
@@ -210474,7 +211070,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokochaj wszystko"
+            "value": "Polub wszystkie"
           }
         },
         "pt-BR": {
@@ -210735,7 +211331,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokochaj utwór"
+            "value": "Polub utwór"
           }
         },
         "pt-BR": {
@@ -210811,7 +211407,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marcar en Last.fm"
+            "value": "Marcar como favorita en Last.fm"
           }
         },
         "fi": {
@@ -210995,7 +211591,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pokochaj „%@”"
+            "value": "Polub „%@”"
           }
         },
         "pt-BR": {
@@ -211071,7 +211667,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Favoritas"
+            "value": "Favorita"
           }
         },
         "fi": {
@@ -211083,7 +211679,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aimés"
+            "value": "Aimé"
           }
         },
         "id": {
@@ -211101,7 +211697,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preferiti"
+            "value": "Preferito"
           }
         },
         "ja": {
@@ -211131,7 +211727,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Curtidas"
+            "value": "Curtida"
           }
         },
         "ru": {
@@ -213674,7 +214270,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIN RECAP"
+            "value": "MIT TILBAGEBLIK"
           }
         },
         "de": {
@@ -213692,19 +214288,19 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "OMA YHTEENVETO"
+            "value": "OMA KATSAUS"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "MON BILAN"
+            "value": "MON RÉCAP"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "RINGKASAN SAYA"
+            "value": "REKAP SAYA"
           }
         },
         "is": {
@@ -213722,19 +214318,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "マイまとめ"
+            "value": "マイリキャップ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내 요약"
+            "value": "내 리캡"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIN OPPSUMMERING"
+            "value": "MITT TILBAKEBLIKK"
           }
         },
         "pl": {
@@ -213758,7 +214354,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "MIN SAMMANFATTNING"
+            "value": "MIN ÅTERBLICK"
           }
         },
         "th": {
@@ -213907,7 +214503,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ALBUM YÊU THÍCH CỦA TÔI"
+            "value": "ALBUM HÀNG ĐẦU CỦA TÔI"
           }
         },
         "zh-Hans": {
@@ -214551,7 +215147,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senin İçin"
+            "value": "Sizin İçin"
           }
         },
         "vi": {
@@ -214681,7 +215277,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senin için"
+            "value": "Sizin için"
           }
         },
         "vi": {
@@ -221230,7 +221826,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Недавно воспроизводимые"
+            "value": "Недавно прослушанные"
           }
         },
         "sv": {
@@ -221820,13 +222416,13 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flyt tidligere"
+            "value": "Flyt mod begyndelsen"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Früher verschieben"
+            "value": "Weiter nach vorn"
           }
         },
         "es": {
@@ -221850,13 +222446,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pindahkan lebih awal"
+            "value": "Pindahkan ke depan"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Færa fyrr"
+            "value": "Færa framar"
           }
         },
         "it": {
@@ -221880,13 +222476,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flytt opp"
+            "value": "Flytt mot begynnelsen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przenieś wcześniej"
+            "value": "Przesuń do przodu"
           }
         },
         "pt-BR": {
@@ -221898,25 +222494,25 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переместить раньше"
+            "value": "Переместить ближе к началу"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flytta uppåt"
+            "value": "Flytta mot början"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนให้เร็วขึ้น"
+            "value": "ย้ายไปก่อนหน้า"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daha erken taşı"
+            "value": "Öne taşı"
           }
         },
         "vi": {
@@ -221950,13 +222546,13 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flyt senere"
+            "value": "Flyt mod slutningen"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Später verschieben"
+            "value": "Weiter nach hinten"
           }
         },
         "es": {
@@ -221980,13 +222576,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pindahkan lebih akhir"
+            "value": "Pindahkan ke belakang"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Færa síðar"
+            "value": "Færa aftar"
           }
         },
         "it": {
@@ -222010,13 +222606,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flytt ned"
+            "value": "Flytt mot slutten"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przenieś później"
+            "value": "Przesuń do tyłu"
           }
         },
         "pt-BR": {
@@ -222028,25 +222624,25 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Переместить позже"
+            "value": "Переместить ближе к концу"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flytta nedåt"
+            "value": "Flytta mot slutet"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนให้ช้าลง"
+            "value": "ย้ายไปถัดไป"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daha geç taşı"
+            "value": "Arkaya taşı"
           }
         },
         "vi": {
@@ -224332,7 +224928,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Música en otro ordenador? Flaccy Server la reproduce aquí y mantiene sincronizadas las playlists, los me gusta y el historial. Gratis: midgarcorp.cc/flaccy/server"
+            "value": "¿Música en otro ordenador? Flaccy Server la reproduce aquí y mantiene sincronizadas las playlists, las favoritas y el historial. Gratis: midgarcorp.cc/flaccy/server"
           }
         },
         "fi": {
@@ -224344,7 +224940,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De la musique sur un autre ordinateur ? Flaccy Server la joue ici et garde les playlists, favoris et historique synchronisés. Gratuit : midgarcorp.cc/flaccy/server"
+            "value": "De la musique sur un autre ordinateur ? Flaccy Server la lit ici et garde les playlists, les morceaux aimés et l’historique synchronisés. Gratuit : midgarcorp.cc/flaccy/server"
           }
         },
         "id": {
@@ -224362,7 +224958,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musica su un altro computer? Flaccy Server la riproduce qui e mantiene sincronizzati playlist, Mi piace e cronologia. Gratis: midgarcorp.cc/flaccy/server"
+            "value": "Musica su un altro computer? Flaccy Server la riproduce qui e mantiene sincronizzati playlist, preferiti e cronologia. Gratis: midgarcorp.cc/flaccy/server"
           }
         },
         "ja": {
@@ -227759,7 +228355,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُشاهد قط"
+            "value": "لم يتصل قط"
           }
         },
         "da": {
@@ -227801,7 +228397,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Belum pernah dilihat"
+            "value": "Belum pernah terlihat"
           }
         },
         "is": {
@@ -227849,7 +228445,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не воспроизводилось"
+            "value": "Ещё не был в сети"
           }
         },
         "sv": {
@@ -227861,7 +228457,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่เคยเห็น"
+            "value": "ยังไม่เคยพบ"
           }
         },
         "tr": {
@@ -227873,7 +228469,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chưa từng xem"
+            "value": "Chưa từng kết nối"
           }
         },
         "zh-Hans": {
@@ -228853,7 +229449,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ný snjallspilunarlisti"
+            "value": "Nýr snjallspilunarlisti"
           }
         },
         "it": {
@@ -228983,7 +229579,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ný snjallspilunarlisti…"
+            "value": "Nýr snjallspilunarlisti…"
           }
         },
         "it": {
@@ -229899,7 +230495,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avanti"
+            "value": "Successivo"
           }
         },
         "ja": {
@@ -229923,19 +230519,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dalej"
+            "value": "Następny"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avançar"
+            "value": "Próxima"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Далее"
+            "value": "Следующая"
           }
         },
         "sv": {
@@ -229965,13 +230561,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "下一步"
+            "value": "下一首"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "下一步"
+            "value": "下一首"
           }
         }
       }
@@ -231725,7 +232321,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engar tegundir enn"
+            "value": "Engar tónlistarstefnur enn"
           }
         },
         "it": {
@@ -231797,7 +232393,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "尚无风格"
+            "value": "尚无流派"
           }
         },
         "zh-Hant": {
@@ -232837,7 +233433,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Etkin seri yok: başlatmak için Oynat'a dokunun"
+            "value": "Etkin seri yok: başlatmak için Çal'a dokunun"
           }
         },
         "vi": {
@@ -233545,7 +234141,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin carátula · %1$#@arg1@ · %2$@"
+            "value": "Sin portada · %1$#@arg1@ · %2$@"
           },
           "substitutions": {
             "arg1": {
@@ -234379,7 +234975,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pas encore d'historique d'écoute.\nLancez un morceau pour construire votre bilan."
+            "value": "Pas encore d'historique d'écoute.\nLancez un morceau pour construire votre récap."
           }
         },
         "id": {
@@ -234427,7 +235023,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ainda não há histórico de reprodução.\nToque algo para montar seu resumo."
+            "value": "Ainda não há histórico de reprodução.\nToque algo para montar sua retrospectiva."
           }
         },
         "ru": {
@@ -234469,7 +235065,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還沒有收聽記錄。\n播放一些音樂來產生你的回顧。"
+            "value": "還沒有聆聽記錄。\n播放一些音樂來產生你的回顧。"
           }
         }
       }
@@ -240203,7 +240799,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No sin pérdida"
+            "value": "Con pérdida"
           }
         },
         "fi": {
@@ -240215,7 +240811,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non sans perte"
+            "value": "Avec pertes"
           }
         },
         "id": {
@@ -240233,7 +240829,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Non lossless"
+            "value": "Con perdita"
           }
         },
         "ja": {
@@ -240257,19 +240853,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nie bezstratny"
+            "value": "Stratny"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não sem perdas"
+            "value": "Com perdas"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не без потерь"
+            "value": "С потерями"
           }
         },
         "sv": {
@@ -248571,7 +249167,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keyrðu Docker Compose-skrána úr Flaccy Server-útgáfunni á NAS. Hún kemur með Tailscale-hliðarferð, svo þjónninn næst hvar sem er."
+            "value": "Keyrðu Docker Compose-skrána úr Flaccy Server-útgáfunni á NAS. Hún kemur með Tailscale-hliðargámi, svo þjónninn næst hvar sem er."
           }
         },
         "it": {
@@ -249345,7 +249941,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di komputer tempat musikmu berada, jalankan %@, atau pilih “Tambah Perangkat” di Flaccy pada Mac. Lalu pindai kode yang ditampilkan."
+            "value": "Di komputer tempat musik Anda berada, jalankan %@, atau pilih “Tambah Perangkat” di Flaccy pada Mac. Lalu pindai kode yang ditampilkan."
           }
         },
         "is": {
@@ -250361,7 +250957,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Single"
+            "value": "Én"
           }
         },
         "de": {
@@ -250445,7 +251041,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Singel"
+            "value": "En låt"
           }
         },
         "th": {
@@ -250947,7 +251543,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tylko utwory, które pokochałem, bez zapychaczy"
+            "value": "Tylko moje polubione utwory, bez zapychaczy"
           }
         },
         "pt-BR": {
@@ -250965,7 +251561,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bara låtar jag älskat, inget utfyllnad"
+            "value": "Bara låtar jag har gillat, ingen utfyllnad"
           }
         },
         "th": {
@@ -254771,7 +255367,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在打开你的音乐库"
+            "value": "正在打开你的资料库"
           }
         },
         "zh-Hant": {
@@ -259639,7 +260235,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "PERSONA"
+            "value": "PERSOONA"
           }
         },
         "fr": {
@@ -264338,7 +264934,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pince et fais glisser pour cadrer la pochette"
+            "value": "Pincez et faites glisser pour cadrer la pochette"
           }
         },
         "id": {
@@ -264474,7 +265070,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pince pour zoomer et fais glisser pour repositionner"
+            "value": "Pincez pour zoomer et faites glisser pour repositionner"
           }
         },
         "id": {
@@ -266399,25 +266995,25 @@
                   "few": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Включить %arg непрослушанных трека"
+                      "value": "Воспроизвести %arg непрослушанных трека"
                     }
                   },
                   "many": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Включить %arg непрослушанных треков"
+                      "value": "Воспроизвести %arg непрослушанных треков"
                     }
                   },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Включить %arg непрослушанный трек"
+                      "value": "Воспроизвести %arg непрослушанный трек"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Включить %arg непрослушанного трека"
+                      "value": "Воспроизвести %arg непрослушанного трека"
                     }
                   }
                 }
@@ -267358,13 +267954,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغيل التالية"
+            "value": "تشغيل تاليًا"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil næste"
+            "value": "Afspil som næste"
           }
         },
         "de": {
@@ -267430,7 +268026,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odtwórz następny"
+            "value": "Odtwórz jako następne"
           }
         },
         "pt-BR": {
@@ -267460,7 +268056,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sonra Çal"
+            "value": "Sıradaki Olarak Çal"
           }
         },
         "vi": {
@@ -269802,7 +270398,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oynat veya Duraklat"
+            "value": "Çal veya Duraklat"
           }
         },
         "vi": {
@@ -270498,7 +271094,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduce la biblioteca en tu Mac o PC en casa o fuera, con playlists, me gusta e historial sincronizados."
+            "value": "Reproduce la biblioteca en tu Mac o PC en casa o fuera, con playlists, favoritas e historial sincronizados."
           }
         },
         "fi": {
@@ -270510,7 +271106,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lisez la bibliothèque sur votre Mac ou PC, chez vous ou ailleurs, avec playlists, coups de cœur et historique synchronisés."
+            "value": "Lisez la bibliothèque sur votre Mac ou PC, chez vous ou ailleurs, avec playlists, morceaux aimés et historique synchronisés."
           }
         },
         "id": {
@@ -270522,13 +271118,13 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilaðu safnið á Mac eða PC heima eða að heiman, með spilunarlistum, uppáhaldslögum og sögu í takt."
+            "value": "Spilaðu safnið á Mac eða PC heima eða að heiman, með spilunarlistum, líkuðum lögum og hlustunarferli í takt."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riproduci la libreria sul Mac o PC a casa o fuori, con playlist, mi piace e cronologia sempre allineati."
+            "value": "Riproduci la libreria sul Mac o PC a casa o fuori, con playlist, preferiti e cronologia sempre allineati."
           }
         },
         "ja": {
@@ -270634,7 +271230,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproduce la música de este Mac en tu iPhone y otros dispositivos, con playlists, me gusta e historial al día. Los dispositivos en este Wi-Fi se conectan directamente; Tailscale añade la escucha fuera de casa."
+            "value": "Reproduce la música de este Mac en tu iPhone y otros dispositivos, con playlists, favoritas e historial al día. Los dispositivos en este Wi-Fi se conectan directamente; Tailscale añade la escucha fuera de casa."
           }
         },
         "fi": {
@@ -270646,7 +271242,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jouez la musique de ce Mac sur votre iPhone et vos autres appareils, avec playlists, favoris et historique synchronisés. Les appareils sur ce Wi-Fi se connectent directement ; Tailscale permet d’écouter loin de chez vous."
+            "value": "Écoutez la musique de ce Mac sur votre iPhone et vos autres appareils, avec playlists, morceaux aimés et historique synchronisés. Les appareils sur ce Wi-Fi se connectent directement ; Tailscale permet d’écouter loin de chez vous."
           }
         },
         "id": {
@@ -270664,7 +271260,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Riproduci la musica di questo Mac sull’iPhone e sugli altri dispositivi, con playlist, Mi piace e cronologia sempre aggiornati. I dispositivi su questa rete Wi-Fi si connettono direttamente; Tailscale aggiunge l’ascolto fuori casa."
+            "value": "Riproduci la musica di questo Mac sull’iPhone e sugli altri dispositivi, con playlist, preferiti e cronologia sempre aggiornati. I dispositivi su questa rete Wi-Fi si connettono direttamente; Tailscale aggiunge l’ascolto fuori casa."
           }
         },
         "ja": {
@@ -273093,7 +273689,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lu ensuite"
+            "value": "Sera lu ensuite"
           }
         },
         "id": {
@@ -273111,7 +273707,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Successivo"
+            "value": "Verrà riprodotto dopo"
           }
         },
         "ja": {
@@ -273135,7 +273731,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odtwarzanie kolejnego"
+            "value": "Zagra jako następne"
           }
         },
         "pt-BR": {
@@ -273147,7 +273743,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Следующим"
+            "value": "Будет следующим"
           }
         },
         "sv": {
@@ -276245,13 +276841,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงตรงกันในทุกอุปกรณ์."
+            "value": "เพลย์ลิสต์ รายการโปรด จำนวนการเล่น และระดับเสียงของแต่ละเพลงตรงกันในทุกอุปกรณ์."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri tüm cihazlarda eşleşir."
+            "value": "Çalma listeleri, favori parçalar, çalma sayıları ve şarkı ses düzeyleri tüm cihazlarda eşleşir."
           }
         },
         "vi": {
@@ -276623,7 +277219,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Запускает станцию из самых часто воспроизводимых треков."
+            "value": "Запускает станцию из треков, которые вы слушаете чаще всего"
           }
         },
         "sv": {
@@ -277814,7 +278410,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy’deki müziği oynatır veya duraklatır."
+            "value": "Flaccy’deki müziği çalar veya duraklatır."
           }
         },
         "vi": {
@@ -282546,7 +283142,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Назад"
+            "value": "Предыдущая"
           }
         },
         "sv": {
@@ -286871,7 +287467,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "RECAP"
+            "value": "TILBAGEBLIK"
           }
         },
         "de": {
@@ -286889,19 +287485,19 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "YHTEENVETO"
+            "value": "KATSAUS"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "BILAN"
+            "value": "RÉCAP"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "RINGKASAN"
+            "value": "REKAP"
           }
         },
         "is": {
@@ -286919,19 +287515,19 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まとめ"
+            "value": "リキャップ"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "요약"
+            "value": "리캡"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "OPPSUMMERING"
+            "value": "TILBAKEBLIKK"
           }
         },
         "pl": {
@@ -286955,7 +287551,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "SAMMANFATTNING"
+            "value": "ÅTERBLICK"
           }
         },
         "th": {
@@ -288443,7 +289039,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuelve a buscar carátulas y fechas de lanzamiento de los álbumes con los que Flaccy se rindió."
+            "value": "Vuelve a buscar portadas y fechas de lanzamiento de los álbumes que Flaccy dejó de buscar."
           }
         },
         "fi": {
@@ -288473,7 +289069,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca di nuovo copertine e date di uscita per gli album su cui Flaccy si è arreso."
+            "value": "Cerca di nuovo copertine e date di uscita per gli album che Flaccy ha smesso di cercare."
           }
         },
         "ja": {
@@ -288615,7 +289211,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "앨범을 FLAC로 다시 리핑하면 이음매가 완전히 사라집니다."
+            "value": "앨범을 FLAC으로 다시 리핑하면 이음매가 완전히 사라집니다."
           }
         },
         "nb": {
@@ -293247,7 +293843,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إزالة %lld من الأغاني المكررة"
+            "value": "إزالة %1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ مكررة"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية مكررة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين مكررتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -293637,7 +294279,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إزالة %lld من الأغاني المكررة؟"
+            "value": "إزالة %1$#@arg1@؟"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ مكررة"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية مكررة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين مكررتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية مكررة"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -297961,7 +298649,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poista kaista"
+            "value": "Poista taajuuskaista"
           }
         },
         "fr": {
@@ -297973,7 +298661,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus band"
+            "value": "Hapus pita"
           }
         },
         "is": {
@@ -298039,7 +298727,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bandı Kaldır"
+            "value": "Bandı kaldır"
           }
         },
         "vi": {
@@ -298909,7 +299597,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fjern den sidste sang her…"
+            "value": "Fjern den sang, der er tilbage her…"
           }
         },
         "de": {
@@ -299163,7 +299851,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إزالة %lld من النسخ المكررة"
+            "value": "تمت إزالة %1$#@arg1@"
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخ مكررة"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسخة مكررة واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "نسختين مكررتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg نسخة مكررة"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -304681,7 +305415,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld공을 최신 버전으로 교체할까요?"
+            "value": "%lld곡을 최신 버전으로 교체할까요?"
           }
         },
         "nb": {
@@ -306015,7 +306749,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Setel Ulang Semua Band"
+            "value": "Setel Ulang Semua Pita"
           }
         },
         "is": {
@@ -306795,7 +307529,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Menyetel ulang band ini"
+            "value": "Menyetel ulang pita ini"
           }
         },
         "is": {
@@ -308905,13 +309639,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Prøver igjen med %arg tittel"
+                      "value": "Prøver igjen med %arg sang"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Prøver igjen med %arg titler"
+                      "value": "Prøver igjen med %arg sanger"
                     }
                   }
                 }
@@ -309244,7 +309978,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prøver igjen med 1 tittel"
+            "value": "Prøver igjen med 1 sang"
           }
         },
         "pl": {
@@ -319712,13 +320446,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Sender %arg tittel til Apple Watch"
+                      "value": "Sender %arg sang til Apple Watch"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Sender %arg titler til Apple Watch"
+                      "value": "Sender %arg sanger til Apple Watch"
                     }
                   }
                 }
@@ -320293,10 +321027,16 @@
               "formatSpecifier": "lld",
               "variations": {
                 "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "Sender %arg sang…"
+                    }
+                  },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "Sender %arg titler…"
+                      "value": "Sender %arg sanger…"
                     }
                   }
                 }
@@ -320605,7 +321345,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender 1 tittel til Apple Watch"
+            "value": "Sender 1 sang til Apple Watch"
           }
         },
         "pl": {
@@ -320735,7 +321475,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender 1 tittel…"
+            "value": "Sender 1 sang…"
           }
         },
         "pl": {
@@ -321251,7 +321991,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "{total}개 중 {count}개를 iPad으로 보냈습니다."
+            "value": "{total}개 중 {count}개를 iPad로 보냈습니다."
           }
         },
         "nb": {
@@ -322868,7 +323608,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在准备你的音乐库"
+            "value": "正在准备你的资料库"
           }
         },
         "zh-Hant": {
@@ -324706,7 +325446,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مشاركة المخطط"
+            "value": "مشاركة قائمة الأكثر استماعًا"
           }
         },
         "da": {
@@ -324724,7 +325464,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartir lista"
+            "value": "Compartir clasificación"
           }
         },
         "fi": {
@@ -324772,13 +325512,13 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del listen"
+            "value": "Del topplisten"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Udostępnij listę"
+            "value": "Udostępnij zestawienie"
           }
         },
         "pt-BR": {
@@ -326007,13 +326747,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شارك مخططك"
+            "value": "شارك قائمتك للأكثر استماعًا"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del din chart"
+            "value": "Del din hitliste"
           }
         },
         "de": {
@@ -326025,13 +326765,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comparte tu gráfico"
+            "value": "Comparte tu clasificación"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jaa kaaviosi"
+            "value": "Jaa listasi"
           }
         },
         "fr": {
@@ -326043,13 +326783,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bagikan grafik Anda"
+            "value": "Bagikan Tangga Lagu Anda"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deildu línuritinu þínu"
+            "value": "Deildu listanum þínum"
           }
         },
         "it": {
@@ -326073,19 +326813,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del diagrammet ditt"
+            "value": "Del topplisten din"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Udostępnij swój wykres"
+            "value": "Udostępnij swoje zestawienie"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compartilhe seu gráfico"
+            "value": "Compartilhe seu ranking"
           }
         },
         "ru": {
@@ -326109,25 +326849,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grafiğini paylaş"
+            "value": "Listenizi Paylaşın"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chia sẻ biểu đồ của bạn"
+            "value": "Chia sẻ bảng xếp hạng của bạn"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享你的图表"
+            "value": "分享你的榜单"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "分享你的圖表"
+            "value": "分享你的排行榜"
           }
         }
       }
@@ -326759,13 +327499,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แชร์คลังของ Mac เครื่องนี้ไปยัง iPhone และ iPad ของคุณ โดยเพลย์ลิสต์ เพลงที่ถูกใจ จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกัน."
+            "value": "แชร์คลังของ Mac เครื่องนี้ไปยัง iPhone และ iPad ของคุณ โดยเพลย์ลิสต์ รายการโปรด จำนวนการเล่น และระดับเสียงของแต่ละเพลงจะซิงค์ตรงกัน."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac’in arşivini iPhone’unuz ve iPad’inizle paylaşın; çalma listeleri, beğenilen parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalsın."
+            "value": "Bu Mac’in arşivini iPhone’unuz ve iPad’inizle paylaşın; çalma listeleri, favori parçalar, çalma sayıları ve şarkı ses düzeyleri senkron kalsın."
           }
         },
         "vi": {
@@ -333260,7 +334000,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показывает ваш годовой итог прослушивания с карточками, которыми можно поделиться"
+            "value": "Показывает ваши годовые итоги прослушивания с карточками, которыми можно поделиться"
           }
         },
         "sv": {
@@ -334959,7 +335699,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enkel"
+            "value": "Enkelt"
           }
         },
         "th": {
@@ -335023,7 +335763,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yksinkertainen tila pitää kymmenen pistettä, joten Flaccy vastaa käyrääsi niin tarkasti kuin kymmenen pistettä sallii. Lisäasetusten profiilisi säilyy ennallaan."
+            "value": "Yksinkertainen tila pitää kymmenen pistettä, joten Flaccy vastaa käyrääsi niin tarkasti kuin kymmenen pistettä sallii. Edistynyt profiilisi säilyy ennallaan."
           }
         },
         "fr": {
@@ -335083,13 +335823,13 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В простом режиме используется десять точек, поэтому Flaccy повторяет вашу кривую настолько точно, насколько позволяют десять точек. Ваш профиль «Расширенный» остается без изменений."
+            "value": "В простом режиме используется десять точек, поэтому Flaccy повторяет вашу кривую настолько точно, насколько позволяют десять точек. Ваш профиль «Расширенный» остаётся без изменений."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enkelt läge har tio punkter, så Flaccy följer din kurva så nära som tio punkter tillåter. Din profil ”Avancerad” förblir oförändrad."
+            "value": "Enkelt läge har tio punkter, så Flaccy följer din kurva så nära som tio punkter tillåter. Din profil ”Avancerat” förblir oförändrad."
           }
         },
         "th": {
@@ -335113,7 +335853,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "简单模式只有十个控制点，因此 Flaccy 会以十个点尽量贴合你的曲线。你的进阶配置文件保持不变。"
+            "value": "简单模式只有十个控制点，因此 Flaccy 会以十个点尽量贴合你的曲线。你的高级配置文件保持不变。"
           }
         },
         "zh-Hant": {
@@ -335691,7 +336431,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sex þemu sem breyta litum, letri og lögun umslaga, og fjórar leiðir til að skoða plöturnar þínar: hnitanet, veggur, listi eða hringekja."
+            "value": "Sex þemu sem breyta litum, letri og lögun umslaga, og fjórar leiðir til að skoða plöturnar þínar: rist, veggur, listi eða hringekja."
           }
         },
         "it": {
@@ -339268,7 +340008,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sumt tónlist er enn hér"
+            "value": "Einhver tónlist er enn hér"
           }
         },
         "it": {
@@ -341113,7 +341853,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "노래와 폴더 전체가 바로 iPad으로 전송됩니다."
+            "value": "노래와 폴더 전체가 바로 iPad로 전송됩니다."
           }
         },
         "nb": {
@@ -343294,7 +344034,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Järjestä tyylilajit"
+            "value": "Lajittele tyylilajit"
           }
         },
         "fr": {
@@ -343312,7 +344052,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Raða tegundum"
+            "value": "Raða tónlistarstefnum"
           }
         },
         "it": {
@@ -343384,7 +344124,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "排序风格"
+            "value": "排序流派"
           }
         },
         "zh-Hant": {
@@ -344306,7 +345046,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "語音朗讀"
+            "value": "口語"
           }
         }
       }
@@ -346441,7 +347181,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Memulai stasiun tanpa akhir dari seluruh perpustakaanmu."
+            "value": "Memulai stasiun tanpa akhir dari seluruh perpustakaan Anda."
           }
         },
         "is": {
@@ -346507,13 +347247,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tüm arşivinden sonsuz bir istasyon başlatır."
+            "value": "Tüm arşivinizden sonsuz bir istasyon başlatır."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu một kênh phát bất tận từ toàn bộ thư viện của bạn."
+            "value": "Bắt đầu một đài phát bất tận từ toàn bộ thư viện của bạn."
           }
         },
         "zh-Hans": {
@@ -348658,7 +349398,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berhenti Berbagi dengan Keluarga"
+            "value": "Berhenti Berbagi dengan Rumah Tangga"
           }
         },
         "is": {
@@ -348706,7 +349446,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Прекратить общий доступ с домохозяйством"
+            "value": "Перестать делиться с семьёй"
           }
         },
         "sv": {
@@ -348718,7 +349458,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หยุดแชร์กับครอบครัว"
+            "value": "หยุดแชร์กับครัวเรือน"
           }
         },
         "tr": {
@@ -349142,7 +349882,53 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "توقّف وبقي %lld من الأغاني. أضف الأغاني نفسها مرة أخرى لإنهاء العملية."
+            "value": "توقّف قبل إضافة %1$#@arg1@. أضف الأغاني نفسها مرة أخرى لإنهاء العملية."
+          },
+          "substitutions": {
+            "arg1": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتين"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "da": {
@@ -352497,7 +353283,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganti ke Simple?"
+            "value": "Ganti ke Sederhana?"
           }
         },
         "is": {
@@ -352551,7 +353337,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byt till Enkel?"
+            "value": "Byt till Enkelt?"
           }
         },
         "th": {
@@ -356837,7 +357623,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "立即同步你的 Last.fm 收聽記錄"
+            "value": "立即同步你的 Last.fm 聆聽記錄"
           }
         }
       }
@@ -364479,7 +365265,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les détails que vous définissez ici sont conservés lorsque le fichier change ou que la médiathèque est réanalysée."
+            "value": "Les détails que vous définissez ici sont conservés lorsque le fichier change ou que la bibliothèque est réanalysée."
           }
         },
         "id": {
@@ -367481,13 +368267,13 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilunarlistinn uppfærist sjálfkrafa þegar þú spilar, setur like, breytir og bætir við tónlist."
+            "value": "Spilunarlistinn uppfærist sjálfkrafa þegar þú spilar, líkar við, breytir og bætir við tónlist."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La playlist si aggiorna da sola mentre ascolti, metti mi piace, modifichi e aggiungi musica."
+            "value": "La playlist si aggiorna da sola mentre ascolti, scegli i preferiti, modifichi e aggiungi musica."
           }
         },
         "ja": {
@@ -367535,13 +368321,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เพลย์ลิสต์จะอัปเดตตัวเองเมื่อคุณฟัง กดถูกใจ แก้ไข และเพิ่มเพลง"
+            "value": "เพลย์ลิสต์จะอัปเดตตัวเองเมื่อคุณฟัง เพิ่มรายการโปรด แก้ไข และเพิ่มเพลง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Çalma listesi siz dinledikçe, beğendikçe, düzenledikçe ve müzik ekledikçe kendini günceller."
+            "value": "Çalma listesi siz dinledikçe, favori seçtikçe, düzenledikçe ve müzik ekledikçe kendini günceller."
           }
         },
         "vi": {
@@ -372022,7 +372808,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ces morceaux ne sont plus dans votre médiathèque"
+            "value": "Ces morceaux ne sont plus dans votre bibliothèque"
           }
         },
         "id": {
@@ -372270,7 +373056,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pueden reproducirse desde %@ y conservar sus playlists, me gusta, reproducciones y volúmenes de canción."
+            "value": "Pueden reproducirse desde %@ y conservar sus playlists, favoritas, reproducciones y volúmenes de canción."
           }
         },
         "fi": {
@@ -372300,7 +373086,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Possono essere riprodotti da %@ e mantenere playlist, Mi piace, ascolti e volumi dei brani."
+            "value": "Possono essere riprodotti da %@ e mantenere playlist, preferiti, ascolti e volumi dei brani."
           }
         },
         "ja": {
@@ -373488,7 +374274,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilunarlistar, Líka við og ferill þessa Macs: %@"
+            "value": "Spilunarlistar, líkuð lög og hlustunarferill þessarar Mac-tölvu: %@"
           }
         },
         "it": {
@@ -375368,7 +376154,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 iPad은 %@와의 동기화를 중단해요. 재생목록과 기록은 여기에 남고, %@은(는) 자신의 사본을 유지해요."
+            "value": "이 iPad는 %@와의 동기화를 중단해요. 재생목록과 기록은 여기에 남고, %@은(는) 자신의 사본을 유지해요."
           }
         },
         "nb": {
@@ -381832,7 +382618,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhenverstärker"
+            "value": "Höhenverstärkung"
           }
         },
         "es": {
@@ -381962,7 +382748,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Höhenreduzierer"
+            "value": "Höhenreduzierung"
           }
         },
         "es": {
@@ -387874,7 +388660,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oynat'a basana kadar"
+            "value": "Çal'a basana kadar"
           }
         },
         "vi": {
@@ -388340,7 +389126,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prossimi · creato per te"
+            "value": "Successivi · creati per te"
           }
         },
         "ja": {
@@ -388364,7 +389150,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dalej · dla Ciebie"
+            "value": "Następne · dla ciebie"
           }
         },
         "pt-BR": {
@@ -388464,7 +389250,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allt að 10 bönd"
+            "value": "Allt að 10 tíðnisvið"
           }
         },
         "it": {
@@ -388700,7 +389486,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo al día: cada álbum tiene carátula y año."
+            "value": "Todo al día: cada álbum tiene portada y año."
           }
         },
         "fi": {
@@ -388978,7 +389764,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perbarui %@ agar ia menemukan sampul dan lirik sekali untuk semua perangkatmu."
+            "value": "Perbarui %@ agar ia menemukan sampul dan lirik sekali untuk semua perangkat Anda."
           }
         },
         "is": {
@@ -389730,7 +390516,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在更新你的音乐库"
+            "value": "正在更新你的资料库"
           }
         },
         "zh-Hant": {
@@ -390024,7 +390810,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usar carátulas de Apple Music"
+            "value": "Usar portadas de Apple Music"
           }
         },
         "fi": {
@@ -397726,7 +398512,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这对你的音乐库意味着什么"
+            "value": "这对你的资料库意味着什么"
           }
         },
         "zh-Hant": {
@@ -398600,7 +399386,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tam, gdzie skończyłeś"
+            "value": "Od ostatniego miejsca"
           }
         },
         "pt-BR": {
@@ -401046,7 +401832,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ár og stefna eiga við um alla plötuna."
+            "value": "Ár og tónlistarstefna eiga við um alla plötuna."
           }
         },
         "it": {
@@ -401118,13 +401904,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "年份和风格属于整张专辑。"
+            "value": "年份和流派属于整张专辑。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "年份和風格屬於整張專輯。"
+            "value": "年份和類型屬於整張專輯。"
           }
         }
       }
@@ -401508,7 +402294,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按年"
+            "value": "年度订阅"
           }
         },
         "zh-Hant": {
@@ -402016,7 +402802,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sen ve %@"
+            "value": "Siz ve %@"
           }
         },
         "vi": {
@@ -402146,7 +402932,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sen ve bu şarkı"
+            "value": "Siz ve bu şarkı"
           }
         },
         "vi": {
@@ -403680,7 +404466,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En çok dinlediğin #%lld sanatçı"
+            "value": "En çok dinlediğiniz #%lld sanatçı"
           }
         },
         "vi": {
@@ -405952,7 +406738,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediatekasi on jo siisti"
+            "value": "Kirjastosi on jo siisti"
           }
         },
         "fr": {
@@ -406142,7 +406928,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш ежемесячный обзор 🎧"
+            "value": "Ваши итоги месяца 🎧"
           }
         },
         "sv": {
@@ -407052,7 +407838,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш обзор"
+            "value": "Ваши итоги"
           }
         },
         "sv": {
@@ -407330,7 +408116,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Senin en iyileri"
+            "value": "En çok dinledikleriniz"
           }
         },
         "vi": {
@@ -407460,7 +408246,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En çok dinlediğin şarkılar"
+            "value": "En çok dinlediğiniz şarkılar"
           }
         },
         "vi": {
@@ -407962,7 +408748,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш еженедельный обзор 🎧"
+            "value": "Ваши итоги недели 🎧"
           }
         },
         "sv": {
@@ -408080,7 +408866,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twoja specjalna edycja Roku w muzyce zawsze przychodzi 1 grudnia. Powiadomienie testowe dotrze za kilka sekund — zablokuj ekran lub przesuń do Home, aby zobaczyć pełną kartę."
+            "value": "Twoja specjalna edycja Roku w muzyce zawsze przychodzi 1 grudnia. Powiadomienie testowe dotrze za kilka sekund — zablokuj ekran lub przesuń do ekranu początkowego, aby zobaczyć pełną kartę."
           }
         },
         "pt-BR": {
@@ -408240,7 +409026,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Albüm kapakların"
+            "value": "Albüm kapaklarınız"
           }
         },
         "vi": {
@@ -409256,7 +410042,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "컴퓨터와 이 iPad이 같은 Wi-Fi에 연결되어 있어야 합니다."
+            "value": "컴퓨터와 이 iPad가 같은 Wi-Fi에 연결되어 있어야 합니다."
           }
         },
         "nb": {
@@ -409688,7 +410474,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ sanatçısından en sevdiğin şarkı"
+            "value": "%@ sanatçısından en sevdiğiniz şarkı"
           }
         },
         "vi": {
@@ -410130,7 +410916,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediatekasi on tyhjä"
+            "value": "Kirjastosi on tyhjä"
           }
         },
         "fr": {
@@ -410260,7 +411046,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediatekasi on valmis"
+            "value": "Kirjastosi on valmis"
           }
         },
         "fr": {
@@ -410390,7 +411176,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mediatekasi on valmis."
+            "value": "Kirjastosi on valmis."
           }
         },
         "fr": {
@@ -410480,7 +411266,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的音乐库已就绪。"
+            "value": "你的资料库已就绪。"
           }
         },
         "zh-Hant": {
@@ -410650,7 +411436,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kuuntelujasi ei enää scrobblata. Mediatekasi, toistohistoriasi ja tykätyt kappaleet pysyvät tällä laitteella."
+            "value": "Kuuntelujasi ei enää scrobblata. Kirjastosi, toistohistoriasi ja tykätyt kappaleet pysyvät tällä laitteella."
           }
         },
         "fr": {
@@ -410780,7 +411566,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Häviötön mediatekasi"
+            "value": "Häviötön kirjastosi"
           }
         },
         "fr": {
@@ -410988,7 +411774,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En çok dinlediğin sanatçın"
+            "value": "En çok dinlediğiniz sanatçı"
           }
         },
         "vi": {
@@ -411300,7 +412086,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musiikkikansiotasi ei ole tavoitettavissa. Yhdistä asema uudelleen, niin jatkat siitä, mihin jäit, tai valitse uusi kansio. Mediatekasi, soittolistasi ja tilastosi säilyvät, kunnes kansio on taas käytettävissä."
+            "value": "Musiikkikansiotasi ei ole tavoitettavissa. Yhdistä asema uudelleen, niin jatkat siitä, mihin jäit, tai valitse uusi kansio. Kirjastosi, soittolistasi ja tilastosi säilyvät, kunnes kansio on taas käytettävissä."
           }
         },
         "fr": {
@@ -412092,7 +412878,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soittolistasi, tykkäyksesi ja historiasi synkronoidaan nyt tämän palvelimen kanssa. Sen musiikki löytyy mediatekasi kohdasta Palvelimet."
+            "value": "Soittolistasi, tykkäyksesi ja historiasi synkronoidaan nyt tämän palvelimen kanssa. Sen musiikki löytyy kirjastosi kohdasta Palvelimet."
           }
         },
         "fr": {
@@ -412110,7 +412896,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilunarlistarnir þínir, líkar og ferill samstillast nú við þennan netþjón. Tónlist hans er í safninu þínu undir Netþjónum."
+            "value": "Spilunarlistarnir þínir, líkuð lög og hlustunarferill samstillast nú við þennan netþjón. Tónlist hans er í safninu þínu undir Netþjónum."
           }
         },
         "it": {
@@ -412228,7 +413014,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soittolistasi, tykkäyksesi ja historiasi synkronoidaan nyt tämän palvelimen kanssa. Sen musiikki lisätään mediatekaasi, kun avaat Flaccyn seuraavan kerran."
+            "value": "Soittolistasi, tykkäyksesi ja historiasi synkronoidaan nyt tämän palvelimen kanssa. Sen musiikki lisätään kirjastoosi, kun avaat Flaccyn seuraavan kerran."
           }
         },
         "fr": {
@@ -412246,7 +413032,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilunarlistarnir þínir, líkar og ferill samstillast nú við þennan netþjón. Tónlist hans verður bætt í safnið þitt næst þegar þú opnar Flaccy."
+            "value": "Spilunarlistarnir þínir, líkuð lög og hlustunarferill samstillast nú við þennan netþjón. Tónlist hans verður bætt í safnið þitt næst þegar þú opnar Flaccy."
           }
         },
         "it": {
@@ -413990,7 +414776,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขยาย"
+            "value": "ซูมเข้า"
           }
         },
         "tr": {
@@ -414120,7 +414906,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ย่อ"
+            "value": "ซูมออก"
           }
         },
         "tr": {
@@ -415682,7 +416468,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "flaccy · Обзор"
+            "value": "flaccy · Итоги"
           }
         },
         "sv": {
@@ -415752,7 +416538,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "flaccy, häviötön mediatekasi"
+            "value": "flaccy, häviötön kirjastosi"
           }
         },
         "fr": {
@@ -417094,7 +417880,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 기간 이내"
+            "value": "지난 기간 이내"
           }
         },
         "nb": {
@@ -417614,7 +418400,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 기간 이내 아님"
+            "value": "지난 기간 이내 아님"
           }
         },
         "nb": {
@@ -418851,6 +419637,143 @@
         }
       }
     },
+    "menu.file": {
+      "comment": "The title of the Mac's File menu, in the word macOS uses for it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ملف"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkiv"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ablage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkisto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichier"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skrá"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ファイル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "파일"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkiv"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plik"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arquivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkiv"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไฟล์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosya"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tệp"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "檔案"
+          }
+        }
+      }
+    },
     "minutes": {
       "localizations": {
         "ar": {
@@ -419765,6 +420688,143 @@
           "stringUnit": {
             "state": "translated",
             "value": "或將圖片拖放到此處"
+          }
+        }
+      }
+    },
+    "playlistIdea.loved": {
+      "comment": "Make a Playlist: the chip that asks for a playlist of the songs the person has loved.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المفضلة"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synes godt om"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loved"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoritas"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tykätyt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aimés"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favorit"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Líkuð lög"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preferiti"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "お気に入り"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "좋아요"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Likte"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulubione"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Curtidas"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избранное"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gillade"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "รายการโปรด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Favoriler"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu thích"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喜欢"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "喜愛"
           }
         }
       }
@@ -421763,7 +422823,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "”%@” ei ole enää mediatekassasi."
+            "value": "”%@” ei ole enää kirjastossasi."
           }
         },
         "fr": {

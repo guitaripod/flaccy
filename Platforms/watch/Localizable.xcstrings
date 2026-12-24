@@ -157,7 +157,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "A %@ álbumes todavía les falta la carátula."
+            "value": "A %@ álbumes todavía les falta la portada."
           }
         },
         "fi": {
@@ -2483,7 +2483,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, AI er ikke tilgjengelig akkurat nå"
+            "value": "%@, KI er ikke tilgjengelig akkurat nå"
           }
         },
         "pl": {
@@ -4131,13 +4131,13 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg carátula encontrada"
+                      "value": "%arg portada encontrada"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg carátulas encontradas"
+                      "value": "%arg portadas encontradas"
                     }
                   }
                 }
@@ -9216,7 +9216,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI er ikke tilgjengelig akkurat nå"
+            "value": "KI er ikke tilgjengelig akkurat nå"
           }
         },
         "pl": {
@@ -9346,7 +9346,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI · inkludert i den gratis prøveperioden"
+            "value": "KI · inkludert i den gratis prøveperioden"
           }
         },
         "pl": {
@@ -10528,7 +10528,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Concluídos %1$@ · Em andamento %2$@ · Desistidos %3$@"
+            "value": "Concluídos %1$@ · Em andamento %2$@ · Sem resultado %3$@"
           }
         },
         "ru": {
@@ -10546,7 +10546,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เสร็จแล้ว %@ · กำลังดำเนินการ %@ · ยอมแพ้ %@"
+            "value": "เสร็จแล้ว %@ · กำลังดำเนินการ %@ · หาไม่พบ %@"
           }
         },
         "tr": {
@@ -10906,7 +10906,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daglig AI-grense nådd"
+            "value": "Daglig KI-grense nådd"
           }
         },
         "pl": {
@@ -10988,7 +10988,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obteniendo carátulas"
+            "value": "Obteniendo portadas"
           }
         },
         "fi": {
@@ -11118,7 +11118,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscar carátulas que faltan"
+            "value": "Buscar portadas que faltan"
           }
         },
         "fi": {
@@ -11378,7 +11378,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando carátulas"
+            "value": "Buscando portadas"
           }
         },
         "fi": {
@@ -11508,7 +11508,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando tus carátulas"
+            "value": "Buscando tus portadas"
           }
         },
         "fi": {
@@ -11898,7 +11898,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy se ha rendido con %@ álbumes: ninguna fuente los tiene."
+            "value": "Flaccy ha dejado de buscar %@ álbumes: ninguna fuente los tiene."
           }
         },
         "fi": {
@@ -11910,7 +11910,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy a renoncé pour %@ albums — aucune source ne les a."
+            "value": "Flaccy a abandonné %@ albums — aucune source ne les a."
           }
         },
         "id": {
@@ -11928,7 +11928,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy si è arreso con %@ album: nessuna fonte li ha."
+            "value": "Flaccy ha smesso di cercare %@ album: nessuna fonte li ha."
           }
         },
         "ja": {
@@ -11976,7 +11976,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccy ยอมแพ้ %@ อัลบั้ม — ไม่มีแหล่งข้อมูลใดมีอัลบั้มเหล่านี้"
+            "value": "Flaccy เลิกหาอัลบั้ม %@ รายการ ไม่มีแหล่งใดมีอัลบั้มเหล่านี้"
           }
         },
         "tr": {
@@ -12076,7 +12076,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Flaccys AI gjør kryptiske filnavn om til ekte titler, artister og album."
+            "value": "Flaccys KI gjør kryptiske filnavn om til ekte titler, artister og album."
           }
         },
         "pl": {
@@ -12146,7 +12146,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Ledig"
           }
         },
         "de": {
@@ -12164,7 +12164,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ilmainen"
+            "value": "Vapaana"
           }
         },
         "fr": {
@@ -12182,7 +12182,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ókeypis"
+            "value": "Laust"
           }
         },
         "it": {
@@ -12206,7 +12206,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gratis"
+            "value": "Ledig"
           }
         },
         "pl": {
@@ -13080,7 +13080,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dans Réglages, touche « Synchroniser la musique vers la Watch »"
+            "value": "Dans Réglages, touchez « Synchroniser la musique vers la Watch »"
           }
         },
         "id": {
@@ -14482,7 +14482,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buscando carátula, año y género de cada álbum."
+            "value": "Buscando portada, año y género de cada álbum."
           }
         },
         "fi": {
@@ -14578,7 +14578,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在为每张专辑查找封面、年份和风格。"
+            "value": "正在为每张专辑查找封面、年份和流派。"
           }
         },
         "zh-Hant": {
@@ -15026,7 +15026,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Engar tegundir enn"
+            "value": "Engar tónlistarstefnur enn"
           }
         },
         "it": {
@@ -15098,7 +15098,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "尚无风格"
+            "value": "尚无流派"
           }
         },
         "zh-Hant": {
@@ -15522,7 +15522,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sin carátula · %1$@ intentos · %2$@"
+            "value": "Sin portada · %1$@ intentos · %2$@"
           }
         },
         "fi": {
@@ -17178,7 +17178,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在打开你的音乐库"
+            "value": "正在打开你的资料库"
           }
         },
         "zh-Hant": {
@@ -17974,13 +17974,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغيل التالي"
+            "value": "تشغيل تاليًا"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil næste"
+            "value": "Afspil som næste"
           }
         },
         "de": {
@@ -18046,7 +18046,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odtwórz jako następny"
+            "value": "Odtwórz jako następne"
           }
         },
         "pt-BR": {
@@ -23370,7 +23370,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Slå på AI-opprydding"
+            "value": "Slå på KI-opprydding"
           }
         },
         "pl": {
@@ -23506,7 +23506,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Następnie"
+            "value": "Następne"
           }
         },
         "pt-BR": {
@@ -23582,7 +23582,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Todo al día: cada álbum tiene carátula y año."
+            "value": "Todo al día: cada álbum tiene portada y año."
           }
         },
         "fi": {
@@ -24198,7 +24198,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的音乐库已就绪。"
+            "value": "你的资料库已就绪。"
           }
         },
         "zh-Hant": {
