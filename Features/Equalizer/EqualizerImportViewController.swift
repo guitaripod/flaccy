@@ -271,7 +271,7 @@ final class EqualizerImportViewController: UIViewController {
         unreadableLabel.isHidden = parsed != nil || text.isEmpty
         guard let parsed else { return }
         let filters = parsed.profile.kind == .graphic ? GraphicSolver.centres.count : parsed.profile.bands.count
-        detectedLabel.text = String(localized: "Profile detected · \(filters) filters")
+        detectedLabel.text = String(localized: "Profile detected · \(filters) filters").dotsKept
         warningLabel.isHidden = parsed.droppedFilters == 0
         warningLabel.text = String(localized: "\(parsed.droppedFilters) filters could not be kept: a profile holds up to 10, and Flaccy kept the strongest.")
         if nameField.text?.isEmpty ?? true { nameField.text = parsed.profile.name }

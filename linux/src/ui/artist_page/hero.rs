@@ -7,6 +7,7 @@
 
 use crate::ui::resize;
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::subclass::prelude::ObjectSubclassIsExt;
 use gtk::{gdk, glib, pango};
 
@@ -364,7 +365,7 @@ impl Hero {
         name_label.add_css_class("artist-hero-name");
         name_label.set_accessible_role(gtk::AccessibleRole::Heading);
         let meta_label = gtk::Label::builder()
-            .label(meta)
+            .label(dots_kept(meta))
             .xalign(0.0)
             .wrap(true)
             .build();
@@ -447,12 +448,12 @@ impl Hero {
         self.eyebrow_from_profile.set(true);
         self.eyebrow.set_label(&eyebrow.to_uppercase());
         self.eyebrow.set_visible(!eyebrow.is_empty());
-        self.life.set_label(life.unwrap_or_default());
+        self.life.set_label(&dots_kept(life.unwrap_or_default()));
         self.life.set_visible(life.is_some());
     }
 
     pub fn set_meta(&self, meta: &str) {
-        self.meta.set_label(meta);
+        self.meta.set_label(&dots_kept(meta));
     }
 
     pub fn set_mine(&self, mine: Option<&str>) {

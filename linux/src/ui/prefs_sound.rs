@@ -10,6 +10,7 @@ use crate::ui::{guide, Ui};
 use adw::prelude::*;
 use flaccy_library::db::LibraryOverviewTotals;
 use flaccy_library::server_sync::song_key_of;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::equalizer::song_gain;
 use flaccy_shared::home::Layout;
 use flaccy_shared::signal_path::{SignalOutputKind, SignalPathVerdict};
@@ -585,7 +586,7 @@ impl Stage {
         self.tile.set_icon_name(Some(icon));
         set_tint(&self.tile, tint);
         self.title.set_label(title);
-        self.detail.set_label(detail.unwrap_or(""));
+        self.detail.set_label(&dots_kept(detail.unwrap_or("")));
         self.detail.set_visible(detail.is_some_and(|detail| !detail.is_empty()));
     }
 }

@@ -130,7 +130,7 @@ struct PlaylistDetailView: View {
                 .font(.headline)
                 .multilineTextAlignment(.center)
                 .lineLimit(3)
-            Text(verbatim: "\(WatchFormat.songs(playlist.items.count)) · \(WatchFormat.runtime(playlist.totalDuration))")
+            Text(verbatim: [WatchFormat.songs(playlist.items.count), WatchFormat.runtime(playlist.totalDuration)].joinedByDots())
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(spacing: 8) {

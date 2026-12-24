@@ -113,8 +113,8 @@ final class PlaylistDetailViewController: NSViewController {
         }
         songs.hint = { layout in
             layout == .table
-                ? String(localized: "A table is a view of the playlist: switch to List to reorder · right-click to remove")
-                : String(localized: "Drag rows to reorder · right-click to remove")
+                ? String(localized: "A table is a view of the playlist: switch to List to reorder · right-click to remove").dotsKept
+                : String(localized: "Drag rows to reorder · right-click to remove").dotsKept
         }
         configureMissingBar()
         configureSuggestions()

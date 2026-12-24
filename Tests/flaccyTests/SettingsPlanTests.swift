@@ -29,10 +29,10 @@ nonisolated final class SettingsPlanTests: XCTestCase {
             plan: .lifetime, storeProduct: StoreProduct(id: "lifetime", displayName: "Lifetime", description: "", displayPrice: "$34.99")
         )
         XCTAssertEqual(
-            PaywallCopy.settingsSentence(state: .trial(daysRemaining: 1), lifetime: lifetime), "Less than a day left · $34.99, one payment"
+            PaywallCopy.settingsSentence(state: .trial(daysRemaining: 1), lifetime: lifetime), "Less than a day left · $34.99, one payment".dotsKept
         )
         XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 1), lifetime: nil), PaywallCopy.lastDayLine)
-        XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 2), lifetime: lifetime), "2 days left · $34.99, one payment")
+        XCTAssertEqual(PaywallCopy.settingsSentence(state: .trial(daysRemaining: 2), lifetime: lifetime), "2 days left · $34.99, one payment".dotsKept)
     }
 
     @MainActor func testStageStandsTallOnAPhoneAndNeverPastSquare() {

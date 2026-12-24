@@ -140,7 +140,7 @@ enum WatchConnectionState: Equatable {
     /// on screen, since the meter already says how much room is left.
     func subtitle(service: WatchSyncService, showsFreeSpace: Bool) -> String {
         let freeSpaceText = showsFreeSpace && service.watchFreeBytes > 0
-            ? String(localized: " · \(SyncFormat.size(service.watchFreeBytes)) free")
+            ? String(localized: " · \(SyncFormat.size(service.watchFreeBytes)) free").dotsKept
             : ""
         switch self {
         case .notSupported: return String(localized: "Watch sync isn’t available on this device.")
@@ -257,7 +257,7 @@ struct WatchAlbumPresentation {
         switch state {
         case let .sending(fraction):
             return WatchAlbumPresentation(
-                statusText: String(localized: "Sending \(SyncFormat.percent(fraction))  ·  \(size)"),
+                statusText: String(localized: "Sending \(SyncFormat.percent(fraction))  ·  \(size)").dotsKept,
                 statusColor: .systemBlue,
                 accessory: .ring(fraction),
                 voiceOverValue: String(localized: "Sending, \(SyncFormat.percent(fraction))"),
@@ -265,7 +265,7 @@ struct WatchAlbumPresentation {
             )
         case .preparing:
             return WatchAlbumPresentation(
-                statusText: String(localized: "Preparing  ·  \(size)"),
+                statusText: String(localized: "Preparing  ·  \(size)").dotsKept,
                 statusColor: .systemBlue,
                 accessory: .spinner,
                 voiceOverValue: String(localized: "Preparing"),
@@ -273,7 +273,7 @@ struct WatchAlbumPresentation {
             )
         case .synced:
             return WatchAlbumPresentation(
-                statusText: String(localized: "On Apple Watch  ·  \(size)"),
+                statusText: String(localized: "On Apple Watch  ·  \(size)").dotsKept,
                 statusColor: .systemGreen,
                 accessory: .icon(name: "checkmark.circle.fill", tint: .systemGreen),
                 voiceOverValue: String(localized: "Synced"),
@@ -282,7 +282,7 @@ struct WatchAlbumPresentation {
             )
         case .failed:
             return WatchAlbumPresentation(
-                statusText: String(localized: "Tap to retry  ·  \(size)"),
+                statusText: String(localized: "Tap to retry  ·  \(size)").dotsKept,
                 statusColor: .systemRed,
                 accessory: .icon(name: "exclamationmark.circle.fill", tint: .systemRed),
                 voiceOverValue: String(localized: "Failed"),
@@ -291,7 +291,7 @@ struct WatchAlbumPresentation {
             )
         case .storageFull:
             return WatchAlbumPresentation(
-                statusText: String(localized: "Not enough space on Watch  ·  \(size)"),
+                statusText: String(localized: "Not enough space on Watch  ·  \(size)").dotsKept,
                 statusColor: .systemOrange,
                 accessory: .icon(name: "externaldrive.fill.trianglebadge.exclamationmark", tint: .systemOrange),
                 voiceOverValue: String(localized: "Storage full"),
@@ -314,7 +314,7 @@ struct WatchAlbumPresentation {
     ) -> WatchAlbumPresentation {
         guard case .waitingForWatch = readiness else {
             return WatchAlbumPresentation(
-                statusText: String(localized: "Waiting to send  ·  \(size)"),
+                statusText: String(localized: "Waiting to send  ·  \(size)").dotsKept,
                 statusColor: .flaccySecondaryLabel,
                 accessory: .spinner,
                 voiceOverValue: String(localized: "Waiting"),
@@ -323,7 +323,7 @@ struct WatchAlbumPresentation {
             )
         }
         return WatchAlbumPresentation(
-            statusText: String(localized: "Waiting to send  ·  starts when your Watch is nearby"),
+            statusText: String(localized: "Waiting to send  ·  starts when your Watch is nearby").dotsKept,
             statusColor: .systemOrange,
             accessory: .spinner,
             voiceOverValue: String(localized: "Waiting for your Apple Watch"),
@@ -369,7 +369,7 @@ struct WatchAlbumPresentation {
         let voiceOver = isPartial ? String(localized: "\(synced) of \(total) synced") : String(localized: "Not synced")
         if case let .tooLarge(needed, free) = service.fitResult(for: album) {
             return WatchAlbumPresentation(
-                statusText: String(localized: "Needs \(SyncFormat.size(needed))  ·  \(SyncFormat.size(free)) free"),
+                statusText: String(localized: "Needs \(SyncFormat.size(needed))  ·  \(SyncFormat.size(free)) free").dotsKept,
                 statusColor: .systemOrange,
                 accessory: .icon(name: "exclamationmark.triangle.fill", tint: .systemOrange),
                 voiceOverValue: String(localized: "Won’t fit, needs \(SyncFormat.size(needed))"),
@@ -377,8 +377,8 @@ struct WatchAlbumPresentation {
             )
         }
         let text = isPartial
-            ? String(localized: "\(synced) of \(total) on Watch  ·  \(size)")
-            : String(localized: "\(total) tracks  ·  \(size) on Watch")
+            ? String(localized: "\(synced) of \(total) on Watch  ·  \(size)").dotsKept
+            : String(localized: "\(total) tracks  ·  \(size) on Watch").dotsKept
         return WatchAlbumPresentation(
             statusText: text,
             statusColor: .flaccySecondaryLabel,

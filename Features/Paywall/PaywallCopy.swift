@@ -48,7 +48,7 @@ enum PaywallCopy {
         let hoursText = hours == 1
             ? String(localized: "1 hour of music")
             : String(localized: "\(hours) hours of music")
-        return "\(tracksText) · \(hoursText)"
+        return [tracksText, hoursText].joinedByDots()
     }
 
     /// The plan card names the product exactly as App Store Connect does, so
@@ -56,7 +56,7 @@ enum PaywallCopy {
     /// different price — by a reader, or by App Review.
     static func lifetimeTitle(for offer: PurchaseOffer?) -> String {
         offer?.isWelcomeBack == true
-            ? String(localized: "Lifetime · Welcome Back")
+            ? String(localized: "Lifetime · Welcome Back").dotsKept
             : String(localized: "Lifetime")
     }
 
@@ -111,9 +111,9 @@ enum PaywallCopy {
     static func purchaseTitle(plan: PurchasePlan, offer: PurchaseOffer?) -> String {
         switch plan {
         case .yearly:
-            return offer.map { String(localized: "Start Yearly · \($0.displayPrice)") } ?? String(localized: "Start Yearly")
+            return offer.map { String(localized: "Start Yearly · \($0.displayPrice)").dotsKept } ?? String(localized: "Start Yearly")
         case .lifetime:
-            return offer.map { String(localized: "Get Lifetime · \($0.displayPrice)") } ?? String(localized: "Get Lifetime")
+            return offer.map { String(localized: "Get Lifetime · \($0.displayPrice)").dotsKept } ?? String(localized: "Get Lifetime")
         }
     }
 
@@ -218,25 +218,25 @@ enum PaywallCopy {
             guard let price = lifetime?.displayPrice else {
                 return String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts with your own music")
             }
-            return String(localized: "Trial starts with your own music · \(price), one payment")
+            return String(localized: "Trial starts with your own music · \(price), one payment").dotsKept
         case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining:
-            return lifetime.map { String(localized: "Less than a day left · \($0.displayPrice), one payment") } ?? lastDayLine
+            return lifetime.map { String(localized: "Less than a day left · \($0.displayPrice), one payment").dotsKept } ?? lastDayLine
         case .trial(let daysRemaining):
             guard let price = lifetime?.displayPrice else {
                 return String(localized: "\(daysRemaining) days left in your free trial")
             }
-            return String(localized: "\(daysRemaining) days left · \(price), one payment")
+            return String(localized: "\(daysRemaining) days left · \(price), one payment").dotsKept
         case .secondLookReady:
             return secondLookLine
         case .expired:
             guard let lifetime else { return String(localized: "Your free trial has ended") }
             guard lifetime.isWelcomeBack else {
-                return String(localized: "Your trial ended · Lifetime is \(lifetime.displayPrice), one payment")
+                return String(localized: "Your trial ended · Lifetime is \(lifetime.displayPrice), one payment").dotsKept
             }
             guard let regular = lifetime.regularPrice else {
-                return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice)")
+                return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice)").dotsKept
             }
-            return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice), usually \(regular)")
+            return String(localized: "Your trial ended · Welcome-back price \(lifetime.displayPrice), usually \(regular)").dotsKept
         }
     }
 
@@ -249,16 +249,16 @@ enum PaywallCopy {
         case .purchased, .trialNotStarted:
             return nil
         case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining:
-            return String(localized: "Under a day left · Get Lifetime")
+            return String(localized: "Under a day left · Get Lifetime").dotsKept
         case .trial(let daysRemaining):
-            return String(localized: "Trial · \(daysRemaining) days left")
+            return String(localized: "Trial · \(daysRemaining) days left").dotsKept
         case .secondLookReady:
-            return String(localized: "Welcome back · \(TrialRunway.lengthDays) free days")
+            return String(localized: "Welcome back · \(TrialRunway.lengthDays) free days").dotsKept
         case .expired:
             if let lifetime, lifetime.isWelcomeBack {
-                return String(localized: "Welcome back · Lifetime \(lifetime.displayPrice)")
+                return String(localized: "Welcome back · Lifetime \(lifetime.displayPrice)").dotsKept
             }
-            return String(localized: "Trial ended · Get Lifetime")
+            return String(localized: "Trial ended · Get Lifetime").dotsKept
         }
     }
 

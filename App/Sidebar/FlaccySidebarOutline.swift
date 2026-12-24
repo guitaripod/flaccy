@@ -164,9 +164,9 @@ enum FlaccySidebarOutline {
         case .purchased(.yearly): String(localized: "Flaccy Pro")
         case .trialNotStarted: String(localized: "Your \(TrialRunway.lengthDays)-day free trial starts with your own music")
         case .trial(let daysRemaining) where daysRemaining <= TrialRunway.runwayBannerAtDaysRemaining: PaywallCopy.lastDayLine
-        case .trial(let daysRemaining): String(localized: "Trial · \(daysRemaining) days left")
+        case .trial(let daysRemaining): String(localized: "Trial · \(daysRemaining) days left").dotsKept
         case .expired: String(localized: "Your free trial has ended")
-        case .secondLookReady: String(localized: "Welcome back · \(TrialRunway.lengthDays) free days")
+        case .secondLookReady: String(localized: "Welcome back · \(TrialRunway.lengthDays) free days").dotsKept
         }
     }
 

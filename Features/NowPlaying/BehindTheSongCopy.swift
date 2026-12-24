@@ -47,7 +47,7 @@ nonisolated enum BehindTheSongCopy {
         let time = seconds >= 60 ? String(localized: "\(listened(seconds: seconds)) listened") : nil
         if case .played = standing { return time }
         let count = String(localized: "\(plays) plays")
-        return time.map { count + " \u{00B7} " + $0 } ?? count
+        return [count, time].compactMap(\.self).joinedByDots()
     }
 
     static func listened(seconds: Int64) -> String {

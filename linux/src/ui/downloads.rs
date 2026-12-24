@@ -3,6 +3,7 @@ use crate::downloads::{self, ToolStatus};
 use crate::events::AppEvent;
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::glib;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
@@ -128,7 +129,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     entry_row.append(&download_button);
     hero.append(&entry_row);
     let hero_caption = gtk::Label::builder()
-        .label("Songs, albums, and playlists · best available quality · tagged and added automatically")
+        .label(dots_kept("Songs, albums, and playlists · best available quality · tagged and added automatically"))
         .xalign(0.0)
         .wrap(true)
         .build();

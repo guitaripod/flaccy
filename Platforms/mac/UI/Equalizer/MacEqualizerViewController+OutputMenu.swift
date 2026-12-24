@@ -31,7 +31,7 @@ extension MacEqualizerViewController {
             menu.addItem(title)
             for other in others {
                 let profileName = other.binding == EqualizerState.offBinding
-                    ? String(localized: "Off · bit-perfect")
+                    ? String(localized: "Off · bit-perfect").dotsKept
                     : (engine.state.profile(withID: other.binding).map { EqualizerCopy.name(of: $0) } ?? "")
                 let item = NSMenuItem(title: [other.name, profileName].joinedByDots(), action: nil, keyEquivalent: "")
                 item.submenu = profileSubmenu(includeOff: true, includeForget: true) { [weak self] choice in
@@ -58,7 +58,7 @@ extension MacEqualizerViewController {
     func profileSubmenu(includeOff: Bool, includeForget: Bool = false, handler: @escaping (Choice) -> Void) -> NSMenu {
         let menu = NSMenu()
         if includeOff {
-            menu.addItem(MacClosureMenuItem(title: String(localized: "Off · bit-perfect")) { handler(.off) })
+            menu.addItem(MacClosureMenuItem(title: String(localized: "Off · bit-perfect").dotsKept) { handler(.off) })
             menu.addItem(.separator())
         }
         for candidate in engine.state.userProfiles {

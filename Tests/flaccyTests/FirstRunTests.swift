@@ -189,8 +189,8 @@ nonisolated final class FirstRunTests: XCTestCase {
 
     @MainActor
     func testTheCardCountsOneAsOneAndKeepsItsThousandsApart() {
-        XCTAssertEqual(LibraryDebutCopy.coversLine(coversResolved: 1, albumsDated: 1), "1 cover found · 1 album dated")
-        XCTAssertEqual(LibraryDebutCopy.coversLine(coversResolved: 1_191, albumsDated: 0), "1,191 covers found · 0 albums dated")
+        XCTAssertEqual(LibraryDebutCopy.coversLine(coversResolved: 1, albumsDated: 1), "1 cover found · 1 album dated".dotsKept)
+        XCTAssertEqual(LibraryDebutCopy.coversLine(coversResolved: 1_191, albumsDated: 0), "1,191 covers found · 0 albums dated".dotsKept)
         XCTAssertEqual(LibraryDebutCopy.aiLine(cleanedTracks: 1), "1 track cleaned up by Flaccy AI")
         XCTAssertEqual(LibraryDebutCopy.aiLine(cleanedTracks: 1_402), "1,402 tracks cleaned up by Flaccy AI")
     }
@@ -201,11 +201,11 @@ nonisolated final class FirstRunTests: XCTestCase {
         let day = LibraryLoadPhaseCopy.day(built)
         XCTAssertEqual(
             LibraryDebutCopy.settingsSummary(builtOn: built, trackCount: 1_402, aiCleanedTracks: 0),
-            "Library built \(day) · 1,402 tracks"
+            "Library built \(day) · 1,402 tracks".dotsKept
         )
         XCTAssertEqual(
             LibraryDebutCopy.settingsSummary(builtOn: built, trackCount: 1, aiCleanedTracks: 1),
-            "Library built \(day) · 1 track · 1 cleaned up by AI"
+            "Library built \(day) · 1 track · 1 cleaned up by AI".dotsKept
         )
     }
 

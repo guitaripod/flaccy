@@ -227,7 +227,7 @@ final class QueuePanelViewController: NSViewController {
         let time = minutes >= 60
             ? String(format: String(localized: "%dh %02dm"), minutes / 60, minutes % 60)
             : String(localized: "\(minutes) min")
-        return String(localized: "\(upcoming.count) tracks · \(time)")
+        return String(localized: "\(upcoming.count) tracks · \(time)").dotsKept
     }
 
     /// A click plays the song it falls on, and leaves no row marked: the mark is the keyboard's place in the list.

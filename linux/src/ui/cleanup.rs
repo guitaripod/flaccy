@@ -3,6 +3,7 @@ use crate::hygiene::{self, AlbumVariant, ConsolidationGroup, DuplicateGroup};
 use crate::library::{self, Track};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::glib;
 use std::cell::RefCell;
 use std::path::Path;
@@ -131,7 +132,7 @@ fn present_plan(ui: &Rc<Ui>, plan: CleanupPlan) {
 
     let dialog = adw::AlertDialog::builder()
         .heading("Clean Up Library")
-        .body(body)
+        .body(dots_kept(&body))
         .close_response("cancel")
         .default_response("cancel")
         .build();

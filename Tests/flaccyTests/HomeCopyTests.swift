@@ -18,7 +18,7 @@ nonisolated final class HomeCopyTests: XCTestCase {
     }
 
     @MainActor func testMixMetaJoinsCountAndDuration() {
-        XCTAssertEqual(HomeCopy.mixMeta(count: 43, seconds: 11_940), "43 songs · 3 h 19 min")
+        XCTAssertEqual(HomeCopy.mixMeta(count: 43, seconds: 11_940), "43 songs · 3 h 19 min".dotsKept)
     }
 
     @MainActor func testStartsWithNamesAtMostFourAlbums() {
@@ -49,7 +49,7 @@ nonisolated final class HomeCopyTests: XCTestCase {
     }
 
     @MainActor func testTrackLineNumbersFromOne() {
-        XCTAssertEqual(HomeCopy.trackLine(index: 5, title: "Slow Machine"), "5 · Slow Machine")
+        XCTAssertEqual(HomeCopy.trackLine(index: 5, title: "Slow Machine"), "5 · Slow Machine".dotsKept)
     }
 
     @MainActor func testPlaysAndSongCountPluralise() {
@@ -58,8 +58,8 @@ nonisolated final class HomeCopyTests: XCTestCase {
     }
 
     @MainActor func testTheFirstDayCountsSongsAndAlbumsEachOnTheirOwn() {
-        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 1, albums: 1), "1 song · 1 album")
-        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 12, albums: 1), "12 songs · 1 album")
-        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 24, albums: 2), "24 songs · 2 albums")
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 1, albums: 1), "1 song · 1 album".dotsKept)
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 12, albums: 1), "12 songs · 1 album".dotsKept)
+        XCTAssertEqual(HomeCopy.dayOneCounts(songs: 24, albums: 2), "24 songs · 2 albums".dotsKept)
     }
 }

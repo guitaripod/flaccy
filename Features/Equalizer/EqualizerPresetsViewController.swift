@@ -238,7 +238,7 @@ final class EqualizerPresetsViewController: UIViewController {
         if !mine.isEmpty {
             built.append(Row(kind: .header(String(localized: "Yours"))))
             for profile in mine {
-                let kind = profile.kind == .graphic ? String(localized: "Simple") : String(localized: "Advanced · \(profile.bands.count) bands")
+                let kind = profile.kind == .graphic ? String(localized: "Simple") : String(localized: "Advanced · \(profile.bands.count) bands").dotsKept
                 built.append(Row(kind: .profile(profile, subtitle: kind)))
             }
         }
@@ -356,7 +356,7 @@ final class EqualizerPresetsViewController: UIViewController {
 
         let profileButton = UIButton(type: .system)
         var configuration = UIButton.Configuration.plain()
-        configuration.title = engine.isOutputBoundToOff ? String(localized: "Off · bit-perfect") : EqualizerCopy.name(of: engine.profileInForce)
+        configuration.title = engine.isOutputBoundToOff ? String(localized: "Off · bit-perfect").dotsKept : EqualizerCopy.name(of: engine.profileInForce)
         configuration.image = UIImage(systemName: "chevron.up.chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
         configuration.imagePlacement = .trailing
         configuration.imagePadding = 6
@@ -401,7 +401,7 @@ final class EqualizerPresetsViewController: UIViewController {
         nameLabel.textColor = .white
         let profileName: String
         if output.binding == EqualizerState.offBinding {
-            profileName = String(localized: "Off · bit-perfect")
+            profileName = String(localized: "Off · bit-perfect").dotsKept
         } else {
             profileName = engine.state.profile(withID: output.binding).map { EqualizerCopy.name(of: $0) } ?? EqualizerCopy.presetName(forKey: "flat")
         }
@@ -461,7 +461,7 @@ final class EqualizerPresetsViewController: UIViewController {
     private func profileMenu(includeOff: Bool = true, includeForget: Bool = false, handler: @escaping (Choice) -> Void) -> UIMenu {
         var children: [UIMenuElement] = []
         if includeOff {
-            children.append(UIAction(title: String(localized: "Off · bit-perfect"), image: UIImage(systemName: "checkmark.circle")) { _ in handler(.off) })
+            children.append(UIAction(title: String(localized: "Off · bit-perfect").dotsKept, image: UIImage(systemName: "checkmark.circle")) { _ in handler(.off) })
         }
         let mine = engine.state.userProfiles.map { profile in
             UIAction(title: profile.name) { _ in handler(.profile(profile.id)) }

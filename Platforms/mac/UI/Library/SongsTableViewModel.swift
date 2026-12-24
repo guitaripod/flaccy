@@ -191,11 +191,11 @@ final class SongsTableViewModel {
     }
 
     var mostPlayedTitle: String {
-        String(localized: "Most Played · \(mostPlayedRange.shortName)")
+        String(localized: "Most Played · \(mostPlayedRange.shortName)").dotsKept
     }
 
     var playsColumnTitle: String {
-        displayedPlaysRange.map { String(localized: "Plays · \($0.shortName)") } ?? Column.plays.headerTitle
+        displayedPlaysRange.map { String(localized: "Plays · \($0.shortName)").dotsKept } ?? Column.plays.headerTitle
     }
 
     func select(_ newFilter: Filter) {

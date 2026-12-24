@@ -261,8 +261,8 @@ final class DiscHeaderView: NSView {
 
         let minutes = max(Int((duration / 60).rounded()), 1)
         let meta = NSTextField(labelWithString: count == 1
-            ? String(localized: "1 song · \(minutes) min")
-            : String(localized: "\(count) songs · \(minutes) min"))
+            ? String(localized: "1 song · \(minutes) min").dotsKept
+            : String(localized: "\(count) songs · \(minutes) min").dotsKept)
         meta.font = .systemFont(ofSize: 11)
         meta.textColor = MacColors.secondaryLabel
         meta.setContentHuggingPriority(.required, for: .horizontal)

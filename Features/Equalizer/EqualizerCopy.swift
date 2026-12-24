@@ -84,10 +84,10 @@ enum EqualizerCopy {
 
     static func status(_ status: Status) -> String {
         switch status {
-        case .off: return String(localized: "Off · bit-perfect")
-        case .flat: return String(localized: "Flat · bit-perfect")
-        case .processing: return String(localized: "Processing · 32-bit float")
-        case .comparing: return String(localized: "Hearing original · level-matched")
+        case .off: return String(localized: "Off · bit-perfect").dotsKept
+        case .flat: return String(localized: "Flat · bit-perfect").dotsKept
+        case .processing: return String(localized: "Processing · 32-bit float").dotsKept
+        case .comparing: return String(localized: "Hearing original · level-matched").dotsKept
         }
     }
 
@@ -167,6 +167,6 @@ enum EqualizerCopy {
     }
 
     static func outputChanged(name: String, profile: String) -> String {
-        String(localized: "\(name) · \(profile)")
+        String(localized: "\(name) · \(profile)").dotsKept
     }
 }

@@ -8,13 +8,13 @@ import Testing
 struct EqualizerDescribeTests {
 
     @Test func aBandIsNamedByItsKindItsFrequencyAndItsGain() {
-        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .lowShelf, frequency: 90, gain: 3)) == "Low shelf · 90 Hz · +3.0 dB")
-        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .bell, frequency: 3300, gain: -2.5, q: 1.2)) == "Bell · 3.3 kHz · \u{2212}2.5 dB")
+        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .lowShelf, frequency: 90, gain: 3)) == "Low shelf · 90 Hz · +3.0 dB".dotsKept)
+        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .bell, frequency: 3300, gain: -2.5, q: 1.2)) == "Bell · 3.3 kHz · \u{2212}2.5 dB".dotsKept)
     }
 
     @Test func aPassFilterIsNamedWithoutAGain() {
-        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .highPass, frequency: 28)) == "High-pass · 28 Hz")
-        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .lowPass, frequency: 9000)) == "Low-pass · 9 kHz")
+        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .highPass, frequency: 28)) == "High-pass · 28 Hz".dotsKept)
+        #expect(EqualizerDescribeCopy.bandTitle(EqualizerBand(type: .lowPass, frequency: 9000)) == "Low-pass · 9 kHz".dotsKept)
     }
 
     @Test func aSentenceThatDescribedNoSoundShowsTheReplysOwnNoteOrTheAppsSentence() {

@@ -51,6 +51,6 @@ enum WatchFormat {
     }
 
     static func inventory(albums: Int, songs songCount: Int) -> String {
-        "\(Self.albums(albums)) · \(songs(songCount))"
+        [Self.albums(albums), songs(songCount)].joinedByDots()
     }
 }

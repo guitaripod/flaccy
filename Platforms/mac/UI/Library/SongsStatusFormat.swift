@@ -6,12 +6,12 @@ enum SongsStatusFormat {
 
     static func summary(count: Int, seconds: TimeInterval) -> String {
         count == 1
-            ? String(localized: "1 song · \(duration(seconds))")
-            : String(localized: "\(count) songs · \(duration(seconds))")
+            ? String(localized: "1 song · \(duration(seconds))").dotsKept
+            : String(localized: "\(count) songs · \(duration(seconds))").dotsKept
     }
 
     static func selection(count: Int, seconds: TimeInterval) -> String {
-        String(localized: "\(count) selected · \(duration(seconds))")
+        String(localized: "\(count) selected · \(duration(seconds))").dotsKept
     }
 
     /// Whole days and hours once past a day, whole hours and minutes once past

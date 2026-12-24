@@ -358,7 +358,7 @@ extension MacEqualizerViewController {
         statusLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         keysLabel.font = .systemFont(ofSize: 11.5)
         keysLabel.textColor = .white.withAlphaComponent(0.4)
-        keysLabel.stringValue = String(localized: "← → select band · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 reset · ⌘Z undo · ⌥⌘E show or hide")
+        keysLabel.stringValue = String(localized: "← → select band · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 reset · ⌘Z undo · ⌥⌘E show or hide").dotsKept
         let left = NSStackView(views: [statusIcon, statusLabel])
         left.spacing = 6
         let spacer = NSView()

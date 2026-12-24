@@ -792,7 +792,7 @@ final class PlaylistCellView: NSTableCellView {
         nameLabel.stringValue = name
         nameLabel.toolTip = name
         let songs = String(localized: "\(trackCount) songs")
-        countLabel.stringValue = smart ? String(localized: "Smart · \(songs)") : songs
+        countLabel.stringValue = smart ? String(localized: "Smart · \(songs)").dotsKept : songs
         if let playlistId {
             mosaic.configure(
                 playlistId: playlistId, tracks: tracks, fallbackSeed: name,

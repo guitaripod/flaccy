@@ -13,6 +13,6 @@ enum SoundCheckCopy {
         guard isOn else { return hint }
         guard measured < total else { return String(localized: "Every song measured") }
         let progress = String(localized: "\(measured) of \(total) songs measured")
-        return waitsForPower ? String(localized: "\(progress) · the rest while charging") : progress
+        return waitsForPower ? String(localized: "\(progress) · the rest while charging").dotsKept : progress
     }
 }

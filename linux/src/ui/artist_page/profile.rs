@@ -13,6 +13,7 @@ use flaccy_shared::artist::profile::{
     ArtistKind, ArtistLife, ArtistLink, ArtistMember, ArtistProfile, LinkKind, MembershipStatus,
     PartialDate, GENRE_LIMIT,
 };
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::{gdk, pango};
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -466,7 +467,7 @@ pub fn facts_grid(facts: &[Fact]) -> Option<gtk::Widget> {
             .build();
         label.add_css_class("artist-fact-label");
         let value = gtk::Label::builder()
-            .label(&fact.value)
+            .label(dots_kept(&fact.value))
             .xalign(0.0)
             .wrap(true)
             .max_width_chars(28)
@@ -560,7 +561,7 @@ impl Page {
         let story = record.as_ref().is_some_and(|record| record.story.is_some());
         let last_fm = self.reach.get().is_some() || (!story && self.lastfm_bio.get());
         let line = sources(found, story, last_fm, self.portraits_shown.get());
-        self.footer.set_label(line.as_deref().unwrap_or_default());
+        self.footer.set_label(&dots_kept(line.as_deref().unwrap_or_default()));
         self.footer.set_visible(line.is_some());
     }
 }

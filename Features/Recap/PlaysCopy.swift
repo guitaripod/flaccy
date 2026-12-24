@@ -12,8 +12,8 @@ nonisolated enum PlaysCopy {
 
     static func short(_ plays: Int, by artist: String) -> String {
         plays < 1_000
-            ? String(localized: "\(artist) · \(plays) plays")
-            : String(localized: "\(artist) · \(RecapFormat.compact(plays)) plays")
+            ? String(localized: "\(artist) · \(plays) plays").dotsKept
+            : String(localized: "\(artist) · \(RecapFormat.compact(plays)) plays").dotsKept
     }
 
     /// What VoiceOver says of the listening clock, whose picture is the plays of each hour of the day.

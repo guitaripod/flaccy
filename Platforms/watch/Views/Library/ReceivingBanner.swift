@@ -93,7 +93,7 @@ struct ReceivingBanner: View {
 
     /// "Receiving 3 of 12 · From iPhone": the run and where it comes from.
     private var compactHeadline: String {
-        batch.preparing ? headline : "\(headline) · \(String(localized: "From iPhone"))"
+        batch.preparing ? headline : [headline, String(localized: "From iPhone")].joinedByDots()
     }
 
     private var accessibilityValue: String {

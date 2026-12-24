@@ -81,13 +81,13 @@ nonisolated enum EnrichmentJobCopy {
             return pause(for: progress).headline
         case .dailyLimit:
             let stopped = pause(for: progress)
-            return String(localized: "\(stopped.headline) · \(stopped.detail)")
+            return String(localized: "\(stopped.headline) · \(stopped.detail)").dotsKept
         case .needsEntitlement:
             return needsEntitlement
         case .running:
             let headline = headline(for: progress.scope)
             let detail = detail(remaining: progress.remaining)
-            return String(localized: "\(headline) · \(detail)")
+            return String(localized: "\(headline) · \(detail)").dotsKept
         }
     }
 
@@ -108,7 +108,7 @@ nonisolated enum EnrichmentJobCopy {
         let done = LibraryLoadPhaseCopy.number(complete)
         let queued = LibraryLoadPhaseCopy.number(inProgress)
         let terminal = LibraryLoadPhaseCopy.number(gaveUp)
-        return String(localized: "Complete \(done) · In progress \(queued) · Gave up \(terminal)")
+        return String(localized: "Complete \(done) · In progress \(queued) · Gave up \(terminal)").dotsKept
     }
 
     enum MissingMetadata {
@@ -132,9 +132,9 @@ nonisolated enum EnrichmentJobCopy {
     static func reportRow(_ missing: MissingMetadata, attempts: Int, lastAttempt: Date) -> String {
         let day = LibraryLoadPhaseCopy.day(lastAttempt)
         switch missing {
-        case .cover: return String(localized: "No cover found · \(attempts) tries · \(day)")
-        case .releaseDate: return String(localized: "No release date found · \(attempts) tries · \(day)")
-        case .artistPhoto: return String(localized: "No artist photo found · \(attempts) tries · \(day)")
+        case .cover: return String(localized: "No cover found · \(attempts) tries · \(day)").dotsKept
+        case .releaseDate: return String(localized: "No release date found · \(attempts) tries · \(day)").dotsKept
+        case .artistPhoto: return String(localized: "No artist photo found · \(attempts) tries · \(day)").dotsKept
         }
     }
 

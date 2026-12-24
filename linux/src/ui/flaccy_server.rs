@@ -2,6 +2,7 @@ use crate::events::AppEvent;
 use crate::server_sync::{copy, Service};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use gtk::glib;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -74,7 +75,7 @@ fn empty_row() -> adw::ActionRow {
 fn server_row(ui: &Rc<Ui>, service: &Rc<Service>) -> adw::ActionRow {
     let row = adw::ActionRow::builder()
         .title(glib::markup_escape_text(&service.name()))
-        .subtitle(glib::markup_escape_text(&service.row_line()))
+        .subtitle(glib::markup_escape_text(&dots_kept(&service.row_line())))
         .activatable(true)
         .build();
     row.add_prefix(&gtk::Image::from_icon_name("flaccy-sync-symbolic"));
@@ -103,7 +104,7 @@ fn keep_status_fresh(
         }
         if let (Some(service), Some(row)) = (ui.core.server_sync.get(), listed.borrow().first()) {
             if service.connected() {
-                row.set_subtitle(&glib::markup_escape_text(&service.row_line()));
+                row.set_subtitle(&glib::markup_escape_text(&dots_kept(&service.row_line())));
             }
         }
         glib::ControlFlow::Continue

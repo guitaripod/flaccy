@@ -13,6 +13,7 @@ use crate::ui::songs::MenuHandler;
 use crate::ui::track_page::{Frame, PageMode, TableOptions, TrackTable};
 use crate::ui::{context, Ui};
 use adw::prelude::*;
+use flaccy_shared::dotted_line::dots_kept;
 use flaccy_shared::playlist_cover;
 use flaccy_shared::smart_playlist::{
     FieldKind, Match, Problem, Shows, SmartCondition, SmartDateUnit, SmartField, SmartLimitUnit,
@@ -393,8 +394,8 @@ impl Page {
             page.set_title(&playlist.name);
         }
         self.title.set_label(&playlist.name);
-        self.rules.set_label(&rules_summary(&playlist.rules));
-        self.info.set_label(&size_text(&tracks));
+        self.rules.set_label(&dots_kept(&rules_summary(&playlist.rules)));
+        self.info.set_label(&dots_kept(&size_text(&tracks)));
         self.play.set_sensitive(!tracks.is_empty());
         self.shuffle.set_sensitive(!tracks.is_empty());
         let paths: Vec<String> = tracks.iter().map(|track| track.rel_path.clone()).collect();

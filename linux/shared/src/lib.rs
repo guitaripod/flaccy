@@ -18,6 +18,7 @@ pub mod audio_payload;
 pub mod chart_share;
 pub mod cover_wash;
 pub mod day_order;
+pub mod dotted_line;
 pub mod enrichment_job;
 pub mod equalizer;
 pub mod flac_tag;

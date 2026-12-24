@@ -175,7 +175,7 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         let currentRemaining = max(0, player.duration - player.currentTime)
         let remaining = currentRemaining + upNextDuration
         let tracksPart = String(localized: "\(upNext.count) tracks")
-        return String(localized: "\(tracksPart) · \(Self.formatRemaining(remaining)) left")
+        return String(localized: "\(tracksPart) · \(Self.formatRemaining(remaining)) left").dotsKept
     }
 
     private static func formatRemaining(_ interval: TimeInterval) -> String {

@@ -69,7 +69,7 @@ nonisolated final class AddServerTests: XCTestCase {
 
         let form = await tested("127.0.0.1:\(port)/app/#/album/all")
 
-        XCTAssertEqual(form.testState, .passed("Navidrome 1.2.3 \u{00B7} OpenSubsonic\nFound at http://127.0.0.1:\(port)"))
+        XCTAssertEqual(form.testState, .passed("Navidrome 1.2.3 \u{00B7} OpenSubsonic\nFound at http://127.0.0.1:\(port)".dotsKept))
         XCTAssertEqual(form.address, "http://127.0.0.1:\(port)")
     }
 
@@ -78,7 +78,7 @@ nonisolated final class AddServerTests: XCTestCase {
 
         let form = await tested(typed)
 
-        XCTAssertEqual(form.testState, .passed("Navidrome 1.2.3 \u{00B7} OpenSubsonic"))
+        XCTAssertEqual(form.testState, .passed("Navidrome 1.2.3 \u{00B7} OpenSubsonic".dotsKept))
         XCTAssertEqual(form.address, typed)
     }
 

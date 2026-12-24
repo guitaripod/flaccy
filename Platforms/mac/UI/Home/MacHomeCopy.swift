@@ -13,15 +13,15 @@ enum MacHomeCopy {
     static var saveAsPlaylist: String { String(localized: "Save as Playlist…") }
 
     static func albumLine(artist: String) -> String {
-        String(localized: "Album · \(artist)")
+        String(localized: "Album · \(artist)").dotsKept
     }
 
     static func playlistLine(count: Int) -> String {
-        String(localized: "Playlist · \(HomeCopy.songCount(count))")
+        String(localized: "Playlist · \(HomeCopy.songCount(count))").dotsKept
     }
 
     static func mixLine(count: Int) -> String {
-        String(localized: "Mix · \(HomeCopy.songCount(count))")
+        String(localized: "Mix · \(HomeCopy.songCount(count))").dotsKept
     }
 
     static func radioLine() -> String {

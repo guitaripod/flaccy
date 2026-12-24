@@ -30,7 +30,7 @@ extension MacEqualizerViewController {
         lowerHeight?.constant = mode == .simple ? 168 : 212
         hintLabel.stringValue = mode == .simple
             ? String(localized: "Drag a point, or type a value. The curve passes through every point.")
-            : String(localized: "Drag a node · scroll over it to change Q · double-click empty space to add a band")
+            : String(localized: "Drag a node · scroll over it to change Q · double-click empty space to add a band").dotsKept
 
         profileTitle.stringValue = EqualizerCopy.name(of: profile)
         previewPill.setAccent(accent)

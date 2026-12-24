@@ -479,7 +479,7 @@ final class ArtistDetailViewController: NSViewController {
         }
         if let album = library.favourite {
             let plays = ArtistPageCopy.plays(album.tracks.reduce(0) { $0 + max(0, $1.playCount) })
-            let detail = ArtistDiscography.year(of: album.year).map { plays + " \u{00B7} " + String($0) } ?? plays
+            let detail = [plays, ArtistDiscography.year(of: album.year)?.asYear()].compactMap(\.self).joinedByDots()
             addFeature(album, eyebrow: String(localized: "Your Most Played"), detail: detail)
         }
         featuresColumn.isHidden = featuresColumn.arrangedSubviews.isEmpty

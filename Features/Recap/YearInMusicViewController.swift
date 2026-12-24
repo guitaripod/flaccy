@@ -306,13 +306,13 @@ final class YearInMusicViewController: UIViewController {
 
     private func shareMenuActions() -> [UIMenuElement] {
         [
-            UIAction(title: String(localized: "This Card"), subtitle: String(localized: "Story size · 9:16"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
+            UIAction(title: String(localized: "This Card"), subtitle: String(localized: "Story size · 9:16").dotsKept, image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
                 self?.shareCurrentSlide()
             },
-            UIAction(title: String(localized: "All Four Cards"), subtitle: String(localized: "Instagram carousel · X photo grid"), image: UIImage(systemName: "rectangle.stack")) { [weak self] _ in
+            UIAction(title: String(localized: "All Four Cards"), subtitle: String(localized: "Instagram carousel · X photo grid").dotsKept, image: UIImage(systemName: "rectangle.stack")) { [weak self] _ in
                 self?.shareAllCards()
             },
-            UIAction(title: String(localized: "Poster for Feeds"), subtitle: String(localized: "Everything on one card · 4:5"), image: UIImage(systemName: "rectangle.portrait")) { [weak self] _ in
+            UIAction(title: String(localized: "Poster for Feeds"), subtitle: String(localized: "Everything on one card · 4:5").dotsKept, image: UIImage(systemName: "rectangle.portrait")) { [weak self] _ in
                 self?.sharePoster()
             },
         ]

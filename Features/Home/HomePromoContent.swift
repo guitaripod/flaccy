@@ -168,7 +168,7 @@ struct HomeSampleButton: Equatable {
         case nil:
             return HomeSampleButton(
                 title: HomeCopy.playSampleAlbum,
-                subtitle: String(localized: "Bach, lossless, free · 130 MB"),
+                subtitle: String(localized: "Bach, lossless, free · 130 MB").dotsKept,
                 isDownloading: false
             )
         }

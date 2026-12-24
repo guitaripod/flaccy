@@ -62,15 +62,15 @@ enum HomeCopy {
 
     static func resumeKicker(_ recency: ResumeRecency) -> String {
         switch recency {
-        case .justNow: return String(localized: "Continue · just now")
-        case .earlierToday: return String(localized: "Continue · earlier today")
-        case .lastNight: return String(localized: "Continue · last night")
-        case .yesterday: return String(localized: "Continue · yesterday")
+        case .justNow: return String(localized: "Continue · just now").dotsKept
+        case .earlierToday: return String(localized: "Continue · earlier today").dotsKept
+        case .lastNight: return String(localized: "Continue · last night").dotsKept
+        case .yesterday: return String(localized: "Continue · yesterday").dotsKept
         case .weekday(let weekday):
             let name = Calendar.current.standaloneWeekdaySymbols[(weekday - 1 + 7) % 7]
-            return String(localized: "Continue · \(name)")
+            return String(localized: "Continue · \(name)").dotsKept
         case .date(let date):
-            return String(localized: "Continue · \(date.formatted(.dateTime.month(.abbreviated).day()))")
+            return String(localized: "Continue · \(date.formatted(.dateTime.month(.abbreviated).day()))").dotsKept
         }
     }
 
@@ -90,7 +90,7 @@ enum HomeCopy {
     }
 
     static func upNextKicker(isPlaying: Bool) -> String {
-        isPlaying ? String(localized: "Up next · made for you") : String(localized: "Made for you")
+        isPlaying ? String(localized: "Up next · made for you").dotsKept : String(localized: "Made for you")
     }
 
     /// "1 h 38 min" from an hour, else "38 min".
@@ -101,7 +101,7 @@ enum HomeCopy {
     }
 
     static func mixMeta(count: Int, seconds: Double) -> String {
-        "\(songCount(count)) · \(duration(seconds))"
+        [songCount(count), duration(seconds)].joinedByDots()
     }
 
     static func startsWith(_ names: [String]) -> String? {
@@ -120,7 +120,7 @@ enum HomeCopy {
     static var radio: String { String(localized: "Radio") }
 
     static func dayOneCounts(songs: Int, albums: Int) -> String {
-        "\(songCount(songs)) · \(String(localized: "\(albums) albums"))"
+        [songCount(songs), String(localized: "\(albums) albums")].joinedByDots()
     }
 
     static func hiResCount(_ count: Int) -> String {

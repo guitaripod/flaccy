@@ -124,7 +124,7 @@ extension NowPlayingViewController {
 
     @objc func queueChanged() {
         let upNext = max(0, player.queue.count - player.currentIndex - 1)
-        queueCapsule.title = upNext > 0 ? String(localized: "Up Next · \(upNext)") : String(localized: "Up Next")
+        queueCapsule.title = upNext > 0 ? String(localized: "Up Next · \(upNext)").dotsKept : String(localized: "Up Next")
     }
 
     func buildCenterColumn() -> NSView {

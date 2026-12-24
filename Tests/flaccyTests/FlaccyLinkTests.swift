@@ -53,7 +53,7 @@ nonisolated final class FlaccyLinkTests: XCTestCase {
         XCTAssertEqual(entity.title, "Get Lucky")
         XCTAssertEqual(entity.albumTitle, "Random Access Memories")
         XCTAssertEqual(entity.artworkURL?.absoluteString, "https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/600x600bb.jpg")
-        XCTAssertEqual(entity.shareFacts, "2013 · Pop")
+        XCTAssertEqual(entity.shareFacts, "2013 · Pop".dotsKept)
         XCTAssertEqual(SonglinkService.platformLinks(from: entity.links).map(\.key), ["spotify"])
     }
 
