@@ -54,11 +54,12 @@ fn cut(widget: &gtk::Widget) -> Option<String> {
 /// Something that answers a click and that Tab walks past, since only a mouse can use it: `ui::press` makes such a name, row
 /// or card a button. What holds a button or a field of its own is fine, and so is what has one beside it that does the same:
 /// the cards of Behind the Song (the line at their foot), the previews of Share Lyrics and of the player (Play and Full
-/// Screen) and the picture at the end of a text field (Paste).
+/// Screen) and the picture at the end of a text field (Paste). Words that can be selected answer the keyboard too.
 fn mouse_only(widget: &gtk::Widget) -> Option<String> {
     const HAS_A_BUTTON_BESIDE_IT: [&str; 4] = ["behind-card", "np-comment", "share-preview", "np-video-stage"];
     let plain = [gtk::Box::static_type(), gtk::Label::static_type(), gtk::Picture::static_type(), gtk::Image::static_type()];
     let reached = widget.is_focusable() && !widget.is::<gtk::Box>() && !widget.is::<gtk::Label>()
+        || widget.downcast_ref::<gtk::Label>().is_some_and(gtk::Label::is_selectable)
         || widget.parent().is_some_and(|parent| parent.is::<gtk::Editable>());
     if !plain.contains(&widget.type_()) && !widget.is::<gtk::DrawingArea>() && !widget.is::<gtk::Overlay>() || reached || holds_focus(widget) {
         return None;
