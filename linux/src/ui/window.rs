@@ -800,7 +800,7 @@ fn build_job_status(ui: &Rc<Ui>) -> gtk::Revealer {
         let popover = popover.clone();
         settings.connect_clicked(move |_| {
             popover.popdown();
-            crate::ui::prefs::present(&ui);
+            crate::ui::prefs::present_page(&ui, crate::ui::prefs::LIBRARY_PAGE);
         });
     }
 
@@ -2254,10 +2254,10 @@ fn schedule_demo_detail(ui: &Rc<Ui>) {
             ui::guide::show(&ui, position.parse().ok());
         });
     }
-    if std::env::var_os("FLACCY_DEMO_PREFS").is_some() {
+    if let Ok(page) = std::env::var("FLACCY_DEMO_PREFS") {
         let ui = Rc::clone(ui);
         glib::timeout_add_local_once(std::time::Duration::from_millis(1400), move || {
-            ui::prefs::present(&ui);
+            ui::prefs::present_page(&ui, &page);
         });
     }
     if let Ok(spec) = std::env::var("FLACCY_DEMO_ADD_SERVER") {

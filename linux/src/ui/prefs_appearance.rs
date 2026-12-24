@@ -193,7 +193,7 @@ fn card(pack: &Rc<Pack>, scheme: &str) -> gtk::FlowBoxChild {
         .yalign(0.0)
         .wrap(true)
         .wrap_mode(pango::WrapMode::WordChar)
-        .lines(3)
+        .lines(5)
         .ellipsize(pango::EllipsizeMode::End)
         .max_width_chars(12)
         .build();

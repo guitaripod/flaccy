@@ -84,6 +84,7 @@ pub fn video_line(status: &Status, enabled: bool, now_unix: i64) -> String {
     }
     match &status.video {
         LaneState::Off => "Starting up".to_string(),
+        LaneState::Idle if status.video_files == 0 => "Nothing prepared yet".to_string(),
         LaneState::Idle => "Everything wanted is prepared".to_string(),
         LaneState::Working if status.video_current.is_empty() => "Preparing".to_string(),
         LaneState::Working => format!("Preparing \u{201c}{}\u{201d}", status.video_current),
@@ -143,5 +144,13 @@ mod tests {
         };
         assert_eq!(video_line(&working, false, 0), "Off");
         assert_eq!(video_line(&working, true, 0), "Preparing \u{201c}Heartless\u{201d}");
+    }
+
+    #[test]
+    fn an_idle_video_lane_says_whether_it_holds_anything() {
+        let mut idle = Status { video: LaneState::Idle, ..Status::default() };
+        assert_eq!(video_line(&idle, true, 0), "Nothing prepared yet");
+        idle.video_files = 2;
+        assert_eq!(video_line(&idle, true, 0), "Everything wanted is prepared");
     }
 }

@@ -528,7 +528,7 @@ fn message(title: &str, body: &str, action: Option<(&str, &Rc<Ui>, &gtk::Popover
             let popover = popover.clone();
             move |_| {
                 popover.popdown();
-                crate::ui::prefs::present(&ui);
+                crate::ui::prefs::present_page(&ui, crate::ui::prefs::SERVERS_PAGE);
             }
         });
         column.append(&button);
