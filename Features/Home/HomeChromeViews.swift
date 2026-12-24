@@ -19,6 +19,8 @@ final class HomeSectionHeaderView: UICollectionReusableView {
 
         var configuration = UIButton.Configuration.plain()
         configuration.contentInsets = .zero
+        configuration.cornerStyle = .fixed
+        configuration.background.cornerRadius = 0
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
