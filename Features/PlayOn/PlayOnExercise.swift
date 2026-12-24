@@ -46,6 +46,13 @@ enum PlayOnExercise {
         }
     }
 
+    /// Opens the live channel the way an app in front does. A system alert waiting for the person, such as another device's
+    /// sign-in, leaves a phone's app inactive for as long as nobody answers it, and the channel would wait with it.
+    private static func openAsIfInFront() {
+        ServerSyncLifecycle.shared.connected()
+        ServerSyncLifecycle.shared.becameActive()
+    }
+
     private static func links() -> [FlaccyServerLink] {
         (ProcessInfo.processInfo.environment[environmentKey] ?? "").split(separator: " ").compactMap {
             FlaccyServerLink(text: String($0))
@@ -93,7 +100,7 @@ enum PlayOnExercise {
         let tracks = songs()
 
         _ = try await FlaccyServerSetupGateway().connect(link: links[0], deviceName: "Play On Phone")
-        ServerSyncLifecycle.shared.connected()
+        openAsIfInFront()
         try await waitFor("this device's live channel opens") { service.isAvailable }
         let selfID = try require(service.selfID, "this device has an id")
         step("this device is online as \(selfID)")
