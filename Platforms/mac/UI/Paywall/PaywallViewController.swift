@@ -686,7 +686,7 @@ private final class MacPlanCard: NSControl {
         layer?.themedCornerRadius = 14
         layer?.cornerCurve = .continuous
         layer?.borderWidth = 1.5
-        setAccessibilityRole(.radioButton)
+        speak(as: .radioButton, "")
 
         radio.symbolConfiguration = .init(pointSize: 18, weight: .semibold)
         radio.translatesAutoresizingMaskIntoConstraints = false
@@ -772,6 +772,10 @@ private final class MacPlanCard: NSControl {
     @objc private func clicked() {
         guard isEnabled else { return }
         onSelect()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.clicked() }
     }
 }
 

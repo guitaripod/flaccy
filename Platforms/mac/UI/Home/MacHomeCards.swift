@@ -9,7 +9,9 @@ final class MacHomeCard: MacHomeInteractiveView {
 
     static let lift: CGFloat = 3
 
-    var onPlay: (() -> Void)?
+    var onPlay: (() -> Void)? {
+        didSet { offer(HomeCopy.play, onPlay) }
+    }
 
     let side: CGFloat
     private let lifted = NSView()
@@ -105,8 +107,7 @@ final class MacHomeCard: MacHomeInteractiveView {
             (self.onPlay ?? self.onClick)?()
         }
         more.menuOnClick = { [weak self] in self?.menuProvider?() }
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(subtitle.isEmpty ? title : "\(title), \(subtitle)")
+        speak(as: .button, subtitle.isEmpty ? title : "\(title), \(subtitle)")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

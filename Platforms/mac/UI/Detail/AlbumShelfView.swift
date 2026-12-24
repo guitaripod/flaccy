@@ -125,6 +125,7 @@ final class AlbumShelfCard: NSView {
             labels.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
         ])
 
+        speak(as: .button, [album.title, secondLine].compactMap(\.self).joined(separator: ", "))
         tile.showPlaceholder(seed: album.id, shimmering: true)
         let expected = album.id
         AlbumArtworkCache.shared.loadThumbnail(forAlbum: album.title, artist: album.artist) { [weak self] image in
@@ -153,6 +154,10 @@ final class AlbumShelfCard: NSView {
 
     override func mouseDown(with event: NSEvent) {
         onOpen?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onOpen?() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

@@ -18,6 +18,7 @@ final class MacLyricShareViewController: NSViewController {
     var onClose: (() -> Void)?
 
     let well = LyricSharePreviewWell()
+    private let previewClick = NSClickGestureRecognizer()
     let audioNote = NSTextField(wrappingLabelWithString: "")
     let controlsScroll = NSScrollView()
     let controlsDocument = FlippedView()
@@ -186,7 +187,9 @@ final class MacLyricShareViewController: NSViewController {
         well.playButton.target = self
         well.playButton.action = #selector(togglePreviewTapped)
         well.playButton.setAccessibilityLabel(LyricShareCopy.playPreview)
-        well.imageView.addGestureRecognizer(NSClickGestureRecognizer(target: self, action: #selector(togglePreviewTapped)))
+        previewClick.target = self
+        previewClick.action = #selector(togglePreviewTapped)
+        well.imageView.addGestureRecognizer(previewClick)
 
         audioNote.font = .systemFont(ofSize: 12, weight: .medium)
         audioNote.textColor = .secondaryLabelColor
@@ -216,6 +219,7 @@ final class MacLyricShareViewController: NSViewController {
         preview.load(session.previewURL)
         if session.isLoadingAudio { well.spinner.startAnimation(nil) } else { well.spinner.stopAnimation(nil) }
         well.playButton.isHidden = session.isLoadingAudio || session.audio == nil
+        previewClick.isEnabled = !well.playButton.isHidden
         if let failure = session.audioFailure {
             audioNote.stringValue = LyricShareCopy.audioFailure(failure, song: session.title)
             audioNote.isHidden = false

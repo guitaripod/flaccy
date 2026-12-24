@@ -145,7 +145,10 @@ private final class ChipButton: NSControl {
     var menuProvider: (() -> NSMenu?)?
 
     var isChosen = false {
-        didSet { applyColors() }
+        didSet {
+            applyColors()
+            setAccessibilityValue(isChosen ? 1 : 0)
+        }
     }
 
     /// True while clicking the chip goes back to All; a chip without a menu of
@@ -186,7 +189,7 @@ private final class ChipButton: NSControl {
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
 
-        setAccessibilityRole(.button)
+        speak(as: .radioButton, chip.title)
         apply(chip)
     }
 
@@ -232,11 +235,21 @@ private final class ChipButton: NSControl {
     override func mouseUp(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         guard bounds.contains(point) else { return }
-        if chip.hasMenu, point.x > bounds.width - Self.chevronHitWidth, let menu = menuProvider?() {
+        if chip.hasMenu, isOnChevron(point), let menu = menuProvider?() {
             menu.popUp(positioning: nil, at: NSPoint(x: 0, y: -4), in: self)
         } else {
             onClick?()
         }
+    }
+
+    /// Whether a click fell on the chevron at the chip's far end, which is its left end where one reads from the right.
+    private func isOnChevron(_ point: NSPoint) -> Bool {
+        let fromTheEnd = userInterfaceLayoutDirection == .rightToLeft ? point.x : bounds.width - point.x
+        return fromTheEnd < Self.chevronHitWidth
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

@@ -142,8 +142,8 @@ final class MacHomeJumpRow: MacHomeInteractiveView {
             self.actions.open(self.item)
         }
         menuProvider = { [weak self] in self?.buildMenu() }
-        setAccessibilityRole(.button)
-        setAccessibilityLabel("\(item.context.title), \(MacHomeCopy.subtitle(for: item))")
+        speak(as: .button, "\(item.context.title), \(MacHomeCopy.subtitle(for: item))")
+        offer(HomeCopy.play) { actions.play(item, false) }
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

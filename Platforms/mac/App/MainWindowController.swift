@@ -161,11 +161,17 @@ final class MainWindowController: NSWindowController {
                   event.window === self.window,
                   event.charactersIgnoringModifiers == " ",
                   event.modifierFlags.intersection([.command, .option, .control]).isEmpty,
-                  !(self.window?.firstResponder is NSText)
+                  !Self.keepsSpace(self.window?.firstResponder)
             else { return event }
             AudioPlayer.shared.togglePlayPause()
             return nil
         }
+    }
+
+    /// Whether Space belongs to what has the keyboard: a text being typed, or a button, switch or slider someone went to
+    /// with Tab, which Space presses. In a list of songs it plays and pauses.
+    private static func keepsSpace(_ responder: NSResponder?) -> Bool {
+        responder is NSText || (responder is NSControl && !(responder is NSTableView))
     }
 }
 

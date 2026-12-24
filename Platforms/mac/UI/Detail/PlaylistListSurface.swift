@@ -177,6 +177,7 @@ extension PlaylistListSurface: NSTableViewDelegate {
         cell.row.onToggleLove = {
             Task { _ = await LovedTracksService.shared.toggleLove(track: entry.track) }
         }
+        cell.row.onPress = { [weak self] in self?.play(from: row) }
         return cell
     }
 

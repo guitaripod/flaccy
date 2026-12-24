@@ -222,7 +222,7 @@ final class NowPlayingViewController: NSViewController {
         }
         updatePalette(state: state, animated: trackChanged)
 
-        playPauseButton.setSymbol(state.isPlaying ? "pause.fill" : "play.fill", pointSize: 34)
+        playPauseButton.show(isPlaying: state.isPlaying, pointSize: 34)
         updateBreathing(paused: !state.isPlaying && player.currentTrack != nil)
 
         scrubber.setProgress(current: state.currentTime, duration: state.duration)

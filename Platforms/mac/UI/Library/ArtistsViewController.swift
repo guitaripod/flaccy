@@ -355,6 +355,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         nameLabel.stringValue = name
         nameLabel.toolTip = name
         countLabel.stringValue = line
+        view.speak(as: .button, "\(name), \(line)")
 
         artworkTile.showPlaceholder(seed: name, shimmering: true)
         if let cover,
@@ -387,6 +388,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         didSet {
             artworkTile.layer?.borderWidth = isSelected ? 2.5 : 0
             artworkTile.layer?.borderColor = NSColor.flaccyAccent.cgColor
+            view.setAccessibilitySelected(isSelected)
         }
     }
 
@@ -399,7 +401,7 @@ final class ArtistGridItem: NSCollectionViewItem {
         onMenu = nil
     }
 
-    fileprivate func handleClick(count: Int) {
+    fileprivate func open() {
         onOpen?()
     }
 
@@ -421,9 +423,11 @@ private final class ArtistGridItemView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
-        if event.clickCount == 2 {
-            owner?.handleClick(count: 2)
-        }
+        if event.clickCount == 2 { owner?.open() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

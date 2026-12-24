@@ -64,11 +64,20 @@ final class CapsuleButton: NSControl {
 
     var title: String {
         get { label.stringValue }
-        set { label.stringValue = newValue }
+        set {
+            guard newValue != label.stringValue else { return }
+            label.stringValue = newValue
+            setAccessibilityLabel(newValue)
+            showWords()
+            onWidthChange?()
+        }
     }
 
     var isActiveToggle = false {
-        didSet { refreshBackground() }
+        didSet {
+            refreshBackground()
+            setAccessibilityValue(isActiveToggle ? String(localized: "On") : String(localized: "Off"))
+        }
     }
 
     let icon = NSImageView()
@@ -113,8 +122,7 @@ final class CapsuleButton: NSControl {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
+        speak(as: .button, title)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -139,6 +147,13 @@ final class CapsuleButton: NSControl {
 
     override func mouseDown(with event: NSEvent) {
         onTap?(self)
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in
+            guard let self else { return }
+            onTap?(self)
+        }
     }
 
     override func resetCursorRects() {

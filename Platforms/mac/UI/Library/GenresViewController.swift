@@ -253,7 +253,7 @@ final class GenreGridItem: NSCollectionViewItem {
         nameLabel.toolTip = genre.name
         countLabel.stringValue = GenreCopy.size(albums: genre.albumCount, songs: genre.songCount)
         mosaic.configure(albums: genre.covers.map { (title: $0.title, artist: $0.artist) }, fallbackSeed: genre.name)
-        view.setAccessibilityLabel("\(genre.name), \(countLabel.stringValue)")
+        view.speak(as: .button, "\(genre.name), \(countLabel.stringValue)")
         view.setAccessibilityIdentifier("genres.tile.\(genre.key)")
     }
 
@@ -261,6 +261,7 @@ final class GenreGridItem: NSCollectionViewItem {
         didSet {
             mosaic.layer?.borderWidth = isSelected ? 2.5 : 0
             mosaic.layer?.borderColor = NSColor.flaccyAccent.cgColor
+            view.setAccessibilitySelected(isSelected)
         }
     }
 
@@ -293,6 +294,10 @@ private final class GenreGridItemView: NSView {
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
         if event.clickCount == 2 { owner?.open() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

@@ -49,8 +49,8 @@ final class MacHomeMemoryCard: MacHomeSurfaceView {
             play.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
         onClick = onOpen
-        setAccessibilityRole(.group)
-        setAccessibilityLabel("\(HomeCopy.onThisDayHeadline(memory.pick)). \(HomeCopy.onThisDayLine(memory.pick))")
+        speak(as: .button, "\(HomeCopy.onThisDayHeadline(memory.pick)). \(HomeCopy.onThisDayLine(memory.pick))")
+        offer(HomeCopy.play, onPlay)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -119,8 +119,7 @@ final class MacHomeWeekCard: MacHomeSurfaceView {
             recap.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
         onClick = onOpenRecap
-        setAccessibilityRole(.group)
-        setAccessibilityLabel("\(HomeCopy.thisWeek). \(HomeCopy.listening(week.seconds)), \(HomeCopy.plays(week.plays))")
+        speak(as: .button, "\(HomeCopy.thisWeek). \(HomeCopy.listening(week.seconds)), \(HomeCopy.plays(week.plays))")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

@@ -95,8 +95,8 @@ final class MacHomeHeroView: NSView {
     func configure(_ model: MacHomeHeroModel) {
         cover.show(model.cover)
         coverButton.onClick = model.onCoverClick
+        coverButton.speak(as: .button, model.title)
         coverButton.setAccessibilityElement(model.onCoverClick != nil)
-        coverButton.setAccessibilityLabel(model.title)
         column.arrangedSubviews.forEach {
             column.removeArrangedSubview($0)
             $0.removeFromSuperview()

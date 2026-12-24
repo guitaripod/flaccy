@@ -1,4 +1,5 @@
 import AppKit
+import FlaccyCore
 
 /// Borderless symbol button with the hover and pressed states that stand in
 /// for haptics on the desktop: a soft circular highlight on hover, dimmed
@@ -105,5 +106,42 @@ final class TransportButton: NSButton {
         } else {
             contentTintColor = .flaccySecondaryLabel
         }
+    }
+}
+
+/// What a button shows by its colour or its symbol, said to VoiceOver in the iPhone's words as well.
+extension TransportButton {
+
+    /// Shuffle, the equalizer or the sleep timer, on or off.
+    func show(isOn: Bool) {
+        isActiveToggle = isOn
+        setAccessibilityValue(isOn ? String(localized: "On") : String(localized: "Off"))
+    }
+
+    /// What plays again once it has ended.
+    func show(_ mode: RepeatMode, pointSize: CGFloat) {
+        isActiveToggle = mode != .off
+        setSymbol(mode == .one ? "repeat.1" : "repeat", pointSize: pointSize)
+        let name = switch mode {
+        case .off: String(localized: "Off")
+        case .all: String(localized: "All")
+        case .one: String(localized: "One")
+        }
+        setAccessibilityValue(name)
+    }
+
+    /// Whether the song playing is loved.
+    func show(isLoved: Bool, pointSize: CGFloat) {
+        setSymbol(isLoved ? "heart.fill" : "heart", pointSize: pointSize)
+        contentTintColor = isLoved ? NSColor(red: 1.0, green: 0.28, blue: 0.42, alpha: 1) : .secondaryLabelColor
+        setAccessibilityValue(isLoved ? String(localized: "Loved") : String(localized: "Not loved"))
+    }
+
+    /// The button that starts and stops the music, called by what it does next.
+    func show(isPlaying: Bool, pointSize: CGFloat) {
+        setSymbol(isPlaying ? "pause.fill" : "play.fill", pointSize: pointSize)
+        let name = isPlaying ? String(localized: "Pause") : String(localized: "Play")
+        setAccessibilityLabel(name)
+        toolTip = name
     }
 }

@@ -47,6 +47,9 @@ final class DetailTrackRowView: NSView {
     var onToggleLove: (() -> Void)?
     var onMenu: (() -> NSMenu?)?
 
+    /// What VoiceOver's press does in a row whose double clicks its table answers.
+    var onPress: (() -> Void)?
+
     private let numberLabel = NSTextField(labelWithString: "")
     private let playingIcon = NSImageView()
     private let titleLabel = NSTextField(labelWithString: "")
@@ -143,12 +146,27 @@ final class DetailTrackRowView: NSView {
         titleLabel.toolTip = title
         badges.apply(newMix: newMix, downloaded: downloaded)
         alphaValue = unavailable ? 0.45 : 1
-        titleLabel.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title)
         titleLabel.font = .systemFont(ofSize: 13, weight: isPlaying ? .semibold : .regular)
         durationLabel.stringValue = PlaybackFormat.duration(duration)
         self.isPlaying = isPlaying
         self.loved = loved
         refreshHeart()
+        let spokenTitle = TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title
+        speak(as: .button, [spokenTitle, subtitle, durationLabel.stringValue]
+            .compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", "))
+        speakState()
+    }
+
+    /// Tells VoiceOver whether the song is playing and loved, and offers the heart, which is only drawn under the pointer.
+    private func speakState() {
+        let state = [isPlaying ? String(localized: "Now playing") : nil, loved ? String(localized: "Loved") : nil]
+        setAccessibilityValue(state.compactMap(\.self).joined(separator: ", "))
+        offer(loved ? String(localized: "Unlove") : String(localized: "Love")) { [weak self] in self?.onToggleLove?() }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let open = onPress ?? onDoubleClick else { return false }
+        return press(open)
     }
 
     func setPlaying(_ playing: Bool) {
@@ -157,12 +175,14 @@ final class DetailTrackRowView: NSView {
         numberLabel.isHidden = playing
         playingIcon.isHidden = !playing
         titleLabel.font = .systemFont(ofSize: 13, weight: playing ? .semibold : .regular)
+        speakState()
     }
 
     func setLoved(_ loved: Bool) {
         guard loved != self.loved else { return }
         self.loved = loved
         refreshHeart()
+        speakState()
     }
 
     override func updateTrackingAreas() {
@@ -401,6 +421,7 @@ private final class ArtistBubbleView: NSView {
         label.alignment = .center
         label.lineBreakMode = .byTruncatingTail
         label.translatesAutoresizingMaskIntoConstraints = false
+        speak(as: .button, name)
 
         addSubview(tile)
         addSubview(label)
@@ -431,6 +452,10 @@ private final class ArtistBubbleView: NSView {
 
     override func mouseDown(with event: NSEvent) {
         onClick?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
     }
 
     override func resetCursorRects() {

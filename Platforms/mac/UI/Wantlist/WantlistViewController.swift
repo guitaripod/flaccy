@@ -554,8 +554,7 @@ final class HoverActionButton: NSControl {
             icon.centerXAnchor.constraint(equalTo: centerXAnchor),
             icon.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(tooltip)
+        speak(as: .button, tooltip)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -584,6 +583,10 @@ final class HoverActionButton: NSControl {
 
     override func mouseDown(with event: NSEvent) {
         onTap?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onTap?() }
     }
 
     override func resetCursorRects() {

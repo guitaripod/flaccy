@@ -106,7 +106,7 @@ extension NowPlayingViewController {
     }
 
     @objc func equalizerChanged() {
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
     }
 
     @objc func showEqualizerPanel() {
@@ -165,7 +165,7 @@ extension NowPlayingViewController {
         )
         equalizerButton.widthAnchor.constraint(equalToConstant: 30).isActive = true
         equalizerButton.heightAnchor.constraint(equalToConstant: 26).isActive = true
-        equalizerButton.isActiveToggle = EqualizerEngine.shared.isRunning
+        equalizerButton.show(isOn: EqualizerEngine.shared.isRunning)
 
         routePicker.translatesAutoresizingMaskIntoConstraints = false
         routePicker.widthAnchor.constraint(equalToConstant: 34).isActive = true

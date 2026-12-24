@@ -15,6 +15,19 @@ protocol LyricRowView: NSView {
     func clearProgress()
 }
 
+extension LyricRowView {
+
+    /// Makes the row one button called `words`, as on the iPhone: a press plays the song from there.
+    func speakAsLine(_ words: String) {
+        speak(as: .button, words)
+        setAccessibilityHelp(String(localized: "Plays from this line"))
+    }
+
+    func speak(current: Bool) {
+        setAccessibilityValue(current ? String(localized: "Current line") : nil)
+    }
+}
+
 /// Draws the line being sung with the sung part in one colour and the rest in
 /// another, the edge following the words. It sits over the line's label, and
 /// `LyricWipeLayout.bleed` past it on every side, while a line with timed words
@@ -121,7 +134,7 @@ final class LyricLineView: NSView, LyricRowView {
         ])
         let click = NSClickGestureRecognizer(target: self, action: #selector(clicked))
         addGestureRecognizer(click)
-        setAccessibilityLabel(line.text)
+        speakAsLine(line.text)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -137,9 +150,11 @@ final class LyricLineView: NSView, LyricRowView {
 
     func setCurrent(_ current: Bool, reduceMotion: Bool) {
         alphaValue = current ? 1 : 0.35
+        speak(current: current)
         guard let layer else { return }
-        layer.anchorPoint = CGPoint(x: 0, y: 0.5)
-        layer.position = CGPoint(x: frame.minX, y: frame.midY)
+        let fromTheRight = userInterfaceLayoutDirection == .rightToLeft
+        layer.anchorPoint = CGPoint(x: fromTheRight ? 1 : 0, y: 0.5)
+        layer.position = CGPoint(x: fromTheRight ? frame.maxX : frame.minX, y: frame.midY)
         let scale: CGFloat = current || reduceMotion ? 1 : 0.86
         layer.setAffineTransform(CGAffineTransform(scaleX: scale, y: scale))
     }
@@ -156,6 +171,10 @@ final class LyricLineView: NSView, LyricRowView {
 
     @objc private func clicked() {
         onClick?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
     }
 
     override func resetCursorRects() {
@@ -203,12 +222,14 @@ final class InterludeLineView: NSView, LyricRowView {
         }
         let click = NSClickGestureRecognizer(target: self, action: #selector(clicked))
         addGestureRecognizer(click)
+        speakAsLine(String(localized: "Instrumental"))
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func setCurrent(_ current: Bool, reduceMotion: Bool) {
         alphaValue = current ? 1 : 0.35
+        speak(current: current)
     }
 
     func show(_ line: LyricsLine, time: TimeInterval) {
@@ -233,6 +254,10 @@ final class InterludeLineView: NSView, LyricRowView {
 
     @objc private func clicked() {
         onClick?()
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak self] in self?.onClick?() }
     }
 
     override func resetCursorRects() {

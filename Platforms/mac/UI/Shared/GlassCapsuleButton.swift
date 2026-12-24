@@ -12,7 +12,14 @@ final class GlassCapsuleButton: NSControl {
     private var host: NSView?
 
     override var isEnabled: Bool {
-        didSet { alphaValue = isEnabled ? 1 : 0.4 }
+        didSet {
+            alphaValue = isEnabled ? 1 : 0.4
+            setAccessibilityEnabled(isEnabled)
+        }
+    }
+
+    override var isHidden: Bool {
+        didSet { if isHidden != oldValue { onWidthChange?() } }
     }
 
     var title: String {
@@ -72,11 +79,7 @@ final class GlassCapsuleButton: NSControl {
             heightAnchor.constraint(equalToConstant: 32),
         ])
 
-        setAccessibilityRole(.button)
-        setAccessibilityLabel(title)
-        if iconOnly {
-            toolTip = title
-        }
+        speak(as: .button, title)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -113,6 +116,11 @@ final class GlassCapsuleButton: NSControl {
         if isEnabled, bounds.contains(convert(event.locationInWindow, from: nil)) {
             onClick?()
         }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard isEnabled else { return false }
+        return press { [weak self] in self?.onClick?() }
     }
 
     override func resetCursorRects() {

@@ -778,8 +778,26 @@ final class AppearanceObservingView: NSView {
 /// Stack view that runs a closure on click and shows a pointing-hand cursor.
 final class ClickableStackView: NSStackView {
 
-    var clickAction: (() -> Void)?
+    var clickAction: (() -> Void)? {
+        didSet { speakForItself() }
+    }
     var menuProvider: (() -> NSMenu?)?
+
+    /// Makes the stack one button called by the words in it, once a click does something.
+    private func speakForItself() {
+        guard clickAction != nil else { return }
+        speak(as: .button, Self.words(in: self).joined(separator: ", "))
+    }
+
+    private static func words(in view: NSView) -> [String] {
+        if let label = view as? NSTextField { return label.stringValue.isEmpty ? [] : [label.stringValue] }
+        return view.subviews.flatMap(words(in:))
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        guard let clickAction else { return false }
+        return press(clickAction)
+    }
 
     override func mouseDown(with event: NSEvent) {
         if clickAction != nil {

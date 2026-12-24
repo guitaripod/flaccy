@@ -12,6 +12,24 @@ protocol AlbumCollectionItem: NSCollectionViewItem {
     func setDropTargeted(_ targeted: Bool)
 }
 
+extension AlbumCollectionItem {
+
+    /// Makes the album one button for VoiceOver: a press opens it, and playing it is an action of its own.
+    func speak(_ album: Album, loved: Bool) {
+        view.speak(as: .button, "\(album.title), \(album.artist)")
+        view.offer(String(localized: "Play")) { [weak self] in self?.onDoubleClick?() }
+        speak(loved: loved)
+    }
+
+    func speak(loved: Bool) {
+        view.setAccessibilityValue(loved ? String(localized: "Loved") : nil)
+    }
+
+    func open() {
+        onOpen?()
+    }
+}
+
 /// One album as a row of the Albums list: its cover, title and artist, and at
 /// the far end its year, how many songs it holds and how long it runs.
 final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
@@ -94,7 +112,7 @@ final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
         titleLabel.toolTip = album.title
         factsLabel.stringValue = AlbumFacts.line(for: album)
         lovedHeart.isHidden = !loved
-        view.setAccessibilityLabel("\(album.title), \(album.artist)")
+        speak(album, loved: loved)
         let image = cover.follow(title: album.title, artist: album.artist)
         showCover(image, isReading: cover.isReading)
     }
@@ -109,6 +127,7 @@ final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
 
     func setLoved(_ loved: Bool) {
         lovedHeart.isHidden = !loved
+        speak(loved: loved)
     }
 
     func setDropTargeted(_ targeted: Bool) {
@@ -117,7 +136,10 @@ final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
     }
 
     override var isSelected: Bool {
-        didSet { paint() }
+        didSet {
+            paint()
+            view.setAccessibilitySelected(isSelected)
+        }
     }
 
     override func prepareForReuse() {
@@ -188,8 +210,6 @@ private final class AlbumListRowView: NSView {
     init(owner: AlbumListItem) {
         self.owner = owner
         super.init(frame: .zero)
-        setAccessibilityElement(true)
-        setAccessibilityRole(.button)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -224,6 +244,10 @@ private final class AlbumListRowView: NSView {
         if event.clickCount == 2 {
             owner?.handleDoubleClick()
         }
+    }
+
+    override func accessibilityPerformPress() -> Bool {
+        press { [weak owner] in owner?.open() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
