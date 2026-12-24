@@ -22,6 +22,25 @@ nonisolated final class CoverTileTests: XCTestCase {
         for tile in grid.tiles(width: 116) { try expectSquareCover(in: tile, width: 116) }
     }
 
+    /// UIKit stretches the background of the cover a page grows out of over the whole page.
+    @MainActor func testACoverHasNoBackgroundOnceItShowsAPicture() {
+        let cover = CoverImageView()
+        cover.backgroundColor = .lightGray
+        XCTAssertEqual(cover.backgroundColor, .lightGray)
+        cover.image = Self.picture(40)
+        XCTAssertNil(cover.backgroundColor)
+        cover.backgroundColor = .darkGray
+        XCTAssertNil(cover.backgroundColor)
+        cover.image = UIImage(systemName: "music.note")
+        XCTAssertEqual(cover.backgroundColor, .darkGray)
+
+        let mosaic = StackedArtworkMosaicView()
+        for count in 0...4 {
+            mosaic.setCovers(Array(repeating: Self.picture(40), count: count))
+            XCTAssertNil(mosaic.artworkElement.backgroundColor, "\(count) covers")
+        }
+    }
+
     @MainActor func testATileWithoutAPictureIsAsLargeAsOneWithACover() throws {
         let grid = TileGrid(count: 1) { (cell: TrackGridCell, _) in
             cell.cover?.contentMode = .center

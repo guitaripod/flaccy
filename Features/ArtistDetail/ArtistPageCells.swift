@@ -95,7 +95,7 @@ final class ArtistFeatureCell: UICollectionViewCell, CoverZoomSource {
 
     var zoomCover: UIView? { coverView }
 
-    private let coverView = UIImageView()
+    private let coverView = CoverImageView()
     private let eyebrowLabel = UILabel()
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
