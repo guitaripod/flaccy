@@ -81,7 +81,8 @@ final class AlbumShelfCard: NSView {
     private let yearLabel = NSTextField(labelWithString: "")
     private var artworkObserver: ArtworkChangeObserver?
 
-    init(album: Album, subtitle: String? = nil) {
+    /// `width` is that of its cover, and of the place it is given: its words stand under a cover as tall.
+    init(album: Album, subtitle: String? = nil, width: CGFloat = 140) {
         self.album = album
         super.init(frame: .zero)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
@@ -114,7 +115,7 @@ final class AlbumShelfCard: NSView {
         addSubview(tile)
         addSubview(labels)
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 140),
+            widthAnchor.constraint(equalToConstant: width),
             tile.topAnchor.constraint(equalTo: topAnchor),
             tile.leadingAnchor.constraint(equalTo: leadingAnchor),
             tile.trailingAnchor.constraint(equalTo: trailingAnchor),

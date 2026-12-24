@@ -15,6 +15,8 @@ final class ArtistDetailViewController: NSViewController {
 
     static let bodyMaxWidth: CGFloat = 1180
     static let bodyInset: CGFloat = 40
+    /// How wide a record's cover is.
+    static let recordWidth: CGFloat = 150
 
     let artistName: String
     private let seedMBID: String?
@@ -181,8 +183,8 @@ final class ArtistDetailViewController: NSViewController {
             self.shelf = self.library.shelves[index]
             self.renderDiscography()
         }
-        discographyGrid.itemWidth = 150
-        appearsGrid.itemWidth = 150
+        discographyGrid.itemWidth = Self.recordWidth
+        appearsGrid.itemWidth = Self.recordWidth
         railsSlot.orientation = .vertical
         railsSlot.alignment = .leading
         railsSlot.spacing = 32
@@ -523,7 +525,7 @@ final class ArtistDetailViewController: NSViewController {
         )
         let albums = library.credited.filter { shelf.holds(library.kind(of: $0)) }
         discographyGrid.set(albums.map { album in
-            let card = AlbumShelfCard(album: album, subtitle: ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)))
+            let card = AlbumShelfCard(album: album, subtitle: ArtistPageCopy.releaseSubtitle(album, kind: library.kind(of: album)), width: Self.recordWidth)
             card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
             return card
         })
@@ -533,7 +535,7 @@ final class ArtistDetailViewController: NSViewController {
     private func renderAppearsOn() {
         appearsHeading.configure(title: String(localized: "Appears On"))
         appearsGrid.set(library.appearsOn.map { album in
-            let card = AlbumShelfCard(album: album, subtitle: album.artist)
+            let card = AlbumShelfCard(album: album, subtitle: album.artist, width: Self.recordWidth)
             card.onOpen = { [weak self] in self?.onOpenAlbum?(album) }
             return card
         })
