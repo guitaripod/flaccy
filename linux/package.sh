@@ -57,7 +57,7 @@ fi
 
 echo "Syncing sources to $REMOTE:$REMOTE_DIR..."
 rsync -a --delete --exclude target \
-  "$HERE/Cargo.toml" "$HERE/Cargo.lock" "$HERE/src" "$HERE/shared" "$HERE/library" "$HERE/server" \
+  "$HERE/Cargo.toml" "$HERE/Cargo.lock" "$HERE/src" "$HERE/shared" "$HERE/library" "$HERE/discover" "$HERE/server" \
   "$HERE/server-core" "$HERE/server-core-ffi" "$HERE/server-embed-ffi" "$HERE/soak" "$HERE/data" \
   "$HERE/install.sh" "$HERE/README.md" "$HERE/RELEASE_NOTES.md" "$HERE/LICENSE" \
   "$(at_build_host "$REMOTE_DIR")/"
