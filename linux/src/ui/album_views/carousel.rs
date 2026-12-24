@@ -467,7 +467,7 @@ struct Caption {
     artist: gtk::Label,
     facts: gtk::Label,
     counter: gtk::Label,
-    actions: gtk::Box,
+    actions: adw::WrapBox,
     slider: gtk::Scale,
     sliding: Cell<bool>,
 }
@@ -538,9 +538,10 @@ fn caption(shelf: &Rc<Shelf>, flow: &CoverFlow) -> (gtk::Box, Rc<Caption>) {
     let shuffle = pill("Shuffle", "flaccy-shuffle-symbolic", false);
     let open = pill("Open", "flaccy-album-symbolic", false);
     open.set_tooltip_text(Some("Open the album (Enter)"));
-    let actions = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
+    let actions = adw::WrapBox::builder()
+        .child_spacing(10)
+        .line_spacing(10)
+        .align(0.5)
         .halign(gtk::Align::Center)
         .margin_top(8)
         .build();

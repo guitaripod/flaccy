@@ -16,6 +16,8 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 const YEARS_SHOWN: usize = 12;
+/// The lines one lyric may take in the card; the full lyrics are a press away.
+const LONGEST_LYRIC: i32 = 3;
 const BAR_AREA: f64 = 56.0;
 const ROW_ART: i32 = 40;
 const PORTRAIT: i32 = 64;
@@ -128,7 +130,7 @@ impl LyricsCard {
         let lines: Vec<gtk::Label> = (0..LYRICS_WINDOW_SIZE)
             .map(|_| {
                 let line = text(&["behind-lyric"]);
-                line.set_lines(2);
+                line.set_lines(LONGEST_LYRIC);
                 line.set_ellipsize(pango::EllipsizeMode::End);
                 frame.content.append(&line);
                 line

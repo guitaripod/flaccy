@@ -18,6 +18,9 @@ const PARALLAX: f32 = 0.45;
 const SLEEVE_PARALLAX: f32 = 0.22;
 const SLEEVE_INSET: f32 = 56.0;
 const SLEEVE_RADIUS: f32 = 14.0;
+/// What stays free between the words and the sleeve, and the least width that leaves the words: with less they stand alone.
+const SLEEVE_GAP: f32 = 32.0;
+const WORDS_WIDTH: f32 = 300.0;
 /// Where the crop of a photo taller than the hero sits, from the top: faces in
 /// artist photos sit in the upper half.
 const PHOTO_FOCUS: f32 = 0.28;
@@ -291,10 +294,11 @@ pub fn name_size(name: &str, room: f64) -> f64 {
 }
 
 /// The side of the sleeve the stand-in shows in a hero `width` wide, or
-/// `None` when the hero is too small to show one.
+/// `None` when the hero is too small to show one beside the words.
 fn sleeve_side(width: f32, height: f32) -> Option<f32> {
     let side = (height * 0.7).min(width * 0.3);
-    (side >= 120.0).then_some(side)
+    let words = width - side_inset(width as i32) as f32 - side - SLEEVE_INSET - SLEEVE_GAP;
+    (side >= 120.0 && words >= WORDS_WIDTH).then_some(side)
 }
 
 /// Sizes the name to the room it has: the hero's width, less the sleeve's
@@ -317,7 +321,7 @@ impl NameFit {
         let zoom = crate::ui::ui_scale::current();
         let leading = side_inset(width);
         let trailing = match sleeve_side(width as f32, hero_height(width, zoom) as f32) {
-            Some(side) if self.sleeve.get() => (side + SLEEVE_INSET) as i32 + 32,
+            Some(side) if self.sleeve.get() => (side + SLEEVE_INSET + SLEEVE_GAP) as i32,
             _ => leading,
         };
         text.set_margin_start(leading);
@@ -350,7 +354,7 @@ impl Hero {
         let art = HeroArt::new();
         let eyebrow = gtk::Label::builder()
             .xalign(0.0)
-            .ellipsize(pango::EllipsizeMode::End)
+            .wrap(true)
             .visible(false)
             .build();
         eyebrow.add_css_class("artist-hero-eyebrow");
@@ -376,7 +380,7 @@ impl Hero {
             .visible(false)
             .build();
         life.add_css_class("artist-hero-meta");
-        let mine = gtk::Label::builder().xalign(0.0).visible(false).build();
+        let mine = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build();
         mine.add_css_class("artist-hero-mine");
         mine.set_halign(gtk::Align::Start);
 
@@ -437,7 +441,7 @@ impl Hero {
             .take(3)
             .map(|tag| tag.to_uppercase())
             .collect::<Vec<_>>()
-            .join("  ·  ");
+            .join("\u{a0}\u{a0}·  ");
         self.eyebrow.set_label(&line);
         self.eyebrow.set_visible(!line.is_empty());
     }
@@ -446,7 +450,7 @@ impl Hero {
     /// under it.
     pub fn set_profile(&self, eyebrow: &str, life: Option<&str>) {
         self.eyebrow_from_profile.set(true);
-        self.eyebrow.set_label(&eyebrow.to_uppercase());
+        self.eyebrow.set_label(&dots_kept(&eyebrow.to_uppercase()));
         self.eyebrow.set_visible(!eyebrow.is_empty());
         self.life.set_label(&dots_kept(life.unwrap_or_default()));
         self.life.set_visible(life.is_some());
@@ -457,7 +461,7 @@ impl Hero {
     }
 
     pub fn set_mine(&self, mine: Option<&str>) {
-        self.mine.set_label(mine.unwrap_or_default());
+        self.mine.set_label(&dots_kept(mine.unwrap_or_default()));
         self.mine.set_visible(mine.is_some());
     }
 
@@ -519,6 +523,14 @@ mod tests {
         assert_eq!(side_inset(NARROW_WIDTH + 1), SIDE_INSET);
         assert_eq!(side_inset(NARROW_WIDTH), NARROW_SIDE_INSET);
         assert_eq!(side_inset(360), NARROW_SIDE_INSET);
+    }
+
+    #[test]
+    fn a_sleeve_shows_only_where_it_leaves_the_words_their_room() {
+        assert_eq!(sleeve_side(410.0, 300.0), None);
+        assert_eq!(sleeve_side(560.0, 300.0), None);
+        assert_eq!(sleeve_side(640.0, 300.0), Some(192.0));
+        assert_eq!(sleeve_side(1280.0, 460.0), Some(322.0));
     }
 
     #[test]
