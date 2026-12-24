@@ -280,9 +280,10 @@ extension NowPlayingViewController {
         }
     }
 
+    /// The number on the queue button is the one the list behind it says, the songs still to come.
     func updateQueueBadge() {
-        let count = AudioPlayer.shared.queue.count
-        queueCapsule?.setBadge(count > 1 ? (count > 99 ? "99+" : "\(count)") : nil)
+        let count = AudioPlayer.shared.upNext.count
+        queueCapsule?.setBadge(count > 0 ? (count > 99 ? "\(99.formatted())+" : count.formatted()) : nil)
         let countPart = count > 0 ? String(localized: "\(count) tracks") : nil
         let shownPart = centerState == .queue ? String(localized: "Shown") : nil
         let parts = [countPart, shownPart].compactMap { $0 }

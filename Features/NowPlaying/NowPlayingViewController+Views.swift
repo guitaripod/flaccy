@@ -399,6 +399,7 @@ extension NowPlayingViewController {
         qualityBadge.configure(with: track)
         versionRow.configure(with: track)
         updateSongVolumeBadge()
+        updateQueueBadge()
         loveButton.isEnabled = track != nil
         let loved = track.map { LovedTracksService.shared.isLoved(track: $0) } ?? false
         loveButton.setLoved(loved, animated: false)

@@ -216,7 +216,7 @@ final class QueuePanelViewController: NSViewController {
     }
 
     private func upNextSummary() -> String {
-        let upcoming = player.queue.dropFirst(player.currentIndex + 1)
+        let upcoming = player.upNext
         guard !upcoming.isEmpty else { return "" }
         let seconds = upcoming.reduce(0.0) { $0 + $1.duration }
         let minutes = Int(seconds / 60)

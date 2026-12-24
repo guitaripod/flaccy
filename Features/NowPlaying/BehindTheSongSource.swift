@@ -283,12 +283,8 @@ final class BehindTheSongSource {
     }
 
     private static func upNext() -> (tracks: [Track], count: Int) {
-        let player = AudioPlayer.shared
-        let queue = player.queue
-        let start = player.currentIndex + 1
-        guard start < queue.count, start > 0 else { return ([], 0) }
-        let rest = queue[start...]
-        return (Array(rest.prefix(upNextShown)), rest.count)
+        let waiting = AudioPlayer.shared.upNext
+        return (Array(waiting.prefix(upNextShown)), waiting.count)
     }
 
     nonisolated static func key(of track: Track) -> String {
