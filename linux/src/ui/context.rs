@@ -1,4 +1,5 @@
 use crate::app::AppCore;
+use crate::remote::DownloadStep;
 use flaccy_shared::track_revision::copy;
 use gtk::gdk;
 use gtk::gio;
@@ -39,11 +40,11 @@ pub fn track_menu(rel_path: &str, loved: bool, has_previous: bool) -> gio::Menu 
     ));
     actions_section.append_item(&item("Share Link…", "win.track-share", rel_path));
     actions_section.append_item(&item("Copy Link", "win.track-songlink", rel_path));
-    if remote {
-        let kept = crate::remote::is_pinned(rel_path);
-        let (label, action) = download_entry(kept, "win.track-unpin", "win.track-pin");
-        actions_section.append_item(&item(label, action, rel_path));
-    } else {
+    if let Some(step) = crate::remote::downloads_state([rel_path]) {
+        let (label, action) = download_entry(step, "win.track");
+        actions_section.append_item(&item(label, &action, rel_path));
+    }
+    if !remote {
         actions_section.append_item(&item("Show in Files", "win.track-reveal", rel_path));
     }
     if has_previous {
@@ -63,35 +64,31 @@ pub fn track_menu(rel_path: &str, loved: bool, has_previous: bool) -> gio::Menu 
     menu
 }
 
-/// The label and action of a menu's Download entry: it keeps the songs, or when
-/// they are all kept already, removes the download.
-pub fn download_entry<'a>(
-    kept: bool,
-    remove_action: &'a str,
-    keep_action: &'a str,
-) -> (&'static str, &'a str) {
-    if kept {
-        ("Remove Download", remove_action)
-    } else {
-        ("Download", keep_action)
+/// The label and action of a menu's Download entry. `subject` is what the
+/// actions are named after, such as `win.album`.
+pub fn download_entry(step: DownloadStep, subject: &str) -> (&'static str, String) {
+    match step {
+        DownloadStep::Download => ("Download", format!("{subject}-pin")),
+        DownloadStep::Stop => ("Stop Downloading", format!("{subject}-pin-stop")),
+        DownloadStep::Remove => ("Remove Download", format!("{subject}-unpin")),
     }
 }
 
 /// What an album's Download entry offers, from the songs the library holds for
 /// it; see `crate::remote::downloads_state`.
-pub fn album_downloads(core: &AppCore, key: &str) -> Option<bool> {
+pub fn album_downloads(core: &AppCore, key: &str) -> Option<DownloadStep> {
     let library = core.library.borrow().clone();
     let album = library.album_by_key(key)?;
     crate::remote::downloads_state(album.tracks.iter().map(|track| track.rel_path.as_str()))
 }
 
 /// What a playlist's Download entry offers, from the songs it holds.
-pub fn playlist_downloads(core: &AppCore, playlist_id: i64) -> Option<bool> {
+pub fn playlist_downloads(core: &AppCore, playlist_id: i64) -> Option<DownloadStep> {
     let rows = core.db.playlist_tracks(playlist_id);
     crate::remote::downloads_state(rows.iter().map(|row| row.rel_path.as_str()))
 }
 
-pub fn album_menu(key: &str, downloads: Option<bool>) -> gio::Menu {
+pub fn album_menu(key: &str, downloads: Option<DownloadStep>) -> gio::Menu {
     let menu = gio::Menu::new();
     let play_section = gio::Menu::new();
     play_section.append_item(&item("Play", "win.play-album", key));
@@ -111,9 +108,9 @@ pub fn album_menu(key: &str, downloads: Option<bool>) -> gio::Menu {
     extra_section.append_item(&item("Get Info", "win.album-info", key));
     extra_section.append_item(&item("Edit Artwork…", "win.album-artwork", key));
     extra_section.append_item(&item("Enrich Metadata", "win.album-enrich", key));
-    if let Some(kept) = downloads {
-        let (label, action) = download_entry(kept, "win.album-unpin", "win.album-pin");
-        extra_section.append_item(&item(label, action, key));
+    if let Some(step) = downloads {
+        let (label, action) = download_entry(step, "win.album");
+        extra_section.append_item(&item(label, &action, key));
     }
     extra_section.append_item(&item("Show in Files", "win.album-reveal", key));
     menu.append_section(None, &extra_section);

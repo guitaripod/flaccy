@@ -1,3 +1,4 @@
+use crate::remote::DownloadStep;
 use crate::db::{Db, PlaylistRow, PlaylistTrackRow};
 use crate::events::AppEvent;
 use crate::library::{format_time, Library, Track};
@@ -2716,7 +2717,7 @@ fn editable_cover(ui: &Rc<Ui>, art: &PlaylistArt, playlist_id: i64) -> gtk::Over
 pub(crate) fn playlist_list_menu(
     playlist_id: i64,
     has_cover: bool,
-    downloads: Option<bool>,
+    downloads: Option<DownloadStep>,
 ) -> gio::Menu {
     let menu = gio::Menu::new();
     let play_section = gio::Menu::new();
@@ -2733,11 +2734,11 @@ pub(crate) fn playlist_list_menu(
     menu
 }
 
-fn playlist_manage_menu(playlist_id: i64, has_cover: bool, downloads: Option<bool>) -> gio::Menu {
+fn playlist_manage_menu(playlist_id: i64, has_cover: bool, downloads: Option<DownloadStep>) -> gio::Menu {
     let manage_section = gio::Menu::new();
-    if let Some(kept) = downloads {
-        let (label, action) = context::download_entry(kept, "win.playlist-unpin", "win.playlist-pin");
-        manage_section.append_item(&playlist_item(label, action, playlist_id));
+    if let Some(step) = downloads {
+        let (label, action) = context::download_entry(step, "win.playlist");
+        manage_section.append_item(&playlist_item(label, &action, playlist_id));
     }
     manage_section.append_item(&playlist_item(
         "Move to Folder…",

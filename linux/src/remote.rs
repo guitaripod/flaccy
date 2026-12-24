@@ -4,6 +4,7 @@
 
 use crate::config::Config;
 use flaccy_library::remote::service::{Availability, Paths, Remote};
+use flaccy_shared::remote::download_ledger::DownloadProgress;
 use flaccy_shared::remote::remote_path;
 use std::sync::{Arc, OnceLock};
 
@@ -103,19 +104,31 @@ pub fn server_name(server: &str) -> String {
         .unwrap_or_else(|| server.to_string())
 }
 
-/// What the Download entry of a menu should offer for these songs: `None` when
-/// none is from a server, `Some(true)` when every remote one is already kept
-/// (so the entry removes the download), `Some(false)` otherwise.
-pub fn downloads_state<'a>(paths: impl IntoIterator<Item = &'a str>) -> Option<bool> {
-    let mut any = false;
-    let mut all_kept = true;
-    for path in paths {
-        if is_remote(path) {
-            any = true;
-            all_kept &= is_pinned(path);
-        }
+/// Whether a remote song was asked for and is not all here yet.
+pub fn is_on_its_way(rel_path: &str) -> bool {
+    is_remote(rel_path)
+        && handle().is_some_and(|remote| !remote.is_downloaded(rel_path) && remote.manager().is_queued(rel_path))
+}
+
+/// What the Download entry of a menu does with its songs.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DownloadStep {
+    Download,
+    Stop,
+    Remove,
+}
+
+/// The step a menu should offer for these songs: `None` when none is from a
+/// server, removing when every remote one is here, stopping while the rest are
+/// on their way.
+pub fn downloads_state<'a>(paths: impl IntoIterator<Item = &'a str>) -> Option<DownloadStep> {
+    let remote = remote_paths(paths);
+    match handle()?.manager().download_progress(&remote) {
+        DownloadProgress::NothingToDownload => None,
+        DownloadProgress::Available { .. } => Some(DownloadStep::Download),
+        DownloadProgress::Running { .. } => Some(DownloadStep::Stop),
+        DownloadProgress::Complete { .. } => Some(DownloadStep::Remove),
     }
-    any.then_some(all_kept)
 }
 
 /// The remote songs among `paths`.

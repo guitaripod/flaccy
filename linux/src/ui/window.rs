@@ -1264,14 +1264,12 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
             ui::delete::present_delete_tracks(ui, vec![track.clone()]);
         }
     });
-    add_string_action(ui, "track-pin", |ui, rel| keep_songs(ui, vec![rel.to_string()], true));
-    add_string_action(ui, "track-unpin", |ui, rel| keep_songs(ui, vec![rel.to_string()], false));
-    add_string_action(ui, "album-pin", |ui, key| {
-        keep_songs(ui, album_song_paths(ui, key), true);
-    });
-    add_string_action(ui, "album-unpin", |ui, key| {
-        keep_songs(ui, album_song_paths(ui, key), false);
-    });
+    add_string_action(ui, "track-pin", |ui, rel| ui::keep::download(ui, vec![rel.to_string()]));
+    add_string_action(ui, "track-pin-stop", |ui, rel| ui::keep::stop(ui, &[rel.to_string()]));
+    add_string_action(ui, "track-unpin", |ui, rel| ui::keep::remove(ui, &[rel.to_string()]));
+    add_string_action(ui, "album-pin", |ui, key| ui::keep::download(ui, album_song_paths(ui, key)));
+    add_string_action(ui, "album-pin-stop", |ui, key| ui::keep::stop(ui, &album_song_paths(ui, key)));
+    add_string_action(ui, "album-unpin", |ui, key| ui::keep::remove(ui, &album_song_paths(ui, key)));
     add_string_action(ui, "album-delete", |ui, key| {
         ui::delete::present_delete_album(ui, key);
     });
@@ -1583,12 +1581,9 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
         let shown = ui::playlist_suggestions::is_shown(&ui.core);
         ui::playlist_suggestions::set_shown(&ui.core, !shown);
     });
-    add_int64_action(ui, "playlist-pin", |ui, id| {
-        keep_songs(ui, playlist_song_paths(ui, id), true);
-    });
-    add_int64_action(ui, "playlist-unpin", |ui, id| {
-        keep_songs(ui, playlist_song_paths(ui, id), false);
-    });
+    add_int64_action(ui, "playlist-pin", |ui, id| ui::keep::download(ui, playlist_song_paths(ui, id)));
+    add_int64_action(ui, "playlist-pin-stop", |ui, id| ui::keep::stop(ui, &playlist_song_paths(ui, id)));
+    add_int64_action(ui, "playlist-unpin", |ui, id| ui::keep::remove(ui, &playlist_song_paths(ui, id)));
     add_int64_action(ui, "playlist-delete", |ui, id| {
         ui::playlists::confirm_delete_playlist(ui, id);
     });
@@ -1618,25 +1613,6 @@ fn playlist_song_paths(ui: &Rc<Ui>, playlist_id: i64) -> Vec<String> {
         .into_iter()
         .map(|row| row.rel_path)
         .collect()
-}
-
-/// Keeps the remote songs among `paths` on this computer, or stops keeping
-/// them. Local songs are left as they are.
-pub(crate) fn keep_songs(ui: &Rc<Ui>, paths: Vec<String>, keep: bool) {
-    let remote_paths = crate::remote::remote_paths(paths.iter().map(String::as_str));
-    let Some(remote) = crate::remote::handle().filter(|_| !remote_paths.is_empty()) else {
-        return;
-    };
-    if keep {
-        remote.pin(&remote_paths);
-    } else {
-        remote.unpin(&remote_paths);
-        let noun = if remote_paths.len() == 1 { "song" } else { "songs" };
-        ui.core.toast(&format!(
-            "Removed the download of {} {noun}. They stream from the server again.",
-            remote_paths.len()
-        ));
-    }
 }
 
 /// Opens the system file manager with the given file selected (portal

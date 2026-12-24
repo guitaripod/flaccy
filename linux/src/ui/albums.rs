@@ -5,12 +5,13 @@ use crate::theme::{AlbumsView, ThemeController};
 use crate::ui::album_layouts::AlbumBody;
 use crate::ui::album_views::{self, AlbumCard, AlbumView, Shelf};
 use crate::ui::filter_chips::{self, ChipBar};
+use crate::ui::keep::KeepButton;
 use crate::ui::track_page::PageMode;
 use crate::ui::{context, debut, Ui};
 use flaccy_library::keys::sort_key as sort_key_of;
 use adw::prelude::*;
 use gtk::glib::BoxedAnyObject;
-use gtk::{gio, pango};
+use gtk::{gio, glib, pango};
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -268,6 +269,17 @@ impl ViewHost {
     }
 }
 
+/// The paths of the songs on the albums the page shows.
+fn song_paths_of(ui: &Ui, shown: &gtk::FilterListModel) -> Vec<String> {
+    let library = ui.core.library.borrow().clone();
+    shown
+        .iter::<glib::Object>()
+        .filter_map(|item| item.ok().and_downcast::<BoxedAnyObject>())
+        .filter_map(|card| library.album_by_key(&card.borrow::<AlbumCard>().key))
+        .flat_map(|album| album.tracks.iter().map(|track| track.rel_path.clone()))
+        .collect()
+}
+
 /// The albums page.
 ///
 /// `debut_presenting` is why the empty state and the Debut cannot collide: the
@@ -342,6 +354,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .margin_end(24)
         .valign(gtk::Align::Center)
         .build();
+    let keep = KeepButton::new(ui, {
+        let (ui, shown) = (Rc::clone(ui), shelf.albums.clone());
+        move || song_paths_of(&ui, &shown)
+    });
+    keep.widget.add_css_class("flat");
+    sort_controls.append(&keep.widget);
     sort_controls.append(&view_switch.widget);
     sort_controls.append(&sort_label);
     sort_controls.append(&sort_dropdown);
@@ -351,6 +369,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     header_row.set_margin_bottom(8);
     header_row.append(&sort_controls);
     filter_chips::make_way(&header_row, &sort_controls);
+    crate::ui::resize::watch_width(&header_row, {
+        let sort_label = sort_label.clone();
+        move |width, _| sort_label.set_visible(!filter_chips::is_narrow(width))
+    });
+    keep.shorten_in(&header_row);
+    shelf.albums.connect_items_changed(move |_, _, _, _| keep.list_changed());
     let grid_content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid_content.append(&header_row);
     grid_content.append(&crate::ui::no_matches::overlay(ui, &host.widget, &shelf.albums, "Albums"));
@@ -847,11 +871,7 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         meta.append(&badge);
     }
 
-    let buttons = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .margin_top(12)
-        .build();
+    let buttons = adw::WrapBox::builder().child_spacing(10).line_spacing(10).margin_top(12).build();
     let play = gtk::Button::builder().label("Play").build();
     play.add_css_class("pill");
     play.add_css_class("suggested-action");
@@ -863,6 +883,10 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
     shuffle.set_action_target_value(Some(&album.key().to_variant()));
     buttons.append(&play);
     buttons.append(&shuffle);
+    let paths: Vec<String> = album.tracks.iter().map(|track| track.rel_path.clone()).collect();
+    let keep = KeepButton::new(ui, move || paths.clone());
+    keep.widget.add_css_class("pill");
+    buttons.append(&keep.widget);
     meta.append(&buttons);
     header.append(&meta);
 

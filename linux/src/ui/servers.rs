@@ -572,7 +572,7 @@ fn cache_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
 /// Original File, AAC 256 kbps or AAC 128 kbps for the songs downloaded from now on.
 fn download_quality_row(ui: &Rc<Ui>) -> adw::ComboRow {
     use flaccy_shared::remote::download_quality::DownloadQuality;
-    let model = gtk::StringList::new(&["Original File", "AAC 256 kbps", "AAC 128 kbps"]);
+    let model = gtk::StringList::new(&DownloadQuality::ALL.map(download_quality_name));
     let row = adw::ComboRow::builder()
         .title("Download Quality")
         .model(&model)
@@ -621,6 +621,15 @@ fn show_whole_value(row: &adw::ComboRow) {
     });
     row.set_list_factory(row.factory().as_ref());
     row.set_factory(Some(&whole));
+}
+
+pub(crate) fn download_quality_name(quality: flaccy_shared::remote::download_quality::DownloadQuality) -> &'static str {
+    use flaccy_shared::remote::download_quality::DownloadQuality;
+    match quality {
+        DownloadQuality::Original => "Original File",
+        DownloadQuality::Aac256 => "AAC 256 kbps",
+        DownloadQuality::Aac128 => "AAC 128 kbps",
+    }
 }
 
 fn download_quality_detail(quality: flaccy_shared::remote::download_quality::DownloadQuality) -> &'static str {
