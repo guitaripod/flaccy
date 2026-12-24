@@ -29,6 +29,15 @@ extension UIView {
         layer.sublayerTransform = CATransform3DMakeScale(-1, 1, 1)
     }
 }
+
+extension UIKeyCommand {
+
+    /// The arrow keys that go back and onward along a line of covers. A grid begins at the right in a language read from
+    /// there, and with the left key always going back the ring moved away from where the key points.
+    static func sidewaysArrows(in direction: UIUserInterfaceLayoutDirection) -> (back: String, onward: String) {
+        direction == .rightToLeft ? (inputRightArrow, inputLeftArrow) : (inputLeftArrow, inputRightArrow)
+    }
+}
 #else
 extension NSView {
 

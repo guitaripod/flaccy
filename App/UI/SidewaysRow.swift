@@ -57,3 +57,20 @@ final class SidewaysRow: UIScrollView {
         travel(to: min(max(kept, 0), reach), animated: false)
     }
 }
+
+extension UIStackView {
+
+    /// The item of a sideways row nearest to a point given in `space`, whichever end the row begins at. Looking for the first
+    /// item that ends past the point finds the row's first one every time where it is read from the right.
+    func item(nearestTo point: CGPoint, in space: UIView) -> UIView? {
+        let x = convert(point, from: space).x
+        return arrangedSubviews.min { $0.distance(alongRowTo: x) < $1.distance(alongRowTo: x) }
+    }
+}
+
+private extension UIView {
+
+    func distance(alongRowTo x: CGFloat) -> CGFloat {
+        max(frame.minX - x, x - frame.maxX, 0)
+    }
+}

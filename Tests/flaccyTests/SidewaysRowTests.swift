@@ -121,6 +121,25 @@ nonisolated final class SidewaysRowTests: XCTestCase {
     }
 
     @MainActor
+    func testAFingerFindsTheItemUnderItWhicheverWayTheRowRuns() throws {
+        for rightToLeft in [false, true] {
+            for width in [300.0, 900] {
+                let row = row([120, 60, 180, 120], width: width, rightToLeft: rightToLeft)
+                let host = try XCTUnwrap(row.scroll.superview)
+                for (index, item) in row.blocks.arrangedSubviews.enumerated() {
+                    let shown = place(index, in: row)
+                    for x in [shown.minX - 3, shown.minX + 1, shown.midX, shown.maxX - 1, shown.maxX + 3] {
+                        XCTAssertIdentical(row.blocks.item(nearestTo: CGPoint(x: x, y: 5), in: host), item, "\(rightToLeft) \(width) \(index) \(x)")
+                    }
+                }
+                let items = row.blocks.arrangedSubviews
+                XCTAssertIdentical(row.blocks.item(nearestTo: CGPoint(x: -5_000, y: 5), in: host), rightToLeft ? items.last : items.first)
+                XCTAssertIdentical(row.blocks.item(nearestTo: CGPoint(x: 5_000, y: 5), in: host), rightToLeft ? items.first : items.last)
+            }
+        }
+    }
+
+    @MainActor
     func testChipsAreAsWideAsTheirOwnWords() throws {
         let header = ArtistSectionHeaderView(frame: CGRect(x: 0, y: 0, width: 335, height: 90))
         header.configure(title: "Discography", chips: ["All", "Albums", "Singles & EPs"])
@@ -146,8 +165,8 @@ nonisolated final class SidewaysRowTests: XCTestCase {
         chips.configure(filters: filters, selected: try XCTUnwrap(filters.last))
         lay(chips)
         let scroll = try XCTUnwrap(chips.subviews.compactMap { $0 as? SidewaysRow }.first)
-        XCTAssertEqual(scroll.contentOffset.x, scroll.contentSize.width - 200, accuracy: 0.5)
+        XCTAssertEqual(scroll.travelled, scroll.contentSize.width - 200, accuracy: 0.5)
         chips.setSelected(filters[0], animated: false)
-        XCTAssertEqual(scroll.contentOffset.x, 0, accuracy: 0.5)
+        XCTAssertEqual(scroll.travelled, 0, accuracy: 0.5)
     }
 }
