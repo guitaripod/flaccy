@@ -158,7 +158,15 @@ enum ThemeHooks {
         } else if objc_getAssociatedObject(label, &baseTextKey) != nil {
             objc_setAssociatedObject(label, &baseTextKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             label.flaccyThemed_setAttributedText(base)
+            measureAgain(label)
         }
+    }
+
+    /// Has whatever holds a label give it its room anew. The system's chrome is built before it is known to be chrome, so its
+    /// labels are measured in the theme's face and then handed the system's back: a heading of the iPad's sidebar in Chinese,
+    /// smaller in the face that is set narrow, ended in dots after its first word.
+    private static func measureAgain(_ label: UILabel) {
+        label.superview?.setNeedsLayout()
     }
 
     /// Brings one view up to the look that is on: a label gets the theme's
@@ -190,6 +198,7 @@ enum ThemeHooks {
         } else if objc_getAssociatedObject(label, &baseFontKey) != nil {
             objc_setAssociatedObject(label, &baseFontKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
             label.flaccyThemed_setFont(base)
+            measureAgain(label)
         }
     }
 
