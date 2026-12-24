@@ -410,16 +410,33 @@ final class ListenHistorySync {
         }
     }
 
+    /// Says how the history stands and how many plays it holds. The count waits for the database off the main actor, where
+    /// it held the screen for a third of a second after a launch, and is dropped when a sync or a change of account came
+    /// meanwhile, which say more.
     private func publishIdleStatus() {
         guard lastFM.isAuthenticated else {
             statusPublisher.send(.notConnected)
             return
         }
-        if state.backfillComplete {
-            statusPublisher.send(.synced(lastSync: state.lastSyncAt.map(Self.date) ?? Date(), plays: storedPlays()))
-        } else {
-            statusPublisher.send(.backfilling(plays: storedPlays(), page: state.backfillPage, totalPages: knownTotalPages))
+        let mine = generation
+        let db = self.db
+        Task { [weak self] in
+            let plays = await Self.countPlays(in: db)
+            guard let self, mine == generation else { return }
+            statusPublisher.send(idleStatus(plays: plays))
         }
+    }
+
+    private func idleStatus(plays: Int) -> ListenHistoryStatus {
+        guard state.backfillComplete else {
+            return .backfilling(plays: plays, page: state.backfillPage, totalPages: knownTotalPages)
+        }
+        return .synced(lastSync: state.lastSyncAt.map(Self.date) ?? Date(), plays: plays)
+    }
+
+    @concurrent
+    private nonisolated static func countPlays(in db: DatabaseManager) async -> Int {
+        (try? db.scrobbleCountInRange(from: .distantPast, to: .distantFuture)) ?? 0
     }
 
     private static func date(_ seconds: Int) -> Date {
