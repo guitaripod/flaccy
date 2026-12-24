@@ -49,6 +49,8 @@ pub enum Input {
     Control(Option<String>),
     /// The person asked a device to move its music here.
     BringHere(String),
+    /// The person put away the offer to take over a device's music.
+    DeclineOffer(String),
     /// A control for the device this one controls.
     Ask(Command),
     /// A scrub of the device this one controls came to rest here.
@@ -173,6 +175,7 @@ fn handle(engine: &mut Engine, shelf: &mut DbShelf, input: Input) {
         Input::Choose(device) => engine.choose(device.as_deref(), shelf),
         Input::Control(device) => engine.control(device.as_deref()),
         Input::BringHere(device) => engine.bring_here(&device),
+        Input::DeclineOffer(device) => engine.decline_offer(&device),
         Input::Ask(command) => engine.ask(command),
         Input::SeekRemote(ms) => engine.seek_remote(ms),
         Input::RemoteVolume(level) => engine.set_remote_volume(level),

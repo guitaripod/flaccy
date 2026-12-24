@@ -8,12 +8,14 @@ enum PlayerRemote {
 
     static func togglePlayPause() async throws {
         try IntentLibrary.requireLibrary()
+        await IntentLibrary.reachControlledDevice()
         try await setPlaying(!IntentLibrary.player.isPlaying)
     }
 
     static func setPlaying(_ playing: Bool) async throws {
         IntentLibrary.note(playing ? "Widget Play" : "Widget Pause")
         try IntentLibrary.requireLibrary()
+        await IntentLibrary.reachControlledDevice()
         let player = IntentLibrary.player
         if playing {
             try IntentLibrary.requireListening()
@@ -40,6 +42,11 @@ enum PlayerRemote {
 
     static func startLibraryRadio() async throws {
         _ = try await PlayMixIntent(mix: .libraryRadio).perform()
+        WidgetShelfPublisher.shared.publishNow()
+    }
+
+    static func playHere() async throws {
+        try await PlayOnRemote.playHere(from: nil)
         WidgetShelfPublisher.shared.publishNow()
     }
 

@@ -41,7 +41,7 @@ nonisolated enum LyricsMeaningCopy {
     static func failure(_ failure: MeaningFailure) -> String {
         switch failure {
         case .needsEntitlement:
-            return String(localized: "Explaining lyrics uses Flaccy's AI, which comes with Flaccy Lifetime.")
+            return String(localized: "Explaining lyrics uses Flaccy's AI, which comes with Flaccy Pro.")
         case .unreachable:
             return String(localized: "Couldn't explain this because Flaccy's AI couldn't be reached. Check your connection and try again.")
         case .quotaReached(let resetsAt):

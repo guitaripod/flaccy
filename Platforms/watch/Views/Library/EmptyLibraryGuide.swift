@@ -9,6 +9,8 @@ struct EmptyLibraryView: View {
     @Environment(\.isLuminanceReduced) private var isDimmed
 
     var errorReason: StoreFailureReason?
+    /// Opens the person's other devices, which a watch with no music of its own still controls; nil without any.
+    var onShowDevices: (() -> Void)?
 
     var body: some View {
         ScrollView {
@@ -34,6 +36,16 @@ struct EmptyLibraryView: View {
                         .foregroundStyle(.orange)
                         .multilineTextAlignment(.center)
                         .padding(.top, 2)
+                }
+
+                if let onShowDevices {
+                    Button(action: onShowDevices) {
+                        DevicesRow()
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
+                            .background(Color.white.opacity(isDimmed ? 0.06 : 0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .frame(maxWidth: .infinity)

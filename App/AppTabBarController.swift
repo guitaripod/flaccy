@@ -54,6 +54,15 @@ final class AppTabBarController: UITabBarController {
         }
     }
 
+    /// The room the card offering another device's music takes above the mini player, so the last rows of a page scroll clear
+    /// of it.
+    var offerClearance: CGFloat = 0 {
+        didSet {
+            guard offerClearance != oldValue else { return }
+            applyDockClearance()
+        }
+    }
+
     private var lastMiniPlayerTrack: Track?
     private var lastMiniPlayerIsPlaying = false
 
@@ -366,13 +375,14 @@ final class AppTabBarController: UITabBarController {
     /// by whatever this controller's safe area adds, which lifted it off the
     /// screen's edge and left the dock covering the last rows. With the bar at
     /// the top or a sidebar, this controller takes it, so the sidebar's last
-    /// rows stay clear of the dock too. Nothing is added while the system's tab
-    /// accessory carries the player, because that reserves its own space.
+    /// rows stay clear of the dock too. Nothing is added for the dock while the
+    /// system's tab accessory carries the player, because that reserves its own
+    /// space.
     private func applyDockClearance() {
-        guard !usesSystemMiniPlayerAccessory else { return }
+        let dock = usesSystemMiniPlayerAccessory ? 0 : dockClearance
         let barAlongBottom = traitCollection.userInterfaceIdiom == .phone || traitCollection.horizontalSizeClass == .compact // duo-audit:ignore runs only before iOS 26, which no iPhone Duo has
-        let own = barAlongBottom ? 0 : dockClearance
-        let perTab = dockClearance - own
+        let own = barAlongBottom ? 0 : dock
+        let perTab = dock - own + offerClearance
         if additionalSafeAreaInsets.bottom != own { additionalSafeAreaInsets.bottom = own }
         for child in children where child.additionalSafeAreaInsets.bottom != perTab {
             child.additionalSafeAreaInsets.bottom = perTab

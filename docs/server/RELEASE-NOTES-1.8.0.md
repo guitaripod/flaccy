@@ -9,6 +9,7 @@ A cover you choose on one device shows on all of them.
 - **Album covers you choose travel between your devices.** Change an album's artwork on the iPhone, iPad, Mac or Linux and the others show it, also the ones you chose before the update. Go back to the original and they do too. Your devices need the version of Flaccy that comes with this release or a newer one.
 - **Playlist covers reach Flaccy for Linux**, and the ones you choose there reach your other devices.
 - **Room for more covers**: each person can keep 500 MB of chosen covers on the server, up from 50 MB.
+- **A device you remove is gone from the list of devices** on the iPhone, iPad and Mac, where it used to stay.
 
 ## Install
 

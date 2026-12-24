@@ -13,6 +13,8 @@ enum Route: Hashable {
     case discover
     case discovered(Discover.Leaf)
     case nowPlaying
+    case devices
+    case device(String)
 }
 
 /// The two vertical pages of the watch's home: what to play next, and what is on the watch.
@@ -40,7 +42,10 @@ struct RootView: View {
     private var content: some View {
         NavigationStack(path: $path) {
             TabView(selection: $page) {
-                ContinuePage(onShowNowPlaying: { path.append(Route.nowPlaying) })
+                ContinuePage(
+                    onShowNowPlaying: { path.append(Route.nowPlaying) },
+                    onShowDevices: { path.append(Route.devices) }
+                )
                     .tag(Page.continuePlayback)
                 LibraryView(
                     onOpen: { path.append($0) },
@@ -95,6 +100,10 @@ struct RootView: View {
             DiscoveredAlbumView(album: album)
         case .nowPlaying:
             NowPlayingView()
+        case .devices:
+            DevicesView(onOpen: { path.append($0) })
+        case .device(let id):
+            DeviceRemoteView(id: id)
         }
     }
 

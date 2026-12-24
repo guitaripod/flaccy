@@ -6,7 +6,7 @@ use flaccy_library::disk_cache::mark_used;
 use gtk::glib;
 use mpris_server::zbus::zvariant::ObjectPath;
 use mpris_server::{LoopStatus, Metadata, PlaybackStatus, Player, Time};
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 
@@ -74,11 +74,12 @@ pub fn start(core: &Rc<AppCore>) {
         {
             let core = Rc::clone(&core);
             player.connect_set_position(move |_, track_id, position| {
-                let Some(track) = core.player.current_track() else {
+                let Some(track) = shown_track(&core) else {
                     return;
                 };
                 let seconds = position.as_micros() as f64 / 1_000_000.0;
                 if track_id.as_str() == track_path(&track) && accepts_position(seconds, track.duration)
+                    && !core.play_on.get().is_some_and(|play_on| play_on.seek(seconds))
                 {
                     core.player.seek(seconds);
                 }
@@ -93,6 +94,9 @@ pub fn start(core: &Rc<AppCore>) {
         {
             let core = Rc::clone(&core);
             player.connect_set_shuffle(move |_, wanted| {
+                if core.play_on.get().is_some_and(|play_on| play_on.set_shuffle(wanted)) {
+                    return;
+                }
                 if core.player.shuffle_enabled() != wanted {
                     core.player.toggle_shuffle();
                 }
@@ -106,6 +110,9 @@ pub fn start(core: &Rc<AppCore>) {
                     LoopStatus::Playlist => crate::player::RepeatMode::All,
                     LoopStatus::Track => crate::player::RepeatMode::One,
                 };
+                if core.play_on.get().is_some_and(|play_on| play_on.set_repeat(target)) {
+                    return;
+                }
                 for _ in 0..3 {
                     if core.player.repeat_mode() == target {
                         break;
@@ -118,77 +125,222 @@ pub fn start(core: &Rc<AppCore>) {
         glib::spawn_future_local(player.run());
         *core.mpris.borrow_mut() = Some(Rc::clone(&player));
 
-        let hub = Rc::clone(&core.hub);
+        let desk = Rc::new(Desk {
+            player,
+            generation: Rc::new(Cell::new(0)),
+            shown: RefCell::new(None),
+            ticker: RefCell::new(None),
+        });
         let weak_core = Rc::downgrade(&core);
-        let metadata_generation = Rc::new(Cell::new(0_u64));
-        hub.subscribe(move |event| {
+        core.hub.subscribe(move |event| {
             let Some(core) = weak_core.upgrade() else {
                 return false;
             };
-            let Some(player) = core.mpris.borrow().clone() else {
-                return true;
-            };
-            match event {
-                AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
-                    publish_metadata(&core, &player, &metadata_generation, track.clone());
-                }
-                AppEvent::AlbumArtworkChanged { title, artist } => {
-                    let playing_this = core
-                        .player
-                        .current_track()
-                        .filter(|track| &track.album == title && &track.artist == artist);
-                    if let Some(track) = playing_this {
-                        publish_metadata(&core, &player, &metadata_generation, Some(track));
-                    }
-                }
-                AppEvent::PlayingChanged(playing) => {
-                    let status = if *playing {
-                        PlaybackStatus::Playing
-                    } else {
-                        PlaybackStatus::Paused
-                    };
-                    glib::spawn_future_local(async move {
-                        let _ = player.set_playback_status(status).await;
-                    });
-                }
-                AppEvent::Tick { position, .. } => {
-                    player.set_position(Time::from_millis((*position * 1000.0) as i64));
-                }
-                AppEvent::Seeked(position) => {
-                    let time = Time::from_millis((*position * 1000.0) as i64);
-                    player.set_position(time);
-                    glib::spawn_future_local(async move {
-                        let _ = player.seeked(time).await;
-                    });
-                }
-                AppEvent::ShuffleChanged(enabled) => {
-                    let enabled = *enabled;
-                    glib::spawn_future_local(async move {
-                        let _ = player.set_shuffle(enabled).await;
-                    });
-                }
-                AppEvent::RepeatChanged(mode) => {
-                    let status = match mode {
-                        crate::player::RepeatMode::Off => LoopStatus::None,
-                        crate::player::RepeatMode::All => LoopStatus::Playlist,
-                        crate::player::RepeatMode::One => LoopStatus::Track,
-                    };
-                    glib::spawn_future_local(async move {
-                        let _ = player.set_loop_status(status).await;
-                    });
-                }
-                AppEvent::VolumeChanged(volume) => {
-                    let volume = *volume;
-                    glib::spawn_future_local(async move {
-                        let _ = player.set_volume(volume).await;
-                    });
-                }
-                _ => {}
+            if matches!(event, AppEvent::PlayOnChanged) {
+                desk.follow_play_on(&core);
+            } else if !core.play_on.get().is_some_and(|play_on| play_on.controls_another()) {
+                desk.follow_player(&core, event);
             }
             true
         });
         crate::logger::info("mpris", "MPRIS2 interface registered");
     });
+}
+
+/// The song the desktop is shown: the one on the device Play On controls, or this computer's own.
+fn shown_track(core: &Rc<AppCore>) -> Option<Track> {
+    match core.play_on.get().filter(|play_on| play_on.controls_another()) {
+        Some(play_on) => play_on.remote()?.song.as_ref().map(crate::play_on::stand_in),
+        None => core.player.current_track(),
+    }
+}
+
+/// How far the playhead may be from where the desktop thinks it is before the desktop is told it jumped.
+const JUMP_MS: i64 = 1_500;
+
+/// What the desktop was last told about the device Play On controls.
+#[derive(Clone, Default, PartialEq)]
+struct Mirrored {
+    device: String,
+    song: Option<String>,
+    status: Option<PlaybackStatus>,
+    shuffle: bool,
+    repeat: Option<LoopStatus>,
+    volume: Option<f64>,
+}
+
+/// What the desktop's media keys, lock screen and panels show: this computer's player, or the device Play On controls, so the
+/// keys on this keyboard and the song beside them always mean the music the transport shows.
+struct Desk {
+    player: Rc<Player>,
+    generation: Rc<Cell<u64>>,
+    shown: RefCell<Option<Mirrored>>,
+    ticker: RefCell<Option<glib::SourceId>>,
+}
+
+impl Desk {
+    fn follow_player(self: &Rc<Self>, core: &Rc<AppCore>, event: &AppEvent) {
+        match event {
+            AppEvent::TrackChanged(track) | AppEvent::PlayingDetailsChanged(track) => {
+                publish_metadata(core, &self.player, &self.generation, track.clone());
+            }
+            AppEvent::AlbumArtworkChanged { title, artist } => {
+                let playing_this = core
+                    .player
+                    .current_track()
+                    .filter(|track| &track.album == title && &track.artist == artist);
+                if let Some(track) = playing_this {
+                    publish_metadata(core, &self.player, &self.generation, Some(track));
+                }
+            }
+            AppEvent::PlayingChanged(playing) => self.set_status(status_of(*playing)),
+            AppEvent::Tick { position, .. } => {
+                self.player.set_position(Time::from_millis((*position * 1000.0) as i64));
+            }
+            AppEvent::Seeked(position) => self.jump((*position * 1000.0) as i64),
+            AppEvent::ShuffleChanged(enabled) => self.set_shuffle(*enabled),
+            AppEvent::RepeatChanged(mode) => self.set_repeat(loop_of(*mode)),
+            AppEvent::VolumeChanged(volume) => self.set_volume(*volume),
+            _ => {}
+        }
+    }
+
+    /// Shows the device Play On controls as it is now, telling the desktop only what changed, and this computer's player again
+    /// once control ends.
+    fn follow_play_on(self: &Rc<Self>, core: &Rc<AppCore>) {
+        let Some(play_on) = core.play_on.get() else { return };
+        if !play_on.controls_another() {
+            if self.shown.borrow_mut().take().is_some() {
+                self.stop_ticker();
+                self.show_player(core);
+            }
+            return;
+        }
+        let Some(remote) = play_on.remote() else { return };
+        let before = self.shown.borrow().clone();
+        let now = Mirrored {
+            device: remote.device.clone(),
+            song: remote.song.as_ref().map(|song| song.song_key.clone()),
+            status: Some(if remote.song.is_none() { PlaybackStatus::Stopped } else { status_of(remote.playing()) }),
+            shuffle: remote.shuffle,
+            repeat: Some(loop_of(crate::play_on::mode_of(remote.repeat))),
+            volume: remote.volume,
+        };
+        *self.shown.borrow_mut() = Some(now.clone());
+        let old = before.unwrap_or_default();
+        let position = remote.position_at(flaccy_library::db::now_ms());
+        let switched = (&old.device, &old.song) != (&now.device, &now.song);
+        if switched {
+            publish_metadata(core, &self.player, &self.generation, remote.song.as_ref().map(crate::play_on::stand_in));
+        }
+        if let Some(status) = now.status.filter(|_| old.status != now.status) {
+            self.set_status(status);
+        }
+        if old.shuffle != now.shuffle || old.device != now.device {
+            self.set_shuffle(now.shuffle);
+        }
+        if let Some(repeat) = now.repeat.filter(|_| old.repeat != now.repeat) {
+            self.set_repeat(repeat);
+        }
+        if let Some(volume) = now.volume.filter(|_| old.volume != now.volume) {
+            self.set_volume(volume);
+        }
+        if switched || (position - self.player.position().as_millis()).abs() > JUMP_MS {
+            self.jump(position);
+        } else {
+            self.player.set_position(Time::from_millis(position));
+        }
+        if remote.playing() {
+            self.start_ticker(core);
+        } else {
+            self.stop_ticker();
+        }
+    }
+
+    fn show_player(self: &Rc<Self>, core: &Rc<AppCore>) {
+        let player = &core.player;
+        publish_metadata(core, &self.player, &self.generation, player.current_track());
+        self.set_status(status_of(player.is_playing()));
+        self.set_shuffle(player.shuffle_enabled());
+        self.set_repeat(loop_of(player.repeat_mode()));
+        self.set_volume(core.config.borrow().volume);
+        self.jump((player.position().unwrap_or(0.0) * 1000.0) as i64);
+    }
+
+    /// Counts the playhead of the device controlled on once a second, as this computer's own player does.
+    fn start_ticker(self: &Rc<Self>, core: &Rc<AppCore>) {
+        if self.ticker.borrow().is_some() {
+            return;
+        }
+        let (desk, core) = (Rc::downgrade(self), Rc::downgrade(core));
+        let id = glib::timeout_add_seconds_local(1, move || {
+            let (Some(desk), Some(core)) = (desk.upgrade(), core.upgrade()) else { return glib::ControlFlow::Break };
+            if let Some(remote) = core.play_on.get().and_then(|play_on| play_on.remote()) {
+                desk.player.set_position(Time::from_millis(remote.position_at(flaccy_library::db::now_ms())));
+            }
+            glib::ControlFlow::Continue
+        });
+        *self.ticker.borrow_mut() = Some(id);
+    }
+
+    fn stop_ticker(&self) {
+        if let Some(id) = self.ticker.borrow_mut().take() {
+            id.remove();
+        }
+    }
+
+    fn set_status(&self, status: PlaybackStatus) {
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.set_playback_status(status).await;
+        });
+    }
+
+    fn jump(&self, ms: i64) {
+        let time = Time::from_millis(ms);
+        self.player.set_position(time);
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.seeked(time).await;
+        });
+    }
+
+    fn set_shuffle(&self, on: bool) {
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.set_shuffle(on).await;
+        });
+    }
+
+    fn set_repeat(&self, status: LoopStatus) {
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.set_loop_status(status).await;
+        });
+    }
+
+    fn set_volume(&self, volume: f64) {
+        let player = Rc::clone(&self.player);
+        glib::spawn_future_local(async move {
+            let _ = player.set_volume(volume).await;
+        });
+    }
+}
+
+fn status_of(playing: bool) -> PlaybackStatus {
+    if playing {
+        PlaybackStatus::Playing
+    } else {
+        PlaybackStatus::Paused
+    }
+}
+
+fn loop_of(mode: crate::player::RepeatMode) -> LoopStatus {
+    match mode {
+        crate::player::RepeatMode::Off => LoopStatus::None,
+        crate::player::RepeatMode::All => LoopStatus::Playlist,
+        crate::player::RepeatMode::One => LoopStatus::Track,
+    }
 }
 
 /// Publishes the metadata for `track` once its cover is exported.
@@ -247,7 +399,11 @@ fn metadata_for(track: &Track, art: Option<PathBuf>) -> Metadata {
     builder.build()
 }
 
+/// Names a track on the bus. A song on another device has no row in this library, so it is named by what it is.
 fn track_path(track: &Track) -> String {
+    if let Some(song) = track.rel_path.strip_prefix(crate::play_on::STAND_IN) {
+        return format!("/cc/midgarcorp/Flaccy/PlayOn/{:016x}", crate::palette::fnv1a_64(song));
+    }
     format!("/cc/midgarcorp/Flaccy/Track/{}", track.id)
 }
 
@@ -300,7 +456,18 @@ fn remove_stale_exports(directory: &std::path::Path, prefix: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::{accepts_position, content_hash, remove_stale_exports};
+    use super::{accepts_position, content_hash, remove_stale_exports, track_path};
+
+    #[test]
+    fn a_song_on_another_device_has_a_name_of_its_own_on_the_bus() {
+        let song = |key: &str| {
+            crate::play_on::stand_in(&flaccy_shared::play_on::Song { song_key: key.to_owned(), ..Default::default() })
+        };
+        let path = track_path(&song("meridian wolde|parallax hours"));
+        assert!(path.starts_with("/cc/midgarcorp/Flaccy/PlayOn/"));
+        assert!(mpris_server::zbus::zvariant::ObjectPath::try_from(path.as_str()).is_ok());
+        assert_ne!(path, track_path(&song("another song")));
+    }
 
     #[test]
     fn a_new_cover_gets_a_new_file_name_and_the_old_export_is_removed() {

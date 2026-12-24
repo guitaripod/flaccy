@@ -187,7 +187,8 @@ final class MacPlayOnViewController: NSViewController {
                 symbol: PlayOnCopy.symbol(for: service.kind(of: device.id)),
                 isChosen: isTarget,
                 isPlaying: isTarget ? service.remotePlaying : device.state == .playing,
-                isMovingHere: service.move?.to == device.id
+                isMovingHere: service.move?.to == device.id,
+                canPlayHere: service.canPlayHere(from: device.id)
             ))
         }
     }
@@ -207,6 +208,7 @@ final class MacPlayOnViewController: NSViewController {
         let row = MacPlayOnDeviceRow()
         row.setAccessibilityIdentifier("playOn.device.\(device)")
         row.onClick = { [weak self] in self?.choose(device) }
+        row.onPlayHere = { [weak self] in self?.playHere(from: device) }
         row.onMenu = { [weak self] in self?.menu(for: device) }
         row.widthAnchor.constraint(equalToConstant: Self.width - 32).isActive = true
         otherRows[device] = row
@@ -215,12 +217,11 @@ final class MacPlayOnViewController: NSViewController {
 
     private func menu(for device: String) -> NSMenu? {
         let menu = NSMenu()
-        if service.target != device {
-            menu.addItem(item(PlayOnCopy.controlAction, symbol: "slider.horizontal.3", device: device, action: #selector(controlChosen(_:))))
+        if service.canPlayHere(from: device) {
+            menu.addItem(item(PlayOnCopy.playHere, symbol: PlayOnCopy.playHereSymbol, device: device, action: #selector(playHereChosen(_:))))
         }
-        let state = service.roster[device]?.state ?? .idle
-        if state == .playing || state == .paused {
-            menu.addItem(item(PlayOnCopy.bringHereAction, symbol: "arrow.down.to.line", device: device, action: #selector(bringHereChosen(_:))))
+        if service.target != device {
+            menu.addItem(item(PlayOnCopy.controlAction, symbol: PlayOnCopy.controlSymbol, device: device, action: #selector(controlChosen(_:))))
         }
         return menu.items.isEmpty ? nil : menu
     }
@@ -239,8 +240,12 @@ final class MacPlayOnViewController: NSViewController {
         settle()
     }
 
-    @objc private func bringHereChosen(_ item: NSMenuItem) {
+    @objc private func playHereChosen(_ item: NSMenuItem) {
         guard let device = item.representedObject as? String else { return }
+        playHere(from: device)
+    }
+
+    private func playHere(from device: String) {
         service.bringHere(from: device)
         settle()
     }
@@ -311,9 +316,12 @@ final class MacPlayOnDeviceRow: NSView {
         var isChosen: Bool
         var isPlaying: Bool
         var isMovingHere: Bool
+        var canPlayHere = false
     }
 
     var onClick: (() -> Void)?
+    /// The person wants this device's music on this Mac.
+    var onPlayHere: (() -> Void)?
     var onMenu: (() -> NSMenu?)?
     private let tile = NSView()
     private let icon = NSImageView()
@@ -322,6 +330,7 @@ final class MacPlayOnDeviceRow: NSView {
     private let bars = PlayingBarsView()
     private let check = NSImageView()
     private let spinner = NSProgressIndicator()
+    private let playHere = NSButton.playHere(controlSize: .small)
     private var model: Model?
     private var isHovered = false
     private var isPressed = false
@@ -352,10 +361,14 @@ final class MacPlayOnDeviceRow: NSView {
         for label in [nameLabel, statusLabel] {
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
-        let labels = NSStackView(views: [nameLabel, statusLabel])
+        playHere.target = self
+        playHere.action = #selector(playHerePressed)
+        let labels = NSStackView(views: [nameLabel, statusLabel, playHere])
         labels.orientation = .vertical
         labels.alignment = .leading
         labels.spacing = 1
+        labels.setCustomSpacing(6, after: statusLabel)
+        labels.setHuggingPriority(.init(1), for: .horizontal)
 
         bars.tint = .flaccyAccent
         check.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
@@ -399,11 +412,23 @@ final class MacPlayOnDeviceRow: NSView {
         tile.layer?.backgroundColor = (model.isChosen ? NSColor.flaccyAccent : NSColor.quaternaryLabelColor).cgColor
         check.isHidden = !model.isChosen || model.isMovingHere
         bars.isHidden = !model.isPlaying || model.isMovingHere
+        spinner.isHidden = !model.isMovingHere
         if model.isMovingHere { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
         if model.isPlaying != wasPlaying { bars.setPlaying(model.isPlaying) }
         setAccessibilityLabel("\(model.name), \(model.status)")
         setAccessibilitySelected(model.isChosen)
+        playHere.isHidden = !model.canPlayHere
+        setAccessibilityCustomActions(model.canPlayHere ? [
+            NSAccessibilityCustomAction(name: PlayOnCopy.playHere) { [weak self] in
+                self?.onPlayHere?()
+                return true
+            },
+        ] : nil)
         refreshBackground()
+    }
+
+    @objc private func playHerePressed() {
+        onPlayHere?()
     }
 
     override func viewDidMoveToWindow() {

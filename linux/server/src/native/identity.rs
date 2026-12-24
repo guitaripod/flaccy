@@ -82,6 +82,15 @@ fn device_json(device: &Device, current: Option<&DeviceId>) -> Value {
     })
 }
 
+/// The devices that can still sign in, as the apps list them: a removed one is gone from every list the moment it is removed.
+fn working_devices(devices: &[Device], principal: &Principal) -> Vec<Value> {
+    devices
+        .iter()
+        .filter(|device| device.revoked_at.is_none())
+        .map(|device| device_json(device, principal.device.as_ref()))
+        .collect()
+}
+
 /// The body of `POST /devices`.
 #[derive(Deserialize)]
 pub struct EnrollRequest {
@@ -203,7 +212,7 @@ pub async fn me(State(state): State<AppState>, caller: Authed) -> Result<Json<Va
     Ok(Json(json!({
         "user": user_json(&user),
         "role": user.role.as_str(),
-        "devices": devices.iter().map(|device| device_json(device, principal.device.as_ref())).collect::<Vec<_>>(),
+        "devices": working_devices(&devices, principal),
         "serverTimeMs": state.0.sync.now_ms(),
     })))
 }
@@ -214,7 +223,7 @@ pub async fn list_devices(State(state): State<AppState>, caller: Authed) -> Resu
     let scope = if principal.role == Role::Admin { None } else { Some(&principal.user) };
     let devices = state.0.security.list_devices(scope).await?;
     Ok(Json(json!({
-        "devices": devices.iter().map(|device| device_json(device, principal.device.as_ref())).collect::<Vec<_>>(),
+        "devices": working_devices(&devices, principal),
         "serverTimeMs": state.0.sync.now_ms(),
     })))
 }

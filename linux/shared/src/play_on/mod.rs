@@ -6,6 +6,7 @@
 pub mod command;
 #[cfg(test)]
 mod golden;
+pub mod offer;
 mod playback;
 pub mod presence;
 pub mod roster;
@@ -13,6 +14,7 @@ pub mod song;
 pub mod window;
 
 pub use command::{Ack, Command, Load, Place, Received, SleepRequest};
+pub use offer::Offer;
 pub use presence::{Context, Kind, Now, Presence, Repeat, Sleep, State};
 pub use roster::{Choice, Clock, Device, Roster};
 pub use song::Song;

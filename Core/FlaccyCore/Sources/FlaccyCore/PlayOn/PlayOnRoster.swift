@@ -120,6 +120,12 @@ extension PlayOn {
             devices.removeAll()
             clock.reset()
         }
+
+        /// Forgets every device but `device` and keeps the clock, for a channel let go on purpose that opens again: an iPhone
+        /// that controls another device goes on showing its song while it is locked. Linux never lets its channel go.
+        public mutating func keep(only device: String) {
+            devices = devices.filter { $0.key == device }
+        }
     }
 }
 

@@ -4,6 +4,7 @@
 //! devices and the music moving between them are shown by [`popover`]; the transport shows the device controlled.
 
 pub mod demo;
+pub mod offer;
 pub mod popover;
 
 use crate::app::AppCore;
@@ -19,6 +20,8 @@ use std::rc::{Rc, Weak};
 use std::sync::Arc;
 
 const LOG: &str = "play-on";
+/// Two levels closer than this are the same one: a slider moved to show the other device's level asks for nothing.
+const SAME_LEVEL: f64 = 0.004;
 
 /// The main-thread side of Play On.
 pub struct PlayOn {
@@ -163,9 +166,12 @@ impl PlayOn {
             Effect::Send(_) => {}
             Effect::Obey(command) => obey(&core, command),
             Effect::Adopt(adoption) => self.adopt(&core, adoption),
-            Effect::Append { tracks, queue_id } => {
+            Effect::Append { tracks, queue_id, more } => {
                 if core.player.queue_identity().0 == queue_id {
                     core.player.append_tracks(tracks);
+                }
+                if !more {
+                    core.rest_of_moved_queue_arrived();
                 }
             }
             Effect::Enqueue { tracks, place } | Effect::QueueHere { tracks, place } => enqueue(&core, tracks, place),
@@ -192,6 +198,7 @@ impl PlayOn {
             adoption.shuffle,
             mode_of(adoption.repeat),
             context,
+            adoption.rest_follows,
         );
         let result = taken.ok_or_else(|| "failed".to_owned());
         self.send(Input::Adopted { transfer: adoption.transfer, result });
@@ -248,6 +255,27 @@ impl PlayOn {
         self.send(Input::BringHere(device));
     }
 
+    /// Puts away the offer to take over the music of `device`, until that music stops.
+    pub fn decline_offer(&self, device: String) {
+        self.send(Input::DeclineOffer(device));
+    }
+
+    /// Sets shuffle on the device this computer controls.
+    pub fn set_shuffle(&self, on: bool) -> bool {
+        self.controls_another() && {
+            self.ask(Command::Shuffle { on });
+            true
+        }
+    }
+
+    /// Sets the repeat mode of the device this computer controls.
+    pub fn set_repeat(&self, mode: RepeatMode) -> bool {
+        self.controls_another() && {
+            self.ask(Command::Repeat { mode: repeat_of(mode) });
+            true
+        }
+    }
+
     fn ask(&self, command: Command) {
         self.send(Input::Ask(command));
     }
@@ -297,7 +325,8 @@ impl PlayOn {
         if !self.controls_another() {
             return false;
         }
-        if self.remote().is_some_and(|remote| remote.volume.is_some()) {
+        let shown = self.remote().and_then(|remote| remote.volume);
+        if shown.is_some_and(|shown| (shown - level).abs() > SAME_LEVEL) {
             self.send(Input::RemoteVolume(level));
         }
         true
@@ -447,11 +476,14 @@ pub fn mode_of(repeat: Repeat) -> RepeatMode {
     }
 }
 
+/// How the path of a stand-in track begins, which no file in a library does.
+pub const STAND_IN: &str = "playon://song/";
+
 /// A stand-in track for a song another device plays, which the transport draws like one of this library's.
 pub fn stand_in(song: &Song) -> Track {
     Track {
         id: 0,
-        rel_path: format!("playon://song/{}", song.song_key),
+        rel_path: format!("{STAND_IN}{}", song.song_key),
         title: song.title.clone(),
         artist: song.artist.clone(),
         album: song.album.clone(),

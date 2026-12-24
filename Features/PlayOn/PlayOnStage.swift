@@ -24,15 +24,16 @@ enum PlayOnStage {
     }
 
     /// Poses the household once the library's albums are in, then calls `posed`.
-    static func pose(then posed: @escaping @MainActor () -> Void) {
+    static func pose(controlling: Bool = true, then posed: @escaping @MainActor () -> Void) {
         Task {
-            await pose()
+            await pose(controlling: controlling)
             posed()
         }
     }
 
-    /// Poses the household once the library's albums are in.
-    static func pose() async {
+    /// Poses the household once the library's albums are in. Not `controlling`, this device is quiet and is offered the music
+    /// the computer plays.
+    static func pose(controlling: Bool = true) async {
         var tries = 0
         while !Library.shared.albums.contains(where: { $0.title == ScreenshotSeeder.heroAlbum }), tries < 60 {
             try? await Task.sleep(for: .milliseconds(250))
@@ -44,7 +45,7 @@ enum PlayOnStage {
             guard let presence = await presence(of: member) else { continue }
             presences.append(presence)
         }
-        PlayOnService.shared.stage(presences, controlling: members.first?.id, as: selfID)
+        PlayOnService.shared.stage(presences, controlling: controlling ? members.first?.id : nil, as: selfID)
         MidgarLog.info("Play On stage posed \(presences.count) devices", category: .sync)
     }
 

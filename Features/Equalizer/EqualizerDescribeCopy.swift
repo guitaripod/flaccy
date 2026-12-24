@@ -55,7 +55,7 @@ enum EqualizerDescribeCopy {
     static func failure(_ failure: EqualizerDescriptionFailure) -> String {
         switch failure {
         case .needsEntitlement:
-            return String(localized: "Describing a sound uses Flaccy's AI, which comes with Flaccy Lifetime.")
+            return String(localized: "Describing a sound uses Flaccy's AI, which comes with Flaccy Pro.")
         case .unreachable:
             return String(localized: "Couldn't shape the curve because Flaccy's AI couldn't be reached. Check your connection and try again.")
         case .quotaReached(let resetsAt):

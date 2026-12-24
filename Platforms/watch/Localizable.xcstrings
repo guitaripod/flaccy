@@ -8895,132 +8895,132 @@
         }
       }
     },
-    "AI cleanup needs Flaccy Lifetime": {
+    "AI cleanup needs Flaccy Pro": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تنظيف الذكاء الاصطناعي يتطلب Flaccy مدى الحياة"
+            "value": "التنظيم بالذكاء الاصطناعي يتطلب Flaccy Pro"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-oprydning kræver Flaccy Livstid"
+            "value": "AI-oprydning kræver Flaccy Pro"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Bereinigung erfordert Flaccy Lifetime"
+            "value": "KI-Bereinigung erfordert Flaccy Pro"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "La limpieza con IA necesita Flaccy de por vida"
+            "value": "La limpieza con IA necesita Flaccy Pro"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tekoälysiivous vaatii elinikäisen Flaccyn"
+            "value": "Tekoälysiivous vaatii Flaccy Pron"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le nettoyage par l’IA nécessite Flaccy à vie"
+            "value": "Le nettoyage par l’IA nécessite Flaccy Pro"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pembersihan AI memerlukan Flaccy Seumur Hidup"
+            "value": "Pembersihan AI memerlukan Flaccy Pro"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hreinsun með gervigreind krefst Flaccy Ævilangt"
+            "value": "Hreinsun með gervigreind krefst Flaccy Pro"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La pulizia con l’IA richiede Flaccy a vita"
+            "value": "La pulizia con l’IA richiede Flaccy Pro"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AIによる整理にはFlaccy 買い切りが必要です"
+            "value": "AIによる整理にはFlaccy Proが必要です"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 정리에는 Flaccy 평생 이용이 필요합니다"
+            "value": "AI 정리에는 Flaccy Pro가 필요합니다"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-opprydding krever Flaccy Livstid"
+            "value": "KI-opprydding krever Flaccy Pro"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Czyszczenie przez AI wymaga dostępu dożywotniego"
+            "value": "Czyszczenie przez AI wymaga Flaccy Pro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "A limpeza com IA precisa do Flaccy Vitalício"
+            "value": "A limpeza com IA precisa do Flaccy Pro"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для очистки с ИИ нужна покупка «Навсегда»"
+            "value": "Для очистки с ИИ нужен Flaccy Pro"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-rensning kräver Flaccy Livstid"
+            "value": "AI-rensning kräver Flaccy Pro"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy ตลอดชีพ"
+            "value": "การจัดระเบียบด้วย AI ต้องใช้ Flaccy Pro"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yapay zekâ ile düzenleme için Flaccy Ömür Boyu gerekir"
+            "value": "AI temizliği için Flaccy Pro gerekir"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dọn dẹp bằng AI cần Flaccy Trọn đời"
+            "value": "Dọn dẹp bằng AI cần Flaccy Pro"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 整理需要 Flaccy 永久版"
+            "value": "AI 整理需要 Flaccy Pro"
           }
         }
       }
@@ -10325,6 +10325,136 @@
         }
       }
     },
+    "Cleaning up tags uses Flaccy's AI, which comes with Flaccy Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم تنظيف الوسوم ذكاء Flaccy الاصطناعي، المتوفر مع Flaccy Pro."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oprydning af tags bruger Flaccys AI, som følger med Flaccy Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Bereinigen von Tags nutzt Flaccys KI, die in Flaccy Pro enthalten ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La limpieza de etiquetas usa la IA de Flaccy, que viene con Flaccy Pro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnisteiden siivous käyttää Flaccyn tekoälyä, joka sisältyy Flaccy Prohon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le nettoyage des tags utilise l’IA de Flaccy, incluse avec Flaccy Pro."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pembersihan tag menggunakan AI Flaccy, yang disertakan dengan Flaccy Pro."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hreinsun merkja notar gervigreind Flaccy, sem fylgir Flaccy Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La pulizia dei tag usa l’IA di Flaccy, inclusa in Flaccy Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タグの整理にはFlaccyのAIを使用します。このAIはFlaccy Proに含まれています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "태그 정리에는 Flaccy의 AI가 쓰이며, AI는 Flaccy Pro에 포함됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opprydding i tagger bruker Flaccys KI, som følger med Flaccy Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Czyszczenie tagów korzysta z AI Flaccy, która jest częścią Flaccy Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A limpeza de tags usa a IA do Flaccy, que vem com o Flaccy Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Очистка тегов использует ИИ Flaccy, который входит в Flaccy Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taggrensningen använder Flaccys AI, som ingår i Flaccy Pro."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การล้างแท็กใช้ AI ของ Flaccy ซึ่งมาพร้อม Flaccy Pro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiket temizleme, Flaccy Pro ile gelen Flaccy yapay zekâsını kullanır."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc dọn dẹp thẻ dùng AI của Flaccy, có trong Flaccy Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理标签要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整理標籤要用到 Flaccy 的 AI，它包含在 Flaccy Pro 中。"
+          }
+        }
+      }
+    },
     "Cleaning up your tags": {
       "localizations": {
         "ar": {
@@ -10715,6 +10845,136 @@
         }
       }
     },
+    "Connect Flaccy on your iPhone to your Flaccy Server first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اربط Flaccy على iPhone بخادم Flaccy Server أولًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forbind først Flaccy på din iPhone med din Flaccy Server."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde Flaccy auf deinem iPhone zuerst mit deinem Flaccy Server."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero conecta Flaccy en tu iPhone a tu Flaccy Server."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yhdistä iPhonen Flaccy ensin Flaccy Serveriisi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez d’abord Flaccy sur votre iPhone à votre Flaccy Server."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hubungkan Flaccy di iPhone Anda ke Flaccy Server Anda dulu."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tengdu fyrst Flaccy í iPhone-símanum við Flaccy Server hjá þér."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prima connetti Flaccy sul tuo iPhone al tuo Flaccy Server."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まず iPhone の Flaccy を Flaccy Server に接続してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 iPhone의 Flaccy를 Flaccy Server에 연결하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koble først Flaccy på iPhonen til Flaccy Server."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw połącz Flaccy na iPhonie ze swoim Flaccy Server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primeiro conecte o Flaccy do iPhone ao seu Flaccy Server."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала подключите Flaccy на iPhone к своему Flaccy Server."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anslut först Flaccy på din iPhone till din Flaccy Server."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เชื่อมต่อ Flaccy บน iPhone กับ Flaccy Server ของคุณก่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce iPhone’unuzdaki Flaccy’yi Flaccy Server’ınıza bağlayın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trước tiên hãy kết nối Flaccy trên iPhone với Flaccy Server của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先将 iPhone 上的 Flaccy 连接到你的 Flaccy Server。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先將 iPhone 上的 Flaccy 連線到你的 Flaccy Server。"
+          }
+        }
+      }
+    },
     "Continue": {
       "localizations": {
         "ar": {
@@ -10841,6 +11101,266 @@
           "stringUnit": {
             "state": "translated",
             "value": "繼續聆聽"
+          }
+        }
+      }
+    },
+    "Control what they play": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحكّم في ما تشغّله"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styr, hvad de afspiller"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steuere, was dort läuft"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controla lo que reproducen"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohjaa niiden toistoa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrôlez ce qu’ils lisent"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kendalikan apa yang diputar"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjórnaðu því sem þau spila"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla cosa riproducono"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生中の音楽を操作"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중인 음악 제어"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styr det de spiller"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steruj tym, co odtwarzają"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controle o que eles reproduzem"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управляйте их музыкой"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styr vad de spelar"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ควบคุมเพลงที่กำลังเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çaldıklarını denetleyin"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều khiển nhạc đang phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制它们播放的音乐"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制它們播放的音樂"
+          }
+        }
+      }
+    },
+    "Controlling your devices comes with Flaccy Pro.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يأتي التحكم في أجهزتك مع Flaccy Pro."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styring af dine enheder følger med Flaccy Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Steuern deiner Geräte ist in Flaccy Pro enthalten."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlar tus dispositivos viene con Flaccy Pro."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laitteiden ohjaus sisältyy Flaccy Prohon."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le contrôle de vos appareils est inclus avec Flaccy Pro."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mengendalikan perangkat Anda tersedia di Flaccy Pro."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stjórn á tækjunum þínum fylgir Flaccy Pro."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il controllo dei tuoi dispositivi è incluso in Flaccy Pro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスの操作は Flaccy Pro に含まれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 제어는 Flaccy Pro에 포함됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styring av enhetene dine følger med Flaccy Pro."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sterowanie urządzeniami jest dostępne w Flaccy Pro."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlar seus dispositivos vem com o Flaccy Pro."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Управление устройствами входит в Flaccy Pro."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Styrning av dina enheter ingår i Flaccy Pro."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การควบคุมอุปกรณ์ของคุณมาพร้อม Flaccy Pro"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazlarınızı denetleme Flaccy Pro ile gelir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Điều khiển thiết bị đi kèm Flaccy Pro."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制你的设备随 Flaccy Pro 提供。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "控制你的裝置隨 Flaccy Pro 提供。"
           }
         }
       }
@@ -15163,6 +15683,136 @@
         }
       }
     },
+    "Moves the music to another device": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينقل الموسيقى إلى جهاز آخر"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytter musikken til en anden enhed"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschiebt die Musik auf ein anderes Gerät"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasa la música a otro dispositivo"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siirtää musiikin toiselle laitteelle"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transfère la musique sur un autre appareil"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memindahkan musik ke perangkat lain"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Færir tónlistina í annað tæki"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta la musica su un altro dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽を他のデバイスに移します"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악을 다른 기기로 옮깁니다"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flytter musikken til en annen enhet"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przenosi muzykę na inne urządzenie"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move a música para outro dispositivo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переносит музыку на другое устройство"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flyttar musiken till en annan enhet"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ย้ายเพลงไปยังอุปกรณ์อื่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müziği başka bir cihaza taşır"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển nhạc sang thiết bị khác"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将音乐移到其他设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將音樂移到其他裝置"
+          }
+        }
+      }
+    },
     "New": {
       "localizations": {
         "ar": {
@@ -16981,6 +17631,136 @@
         }
       }
     },
+    "Not playing": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يُشغَّل شيء"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspiller ikke"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Wiedergabe"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se está reproduciendo nada"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ei toistoa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune lecture"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak sedang diputar"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekkert í spilun"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna riproduzione"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生していません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생 중 아님"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiller ikke"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nic nie jest odtwarzane"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não está reproduzindo"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не воспроизводится"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelas inte upp"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ได้กำลังเล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalmıyor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không phát"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在播放"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未在播放"
+          }
+        }
+      }
+    },
     "Nothing Playing": {
       "localizations": {
         "ar": {
@@ -18151,6 +18931,136 @@
         }
       }
     },
+    "Open Flaccy on another device, and it shows up here.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح Flaccy على جهاز آخر، وسيظهر هنا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åbn Flaccy på en anden enhed, så vises den her."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Flaccy auf einem anderen Gerät, dann taucht es hier auf."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Flaccy en otro dispositivo y aparecerá aquí."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Flaccy toisella laitteella, niin se näkyy täällä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Flaccy sur un autre appareil, et il apparaîtra ici."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka Flaccy di perangkat lain, dan perangkat itu akan muncul di sini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnaðu Flaccy í öðru tæki og það birtist hér."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Flaccy su un altro dispositivo e comparirà qui."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "他のデバイスで Flaccy を開くと、ここに表示されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 기기에서 Flaccy를 열면 여기에 표시됩니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Åpne Flaccy på en annen enhet, så vises den her."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otwórz Flaccy na innym urządzeniu, a pojawi się tutaj."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abra o Flaccy em outro dispositivo, e ele aparecerá aqui."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте Flaccy на другом устройстве, и оно появится здесь."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öppna Flaccy på en annan enhet, så visas den här."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด Flaccy บนอุปกรณ์อื่น แล้วอุปกรณ์นั้นจะปรากฏที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy’yi başka bir cihazda açın, burada görünecek."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Flaccy trên thiết bị khác, thiết bị đó sẽ hiện ở đây."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他设备上打开 Flaccy，它就会显示在这里。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在另一台裝置上開啟 Flaccy，它就會出現在這裡。"
+          }
+        }
+      }
+    },
     "Open Library Settings": {
       "localizations": {
         "ar": {
@@ -18801,6 +19711,136 @@
         }
       }
     },
+    "Paused: %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متوقف مؤقتًا: %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sat på pause: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausiert: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa: %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tauko: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause : %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dijeda: %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Í bið: %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In pausa: %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止中: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일시정지됨: %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pauset: %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wstrzymano: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausado: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На паузе: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausad: %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "หยุดชั่วคราว: %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duraklatıldı: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tạm dừng: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暫停：%@"
+          }
+        }
+      }
+    },
     "Pick an album to start.": {
       "localizations": {
         "ar": {
@@ -19317,6 +20357,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "接下來播放"
+          }
+        }
+      }
+    },
+    "Play On…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التشغيل على…"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afspil på…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen auf …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir en…"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toista laitteella…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lire sur…"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Putar di…"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spila í…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Riproduci su…"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再生先…"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "재생할 기기…"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spill på…"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odtwarzaj na…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproduzir em…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизвести на…"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spela upp på…"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เล่นบน…"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şurada Çal…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát trên…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放设备…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放裝置…"
           }
         }
       }
@@ -23351,136 +24521,6 @@
         }
       }
     },
-    "Tag cleanup is powered by Flaccy AI — included in Flaccy Lifetime.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تنظيف الوسوم يعمل بفضل ذكاء Flaccy الاصطناعي — مشمول في Flaccy مدى الحياة."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tag-oprydningen kører på Flaccy AI – inkluderet i Flaccy Livstid."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Tag-Bereinigung läuft mit Flaccys KI – in Flaccy Lifetime enthalten."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La limpieza de etiquetas funciona con la IA de Flaccy: incluida en Flaccy de por vida."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tunnisteiden siivouksen tekee Flaccy AI, ja se sisältyy elinikäiseen Flaccyyn."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le nettoyage des tags est assuré par Flaccy AI — inclus dans Flaccy à vie."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pembersihan tag didukung oleh Flaccy AI — termasuk dalam Flaccy Seumur Hidup."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hreinsun merkja er knúin af Flaccy AI – innifalin í Flaccy Ævilangt."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La pulizia dei tag è alimentata da Flaccy AI: inclusa in Flaccy a vita."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "タグの整理はFlaccy AIによるものです。Flaccy 買い切りに含まれます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그 정리는 Flaccy AI가 담당합니다 — Flaccy 평생 이용에 포함됩니다."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggopprydding drevet av Flaccy AI – inkludert i Flaccy Livstid."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Czyszczenie tagów działa dzięki AI Flaccy — w cenie dostępu dożywotniego."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A limpeza de tags é feita pela IA do Flaccy — incluída no Flaccy Vitalício."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Очистку тегов обеспечивает Flaccy AI, это входит в покупку «Навсегда»."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taggrensningen drivs av Flaccy AI – ingår i Flaccy Livstid."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "การจัดระเบียบแท็กทำงานด้วย Flaccy AI ซึ่งรวมอยู่ใน Flaccy ตลอดชีพ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Etiket temizliği Flaccy Yapay Zekâ ile çalışır ve Flaccy Ömür Boyu'na dahildir."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Việc dọn dẹp thẻ do Flaccy AI cung cấp — có trong Flaccy Trọn đời."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标签整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "標籤整理由 Flaccy AI 提供——已包含在 Flaccy 永久版中。"
-          }
-        }
-      }
-    },
     "Tag cleanup skipped — your trial has ended": {
       "localizations": {
         "ar": {
@@ -23737,6 +24777,396 @@
           "stringUnit": {
             "state": "translated",
             "value": "去聽我的音樂"
+          }
+        }
+      }
+    },
+    "That device is offline or has nothing to play.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "هذا الجهاز غير متصل أو ليس لديه ما يشغّله."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enheden er offline eller har intet at afspille."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Gerät ist offline oder hat nichts zum Abspielen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese dispositivo está sin conexión o no tiene nada que reproducir."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laite on offline-tilassa tai sillä ei ole toistettavaa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet appareil est hors ligne ou n’a rien à lire."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat itu sedang offline atau tidak punya apa pun untuk diputar."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tækið er án nettengingar eða hefur ekkert til að spila."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel dispositivo è offline o non ha nulla da riprodurre."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのデバイスはオフラインか、再生するものがありません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "해당 기기가 오프라인이거나 재생할 음악이 없습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enheten er frakoblet eller har ingenting å spille."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To urządzenie jest offline lub nie ma nic do odtworzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esse dispositivo está offline ou não tem nada para reproduzir."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это устройство не в сети или ему нечего воспроизводить."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enheten är offline eller har inget att spela."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อุปกรณ์นั้นออฟไลน์อยู่หรือไม่มีเพลงให้เล่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaz çevrimdışı veya çalacak bir şeyi yok."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị đó đang ngoại tuyến hoặc không có gì để phát."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该设备已离线或没有可播放的内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "該裝置已離線或沒有可播放的內容。"
+          }
+        }
+      }
+    },
+    "That didn’t work. Try again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم ينجح ذلك. حاول مجددًا."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det virkede ikke. Prøv igen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das hat nicht geklappt. Versuch es noch einmal."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ha funcionado. Inténtalo de nuevo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se ei onnistunut. Yritä uudelleen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cela n’a pas fonctionné. Réessayez."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Itu tidak berhasil. Coba lagi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Þetta tókst ekki. Reyndu aftur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ha funzionato. Riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "うまくいきませんでした。もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작동하지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det virket ikke. Prøv igjen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się. Spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não funcionou. Tente de novo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не получилось. Попробуйте ещё раз."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte. Försök igen."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สำเร็จ ลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu işe yaramadı. Yeniden deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thành công. Hãy thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能完成，请重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能完成，請再試一次。"
+          }
+        }
+      }
+    },
+    "The music didn’t move. It stays where it was.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم تُنقل الموسيقى. تبقى في مكانها."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikken blev ikke flyttet. Den bliver, hvor den var."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Musik wurde nicht verschoben. Sie bleibt, wo sie war."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La música no se movió. Se queda donde estaba."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiikki ei siirtynyt. Se pysyy entisellä laitteella."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La musique n’a pas été transférée. Elle reste où elle était."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musik tidak berpindah. Musik tetap di tempat semula."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tónlistin færðist ekki. Hún er áfram þar sem hún var."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La musica non è stata spostata. Resta dov’era."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音楽を移動できませんでした。元のデバイスに残っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "음악을 옮기지 못했습니다. 원래 기기에 그대로 있습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musikken ble ikke flyttet. Den blir der den var."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muzyka nie została przeniesiona. Zostaje tam, gdzie była."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A música não foi movida. Ela continua onde estava."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Музыка не перенеслась. Она осталась на прежнем месте."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Musiken flyttades inte. Den är kvar där den var."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพลงไม่ได้ย้าย ยังคงอยู่ที่เดิม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Müzik taşınmadı. Olduğu yerde kalıyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhạc chưa được chuyển. Nhạc vẫn ở chỗ cũ."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音乐未能移动，仍留在原处。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音樂未能移動，仍留在原處。"
           }
         }
       }
@@ -25301,6 +26731,396 @@
         }
       }
     },
+    "Your Devices": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجهزتك"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dine enheder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Geräte"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus dispositivos"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laitteesi"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos appareils"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perangkat Anda"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tækin þín"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I tuoi dispositivi"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自分のデバイス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내 기기"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dine enheter"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twoje urządzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seus dispositivos"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ваши устройства"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dina enheter"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "อุปกรณ์ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazlarınız"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị của bạn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的设备"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的裝置"
+          }
+        }
+      }
+    },
+    "Your Flaccy trial has ended. Open Flaccy on your iPhone to keep listening.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت فترتك التجريبية في Flaccy. افتح Flaccy على iPhone لمواصلة الاستماع."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din prøveperiode i Flaccy er slut. Åbn Flaccy på din iPhone for at fortsætte med at lytte."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Flaccy-Testphase ist abgelaufen. Öffne Flaccy auf deinem iPhone, um weiterzuhören."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu prueba de Flaccy ha terminado. Abre Flaccy en tu iPhone para seguir escuchando."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccyn kokeilujakso on päättynyt. Avaa Flaccy iPhonessa jatkaaksesi kuuntelua."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre essai de Flaccy est terminé. Ouvrez Flaccy sur votre iPhone pour continuer à écouter."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uji coba Flaccy Anda telah berakhir. Buka Flaccy di iPhone Anda untuk terus mendengarkan."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prufutímabilið þitt í Flaccy er liðið. Opnaðu Flaccy í iPhone-símanum til að halda áfram að hlusta."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tua prova di Flaccy è terminata. Apri Flaccy sul tuo iPhone per continuare ad ascoltare."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy の無料トライアルが終了しました。iPhone で Flaccy を開いて引き続き聴いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy 무료 체험이 끝났습니다. iPhone에서 Flaccy를 열어 계속 들어 보세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prøveperioden din i Flaccy er over. Åpne Flaccy på iPhonen for å fortsette å lytte."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój okres próbny Flaccy się skończył. Otwórz Flaccy na iPhonie, aby dalej słuchać."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu teste do Flaccy terminou. Abra o Flaccy no iPhone para continuar ouvindo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пробный период Flaccy завершён. Откройте Flaccy на iPhone, чтобы продолжить слушать."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din provperiod i Flaccy har gått ut. Öppna Flaccy på din iPhone för att fortsätta lyssna."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การทดลองใช้ Flaccy ของคุณสิ้นสุดแล้ว เปิด Flaccy บน iPhone เพื่อฟังต่อ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flaccy deneme süreniz sona erdi. Dinlemeye devam etmek için iPhone’unuzda Flaccy’yi açın."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian dùng thử Flaccy của bạn đã kết thúc. Mở Flaccy trên iPhone để tiếp tục nghe."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Flaccy 试用已结束。在 iPhone 上打开 Flaccy 继续聆听。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 Flaccy 試用已結束。在 iPhone 上打開 Flaccy 繼續聆聽。"
+          }
+        }
+      }
+    },
+    "Your iPhone can’t reach your Flaccy Server right now.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على iPhone الوصول إلى Flaccy Server الآن."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din iPhone kan ikke få forbindelse til din Flaccy Server lige nu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone kann deinen Flaccy Server gerade nicht erreichen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone no puede conectar con tu Flaccy Server en este momento."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone ei saa juuri nyt yhteyttä Flaccy Serveriisi."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre iPhone ne peut pas joindre votre Flaccy Server pour le moment."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Anda tidak dapat menjangkau Flaccy Server Anda saat ini."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-síminn þinn nær ekki sambandi við Flaccy Server hjá þér núna."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo iPhone non riesce a raggiungere il tuo Flaccy Server in questo momento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在 iPhone から Flaccy Server に接続できません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 iPhone에서 Flaccy Server에 연결할 수 없습니다."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhonen din får ikke kontakt med Flaccy Server akkurat nå."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój iPhone nie może teraz połączyć się z Twoim Flaccy Server."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu iPhone não consegue acessar seu Flaccy Server agora."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас iPhone не может связаться с вашим Flaccy Server."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din iPhone kan inte nå din Flaccy Server just nu."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ขณะนี้ iPhone เชื่อมต่อกับ Flaccy Server ของคุณไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unuz şu anda Flaccy Server’ınıza ulaşamıyor."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện iPhone của bạn không thể kết nối với Flaccy Server."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 iPhone 目前无法连接到你的 Flaccy Server。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 iPhone 目前無法連線到你的 Flaccy Server。"
+          }
+        }
+      }
+    },
     "Your iPhone is preparing songs…": {
       "localizations": {
         "ar": {
@@ -25427,6 +27247,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "你的 iPhone 正在準備歌曲…"
+          }
+        }
+      }
+    },
+    "Your iPhone isn’t in reach. Keep it nearby.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏iPhone خارج النطاق. أبقه قريبًا منك."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din iPhone er uden for rækkevidde. Hav den i nærheden."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein iPhone ist nicht in Reichweite. Behalte es in der Nähe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu iPhone no está al alcance. Tenlo cerca."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone ei ole yhteysalueella. Pidä se lähellä."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre iPhone est hors de portée. Gardez-le à proximité."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone Anda tidak terjangkau. Letakkan di dekat Anda."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone-síminn þinn er utan seilingar. Hafðu hann nálægt."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo iPhone non è raggiungibile. Tienilo vicino."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone に接続できません。近くに置いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone에 연결할 수 없습니다. 가까이 두세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhonen din er utenfor rekkevidde. Ha den i nærheten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Twój iPhone jest poza zasięgiem. Trzymaj go w pobliżu."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seu iPhone está fora de alcance. Mantenha-o por perto."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone вне зоны доступа. Держите его рядом."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Din iPhone är utom räckhåll. Ha den i närheten."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone ของคุณอยู่นอกระยะ โปรดวางไว้ใกล้ๆ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone’unuza ulaşılamıyor. Yakınınızda tutun."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone của bạn ở ngoài tầm kết nối. Hãy để iPhone gần bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法连接到你的 iPhone。请将它放在附近。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法連線到你的 iPhone。請將它放在附近。"
           }
         }
       }

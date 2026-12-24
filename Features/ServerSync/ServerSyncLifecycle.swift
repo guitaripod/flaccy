@@ -28,6 +28,7 @@ final class ServerSyncLifecycle {
         ServerSyncEntitlement.shared.set(PurchaseManager.shared.includesServerSync)
         FlaccyServerStatusStore.shared.start()
         PlayOnService.shared.launched()
+        PlayOnHandoff.shared.start()
         observePurchases()
         startPathMonitor()
         Task { [engine] in
@@ -47,6 +48,7 @@ final class ServerSyncLifecycle {
 
     func enteredBackground() {
         isActive = false
+        PlayOnMemory.touch()
         Task { await engine.backgrounded() }
         refreshLiveChannel()
     }

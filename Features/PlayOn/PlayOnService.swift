@@ -34,6 +34,8 @@ final class PlayOnService {
     private(set) var isOnline = false
     private(set) var target: String?
     private(set) var move: Move?
+    /// Whether the last move this device started or asked for put the music where it was meant to go.
+    var moveLanded = false
     var roster = PlayOn.Roster()
     var serverDevices: [String: ServerDevice] = [:]
     var held = PlayOnHeld()
@@ -53,22 +55,43 @@ final class PlayOnService {
     private var channel: FlaccyServerLiveChannel?
     private var events: Task<Void, Never>?
     private var lostTouch: Task<Void, Never>?
+    private var remembered: String?
+    var offers = PlayOn.Offer()
+    private var onlineSince: ContinuousClock.Instant?
     private var namesAskedAt: ContinuousClock.Instant?
     private var namesAskedFor: Set<String> = []
     #if os(iOS)
     private var backgroundGrace: UIBackgroundTaskIdentifier = .invalid
     private var graceEnds: Task<Void, Never>?
+    private var graceUntil: ContinuousClock.Instant = .now
     #endif
 
     private init() {
-        shelf.onFound = { [weak self] in self?.remoteDidChange() }
+        shelf.onFound = { [weak self] in
+            self?.announce()
+            self?.remoteDidChange()
+        }
     }
 
     /// Starts listening to this device's own player, once at launch.
     func launched() {
         publisher.start()
+        remembered = PlayOnMemory.device
     }
 
+    /// True while this device controls another, or did when iOS ended the app a moment ago and will again once that device
+    /// answers.
+    var controlsAnother: Bool { target != nil || remembered != nil }
+
+    /// Takes control again of the device this one controlled when the app was ended, unless the person has started something
+    /// else since.
+    private func resumeControl(of presence: PlayOn.Presence) {
+        guard remembered == presence.device else { return }
+        remembered = nil
+        guard target == nil, move == nil, localState != .playing, presence.state == .playing || presence.state == .paused else { return }
+        MidgarLog.info("Play On goes on controlling \(name(of: presence.device)) after a new launch", category: .sync)
+        setTarget(presence.device)
+    }
 
     /// The sink the next live channel delivers its events to, kept in order on the main actor.
     func channelEvents() -> @Sendable (FlaccyServerLiveChannel.Event) -> Void {
@@ -86,12 +109,14 @@ final class PlayOnService {
         self.channel = channel
     }
 
-    /// The channel was let go on purpose, such as an iPhone going to the background with nothing playing.
+    /// The channel was let go on purpose, such as an iPhone going to the background with nothing playing. The device this one
+    /// controls stays the one it controls until the channel opens again, unless the server itself is gone.
     func detach() {
         channel = nil
         events?.cancel()
         events = nil
-        wentOffline()
+        wentOffline(onPurpose: true)
+        if ServerSyncService.engine.connectedServer == nil { setTarget(nil) }
     }
 
     private func handle(_ event: FlaccyServerLiveChannel.Event) {
@@ -104,6 +129,7 @@ final class PlayOnService {
 
     private func cameOnline() {
         isOnline = true
+        onlineSince = .now
         lostTouch?.cancel()
         lostTouch = nil
         MidgarLog.info("Play On is online", category: .sync)
@@ -113,14 +139,16 @@ final class PlayOnService {
         announce()
     }
 
-    private func wentOffline() {
+    private func wentOffline(onPurpose: Bool = false) {
         guard isOnline || !roster.isEmpty else { return }
         isOnline = false
-        roster.clear()
+        onlineSince = nil
+        if onPurpose, let target { roster.keep(only: target) } else { roster.clear() }
         outbox.clear()
         publisher.forget()
+        if !onPurpose { remembered = nil }
         MidgarLog.info("Play On is offline", category: .sync)
-        if let target { loseTouchLater(with: target) }
+        if !onPurpose, let target { loseTouchLater(with: target) }
         if let outgoing { finish(outgoing, refusal: .noAnswer) }
         announce()
         remoteDidChange()
@@ -138,8 +166,11 @@ final class PlayOnService {
         }
     }
 
+    /// Sends one command. A press that comes while the channel is on its way back, as when the app has just been opened
+    /// again, waits a moment for it.
     func deliver(_ command: PlayOn.Command, to device: String) async -> Bool {
-        guard let channel else { return false }
+        if !isOnline { await waitForChannel(within: .seconds(4)) }
+        guard isOnline, let channel else { return false }
         return await channel.send(command.frame(to: device))
     }
 
@@ -171,7 +202,9 @@ final class PlayOnService {
             held.settle(presence)
             if presence.state == .offline { targetWentAway(named: knownName) }
         }
+        offers.settle(roster.ordered)
         followIfLanded(presence)
+        resumeControl(of: presence)
         announce()
         if presence.device == target { remoteDidChange() }
     }
@@ -211,7 +244,6 @@ final class PlayOnService {
         }
     }
 
-
     #if DEBUG
     /// The id this device goes by in a household `PlayOnStage` posed for a capture, nil otherwise.
     private(set) var stagedSelfID: String?
@@ -238,6 +270,12 @@ final class PlayOnService {
     /// The person's other devices that are online, playing first.
     var otherDevices: [PlayOn.Device] {
         roster.ordered.filter { $0.id != selfID && $0.state != .offline }
+    }
+
+    /// True when `device` has music that can be brought here in one press.
+    func canPlayHere(from device: String) -> Bool {
+        let state = roster[device]?.state ?? .idle
+        return move == nil && isOnline && (state == .playing || state == .paused)
     }
 
     var ownName: String {
@@ -281,7 +319,6 @@ final class PlayOnService {
         return device.state == .paused ? String(localized: "Paused: \(line)") : line
     }
 
-
     /// What choosing `device` (nil for this one) would do, for the list to say so before the person taps.
     func choice(for device: String?) -> PlayOn.Choice {
         let drivenState = target.map { roster[$0]?.state ?? .offline } ?? localState
@@ -323,6 +360,8 @@ final class PlayOnService {
 
     func setTarget(_ device: String?) {
         guard target != device else { return }
+        remembered = nil
+        PlayOnMemory.device = device
         if let old = target { MidgarLog.info("Play On let go of \(name(of: old))", category: .sync) }
         target = device
         held = PlayOnHeld()
@@ -351,6 +390,8 @@ final class PlayOnService {
     func stage(_ presences: [PlayOn.Presence], controlling: String?, as selfID: String) {
         stagedSelfID = selfID
         isOnline = true
+        onlineSince = .now
+        offers = PlayOn.Offer()
         roster.clear()
         for presence in presences {
             _ = roster.apply(presence, receivedMs: Self.nowMs)
@@ -363,6 +404,7 @@ final class PlayOnService {
     #endif
 
     func beginMove(_ move: Move?) {
+        if move != nil { moveLanded = false }
         self.move = move
         announce()
     }
@@ -374,7 +416,6 @@ final class PlayOnService {
     var serverNowMs: Int64 {
         roster.clock.serverNow(localMs: Self.nowMs)
     }
-
 
     /// True while this device should keep its channel open with the app in the background: always on a Mac, and on an iPhone
     /// or iPad while it plays, and for a little while after, so a pause from another device can be undone.
@@ -398,9 +439,49 @@ final class PlayOnService {
         ServerSyncLifecycle.shared.playOnNeedsChanged()
     }
 
-    #if os(iOS)
     private static let backgroundGraceLength: Duration = .seconds(25)
 
+    /// Opens the channel for someone who works the devices without the app in front of them (Siri, a control, a widget, the
+    /// watch, Handoff) and waits until the devices have said what they play. The channel stays open for a while after, so
+    /// what was asked is carried out and the next press finds it open. False when the server cannot be reached in time.
+    func reachDevices(within timeout: Duration = .seconds(8)) async -> Bool {
+        #if os(iOS)
+        if UIApplication.shared.applicationState != .active { holdChannel(for: Self.backgroundGraceLength) }
+        #endif
+        ServerSyncLifecycle.shared.playOnNeedsChanged()
+        let deadline = ContinuousClock.now + timeout
+        while !hasHeardDevices, ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return isAvailable
+    }
+
+    /// True once the devices online have had time to say what they play: the server passes their last words on as soon as the
+    /// channel opens, all of them together.
+    private var hasHeardDevices: Bool {
+        guard isAvailable, let onlineSince else { return false }
+        let open = ContinuousClock.now - onlineSince
+        return open > .milliseconds(1_500) || (open > .milliseconds(300) && !otherDevices.isEmpty)
+    }
+
+    private func waitForChannel(within timeout: Duration) async {
+        let deadline = ContinuousClock.now + timeout
+        while !isOnline, ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
+    /// Waits until a move this device started or asked for has ended; true when the music went where it was meant to go.
+    @discardableResult
+    func waitForMove(within timeout: Duration = .seconds(14)) async -> Bool {
+        let deadline = ContinuousClock.now + timeout
+        while move != nil, ContinuousClock.now < deadline, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return move == nil && moveLanded
+    }
+
+    #if os(iOS)
     /// Keeps the app awake for a short while after the music stops in the background, so the pause another device sent can be
     /// followed by its play; iOS suspends the app after that, and the device leaves the others' lists.
     private func holdChannelAfterPlayback() {
@@ -411,12 +492,21 @@ final class PlayOnService {
             return
         }
         guard backgroundGrace == .invalid, isOnline else { return }
+        holdChannel(for: Self.backgroundGraceLength)
+    }
+
+    /// Keeps the app awake and its channel open for `length` more with the app in the background.
+    private func holdChannel(for length: Duration) {
+        graceUntil = max(graceUntil, .now + length)
+        guard backgroundGrace == .invalid else { return }
         backgroundGrace = UIApplication.shared.beginBackgroundTask(withName: "Play On") { [weak self] in
             MainActor.assumeIsolated { self?.endGrace() }
         }
         graceEnds = Task { [weak self] in
-            try? await Task.sleep(for: Self.backgroundGraceLength)
-            guard !Task.isCancelled else { return }
+            while let until = self?.graceUntil, ContinuousClock.now < until {
+                try? await Task.sleep(until: until, clock: .continuous)
+                guard !Task.isCancelled else { return }
+            }
             self?.endGrace()
         }
     }
@@ -424,6 +514,7 @@ final class PlayOnService {
     private func endGrace() {
         graceEnds?.cancel()
         graceEnds = nil
+        graceUntil = .now
         guard backgroundGrace != .invalid else { return }
         let task = backgroundGrace
         backgroundGrace = .invalid

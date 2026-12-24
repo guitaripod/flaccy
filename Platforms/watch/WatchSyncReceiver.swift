@@ -33,6 +33,11 @@ final class WatchSyncStatus {
 
     private(set) var storage: WatchStorage = .unknown
 
+    /// Whether the iPhone can reach the person's other devices, so the watch offers to control them.
+    private(set) var hasDevices = UserDefaults.standard.bool(forKey: WatchSyncStatus.hasDevicesKey)
+
+    private static let hasDevicesKey = "flaccy.watch.hasDevices"
+
     private var fileArrivedRecently = false
 
     @ObservationIgnored private var quietTask: Task<Void, Never>?
@@ -45,6 +50,12 @@ final class WatchSyncStatus {
 
     func apply(batch: SyncBatch) {
         incoming = batch
+    }
+
+    func apply(hasDevices: Bool) {
+        guard self.hasDevices != hasDevices else { return }
+        self.hasDevices = hasDevices
+        UserDefaults.standard.set(hasDevices, forKey: Self.hasDevicesKey)
     }
 
     func apply(storage: WatchStorage) {
@@ -322,6 +333,8 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
         if let wrist = Discover.Wrist(encoded: context[SyncKeys.discover] as? Data) {
             DispatchQueue.main.async { WatchDiscoverStore.shared.take(wrist) }
         }
+        let hasDevices = context[SyncKeys.hasDevices] != nil
+        DispatchQueue.main.async { self.status.apply(hasDevices: hasDevices) }
         let progress = EnrichmentJobTransfer.decode(context[SyncKeys.enrichmentJob])
         let batch = SyncBatchTransfer.decode(context[SyncKeys.syncBatch])
         guard progress != nil || batch != nil else { return }

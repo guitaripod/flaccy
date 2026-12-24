@@ -671,6 +671,7 @@ enum DemoRouter {
                     sheet.animateChanges { sheet.selectedDetentIdentifier = .large }
                 }
             }
+        case "play-on-offer": PlayOnStage.pose(controlling: false) {}
         case "behind-the-song": player.expandShowingBehindTheSong(card: env["FLACCY_BEHIND_CARD"].flatMap(BehindTheSongCard.init(rawValue:)))
         case "lyrics": player.expandShowingLyrics()
         case "chart-share":

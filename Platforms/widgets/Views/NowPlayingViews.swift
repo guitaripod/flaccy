@@ -42,7 +42,8 @@ struct NowPlayingText {
     }
 
     var status: String {
-        guard shelf.nowPlaying != nil else { return String(localized: "Flaccy") }
+        guard let song = shelf.nowPlaying else { return String(localized: "Flaccy") }
+        if shelf.isPlaying, let device = song.device { return String(localized: "Playing on \(device)") }
         return shelf.isPlaying ? String(localized: "Now Playing") : String(localized: "Paused")
     }
 }

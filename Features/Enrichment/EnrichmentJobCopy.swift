@@ -29,7 +29,7 @@ nonisolated enum EnrichmentJobCopy {
     }
 
     static var needsEntitlement: String {
-        String(localized: "AI cleanup needs Flaccy Lifetime")
+        String(localized: "AI cleanup needs Flaccy Pro")
     }
 
     static var dailyLimit: String {

@@ -111,8 +111,8 @@ nonisolated final class LyricsMeaningService: Sendable {
     }
 
     /// A reading of the song, or of `focus` within it: a stored one, else
-    /// flaccy-api's, which is then stored. AI comes with Flaccy Lifetime and
-    /// the trial, like the library cleanup.
+    /// flaccy-api's, which is then stored. AI comes with Flaccy Pro, on either
+    /// plan, and with the trial, like the library cleanup.
     func reading(
         for song: MeaningSong, document: LyricsDocument, focus: MeaningFocus?, story: SongStory?
     ) async -> MeaningReading {

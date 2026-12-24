@@ -156,6 +156,11 @@ public struct ServerDevice: Hashable, Sendable, Codable, Identifiable {
 
 public struct ServerDevicesReply: Hashable, Sendable, Codable {
     public var devices: [ServerDevice]
+
+    /// The devices the person sees: a server before 1.8.0 also sends the ones already removed.
+    public var listed: [ServerDevice] {
+        devices.filter { $0.revokedAt == nil }
+    }
 }
 
 /// One client write: a dense per-instance id, a stamp, a name and its arguments.

@@ -11,6 +11,8 @@ nonisolated struct WidgetShelf: Codable, Equatable, Sendable {
         var album: String
         var artworkFile: String?
         var tint: WidgetTint?
+        /// The device the song plays on while this one controls it, nil for this one's own music.
+        var device: String?
     }
 
     nonisolated struct Recent: Codable, Equatable, Sendable, Identifiable {
@@ -49,9 +51,10 @@ nonisolated enum WidgetKind {
     static let playPauseControl = "com.midgarcorp.flaccy.widgets.control.playPause"
     static let nextControl = "com.midgarcorp.flaccy.widgets.control.next"
     static let libraryRadioControl = "com.midgarcorp.flaccy.widgets.control.libraryRadio"
+    static let playHereControl = "com.midgarcorp.flaccy.widgets.control.playHere"
 
     static let all = [nowPlaying, recents]
-    static let controls = [playPauseControl, nextControl, libraryRadioControl]
+    static let controls = [playPauseControl, nextControl, libraryRadioControl, playHereControl]
 }
 
 /// Where a tap on a widget lands: the full player, or one Jump Back In entry, carried as a `flaccy://widget/…` link.

@@ -150,6 +150,7 @@ struct Device {
     deaf: bool,
     notices: Vec<(String, NoticeStyle)>,
     sent_commands: Vec<(i64, String)>,
+    awaits_rest: bool,
 }
 
 /// The server's live channel: stamps and relays presence, relays commands to a device that is there, and refuses them when it
@@ -181,6 +182,7 @@ impl Relay {
                     deaf: false,
                     notices: Vec::new(),
                     sent_commands: Vec::new(),
+                    awaits_rest: false,
                 }
             })
             .collect();
@@ -300,13 +302,15 @@ impl Relay {
                 device.player.playing = adoption.play;
                 device.player.shuffle = adoption.shuffle;
                 device.player.repeat = adoption.repeat;
+                device.awaits_rest = adoption.rest_follows;
                 device.player.anchor(adoption.position_ms, now);
                 let queue_id = device.player.queue_id.clone();
                 device.engine.adopted(&adoption.transfer, Ok(queue_id));
                 self.report(at);
             }
-            Effect::Append { tracks, queue_id } => {
+            Effect::Append { tracks, queue_id, more } => {
                 let device = &mut self.devices[at];
+                device.awaits_rest = more;
                 if device.player.queue_id == queue_id {
                     device.player.queue.extend(tracks);
                     device.player.rev += 1;
@@ -507,11 +511,27 @@ fn a_long_queue_arrives_whole_and_in_order_in_parts() {
     assert_eq!(arrived, songs[1_475..].to_vec(), "25 songs of history, the current one and every song after it");
     assert_eq!(kitchen.title(), Some("Song 1500"));
     assert_eq!(kitchen.index, 25);
+    assert!(!relay.devices[1].awaits_rest, "the last part says that it is the last");
     let commands = &relay.devices[0].sent_commands;
     assert!(commands.iter().filter(|(_, name)| name == "playon.extend").count() > 3);
     for window in commands.windows(6) {
         assert!(window[5].0 - window[0].0 >= 1_100, "six commands inside 1.1 s: {window:?}");
     }
+}
+
+#[test]
+fn the_last_part_of_a_queue_ends_the_wait_even_when_none_of_its_songs_are_here() {
+    let songs = library(3_000);
+    let mut relay = Relay::new(&[("a", "Studio", &songs), ("b", "Kitchen", &songs[..20])]);
+    relay.play("a", &songs, 0);
+    relay.wait(500);
+    let device = &mut relay.devices[0];
+    device.engine.choose(Some("b"), &mut device.shelf);
+    relay.wait(300);
+    assert!(relay.devices[1].awaits_rest, "more parts are on their way");
+    relay.wait(20_000);
+    assert_eq!(relay.devices[1].player.queue.len(), 20);
+    assert!(!relay.devices[1].awaits_rest);
 }
 
 #[test]
@@ -587,6 +607,55 @@ fn the_music_comes_here_when_asked_for() {
     assert!(!relay.devices[1].player.playing);
     assert_eq!(relay.view("a").target, None);
     assert_eq!(relay.view("b").target.as_deref(), Some("a"));
+}
+
+#[test]
+fn a_quiet_device_offers_the_music_that_plays_elsewhere_until_it_comes_here() {
+    let songs = library(4);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.play("desk", &songs, 1);
+    relay.wait(1_000);
+    assert_eq!(relay.device("desk").engine.view().offer, None, "the device that plays offers nothing");
+    let view = relay.device("den").engine.view();
+    assert_eq!(view.offered().map(|device| device.name.as_str()), Some("Desk"));
+    relay.device("den").engine.bring_here("desk");
+    assert_eq!(relay.device("den").engine.view().offer.as_deref(), Some("desk"), "the offer stays while the music comes");
+    relay.wait(1_000);
+    let den = relay.device("den");
+    assert!(den.player.playing);
+    assert_eq!(den.player.title(), Some(songs[1].as_str()));
+    assert_eq!(den.engine.view().offer, None);
+    assert!(!relay.device("desk").player.playing);
+}
+
+#[test]
+fn an_offer_put_away_stays_away_while_that_music_plays() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    relay.play("desk", &songs, 0);
+    relay.wait(1_000);
+    relay.device("den").engine.decline_offer("desk");
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.close("den");
+    let den = relay.at("den");
+    relay.open(den);
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+}
+
+#[test]
+fn controlling_a_device_ends_its_offer() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("desk", "Desk", &songs), ("den", "Den", &songs)]);
+    relay.play("desk", &songs, 0);
+    relay.wait(1_000);
+    relay.device("den").engine.control(Some("desk"));
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer, None);
+    relay.device("den").engine.control(None);
+    relay.wait(1_000);
+    assert_eq!(relay.device("den").engine.view().offer.as_deref(), Some("desk"));
 }
 
 #[test]

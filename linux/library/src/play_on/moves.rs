@@ -395,6 +395,7 @@ impl Engine {
             shuffle: load.shuffle,
             repeat: load.repeat,
             context: load.context,
+            rest_follows: load.more,
         }));
     }
 
@@ -416,8 +417,10 @@ impl Engine {
         self.answer(transfer, &incoming.from, true, None, incoming.missing);
         let name = self.name_of(&incoming.from);
         self.notify(copy::now_playing_here(&name), NoticeStyle::Success);
-        for tracks in incoming.waiting.iter().filter(|tracks| !tracks.is_empty()) {
-            self.effects.push(Effect::Append { tracks: tracks.clone(), queue_id: queue_id.clone() });
+        let parts = incoming.waiting.len();
+        for (at, tracks) in incoming.waiting.into_iter().enumerate() {
+            let more = !incoming.finished || at + 1 < parts;
+            self.effects.push(Effect::Append { tracks, queue_id: queue_id.clone(), more });
         }
         if incoming.finished {
             self.incoming = None;
@@ -435,9 +438,7 @@ impl Engine {
         let Some(incoming) = self.incoming.as_mut() else { return };
         match incoming.queue_id.clone() {
             Some(queue_id) => {
-                if !tracks.is_empty() {
-                    self.effects.push(Effect::Append { tracks, queue_id });
-                }
+                self.effects.push(Effect::Append { tracks, queue_id, more });
                 if !more {
                     self.incoming = None;
                 }

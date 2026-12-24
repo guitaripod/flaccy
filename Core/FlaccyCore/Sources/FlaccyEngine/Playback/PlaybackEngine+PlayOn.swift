@@ -14,10 +14,11 @@ extension PlaybackEngine {
 
     /// Takes the queue another device moved here exactly as it came (docs/server/PROTOCOL.md section 9.1): its order, since a
     /// shuffled queue arrives in its played order, its shuffle and repeat, and the song at `index` `position` seconds in, playing
-    /// when `play`. Nothing here changes when it is refused.
+    /// when `play`. With `restFollows` the queue has more songs on their way, and no similar ones are added before they are in.
+    /// Nothing here changes when it is refused.
     public func adoptQueue(
         _ tracks: [Track], startingAt index: Int, position: TimeInterval, play: Bool, shuffle: Bool, repeatMode: RepeatMode,
-        context: PlaybackContext?
+        context: PlaybackContext?, restFollows: Bool = false
     ) throws(AdoptRefusal) {
         guard tracks.indices.contains(index) else { return }
         if playbackIsGated() { throw .gated }
@@ -30,6 +31,8 @@ extension PlaybackEngine {
         originalQueue = tracks
         queue = tracks
         currentIndex = index
+        restOfMovedQueue?.cancel()
+        restOfMovedQueue = restFollows ? waitForTheRest() : nil
         shuffleEnabled = shuffle
         self.repeatMode = repeatMode
         rebuildPlayerPaused(at: position)
@@ -52,8 +55,26 @@ extension PlaybackEngine {
         )
     }
 
-    /// Adds the rest of a moved queue behind what is already queued, in the order it came.
-    public func appendAdopted(_ tracks: [Track]) {
+    private static let restPatience: Duration = .seconds(10)
+
+    /// Holds similar songs back until the rest of a moved queue is in, or the device that sends it has gone quiet.
+    private func waitForTheRest() -> Task<Void, Never> {
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.restPatience)
+            guard !Task.isCancelled else { return }
+            self?.restArrived()
+        }
+    }
+
+    private func restArrived() {
+        restOfMovedQueue?.cancel()
+        restOfMovedQueue = nil
+        if isPlaying { scheduleAutoplayContinuationIfNeeded() }
+    }
+
+    /// Adds a part of the rest of a moved queue behind what is already queued, in the order it came. `isLast` when no more follow.
+    public func appendAdopted(_ tracks: [Track], isLast: Bool) {
+        defer { if isLast { restArrived() } }
         guard !tracks.isEmpty, !queue.isEmpty else { return }
         queue.append(contentsOf: tracks)
         originalQueue.append(contentsOf: tracks)

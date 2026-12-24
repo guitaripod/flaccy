@@ -13,7 +13,11 @@ final class PlayOnDeviceRow: UIControl {
         var isChosen: Bool
         var isPlaying: Bool
         var isMovingHere: Bool
+        var canPlayHere = false
     }
+
+    /// The person wants this device's music on the one in their hand.
+    var onPlayHere: (() -> Void)?
 
     private let tile = UIView()
     private let icon = UIImageView()
@@ -22,6 +26,7 @@ final class PlayOnDeviceRow: UIControl {
     private let bars = PlayOnLevelBars()
     private let check = UIImageView(image: UIImage(systemName: "checkmark.circle.fill"))
     private let spinner = UIActivityIndicatorView(style: .medium)
+    private let playHere = UIButton(type: .system)
     private(set) var model: Model?
 
     override init(frame: CGRect) {
@@ -54,10 +59,14 @@ final class PlayOnDeviceRow: UIControl {
         statusLabel.adjustsFontForContentSizeCategory = true
         statusLabel.numberOfLines = 2
 
-        let labels = UIStackView(arrangedSubviews: [nameLabel, statusLabel])
+        playHere.configuration = .playHere()
+        playHere.addAction(UIAction { [weak self] _ in self?.onPlayHere?() }, for: .touchUpInside)
+
+        let labels = UIStackView(arrangedSubviews: [nameLabel, statusLabel, playHere])
         labels.axis = .vertical
+        labels.alignment = .leading
         labels.spacing = 2
-        labels.isUserInteractionEnabled = false
+        labels.setCustomSpacing(8, after: statusLabel)
 
         check.tintColor = .tintColor
         check.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 22, weight: .semibold)
@@ -67,12 +76,10 @@ final class PlayOnDeviceRow: UIControl {
         let trailing = UIStackView(arrangedSubviews: [bars, spinner, check])
         trailing.spacing = 10
         trailing.alignment = .center
-        trailing.isUserInteractionEnabled = false
 
         let row = UIStackView(arrangedSubviews: [tile, labels, trailing])
         row.spacing = 14
         row.alignment = .center
-        row.isUserInteractionEnabled = false
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
 
@@ -104,6 +111,20 @@ final class PlayOnDeviceRow: UIControl {
         accessibilityLabel = model.name
         accessibilityValue = model.status
         accessibilityTraits = model.isChosen ? [.button, .selected] : .button
+        playHere.isHidden = !model.canPlayHere
+        accessibilityCustomActions = model.canPlayHere ? [
+            UIAccessibilityCustomAction(name: PlayOnCopy.playHere) { [weak self] _ in
+                self?.onPlayHere?()
+                return true
+            },
+        ] : nil
+    }
+
+    /// The whole row is one control but for the button that brings its music here, which takes a little more than its own shape.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard super.hitTest(point, with: event) != nil else { return nil }
+        let reach = playHere.convert(playHere.bounds, to: self).insetBy(dx: -8, dy: -6)
+        return !playHere.isHidden && reach.contains(point) ? playHere : self
     }
 
     override var isHighlighted: Bool {

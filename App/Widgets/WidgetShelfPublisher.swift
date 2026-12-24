@@ -21,6 +21,8 @@ import AppKit
 final class WidgetShelfPublisher {
 
     static let shared = WidgetShelfPublisher()
+    /// Posted when the shelf holds something else than before, the cover of the song included.
+    static let didChange = Notification.Name("com.midgarcorp.flaccy.WidgetShelfDidChange")
 
     private(set) var shelf: WidgetShelf
     private(set) var reloadCount = 0
@@ -82,7 +84,8 @@ final class WidgetShelfPublisher {
             let kept = shelf.nowPlaying?.artworkFile == name && Self.fileExists(name) ? shelf.nowPlaying : nil
             next.nowPlaying = WidgetShelf.NowPlaying(
                 title: track.title, artist: track.artist, album: track.albumTitle,
-                artworkFile: kept?.artworkFile, tint: kept?.tint
+                artworkFile: kept?.artworkFile, tint: kept?.tint,
+                device: PlayOnService.shared.target.map(PlayOnService.shared.name(of:))
             )
             if kept == nil, artworkKey != key {
                 artworkKey = key
@@ -147,6 +150,7 @@ final class WidgetShelfPublisher {
         if next.recents != shelf.recents { kinds.insert(WidgetKind.recents) }
         let controls = next.isPlaying != shelf.isPlaying
         shelf = next
+        NotificationCenter.default.post(name: Self.didChange, object: nil)
         requestReload(kinds, controls: controls)
     }
 

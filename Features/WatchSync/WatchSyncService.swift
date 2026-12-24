@@ -67,6 +67,7 @@ final class WatchSyncService: NSObject {
     var revisionObserver: NSObjectProtocol?
     var accentObserver: NSObjectProtocol?
     var themeObserver: NSObjectProtocol?
+    var devicesObserver: NSObjectProtocol?
 
     private var trackIndex: [String: Track]?
     private var stemCache: [URL: String] = [:]
@@ -92,6 +93,7 @@ final class WatchSyncService: NSObject {
         observeRevisions()
         observeAccent()
         discover.follow { [weak self] in self?.scheduleContextPublish() }
+        observeDevices()
         ContinuedWork.watchSync.onExpiration = { [weak self] _ in self?.suspendPreparation() }
     }
 
@@ -687,6 +689,21 @@ final class WatchSyncService: NSObject {
             queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.scheduleContextPublish() }
+        }
+    }
+
+    /// Tells the watch when the person's other devices can, or can no longer, be controlled through this iPhone. Every song
+    /// change on another device passes here, so a context already on its way out is left alone.
+    private func observeDevices() {
+        devicesObserver = NotificationCenter.default.addObserver(
+            forName: PlayOnService.didChange,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, WatchPlayOnBridge.isOffered != (self.lastSentContext[SyncKeys.hasDevices] != nil) else { return }
+                self.scheduleContextPublish()
+            }
         }
     }
 

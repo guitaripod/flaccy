@@ -267,7 +267,8 @@ final class PlayOnViewController: UIViewController {
                 symbol: PlayOnCopy.symbol(for: service.kind(of: device.id)),
                 isChosen: isTarget,
                 isPlaying: isTarget ? service.remotePlaying : device.state == .playing,
-                isMovingHere: service.move?.to == device.id
+                isMovingHere: service.move?.to == device.id,
+                canPlayHere: service.canPlayHere(from: device.id)
             ))
         }
     }
@@ -276,6 +277,7 @@ final class PlayOnViewController: UIViewController {
         let row = PlayOnDeviceRow()
         row.accessibilityIdentifier = "playOn.device.\(device)"
         row.addAction(UIAction { [weak self] _ in self?.choose(device) }, for: .touchUpInside)
+        row.onPlayHere = { [weak self] in self?.playHere(from: device) }
         row.addInteraction(UIContextMenuInteraction(delegate: self))
         otherRows[device] = row
         return row
@@ -316,6 +318,12 @@ final class PlayOnViewController: UIViewController {
         }
     }
 
+    private func playHere(from device: String) {
+        service.bringHere(from: device)
+        closesWhenSettled = true
+        render()
+    }
+
     private func choose(_ device: String?) {
         let choice = service.choice(for: device)
         service.choose(device)
@@ -336,17 +344,14 @@ extension PlayOnViewController: UIContextMenuInteractionDelegate {
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             guard let self else { return nil }
             var actions: [UIMenuElement] = []
-            if self.service.target != device {
-                actions.append(UIAction(title: PlayOnCopy.controlAction, image: UIImage(systemName: "slider.horizontal.3")) { [weak self] _ in
-                    self?.service.control(device)
-                    self?.closesWhenSettled = true
-                    self?.render()
+            if self.service.canPlayHere(from: device) {
+                actions.append(UIAction(title: PlayOnCopy.playHere, image: UIImage(systemName: PlayOnCopy.playHereSymbol)) { [weak self] _ in
+                    self?.playHere(from: device)
                 })
             }
-            let state = self.service.roster[device]?.state ?? .idle
-            if state == .playing || state == .paused {
-                actions.append(UIAction(title: PlayOnCopy.bringHereAction, image: UIImage(systemName: "arrow.down.to.line")) { [weak self] _ in
-                    self?.service.bringHere(from: device)
+            if self.service.target != device {
+                actions.append(UIAction(title: PlayOnCopy.controlAction, image: UIImage(systemName: PlayOnCopy.controlSymbol)) { [weak self] _ in
+                    self?.service.control(device)
                     self?.closesWhenSettled = true
                     self?.render()
                 })

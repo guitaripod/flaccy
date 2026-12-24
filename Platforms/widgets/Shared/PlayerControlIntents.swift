@@ -54,6 +54,18 @@ struct PreviousSongIntent: AudioPlaybackIntent {
     }
 }
 
+/// Brings the music another device plays to this one. Shortcuts has `PlayHereIntent`, which can name the device.
+struct PlayHereControlIntent: AudioPlaybackIntent {
+    static let title: LocalizedStringResource = "Play Here"
+    static let description = IntentDescription("Brings the music on another device to this one, at the same place in the song.")
+    static let isDiscoverable = false
+
+    func perform() async throws -> some IntentResult {
+        try await PlayerRemote.playHere()
+        return .result()
+    }
+}
+
 /// Starts Library Radio, the endless station Home's button starts.
 struct LibraryRadioControlIntent: AudioPlaybackIntent {
     static let title: LocalizedStringResource = "Library Radio"

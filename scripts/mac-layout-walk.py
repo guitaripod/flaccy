@@ -99,6 +99,7 @@ SCREENS = {
     "behind-end": ["--shot-behind-the-song", "end"],
     "queue": ["--shot-queue"],
     "play-on": ["--shot-play-on"],
+    "play-on-offer": ["--shot-play-on", "offer"],
     "eq-simple": ["--shot-equalizer", "simple"],
     "eq-advanced": ["--shot-equalizer", "advanced"],
     "eq-describe": ["--shot-equalizer", "describe"],

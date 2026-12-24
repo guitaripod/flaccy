@@ -72,7 +72,7 @@ nonisolated enum PlaylistMakerCopy {
     static func failure(_ failure: PlaylistMakerFailure) -> String {
         switch failure {
         case .needsEntitlement:
-            return String(localized: "Making playlists uses Flaccy's AI, which comes with Flaccy Lifetime.")
+            return String(localized: "Making playlists uses Flaccy's AI, which comes with Flaccy Pro.")
         case .emptyLibrary:
             return String(localized: "There is no music to choose from yet. Add your music, then ask again.")
         case .unreachable:

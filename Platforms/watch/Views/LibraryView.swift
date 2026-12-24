@@ -77,7 +77,10 @@ struct LibraryView: View {
         } else if syncStatus.isReceiving {
             ReceivingLibraryView()
         } else {
-            EmptyLibraryView(errorReason: syncStatus.lastErrorReason)
+            EmptyLibraryView(
+                errorReason: syncStatus.lastErrorReason,
+                onShowDevices: syncStatus.hasDevices ? { onOpen(.devices) } : nil
+            )
         }
     }
 
@@ -133,6 +136,11 @@ struct LibraryView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                }
+                if syncStatus.hasDevices {
+                    Button { onOpen(.devices) } label: { DevicesRow() }
+                        .buttonStyle(.plain)
+                        .id("devices")
                 }
             }
 

@@ -129,6 +129,7 @@ final class MenuBarExtraController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         let sleepItem = menu.addItem(withTitle: sleepTimerTitle(), action: nil, keyEquivalent: "")
         sleepItem.submenu = SleepTimerMenuBuilder.build()
+        if let playOn = MacPlayOnMenu.item() { menu.addItem(playOn) }
 
         let serverLines = ServerMenuLines.current()
         if !serverLines.isEmpty {

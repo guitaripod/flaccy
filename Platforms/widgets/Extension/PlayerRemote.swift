@@ -8,4 +8,5 @@ enum PlayerRemote {
     static func next() async throws {}
     static func previous() async throws {}
     static func startLibraryRadio() async throws {}
+    static func playHere() async throws {}
 }

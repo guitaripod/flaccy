@@ -46,6 +46,13 @@ enum PlayOnExercise {
         }
     }
 
+    /// Opens the live channel the way an app in front does. A system alert waiting for the person, such as another device's
+    /// sign-in, leaves a phone's app inactive for as long as nobody answers it, and the channel would wait with it.
+    private static func openAsIfInFront() {
+        ServerSyncLifecycle.shared.connected()
+        ServerSyncLifecycle.shared.becameActive()
+    }
+
     private static func links() -> [FlaccyServerLink] {
         (ProcessInfo.processInfo.environment[environmentKey] ?? "").split(separator: " ").compactMap {
             FlaccyServerLink(text: String($0))
@@ -93,7 +100,7 @@ enum PlayOnExercise {
         let tracks = songs()
 
         _ = try await FlaccyServerSetupGateway().connect(link: links[0], deviceName: "Play On Phone")
-        ServerSyncLifecycle.shared.connected()
+        openAsIfInFront()
         try await waitFor("this device's live channel opens") { service.isAvailable }
         let selfID = try require(service.selfID, "this device has an id")
         step("this device is online as \(selfID)")
@@ -114,6 +121,8 @@ enum PlayOnExercise {
         try await worksEveryControl(tracks, peer: peer)
         try await playsChosenMusicThere(tracks, peer: peer)
         try await bringsTheMusicBack(tracks, peer: peer, songs: moved.songs, selfID: selfID)
+        try await worksForAHandElsewhere(peer: peer, songs: moved.songs, selfID: selfID)
+        try await offersTheMusicPlayingElsewhere(peer: peer, songs: moved.songs, selfID: selfID)
         try await keepsTheMusicHereWhenRefused(peer: peer, selfID: selfID)
         try await letsGoOfADeviceThatLeaves(peer: peer)
         if AudioPlayer.local.engine.isPlaying { AudioPlayer.local.togglePlayPause() }
@@ -138,14 +147,18 @@ enum PlayOnExercise {
     }
 
     private static func movesTheMusic(_ tracks: [Track], to peer: PlayOnPeer, selfID: String) async throws -> PlayOn.Load {
-        try await Task.sleep(for: .seconds(2))
+        let engine = AudioPlayer.local.engine
+        try await waitFor("this device is heard past 1.5 s") { engine.currentTime >= 1.5 }
         try expect(service.choice(for: peer.id) == .move, "choosing the other device while playing moves the music")
+        let heardMs = Int64(engine.currentTime * 1000)
         service.choose(peer.id)
         let load = try await peer.command(from: selfID) { if case .load = $0 { true } else { false } }
         guard case .load(let moved) = load else { throw Failure(step: "a load arrived") }
         try expect(moved.songs.map(\.title) == tracks.map(\.title), "the whole queue went in order")
         try expect(moved.index == 1 && moved.play && !moved.more, "the load starts the playing song, playing")
-        try expect(moved.positionMs >= 1_500, "the load carries where the song was (\(moved.positionMs) ms)")
+        try expect(
+            abs(moved.positionMs - heardMs) <= 400, "the load carries where the song was (\(moved.positionMs) ms, heard to \(heardMs) ms)"
+        )
         try expect(AudioPlayer.local.engine.isPlaying, "this device keeps playing until the answer")
         await peer.send(.ack(PlayOn.Ack(transfer: moved.transfer, ok: true, reason: nil, missing: 0)), to: selfID)
         try await waitFor("this device pauses and controls the other") {
@@ -254,6 +267,64 @@ enum PlayOnExercise {
         try expect((30...34).contains(engine.currentTime), "it starts where the other device was (\(engine.currentTime))")
         try expect(service.target == nil && service.move == nil, "this device controls itself again")
         step("the music came back at \(engine.currentTime) s")
+    }
+
+    /// Siri, Shortcuts and the watch work the other device while this one plays its own music and takes control of nothing.
+    private static func worksForAHandElsewhere(peer: PlayOnPeer, songs: [PlayOnSong], selfID: String) async throws {
+        await peer.presence(state: .playing, song: songs[2], positionMs: 30_000, now: peer.now())
+        try await waitFor("this device hears the other play") { service.roster[peer.id]?.state == .playing }
+        try await PlayOnRemote.run(.playPause, on: peer.id)
+        try await peer.expect(.pause, from: selfID)
+        #if os(iOS)
+        let look = try await wrist(.look, on: nil)
+        try expect(look.devices.map(\.id) == [selfID, peer.id] && look.devices[0].isPhone, "the watch lists this iPhone and the other device")
+        try expect(look[peer.id]?.title == songs[2].title && look[peer.id]?.volume == 0.5, "the watch hears the other device's song and level")
+        _ = try await wrist(.volume(0.25), on: peer.id)
+        try await peer.expect(.volume(0.25), from: selfID)
+        _ = try await wrist(.next, on: peer.id)
+        try await peer.expect(.next, from: selfID)
+        let paused = try await wrist(.pause, on: selfID)
+        try expect(!AudioPlayer.local.engine.isPlaying && paused[selfID]?.isPlaying == false, "the watch pauses this iPhone")
+        #else
+        AudioPlayer.local.togglePlayPause()
+        #endif
+        try expect(service.target == nil, "a hand elsewhere takes control of nothing here")
+        step("shortcuts and the watch work the other device")
+    }
+
+    #if os(iOS)
+    private static func wrist(_ action: WristRemote.Action, on device: String?) async throws -> WristRemote.State {
+        let request = WristRemote.encode(WristRemote.Request(action, device: device))
+        let answer = await WatchPlayOnBridge.answer(request.map { [SyncKeys.wristRemote: $0] } ?? [:])
+        let state = try require(WristRemote.decode(WristRemote.State.self, from: answer[SyncKeys.wristRemote]), "an answer to the watch")
+        try expect(state.problem == nil, "the watch hears no problem (\(String(describing: state.problem)))")
+        return state
+    }
+    #endif
+
+    /// A quiet device offers what another plays, puts the offer away when asked, and brings the music here in one press.
+    private static func offersTheMusicPlayingElsewhere(peer: PlayOnPeer, songs: [PlayOnSong], selfID: String) async throws {
+        try await waitFor("a quiet device offers the music the other plays") { service.offer == peer.id }
+        try expect(service.offerCard?.title == songs[2].title, "the offer names the song")
+        service.declineOffer()
+        try expect(service.offer == nil, "an offer put away stays away")
+        await peer.presence(state: .paused, song: songs[2], positionMs: 31_000, now: peer.now())
+        try await waitFor("the other device pauses") { service.roster[peer.id]?.state == .paused }
+        await peer.presence(state: .playing, song: songs[2], positionMs: 31_000, now: peer.now())
+        try await waitFor("the offer comes back when the music starts again") { service.offer == peer.id }
+        let taking = Task { try await PlayOnRemote.playHere(from: nil) }
+        try await peer.expect(.handoff(to: selfID), from: selfID)
+        await peer.send(.load(PlayOn.Load(
+            transfer: ServerSyncIDs.uuidV7(nowMs: PlayOnService.nowMs), songs: songs, index: 2, positionMs: 31_000, play: true,
+            shuffle: false, repeatMode: .off, context: nil, more: false
+        )), to: selfID)
+        let ack = try await peer.command(from: selfID) { if case .ack = $0 { true } else { false } }
+        guard case .ack(let answer) = ack, answer.ok else { throw Failure(step: "Play Here takes the music") }
+        try await taking.value
+        let engine = AudioPlayer.local.engine
+        try expect(engine.isPlaying && engine.queue.count == songs.count, "Play Here plays the other device's queue here")
+        try expect(service.offer == nil, "a device that plays offers nothing")
+        step("Play Here brought the music at \(engine.currentTime) s")
     }
 
     private static func keepsTheMusicHereWhenRefused(peer: PlayOnPeer, selfID: String) async throws {

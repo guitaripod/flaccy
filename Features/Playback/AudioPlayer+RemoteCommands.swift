@@ -9,22 +9,22 @@ extension AudioPlayer {
 
         center.playCommand.addTarget { @Sendable [weak self] _ in
             DispatchQueue.main.async {
-                guard let self, !self.isPlaying else { return }
-                self.togglePlayPause()
+                guard let self, !self.shownBySystem.isPlaying else { return }
+                self.shownBySystem.togglePlayPause()
             }
             return .success
         }
 
         center.pauseCommand.addTarget { @Sendable [weak self] _ in
             DispatchQueue.main.async {
-                guard let self, self.isPlaying else { return }
-                self.togglePlayPause()
+                guard let self, self.shownBySystem.isPlaying else { return }
+                self.shownBySystem.togglePlayPause()
             }
             return .success
         }
 
         center.togglePlayPauseCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.togglePlayPause() }
+            DispatchQueue.main.async { self?.shownBySystem.togglePlayPause() }
             return .success
         }
 
@@ -32,13 +32,13 @@ extension AudioPlayer {
         // Island transport. Skip-interval commands steal those slots on iOS.
         center.nextTrackCommand.isEnabled = true
         center.nextTrackCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.nextTrack() }
+            DispatchQueue.main.async { self?.shownBySystem.nextTrack() }
             return .success
         }
 
         center.previousTrackCommand.isEnabled = true
         center.previousTrackCommand.addTarget { @Sendable [weak self] _ in
-            DispatchQueue.main.async { self?.previousTrack() }
+            DispatchQueue.main.async { self?.shownBySystem.previousTrack() }
             return .success
         }
 
@@ -48,7 +48,7 @@ extension AudioPlayer {
                 return .commandFailed
             }
             let position = positionEvent.positionTime
-            DispatchQueue.main.async { self?.seek(to: position) }
+            DispatchQueue.main.async { self?.shownBySystem.seek(to: position) }
             return .success
         }
 
@@ -69,7 +69,8 @@ extension AudioPlayer {
             let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 15
             DispatchQueue.main.async {
                 guard let self else { return }
-                self.seek(to: min(self.duration, self.currentTime + interval))
+                let shown = self.shownBySystem
+                shown.seek(to: min(shown.duration, shown.currentTime + interval))
             }
             return .success
         }
@@ -77,7 +78,8 @@ extension AudioPlayer {
             let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 15
             DispatchQueue.main.async {
                 guard let self else { return }
-                self.seek(to: max(0, self.currentTime - interval))
+                let shown = self.shownBySystem
+                shown.seek(to: max(0, shown.currentTime - interval))
             }
             return .success
         }
@@ -89,7 +91,8 @@ extension AudioPlayer {
             let wantsShuffle = shuffleEvent.shuffleType != .off
             DispatchQueue.main.async {
                 guard let self else { return }
-                if wantsShuffle != self.shuffleEnabled { self.toggleShuffle() }
+                let shown = self.shownBySystem
+                if wantsShuffle != shown.shuffleEnabled { shown.toggleShuffle() }
             }
             return .success
         }
@@ -101,7 +104,8 @@ extension AudioPlayer {
             DispatchQueue.main.async {
                 guard let self else { return }
                 let target: RepeatMode = repeatType == .all ? .all : repeatType == .one ? .one : .off
-                while self.repeatMode != target { self.cycleRepeatMode() }
+                let shown = self.shownBySystem
+                for _ in 0..<3 where shown.repeatMode != target { shown.cycleRepeatMode() }
             }
             return .success
         }
@@ -111,7 +115,7 @@ extension AudioPlayer {
         center.likeCommand.localizedShortTitle = String(localized: "Love")
         center.likeCommand.addTarget { @Sendable [weak self] _ in
             onMainActorSync {
-                guard let self, let track = self.currentTrack else { return .commandFailed }
+                guard let self, let track = self.shownBySystem.currentTrack else { return .commandFailed }
                 // Flip the system heart immediately so Dynamic Island / lock screen
                 // update without waiting for the app to come foreground.
                 let next = !LovedTracksService.shared.isLoved(track: track)
@@ -135,7 +139,8 @@ extension AudioPlayer {
     /// Dynamic Island, Control Center, CarPlay all read these).
     func syncRemoteCommandState() {
         let center = MPRemoteCommandCenter.shared()
-        let hasTrack = currentTrack != nil
+        let shown = shownBySystem
+        let hasTrack = shown.currentTrack != nil
         center.nextTrackCommand.isEnabled = hasTrack
         center.previousTrackCommand.isEnabled = hasTrack
         center.changePlaybackPositionCommand.isEnabled = hasTrack
@@ -144,10 +149,10 @@ extension AudioPlayer {
         center.skipForwardCommand.isEnabled = false
         center.skipBackwardCommand.isEnabled = false
         #endif
-        center.changeShuffleModeCommand.currentShuffleType = shuffleEnabled ? .items : .off
+        center.changeShuffleModeCommand.currentShuffleType = shown.shuffleEnabled ? .items : .off
         center.changeRepeatModeCommand.currentRepeatType =
-            repeatMode == .all ? .all : repeatMode == .one ? .one : .off
-        if let track = currentTrack {
+            shown.repeatMode == .all ? .all : shown.repeatMode == .one ? .one : .off
+        if let track = shown.currentTrack {
             center.likeCommand.isActive = LovedTracksService.shared.isLoved(track: track)
         } else {
             center.likeCommand.isActive = false

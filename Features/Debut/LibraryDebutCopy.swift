@@ -85,7 +85,7 @@ nonisolated enum LibraryDebutCopy {
     }
 
     static var paywallLine: String {
-        String(localized: "Tag cleanup is powered by Flaccy AI — included in Flaccy Lifetime.")
+        String(localized: "Cleaning up tags uses Flaccy's AI, which comes with Flaccy Pro.")
     }
 
     static var primaryAction: String {

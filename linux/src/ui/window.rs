@@ -656,6 +656,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     toolbar_view.add_top_bar(&header);
     ui::search_scope::install(&ui, &header, &toolbar_view, &stack);
     toolbar_view.set_content(Some(&toast_overlay));
+    toolbar_view.add_bottom_bar(&crate::play_on::offer::strip(&ui));
     toolbar_view.add_bottom_bar(&ui::transport::build(&ui, &bubble_host));
     bubble_host.set_child(Some(&toolbar_view));
 

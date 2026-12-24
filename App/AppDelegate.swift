@@ -54,6 +54,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         PlaylistPlayheadRecorder.shared.start()
         WidgetShelfPublisher.shared.start()
         ServerSyncLifecycle.shared.launched()
+        PlayOnActivityPublisher.shared.start()
         DiskCaches.keepTidy()
 
         if !Self.isScanBench {

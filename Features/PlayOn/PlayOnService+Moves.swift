@@ -169,6 +169,7 @@ extension PlayOnService {
         let name = name(of: device)
         if outgoing.kind == .move {
             if AudioPlayer.local.engine.isPlaying { quietly { AudioPlayer.local.togglePlayPause() } }
+            moveLanded = true
             beginMove(nil)
             setTarget(device)
             notify(String(localized: "Now playing on \(name)."), .success)
@@ -239,6 +240,7 @@ extension PlayOnService {
         else { return }
         follow.deadline?.cancel()
         self.follow = nil
+        moveLanded = true
         beginMove(nil)
         setTarget(follow.to)
         notify(String(localized: "Now playing on \(name(of: follow.to))."), .success)
@@ -249,6 +251,7 @@ extension PlayOnService {
         guard let follow, follow.to == selfID else { return }
         follow.deadline?.cancel()
         self.follow = nil
+        moveLanded = true
         beginMove(nil)
     }
 

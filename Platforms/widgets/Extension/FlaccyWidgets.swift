@@ -10,6 +10,10 @@ struct FlaccyWidgetsBundle: WidgetBundle {
         PlayPauseControl()
         NextSongControl()
         LibraryRadioControl()
+        PlayHereControl()
+        #if os(iOS)
+        PlayOnActivityWidget()
+        #endif
     }
 }
 

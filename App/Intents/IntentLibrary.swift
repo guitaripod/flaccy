@@ -70,13 +70,23 @@ enum IntentLibrary {
     /// Puts back the queue an earlier launch saved and waits up to five seconds for it. The engine only announces
     /// the end with a notification, so the wait reads its flag instead of holding an observer across the await.
     static func restoreSavedQueue() async {
-        guard LibraryGate.shared.open(), player.queue.isEmpty else { return }
+        guard LibraryGate.shared.open() else { return }
+        await reachControlledDevice()
+        guard player.queue.isEmpty else { return }
         player.restoreQueueState()
         var checks = 0
         while player.isRestoringQueue, checks < 100 {
             checks += 1
             try? await Task.sleep(for: .milliseconds(50))
         }
+    }
+
+    /// Finds the device this one controls again when iOS has let its channel go, so a widget's button works that device and not
+    /// the queue saved here.
+    static func reachControlledDevice() async {
+        let service = PlayOnService.shared
+        guard service.controlsAnother, !(service.isAvailable && service.target != nil) else { return }
+        _ = await service.reachDevices()
     }
 
     /// Reads the library the last scan indexed when nothing has asked for it yet, as on a launch Siri started. When
@@ -107,6 +117,12 @@ nonisolated enum FlaccyIntentError: Error, CustomLocalizedStringResourceConverti
     case nothingToResume
     case nothingPlaying
     case mixNotReady
+    case noServer
+    case playOnNeedsPro
+    case serverUnreachable
+    case nothingElsewhere
+    case deviceOffline(String)
+    case didNotMove(String)
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
@@ -124,6 +140,18 @@ nonisolated enum FlaccyIntentError: Error, CustomLocalizedStringResourceConverti
             "Nothing is playing in Flaccy."
         case .mixNotReady:
             "That mix isn't ready yet. Flaccy builds it from what you play, so listen for a while first."
+        case .noServer:
+            "Connect Flaccy to your Flaccy Server first. Your other devices show up through it."
+        case .playOnNeedsPro:
+            "Play On comes with Flaccy Pro, together with sync between your devices."
+        case .serverUnreachable:
+            "Flaccy can’t reach your Flaccy Server right now."
+        case .nothingElsewhere:
+            "Nothing is playing on your other devices."
+        case .deviceOffline(let name):
+            "\(name) is offline."
+        case .didNotMove(let name):
+            "\(name) didn't move the music."
         }
     }
 }

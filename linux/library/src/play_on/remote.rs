@@ -93,9 +93,17 @@ pub struct View {
     pub moving: Option<(String, Option<String>)>,
     /// The device this one controls, once it said what it plays.
     pub remote: Option<RemoteView>,
+    /// The device whose music this one offers to take over while it is quiet itself.
+    pub offer: Option<String>,
 }
 
 impl View {
+    /// The device whose music this one offers to take over, as the list shows it.
+    pub fn offered(&self) -> Option<&DeviceView> {
+        let offer = self.offer.as_deref()?;
+        self.devices.iter().find(|device| device.id == offer)
+    }
+
     /// The name of `device` on this list.
     pub fn name_of(&self, device: &str) -> Option<&str> {
         if let Some(remote) = self.remote.as_ref().filter(|remote| remote.device == device) {
@@ -306,7 +314,23 @@ impl Engine {
             target: self.target.clone(),
             moving: self.moving.clone().map(|Moving { to, from }| (to, from)),
             remote: self.remote_view(),
+            offer: self.offered(),
         }
+    }
+
+    /// The device whose music this one offers to take over; while that music is on its way here the offer stays, so what the
+    /// person pressed can show it coming.
+    fn offered(&self) -> Option<String> {
+        if let Some(moving) = &self.moving {
+            return moving.from.clone().filter(|_| Some(&moving.to) == self.me.as_ref() && self.target.is_none());
+        }
+        self.offer.device(&self.roster.ordered(), self.local_state(), self.target.is_some()).map(str::to_owned)
+    }
+
+    /// The person put the offer of `device` away.
+    pub fn decline_offer(&mut self, device: &str) {
+        self.offer.decline(device);
+        self.changed = true;
     }
 
     fn remote_view(&self) -> Option<RemoteView> {

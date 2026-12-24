@@ -13,19 +13,33 @@ struct ContinuePage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let onShowNowPlaying: () -> Void
+    let onShowDevices: () -> Void
 
     var body: some View {
         Group {
             if let summary = player.resumeSummary {
                 continueContent(summary)
             } else if isWaitingForMusic {
-                EmptyLibraryView(errorReason: syncStatus.lastErrorReason)
+                EmptyLibraryView(
+                    errorReason: syncStatus.lastErrorReason, onShowDevices: syncStatus.hasDevices ? onShowDevices : nil
+                )
             } else {
                 shuffleContent
             }
         }
         .navigationTitle(player.resumeSummary == nil ? Text("Flaccy") : Text("Continue"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if syncStatus.hasDevices {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onShowDevices) {
+                        Image(systemName: DevicesView.symbol)
+                            .foregroundStyle(.white)
+                    }
+                    .accessibilityLabel("Your Devices")
+                }
+            }
+        }
     }
 
     private func continueContent(
