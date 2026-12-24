@@ -60,6 +60,7 @@ final class DetailTrackRowView: NSView {
     private let durationLabel = NSTextField(labelWithString: "")
     private var isHovered = false
     private var loved = false
+    private var newMix = false
     private var isPlaying = false
 
     override init(frame frameRect: NSRect) {
@@ -134,7 +135,7 @@ final class DetailTrackRowView: NSView {
         isPlaying: Bool,
         subtitle: String? = nil,
         newMix: Bool = false,
-        downloaded: Bool = false,
+        download: RemoteDownloadMark? = nil,
         unavailable: Bool = false
     ) {
         numberLabel.stringValue = number.formatted()
@@ -144,17 +145,29 @@ final class DetailTrackRowView: NSView {
         playingIcon.isHidden = !isPlaying
         titleLabel.stringValue = title
         titleLabel.toolTip = title
-        badges.apply(newMix: newMix, downloaded: downloaded)
+        badges.apply(newMix: newMix, download: download)
         alphaValue = unavailable ? 0.45 : 1
         titleLabel.font = .systemFont(ofSize: 13, weight: isPlaying ? .semibold : .regular)
         durationLabel.stringValue = PlaybackFormat.duration(duration)
         self.isPlaying = isPlaying
         self.loved = loved
         refreshHeart()
-        let spokenTitle = TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title
-        speak(as: .button, [spokenTitle, subtitle, durationLabel.stringValue]
-            .compactMap { $0?.isEmpty == false ? $0 : nil }.joined(separator: ", "))
+        self.newMix = newMix
+        speakSong(download: download)
         speakState()
+    }
+
+    /// Changes the song's download mark and nothing else.
+    func setDownload(_ download: RemoteDownloadMark?) {
+        badges.apply(newMix: newMix, download: download)
+        speakSong(download: download)
+    }
+
+    private func speakSong(download: RemoteDownloadMark?) {
+        let title = titleLabel.stringValue
+        let spokenTitle = TrackVersionCopy.accessibilityLabel(title, newMix: newMix, download: download) ?? title
+        speak(as: .button, [spokenTitle, subtitleLabel.stringValue, durationLabel.stringValue]
+            .filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     /// Tells VoiceOver whether the song is playing and loved, and offers the heart, which is only drawn under the pointer.

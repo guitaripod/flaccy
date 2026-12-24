@@ -110,8 +110,12 @@ final class LibraryViewModel {
     private(set) var artistSort: ArtistSort = ArtistSort(rawValue: UserDefaults.standard.string(forKey: "artistSort") ?? "") ?? .name
     private(set) var genreSort: GenreSort = GenreSort(rawValue: UserDefaults.standard.string(forKey: "genreSort") ?? "") ?? .name
     private(set) var layoutMode: LibraryLayoutMode = .persisted
-    private(set) var filter: LibraryFilter = .persisted
+    private var chosenFilter: LibraryFilter = .persisted
     private(set) var source: LibrarySource? = LibrarySource.persisted(key: LibrarySource.iosStorageKey)
+
+    /// The lit chip. A segment without chips shows everything and leaves the person's choice as it was for the next
+    /// visit to Albums or Songs.
+    var filter: LibraryFilter { chosenFilter.isAvailable(in: currentSegment) ? chosenFilter : .all }
 
     nonisolated struct TrackMeta: Sendable {
         let track: Track
@@ -414,6 +418,8 @@ final class LibraryViewModel {
 
     var emptyState: EmptyState = .none
     var visibleSongs: [Track] = []
+    /// The albums on screen as the chips and the search leave them, each with only the songs a chip lets through.
+    var visibleAlbums: [Album] = []
     var duplicateCopies: [URL: [Track]] = [:]
 
     init(library: LibraryProviding = Library.shared, audioPlayer: AudioPlaying = AudioPlayer.shared) {
@@ -549,15 +555,15 @@ final class LibraryViewModel {
     }
 
     func setFilter(_ filter: LibraryFilter) {
-        guard self.filter != filter else { return }
-        self.filter = filter
+        guard chosenFilter != filter else { return }
+        chosenFilter = filter
         filter.persist()
         publishSnapshot()
     }
 
     /// Back to All when the Offline chip is lit but no longer offered, because the last server was removed.
     func dropUnofferedFilter() {
-        guard filter == .offline, !availableFilters().contains(.offline) else { return }
+        guard chosenFilter == .offline, sourceChoices().isEmpty else { return }
         setFilter(.all)
     }
 
@@ -630,12 +636,13 @@ final class LibraryViewModel {
         rediscover.albums
     }
 
+    /// Starts on `segment` before anything has been drawn, as the Library does on the one it was left on.
+    func open(on segment: Segment) {
+        currentSegment = segment
+    }
+
     func switchSegment(to segment: Segment) {
         currentSegment = segment
-        if !filter.isAvailable(in: segment) {
-            filter = .all
-            filter.persist()
-        }
         publishSnapshot()
         loadSuggestionsIfNeeded()
         if segment == .playlists, segmentWarmTasks[.playlists] == nil {

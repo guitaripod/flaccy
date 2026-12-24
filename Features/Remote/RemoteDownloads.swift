@@ -10,6 +10,8 @@ enum RemoteDownloads {
     /// What a menu's download entry should offer for some songs.
     enum MenuState: Equatable {
         case download
+        /// Every song that is not here yet is on its way.
+        case stopDownloading
         case removeDownload
     }
 
@@ -46,77 +48,97 @@ enum RemoteDownloads {
 
     /// The device's free space, in the number macOS gives for work that has to fit rather than for
     /// a report: purgeable space is counted as available, because it is.
-    private static func freeBytes() -> Int64 {
+    private nonisolated static func freeBytes() -> Int64 {
         let home = URL(fileURLWithPath: NSHomeDirectory())
         let values = try? home.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
         return Int64(values?.volumeAvailableCapacityForImportantUsage ?? 0)
     }
 
-    /// What the songs being asked for are expected to take, from the catalogue's own sizes.
-    private static func expectedBytes(of songs: [RemoteTrackPath]) -> Int64 {
-        songs.reduce(Int64(0)) { total, song in
-            total + max(0, RemoteSongDirectory.shared.source(for: song)?.size ?? 0)
-        }
+    /// What downloading these songs in the person's quality is expected to take.
+    nonisolated static func expectedBytes(of paths: [String]) -> Int64 {
+        (try? DatabaseManager.shared.expectedDownloadBytes(of: paths, quality: RemoteStreamCache.downloadQuality)) ?? 0
     }
 
-    /// Nil when these downloads fit the device; the sentence to show when they do not.
-    private static func refusal(for songs: [RemoteTrackPath]) -> String? {
+    /// Nil when these downloads fit the device beside the ones already here and on their way; the sentence to show
+    /// when they do not.
+    private nonisolated static func refusal(adding paths: [String], queued: [String]) -> String? {
         let verdict = RemoteDownloadBudget.verdict(
-            adding: expectedBytes(of: songs), downloaded: usage().bytes, free: freeBytes())
+            adding: expectedBytes(of: Array(Set(paths + queued))), downloaded: usage().bytes, free: freeBytes())
         guard verdict != .fits else { return nil }
         return RemoteCopy.downloadsRefused(verdict)
     }
-
-    private static let parallelism = 3
 
     /// Nil when none of the paths is a song on a server, so the menu leaves the entry out.
     static func menuState(for paths: [String]) -> MenuState? {
         let remote = paths.filter(RemoteTrackPath.isRemote)
         guard !remote.isEmpty else { return nil }
-        return remote.allSatisfy { RemoteAvailability.shared.isPinned(path: $0) } ? .removeDownload : .download
+        let missing = RemoteAvailability.shared.notDownloaded(of: remote)
+        if missing.isEmpty { return .removeDownload }
+        return missing.allSatisfy(RemoteDownloadQueue.shared.contains) ? .stopDownloading : .download
     }
 
     static func menuState(for tracks: [Track]) -> MenuState? {
         menuState(for: tracks.compactMap { $0.remoteSong?.path })
     }
 
-    /// Downloads every remote song of `paths` that is not downloaded yet, three at a time,
-    /// reporting how many are done after each one.
+    /// Queues every song of `paths` that lives on a server and is not here yet. Returns nil when they are on their
+    /// way, or the sentence to show when the device cannot hold them.
+    static func request(paths: [String]) async -> String? {
+        let queue = RemoteDownloadQueue.shared
+        let wanted = RemoteAvailability.shared.notDownloaded(of: paths.filter(RemoteTrackPath.isRemote))
+        guard !wanted.isEmpty else { return nil }
+        let queued = queue.ledger.paths
+        let refusal = await Task.detached(priority: .userInitiated) { refusal(adding: wanted, queued: queued) }.value
+        if refusal == nil { queue.add(wanted) }
+        return refusal
+    }
+
+    /// Carries on with the downloads that were still to come when the app last closed: the ones written down, and
+    /// songs that are marked downloaded without being whole.
+    static func restore() async {
+        let paths = await Task.detached(priority: .utility) { () -> [String] in
+            let database = DatabaseManager.shared
+            let queued = (try? database.fetchQueuedDownloads()) ?? []
+            let marked = (try? database.fetchPinnedRemotePaths()) ?? []
+            return RemoteAvailability.shared.notDownloaded(of: queued + marked)
+        }.value
+        RemoteDownloadQueue.shared.restore(paths)
+    }
+
+    /// Downloads every remote song of `paths` and waits for the end, reporting how many are done. The exercises use
+    /// it; the screens ask through `request(paths:)` and follow the queue.
     static func download(paths: [String], progress: @escaping @MainActor (_ done: Int, _ total: Int) -> Void) async -> Outcome {
-        let songs = paths.compactMap { RemoteTrackPath(path: $0) }
+        let songs = paths.filter(RemoteTrackPath.isRemote)
         var outcome = Outcome(total: songs.count)
         guard !songs.isEmpty else { return outcome }
-        if let refusal = refusal(for: songs) {
+        progress(0, songs.count)
+        if let refusal = await request(paths: songs) {
             outcome.failureReason = refusal
             return outcome
         }
-        progress(0, songs.count)
-        await withTaskGroup(of: String?.self) { group in
-            var pending = songs.makeIterator()
-            func addNext(_ group: inout TaskGroup<String?>) -> Bool {
-                guard let song = pending.next() else { return false }
-                group.addTask { await fetch(song) }
-                return true
+        let queue = RemoteDownloadQueue.shared
+        var reported = 0
+        while true {
+            let left = songs.count(where: queue.contains)
+            if songs.count - left > reported {
+                reported = songs.count - left
+                progress(reported, songs.count)
             }
-            for _ in 0..<parallelism { _ = addNext(&group) }
-            var finished = 0
-            for await failure in group {
-                finished += 1
-                if let failure {
-                    outcome.failureReason = outcome.failureReason ?? failure
-                } else {
-                    outcome.downloaded += 1
-                }
-                progress(finished, songs.count)
-                _ = addNext(&group)
-            }
+            if case .stuck(let reason) = queue.standing { outcome.failureReason = reason }
+            if left == 0 || outcome.failureReason != nil { break }
+            try? await Task.sleep(for: .milliseconds(50))
         }
-        RemoteLog.info("Downloaded \(outcome.downloaded) of \(outcome.total) songs")
+        outcome.downloaded = RemoteAvailability.shared.downloadedCount(of: songs)
+        if outcome.downloaded < outcome.total {
+            outcome.failureReason = outcome.failureReason ?? queue.lastOutcome?.reason
+                ?? String(localized: "The download was interrupted. Try again.")
+        }
         return outcome
     }
 
-    /// Lets go of the downloads of `paths`: the files stay as cache until the space is needed.
+    /// Lets go of the downloads of `paths`, those still on their way included: the files stay as cache until the space is needed.
     static func remove(paths: [String]) async -> Int {
+        RemoteDownloadQueue.shared.stop(paths)
         var removed = 0
         for path in paths {
             guard let song = RemoteTrackPath(path: path), RemoteAvailability.shared.isPinned(path: path) else { continue }
@@ -134,22 +156,12 @@ enum RemoteDownloads {
     /// the cache, so the cache is emptied afterwards or the gift would stay on the disk under
     /// another name.
     static func removeAll() async -> (songs: Int, bytes: Int64) {
+        RemoteDownloadQueue.shared.stop(RemoteDownloadQueue.shared.ledger.paths)
         let before = usage()
         let paths = (try? DatabaseManager.shared.fetchPinnedRemotePaths()) ?? []
         _ = await remove(paths: paths)
         await RemoteStreamCache.shared.clearCache()
         let after = usage()
         return (max(0, before.songs - after.songs), max(0, before.bytes - after.bytes))
-    }
-
-    private nonisolated static func fetch(_ song: RemoteTrackPath) async -> String? {        do {
-            try await RemoteStreamCache.shared.download(song, quality: RemoteStreamCache.downloadQuality)
-            return nil
-        } catch is CancellationError {
-            return String(localized: "The download was interrupted. Try again.")
-        } catch {
-            let host = await RemoteServers.shared.displayHost(for: song.serverID)
-            return RemoteFailure.from(error, host: host).errorDescription
-        }
     }
 }

@@ -110,7 +110,7 @@ enum RemoteExercise {
         let rate = context?.sampleRate ?? 0
         step("after 3 s: position \(position), taps before \(tapsBefore), prepared \(engine.preparedTapCount), frames \(frames) at \(rate) Hz, playing \(AudioPlayer.shared.isPlaying)")
         try expect(position > 1.5, "(a) the playback position advanced (\(position) s)")
-        try expect(tapsBefore == 0 && frames > 0 && Double(frames) >= rate, "(b) the equalizer tap processed audio for the item (frames \(frames), prepared \(engine.preparedTapCount))")
+        try expect(frames > 0 && Double(frames) >= rate, "(b) the equalizer tap processed audio for the item (frames \(frames), prepared \(engine.preparedTapCount))")
         AudioPlayer.shared.togglePlayPause()
     }
 

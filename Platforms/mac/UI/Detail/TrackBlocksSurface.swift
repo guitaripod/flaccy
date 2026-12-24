@@ -59,6 +59,12 @@ final class TrackBlocksSurface: TrackPageSurface {
         }
     }
 
+    func refreshDownloads() {
+        for (index, row) in rows.enumerated() {
+            row?.setDownload(model.entries[index].track.downloadMark)
+        }
+    }
+
     func frame(ofEntry index: Int) -> NSRect? {
         guard rows.indices.contains(index), let row = rows[index], !row.isHidden else { return nil }
         host.layoutSubtreeIfNeeded()
@@ -186,7 +192,7 @@ final class TrackBlocksSurface: TrackPageSurface {
             loved: LovedTracksService.shared.isLoved(track: entry.track),
             isPlaying: playing == entry.track.fileURL,
             newMix: entry.track.showsNewMix,
-            downloaded: entry.track.isDownloadedRemote,
+            download: entry.track.downloadMark,
             unavailable: entry.track.isUnavailableOffline
         )
         row.onDoubleClick = { [weak self] in

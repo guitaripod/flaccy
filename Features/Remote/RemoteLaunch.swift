@@ -4,8 +4,9 @@ import UIKit
 #endif
 
 /// What the remote library does when the app starts: learns which songs are on the device and
-/// which servers answer, trims the cache to its cap, then syncs the servers that have not been
-/// read for six hours and sends the stars that never arrived.
+/// which servers answer, carries on with the downloads that were still to come, trims the cache
+/// to its cap, then syncs the servers that have not been read for six hours and sends the stars
+/// that never arrived.
 @MainActor
 enum RemoteLaunch {
 
@@ -14,11 +15,13 @@ enum RemoteLaunch {
     private static var changeProbeLoop: Task<Void, Never>?
 
     static func start() {
+        RemoteDownloadAnnouncer.start()
         Task {
             let cache = RemoteStreamCache.shared
             await Task.detached(priority: .utility) {
                 RemoteAvailability.shared.load(cachesRoot: cache.cachesRoot, pinnedRoot: cache.pinnedRoot)
             }.value
+            await RemoteDownloads.restore()
             await RemoteServers.shared.refreshReachability()
             await cache.evictIfNeeded()
             await RemoteCatalogSync.shared.syncStaleServers()
@@ -28,6 +31,7 @@ enum RemoteLaunch {
 
     /// Asks every server again whether it answers, and syncs those whose library changed, when the app comes back to the front.
     static func becameActive() {
+        RemoteDownloadQueue.shared.becameActive()
         Task {
             await RemoteServers.shared.refreshReachability()
             await RemoteCatalogSync.shared.syncChangedServers()

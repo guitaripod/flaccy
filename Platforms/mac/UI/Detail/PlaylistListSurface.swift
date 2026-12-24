@@ -79,6 +79,10 @@ final class PlaylistListSurface: NSObject, TrackPageSurface {
         reloadVisibleRows()
     }
 
+    func refreshDownloads() {
+        reloadVisibleRows()
+    }
+
     func frame(ofEntry index: Int) -> NSRect? {
         guard let row = displayed.firstIndex(of: index) else { return nil }
         host.layoutSubtreeIfNeeded()
@@ -171,7 +175,7 @@ extension PlaylistListSurface: NSTableViewDelegate {
             isPlaying: AudioPlayer.shared.currentTrack?.fileURL == entry.track.fileURL,
             subtitle: entry.track.artist,
             newMix: entry.track.showsNewMix,
-            downloaded: entry.track.isDownloadedRemote,
+            download: entry.track.downloadMark,
             unavailable: entry.track.isUnavailableOffline
         )
         cell.row.onToggleLove = {

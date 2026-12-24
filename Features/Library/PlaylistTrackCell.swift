@@ -117,9 +117,9 @@ final class PlaylistTrackCell: UITableViewCell {
         let album = track.albumTitle.trimmingCharacters(in: .whitespaces)
         subtitleLabel.text = album.isEmpty ? track.artist : [track.artist, album].joinedByDots()
         let newMix = track.showsNewMix
-        let downloaded = track.isDownloadedRemote
+        let download = track.downloadMark
         titleRow.setNewMix(newMix)
-        titleRow.setDownloaded(downloaded)
+        titleRow.setDownload(download)
         let total = Int(track.duration)
         durationLabel.text = String(format: "%d:%02d", total / 60, total % 60)
         durationLabel.isHidden = isSuggestion
@@ -131,7 +131,7 @@ final class PlaylistTrackCell: UITableViewCell {
         barsView.setAnimating(isCurrent && isPlaying)
         contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
         accessibilityLabel = TrackVersionCopy.accessibilityLabel(
-            "\(track.title), \(track.artist)", newMix: newMix, downloaded: downloaded
+            "\(track.title), \(track.artist)", newMix: newMix, download: download
         )
         accessibilityValue = isCurrent ? String(localized: "Now playing") : nil
         accessibilityTraits = isCurrent ? [.button, .selected] : .button
@@ -145,7 +145,7 @@ final class PlaylistTrackCell: UITableViewCell {
         titleLabel.text = (name as NSString).deletingPathExtension
         subtitleLabel.text = PlaylistCopy.missingSong
         titleRow.setNewMix(false)
-        titleRow.setDownloaded(false)
+        titleRow.setDownload(nil)
         durationLabel.text = nil
         durationLabel.isHidden = true
         addButton.isHidden = true

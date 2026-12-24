@@ -178,6 +178,7 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
                 })
             }
         }
+        if let download = RemoteDownloadActions.standingEntry(for: library.owned, in: self) { play.append(download) }
         var places: [UIMenuElement] = []
         if let mbid = profile?.mbid, let url = ArtistPageCopy.musicBrainzURL(mbid) {
             places.append(UIAction(title: String(localized: "Open in MusicBrainz"), image: UIImage(systemName: "info.circle")) { [weak self] _ in

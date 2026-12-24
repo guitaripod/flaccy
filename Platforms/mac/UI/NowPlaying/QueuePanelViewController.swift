@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import MidgarCore
 import UniformTypeIdentifiers
 
@@ -22,6 +23,7 @@ final class QueuePanelViewController: NSViewController {
     /// once it is laid out, so opening the queue never lands on the history.
     private var pinPending = false
     private let tableView = QueueTableView()
+    private var downloads: AnyCancellable?
     private let scrollView = NSScrollView()
     private let emptyLabel = NSTextField(wrappingLabelWithString: String(localized: "Nothing queued — play an album to fill Up Next."))
     private static let dragType = NSPasteboard.PasteboardType("com.midgarcorp.flaccy.mac.queue-row")
@@ -82,6 +84,7 @@ final class QueuePanelViewController: NSViewController {
         center.addObserver(self, selector: #selector(queueChanged), name: AudioPlayer.queueDidChange, object: nil)
         center.addObserver(self, selector: #selector(trackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(queueChanged), name: Library.tracksRevised, object: nil)
+        downloads = RemoteDownloadQueue.marksDidChange.sink { [weak self] in self?.refreshDownloads() }
         center.addObserver(self, selector: #selector(playbackStateChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         scrollView.automaticallyAdjustsContentInsets = false
         reload()
@@ -145,6 +148,17 @@ final class QueuePanelViewController: NSViewController {
             restore(offset: offset)
         }
         MidgarLog.debug("Queue panel reload: \(rows.count) rows, table frame \(tableView.frame)", category: .ui)
+    }
+
+    /// Draws the rows in view again, whose songs may have arrived.
+    private func refreshDownloads() {
+        guard isActive else { return }
+        let visible = tableView.rows(in: tableView.visibleRect)
+        guard visible.length > 0 else { return }
+        tableView.reloadData(
+            forRowIndexes: IndexSet(integersIn: visible.location..<(visible.location + visible.length)),
+            columnIndexes: IndexSet(integer: 0)
+        )
     }
 
     private static func buildRows(queue: [Track], currentIndex: Int) -> [Row] {
@@ -605,9 +619,9 @@ final class QueueTrackCellView: NSView {
         titleLabel.stringValue = track.title
         subtitleLabel.stringValue = track.artist
         let newMix = track.showsNewMix
-        let downloaded = track.isDownloadedRemote
-        badges.apply(newMix: newMix, downloaded: downloaded)
-        titleLabel.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(track.title, newMix: newMix, downloaded: downloaded) ?? track.title)
+        let download = track.downloadMark
+        badges.apply(newMix: newMix, download: download)
+        titleLabel.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(track.title, newMix: newMix, download: download) ?? track.title)
         toolTip = "\(track.title) — \(track.artist)"
 
         let isCurrent = group == .current

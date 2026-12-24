@@ -507,6 +507,10 @@ enum GenreContextMenu {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
         let addToPlaylist = PlaylistWriter.addMenu(for: { tracks }, in: host)
-        return UIMenu(title: name, children: [play, shuffle, playNext, addToQueue, addToPlaylist])
+        var entries: [UIMenuElement] = [play, shuffle, playNext, addToQueue, addToPlaylist]
+        if let download = RemoteDownloadActions.action(for: tracks, in: host) {
+            entries.append(UIMenu(options: .displayInline, children: [download]))
+        }
+        return UIMenu(title: name, children: entries)
     }
 }

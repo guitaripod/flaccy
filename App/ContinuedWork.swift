@@ -3,7 +3,8 @@ import MidgarCore
 import FlaccyCore
 import UIKit
 
-/// Keeps work the person started going after they leave the app: a watch sync, or an import of their music.
+/// Keeps work the person started going after they leave the app: a watch sync, an import of their music, or
+/// downloads from a music server.
 ///
 /// iOS 26 offers a continued processing task that shows its own progress and a cancel button; earlier systems get the
 /// short grace period a plain background task gives, after which the app is suspended and the work picks up again when
@@ -33,6 +34,15 @@ final class ContinuedWork {
         category: .content,
         title: { String(localized: "Adding music to Flaccy") },
         startingSubtitle: { String(localized: "Copying songs") },
+        progressSubtitle: { completed, total in String(localized: "\(completed) of \(total) songs") }
+    )
+
+    static let downloads = ContinuedWork(
+        suffix: "downloads",
+        legacyName: "SongDownloads",
+        category: .remote,
+        title: { String(localized: "Downloading\u{2026}") },
+        startingSubtitle: { String(localized: "Preparing songs") },
         progressSubtitle: { completed, total in String(localized: "\(completed) of \(total) songs") }
     )
 

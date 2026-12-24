@@ -61,13 +61,20 @@ final class MacDownloadedMark: NSImageView {
 
     init() {
         super.init(frame: .zero)
-        image = NSImage(systemSymbolName: "arrow.down.circle.fill", accessibilityDescription: RemoteCopy.downloadedMarkLabel)
         symbolConfiguration = .init(pointSize: 11, weight: .semibold)
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
-        toolTip = RemoteCopy.downloadedMarkLabel
-        contentTintColor = MacColors.lossless
         setAccessibilityElement(false)
+        show(.downloaded)
+    }
+
+    /// Nil hides the mark.
+    func show(_ mark: RemoteDownloadMark?) {
+        isHidden = mark == nil
+        guard let mark else { return }
+        image = NSImage(systemSymbolName: mark.symbol, accessibilityDescription: nil)
+        toolTip = mark == .downloaded ? RemoteCopy.downloadedMarkLabel : String(localized: "Downloading\u{2026}")
+        contentTintColor = mark == .downloaded ? MacColors.lossless : .flaccySecondaryLabel
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -88,17 +95,17 @@ final class MacTitleBadges: NSStackView {
         setViews([chip, mark], in: .leading)
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
-        apply(newMix: false, downloaded: false)
+        apply(newMix: false, download: nil)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     /// Shows the marks that apply; returns whether any shows.
     @discardableResult
-    func apply(newMix: Bool, downloaded: Bool) -> Bool {
+    func apply(newMix: Bool, download: RemoteDownloadMark?) -> Bool {
         chip.isHidden = !newMix
-        mark.isHidden = !downloaded
-        isHidden = !newMix && !downloaded
+        mark.show(download)
+        isHidden = !newMix && download == nil
         return !isHidden
     }
 }

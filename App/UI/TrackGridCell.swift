@@ -115,10 +115,10 @@ final class TrackGridCell: UICollectionViewCell {
         titleLabel.text = track.title
         artistLabel.text = track.artist
         let newMix = track.showsNewMix
-        let downloaded = track.isDownloadedRemote
+        let download = track.downloadMark
         titleRow.setNewMix(newMix)
-        downloadedMark.isHidden = !downloaded
-        accessibilityLabel = TrackVersionCopy.accessibilityLabel("\(track.title), \(track.artist)", newMix: newMix, downloaded: downloaded)
+        downloadedMark.show(download)
+        accessibilityLabel = TrackVersionCopy.accessibilityLabel("\(track.title), \(track.artist)", newMix: newMix, download: download)
         contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
         qualityBadge.configure(with: track)
         lovedBadge.isHidden = !loved

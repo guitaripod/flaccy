@@ -24,6 +24,7 @@ final class AlbumGridViewController: NSViewController {
     private let viewSwitch = NSSegmentedControl()
     private let sortLabel = NSTextField(labelWithString: String(localized: "Sort"))
     private let controls = NSStackView()
+    private let download = MacDownloadControl()
     private lazy var header = MacSplitRow(filling: chipsBar, leastWidth: 260, controls: controls)
     private var zoomControls: [NSView] = []
     private var shownView = WornTheme.look.albums
@@ -234,11 +235,13 @@ final class AlbumGridViewController: NSViewController {
 
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        for view in [viewSwitch, spacer, sortLabel, sortPopUp, zoomOut, zoomSlider, zoomIn] { controls.addArrangedSubview(view) }
+        for view in [viewSwitch, spacer, download.button, sortLabel, sortPopUp, zoomOut, zoomSlider, zoomIn] { controls.addArrangedSubview(view) }
         controls.orientation = .horizontal
         controls.alignment = .centerY
         controls.spacing = 8
         controls.setCustomSpacing(0, after: spacer)
+        controls.setCustomSpacing(16, after: download.button)
+        download.onChange = { [weak self] in self?.view.needsLayout = true }
     }
 
     /// Gives the chips and the controls a row each where they do not fit in one. Where even a row of their own is too short for
@@ -314,6 +317,7 @@ final class AlbumGridViewController: NSViewController {
             animatingDifferences: animated && !swapsList && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         )
         refreshEmptyState()
+        download.follow { [weak self] in await self?.viewModel.shownRemotePaths() ?? [] }
         MidgarLog.debug("Album grid showing \(snapshot.numberOfItems) items", category: .ui)
     }
 

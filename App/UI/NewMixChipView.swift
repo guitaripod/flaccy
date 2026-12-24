@@ -92,9 +92,8 @@ final class TitleWithChipView: UIStackView {
         updateUnderlineVisibility()
     }
 
-    func setDownloaded(_ shows: Bool) {
-        guard mark.isHidden == shows else { return }
-        mark.isHidden = !shows
+    func setDownload(_ download: RemoteDownloadMark?) {
+        mark.show(download)
         updateUnderlineVisibility()
     }
 

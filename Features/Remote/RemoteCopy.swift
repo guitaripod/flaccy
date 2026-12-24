@@ -161,6 +161,13 @@ nonisolated enum RemoteCopy {
         String(localized: "\u{201C}\(title)\u{201D} isn\u{2019}t downloaded and \(server) can\u{2019}t be reached. Connect to the internet or Tailscale and try again.")
     }
 
+    static func downloadSongs(_ count: Int) -> String { String(localized: "Download \(count) songs") }
+    static func downloadSongsQuestion(_ count: Int) -> String { String(localized: "Download \(count) songs?") }
+    static var pauseDownloads: String { String(localized: "Pause Downloads") }
+    static var resumeDownloads: String { String(localized: "Resume Downloads") }
+    static var stopDownloading: String { String(localized: "Stop Downloading") }
+    static var downloadsPaused: String { String(localized: "Downloads paused") }
+
     static var downloadAction: String { String(localized: "Download") }
     static var removeDownloadAction: String { String(localized: "Remove Download") }
 

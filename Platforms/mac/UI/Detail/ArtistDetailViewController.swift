@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import FlaccyCore
 import MidgarCore
 
@@ -40,6 +41,7 @@ final class ArtistDetailViewController: NSViewController {
     private var patience: Task<Void, Never>?
     private var artworkObserver: ArtworkChangeObserver?
     private var songRows: [(row: DetailTrackRowView, track: Track)] = []
+    private var downloads: AnyCancellable?
     private var playingURL: URL?
 
     private let backdrop = AmbientBackdropView()
@@ -247,10 +249,17 @@ final class ArtistDetailViewController: NSViewController {
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         updatePlaying()
+        downloads = RemoteDownloadQueue.marksDidChange.sink { [weak self] in self?.refreshDownloads() }
+        refreshDownloads()
+    }
+
+    private func refreshDownloads() {
+        for (row, track) in songRows { row.setDownload(track.downloadMark) }
     }
 
     override func viewDidDisappear() {
         super.viewDidDisappear()
+        downloads = nil
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
     }
 
@@ -449,7 +458,7 @@ final class ArtistDetailViewController: NSViewController {
                 isPlaying: current == entry.track.fileURL,
                 subtitle: [entry.track.albumTitle, plays].compactMap { $0 }.joinedByDots(),
                 newMix: entry.track.showsNewMix,
-                downloaded: entry.track.isDownloadedRemote,
+                download: entry.track.downloadMark,
                 unavailable: entry.track.isUnavailableOffline
             )
             row.onDoubleClick = { AudioPlayer.shared.play(queue, startingAt: index) }

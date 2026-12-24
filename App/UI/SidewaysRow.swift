@@ -10,6 +10,12 @@ final class SidewaysRow: UIScrollView {
     /// How far the row has been moved from its first item, whichever end that is.
     var travelled: CGFloat { isReadFromTheRight ? reach - contentOffset.x : contentOffset.x }
 
+    /// How much of the row lies hidden past its far end.
+    var hiddenAhead: CGFloat { max(0, reach - travelled) }
+
+    /// Called when the row and what stands in it have been given their places.
+    var onLayout: (() -> Void)?
+
     /// The width of the row and how far it could be moved, as of the last layout.
     private var laidOut = (width: CGFloat.zero, reach: CGFloat.zero)
     private var kept: CGFloat = 0
@@ -47,6 +53,7 @@ final class SidewaysRow: UIScrollView {
     /// nobody has moved stays on the first, and a row of pages stays on its page.
     override func layoutSubviews() {
         super.layoutSubviews()
+        defer { onLayout?() }
         guard isReadFromTheRight || isPagingEnabled, bounds.width > 0 else { return }
         guard laidOut != (bounds.width, reach) else {
             kept = travelled
