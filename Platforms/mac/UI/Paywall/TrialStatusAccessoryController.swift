@@ -60,7 +60,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
 
     @objc private func stateChanged() {
         let manager = PurchaseManager.shared
-        guard manager.hasLoadedEntitlements,
+        guard !StorePicture.isBeingTaken, manager.hasLoadedEntitlements,
               let line = PaywallCopy.pillLine(state: manager.state, lifetime: manager.lifetimeOfferToPresent)
         else {
             setShown(false)

@@ -43,7 +43,7 @@ final class SidebarViewController: NSViewController {
         scrollView.drawsBackground = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
-        let foot = MidgarBugBoard.sidebarFoot()
+        let foot = makeFoot()
         foot.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(foot)
         MacThemeFillView(.sidebar).install(behind: view)
@@ -56,6 +56,14 @@ final class SidebarViewController: NSViewController {
             foot.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             foot.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
         ])
+    }
+
+    /// The way to report a bug, or nothing where the store's pictures are taken.
+    private func makeFoot() -> NSView {
+        guard StorePicture.isBeingTaken else { return MidgarBugBoard.sidebarFoot() }
+        let nothing = NSView()
+        nothing.heightAnchor.constraint(equalToConstant: 0).isActive = true
+        return nothing
     }
 
     override func viewDidLoad() {
