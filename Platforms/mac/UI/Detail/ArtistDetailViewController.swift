@@ -197,7 +197,7 @@ final class ArtistDetailViewController: NSViewController {
         factsGrid.itemWidth = 240
         factsGrid.rowSpacing = 14
         footer.font = .systemFont(ofSize: 11.5)
-        footer.textColor = MacColors.tertiaryLabel
+        footer.textColor = MacColors.secondaryLabel
 
         let sections: [NSView] = [
             actions, band, listeningSlot,

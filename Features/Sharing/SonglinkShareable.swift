@@ -139,7 +139,7 @@ extension SonglinkShareable {
         let hint = UILabel()
         hint.text = String(localized: "Tap to cancel")
         hint.font = .systemFont(ofSize: 11, weight: .regular)
-        hint.textColor = .flaccyTertiaryLabel
+        hint.textColor = .flaccySecondaryLabel
 
         let textStack = UIStackView(arrangedSubviews: [label, hint])
         textStack.axis = .vertical

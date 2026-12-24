@@ -75,7 +75,7 @@ final class WelcomeViewController: UIViewController {
         sample.accessibilityIdentifier = "welcome.sample"
         sample.addAction(UIAction { [weak self] _ in self?.choose(.sample) }, for: .touchUpInside)
 
-        let trial = Self.label(PaywallCopy.trialStartsLine, style: .footnote, color: .flaccyTertiaryLabel)
+        let trial = Self.label(PaywallCopy.trialStartsLine, style: .footnote, color: .flaccySecondaryLabel)
         trial.textAlignment = .center
         trial.isHidden = PurchaseManager.shared.state != .trialNotStarted
 

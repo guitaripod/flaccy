@@ -261,7 +261,7 @@ extension NowPlayingViewController {
         volumeSlider.heightAnchor.constraint(equalToConstant: 30).isActive = true
 
         volumeLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .medium)
-        volumeLabel.textColor = MacColors.tertiaryLabel
+        volumeLabel.textColor = MacColors.secondaryLabel
         volumeLabel.alignment = .trailing
         volumeLabel.setContentHuggingPriority(.required, for: .horizontal)
         volumeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)

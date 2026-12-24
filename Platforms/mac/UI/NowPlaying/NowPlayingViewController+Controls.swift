@@ -21,7 +21,7 @@ extension NowPlayingViewController {
         artistButton.setContentCompressionResistancePriority(.required, for: .vertical)
 
         albumLabel.font = .systemFont(ofSize: 12)
-        albumLabel.textColor = MacColors.tertiaryLabel
+        albumLabel.textColor = MacColors.secondaryLabel
         albumLabel.lineBreakMode = .byTruncatingTail
         albumLabel.alignment = .center
         albumLabel.setContentCompressionResistancePriority(.required, for: .vertical)

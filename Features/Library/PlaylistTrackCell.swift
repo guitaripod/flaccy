@@ -54,7 +54,7 @@ final class PlaylistTrackCell: UITableViewCell {
         durationLabel.font = UIFontMetrics(forTextStyle: .footnote)
             .scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular))
         durationLabel.adjustsFontForContentSizeCategory = true
-        durationLabel.textColor = .flaccyTertiaryLabel
+        durationLabel.textColor = .flaccySecondaryLabel
         durationLabel.textAlignment = .trailing
         durationLabel.setContentHuggingPriority(.required, for: .horizontal)
         durationLabel.setContentCompressionResistancePriority(.required, for: .horizontal)

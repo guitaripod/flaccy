@@ -204,7 +204,7 @@ final class WatchSyncStatusCell: UITableViewCell {
         configuration.cornerStyle = .capsule
         configuration.image = UIImage(systemName: "arrow.clockwise")
         configuration.imagePadding = 6
-        configuration.baseForegroundColor = .systemOrange
+        configuration.baseForegroundColor = .systemOrange.forWords
         configuration.baseBackgroundColor = .systemOrange
         retryButton.configuration = configuration
         retryButton.addAction(UIAction { [weak self] _ in self?.onRetry?() }, for: .touchUpInside)
@@ -228,7 +228,7 @@ final class WatchSyncStatusCell: UITableViewCell {
         recheck.cornerStyle = .capsule
         recheck.image = UIImage(systemName: "arrow.clockwise")
         recheck.imagePadding = 6
-        recheck.baseForegroundColor = .systemOrange
+        recheck.baseForegroundColor = .systemOrange.forWords
         recheck.baseBackgroundColor = .systemOrange
         checkAgainButton.configuration = recheck
         checkAgainButton.addAction(UIAction { [weak self] _ in self?.onCheckAgain?() }, for: .touchUpInside)
@@ -417,7 +417,7 @@ final class WatchSyncQualityCell: UITableViewCell {
 
         hintLabel.font = UIFont.monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .footnote).pointSize, weight: .regular)
         hintLabel.adjustsFontForContentSizeCategory = true
-        hintLabel.textColor = .flaccyTertiaryLabel
+        hintLabel.textColor = .flaccySecondaryLabel
         hintLabel.numberOfLines = 0
 
         titleRow.addArrangedSubview(titleLabel)
@@ -614,7 +614,7 @@ final class WatchSyncAlbumCell: UITableViewCell {
         titleLabel.text = album.title
         artistLabel.text = album.artist
         statusLabel.text = presentation.statusText
-        statusLabel.textColor = presentation.statusColor
+        statusLabel.textColor = presentation.statusColor.forWords
         rowStack?.alpha = presentation.isDimmed ? 0.55 : 1
         showCover(cover.follow(title: album.title, artist: album.artist) ?? album.artwork)
         showAccessory(presentation.accessory)

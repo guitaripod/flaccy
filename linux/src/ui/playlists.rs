@@ -2503,7 +2503,7 @@ pub(crate) fn push_playlist_detail(ui: &Rc<Ui>, playlist_id: i64) {
     empty.add_css_class("compact");
 
     let hint = gtk::Label::new(Some("Drag rows to reorder · right-click to remove"));
-    hint.add_css_class("dim-more");
+    hint.add_css_class("dim");
     hint.add_css_class("caption");
     hint.set_xalign(0.0);
 

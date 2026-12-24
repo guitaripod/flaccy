@@ -221,7 +221,7 @@ final class ArtworkEditorViewController: NSViewController {
         infoLabel.textColor = MacColors.onArtwork(0.6)
         infoLabel.lineBreakMode = .byTruncatingTail
         softLabel.font = .systemFont(ofSize: 12, weight: .medium)
-        softLabel.textColor = .systemOrange
+        softLabel.textColor = MacColors.words(in: .systemOrange)
         softLabel.lineBreakMode = .byTruncatingTail
         softLabel.stringValue = String(localized: "Low resolution — this will look soft on large displays")
         softLabel.isHidden = true

@@ -70,7 +70,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         column.addArrangedSubview(buttonRow([add, sample]))
         if let footnote = content.footnote {
             column.setCustomSpacing(14, after: column.arrangedSubviews.last ?? title)
-            addFull(label(footnote, size: 11, weight: .regular, color: .tertiaryLabelColor))
+            addFull(label(footnote, size: 11, weight: .regular, color: .secondaryLabelColor))
         }
         setAccessibilityRole(.group)
         setAccessibilityLabel(content.title)

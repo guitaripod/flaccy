@@ -79,7 +79,7 @@ final class TrialStatusAccessoryController: NSTitlebarAccessoryViewController {
     private func applyTint(urgent: Bool) {
         let tint: NSColor = urgent ? .systemOrange : .flaccyAccent
         pill.layer?.backgroundColor = tint.withAlphaComponent(urgent ? 0.22 : 0.14).cgColor
-        label.textColor = urgent ? .systemOrange : .secondaryLabelColor
+        label.textColor = urgent ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
     }
 
     /// A titlebar accessory is laid out by its view's *frame*, not by the

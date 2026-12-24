@@ -84,7 +84,7 @@ final class DetailTrackRowView: NSView {
         titleStack.alignment = .centerY
 
         subtitleLabel.font = .systemFont(ofSize: 12)
-        subtitleLabel.textColor = MacColors.tertiaryLabel
+        subtitleLabel.textColor = MacColors.secondaryLabel
         subtitleLabel.lineBreakMode = .byTruncatingTail
         subtitleLabel.isHidden = true
         subtitleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -244,7 +244,7 @@ final class DiscHeaderView: NSView {
             ? String(localized: "1 song · \(minutes) min")
             : String(localized: "\(count) songs · \(minutes) min"))
         meta.font = .systemFont(ofSize: 11)
-        meta.textColor = MacColors.tertiaryLabel
+        meta.textColor = MacColors.secondaryLabel
         meta.setContentHuggingPriority(.required, for: .horizontal)
 
         let spacer = NSView()
@@ -277,6 +277,7 @@ final class RoundedRowsView: NSView {
         wantsLayer = true
         layer?.themedCornerRadius = 12
         layer?.cornerCurve = .continuous
+        layer?.borderWidth = 0.5
         stack.orientation = .vertical
         stack.spacing = 0
         stack.edgeInsets = NSEdgeInsets(top: 4, left: 4, bottom: 4, right: 4)
@@ -300,7 +301,8 @@ final class RoundedRowsView: NSView {
 
     private func refreshFill() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.06, light: 0.04).cgColor
+            layer?.backgroundColor = MacColors.card(0.06).cgColor
+            layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 }

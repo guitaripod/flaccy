@@ -9,22 +9,33 @@ final class PlayingBarsView: NSView {
     private var animating = false
 
     var tint: NSColor = MacColors.primaryLabel {
-        didSet { barLayers.forEach { $0.backgroundColor = tint.cgColor } }
+        didSet { paint() }
     }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         wantsLayer = true
         for bar in barLayers {
-            bar.backgroundColor = tint.cgColor
             bar.cornerRadius = 1
             layer?.addSublayer(bar)
         }
+        paint()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     override var intrinsicContentSize: NSSize { NSSize(width: 16, height: 14) }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        paint()
+    }
+
+    private func paint() {
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            barLayers.forEach { $0.backgroundColor = tint.cgColor }
+        }
+    }
 
     override func layout() {
         super.layout()

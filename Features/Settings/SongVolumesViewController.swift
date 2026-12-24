@@ -75,7 +75,7 @@ final class SongVolumesViewController: UITableViewController {
         let level = UILabel()
         level.text = SongGain.label(song.tenths)
         level.font = .monospacedDigitSystemFont(ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize, weight: .regular)
-        level.textColor = song.tenths > 0 ? .systemOrange : .flaccySecondaryLabel
+        level.textColor = song.tenths > 0 ? UIColor.systemOrange.forWords : .flaccySecondaryLabel
         level.sizeToFit()
         cell.accessoryView = level
         cell.accessibilityLabel = "\(song.track.title), \(song.track.artist)"

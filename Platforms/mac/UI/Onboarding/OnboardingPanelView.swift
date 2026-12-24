@@ -272,16 +272,16 @@ final class OnboardingPanelView: NSView {
             systemSymbolName: "square.and.arrow.down.on.square", accessibilityDescription: nil
         ) ?? NSImage())
         hintIcon.symbolConfiguration = .init(pointSize: 12, weight: .medium)
-        hintIcon.contentTintColor = NSColor.flaccyTertiaryLabel
+        hintIcon.contentTintColor = NSColor.flaccySecondaryLabel
         let hintLabel = NSTextField(labelWithString: String(localized: "Or drop audio files and folders anywhere in this window."))
         hintLabel.font = .systemFont(ofSize: 12)
-        hintLabel.textColor = MacColors.tertiaryLabel
+        hintLabel.textColor = MacColors.secondaryLabel
         let hint = NSStackView(views: [hintIcon, hintLabel])
         hint.orientation = .horizontal
         hint.spacing = 6
 
         trialStartsLabel.font = .systemFont(ofSize: 11)
-        trialStartsLabel.textColor = MacColors.tertiaryLabel
+        trialStartsLabel.textColor = MacColors.secondaryLabel
         trialStartsLabel.alignment = .center
         trialStartsLabel.preferredMaxLayoutWidth = 380
 

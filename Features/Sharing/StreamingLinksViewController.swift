@@ -712,7 +712,7 @@ private final class GlassRow: UIControl {
             subtitleLabel.text = subtitle
             subtitleLabel.font = .preferredFont(forTextStyle: .caption2)
             subtitleLabel.adjustsFontForContentSizeCategory = true
-            subtitleLabel.textColor = .flaccyTertiaryLabel
+            subtitleLabel.textColor = .flaccySecondaryLabel
             subtitleLabel.numberOfLines = 1
             subtitleLabel.lineBreakMode = .byTruncatingMiddle
             textStack.addArrangedSubview(subtitleLabel)

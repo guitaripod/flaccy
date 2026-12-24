@@ -269,7 +269,7 @@ final class TransportBarViewController: NSViewController {
 
         for label in [elapsedLabel, remainingLabel] {
             label.font = .monospacedDigitSystemFont(ofSize: 10, weight: .regular)
-            label.textColor = .tertiaryLabelColor
+            label.textColor = .secondaryLabelColor
             label.keepNumberOrder()
         }
 

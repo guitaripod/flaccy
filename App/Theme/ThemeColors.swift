@@ -58,6 +58,15 @@ extension UIColor {
             alpha: CGFloat(ink.alpha)
         )
     }
+
+    /// This color for small words: itself on a dark page, and on a light one the darker variant Apple keeps for
+    /// increased contrast, since the plain orange, green and teal can hardly be read there.
+    nonisolated var forWords: UIColor {
+        UIColor { traits in
+            guard traits.userInterfaceStyle != .dark else { return self.resolvedColor(with: traits) }
+            return self.resolvedColor(with: traits.modifyingTraits { $0.accessibilityContrast = .high })
+        }
+    }
 }
 
 /// Every system color the app paints with that a theme can replace, each with

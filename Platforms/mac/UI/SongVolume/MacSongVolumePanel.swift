@@ -72,7 +72,7 @@ final class MacSongVolumePanel: NSViewController {
         let marks = NSStackView(views: [-SongGain.maxTenths, 0, SongGain.maxTenths].map { tenths in
             let mark = NSTextField(labelWithString: SongVolumeCopy.level(tenths))
             mark.font = .systemFont(ofSize: 10, weight: .medium)
-            mark.textColor = .tertiaryLabelColor
+            mark.textColor = .secondaryLabelColor
             return mark
         })
         marks.orientation = .horizontal

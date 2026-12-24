@@ -541,7 +541,7 @@ private final class MacDebutStatView: NSStackView {
         valueLabel.alignment = .center
         captionLabel.stringValue = label.localizedUppercase
         captionLabel.font = .systemFont(ofSize: 9.5, weight: .semibold)
-        captionLabel.textColor = MacColors.tertiaryLabel
+        captionLabel.textColor = MacColors.secondaryLabel
         captionLabel.alignment = .center
         setViews([valueLabel, captionLabel], in: .center)
         orientation = .vertical

@@ -290,7 +290,7 @@ final class WantlistViewController: NSViewController {
         artist.lineBreakMode = .byTruncatingTail
         let reason = NSTextField(labelWithString: meta.reason)
         reason.font = .systemFont(ofSize: 9)
-        reason.textColor = MacColors.tertiaryLabel
+        reason.textColor = MacColors.secondaryLabel
         reason.lineBreakMode = .byTruncatingTail
 
         let stack = ClickableStackView(views: [artwork, name, artist, reason])

@@ -191,7 +191,7 @@ final class YearInMusicViewController: NSViewController {
     private func labeled(_ caption: String, _ content: NSView) -> NSView {
         let label = NSTextField(labelWithString: caption)
         label.font = .systemFont(ofSize: 10, weight: .bold)
-        label.textColor = MacColors.tertiaryLabel
+        label.textColor = MacColors.secondaryLabel
         let stack = NSStackView(views: [label, content])
         stack.orientation = .vertical
         stack.alignment = .leading

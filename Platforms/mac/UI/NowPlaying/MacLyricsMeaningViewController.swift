@@ -129,7 +129,7 @@ final class MacLyricsMeaningViewController: NSViewController {
 
         style(bodyLabel, size: 13.5, weight: .regular, color: .labelColor)
         stack.addArrangedSubview(bodyLabel)
-        style(noteLabel, size: 11, weight: .regular, color: .tertiaryLabelColor)
+        style(noteLabel, size: 11, weight: .regular, color: .secondaryLabelColor)
         stack.addArrangedSubview(noteLabel)
         style(failureLabel, size: 12.5, weight: .regular, color: .secondaryLabelColor)
         stack.addArrangedSubview(failureLabel)

@@ -56,7 +56,7 @@ final class AlbumListItem: NSCollectionViewItem, AlbumCollectionItem {
         artistLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         factsLabel.font = .monospacedDigitSystemFont(ofSize: 11.5, weight: .regular)
-        factsLabel.textColor = .tertiaryLabelColor
+        factsLabel.textColor = .secondaryLabelColor
         factsLabel.alignment = .trailing
         factsLabel.setContentHuggingPriority(.required, for: .horizontal)
         factsLabel.setContentCompressionResistancePriority(.required, for: .horizontal)

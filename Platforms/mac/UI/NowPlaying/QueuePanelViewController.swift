@@ -431,7 +431,7 @@ final class QueueHeaderCellView: NSView {
         titleLabel.font = .systemFont(ofSize: 12, weight: .bold)
         titleLabel.textColor = .secondaryLabelColor
         summaryLabel.font = .systemFont(ofSize: 10)
-        summaryLabel.textColor = .tertiaryLabelColor
+        summaryLabel.textColor = .secondaryLabelColor
         clearButton.bezelStyle = .accessoryBarAction
         clearButton.controlSize = .small
         clearButton.font = .systemFont(ofSize: 11, weight: .medium)
@@ -573,7 +573,7 @@ final class QueueTrackCellView: NSView {
             : NSColor.clear.cgColor
         bars.isHidden = !isCurrent
         titleLabel.font = .systemFont(ofSize: 12, weight: isCurrent ? .semibold : .medium)
-        bars.tint = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
+        bars.tint = MacColors.lossless
 
         let key = "\(track.albumTitle)\u{0}\(track.artist)"
         artworkKey = key

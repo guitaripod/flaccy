@@ -107,7 +107,7 @@ final class ServersSettingsPane: SettingsPane {
         if model.rows.isEmpty {
             let empty = NSTextField(labelWithString: String(localized: "No servers yet. Add one to play its library here."))
             empty.font = .systemFont(ofSize: 12)
-            empty.textColor = .tertiaryLabelColor
+            empty.textColor = .secondaryLabelColor
             listStack.addArrangedSubview(empty)
         }
         for server in model.rows {

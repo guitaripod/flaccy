@@ -62,7 +62,7 @@ final class MacHomeCustomizeViewController: NSViewController {
 
         let footer = NSTextField(wrappingLabelWithString: HomeCopy.editFooter)
         footer.font = .systemFont(ofSize: 11)
-        footer.textColor = .tertiaryLabelColor
+        footer.textColor = .secondaryLabelColor
         footer.isSelectable = false
 
         restoreButton.target = self

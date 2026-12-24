@@ -81,7 +81,7 @@ extension ServersSettingsPane {
         let counts = [flaccy.songs, flaccy.deviceCount.map(FlaccyServerRowModel.devices)].compactMap { $0 }.joined(separator: " \u{00B7} ")
         let detail = NSTextField(wrappingLabelWithString: counts)
         detail.font = .systemFont(ofSize: 11)
-        detail.textColor = .tertiaryLabelColor
+        detail.textColor = .secondaryLabelColor
         let text = NSStackView(views: [title, status, detail])
         text.orientation = .vertical
         text.alignment = .leading

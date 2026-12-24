@@ -5,20 +5,19 @@ import AppKit
 final class MacDeltaChipView: NSView {
 
     private let label = NSTextField(labelWithString: "")
+    private let color: NSColor
 
     /// Nil for `.none`: a metric with nothing on either side has no chip.
     init?(delta: PeriodDelta, accent: NSColor) {
         guard let text = Self.text(for: delta) else { return nil }
+        color = Self.color(for: delta, accent: accent)
         super.init(frame: .zero)
-        let color = Self.color(for: delta, accent: accent)
         wantsLayer = true
         layer?.themedCornerRadius = 8
         layer?.cornerCurve = .continuous
-        layer?.backgroundColor = color.withAlphaComponent(0.22).cgColor
 
         label.stringValue = text
         label.font = .monospacedDigitSystemFont(ofSize: 10, weight: .bold)
-        label.textColor = color.blended(withFraction: 0.55, of: .white) ?? color
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([
@@ -31,9 +30,25 @@ final class MacDeltaChipView: NSView {
         setContentCompressionResistancePriority(.required, for: .horizontal)
         setAccessibilityRole(.staticText)
         setAccessibilityLabel(text)
+        paint()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        paint()
+    }
+
+    /// The pill is a veil of the colour and the words are the colour itself, taken towards white on a dark page and
+    /// towards black on a light one.
+    private func paint() {
+        let isDark = effectiveAppearance.isDark
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = color.withAlphaComponent(0.22).cgColor
+            label.textColor = color.blended(withFraction: isDark ? 0.55 : 0.4, of: isDark ? .white : .black) ?? color
+        }
+    }
 
     static func text(for delta: PeriodDelta) -> String? {
         switch delta {

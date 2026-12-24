@@ -63,7 +63,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
         metaLabel.font = .scaled(.caption2, size: 10, weight: .regular)
         metaLabel.adjustsFontForContentSizeCategory = true
-        metaLabel.textColor = .flaccyTertiaryLabel
+        metaLabel.textColor = .flaccySecondaryLabel
         metaLabel.numberOfLines = 1
         metaLabel.lineBreakMode = .byTruncatingTail
         metaLabel.isHidden = true

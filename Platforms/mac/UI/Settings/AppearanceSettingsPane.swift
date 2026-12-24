@@ -74,7 +74,7 @@ final class AppearanceSettingsPane: SettingsPane {
         addRow([folderButton, copyButton])
         addFullWidth(explanation(ThemeCopy.ownThemesFooter))
         style(problemsLabel)
-        problemsLabel.textColor = .systemOrange
+        problemsLabel.textColor = MacColors.words(in: .systemOrange)
         addFullWidth(problemsLabel)
     }
 

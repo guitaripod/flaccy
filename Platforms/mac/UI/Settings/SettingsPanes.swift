@@ -73,7 +73,7 @@ final class GeneralSettingsPane: SettingsPane {
         formStack.addArrangedSubview(remindersCheckbox)
         remindersExplanation.stringValue = PaywallCopy.reminderSummary
         remindersExplanation.font = .systemFont(ofSize: 11)
-        remindersExplanation.textColor = .tertiaryLabelColor
+        remindersExplanation.textColor = .secondaryLabelColor
         addFullWidth(remindersExplanation)
         formStack.addArrangedSubview(separator())
 

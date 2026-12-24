@@ -234,7 +234,7 @@ extension SoundSettingsPane: NSTableViewDataSource, NSTableViewDelegate {
         let color: NSColor
         if column.identifier.rawValue == "level" {
             text = SongGain.label(song.tenths)
-            color = song.tenths > 0 ? .systemOrange : .secondaryLabelColor
+            color = song.tenths > 0 ? MacColors.words(in: .systemOrange) : .secondaryLabelColor
         } else {
             text = "\(song.track.title) — \(song.track.artist)"
             color = .labelColor

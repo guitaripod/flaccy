@@ -107,7 +107,8 @@ final class ChartsViewController: NSViewController {
 
     private func applyDynamicLayerColors() {
         view.effectiveAppearance.performAsCurrentDrawingAppearance {
-            syncBanner.layer?.backgroundColor = MacColors.fill(0.08).cgColor
+            syncBanner.layer?.backgroundColor = MacColors.card(0.08).cgColor
+            syncBanner.layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 
@@ -224,7 +225,7 @@ final class ChartsViewController: NSViewController {
 
     private func buildSyncBanner() {
         syncBanner.wantsLayer = true
-        syncBanner.layer?.backgroundColor = MacColors.fill(0.08).cgColor
+        syncBanner.layer?.borderWidth = 0.5
         syncBanner.layer?.themedCornerRadius = 14
         syncBanner.layer?.cornerCurve = .continuous
 

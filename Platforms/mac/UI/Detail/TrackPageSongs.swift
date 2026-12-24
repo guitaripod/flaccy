@@ -109,7 +109,7 @@ final class TrackPageSongs: NSObject {
         searchField.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
 
         statusLabel.font = .systemFont(ofSize: 11.5)
-        statusLabel.textColor = MacColors.tertiaryLabel
+        statusLabel.textColor = MacColors.secondaryLabel
         statusLabel.isHidden = true
 
         let spacer = NSView()
@@ -145,7 +145,7 @@ final class TrackPageSongs: NSObject {
 
     private func buildView() {
         hintLabel.font = .systemFont(ofSize: 11.5)
-        hintLabel.textColor = MacColors.tertiaryLabel
+        hintLabel.textColor = MacColors.secondaryLabel
         hintLabel.isHidden = true
 
         view.orientation = .vertical

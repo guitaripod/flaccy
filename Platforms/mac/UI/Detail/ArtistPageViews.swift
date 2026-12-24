@@ -427,6 +427,7 @@ final class MacArtistFeatureCard: NSView {
         super.init(frame: .zero)
         wantsLayer = true
         layer?.cornerRadius = 16
+        layer?.borderWidth = 0.5
         tile.cornerRadius = 8
         tile.translatesAutoresizingMaskIntoConstraints = false
         tile.showPlaceholder(seed: album.id, shimmering: true)
@@ -436,7 +437,9 @@ final class MacArtistFeatureCard: NSView {
         let eyebrowLabel = NSTextField(labelWithString: "")
         eyebrowLabel.attributedStringValue = NSAttributedString(
             string: eyebrow.localizedUppercase,
-            attributes: [.kern: 1.0, .foregroundColor: accent, .font: NSFont.systemFont(ofSize: 11, weight: .bold)]
+            attributes: [
+                .kern: 1.0, .foregroundColor: MacColors.words(inAccent: accent), .font: NSFont.systemFont(ofSize: 11, weight: .bold),
+            ]
         )
         let titleLabel = NSTextField(wrappingLabelWithString: album.title)
         titleLabel.font = .systemFont(ofSize: 16, weight: .bold)
@@ -475,7 +478,8 @@ final class MacArtistFeatureCard: NSView {
 
     private func refreshFill() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.07, light: 0.05).cgColor
+            layer?.backgroundColor = MacColors.card(0.07).cgColor
+            layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 
@@ -525,7 +529,7 @@ final class MacArtistPortraitView: NSView {
             guard let text else { return nil }
             let label = NSTextField(wrappingLabelWithString: text)
             label.font = .systemFont(ofSize: 11.5)
-            label.textColor = text == years ? MacColors.tertiaryLabel : MacColors.secondaryLabel
+            label.textColor = MacColors.secondaryLabel
             label.alignment = .center
             label.wrap(atMost: 2)
             return label
@@ -566,7 +570,7 @@ final class MacArtistFactView: NSView {
         let label = NSTextField(labelWithString: "")
         label.attributedStringValue = NSAttributedString(
             string: fact.label.localizedUppercase,
-            attributes: [.kern: 0.8, .foregroundColor: MacColors.tertiaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
+            attributes: [.kern: 0.8, .foregroundColor: MacColors.secondaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
         )
         let value = NSTextField(wrappingLabelWithString: fact.value)
         value.font = .systemFont(ofSize: 14, weight: .medium)

@@ -362,8 +362,8 @@ class MacHomeSurfaceView: MacHomeInteractiveView {
 
     private func restyleSurface() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.06, light: 0.04).cgColor
-            layer?.borderColor = MacColors.fill(0.09, light: 0.08).cgColor
+            layer?.backgroundColor = MacColors.card(0.06).cgColor
+            layer?.borderColor = MacColors.cardEdge(0.09).cgColor
         }
     }
 

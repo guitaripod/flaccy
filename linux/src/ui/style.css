@@ -43,10 +43,6 @@
   opacity: 0.55;
 }
 
-.dim-more {
-  opacity: 0.35;
-}
-
 /* ---- badges & chips ----------------------------------------------------- */
 .quality-badge {
   background-image: linear-gradient(160deg, alpha(@accent_bg_color, 0.22), alpha(@accent_bg_color, 0.10));
@@ -195,7 +191,7 @@
 
 .track-number {
   font-variant-numeric: tabular-nums;
-  opacity: 0.45;
+  opacity: 0.55;
 }
 
 .disc-header {
@@ -508,7 +504,7 @@ menubutton.lyrics-note > button {
 .top-list-rank {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  opacity: 0.4;
+  opacity: 0.55;
 }
 
 .top-list-row {
@@ -1293,7 +1289,7 @@ coverflow:focus-visible {
 .eq-hint,
 .eq-keys {
   font-size: 11.5px;
-  opacity: 0.45;
+  opacity: 0.6;
 }
 
 .eq-status {

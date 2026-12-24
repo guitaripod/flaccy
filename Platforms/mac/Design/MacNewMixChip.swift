@@ -48,13 +48,11 @@ final class MacNewMixChip: NSView {
     }
 
     private func applyTint() {
-        let dark = effectiveAppearance.isDark
-        let tint = dark
-            ? NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
-            : NSColor(red: 0.0, green: 0.42, blue: 0.5, alpha: 1)
-        label.textColor = tint
-        layer?.borderColor = tint.withAlphaComponent(0.5).cgColor
-        layer?.backgroundColor = tint.withAlphaComponent(0.14).cgColor
+        label.textColor = MacColors.lossless
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.borderColor = MacColors.lossless.withAlphaComponent(0.5).cgColor
+            layer?.backgroundColor = MacColors.lossless.withAlphaComponent(0.14).cgColor
+        }
     }
 }
 
@@ -68,22 +66,11 @@ final class MacDownloadedMark: NSImageView {
         setContentHuggingPriority(.required, for: .horizontal)
         setContentCompressionResistancePriority(.required, for: .horizontal)
         toolTip = RemoteCopy.downloadedMarkLabel
+        contentTintColor = MacColors.lossless
         setAccessibilityElement(false)
-        applyTint()
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        applyTint()
-    }
-
-    private func applyTint() {
-        contentTintColor = effectiveAppearance.isDark
-            ? NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
-            : NSColor(red: 0.0, green: 0.42, blue: 0.5, alpha: 1)
-    }
 }
 
 /// What follows a song's title in a row: the New mix chip and then the downloaded mark. The

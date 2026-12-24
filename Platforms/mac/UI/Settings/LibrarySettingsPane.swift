@@ -49,7 +49,7 @@ final class LibrarySettingsPane: SettingsPane {
         resetButton.controlSize = .small
         addRow([rootLabel, changeButton, resetButton], spacing: 10)
         rootLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 300).isActive = true
-        offlineNote.textColor = .systemOrange
+        offlineNote.textColor = MacColors.words(in: .systemOrange)
         addFullWidth(offlineNote)
         addFullWidth(explanation(String(localized: "Flaccy indexes the folder in place — nothing is copied or moved. Files added to the folder appear automatically.")))
         formStack.addArrangedSubview(separator())
@@ -119,7 +119,7 @@ final class LibrarySettingsPane: SettingsPane {
         activityLabel.font = .systemFont(ofSize: 12)
         activityLabel.textColor = .secondaryLabelColor
         activityDetail.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        activityDetail.textColor = .tertiaryLabelColor
+        activityDetail.textColor = .secondaryLabelColor
         activityBar.isIndeterminate = false
         activityBar.minValue = 0
         activityBar.maxValue = 1

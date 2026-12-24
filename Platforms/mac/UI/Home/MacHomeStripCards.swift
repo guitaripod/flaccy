@@ -127,8 +127,8 @@ final class MacHomeWeekCard: MacHomeSurfaceView {
 
     private static func color(for delta: PeriodDelta) -> NSColor {
         switch delta {
-        case .up, .new: .systemGreen
-        case .down: .systemOrange
+        case .up, .new: MacColors.words(in: .systemGreen)
+        case .down: MacColors.words(in: .systemOrange)
         case .even, .none: .secondaryLabelColor
         }
     }

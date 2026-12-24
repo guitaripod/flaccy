@@ -58,7 +58,7 @@ extension NowPlayingViewController {
             service.target.map { PlayOnCopy.playingOn(service.name(of: $0)) }
         }
         albumLabel.stringValue = away ?? albumTitle
-        albumLabel.textColor = away == nil ? MacColors.tertiaryLabel : .controlAccentColor
+        albumLabel.textColor = away == nil ? MacColors.secondaryLabel : .controlAccentColor
         albumLabel.isHidden = albumLabel.stringValue.isEmpty
     }
 }

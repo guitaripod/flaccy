@@ -26,6 +26,14 @@ final class MacArtistListeningCard: NSView {
         let grid = NSGridView(views: stride(from: 0, to: tiles.count, by: 2).map { start in
             tiles[start..<min(start + 2, tiles.count)].map { Self.tile(value: $0.0, caption: $0.1) } + (tiles.count - start == 1 ? [NSGridCell.emptyContentView] : [])
         })
+        super.init(frame: .zero)
+        wantsLayer = true
+        layer?.cornerRadius = 20
+        layer?.borderWidth = 0.5
+        let title = NSTextField(wrappingLabelWithString: String(localized: "You & \(artist)"))
+        title.font = .systemFont(ofSize: 20, weight: .bold)
+        title.textColor = MacColors.primaryLabel
+
         grid.rowSpacing = 16
         grid.columnSpacing = 36
         grid.setContentHuggingPriority(.required, for: .vertical)
@@ -85,7 +93,8 @@ final class MacArtistListeningCard: NSView {
 
     private func refreshFill() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.07, light: 0.05).cgColor
+            layer?.backgroundColor = MacColors.card(0.07).cgColor
+            layer?.borderColor = MacColors.cardEdge().cgColor
         }
     }
 
@@ -101,7 +110,7 @@ final class MacArtistListeningCard: NSView {
         let captionLabel = NSTextField(labelWithString: "")
         captionLabel.attributedStringValue = NSAttributedString(
             string: caption.localizedUppercase,
-            attributes: [.kern: 0.8, .foregroundColor: MacColors.tertiaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
+            attributes: [.kern: 0.8, .foregroundColor: MacColors.secondaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
         )
         let stack = NSStackView(views: [valueLabel, captionLabel])
         stack.orientation = .vertical
@@ -168,7 +177,7 @@ final class MacYearChartView: NSView {
         let labelEvery = max(1, Int(ceil(CGFloat(years.count) * 34 / max(1, bounds.width))))
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedDigitSystemFont(ofSize: 10, weight: .medium),
-            .foregroundColor: MacColors.tertiaryLabel,
+            .foregroundColor: MacColors.secondaryLabel,
         ]
         for (index, year) in years.enumerated() {
             let x = edge(of: index, in: bars)

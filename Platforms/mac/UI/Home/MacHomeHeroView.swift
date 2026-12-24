@@ -242,13 +242,16 @@ final class MacHomeHeroView: NSView {
     }
 }
 
-/// A small solid capsule carrying the quality of a hi-res album.
+/// A small solid capsule carrying the quality of a hi-res album. One that lies on a cover brings its own dark ground and
+/// white letters, since a cover may be as dark as the letters of the light look.
 final class MacHomeBadge: NSView {
 
     private let label: NSTextField
+    private let liesOnCover: Bool
 
-    init(text: String) {
+    init(text: String, liesOnCover: Bool = false) {
         label = NSTextField(labelWithString: text)
+        self.liesOnCover = liesOnCover
         super.init(frame: .zero)
         wantsLayer = true
         layer?.themedCornerRadius = 7
@@ -275,8 +278,8 @@ final class MacHomeBadge: NSView {
 
     private func restyle() {
         effectiveAppearance.performAsCurrentDrawingAppearance {
-            layer?.backgroundColor = MacColors.fill(0.16, light: 0.1).cgColor
-            label.textColor = .labelColor
+            layer?.backgroundColor = (liesOnCover ? .black.withAlphaComponent(0.55) : MacColors.fill(0.16, light: 0.1)).cgColor
+            label.textColor = liesOnCover ? MacColors.onArtwork() : .labelColor
         }
     }
 }

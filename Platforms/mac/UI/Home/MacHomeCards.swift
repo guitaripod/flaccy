@@ -33,7 +33,7 @@ final class MacHomeCard: MacHomeInteractiveView {
         cover = MacHomeCoverView(cornerRadius: cornerRadius, shadow: true)
         play = MacHomeCircleButton(symbol: "play.fill", label: HomeCopy.play, style: .solid, diameter: side > 150 ? 32 : 28, pointSize: 12)
         more = MacHomeCircleButton(symbol: "ellipsis", label: HomeCopy.more, style: .scrim, diameter: side > 150 ? 32 : 28, pointSize: 13)
-        self.badge = badge.map { MacHomeBadge(text: $0) }
+        self.badge = badge.map { MacHomeBadge(text: $0, liesOnCover: true) }
         super.init(frame: .zero)
         wantsLayer = true
 

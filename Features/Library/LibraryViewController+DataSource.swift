@@ -215,7 +215,7 @@ extension LibraryViewController {
             content.secondaryText = unseen > 0
                 ? String(localized: "\(unseen) new suggestions")
                 : String(localized: "Music to get & discoveries")
-            content.secondaryTextProperties.color = unseen > 0 ? .systemTeal : .flaccySecondaryLabel
+            content.secondaryTextProperties.color = unseen > 0 ? UIColor.systemTeal.forWords : .flaccySecondaryLabel
             content.image = UIImage(systemName: "sparkle.magnifyingglass")
             content.imageProperties.tintColor = .systemTeal
             content.imageProperties.maximumSize = CGSize(width: 44, height: 44)

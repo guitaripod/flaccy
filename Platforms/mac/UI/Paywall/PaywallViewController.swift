@@ -229,7 +229,7 @@ final class PaywallViewController: NSViewController {
         let featureCard = buildFeatureCard()
 
         yearlyFootnote.font = .systemFont(ofSize: 11)
-        yearlyFootnote.textColor = MacColors.tertiaryLabel
+        yearlyFootnote.textColor = MacColors.secondaryLabel
         yearlyFootnote.isHidden = true
 
         statusLabel.font = .systemFont(ofSize: 11, weight: .medium)
@@ -237,11 +237,11 @@ final class PaywallViewController: NSViewController {
 
         let privacy = NSButton(title: String(localized: "Privacy Policy"), target: self, action: #selector(openPrivacy))
         privacy.isBordered = false
-        privacy.contentTintColor = NSColor.flaccyTertiaryLabel
+        privacy.contentTintColor = NSColor.flaccySecondaryLabel
         privacy.font = .systemFont(ofSize: 11)
         let terms = NSButton(title: String(localized: "Terms of Use"), target: self, action: #selector(openTerms))
         terms.isBordered = false
-        terms.contentTintColor = NSColor.flaccyTertiaryLabel
+        terms.contentTintColor = NSColor.flaccySecondaryLabel
         terms.font = .systemFont(ofSize: 11)
         let legalRow = NSStackView(views: [privacy, terms])
         legalRow.orientation = .horizontal

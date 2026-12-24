@@ -14,7 +14,7 @@ final class MacNowPlayingVersionRow: NSStackView {
         alignment = .centerY
         spacing = 8
         exportedLabel.font = .systemFont(ofSize: 12)
-        exportedLabel.textColor = MacColors.tertiaryLabel
+        exportedLabel.textColor = MacColors.secondaryLabel
         exportedLabel.lineBreakMode = .byTruncatingTail
         exportedLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         chip.isHidden = true

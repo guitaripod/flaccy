@@ -14,6 +14,7 @@ class MacBehindTheSongCardView: NSView {
         wantsLayer = true
         layer?.cornerRadius = 14
         layer?.cornerCurve = .continuous
+        layer?.borderWidth = 0.5
         translatesAutoresizingMaskIntoConstraints = false
         setAccessibilityIdentifier("behindTheSong.\(card.rawValue)")
 
@@ -55,7 +56,8 @@ class MacBehindTheSongCardView: NSView {
     override var wantsUpdateLayer: Bool { true }
 
     override func updateLayer() {
-        layer?.backgroundColor = MacColors.fill(0.07, light: 0.045).cgColor(for: effectiveAppearance)
+        layer?.backgroundColor = MacColors.card(0.07).cgColor(for: effectiveAppearance)
+        layer?.borderColor = MacColors.cardEdge().cgColor(for: effectiveAppearance)
     }
 
     func setFooter(_ title: String, action: @escaping () -> Void) {
@@ -169,7 +171,7 @@ final class MacBehindTheSongYouCard: MacBehindTheSongCardView {
     private let headline = MacBehindTheSongCardView.label(size: 20, weight: .heavy)
     private let tally = MacBehindTheSongCardView.label(size: 13, weight: .semibold, color: .secondaryLabelColor)
     private let chart = MacBehindTheSongYearBars()
-    private let dates = MacBehindTheSongCardView.label(size: 11, weight: .medium, color: .tertiaryLabelColor)
+    private let dates = MacBehindTheSongCardView.label(size: 11, weight: .medium, color: .secondaryLabelColor)
 
     init() {
         super.init(card: .you)
@@ -226,7 +228,7 @@ final class MacBehindTheSongYearBars: NSView {
         translatesAutoresizingMaskIntoConstraints = false
         for label in [firstLabel, lastLabel] {
             label.font = .systemFont(ofSize: 10, weight: .semibold)
-            label.textColor = .tertiaryLabelColor
+            label.textColor = .secondaryLabelColor
             label.translatesAutoresizingMaskIntoConstraints = false
             addSubview(label)
         }
