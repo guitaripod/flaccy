@@ -8134,25 +8134,25 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ liegt in den letzten %@"
+            "value": "%@ liegt höchstens %@ zurück"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está en los últimos %@"
+            "value": "%@ hace %@ como máximo"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ on viimeisen %@ aikana"
+            "value": "%@ enintään %@ sitten"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ est dans les %@ derniers"
+            "value": "%@ il y a %@ au plus"
           }
         },
         "id": {
@@ -8164,13 +8164,13 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er á síðustu %@"
+            "value": "%@: ekki meira en %@ síðan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ è negli ultimi %@"
+            "value": "%@ al massimo %@ fa"
           }
         },
         "ja": {
@@ -8188,19 +8188,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er i de siste %@"
+            "value": "%@ for høyst %@ siden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ jest w ciągu ostatnich %@"
+            "value": "%@: nie dawniej niż %@ temu"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ está nos últimos %@"
+            "value": "%@ há no máximo %@"
           }
         },
         "ru": {
@@ -8212,7 +8212,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ är under de senaste %@"
+            "value": "%@ för högst %@ sedan"
           }
         },
         "th": {
@@ -8784,43 +8784,43 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ liegt nicht in den letzten %@"
+            "value": "%@ liegt mehr als %@ zurück"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ no está en los últimos %@"
+            "value": "%@ hace más de %@"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ ei ole viimeisen %@ aikana"
+            "value": "%@ yli %@ sitten"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ n'est pas dans les %@ derniers"
+            "value": "%@ il y a plus de %@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ bukan dalam %@ terakhir"
+            "value": "%@ tidak dalam %@ terakhir"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ekki á síðustu %@"
+            "value": "%@: meira en %@ síðan"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ non è negli ultimi %@"
+            "value": "%@ più di %@ fa"
           }
         },
         "ja": {
@@ -8838,19 +8838,19 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ er ikke i de siste %@"
+            "value": "%@ for mer enn %@ siden"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ nie jest w ciągu ostatnich %@"
+            "value": "%@: dawniej niż %@ temu"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ não está nos últimos %@"
+            "value": "%@ há mais de %@"
           }
         },
         "ru": {
@@ -8862,7 +8862,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ är inte under de senaste %@"
+            "value": "%@ för mer än %@ sedan"
           }
         },
         "th": {
@@ -397962,7 +397962,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tage"
+            "value": "Tagen"
           }
         },
         "es": {
@@ -397974,7 +397974,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "päivää"
+            "value": "päivän aikana"
           }
         },
         "fr": {
@@ -397986,19 +397986,19 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "hari"
+            "value": "hari terakhir"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "dagar"
+            "value": "dögum"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "giorni"
+            "value": "giorni fa"
           }
         },
         "ja": {
@@ -398016,7 +398016,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "dager"
+            "value": "dagene"
           }
         },
         "pl": {
@@ -398040,7 +398040,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "dagar"
+            "value": "dagarna"
           }
         },
         "th": {
@@ -398052,25 +398052,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "gün"
+            "value": "gün önce"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "ngày"
+            "value": "ngày qua"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "天"
+            "value": "天内"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "天"
+            "value": "天內"
           }
         }
       }
@@ -399924,19 +399924,19 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "está en los últimos"
+            "value": "hace como máximo"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "viimeisen"
+            "value": "on viimeisen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "est dans les derniers"
+            "value": "il y a au plus"
           }
         },
         "id": {
@@ -399954,7 +399954,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "è negli ultimi"
+            "value": "al massimo"
           }
         },
         "ja": {
@@ -399966,7 +399966,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지난"
+            "value": "다음 기간 이내"
           }
         },
         "nb": {
@@ -399984,7 +399984,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "está nos últimos"
+            "value": "há no máximo"
           }
         },
         "ru": {
@@ -400008,7 +400008,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "son"
+            "value": "en çok"
           }
         },
         "vi": {
@@ -400444,7 +400444,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "no está en los últimos"
+            "value": "hace más de"
           }
         },
         "fi": {
@@ -400456,13 +400456,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "n'est pas dans les derniers"
+            "value": "il y a plus de"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "bukan dalam"
+            "value": "tidak dalam"
           }
         },
         "is": {
@@ -400474,7 +400474,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "non è negli ultimi"
+            "value": "più di"
           }
         },
         "ja": {
@@ -400486,7 +400486,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지난 이내 아님"
+            "value": "다음 기간 이내 아님"
           }
         },
         "nb": {
@@ -400504,7 +400504,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "não está nos últimos"
+            "value": "há mais de"
           }
         },
         "ru": {
@@ -400528,7 +400528,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "son içinde değil"
+            "value": "en az"
           }
         },
         "vi": {
@@ -401870,7 +401870,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Monate"
+            "value": "Monaten"
           }
         },
         "es": {
@@ -401882,7 +401882,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "kuukautta"
+            "value": "kuukauden aikana"
           }
         },
         "fr": {
@@ -401894,19 +401894,19 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "bulan"
+            "value": "bulan terakhir"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "mánuðir"
+            "value": "mánuðum"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "mesi"
+            "value": "mesi fa"
           }
         },
         "ja": {
@@ -401924,7 +401924,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "måneder"
+            "value": "månedene"
           }
         },
         "pl": {
@@ -401948,7 +401948,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "månader"
+            "value": "månaderna"
           }
         },
         "th": {
@@ -401960,25 +401960,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "ay"
+            "value": "ay önce"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "tháng"
+            "value": "tháng qua"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "个月"
+            "value": "个月内"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "個月"
+            "value": "個月內"
           }
         }
       }
@@ -403976,7 +403976,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "viikkoa"
+            "value": "viikon aikana"
           }
         },
         "fr": {
@@ -403988,19 +403988,19 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "minggu"
+            "value": "minggu terakhir"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "vikur"
+            "value": "vikum"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "settimane"
+            "value": "settimane fa"
           }
         },
         "ja": {
@@ -404018,7 +404018,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "uker"
+            "value": "ukene"
           }
         },
         "pl": {
@@ -404042,7 +404042,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "veckor"
+            "value": "veckorna"
           }
         },
         "th": {
@@ -404054,25 +404054,25 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "hafta"
+            "value": "hafta önce"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "tuần"
+            "value": "tuần qua"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "周"
+            "value": "周内"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "週"
+            "value": "週內"
           }
         }
       }
