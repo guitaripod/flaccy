@@ -194,7 +194,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
         let scroll = scroll(stack)
         scroll.delegate = self
         setContentScrollView(scroll)
-        navigationItem.setFittingTitle(model.album.title, visibility: 0)
+        nameThePage(visibility: 0)
         let guide = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             scroll.topAnchor.constraint(equalTo: view.topAnchor), scroll.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -204,6 +204,16 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
             stack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: sheet.margin),
             stack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -sheet.margin),
         ])
+    }
+
+    /// Names the page in its bar as far as the large name has gone under it. An iPad's tabs across the top leave no room for
+    /// a name, which would be given a row of its own below them, empty while the large one is in sight.
+    private func nameThePage(visibility: CGFloat) {
+        guard (tabBarController as? AppTabBarController)?.padSidebar?.tabsLieAcrossTheTop != true else {
+            if navigationItem.titleView != nil { navigationItem.titleView = nil }
+            return
+        }
+        navigationItem.setFittingTitle(model.album.title, visibility: visibility)
     }
 
     private func layColumns(_ sheet: Discover.Sheet) {
@@ -262,7 +272,7 @@ extension DiscoverAlbumViewController: UIScrollViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         guard sheet?.columns.count == 1 else { return }
-        navigationItem.setFittingTitle(model.album.title, visibility: titleVisibility(behind: header.heading, in: scrollView))
+        nameThePage(visibility: titleVisibility(behind: header.heading, in: scrollView))
     }
 }
 

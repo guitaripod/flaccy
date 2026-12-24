@@ -3,10 +3,11 @@ import MidgarCore
 import UIKit
 
 /// Puts one of Discover's screens up for a capture, by the name `FLACCY_ROUTE` or `FLACCY_WALK_END` gives it: `discover`,
-/// `discover-album`, `discover-wall`, `discover-filters`, `discover-search` and `discover-get-it`. What comes after a colon
-/// says of what: a family of music for the page, an album's title (the day's album when there is none), `everything`,
-/// `decade 1970`, `artist Portishead` or a shelf's key for a wall, and the words of a search. `FLACCY_SCROLL` then moves the
-/// screen down by a share of its length, and `FLACCY_SIDEBAR=0` puts the iPad's sidebar away for the width of the window.
+/// `discover-album`, `discover-wall`, `discover-filters`, `discover-search` and `discover-get-it`. What comes after a colon,
+/// or `FLACCY_OF` beside a `FLACCY_ROUTE`, says of what: a family of music for the page, an album's title (the day's album
+/// when there is none), `everything`, `decade 1970`, `artist Portishead` or a shelf's key for a wall, and the words of a
+/// search. `FLACCY_SCROLL` then moves the screen down by a share of its length, and `FLACCY_SIDEBAR=0` puts the iPad's
+/// sidebar away for the width of the window.
 @MainActor
 enum DiscoverRoutes {
 

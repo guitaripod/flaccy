@@ -126,6 +126,12 @@ final class PadSidebar: NSObject {
         return sidebarIsAvailable && !tabs.sidebar.isHidden
     }
 
+    /// Whether the tabs lie across the top of the window, where the open one already says which page it is.
+    var tabsLieAcrossTheTop: Bool {
+        guard let tabs else { return false }
+        return sidebarIsAvailable && tabs.sidebar.isHidden
+    }
+
     func notifyPivotPlacement() {
         fitSectionsToSidebar()
         onShowsPivotsChange?(showsPivots)

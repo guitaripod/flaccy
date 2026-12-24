@@ -96,10 +96,15 @@ final class DiscoverViewController: UIViewController {
     }
 
     /// Moves the backdrop with the page, and names the page in its bar once the large name has gone under it. A phone held
-    /// sideways has no large one.
+    /// sideways has no large one. An iPad's tabs across the top name the page themselves, and a name between them would be
+    /// given a row of its own below, empty until the page is scrolled.
     private func followTheScroll() {
         let scrolled = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         backdrop.frame = CGRect(x: 0, y: -scrolled, width: view.bounds.width, height: HomeBackdropView.fadeHeight)
+        if (tabBarController as? AppTabBarController)?.padSidebar?.tabsLieAcrossTheTop == true {
+            if navigationItem.titleView != nil { navigationItem.titleView = nil }
+            return
+        }
         let isSideways = traitCollection.verticalSizeClass == .compact
         navigationItem.setFittingTitle(DiscoverCopy.discover, visibility: isSideways ? 1 : min(1, max(0, scrolled / 20)))
     }
