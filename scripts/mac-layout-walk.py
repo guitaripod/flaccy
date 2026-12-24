@@ -41,7 +41,7 @@ LANGUAGES = ("ar:ar_SA da:da_DK de:de_DE en:en_US es:es_ES fi:fi_FI fr:fr_FR id:
              "nb:nb_NO pl:pl_PL pt-BR:pt_BR ru:ru_RU sv:sv_SE th:th_TH tr:tr_TR vi:vi_VN zh-Hans:zh_CN zh-Hant:zh_TW").split()
 MIRRORED = {"ar": ["-AppleTextDirection", "YES", "-NSForceRightToLeftWritingDirection", "YES"]}
 LIGHT = ["-NSRequiresAquaSystemAppearance", "YES"]
-DEMO = ["--hide-onboarding", "--seed-screenshots"]
+DEMO = ["--hide-onboarding", "--seed-screenshots", "--posed-prices"]
 
 PANELS = ("add-server remove-local-music usage-counts merge-summary server-detail server-move server-moving server-moved "
           "add-device timing-note equalizer-import equalizer-imported equalizer-quick").split()
@@ -52,6 +52,7 @@ SCREENS = {
     "home-edit": ["--shot-home", "customize"],
     "home-dayone": ["--shot-home", "dayone", "--no-history"],
     "home-trial": ["--shot-home", "wide", "--trial-day", "3"],
+    "home-back": ["--shot-home", "wide", "--trial-day", "9"],
     "home-ended": ["--shot-home", "wide", "--trial-day", "20"],
     "home-second": ["--shot-home", "wide", "--trial-day", "38"],
     "albums": ["--shot-section", "albums"],
@@ -94,6 +95,7 @@ SCREENS = {
     "artwork-editor": ["--shot-artwork-editor", "loaded"],
     "paywall": ["--shot-paywall"],
     "paywall-trial": ["--shot-paywall", "--trial-day", "3"],
+    "paywall-back": ["--shot-paywall", "--trial-day", "9"],
     "paywall-ended": ["--shot-paywall", "--trial-day", "20"],
     "paywall-second": ["--shot-paywall", "--trial-day", "38"],
     "showcase": ["--show-showcase", "--shot-showcase"],
