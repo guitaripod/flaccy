@@ -46,7 +46,7 @@ final class MacGenreDetailViewController: NSViewController {
 
         let eyebrow = NSTextField(labelWithString: GenreCopy.genre.localizedUppercase)
         eyebrow.font = .systemFont(ofSize: 11, weight: .semibold)
-        eyebrow.textColor = .controlAccentColor
+        eyebrow.textColor = .flaccyAccent
 
         nameLabel.font = .systemFont(ofSize: 28, weight: .bold)
         nameLabel.textColor = MacColors.primaryLabel

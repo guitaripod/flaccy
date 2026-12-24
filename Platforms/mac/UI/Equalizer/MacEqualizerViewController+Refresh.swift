@@ -73,6 +73,7 @@ extension MacEqualizerViewController {
         if !preampSlider.isHighlighted { preampSlider.doubleValue = preamp }
         autoButton.title = preampMode(isAuto: profile.isAutoPreamp)
         autoButton.state = profile.isAutoPreamp ? .on : .off
+        MacThemeHooks.dressAccent(of: autoButton)
         preampSlider.trackFillColor = profile.isAutoPreamp ? accent.withAlphaComponent(0.6) : accent
         preampSlider.setAccessibilityValue(EqualizerCopy.level(preamp))
     }

@@ -7,7 +7,7 @@ class MacBehindTheSongCardView: NSView {
 
     let content = NSStackView()
     private let footer = MacBehindTheSongLink()
-    private(set) var accent: NSColor = .controlAccentColor
+    private(set) var accent: NSColor = .flaccyAccent
 
     init(card: BehindTheSongCard) {
         super.init(frame: .zero)
@@ -212,7 +212,7 @@ final class MacBehindTheSongYouCard: MacBehindTheSongCardView {
 /// One bar per year of plays, the tallest in the accent, the first and last year under the ends.
 final class MacBehindTheSongYearBars: NSView {
 
-    var accent: NSColor = .controlAccentColor { didSet { needsLayout = true } }
+    var accent: NSColor = .flaccyAccent { didSet { needsLayout = true } }
     var years: [ArtistYearPlays] = [] { didSet { rebuild() } }
 
     private var bars: [CALayer] = []

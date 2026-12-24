@@ -36,7 +36,7 @@ final class ArtistDetailViewController: NSViewController {
     private var storyExpanded = false
     private var photo: NSImage?
     private var sleeve: NSImage?
-    private var accent: NSColor = .controlAccentColor
+    private var accent: NSColor = .flaccyAccent
     private var loading: Task<Void, Never>?
     private var patience: Task<Void, Never>?
     private var artworkObserver: ArtworkChangeObserver?

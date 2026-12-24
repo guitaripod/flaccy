@@ -357,10 +357,10 @@ final class MacPlayOnDeviceRow: NSView {
         labels.alignment = .leading
         labels.spacing = 1
 
-        bars.tint = .controlAccentColor
+        bars.tint = .flaccyAccent
         check.image = NSImage(systemSymbolName: "checkmark.circle.fill", accessibilityDescription: nil)
         check.symbolConfiguration = .init(pointSize: 16, weight: .semibold)
-        check.contentTintColor = .controlAccentColor
+        check.contentTintColor = .flaccyAccent
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
@@ -395,8 +395,8 @@ final class MacPlayOnDeviceRow: NSView {
         statusLabel.stringValue = model.status
         statusLabel.toolTip = model.status
         icon.image = NSImage(systemSymbolName: model.symbol, accessibilityDescription: nil)
-        icon.contentTintColor = model.isChosen ? .white : .labelColor
-        tile.layer?.backgroundColor = (model.isChosen ? NSColor.controlAccentColor : NSColor.quaternaryLabelColor).cgColor
+        icon.contentTintColor = model.isChosen ? .flaccyOnAccent : .flaccyLabel
+        tile.layer?.backgroundColor = (model.isChosen ? NSColor.flaccyAccent : NSColor.quaternaryLabelColor).cgColor
         check.isHidden = !model.isChosen || model.isMovingHere
         bars.isHidden = !model.isPlaying || model.isMovingHere
         if model.isMovingHere { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
@@ -416,7 +416,7 @@ final class MacPlayOnDeviceRow: NSView {
         let fill: NSColor = if isPressed {
             .labelColor.withAlphaComponent(0.12)
         } else if chosen {
-            .controlAccentColor.withAlphaComponent(0.14)
+            .flaccyAccent.withAlphaComponent(0.14)
         } else if isHovered {
             .labelColor.withAlphaComponent(0.06)
         } else {
@@ -488,7 +488,7 @@ final class MacPlayOnMessageView: NSView {
 
         let symbol = NSImageView(image: NSImage(systemSymbolName: PlayOnCopy.buttonSymbol, accessibilityDescription: nil) ?? NSImage())
         symbol.symbolConfiguration = .init(pointSize: 24, weight: .medium)
-        symbol.contentTintColor = .controlAccentColor
+        symbol.contentTintColor = .flaccyAccent
         titleLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         titleLabel.alignment = .center
         bodyLabel.font = .systemFont(ofSize: 12)

@@ -84,10 +84,11 @@ nonisolated enum MacThemedColor: CaseIterable, Sendable {
         dynamic()
     }
 
-    private static let text: [MacThemedColor] = [.label, .secondaryLabel, .tertiaryLabel, .quaternaryLabel]
+    /// The colors words and symbols are set in.
+    private static let text: [MacThemedColor] = [.label, .secondaryLabel, .tertiaryLabel, .quaternaryLabel, .accent]
 
     /// The themed color that stands in for `system`, when it is one of the
-    /// text colors a theme replaces.
+    /// colors of words and symbols a theme replaces.
     static func replacingText(_ system: NSColor) -> NSColor? {
         if let match = text.first(where: { $0.systemColor == system }) { return match.themed }
         return system == NSColor.controlTextColor || system == NSColor.textColor ? MacThemedColor.label.themed : nil
@@ -97,6 +98,16 @@ nonisolated enum MacThemedColor: CaseIterable, Sendable {
     /// back to exactly what it had once no theme paints.
     static func systemText(replacedBy themed: NSColor) -> NSColor? {
         text.first { $0.themed === themed }?.systemColor
+    }
+}
+
+extension ThemeColor {
+
+    /// The color as it stands in the drawing appearance of the moment, without its alpha.
+    init(_ color: NSColor) {
+        let rgb = color.usingColorSpace(.sRGB) ?? color
+        func byte(_ part: CGFloat) -> UInt8 { UInt8((min(max(part, 0), 1) * 255).rounded()) }
+        self.init(byte(rgb.redComponent), byte(rgb.greenComponent), byte(rgb.blueComponent))
     }
 }
 
