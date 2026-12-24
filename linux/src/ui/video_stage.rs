@@ -320,17 +320,18 @@ impl VideoStage {
             Some(from) => from.video.lerp(target.video, t),
             None => target.video,
         };
-        let cover = |arrangement: &Arrangement| if arrangement.framed { 1.0 } else { 0.0 };
-        let cover_weight = match from {
-            Some(from) => cover(&from) + (cover(&target) - cover(&from)) * t,
-            None => cover(&target),
+        let weight = |holds: fn(&Arrangement) -> bool| {
+            let to = f64::from(holds(&target));
+            from.map_or(to, |from| f64::from(holds(&from)) * (1.0 - t) + to * t)
         };
+        let no_video = weight(|arrangement| arrangement.framed);
+        let cover = weight(|arrangement| arrangement.framed && !arrangement.covered);
         let stage = Rect::new(0.0, 0.0, width, height);
         let visible = video.intersection(stage);
 
-        self.place(Layer::Ambient, stage, 1.0 - cover_weight);
-        self.place(Layer::Poster, video, cover_weight);
-        self.place(Layer::Video, video, 1.0 - cover_weight);
+        self.place(Layer::Ambient, stage, 1.0 - no_video);
+        self.place(Layer::Poster, video, cover);
+        self.place(Layer::Video, video, 1.0 - no_video);
         self.place_status(visible, &input);
 
         let lyrics_opacity = self.place_column(

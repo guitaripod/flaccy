@@ -196,13 +196,11 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     {
         let head_spacer = head_spacer.clone();
         let tail_spacer = tail_spacer.clone();
-        synced_scroll
-            .vadjustment()
-            .connect_page_size_notify(move |adjustment| {
-                let page = adjustment.page_size();
-                head_spacer.set_height_request(spacer_height(page * ACTIVE_LINE_ANCHOR));
-                tail_spacer.set_height_request(spacer_height(page * (1.0 - ACTIVE_LINE_ANCHOR)));
-            });
+        crate::ui::resize::watch_height(&synced_scroll, move |height, _| {
+            let page = f64::from(height);
+            head_spacer.set_height_request(spacer_height(page * ACTIVE_LINE_ANCHOR));
+            tail_spacer.set_height_request(spacer_height(page * (1.0 - ACTIVE_LINE_ANCHOR)));
+        });
     }
 
     let resume = gtk::Button::builder()

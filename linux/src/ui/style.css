@@ -840,6 +840,10 @@ button.pill.suggested-action:active {
   transition: background-color 160ms ease, box-shadow 200ms ease;
 }
 
+.np-toggles-tight > .np-toggle {
+  padding: 3px 8px;
+}
+
 .np-toggle:checked {
   background-color: alpha(@accent_bg_color, 0.85);
   color: @accent_fg_color;

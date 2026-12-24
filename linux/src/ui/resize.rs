@@ -16,12 +16,28 @@ use std::rc::Rc;
 /// callback shows or hides is laid out in the same frame, with no flash of the
 /// old arrangement.
 pub fn watch_width(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
+    watch(widget.as_ref(), gtk::Widget::width, on_change);
+}
+
+/// The same for the height. What a list pads itself with by its own height
+/// belongs here and not in its adjustment's signals: those fire in the middle
+/// of the layout, after the list was given its room, so the padding they
+/// change squeezes the rows until the next frame.
+pub fn watch_height(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
+    watch(widget.as_ref(), gtk::Widget::height, on_change);
+}
+
+fn watch(
+    widget: &gtk::Widget,
+    extent: fn(&gtk::Widget) -> i32,
+    on_change: impl Fn(i32, i32) + 'static,
+) {
     let watch = Rc::new(Watch {
+        extent,
         last: Cell::new(0),
         on_change: Box::new(on_change),
         attached: RefCell::new(None),
     });
-    let widget = widget.as_ref();
     {
         let watch = Rc::clone(&watch);
         widget.connect_realize(move |widget| watch.attach(widget));
@@ -36,6 +52,7 @@ pub fn watch_width(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) 
 }
 
 struct Watch {
+    extent: fn(&gtk::Widget) -> i32,
     last: Cell<i32>,
     on_change: Box<dyn Fn(i32, i32)>,
     attached: RefCell<Option<(gtk::gdk::FrameClock, glib::SignalHandlerId)>>,
@@ -43,7 +60,7 @@ struct Watch {
 
 impl Watch {
     /// Listens to the toplevel's frame clock. The handler is connected after
-    /// the toolkit's own layout handler, so it reads the widths that layout
+    /// the toolkit's own layout handler, so it reads the sizes that layout
     /// just assigned.
     fn attach(self: &Rc<Self>, widget: &gtk::Widget) {
         self.detach();
@@ -72,11 +89,11 @@ impl Watch {
     }
 
     fn check(&self, widget: &gtk::Widget) {
-        let width = widget.width();
-        if width <= 1 || width == self.last.get() {
+        let extent = (self.extent)(widget);
+        if extent <= 1 || extent == self.last.get() {
             return;
         }
-        let previous = self.last.replace(width);
-        (self.on_change)(width, previous);
+        let previous = self.last.replace(extent);
+        (self.on_change)(extent, previous);
     }
 }
