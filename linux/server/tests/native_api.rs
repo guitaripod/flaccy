@@ -181,6 +181,20 @@ async fn devices_are_listed_renamed_and_revoked_by_their_owner_or_an_admin() {
 }
 
 #[tokio::test(flavor = "multi_thread")]
+async fn a_removed_device_leaves_every_list_at_once() {
+    let harness = Harness::start().await;
+    let root = harness.enroll("root", Role::Admin).await;
+    let alice = harness.enroll("alice", Role::Member).await;
+    let path = format!("/flaccy/v1/devices/{}", alice.id);
+    assert_eq!(harness.call("DELETE", &path, Some(&root.token), &[], &[]).await.status, 200);
+    let listed = harness.get("/flaccy/v1/devices", Some(&root.token)).await.json();
+    let ids: Vec<&str> = listed["devices"].as_array().unwrap().iter().map(|device| device["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, [root.id.as_str()]);
+    assert_eq!(harness.call("DELETE", &path, Some(&root.token), &[], &[]).await.status, 200);
+    harness.stop().await;
+}
+
+#[tokio::test(flavor = "multi_thread")]
 async fn browsers_and_foreign_hosts_are_refused_before_anything_else() {
     let harness = Harness::start().await;
     let alice = harness.enroll("alice", Role::Member).await;
