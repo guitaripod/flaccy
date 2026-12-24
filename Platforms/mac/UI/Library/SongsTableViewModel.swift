@@ -86,6 +86,11 @@ final class SongsTableViewModel {
             }
         }
 
+        /// How narrow the columns of words may get before the table scrolls sideways.
+        static let leastWidths: KeyValuePairs<String, CGFloat> = [
+            Column.title.rawValue: 180, Column.artist.rawValue: 120, Column.album.rawValue: 130,
+        ]
+
         var initialWidth: CGFloat {
             switch self {
             case .title: 260

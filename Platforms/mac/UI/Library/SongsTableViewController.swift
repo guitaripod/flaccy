@@ -23,6 +23,7 @@ final class SongsTableViewController: NSViewController {
     private let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
     private let saveButton = GlassCapsuleButton(title: String(localized: "Save as Playlist…"), symbolName: "text.badge.plus", iconOnly: true)
     private let statusLabel = NSTextField(labelWithString: "")
+    private var columnSpread: MacColumnSpread?
     private var cancellables = Set<AnyCancellable>()
     private var rows: [SongsTableViewModel.Row] = []
     private var playingPath: String?
@@ -56,13 +57,16 @@ final class SongsTableViewController: NSViewController {
             tableColumn.width = max(column.initialWidth, tableColumn.headingWidth)
             tableView.addTableColumn(tableColumn)
         }
-        tableView.autosaveName = "flaccy.mac.songsTable"
-        tableView.autosaveTableColumns = true
         tableView.sortDescriptors = viewModel.sortTiers.map {
             NSSortDescriptor(key: $0.column.rawValue, ascending: $0.ascending)
         }
 
         scrollView.documentView = tableView
+        let name = "flaccy.mac.songsTable"
+        columnSpread = MacColumnSpread(tableView, in: scrollView, least: SongsTableViewModel.Column.leastWidths, savedAs: name) {
+            tableView.autosaveName = name
+            tableView.autosaveTableColumns = true
+        }
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
         scrollView.automaticallyAdjustsContentInsets = true
