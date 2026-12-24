@@ -89,6 +89,7 @@ pub mod video_stage;
 pub mod video_surface;
 pub mod video_view;
 pub mod wantlist;
+pub mod wantlist_lines;
 pub mod window;
 pub mod year_in_music;
 
