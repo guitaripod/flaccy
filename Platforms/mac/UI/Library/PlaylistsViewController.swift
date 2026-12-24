@@ -83,11 +83,12 @@ final class PlaylistsViewController: NSViewController {
         for (column, title, width, minWidth) in columns {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = title
-            tableColumn.width = width
             tableColumn.minWidth = minWidth
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
+            tableColumn.width = max(width, tableColumn.headingWidth)
             tableView.addTableColumn(tableColumn)
         }
+        tableView.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
         tableView.autosaveName = "flaccy.mac.playlistsTable"
         tableView.autosaveTableColumns = true
         tableView.sortDescriptors = [NSSortDescriptor(key: sortColumn.rawValue, ascending: sortAscending)]
@@ -153,6 +154,12 @@ final class PlaylistsViewController: NSViewController {
             emptyStateView.widthAnchor.constraint(lessThanOrEqualTo: view.widthAnchor, constant: -48),
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
+    }
+
+    /// The first column takes what the others leave, so none of them ends up past the page's edge.
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        tableView.sizeToFit()
     }
 
     override func viewDidLoad() {
@@ -751,6 +758,7 @@ final class PlaylistCellView: NSTableCellView {
         nameLabel.lineBreakMode = .byTruncatingTail
         countLabel.font = .systemFont(ofSize: 12)
         countLabel.textColor = .secondaryLabelColor
+        countLabel.wrap(atMost: 2)
 
         let labels = NSStackView(views: [nameLabel, countLabel])
         labels.orientation = .vertical

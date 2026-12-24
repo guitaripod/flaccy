@@ -79,10 +79,10 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         for column in Column.allCases {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = column.header
-            tableColumn.width = column.width
             tableColumn.minWidth = 40
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
             if column.isTrailing { tableColumn.headerCell.alignment = .trailing }
+            tableColumn.width = max(column.width, tableColumn.headingWidth)
             table.addTableColumn(tableColumn)
         }
 
@@ -218,7 +218,7 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         for column in Column.allCases {
             guard let tableColumn = table.tableColumn(withIdentifier: .init(column.rawValue)) else { continue }
             if tableColumn.isHidden == visible.contains(column) { tableColumn.isHidden = !visible.contains(column) }
-            if column != .title && visible.contains(column) { others += column.width }
+            if column != .title && visible.contains(column) { others += tableColumn.width }
         }
         let spacing = Self.cellSpacing * CGFloat(visible.count)
         table.tableColumn(withIdentifier: .init(Column.title.rawValue))?.width = max(

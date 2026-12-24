@@ -29,8 +29,6 @@ final class SongsTableViewController: NSViewController {
     private var isReseedingSort = false
     private var pendingReveal: (path: String, clearedSearch: Bool)?
 
-    private static let playsHeaderMinimumWidth: CGFloat = 84
-
     override func loadView() {
         view = NSView()
 
@@ -53,9 +51,9 @@ final class SongsTableViewController: NSViewController {
         for column in SongsTableViewModel.Column.allCases {
             let tableColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(column.rawValue))
             tableColumn.title = column.headerTitle
-            tableColumn.width = column.initialWidth
             tableColumn.minWidth = 40
             tableColumn.sortDescriptorPrototype = NSSortDescriptor(key: column.rawValue, ascending: true)
+            tableColumn.width = max(column.initialWidth, tableColumn.headingWidth)
             tableView.addTableColumn(tableColumn)
         }
         tableView.autosaveName = "flaccy.mac.songsTable"
@@ -254,8 +252,8 @@ final class SongsTableViewController: NSViewController {
     private func refreshPlaysHeader() {
         guard let column = tableView.tableColumn(withIdentifier: NSUserInterfaceItemIdentifier(SongsTableViewModel.Column.plays.rawValue)) else { return }
         column.title = viewModel.playsColumnTitle
-        if viewModel.displayedPlaysRange != nil, column.width < Self.playsHeaderMinimumWidth {
-            column.width = Self.playsHeaderMinimumWidth
+        if viewModel.displayedPlaysRange != nil, column.width < column.headingWidth {
+            column.width = column.headingWidth
         }
     }
 
