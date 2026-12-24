@@ -10,6 +10,7 @@ mod chart_queue;
 mod codecs;
 mod config;
 pub(crate) use flaccy_library::db;
+mod discover;
 mod downloads;
 mod enrichment;
 mod eq;

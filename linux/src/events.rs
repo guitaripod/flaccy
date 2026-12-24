@@ -161,6 +161,17 @@ pub enum AppEvent {
     ServerSyncChanged,
     /// Play On changed what it shows: the person's other devices, the device this computer controls or a move under way.
     PlayOnChanged,
+    /// Discover has something else to show: a newer catalogue, another day's
+    /// album, or the person's music says something else of it.
+    DiscoverChanged,
+    /// The person said no to an album of Discover's, which a toast lets them
+    /// take back.
+    DiscoverDismissed {
+        id: String,
+        title: String,
+    },
+    /// Half a minute of a song started, gave way to the next one or stopped.
+    PreviewChanged,
     /// The equalizer's saved state, the profile in force or whether it is
     /// running changed.
     EqualizerChanged,

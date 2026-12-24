@@ -136,6 +136,10 @@ ICONS = {
     "device-desktop": "desktop-bold",
     "device-phone": "device-mobile-bold",
     "device-tablet": "device-tablet-bold",
+    "discover": "compass-bold",
+    "trending": "trend-up-bold",
+    "filter": "funnel-simple-bold",
+    "circle": "circle-bold",
 }
 
 

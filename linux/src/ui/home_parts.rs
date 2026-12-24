@@ -889,9 +889,8 @@ pub fn album_tile(ui: &Rc<Ui>, card: &AlbumCard) -> gtk::Widget {
     tile.upcast()
 }
 
-/// A row of tiles that scrolls sideways when it overflows. The wheel keeps
-/// scrolling the page: a ScrolledWindow would otherwise turn every vertical
-/// notch over it into a sideways move and trap the pointer.
+/// A row of tiles that scrolls sideways when it overflows, while the wheel over
+/// it keeps scrolling the page.
 pub fn shelf(tiles: Vec<gtk::Widget>, page: &gtk::ScrolledWindow) -> gtk::Widget {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     for tile in tiles {
@@ -906,16 +905,7 @@ pub fn shelf(tiles: Vec<gtk::Widget>, page: &gtk::ScrolledWindow) -> gtk::Widget
         .child(&row)
         .build();
     scroller.add_css_class("home-shelf");
-    let forward = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
-    forward.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let page = page.clone();
-    forward.connect_scroll(move |_, _, dy| {
-        let adjustment = page.vadjustment();
-        let step = adjustment.page_size().powf(2.0 / 3.0);
-        adjustment.set_value(adjustment.value() + dy * step);
-        glib::Propagation::Stop
-    });
-    scroller.add_controller(forward);
+    controls::let_the_wheel_through(&scroller, page);
     scroller.upcast()
 }
 

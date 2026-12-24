@@ -29,10 +29,11 @@ const PLAYLIST_TILE: i32 = 136;
 const RESULTS: &str = "results";
 const NOTHING: &str = "nothing";
 
-/// The pages that filter their own list by the search box. Searching from any
-/// other page shows the results page instead.
+/// The pages that filter their own list by the search box, and Discover, which
+/// searches its catalogue. Searching from any other page shows the results page
+/// instead.
 pub fn page_filters_itself(name: &str) -> bool {
-    matches!(name, "albums" | "songs" | "artists" | "genres" | "playlists")
+    matches!(name, "discover" | "albums" | "songs" | "artists" | "genres" | "playlists")
 }
 
 struct State {
@@ -470,8 +471,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn only_the_library_lists_filter_themselves() {
-        for page in ["albums", "songs", "artists", "genres", "playlists"] {
+    fn only_discover_and_the_library_lists_filter_themselves() {
+        for page in ["discover", "albums", "songs", "artists", "genres", "playlists"] {
             assert!(page_filters_itself(page), "{page}");
         }
         for page in ["home", "stats", "wantlist", "downloads", "guide", PAGE] {

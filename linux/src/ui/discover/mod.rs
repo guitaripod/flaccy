@@ -1,0 +1,53 @@
+//! Discover on Linux: the music a person does not have yet, picked on this
+//! computer from what they play. The catalogue and the picking are in
+//! `crate::discover` and `flaccy_shared::discover`; these are its pages, laid
+//! out by the same rules as the Mac's (`flaccy_shared::discover::board`) so a
+//! big window shows more at once. The design is `docs/DISCOVER.md`.
+
+mod album;
+mod art;
+mod buttons;
+mod canvas;
+mod chips;
+mod deeds;
+mod demo;
+mod faces;
+mod filters;
+mod front;
+mod header;
+mod hung;
+mod ink;
+mod list;
+mod marks;
+mod offers;
+mod parts;
+mod scene;
+mod search;
+mod shelf;
+mod states;
+mod strip;
+mod tile;
+mod tiled;
+mod titled;
+mod today;
+mod touch;
+mod tracks;
+mod wall;
+mod wash;
+
+pub use front::build;
+
+use crate::app::AppCore;
+use crate::ui::toasts;
+use flaccy_shared::discover::copy;
+use std::rc::Rc;
+
+/// The toast after an album is said no to, with the way back.
+pub fn dismissed_toast(core: &Rc<AppCore>, id: &str, title: &str) -> adw::Toast {
+    let toast = toasts::toast(&copy::dismissed(title));
+    toast.set_button_label(Some("Undo"));
+    toast.set_timeout(10);
+    let (core, id) = (Rc::clone(core), id.to_string());
+    toast.connect_button_clicked(move |_| core.discover().store.dismiss(&id, false));
+    toast
+}

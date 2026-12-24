@@ -11,7 +11,8 @@ use std::rc::Rc;
 use std::time::Duration;
 
 const BASE_URL: &str = "https://flaccy-api.midgarcorp.cc/v1/samples";
-const SAMPLE_DIR: &str = "Flaccy Samples";
+/// The folder of the library the free sample album is kept in.
+pub const SAMPLE_DIR: &str = "Flaccy Samples";
 
 enum SampleEvent {
     Manifest(Vec<String>),

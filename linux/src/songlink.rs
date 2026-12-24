@@ -199,7 +199,7 @@ fn page_url(id: u64, album: bool) -> String {
 
 /// The link Flaccy shares: its own page for the song or album
 /// (`services/flaccy-link`), the same one the Apple clients share.
-fn flaccy_link_url(id: u64, album: bool) -> String {
+pub fn flaccy_link_url(id: u64, album: bool) -> String {
     if album {
         format!("https://flaccy.midgarcorp.cc/a/{id}")
     } else {

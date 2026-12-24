@@ -15,7 +15,7 @@ enum Filter {
     All,
     Albums,
     Songs,
-    Discover,
+    Explore,
     New,
     Upgrades,
 }
@@ -24,7 +24,7 @@ const FILTERS: [(Filter, &str); 6] = [
     (Filter::All, "All"),
     (Filter::Albums, "Albums"),
     (Filter::Songs, "Songs"),
-    (Filter::Discover, "Discover"),
+    (Filter::Explore, "Explore"),
     (Filter::New, "New"),
     (Filter::Upgrades, "Upgrades"),
 ];
@@ -46,7 +46,7 @@ fn section_for(item: &WantlistItemRow) -> Section {
         },
         ("album", "discovery") => Section {
             title: "Albums to Explore",
-            filters: &[Filter::All, Filter::Discover],
+            filters: &[Filter::All, Filter::Explore],
         },
         ("album", _) => Section {
             title: "Albums to Get",
@@ -58,7 +58,7 @@ fn section_for(item: &WantlistItemRow) -> Section {
         },
         _ => Section {
             title: "Artists to Explore",
-            filters: &[Filter::All, Filter::Discover],
+            filters: &[Filter::All, Filter::Explore],
         },
     }
 }
@@ -464,7 +464,7 @@ fn release_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, release: &NewReleaseRow) 
                 reason: "Added by you".to_string(),
                 play_count: 0,
             };
-            if let Err(err) = ui.core.db.merge_wantlist_suggestions(&[record]) {
+            if let Err(err) = ui.core.db.want_by_hand(&record) {
                 crate::logger::error("wantlist", &format!("manual add failed: {err}"));
                 return;
             }
@@ -522,7 +522,7 @@ fn prompt_manual_add(ui: &Rc<Ui>) {
             reason: "Added by you".to_string(),
             play_count: 0,
         };
-        if let Err(err) = ui.core.db.merge_wantlist_suggestions(&[record]) {
+        if let Err(err) = ui.core.db.want_by_hand(&record) {
             crate::logger::error("wantlist", &format!("manual add failed: {err}"));
             return;
         }

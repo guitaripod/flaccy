@@ -784,7 +784,7 @@ fn album_id(title: &str, artist: &str) -> String {
 
 /// Highest scale factor across connected monitors, so decoded textures stay
 /// crisp on HiDPI displays (GTK downscales the paintable to logical size).
-fn display_scale() -> u32 {
+pub(crate) fn display_scale() -> u32 {
     use gtk::prelude::*;
     let Some(display) = gdk::Display::default() else {
         return 1;
@@ -892,7 +892,7 @@ fn render(source: &image::DynamicImage, job: &Job, want: &Want) -> DecodeResult 
 /// The centre of a cover, shrunk and Gaussian-blurred: everything the Now
 /// Playing page's wash needs, in a texture small enough to cost nothing to
 /// upload or to draw.
-fn backdrop_pixels(cover: &image::DynamicImage) -> image::RgbaImage {
+pub(crate) fn backdrop_pixels(cover: &image::DynamicImage) -> image::RgbaImage {
     use image::GenericImageView;
     let (width, height) = cover.dimensions();
     let keep = |side: u32| ((side as f64 * BACKDROP_CROP).round() as u32).clamp(1, side);

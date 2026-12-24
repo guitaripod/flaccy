@@ -16,8 +16,24 @@ use std::rc::Rc;
 /// callback shows or hides is laid out in the same frame, with no flash of the
 /// old arrangement.
 pub fn watch_width(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
+    watch(widget, move |(width, _), (previous, _)| {
+        if width != previous {
+            on_change(width, previous);
+        }
+    });
+}
+
+/// [`watch_width`] for a page whose arrangement depends on its height too:
+/// `on_change(width, height)` runs whenever either is a new one.
+pub fn watch_size(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) + 'static) {
+    watch(widget, move |(width, height), _| on_change(width, height));
+}
+
+type Size = (i32, i32);
+
+fn watch(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(Size, Size) + 'static) {
     let watch = Rc::new(Watch {
-        last: Cell::new(0),
+        last: Cell::new((0, 0)),
         on_change: Box::new(on_change),
         attached: RefCell::new(None),
     });
@@ -36,8 +52,8 @@ pub fn watch_width(widget: &impl IsA<gtk::Widget>, on_change: impl Fn(i32, i32) 
 }
 
 struct Watch {
-    last: Cell<i32>,
-    on_change: Box<dyn Fn(i32, i32)>,
+    last: Cell<Size>,
+    on_change: Box<dyn Fn(Size, Size)>,
     attached: RefCell<Option<(gtk::gdk::FrameClock, glib::SignalHandlerId)>>,
 }
 
@@ -72,11 +88,11 @@ impl Watch {
     }
 
     fn check(&self, widget: &gtk::Widget) {
-        let width = widget.width();
-        if width <= 1 || width == self.last.get() {
+        let size = (widget.width(), widget.height());
+        if size.0 <= 1 || size == self.last.get() {
             return;
         }
-        let previous = self.last.replace(width);
-        (self.on_change)(width, previous);
+        let previous = self.last.replace(size);
+        (self.on_change)(size, previous);
     }
 }

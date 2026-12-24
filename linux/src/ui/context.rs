@@ -149,44 +149,57 @@ fn item(label: &str, action: &str, target: &str) -> gio::MenuItem {
     entry
 }
 
-/// Renders the menu model with plain widgets in a gtk::Popover instead of
+/// A row of a menu: what it says and what a press of it does. The button is
+/// handed over so a window's action can be reached from where the menu stood.
+pub struct MenuRow {
+    label: String,
+    act: Box<dyn Fn(&gtk::Button)>,
+}
+
+impl MenuRow {
+    pub fn new(label: impl Into<String>, act: impl Fn() + 'static) -> Self {
+        Self { label: label.into(), act: Box::new(move |_| act()) }
+    }
+
+    /// The row an item of a menu model asks for, none for one without an action.
+    fn of(items: &gio::MenuModel, index: i32) -> Option<Self> {
+        let text = |name: &str| items.item_attribute_value(index, name, Some(glib::VariantTy::STRING)).and_then(|value| value.str().map(str::to_string));
+        let (label, action) = (text("label")?, text("action")?);
+        let target = items.item_attribute_value(index, "target", None);
+        let act = move |button: &gtk::Button| {
+            let _ = gtk::prelude::WidgetExt::activate_action(button, &action, target.as_ref());
+        };
+        Some(Self { label, act: Box::new(act) })
+    }
+}
+
+/// Shows a menu model at a point of `parent`. A model has either sections or
+/// items of its own.
+pub fn popup_menu_at(parent: &impl IsA<gtk::Widget>, menu: &gio::Menu, x: f64, y: f64) {
+    let rows = |items: &gio::MenuModel| (0..items.n_items()).filter_map(|index| MenuRow::of(items, index)).collect::<Vec<_>>();
+    let sections: Vec<_> = (0..menu.n_items()).filter_map(|section| menu.item_link(section, gio::MENU_LINK_SECTION)).collect();
+    let groups = if sections.is_empty() { vec![rows(menu.upcast_ref())] } else { sections.iter().map(rows).collect() };
+    popup_rows_at(parent, groups, x, y);
+}
+
+/// Shows groups of rows as a menu at a point of `parent`, with a line between
+/// two groups. It is made of plain widgets in a gtk::Popover and not a
 /// GtkPopoverMenu: GTK 4.22's PopoverMenu under-allocates multi-section models
 /// and silently clips the trailing rows (reproduced with a minimal PyGObject
 /// app on this GTK, so not a flaccy regression).
-pub fn popup_menu_at(parent: &impl IsA<gtk::Widget>, menu: &gio::Menu, x: f64, y: f64) {
-    let popover = gtk::Popover::builder()
-        .has_arrow(false)
-        .autohide(true)
-        .build();
-    popover.add_css_class("menu");
+pub fn popup_rows_at(parent: &impl IsA<gtk::Widget>, groups: Vec<Vec<MenuRow>>, x: f64, y: f64) {
+    let popover = gtk::Popover::builder().has_arrow(false).autohide(true).css_classes(["menu"]).build();
     popover.set_parent(parent);
     popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    let mut first = true;
-    for section in 0..menu.n_items() {
-        let items: gio::MenuModel = match menu.item_link(section, gio::MENU_LINK_SECTION) {
-            Some(model) => model,
-            None => menu.clone().upcast(),
-        };
-        let in_section = menu.item_link(section, gio::MENU_LINK_SECTION).is_some();
-        if in_section {
-            if !first {
-                let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
-                separator.set_margin_top(4);
-                separator.set_margin_bottom(4);
-                content.append(&separator);
-            }
-            for index in 0..items.n_items() {
-                append_menu_row(&content, &items, index, &popover);
-            }
-            first = false;
-        } else {
-            append_menu_row(&content, &items, section, &popover);
-            first = false;
+    for (place, group) in groups.into_iter().filter(|group| !group.is_empty()).enumerate() {
+        if place > 0 {
+            content.append(&gtk::Separator::builder().margin_top(4).margin_bottom(4).build());
+        }
+        for row in group {
+            content.append(&menu_button(row, &popover));
         }
     }
-
     popover.set_child(Some(&content));
     popover.connect_closed(|popover| {
         let popover = popover.clone();
@@ -195,33 +208,15 @@ pub fn popup_menu_at(parent: &impl IsA<gtk::Widget>, menu: &gio::Menu, x: f64, y
     popover.popup();
 }
 
-fn append_menu_row(content: &gtk::Box, items: &gio::MenuModel, index: i32, popover: &gtk::Popover) {
-    let Some(label) = items.item_attribute_value(index, "label", Some(glib::VariantTy::STRING))
-    else {
-        return;
-    };
-    let Some(action) = items.item_attribute_value(index, "action", Some(glib::VariantTy::STRING))
-    else {
-        return;
-    };
-    let target = items.item_attribute_value(index, "target", None);
-    let button = gtk::Button::builder()
-        .child(
-            &gtk::Label::builder()
-                .label(label.str().unwrap_or_default())
-                .xalign(0.0)
-                .build(),
-        )
-        .build();
-    button.add_css_class("flat");
-    button.add_css_class("context-menu-item");
+fn menu_button(row: MenuRow, popover: &gtk::Popover) -> gtk::Button {
+    let label = gtk::Label::builder().label(&row.label).xalign(0.0).build();
+    let button = gtk::Button::builder().child(&label).css_classes(["flat", "context-menu-item"]).build();
     let popover = popover.clone();
-    let action_name = action.str().unwrap_or_default().to_string();
     button.connect_clicked(move |button| {
         popover.popdown();
-        let _ = gtk::prelude::WidgetExt::activate_action(button, &action_name, target.as_ref());
+        (row.act)(button);
     });
-    content.append(&button);
+    button
 }
 
 pub fn attach_track_context_menu(

@@ -5,8 +5,8 @@ use crate::ui::screen::is_watched;
 use crate::ui::slider::{Slider, SliderMetrics, Step};
 use crate::ui::Ui;
 use flaccy_shared::track_revision::{self, copy};
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gdk, glib};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
@@ -48,6 +48,32 @@ pub fn squared(picture: &gtk::Picture, side: i32) -> adw::Clamp {
 pub fn picture_in(square: &gtk::Widget) -> Option<gtk::Picture> {
     let tall = square.downcast_ref::<adw::Clamp>()?.child().and_downcast::<adw::Clamp>()?;
     tall.child().and_downcast::<gtk::Picture>()
+}
+
+/// Lets the wheel over a row that only scrolls sideways go on scrolling `page`.
+/// GTK hands it on by itself from 4.22; before that a ScrolledWindow turns every
+/// vertical notch over it into a sideways move and traps the pointer.
+pub fn let_the_wheel_through(row: &gtk::ScrolledWindow, page: &gtk::ScrolledWindow) {
+    if gtk::check_version(4, 22, 0).is_none() {
+        return;
+    }
+    let forward = gtk::EventControllerScroll::new(gtk::EventControllerScrollFlags::VERTICAL);
+    forward.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let page = page.downgrade();
+    forward.connect_scroll(move |forward, _, dy| {
+        if let Some(page) = page.upgrade() {
+            let adjustment = page.vadjustment();
+            adjustment.set_value(adjustment.value() + dy * wheel_step(forward.unit(), adjustment.page_size()));
+        }
+        glib::Propagation::Stop
+    });
+    row.add_controller(forward);
+}
+
+/// How many pixels a unit of the wheel or of a touchpad moves a page, as GTK's
+/// own ScrolledWindow has it.
+fn wheel_step(unit: gdk::ScrollUnit, page: f64) -> f64 {
+    if unit == gdk::ScrollUnit::Surface { 2.5 } else { page.powf(2.0 / 3.0) }
 }
 
 /// Takes a scroller back to its first row. A grid inside it is told to show

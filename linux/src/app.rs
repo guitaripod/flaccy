@@ -156,6 +156,8 @@ pub struct AppCore {
     pub server_sync: std::cell::OnceCell<Rc<crate::server_sync::Service>>,
     /// Play On, once its thread runs.
     pub play_on: std::cell::OnceCell<Rc<crate::play_on::PlayOn>>,
+    /// Discover, once one of its pages was opened.
+    pub discover: std::cell::OnceCell<Rc<crate::discover::Discover>>,
 }
 
 /// How long after launch the servers are refreshed first, and how often after.
@@ -293,6 +295,7 @@ impl AppCore {
             playhead_saved_position: Cell::new(-1.0),
             server_sync: std::cell::OnceCell::new(),
             play_on: std::cell::OnceCell::new(),
+            discover: std::cell::OnceCell::new(),
         });
         core.artwork.start(&core);
         core.wire_scrobbler();

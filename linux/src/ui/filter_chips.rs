@@ -176,12 +176,7 @@ impl ChipBar {
         let Some(chip) = self.chips.iter().find(|chip| chip.filter == selected) else {
             return;
         };
-        let button = chip.button.clone();
-        glib::idle_add_local_once(move || {
-            if let Some(viewport) = button.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
-                viewport.scroll_to(&button, None);
-            }
-        });
+        reveal(&chip.button);
     }
 
     pub fn set_range(&self, range: Period) {
@@ -204,7 +199,19 @@ impl ChipBar {
 }
 
 fn make_chip(filter: LibraryFilter) -> Chip {
-    let label = gtk::Label::new(Some(filter.label()));
+    let (button, label, cross) = chip(filter.label());
+    Chip {
+        filter,
+        button,
+        label,
+        cross,
+    }
+}
+
+/// A chip that says `words`, with the label they are in and the cross it shows
+/// while it is lit and a click would put it out.
+pub fn chip(words: &str) -> (gtk::ToggleButton, gtk::Label, gtk::Image) {
+    let label = gtk::Label::new(Some(words));
     let cross = gtk::Image::from_icon_name("flaccy-close-symbolic");
     cross.set_pixel_size(12);
     cross.set_visible(false);
@@ -217,12 +224,18 @@ fn make_chip(filter: LibraryFilter) -> Chip {
     let button = gtk::ToggleButton::builder().child(&content).build();
     button.add_css_class("pill");
     button.add_css_class("chip");
-    Chip {
-        filter,
-        button,
-        label,
-        cross,
-    }
+    (button, label, cross)
+}
+
+/// Scrolls the row a chip stands in just far enough to show it, once it has a
+/// size.
+pub fn reveal(chip: &gtk::ToggleButton) {
+    let chip = chip.clone();
+    glib::idle_add_local_once(move || {
+        if let Some(viewport) = chip.ancestor(gtk::Viewport::static_type()).and_downcast::<gtk::Viewport>() {
+            viewport.scroll_to(&chip, None);
+        }
+    });
 }
 
 /// The small arrow beside Most Played and the popover it opens. A plain

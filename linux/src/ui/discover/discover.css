@@ -1,0 +1,439 @@
+/* ---- Discover ----------------------------------------------------------- */
+.discover-bar {
+  padding: 8px 0;
+}
+
+.discover-body {
+  padding-top: 4px;
+  padding-bottom: 28px;
+}
+
+.discover-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.discover-subtitle,
+.discover-notice {
+  font-size: 13px;
+  opacity: 0.62;
+}
+
+.discover-detail {
+  font-size: 14px;
+  opacity: 0.72;
+}
+
+.discover-note,
+.discover-sources {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+button.discover-link {
+  min-height: 24px;
+  margin: 0 -8px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: @accent_color;
+}
+
+button.discover-foot {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.discover-card {
+  background-color: alpha(@window_fg_color, 0.06);
+  border-radius: 22px;
+}
+
+.discover-card.prompt {
+  padding: 24px;
+}
+
+/* ---- Discover: tiles ---------------------------------------------------- */
+discover-tile:focus-visible {
+  outline: 2px solid alpha(@accent_color, 0.8);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.discover-today:focus-visible {
+  outline: 2px solid alpha(@accent_color, 0.8);
+  outline-offset: 3px;
+  border-radius: 22px;
+}
+
+button.discover-corner {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 9999px;
+  background-color: alpha(#000, 0.56);
+  background-image: none;
+  color: #fff;
+  box-shadow: 0 1px 4px alpha(#000, 0.3);
+  -gtk-icon-size: 14px;
+}
+
+button.discover-corner:hover {
+  background-color: alpha(#000, 0.78);
+}
+
+button.discover-corner.on-page {
+  background-color: alpha(@window_fg_color, 0.1);
+  color: @window_fg_color;
+  box-shadow: none;
+}
+
+button.discover-corner.on-page:hover {
+  background-color: alpha(@window_fg_color, 0.18);
+}
+
+button.discover-corner.wanted {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+button.discover-arrow {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+.discover-shelf:hover button.discover-arrow {
+  opacity: 1;
+}
+
+/* ---- Discover: what can be done with an album --------------------------- */
+button.discover-capsule,
+button.discover-ring {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background-color: alpha(@window_fg_color, 0.1);
+  background-image: none;
+  color: @window_fg_color;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: none;
+  -gtk-icon-size: 15px;
+}
+
+button.discover-ring {
+  min-width: 36px;
+  padding: 0;
+}
+
+button.discover-capsule:hover,
+button.discover-ring:hover {
+  background-color: alpha(@window_fg_color, 0.17);
+}
+
+button.discover-capsule.main {
+  background-color: @accent_bg_color;
+  color: @accent_fg_color;
+}
+
+button.discover-capsule.main:hover {
+  background-color: mix(@accent_bg_color, @accent_fg_color, 0.12);
+}
+
+.discover-dark button.discover-capsule,
+.discover-dark button.discover-ring {
+  background-color: alpha(#fff, 0.16);
+  color: #fff;
+}
+
+.discover-dark button.discover-capsule:hover,
+.discover-dark button.discover-ring:hover {
+  background-color: alpha(#fff, 0.26);
+}
+
+.discover-dark button.discover-capsule.main {
+  background-color: #fff;
+  color: #101014;
+}
+
+.discover-dark button.discover-capsule.main:hover {
+  background-color: alpha(#fff, 0.88);
+}
+
+/* ---- Discover: an album's page ------------------------------------------ */
+.discover-name {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.discover-facts {
+  font-size: 14px;
+  opacity: 0.72;
+}
+
+.discover-standing {
+  padding-top: 5px;
+  font-size: 14px;
+  font-weight: 600;
+  color: @accent_color;
+}
+
+button.discover-artist {
+  min-height: 0;
+  margin: 0 -8px;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-size: 19px;
+  font-weight: 600;
+  color: @accent_color;
+}
+
+button.discover-back {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
+.discover-column {
+  padding-bottom: 28px;
+}
+
+.discover-said {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.discover-review {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+button.discover-review {
+  margin: 0 -8px;
+}
+
+button.discover-review,
+box.discover-review {
+  min-height: 0;
+  padding: 8px 8px 9px 8px;
+  border-radius: 8px;
+}
+
+box.discover-review {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.discover-review progressbar > trough,
+.discover-review progressbar > trough > progress {
+  min-width: 0;
+  min-height: 3px;
+  border-radius: 9999px;
+}
+
+.discover-review progressbar > trough {
+  background-color: alpha(@window_fg_color, 0.12);
+}
+
+.discover-review progressbar > trough > progress {
+  background-color: alpha(@window_fg_color, 0.66);
+}
+
+button.discover-review:hover progressbar > trough > progress {
+  background-color: @accent_color;
+}
+
+.discover-verdict {
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+.discover-who,
+.discover-value {
+  font-size: 13px;
+}
+
+.discover-who {
+  font-weight: 500;
+}
+
+.discover-value {
+  opacity: 0.68;
+}
+
+.discover-group {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+button.discover-person {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  font-weight: inherit;
+}
+
+button.discover-person:hover .discover-who {
+  color: @accent_color;
+}
+
+.discover-story {
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.discover-chapter {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.discover-telling {
+  font-size: 14px;
+  opacity: 0.8;
+}
+
+.discover-disc {
+  padding: 12px 0 6px 0;
+}
+
+.discover-song {
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+button.discover-song {
+  margin: 0 -8px;
+}
+
+box.discover-song {
+  padding: 0;
+}
+
+.discover-song-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.discover-under {
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+.discover-number {
+  font-size: 13px;
+  font-feature-settings: "tnum";
+  opacity: 0.6;
+}
+
+.discover-mark {
+  opacity: 0.5;
+}
+
+.discover-mark.owned {
+  color: @success_color;
+  opacity: 1;
+}
+
+.discover-mark.over,
+button.discover-song:hover .discover-mark.owned {
+  opacity: 0;
+}
+
+button.discover-song:hover .discover-mark,
+button.discover-song.playing .discover-mark {
+  opacity: 1;
+}
+
+button.discover-song.playing {
+  background-color: alpha(@accent_bg_color, 0.18);
+}
+
+/* ---- Discover: walls, filters and search -------------------------------- */
+.discover-head {
+  padding: 10px 0 8px 0;
+}
+
+.discover-head .discover-name {
+  font-size: 26px;
+}
+
+gridview.discover-wall {
+  background: none;
+}
+
+gridview.discover-wall > child {
+  padding: 0;
+  background: none;
+}
+
+.discover-filters {
+  padding: 8px 4px 24px 0;
+}
+
+.discover-filters-popover > contents {
+  padding: 8px 12px;
+}
+
+.discover-choices {
+  padding-bottom: 5px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.discover-choice-name {
+  font-size: 13px;
+}
+
+button.discover-choice {
+  min-height: 27px;
+  margin: 0 -4px;
+  padding: 0 8px 0 4px;
+  border-radius: 7px;
+  background-color: transparent;
+  font-weight: 400;
+}
+
+button.discover-choice:hover {
+  background-color: alpha(@window_fg_color, 0.07);
+}
+
+button.discover-choice > box > image {
+  opacity: 0.4;
+}
+
+button.discover-choice:checked {
+  font-weight: 600;
+}
+
+button.discover-choice:checked > box > image {
+  color: @accent_color;
+  opacity: 1;
+}
+
+.discover-choice-count,
+.discover-count {
+  font-size: 12px;
+  font-weight: 400;
+  font-feature-settings: "tnum";
+  opacity: 0.6;
+}
+
+button.discover-artist-capsule {
+  min-height: 34px;
+  padding: 0 16px 0 13px;
+  border-radius: 9999px;
+  background-color: alpha(@window_fg_color, 0.08);
+  font-size: 14px;
+  font-weight: 600;
+  -gtk-icon-size: 15px;
+}
+
+button.discover-artist-capsule:hover {
+  background-color: alpha(@window_fg_color, 0.15);
+}

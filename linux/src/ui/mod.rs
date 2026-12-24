@@ -15,6 +15,7 @@ pub mod context;
 pub mod controls;
 pub mod debut;
 pub mod delete;
+pub mod discover;
 pub mod downloads;
 pub mod equalizer;
 pub mod filter_chips;

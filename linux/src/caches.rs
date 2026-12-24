@@ -41,6 +41,16 @@ pub fn downloads() -> CacheFolder {
     folder("downloads", 30, 2_000 * MEGABYTE)
 }
 
+/// Discover's catalogue, its charts and the details of the albums looked at.
+pub fn discover() -> CacheFolder {
+    folder("discover", 60, 80 * MEGABYTE)
+}
+
+/// The covers of Discover's albums as they came, filed under their own ids.
+pub fn discover_covers() -> CacheFolder {
+    folder("discover-covers", 60, 200 * MEGABYTE)
+}
+
 fn artist_profiles() -> CacheFolder {
     CacheFolder::new(flaccy_library::artist_profile::cache_folder(), 180, 50 * MEGABYTE)
 }
@@ -48,7 +58,7 @@ fn artist_profiles() -> CacheFolder {
 /// Sweeps every folder shortly after the launch and four times a day from then
 /// on.
 pub fn keep_tidy() {
-    let folders = [artist_photos(), member_portraits(), desktop_covers(), downloads(), artist_profiles()];
+    let folders = [artist_photos(), member_portraits(), desktop_covers(), downloads(), discover(), discover_covers(), artist_profiles()];
     let _ = std::thread::Builder::new().name("flaccy-caches".into()).spawn(move || {
         std::thread::sleep(FIRST_SWEEP);
         loop {

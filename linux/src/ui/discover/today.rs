@@ -1,0 +1,428 @@
+//! Today's album: what it is, why it was picked for this person, what the
+//! critics gave it and how its story begins, over its own cover in a blur. It
+//! lies beside its cover, and stands under it in a narrow window and on a stage
+//! nearly as tall as it is wide; what room is left over goes to the critics.
+
+use super::art::{self, Art};
+use super::buttons::{self, Actions};
+use super::deeds::Deeds;
+use super::ink::{self, px, Font, Frame, Ink, BLACK, WHITE};
+use super::marks::{self, VERDICT};
+use super::touch::{self, Touch};
+use adw::prelude::*;
+use adw::subclass::prelude::*;
+use flaccy_shared::discover::album::Album;
+use flaccy_shared::discover::copy;
+use flaccy_shared::discover::person::Place;
+use flaccy_shared::discover::words::TodayWords;
+use gtk::pango::Weight;
+use gtk::{gdk, glib, graphene, gsk};
+use std::rc::Rc;
+
+/// How tall the card is where it lies across the page, in points.
+const LYING: f64 = 300.0;
+const PAD: f64 = 22.0;
+const RADIUS: f64 = 22.0;
+const OVER_BUTTONS: f64 = 16.0;
+/// How large the cover of a card that stands in a narrow window may be.
+const STANDING_COVER: f64 = 260.0;
+const LIFT_MS: u32 = 200;
+
+const EYEBROW: Font = Font::new(11.0, Weight::Bold);
+
+/// How the card stands.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Pose {
+    /// Across the page, its cover beside its words.
+    #[default]
+    Lying,
+    /// In a narrow window, its words under its cover.
+    Standing,
+    /// On a stage beside a ranking, where its words are larger.
+    Stage,
+}
+
+/// The sizes its words are set in.
+struct Type {
+    title: Font,
+    title_lines: i32,
+    artist: Font,
+    reason: Font,
+    facts: Font,
+    story: Font,
+    under_artist: f64,
+    under_reason: f64,
+}
+
+const SMALL: Type = Type {
+    title: Font::new(26.0, Weight::Bold),
+    title_lines: 2,
+    artist: Font::new(16.0, Weight::Medium),
+    reason: Font::new(13.0, Weight::Semibold),
+    facts: Font::new(13.0, Weight::Medium),
+    story: Font::new(14.0, Weight::Normal),
+    under_artist: 9.0,
+    under_reason: 10.0,
+};
+
+const LARGE: Type = Type {
+    title: Font::new(34.0, Weight::Bold),
+    title_lines: 3,
+    artist: Font::new(19.0, Weight::Medium),
+    reason: Font::new(15.0, Weight::Semibold),
+    facts: Font::new(14.0, Weight::Medium),
+    story: Font::new(15.0, Weight::Normal),
+    under_artist: 12.0,
+    under_reason: 16.0,
+};
+
+mod imp {
+    use super::*;
+    use std::cell::{Cell, OnceCell, RefCell};
+
+    #[derive(Default)]
+    pub struct Today {
+        pub deeds: OnceCell<Rc<Deeds>>,
+        pub actions: OnceCell<Rc<Actions>>,
+        pub words: RefCell<Option<Rc<TodayWords>>>,
+        pub art: RefCell<Option<Rc<Art>>>,
+        pub wash: RefCell<Option<gdk::Texture>>,
+        pub pose: Cell<Pose>,
+        pub hover: Cell<f64>,
+        pub is_pressed: Cell<bool>,
+        pub rising: RefCell<Option<adw::TimedAnimation>>,
+    }
+
+    #[glib::object_subclass]
+    impl ObjectSubclass for Today {
+        const NAME: &'static str = "FlaccyDiscoverToday";
+        type Type = super::TodayCard;
+        type ParentType = gtk::Widget;
+
+        fn class_init(class: &mut Self::Class) {
+            class.set_css_name("discover-today");
+            class.set_accessible_role(gtk::AccessibleRole::Button);
+        }
+    }
+
+    impl ObjectImpl for Today {
+        fn dispose(&self) {
+            if let Some(actions) = self.actions.get() {
+                actions.widget().unparent();
+            }
+        }
+    }
+
+    impl WidgetImpl for Today {
+        fn request_mode(&self) -> gtk::SizeRequestMode {
+            gtk::SizeRequestMode::HeightForWidth
+        }
+
+        fn measure(&self, orientation: gtk::Orientation, for_size: i32) -> (i32, i32, i32, i32) {
+            if orientation == gtk::Orientation::Horizontal {
+                return (0, 0, -1, -1);
+            }
+            let height = self.obj().tall(for_size);
+            (height, height, -1, -1)
+        }
+
+        fn size_allocate(&self, width: i32, height: i32, _baseline: i32) {
+            let card = self.obj();
+            let Some(actions) = self.actions.get() else { return };
+            let least = |orientation| actions.widget().measure(orientation, -1).0;
+            let (x, _) = card.words_from(width, height);
+            let frame = Frame::new(x, height - px(PAD) - px(buttons::HEIGHT), least(gtk::Orientation::Horizontal), px(buttons::HEIGHT).max(least(gtk::Orientation::Vertical)));
+            let frame = frame.mirrored(width, ink::is_reversed(&*card));
+            actions.widget().size_allocate(&gtk::Allocation::new(frame.x, frame.y, frame.width, frame.height), -1);
+            if let (Some(art), Some(deeds)) = (&*self.art.borrow(), self.deeds.get()) {
+                art.wake(&deeds.discover.covers, &*card, card.cover_side(width, height));
+            }
+        }
+
+        fn snapshot(&self, snapshot: &gtk::Snapshot) {
+            let card = self.obj();
+            snapshot.push_opacity(if self.is_pressed.get() { 0.9 } else { 1.0 });
+            card.paint(&Ink::new(snapshot, card.upcast_ref()));
+            if let Some(actions) = self.actions.get() {
+                card.snapshot_child(actions.widget(), snapshot);
+            }
+            snapshot.pop();
+        }
+    }
+}
+
+glib::wrapper! {
+    pub struct TodayCard(ObjectSubclass<imp::Today>)
+        @extends gtk::Widget,
+        @implements gtk::Accessible, gtk::Buildable, gtk::ConstraintTarget;
+}
+
+impl TodayCard {
+    pub fn new(deeds: &Rc<Deeds>) -> Self {
+        let card: Self = glib::Object::new();
+        let actions = Actions::new(deeds, false);
+        actions.widget().set_parent(&card);
+        let _ = card.imp().actions.set(actions);
+        let _ = card.imp().deeds.set(Rc::clone(deeds));
+        card.set_focusable(true);
+        card.set_cursor_from_name(Some("pointer"));
+        card.listen();
+        card
+    }
+
+    fn listen(&self) {
+        touch::listen(self, Touch {
+            press: Box::new(|card: &Self| card.with_album(|deeds, album| deeds.open(album))),
+            menu: Box::new(|card: &Self, at| {
+                let (x, y) = at.unwrap_or((f64::from(card.width()) / 2.0, f64::from(card.height()) / 2.0));
+                card.with_album(|deeds, album| deeds.show_menu(album, false, card, x, y));
+            }),
+            pressed: Box::new(|card: &Self, is_pressed| {
+                card.imp().is_pressed.set(is_pressed);
+                card.queue_draw();
+            }),
+            hovered: Box::new(|card: &Self, is_hovered| card.hover(is_hovered)),
+        });
+    }
+
+    fn with_album(&self, act: impl FnOnce(&Rc<Deeds>, &Rc<Album>)) {
+        let album = self.imp().art.borrow().as_ref().map(|art| Rc::clone(art.album()));
+        if let (Some(deeds), Some(album)) = (self.imp().deeds.get(), album) {
+            act(deeds, &album);
+        }
+    }
+
+    pub fn show(&self, album: &Rc<Album>, words: TodayWords, place: Place) {
+        let imp = self.imp();
+        self.update_property(&[gtk::accessible::Property::Label(&words.spoken)]);
+        let is_another = imp.art.borrow().as_ref().is_none_or(|art| art.album().id != album.id);
+        if is_another {
+            *imp.art.borrow_mut() = Some(Art::new(Rc::clone(album)));
+            imp.wash.borrow_mut().take();
+        }
+        if let (Some(deeds), Some(actions)) = (imp.deeds.get(), imp.actions.get()) {
+            actions.show(album, place, deeds.is_heard(album));
+        }
+        *imp.words.borrow_mut() = Some(Rc::new(words));
+        self.queue_resize();
+    }
+
+    pub fn follow_preview(&self, place: Place) {
+        self.with_album(|deeds, album| {
+            if let Some(actions) = self.imp().actions.get() {
+                actions.show(album, place, deeds.is_heard(album));
+            }
+        });
+    }
+
+    /// Lays the cover's colours behind the words.
+    pub fn set_wash(&self, wash: Option<gdk::Texture>) {
+        *self.imp().wash.borrow_mut() = wash;
+        self.queue_draw();
+    }
+
+    pub fn set_pose(&self, pose: Pose) {
+        if self.imp().pose.replace(pose) != pose {
+            self.queue_resize();
+        }
+    }
+
+    fn hover(&self, is_hovered: bool) {
+        let card = self.downgrade();
+        let target = adw::CallbackAnimationTarget::new(move |hover| {
+            if let Some(card) = card.upgrade() {
+                card.imp().hover.set(hover);
+                card.queue_draw();
+            }
+        });
+        let rising = adw::TimedAnimation::new(self, self.imp().hover.get(), if is_hovered { 1.0 } else { 0.0 }, LIFT_MS, target);
+        rising.set_easing(adw::Easing::EaseOutCubic);
+        rising.play();
+        *self.imp().rising.borrow_mut() = Some(rising);
+    }
+
+    fn type_(&self) -> &'static Type {
+        if self.imp().pose.get() == Pose::Stage { &LARGE } else { &SMALL }
+    }
+
+    /// How tall it is when nothing else says so: a stage does.
+    fn tall(&self, width: i32) -> i32 {
+        if self.imp().pose.get() != Pose::Standing {
+            return px(LYING);
+        }
+        let set = self.type_();
+        let side = (f64::from(width - 2 * px(PAD)) * 0.54).min(f64::from(px(STANDING_COVER))) as i32;
+        let words = set.title_lines * set.title.height(self) + set.artist.height(self) + set.reason.height(self) + 3 * set.story.height(self);
+        2 * px(PAD) + EYEBROW.height(self) + side + words + px(buttons::HEIGHT) + px(10.0 + 16.0 + 3.0 + 10.0 + 12.0 + OVER_BUTTONS)
+    }
+
+    /// Whether the words stand beside the cover and not under it.
+    fn lies(&self, width: i32, height: i32) -> bool {
+        match self.imp().pose.get() {
+            Pose::Lying => true,
+            Pose::Standing => false,
+            Pose::Stage => f64::from(width) >= f64::from(height) * 1.35,
+        }
+    }
+
+    fn cover_side(&self, width: i32, height: i32) -> i32 {
+        let (wide, tall) = (f64::from(width - 2 * px(PAD)), f64::from(height - 2 * px(PAD)));
+        let side = match self.imp().pose.get() {
+            Pose::Lying => tall.min(wide * 0.42),
+            Pose::Stage if self.lies(width, height) => tall.min(wide * 0.5),
+            Pose::Stage => (tall * 0.52).min(wide * 0.54),
+            Pose::Standing => (wide * 0.54).min(f64::from(px(STANDING_COVER))),
+        };
+        side.round().max(0.0) as i32
+    }
+
+    /// Where the words begin and how much width they have.
+    fn words_from(&self, width: i32, height: i32) -> (i32, i32) {
+        let x = if self.lies(width, height) { px(PAD) + self.cover_side(width, height) + px(26.0) } else { px(PAD) };
+        (x, width - px(PAD) - x)
+    }
+
+    fn paint(&self, ink: &Ink) {
+        let (words, art) = (self.imp().words.borrow().clone(), self.imp().art.borrow().clone());
+        let (Some(words), Some(art)) = (words, art) else { return };
+        self.paint_ground(ink, art.album());
+        if self.lies(self.width(), self.height()) { self.paint_lying(ink, &words, &art) } else { self.paint_standing(ink, &words, &art) }
+    }
+
+    /// The cover's own colours in a blur, darkened for white words to be read
+    /// on them.
+    fn paint_ground(&self, ink: &Ink, album: &Album) {
+        let rect = graphene::Rect::new(0.0, 0.0, self.width() as f32, self.height() as f32);
+        ink.snapshot.push_rounded_clip(&ink.rounded(Frame::new(0, 0, self.width(), self.height()), RADIUS));
+        let ground = if album.colour == 0 { gdk::RGBA::new(0.33, 0.33, 0.33, 1.0) } else { art::colour(album.colour) };
+        ink.snapshot.append_color(&ground, &rect);
+        if let Some(wash) = &*self.imp().wash.borrow() {
+            let side = self.width().max(self.height()) as f32 * 1.1;
+            let around = graphene::Rect::new((rect.width() - side) / 2.0, (rect.height() - side) / 2.0, side, side);
+            ink.snapshot.append_scaled_texture(wash, gsk::ScalingFilter::Linear, &around);
+        }
+        let shade = 1.0 - 0.14 * self.imp().hover.get() as f32;
+        let stops = [gsk::ColorStop::new(0.0, BLACK.with_alpha(0.3 * shade)), gsk::ColorStop::new(1.0, BLACK.with_alpha(0.6 * shade))];
+        ink.snapshot.append_linear_gradient(&rect, &graphene::Point::new(0.0, 0.0), &graphene::Point::new(0.0, rect.height()), &stops);
+        ink.snapshot.pop();
+    }
+
+    fn paint_cover(&self, ink: &Ink, art: &Rc<Art>, x: i32, y: i32, side: i32) {
+        art.paint(ink, Frame::square(x, y, side), 12.0, Some(0.4 + 0.6 * self.imp().hover.get()));
+    }
+
+    fn paint_lying(&self, ink: &Ink, words: &TodayWords, art: &Rc<Art>) {
+        let (width, height) = (self.width(), self.height());
+        let side = self.cover_side(width, height);
+        self.paint_cover(ink, art, px(PAD), (height - side) / 2, side);
+        let (x, room) = self.words_from(width, height);
+        let mut pen = Pen { ink, x, y: px(PAD), room };
+        pen.eyebrow(8.0);
+        pen.names(self.type_(), words);
+        pen.glance(self.type_(), words);
+        let foot = height - px(PAD) - px(buttons::HEIGHT) - px(OVER_BUTTONS);
+        if pen.story(self.type_(), words, foot) {
+            pen.y += px(14.0);
+        }
+        let lines = (f64::from(foot - pen.y) / f64::from(px(VERDICT))).max(0.0) as usize;
+        if lines >= 2 {
+            marks::paint_verdicts(ink, &words.verdicts, (x, pen.y), room, lines, if room >= px(420.0) { 2 } else { 1 });
+        }
+    }
+
+    /// The cover and beside it what is known of the album at a glance; the
+    /// words under both.
+    fn paint_standing(&self, ink: &Ink, words: &TodayWords, art: &Rc<Art>) {
+        let (width, height, set) = (self.width(), self.height(), self.type_());
+        let side = self.cover_side(width, height);
+        let mut pen = Pen { ink, x: px(PAD), y: px(PAD), room: width - 2 * px(PAD) };
+        pen.eyebrow(10.0);
+        self.paint_cover(ink, art, pen.x, pen.y, side);
+        self.paint_aside(ink, words, (pen.x + side + px(22.0), pen.y), pen.room - side - px(22.0), side);
+        pen.y += side + px(16.0);
+        pen.names(set, words);
+        pen.story(set, words, height - px(PAD) - px(buttons::HEIGHT) - px(OVER_BUTTONS));
+    }
+
+    /// The score, the critics and the kind of album, as tall as the cover they
+    /// stand beside.
+    fn paint_aside(&self, ink: &Ink, words: &TodayWords, at: (i32, i32), room: i32, tall: i32) {
+        if room <= 0 {
+            return;
+        }
+        let facts = ink::set(ink.widget, &facts(words), self.type_().facts, room, 4);
+        let low = facts.pixel_size().1;
+        ink.words(&facts, at.0, at.1 + tall - low, room, &WHITE.with_alpha(0.72));
+        let (wide, score) = marks::score_size(ink.widget, words.score, &words.reviews);
+        marks::paint_score(ink, words.score, &words.reviews, at, wide, &WHITE, false);
+        let top = at.1 + if score > 0 { score + px(12.0) } else { 0 };
+        let lines = (at.1 + tall - low - px(10.0) - top).max(0) / px(VERDICT);
+        marks::paint_verdicts(ink, &words.verdicts, (at.0, top), room, lines as usize, 1);
+    }
+}
+
+/// "2007 · Art Rock" over "10 songs · 42 min".
+fn facts(words: &TodayWords) -> String {
+    [words.facts.as_str(), words.length.as_str()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join("\n")
+}
+
+/// Sets one part of the card under the other.
+struct Pen<'a, 'b> {
+    ink: &'a Ink<'b>,
+    x: i32,
+    y: i32,
+    room: i32,
+}
+
+impl Pen<'_, '_> {
+    fn put(&mut self, words: &str, font: Font, lines: i32, white: f32, gap: f64) {
+        if words.is_empty() {
+            return;
+        }
+        let set = ink::set(self.ink.widget, words, font, self.room, lines);
+        self.ink.words(&set, self.x, self.y, self.room, &WHITE.with_alpha(white));
+        self.y += set.pixel_size().1 + px(gap);
+    }
+
+    fn eyebrow(&mut self, gap: f64) {
+        let set = ink::spaced(self.ink.widget, copy::TODAYS_ALBUM, EYEBROW);
+        self.ink.plain(&set, self.x, self.y, &WHITE.with_alpha(0.72));
+        self.y += set.pixel_size().1 + px(gap);
+    }
+
+    /// The title, the artist and why it was picked.
+    fn names(&mut self, set: &Type, words: &TodayWords) {
+        self.put(&words.title, set.title, set.title_lines, 1.0, 3.0);
+        self.put(&words.artist, set.artist, 1, 0.86, set.under_artist);
+        let (icon, tall) = (px(17.0), set.reason.height(self.ink.widget));
+        self.ink.glyph(if words.is_theirs { "flaccy-headphones-symbolic" } else { "flaccy-trending-symbolic" }, self.x, self.y + (tall - icon) / 2, icon, &WHITE);
+        let indent = px(24.0);
+        let reason = ink::set(self.ink.widget, &words.reason, set.reason, self.room - indent, 1);
+        self.ink.words(&reason, self.x + indent, self.y, self.room - indent, &WHITE);
+        self.y += tall + px(set.under_reason);
+    }
+
+    /// The score and beside it what kind of album it is.
+    fn glance(&mut self, set: &Type, words: &TodayWords) {
+        let (wide, tall) = marks::score_size(self.ink.widget, words.score, &words.reviews);
+        let start = if wide > 0 { wide + px(20.0) } else { 0 };
+        let facts = ink::set(self.ink.widget, &facts(words), set.facts, self.room - start, 3);
+        let low = if words.facts.is_empty() && words.length.is_empty() { 0 } else { facts.pixel_size().1 };
+        let high = tall.max(low);
+        if high == 0 {
+            return;
+        }
+        marks::paint_score(self.ink, words.score, &words.reviews, (self.x, self.y + (high - tall) / 2), wide, &WHITE, false);
+        self.ink.words(&facts, self.x + start, self.y + (high - low) / 2, self.room - start, &WHITE.with_alpha(0.72));
+        self.y += high + px(set.under_reason);
+    }
+
+    /// The story in as many whole lines as fit over `foot`. Answers whether
+    /// there was one.
+    fn story(&mut self, set: &Type, words: &TodayWords, foot: i32) -> bool {
+        let Some(story) = ink::poured(self.ink.widget, &words.story, set.story, self.room, foot - self.y) else { return false };
+        self.ink.words(&story, self.x, self.y, self.room, &WHITE.with_alpha(0.8));
+        self.y += story.pixel_size().1;
+        true
+    }
+}

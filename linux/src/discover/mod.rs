@@ -1,0 +1,55 @@
+//! Discover on this computer: the catalogue in hand and what the person's own
+//! music says of it, the covers, and half a minute of any song. What can be
+//! worked out without a window is in `flaccy_library::discover` and
+//! `flaccy_shared::discover`; the pages are in `ui::discover`. The design is
+//! `docs/DISCOVER.md`.
+
+mod covers;
+mod previews;
+mod store;
+
+pub use covers::{Ask, Covers, Look};
+pub use previews::{Clip, Previews};
+pub use store::{Store, Today};
+
+use crate::app::AppCore;
+use crate::enrichment::USER_AGENT;
+use flaccy_library::discover::files::{self, Files};
+use flaccy_library::discover::region;
+use flaccy_library::discover::samples::Samples;
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// What Discover's pages share for as long as Flaccy runs.
+pub struct Discover {
+    pub store: Rc<Store>,
+    pub covers: Rc<Covers>,
+    pub previews: Rc<Previews>,
+    pub samples: Arc<Samples>,
+    pub files: Arc<Files>,
+}
+
+impl AppCore {
+    /// Discover, made the first time a page asks for it. It reads the network
+    /// only while one of its pages is open.
+    pub fn discover(self: &Rc<Self>) -> Rc<Discover> {
+        Rc::clone(self.discover.get_or_init(|| {
+            let country = stand_in("FLACCY_DISCOVER_COUNTRY").unwrap_or_else(|| region::country(|name| std::env::var(name).ok()));
+            let address = stand_in("FLACCY_DISCOVER_URL").unwrap_or_else(|| files::ADDRESS.into());
+            let files = Arc::new(Files::new(crate::caches::discover(), &address, USER_AGENT));
+            Rc::new(Discover {
+                store: Store::new(self, Arc::clone(&files), &country),
+                covers: Covers::new(crate::caches::discover_covers(), USER_AGENT, stand_in("FLACCY_DISCOVER_COVERS")),
+                previews: Previews::new(self),
+                samples: Arc::new(Samples::new(&country, USER_AGENT)),
+                files,
+            })
+        }))
+    }
+}
+
+/// What a demo puts in place of the real thing: a server of its own, drawn
+/// covers, another country.
+fn stand_in(variable: &str) -> Option<String> {
+    std::env::var(variable).ok().filter(|value| crate::config::demo_mode() && !value.is_empty())
+}

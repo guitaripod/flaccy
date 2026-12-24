@@ -8,13 +8,19 @@ thread_local! {
     static BASE_PROVIDER: RefCell<Option<gtk::CssProvider>> = const { RefCell::new(None) };
 }
 
-const BASE_CSS: &str = include_str!("style.css");
+const BASE_CSS: &str = concat!(include_str!("style.css"), include_str!("discover/discover.css"));
 const BASE_DPI: f64 = 96.0;
 
 /// The zoom every other scaling surface reads: `lyrics_style` multiplies its
 /// pixel sizes by it and the Preferences spinner mirrors it.
 pub fn current() -> f64 {
     CURRENT.with(|c| c.get())
+}
+
+/// How round the look has the app's own surfaces, for a widget that draws its
+/// corners itself.
+pub fn corners() -> f64 {
+    CORNERS.with(|c| c.get())
 }
 
 pub fn percent(scale: f64) -> i32 {

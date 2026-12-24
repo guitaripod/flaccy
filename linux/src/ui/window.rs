@@ -20,8 +20,9 @@ pub struct SidebarPage {
     pub label: &'static str,
 }
 
-pub const SIDEBAR_PAGES: [SidebarPage; 10] = [
+pub const SIDEBAR_PAGES: [SidebarPage; 11] = [
     SidebarPage { name: "home", icon: "flaccy-home-symbolic", label: "Home" },
+    SidebarPage { name: "discover", icon: "flaccy-discover-symbolic", label: "Discover" },
     SidebarPage { name: "albums", icon: "flaccy-album-symbolic", label: "Albums" },
     SidebarPage { name: "songs", icon: "flaccy-song-symbolic", label: "Songs" },
     SidebarPage { name: "artists", icon: "flaccy-artists-symbolic", label: "Artists" },
@@ -400,6 +401,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         .vhomogeneous(false)
         .build();
     stack.add_named(&ui::home::build(&ui), Some("home"));
+    stack.add_named(&ui::discover::build(&ui), Some("discover"));
     stack.add_named(&ui::albums::build(&ui), Some("albums"));
     stack.add_named(&ui::songs::build(&ui), Some("songs"));
     stack.add_named(&ui::artists::build(&ui), Some("artists"));
@@ -643,6 +645,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
             }
             if let AppEvent::NewMixPlaying { rel_path, title } = event {
                 toasts::show(overlay, new_mix_toast(&toast_core, rel_path, title));
+            }
+            if let AppEvent::DiscoverDismissed { id, title } = event {
+                toasts::show(overlay, ui::discover::dismissed_toast(&toast_core, id, title));
             }
             if let AppEvent::ScanFinished { added, removed, failure, is_asked } = event {
                 let library_empty = toast_core.library.borrow().tracks.is_empty();
