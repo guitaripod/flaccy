@@ -356,6 +356,11 @@ pub fn show_when_focused(chip: &impl IsA<gtk::Widget>) {
 /// Where a row holds the chips and the page's controls side by side; in a narrower one the controls go under the chips.
 const BESIDE_CONTROLS_WIDTH: i32 = 520;
 
+/// Whether the page's controls stand under the chips in a row this wide, where they have to be short.
+pub fn is_narrow(width: i32) -> bool {
+    width < BESIDE_CONTROLS_WIDTH
+}
+
 /// Gives the chips in `row` a line of their own while there is no room for them beside `controls`.
 pub fn make_way(row: &gtk::Box, controls: &gtk::Box) {
     let (weak_row, weak_controls) = (row.downgrade(), controls.downgrade());
@@ -363,7 +368,7 @@ pub fn make_way(row: &gtk::Box, controls: &gtk::Box) {
         let (Some(row), Some(controls)) = (weak_row.upgrade(), weak_controls.upgrade()) else {
             return;
         };
-        let (orientation, place) = if width < BESIDE_CONTROLS_WIDTH {
+        let (orientation, place) = if is_narrow(width) {
             (gtk::Orientation::Vertical, gtk::Align::End)
         } else {
             (gtk::Orientation::Horizontal, gtk::Align::Fill)

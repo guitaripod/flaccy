@@ -312,6 +312,12 @@ enum AdaptiveLayout {
         return .stacked
     }
 
+    /// How an album page arranges its cover: beside the title however tall the page is, and in a column beside the songs
+    /// where the page is wide enough for both.
+    static func albumHeaderStyle(forSize size: CGSize) -> DetailHeaderStyle {
+        detailHeaderStyle(forSize: size) == .sideBySide ? .sideBySide : .banner
+    }
+
     static let mediaClearanceGap: CGFloat = 12
     static let mediaClearanceMinimumWidth: CGFloat = 160
 

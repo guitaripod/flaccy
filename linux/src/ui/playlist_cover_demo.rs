@@ -138,13 +138,14 @@ impl Drive {
         let editor = artwork_editor::present_playlist(&self.ui, self.playlist_id, None);
         self.check(
             "a playlist with no chosen cover opens empty with the search waiting for the person",
-            editor.search_text().is_empty() && !editor.reset_is_visible(),
-            &format!("search {:?}", editor.search_text()),
+            editor.online().query().is_empty() && !editor.reset_is_visible(),
+            &format!("search {:?}", editor.online().query()),
         );
         let hinted = self
             .until(|| {
                 editor
-                    .online_status_text()
+                    .online()
+                    .status_text()
                     .is_some_and(|text| text.contains("Search Apple Music"))
             })
             .await;

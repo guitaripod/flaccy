@@ -94,6 +94,24 @@ actor RemoteServers {
         return url.host ?? record.baseURL
     }
 
+    /// Whether a server answers right now, asked of the server itself. One that answers with a refusal answers.
+    func answers(id: String) async -> Bool {
+        guard let client = try? client(for: id) else { return false }
+        let answered: Bool
+        do {
+            _ = try await client.ping()
+            answered = true
+        } catch RemoteFailure.unreachable, RemoteFailure.notSubsonic {
+            answered = false
+        } catch RemoteFailure.httpStatus(let status, _) {
+            answered = !RemoteFetchRetry.isTransient(httpStatus: status)
+        } catch {
+            answered = true
+        }
+        RemoteAvailability.shared.setReachable(serverID: id, answered)
+        return answered
+    }
+
     /// The client for a server, built once from its row and its Keychain secret.
     func client(for id: String) throws -> SubsonicClient {
         if let known = clients[id] { return known }

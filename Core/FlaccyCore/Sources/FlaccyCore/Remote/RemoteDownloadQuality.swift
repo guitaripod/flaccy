@@ -27,6 +27,15 @@ public enum RemoteDownloadQuality: String, CaseIterable, Sendable {
         }
     }
 
+    /// What a song is expected to take on the device in this quality: the size of its file, or less where the
+    /// conversion is smaller than the file. A song of unknown size counts for what its conversion takes.
+    public func expectedBytes(size: Int64?, duration: Double) -> Int64 {
+        let file = max(0, size ?? 0)
+        guard let kbps else { return file }
+        let converted = Int64((max(0, duration) * Double(kbps) * 125).rounded())
+        return file > 0 && converted > 0 ? min(file, converted) : max(file, converted)
+    }
+
     /// The `stream` parameters that ask a server for this quality, nil for the original file.
     /// A Flaccy Server sends a whole m4a, whose edit list keeps songs gapless; other servers
     /// are asked for `aac`, the conversion OpenSubsonic servers commonly offer.

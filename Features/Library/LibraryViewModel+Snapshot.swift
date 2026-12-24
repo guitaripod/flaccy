@@ -17,6 +17,7 @@ extension LibraryViewModel {
         case .albums:
             let all = filteredAlbums(sortedAlbums)
             let filtered = matchingAlbums(all, query: query)
+            visibleAlbums = filtered
             let showsRecentShelf = query.isEmpty && filter == .all && albumsLayoutMode == .grid
                 && albumSort == .title && !library.albums.isEmpty
             let recent = showsRecentShelf ? recentlyPlayedAlbums : []
@@ -106,6 +107,17 @@ extension LibraryViewModel {
         }
         emptyState = computeEmptyState(itemCount: snapshot.numberOfItems)
         return snapshot
+    }
+
+    /// The songs on servers behind what Albums or Songs shows right now, in the order it shows them and each song once.
+    /// Worked out off the main thread, since the list may be the whole library.
+    func shownRemotePaths() async -> [String] {
+        let songs = currentSegment == .songs ? visibleSongs : []
+        let albums = currentSegment == .albums ? visibleAlbums : []
+        return await Task.detached(priority: .userInitiated) {
+            songs.compactMap { $0.remoteSong?.path }
+                + albums.flatMap { CleanLibrarySetting.eachSongOnce(in: $0).tracks.compactMap { $0.remoteSong?.path } }
+        }.value
     }
 
     /// Repaints rows in place. UIKit reconfigures a cell without rebuilding it;

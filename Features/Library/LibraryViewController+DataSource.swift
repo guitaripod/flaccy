@@ -10,15 +10,15 @@ extension LibraryViewController {
     /// dequeued row no longer builds a stack, a badge with trait registrations
     /// and a layout solve before it can be shown.
     func badgeAccessories(
-        qualityTrack: Track?, loved: Bool, scrobbleCount: Int? = nil, newMix: Bool = false, downloaded: Bool = false
+        qualityTrack: Track?, loved: Bool, scrobbleCount: Int? = nil, newMix: Bool = false, download: RemoteDownloadMark? = nil
     ) -> [UICellAccessory] {
         var marks = ListBadgeRow.Marks()
         marks.newMix = newMix
-        marks.downloaded = downloaded
+        marks.download = download
         marks.scrobbleCount = scrobbleCount
         marks.loved = loved
         marks.quality = qualityTrack
-        guard newMix || downloaded || scrobbleCount != nil || loved || qualityTrack?.qualityBadge != nil else { return [] }
+        guard newMix || download != nil || scrobbleCount != nil || loved || qualityTrack?.qualityBadge != nil else { return [] }
         let row = ListBadgeRow(marks: marks, traits: traitCollection)
         return [.customView(configuration: .init(
             customView: row,
@@ -84,7 +84,7 @@ extension LibraryViewController {
 
         let songCompactRegistration = UICollectionView.CellRegistration<ListArtworkCell, Track> { [weak self] cell, _, track in
             let newMix = track.showsNewMix
-            let downloaded = track.isDownloadedRemote
+            let download = track.downloadMark
             var content = UIListContentConfiguration.valueCell()
             content.text = track.title
             content.secondaryText = track.artist
@@ -95,11 +95,11 @@ extension LibraryViewController {
                 qualityTrack: track, loved: LovedTracksService.shared.isLoved(track: track),
                 scrobbleCount: self?.viewModel.scrobbleCount(for: track),
                 newMix: newMix,
-                downloaded: downloaded
+                download: download
             ) ?? []
             cell.contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
             cell.accessibilityLabel = TrackVersionCopy.accessibilityLabel(
-                "\(track.title), \(track.artist)", newMix: newMix, downloaded: downloaded
+                "\(track.title), \(track.artist)", newMix: newMix, download: download
             )
         }
 
@@ -239,15 +239,15 @@ extension LibraryViewController {
                 cell: cell, title: track.title, subtitle: [track.artist, track.albumTitle].joinedByDots(),
                 albumTitle: track.albumTitle, artist: track.artist, cornerRadius: 4
             )
-            let downloaded = track.isDownloadedRemote
+            let download = track.downloadMark
             cell.accessories = self?.badgeAccessories(
                 qualityTrack: track, loved: LovedTracksService.shared.isLoved(track: track),
                 scrobbleCount: self?.viewModel.scrobbleCount(for: track),
-                downloaded: downloaded
+                download: download
             ) ?? []
             cell.contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
             cell.accessibilityLabel = TrackVersionCopy.accessibilityLabel(
-                "\(track.title), \(track.artist)", newMix: false, downloaded: downloaded
+                "\(track.title), \(track.artist)", newMix: false, download: download
             )
         }
 

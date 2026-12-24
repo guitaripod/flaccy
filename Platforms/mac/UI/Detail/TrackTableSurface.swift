@@ -122,6 +122,10 @@ final class TrackTableSurface: NSObject, TrackPageSurface {
         reloadVisibleRows()
     }
 
+    func refreshDownloads() {
+        reloadVisibleRows()
+    }
+
     func frame(ofEntry index: Int) -> NSRect? {
         guard let row = displayed.firstIndex(of: index) else { return nil }
         host.layoutSubtreeIfNeeded()
@@ -291,7 +295,7 @@ extension TrackTableSurface: NSTableViewDelegate {
             animatesBars: AudioPlayer.shared.isPlaying,
             loved: column == .title && LovedTracksService.shared.isLoved(track: track),
             newMix: column == .title && track.showsNewMix,
-            downloaded: column == .title && track.isDownloadedRemote,
+            download: column == .title ? track.downloadMark : nil,
             unavailable: track.isUnavailableOffline
         )
         return cell
@@ -386,13 +390,13 @@ final class TrackTableCell: NSTableCellView {
 
     func configure(
         text: String, isPlaying: Bool, animatesBars: Bool, loved: Bool,
-        newMix: Bool = false, downloaded: Bool = false, unavailable: Bool = false
+        newMix: Bool = false, download: RemoteDownloadMark? = nil, unavailable: Bool = false
     ) {
         label.stringValue = text
-        showBadges(newMix: newMix, downloaded: downloaded)
+        showBadges(newMix: newMix, download: download)
         alphaValue = unavailable ? 0.45 : 1
         if column == .title {
-            label.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(text, newMix: newMix, downloaded: downloaded) ?? text)
+            label.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(text, newMix: newMix, download: download) ?? text)
         }
         label.toolTip = column == .number ? nil : text
         self.isPlaying = isPlaying
@@ -411,10 +415,10 @@ final class TrackTableCell: NSTableCellView {
 
     /// Puts the marks right after the title, or hands the title the whole room
     /// again when the song has none.
-    private func showBadges(newMix: Bool, downloaded: Bool) {
+    private func showBadges(newMix: Bool, download: RemoteDownloadMark?) {
         guard column == .title else { return }
         let wasShowing = !badges.isHidden
-        let shows = badges.apply(newMix: newMix, downloaded: downloaded)
+        let shows = badges.apply(newMix: newMix, download: download)
         guard wasShowing != shows else { return }
         if shows {
             NSLayoutConstraint.deactivate(plainTitleConstraints)

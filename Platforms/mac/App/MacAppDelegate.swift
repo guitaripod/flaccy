@@ -687,6 +687,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MacTrackInfoViewController.presentForPlayingSong()
     }
 
+    @objc func editArtwork(_ sender: Any?) {
+        MacArtworkEditor.presentForPlayingSong()
+    }
+
     @objc func showSongVolume(_ sender: Any?) {
         MacSongVolumePresenter.presentForPlayingSong()
     }
@@ -776,7 +780,7 @@ extension MacAppDelegate: NSMenuItemValidation {
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         switch menuItem.action {
         case #selector(toggleLove(_:)), #selector(showSongVolume(_:)), #selector(songLouder(_:)), #selector(songQuieter(_:)),
-             #selector(getInfo(_:)):
+             #selector(getInfo(_:)), #selector(editArtwork(_:)):
             return AudioPlayer.shared.currentTrack != nil
         case #selector(togglePlayPause(_:)), #selector(nextTrack(_:)), #selector(previousTrack(_:)),
              #selector(toggleShuffle(_:)), #selector(cycleRepeatMode(_:)):

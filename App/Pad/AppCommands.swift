@@ -70,6 +70,7 @@ enum AppCommands {
     static let song = [
         Item(String(localized: "Love Track"), #selector(AppDelegate.flaccyToggleLove(_:)), input: "l"),
         Item(TrackInfoCopy.menuTitle, #selector(AppDelegate.flaccyGetInfo(_:)), input: "i"),
+        Item(ArtworkEditorViewController.menuTitle, #selector(AppDelegate.flaccyEditArtwork(_:))),
         Item(String(localized: "Equalizer"), #selector(AppDelegate.flaccyShowEqualizer(_:)), input: "e", modifiers: [.command, .alternate]),
     ]
 
@@ -180,6 +181,7 @@ extension AppDelegate {
     @objc func flaccyShowEqualizer(_ sender: Any?) { AppCommandTarget.current?.showEqualizer() }
     @objc func flaccyShowSongVolume(_ sender: Any?) { AppCommandTarget.current?.showSongVolume() }
     @objc func flaccyGetInfo(_ sender: Any?) { AppCommandTarget.current?.showSongInfo() }
+    @objc func flaccyEditArtwork(_ sender: Any?) { AppCommandTarget.current?.editSongArtwork() }
     @objc func flaccySongLouder(_ sender: Any?) { AppCommandTarget.current?.nudgeSongVolume(by: 1) }
     @objc func flaccySongQuieter(_ sender: Any?) { AppCommandTarget.current?.nudgeSongVolume(by: -1) }
 }

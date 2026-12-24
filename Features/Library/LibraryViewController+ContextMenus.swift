@@ -13,10 +13,7 @@ extension LibraryViewController {
             guard let self else { return }
             let tracks = await self.playlistAlbumIndex.tracks(forPlaylist: playlist.id)
             let subject = ArtworkSubject(playlistId: playlist.id, name: playlist.name, tracks: tracks)
-            ArtworkEditorViewController.present(for: subject, from: self) { [weak self] in
-                guard let self else { return }
-                ToastView.show(String(localized: "Artwork updated"), in: self.view, style: .success)
-            }
+            ArtworkEditorViewController.edit(subject, from: self)
         }
     }
 
@@ -126,7 +123,11 @@ extension LibraryViewController {
             self?.saveSuggestion(suggestion)
         }
         let saveMenu = UIMenu(options: .displayInline, children: [save])
-        return UIMenu(children: [play, shuffle, playNext, addToQueue, saveMenu])
+        let download = RemoteDownloadActions.action(for: tracks, in: self)
+        let downloadMenu = UIMenu(options: .displayInline, children: [download].compactMap { $0 })
+        return UIMenu(children: [play, shuffle, playNext, addToQueue, downloadMenu, saveMenu].filter {
+            ($0 as? UIMenu)?.children.isEmpty != true
+        })
     }
 
     func saveSuggestion(_ suggestion: SuggestedPlaylist) {

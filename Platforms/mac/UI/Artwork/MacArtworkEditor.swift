@@ -13,6 +13,22 @@ enum MacArtworkEditor {
     private static let minimumContentSize = NSSize(width: 760, height: 600)
     private static let parentMargin: CGFloat = 60
 
+    static var menuTitle: String { String(localized: "Edit Artwork…") }
+
+    /// Opens the editor for the album `track` is on, or says the song has left the library.
+    @discardableResult
+    static func present(
+        forAlbumOf track: Track, initial: ArtworkInput? = nil, from window: NSWindow?
+    ) -> ArtworkEditorViewController? {
+        LibraryNavigator.album(of: track, in: window).flatMap { present(for: $0, initial: initial, from: window) }
+    }
+
+    /// The editor for the album playing now, for the Playback menu.
+    static func presentForPlayingSong() {
+        guard let track = AudioPlayer.shared.currentTrack else { return }
+        present(forAlbumOf: track, from: NSApp.keyWindow ?? NSApp.mainWindow)
+    }
+
     @discardableResult
     static func present(
         for album: Album, initial: ArtworkInput? = nil, from window: NSWindow?

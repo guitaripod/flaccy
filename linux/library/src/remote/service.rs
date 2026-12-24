@@ -150,7 +150,13 @@ impl Remote {
         self.manager.set_listener(Arc::new(move |event| {
             let Some(remote) = weak.upgrade() else { return };
             match event {
-                CacheEvent::Changed | CacheEvent::Reachability { .. } => remote.emit(RemoteEvent::Changed),
+                CacheEvent::Changed => remote.emit(RemoteEvent::Changed),
+                CacheEvent::Reachability { reachable, .. } => {
+                    if reachable {
+                        remote.manager.wake_downloads();
+                    }
+                    remote.emit(RemoteEvent::Changed);
+                }
                 CacheEvent::Toast(message) => remote.emit(RemoteEvent::Toast(message)),
                 CacheEvent::NewVersion { server, .. } => remote.sync_in_background(server),
             }
@@ -255,13 +261,21 @@ impl Remote {
     /// of a second copy, so its songs are in the library once.
     pub fn add_server(&self, server: Server) -> Result<(), String> {
         let mut servers = self.servers();
-        match servers.iter_mut().find(|known| known.is_same_account(&server)) {
-            Some(known) => *known = Server { id: known.id.clone(), ..server },
-            None => servers.push(server),
-        }
+        let id = match servers.iter_mut().find(|known| known.is_same_account(&server)) {
+            Some(known) => {
+                *known = Server { id: known.id.clone(), ..server };
+                known.id.clone()
+            }
+            None => {
+                let id = server.id.clone();
+                servers.push(server);
+                id
+            }
+        };
         self.persist(&servers)?;
         refresh_clients(&self.clients, &servers);
         *self.servers.write().unwrap_or_else(|poisoned| poisoned.into_inner()) = servers;
+        self.manager.forgive(&id);
         self.emit(RemoteEvent::Changed);
         Ok(())
     }
@@ -544,7 +558,7 @@ impl Remote {
 
     /// Keeps the songs on this computer, downloading what is missing.
     pub fn pin(&self, rel_paths: &[String]) {
-        let songs = decode_all(rel_paths);
+        let songs = decode_all(&self.missing(rel_paths));
         if songs.is_empty() {
             return;
         }
@@ -554,6 +568,22 @@ impl Remote {
             songs.len()
         )));
         self.manager.pin(songs);
+    }
+
+    /// The remote songs among `rel_paths` that are not kept whole yet.
+    pub fn missing(&self, rel_paths: &[String]) -> Vec<String> {
+        rel_paths
+            .iter()
+            .filter(|path| remote_path::is_remote(path) && !self.manager.is_downloaded(path))
+            .cloned()
+            .collect()
+    }
+
+    /// What keeping these songs is expected to take on this computer.
+    pub fn expected_bytes(&self, rel_paths: &[String]) -> u64 {
+        Db::open(&self.paths.db_path)
+            .map(|db| db.expected_download_bytes(rel_paths, self.manager.download_quality()))
+            .unwrap_or(0)
     }
 
     /// Stops keeping the songs and frees their space.

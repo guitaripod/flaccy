@@ -91,6 +91,7 @@ SCREENS = {
     "smart": ["--shot-smart-playlist", "page"],
     "smart-editor": ["--shot-smart-playlist", "editor"],
     "now-playing": ["--shot-nowplaying"],
+    "now-playing-artwork": ["--shot-nowplaying", "edit"],
     "lyrics": ["--shot-nowplaying-lyrics"],
     "lyrics-untimed": ["--shot-nowplaying-lyrics", "untimed"],
     "lyric-share": ["--shot-lyric-share"],

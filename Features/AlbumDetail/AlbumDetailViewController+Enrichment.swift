@@ -42,6 +42,7 @@ extension AlbumDetailViewController {
         if let genre, !genre.isEmpty { parts.append(genre) }
         metaLabel.text = parts.joinedByDots()
         metaLabel.isHidden = parts.isEmpty
+        shownGenre = genre
     }
 
     /// Fetches Last.fm genre tags off-main, caching them, then folds them into
@@ -78,30 +79,15 @@ extension AlbumDetailViewController {
     }
 
     func applyGenreChips(_ tags: [String], animated: Bool) {
-        genreChipsHolder.subviews.forEach { $0.removeFromSuperview() }
-        guard !tags.isEmpty else {
-            genreChipsHolder.isHidden = true
-            sizeHeaderToFit()
-            return
-        }
-        let row = DetailChip.chipsRow(tags)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        genreChipsHolder.addSubview(row)
-        NSLayoutConstraint.activate([
-            row.topAnchor.constraint(equalTo: genreChipsHolder.topAnchor),
-            row.bottomAnchor.constraint(equalTo: genreChipsHolder.bottomAnchor),
-            row.leadingAnchor.constraint(equalTo: genreChipsHolder.leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: genreChipsHolder.trailingAnchor),
-        ])
-        genreChipsHolder.isHidden = false
-        reveal(row, animated: animated)
+        guard !tags.isEmpty else { return }
+        showChips(tags: tags)
+        reveal(chipsRow, animated: animated)
     }
 
     func applyPlayCount(_ count: Int, animated: Bool) {
-        playCountLabel.text = String(localized: "You've played this album \(count) times")
+        playCountLabel.text = String(localized: "\(count) plays")
         playCountLabel.textColor = accentColor
         playCountLabel.isHidden = false
-        infoStack.setCustomSpacing(4, after: metaLabel)
         reveal(playCountLabel, animated: animated)
     }
 

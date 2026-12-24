@@ -4,7 +4,9 @@ use crate::filters::{self, LibraryFilter};
 use crate::hygiene;
 use crate::library::{format_last_played, format_time, format_total_duration, Track};
 use crate::recap::Period;
+use crate::remote::DownloadStep;
 use crate::ui::filter_chips::{self, ChipBar, SourceBar};
+use crate::ui::keep::KeepButton;
 use crate::ui::{context, controls, Ui};
 use adw::prelude::*;
 use flaccy_shared::load_progress::group_digits;
@@ -168,6 +170,7 @@ struct View {
     sources: RefCell<Option<Rc<SourceBar>>>,
     actions: RefCell<Vec<gtk::Button>>,
     duplicates_toggle: gtk::ToggleButton,
+    keep: RefCell<Option<KeepButton>>,
     epoch: Cell<u64>,
     applied_rows: RefCell<Vec<u64>>,
     total_seconds: Cell<f64>,
@@ -471,6 +474,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         sources: RefCell::new(None),
         actions: RefCell::new(Vec::new()),
         duplicates_toggle: gtk::ToggleButton::new(),
+        keep: RefCell::new(None),
         epoch: Cell::new(0),
         applied_rows: RefCell::new(Vec::new()),
         total_seconds: Cell::new(0.0),
@@ -531,6 +535,14 @@ fn tracks_of(model: &gtk::SelectionModel) -> Vec<Track> {
         .collect()
 }
 
+/// The paths of the rows alone, for a list that may be the whole library.
+fn paths_in(model: &gtk::MultiSelection) -> Vec<String> {
+    (0..model.n_items())
+        .filter_map(|index| model.item(index).and_downcast::<BoxedAnyObject>())
+        .map(|row| row.borrow::<Track>().rel_path.clone())
+        .collect()
+}
+
 impl View {
     /// The chip row with the Play, Shuffle and Save as Playlist buttons at its
     /// end: all three act on the list exactly as it is filtered and sorted.
@@ -586,6 +598,13 @@ impl View {
                 View::save_list,
             ),
         ];
+        let keep = KeepButton::new(&self.ui, {
+            let view = Rc::downgrade(self);
+            move || view.upgrade().map(|view| paths_in(&view.selection)).unwrap_or_default()
+        });
+        keep.widget.add_css_class("flat");
+        actions.append(&keep.widget);
+        *self.keep.borrow_mut() = Some(keep);
         for (icon, tooltip, handler) in specs {
             let button = gtk::Button::from_icon_name(icon);
             button.add_css_class("flat");
@@ -603,6 +622,9 @@ impl View {
         row.append(&scroller);
         row.append(&actions);
         filter_chips::make_way(&row, &actions);
+        if let Some(keep) = self.keep.borrow().as_ref() {
+            keep.shorten_in(&row);
+        }
         let header = gtk::Box::new(gtk::Orientation::Vertical, 0);
         header.append(&row);
         header.append(&self.source_row());
@@ -1062,6 +1084,9 @@ impl View {
     fn update_status(&self, rows_changed: bool) {
         if rows_changed {
             self.total_seconds.set(self.duration_of_all());
+            if let Some(keep) = self.keep.borrow().as_ref() {
+                keep.list_changed();
+            }
         }
         let selected = self.selection.selection();
         let (count, seconds, noun) = if selected.size() > 0 {
@@ -1290,19 +1315,22 @@ fn install_bulk_actions(ui: &Rc<Ui>, selection: &gtk::MultiSelection) {
     {
         let ui = Rc::clone(ui);
         add(
-            "bulk-download",
-            Box::new(move |tracks| {
-                crate::ui::window::keep_songs(&ui, paths_of(&tracks), true);
-            }),
+            "bulk-pin",
+            Box::new(move |tracks| crate::ui::keep::download(&ui, paths_of(&tracks))),
         );
     }
     {
         let ui = Rc::clone(ui);
         add(
-            "bulk-remove-download",
-            Box::new(move |tracks| {
-                crate::ui::window::keep_songs(&ui, paths_of(&tracks), false);
-            }),
+            "bulk-pin-stop",
+            Box::new(move |tracks| crate::ui::keep::stop(&ui, &paths_of(&tracks))),
+        );
+    }
+    {
+        let ui = Rc::clone(ui);
+        add(
+            "bulk-unpin",
+            Box::new(move |tracks| crate::ui::keep::remove(&ui, &paths_of(&tracks))),
         );
     }
     {
@@ -1327,7 +1355,7 @@ fn paths_of(tracks: &[Track]) -> Vec<String> {
     tracks.iter().map(|track| track.rel_path.clone()).collect()
 }
 
-fn bulk_menu(count: usize, has_duplicates: bool, downloads: Option<bool>) -> gio::Menu {
+fn bulk_menu(count: usize, has_duplicates: bool, downloads: Option<DownloadStep>) -> gio::Menu {
     let menu = gio::Menu::new();
     let play_section = gio::Menu::new();
     play_section.append(
@@ -1346,10 +1374,10 @@ fn bulk_menu(count: usize, has_duplicates: bool, downloads: Option<bool>) -> gio
     love_section.append(Some("Unlove"), Some("songs.bulk-unlove"));
     menu.append_section(None, &love_section);
 
-    if let Some(kept) = downloads {
+    if let Some(step) = downloads {
         let download_section = gio::Menu::new();
-        let (label, action) = context::download_entry(kept, "songs.bulk-remove-download", "songs.bulk-download");
-        download_section.append(Some(label), Some(action));
+        let (label, action) = context::download_entry(step, "songs.bulk");
+        download_section.append(Some(label), Some(&action));
         menu.append_section(None, &download_section);
     }
 
@@ -1604,7 +1632,7 @@ fn cell_label(cell: &gtk::Widget) -> Option<gtk::Label> {
         .or_else(|| cell.first_child().and_downcast::<gtk::Label>())
 }
 
-/// The downloads mark beside a title, for a song kept on this computer.
+/// The downloads mark beside a title, for a song kept on this computer or on its way here.
 fn cell_mark(cell: &gtk::Widget) -> Option<gtk::Image> {
     cell.first_child()?
         .next_sibling()
@@ -1618,7 +1646,6 @@ fn kept_mark() -> gtk::Image {
     mark.add_css_class("dim");
     mark.set_pixel_size(12);
     mark.set_valign(gtk::Align::Center);
-    mark.set_tooltip_text(Some("Downloaded: plays without the server"));
     mark.set_visible(false);
     mark
 }
@@ -1628,7 +1655,14 @@ fn kept_mark() -> gtk::Image {
 fn apply_remote_state(cell: &gtk::Widget, rel_path: &str) {
     cell.set_opacity(if crate::remote::is_dimmed(rel_path) { 0.45 } else { 1.0 });
     if let Some(mark) = cell_mark(cell) {
-        mark.set_visible(crate::remote::is_downloaded(rel_path));
+        let (icon, tooltip) = if crate::remote::is_on_its_way(rel_path) {
+            ("flaccy-timing-symbolic", "On its way to this computer")
+        } else {
+            ("flaccy-download-symbolic", "Downloaded: plays without the server")
+        };
+        mark.set_icon_name(Some(icon));
+        mark.set_tooltip_text(Some(tooltip));
+        mark.set_visible(crate::remote::is_downloaded(rel_path) || crate::remote::is_on_its_way(rel_path));
     }
 }
 

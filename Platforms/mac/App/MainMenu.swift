@@ -88,6 +88,7 @@ enum MainMenu {
         menu.addItem(withTitle: String(localized: "Love Track"), action: #selector(MacAppDelegate.toggleLove(_:)), keyEquivalent: "l")
         menu.addItem(withTitle: String(localized: "Jump to Current Song"), action: #selector(MacAppDelegate.jumpToCurrentSong(_:)), keyEquivalent: "j")
         menu.addItem(withTitle: TrackInfoCopy.menuTitle, action: #selector(MacAppDelegate.getInfo(_:)), keyEquivalent: "i")
+        menu.addItem(withTitle: MacArtworkEditor.menuTitle, action: #selector(MacAppDelegate.editArtwork(_:)), keyEquivalent: "")
         menu.addItem(.separator())
         let volumeUp = menu.addItem(withTitle: String(localized: "Increase Volume"), action: #selector(MacAppDelegate.increaseVolume(_:)), keyEquivalent: upArrowKey)
         volumeUp.keyEquivalentModifierMask = [.command]

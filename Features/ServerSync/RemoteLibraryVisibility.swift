@@ -24,6 +24,7 @@ nonisolated enum RemoteLibraryVisibility {
             await RemoteCatalogSync.shared.cancel(serverID: serverID)
             let paths = try DatabaseManager.shared.deleteRemoteTracks(serverID: serverID)
             RemoteSongDirectory.shared.invalidate(paths: paths)
+            await RemoteDownloadQueue.shared.forget(paths)
             await RemoteCatalogSync.shared.publishRemoval(paths: paths)
             RemoteLog.info("Hid the music of server \(serverID): \(paths.count) songs left the library")
         }

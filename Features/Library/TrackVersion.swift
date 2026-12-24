@@ -55,11 +55,16 @@ enum TrackVersionCopy {
         shows ? "\(label), \(newMix)" : label
     }
 
-    /// A row's spoken label with `, New mix` and `, Downloaded` after it while their marks show; nil when neither does.
-    static func accessibilityLabel(_ label: String, newMix: Bool, downloaded: Bool) -> String? {
-        guard newMix || downloaded else { return nil }
+    /// A row's spoken label with what its marks show after it: `, New mix`, and `, Downloaded` or `, Downloading…`.
+    /// Nil when it has none.
+    static func accessibilityLabel(_ label: String, newMix: Bool, download: RemoteDownloadMark?) -> String? {
+        guard newMix || download != nil else { return nil }
         let versioned = accessibilityLabel(label, newMix: newMix)
-        return downloaded ? RemoteCopy.downloadedAccessibility(versioned) : versioned
+        return switch download {
+        case nil: versioned
+        case .downloaded: RemoteCopy.downloadedAccessibility(versioned)
+        case .waiting, .downloading: "\(versioned), \(String(localized: "Downloading\u{2026}"))"
+        }
     }
 }
 

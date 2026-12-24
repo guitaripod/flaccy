@@ -91,7 +91,7 @@ nonisolated final class AlbumArtworkEditorTests: XCTestCase {
         let candidates = OnlineArtworkSearch.deezerCandidates(from: Data(json.utf8), title: "Aurorae", artist: "Kestrel Vale")
         XCTAssertEqual(candidates.map(\.fullURL.absoluteString), ["https://d.example/xl.jpg", "https://d.example/b2.jpg"])
         XCTAssertEqual(candidates.map(\.thumbnailURL.absoluteString), ["https://d.example/m.jpg", "https://d.example/m2.jpg"])
-        XCTAssertEqual(candidates[0].score, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(candidates[0].score, 1.05, accuracy: 0.0001)
     }
 
     func testCoverArtArchiveResultsComeFromReleaseGroupsAtTwoSizes() throws {
@@ -105,9 +105,12 @@ nonisolated final class AlbumArtworkEditorTests: XCTestCase {
         XCTAssertEqual(candidates.map(\.id), ["caa-abc-123", "caa-def-456"])
         XCTAssertEqual(candidates[0].thumbnailURL.absoluteString, "https://coverartarchive.org/release-group/abc-123/front-250")
         XCTAssertEqual(candidates[0].fullURL.absoluteString, "https://coverartarchive.org/release-group/abc-123/front-1200")
+        XCTAssertEqual(
+            candidates[0].fallbackURL?.absoluteString, "https://coverartarchive.org/release-group/abc-123/front"
+        )
         XCTAssertEqual(candidates[0].source, "Cover Art Archive")
         XCTAssertEqual(candidates[1].artist, "A & B")
-        XCTAssertEqual(candidates[0].score, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(candidates[0].score, 1.05, accuracy: 0.0001)
     }
 
     func testScoreWeighsTitleThenArtist() {
@@ -115,32 +118,53 @@ nonisolated final class AlbumArtworkEditorTests: XCTestCase {
         let contains = OnlineArtworkSearch.score(candidateTitle: "Album Deluxe Live", candidateArtist: "Artist", title: "Album", artist: "Artist")
         let wrongArtist = OnlineArtworkSearch.score(candidateTitle: "Album", candidateArtist: "Other", title: "Album", artist: "Artist")
         let noCredit = OnlineArtworkSearch.score(candidateTitle: "Album", candidateArtist: "Anyone", title: "Album", artist: "")
-        XCTAssertEqual(exact, 1.0, accuracy: 0.0001)
+        XCTAssertEqual(exact, 1.05, accuracy: 0.0001)
         XCTAssertEqual(contains, 0.7, accuracy: 0.0001)
-        XCTAssertEqual(wrongArtist, 0.7, accuracy: 0.0001)
-        XCTAssertEqual(noCredit, 0.85, accuracy: 0.0001)
+        XCTAssertEqual(wrongArtist, 0.75, accuracy: 0.0001)
+        XCTAssertEqual(noCredit, 0.9, accuracy: 0.0001)
     }
 
-    func testRankDedupesByFullURLSortsByScoreAndCapsTheShelf() {
-        var merged = (0..<25).map { candidate(index: $0, score: 0.9 - Double($0) * 0.01) }
-        merged.append(candidate(index: 0, score: 0.1))
-        let ranked = OnlineArtworkSearch.rank(merged, keepOnlyConfident: false)
-        XCTAssertEqual(ranked.count, 18)
-        XCTAssertEqual(ranked.first?.id, "c0")
-        XCTAssertEqual(ranked.map(\.score), ranked.map(\.score).sorted(by: >))
+    /// Deezer names its files by size and keeps the larger one beside the size it lists.
+    func testDeezerIsAskedForMorePixelsThanItLists() throws {
+        let listed = "https://cdn-images.dzcdn.net/images/cover/abc/1000x1000-000000-80-0-0.jpg"
+        let json = """
+        {"data":[{"id":3,"title":"Aurorae","artist":{"name":"Kestrel Vale"},"cover_medium":"https://d.example/m.jpg",
+        "cover_big":"https://d.example/b.jpg","cover_xl":"\(listed)"}]}
+        """
+        let only = try XCTUnwrap(
+            OnlineArtworkSearch.deezerCandidates(from: Data(json.utf8), title: "Aurorae", artist: "Kestrel Vale").first
+        )
+        XCTAssertEqual(
+            only.fullURL.absoluteString, "https://cdn-images.dzcdn.net/images/cover/abc/1900x1900-000000-90-0-0.jpg"
+        )
+        XCTAssertEqual(only.fallbackURL?.absoluteString, listed)
     }
 
-    func testRankDropsWeakMatchesOnlyWhenThereAreEnoughConfidentOnes() {
-        let strong = (0..<3).map { candidate(index: $0, score: 0.8) }
-        let weak = (3..<6).map { candidate(index: $0, score: 0.2) }
-        XCTAssertEqual(OnlineArtworkSearch.rank(strong + weak, keepOnlyConfident: true).count, 3)
-        XCTAssertEqual(OnlineArtworkSearch.rank(strong + weak, keepOnlyConfident: false).count, 6)
-        XCTAssertEqual(OnlineArtworkSearch.rank(Array(strong.prefix(2)) + weak, keepOnlyConfident: true).count, 5)
+    func testRankListsEachPictureOnceWithTheBestFirst() {
+        let first = (0..<3).map { candidate(index: $0, score: 0.9 - Double($0) * 0.1) }
+        let second = [candidate(index: 0, score: 1), candidate(index: 9, score: 1)]
+        let ranked = OnlineArtworkSearch.rank([first, second], words: nil, everyCatalogAnswered: true)
+        XCTAssertEqual(ranked.map(\.id).sorted(), ["c0", "c1", "c2", "c9"])
+        XCTAssertEqual(ranked.first?.id, "c9")
+    }
+
+    /// Two sizes of one cover read as the same picture, and half of it does not.
+    func testAFingerprintKnowsAPictureAtAnySize() throws {
+        let cover = makeQuadrantImage(width: 600, height: 600)
+        let half = try XCTUnwrap(cover.cropping(to: CGRect(x: 0, y: 0, width: 300, height: 600)))
+        let large = try XCTUnwrap(OnlineArtworkSearch.fingerprint(cover))
+        let small = try XCTUnwrap(OnlineArtworkSearch.fingerprint(makeQuadrantImage(width: 250, height: 250)))
+        XCTAssertTrue(large.isSamePicture(as: small))
+        XCTAssertFalse(large.isSamePicture(as: try XCTUnwrap(OnlineArtworkSearch.fingerprint(half))))
     }
 
     func testTheDefaultQueryLeavesOutAVariousArtistsCredit() {
         XCTAssertEqual(OnlineArtworkSearch.defaultQuery(title: "Score", artist: "Various Artists"), "Score")
         XCTAssertEqual(OnlineArtworkSearch.defaultQuery(title: "Aurorae", artist: "Kestrel Vale"), "Kestrel Vale Aurorae")
+        XCTAssertEqual(
+            OnlineArtworkSearch.defaultQuery(title: "Rumours (Super Deluxe Edition)", artist: "Fleetwood Mac"),
+            "Fleetwood Mac Rumours"
+        )
     }
 
     func testTheMusicBrainzQueryEscapesQuotesAndBackslashes() {

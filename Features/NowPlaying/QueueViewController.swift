@@ -741,9 +741,9 @@ final class QueueTrackCell: UITableViewCell {
         trackTitleLabel.text = track.title
         trackArtistLabel.text = track.artist
         let newMix = track.showsNewMix
-        let downloaded = track.isDownloadedRemote
+        let download = track.downloadMark
         titleRow.setNewMix(newMix)
-        titleRow.setDownloaded(downloaded)
+        titleRow.setDownload(download)
         showCover(cover.follow(title: track.albumTitle, artist: track.artist) ?? track.artwork)
 
         let loved = LovedTracksService.shared.isLoved(track: track)
@@ -780,7 +780,7 @@ final class QueueTrackCell: UITableViewCell {
             accessibilityHint = String(localized: "Plays this track")
         }
         let spokenTitle = "\(track.title), \(track.artist)"
-        accessibilityLabel = TrackVersionCopy.accessibilityLabel(spokenTitle, newMix: newMix, downloaded: downloaded) ?? spokenTitle
+        accessibilityLabel = TrackVersionCopy.accessibilityLabel(spokenTitle, newMix: newMix, download: download) ?? spokenTitle
         accessibilityValue = [stateValue, loved ? String(localized: "Loved") : nil]
             .compactMap { $0 }
             .joined(separator: ", ")

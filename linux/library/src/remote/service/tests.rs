@@ -1,5 +1,7 @@
 use super::*;
+use crate::remote::downloads::Standing;
 use crate::remote::testing::{child_json, song_bytes, wait_until, FixtureServer};
+use flaccy_shared::remote::download_ledger::DownloadProgress;
 
 struct Rig {
     base: PathBuf,
@@ -324,6 +326,109 @@ fn keeping_songs_downloads_them_into_the_data_folder() {
     rig.remote.unpin(&paths[..1]);
     assert!(!rig.remote.is_pinned(&paths[0]));
     assert!(rig.remote.is_downloaded(&paths[1]));
+}
+
+fn synced_songs(rig: &Rig, count: usize) -> (String, Vec<String>) {
+    seed_songs(rig, count);
+    let id = add_fixture_server(rig);
+    rig.remote.sync(&id, &|_| {}).unwrap();
+    let paths = (0..count).map(|index| format!("remote://{id}/song-{index}")).collect();
+    (id, paths)
+}
+
+fn toasts(rig: &Rig) -> Vec<String> {
+    let events = rig.events.lock().unwrap();
+    events.iter().filter_map(|event| if let RemoteEvent::Toast(words) = event { Some(words.clone()) } else { None }).collect()
+}
+
+/// The library as the next launch of the app finds it.
+fn relaunch(rig: &Rig) -> Arc<Remote> {
+    let paths = Paths {
+        config_dir: rig.base.join("config"),
+        cache_dir: rig.base.join("cache"),
+        data_dir: rig.base.join("data"),
+        db_path: rig.base.join("data/library.sqlite"),
+    };
+    Remote::start(paths, u64::MAX).unwrap()
+}
+
+#[test]
+fn downloads_wait_for_a_server_that_went_away_and_go_on_when_it_answers() {
+    let rig = rig("queue-away");
+    let (id, paths) = synced_songs(&rig, 5);
+    rig.fixture.go_offline();
+    rig.remote.pin(&paths);
+    let manager = rig.remote.manager();
+    wait_until(|| manager.downloads_standing() == Standing::WaitingForConnection);
+    assert_eq!(manager.download_progress(&paths), DownloadProgress::Running { done: 0, total: 5 });
+    rig.fixture.come_back();
+    manager.set_reachable(&id, true);
+    wait_until(|| manager.downloads_standing() == Standing::Idle);
+    assert_eq!(manager.download_progress(&paths), DownloadProgress::Complete { total: 5 });
+    assert_eq!(toasts(&rig).last().unwrap(), "Downloaded 5 songs. They stay on this computer until you remove the download.");
+}
+
+#[test]
+fn downloads_go_on_after_the_app_was_closed_and_a_pause_outlives_it_too() {
+    let rig = rig("queue-relaunch");
+    let (_, paths) = synced_songs(&rig, 4);
+    rig.fixture.go_offline();
+    rig.remote.pin(&paths);
+    wait_until(|| rig.remote.manager().downloads_standing() == Standing::WaitingForConnection);
+    rig.remote.manager().pause_downloads();
+    rig.fixture.come_back();
+
+    let paused = relaunch(&rig);
+    paused.manager().resume_pins();
+    assert_eq!(paused.manager().downloads_standing(), Standing::Paused);
+    assert!(paths.iter().all(|path| paused.manager().is_queued(path)));
+    paused.manager().resume_downloads();
+    wait_until(|| paused.manager().downloads_standing() == Standing::Idle);
+    assert!(paths.iter().all(|path| paused.is_downloaded(path)));
+
+    let after = relaunch(&rig);
+    assert_eq!(after.manager().downloads_standing(), Standing::Idle);
+}
+
+#[test]
+fn a_song_the_server_cannot_send_is_given_up_and_the_rest_arrives() {
+    let rig = rig("queue-broken");
+    let (_, paths) = synced_songs(&rig, 4);
+    rig.fixture.lose("song-1");
+    rig.remote.pin(&paths);
+    wait_until(|| rig.remote.manager().downloads_standing() == Standing::Idle);
+    let here: Vec<bool> = paths.iter().map(|path| rig.remote.is_downloaded(path)).collect();
+    assert_eq!(here, [true, false, true, true]);
+    assert!(!rig.remote.is_pinned(&paths[1]));
+    assert!(toasts(&rig).last().unwrap().starts_with("Couldn’t download “Title 1” — "));
+}
+
+#[test]
+fn a_refused_sign_in_holds_the_songs_until_it_is_put_right() {
+    let rig = rig("queue-refused");
+    let (_, paths) = synced_songs(&rig, 3);
+    rig.fixture.reject_logins();
+    rig.remote.pin(&paths);
+    let manager = rig.remote.manager();
+    wait_until(|| matches!(manager.downloads_standing(), Standing::Stuck(_)));
+    assert_eq!(toasts(&rig).iter().filter(|words| words.starts_with("Downloads stopped — ")).count(), 1);
+    rig.fixture.accept_logins();
+    rig.remote.add_server(Server::new("Fixture", &rig.fixture.address(), "ana", "pw", false)).unwrap();
+    wait_until(|| paths.iter().all(|path| rig.remote.is_downloaded(path)));
+}
+
+#[test]
+fn songs_taken_back_while_they_are_on_their_way_do_not_arrive() {
+    let rig = rig("queue-stop");
+    let (_, paths) = synced_songs(&rig, 6);
+    rig.remote.pin(&paths);
+    rig.remote.unpin(&paths);
+    let manager = rig.remote.manager();
+    assert_eq!(manager.downloads_standing(), Standing::Idle);
+    wait_until(|| paths.iter().all(|path| !rig.remote.is_pinned(path)));
+    std::thread::sleep(Duration::from_millis(300));
+    assert_eq!(manager.download_progress(&paths), DownloadProgress::Available { missing: 6 });
+    assert_eq!(toasts(&rig).len(), 1, "stopping says nothing about songs that did not come");
 }
 
 #[test]

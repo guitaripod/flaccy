@@ -34,6 +34,16 @@ nonisolated final class RemoteAvailability: @unchecked Sendable {
         lock.withLock { complete.contains(path) }
     }
 
+    /// How many of these songs are downloaded, asked in one go for a long list.
+    func downloadedCount(of paths: [String]) -> Int {
+        lock.withLock { paths.reduce(0) { pinned.contains($1) && complete.contains($1) ? $0 + 1 : $0 } }
+    }
+
+    /// Those of these songs that are not downloaded, asked in one go for a long list.
+    func notDownloaded(of paths: [String]) -> [String] {
+        lock.withLock { paths.filter { !pinned.contains($0) || !complete.contains($0) } }
+    }
+
     func isUnreachable(serverID: String) -> Bool {
         lock.withLock { unreachable.contains(serverID) }
     }
@@ -92,7 +102,9 @@ nonisolated final class RemoteAvailability: @unchecked Sendable {
 
     func setReachable(serverID: String, _ reachable: Bool) {
         let changed = lock.withLock { reachable ? unreachable.remove(serverID) != nil : unreachable.insert(serverID).inserted }
-        if changed { announce() }
+        guard changed else { return }
+        announce()
+        if reachable { Task { @MainActor in RemoteDownloadQueue.shared.serverAnswered(serverID) } }
     }
 
     func forget(paths: [String]) {
@@ -103,6 +115,7 @@ nonisolated final class RemoteAvailability: @unchecked Sendable {
             }
         }
         announce()
+        Task { @MainActor in RemoteDownloadQueue.shared.forget(paths) }
     }
 
     func forget(serverID: String) {
@@ -113,6 +126,10 @@ nonisolated final class RemoteAvailability: @unchecked Sendable {
             unreachable.remove(serverID)
         }
         announce()
+        Task { @MainActor in
+            let queue = RemoteDownloadQueue.shared
+            queue.forget(queue.ledger.paths.filter { $0.hasPrefix(prefix) })
+        }
     }
 
     /// Tells the screens once per run-loop turn, however many songs changed in it.

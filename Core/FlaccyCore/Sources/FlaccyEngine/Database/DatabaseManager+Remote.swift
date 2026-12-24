@@ -96,6 +96,7 @@ extension DatabaseManager {
                 """, arguments: [serverID])
             _ = try TrackRecord.filter(Column("remoteServer") == serverID).deleteAll(db)
             try db.execute(sql: "UPDATE remoteServers SET lastSyncedAt = NULL WHERE id = ?", arguments: [serverID])
+            try db.execute(sql: "DELETE FROM downloadQueue WHERE fileURL NOT IN (SELECT fileURL FROM tracks)")
             try Self.sweepOrphanedAlbumEnrichment(in: db)
             return paths
         }
@@ -342,6 +343,7 @@ extension DatabaseManager {
             _ = try TrackRecord.filter(Column("fileURL") == path).deleteAll(db)
             try db.execute(sql: "DELETE FROM serverMoves WHERE remotePath = ? AND done = 1", arguments: [path])
             try db.execute(sql: "DELETE FROM hiddenRemoteState WHERE fileURL = ?", arguments: [path])
+            try db.execute(sql: "DELETE FROM downloadQueue WHERE fileURL = ?", arguments: [path])
         }
     }
 }

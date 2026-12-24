@@ -8,6 +8,7 @@ pub mod artist_listening;
 pub mod artist_names;
 pub mod artist_profile;
 pub mod catalog_match;
+pub mod cover_search;
 pub mod db;
 pub mod discover;
 pub mod disk_cache;

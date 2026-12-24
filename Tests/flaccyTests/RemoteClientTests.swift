@@ -34,6 +34,44 @@ nonisolated final class RemoteClientTests: XCTestCase {
         XCTAssertNil(client.streamRequest(id: "s", range: RemoteStreamRange(start: 0, end: nil), validator: nil).value(forHTTPHeaderField: "If-Range"))
     }
 
+    /// What opening a stream says when the server answers it with this.
+    private func refusal(_ type: String, _ body: String) async throws -> RemoteFailure? {
+        let server = try LoopbackServer { _ in LoopbackServer.Answer(type: type, body: body) }
+        await server.start()
+        defer { server.stop() }
+        let client = SubsonicClient(
+            serverID: "srv", base: URL(string: "http://127.0.0.1:\(server.port)")!, credentials: .password(username: "u", password: "p")
+        )
+        do {
+            _ = try await client.openStream(id: "song", range: RemoteStreamRange(start: 0, end: nil), validator: nil)
+            return nil
+        } catch {
+            return error as? RemoteFailure
+        }
+    }
+
+    func testAReasonOrAWebPageIsNeverTakenForTheSong() async throws {
+        let missing = #"{"subsonic-response":{"status":"failed","version":"1.16.1","error":{"code":70,"message":"gone"}}}"#
+        let password = #"{"subsonic-response":{"status":"failed","version":"1.16.1","error":{"code":40,"message":"no"}}}"#
+
+        let gone = try await refusal("application/json", missing)
+        let refused = try await refusal("application/json; charset=utf-8", password)
+        let page = try await refusal("text/html", "<html>Sign in to this network</html>")
+        let song = try await refusal("audio/flac", "fLaC")
+
+        XCTAssertEqual(gone, .server(code: 70, message: "gone"))
+        XCTAssertEqual(refused, .wrongPassword(host: "127.0.0.1"))
+        XCTAssertEqual(page, .notSubsonic(host: "127.0.0.1"))
+        XCTAssertNil(song)
+    }
+
+    func testAPageInPlaceOfASongIsTriedAgainAndARefusedSignInIsNot() {
+        guard case .mayPass = RemoteDownloadFailure(RemoteFailure.notSubsonic(host: "h")) else { return XCTFail("a page can pass") }
+        guard case .needsPerson = RemoteDownloadFailure(RemoteFailure.wrongPassword(host: "h")) else {
+            return XCTFail("a refused sign-in cannot")
+        }
+    }
+
     func testEveryRequestGetsAFreshSaltAndATokenThatIsNotThePassword() async {
         let client = SubsonicClient(
             serverID: "srv", base: URL(string: "http://nas")!, credentials: .password(username: "u", password: "hunter2")

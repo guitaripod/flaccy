@@ -166,6 +166,10 @@ enum LibraryWalkExercise {
             let editor = ArtworkEditorViewController.present(for: subject, from: tabs)
             await pause(1.5)
             editor.focusSearchField()
+        case "artwork":
+            guard let album = Library.shared.albums.first else { return }
+            let editor = ArtworkEditorViewController.present(for: ArtworkSubject(album: album), from: tabs)
+            if !value.isEmpty { editor.debugSearchOnline(value) }
         case "player":
             player.expand()
         case "queue":

@@ -37,6 +37,16 @@ final class GlassCapsuleButton: NSControl {
             guard newValue != label.stringValue else { return }
             label.stringValue = newValue
             setAccessibilityLabel(newValue)
+            if label.isHidden { toolTip = newValue }
+            onWidthChange?()
+        }
+    }
+
+    /// The symbol before the title, for a button that has one.
+    var symbol: NSImage? {
+        get { iconView.image }
+        set {
+            iconView.image = newValue
             onWidthChange?()
         }
     }

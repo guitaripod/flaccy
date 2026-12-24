@@ -1,6 +1,7 @@
 use crate::events::AppEvent;
 use crate::musicvideo::playback::StageState;
 use crate::ui::comments_panel;
+use crate::ui::context;
 use crate::ui::controls::{
     apply_repeat, build_volume_control, set_love_appearance,
 };
@@ -87,6 +88,7 @@ pub fn present(ui: &Rc<Ui>) {
         .build();
     cover.set_overflow(gtk::Overflow::Hidden);
     cover.add_css_class("np-poster");
+    let poster = editable_poster(ui, &cover);
 
     let seek = seek_bar::build(ui, SliderMetrics::HERO, false);
     let transport = TransportControls::new(ui);
@@ -127,8 +129,9 @@ pub fn present(ui: &Rc<Ui>) {
     let stage = VideoStage::default();
     stage.set_zoom(crate::ui::ui_scale::current());
     stage.set_layer(Layer::Ambient, Some(&video.ambient));
-    stage.set_layer(Layer::Poster, Some(&cover));
+    stage.set_layer(Layer::Poster, Some(&poster));
     stage.set_layer(Layer::Video, Some(&video.picture));
+    context::attach_playing_context_menu(&video.picture, &ui.core, || false);
     stage.set_layer(Layer::Status, Some(&video.status));
     stage.set_layer(Layer::Lyrics, Some(&lyrics.widget));
     stage.set_layer(Layer::Card, Some(&card.widget));
@@ -1488,6 +1491,23 @@ fn exported_text(track: &Track) -> Option<String> {
             &flaccy_shared::listening_hour::time(chrono::Timelike::hour(&modified), chrono::Timelike::minute(&modified)),
         ],
     ))
+}
+
+/// The cover with what it offers: the song's menu on a right click, and the
+/// album's artwork to edit from the pencil or by dropping a picture on it.
+fn editable_poster(ui: &Rc<Ui>, cover: &gtk::Picture) -> gtk::Overlay {
+    let host = gtk::Overlay::new();
+    host.set_child(Some(cover));
+    let editing = Rc::clone(ui);
+    context::artwork_pencil(&host, move || {
+        if let Some(track) = editing.core.player.current_track() {
+            crate::ui::edit_artwork_of_track(&editing, &track.rel_path);
+        }
+    });
+    context::attach_playing_context_menu(&host, &ui.core, || false);
+    let resolver = Rc::clone(ui);
+    crate::ui::artwork_editor::attach_image_drop(&host, ui, move || crate::ui::playing_album(&resolver));
+    host
 }
 
 type Updater = Rc<dyn Fn()>;

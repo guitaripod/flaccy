@@ -81,11 +81,16 @@ public final class DatabaseManager: Sendable {
         try dbQueue.backup(to: destination)
     }
 
+    /// Something else may be reading the file, a backup or a look at it from outside. A write that did not wait for it
+    /// was lost without a word: a song that had just arrived was no longer a download at the next launch.
+    private static let longestWaitForAnotherReader: TimeInterval = 5
+
     /// Opens the SQLite database and runs all migrations, throwing instead of crashing
     /// so `openOrRecover(at:)` can tell a damaged file from one it cannot reach.
     static func openDatabase(at path: String) throws -> DatabaseQueue {
         var configuration = Configuration()
         configuration.prepareDatabase { db in db.add(function: enrichmentKeyNormalizer) }
+        configuration.busyMode = .timeout(longestWaitForAnotherReader)
         let queue = try DatabaseQueue(path: path, configuration: configuration)
         try migrator().migrate(queue)
         return queue

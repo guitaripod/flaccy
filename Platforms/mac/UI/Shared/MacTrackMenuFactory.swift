@@ -9,10 +9,12 @@ enum MacTrackMenuFactory {
 
     struct TrackOptions {
         var includePlay = true
+        var includeQueueActions = true
         var includeGoToAlbum = true
         var includeGoToArtist = true
         var includeDelete = true
         var removeFromPlaylist: (() -> Void)?
+        var removeFromQueue: (() -> Void)?
 
         init() {}
     }
@@ -31,15 +33,17 @@ enum MacTrackMenuFactory {
                 AudioPlayer.shared.play([track], startingAt: 0)
             })
         }
-        menu.addItem(ClosureMenuItem(title: String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
-            AudioPlayer.shared.insertNext(track)
-            MacToast.show(String(localized: "Playing next"), style: .success, in: window)
-        })
-        menu.addItem(ClosureMenuItem(title: String(localized: "Add to Queue"), systemImage: "text.append") {
-            AudioPlayer.shared.addToQueue(track)
-            MacToast.show(String(localized: "Added to queue"), style: .success, in: window)
-        })
-        menu.addItem(.separator())
+        if options.includeQueueActions {
+            menu.addItem(ClosureMenuItem(title: String(localized: "Play Next"), systemImage: "text.line.first.and.arrowtriangle.forward") {
+                AudioPlayer.shared.insertNext(track)
+                MacToast.show(String(localized: "Playing next"), style: .success, in: window)
+            })
+            menu.addItem(ClosureMenuItem(title: String(localized: "Add to Queue"), systemImage: "text.append") {
+                AudioPlayer.shared.addToQueue(track)
+                MacToast.show(String(localized: "Added to queue"), style: .success, in: window)
+            })
+        }
+        if options.includePlay || options.includeQueueActions { menu.addItem(.separator()) }
 
         menu.addItem(ClosureMenuItem(title: String(localized: "Start Station"), systemImage: "dot.radiowaves.left.and.right") {
             AudioPlayer.shared.startStation(seedTrack: track)
@@ -64,6 +68,11 @@ enum MacTrackMenuFactory {
         menu.addItem(ClosureMenuItem(title: TrackInfoCopy.menuTitle, systemImage: "info.circle") {
             MacTrackInfoViewController.present(tracks: [track], in: window)
         })
+        if options.includeGoToAlbum {
+            menu.addItem(ClosureMenuItem(title: MacArtworkEditor.menuTitle, systemImage: "photo") {
+                MacArtworkEditor.present(forAlbumOf: track, from: window)
+            })
+        }
         menu.addItem(.separator())
 
         if options.includeGoToAlbum {
@@ -96,6 +105,12 @@ enum MacTrackMenuFactory {
             menu.addItem(versions)
         }
 
+        if let removeFromQueue = options.removeFromQueue {
+            menu.addItem(.separator())
+            menu.addItem(ClosureMenuItem(title: String(localized: "Remove from Queue"), systemImage: "minus.circle") {
+                removeFromQueue()
+            })
+        }
         if let removeFromPlaylist = options.removeFromPlaylist {
             menu.addItem(.separator())
             menu.addItem(ClosureMenuItem(title: String(localized: "Remove from Playlist"), systemImage: "minus.circle") {
@@ -112,6 +127,15 @@ enum MacTrackMenuFactory {
             })
         }
         return menu
+    }
+
+    /// What the song playing now offers wherever its cover is shown: everything but playing it and queueing it again.
+    static func playingSongMenu(anchor: NSView?) -> NSMenu? {
+        guard let track = AudioPlayer.shared.currentTrack else { return nil }
+        var options = TrackOptions()
+        options.includePlay = false
+        options.includeQueueActions = false
+        return menu(for: track, anchor: anchor, options: options)
     }
 
     /// Opens the song's own volume, showing the level beneath the title when it has one.
@@ -226,13 +250,13 @@ enum MacTrackMenuFactory {
         menu.addItem(ClosureMenuItem(title: TrackInfoCopy.menuTitle, systemImage: "info.circle") {
             MacTrackInfoViewController.present(tracks: album.tracks, album: album, in: window)
         })
-        menu.addItem(ClosureMenuItem(title: String(localized: "Edit Artwork…"), systemImage: "photo") {
+        menu.addItem(ClosureMenuItem(title: MacArtworkEditor.menuTitle, systemImage: "photo") {
             MacArtworkEditor.present(for: album, from: window)
         })
         if album.tracks.contains(where: { $0.fileURL.isFileURL }) {
             menu.addItem(.separator())
             menu.addItem(ClosureMenuItem(
-                title: LibraryRoot.shared.isUsingDefaultRoot ? "Move to Trash…" : "Remove from Library…",
+                title: LibraryRoot.shared.isUsingDefaultRoot ? String(localized: "Move to Trash…") : String(localized: "Remove from Library…"),
                 systemImage: "trash"
             ) {
                 TrackDeletion.confirmAndDelete(album.tracks, in: window)

@@ -19,13 +19,18 @@ nonisolated struct RemoteStreamHead: Sendable, Equatable {
     let rangeStart: Int64?
     let totalBytes: Int64?
     let validator: String?
+    /// The server sent words, its reason for refusing or a web page, and not the bytes of a song.
+    let isMessage: Bool
 
-    init(statusCode: Int, contentLength: Int64?, rangeStart: Int64?, totalBytes: Int64?, validator: String?) {
+    init(
+        statusCode: Int, contentLength: Int64?, rangeStart: Int64?, totalBytes: Int64?, validator: String?, isMessage: Bool = false
+    ) {
         self.statusCode = statusCode
         self.contentLength = contentLength
         self.rangeStart = rangeStart
         self.totalBytes = totalBytes
         self.validator = validator
+        self.isMessage = isMessage
     }
 
     /// Reads `Content-Range`, `Content-Length` and the validator (a strong `ETag`, else `Last-Modified`).
@@ -45,8 +50,16 @@ nonisolated struct RemoteStreamHead: Sendable, Equatable {
             contentLength: length,
             rangeStart: rangeStart,
             totalBytes: total,
-            validator: etag ?? response.value(forHTTPHeaderField: "Last-Modified")
+            validator: etag ?? response.value(forHTTPHeaderField: "Last-Modified"),
+            isMessage: Self.isMessage(mediaType: response.mimeType)
         )
+    }
+
+    /// Servers refuse a song with status 200 and their reason in JSON or XML, and the sign-in page of a network answers
+    /// in HTML. Either would be saved as the song.
+    static func isMessage(mediaType: String?) -> Bool {
+        guard let type = mediaType?.lowercased() else { return false }
+        return ["application/json", "text/json", "text/html", "application/xhtml+xml"].contains(type) || type.hasSuffix("/xml")
     }
 
     /// `bytes 0-99/313276` gives a start of 0 and a total of 313276; a `*` total is unknown.
@@ -122,6 +135,8 @@ actor SubsonicClient {
 
     private static let requestTimeout: TimeInterval = 30
     private static let conversionTimeout: TimeInterval = 180
+    /// A reason from a server is a few hundred bytes; a web page is read no further than this.
+    nonisolated private static let longestMessage = 65_536
     private static let subfinType = "subfin-plugin"
     private static let songPageParameters: [(String, String)] = [
         ("query", ""), ("artistCount", "0"), ("albumCount", "0"),
@@ -296,7 +311,14 @@ actor SubsonicClient {
         let request = streamRequest(id: id, range: range, validator: validator)
         do {
             let (response, chunks, cancel) = try await streams.open(request)
-            return RemoteByteStream(head: RemoteStreamHead(response: response), chunks: chunks, cancel: cancel)
+            let head = RemoteStreamHead(response: response)
+            if head.isMessage, (200..<300).contains(head.statusCode) {
+                defer { cancel() }
+                throw Self.failure(in: try await Self.words(of: chunks), host: host)
+            }
+            return RemoteByteStream(head: head, chunks: chunks, cancel: cancel)
+        } catch let failure as RemoteFailure {
+            throw failure
         } catch let error as URLError where pinning?.refusedKey(explaining: error) == true {
             throw RemoteFailure.keyChanged(host: host)
         } catch is CancellationError {
@@ -338,19 +360,36 @@ actor SubsonicClient {
                 try? FileManager.default.removeItem(at: location)
                 throw RemoteFailure.httpStatus(http?.statusCode ?? 0, host: host)
             }
-            if response.mimeType == "application/json" || response.mimeType?.hasSuffix("/xml") == true {
+            if RemoteStreamHead.isMessage(mediaType: response.mimeType) {
                 defer { try? FileManager.default.removeItem(at: location) }
-                let envelope = try SubsonicResponse.decode(Data(contentsOf: location))
-                throw RemoteFailure(
-                    subsonic: envelope.failure ?? .other(0), code: envelope.error?.code, message: envelope.error?.message, host: host
-                )
+                throw Self.failure(in: try Data(contentsOf: location), host: host)
             }
             return (location, http?.value(forHTTPHeaderField: "Content-Type"))
+        } catch let error as URLError where error.code == .cancelled && Task.isCancelled {
+            throw CancellationError()
         } catch let error as URLError where pinning?.refusedKey(explaining: error) == true {
             throw RemoteFailure.keyChanged(host: host)
         } catch let error as URLError {
             throw RemoteFailure(transport: error, host: host)
         }
+    }
+
+    /// Why a server sent a message in place of a song.
+    nonisolated private static func failure(in message: Data, host: String) -> RemoteFailure {
+        guard let envelope = try? SubsonicResponse.decode(message) else { return .notSubsonic(host: host) }
+        return RemoteFailure(
+            subsonic: envelope.failure ?? .other(0), code: envelope.error?.code, message: envelope.error?.message, host: host
+        )
+    }
+
+    /// The start of a message, which is all of any reason a server gives.
+    nonisolated private static func words(of chunks: AsyncThrowingStream<Data, Error>) async throws -> Data {
+        var words = Data()
+        for try await chunk in chunks {
+            words.append(chunk)
+            if words.count > longestMessage { break }
+        }
+        return words
     }
 
     private func call(_ method: String, _ parameters: [(String, String)]) async throws -> SubsonicResponse.Envelope {

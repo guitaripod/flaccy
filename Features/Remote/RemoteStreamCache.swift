@@ -246,14 +246,14 @@ actor RemoteStreamCache {
     func pin(_ song: RemoteTrackPath, reason: RemotePinReason) async throws {
         let entry = try entry(for: song)
         entry.pinReasons.insert(reason)
-        if reason == .user { markPinned(song, true) }
+        if reason == .user { try markPinned(song, true) }
         try await relocate(entry, toPinned: true)
     }
 
     func unpin(_ song: RemoteTrackPath, reason: RemotePinReason) async throws {
         let entry = try entry(for: song)
         entry.pinReasons.remove(reason)
-        if reason == .user { markPinned(song, false) }
+        if reason == .user { try markPinned(song, false) }
         let stillWanted = !entry.pinReasons.isEmpty || (RemoteSongDirectory.shared.source(for: song)?.pinned ?? false)
         if !stillWanted { try await relocate(entry, toPinned: false) }
     }
@@ -357,19 +357,11 @@ actor RemoteStreamCache {
         redownloadPinned(songs)
     }
 
-    /// Starts a whole download, one at a time per song, for every song in `songs` that the person keeps.
+    /// Asks for every song in `songs` that the person keeps to be downloaded again.
     func redownloadPinned(_ songs: [RemoteTrackPath]) {
-        for song in songs where RemoteSongDirectory.shared.source(for: song)?.pinned == true {
-            Task {
-                do {
-                    try await self.download(song, quality: Self.downloadQuality)
-                    RemoteLog.info("Downloaded the new version of \(song.path) again")
-                } catch is CancellationError {
-                } catch {
-                    RemoteLog.error("Could not download the new version of \(song.path): \(error.localizedDescription)")
-                }
-            }
-        }
+        let kept = songs.filter { RemoteSongDirectory.shared.source(for: $0)?.pinned == true }.map(\.path)
+        guard !kept.isEmpty else { return }
+        Task { @MainActor in RemoteDownloadQueue.shared.add(kept, quietly: true) }
     }
 
     /// Deletes every cached song that nothing is reading or fetching. Downloads stay.
@@ -480,8 +472,15 @@ extension RemoteStreamCache {
         entry.sidecar.lastUsedDate = Date()
     }
 
-    private func markPinned(_ song: RemoteTrackPath, _ pinned: Bool) {
-        try? DatabaseManager.shared.setRemotePinned(paths: [song.path], pinned: pinned)
+    /// Writes down that the person keeps the song. A song is only as good as kept once this is written: without it the
+    /// next launch takes the file for one nobody asked for.
+    private func markPinned(_ song: RemoteTrackPath, _ pinned: Bool) throws {
+        do {
+            try DatabaseManager.shared.setRemotePinned(paths: [song.path], pinned: pinned)
+        } catch {
+            RemoteLog.error("Couldn't write down that \(song.path) is \(pinned ? "kept" : "let go"): \(error)")
+            throw error
+        }
         RemoteSongDirectory.shared.invalidate(paths: [song.path])
         RemoteAvailability.shared.setPinned([song.path], pinned)
     }
@@ -682,8 +681,8 @@ extension RemoteStreamCache {
         entry.pinReasons = reasons
         entries[song.path] = entry
         persist(entry)
-        markPinned(song, true)
         RemoteAvailability.shared.setComplete(song.path, true)
+        try markPinned(song, true)
         return destination
     }
 

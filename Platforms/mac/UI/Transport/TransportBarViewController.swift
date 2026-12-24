@@ -73,7 +73,7 @@ final class TransportBarViewController: NSViewController {
         trackText.alignment = .leading
         trackText.spacing = 0
 
-        let cardTop = NSStackView(views: [artworkContainer, trackText, loveButton])
+        let cardTop = PlayingSongStack(views: [artworkContainer, trackText, loveButton])
         cardTop.orientation = .horizontal
         cardTop.spacing = 10
         cardTop.alignment = .centerY
@@ -605,5 +605,13 @@ final class TransportBarViewController: NSViewController {
         guard time.isFinite, time >= 0 else { return "0:00" }
         let total = Int(time.rounded())
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+/// The cover and the names of the song playing, which open its menu wherever they are clicked with the other button.
+private final class PlayingSongStack: NSStackView {
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        MacTrackMenuFactory.playingSongMenu(anchor: self)
     }
 }

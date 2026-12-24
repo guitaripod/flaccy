@@ -10,6 +10,12 @@ import UniformTypeIdentifiers
 /// Nothing is written until Save.
 final class ArtworkEditorViewController: UIViewController {
 
+    private enum Origin: Equatable {
+        case playlist(String)
+        case online(ArtworkCandidate.ID)
+        case elsewhere
+    }
+
     var onSaved: (() -> Void)?
 
     private let subject: ArtworkSubject
@@ -20,26 +26,22 @@ final class ArtworkEditorViewController: UIViewController {
     private let scrollView = UIScrollView()
     private let content = UIStackView()
     private let sourceRow = UIStackView()
-    private let onlineHeader = UILabel()
-    private let onlineSpinner = UIActivityIndicatorView(style: .medium)
-    private let onlineStatus = UILabel()
-    private let searchField = UISearchTextField()
+    private let columns = UIStackView()
+    private var cropSide: NSLayoutConstraint!
+    private lazy var online = OnlineCoverSection(subject: subject)
     private let shelfHeader = UILabel()
     private var shelfView: UICollectionView!
     private var shelfDataSource: UICollectionViewDiffableDataSource<Int, String>!
     private var shelfItems = [String: LocalArtworkItem]()
-    private var selectedShelfID: String?
+    /// Where the picture in the frame came from. A pick is marked at once, and this mark returns when its picture does not come.
+    private var framed = Origin.elsewhere
+    private var marked = Origin.elsewhere
     private var shelfTask: Task<Void, Never>?
-    private var candidatesView: UICollectionView!
-    private var candidatesDataSource: UICollectionViewDiffableDataSource<Int, ArtworkCandidate>!
     private let resetButton = UIButton(type: .system)
     private var saveButton: UIBarButtonItem!
-    private var selectedCandidate: ArtworkCandidate?
     private var loadTask: Task<Void, Never>?
-    private var searchTask: Task<Void, Never>?
     private var hasReplacedImage = false
     private var didApplyCurrentArtwork = false
-    private var thumbnails = [URL: UIImage]()
 
     init(subject: ArtworkSubject) {
         self.subject = subject
@@ -52,12 +54,24 @@ final class ArtworkEditorViewController: UIViewController {
 
     deinit {
         loadTask?.cancel()
-        searchTask?.cancel()
         shelfTask?.cancel()
     }
 
-    static func present(for album: Album, from presenter: UIViewController, onSaved: (() -> Void)? = nil) {
-        present(for: ArtworkSubject(album: album), from: presenter, onSaved: onSaved)
+    static var menuTitle: String { String(localized: "Edit Artwork…") }
+
+    /// Opens the sheet for the album `track` is on, or says the song has left the library, the one way a song has no album.
+    static func editAlbum(of track: Track, from presenter: UIViewController) {
+        guard let album = TrackContextMenu.album(of: track, in: presenter) else { return }
+        edit(ArtworkSubject(album: album), from: presenter)
+    }
+
+    /// Opens the sheet over `presenter`, which then says that the cover was changed.
+    static func edit(_ subject: ArtworkSubject, from presenter: UIViewController) {
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        present(for: subject, from: presenter) { [weak presenter] in
+            guard let presenter else { return }
+            ToastView.show(String(localized: "Artwork updated"), in: presenter.view, style: .success)
+        }
     }
 
     @discardableResult
@@ -80,7 +94,8 @@ final class ArtworkEditorViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
-        title = String(localized: "Artwork")
+        title = subject.isPlaylist ? String(localized: "Playlist Cover") : String(localized: "Artwork")
+        if #available(iOS 26, *) { navigationItem.subtitle = subject.subtitle }
         navigationItem.leftBarButtonItem = UIBarButtonItem(
             systemItem: .cancel, primaryAction: UIAction { [weak self] _ in self?.cancel() }
         )
@@ -97,7 +112,8 @@ final class ArtworkEditorViewController: UIViewController {
         setupDrop()
         loadCurrentArtwork()
         loadPlaylistShelf()
-        startOnlineSearch(query: subject.defaultQuery)
+        online.onPick = { [weak self] candidate, picture in self?.pick(candidate, picture) }
+        online.start()
 
         NotificationCenter.default.addObserver(
             self, selector: #selector(pasteboardChanged), name: UIPasteboard.changedNotification, object: nil
@@ -154,11 +170,16 @@ final class ArtworkEditorViewController: UIViewController {
         scrollView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(scrollView)
 
+        columns.spacing = 18
+        columns.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(columns)
+        let framing = UIStackView()
+        framing.axis = .vertical
+        framing.spacing = 14
         content.axis = .vertical
-        content.alignment = .fill
         content.spacing = 18
-        content.translatesAutoresizingMaskIntoConstraints = false
-        scrollView.addSubview(content)
+        columns.addArrangedSubview(framing)
+        columns.addArrangedSubview(content)
 
         let cropHolder = UIView()
         cropHolder.translatesAutoresizingMaskIntoConstraints = false
@@ -169,27 +190,30 @@ final class ArtworkEditorViewController: UIViewController {
         cropView.translatesAutoresizingMaskIntoConstraints = false
         cropView.onFramingChanged = { [weak self] in self?.refreshSaveState() }
         cropHolder.addSubview(cropView)
-        let preferredWidth = cropView.widthAnchor.constraint(equalToConstant: 340)
-        preferredWidth.priority = .defaultHigh
+        cropSide = cropView.widthAnchor.constraint(equalToConstant: Self.largestCrop)
+        cropSide.priority = .defaultHigh
+        let snugHolder = cropHolder.widthAnchor.constraint(equalTo: cropView.widthAnchor)
+        snugHolder.priority = .defaultLow
         NSLayoutConstraint.activate([
             cropView.topAnchor.constraint(equalTo: cropHolder.topAnchor),
             cropView.bottomAnchor.constraint(equalTo: cropHolder.bottomAnchor),
             cropView.centerXAnchor.constraint(equalTo: cropHolder.centerXAnchor),
             cropView.heightAnchor.constraint(equalTo: cropView.widthAnchor),
-            preferredWidth,
+            cropSide,
             cropView.widthAnchor.constraint(lessThanOrEqualTo: cropHolder.widthAnchor),
-            cropView.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
+            snugHolder,
         ])
-        content.addArrangedSubview(cropHolder)
+        framing.addArrangedSubview(cropHolder)
 
         infoLabel.font = .scaled(.footnote, size: 13, weight: .medium)
         infoLabel.textColor = UIColor.white.withAlphaComponent(0.6)
         infoLabel.textAlignment = .center
         infoLabel.numberOfLines = 2
+        infoLabel.setContentCompressionResistancePriority(.fittingSizeLevel, for: .horizontal)
         infoLabel.text = subject.isPlaylist && !hasCustomCover
             ? String(localized: "Choose a picture for this playlist")
             : String(localized: "Pinch and drag to frame the cover")
-        content.addArrangedSubview(infoLabel)
+        framing.addArrangedSubview(infoLabel)
 
         sourceRow.axis = .horizontal
         sourceRow.distribution = .fillEqually
@@ -210,32 +234,7 @@ final class ArtworkEditorViewController: UIViewController {
             setupPlaylistShelf()
         }
 
-        let headerRow = UIStackView()
-        headerRow.axis = .horizontal
-        headerRow.spacing = 8
-        headerRow.alignment = .center
-        onlineHeader.text = String(localized: "Find Online")
-        onlineHeader.font = .scaled(.headline, size: 17, weight: .semibold)
-        onlineHeader.textColor = .white
-        onlineSpinner.color = .white
-        onlineSpinner.hidesWhenStopped = true
-        headerRow.addArrangedSubview(onlineHeader)
-        headerRow.addArrangedSubview(onlineSpinner)
-        headerRow.addArrangedSubview(UIView())
-        content.addArrangedSubview(headerRow)
-
-        if subject.isPlaylist {
-            setupSearchField()
-        }
-
-        setupCandidates()
-        content.addArrangedSubview(candidatesView)
-
-        onlineStatus.font = .scaled(.footnote, size: 13, weight: .regular)
-        onlineStatus.textColor = UIColor.white.withAlphaComponent(0.55)
-        onlineStatus.numberOfLines = 0
-        onlineStatus.isHidden = true
-        content.addArrangedSubview(onlineStatus)
+        content.addArrangedSubview(online)
 
         var resetConfig = UIButton.Configuration.plain()
         resetConfig.title = subject.isPlaylist
@@ -254,12 +253,30 @@ final class ArtworkEditorViewController: UIViewController {
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            content.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
-            content.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
-            content.leadingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.leadingAnchor, constant: 20),
-            content.trailingAnchor.constraint(equalTo: scrollView.frameLayoutGuide.trailingAnchor, constant: -20),
-            candidatesView.heightAnchor.constraint(equalToConstant: 148),
+            columns.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
+            columns.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -24),
+            columns.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 20),
+            columns.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -20),
         ])
+    }
+
+    private static let largestCrop: CGFloat = 340
+    private static let smallestCrop: CGFloat = 200
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        fitCrop()
+    }
+
+    /// Leaves room under the frame for the places a cover can come from, or puts them beside it on a phone held sideways.
+    private func fitCrop() {
+        let room = view.safeAreaLayoutGuide.layoutFrame.height
+        guard room > 0 else { return }
+        let isSideways = traitCollection.verticalSizeClass == .compact
+        columns.axis = isSideways ? .horizontal : .vertical
+        columns.alignment = isSideways ? .top : .fill
+        let side = isSideways ? room - 60 : room * 0.4
+        cropSide.constant = min(max(side.rounded(), Self.smallestCrop), Self.largestCrop)
     }
 
     private func setupPlaylistShelf() {
@@ -269,33 +286,23 @@ final class ArtworkEditorViewController: UIViewController {
         shelfHeader.isHidden = true
         content.addArrangedSubview(shelfHeader)
 
-        shelfView = makeHorizontalShelf()
+        shelfView = ArtworkTileCell.makeShelf(delegate: self)
         shelfView.isHidden = true
-        let registration = UICollectionView.CellRegistration<ArtworkCandidateCell, String> { [weak self] cell, _, id in
+        shelfView.heightAnchor.constraint(equalToConstant: ArtworkTileCell.size.height).isActive = true
+        let registration = UICollectionView.CellRegistration<ArtworkTileCell, String> { [weak self] cell, _, id in
             guard let self, let item = self.shelfItems[id] else { return }
             cell.configure(
                 image: item.thumbnail.map { UIImage(cgImage: $0) },
-                label: item.label,
+                title: item.label,
+                detail: "\(item.pixelWidth) × \(item.pixelHeight)",
                 accessibilityLabel: String(localized: "\(item.label), cover from this playlist"),
-                isSelected: id == self.selectedShelfID
+                isSelected: self.marked == .playlist(id)
             )
         }
         shelfDataSource = UICollectionViewDiffableDataSource(collectionView: shelfView) { view, indexPath, id in
             view.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: id)
         }
         content.addArrangedSubview(shelfView)
-        shelfView.heightAnchor.constraint(equalToConstant: 148).isActive = true
-    }
-
-    private func setupSearchField() {
-        searchField.placeholder = String(localized: "Search for a cover")
-        searchField.returnKeyType = .search
-        searchField.autocorrectionType = .no
-        searchField.autocapitalizationType = .none
-        searchField.accessibilityLabel = String(localized: "Search for a cover")
-        searchField.addAction(UIAction { [weak self] _ in self?.submitSearch() }, for: .primaryActionTriggered)
-        searchField.addAction(UIAction { [weak self] _ in self?.searchTextChanged() }, for: .editingChanged)
-        content.addArrangedSubview(searchField)
     }
 
     @objc private func keyboardFrameChanged(_ notification: Notification) {
@@ -305,32 +312,21 @@ final class ArtworkEditorViewController: UIViewController {
         UIView.animate(withDuration: duration) {
             self.scrollView.contentInset.bottom = overlap
             self.scrollView.verticalScrollIndicatorInsets.bottom = overlap
-            if overlap > 0, self.searchField.isFirstResponder { self.scrollSearchFieldIntoView() }
+            if overlap > 0, self.online.searchField.isFirstResponder { self.scrollSearchFieldIntoView() }
         }
     }
 
     func focusSearchField() {
-        searchField.becomeFirstResponder()
+        online.searchField.becomeFirstResponder()
     }
 
     private func scrollSearchFieldIntoView() {
-        let field = scrollView.convert(searchField.bounds, from: searchField)
+        let field = scrollView.convert(online.searchField.bounds, from: online.searchField)
         let visibleBottom = scrollView.bounds.maxY - scrollView.adjustedContentInset.bottom
         let hidden = field.maxY + 16 - visibleBottom
         guard hidden > 0 else { return }
         let lowest = scrollView.contentSize.height + scrollView.adjustedContentInset.bottom - scrollView.bounds.height
         scrollView.contentOffset.y = min(scrollView.contentOffset.y + hidden, max(lowest, 0))
-    }
-
-    private func submitSearch() {
-        searchField.resignFirstResponder()
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        startOnlineSearch(query: searchField.text ?? "")
-    }
-
-    private func searchTextChanged() {
-        guard (searchField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
-        startOnlineSearch(query: "")
     }
 
     private func loadPlaylistShelf() {
@@ -353,32 +349,67 @@ final class ArtworkEditorViewController: UIViewController {
         }
     }
 
-    private func selectShelfItem(_ id: String) {
-        guard let item = shelfItems[id] else { return }
-        selectedShelfID = id
+    /// Marks the picture that was picked on whichever shelf it lies, and takes the mark off the other.
+    private func mark(_ origin: Origin) {
+        marked = origin
+        if case .online(let id) = origin { online.choose(id) } else { online.choose(nil) }
+        guard shelfDataSource != nil else { return }
         var snapshot = shelfDataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers)
         shelfDataSource.apply(snapshot, animatingDifferences: false)
-        UISelectionFeedbackGenerator().selectionChanged()
+    }
 
+    /// Shows that a picture is on its way, with a small copy of it where there is one. A picture still on its way from an
+    /// earlier pick is let go.
+    private func expect(_ origin: Origin, preview: UIImage? = nil, message: String? = nil) {
         loadTask?.cancel()
-        cropView.setLoading(true)
-        infoLabel.text = String(localized: "Loading \(item.label) cover…")
+        mark(origin)
+        cropView.setLoading(true, preview: preview)
+        if let message { infoLabel.text = message }
+    }
+
+    /// The picture that was in the frame stays there, and says why the new one did not come.
+    private func giveUp(_ message: String) {
+        cropView.setLoading(false)
+        mark(framed)
+        infoLabel.text = message
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        UIAccessibility.post(notification: .announcement, argument: message)
+    }
+
+    private func pick(_ candidate: ArtworkCandidate, _ picture: UIImage) {
+        UISelectionFeedbackGenerator().selectionChanged()
+        expect(.online(candidate.id), preview: picture, message: String(localized: "Loading \(candidate.source) cover…"))
+        showCrop()
         loadTask = Task { [weak self] in
-            let data = try? await Task.detached(priority: .userInitiated) { try item.loadData() }.value
-            await MainActor.run {
-                guard let self, !Task.isCancelled else { return }
-                self.cropView.setLoading(false)
-                guard let data else {
-                    self.selectedShelfID = nil
-                    self.infoLabel.text = String(localized: "That file couldn't be read as an image.")
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
-                    return
-                }
-                self.load(data: data, source: item.label)
+            let image = try? await OnlineArtworkSearch.download(candidate)
+            guard let self, !Task.isCancelled else { return }
+            guard let image else {
+                return giveUp(String(localized: "Couldn't download that cover. Check your connection and try another."))
             }
+            adopt(image, source: candidate.source, from: .online(candidate.id))
         }
     }
+
+    private func selectShelfItem(_ id: String) {
+        guard let item = shelfItems[id] else { return }
+        UISelectionFeedbackGenerator().selectionChanged()
+        expect(
+            .playlist(id), preview: item.thumbnail.map { UIImage(cgImage: $0) },
+            message: String(localized: "Loading \(item.label) cover…")
+        )
+        showCrop()
+        loadTask = Task { [weak self] in
+            let image = await Task.detached(priority: .userInitiated) {
+                (try? item.loadData()).flatMap { AlbumArtworkCache.decode($0, maxPixelSize: AlbumArtworkEditor.maximumSourcePixels) }
+            }.value
+            guard let self, !Task.isCancelled else { return }
+            guard let image else { return giveUp(Self.unreadable) }
+            adopt(image, source: item.label, from: .playlist(id))
+        }
+    }
+
+    private static var unreadable: String { String(localized: "That file couldn't be read as an image.") }
 
     private func makeSourceButton(title: String, image: String, action: @escaping () -> Void) -> UIView {
         var config = UIButton.Configuration.plain()
@@ -408,55 +439,6 @@ final class ArtworkEditorViewController: UIViewController {
         return glass
     }
 
-    private func makeHorizontalShelf() -> UICollectionView {
-        let layout = UICollectionViewFlowLayout()
-        layout.scrollDirection = .horizontal
-        layout.itemSize = CGSize(width: 120, height: 148)
-        layout.minimumLineSpacing = 12
-        let shelf = UICollectionView(frame: .zero, collectionViewLayout: layout)
-        shelf.backgroundColor = .clear
-        shelf.showsHorizontalScrollIndicator = false
-        shelf.clipsToBounds = false
-        shelf.delegate = self
-        shelf.translatesAutoresizingMaskIntoConstraints = false
-        return shelf
-    }
-
-    private func setupCandidates() {
-        candidatesView = makeHorizontalShelf()
-        candidatesView.isHidden = true
-
-        let registration = UICollectionView.CellRegistration<ArtworkCandidateCell, ArtworkCandidate> { [weak self] cell, _, candidate in
-            guard let self else { return }
-            cell.configure(
-                image: self.thumbnails[candidate.thumbnailURL],
-                label: candidate.source,
-                accessibilityLabel: "\(candidate.title), \(candidate.artist), \(candidate.source)",
-                isSelected: candidate == self.selectedCandidate
-            )
-            if self.thumbnails[candidate.thumbnailURL] == nil {
-                self.fetchThumbnail(for: candidate)
-            }
-        }
-        candidatesDataSource = UICollectionViewDiffableDataSource(collectionView: candidatesView) { view, indexPath, candidate in
-            view.dequeueConfiguredReusableCell(using: registration, for: indexPath, item: candidate)
-        }
-    }
-
-    private func fetchThumbnail(for candidate: ArtworkCandidate) {
-        Task { [weak self] in
-            guard let image = await OnlineArtworkSearch.downloadThumbnail(candidate.thumbnailURL) else { return }
-            await MainActor.run {
-                guard let self else { return }
-                self.thumbnails[candidate.thumbnailURL] = image
-                var snapshot = self.candidatesDataSource.snapshot()
-                guard snapshot.itemIdentifiers.contains(candidate) else { return }
-                snapshot.reconfigureItems([candidate])
-                self.candidatesDataSource.apply(snapshot, animatingDifferences: false)
-            }
-        }
-    }
-
     private func setupDrop() {
         cropView.addInteraction(UIDropInteraction(delegate: self))
     }
@@ -478,52 +460,6 @@ final class ArtworkEditorViewController: UIViewController {
         }
     }
 
-    /// The title and artist the catalogs' answers are scored against. A
-    /// playlist's name matches no release, so its results are ranked by the
-    /// catalogs alone.
-    private var searchIdentity: (title: String, artist: String) {
-        subject.isPlaylist ? ("", "") : (subject.title, subject.credit)
-    }
-
-    private func showOnlineStatus(_ text: String) {
-        candidatesView.isHidden = true
-        onlineStatus.text = text
-        onlineStatus.isHidden = false
-    }
-
-    private func startOnlineSearch(query: String) {
-        searchTask?.cancel()
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        if subject.isPlaylist && trimmed.isEmpty {
-            onlineSpinner.stopAnimating()
-            showOnlineStatus(String(localized: "Search Apple Music, Deezer and Cover Art Archive"))
-            return
-        }
-        onlineSpinner.startAnimating()
-        let identity = searchIdentity
-        searchTask = Task { [weak self] in
-            let result = await OnlineArtworkSearch.lookup(query: trimmed, title: identity.title, artist: identity.artist)
-            await MainActor.run {
-                guard let self, !Task.isCancelled else { return }
-                self.onlineSpinner.stopAnimating()
-                if result.candidates.isEmpty {
-                    self.showOnlineStatus(
-                        result.reachedAnyProvider
-                            ? String(localized: "No matching covers found online. Try Photos or Files instead.")
-                            : String(localized: "Couldn't reach the cover catalogs. Check your connection and try again.")
-                    )
-                    return
-                }
-                self.onlineStatus.isHidden = true
-                self.candidatesView.isHidden = false
-                var snapshot = NSDiffableDataSourceSnapshot<Int, ArtworkCandidate>()
-                snapshot.appendSections([0])
-                snapshot.appendItems(result.candidates)
-                self.candidatesDataSource.apply(snapshot, animatingDifferences: true)
-            }
-        }
-    }
-
     private func describe(_ image: UIImage, source: String) -> String {
         let width = Int(image.size.width * image.scale)
         let height = Int(image.size.height * image.scale)
@@ -537,13 +473,24 @@ final class ArtworkEditorViewController: UIViewController {
         }
     }
 
-    private func adopt(_ image: UIImage, source: String) {
+    private func adopt(_ image: UIImage, source: String, from origin: Origin = .elsewhere) {
+        loadTask?.cancel()
+        cropView.setLoading(false)
+        framed = origin
+        mark(origin)
         hasReplacedImage = true
         cropView.setImage(image, userInitiated: true)
         setBackdrop(image)
         infoLabel.text = describe(image, source: source)
         refreshSaveState()
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        showCrop()
+    }
+
+    /// Brings the frame back into sight when the page was scrolled past it.
+    private func showCrop() {
+        let frame = scrollView.convert(cropView.bounds, from: cropView)
+        guard frame.minY < scrollView.bounds.minY + scrollView.adjustedContentInset.top else { return }
         scrollView.setContentOffset(CGPoint(x: 0, y: -scrollView.adjustedContentInset.top), animated: true)
     }
 
@@ -586,52 +533,17 @@ final class ArtworkEditorViewController: UIViewController {
     }
 
     private func load(data: Data, source: String) {
-        guard let image = AlbumArtworkCache.decode(data, maxPixelSize: 3200) else {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
-            infoLabel.text = String(localized: "That file couldn't be read as an image.")
-            return
+        guard let image = AlbumArtworkCache.decode(data, maxPixelSize: AlbumArtworkEditor.maximumSourcePixels) else {
+            return giveUp(Self.unreadable)
         }
         adopt(image, source: source)
     }
 
     private static func downsampled(_ image: UIImage) -> UIImage {
-        guard let data = image.pngData(), let reduced = AlbumArtworkCache.decode(data, maxPixelSize: 3200) else {
+        guard let data = image.pngData(), let reduced = AlbumArtworkCache.decode(data, maxPixelSize: AlbumArtworkEditor.maximumSourcePixels) else {
             return image
         }
         return reduced
-    }
-
-    private func select(_ candidate: ArtworkCandidate) {
-        selectedCandidate = candidate
-        var snapshot = candidatesDataSource.snapshot()
-        snapshot.reconfigureItems(snapshot.itemIdentifiers)
-        candidatesDataSource.apply(snapshot, animatingDifferences: false)
-        UISelectionFeedbackGenerator().selectionChanged()
-
-        loadTask?.cancel()
-        cropView.setLoading(true)
-        infoLabel.text = String(localized: "Loading \(candidate.source) cover…")
-        loadTask = Task { [weak self] in
-            do {
-                let image = try await OnlineArtworkSearch.download(candidate.fullURL)
-                await MainActor.run {
-                    guard let self, !Task.isCancelled else { return }
-                    self.cropView.setLoading(false)
-                    self.adopt(image, source: candidate.source)
-                }
-            } catch {
-                await MainActor.run {
-                    guard let self, !Task.isCancelled else { return }
-                    self.cropView.setLoading(false)
-                    self.selectedCandidate = nil
-                    self.infoLabel.text = String(localized: "Couldn't download that cover. Check your connection and try another.")
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
-                    var snapshot = self.candidatesDataSource.snapshot()
-                    snapshot.reconfigureItems(snapshot.itemIdentifiers)
-                    self.candidatesDataSource.apply(snapshot, animatingDifferences: false)
-                }
-            }
-        }
     }
 
     @objc private func save() {
@@ -735,13 +647,8 @@ final class ArtworkEditorViewController: UIViewController {
 extension ArtworkEditorViewController: UICollectionViewDelegate {
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        if collectionView === shelfView {
-            guard let id = shelfDataSource.itemIdentifier(for: indexPath) else { return }
-            selectShelfItem(id)
-            return
-        }
-        guard let candidate = candidatesDataSource.itemIdentifier(for: indexPath) else { return }
-        select(candidate)
+        guard let id = shelfDataSource.itemIdentifier(for: indexPath) else { return }
+        selectShelfItem(id)
     }
 }
 
@@ -767,15 +674,11 @@ extension ArtworkEditorViewController: PHPickerViewControllerDelegate {
     func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
         picker.dismiss(animated: true)
         guard let provider = results.first?.itemProvider else { return }
-        cropView.setLoading(true)
+        expect(.elsewhere)
         provider.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier) { [weak self] data, _ in
             DispatchQueue.main.async {
                 guard let self else { return }
-                self.cropView.setLoading(false)
-                guard let data else {
-                    UINotificationFeedbackGenerator().notificationOccurred(.error)
-                    return
-                }
+                guard let data else { return self.giveUp(Self.unreadable) }
                 self.load(data: data, source: String(localized: "Photo"))
             }
         }
@@ -785,10 +688,8 @@ extension ArtworkEditorViewController: PHPickerViewControllerDelegate {
 extension ArtworkEditorViewController: UIDocumentPickerDelegate {
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        guard let url = urls.first, let data = try? Data(contentsOf: url) else {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
-            return
-        }
+        guard let url = urls.first else { return }
+        guard let data = try? Data(contentsOf: url) else { return giveUp(Self.unreadable) }
         load(data: data, source: url.deletingPathExtension().lastPathComponent)
     }
 }
@@ -818,6 +719,10 @@ extension ArtworkEditorViewController {
 
     var debugCrop: ArtworkCropView { cropView }
 
+    var debugOnline: OnlineCoverSection { online }
+
+    var debugInfo: String { infoLabel.text ?? "" }
+
     var debugSaveEnabled: Bool { saveButton.isEnabled }
 
     /// Hands bytes to the sheet through the same decode the photo picker's
@@ -826,74 +731,16 @@ extension ArtworkEditorViewController {
         load(data: data, source: source)
     }
 
+    /// Asks the catalogs for `words` and brings what they find into view.
+    func debugSearchOnline(_ words: String) {
+        loadViewIfNeeded()
+        online.debugSearch(words)
+        view.layoutIfNeeded()
+        scrollView.scrollRectToVisible(scrollView.convert(online.bounds, from: online), animated: false)
+    }
+
     func debugSave() {
         save()
     }
 }
 #endif
-
-private final class ArtworkCandidateCell: UICollectionViewCell {
-
-    private let imageView = UIImageView()
-    private let sourceLabel = UILabel()
-    private let ring = UIView()
-
-    override init(frame: CGRect) {
-        super.init(frame: frame)
-
-        imageView.contentMode = .scaleAspectFill
-        imageView.clipsToBounds = true
-        imageView.layer.themedCornerRadius = 12
-        imageView.layer.cornerCurve = .continuous
-        imageView.backgroundColor = UIColor.white.withAlphaComponent(0.1)
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-
-        ring.isUserInteractionEnabled = false
-        ring.layer.themedCornerRadius = 12
-        ring.layer.cornerCurve = .continuous
-        ring.layer.borderWidth = 3
-        ring.layer.borderColor = UIColor.white.cgColor
-        ring.alpha = 0
-        ring.translatesAutoresizingMaskIntoConstraints = false
-
-        sourceLabel.font = .scaled(.caption1, size: 11, weight: .medium)
-        sourceLabel.textColor = UIColor.white.withAlphaComponent(0.6)
-        sourceLabel.numberOfLines = 1
-        sourceLabel.textAlignment = .center
-        sourceLabel.translatesAutoresizingMaskIntoConstraints = false
-
-        contentView.addSubview(imageView)
-        contentView.addSubview(ring)
-        contentView.addSubview(sourceLabel)
-        NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: contentView.topAnchor),
-            imageView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-            imageView.heightAnchor.constraint(equalTo: imageView.widthAnchor),
-            ring.topAnchor.constraint(equalTo: imageView.topAnchor),
-            ring.leadingAnchor.constraint(equalTo: imageView.leadingAnchor),
-            ring.trailingAnchor.constraint(equalTo: imageView.trailingAnchor),
-            ring.bottomAnchor.constraint(equalTo: imageView.bottomAnchor),
-            sourceLabel.topAnchor.constraint(equalTo: imageView.bottomAnchor, constant: 6),
-            sourceLabel.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            sourceLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
-        ])
-        isAccessibilityElement = true
-        accessibilityTraits = .button
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError() }
-
-    override var isHighlighted: Bool {
-        didSet { contentView.midgarShowsPress(isHighlighted) }
-    }
-
-    func configure(image: UIImage?, label: String, accessibilityLabel: String, isSelected: Bool) {
-        imageView.image = image
-        sourceLabel.text = label
-        UIView.animate(withDuration: 0.18) { self.ring.alpha = isSelected ? 1 : 0 }
-        self.accessibilityLabel = accessibilityLabel
-        accessibilityTraits = isSelected ? [.button, .selected] : .button
-    }
-}

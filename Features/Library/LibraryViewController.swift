@@ -23,6 +23,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     let sectionIndexView = SectionIndexView()
     let filterChipsView = FilterChipsView()
     let sourceChipsView = SourceChipsView()
+    lazy var downloadButton = DownloadButton(style: .chip, host: self)
+    private var shownSongsTask: Task<Void, Never>?
     var chipsHeightConstraint: NSLayoutConstraint!
     var sourceChipsHeightConstraint: NSLayoutConstraint!
     var lastRenderedFilter: LibraryFilter?
@@ -224,6 +226,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     init(viewModel: LibraryViewModel = LibraryViewModel()) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
+        viewModel.open(on: Self.segmentLeftOn)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -260,8 +263,8 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         if let debutView { debutHost.bringSubviewToFront(debutView) }
         bindViewModel()
         observeTheme()
-        updateRightBarButton(for: .albums)
-        updateChips(for: .albums)
+        updateRightBarButton(for: viewModel.currentSegment)
+        updateChips(for: viewModel.currentSegment)
         #if DEBUG
         driveSampleFlowIfRequested()
         #endif
@@ -295,6 +298,14 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         }
         tabs.show(.library)
         DispatchQueue.main.async { action() }
+    }
+
+    private static let segmentKey = "librarySegment"
+
+    /// The segment the Library was on when the app closed, which it opens on again.
+    private static var segmentLeftOn: LibraryViewModel.Segment {
+        get { LibraryViewModel.Segment(rawValue: UserDefaults.standard.integer(forKey: segmentKey)) ?? .albums }
+        set { UserDefaults.standard.set(newValue.rawValue, forKey: segmentKey) }
     }
 
     func select(segment: LibraryViewModel.Segment) {
@@ -390,7 +401,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     /// Hosts the segment picker as a full-width control at the top of the header rather than as a width-constrained
     /// `titleView`, which leaves its five titles the most room there is.
     func setupSegmentedControl() {
-        segmentedControl.selectedSegmentIndex = 0
+        segmentedControl.selectedSegmentIndex = viewModel.currentSegment.rawValue
         segmentedControl.translatesAutoresizingMaskIntoConstraints = false
         for state: UIControl.State in [.normal, .selected] {
             segmentedControl.setTitleTextAttributes(
@@ -402,6 +413,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             self.impactLight.impactOccurred()
             let segment = LibraryViewModel.Segment(rawValue: self.segmentedControl.selectedSegmentIndex) ?? .albums
             self.endSearch()
+            Self.segmentLeftOn = segment
             self.viewModel.switchSegment(to: segment)
             self.updateRightBarButton(for: segment)
             self.updateChips(for: segment)
@@ -562,6 +574,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
             self?.viewModel.setSource(source)
             self?.updateSectionIndex()
         }
+        sourceChipsView.install(download: downloadButton)
         header.stack.addArrangedSubview(sourceChipsView)
         sourceChipsHeightConstraint = sourceChipsView.heightAnchor.constraint(equalToConstant: 0)
         sourceChipsHeightConstraint.isActive = true
@@ -600,10 +613,21 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
         sourceChipsHeightConstraint.constant = shows ? 42 : 0
         guard shows else { return }
         sourceChipsView.configure(choices: choices, selected: viewModel.source)
+        followShownSongs()
+    }
+
+    /// Points the Download button at what the list shows now.
+    func followShownSongs() {
+        guard !sourceChipsView.isHidden else { return }
+        shownSongsTask?.cancel()
+        shownSongsTask = Task { [weak self] in
+            guard let paths = await self?.viewModel.shownRemotePaths(), !Task.isCancelled else { return }
+            self?.downloadButton.follow(paths)
+        }
     }
 
     func setupCollectionView() {
-        collectionView = FoldAwareCollectionView(frame: .zero, collectionViewLayout: createLayout(for: .albums))
+        collectionView = FoldAwareCollectionView(frame: .zero, collectionViewLayout: createLayout(for: viewModel.currentSegment))
         collectionView.translatesAutoresizingMaskIntoConstraints = false
         collectionView.delegate = self
         if DeviceKind.isPad { collectionView.dragDelegate = self }

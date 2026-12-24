@@ -114,7 +114,7 @@ final class ListBadgeRow: UIView {
 
     struct Marks {
         var newMix = false
-        var downloaded = false
+        var download: RemoteDownloadMark?
         var scrobbleCount: Int?
         var loved = false
         var quality: Track?
@@ -133,14 +133,11 @@ final class ListBadgeRow: UIView {
                 traits: traits
             ))
         }
-        if marks.downloaded {
-            let mark = UIImageView(image: UIImage(
-                systemName: "arrow.down.circle.fill",
-                withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-            ))
-            mark.tintColor = QualityBadgeView.losslessDynamicTint.resolvedColor(with: traits)
-            mark.contentMode = .center
-            mark.isAccessibilityElement = false
+        if let download = marks.download {
+            let mark = DownloadedMarkView()
+            mark.translatesAutoresizingMaskIntoConstraints = true
+            mark.show(download)
+            mark.tintColor = mark.tintColor.resolvedColor(with: traits)
             parts.append(mark)
         }
         if let count = marks.scrobbleCount {

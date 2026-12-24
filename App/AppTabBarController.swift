@@ -436,6 +436,7 @@ final class AppTabBarController: UITabBarController {
         ]
         let primary = [homeTab, sidebarModel.libraryGroup, discoverTab, recapTab, searchTab]
         sidebarModel.setPrimaryTabs(primary)
+        sidebarModel.libraryDidSwitch(to: library.viewModel.currentSegment)
         tabs = primary + [sidebarModel.playlistsGroup, sidebarModel.exploreGroup]
         selectedTab = homeTab
     }

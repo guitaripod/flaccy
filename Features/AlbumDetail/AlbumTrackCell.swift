@@ -102,10 +102,10 @@ final class AlbumTrackCell: UITableViewCell {
         numberLabel.text = (track.trackNumber > 0 ? track.trackNumber : index + 1).formatted()
         trackTitleLabel.text = track.title
         let newMix = track.showsNewMix
-        let downloaded = track.isDownloadedRemote
+        let download = track.downloadMark
         titleRow.setNewMix(newMix)
-        titleRow.setDownloaded(downloaded)
-        accessibilityLabel = TrackVersionCopy.accessibilityLabel(track.title, newMix: newMix, downloaded: downloaded)
+        titleRow.setDownload(download)
+        accessibilityLabel = TrackVersionCopy.accessibilityLabel(track.title, newMix: newMix, download: download)
         contentView.alpha = track.isUnavailableOffline ? 0.45 : 1
         let minutes = Int(track.duration) / 60
         let seconds = Int(track.duration) % 60

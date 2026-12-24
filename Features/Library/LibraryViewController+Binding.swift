@@ -31,6 +31,7 @@ extension LibraryViewController {
                     forceLayout: segmentChanged || filterChanged,
                     useReload: useReload
                 )
+                self.followShownSongs()
             }
             .store(in: &cancellables)
 
@@ -50,7 +51,8 @@ extension LibraryViewController {
             .store(in: &cancellables)
 
         NotificationCenter.default.publisher(for: RemoteAvailability.didChange)
-            .receive(on: DispatchQueue.main)
+            .merge(with: NotificationCenter.default.publisher(for: RemoteDownloadQueue.didChange))
+            .throttle(for: .milliseconds(500), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] _ in self?.reconfigureVisibleItems() }
             .store(in: &cancellables)
 

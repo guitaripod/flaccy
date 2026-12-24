@@ -23,6 +23,7 @@ final class AlbumDetailViewController: NSViewController {
     private let metaPlaceholder = ShimmerLineView(width: 60, height: 13)
     private let chipsRow = NSStackView()
     private let footerLabel = NSTextField(labelWithString: "")
+    private let download = MacDownloadControl()
     private let similarRow = SimilarArtistsRowView()
     private let model = TrackPageModel(kind: .album)
     private var pageFrame: TrackPageFrameView?
@@ -83,7 +84,7 @@ final class AlbumDetailViewController: NSViewController {
         playButton.onClick = { [weak self] in self?.play(shuffled: false) }
         let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
         shuffleButton.onClick = { [weak self] in self?.play(shuffled: true) }
-        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton], spacing: 10)
+        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton, download.button], spacing: 10)
 
         let headerText = NSStackView(views: [titleLabel, artistButton, metaLabel, metaPlaceholder, chipsRow, actions])
         headerText.orientation = .vertical
@@ -184,6 +185,7 @@ final class AlbumDetailViewController: NSViewController {
 
         rebuildChips(playCount: listenCount)
         rebuildTracks()
+        download.follow(album.tracks)
 
         let totalSeconds = album.tracks.reduce(0.0) { $0 + $1.duration }
         footerLabel.stringValue = PlaybackFormat.songsAndMinutes(

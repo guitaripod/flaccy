@@ -81,6 +81,7 @@ protocol TrackPageSurface: AnyObject {
     func applyFilter()
     func refreshPlaying()
     func refreshLoved()
+    func refreshDownloads()
     func frame(ofEntry index: Int) -> NSRect?
 }
 

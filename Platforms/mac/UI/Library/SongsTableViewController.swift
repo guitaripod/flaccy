@@ -22,6 +22,7 @@ final class SongsTableViewController: NSViewController {
     private let playButton = GlassCapsuleButton(title: String(localized: "Play"), symbolName: "play.fill", prominent: true)
     private let shuffleButton = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
     private let saveButton = GlassCapsuleButton(title: String(localized: "Save as Playlist…"), symbolName: "text.badge.plus", iconOnly: true)
+    private let download = MacDownloadControl()
     private let statusLabel = NSTextField(labelWithString: "")
     private var columnSpread: MacColumnSpread?
     private var cancellables = Set<AnyCancellable>()
@@ -140,7 +141,7 @@ final class SongsTableViewController: NSViewController {
         shuffleButton.onClick = { [weak self] in self?.playVisible(shuffled: true) }
         saveButton.onClick = { [weak self] in self?.saveVisibleAsPlaylist() }
 
-        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton, saveButton])
+        let actions = MacLiquidGlass.buttonGroup([playButton, shuffleButton, download.button, saveButton])
         let bar = NSStackView(views: [chipsBar, actions])
         bar.orientation = .horizontal
         bar.spacing = 8
@@ -165,9 +166,9 @@ final class SongsTableViewController: NSViewController {
         NotificationCenter.default.addObserver(
             self, selector: #selector(remoteServersChanged), name: RemoteServers.didChange, object: nil
         )
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(remoteAvailabilityChanged), name: RemoteAvailability.didChange, object: nil
-        )
+        RemoteDownloadQueue.marksDidChange
+            .sink { [weak self] in self?.remoteAvailabilityChanged() }
+            .store(in: &cancellables)
         refreshSourceBar()
     }
 
@@ -177,7 +178,7 @@ final class SongsTableViewController: NSViewController {
         chipsBar.configure(chips: viewModel.chips, selected: viewModel.filter.rawValue)
     }
 
-    @objc private func remoteAvailabilityChanged() {
+    private func remoteAvailabilityChanged() {
         viewModel.availabilityChanged()
         let visible = tableView.rows(in: tableView.visibleRect)
         guard visible.length > 0 else { return }
@@ -228,6 +229,7 @@ final class SongsTableViewController: NSViewController {
         tableView.reloadData(keepingSelectionFrom: before, to: newRows.map(\.id))
         refreshPlaysHeader()
         refreshActions()
+        download.follow(newRows.map(\.track))
         refreshStatusLine()
         let searching = !LibrarySearchState.query.isEmpty
         emptyStateView.isHidden = !newRows.isEmpty
@@ -491,7 +493,7 @@ extension SongsTableViewController: NSTableViewDelegate {
                 title: track.title,
                 isPlaying: AudioPlayer.shared.currentTrack?.fileURL == track.fileURL,
                 newMix: track.showsNewMix,
-                downloaded: track.isDownloadedRemote,
+                download: track.downloadMark,
                 unavailable: track.isUnavailableOffline
             )
             return cell
@@ -674,11 +676,11 @@ final class PlayingTitleCellView: NSTableCellView {
         didSet { applyTint() }
     }
 
-    func configure(title: String, isPlaying: Bool, newMix: Bool = false, downloaded: Bool = false, unavailable: Bool = false) {
+    func configure(title: String, isPlaying: Bool, newMix: Bool = false, download: RemoteDownloadMark? = nil, unavailable: Bool = false) {
         label.stringValue = title
         label.toolTip = title
-        label.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(title, newMix: newMix, downloaded: downloaded) ?? title)
-        showBadges(newMix: newMix, downloaded: downloaded)
+        label.setAccessibilityLabel(TrackVersionCopy.accessibilityLabel(title, newMix: newMix, download: download) ?? title)
+        showBadges(newMix: newMix, download: download)
         alphaValue = unavailable ? 0.45 : 1
         label.font = .systemFont(ofSize: 12, weight: isPlaying ? .semibold : .regular)
         speaker.isHidden = !isPlaying
@@ -688,9 +690,9 @@ final class PlayingTitleCellView: NSTableCellView {
 
     /// Puts the marks right after the title, or hands the title the whole room
     /// again when the song has none.
-    private func showBadges(newMix: Bool, downloaded: Bool) {
+    private func showBadges(newMix: Bool, download: RemoteDownloadMark?) {
         let wasShowing = !badges.isHidden
-        let shows = badges.apply(newMix: newMix, downloaded: downloaded)
+        let shows = badges.apply(newMix: newMix, download: download)
         guard wasShowing != shows else { return }
         if shows {
             NSLayoutConstraint.deactivate(plainTitleConstraints)

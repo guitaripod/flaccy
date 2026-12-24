@@ -194,6 +194,7 @@ targets:
           - UI/DarkPage.swift
           - UI/FittingSegmentedControl.swift
           - UI/FittingTitle.swift
+          - UI/DownloadButton.swift
           - UI/DownloadedMarkView.swift
           - UI/FilterChipsView.swift
           - UI/FoldAwareCollectionView.swift
@@ -270,6 +271,8 @@ targets:
           - Discover/DiscoverWallViewController.swift
           - Artwork/ArtworkCropView.swift
           - Artwork/ArtworkEditorViewController.swift
+          - Artwork/ArtworkTileCell.swift
+          - Artwork/OnlineCoverSection.swift
           - Artwork/PlaylistCoverExercise.swift
           - Debut/LibraryDebutSheetController.swift
           - DetailBarFeet.swift

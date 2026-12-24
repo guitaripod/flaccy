@@ -103,9 +103,21 @@ enum SmartPlaylistCommands {
         }
         return UIMenu(children: [
             UIMenu(options: .displayInline, children: playback),
+            UIMenu(options: .displayInline, children: [downloadEntry(id: id, in: host)]),
             UIMenu(options: .displayInline, children: manage),
             UIMenu(options: .displayInline, children: [delete]),
         ])
+    }
+
+    /// The download entry, worked out when the menu opens since the rules decide the songs; nothing for songs that are
+    /// all stored on this device.
+    private static func downloadEntry(id: Int64, in host: UIViewController) -> UIMenuElement {
+        UIDeferredMenuElement.uncached { [weak host] finish in
+            Task { @MainActor in
+                let tracks = await SmartPlaylistLibrary.load(id: id)?.tracks ?? []
+                finish([host.flatMap { RemoteDownloadActions.action(for: tracks, in: $0) }].compactMap { $0 })
+            }
+        }
     }
 
     /// Runs `body` with the playlist's songs now, or says nothing matches.

@@ -258,6 +258,13 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 867, height: 669)), .sideBySide)
     }
 
+    @MainActor func testAnAlbumKeepsItsTitleBesideTheCover() {
+        for size in [CGSize(width: 320, height: 500), CGSize(width: 402, height: 780), CGSize(width: 440, height: 860), CGSize(width: 744, height: 1040)] {
+            XCTAssertEqual(AdaptiveLayout.albumHeaderStyle(forSize: size), .banner)
+        }
+        XCTAssertEqual(AdaptiveLayout.albumHeaderStyle(forSize: CGSize(width: 867, height: 669)), .sideBySide)
+    }
+
     @MainActor func testPlayerLayouts() {
         XCTAssertEqual(AdaptiveLayout.playerLayout(size: CGSize(width: 466, height: 678), horizontalFold: nil), .portrait)
         XCTAssertEqual(AdaptiveLayout.playerLayout(size: CGSize(width: 455, height: 669), horizontalFold: nil), .portrait)

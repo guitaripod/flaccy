@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import FlaccyCore
 
 /// The songs section of an album or playlist page: the control strip (filter,
@@ -26,6 +27,7 @@ final class TrackPageSongs: NSObject {
     private var surfaces: [TrackPageLayout.Layout: TrackPageSurface] = [:]
     private var shown: TrackPageSurface?
     private(set) var layout: TrackPageLayout.Layout
+    private var downloads: AnyCancellable?
 
     init(
         model: TrackPageModel,
@@ -47,6 +49,7 @@ final class TrackPageSongs: NSObject {
         buildControls()
         buildView()
         show(layout)
+        downloads = RemoteDownloadQueue.marksDidChange.sink { [weak self] in self?.shown?.refreshDownloads() }
     }
 
     static func savedLayout(for kind: TrackPageLayout.PageKind) -> TrackPageLayout.Layout {

@@ -9,6 +9,7 @@
 
 use super::cache::{Location, Sidecar, Store};
 use super::client::{Client, RemoteError, Streamed};
+use super::downloads::Downloads;
 use super::redact::redact;
 use crate::db::RemoteSongMeta;
 use crate::os;
@@ -163,10 +164,12 @@ pub struct Manager {
     download_quality: RwLock<DownloadQuality>,
     reachable: Mutex<HashMap<String, bool>>,
     last_enforced: Mutex<Option<Instant>>,
+    pub(super) downloads: Downloads,
 }
 
 impl Manager {
     pub fn new(store: Store, meta: MetaLookup, clients: ClientLookup, cap_bytes: u64) -> Arc<Self> {
+        let downloads = Downloads::open(store.root(Location::Pinned));
         let manager = Arc::new(Self {
             store,
             meta,
@@ -181,6 +184,7 @@ impl Manager {
             download_quality: RwLock::new(download_quality::DEFAULT_QUALITY),
             reachable: Mutex::new(HashMap::new()),
             last_enforced: Mutex::new(None),
+            downloads,
         });
         manager.index_existing();
         manager
@@ -190,11 +194,19 @@ impl Manager {
         &self.store
     }
 
+    pub(super) fn client(&self, server: &str) -> Option<Client> {
+        (self.clients)(server)
+    }
+
+    pub(super) fn song_title(&self, server: &str, song: &str) -> Option<String> {
+        (self.meta)(server, song).map(|meta| meta.title)
+    }
+
     pub fn set_listener(&self, listener: Listener) {
         *self.listener.write().unwrap_or_else(|poisoned| poisoned.into_inner()) = Some(listener);
     }
 
-    fn emit(&self, event: CacheEvent) {
+    pub(super) fn emit(&self, event: CacheEvent) {
         let listener = self
             .listener
             .read()
@@ -214,7 +226,7 @@ impl Manager {
         *self.download_quality.write().unwrap_or_else(|poisoned| poisoned.into_inner()) = quality;
     }
 
-    fn download_quality(&self) -> DownloadQuality {
+    pub(super) fn download_quality(&self) -> DownloadQuality {
         *self.download_quality.read().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
@@ -634,7 +646,7 @@ impl Manager {
         self.emit(CacheEvent::Changed);
     }
 
-    fn forget(&self, server: &str, song: &str, location: Location) {
+    pub(super) fn forget(&self, server: &str, song: &str, location: Location) {
         let key = remote_path::encode(server, song);
         {
             let mut entries = self.entries.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -655,6 +667,10 @@ impl Manager {
     /// that changed are downloaded again.
     pub fn drop_songs(self: &Arc<Self>, server: &str, songs: &[String], redownload_kept: bool) {
         let mut kept_again = Vec::new();
+        let leaving: HashSet<String> = songs.iter().map(|song| remote_path::encode(server, song)).collect();
+        if !redownload_kept {
+            self.leave_queue(|path| leaving.contains(path));
+        }
         for song in songs {
             let key = remote_path::encode(server, song);
             if redownload_kept && self.is_pinned(&key) {
@@ -667,13 +683,14 @@ impl Manager {
         }
         self.emit(CacheEvent::Changed);
         if !kept_again.is_empty() {
-            self.pin(kept_again);
+            self.pin_quietly(kept_again);
         }
     }
 
     /// Deletes a server's cached and kept files and forgets its songs.
     pub fn drop_server(&self, server: &str) {
         let prefix = format!("{}{}/", remote_path::SCHEME, super::encode_segment(server));
+        self.leave_queue(|path| path.starts_with(&prefix));
         self.entries
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
@@ -687,56 +704,7 @@ impl Manager {
         self.emit(CacheEvent::Changed);
     }
 
-    /// Keeps the songs on this computer: moves what is cached into the kept
-    /// folder and downloads the rest, on a worker thread.
-    pub fn pin(self: &Arc<Self>, songs: Vec<(String, String)>) {
-        if songs.is_empty() {
-            return;
-        }
-        let manager = Arc::clone(self);
-        let spawned = std::thread::Builder::new()
-            .name("flaccy-download".into())
-            .spawn(move || manager.pin_all(songs));
-        if spawned.is_err() {
-            crate::logger::warn("remote", "download thread could not start");
-        }
-    }
-
-    fn pin_all(&self, songs: Vec<(String, String)>) {
-        let total = songs.len();
-        let mut done = 0;
-        let mut first_failure: Option<String> = None;
-        for (server, song) in songs {
-            match self.pin_one(&server, &song) {
-                Ok(()) => done += 1,
-                Err(error) => {
-                    crate::logger::warn(
-                        "remote",
-                        &format!("download of {} failed: {}", remote_path::encode(&server, &song), redact(&error.to_string())),
-                    );
-                    if first_failure.is_none() {
-                        let title = (self.meta)(&server, &song)
-                            .map(|meta| meta.title)
-                            .unwrap_or_else(|| "a song".to_string());
-                        first_failure = Some(format!(
-                            "Couldn’t download “{title}” — {error} Check the connection and choose Download again."
-                        ));
-                    }
-                }
-            }
-        }
-        if let Some(message) = first_failure {
-            self.emit(CacheEvent::Toast(message));
-        } else if total > 0 {
-            let noun = if done == 1 { "song" } else { "songs" };
-            self.emit(CacheEvent::Toast(format!(
-                "Downloaded {done} {noun}. They stay on this computer until you remove the download."
-            )));
-        }
-        self.emit(CacheEvent::Changed);
-    }
-
-    fn pin_one(&self, server: &str, song: &str) -> Result<(), FetchError> {
+    pub(super) fn pin_one(&self, server: &str, song: &str) -> Result<(), FetchError> {
         let kept_whole = self
             .store
             .find(server, song)
@@ -865,27 +833,6 @@ impl Manager {
             let _ = Store::write_sidecar(&state.path, &state.sidecar);
         }
         Ok(())
-    }
-
-    /// Stops keeping the songs: their kept files are deleted and they are
-    /// fetched again, into the cache, when next played.
-    pub fn unpin(&self, songs: &[(String, String)]) {
-        for (server, song) in songs {
-            self.forget(server, song, Location::Pinned);
-        }
-        self.emit(CacheEvent::Changed);
-    }
-
-    /// Carries on with kept songs whose download was cut short.
-    pub fn resume_pins(self: &Arc<Self>) {
-        let unfinished: Vec<(String, String)> = self
-            .store
-            .scan(Location::Pinned)
-            .into_iter()
-            .filter(|(_, sidecar)| !sidecar.is_complete())
-            .map(|(_, sidecar)| (sidecar.server, sidecar.song))
-            .collect();
-        self.pin(unfinished);
     }
 }
 

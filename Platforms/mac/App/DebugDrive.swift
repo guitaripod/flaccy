@@ -323,6 +323,10 @@ enum DebugDrive {
             startHeroPlayback()
             try? await Task.sleep(for: .seconds(2))
             NotificationCenter.default.post(name: .flaccyToggleNowPlaying, object: nil)
+            if await DebugArtworkDrive.reachForPencil(value(after: "--shot-nowplaying"), window: window) {
+                captureSheet(of: window, name: "flaccy-shot-nowplaying-artwork")
+                return
+            }
             name = "flaccy-shot-nowplaying"
         case .nowPlayingLyrics:
             // The panels persist now, so a shot has to state its own starting point.

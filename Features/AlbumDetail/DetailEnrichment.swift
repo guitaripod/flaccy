@@ -71,18 +71,6 @@ enum DetailChip {
         solid.clipsToBounds = true
         return solid
     }
-
-    /// A horizontally scrolling row of chips built from the given strings, or a
-    /// hidden empty view when there are none.
-    static func chipsRow(_ chips: [String]) -> UIScrollView {
-        let stack = UIStackView(arrangedSubviews: chips.map { genre($0) })
-        stack.axis = .horizontal
-        stack.spacing = 8
-        let scroll = SidewaysRow(stack)
-        scroll.heightAnchor.constraint(equalToConstant: 30).isActive = true
-        scroll.isHidden = chips.isEmpty
-        return scroll
-    }
 #endif
 
     /// The album's peak lossless-first quality badge, derived from the track

@@ -1,9 +1,10 @@
 use crate::artwork_image::{self, MipChain};
-use crate::artwork_search::{self, Candidate, Request};
+use crate::artwork_search::{self, Candidate};
 use crate::db::Db;
 use crate::library::{Album, Track};
 use crate::local_artwork::{self, LocalCover, Origin};
-use crate::ui::artwork_crop::{preview_area, ArtworkSource, CropView, ThumbArea, KEY_ZOOM_FACTOR};
+use crate::ui::artwork_crop::{preview_area, ArtworkSource, CropView, KEY_ZOOM_FACTOR};
+use crate::ui::cover_shelf::{new_flow, section_header, tile, CoverShelf, Tile, Wanted};
 use crate::ui::Ui;
 use adw::prelude::*;
 use flaccy_shared::{artwork_local, playlist_cover};
@@ -15,16 +16,15 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 const SOFT_WARNING: &str = "Low resolution — this will look soft on large displays";
-const TILE_SIDE: i32 = 80;
 const LOCAL_THUMBNAIL: u32 = 192;
-const ONLINE_THUMBNAIL_BYTES: u64 = 6 * 1024 * 1024;
-const THUMBNAIL_WORKERS: usize = 4;
+/// What an online cover's tile is called among the editor's, before its id.
+const ONLINE: &str = "online:";
 const FRAMING_WIDTH: i32 = 420;
 const SOURCES_WIDTH: i32 = 360;
 const COLUMN_GAP: i32 = 28;
 const EDGE: i32 = 24;
 const NARROW_EDGE: i32 = 16;
-const STACKED_COVER_SIDE: i32 = 300;
+const STACKED_COVER_SIDE: i32 = 240;
 
 /// Where a picture for the editor comes from, before it has been read.
 #[derive(Clone, Debug)]
@@ -32,6 +32,8 @@ pub enum Payload {
     Path(PathBuf),
     Bytes(Vec<u8>),
     Url(String),
+    /// A catalog's cover at its largest, with a smaller copy where it has one.
+    Cover(String, Option<String>),
 }
 
 impl Payload {
@@ -50,6 +52,9 @@ impl Payload {
             Payload::Url(url) => {
                 artwork_search::fetch_bytes(&url, true, artwork_search::MAXIMUM_BODY_BYTES)
                     .map_err(|err| err.to_string())
+            }
+            Payload::Cover(largest, smaller) => {
+                artwork_search::fetch_cover(&largest, smaller.as_deref()).map_err(|err| err.to_string())
             }
         }
     }
@@ -134,12 +139,6 @@ fn spawn_stream<T: Send + 'static>(
             each(item);
         }
     });
-}
-
-#[derive(Clone)]
-struct Tile {
-    button: gtk::Button,
-    art: ThumbArea,
 }
 
 struct Loaded {
@@ -261,6 +260,15 @@ impl Subject {
         }
     }
 
+    fn wanted_online(&self) -> Wanted {
+        Wanted {
+            title: self.title().to_string(),
+            credit: self.credit().to_string(),
+            query: self.default_query(),
+            placeholder: self.search_placeholder(),
+        }
+    }
+
     fn reset_label(&self) -> &'static str {
         if self.is_playlist() {
             "Use Automatic Cover"
@@ -341,20 +349,20 @@ pub struct Editor {
     save: gtk::Button,
     reset: gtk::Button,
     paste: gtk::Button,
+    previews: gtk::Box,
     files_section: gtk::Box,
     files_flow: gtk::FlowBox,
-    online_flow: gtk::FlowBox,
-    online_status: gtk::Label,
-    online_spinner: gtk::Spinner,
-    search_entry: gtk::Entry,
+    online: Rc<CoverShelf>,
     tiles: RefCell<HashMap<String, Tile>>,
     selected_tile: RefCell<Option<String>>,
+    /// The tile of the picture in the frame, which is marked again when the one
+    /// picked after it cannot be loaded.
+    framed_tile: RefCell<Option<String>>,
     source_label: RefCell<String>,
     replaced: Cell<bool>,
     has_custom: Cell<bool>,
     loaded_once: Cell<bool>,
     load_token: Cell<u64>,
-    search_token: Cell<u64>,
     busy_saving: Cell<bool>,
     finished: Cell<bool>,
     clipboard_handler: RefCell<Option<glib::SignalHandlerId>>,
@@ -457,20 +465,18 @@ impl Editor {
             save: gtk::Button::with_label("Save"),
             reset: gtk::Button::new(),
             paste: gtk::Button::new(),
+            previews: gtk::Box::new(gtk::Orientation::Horizontal, 22),
             files_section: gtk::Box::new(gtk::Orientation::Vertical, 8),
             files_flow: new_flow(),
-            online_flow: new_flow(),
-            online_status: gtk::Label::builder().xalign(0.0).wrap(true).visible(false).build(),
-            online_spinner: gtk::Spinner::new(),
-            search_entry: gtk::Entry::builder().hexpand(true).build(),
+            online: CoverShelf::new(subject.wanted_online()),
             tiles: RefCell::new(HashMap::new()),
             selected_tile: RefCell::new(None),
+            framed_tile: RefCell::new(None),
             source_label: RefCell::new(String::new()),
             replaced: Cell::new(false),
             has_custom: Cell::new(has_custom),
             loaded_once: Cell::new(false),
             load_token: Cell::new(0),
-            search_token: Cell::new(0),
             busy_saving: Cell::new(false),
             finished: Cell::new(false),
             clipboard_handler: RefCell::new(None),
@@ -522,12 +528,8 @@ impl Editor {
             .count()
     }
 
-    pub fn online_tile_count(&self) -> usize {
-        self.tiles
-            .borrow()
-            .keys()
-            .filter(|id| id.starts_with("online:"))
-            .count()
+    pub fn online(&self) -> &Rc<CoverShelf> {
+        &self.online
     }
 
     fn present(self: &Rc<Self>, preload: Option<Payload>) {
@@ -551,7 +553,7 @@ impl Editor {
             None => self.load_current(),
         }
         self.start_local_shelf();
-        self.run_search();
+        self.online.run();
         self.refresh_paste();
     }
 
@@ -586,7 +588,7 @@ impl Editor {
         toolbar.add_bottom_bar(&self.footer());
         self.dialog.set_child(Some(&toolbar));
         self.dialog.set_default_widget(Some(&self.save));
-        self.dialog.add_breakpoint(one_under_the_other(&columns, &left, self.crop.area(), &right));
+        self.dialog.add_breakpoint(one_under_the_other(&columns, &left, self.crop.area(), &self.previews, &right));
     }
 
     fn left_column(self: &Rc<Self>) -> gtk::Box {
@@ -623,7 +625,8 @@ impl Editor {
         self.soft.set_opacity(0.0);
         column.append(&self.soft);
 
-        column.append(&self.previews_row());
+        self.fill_previews();
+        column.append(&self.previews);
         column
     }
 
@@ -679,8 +682,8 @@ impl Editor {
         row
     }
 
-    fn previews_row(self: &Rc<Self>) -> gtk::Box {
-        let section = gtk::Box::new(gtk::Orientation::Horizontal, 22);
+    fn fill_previews(self: &Rc<Self>) {
+        let section = &self.previews;
         section.set_valign(gtk::Align::End);
         let caption = gtk::Label::builder()
             .label("PREVIEWS")
@@ -705,7 +708,6 @@ impl Editor {
             row.append(&item);
         }
         section.append(&row);
-        section
     }
 
     fn right_column(self: &Rc<Self>) -> gtk::ScrolledWindow {
@@ -718,7 +720,7 @@ impl Editor {
         self.files_section.set_visible(false);
         column.append(&self.files_section);
 
-        column.append(&self.online_section());
+        column.append(self.online.section());
 
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -766,44 +768,6 @@ impl Editor {
             .build();
         hint.add_css_class("eq-hint");
         section.append(&hint);
-        section
-    }
-
-    fn online_section(self: &Rc<Self>) -> gtk::Box {
-        let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
-        section.append(&section_header("Find Online", Some(&self.online_spinner)));
-        let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        crate::ui::press::named(&self.search_entry, "Search for artwork");
-        self.search_entry.set_text(&self.subject.default_query());
-        self.search_entry
-            .set_placeholder_text(Some(self.subject.search_placeholder()));
-        self.search_entry
-            .update_property(&[gtk::accessible::Property::Label("Search for covers online")]);
-        let search = gtk::Button::with_label("Search");
-        search.update_property(&[gtk::accessible::Property::Label("Search")]);
-        {
-            let weak = Rc::downgrade(self);
-            self.search_entry.connect_activate(move |_| {
-                if let Some(editor) = weak.upgrade() {
-                    editor.run_search();
-                }
-            });
-        }
-        {
-            let weak = Rc::downgrade(self);
-            search.connect_clicked(move |_| {
-                if let Some(editor) = weak.upgrade() {
-                    editor.run_search();
-                }
-            });
-        }
-        search_row.append(&self.search_entry);
-        search_row.append(&search);
-        section.append(&search_row);
-        self.online_status.add_css_class("caption");
-        self.online_status.add_css_class("dim");
-        section.append(&self.online_status);
-        section.append(&self.online_flow);
         section
     }
 
@@ -867,6 +831,7 @@ impl Editor {
         self.wire_drop();
         self.wire_shortcuts();
         self.wire_clipboard();
+        self.wire_online();
     }
 
     fn wire_backdrop(self: &Rc<Self>) {
@@ -933,7 +898,7 @@ impl Editor {
             let Some(editor) = weak.upgrade() else { return };
             editor.finished.set(true);
             editor.load_token.set(editor.load_token.get() + 1);
-            editor.search_token.set(editor.search_token.get() + 1);
+            editor.online.stop();
             if let Some(handler) = editor.clipboard_handler.borrow_mut().take() {
                 editor.ui.window.clipboard().disconnect(handler);
             }
@@ -1221,6 +1186,7 @@ impl Editor {
             failure,
             user_initiated,
         } = request;
+        self.select_tile(tile.clone());
         let weak = Rc::downgrade(self);
         spawn_work(
             "flaccy-artwork-load",
@@ -1245,7 +1211,7 @@ impl Editor {
     }
 
     fn fail(&self, message: &str) {
-        self.select_tile(None);
+        self.select_tile(self.framed_tile.borrow().clone());
         self.info.set_label(message);
         self.restore_info_after_failure();
     }
@@ -1265,6 +1231,7 @@ impl Editor {
         self.loaded_once.set(true);
         self.empty.set_visible(false);
         self.crop.set_source(Some(source));
+        *self.framed_tile.borrow_mut() = tile.clone();
         self.select_tile(tile);
         self.backdrop.queue_draw();
         if user_initiated {
@@ -1279,9 +1246,10 @@ impl Editor {
         if let Some(tile) = previous.and_then(|old| tiles.get(&old)) {
             tile.button.remove_css_class("artwork-tile-selected");
         }
-        if let Some(tile) = id.and_then(|new| tiles.get(&new)) {
+        if let Some(tile) = id.as_ref().and_then(|new| tiles.get(new)) {
             tile.button.add_css_class("artwork-tile-selected");
         }
+        self.online.choose(id.as_deref().and_then(|id| id.strip_prefix(ONLINE)));
     }
 
     fn start_local_shelf(self: &Rc<Self>) {
@@ -1407,159 +1375,24 @@ impl Editor {
         self.files_section.set_visible(true);
     }
 
-    fn run_search(self: &Rc<Self>) {
-        let token = self.search_token.get() + 1;
-        self.search_token.set(token);
-        let query = self.search_entry.text().to_string();
-        if self.subject.is_playlist() && query.trim().is_empty() {
-            self.clear_online();
-            self.online_spinner.stop();
-            self.online_status
-                .set_label("Search Apple Music, Deezer and the Cover Art Archive.");
-            self.online_status.set_visible(true);
-            return;
-        }
-        let request = Request::new(&query, self.subject.title(), self.subject.credit());
-        self.clear_online();
-        self.online_spinner.start();
-        self.online_status.set_visible(false);
+    fn wire_online(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
-        spawn_work(
-            "flaccy-artwork-search",
-            move || artwork_search::search(&request),
-            move |outcome| {
-                let Some(editor) = weak.upgrade() else { return };
-                if token != editor.search_token.get() {
-                    return;
-                }
-                editor.show_results(token, outcome);
-            },
-        );
-    }
-
-    fn clear_online(&self) {
-        while let Some(child) = self.online_flow.first_child() {
-            self.online_flow.remove(&child);
-        }
-        let mut tiles = self.tiles.borrow_mut();
-        tiles.retain(|id, _| !id.starts_with("online:"));
-    }
-
-    fn show_results(self: &Rc<Self>, token: u64, outcome: artwork_search::SearchOutcome) {
-        if outcome.candidates.is_empty() {
-            self.online_spinner.stop();
-            let message = if outcome.unreachable() {
-                "Couldn't reach the online catalogs. Check your connection."
-            } else {
-                "No matching covers found online."
-            };
-            self.online_status.set_label(message);
-            self.online_status.set_visible(true);
-            return;
-        }
-        let pending = Rc::new(Cell::new(outcome.candidates.len()));
-        let mut slots: HashMap<String, Tile> = HashMap::new();
-        for candidate in &outcome.candidates {
-            let id = format!("online:{}", candidate.id);
-            let made = tile(
-                candidate.source,
-                None,
-                &format!(
-                    "{} by {}, {}",
-                    candidate.title, candidate.artist, candidate.source
-                ),
-            );
-            made.button.set_sensitive(false);
-            self.tiles.borrow_mut().insert(id.clone(), made.clone());
-            self.online_flow.append(&made.button);
-            slots.insert(id, made);
-        }
-        let candidates = outcome.candidates;
-        let (queue_tx, queue_rx) = async_channel::unbounded::<Candidate>();
-        for candidate in &candidates {
-            let _ = queue_tx.send_blocking(candidate.clone());
-        }
-        queue_tx.close();
-        let (result_tx, result_rx) = async_channel::unbounded::<(Candidate, Option<RgbaImage>)>();
-        for _ in 0..THUMBNAIL_WORKERS {
-            let queue_rx = queue_rx.clone();
-            let result_tx = result_tx.clone();
-            std::thread::Builder::new()
-                .name("flaccy-artwork-thumb".into())
-                .spawn(move || {
-                    while let Ok(candidate) = queue_rx.recv_blocking() {
-                        let image = artwork_search::fetch_bytes(
-                            &candidate.thumbnail_url,
-                            false,
-                            ONLINE_THUMBNAIL_BYTES,
-                        )
-                        .ok()
-                        .and_then(|bytes| artwork_image::thumbnail(&bytes, 360));
-                        if result_tx.send_blocking((candidate, image)).is_err() {
-                            break;
-                        }
-                    }
-                })
-                .ok();
-        }
-        drop(result_tx);
-        let weak = Rc::downgrade(self);
-        glib::spawn_future_local(async move {
-            while let Ok((candidate, image)) = result_rx.recv().await {
-                let Some(editor) = weak.upgrade() else { return };
-                if token != editor.search_token.get() {
-                    return;
-                }
-                let id = format!("online:{}", candidate.id);
-                editor.settle_online_tile(&slots, &id, candidate, image);
-                pending.set(pending.get() - 1);
-                if pending.get() == 0 {
-                    editor.finish_search();
-                }
-            }
-        });
-    }
-
-    fn settle_online_tile(
-        self: &Rc<Self>,
-        slots: &HashMap<String, Tile>,
-        id: &str,
-        candidate: Candidate,
-        image: Option<RgbaImage>,
-    ) {
-        let Some(Tile { button, art }) = slots.get(id) else {
-            return;
-        };
-        let Some(image) = image else {
-            if let Some(parent) = button.parent() {
-                self.online_flow.remove(&parent);
-            }
-            self.tiles.borrow_mut().remove(id);
-            return;
-        };
-        art.set_image(image);
-        button.set_sensitive(true);
-        let weak = Rc::downgrade(self);
-        let tile_id = id.to_string();
-        button.connect_clicked(move |_| {
+        self.online.connect_picked(move |candidate, picture| {
             if let Some(editor) = weak.upgrade() {
-                editor.load(LoadRequest {
-                    payload: Payload::Url(candidate.full_url.clone()),
-                    label: candidate.source.to_string(),
-                    tile: Some(tile_id.clone()),
-                    failure: "Couldn't download that cover. Check your connection and try another.",
-                    user_initiated: true,
-                });
+                editor.load_online(candidate, picture);
             }
         });
     }
 
-    fn finish_search(&self) {
-        self.online_spinner.stop();
-        if self.online_tile_count() == 0 {
-            self.online_status.set_label("No matching covers found online.");
-            self.online_status.set_visible(true);
-        }
+    fn load_online(self: &Rc<Self>, candidate: &Candidate, picture: Rc<ArtworkSource>) {
+        self.load(LoadRequest {
+            payload: Payload::Cover(candidate.full_url.clone(), candidate.fallback_url.clone()),
+            label: candidate.source.to_string(),
+            tile: Some(format!("{ONLINE}{}", candidate.id)),
+            failure: "Couldn't download that cover. Check your connection or try another.",
+            user_initiated: true,
+        });
+        self.crop.set_preview(Some(picture));
     }
 
     pub fn save(self: &Rc<Self>) {
@@ -1680,11 +1513,6 @@ impl Editor {
         });
     }
 
-    pub fn search_for(self: &Rc<Self>, query: &str) {
-        self.search_entry.set_text(query);
-        self.run_search();
-    }
-
     pub fn set_zoom_value(&self, fraction: f64) {
         self.zoom.set_value(fraction);
     }
@@ -1701,17 +1529,6 @@ impl Editor {
         self.selected_tile.borrow().clone()
     }
 
-    pub fn click_first_online_tile(&self) -> bool {
-        let button = self
-            .tiles
-            .borrow()
-            .iter()
-            .filter(|(id, tile)| id.starts_with("online:") && tile.button.is_sensitive())
-            .map(|(_, tile)| tile.button.clone())
-            .next();
-        button.map(|button| button.emit_clicked()).is_some()
-    }
-
     pub fn click_first_files_tile(&self) -> bool {
         let button = self
             .tiles
@@ -1726,39 +1543,20 @@ impl Editor {
         button.map(|button| button.emit_clicked()).is_some()
     }
 
-    pub fn search_text(&self) -> String {
-        self.search_entry.text().to_string()
-    }
-
-    pub fn online_status_text(&self) -> Option<String> {
-        self.online_status
-            .is_visible()
-            .then(|| self.online_status.label().to_string())
-    }
-
     pub fn close_with_discard(&self) {
         self.dialog.force_close();
     }
 }
 
-fn new_flow() -> gtk::FlowBox {
-    let flow = gtk::FlowBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
-        .homogeneous(true)
-        .min_children_per_line(2)
-        .max_children_per_line(4)
-        .column_spacing(10)
-        .row_spacing(12)
-        .valign(gtk::Align::Start)
-        .activate_on_single_click(false)
-        .build();
-    flow.add_css_class("artwork-shelf");
-    flow
-}
-
 /// Where the cover and the places it can come from have no room side by side, the places go under it and one scroller
-/// holds both.
-fn one_under_the_other(columns: &gtk::Box, framing: &gtk::Box, cover: &gtk::DrawingArea, sources: &gtk::ScrolledWindow) -> adw::Breakpoint {
+/// holds both. The previews make way there, so the places start within sight.
+fn one_under_the_other(
+    columns: &gtk::Box,
+    framing: &gtk::Box,
+    cover: &gtk::DrawingArea,
+    previews: &gtk::Box,
+    sources: &gtk::ScrolledWindow,
+) -> adw::Breakpoint {
     let side_by_side = FRAMING_WIDTH + COLUMN_GAP + SOURCES_WIDTH + 2 * EDGE;
     let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
         adw::BreakpointConditionLengthType::MaxWidth,
@@ -1770,20 +1568,10 @@ fn one_under_the_other(columns: &gtk::Box, framing: &gtk::Box, cover: &gtk::Draw
     narrow.add_setter(columns, "margin-end", Some(&NARROW_EDGE.to_value()));
     narrow.add_setter(framing, "width-request", Some(&(-1).to_value()));
     narrow.add_setter(cover, "content-height", Some(&STACKED_COVER_SIDE.to_value()));
+    narrow.add_setter(previews, "visible", Some(&false.to_value()));
     narrow.add_setter(sources, "width-request", Some(&(-1).to_value()));
     narrow.add_setter(sources, "vscrollbar-policy", Some(&gtk::PolicyType::Never.to_value()));
     narrow
-}
-
-fn section_header(title: &str, spinner: Option<&gtk::Spinner>) -> gtk::Box {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    let label = gtk::Label::builder().label(title).xalign(0.0).build();
-    label.add_css_class("heading");
-    row.append(&label);
-    if let Some(spinner) = spinner {
-        row.append(spinner);
-    }
-    row
 }
 
 fn button_content(icon: &str, text: &str) -> gtk::Box {
@@ -1798,34 +1586,6 @@ fn icon_button(icon: &str, text: &str) -> gtk::Button {
     let button = gtk::Button::new();
     button.set_child(Some(&button_content(icon, text)));
     button
-}
-
-/// One cover on a shelf: a square picture with its caption (and, for files,
-/// its pixel size) beneath, as a flat button.
-fn tile(caption: &str, dimensions: Option<&str>, accessible: &str) -> Tile {
-    let art = ThumbArea::new(TILE_SIDE, 9.0);
-    let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    column.append(art.area());
-    let caption_label = gtk::Label::builder()
-        .label(caption)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .max_width_chars(16)
-        .build();
-    caption_label.add_css_class("caption");
-    column.append(&caption_label);
-    if let Some(dimensions) = dimensions {
-        let label = gtk::Label::builder().label(dimensions).xalign(0.0).build();
-        label.add_css_class("caption");
-        label.add_css_class("dim");
-        column.append(&label);
-    }
-    let button = gtk::Button::builder().child(&column).build();
-    button.add_css_class("flat");
-    button.add_css_class("artwork-tile");
-    button.set_tooltip_text(Some(accessible));
-    button.update_property(&[gtk::accessible::Property::Label(accessible)]);
-    Tile { button, art }
 }
 
 /// Makes `widget` accept an image dropped on it — a file, image data or a
