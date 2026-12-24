@@ -33,14 +33,18 @@ enum LibraryNavigator {
 
     /// Reveals the album a song is filed under, or says the song has left the library.
     static func revealAlbum(of track: Track, in window: NSWindow?) {
-        guard let album = Library.shared.album(holding: track) else {
-            MacToast.show(
-                String(localized: "This song is no longer in your library. Refresh the library to update the list."),
-                style: .error, in: window
-            )
-            return
-        }
+        guard let album = album(of: track, in: window) else { return }
         revealAlbum(title: album.title, artist: album.artist)
+    }
+
+    /// The album a song is filed under. `window` says so when the song has left the library.
+    static func album(of track: Track, in window: NSWindow?) -> Album? {
+        if let album = Library.shared.album(holding: track) { return album }
+        MacToast.show(
+            String(localized: "This song is no longer in your library. Refresh the library to update the list."),
+            style: .error, in: window
+        )
+        return nil
     }
 
     /// Opens an artist's page; `mbid` names the MusicBrainz artist when it is known.

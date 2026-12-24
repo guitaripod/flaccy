@@ -647,10 +647,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     }
 
     func presentCoverEditor() {
-        ArtworkEditorViewController.present(for: coverSubject, from: self) { [weak self] in
-            guard let self else { return }
-            ToastView.show(String(localized: "Artwork updated"), in: self.view, style: .success)
-        }
+        ArtworkEditorViewController.edit(coverSubject, from: self)
     }
 
     func confirmAutomaticCover() {

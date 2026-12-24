@@ -83,7 +83,8 @@ extension DemoRouter {
             DuplicateCopiesViewController.present(shown: tracks[0], others: [tracks[1]], from: tabs)
         case "artwork-editor":
             guard let album = albums.first else { return }
-            ArtworkEditorViewController.present(for: album, from: tabs)
+            let editor = ArtworkEditorViewController.present(for: ArtworkSubject(album: album), from: tabs)
+            if let words = DemoMode.environment["FLACCY_COVER_SEARCH"] { editor.debugSearchOnline(words) }
         case "add-songs":
             guard let playlist = ((try? DatabaseManager.shared.fetchAllPlaylists()) ?? []).first, let id = playlist.id else { return }
             let picker = PlaylistAddSongsViewController(playlistId: id, playlistName: playlist.name)

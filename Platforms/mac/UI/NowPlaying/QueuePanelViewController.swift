@@ -383,41 +383,17 @@ extension QueuePanelViewController: NSMenuDelegate {
         menu.removeAllItems()
         guard let (track, index) = track(atRow: tableView.clickedRow) else { return }
 
-        if let badge = track.qualityBadge {
-            let info = menu.addItem(withTitle: badge, action: nil, keyEquivalent: "")
-            info.isEnabled = false
-            menu.addItem(.separator())
-        }
+        var options = MacTrackMenuFactory.TrackOptions()
+        options.includePlay = false
+        options.includeQueueActions = false
         if index != player.currentIndex {
-            let remove = menu.addItem(withTitle: String(localized: "Remove from Queue"), action: #selector(menuRemove(_:)), keyEquivalent: "")
-            remove.target = self
-            remove.tag = index
+            options.removeFromQueue = { [weak self] in self?.player.removeFromQueue(at: index) }
         }
-        let loved = LovedTracksService.shared.isLoved(track: track)
-        let love = menu.addItem(
-            withTitle: loved ? String(localized: "Unlove") : String(localized: "Love"), action: #selector(menuLove(_:)), keyEquivalent: ""
-        )
-        love.target = self
-        love.tag = index
-        let goToAlbum = menu.addItem(withTitle: String(localized: "Go to Album"), action: #selector(menuGoToAlbum(_:)), keyEquivalent: "")
-        goToAlbum.target = self
-        goToAlbum.tag = index
-    }
-
-    @objc private func menuRemove(_ sender: NSMenuItem) {
-        player.removeFromQueue(at: sender.tag)
-    }
-
-    @objc private func menuLove(_ sender: NSMenuItem) {
-        guard sender.tag < player.queue.count else { return }
-        let track = player.queue[sender.tag]
-        Task { _ = await LovedTracksService.shared.toggleLove(track: track) }
-    }
-
-    @objc private func menuGoToAlbum(_ sender: NSMenuItem) {
-        guard sender.tag < player.queue.count else { return }
-        let track = player.queue[sender.tag]
-        LibraryNavigator.revealAlbum(of: track, in: view.window)
+        let songMenu = MacTrackMenuFactory.menu(for: track, anchor: tableView, options: options)
+        for item in songMenu.items {
+            songMenu.removeItem(item)
+            menu.addItem(item)
+        }
     }
 }
 

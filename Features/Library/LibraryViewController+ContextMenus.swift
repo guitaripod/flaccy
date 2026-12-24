@@ -13,10 +13,7 @@ extension LibraryViewController {
             guard let self else { return }
             let tracks = await self.playlistAlbumIndex.tracks(forPlaylist: playlist.id)
             let subject = ArtworkSubject(playlistId: playlist.id, name: playlist.name, tracks: tracks)
-            ArtworkEditorViewController.present(for: subject, from: self) { [weak self] in
-                guard let self else { return }
-                ToastView.show(String(localized: "Artwork updated"), in: self.view, style: .success)
-            }
+            ArtworkEditorViewController.edit(subject, from: self)
         }
     }
 

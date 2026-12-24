@@ -16,6 +16,7 @@ final class ArtworkCropView: UIView, UIScrollViewDelegate {
     private let placeholder = UIImageView()
     private let activity = UIActivityIndicatorView(style: .large)
     private let dim = UIView()
+    private let preview = UIImageView()
     private var laidOutSide: CGFloat = 0
     private var needsInitialFit = false
     private var image: UIImage?
@@ -62,6 +63,12 @@ final class ArtworkCropView: UIView, UIScrollViewDelegate {
         guides.translatesAutoresizingMaskIntoConstraints = false
         addSubview(guides)
 
+        preview.contentMode = .scaleAspectFill
+        preview.clipsToBounds = true
+        preview.isHidden = true
+        preview.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(preview)
+
         dim.backgroundColor = UIColor.black.withAlphaComponent(0.45)
         dim.alpha = 0
         dim.translatesAutoresizingMaskIntoConstraints = false
@@ -85,6 +92,10 @@ final class ArtworkCropView: UIView, UIScrollViewDelegate {
             guides.leadingAnchor.constraint(equalTo: leadingAnchor),
             guides.trailingAnchor.constraint(equalTo: trailingAnchor),
             guides.bottomAnchor.constraint(equalTo: bottomAnchor),
+            preview.topAnchor.constraint(equalTo: topAnchor),
+            preview.leadingAnchor.constraint(equalTo: leadingAnchor),
+            preview.trailingAnchor.constraint(equalTo: trailingAnchor),
+            preview.bottomAnchor.constraint(equalTo: bottomAnchor),
             dim.topAnchor.constraint(equalTo: topAnchor),
             dim.leadingAnchor.constraint(equalTo: leadingAnchor),
             dim.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -131,8 +142,12 @@ final class ArtworkCropView: UIView, UIScrollViewDelegate {
         centerContent(resetOffset: true)
     }
 
-    func setLoading(_ loading: Bool) {
-        UIView.animate(withDuration: 0.2) { self.dim.alpha = loading ? 1 : 0 }
+    /// `picture` is a small copy of the one on its way. It lies over the picture in the frame, which stays there should the
+    /// new one never come.
+    func setLoading(_ loading: Bool, preview picture: UIImage? = nil) {
+        preview.image = loading ? picture : nil
+        preview.isHidden = preview.image == nil
+        UIView.animate(withDuration: 0.2) { self.dim.alpha = loading ? (picture == nil ? 1 : 0.4) : 0 }
         if loading { activity.startAnimating() } else { activity.stopAnimating() }
     }
 

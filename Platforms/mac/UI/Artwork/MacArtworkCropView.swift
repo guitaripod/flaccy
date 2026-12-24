@@ -13,6 +13,7 @@ final class MacArtworkCropView: ArtworkFramedView {
     private(set) var hasUserFraming = false
 
     private let guides = CAShapeLayer()
+    private let previewLayer = CALayer()
     private let dimLayer = CALayer()
     private let spinner = NSProgressIndicator()
     private let placeholder = NSImageView()
@@ -37,6 +38,9 @@ final class MacArtworkCropView: ArtworkFramedView {
         guides.opacity = 0
         layer?.addSublayer(guides)
 
+        previewLayer.contentsGravity = .resizeAspectFill
+        previewLayer.isHidden = true
+        layer?.addSublayer(previewLayer)
         dimLayer.backgroundColor = NSColor.black.withAlphaComponent(0.45).cgColor
         dimLayer.opacity = 0
         layer?.addSublayer(dimLayer)
@@ -85,7 +89,14 @@ final class MacArtworkCropView: ArtworkFramedView {
         placeholder.image = NSImage(systemSymbolName: name, accessibilityDescription: nil)
     }
 
-    func setLoading(_ loading: Bool) {
+    /// Says that a picture is on its way, over a small copy of it where there is one.
+    func setLoading(_ loading: Bool, preview: CGImage? = nil) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        previewLayer.contents = loading ? preview : nil
+        previewLayer.isHidden = !loading || preview == nil
+        CATransaction.commit()
+        placeholder.isHidden = hasImage || !previewLayer.isHidden
         CATransaction.begin()
         CATransaction.setAnimationDuration(0.2)
         dimLayer.opacity = loading ? 1 : 0
@@ -129,6 +140,7 @@ final class MacArtworkCropView: ArtworkFramedView {
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
+        previewLayer.frame = bounds
         dimLayer.frame = bounds
         guides.frame = bounds
         guides.path = Self.thirdsPath(in: bounds)

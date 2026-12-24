@@ -27,6 +27,7 @@ final class NowPlayingViewController: NSViewController {
 
     let artworkContainer = NSView()
     let artworkView = NSImageView()
+    let coverOverlay = ArtworkEditOverlayView()
     let artworkPlaceholder = CAGradientLayer()
 
     let titleLabel = MacMarqueeLabel()
@@ -212,6 +213,7 @@ final class NowPlayingViewController: NSViewController {
         badgeContainer.isHidden = badge == nil
         versionRow.configure(with: player.currentTrack)
         loveButton.isEnabled = player.currentTrack != nil
+        coverOverlay.isHidden = player.currentTrack == nil
         lovedChanged()
 
         if let artwork = state.artwork {

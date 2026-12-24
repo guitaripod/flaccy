@@ -210,14 +210,29 @@ extension NowPlayingViewController {
         artworkContainer.translatesAutoresizingMaskIntoConstraints = false
         artworkView.imageScaling = .scaleProportionallyUpOrDown
         artworkView.translatesAutoresizingMaskIntoConstraints = false
-        artworkContainer.addSubview(artworkView)
-        NSLayoutConstraint.activate([
-            artworkView.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
-            artworkView.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
-            artworkView.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
-            artworkView.bottomAnchor.constraint(equalTo: artworkContainer.bottomAnchor),
-        ])
-        let click = NSClickGestureRecognizer(target: self, action: #selector(togglePlayPause))
-        artworkContainer.addGestureRecognizer(click)
+        coverOverlay.translatesAutoresizingMaskIntoConstraints = false
+        for layer in [artworkView, coverOverlay] {
+            artworkContainer.addSubview(layer)
+            NSLayoutConstraint.activate([
+                layer.topAnchor.constraint(equalTo: artworkContainer.topAnchor),
+                layer.leadingAnchor.constraint(equalTo: artworkContainer.leadingAnchor),
+                layer.trailingAnchor.constraint(equalTo: artworkContainer.trailingAnchor),
+                layer.bottomAnchor.constraint(equalTo: artworkContainer.bottomAnchor),
+            ])
+        }
+        configureCoverOverlay()
+    }
+
+    /// A click on the cover plays and pauses. The pencil, a dropped picture and the menu change the cover of its album.
+    private func configureCoverOverlay() {
+        coverOverlay.onClick = { [weak self] in self?.togglePlayPause() }
+        coverOverlay.onEdit = { [weak self] in self?.editArtwork() }
+        coverOverlay.onDrop = { [weak self] picture in self?.editArtwork(startingWith: picture) }
+        coverOverlay.onMenu = { [weak coverOverlay] in MacTrackMenuFactory.playingSongMenu(anchor: coverOverlay) }
+    }
+
+    private func editArtwork(startingWith picture: ArtworkInput? = nil) {
+        guard let track = player.currentTrack else { return }
+        MacArtworkEditor.present(forAlbumOf: track, initial: picture, from: view.window)
     }
 }

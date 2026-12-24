@@ -160,17 +160,13 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     }
 
     func editArtworkAction() -> UIAction {
-        UIAction(title: String(localized: "Edit Artwork"), image: UIImage(systemName: "photo")) { [weak self] _ in
+        UIAction(title: ArtworkEditorViewController.menuTitle, image: UIImage(systemName: "photo")) { [weak self] _ in
             self?.presentArtworkEditor()
         }
     }
 
     func presentArtworkEditor() {
-        impactLight.impactOccurred()
-        ArtworkEditorViewController.present(for: album, from: self) { [weak self] in
-            guard let self else { return }
-            ToastView.show(String(localized: "Artwork updated"), in: self.view, style: .success)
-        }
+        ArtworkEditorViewController.edit(ArtworkSubject(album: album), from: self)
     }
 
     @objc private func artworkChanged(_ notification: Notification) {

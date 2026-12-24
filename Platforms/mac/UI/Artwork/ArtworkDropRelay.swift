@@ -79,13 +79,14 @@ final class FocusReportingButton: NSButton {
 }
 
 /// Sits over an album's cover: a pencil that fades in under the pointer or on
-/// keyboard focus, a drop target for a picture, and the cover's own context
-/// menu.
+/// keyboard focus, a drop target for a picture, the cover's own context menu
+/// and, where a click on the cover does something, that click.
 final class ArtworkEditOverlayView: NSView {
 
     var onEdit: (() -> Void)?
     var onDrop: ((ArtworkInput) -> Void)?
     var onMenu: (() -> NSMenu?)?
+    var onClick: (() -> Void)?
 
     var ringCornerRadius: CGFloat = 14 {
         didSet { dropRing.layer?.cornerRadius = ringCornerRadius }
@@ -183,6 +184,15 @@ final class ArtworkEditOverlayView: NSView {
     override func mouseExited(with event: NSEvent) {
         isHovering = false
         updatePencil()
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if onClick == nil { super.mouseDown(with: event) }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        guard let onClick else { return super.mouseUp(with: event) }
+        if bounds.contains(convert(event.locationInWindow, from: nil)) { onClick() }
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {

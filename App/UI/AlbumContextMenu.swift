@@ -32,12 +32,9 @@ enum AlbumContextMenu {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             host.shareAlbumViaSonglink(album, from: host.view)
         }
-        let editArtwork = UIAction(title: String(localized: "Edit Artwork"), image: UIImage(systemName: "photo")) { [weak host] _ in
+        let editArtwork = UIAction(title: ArtworkEditorViewController.menuTitle, image: UIImage(systemName: "photo")) { [weak host] _ in
             guard let host else { return }
-            ArtworkEditorViewController.present(for: album, from: host) { [weak host] in
-                guard let host else { return }
-                ToastView.show(String(localized: "Artwork updated"), in: host.view, style: .success)
-            }
+            ArtworkEditorViewController.edit(ArtworkSubject(album: album), from: host)
         }
         let getInfo = UIAction(title: TrackInfoCopy.menuTitle, image: UIImage(systemName: "info.circle")) { [weak host] _ in
             guard let host else { return }

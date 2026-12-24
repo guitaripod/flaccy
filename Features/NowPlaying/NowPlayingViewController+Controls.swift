@@ -293,7 +293,7 @@ extension NowPlayingViewController {
             })
         }
         if let artwork = artworkView.image, artworkView.contentMode == .scaleAspectFill {
-            actions.append(UIAction(title: String(localized: "Share Artwork"), image: UIImage(systemName: "photo")) { [weak self] _ in
+            actions.append(UIAction(title: String(localized: "Share Artwork"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
                 self?.shareArtworkImage(artwork)
             })
         }

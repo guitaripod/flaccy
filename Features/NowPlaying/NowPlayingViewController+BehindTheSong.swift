@@ -372,7 +372,7 @@ extension NowPlayingViewController {
         var extras: [UIMenuElement] = []
         if let artwork = artworkView.image, artworkView.contentMode == .scaleAspectFill {
             extras.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: String(localized: "Share Artwork"), image: UIImage(systemName: "photo")) { [weak self] _ in
+                UIAction(title: String(localized: "Share Artwork"), image: UIImage(systemName: "square.and.arrow.up")) { [weak self] _ in
                     self?.shareArtworkImage(artwork)
                 },
             ]))

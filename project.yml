@@ -244,6 +244,8 @@ targets:
           - ArtistDetail/ArtistPageCells.swift
           - Artwork/ArtworkCropView.swift
           - Artwork/ArtworkEditorViewController.swift
+          - Artwork/ArtworkTileCell.swift
+          - Artwork/OnlineCoverSection.swift
           - Artwork/PlaylistCoverExercise.swift
           - Debut/LibraryDebutSheetController.swift
           - DetailBarFeet.swift

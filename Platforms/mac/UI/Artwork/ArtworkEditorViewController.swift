@@ -15,6 +15,15 @@ final class ArtworkEditorViewController: NSViewController {
         case cancelled
     }
 
+    private enum Origin: Equatable {
+        case local(String)
+        case online(ArtworkCandidate.ID)
+        case elsewhere
+    }
+
+    /// How many places the online shelf has at least, blank ones too, while pictures are on their way.
+    private static let onlinePlaceholders = 8
+
     var onFinish: ((Outcome) -> Void)?
 
     private let subject: ArtworkSubject
@@ -54,21 +63,20 @@ final class ArtworkEditorViewController: NSViewController {
     private var didApplyCurrentArtwork = false
     private var isSaving = false
     private var localItems: [String: LocalArtworkItem] = [:]
-    private var candidates: [String: ArtworkCandidate] = [:]
-    private var searchToken = 0
-    private var searchTask: Task<Void, Never>?
-    private var thumbnailTasks: [Task<Void, Never>] = []
+    /// Where the picture in the frame came from. A pick is marked at once, and this mark returns when its picture does not come.
+    private var framed = Origin.elsewhere
+    private let online: CoverSearchSession
     private var loadTask: Task<Void, Never>?
     private var localTask: Task<Void, Never>?
     private var pasteboardTimer: Timer?
     private var lastPasteboardCount = -1
-    private var defaultQuery: String { subject.defaultQuery }
 
     init(subject: ArtworkSubject, initial: ArtworkInput?, localRoot: URL = LibraryPaths.root) {
         self.subject = subject
         self.initialInput = initial
         self.localRoot = localRoot
         self.hasCustomCover = AlbumArtworkEditor.hasCustomCover(subject)
+        self.online = CoverSearchSession(subject: subject)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -76,10 +84,8 @@ final class ArtworkEditorViewController: NSViewController {
 
     isolated deinit {
         pasteboardTimer?.invalidate()
-        searchTask?.cancel()
         loadTask?.cancel()
         localTask?.cancel()
-        thumbnailTasks.forEach { $0.cancel() }
     }
 
     override func loadView() {
@@ -219,7 +225,10 @@ final class ArtworkEditorViewController: NSViewController {
 
         infoLabel.font = .systemFont(ofSize: 12, weight: .medium)
         infoLabel.textColor = MacColors.onArtwork(0.6)
-        infoLabel.lineBreakMode = .byTruncatingTail
+        infoLabel.lineBreakMode = .byWordWrapping
+        infoLabel.maximumNumberOfLines = 2
+        infoLabel.cell?.truncatesLastVisibleLine = true
+        infoLabel.setContentCompressionResistancePriority(.init(1), for: .horizontal)
         softLabel.font = .systemFont(ofSize: 12, weight: .medium)
         softLabel.textColor = MacColors.words(in: .systemOrange)
         softLabel.lineBreakMode = .byTruncatingTail
@@ -241,11 +250,15 @@ final class ArtworkEditorViewController: NSViewController {
         zoomRow.alignment = .centerY
 
         let previews = buildPreviews()
-        let below = NSStackView(views: [zoomRow, infoLabel, softLabel, previews])
+        let words = NSStackView(views: [infoLabel, softLabel])
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 6
+        let below = NSStackView(views: [zoomRow, words, previews])
         below.orientation = .vertical
         below.alignment = .leading
         below.spacing = 6
-        below.setCustomSpacing(14, after: softLabel)
+        below.setCustomSpacing(14, after: words)
         below.translatesAutoresizingMaskIntoConstraints = false
         column.addSubview(below)
 
@@ -264,6 +277,7 @@ final class ArtworkEditorViewController: NSViewController {
             below.trailingAnchor.constraint(equalTo: cropView.trailingAnchor),
             below.bottomAnchor.constraint(lessThanOrEqualTo: column.bottomAnchor),
             zoomRow.widthAnchor.constraint(equalTo: below.widthAnchor),
+            infoLabel.widthAnchor.constraint(equalTo: below.widthAnchor),
             previews.widthAnchor.constraint(equalTo: below.widthAnchor),
         ])
         return column
@@ -324,7 +338,7 @@ final class ArtworkEditorViewController: NSViewController {
         searchField.placeholderString = subject.isPlaylist
             ? String(localized: "Search for cover art")
             : String(localized: "Artist and album")
-        searchField.stringValue = defaultQuery
+        searchField.stringValue = online.defaultQuery
         searchField.writeFromTheLeadingEdge()
         searchField.sendsWholeSearchString = true
         searchField.sendsSearchStringImmediately = false
@@ -422,7 +436,7 @@ final class ArtworkEditorViewController: NSViewController {
         fitButton.onClick = { [weak self] in self?.cropView.fit() }
         searchButton.onClick = { [weak self] in self?.runSearch() }
         searchField.target = self
-        searchField.action = #selector(searchSubmitted)
+        searchField.action = #selector(runSearch)
         resetButton.target = self
         resetButton.action = #selector(confirmReset)
         cancelButton.target = self
@@ -431,6 +445,8 @@ final class ArtworkEditorViewController: NSViewController {
         saveButton.action = #selector(save)
         localShelf.onSelect = { [weak self] id in self?.selectLocal(id) }
         onlineShelf.onSelect = { [weak self] id in self?.selectOnline(id) }
+        onlineShelf.onRetry = { [weak self] in self?.runSearch() }
+        online.onChange = { [weak self] in self?.showOnline() }
         root.onDrop = { [weak self] input in self?.accept(input) }
         root.onChooseFile = { [weak self] in self?.chooseFile() }
         root.onPaste = { [weak self] in self?.pasteFromClipboard() }
@@ -508,7 +524,43 @@ final class ArtworkEditorViewController: NSViewController {
         infoLabel.stringValue = String(localized: "No cover chosen yet")
     }
 
-    private func adopt(_ image: CGImage, source: String) {
+    /// Marks the picture that was picked on whichever shelf it lies, and takes the mark off the other.
+    private func mark(_ origin: Origin) {
+        switch origin {
+        case .local(let id):
+            localShelf.select(id)
+            onlineShelf.select(nil)
+            online.choose(nil)
+        case .online(let id):
+            localShelf.select(nil)
+            onlineShelf.select(id)
+            online.choose(id)
+        case .elsewhere:
+            localShelf.select(nil)
+            onlineShelf.select(nil)
+            online.choose(nil)
+        }
+    }
+
+    /// Shows that a picture is on its way, with a small copy of it where there is one. A picture still on its way from an
+    /// earlier pick is let go.
+    private func expect(_ origin: Origin, preview: CGImage? = nil) {
+        loadTask?.cancel()
+        mark(origin)
+        cropView.setLoading(true, preview: preview)
+    }
+
+    /// The picture that was in the frame stays there, and says why the new one did not come.
+    private func giveUp(_ message: String) {
+        cropView.setLoading(false)
+        mark(framed)
+        fail(message)
+    }
+
+    private func adopt(_ image: CGImage, source: String, from origin: Origin = .elsewhere) {
+        cropView.setLoading(false)
+        framed = origin
+        mark(origin)
         hasReplacedImage = true
         sourceImage = image
         sourceLabel = source
@@ -521,28 +573,23 @@ final class ArtworkEditorViewController: NSViewController {
     private func fail(_ message: String) {
         infoLabel.stringValue = message
         NSSound.beep()
+        NSAccessibility.post(element: infoLabel, notification: .announcementRequested, userInfo: [
+            .announcement: message, .priority: NSAccessibilityPriorityLevel.high.rawValue,
+        ])
     }
 
     func accept(_ input: ArtworkInput) {
-        loadTask?.cancel()
-        onlineShelf.select(nil)
-        localShelf.select(nil)
-        cropView.setLoading(true)
+        expect(.elsewhere)
         loadTask = Task { [weak self] in
             do {
                 let loaded = try await ArtworkInputReader.load(input)
                 let decoded = await Task.detached { AlbumArtworkEditor.decodeSource(loaded.data) }.value
                 guard let self, !Task.isCancelled else { return }
-                self.cropView.setLoading(false)
-                guard let decoded else {
-                    self.fail(String(localized: "That file couldn't be read as an image."))
-                    return
-                }
+                guard let decoded else { return self.giveUp(Self.unreadable) }
                 self.adopt(decoded, source: loaded.label)
             } catch {
                 guard let self, !Task.isCancelled else { return }
-                self.cropView.setLoading(false)
-                self.fail(Self.message(for: error))
+                self.giveUp(Self.message(for: error))
             }
         }
     }
@@ -552,8 +599,10 @@ final class ArtworkEditorViewController: NSViewController {
         if error is BoundedHTTPSFetcher.Failure || error is URLError {
             return String(localized: "Couldn't download that image. Check your connection and try again.")
         }
-        return String(localized: "That file couldn't be read as an image.")
+        return unreadable
     }
+
+    private static var unreadable: String { String(localized: "That file couldn't be read as an image.") }
 
     private func chooseFile() {
         guard let window = view.window else { return }
@@ -613,141 +662,66 @@ final class ArtworkEditorViewController: NSViewController {
         localShelf.setTiles(items.map { item in
             ArtworkShelfTile.Model(
                 id: item.id,
+                image: item.thumbnail,
                 caption: item.label,
-                detail: "\(item.pixelWidth)×\(item.pixelHeight)",
+                detail: "\(item.pixelWidth) × \(item.pixelHeight)",
                 accessibilityLabel: "\(item.label), \(item.pixelWidth) × \(item.pixelHeight)"
             )
         })
-        for item in items { localShelf.setImage(item.thumbnail, forTile: item.id) }
     }
 
     private func selectLocal(_ id: String) {
         guard let item = localItems[id] else { return }
-        localShelf.select(id)
-        onlineShelf.select(nil)
-        loadTask?.cancel()
-        cropView.setLoading(true)
+        expect(.local(id), preview: item.thumbnail)
         loadTask = Task { [weak self] in
             let decoded = await Task.detached { () -> CGImage? in
                 guard let data = try? item.loadData() else { return nil }
                 return AlbumArtworkEditor.decodeSource(data)
             }.value
             guard let self, !Task.isCancelled else { return }
-            self.cropView.setLoading(false)
-            guard let decoded else {
-                self.localShelf.select(nil)
-                self.fail(String(localized: "That file couldn't be read as an image."))
-                return
-            }
-            self.adopt(decoded, source: item.label)
+            guard let decoded else { return self.giveUp(Self.unreadable) }
+            self.adopt(decoded, source: item.label, from: .local(id))
         }
     }
 
-    @objc private func searchSubmitted() {
-        runSearch()
-    }
-
-    private func runSearch() {
-        searchToken += 1
-        let token = searchToken
-        searchTask?.cancel()
-        thumbnailTasks.forEach { $0.cancel() }
-        thumbnailTasks = []
-        let query = searchField.stringValue
-        if subject.isPlaylist, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            showIdleSearch()
-            return
+    @objc private func runSearch() {
+        if searchField.stringValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            searchField.stringValue = online.defaultQuery
         }
-        onlineShelf.setBusy(true)
-        onlineShelf.showStatus(nil)
-        let (title, artist) = searchSubject
-        searchTask = Task { [weak self] in
-            let result = await OnlineArtworkSearch.lookup(query: query, title: title, artist: artist)
-            guard let self, token == self.searchToken, !Task.isCancelled else { return }
-            self.onlineShelf.setBusy(false)
-            self.showOnline(result, token: token)
-        }
+        online.start(searchField.stringValue)
     }
 
-    /// A playlist's name matches no catalog entry, so its search waits for
-    /// words instead of running on the name.
-    private func showIdleSearch() {
-        onlineShelf.setBusy(false)
-        candidates = [:]
-        onlineShelf.setTiles([])
-        onlineShelf.showStatus(String(localized: "Type an album or artist and press Return to find cover art."))
-    }
-
-    /// What the online providers score results against: the release for an
-    /// album, nothing at all for a playlist, whose search is only ever the
-    /// person's own words.
-    private var searchSubject: (title: String, artist: String) {
-        subject.isPlaylist ? ("", "") : (subject.title, subject.credit)
-    }
-
-    private func showOnline(_ result: ArtworkSearchResult, token: Int) {
-        candidates = Dictionary(result.candidates.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        onlineShelf.setTiles(result.candidates.map { candidate in
+    /// Puts what the search has found so far on its shelf, or says why there is nothing.
+    private func showOnline() {
+        let blanks = online.expectsPictures ? max(0, Self.onlinePlaceholders - online.covers.count) : 0
+        onlineShelf.setTiles(online.covers.map { cover in
             ArtworkShelfTile.Model(
-                id: candidate.id,
-                caption: candidate.source,
-                detail: nil,
-                accessibilityLabel: "\(candidate.title), \(candidate.artist), \(candidate.source)"
+                id: cover.candidate.id, image: cover.picture.cgImage, caption: cover.candidate.title, detail: cover.detail,
+                accessibilityLabel: cover.accessibilityLabel
             )
-        })
-        guard !result.candidates.isEmpty else {
-            onlineShelf.showStatus(Self.emptyStatus(reachedAnyProvider: result.reachedAnyProvider))
-            return
+        } + (0..<blanks).map(ArtworkShelfTile.Model.placeholder))
+        onlineShelf.setBusy(online.isSearching)
+        let status: String? = switch online.status {
+        case .waiting: String(localized: "Type an album or artist and press Return to find cover art.")
+        case .nothing: String(localized: "No matching covers found online")
+        case .unreachable: String(localized: "Can't reach the online catalogs. Check your connection.")
+        case .searching, .found: nil
         }
-        for candidate in result.candidates {
-            let task = Task { [weak self] in
-                let image = await OnlineArtworkSearch.downloadThumbnail(candidate.thumbnailURL)
-                guard let self, token == self.searchToken, !Task.isCancelled else { return }
-                guard let cgImage = image?.cgImage else {
-                    self.dropOnlineTile(candidate.id)
-                    return
-                }
-                self.onlineShelf.setImage(cgImage, forTile: candidate.id)
-            }
-            thumbnailTasks.append(task)
-        }
-    }
-
-    private static func emptyStatus(reachedAnyProvider: Bool) -> String {
-        reachedAnyProvider
-            ? String(localized: "No matching covers found online")
-            : String(localized: "Can't reach the online catalogs. Check your connection.")
-    }
-
-    private func dropOnlineTile(_ id: String) {
-        onlineShelf.removeTile(id)
-        candidates[id] = nil
-        if onlineShelf.tileCount == 0 {
-            onlineShelf.showStatus(Self.emptyStatus(reachedAnyProvider: true))
-        }
+        onlineShelf.showStatus(status, offersRetry: online.status == .unreachable)
     }
 
     private func selectOnline(_ id: String) {
-        guard let candidate = candidates[id] else { return }
-        onlineShelf.select(id)
-        localShelf.select(nil)
-        loadTask?.cancel()
-        cropView.setLoading(true)
+        guard let cover = online.covers.first(where: { $0.candidate.id == id }) else { return }
+        let candidate = cover.candidate
+        expect(.online(id), preview: cover.picture.cgImage)
         infoLabel.stringValue = String(localized: "Loading \(candidate.source) cover…")
         loadTask = Task { [weak self] in
-            do {
-                let image = try await OnlineArtworkSearch.download(candidate.fullURL)
-                guard let self, !Task.isCancelled else { return }
-                self.cropView.setLoading(false)
-                guard let cgImage = image.cgImage else { throw URLError(.cannotDecodeContentData) }
-                self.adopt(cgImage, source: candidate.source)
-            } catch {
-                guard let self, !Task.isCancelled else { return }
-                self.cropView.setLoading(false)
-                self.onlineShelf.select(nil)
-                self.infoLabel.stringValue = String(localized: "Couldn't download that cover. Check your connection and try another.")
-                NSSound.beep()
+            let image = try? await OnlineArtworkSearch.download(candidate).cgImage
+            guard let self, !Task.isCancelled else { return }
+            guard let image else {
+                return self.giveUp(String(localized: "Couldn't download that cover. Check your connection and try another."))
             }
+            self.adopt(image, source: candidate.source, from: .online(id))
         }
     }
 
@@ -866,6 +840,11 @@ final class ArtworkEditorViewController: NSViewController {
         runSearch()
     }
 
+    func debugPickOnline(_ index: Int) {
+        guard online.covers.indices.contains(index) else { return }
+        selectOnline(online.covers[index].candidate.id)
+    }
+
     func debugSave() {
         save()
     }
@@ -874,6 +853,7 @@ final class ArtworkEditorViewController: NSViewController {
     var debugSoftLabelVisible: Bool { !softLabel.isHidden }
     var debugLocalTileCount: Int { localShelf.tileCount }
     var debugOnlineTileCount: Int { onlineShelf.tileCount }
+    var debugInfo: String { infoLabel.stringValue }
     var debugCropImageSize: CGSize { cropView.image.map { CGSize(width: $0.width, height: $0.height) } ?? .zero }
     #endif
 }

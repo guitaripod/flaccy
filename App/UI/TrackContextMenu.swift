@@ -30,6 +30,7 @@ enum TrackContextMenu {
         var collection = collectionActions(for: track, in: host)
         collection.append(songVolumeAction(for: track, in: host))
         collection.append(getInfoAction(for: track, in: host))
+        if !context.hideGoToAlbum { collection.append(editArtworkAction(for: track, in: host)) }
         if let download = RemoteDownloadActions.action(for: [track], in: host) { collection.append(download) }
         sections.append(UIMenu(options: .displayInline, children: collection))
 
@@ -195,6 +196,14 @@ enum TrackContextMenu {
         }
     }
 
+    /// Changes the cover of the album the song is on.
+    private static func editArtworkAction(for track: Track, in host: UIViewController) -> UIMenuElement {
+        UIAction(title: ArtworkEditorViewController.menuTitle, image: UIImage(systemName: "photo")) { [weak host] _ in
+            guard let host else { return }
+            ArtworkEditorViewController.editAlbum(of: track, from: host)
+        }
+    }
+
     private static func songVolumeAction(for track: Track, in host: UIViewController) -> UIMenuElement {
         let level = SongVolumeStore.shared.level(for: track)
         let action = UIAction(title: SongVolumeCopy.menuTitle, image: UIImage(systemName: "speaker.wave.2")) { [weak host] _ in
@@ -238,16 +247,20 @@ enum TrackContextMenu {
 
     /// Opens the album a song is filed under, or says the song has left the library, the one way a song has no album.
     static func openAlbum(of track: Track, in host: UIViewController, push: (UIViewController) -> Void) {
-        guard let album = Library.shared.album(holding: track) else {
-            UINotificationFeedbackGenerator().notificationOccurred(.error)
-            ToastView.show(
-                String(localized: "This song is no longer in your library. Refresh the library to update the list."),
-                in: host.view, style: .error
-            )
-            return
-        }
+        guard let album = album(of: track, in: host) else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
         push(AlbumDetailViewController(album: album))
+    }
+
+    /// The album a song is filed under. `host` says so when the song has left the library.
+    static func album(of track: Track, in host: UIViewController) -> Album? {
+        if let album = Library.shared.album(holding: track) { return album }
+        UINotificationFeedbackGenerator().notificationOccurred(.error)
+        ToastView.show(
+            String(localized: "This song is no longer in your library. Refresh the library to update the list."),
+            in: host.view, style: .error
+        )
+        return nil
     }
 
     /// Opens the page of a song's artist with the albums they made and the ones they play on.

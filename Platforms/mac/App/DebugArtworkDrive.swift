@@ -40,6 +40,26 @@ enum DebugArtworkDrive {
 
     private static var results: [Bool] = []
 
+    /// `--shot-nowplaying pencil` moves the keyboard to the pencil on the playing song's cover, and `edit` presses it.
+    /// Tells whether the editor opened.
+    static func reachForPencil(_ step: String?, window: NSWindow?) async -> Bool {
+        guard let step, ["pencil", "edit"].contains(step) else { return false }
+        try? await Task.sleep(for: .seconds(2))
+        guard let pencil = window?.contentView.flatMap(pencil(in:)) else {
+            MidgarLog.error("DebugArtworkDrive: no pencil over the playing song's cover", category: .general)
+            return false
+        }
+        window?.makeFirstResponder(pencil)
+        if step == "edit" { pencil.performClick(nil) }
+        try? await Task.sleep(for: .seconds(2))
+        return window?.attachedSheet != nil
+    }
+
+    private static func pencil(in view: NSView) -> FocusReportingButton? {
+        guard !view.isHiddenOrHasHiddenAncestor else { return nil }
+        return view as? FocusReportingButton ?? view.subviews.lazy.compactMap(pencil(in:)).first
+    }
+
     private static func report(_ expectation: String, _ passed: Bool) {
         results.append(passed)
         let line = "ArtworkExercise \(passed ? "PASS" : "FAIL"): \(expectation)"
@@ -233,8 +253,8 @@ enum DebugArtworkDrive {
                 score: 0.9 - Double(index) * 0.01
             )
         }
-        let ranked = OnlineArtworkSearch.rank(many, keepOnlyConfident: false)
-        report("ranking dedupes by full URL and caps at 18", ranked.count == 18 && Set(ranked.map(\.fullURL)).count == 18)
+        let ranked = OnlineArtworkSearch.rank([many], words: "t", everyCatalogAnswered: true)
+        report("ranking lists each picture once", ranked.count == 24 && Set(ranked.map(\.fullURL)).count == 24)
         report("the default query omits Various Artists",
                OnlineArtworkSearch.defaultQuery(title: "Score", artist: "Various Artists") == "Score")
     }
@@ -341,7 +361,7 @@ enum DebugArtworkDrive {
             )
             report("merging an edition carries its chosen cover to the canonical album",
                    try db.fetchAlbumArtwork(title: "Fresh", artist: "A") == custom)
-            try db.clearCustomCover(forKeys: [("Score", "A")])
+            try db.clearCustomCover(forKeys: [("Score", "A"), ("Score", "B"), ("Score", AlbumCredit.variousArtists)])
             report("clearing returns the embedded cover", try db.fetchAlbumArtwork(title: "Score", artist: "A") != custom)
         } catch {
             report("the database survival checks ran: \(error)", false)
@@ -458,11 +478,13 @@ enum DebugArtworkDrive {
         }
         try? await Task.sleep(for: .seconds(2))
         let image = variant == "soft" ? gradientImage(side: 320, hue: 0.3) : quadrantImage(width: 1600, height: 1200)
-        editor.debugAdopt(image, source: "test-image")
+        let searches = ["online", "picked"].contains(variant)
+        if !searches { editor.debugAdopt(image, source: "test-image") }
         if variant == "zoomed" { editor.debugFrame(zoomFraction: 1.6, anchor: CGPoint(x: 80, y: 80)) }
-        if variant == "online" {
+        if searches {
             editor.debugSearch("Radiohead OK Computer")
             await waitUntil(timeout: 80) { editor.debugOnlineTileCount >= 3 }
+            if variant == "picked" { editor.debugPickOnline(1) }
             try? await Task.sleep(for: .seconds(4))
         }
         try? await Task.sleep(for: .seconds(2))
