@@ -18201,6 +18201,136 @@
         }
       }
     },
+    "%@ · %@: nothing to show. Try a longer period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@ · %@: لا يوجد ما يُعرض. جرّب فترة أطول."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: intet at vise. Prøv en længere periode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: nichts anzuzeigen. Probier einen längeren Zeitraum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: no hay nada que mostrar. Prueba con un periodo más largo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: ei näytettävää. Kokeile pidempää ajanjaksoa."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@ : rien à afficher. Essayez une période plus longue."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: tidak ada yang ditampilkan. Coba periode yang lebih panjang."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: ekkert til að sýna. Prófaðu lengra tímabil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: niente da mostrare. Prova un periodo più lungo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@：表示するものがありません。より長い期間を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: 보여줄 것이 없습니다. 더 긴 기간을 선택해 보세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: ingenting å vise. Prøv en lengre periode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: brak danych do pokazania. Wybierz dłuższy okres."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: nada para mostrar. Tente um período mais longo."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: показывать пока нечего. Попробуйте период подлиннее."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: inget att visa. Prova en längre period."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: ไม่มีข้อมูล ลองเลือกช่วงเวลาที่ยาวขึ้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: gösterilecek bir şey yok. Daha uzun bir dönem deneyin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@: không có gì để hiển thị. Hãy thử khoảng thời gian dài hơn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@：没有可显示的内容。请尝试更长的时段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %@：沒有可顯示的內容。請嘗試更長的時段。"
+          }
+        }
+      }
+    },
     "%@ · %lld songs": {
       "localizations": {
         "ar": {
@@ -22086,6 +22216,136 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@/年"
+          }
+        }
+      }
+    },
+    "%@: no plays yet. Play some music, or pick a longer period.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@: لا توجد تشغيلات بعد. شغّل بعض الموسيقى، أو اختر فترة أطول."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ingen afspilninger endnu. Afspil noget musik, eller vælg en længere periode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: noch keine Wiedergaben. Spiel etwas Musik ab oder wähle einen längeren Zeitraum."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: todavía no hay reproducciones. Pon algo de música o elige un periodo más largo."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ei vielä toistoja. Soita musiikkia tai valitse pidempi ajanjakso."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : aucune écoute pour l’instant. Lancez de la musique ou choisissez une période plus longue."
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: belum ada pemutaran. Putar musik, atau pilih periode yang lebih panjang."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: engin spilun enn. Spilaðu tónlist eða veldu lengra tímabil."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ancora nessun ascolto. Riproduci della musica o scegli un periodo più lungo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：まだ再生がありません。音楽を再生するか、より長い期間を選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: 아직 재생한 곡이 없습니다. 음악을 재생하거나 더 긴 기간을 선택하세요."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ingen avspillinger ennå. Spill litt musikk, eller velg en lengre periode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: brak odtworzeń. Odtwórz muzykę albo wybierz dłuższy okres."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: nenhuma reprodução ainda. Toque algumas músicas ou escolha um período maior."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: прослушиваний пока нет. Включите музыку или выберите более длинный период."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: inga uppspelningar ännu. Spela lite musik eller välj en längre period."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: ยังไม่มีการเล่น เปิดเพลงสักหน่อย หรือเลือกช่วงเวลาที่ยาวขึ้น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: henüz çalma yok. Biraz müzik çalın ya da daha uzun bir dönem seçin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: chưa có lượt phát nào. Hãy phát vài bài hát, hoặc chọn khoảng thời gian dài hơn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：还没有播放记录。播放一些音乐，或选择更长的时段。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@：還沒有播放紀錄。播放一些音樂，或選擇更長的時段。"
           }
         }
       }
@@ -153349,7 +153609,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pierwsze odtworzenie „%@” w %@"
+            "value": "Pierwsze odtworzenie: „%@”, %@"
           }
         },
         "pt-BR": {
@@ -153361,7 +153621,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Впервые воспроизведено «%@» в %@"
+            "value": "Впервые воспроизведено: «%@», %@"
           }
         },
         "sv": {
@@ -223261,137 +223521,6 @@
         }
       }
     },
-    "No plays in %@ yet. Play some music, or pick a longer period.": {
-      "comment": "Empty state; %@ is a lowercase period like 'the last 30 days'.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا توجد تشغيلات في %@ بعد. شغّل بعض الموسيقى، أو اختر فترة أطول."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen afspilninger i %@ endnu. Afspil noget musik, eller vælg en længere periode."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In %@ gibt es noch keine Wiedergaben. Spiel etwas Musik ab oder wähle einen längeren Zeitraum."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todavía no hay reproducciones en %@. Pon algo de música o elige un periodo más largo."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ei vielä toistoja (%@). Soita musiikkia tai valitse pidempi ajanjakso."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune écoute sur %@ pour l'instant. Lancez de la musique ou choisissez une période plus longue."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Belum ada pemutaran dalam %@. Putar musik, atau pilih periode yang lebih panjang."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Engin spilun á %@ enn. Spilaðu tónlist eða veldu lengra tímabil."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun ascolto in %@ per ora. Riproduci della musica o scegli un periodo più lungo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ の再生はまだありません。音楽を再生するか、より長い期間を選んでください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 동안 재생한 곡이 아직 없습니다. 음악을 재생하거나 더 긴 기간을 선택하세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen avspillinger i %@ ennå. Spill litt musikk, eller velg en lengre periode."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brak odtworzeń w %@. Odtwórz muzykę albo wybierz dłuższy okres."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nenhuma reprodução em %@ ainda. Toque algumas músicas ou escolha um período maior."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "За %@ пока нет прослушиваний. Включите музыку или выберите более длинный период."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inga uppspelningar under %@ ännu. Spela lite musik eller välj en längre period."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ยังไม่มีการเล่นใน%@ เปิดเพลงสักหน่อย หรือเลือกช่วงเวลาที่ยาวขึ้น"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ içinde henüz çalma yok. Biraz müzik çalın ya da daha uzun bir dönem seçin."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chưa có lượt phát nào trong %@. Hãy phát vài bài hát, hoặc chọn khoảng thời gian dài hơn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 内还没有播放记录。播放一些音乐，或选择更长的时段。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 內還沒有播放紀錄。播放一些音樂，或選擇更長的時段。"
-          }
-        }
-      }
-    },
     "No popular tracks available.": {
       "localizations": {
         "ar": {
@@ -230292,137 +230421,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "沒有可傳送的內容：這些檔案都不是 Flaccy 能播放的音樂。"
-          }
-        }
-      }
-    },
-    "Nothing to show for %@ in %@. Try a longer period.": {
-      "comment": "Empty state; first %@ is a lowercase kind like 'top albums', second %@ a period like 'last 30 days'. Use positional %1$@ and %2$@ in the translation if the order changes.",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يوجد ما يُعرض لـ %@ في %@. جرّب فترة أطول."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen %@ at vise i %@. Prøv en længere periode."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für %@ in %@ gibt es nichts anzuzeigen. Probier einen längeren Zeitraum."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay nada que mostrar de %@ en %@. Prueba con un periodo más largo."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ei näytettävää kohdassa %@ (%@). Kokeile pidempää ajanjaksoa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rien à afficher pour %@ sur %@. Essayez une période plus longue."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tidak ada yang ditampilkan untuk %@ dalam %@. Coba periode yang lebih panjang."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ekkert til að sýna fyrir %@ á %@. Prófaðu lengra tímabil."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nessun dato da mostrare per %@ in %@. Prova un periodo più lungo."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@（%@）は表示するものがありません。より長い期間を選んでください。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@(%@)에 보여줄 것이 없습니다. 더 긴 기간을 선택해 보세요."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ingen %@ å vise i %@. Prøv en lengre periode."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Brak danych do pokazania dla %@ w %@. Wybierz dłuższy okres."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada para mostrar de %@ em %@. Tente um período mais longo."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Нет данных для %@ за %@. Попробуйте период подлиннее."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Inget att visa för %@ under %@. Prova en längre period."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ไม่มีข้อมูล%@ใน%@ ลองเลือกช่วงเวลาที่ยาวขึ้น"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ için %@ içinde gösterilecek bir şey yok. Daha uzun bir dönem deneyin."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có gì để hiển thị cho %@ trong %@. Hãy thử khoảng thời gian dài hơn."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 在 %@ 中没有可显示的内容。请尝试更长的时段。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 在 %@ 中沒有可顯示的內容。請嘗試更長的時段。"
           }
         }
       }
@@ -249499,7 +249497,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ذروة عام %@ مع %@"
+            "value": "عام الذروة: %@ (%@)"
           }
         },
         "da": {
@@ -249541,7 +249539,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hámarksár %@ með %@"
+            "value": "Hámarksár: %@ (%@)"
           }
         },
         "it": {
@@ -249571,7 +249569,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Szczytowy rok %@ z %@"
+            "value": "Rekordowy rok: %@ (%@)"
           }
         },
         "pt-BR": {
