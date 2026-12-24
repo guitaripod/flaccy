@@ -24,8 +24,8 @@ final class MacTheme {
     private var setsAppearance = false
     private var watcher: ThemeFolderWatcher?
 
+    /// Nobody reads or writes it: its address is the name of an associated object.
     private nonisolated(unsafe) static var backgroundKey: UInt8 = 0
-    private nonisolated(unsafe) static var titlebarKey: UInt8 = 0
 
     /// Where the person's own themes live: a folder Finder opens from
     /// Settings.
@@ -191,26 +191,6 @@ final class MacTheme {
         let background = MacThemedColor.windowBackground.fresh()
         objc_setAssociatedObject(window, &MacTheme.backgroundKey, background, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         window.backgroundColor = background
-        dressTitlebar(of: window)
-    }
-
-    /// Lets the theme's own color show under the toolbar of a window whose
-    /// content runs to the top, where the system draws a material of its own,
-    /// and gives the system's back once no theme paints.
-    private func dressTitlebar(of window: NSWindow) {
-        guard window.toolbar != nil, window.styleMask.contains(.fullSizeContentView) else { return }
-        let own = objc_getAssociatedObject(window, &MacTheme.titlebarKey) as? Bool
-        if ThemePalettes.isPainting {
-            if own == nil {
-                objc_setAssociatedObject(
-                    window, &MacTheme.titlebarKey, window.titlebarAppearsTransparent, .OBJC_ASSOCIATION_RETAIN_NONATOMIC
-                )
-            }
-            window.titlebarAppearsTransparent = true
-        } else if let own {
-            window.titlebarAppearsTransparent = own
-            objc_setAssociatedObject(window, &MacTheme.titlebarKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
-        }
     }
 
     /// Applies the look to every window.
