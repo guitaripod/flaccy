@@ -33,6 +33,8 @@ pub struct Whole {
     pub songs: u32,
     /// How many Wikipedias have an article on it.
     pub links: u32,
+    /// Whether its article is about something else and has a section on it.
+    pub is_a_part: bool,
     pub apple: u64,
     pub art: String,
     pub details: AlbumDetails,
@@ -114,10 +116,11 @@ fn put_together(source: &Source, article: Article, apple: u64, art: String) -> W
         kind,
         songs: tracks.len() as u32,
         links: source.links,
+        is_a_part: article.is_a_part,
         apple,
         art,
         details: AlbumDetails {
-            wikidata: format!("Q{}", source.item),
+            wikidata: if article.is_a_part { String::new() } else { format!("Q{}", source.item) },
             article: source.page.clone(),
             critics: article.critics,
             tracks,

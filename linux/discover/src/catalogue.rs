@@ -19,10 +19,16 @@ const NEAR: usize = 24;
 /// How many genres an album is filed under.
 const GENRES: usize = 4;
 
+/// How many of a film's readers count as readers of its soundtrack, when both
+/// share an article.
+const OF_ANOTHERS: f64 = 0.01;
+
 /// How many people know an album: how many languages wrote about it, how many
 /// editions it had and how many read about it on a usual day.
 pub fn fame(album: &Whole, readers: &Readers) -> f64 {
-    0.5 * f64::from(album.links + 1).ln() + 0.35 * f64::from(album.details.editions + 1).ln() + 0.6 * (readers.usual(&album.page) + 1.0).ln()
+    let (links, usual) = (f64::from(album.links), readers.usual(&album.page));
+    let (links, usual) = if album.is_a_part { (0.0, OF_ANOTHERS * usual) } else { (links, usual) };
+    0.5 * (links + 1.0).ln() + 0.35 * f64::from(album.details.editions + 1).ln() + 0.6 * (usual + 1.0).ln()
 }
 
 /// The albums the catalogue holds, the best known first: up to `most`, by

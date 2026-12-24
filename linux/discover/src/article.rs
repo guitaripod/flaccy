@@ -48,14 +48,19 @@ pub struct Article {
     pub honours: Vec<Honour>,
     pub about: String,
     pub story: Vec<StoryPart>,
+    /// Whether the article is about something else, such as the film whose
+    /// music this is, and has a section on the album.
+    pub is_a_part: bool,
 }
 
-/// Reads the article, `None` when it is not one about an album.
+/// Reads the article, `None` when it has nothing on an album.
 pub fn read(wikitext: &str) -> Option<Article> {
-    let text = without_comments(wikitext);
-    let infobox = template(&text, |name| name == "infobox album" || name == "infobox ep" || name.starts_with("infobox album"))?;
-    let references = References::collect(&text);
-    let sections = sections(&text);
+    let whole = without_comments(wikitext);
+    let infobox = template(&whole, is_an_albums)?;
+    let references = References::collect(&whole);
+    let part = part_on_it(&whole);
+    let text = part.unwrap_or(&whole);
+    let sections = sections(text);
     let artist = infobox.get("artist").unwrap_or_default();
     let people = people(&sections);
     Some(Article {
@@ -70,15 +75,40 @@ pub fn read(wikitext: &str) -> Option<Article> {
         seconds: infobox.get("length").map(|value| seconds(&plain_line(value))).unwrap_or_default(),
         labels: infobox.get("label").map(items).unwrap_or_default(),
         producers: infobox.get("producer").map(producer_names).unwrap_or_default(),
-        critics: scores::critics(&text, &references),
-        tracks: tracks(&text, &people),
+        critics: scores::critics(text, &references),
+        tracks: tracks(text, &people),
         people,
-        charts: charts(&text, &sections),
-        certifications: certifications(&text),
+        charts: charts(text, &sections),
+        certifications: certifications(text),
         honours: honours(&sections),
         about: about(&sections),
         story: story(&sections),
+        is_a_part: part.is_some(),
     })
+}
+
+fn is_an_albums(infobox: &str) -> bool {
+    infobox == "infobox ep" || infobox.starts_with("infobox album")
+}
+
+/// The section with the album's box and all that is under it, in an article
+/// that opens with the box of something else. The rest of such an article is
+/// not about the album, so none of it is told as its story.
+fn part_on_it(text: &str) -> Option<&str> {
+    let opening = template(text, |name| name.starts_with("infobox"))?;
+    if is_an_albums(&opening.name) {
+        return None;
+    }
+    let sections = sections(text);
+    let place = sections.iter().position(|section| template(section.text, is_an_albums).is_some())?;
+    let start = section_start(text, &sections[place]);
+    let under = if place == 0 { 0 } else { sections[place + 1..].iter().take_while(|below| below.level > sections[place].level).count() };
+    let last = &sections[place + under];
+    Some(&text[start..section_start(text, last) + last.text.len()])
+}
+
+fn section_start(text: &str, section: &wikitext::Section) -> usize {
+    section.text.as_ptr() as usize - text.as_ptr() as usize
 }
 
 /// The first date a value gives, as far as it goes.
@@ -422,6 +452,22 @@ Prior to ''Lost Weekend'', her last solo album was ''[[Punisher]]'', released in
     #[test]
     fn a_page_without_the_box_is_not_an_album() {
         assert_eq!(read("{{Infobox film|name=X}} words"), None);
+    }
+
+    #[test]
+    fn an_article_about_a_film_tells_of_its_music_in_one_section() {
+        let page = "{{Infobox film|name=Office Party}}\n'''''Office Party''''' is a comedy film about a printer that nobody at the company can mend.\n\
+            == Production ==\nIt was filmed in eleven weeks in an office block that stood empty at the time, with a real printer.\n\
+            == Soundtrack ==\n{{Infobox album|name=Office Party: The Soundtrack|type=soundtrack|released=1999-02-18}}\nThe soundtrack came out a day before the film, with songs by a dozen different artists on it.\n\
+            === Track listing ===\n{{Track listing|title1=Shove It|length1=4:09}}\n\
+            === Reception ===\nCritics heard the soundtrack as the better half of the whole undertaking, and a few said so at length.\n\
+            == Reception ==\nThe film did badly in cinemas and was seen by a great many people at home in the years after it.\n";
+        let album = read(page).unwrap();
+        assert!(album.is_a_part);
+        assert_eq!((album.title.as_str(), album.tracks.len()), ("Office Party: The Soundtrack", 1));
+        assert!(album.about.starts_with("The soundtrack came out"), "{}", album.about);
+        assert_eq!(album.story.iter().map(|part| part.text.as_str()).collect::<Vec<_>>(), ["Critics heard the soundtrack as the better half of the whole undertaking, and a few said so at length."]);
+        assert!(!read(PAGE).unwrap().is_a_part);
     }
 
     #[test]

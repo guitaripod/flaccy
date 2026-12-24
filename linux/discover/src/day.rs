@@ -32,6 +32,14 @@ struct Watched {
     artist_page: String,
 }
 
+impl Watched {
+    /// `None` for an album that has only a section of an article: a film in
+    /// the news does not make its soundtrack the talk of the week.
+    fn new(id: String, album: &Whole) -> Option<Self> {
+        (!album.page.is_empty() && !album.is_a_part).then(|| Self { id, page: album.page.clone(), artist_page: album.artist_page.clone() })
+    }
+}
+
 /// Writes the feed, the charts and the details into `folder` for the catalogue
 /// that is in it.
 pub fn write(state: &State, folder: &Path, date: &str) -> Result<()> {
@@ -52,8 +60,8 @@ pub fn write(state: &State, folder: &Path, date: &str) -> Result<()> {
 
     let watched = all
         .iter()
-        .map(|album| Watched { id: format!("Q{}", album.item), page: album.page.clone(), artist_page: album.artist_page.clone() })
-        .chain(news.iter().map(|(id, album)| Watched { id: id.clone(), page: album.page.clone(), artist_page: album.artist_page.clone() }))
+        .filter_map(|album| Watched::new(format!("Q{}", album.item), album))
+        .chain(news.iter().filter_map(|(id, album)| Watched::new(id.clone(), album)))
         .collect::<Vec<_>>();
     let trending = trending(&world, &watched, &readers);
     let mut used: Vec<usize> = trending.iter().map(|placed| placed.album).collect();
@@ -126,7 +134,6 @@ fn trending(world: &Catalog, watched: &[Watched], readers: &Readers) -> Vec<Plac
         let mut seen = HashSet::new();
         let mut found: Vec<(f64, usize)> = watched
             .iter()
-            .filter(|album| !album.page.is_empty())
             .filter_map(|album| {
                 let place = *places.get(album.id.as_str())?;
                 let has_cover = !world.albums[place].art.is_empty();
