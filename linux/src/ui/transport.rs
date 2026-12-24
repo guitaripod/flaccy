@@ -776,7 +776,7 @@ fn install_width_adaptation(
             // Label text survives compact hide — restore when wide again.
             let show_sleep_label = !compact && !sleep_label.label().is_empty();
 
-            artist.set_visible(show_artist);
+            artist.set_visible(show_artist && !artist.label().is_empty());
             love.set_visible(show_love);
             title.set_max_width_chars(if tiny {
                 10
@@ -811,6 +811,10 @@ fn install_width_adaptation(
     {
         let adapt = Rc::clone(&adapt);
         root.connect_realize(move |_| adapt());
+    }
+    {
+        let adapt = Rc::clone(&adapt);
+        artist.connect_label_notify(move |_| adapt());
     }
     crate::ui::resize::watch_width(root, move |_, _| adapt());
 }

@@ -20,6 +20,15 @@ pub fn link(label: &gtk::Label, tooltip: &str) -> gtk::Button {
     link
 }
 
+/// Takes a label's line away while it has no words, so that what stands with it is centred on what is there.
+pub fn gone_while_empty(label: &gtk::Label) {
+    label
+        .bind_property("label", label, "visible")
+        .transform_to(|_, text: String| Some(!text.is_empty()))
+        .sync_create()
+        .build();
+}
+
 /// A row of a list, named after what stands in it.
 pub fn row(content: &impl IsA<gtk::Widget>) -> gtk::ListBoxRow {
     let row = gtk::ListBoxRow::builder().child(content).build();
