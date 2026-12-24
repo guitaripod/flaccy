@@ -30,6 +30,16 @@ extension UIStackView {
         view.removeFromSuperview()
         insertArrangedSubview(view, at: index ?? arrangedSubviews.count)
     }
+
+    /// Keeps the views on one line, `gap` apart, at the usual text sizes and below one another at the accessibility sizes.
+    func standByTextSize(apart gap: CGFloat) {
+        fitTextSize(gap)
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (row: UIStackView, _) in row.fitTextSize(gap) }
+    }
+
+    private func fitTextSize(_ gap: CGFloat) {
+        stand(sideBySide: !traitCollection.preferredContentSizeCategory.isAccessibilityCategory, apart: gap)
+    }
 }
 
 extension UIButton {

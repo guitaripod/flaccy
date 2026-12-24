@@ -65,6 +65,9 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)
         center.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.playbackStateDidChange, object: nil)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            DispatchQueue.main.async { self.refreshSongRows() }
+        }
         MidgarLog.info("Genre page opened: \(name), \(albums.count) albums, \(tracks.count) songs", category: .ui)
     }
 
@@ -112,6 +115,11 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func playbackChanged() {
+        refreshSongRows()
+    }
+
+    /// Sets the songs' rows up again for the song that plays and the text size they are in.
+    private func refreshSongRows() {
         var snapshot = dataSource.snapshot()
         snapshot.reconfigureItems(snapshot.itemIdentifiers(inSection: .songs))
         dataSource.apply(snapshot, animatingDifferences: false)

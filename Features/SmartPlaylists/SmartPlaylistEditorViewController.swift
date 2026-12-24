@@ -282,7 +282,7 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
         amount.spacing = 10
         amount.alignment = .center
         let row = UIStackView(arrangedSubviews: [label, UIView(), amount])
-        row.stand(sideBySide: !traitCollection.preferredContentSizeCategory.isAccessibilityCategory, apart: 10)
+        row.standByTextSize(apart: 10)
         Self.embed(row, in: cell, leading: false)
         return cell
     }
@@ -466,10 +466,8 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
     static func menuButton(
         options: [(title: String, isOn: Bool, pick: () -> Void)], style: UIButton.Configuration, oneWord: Bool = false
     ) -> UIButton {
-        let wraps = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory && !oneWord
         var configuration = style
         configuration.cornerStyle = .capsule
-        configuration.titleLineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 10)
         let button = UIButton(configuration: configuration)
         button.menu = UIMenu(children: options.map { option in
@@ -478,6 +476,8 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
             return action
         })
         button.configurationUpdateHandler = { button in
+            let wraps = UIApplication.shared.preferredContentSizeCategory.isAccessibilityCategory && !oneWord
+            button.configuration?.titleLineBreakMode = wraps ? .byWordWrapping : .byTruncatingTail
             button.titleLabel?.adjustsFontSizeToFitWidth = true
             button.titleLabel?.minimumScaleFactor = 0.75
         }
