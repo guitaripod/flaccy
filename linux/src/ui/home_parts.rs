@@ -314,6 +314,8 @@ fn hero_text(ui: &Rc<Ui>, lines: HeroLines, compact: bool) -> HeroText {
             }
             None => {
                 artist.add_css_class("dim");
+                artist.set_wrap(true);
+                artist.set_lines(2);
                 column.append(&artist);
             }
         }

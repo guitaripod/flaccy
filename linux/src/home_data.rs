@@ -1122,7 +1122,7 @@ mod tests {
         let HeroModel::DayOne(hero) = &model.hero else {
             panic!("expected day one");
         };
-        assert_eq!(hero.counts, "3 songs · 1 album");
+        assert_eq!(hero.counts, "3\u{a0}songs · 1\u{a0}album");
         assert!(hero.hi_res.is_none());
     }
 

@@ -161,10 +161,10 @@ pub fn up_next_kicker(is_playing: bool) -> &'static str {
     }
 }
 
-/// "1,284 songs · 112 albums".
+/// "1,284 songs · 112 albums", which a narrow window breaks at the dot and never between a number and its noun.
 pub fn day_one_counts(songs: usize, albums: usize) -> String {
     format!(
-        "{} {} · {} {}",
+        "{}\u{a0}{} · {}\u{a0}{}",
         group_digits(songs),
         if songs == 1 { "song" } else { "songs" },
         group_digits(albums),
@@ -361,8 +361,8 @@ mod tests {
 
     #[test]
     fn c9_day_one_copy() {
-        assert_eq!(day_one_counts(1284, 112), "1,284 songs · 112 albums");
-        assert_eq!(day_one_counts(1, 1), "1 song · 1 album");
+        assert_eq!(day_one_counts(1284, 112), "1,284\u{a0}songs · 112\u{a0}albums");
+        assert_eq!(day_one_counts(1, 1), "1\u{a0}song · 1\u{a0}album");
         assert_eq!(hi_res_line(38), Some("38 of them hi-res".into()));
         assert_eq!(hi_res_line(0), None);
     }
