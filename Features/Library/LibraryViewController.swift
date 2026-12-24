@@ -46,6 +46,7 @@ final class LibraryViewController: UIViewController, SonglinkShareable {
     var header: CollapsingHeaderView!
     let segmentRow = UIView()
     private var barFoot: BarFoot?
+    var carouselRoom = CarouselRoom()
     var prewarmedArtworkGeneration = -1
     var artworkPrewarmTask: Task<Void, Never>?
     let firstSnapshotReady = DisplayWarmupSignal()

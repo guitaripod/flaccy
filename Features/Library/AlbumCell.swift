@@ -4,6 +4,33 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "AlbumCell"
 
+    private static let titleGap: CGFloat = 6
+    private static let artistGap: CGFloat = 4
+    private static let metaGap: CGFloat = 2
+
+    private static func titleFont(for traits: UITraitCollection? = nil) -> UIFont {
+        .scaled(.footnote, size: 14, weight: .semibold, maxSize: 30, compatibleWith: traits)
+    }
+
+    private static func artistFont(for traits: UITraitCollection? = nil) -> UIFont {
+        .scaled(.caption1, size: 12, weight: .regular, maxSize: 26, compatibleWith: traits)
+    }
+
+    private static func metaFont(for traits: UITraitCollection? = nil) -> UIFont {
+        .scaled(.caption2, size: 10, weight: .regular, maxSize: 22, compatibleWith: traits)
+    }
+
+    /// What the lines under the cover take for a reader with `traits`. A label measures them, since a theme gives labels a
+    /// typeface of its own.
+    static func captionHeight(for traits: UITraitCollection) -> CGFloat {
+        let label = UILabel()
+        let rows = [(titleFont(for: traits), traits.lines()), (artistFont(for: traits), 1), (metaFont(for: traits), 1)]
+        return rows.reduce(titleGap + artistGap + metaGap) { height, row in
+            label.font = row.0
+            return height + (label.font.lineHeight * CGFloat(row.1)).rounded(.up)
+        }
+    }
+
     private let artworkContainer = UIView()
 
     var zoomCover: UIView? { artworkView }
@@ -50,18 +77,18 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
         setupShimmerLayer()
         setupOverlayBadges()
 
-        titleLabel.font = .scaled(.footnote, size: 14, weight: .semibold)
+        titleLabel.font = Self.titleFont()
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.setLines()
         titleLabel.lineBreakMode = .byTruncatingTail
 
-        artistLabel.font = .scaled(.caption1, size: 12, weight: .regular)
+        artistLabel.font = Self.artistFont()
         artistLabel.adjustsFontForContentSizeCategory = true
         artistLabel.textColor = .flaccySecondaryLabel
         artistLabel.numberOfLines = 1
         artistLabel.lineBreakMode = .byTruncatingTail
 
-        metaLabel.font = .scaled(.caption2, size: 10, weight: .regular)
+        metaLabel.font = Self.metaFont()
         metaLabel.adjustsFontForContentSizeCategory = true
         metaLabel.textColor = .flaccySecondaryLabel
         metaLabel.numberOfLines = 1
@@ -70,9 +97,9 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
         let stack = UIStackView(arrangedSubviews: [artworkContainer, titleLabel, artistLabel, metaLabel])
         stack.axis = .vertical
-        stack.spacing = 6
-        stack.setCustomSpacing(4, after: titleLabel)
-        stack.setCustomSpacing(2, after: artistLabel)
+        stack.spacing = Self.titleGap
+        stack.setCustomSpacing(Self.artistGap, after: titleLabel)
+        stack.setCustomSpacing(Self.metaGap, after: artistLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stack)
 

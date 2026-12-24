@@ -294,6 +294,7 @@ targets:
           - Home/HomeViewController+Layout.swift
           - Home/HomeViewController.swift
           - Library/AlbumCell.swift
+          - Library/CarouselRoom.swift
           - Library/ComputerTransferGuideViewController.swift
           - Library/ImportContinuation.swift
           - Library/ImportHelpViewController.swift
