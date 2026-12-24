@@ -20,6 +20,8 @@ nonisolated enum DiscoverCopy {
     static var notInYourLibrary: String { String(localized: "Not in Your Library") }
     static var onYourWantlist: String { String(localized: "On Your Wantlist") }
     static var searchPrompt: String { String(localized: "Albums and artists") }
+    static var searchDiscover: String { String(localized: "Search Discover") }
+    static var searchDetail: String { String(localized: "Find music that isn't in your library yet.") }
 
     static func want(_ isWanted: Bool) -> String {
         isWanted ? String(localized: "Remove from Wantlist") : String(localized: "Add to Wantlist")

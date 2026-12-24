@@ -11,7 +11,7 @@ import UIKit
 /// Launch with `--exercise-library-walk` after copying a library into Documents. `FLACCY_LANDSCAPE=1`
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
 /// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given; `artist-lacking:<name>`
-/// stands at the records of theirs the library does not have), `home:today`, `search:<query>`, `recap`, `settings`,
+/// stands at the records of theirs the library does not have), `home:today`, `search:<query>` (`search-discover:<query>` asks Discover), `recap`, `settings`,
 /// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
 /// `now-playing:<album title>`, which plays that album and opens the full player, or one of `DiscoverRoutes`.
 ///
@@ -145,9 +145,9 @@ enum LibraryWalkExercise {
             let page = ArtistDetailViewController(artist: name)
             navigation.pushViewController(page, animated: false)
             if kind == "artist-lacking" { await page.demoShowLacking() }
-        case "search":
+        case "search", "search-discover":
             tabs.show(.search)
-            tabs.search.demoSearch(query: value)
+            await tabs.search.demoType(value, in: kind == "search" ? .library : .discover)
         case "recap":
             tabs.show(.recap)
         case "settings":

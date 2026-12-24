@@ -80,14 +80,15 @@ final class MacDiscoverSearchView: NSView {
     }
 
     private func render() {
-        guard let world = model.world else { return }
         artists.forEach { $0.removeFromSuperview() }
-        artists = model.found.artists.map { place in
-            let button = MacDiscoverNameButton(world.catalog.artists[place].name, DiscoverCopy.albums(world.albums(of: place).count))
-            button.onClick = { [weak self] in self?.actions.open(.artist(place)) }
-            document.addSubview(button)
-            return button
-        }
+        artists = model.found.world.map { world in
+            model.found.artists.map { place in
+                let button = MacDiscoverNameButton(world.catalog.artists[place].name, DiscoverCopy.albums(world.albums(of: place).count))
+                button.onClick = { [weak self] in self?.actions.open(.artist(place)) }
+                document.addSubview(button)
+                return button
+            }
+        } ?? []
         let isEmpty = model.found.isEmpty && !model.text.isEmpty
         nothing.isHidden = !isEmpty || model.isAsking
         if isEmpty, model.isAsking { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
@@ -148,7 +149,7 @@ final class MacDiscoverSearchView: NSView {
     }
 
     private func fillAlbum(_ tile: MacDiscoverTile, _ index: Int) {
-        guard let world = model.world, let card = tile as? MacDiscoverCardView, model.found.albums.indices.contains(index) else { return }
+        guard let world = model.found.world, let card = tile as? MacDiscoverCardView, model.found.albums.indices.contains(index) else { return }
         let place = model.found.albums[index]
         fill(card, DiscoverCardLook(Discover.Card(album: place), on: nil, in: world, model.person, model.day))
     }

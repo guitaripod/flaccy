@@ -6,47 +6,8 @@ import XCTest
 nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
-    private final class Rig {
-        let server: LoopbackServer
-        let library = StandInLibrary()
-        let memory: DiscoverMemory
-        let suite = "DiscoverStoreTests-\(UUID().uuidString)"
-        let folder = DiscoverFixture.folder()
-        var now: Date
-
-        /// A person with an album by each of four artists, at noon on 24 December 2026.
-        init() async throws {
-            server = try LoopbackServer { DiscoverFixture.answer($0.path) }
-            await server.start()
-            memory = DiscoverMemory(defaults: try XCTUnwrap(UserDefaults(suiteName: suite)))
-            now = try Self.moment(hour: 12)
-            library.albums = (0..<4).map { DiscoverFixture.shelved($0, 0) }
-        }
-
-        static func moment(hour: Int, minute: Int = 0) throws -> Date {
-            try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 24, hour: hour, minute: minute)))
-        }
-
-        func store(country: String = "us", looksAfterLoansEvery: Duration = .seconds(60)) -> DiscoverStore {
-            let address = URL(string: "http://127.0.0.1:\(server.port)")
-            let client = DiscoverClient(baseURL: address, covers: address)
-            return DiscoverStore(
-                files: DiscoverFiles(client: client, folder: folder.appending(path: "files")),
-                covers: DiscoverCovers(client: client, folder: folder.appending(path: "covers")),
-                memory: memory, library: library, country: country, now: { [weak self] in self?.now ?? Date() }, looksAfterLoansEvery: looksAfterLoansEvery
-            )
-        }
-
-        func clear() {
-            server.stop()
-            UserDefaults.standard.removePersistentDomain(forName: suite)
-            try? FileManager.default.removeItem(at: folder)
-        }
-    }
-
-    @MainActor
     func testTheFirstOpenReadsWhatTheServerHasAndPicksAWeek() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store()
         store.open()
@@ -82,7 +43,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testWithoutANetworkWhatIsKeptOpensWithTheSameAlbum() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let first = rig.store()
         first.open()
@@ -100,7 +61,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testWithNothingKeptAndNobodyThereItSaysSo() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         rig.server.stop()
         let store = rig.store()
@@ -113,7 +74,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testTheChartsOfAnotherCountryStandInForOneThatHasNone() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store(country: "fi")
         store.open()
@@ -124,7 +85,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testHomeHasItsWeekPickedAndTheCatalogueIsLetGoOf() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store()
         XCTAssertNil(store.leaf)
@@ -148,7 +109,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testACatalogueOnLoanStaysUntilNobodyHasItAnyMore() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let first = rig.store()
         first.open()
@@ -171,7 +132,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testAnArtistsPageOffersWhatTheLibraryLacks() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let first = rig.store()
         first.open()
@@ -194,7 +155,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testANoPutsAnotherAlbumInItsPlaceAndTakingItBackReturnsIt() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store()
         store.stockHome(coversOf: 300)
@@ -220,9 +181,9 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testTheDayTurnsAtFiveInTheMorning() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
-        rig.now = try Rig.moment(hour: 4, minute: 59)
+        rig.now = try DiscoverRig.moment(hour: 4, minute: 59)
         let store = rig.store()
         store.open()
         await store.settle()
@@ -230,7 +191,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
         XCTAssertEqual(store.day.date, "2026-12-23")
         XCTAssertEqual(store.leaf, week[0])
 
-        rig.now = try Rig.moment(hour: 5)
+        rig.now = try DiscoverRig.moment(hour: 5)
         XCTAssertEqual(store.leaf, week[1], "Home needs nothing opened for it")
         store.open()
         await store.settle()
@@ -241,7 +202,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testALibraryThatChangesIsHeardAgain() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store()
         store.open()
@@ -254,7 +215,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
 
     @MainActor
     func testAnAlbumTheCatalogueInHandDoesNotHoldIsKnownByItsName() async throws {
-        let rig = try await Rig()
+        let rig = try await DiscoverRig()
         defer { rig.clear() }
         let store = rig.store()
         let owned = Discover.Album(id: "Q11", title: "First Rook", credit: "Rook")

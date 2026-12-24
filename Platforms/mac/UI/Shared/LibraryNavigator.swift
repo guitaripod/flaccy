@@ -63,6 +63,13 @@ enum LibraryNavigator {
         NotificationCenter.default.post(name: .flaccyRevealGenre, object: nil, userInfo: [Key.genre: key])
     }
 
+    /// Goes to a section with the words in the search field, which are then looked for there.
+    static func search(in section: SidebarSection) {
+        NotificationCenter.default.post(
+            name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: section.rawValue, SectionNotificationKey.isSearching: true]
+        )
+    }
+
     /// Opens a page of Discover, one of an album the library need not have among them.
     static func reveal(_ page: Discovered) {
         NotificationCenter.default.post(name: .flaccyRevealInDiscover, object: nil, userInfo: [Key.discovered: page])

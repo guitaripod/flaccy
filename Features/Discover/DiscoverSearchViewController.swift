@@ -21,6 +21,8 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
     /// How many lines of artists stand over the albums until all of them are asked for.
     private static let artistLines = 3
     private static let margin: CGFloat = 20
+    /// How far the first part stands below what the search field and its switch take up.
+    private static let head: CGFloat = 8
     private static let gap: CGFloat = 28
 
     private let model = DiscoverSearchModel()
@@ -35,6 +37,8 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
     var onOpen: ((UIViewController, @escaping () -> UIView?) -> Void)?
     /// Puts words in the search field.
     var onAsk: ((String) -> Void)?
+    /// What the page says before anything was ever asked; nothing where it lies over a page of its own.
+    var prompt: UIContentUnavailableConfiguration?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -44,8 +48,12 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = .clear
         collectionView.keyboardDismissMode = .onDrag
+        collectionView.contentInsetAdjustmentBehavior = .scrollableAxes
+        collectionView.alwaysBounceVertical = true
+        collectionView.contentInset.top = Self.head
         collectionView.delegate = self
         view.addSubview(collectionView)
+        setContentScrollView(collectionView)
         setupSource()
         model.onChange = { [weak self] in self?.render() }
         NotificationCenter.default.addObserver(self, selector: #selector(storeChanged), name: DiscoverStore.didChange, object: nil)
@@ -145,8 +153,13 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         }
         if snapshot.sectionIdentifiers.contains(.artists) { snapshot.reloadSections([.artists]) }
         source.apply(snapshot, animatingDifferences: false)
-        let isEmpty = !model.text.isEmpty && model.found.isEmpty && !model.isAsking
-        contentUnavailableConfiguration = isEmpty ? UIContentUnavailableConfiguration.search() : nil
+        contentUnavailableConfiguration = emptyState(snapshot.numberOfItems == 0)
+    }
+
+    private func emptyState(_ isEmpty: Bool) -> UIContentUnavailableConfiguration? {
+        guard isEmpty else { return nil }
+        if model.text.isEmpty { return prompt }
+        return model.isAsking ? nil : .search()
     }
 
     private func unfoldArtists() {
@@ -163,7 +176,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
             content.text = words
             content.image = UIImage(systemName: "clock")
         case .artist(let place):
-            guard let world = model.world else { return }
+            guard let world = model.found.world else { return }
             content.text = world.catalog.artists[place].name
             content.secondaryText = DiscoverCopy.albums(world.albums(of: place).count)
             content.secondaryTextProperties.color = .flaccySecondaryLabel
@@ -177,11 +190,11 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
     }
 
     private func show(_ item: Item, in cell: DiscoverRowCell) {
-        guard let world = model.world else { return }
         let look: DiscoverCardLook
         let album: Discover.Album
         switch item {
         case .album(let place):
+            guard let world = model.found.world else { return }
             look = DiscoverCardLook(Discover.Card(album: place), on: nil, in: world, model.person, model.day)
             album = look.album
         case .elsewhere(let found):

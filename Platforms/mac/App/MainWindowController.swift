@@ -13,6 +13,7 @@ final class MainWindowController: NSWindowController {
     private var spaceKeyMonitor: Any?
     private var searchItem: NSSearchToolbarItem?
     private var customizeItem: NSToolbarItem?
+    private let scope = SearchScope()
 
     convenience init() {
         let window = NSWindow(
@@ -174,7 +175,7 @@ extension MainWindowController: NSToolbarDelegate {
     private static let customizeIdentifier = NSToolbarItem.Identifier("CustomizeHome")
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
-        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, Self.customizeIdentifier, Self.searchIdentifier]
+        [.toggleSidebar, .sidebarTrackingSeparator, .flexibleSpace, Self.customizeIdentifier, SearchScope.identifier, Self.searchIdentifier]
     }
 
     func toolbarAllowedItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {
@@ -197,6 +198,7 @@ extension MainWindowController: NSToolbarDelegate {
             customizeItem = item
             return item
         }
+        if itemIdentifier == SearchScope.identifier { return scope.item }
         guard itemIdentifier == Self.searchIdentifier else { return nil }
         let item = NSSearchToolbarItem(itemIdentifier: itemIdentifier)
         item.searchField.placeholderString = Self.searchPrompt

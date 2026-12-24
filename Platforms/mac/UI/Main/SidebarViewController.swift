@@ -9,6 +9,7 @@ final class SidebarViewController: NSViewController {
 
     private let outlineView = NSOutlineView()
     private let scrollView = NSScrollView()
+    private var isSearching = false
     private let first: [SidebarSection] = [.home, .discover]
     private let groups: [(title: String, sections: [SidebarSection])] = [
         (String(localized: "Library"), [.albums, .songs, .artists, .genres, .playlists]),
@@ -58,10 +59,14 @@ final class SidebarViewController: NSViewController {
         select(LaunchSectionSetting.section())
     }
 
-    func select(_ section: SidebarSection) {
+    /// Picks a section. The words in the search field go along when it is picked for `searching` them, and otherwise end with
+    /// the page they were typed on.
+    func select(_ section: SidebarSection, searching: Bool = false) {
         let row = outlineView.row(forItem: section)
         guard row >= 0 else { return }
+        isSearching = searching
         outlineView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        isSearching = false
     }
 
     var visibleRowCount: Int {
@@ -118,7 +123,7 @@ extension SidebarViewController: NSOutlineViewDelegate {
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
         guard let section = outlineView.item(atRow: outlineView.selectedRow) as? SidebarSection else { return }
-        if !LibrarySearchState.query.isEmpty {
+        if !isSearching, !LibrarySearchState.query.isEmpty {
             LibrarySearchState.requestClear()
         }
         LaunchSectionSetting.remember(section)

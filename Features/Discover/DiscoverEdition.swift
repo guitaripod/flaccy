@@ -7,6 +7,8 @@ nonisolated struct DiscoverEdition: Sendable {
     /// The country whose charts stand in for one Apple keeps none of.
     static let otherCountry = "us"
 
+    /// Tells one from the next, whose albums may stand in other places.
+    let id = UUID()
     let world: Discover.World
     /// Whether the catalogue itself is in it, and not the day's feed alone.
     let isWhole: Bool

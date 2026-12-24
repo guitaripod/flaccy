@@ -136,6 +136,7 @@ final class DiscoverViewController: UIViewController {
         search.searchResultsUpdater = results
         search.showsSearchResultsController = true
         search.searchBar.placeholder = DiscoverCopy.searchPrompt
+        search.delegate = self
         results.onOpen = { [weak self] page, cover in self?.open(page, from: cover) }
         results.onAsk = { [weak search] words in
             search?.searchBar.text = words
@@ -253,6 +254,18 @@ final class DiscoverViewController: UIViewController {
         navigationItem.searchController?.searchBar.text = words
     }
     #endif
+}
+
+/// The page's large title gives its room to what a search finds, which would otherwise begin a title's height below the field.
+extension DiscoverViewController: UISearchControllerDelegate {
+
+    func willPresentSearchController(_ searchController: UISearchController) {
+        navigationItem.largeTitleDisplayMode = .never
+    }
+
+    func willDismissSearchController(_ searchController: UISearchController) {
+        navigationItem.largeTitleDisplayMode = .always
+    }
 }
 
 extension DiscoverViewController: UICollectionViewDelegate {

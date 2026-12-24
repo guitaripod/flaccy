@@ -60,7 +60,7 @@ pub fn show_page(sidebar: &gtk::ListBox, name: &str) {
 /// back. Typing over a page pushed onto the library returns to the list the
 /// query applies to. A search belongs to the place it was typed in: choosing
 /// any page in the sidebar, the current one included, clears it and opens
-/// that page whole.
+/// that page whole. Only `search_scope::SEARCH_PAGE` takes the query along.
 fn attach_search_results(
     ui: &Rc<Ui>,
     stack: &gtk::Stack,
@@ -101,14 +101,29 @@ fn attach_search_results(
             None,
         );
         let stack = stack.clone();
+        let nav = nav.clone();
         let behind = Rc::clone(&behind);
         action.connect_activate(move |_, _| {
+            nav.pop_to_tag("root");
             let Some(visible) = stack.visible_child_name() else { return };
             if visible.as_str() == ui::search::PAGE {
                 return;
             }
             *behind.borrow_mut() = Some(visible.to_string());
             stack.set_visible_child_name(ui::search::PAGE);
+        });
+        ui.window.add_action(&action);
+    }
+    let goes_on = Rc::new(Cell::new(false));
+    {
+        let action = gio::SimpleAction::new(ui::search_scope::SEARCH_PAGE.trim_start_matches("win."), Some(glib::VariantTy::STRING));
+        let (nav, sidebar, goes_on) = (nav.clone(), sidebar.clone(), Rc::clone(&goes_on));
+        action.connect_activate(move |_, name| {
+            let Some(name) = name.and_then(|name| name.str()) else { return };
+            nav.pop_to_tag("root");
+            goes_on.set(true);
+            show_page(&sidebar, name);
+            goes_on.set(false);
         });
         ui.window.add_action(&action);
     }
@@ -121,7 +136,7 @@ fn attach_search_results(
             };
             behind.borrow_mut().take();
             stack.set_visible_child_name(page.name);
-            if !search.text().is_empty() {
+            if !goes_on.get() && !search.text().is_empty() {
                 search.set_text("");
             }
         })
@@ -660,6 +675,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     let bubble_host = gtk::Overlay::new();
     let toolbar_view = adw::ToolbarView::new();
     toolbar_view.add_top_bar(&header);
+    ui::search_scope::install(&ui, &header, &toolbar_view, &stack);
     toolbar_view.set_content(Some(&toast_overlay));
     toolbar_view.add_bottom_bar(&ui::transport::build(&ui, &bubble_host));
     bubble_host.set_child(Some(&toolbar_view));

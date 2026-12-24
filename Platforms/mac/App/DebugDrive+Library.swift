@@ -182,6 +182,11 @@ extension DebugDrive {
         LibrarySearchState.update("zzzz-no-such-song")
         try? await Task.sleep(for: .seconds(1))
         report("typing on Songs sets the search", LibrarySearchState.query == "zzzz-no-such-song")
+        for section in [SidebarSection.discover, .songs] {
+            LibraryNavigator.search(in: section)
+            try? await Task.sleep(for: .seconds(1))
+            report("searching in \(section.title) takes the words there", ActiveSection.current == section && LibrarySearchState.query == "zzzz-no-such-song")
+        }
         sidebar.select(.albums)
         try? await Task.sleep(for: .seconds(1))
         report("picking Albums in the sidebar clears the search", LibrarySearchState.query.isEmpty)

@@ -13,7 +13,7 @@ use crate::library::{format_time, ArtistEntry, Library, Track};
 use crate::search::{self, PlaylistName, Results, TopHit};
 use crate::ui::home_parts as parts;
 use crate::ui::playlists::{self, PlaylistCard};
-use crate::ui::{albums, artist_page, artists, artwork, context, Ui};
+use crate::ui::{albums, artist_page, artists, artwork, context, search_scope, Ui};
 use adw::prelude::*;
 use gtk::{gdk, pango};
 use std::cell::{Cell, RefCell};
@@ -72,6 +72,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     let nothing = adw::StatusPage::builder()
         .icon_name("flaccy-search-symbolic")
         .title("No Results")
+        .child(&search_scope::search_discover_button())
         .vexpand(true)
         .build();
     let stack = gtk::Stack::builder()
@@ -234,11 +235,7 @@ impl State {
         let link: Option<parts::HeadingLink> = (found.total > found.shown.len()).then(|| {
             let window = self.ui.window.clone();
             let open: Box<dyn Fn()> = Box::new(move || {
-                gtk::prelude::ActionGroupExt::activate_action(
-                    &window,
-                    "show-page",
-                    Some(&page.to_variant()),
-                );
+                let _ = WidgetExt::activate_action(&window, search_scope::SEARCH_PAGE, Some(&page.to_variant()));
             });
             (label.as_str(), open)
         });

@@ -763,6 +763,7 @@ final class LibraryEmptyStateView: NSView {
     private let subtitle = NSTextField(labelWithString: "")
     private let spinner = NSProgressIndicator()
     private let buttons = NSStackView()
+    private let searchDiscover = NSButton()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -797,11 +798,17 @@ final class LibraryEmptyStateView: NSView {
         buttons.orientation = .horizontal
         buttons.spacing = 12
 
+        searchDiscover.title = DiscoverCopy.searchDiscover
+        searchDiscover.target = self
+        searchDiscover.action = #selector(lookInDiscover)
+        searchDiscover.bezelStyle = .glass
+        searchDiscover.controlSize = .large
+
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
 
-        let stack = NSStackView(views: [icon, title, subtitle, buttons, spinner])
+        let stack = NSStackView(views: [icon, title, subtitle, buttons, searchDiscover, spinner])
         stack.orientation = .vertical
         stack.spacing = 12
         stack.alignment = .centerX
@@ -822,28 +829,36 @@ final class LibraryEmptyStateView: NSView {
         icon.image = NSImage(systemSymbolName: "music.note.house", accessibilityDescription: nil)
         title.stringValue = String(localized: "Your library is empty")
         subtitle.stringValue = String(localized: "Choose a music folder to index in place, or import files into Flaccy's own library.")
-        buttons.isHidden = false
+        offer(buttons)
     }
+
+    /// Leaves room for one way on, or for none.
+    private func offer(_ way: NSView?) {
+        for view in [buttons, searchDiscover] { view.isHidden = view !== way }
+    }
+
+    /// Asks Discover for the words the library has nothing for.
+    @objc private func lookInDiscover() { LibraryNavigator.search(in: .discover) }
 
     func showNoResults(query: String) {
         icon.image = NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: nil)
         title.stringValue = String(localized: "No Results")
         subtitle.stringValue = String(localized: "Nothing in your library matches \u{201C}\(query)\u{201D}.")
-        buttons.isHidden = true
+        offer(searchDiscover)
     }
 
     func showNoGenres() {
         icon.image = NSImage(systemSymbolName: SidebarSection.genres.symbolName, accessibilityDescription: nil)
         title.stringValue = GenreCopy.emptyTitle
         subtitle.stringValue = GenreCopy.emptyMessage
-        buttons.isHidden = true
+        offer(nil)
     }
 
     func showNoMatches(for filterTitle: String) {
         icon.image = NSImage(systemSymbolName: "line.3.horizontal.decrease.circle", accessibilityDescription: nil)
         title.stringValue = String(localized: "No Results")
         subtitle.stringValue = String(localized: "No songs match \u{201C}\(filterTitle)\u{201D} yet.")
-        buttons.isHidden = true
+        offer(nil)
     }
 
     func setLoading(_ loading: Bool) {

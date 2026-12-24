@@ -4,8 +4,30 @@ import UIKit
 
 /// The Search tab. It asks the Library's own view model for matches, so a
 /// query finds exactly what the Library's segments would, and shows albums,
-/// artists, songs and playlists together.
+/// artists, songs and playlists together. The switch under the field asks
+/// Discover the same words instead, for the music that is not in the library.
 final class SearchViewController: UIViewController, SonglinkShareable {
+
+    /// What a search looks through.
+    nonisolated enum Scope: Int, CaseIterable, Sendable {
+        case library
+        case discover
+
+        var title: String {
+            switch self {
+            case .library: String(localized: "Library")
+            case .discover: String(localized: "Discover")
+            }
+        }
+
+        @MainActor
+        var prompt: String {
+            switch self {
+            case .library: String(localized: "Albums, Artists, Songs")
+            case .discover: DiscoverCopy.searchPrompt
+            }
+        }
+    }
 
     nonisolated enum Section: Int, CaseIterable, Sendable {
         case albums
@@ -28,6 +50,8 @@ final class SearchViewController: UIViewController, SonglinkShareable {
 
     private let libraryViewModel: LibraryViewModel
     private let searchController = UISearchController(searchResultsController: nil)
+    private(set) var scope = Scope.library
+    private lazy var discover = makeDiscover()
 
     /// Puts the cursor in the search field, for ⌘F. Waits a turn so the tab
     /// is on screen before the field takes the keyboard.
@@ -61,7 +85,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
     }
 
     @objc private func keyboardFocusCommand(_ command: UIKeyCommand) {
-        keyboardFocus?.handle(command)
+        if scope == .library { keyboardFocus?.handle(command) }
     }
 
     override func viewDidLoad() {
@@ -71,7 +95,10 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         navigationItem.hidesSearchBarWhenScrolling = false
         searchController.searchResultsUpdater = self
         searchController.obscuresBackgroundDuringPresentation = false
-        searchController.searchBar.placeholder = String(localized: "Albums, Artists, Songs")
+        searchController.searchBar.placeholder = scope.prompt
+        searchController.searchBar.scopeButtonTitles = Scope.allCases.map(\.title)
+        searchController.searchBar.delegate = self
+        searchController.scopeBarActivation = .onSearchActivation
         navigationItem.searchController = searchController
         definesPresentationContext = true
 
@@ -84,8 +111,13 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         )
     }
 
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if scope == .discover { PreviewPlayer.shared.stop() }
+    }
+
     @objc private func libraryDidChange() {
-        guard !query.isEmpty else { return }
+        guard !query.isEmpty, scope == .library else { return }
         runSearch()
     }
 
@@ -146,6 +178,16 @@ final class SearchViewController: UIViewController, SonglinkShareable {
         results = libraryViewModel.searchResults(for: text)
         applyResults()
     }
+
+    /// Looks for `text` the way a person does, with the field open and the switch under it, for a capture.
+    func demoType(_ text: String, in scope: Scope) async {
+        try? await Task.sleep(for: .seconds(1))
+        focusSearchField()
+        try? await Task.sleep(for: .seconds(1))
+        searchController.searchBar.searchTextField.text = text
+        look(in: scope)
+        updateSearchResults(for: searchController)
+    }
     #endif
 
     private func runSearch() {
@@ -191,10 +233,68 @@ final class SearchViewController: UIViewController, SonglinkShareable {
             configuration.secondaryText = SearchCopy.promptDetail
             contentUnavailableConfiguration = configuration
         } else if results.isEmpty {
-            contentUnavailableConfiguration = UIContentUnavailableConfiguration.search()
+            contentUnavailableConfiguration = nothingFound()
         } else {
             contentUnavailableConfiguration = nil
         }
+    }
+
+    /// What the library does not have, Discover may.
+    private func nothingFound() -> UIContentUnavailableConfiguration {
+        var configuration = UIContentUnavailableConfiguration.search()
+        configuration.button = .tinted()
+        configuration.button.title = DiscoverCopy.searchDiscover
+        configuration.button.image = UIImage(systemName: FlaccySidebarOutline.discover.symbol)
+        configuration.button.imagePadding = 6
+        configuration.button.cornerStyle = .capsule
+        configuration.buttonProperties.primaryAction = UIAction { [weak self] _ in self?.look(in: .discover) }
+        return configuration
+    }
+
+    private func makeDiscover() -> DiscoverSearchViewController {
+        let found = DiscoverSearchViewController()
+        var prompt = UIContentUnavailableConfiguration.empty()
+        prompt.image = UIImage(systemName: FlaccySidebarOutline.discover.symbol)
+        prompt.text = DiscoverCopy.searchDiscover
+        prompt.secondaryText = DiscoverCopy.searchDetail
+        found.prompt = prompt
+        found.onOpen = { [weak self] page, cover in
+            guard let navigation = self?.navigationController else { return }
+            if let album = page as? DiscoverAlbumViewController {
+                navigation.push(album, from: cover)
+            } else {
+                navigation.pushViewController(page, animated: true)
+            }
+        }
+        found.onAsk = { [weak self] words in self?.searchController.searchBar.text = words }
+        addChild(found)
+        found.view.frame = view.bounds
+        found.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(found.view)
+        found.didMove(toParent: self)
+        return found
+    }
+
+    /// Asks the library or Discover for the words in the field.
+    func look(in scope: Scope) {
+        guard scope != self.scope else { return }
+        self.scope = scope
+        UISelectionFeedbackGenerator().selectionChanged()
+        searchController.searchBar.selectedScopeButtonIndex = scope.rawValue
+        searchController.searchBar.placeholder = scope.prompt
+        if scope == .discover { DiscoverStore.shared.open() } else { PreviewPlayer.shared.stop() }
+        discover.view.isHidden = scope != .discover
+        collectionView.isHidden = scope == .discover
+        contentUnavailableConfiguration = nil
+        setContentScrollView(scope == .discover ? discover.contentScrollView(for: .top) : collectionView)
+        updateSearchResults(for: searchController)
+    }
+}
+
+extension SearchViewController: UISearchBarDelegate {
+
+    func searchBar(_ searchBar: UISearchBar, selectedScopeButtonIndexDidChange selectedScope: Int) {
+        Scope(rawValue: selectedScope).map(look)
     }
 }
 
@@ -202,7 +302,10 @@ extension SearchViewController: UISearchResultsUpdating {
 
     func updateSearchResults(for searchController: UISearchController) {
         query = searchController.searchBar.text ?? ""
-        if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if scope == .discover {
+            searchTask?.cancel()
+            discover.updateSearchResults(for: searchController)
+        } else if query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             searchTask?.cancel()
             results = LibraryViewModel.SearchResults()
             applyResults()

@@ -57,6 +57,7 @@ pub mod queue_panel;
 pub mod resize;
 pub mod screen;
 pub mod search;
+pub mod search_scope;
 pub mod seek_bar;
 pub mod servers;
 pub mod slider;

@@ -53,6 +53,9 @@ enum SidebarSection: Int, CaseIterable {
         case .wantlist, .charts, .yearInMusic, .listeningGuide: String(localized: "Explore")
         }
     }
+
+    /// Whether it is one of the library's own lists, which the words in the search field narrow.
+    var isOfTheLibrary: Bool { [.albums, .songs, .artists, .genres, .playlists].contains(self) }
 }
 
 extension SidebarSection {
@@ -132,4 +135,6 @@ extension Notification.Name {
 
 enum SectionNotificationKey {
     static let section = "section"
+    /// Whether the section goes on with the words in the search field.
+    static let isSearching = "isSearching"
 }

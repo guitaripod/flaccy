@@ -98,7 +98,7 @@ final class MainSplitViewController: NSSplitViewController {
         guard let raw = notification.userInfo?[SectionNotificationKey.section] as? Int,
               let section = SidebarSection(rawValue: raw) else { return }
         closeNowPlaying()
-        sidebarViewController.select(section)
+        sidebarViewController.select(section, searching: notification.userInfo?[SectionNotificationKey.isSearching] as? Bool ?? false)
     }
 
     @objc private func handleToggleQueue() {

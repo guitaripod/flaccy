@@ -5,12 +5,15 @@ import Foundation
 /// not hold once the typing rests. An older answer never replaces that of a newer question.
 final class DiscoverSearchModel {
 
-    struct Found: Equatable {
+    struct Found {
+        /// The catalogue the places below are of, `nil` until one has answered.
+        fileprivate(set) var edition: DiscoverEdition?
         var artists: [Int] = []
         var albums: [Int] = []
         /// Albums only Apple's store has.
         var elsewhere: [Discover.Album] = []
 
+        var world: Discover.World? { edition?.world }
         var isEmpty: Bool { artists.isEmpty && albums.isEmpty && elsewhere.isEmpty }
     }
 
@@ -21,21 +24,40 @@ final class DiscoverSearchModel {
     private static let mostRecent = 10
 
     private let store: DiscoverStore
+    private let samples: DiscoverSamples
     private let defaults: UserDefaults
     private(set) var text = ""
     private(set) var found = Found()
     /// Whether Apple's store has still to answer.
     private(set) var isAsking = false
     private var searching: Task<Void, Never>?
+    private var answering: Task<Void, Never>?
+    private var observer: NSObjectProtocol?
 
     var onChange: () -> Void = {}
 
-    init(store: DiscoverStore = .shared, defaults: UserDefaults = .standard) {
+    init(store: DiscoverStore = .shared, samples: DiscoverSamples = .shared, defaults: UserDefaults = .standard) {
         self.store = store
+        self.samples = samples
         self.defaults = defaults
+        observer = NotificationCenter.default.addObserver(forName: DiscoverStore.didChange, object: store, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.askTheNewCatalogue() }
+        }
     }
 
-    var world: Discover.World? { store.edition?.world }
+    isolated deinit {
+        searching?.cancel()
+        answering?.cancel()
+        observer.map(NotificationCenter.default.removeObserver)
+    }
+
+    /// Has a catalogue that came in since the last answer say what it finds.
+    private func askTheNewCatalogue() {
+        guard !text.isEmpty, let edition = store.edition, edition.id != found.edition?.id else { return }
+        answering?.cancel()
+        answering = Task { [text] in await answerFromHere(text) }
+    }
+
     var person: Discover.Person { store.person }
     var day: Discover.Day { store.day }
 
@@ -48,6 +70,7 @@ final class DiscoverSearchModel {
         guard text != self.text else { return }
         self.text = text
         searching?.cancel()
+        answering?.cancel()
         guard !text.isEmpty else {
             (found, isAsking) = (Found(), false)
             onChange()
@@ -63,10 +86,10 @@ final class DiscoverSearchModel {
     }
 
     private func answerFromHere(_ text: String) async {
-        guard let finder = await store.search(), let world, !Task.isCancelled else { return }
-        let here = await Self.find(text, finder, world)
-        guard !Task.isCancelled else { return }
-        found = Found(artists: here.artists, albums: here.albums, elsewhere: found.elsewhere.filter { Self.answers($0, text) })
+        guard let edition = store.edition, let finder = await store.search(), !Task.isCancelled else { return }
+        let here = await Self.find(text, finder, edition.world)
+        guard !Task.isCancelled, edition.id == store.edition?.id else { return }
+        found = Found(edition: edition, artists: here.artists, albums: here.albums, elsewhere: found.elsewhere.filter { Self.answers($0, text) })
         onChange()
     }
 
@@ -76,10 +99,10 @@ final class DiscoverSearchModel {
     }
 
     private func answerFromTheStore(_ text: String) async {
-        let albums = await DiscoverSamples.shared.albums(for: text) ?? []
+        let albums = await samples.albums(for: text) ?? []
         guard !Task.isCancelled else { return }
         found.elsewhere = albums.filter { album in
-            world.map { DiscoverLibrary.find($0, title: album.title, credit: album.credit, year: album.year) == nil } ?? true
+            store.edition.map { DiscoverLibrary.find($0.world, title: album.title, credit: album.credit, year: album.year) == nil } ?? true
         }
         isAsking = false
         onChange()
