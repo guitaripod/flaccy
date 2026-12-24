@@ -73,8 +73,8 @@ final class FlaccyServerDetailViewModel {
         return String(localized: "Last synced \(formatter.string(from: date))")
     }
 
-    var songs: String {
-        RemoteCopy.songs(songCount)
+    var songsValue: String {
+        Self.grouped(songCount)
     }
 
     var songCount: Int {

@@ -194,7 +194,6 @@ final class MacSetupRail: NSStackView {
             label.centerXAnchor.constraint(equalTo: node.centerXAnchor),
             label.centerYAnchor.constraint(equalTo: node.centerYAnchor),
             label.widthAnchor.constraint(equalToConstant: Metrics.node),
-            label.heightAnchor.constraint(equalToConstant: Metrics.node),
         ])
     }
 }

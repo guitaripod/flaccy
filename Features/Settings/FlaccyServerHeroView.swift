@@ -79,7 +79,7 @@ final class FlaccyServerHeroView: UIView {
         statusLabel.text = model.statusLine
         lastSyncedLabel.text = model.lastSyncedLine
         lastSyncedLabel.isHidden = model.lastSyncedLine == nil
-        songsColumn.setValue(FlaccyServerDetailViewModel.grouped(model.songCount))
+        songsColumn.setValue(model.songsValue)
         coversColumn.setValue(model.coversValue)
         lyricsColumn.setValue(model.lyricsValue)
         lookupsLabel.text = model.lookupsLine
