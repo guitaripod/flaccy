@@ -46,9 +46,12 @@ fn children(widget: &gtk::Widget) -> impl Iterator<Item = gtk::Widget> {
     std::iter::successors(widget.first_child(), |child| child.next_sibling())
 }
 
+/// Words that end in "…". A story that opens with a few lines goes on behind the Read More under it.
 fn cut(widget: &gtk::Widget) -> Option<String> {
+    const GOES_ON_BEHIND_A_BUTTON: [&str; 2] = ["artist-about-bio", "discover-story"];
     let label = widget.downcast_ref::<gtk::Label>().filter(|label| label.layout().is_ellipsized())?;
-    Some(format!("cut: {:?} at {} px in {}", label.text(), label.width(), place(widget)))
+    let is_folded = GOES_ON_BEHIND_A_BUTTON.iter().any(|story| label.has_css_class(story));
+    (!is_folded).then(|| format!("cut: {:?} at {} px in {}", label.text(), label.width(), place(widget)))
 }
 
 fn has_links(label: &gtk::Label) -> bool {

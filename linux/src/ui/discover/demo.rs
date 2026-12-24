@@ -42,7 +42,8 @@ pub fn follow(deeds: &Rc<Deeds>, narrow: impl Fn(Option<Family>) + 'static) {
                 demo.shoot(&format!("{size}-{at}-{}", screen.to_lowercase().replace(|letter: char| !letter.is_alphanumeric(), "-"))).await;
             }
         }
-        logger::info("discover", "DISCOVER SHOTS DONE");
+        let is_there = demo.deeds.discover.store.edition().is_some();
+        logger::info("discover", if is_there { "DISCOVER SHOTS DONE" } else { "DISCOVER SHOTS DONE WITHOUT A CATALOGUE" });
     });
 }
 

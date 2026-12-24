@@ -9,16 +9,19 @@ CLIENT is a built `flaccy`. OUT gets a picture of each page in OUT/<size>/, all 
 folder, and report.json. The first run seeds a library of invented music in OUT/home, which the next ones use again.
 
 Nothing here reaches the person at the desk: every client runs on an Xvfb of its own with a session bus that starts no
-services, a sound sink that plays into nothing, folders of its own and no network. Exits 1 when something was found.
+services, a sound sink that plays into nothing, folders of its own and a network with nothing on it but Discover's invented
+world (`scripts/discover/serve.py`). Exits 1 when something was found.
 
 Needs ffmpeg, Xvfb, dbus-run-session, ImageMagick, GStreamer's bad plugins (the silent sink) and user namespaces.
 """
 import argparse
 import concurrent.futures
 import contextlib
+import gzip
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import sqlite3
@@ -29,9 +32,26 @@ import time
 from pathlib import Path
 
 LINUX = Path(__file__).resolve().parent.parent / "linux"
+DISCOVER = Path(__file__).resolve().parent / "discover"
+DISCOVER_PORT = 8779
 SIZES = ["420x800", "640x800", "900x760", "1280x900"]
 FAIR_WIDTH = 90
 PREFERENCES = ["general", "appearance", "sound", "song-volumes", "lyrics", "music-videos", "prepare", "library", "servers", "lastfm"]
+
+DISCOVER_PAGES = {
+    "home-today": "home",
+    "discover": "page",
+    "discover-low": "page@0.5",
+    "discover-end": "page@1",
+    "discover-album": "album",
+    "discover-album-end": "album@1",
+    "discover-wall": "wall:everything",
+    "discover-filters": "filters:everything",
+    "discover-search": "search:the",
+    "discover-get-it": "get",
+    "search-discover": "find:songs the",
+    "artist-lacking": "artist:Meridian Wolde",
+}
 
 SCREENS = {
     "home": {"HOME": "1"},
@@ -77,6 +97,7 @@ SCREENS = {
     "add-server": {"PREFS": "servers", "SERVER_UI": "dialog"},
     "server": {"PREFS": "servers", "SERVER_UI": "detail"},
     "about": {"ABOUT": "1"},
+    **{name: {"VIEW": "discover", "DISCOVER": screen, "settle": 12} for name, screen in DISCOVER_PAGES.items()},
     **{f"settings-{page}": {"PREFS": page} for page in PREFERENCES},
 }
 
@@ -137,8 +158,16 @@ def hidden_screen(width, height):
         stop(screen)
 
 
+def beside(world, command):
+    """`command` with Discover's invented world served beside it, on the network the two have to themselves. It starts
+    once the world answers: a client that asks too early only says that it needs a connection."""
+    serve = [sys.executable, str(DISCOVER / "serve.py"), str(world), "--port", str(DISCOVER_PORT), "--covers", str(DISCOVER / "demo/covers")]
+    answers = f"until (exec 3<>/dev/tcp/127.0.0.1/{DISCOVER_PORT}) 2>/dev/null; do sleep 0.05; done"
+    return ["bash", "-c", f'ip link set lo up; {shlex.join(serve)} >/dev/null 2>&1 & {answers}; exec "$@"', "bash", *command]
+
+
 @contextlib.contextmanager
-def running(client, home, display, demo, log):
+def running(client, home, display, demo, log, world):
     """The client in demo mode with `home` as its folders, off the network and away from the person's bus and sound."""
     environment = {name: value for name, value in os.environ.items() if name not in {
         "DBUS_SESSION_BUS_ADDRESS", "AT_SPI_BUS_ADDRESS", "WAYLAND_DISPLAY", "PULSE_SERVER", "PIPEWIRE_REMOTE",
@@ -149,6 +178,7 @@ def running(client, home, display, demo, log):
         "XDG_CONFIG_HOME": f"{home}/config", "XDG_DATA_HOME": f"{home}/data", "XDG_CACHE_HOME": f"{home}/cache",
         "XDG_STATE_HOME": f"{home}/state", "XDG_RUNTIME_DIR": str(runtime), "DISPLAY": display, "GDK_BACKEND": "x11",
         "GSK_RENDERER": "cairo", "LIBGL_ALWAYS_SOFTWARE": "1", "GST_PLUGIN_FEATURE_RANK": "fakeaudiosink:MAX", "FLACCY_DEMO": "1",
+        **{f"FLACCY_DISCOVER_{name}": f"http://127.0.0.1:{DISCOVER_PORT}{path}" for name, path in [("URL", ""), ("COVERS", "/covers"), ("APPLE", "/apple")]},
         **{"FLACCY_GENRE" if name == "GENRE" else f"FLACCY_DEMO_{name}": value for name, value in demo.items()},
     }
     bus = home / "bus.conf"
@@ -156,7 +186,7 @@ def running(client, home, display, demo, log):
     with open(log, "w") as output:
         process = subprocess.Popen(
             ["unshare", "--map-root-user", "--net", "--mount", "--pid", "--fork", "--mount-proc", "--kill-child",
-             "dbus-run-session", f"--config-file={bus}", "--", str(client)],
+             *beside(world, ["dbus-run-session", f"--config-file={bus}", "--", str(client)])],
             env=environment, stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
         )
         try:
@@ -165,7 +195,16 @@ def running(client, home, display, demo, log):
             stop(process)
 
 
-def seeded_home(client, out):
+def invented_world(out):
+    """Discover's files as of today, and what its albums and artists are called."""
+    world = out / "world"
+    shutil.rmtree(world, ignore_errors=True)
+    subprocess.run([sys.executable, DISCOVER / "demo/demo.py", world], check=True, stdout=subprocess.DEVNULL)
+    lines = [line.split("\t") for line in gzip.decompress((world / "catalog.bin").read_bytes()).decode().splitlines()]
+    return world, {name for line in lines if line[0] in ("a", "r") for name in line[2:4] if name}
+
+
+def seeded_home(client, out, world):
     """The home every page starts from: a library of invented music, listened to for a year."""
     home = out / "home"
     if (home / "seeded").exists():
@@ -177,7 +216,7 @@ def seeded_home(client, out):
     print("seeding a library", flush=True)
     subprocess.run([LINUX / "demo-seed.sh", home / "music"], check=True, stdout=subprocess.DEVNULL)
     log = out / "scan.log"
-    with hidden_screen(1280, 900) as display, running(client, home, display, {"VIEW": "albums"}, log):
+    with hidden_screen(1280, 900) as display, running(client, home, display, {"VIEW": "albums"}, log, world):
         deadline = time.monotonic() + 60
         while "library debut recorded" not in log.read_text(errors="replace"):
             if time.monotonic() > deadline:
@@ -211,7 +250,7 @@ def is_a_long_name(finding, names):
     return bool(cut) and cut[1] in names and int(cut[2]) >= FAIR_WIDTH
 
 
-def look(client, home, out, size, name, settle):
+def look(client, home, world, names, out, size, name, settle):
     """One page at one window size: its picture, and what the client says does not fit."""
     wanted = dict(SCREENS[name])
     settle = max(settle, wanted.pop("settle", 0))
@@ -227,14 +266,15 @@ def look(client, home, out, size, name, settle):
         settings.write_text(dressed(settings.read_text(), wishes))
         log = own / "client.log"
         demo = {"CUT": "1", "SIZE": size, **wanted}
-        with hidden_screen(max(2 * width + 100, 2200), max(2 * height + 100, 1700)) as display, running(client, own, display, demo, log) as process:
+        with hidden_screen(max(2 * width + 100, 2200), max(2 * height + 100, 1700)) as display, running(client, own, display, demo, log, world) as process:
             time.sleep(settle)
             ended = process.poll() is not None
             subprocess.run(["import", "-window", "root", "-display", display, "-trim", "+repage", folder / f"{name}.png"], check=False)
         said = log.read_text(errors="replace")
-    names = names_in(home)
     found = sorted({finding for finding in re.findall(r"\[layout\] (.+)", said) if not is_a_long_name(finding, names)})
     found += sorted({line[:200] for line in said.splitlines() if re.search(r"panicked at|-CRITICAL \*\*", line)})
+    if "DISCOVER" in wanted and not re.search(r"DISCOVER SHOTS DONE$", said, re.MULTILINE):
+        found.append("the page did not come in time or came without its catalog")
     return found + (["the client ended by itself"] if ended else [])
 
 
@@ -260,15 +300,17 @@ def main():
     names, sizes = wanted.screens.split(","), wanted.sizes.split(",")
     if unknown := [name for name in names if name not in SCREENS]:
         parser.error(f"no screen called {', '.join(unknown)}; there are {', '.join(SCREENS)}")
-    if missing := [tool for tool in ["Xvfb", "dbus-run-session", "unshare", "ffmpeg", "import", "magick"] if not shutil.which(tool)]:
+    if missing := [tool for tool in ["Xvfb", "dbus-run-session", "unshare", "ip", "ffmpeg", "import", "magick"] if not shutil.which(tool)]:
         parser.error(f"install {', '.join(missing)} first")
     out = wanted.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
     client = in_its_folder(wanted.client.resolve(), out)
-    home = seeded_home(client, out)
+    world, albums = invented_world(out)
+    home = seeded_home(client, out, world)
+    known = names_in(home) | albums
     report = []
     with concurrent.futures.ThreadPoolExecutor(wanted.jobs) as pool:
-        looks = [(size, name, pool.submit(look, client, home, out, size, name, wanted.settle)) for size in sizes for name in names]
+        looks = [(size, name, pool.submit(look, client, home, world, known, out, size, name, wanted.settle)) for size in sizes for name in names]
         for size, name, answer in looks:
             found = answer.result()
             report.append({"size": size, "screen": name, "found": found})
