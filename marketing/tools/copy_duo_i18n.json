@@ -5,6 +5,11 @@
       "headline": "Mediathek und Player, *nebeneinander.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Entdecken",
+      "headline": "Finde deine *nächste Platte.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Buchform",
       "headline": "Cover auf der einen Seite, *Songtext auf der anderen.*",
@@ -13,11 +18,6 @@
     "album": {
       "kicker": "Verlustfrei",
       "headline": "Jedes Album, *neben dem, was läuft.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Als Nächstes",
-      "headline": "Deine Warteschlange, *auf der Gegenseite.*",
       "maxLines": 2
     },
     "laptop": {
@@ -57,6 +57,11 @@
       "headline": "Biblioteca y reproductor, *lado a lado.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Descubrir",
+      "headline": "Encuentra tu *próximo disco.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Pose de libro",
       "headline": "La portada en una página, *la letra en la otra.*",
@@ -65,11 +70,6 @@
     "album": {
       "kicker": "Sin pérdida",
       "headline": "Cada álbum, *junto a lo que suena.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "A continuación",
-      "headline": "Tu cola, *en la página de enfrente.*",
       "maxLines": 2
     },
     "laptop": {
@@ -109,6 +109,11 @@
       "headline": "La bibliothèque et le lecteur, *côte à côte.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Découvrir",
+      "headline": "Trouvez votre *prochain album.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Pose livre",
       "headline": "La pochette sur une page, *les paroles sur l'autre.*",
@@ -117,11 +122,6 @@
     "album": {
       "kicker": "Sans perte",
       "headline": "Chaque album, *à côté de ce qui joue.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "À suivre",
-      "headline": "Votre file, *sur la page d'en face.*",
       "maxLines": 2
     },
     "laptop": {
@@ -161,6 +161,11 @@
       "headline": "La libreria e il player, *fianco a fianco.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Scopri",
+      "headline": "Trova il tuo *prossimo disco.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Posa a libro",
       "headline": "Copertina su una pagina, *il testo sull'altra.*",
@@ -169,11 +174,6 @@
     "album": {
       "kicker": "Senza perdite",
       "headline": "Ogni album, *accanto a ciò che suona.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Successivi",
-      "headline": "La tua coda, *sulla pagina di fronte.*",
       "maxLines": 2
     },
     "laptop": {
@@ -213,6 +213,11 @@
       "headline": "ライブラリとプレーヤーを、*並べて。*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "見つける",
+      "headline": "次の一枚に、*出会う。*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "ブックポーズ",
       "headline": "アートは片面に、*歌詞はもう片面に。*",
@@ -221,11 +226,6 @@
     "album": {
       "kicker": "ロスレス",
       "headline": "すべてのアルバムを、*再生中の横に。*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "次に再生",
-      "headline": "キューは、*向かいのページに。*",
       "maxLines": 2
     },
     "laptop": {
@@ -265,6 +265,11 @@
       "headline": "보관함과 플레이어를, *나란히.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "발견",
+      "headline": "다음에 소장할 *앨범을 찾으세요.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "북 자세",
       "headline": "앨범 아트는 한 면에, *가사는 반대 면에.*",
@@ -273,11 +278,6 @@
     "album": {
       "kicker": "무손실",
       "headline": "모든 앨범을, *재생 중인 곡 옆에.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "다음 재생",
-      "headline": "대기열을, *맞은편 페이지에.*",
       "maxLines": 2
     },
     "laptop": {
@@ -317,6 +317,11 @@
       "headline": "Biblioteka i odtwarzacz, *obok siebie.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Odkrywaj",
+      "headline": "Znajdź swoją *następną płytę.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Pozycja książkowa",
       "headline": "Okładka na jednej stronie, *teksty na drugiej.*",
@@ -325,11 +330,6 @@
     "album": {
       "kicker": "Bezstratnie",
       "headline": "Każdy album, *obok tego, co gra.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Następne",
-      "headline": "Twoja kolejka, *na stronie obok.*",
       "maxLines": 2
     },
     "laptop": {
@@ -369,6 +369,11 @@
       "headline": "Biblioteca e player, *lado a lado.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Descobrir",
+      "headline": "Encontre seu *próximo disco.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Pose de livro",
       "headline": "Capa em uma página, *a letra na outra.*",
@@ -377,11 +382,6 @@
     "album": {
       "kicker": "Sem perdas",
       "headline": "Cada álbum, *ao lado do que está tocando.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "A seguir",
-      "headline": "Sua fila, *na página ao lado.*",
       "maxLines": 2
     },
     "laptop": {
@@ -421,6 +421,11 @@
       "headline": "资料库与播放器，*并排呈现。*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "发现",
+      "headline": "找到你的*下一张专辑。*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "书本姿态",
       "headline": "封面在一页，*歌词在另一页。*",
@@ -429,11 +434,6 @@
     "album": {
       "kicker": "无损",
       "headline": "每张专辑，*与正在播放并列。*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "接下来播放",
-      "headline": "播放队列，*就在对页。*",
       "maxLines": 2
     },
     "laptop": {
@@ -473,6 +473,11 @@
       "headline": "資料庫與播放器，*並排呈現。*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "發現",
+      "headline": "找到你的*下一張專輯。*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "書本姿勢",
       "headline": "封面在一頁，*歌詞在另一頁。*",
@@ -481,11 +486,6 @@
     "album": {
       "kicker": "無損",
       "headline": "每張專輯，*就在播放中的旁邊。*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "接著播放",
-      "headline": "待播清單，*就在對頁。*",
       "maxLines": 2
     },
     "laptop": {
@@ -525,6 +525,11 @@
       "headline": "Bibliotek och spelare, *sida vid sida.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Upptäck",
+      "headline": "Hitta din *nästa skiva.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Bokläge",
       "headline": "Omslag på ena sidan, *låttext på den andra.*",
@@ -533,11 +538,6 @@
     "album": {
       "kicker": "Förlustfritt",
       "headline": "Varje album, *bredvid det som spelas.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Nästa",
-      "headline": "Din kö, *på sidan mitt emot.*",
       "maxLines": 2
     },
     "laptop": {
@@ -577,6 +577,11 @@
       "headline": "Bibliotek og afspiller, *side om side.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Opdag",
+      "headline": "Find din *næste plade.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Bogstilling",
       "headline": "Cover på den ene side, *sangtekst på den anden.*",
@@ -585,11 +590,6 @@
     "album": {
       "kicker": "Tabsfri",
       "headline": "Hvert album, *ved siden af det, der spiller.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Næste",
-      "headline": "Din kø, *på den modsatte side.*",
       "maxLines": 2
     },
     "laptop": {
@@ -629,6 +629,11 @@
       "headline": "Bibliotek og spiller, *side om side.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Oppdag",
+      "headline": "Finn din *neste plate.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Bokstilling",
       "headline": "Omslag på den ene siden, *sangtekst på den andre.*",
@@ -637,11 +642,6 @@
     "album": {
       "kicker": "Tapsfritt",
       "headline": "Hvert album, *ved siden av det som spilles.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Neste",
-      "headline": "Køen din, *på siden rett overfor.*",
       "maxLines": 2
     },
     "laptop": {
@@ -681,6 +681,11 @@
       "headline": "Kirjasto ja soitin, *vierekkäin.*",
       "maxLines": 2
     },
+    "discover": {
+      "kicker": "Löydä",
+      "headline": "Seuraava levysi *löytyy täältä.*",
+      "maxLines": 2
+    },
     "book": {
       "kicker": "Kirja-asento",
       "headline": "Kansi toisella sivulla, *sanoitukset toisella.*",
@@ -689,11 +694,6 @@
     "album": {
       "kicker": "Häviötön",
       "headline": "Joka albumi *soivan kappaleen vieressä.*",
-      "maxLines": 2
-    },
-    "queue": {
-      "kicker": "Seuraavana",
-      "headline": "Jonosi, *vastasivulla.*",
       "maxLines": 2
     },
     "laptop": {

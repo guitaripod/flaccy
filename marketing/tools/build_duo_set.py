@@ -3,7 +3,7 @@
 
   build_duo_set.py --raw RAW_DIR --out OUT_DIR [--locales en,de] [--only home,book]
 
-RAW_DIR holds the raw captures `capture.py` (iphone-duo skill) writes, named <screen>__<state>.png,
+RAW_DIR holds the raw captures `capture_duo.py` writes, named <screen>__<state>.png,
 for en at its top level and for every other locale under <locale>/. Each capture is already the
 size of its App Store slot (inner 2853x2007 or 2007x2853, outer 2034x1398 or 1398x2034), and the
 slide keeps that size: caption on top, the Duo framed by `frames` below it.
@@ -21,14 +21,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 SLIDES = [
     dict(id="home", raw="home-playing__inner-landscape", accent=c.VIOLET, secondary=c.CORAL),
+    dict(id="discover", raw="discover-nq__inner-landscape", accent=c.BLUE, secondary=c.TEAL),
     dict(id="book", raw="lyrics__book-landscape", accent=c.CORAL, secondary=c.VIOLET),
     dict(id="album", raw="now-playing__inner-landscape", accent=c.ROSE, secondary=c.VIOLET),
-    dict(id="queue", raw="queue__inner-landscape", accent=c.TEAL, secondary=c.BLUE),
     dict(id="laptop", raw="now-playing__laptop-portrait", accent=c.VIOLET, secondary=c.TEAL),
     dict(id="scrobble", raw="charts__inner-portrait", accent=c.AMBER, secondary=c.CORAL),
-    dict(id="tracks", raw="album-nq__book-landscape", accent=c.BLUE, secondary=c.VIOLET),
+    dict(id="tracks", raw="discover-album-nq__inner-landscape", accent=c.TEAL, secondary=c.BLUE),
     dict(id="closed", raw="now-playing__outer-portrait", accent=c.CORAL, secondary=c.AMBER),
-    dict(id="library", raw="library__outer-portrait", accent=c.TEAL, secondary=c.VIOLET),
+    dict(id="library", raw="library__outer-portrait", accent=c.VIOLET, secondary=c.TEAL),
     dict(id="landscape", raw="now-playing__outer-landscape", accent=c.ROSE, secondary=c.BLUE),
 ]
 

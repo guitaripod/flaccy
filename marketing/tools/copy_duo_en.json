@@ -4,6 +4,11 @@
     "headline": "Library and player, *side by side.*",
     "maxLines": 1
   },
+  "discover": {
+    "kicker": "Discover",
+    "headline": "Find what to *own next.*",
+    "maxLines": 1
+  },
   "book": {
     "kicker": "Book pose",
     "headline": "Art on one page, *lyrics on the other.*",
@@ -12,11 +17,6 @@
   "album": {
     "kicker": "Lossless",
     "headline": "Every album, *beside what's playing.*",
-    "maxLines": 1
-  },
-  "queue": {
-    "kicker": "Up Next",
-    "headline": "Your queue, *on the facing page.*",
     "maxLines": 1
   },
   "laptop": {
