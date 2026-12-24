@@ -34,6 +34,7 @@ nonisolated enum ServerSyncBackgroundRefresh {
     private static func run(_ task: BGTask) {
         let handle = TaskHandle(task: task)
         let work = Task {
+            guard await LibraryGate.shared.open() else { return handle.task.setTaskCompleted(success: false) }
             let succeeded = await ServerSyncService.engine.performBackgroundRefresh()
             ServerSyncBackgroundRefresh.schedule()
             handle.task.setTaskCompleted(success: succeeded)

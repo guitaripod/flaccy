@@ -2,10 +2,21 @@ import Foundation
 import MidgarCore
 import FlaccyCore
 import GRDB
+import os
 
 public final class DatabaseManager: Sendable {
 
-    public static let shared = DatabaseManager()
+    /// The library, which the app opens through `openLibrary()` before anything uses it. There is nothing the app could do
+    /// without one, so what reaches this while the library cannot be opened ends the app.
+    public static let shared: DatabaseManager = {
+        do {
+            return try openLibrary()
+        } catch {
+            fatalError("Failed to open the library database, left as it was: \(error)")
+        }
+    }()
+
+    private static let library = OSAllocatedUnfairLock<DatabaseManager?>(initialState: nil)
 
     let dbQueue: DatabaseQueue
     let scrobbleRevisionCounter = RevisionCounter()
@@ -19,19 +30,49 @@ public final class DatabaseManager: Sendable {
     /// streak would stretch every one of those across fifty years of nothing.
     public static let firstDatedScrobble = Date(timeIntervalSince1970: 1_009_843_200)
 
-    private init() {
-        do {
-            let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            let dbDirectory = appSupport.appendingPathComponent("flaccy", isDirectory: true)
-            try FileManager.default.createDirectory(at: dbDirectory, withIntermediateDirectories: true)
-            let dbPath = dbDirectory.appendingPathComponent("library.sqlite").path
-            dbQueue = try Self.openOrRecover(at: dbPath)
-            let state = Self.serverSyncState(dbQueue)
-            serverSyncGate = ServerSyncGate(configured: state.configured, recording: state.recording)
-            MidgarLog.info("Database initialized at \(dbPath)", category: .database)
-        } catch {
-            fatalError("Failed to open the library database, left as it was: \(error)")
+    /// Opens the library, once for the life of the app. A library that cannot be opened stays as it was and this throws why,
+    /// so that the app can tell the person and try again once there is room.
+    @discardableResult
+    public static func openLibrary() throws -> DatabaseManager {
+        try library.withLock { library in
+            if let library { return library }
+            let opened = try openLibraryFile()
+            library = opened
+            return opened
         }
+    }
+
+    private static func openLibraryFile() throws -> DatabaseManager {
+        let file = libraryFile
+        try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let manager = DatabaseManager(try openOrRecover(at: file.path))
+        MidgarLog.info("Database initialized at \(file.path)", category: .database)
+        return manager
+    }
+
+    private static var libraryFile: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("flaccy/library.sqlite")
+    }
+
+    /// Whether the system keeps the library's file from the app, as it does before the first unlock after a restart.
+    public static var isLibraryHeldBack: Bool { isHeldBack(fileAt: libraryFile.path) }
+
+    /// Only opening a file says whether it is held back, since its permissions read the same then. One that is not there
+    /// is not.
+    static func isHeldBack(fileAt path: String) -> Bool {
+        let file = Darwin.open(path, O_RDONLY)
+        guard file < 0 else {
+            Darwin.close(file)
+            return false
+        }
+        return errno != ENOENT
+    }
+
+    private init(_ queue: DatabaseQueue, clock: @escaping @Sendable () -> Int64 = ServerSyncGate.systemClock) {
+        dbQueue = queue
+        let state = Self.serverSyncState(queue)
+        serverSyncGate = ServerSyncGate(configured: state.configured, recording: state.recording, clock: clock)
     }
 
     /// Opens the library at `path`, moving the file aside and starting a fresh
@@ -63,11 +104,8 @@ public final class DatabaseManager: Sendable {
     /// Opens a database at an arbitrary path, for tests that need to watch the
     /// real migrator run against a fixture instead of the app's own library.
     /// Nothing in the app uses it: the app has exactly one database, `shared`.
-    public init(path: String, clock: @escaping @Sendable () -> Int64 = ServerSyncGate.systemClock) throws {
-        let queue = try Self.openDatabase(at: path)
-        dbQueue = queue
-        let state = Self.serverSyncState(queue)
-        serverSyncGate = ServerSyncGate(configured: state.configured, recording: state.recording, clock: clock)
+    public convenience init(path: String, clock: @escaping @Sendable () -> Int64 = ServerSyncGate.systemClock) throws {
+        self.init(try Self.openDatabase(at: path), clock: clock)
     }
 
     private static func serverSyncState(_ queue: DatabaseQueue) -> (configured: Bool, recording: Bool) {

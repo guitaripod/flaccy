@@ -69,6 +69,7 @@ walk "$OUT/welcome-back" "$(listed home paywall settings-plan showcase)" --route
 walk "$OUT/ended" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=20 || status=1
 walk "$OUT/second-look" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=38 || status=1
 walk "$OUT/empty" "$(listed home-empty library-empty)" || status=1
+walk "$OUT/closed" "$(listed library-full library-closed)" || status=1
 for view in wall carousel; do
   walk "$OUT/albums-$view" library --router "$ROUTER" --environment "FLACCY_ALBUMS_VIEW=$view" || status=1
 done

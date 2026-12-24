@@ -7,7 +7,7 @@ import MidgarUI
 final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
-    private let playerContainer = PlayerContainerViewController()
+    private lazy var playerContainer = PlayerContainerViewController()
     private var tabController: AppTabBarController?
     private var rootController: RootContainerViewController?
     private var deferredPaywallObserver: NSObjectProtocol?
@@ -25,6 +25,10 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         options connectionOptions: UIScene.ConnectionOptions
     ) {
         guard let windowScene = scene as? UIWindowScene else { return }
+        guard LibraryGate.shared.open() else {
+            ClosedLibraryScene.take(windowScene, from: self, session: session, options: connectionOptions)
+            return
+        }
 
         #if DEBUG && targetEnvironment(simulator)
         ScreenshotSeeder.seedIfRequested()

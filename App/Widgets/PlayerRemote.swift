@@ -7,11 +7,13 @@ import Foundation
 enum PlayerRemote {
 
     static func togglePlayPause() async throws {
+        try IntentLibrary.requireLibrary()
         try await setPlaying(!IntentLibrary.player.isPlaying)
     }
 
     static func setPlaying(_ playing: Bool) async throws {
         IntentLibrary.note(playing ? "Widget Play" : "Widget Pause")
+        try IntentLibrary.requireLibrary()
         let player = IntentLibrary.player
         if playing {
             try IntentLibrary.requireListening()

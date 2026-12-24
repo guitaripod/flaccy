@@ -187,10 +187,9 @@ const SESSION_SAVE_DELAY: Duration = Duration::from_millis(300);
 const CONFIG_SAVE_DELAY: Duration = Duration::from_millis(400);
 
 impl AppCore {
-    pub fn new(smoke: bool) -> Rc<Self> {
+    pub fn new(smoke: bool, db: Db) -> Rc<Self> {
         let config = config::load();
         let db_path = crate::db::default_db_path();
-        let db = Db::open_with_recovery(&db_path).expect("library database must open");
         crate::remote::start(&config, &db_path);
         let hub = Rc::new(EventHub::new());
         let music_folder = MusicFolder::new(config.music_dir.as_deref());
@@ -2811,7 +2810,15 @@ pub fn activate(app: &adw::Application, smoke: bool) {
         window.present();
         return;
     }
-    let core = AppCore::new(smoke);
+    match crate::closed_library::open() {
+        Ok(db) => open_window(app, smoke, db),
+        Err(_) if smoke => crate::logger::error("smoke", "SMOKE FAILED: the library could not be opened"),
+        Err(obstacle) => crate::closed_library::explain(app, &obstacle, |app, db| open_window(app, false, db)),
+    }
+}
+
+fn open_window(app: &adw::Application, smoke: bool, db: Db) {
+    let core = AppCore::new(smoke, db);
     let window = ui::window::build(app, &core);
     core.start(&window);
     window.present();

@@ -58,6 +58,7 @@ Music player for FLAC and other local libraries, one product on four clients: iO
 - No comments or MARK statements; name things so they read clearly.
 - Haptics on every interaction, per Apple's Human Interface Guidelines. Error toasts and empty states name what failed, the cause and the next step.
 - Reviews: `ReviewPrompt` asks through MidgarKit's shared `MidgarReviewPrompter` (`docs/review-moments.md` in the monorepo), with no floors of days or visits since a music player lives for days behind the lock screen: a song heard through to its end is a good moment once eight different songs have been (`ReviewListening`, momentum before), a Year in Music sent or saved is the peak, and a Made playlist kept or a lyric video, playlist, song link, cover or chart passed on is good. An item that fails to play to its end goes through `MidgarLog.failure`. Settings has a Rate row on iPhone and Mac.
+- A library that cannot be opened (no space, a file the system keeps) gets a page that says why instead of a crash: at launch whatever uses the library goes into `AppDelegate.startWithLibrary()`, which `LibraryGate` runs once it is open, never into `didFinishLaunching`; `FLACCY_ROUTE=library-full|library-closed` poses the page (notes, "Cross-client parity").
 - Report a Bug: MidgarKit's Bug Board on iPhone, iPad and Mac, installed in `FlaccyMidgar`, opened from the card at the top of Settings, the sidebar, the Home Screen quick action, the Mac's Help menu and the banner after a screenshot (see `docs/bug-board.md` in the monorepo).
 
 ## More in docs/agent-notes.md

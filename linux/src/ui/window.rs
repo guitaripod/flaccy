@@ -1679,7 +1679,7 @@ fn present_about(window: &adw::ApplicationWindow) {
         .version(env!("CARGO_PKG_VERSION"))
         .comments("Lossless music, in your color.")
         .website("https://midgarcorp.cc/flaccy")
-        .issue_url("https://github.com/guitaripod/flaccy/issues")
+        .issue_url(crate::closed_library::ISSUES_URL)
         .copyright("© 2026 Midgar Oy")
         .license_type(gtk::License::Gpl30)
         .release_notes_version(env!("CARGO_PKG_VERSION"))

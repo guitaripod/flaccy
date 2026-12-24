@@ -1,4 +1,5 @@
 import AVFoundation
+import FlaccyEngine
 import MidgarCore
 import MidgarStage
 import MidgarUI
@@ -12,6 +13,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        if Self.isBeforeFirstUnlock { exit(EXIT_SUCCESS) }
         #if DEBUG
         ScanBench.prepare()
         #endif
@@ -32,6 +34,14 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         UNUserNotificationCenter.current().delegate = self
         AppCommands.configureMainMenu()
         TextSizeFollower.shared.start()
+        ServerSyncBackgroundRefresh.register()
+        LibraryGate.shared.whenOpen(startWithLibrary)
+        LibraryGate.shared.open()
+        return true
+    }
+
+    /// Starts everything that reads or writes the library, once it is open.
+    private func startWithLibrary() {
         EqualizerEngine.shared.start()
         SoundCheckStore.shared.start()
         InterruptionResumeWatcher.shared.start()
@@ -43,7 +53,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         ShortcutParameterRefresh.shared.start()
         PlaylistPlayheadRecorder.shared.start()
         WidgetShelfPublisher.shared.start()
-        ServerSyncBackgroundRefresh.register()
         ServerSyncLifecycle.shared.launched()
         DiskCaches.keepTidy()
 
@@ -53,11 +62,18 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
                 ListenHistorySync.shared.start()
             }
         }
+    }
 
-        return true
+    /// Whether iOS started Flaccy by itself after a restart, before the device was unlocked once. Nobody is looking and
+    /// nothing of the person's can be read, neither the library nor the settings, and a launch that went on would keep the
+    /// empty settings it met after the unlock, so it ends and the next one finds everything. A device that is only locked,
+    /// as while music plays in a pocket, hands the library over.
+    private static var isBeforeFirstUnlock: Bool {
+        !UIApplication.shared.isProtectedDataAvailable && DatabaseManager.isLibraryHeldBack
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
+        guard LibraryGate.shared.isOpen else { return }
         WidgetShelfPublisher.shared.markStopped()
     }
 
@@ -99,6 +115,7 @@ extension AppDelegate: UNUserNotificationCenterDelegate {
     }
 
     private func presentYearInMusic() {
+        guard LibraryGate.shared.isOpen else { return }
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first { $0.activationState == .foregroundActive || $0.activationState == .foregroundInactive }

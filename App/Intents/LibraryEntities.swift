@@ -134,20 +134,21 @@ nonisolated struct PlaylistEntity: AppEntity {
 nonisolated struct PlaylistEntityQuery: EntityStringQuery {
 
     func entities(for identifiers: [Int]) async throws -> [PlaylistEntity] {
-        let byID = Dictionary(Self.all().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let byID = Dictionary(await Self.all().map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return identifiers.compactMap { byID[$0] }
     }
 
     func entities(matching string: String) async throws -> [PlaylistEntity] {
         let query = LibrarySearch.Query(string)
-        return LibrarySearch.bestFirst(Self.all()) { query.rank(name: $0.name) }
+        return LibrarySearch.bestFirst(await Self.all()) { query.rank(name: $0.name) }
     }
 
     func suggestedEntities() async throws -> [PlaylistEntity] {
-        Self.all()
+        await Self.all()
     }
 
-    static func all() -> [PlaylistEntity] {
+    static func all() async -> [PlaylistEntity] {
+        guard await LibraryGate.shared.open() else { return [] }
         let records = (try? DatabaseManager.shared.fetchAllPlaylists()) ?? []
         return records.compactMap { record in
             record.id.map { PlaylistEntity(id: Int($0), name: record.name) }

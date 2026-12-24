@@ -7,6 +7,7 @@ mod artwork_search;
 mod local_artwork;
 mod chart_card;
 mod chart_queue;
+mod closed_library;
 mod codecs;
 mod config;
 pub(crate) use flaccy_library::db;

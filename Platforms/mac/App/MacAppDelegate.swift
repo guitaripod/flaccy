@@ -42,6 +42,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         MidgarHeroRenderer.prepare()
         ReviewPrompt.start()
         MidgarLog.info("Flaccy for Mac launched (root: \(LibraryRoot.current.path))", category: .general)
+        guard openLibrary() else { return NSApp.terminate(nil) }
         #if DEBUG
         ScreenshotSeeder.seedIfRequested()
         DebugLayoutFixtures.seedIfRequested()
@@ -143,8 +144,26 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
+    /// Opens the library before anything uses it. While it cannot be opened an alert says why, and false means that the
+    /// person would rather quit than try again.
+    private func openLibrary() -> Bool {
+        var isOpen = LibraryGate.shared.open()
+        while !isOpen {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = ClosedLibraryCopy.title
+            alert.informativeText = ClosedLibraryCopy.message(LibraryGate.shared.obstacle)
+            alert.addButton(withTitle: String(localized: "Try Again"))
+            alert.addButton(withTitle: String(localized: "Quit Flaccy"))
+            NSApp.activate()
+            guard alert.runModal() == .alertFirstButtonReturn else { return false }
+            isOpen = LibraryGate.shared.tryAgain()
+        }
+        return true
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard MacServerSync.shared.needsGracefulShutdown else { return .terminateNow }
+        guard LibraryGate.shared.isOpen, MacServerSync.shared.needsGracefulShutdown else { return .terminateNow }
         MidgarLog.info("Quit requested; stopping the library server first", category: .sync)
         Task {
             await MacServerSync.shared.shutDown()
@@ -154,6 +173,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        guard LibraryGate.shared.isOpen else { return }
         AudioPlayer.shared.saveQueueState()
         #if !LEGACY_MAC_HANDOFF
         WidgetShelfPublisher.shared.markStopped()
@@ -185,6 +205,7 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
+        guard LibraryGate.shared.isOpen else { return nil }
         let menu = NSMenu()
         let playPause = menu.addItem(
             withTitle: AudioPlayer.shared.isPlaying ? String(localized: "Pause") : String(localized: "Play"),
@@ -247,10 +268,14 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
 
     /// Opens the Add Flaccy Server or Add Server sheet filled in from a `flaccy://server` link, a flaccy.link page on
     /// its song or album, or the page itself when the lookup cannot answer, and lands a widget click on what the
-    /// widget showed.
+    /// widget showed. A link that comes ahead of the library waits for it.
     func application(_ application: NSApplication, open urls: [URL]) {
         openMusic(urls.filter(\.isFileURL))
-        for url in urls where !url.isFileURL {
+        LibraryGate.shared.whenOpen { [self] in open(links: urls.filter { !$0.isFileURL }) }
+    }
+
+    private func open(links: [URL]) {
+        for url in links {
             #if !LEGACY_MAC_HANDOFF
             if let route = WidgetRoute(url: url) {
                 Task { await MacWidgetRouteOpener.open(route, window: mainWindowController) }

@@ -22,6 +22,7 @@ enum CarPlayCopy {
     static var addMusicOnPhone: String { String(localized: "Add music in Flaccy on your iPhone, then play it here.") }
     static var gettingLibraryReady: String { String(localized: "Getting your library ready…") }
     static var noPlaylistsDetail: String { String(localized: "Playlists you make in Flaccy show up here.") }
+    static var openOnPhoneToSeeWhy: String { String(localized: "Open Flaccy on your iPhone to see why.") }
     static var trialEnded: String { String(localized: "Your Flaccy trial has ended. Open Flaccy to keep listening.") }
 
     static func songs(_ count: Int) -> String { String(localized: "\(count) songs") }
