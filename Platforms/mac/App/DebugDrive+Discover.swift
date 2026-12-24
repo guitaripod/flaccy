@@ -9,9 +9,10 @@ extension DebugDrive {
     /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
     /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home, `artist:<name>` for what the
     /// library lacks of theirs, `find:<words>` for a search of the albums, `find-discover:<words>` for the same words taken
-    /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `section:<albums|songs|…>` goes to
-    /// another section, `offer` has another device play from there on, so the strip with Play Here stands under every screen
-    /// after it, `hover` puts the pointer over the second album of every shelf and line of every list on the screen before
+    /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `no:<title>` chooses Not Interested in
+    /// that album's menu and `undo` takes it back in the note that follows. `section:<albums|songs|…>` goes to another
+    /// section, `offer` has another device play from there on, so the strip with Play Here stands under every screen after
+    /// it, `hover` puts the pointer over the second album of every shelf and line of every list on the screen before
     /// it, and `keys:<key> <key> …` presses keys on the screen before it, `down`, `return`, `tab`, `back-tab`,
     /// `cmd-f`, a letter and their like, and logs what had them after each. `drag:<W>x<H>` pulls the window's corner to that
     /// size and back and logs what its frames cost. `--shot-discover-sizes 1000x640,1440x900` captures
@@ -64,6 +65,7 @@ extension DebugDrive {
         case "find", "find-discover": return await find(value, inDiscover: kind == "find-discover", in: window)
         case "wantlist": return await showWantlist(value, in: window)
         case "keys": return await press(value, in: window)
+        case "undo": return await takeBack(screen, in: window)
         case "hover":
             hover(in: window?.contentView)
             try? await Task.sleep(for: .seconds(1))
@@ -113,6 +115,10 @@ extension DebugDrive {
         case "search":
             LibrarySearchState.update(value)
             try? await Task.sleep(for: .seconds(2))
+        case "no":
+            guard let menu = DiscoverDemo.album(value).map({ page.demoActions.menu(for: $0, from: page.view) }),
+                  let item = menu.items.firstIndex(where: { $0.title == DiscoverCopy.notInterested }) else { return miss(screen) }
+            menu.performActionForItem(at: item)
         default:
             break
         }
@@ -156,6 +162,19 @@ extension DebugDrive {
         guard let responder else { return "nothing" }
         let words = (responder as? NSView)?.accessibilityLabel() ?? ""
         return words.isEmpty ? "\(type(of: responder))" : "\(type(of: responder)) “\(words.prefix(60))”"
+    }
+
+    /// Presses the button of the note that offers to take the last thing back.
+    private static func takeBack(_ screen: String, in window: NSWindow?) async -> Bool {
+        guard let button = button(titled: String(localized: "Undo"), in: window?.contentView) else { return miss(screen) }
+        button.performClick(nil)
+        try? await Task.sleep(for: .seconds(1.5))
+        return false
+    }
+
+    private static func button(titled title: String, in view: NSView?) -> NSButton? {
+        if let button = view as? NSButton, button.title == title || button.attributedTitle.string == title { return button }
+        return view?.subviews.lazy.compactMap { button(titled: title, in: $0) }.first
     }
 
     /// Has every shelf, wall and list show what it shows under the pointer.
