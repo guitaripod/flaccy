@@ -1,5 +1,3 @@
-DRAFT: not released yet; delete this line before publishing.
-
 # Flaccy Server 1.8.0
 
 A cover you choose on one device shows on all of them.

@@ -3,7 +3,7 @@ members = ["shared", "library", "discover", "server", "server-core", "server-cor
 
 [package]
 name = "flaccy"
-version = "2.4.1"
+version = "2.5.0"
 edition = "2021"
 license = "GPL-3.0-only"
 description = "Lossless music player for Linux"
