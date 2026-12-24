@@ -45,6 +45,7 @@ mod play_on;
 mod player;
 mod precache;
 pub(crate) use flaccy_library::recap;
+mod reader_clock;
 mod reexport_drill;
 mod release_notes;
 mod remote;
@@ -121,6 +122,7 @@ fn main() -> glib::ExitCode {
         .application_id(app_id())
         .flags(gtk::gio::ApplicationFlags::HANDLES_OPEN)
         .build();
+    application.connect_startup(|_| reader_clock::tell_the_texts());
     application.connect_activate(move |app| app::activate(app, smoke));
     application.connect_open(move |app, files, _| {
         app::activate(app, smoke);

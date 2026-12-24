@@ -1341,7 +1341,7 @@ fn exported_text(track: &Track) -> Option<String> {
         copy::EXPORTED_AT,
         &[
             &modified.format("%-d %b %Y").to_string(),
-            &modified.format("%H:%M").to_string(),
+            &flaccy_shared::listening_hour::time(chrono::Timelike::hour(&modified), chrono::Timelike::minute(&modified)),
         ],
     ))
 }

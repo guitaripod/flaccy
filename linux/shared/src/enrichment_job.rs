@@ -866,7 +866,7 @@ FROM artists";
 pub mod copy {
     use super::{Activity, Fields, JobProgress, Scope};
     use crate::load_progress::group_digits;
-    use chrono::{Local, Utc};
+    use chrono::{Local, Timelike, Utc};
 
     pub const WAITING_FOR_NETWORK: &str = "Waiting for a connection";
     pub const NEEDS_ENTITLEMENT: &str = "AI cleanup needs Flaccy Lifetime";
@@ -894,19 +894,18 @@ pub mod copy {
         }
     }
 
-    /// "Resumes at 03:00": the time arrives already formatted. Apple formats it
-    /// with the reader's own locale; the recorded divergence here is a 24-hour
-    /// local clock.
+    /// "Resumes at 03:00": the time arrives already written for the reader's
+    /// own clock.
     pub fn resumes_at(time: &str) -> String {
         format!("Resumes at {time}")
     }
 
     fn resume_clock(job: &JobProgress) -> String {
-        job.resumes_at
+        let at = job
+            .resumes_at
             .unwrap_or_else(|| super::next_quota_reset(Utc::now()))
-            .with_timezone(&Local)
-            .format("%H:%M")
-            .to_string()
+            .with_timezone(&Local);
+        crate::listening_hour::time(at.hour(), at.minute())
     }
 
     /// The one line a client shows for a running job, or nothing at all — an

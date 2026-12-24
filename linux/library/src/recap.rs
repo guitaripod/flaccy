@@ -643,16 +643,8 @@ pub fn compute_year(
             )
         });
 
-    let peak = day_counts.iter().max_by_key(|(_, count)| **count);
-    let peak_hour = if hour_counts.iter().any(|c| *c > 0) {
-        hour_counts
-            .iter()
-            .enumerate()
-            .max_by_key(|(_, count)| **count)
-            .map(|(hour, _)| hour)
-    } else {
-        None
-    };
+    let peak = day_counts.iter().max_by_key(|(day, count)| (**count, std::cmp::Reverse(**day)));
+    let peak_hour = flaccy_shared::listening_hour::peak(&hour_counts);
 
     let persona = year_persona(scoped.len(), distinct_artists, &hour_counts);
 
@@ -1035,6 +1027,17 @@ mod tests {
         let data = compute_year(&rows, 2025, &HashMap::new());
         assert_eq!(data.peak_day, NaiveDate::from_ymd_opt(2025, 7, 4));
         assert_eq!(data.peak_day_plays, 2);
+    }
+
+    #[test]
+    fn year_compute_names_the_first_of_equal_days_and_hours() {
+        let rows: Vec<ScrobbleRow> = (1..=28)
+            .rev()
+            .map(|day| year_row("a", "x", "l", ts(2025, 3, day, 8 + day % 2), 60))
+            .collect();
+        let data = compute_year(&rows, 2025, &HashMap::new());
+        assert_eq!(data.peak_day, NaiveDate::from_ymd_opt(2025, 3, 1));
+        assert_eq!(data.peak_hour, Some(8));
     }
 
     #[test]

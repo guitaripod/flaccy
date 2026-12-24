@@ -106,10 +106,7 @@ nonisolated final class YearInMusicService: Sendable {
             trackAlbums[parts.first + "\u{0}" + parts.second] = albumName
         }
 
-        let peak = dayCounts.max { $0.value < $1.value }
-        let peakHour = hourCounts.contains(where: { $0 > 0 })
-            ? hourCounts.firstIndex(of: hourCounts.max() ?? 0)
-            : nil
+        let peak = Self.biggestDay(in: dayCounts)
 
         return YearInMusicData(
             year: year,
@@ -121,9 +118,9 @@ nonisolated final class YearInMusicService: Sendable {
             topArtists: topArtists,
             topAlbums: topAlbums,
             topTracks: topTracks,
-            peakDay: peak?.key,
-            peakDayPlays: peak?.value ?? 0,
-            peakHour: peakHour,
+            peakDay: peak?.day,
+            peakDayPlays: peak?.plays ?? 0,
+            peakHour: ListeningHour.peak(of: hourCounts),
             longestStreak: longestStreak(days: Set(dayCounts.keys), calendar: calendar),
             persona: persona(plays: rows.count, distinctArtists: artists.distinct, hourCounts: hourCounts),
             artistTopAlbums: artistTopAlbums,
@@ -145,6 +142,12 @@ nonisolated final class YearInMusicService: Sendable {
 
     private static func topFive(_ folded: [SpellingTally.Entry]) -> [SpellingTally.Entry] {
         Array(folded.sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }.prefix(5))
+    }
+
+    /// The day with the most plays, the first of several that are equal: a dictionary hands its
+    /// days out in another order at every launch, and the story would name another one each time.
+    static func biggestDay(in plays: [Date: Int]) -> (day: Date, plays: Int)? {
+        plays.max { ($0.value, $1.key) < ($1.value, $0.key) }.map { (day: $0.key, plays: $0.value) }
     }
 
     /// Plays counted per key under every spelling heard, so each key can be

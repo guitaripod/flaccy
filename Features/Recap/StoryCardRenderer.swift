@@ -1,3 +1,4 @@
+import FlaccyCore
 #if canImport(UIKit)
 import UIKit
 #else
@@ -164,7 +165,7 @@ nonisolated enum StoryCardRenderer {
             ) + 9
         }
         if let peakHour = data.peakHour {
-            cursor = canvas.factRow(symbol: "clock.fill", text: String(localized: "Power hour: \(hourLabel(peakHour))"), topY: cursor) + 9
+            cursor = canvas.factRow(symbol: "clock.fill", text: String(localized: "Power hour: \(ListeningHour.label(peakHour))"), topY: cursor) + 9
         }
         if data.longestStreak > 1 {
             cursor = canvas.factRow(symbol: "flame.fill", text: String(localized: "Longest streak: \(data.longestStreak) days"), topY: cursor) + 9
@@ -249,14 +250,5 @@ nonisolated enum StoryCardRenderer {
         let formatter = DateFormatter()
         formatter.setLocalizedDateFormatFromTemplate("MMMMd")
         return formatter.string(from: day)
-    }
-
-    private static func hourLabel(_ hour: Int) -> String {
-        var components = DateComponents()
-        components.hour = hour
-        let date = Calendar.current.date(from: components) ?? Date(timeIntervalSince1970: 0)
-        let formatter = DateFormatter()
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 }

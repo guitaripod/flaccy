@@ -1,4 +1,5 @@
 import AppKit
+import FlaccyCore
 
 /// 24-hour radial listening clock ported from the iOS drawing math, upgraded
 /// with hover tooltips reporting each hour's play count.
@@ -16,7 +17,7 @@ final class MacListeningClockView: NSView {
         needsDisplay = true
         rebuildTooltips()
         setAccessibilityRole(.image)
-        setAccessibilityLabel(accessibilitySummary())
+        setAccessibilityLabel(PlaysCopy.clock(self.buckets))
     }
 
     override func layout() {
@@ -54,7 +55,7 @@ final class MacListeningClockView: NSView {
                 drawSpoke(ctx, from: start, to: end, color: color, width: 5)
             }
         }
-        drawCenter(center: center)
+        drawCenter(center: center, radius: inner - 6)
     }
 
     /// AppKit's default coordinate space is y-up, so noon must point at +π/2
@@ -72,29 +73,20 @@ final class MacListeningClockView: NSView {
         ctx.strokePath()
     }
 
-    private func drawCenter(center: CGPoint) {
-        let total = buckets.reduce(0, +)
-        guard total > 0, let peak = buckets.enumerated().max(by: { $0.element < $1.element })?.offset else { return }
-        let text = String(format: "%02d:00", peak)
-        let caption = String(localized: "PEAK")
-        let valueAttrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 20, weight: .bold), .foregroundColor: MacColors.primaryLabel,
-        ]
-        let captionAttrs: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 11, weight: .semibold),
-            .foregroundColor: MacColors.secondaryLabel,
-        ]
-        let valueSize = (text as NSString).size(withAttributes: valueAttrs)
-        let captionSize = (caption as NSString).size(withAttributes: captionAttrs)
-        let totalHeight = valueSize.height + captionSize.height
-        (text as NSString).draw(
-            at: CGPoint(x: center.x - valueSize.width / 2, y: center.y - totalHeight / 2),
-            withAttributes: valueAttrs
-        )
-        (caption as NSString).draw(
-            at: CGPoint(x: center.x - captionSize.width / 2, y: center.y - totalHeight / 2 + valueSize.height),
-            withAttributes: captionAttrs
-        )
+    private func drawCenter(center: CGPoint, radius: CGFloat) {
+        guard let peak = ListeningHour.peak(of: buckets) else { return }
+        let caption = line(String(localized: "PEAK"), .systemFont(ofSize: 11, weight: .semibold), MacColors.secondaryLabel, within: radius * 1.5)
+        let value = line(ListeningHour.label(peak), .systemFont(ofSize: 20, weight: .bold), MacColors.primaryLabel, within: radius * 1.8)
+        let bottom = center.y - (caption.size().height + value.size().height) / 2
+        value.draw(at: CGPoint(x: center.x - value.size().width / 2, y: bottom))
+        caption.draw(at: CGPoint(x: center.x - caption.size().width / 2, y: bottom + value.size().height))
+    }
+
+    /// A line of text in the middle of the clock, in smaller letters where it would reach the hours around it.
+    private func line(_ text: String, _ font: NSFont, _ color: NSColor, within room: CGFloat) -> NSAttributedString {
+        let width = (text as NSString).size(withAttributes: [.font: font]).width
+        let fitting = font.withSize(font.pointSize * min(1, room / max(width, 1)))
+        return NSAttributedString(string: text, attributes: [.font: fitting, .foregroundColor: color])
     }
 
     private func rebuildTooltips() {
@@ -110,18 +102,10 @@ final class MacListeningClockView: NSView {
             let point = CGPoint(x: center.x + cos(angle) * mid, y: center.y + sin(angle) * mid)
             let rect = NSRect(x: point.x - 9, y: point.y - 9, width: 18, height: 18)
             let plays = buckets[hour]
-            let owner = String(localized: "\(String(format: "%02d:00", hour)) — \(plays) plays") as NSString
+            let owner = String(localized: "\(ListeningHour.label(hour)) — \(plays) plays") as NSString
             tooltipOwners.append(owner)
             addToolTip(rect, owner: owner, userData: nil)
         }
-    }
-
-    private func accessibilitySummary() -> String {
-        let total = buckets.reduce(0, +)
-        guard total > 0, let peak = buckets.enumerated().max(by: { $0.element < $1.element })?.offset else {
-            return String(localized: "Listening clock, no plays yet")
-        }
-        return String(localized: "Listening clock. Peak hour \(peak):00 with \(buckets[peak]) plays.")
     }
 }
 

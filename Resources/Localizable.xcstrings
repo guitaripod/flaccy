@@ -194322,90 +194322,288 @@
         }
       }
     },
-    "Listening clock. Peak hour %lld hundred hours, with %lld plays.": {
+    "Listening clock. Peak hour %@ with %lld plays.": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ساعة الاستماع. ذروة الاستماع عند الساعة %1$lld، وعدد التشغيلات %2$lld."
+            "value": "ساعة الاستماع. ذروة الاستماع عند الساعة %1$@، وعدد التشغيلات %2$lld."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lyttetidsur. Spidstimen kl. %1$lld med %2$lld afspilninger."
+            "value": "Lyttetidsur. Spidstimen kl. %1$@ med %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afspilning"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg afspilninger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hör-Uhr. Spitzenstunde %1$lld Uhr mit %2$lld Wiedergaben."
+            "value": "Hör-Uhr. Spitzenstunde %1$@ mit %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Wiedergabe"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg Wiedergaben"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "en": {
           "stringUnit": {
-            "state": "new",
-            "value": "Listening clock. Peak hour %1$lld hundred hours, with %2$lld plays."
+            "state": "translated",
+            "value": "Listening clock. Peak hour %1$@ with %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg play"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg plays"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reloj de escucha. Hora punta: %1$lld horas, con %2$lld reproducciones."
+            "value": "Reloj de escucha. Hora punta %1$@ con %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproducción"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproducciones"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kuuntelukello. Huipputunti klo %1$lld, %2$lld toistoa."
+            "value": "Kuuntelukello. Huipputunti klo %1$@, %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg toisto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg toistoa"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Horloge d'écoute. Heure de pointe %1$lld heures, avec %2$lld écoutes."
+            "value": "Horloge d'écoute. Heure de pointe %1$@ avec %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg écoute"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg écoutes"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jam mendengarkan. Jam puncak pukul %1$lld.00, dengan %2$lld pemutaran."
+            "value": "Jam mendengarkan. Jam puncak pukul %1$@ dengan %2$lld pemutaran."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hlustunarklukka. Annatími kl. %1$lld með %2$lld spilunum."
+            "value": "Hlustunarklukka. Annatími kl. %1$@ með %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg spilun"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg spilunum"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Orologio degli ascolti. Ora di punta: %1$lld, con %2$lld ascolti."
+            "value": "Orologio degli ascolti. Ora di punta %1$@ con %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ascolto"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg ascolti"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リスニングクロック。ピークは%1$lld時台、%2$lld回再生。"
+            "value": "リスニングクロック。ピークは%1$@、%2$lld回再生。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "감상 시계. 최다 시간대 %1$lld시, %2$lld회 재생."
+            "value": "감상 시계. 최다 시간대 %1$@, %2$lld회 재생."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lytteklokke. Toppen er klokken %1$lld med %2$lld avspillinger."
+            "value": "Lytteklokke. Toppen er klokken %1$@ med %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg avspilling"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg avspillinger"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zegar odsłuchań. Godzina szczytu: %1$lld, %2$#@arg2@."
+            "value": "Zegar odsłuchań. Godzina szczytu: %1$@, %2$#@arg2@."
           },
           "substitutions": {
             "arg2": {
@@ -194445,13 +194643,35 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relógio de audição. Horário de pico %1$lld horas, com %2$lld reproduções."
+            "value": "Relógio de audição. Horário de pico %1$@ com %2$#@arg2@."
+          },
+          "substitutions": {
+            "arg2": {
+              "argNum": 2,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reprodução"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg reproduções"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Часы прослушивания. Пиковый час: %1$lld ч, %2$#@arg2@."
+            "value": "Часы прослушивания. Пиковый час: %1$@, %2$#@arg2@."
           },
           "substitutions": {
             "arg2": {
@@ -194491,125 +194711,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lyssningsklocka. Topptimme kl. %1$lld:00 med %2$lld uppspelningar."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "นาฬิกาการฟัง ชั่วโมงสูงสุดคือ %1$lld นาฬิกา มีการเล่น %2$lld ครั้ง"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dinleme saati. Zirve saat %1$lld, %2$lld çalma ile."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đồng hồ nghe. Giờ cao điểm %1$lld giờ, với %2$lld lượt phát."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "收听时钟。高峰时段 %1$lld 点，共 %2$lld 次播放。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "聆聽時鐘。尖峰時段 %1$lld 點，共 %2$lld 次播放。"
-          }
-        }
-      }
-    },
-    "Listening clock. Peak hour %lld:00 with %lld plays.": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ساعة الاستماع. ذروة الاستماع عند الساعة %1$lld:00، وعدد التشغيلات %2$lld."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lyttetidsur. Spidstimen kl. %1$lld:00 med %2$lld afspilninger."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hör-Uhr. Spitzenstunde %1$lld:00 Uhr mit %2$lld Wiedergaben."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Listening clock. Peak hour %1$lld:00 with %2$lld plays."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reloj de escucha. Hora punta %1$lld:00 con %2$lld reproducciones."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kuuntelukello. Huipputunti klo %1$lld:00, %2$lld toistoa."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horloge d'écoute. Heure de pointe %1$lld:00 avec %2$lld écoutes."
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jam mendengarkan. Jam puncak pukul %1$lld.00 dengan %2$lld pemutaran."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hlustunarklukka. Annatími kl. %1$lld:00 með %2$lld spilunum."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Orologio degli ascolti. Ora di punta %1$lld:00 con %2$lld ascolti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "リスニングクロック。ピークは%1$lld:00、%2$lld回再生。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "감상 시계. 최다 시간대 %1$lld:00, %2$lld회 재생."
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lytteklokke. Toppen er klokken %1$lld:00 med %2$lld avspillinger."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zegar odsłuchań. Godzina szczytu: %1$lld:00, %2$#@arg2@."
+            "value": "Lyssningsklocka. Topptimme kl. %1$@ med %2$#@arg2@."
           },
           "substitutions": {
             "arg2": {
@@ -194617,115 +194719,51 @@
               "formatSpecifier": "lld",
               "variations": {
                 "plural": {
-                  "few": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg odtworzenia"
-                    }
-                  },
-                  "many": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg odtworzeń"
-                    }
-                  },
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg odtworzenie"
+                      "value": "%arg uppspelning"
                     }
                   },
                   "other": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg odtworzenia"
+                      "value": "%arg uppspelningar"
                     }
                   }
                 }
               }
             }
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Relógio de audição. Horário de pico %1$lld:00 com %2$lld reproduções."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Часы прослушивания. Пиковый час: %1$lld:00, %2$#@arg2@."
-          },
-          "substitutions": {
-            "arg2": {
-              "argNum": 2,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "few": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg прослушивания"
-                    }
-                  },
-                  "many": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg прослушиваний"
-                    }
-                  },
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg прослушивание"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg прослушивания"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lyssningsklocka. Topptimme kl. %1$lld:00 med %2$lld uppspelningar."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "นาฬิกาการฟัง ชั่วโมงสูงสุดคือ %1$lld:00 น. มีการเล่น %2$lld ครั้ง"
+            "value": "นาฬิกาการฟัง ชั่วโมงสูงสุดคือ %1$@ น. มีการเล่น %2$lld ครั้ง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dinleme saati. Zirve saat %1$lld:00, %2$lld çalma ile."
+            "value": "Dinleme saati. Zirve saat %1$@, %2$lld çalma ile."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đồng hồ nghe. Giờ cao điểm %1$lld:00 với %2$lld lượt phát."
+            "value": "Đồng hồ nghe. Giờ cao điểm %1$@ với %2$lld lượt phát."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "收听时钟。高峰时段 %1$lld:00，共 %2$lld 次播放。"
+            "value": "收听时钟。高峰时段 %1$@，共 %2$lld 次播放。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "聆聽時鐘。尖峰時段 %1$lld:00，共 %2$lld 次播放。"
+            "value": "聆聽時鐘。尖峰時段 %1$@，共 %2$lld 次播放。"
           }
         }
       }

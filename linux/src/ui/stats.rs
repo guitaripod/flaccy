@@ -8,6 +8,7 @@ use crate::ui::Ui;
 use adw::prelude::*;
 use chrono::Datelike;
 use flaccy_shared::library_filter::PeriodDelta;
+use flaccy_shared::listening_hour;
 use flaccy_shared::load_progress::group_digits;
 use gtk::glib;
 use gtk::pango;
@@ -995,6 +996,7 @@ fn heatmap_widget(data: &Rc<RecapData>) -> gtk::Widget {
         .vscrollbar_policy(gtk::PolicyType::Never)
         .hscrollbar_policy(gtk::PolicyType::Automatic)
         .min_content_height((height + 16.0) as i32)
+        .accessible_role(gtk::AccessibleRole::Img)
         .child(&area)
         .build();
     {
@@ -1059,13 +1061,27 @@ fn clock_widget(data: &Rc<RecapData>) -> gtk::Widget {
     let clock = gtk::DrawingArea::builder()
         .content_height(280)
         .hexpand(true)
+        .accessible_role(gtk::AccessibleRole::Img)
         .build();
     let buckets = data.clock;
+    named(&clock, &clock_in_words(&buckets));
     clock.set_draw_func(move |area, cr, width, height| {
         draw_listening_clock(area, cr, width as f64, height as f64, &buckets);
     });
     redraw_on_theme_change(&clock);
     clock.upcast()
+}
+
+/// What a screen reader says of the listening clock.
+fn clock_in_words(buckets: &[i64; 24]) -> String {
+    match listening_hour::peak(buckets) {
+        Some(hour) => {
+            let plays = buckets[hour];
+            let ending = if plays == 1 { "" } else { "s" };
+            format!("Listening clock. Peak hour {} with {plays} play{ending}.", listening_hour::label(hour))
+        }
+        None => "Listening clock, no plays yet".to_string(),
+    }
 }
 
 fn format_count(value: i64) -> String {
@@ -1312,8 +1328,7 @@ fn draw_listening_clock(
         }
     }
 
-    let total: i64 = buckets.iter().sum();
-    if total == 0 {
+    let Some(peak) = listening_hour::peak(buckets) else {
         return;
     }
     let peak = buckets
@@ -1330,7 +1345,7 @@ fn draw_listening_clock(
     );
     cr.set_font_size(24.0);
     cr.set_source_rgba(fg_r, fg_g, fg_b, 1.0);
-    let text = format!("{:02}:00", peak);
+    let text = listening_hour::label(peak);
     if let Ok(extents) = cr.text_extents(&text) {
         cr.move_to(center_x - extents.width() / 2.0, center_y + 4.0);
         let _ = cr.show_text(&text);

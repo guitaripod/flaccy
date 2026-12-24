@@ -33,6 +33,7 @@ pub mod library_edit_sync;
 pub mod library_filter;
 pub mod library_search;
 pub mod library_surface;
+pub mod listening_hour;
 pub mod live_listing;
 pub mod load_progress;
 pub mod behind_the_song;

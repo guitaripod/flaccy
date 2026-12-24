@@ -163,7 +163,7 @@ fn render_summary(summary: &gtk::Box, data: &YearData) {
         ));
     }
     if let Some(hour) = data.peak_hour {
-        facts.push(format!("Peak listening hour: {hour:02}:00"));
+        facts.push(format!("Peak listening hour: {}", flaccy_shared::listening_hour::label(hour)));
     }
     for fact in facts {
         let label = gtk::Label::builder().label(&fact).xalign(0.0).build();
