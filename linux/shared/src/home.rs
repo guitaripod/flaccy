@@ -764,12 +764,6 @@ impl WeekGlance {
     }
 }
 
-/// Whole hours and the minutes after them, both truncated.
-pub fn hours_and_minutes(seconds: i64) -> (i64, i64) {
-    let clamped = seconds.max(0);
-    (clamped / 3600, (clamped % 3600) / 60)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1272,13 +1266,6 @@ mod tests {
         assert_eq!(glance.plays_delta(), PeriodDelta::Up(33));
         assert_eq!(glance.seconds_delta(), PeriodDelta::Up(210));
         assert!(glance.has_plays());
-    }
-
-    #[test]
-    fn w2_hours_and_minutes_truncate() {
-        assert_eq!(hours_and_minutes(51_600), (14, 20));
-        assert_eq!(hours_and_minutes(59), (0, 0));
-        assert_eq!(hours_and_minutes(-5), (0, 0));
     }
 
     #[test]

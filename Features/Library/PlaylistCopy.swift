@@ -4,7 +4,7 @@ import Foundation
 /// in one place so the two clients say the same thing.
 enum PlaylistCopy {
 
-    /// "24 songs · 1 h 42 min", with how many songs the library no longer
+    /// "24 songs · 1 hr 42 min", with how many songs the library no longer
     /// has when some are missing.
     static func summary(songs: Int, seconds: Double, missing: Int) -> String {
         guard songs > 0 else { return emptyTitle }

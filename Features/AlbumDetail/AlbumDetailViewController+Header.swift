@@ -382,11 +382,7 @@ extension AlbumDetailViewController {
     func footerText() -> String {
         let count = album.tracks.count
         let totalSeconds = album.tracks.reduce(0) { $0 + Int($1.duration) }
-        let hours = totalSeconds / 3600
-        let minutes = (totalSeconds % 3600) / 60
-        let duration = hours > 0
-            ? String(localized: "\(hours) hr \(minutes) min")
-            : String(localized: "\(minutes) min")
+        let duration = LengthCopy.length(minutes: max(1, totalSeconds / 60))
         return String(localized: "\(count) tracks \u{00B7} \(duration)")
     }
 }

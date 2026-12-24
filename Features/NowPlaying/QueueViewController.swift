@@ -173,17 +173,10 @@ final class QueueViewController: UIViewController, SonglinkShareable {
         guard !upNext.isEmpty else { return nil }
         let player = AudioPlayer.shared
         let currentRemaining = max(0, player.duration - player.currentTime)
-        let remaining = currentRemaining + upNextDuration
-        let tracksPart = String(localized: "\(upNext.count) tracks")
-        return String(localized: "\(tracksPart) · \(Self.formatRemaining(remaining)) left").dotsKept
-    }
-
-    private static func formatRemaining(_ interval: TimeInterval) -> String {
-        let totalMinutes = Int(interval / 60)
-        if totalMinutes >= 60 {
-            return String(localized: "\(totalMinutes / 60) hr \(totalMinutes % 60) min")
-        }
-        return totalMinutes >= 1 ? String(localized: "\(totalMinutes) min") : String(localized: "\(Int(interval)) sec")
+        return [
+            String(localized: "\(upNext.count) tracks"),
+            HomeCopy.remaining(currentRemaining + upNextDuration),
+        ].joinedByDots()
     }
 
     private func updateEmptyState() {

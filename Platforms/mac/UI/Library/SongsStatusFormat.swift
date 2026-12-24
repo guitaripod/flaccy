@@ -22,9 +22,6 @@ enum SongsStatusFormat {
         if total >= 86_400 {
             return String(localized: "\(total / 86_400) d \(total % 86_400 / 3_600) hr")
         }
-        if total >= 3_600 {
-            return String(localized: "\(total / 3_600) hr \(total % 3_600 / 60) min")
-        }
-        return String(localized: "\(total / 60) min")
+        return LengthCopy.length(minutes: total / 60)
     }
 }

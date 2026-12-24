@@ -11,6 +11,7 @@ use crate::ui::track_page::{
 use crate::ui::{artwork_editor, context, playlist_folders as folder_ui, playlist_import, Ui};
 use adw::prelude::*;
 use flaccy_library::server_sync::song_key_of;
+use flaccy_shared::home_copy::{duration_text, remaining_text, song_count};
 use flaccy_shared::playlist_cover;
 use flaccy_shared::playlist_folders as shared_folders;
 use flaccy_shared::playlist_share;
@@ -131,33 +132,11 @@ impl PlaylistCard {
             parts.push("Smart".to_string());
         }
         if self.tracks > 0 {
-            parts.extend([songs_text(self.tracks), span_text(self.duration)]);
+            parts.extend([song_count(self.tracks), duration_text(self.duration)]);
         } else {
             parts.push(if self.smart { "No songs match" } else { "Empty" }.to_string());
         }
         parts.iter().map(|part| part.replace(' ', "\u{a0}")).collect::<Vec<_>>().join("\u{a0}· ")
-    }
-}
-
-fn songs_text(count: usize) -> String {
-    if count == 1 {
-        "1 song".to_string()
-    } else {
-        format!("{count} songs")
-    }
-}
-
-/// Total running time as people say it: minutes under an hour, hours and
-/// minutes after, whole hours once the minutes stop mattering.
-fn span_text(seconds: f64) -> String {
-    let minutes = (seconds / 60.0).round() as i64;
-    let (hours, rest) = (minutes / 60, minutes % 60);
-    if hours == 0 {
-        format!("{} min", rest.max(1))
-    } else if rest == 0 || hours >= 48 {
-        format!("{hours} hr")
-    } else {
-        format!("{hours} hr {rest} min")
     }
 }
 
@@ -1863,7 +1842,7 @@ impl DetailView {
         let mut info_parts = if found.is_empty() && missing == 0 {
             vec!["No songs yet".to_string()]
         } else {
-            vec![songs_text(rows.len()), span_text(duration)]
+            vec![song_count(rows.len()), duration_text(duration)]
         };
         if missing > 0 {
             info_parts.push(format!("{missing} missing"));
@@ -1957,11 +1936,11 @@ impl DetailView {
         };
         self.resume.set_label(&label);
         self.resume.set_tooltip_text(Some(&format!(
-            "{} · {} of {} · {} left",
+            "{} · {} of {} · {}",
             track.title,
             index + 1,
             entries.len(),
-            span_text(remaining)
+            remaining_text(remaining)
         )));
         self.resume.set_visible(true);
     }
@@ -3216,22 +3195,6 @@ mod tests {
 
     fn names(cards: &[PlaylistCard]) -> Vec<&str> {
         cards.iter().map(|card| card.name.as_str()).collect()
-    }
-
-    #[test]
-    fn span_reads_as_people_say_it() {
-        assert_eq!(span_text(10.0), "1 min");
-        assert_eq!(span_text(39.0 * 60.0), "39 min");
-        assert_eq!(span_text(3600.0), "1 hr");
-        assert_eq!(span_text(4.0 * 3600.0 + 41.0 * 60.0), "4 hr 41 min");
-        assert_eq!(span_text(60.0 * 3600.0 + 20.0 * 60.0), "60 hr");
-    }
-
-    #[test]
-    fn song_counts_pluralize() {
-        assert_eq!(songs_text(1), "1 song");
-        assert_eq!(songs_text(0), "0 songs");
-        assert_eq!(songs_text(2), "2 songs");
     }
 
     #[test]

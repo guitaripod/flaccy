@@ -78,11 +78,9 @@ enum HomeCopy {
         [index.formatted(), title].joinedByDots()
     }
 
-    /// "18 min left", "1 h 5 min left": minutes rounded up, never zero.
+    /// "18 min left", "1 hr 5 min left": minutes rounded up, never zero.
     static func remaining(_ seconds: Double) -> String {
-        let minutes = max(Int((seconds / 60).rounded(.up)), 1)
-        guard minutes >= 60 else { return String(localized: "\(minutes) min left") }
-        return String(localized: "\(minutes / 60) h \(minutes % 60) min left")
+        LengthCopy.left(minutes: max(Int((seconds / 60).rounded(.up)), 1))
     }
 
     static func songCount(_ count: Int) -> String {
@@ -93,11 +91,9 @@ enum HomeCopy {
         isPlaying ? String(localized: "Up next · made for you").dotsKept : String(localized: "Made for you")
     }
 
-    /// "1 h 38 min" from an hour, else "38 min".
+    /// "38 min", "1 hr 38 min": rounded to the nearest minute, never zero.
     static func duration(_ seconds: Double) -> String {
-        let minutes = max(Int((seconds / 60).rounded()), 1)
-        guard minutes >= 60 else { return String(localized: "\(minutes) min") }
-        return String(localized: "\(minutes / 60) h \(minutes % 60) min")
+        LengthCopy.length(minutes: max(Int((seconds / 60).rounded()), 1))
     }
 
     static func mixMeta(count: Int, seconds: Double) -> String {
@@ -168,11 +164,9 @@ enum HomeCopy {
 
     static var thisWeek: String { String(localized: "This week") }
 
-    /// "14 h 20 m", or "45 min" under an hour; truncated like Recap.
+    /// "14 hr 20 min", or "45 min" under an hour; truncated like Recap.
     static func listening(_ seconds: Int) -> String {
-        let parts = WeekGlance.hoursAndMinutes(seconds)
-        guard parts.hours > 0 else { return String(localized: "\(parts.minutes) min") }
-        return String(localized: "\(parts.hours) h \(parts.minutes) m")
+        LengthCopy.length(minutes: max(seconds, 0) / 60)
     }
 
     static func delta(_ delta: PeriodDelta) -> String? {

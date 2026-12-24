@@ -30,6 +30,7 @@ pub mod home_copy;
 pub mod id3_details;
 pub mod import_failure;
 pub mod import_plan;
+pub mod length_copy;
 pub mod library_debut;
 pub mod library_edit_sync;
 pub mod library_filter;

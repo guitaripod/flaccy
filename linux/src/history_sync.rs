@@ -103,13 +103,13 @@ pub fn group_thousands(n: i64) -> String {
     if n < 0 { format!("-{digits}") } else { digits }
 }
 
-/// "just now", "5 min ago", "3 h ago", "2 days ago".
+/// "just now", "5 min ago", "3 hr ago", "2 days ago".
 pub(crate) fn relative_time(at: i64, now: i64) -> String {
     let seconds = (now - at).max(0);
     match seconds {
         0..=59 => "just now".to_string(),
         60..=3_599 => format!("{} min ago", seconds / 60),
-        3_600..=86_399 => format!("{} h ago", seconds / 3_600),
+        3_600..=86_399 => format!("{} hr ago", seconds / 3_600),
         86_400..=172_799 => "yesterday".to_string(),
         _ => format!("{} days ago", seconds / 86_400),
     }
@@ -669,7 +669,7 @@ mod tests {
         assert_eq!(relative_time(NOW, NOW), "just now");
         assert_eq!(relative_time(NOW - 59, NOW), "just now");
         assert_eq!(relative_time(NOW - 60, NOW), "1 min ago");
-        assert_eq!(relative_time(NOW - 7_200, NOW), "2 h ago");
+        assert_eq!(relative_time(NOW - 7_200, NOW), "2 hr ago");
         assert_eq!(relative_time(NOW - 90_000, NOW), "yesterday");
         assert_eq!(relative_time(NOW + 30, NOW), "just now");
     }

@@ -103,12 +103,7 @@ pub fn format_total_duration(seconds: f64) -> String {
     if minutes >= 24 * 60 {
         return format!("{} d {} hr", minutes / (24 * 60), minutes % (24 * 60) / 60);
     }
-    let (hours, rest) = (minutes / 60, minutes % 60);
-    match (hours, rest) {
-        (0, minutes) => format!("{minutes} min"),
-        (hours, 0) => format!("{hours} hr"),
-        (hours, minutes) => format!("{hours} hr {minutes} min"),
-    }
+    flaccy_shared::length_copy::length(usize::try_from(minutes).unwrap_or(0))
 }
 
 /// When a song was last played, the way a person says it: "Today",

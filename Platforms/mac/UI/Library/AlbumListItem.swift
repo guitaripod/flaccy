@@ -193,12 +193,7 @@ enum AlbumFacts {
         if let year = album.year, !year.isEmpty { parts.append(year) }
         parts.append(String(localized: "\(album.tracks.count) songs"))
         let seconds = album.tracks.reduce(0) { $0 + $1.duration }
-        if seconds >= 60 {
-            let formatter = DateComponentsFormatter()
-            formatter.allowedUnits = seconds >= 3600 ? [.hour, .minute] : [.minute]
-            formatter.unitsStyle = .abbreviated
-            if let length = formatter.string(from: seconds) { parts.append(length) }
-        }
+        if seconds >= 60 { parts.append(LengthCopy.length(minutes: Int((seconds / 60).rounded()))) }
         return parts.joinedByDots()
     }
 }
