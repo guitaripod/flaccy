@@ -7,6 +7,8 @@
 
 use serde_json::{json, Value};
 
+use crate::track_info::decimal_digit;
+
 pub const SCALAR_PREFIX: &str = "pref/times/";
 
 /// The longest song a time may point into, which keeps a typo from becoming a
@@ -99,10 +101,11 @@ impl SongTimes {
     }
 
     /// Reads a time typed as `m:ss`, `h:mm:ss`, `ss` or any of them with a
-    /// decimal fraction of a second; `None` for anything else, and for an
-    /// empty field.
+    /// decimal fraction of a second, in the digits and signs of any keyboard;
+    /// `None` for anything else, and for an empty field.
     pub fn parse(text: &str) -> Option<i64> {
-        let trimmed = text.trim().replace(',', ".");
+        let plain = plain_signs(text);
+        let trimmed = plain.trim();
         if trimmed.is_empty() {
             return None;
         }
@@ -132,6 +135,24 @@ impl SongTimes {
     }
 }
 
+/// What was typed in the signs `SongTimes::parse` knows: the digits of any
+/// script as 0 to 9, a comma, the Arabic decimal sign and the wide signs of a
+/// Chinese or Japanese keyboard as a point or a colon, and none of the
+/// invisible marks that only turn the direction of a text.
+fn plain_signs(typed: &str) -> String {
+    typed
+        .chars()
+        .filter(|sign| !matches!(sign, '\u{200E}' | '\u{200F}' | '\u{061C}'))
+        .map(|sign| match sign {
+            ',' | '\u{060C}' | '\u{066B}' | '\u{FF0C}' | '\u{FF0E}' => '.',
+            '\u{FF1A}' => ':',
+            sign => decimal_digit(sign)
+                .and_then(|digit| char::from_digit(digit as u32, 10))
+                .unwrap_or(sign),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,6 +166,22 @@ mod tests {
         assert_eq!(SongTimes::parse("2,25"), Some(2_250));
         assert_eq!(SongTimes::parse("3:5"), Some(185_000));
         for bad in ["", "1:60", "a", "1::2", "1:", ":30", "1.2:30", "1:30.", "-5", "25:00:00"] {
+            assert_eq!(SongTimes::parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn typed_times_read_in_the_digits_and_signs_of_any_keyboard() {
+        assert_eq!(SongTimes::parse("\u{0661}:\u{0660}\u{0665}"), Some(65_000));
+        assert_eq!(SongTimes::parse("\u{0660}:\u{0663}\u{0660}\u{066B}\u{0665}"), Some(30_500));
+        assert_eq!(SongTimes::parse("\u{06F0}:\u{06F3}\u{06F0}\u{060C}\u{06F5}"), Some(30_500));
+        assert_eq!(
+            SongTimes::parse("\u{FF11}\u{FF1A}\u{FF10}\u{FF15}\u{FF0E}\u{FF15}"),
+            Some(65_500)
+        );
+        assert_eq!(SongTimes::parse("\u{0E51}:\u{0E50}\u{0E55}"), Some(65_000));
+        assert_eq!(SongTimes::parse("\u{200F} 0:30\u{200F}"), Some(30_000));
+        for bad in ["\u{2161}:30", "\u{00BD}", "0:3\u{00B2}", "1\u{066C}5", "\u{0661}:\u{0666}\u{0660}"] {
             assert_eq!(SongTimes::parse(bad), None, "{bad}");
         }
     }

@@ -74,18 +74,20 @@ public struct SongTimes: Codable, Equatable, Hashable, Sendable {
         self = times
     }
 
-    /// A time as Get Info shows it: `m:ss`, with tenths only when they are not zero.
-    public static func label(ms: Int) -> String {
+    /// A time as Get Info shows it: `m:ss`, with tenths only when they are not zero, after a comma where the
+    /// reader's language writes one.
+    public static func label(ms: Int, locale: Locale = .current) -> String {
         let tenths = (ms % 1000) / 100
         let seconds = ms / 1000
         let clock = "\(seconds / 60):" + String(format: "%02d", seconds % 60)
-        return tenths == 0 ? clock : "\(clock).\(tenths)"
+        guard tenths > 0 else { return clock }
+        return clock + (locale.decimalSeparator == "," ? "," : ".") + "\(tenths)"
     }
 
-    /// Reads a time typed as `m:ss`, `h:mm:ss`, `ss` or any of them with a decimal fraction of a second; nil for
-    /// anything else, and for an empty field.
+    /// Reads a time typed as `m:ss`, `h:mm:ss`, `ss` or any of them with a decimal fraction of a second, in the
+    /// digits and signs of any keyboard; nil for anything else, and for an empty field.
     public static func parse(_ text: String) -> Int? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
+        let trimmed = plainSigns(text).trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return nil }
         let parts = trimmed.split(separator: ":", omittingEmptySubsequences: false)
         guard (1...3).contains(parts.count) else { return nil }
@@ -101,5 +103,29 @@ public struct SongTimes: Codable, Equatable, Hashable, Sendable {
         }
         let ms = Int((total * 1000).rounded())
         return ms <= maxMs ? ms : nil
+    }
+
+    /// What was typed in the signs `parse` knows: the digits of any script as 0 to 9, a comma, the Arabic decimal
+    /// sign and the wide signs of a Chinese or Japanese keyboard as a point or a colon, and none of the invisible
+    /// marks that only turn the direction of a text.
+    private static func plainSigns(_ typed: String) -> String {
+        var plain = String.UnicodeScalarView()
+        for sign in typed.unicodeScalars {
+            switch sign {
+            case "\u{200E}", "\u{200F}", "\u{061C}":
+                continue
+            case ",", "\u{060C}", "\u{066B}", "\u{FF0C}", "\u{FF0E}":
+                plain.append(".")
+            case "\u{FF1A}":
+                plain.append(":")
+            default:
+                guard let digit = TrackInfoRules.decimalValue(String(sign)) else {
+                    plain.append(sign)
+                    continue
+                }
+                plain.append(contentsOf: String(digit).unicodeScalars)
+            }
+        }
+        return String(plain)
     }
 }

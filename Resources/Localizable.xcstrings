@@ -345624,49 +345624,49 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start skal være et tidspunkt som 0:30 eller 1:05.5."
+            "value": "Start skal være et tidspunkt som 0:30 eller 1:05,5."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start muss eine Zeit wie 0:30 oder 1:05.5 sein."
+            "value": "Start muss eine Zeit wie 0:30 oder 1:05,5 sein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inicio debe ser un tiempo como 0:30 o 1:05.5."
+            "value": "Inicio debe ser un tiempo como 0:30 o 1:05,5."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Alun on oltava aika, kuten 0:30 tai 1:05.5."
+            "value": "Alun on oltava aika, kuten 0:30 tai 1:05,5."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le début doit être un temps comme 0:30 ou 1:05.5."
+            "value": "Le début doit être un temps comme 0:30 ou 1:05,5."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mulai harus berupa waktu seperti 0:30 atau 1:05.5."
+            "value": "Mulai harus berupa waktu seperti 0:30 atau 1:05,5."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Byrjun verður að vera tími eins og 0:30 eða 1:05.5."
+            "value": "Byrjun verður að vera tími eins og 0:30 eða 1:05,5."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "L’inizio deve essere un tempo come 0:30 o 1:05.5."
+            "value": "L’inizio deve essere un tempo come 0:30 o 1:05,5."
           }
         },
         "ja": {
@@ -345684,31 +345684,31 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start må være et tidspunkt som 0:30 eller 1:05.5."
+            "value": "Start må være et tidspunkt som 0:30 eller 1:05,5."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Początek musi być czasem, np. 0:30 lub 1:05.5."
+            "value": "Początek musi być czasem, np. 0:30 lub 1:05,5."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O início deve ser um tempo como 0:30 ou 1:05.5."
+            "value": "O início deve ser um tempo como 0:30 ou 1:05,5."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Начало должно быть временем, например 0:30 или 1:05.5."
+            "value": "Начало должно быть временем, например 0:30 или 1:05,5."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Start måste vara en tid som 0:30 eller 1:05.5."
+            "value": "Start måste vara en tid som 0:30 eller 1:05,5."
           }
         },
         "th": {
@@ -345720,13 +345720,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Başlangıç 0:30 veya 1:05.5 gibi bir zaman olmalı."
+            "value": "Başlangıç 0:30 veya 1:05,5 gibi bir zaman olmalı."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bắt đầu phải là thời điểm như 0:30 hoặc 1:05.5."
+            "value": "Bắt đầu phải là thời điểm như 0:30 hoặc 1:05,5."
           }
         },
         "zh-Hans": {
@@ -348628,49 +348628,49 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stop skal være et tidspunkt som 3:20 eller 3:20.5."
+            "value": "Stop skal være et tidspunkt som 3:20 eller 3:20,5."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopp muss eine Zeit wie 3:20 oder 3:20.5 sein."
+            "value": "Stopp muss eine Zeit wie 3:20 oder 3:20,5 sein."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fin debe ser un tiempo como 3:20 o 3:20.5."
+            "value": "Fin debe ser un tiempo como 3:20 o 3:20,5."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lopun on oltava aika, kuten 3:20 tai 3:20.5."
+            "value": "Lopun on oltava aika, kuten 3:20 tai 3:20,5."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fin doit être un temps comme 3:20 ou 3:20.5."
+            "value": "La fin doit être un temps comme 3:20 ou 3:20,5."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Berhenti harus berupa waktu seperti 3:20 atau 3:20.5."
+            "value": "Berhenti harus berupa waktu seperti 3:20 atau 3:20,5."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopp verður að vera tími eins og 3:20 eða 3:20.5."
+            "value": "Stopp verður að vera tími eins og 3:20 eða 3:20,5."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "La fine deve essere un tempo come 3:20 o 3:20.5."
+            "value": "La fine deve essere un tempo come 3:20 o 3:20,5."
           }
         },
         "ja": {
@@ -348688,31 +348688,31 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopp må være et tidspunkt som 3:20 eller 3:20.5."
+            "value": "Stopp må være et tidspunkt som 3:20 eller 3:20,5."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Koniec musi być czasem, np. 3:20 lub 3:20.5."
+            "value": "Koniec musi być czasem, np. 3:20 lub 3:20,5."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O fim deve ser um tempo como 3:20 ou 3:20.5."
+            "value": "O fim deve ser um tempo como 3:20 ou 3:20,5."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Конец должен быть временем, например 3:20 или 3:20.5."
+            "value": "Конец должен быть временем, например 3:20 или 3:20,5."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stopp måste vara en tid som 3:20 eller 3:20.5."
+            "value": "Stopp måste vara en tid som 3:20 eller 3:20,5."
           }
         },
         "th": {
@@ -348724,13 +348724,13 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bitiş 3:20 veya 3:20.5 gibi bir zaman olmalı."
+            "value": "Bitiş 3:20 veya 3:20,5 gibi bir zaman olmalı."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dừng phải là thời điểm như 3:20 hoặc 3:20.5."
+            "value": "Dừng phải là thời điểm như 3:20 hoặc 3:20,5."
           }
         },
         "zh-Hans": {

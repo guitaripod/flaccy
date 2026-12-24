@@ -60,7 +60,7 @@ public struct TrackInfoForm: Sendable, Equatable {
         originalTimes = times
         self.durationMs = durationMs
         startTime = times.startMs > 0 ? SongTimes.label(ms: times.startMs) : ""
-        stopTime = times.stopMs.map(SongTimes.label(ms:)) ?? ""
+        stopTime = times.stopMs.map { SongTimes.label(ms: $0) } ?? ""
     }
 
     public var isSingleSong: Bool { songs.count == 1 }
