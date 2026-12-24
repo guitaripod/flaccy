@@ -41,6 +41,8 @@ pub fn chosen_name(typed: &str, parsed: &Parsed) -> String {
 
 struct Sheet {
     buffer: gtk::TextBuffer,
+    placeholder: gtk::Label,
+    note: gtk::Label,
     detected: gtk::Label,
     warning: gtk::Label,
     preview: gtk::DrawingArea,
@@ -58,8 +60,16 @@ impl Sheet {
         self.buffer.text(&start, &end, false).to_string()
     }
 
+    fn say(&self, note: copy::ImportNote) {
+        self.note.set_text(note.words());
+        self.note.set_css_classes(&[if note.is_problem() { "eq-status-caution" } else { "dim-label" }]);
+        self.note.set_visible(true);
+    }
+
     fn reparse(&self) {
-        let parsed = EqualizerProfileText::parse(&self.text(), FALLBACK_NAME);
+        let text = self.text();
+        let parsed = EqualizerProfileText::parse(&text, FALLBACK_NAME);
+        self.placeholder.set_visible(text.is_empty());
         let has_profile = parsed.is_some();
         for widget in [
             self.detected.upcast_ref::<gtk::Widget>(),
@@ -72,6 +82,7 @@ impl Sheet {
         self.use_it.set_sensitive(has_profile);
         match &parsed {
             Some(parsed) => {
+                self.note.set_visible(false);
                 self.detected.set_text(&detected_line(parsed));
                 self.warning.set_visible(parsed.dropped_filters > 0);
                 self.warning.set_text(&copy::dropped_filters_warning(parsed.dropped_filters));
@@ -82,6 +93,7 @@ impl Sheet {
                     BiquadMath::curve(&parsed.profile.resolved_bands(), PREVIEW_POINTS);
             }
             None => {
+                self.say(copy::ImportNote::for_text(&text));
                 self.warning.set_visible(false);
                 self.curve.borrow_mut().clear();
             }
@@ -104,12 +116,28 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
         .right_margin(10)
         .build();
     text_view.add_css_class("eq-import-text");
-    text_view.update_property(&[gtk::accessible::Property::Label("Profile text")]);
+    text_view.update_property(&[
+        gtk::accessible::Property::Label("Profile text"),
+        gtk::accessible::Property::Placeholder(copy::IMPORT_PLACEHOLDER),
+    ]);
+    let placeholder = gtk::Label::builder()
+        .label(copy::IMPORT_PLACEHOLDER)
+        .xalign(0.0)
+        .wrap(true)
+        .valign(gtk::Align::Start)
+        .margin_top(8)
+        .margin_start(10)
+        .margin_end(10)
+        .can_target(false)
+        .build();
+    placeholder.add_css_class("dim-label");
+    let typed = gtk::Overlay::builder().child(&text_view).build();
+    typed.add_overlay(&placeholder);
     let scroll = gtk::ScrolledWindow::builder()
         .min_content_height(150)
         .max_content_height(210)
         .propagate_natural_height(true)
-        .child(&text_view)
+        .child(&typed)
         .build();
     scroll.add_css_class("card");
 
@@ -121,6 +149,7 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
     sources.append(&file);
     sources.append(&site);
 
+    let note = gtk::Label::builder().xalign(0.0).wrap(true).build();
     let detected = gtk::Label::builder().xalign(0.0).build();
     detected.add_css_class("eq-status-lossless");
     detected.add_css_class("eq-detected");
@@ -137,8 +166,8 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
     let cancel = gtk::Button::with_label("Cancel");
     let spacer = gtk::Box::builder().hexpand(true).build();
     let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-    buttons.append(&cancel);
     buttons.append(&spacer);
+    buttons.append(&cancel);
     buttons.append(&add);
     buttons.append(&use_it);
 
@@ -153,6 +182,7 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
     for widget in [
         scroll.upcast_ref::<gtk::Widget>(),
         sources.upcast_ref(),
+        note.upcast_ref(),
         detected.upcast_ref(),
         preview.upcast_ref(),
         warning.upcast_ref(),
@@ -164,6 +194,8 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
 
     let sheet = Rc::new(Sheet {
         buffer: buffer.clone(),
+        placeholder,
+        note,
         detected,
         warning,
         preview: preview.clone(),
@@ -222,16 +254,13 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
         .build();
 
     {
-        let buffer = buffer.clone();
+        let sheet = Rc::clone(&sheet);
         paste.connect_clicked(move |_| {
             let Some(display) = gtk::gdk::Display::default() else { return };
-            let buffer = buffer.clone();
-            display.clipboard().read_text_async(None::<&gio::Cancellable>, move |result| {
-                if let Ok(Some(text)) = result {
-                    if !text.is_empty() {
-                        buffer.set_text(&text);
-                    }
-                }
+            let sheet = Rc::clone(&sheet);
+            display.clipboard().read_text_async(None::<&gio::Cancellable>, move |result| match result {
+                Ok(Some(text)) if !text.is_empty() => sheet.buffer.set_text(&text),
+                _ => sheet.say(copy::ImportNote::EmptyClipboard),
             });
         });
     }
@@ -248,7 +277,10 @@ pub fn present(screen: &Rc<Screen>, seed: Option<&str>) {
             dialog.open(Some(&screen.window), None::<&gio::Cancellable>, move |result| {
                 let Ok(file) = result else { return };
                 let Some(path) = file.path() else { return };
-                let Ok(text) = std::fs::read_to_string(&path) else { return };
+                let Ok(text) = std::fs::read_to_string(&path) else {
+                    sheet.say(copy::ImportNote::NotPlainText);
+                    return;
+                };
                 *sheet.name_was_typed.borrow_mut() = false;
                 buffer.set_text(&text);
                 if let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) {
@@ -330,6 +362,16 @@ mod tests {
     fn text_without_filters_is_not_a_profile() {
         assert!(EqualizerProfileText::parse("hello there", FALLBACK_NAME).is_none());
         assert!(EqualizerProfileText::parse("", FALLBACK_NAME).is_none());
+    }
+
+    #[test]
+    fn a_text_without_a_profile_is_answered() {
+        use copy::ImportNote;
+        assert_eq!(ImportNote::for_text(""), ImportNote::WhereToGetOne);
+        assert_eq!(ImportNote::for_text(" \n"), ImportNote::WhereToGetOne);
+        assert_eq!(ImportNote::for_text("hello there"), ImportNote::Unreadable);
+        assert!(!ImportNote::WhereToGetOne.is_problem());
+        assert!(ImportNote::Unreadable.is_problem());
     }
 
     #[test]

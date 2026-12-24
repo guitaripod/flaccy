@@ -119,6 +119,49 @@ pub fn q(value: f64) -> String {
     format!("{value:.2}")
 }
 
+pub const IMPORT_PLACEHOLDER: &str =
+    "Paste an Equalizer APO or AutoEq profile here, or use the buttons below.";
+
+/// What the import sheet says while there is no profile to show.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ImportNote {
+    WhereToGetOne,
+    Unreadable,
+    EmptyClipboard,
+    NotPlainText,
+}
+
+impl ImportNote {
+    /// The note for a text that gave no profile: where to get one while nothing
+    /// is there, and the reason once something is.
+    pub fn for_text(text: &str) -> Self {
+        if text.trim().is_empty() {
+            Self::WhereToGetOne
+        } else {
+            Self::Unreadable
+        }
+    }
+
+    pub fn words(self) -> &'static str {
+        match self {
+            Self::WhereToGetOne => {
+                "AutoEq publishes corrections for hundreds of headphones. Copy a ParametricEQ.txt from autoeq.app, come back, and paste it here."
+            }
+            Self::Unreadable => {
+                "That isn\u{2019}t a profile Flaccy can read. It understands Equalizer APO and AutoEq text."
+            }
+            Self::EmptyClipboard => "The clipboard has no text",
+            Self::NotPlainText => {
+                "Couldn't read that file as UTF-8 text. Equalizer APO and AutoEq profiles are plain text files."
+            }
+        }
+    }
+
+    pub fn is_problem(self) -> bool {
+        self != Self::WhereToGetOne
+    }
+}
+
 pub fn dropped_filters_warning(count: usize) -> String {
     format!(
         "{count} filters could not be kept: a profile holds up to 10, and Flaccy kept the strongest."
