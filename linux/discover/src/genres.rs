@@ -5,8 +5,8 @@ use std::collections::HashMap;
 
 use flaccy_shared::discover::album::Family;
 
-/// One name for a genre: "Alternative Rock (early)" and "alt-rock" are
-/// "Alternative rock". `None` for what is not a genre.
+/// One name for a genre: "Alternative rock (early)" and "alt-rock" are
+/// "Alternative Rock". `None` for what is not a genre.
 pub fn named(raw: &str) -> Option<String> {
     let mut name = raw.to_lowercase().replace(['\u{2010}', '\u{2011}', '\u{2013}', '\u{2014}'], "-").replace('\u{2019}', "'").replace("hip-hop", "hip hop");
     if let Some(at) = name.find('(') {
@@ -47,14 +47,30 @@ const SAME: &[(&str, &str)] = &[
     ("psychedelic", "psychedelic rock"), ("psychedelia", "psychedelic rock"), ("adult contemporary", "adult contemporary"), ("soul", "soul"),
 ];
 
-/// Letters a name keeps in capitals.
-const CAPITALS: &[(&str, &str)] = &[("r&b", "R&B"), ("edm", "EDM"), ("idm", "IDM"), ("ebm", "EBM"), ("uk", "UK"), ("k-pop", "K-pop"), ("j-pop", "J-pop"), ("c-pop", "C-pop"), ("mpb", "MPB"), ("j-rock", "J-rock"), ("g-funk", "G-funk"), ("latin", "Latin"), ("christian", "Christian"), ("christmas", "Christmas"), ("texas", "Texas"), ("chicago", "Chicago"), ("detroit", "Detroit"), ("memphis", "Memphis"), ("afro-cuban", "Afro-Cuban"), ("celtic", "Celtic"), ("american", "American"), ("brazilian", "Brazilian"), ("french", "French"), ("british", "British"), ("cuban", "Cuban"), ("irish", "Irish"), ("italo", "Italo"), ("west", "West"), ("east", "East"), ("coast", "Coast"), ("neue", "Neue"), ("härte", "Härte")];
+/// Words that are letters and stay capitals.
+const LETTERS: &[&str] = &["r&b", "edm", "idm", "ebm", "uk", "mpb", "aor", "nwobhm", "rio"];
 
-/// A genre as it stands on a page: a capital first and where a name has one.
+/// Words between the others of a name, which take no capital.
+const SMALL: &[&str] = &["and", "of", "the", "in", "en", "'n'"];
+
+/// A genre as it stands on a page, a capital to every word: "Alternative
+/// Rock", "Synth-Pop", "West Coast Hip-Hop", "Rock and Roll".
 fn shown(name: &str) -> String {
-    let words: Vec<String> = name.split(' ').map(|word| CAPITALS.iter().find(|(from, _)| *from == word).map_or(word.to_string(), |(_, to)| to.to_string())).collect();
-    let name = words.join(" ");
-    let mut characters = name.chars();
+    name.replace("hip hop", "hip-hop").split(' ').enumerate().map(|(place, word)| written(word, place == 0)).collect::<Vec<_>>().join(" ")
+}
+
+fn written(word: &str, is_first: bool) -> String {
+    if LETTERS.contains(&word) {
+        return word.to_uppercase();
+    }
+    if SMALL.contains(&word) && !is_first {
+        return word.to_string();
+    }
+    word.split('-').map(capital).collect::<Vec<_>>().join("-")
+}
+
+fn capital(word: &str) -> String {
+    let mut characters = word.chars();
     characters.next().map_or(String::new(), |first| first.to_uppercase().chain(characters).collect())
 }
 
@@ -102,7 +118,7 @@ const ENDINGS: &[(&str, Family)] = &[
 
 /// The family a genre `named` gave belongs to.
 pub fn family(name: &str) -> Option<Family> {
-    let name = name.to_lowercase();
+    let name = name.to_lowercase().replace("hip-hop", "hip hop");
     if let Some((_, family)) = WHOLE.iter().find(|(whole, _)| *whole == name) {
         return Some(*family);
     }
@@ -143,12 +159,14 @@ mod tests {
     #[test]
     fn spellings_meet_in_one_name() {
         for raw in ["Alternative Rock", "alt-rock", "alternative rock (early)", "Alternative"] {
-            assert_eq!(named(raw).as_deref(), Some("Alternative rock"), "{raw}");
+            assert_eq!(named(raw).as_deref(), Some("Alternative Rock"), "{raw}");
         }
         assert_eq!(named("Contemporary R&B").as_deref(), Some("R&B"));
-        assert_eq!(named("K-pop").as_deref(), Some("K-pop"));
-        assert_eq!(named("Hip-hop").as_deref(), Some("Hip hop"));
-        assert_eq!(named("West Coast hip-hop").as_deref(), Some("West Coast hip hop"));
+        assert_eq!(named("K-pop").as_deref(), Some("K-Pop"));
+        assert_eq!(named("Hip-hop").as_deref(), Some("Hip-Hop"));
+        assert_eq!(named("West Coast hip-hop").as_deref(), Some("West Coast Hip-Hop"));
+        assert_eq!(named("Rock & roll").as_deref(), Some("Rock and Roll"));
+        assert_eq!(named("Neue Deutsche Härte").as_deref(), Some("Neue Deutsche Härte"));
         assert_eq!(named("Latin music").as_deref(), Some("Latin"));
         assert_eq!(named("Various"), None);
     }
@@ -158,7 +176,7 @@ mod tests {
         let cases = [
             ("Rap rock", Family::Rock), ("Jazz rap", Family::HipHop), ("Indie rock", Family::Alternative), ("Indie folk", Family::Folk), ("Alternative metal", Family::Metal),
             ("Alternative country", Family::Country), ("Punk rock", Family::Punk), ("Folk rock", Family::Rock), ("Latin pop", Family::Latin), ("Deep house", Family::Electronic),
-            ("Synth-pop", Family::Pop), ("Psychedelic soul", Family::Soul), ("Progressive metal", Family::Metal), ("Film score", Family::Soundtrack), ("West Coast hip hop", Family::HipHop),
+            ("Synth-Pop", Family::Pop), ("Psychedelic soul", Family::Soul), ("Progressive metal", Family::Metal), ("Film score", Family::Soundtrack), ("West Coast Hip-Hop", Family::HipHop),
         ];
         for (name, expected) in cases {
             assert_eq!(family(name), Some(expected), "{name}");

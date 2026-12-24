@@ -16,24 +16,20 @@ pub fn about(sections: &[Section]) -> String {
 }
 
 /// The parts of the story the article has, in the order of the page, each from
-/// the first section that tells it.
+/// the first section that tells it. A section that only holds others is told by
+/// the first of them, which is then told nowhere else.
 pub fn story(sections: &[Section]) -> Vec<StoryPart> {
     let mut parts: BTreeMap<StoryKind, String> = BTreeMap::new();
+    let mut told = 0;
     for (place, section) in sections.iter().enumerate().skip(1) {
         let Some(kind) = story_kind(&section.heading) else { continue };
-        if parts.contains_key(&kind) {
+        if place <= told || parts.contains_key(&kind) {
             continue;
         }
-        let mut text = story_text(section.text, PART_LENGTH);
-        if text.is_empty() {
-            text = sections[place + 1..]
-                .iter()
-                .take_while(|below| below.level > section.level)
-                .map(|below| story_text(below.text, PART_LENGTH))
-                .find(|text| !text.is_empty())
-                .unwrap_or_default();
-        }
-        if !text.is_empty() {
+        let within = sections[place + 1..].iter().take_while(|below| below.level > section.level);
+        let teller = std::iter::once(section).chain(within).enumerate().map(|(below, teller)| (place + below, story_text(teller.text, PART_LENGTH))).find(|(_, text)| !text.is_empty());
+        if let Some((teller, text)) = teller {
+            told = teller;
             parts.insert(kind, text);
         }
     }
@@ -50,12 +46,16 @@ fn story_kind(heading: &str) -> Option<StoryKind> {
         StoryKind::Background
     } else if has(&["recording", "production", "making", "sessions"]) {
         StoryKind::Recording
+    } else if has(&["legacy"]) {
+        StoryKind::Legacy
     } else if has(&["reception", "critical", "reviews"]) {
         StoryKind::Reception
-    } else if has(&["legacy", "influence", "impact", "retrospective", "aftermath"]) {
+    } else if has(&["impact", "retrospective", "aftermath"]) {
         StoryKind::Legacy
-    } else if has(&["music", "composition", "lyric", "style", "songs", "themes", "writing", "content", "sound"]) {
+    } else if has(&["music", "composition", "influences", "lyric", "style", "songs", "themes", "writing", "content", "sound"]) {
         StoryKind::Music
+    } else if has(&["influence"]) {
+        StoryKind::Legacy
     } else if has(&["artwork", "title", "packaging", "cover"]) {
         StoryKind::Artwork
     } else {
@@ -123,6 +123,32 @@ pub fn shortened(text: &str, most: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn section(level: usize, heading: &str, text: &'static str) -> Section<'static> {
+        Section { level, heading: heading.into(), text }
+    }
+
+    #[test]
+    fn a_section_told_by_one_within_it_is_told_once() {
+        let sections = [
+            section(0, "", "An album."),
+            section(2, "Music and lyrics", ""),
+            section(3, "Style and influences", "They had heard a jazz record from 1970 on the way to the studio, and it stayed with all of them."),
+            section(3, "Lyrics", "The words are about travel, about computers and about the news of the year they were written in."),
+            section(2, "Legacy and influence", ""),
+            section(3, "Influence", "Many bands heard it at the time, and a few of them have said that it is why they began to record."),
+        ];
+        let told: Vec<(StoryKind, String)> = story(&sections).into_iter().map(|part| (part.kind, part.text)).collect();
+        assert_eq!(told, [(StoryKind::Music, "They had heard a jazz record from 1970 on the way to the studio, and it stayed with all of them.".into()), (StoryKind::Legacy, "Many bands heard it at the time, and a few of them have said that it is why they began to record.".into())]);
+    }
+
+    #[test]
+    fn what_a_heading_is_about() {
+        for (heading, kind) in [("Influences", StoryKind::Music), ("Influence", StoryKind::Legacy), ("Critical legacy", StoryKind::Legacy), ("Retrospective reviews", StoryKind::Reception), ("Impact and influences", StoryKind::Legacy)] {
+            assert_eq!(story_kind(heading), Some(kind), "{heading}");
+        }
+        assert_eq!(story_kind("Tour"), None);
+    }
 
     #[test]
     fn a_story_ends_with_a_sentence() {

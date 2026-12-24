@@ -57,6 +57,7 @@ pub fn read(wikitext: &str) -> Option<Article> {
     let references = References::collect(&text);
     let sections = sections(&text);
     let artist = infobox.get("artist").unwrap_or_default();
+    let people = people(&sections);
     Some(Article {
         kind: infobox.get("type").map(|kind| plain_line(kind).to_lowercase()).unwrap_or_default(),
         title: infobox.get("name").map(plain_line).unwrap_or_default(),
@@ -70,8 +71,8 @@ pub fn read(wikitext: &str) -> Option<Article> {
         labels: infobox.get("label").map(items).unwrap_or_default(),
         producers: infobox.get("producer").map(producer_names).unwrap_or_default(),
         critics: scores::critics(&text, &references),
-        tracks: tracks(&text),
-        people: people(&sections),
+        tracks: tracks(&text, &people),
+        people,
         charts: charts(&text, &sections),
         certifications: certifications(&text),
         honours: honours(&sections),
@@ -184,7 +185,7 @@ fn producer_names(value: &str) -> Vec<String> {
 
 /// The songs of the album as first released, from its track listing templates.
 /// Later editions and their extra songs are left out.
-fn tracks(text: &str) -> Vec<Song> {
+fn tracks(text: &str, people: &[Person]) -> Vec<Song> {
     const LATER: &[&str] = &[
         "bonus", "deluxe", "edition", "reissue", "expanded", "remaster", "anniversary", "japan", "target", "itunes", "digital", "extra",
         "disc two of", "dvd", "blu-ray", "limited", "special", "box set", "outtake", "demo", "live", "remix", "instrumental", "additional",
@@ -212,15 +213,20 @@ fn tracks(text: &str) -> Vec<Song> {
     if disc == 1 {
         songs.iter_mut().for_each(|song| song.disc = 0);
     }
-    write_names_out(&mut songs);
+    write_names_out(&mut songs, people);
     songs
 }
 
-/// Gives a writer named by one word the whole name an earlier song gives them:
-/// an article names "Stuart Price" once and then "Price". A word that could be
-/// two people stays as it is.
-fn write_names_out(songs: &mut [Song]) {
+/// Gives a writer named by one word the whole name an earlier song or the list
+/// of who made the album gives them: an article names "Stuart Price" once and
+/// then "Price". A word that could be two people stays as it is.
+fn write_names_out(songs: &mut [Song], people: &[Person]) {
     let mut whole: Vec<String> = Vec::new();
+    for person in people {
+        if person.name.contains(' ') && !whole.contains(&person.name) {
+            whole.push(person.name.clone());
+        }
+    }
     for song in songs {
         for writer in &mut song.writers {
             if writer.contains(' ') {
@@ -239,14 +245,30 @@ fn write_names_out(songs: &mut [Song]) {
     }
 }
 
+/// Adds the people a track listing names as writers. An article also writes
+/// there that a song has no words, or which songs somebody else wrote.
+fn add_writers(value: &str, writers: &mut Vec<String>) {
+    for writer in items(value) {
+        let folded = writer.to_lowercase();
+        if folded.starts_with("except") || folded.contains("unless") || folded.contains("where noted") {
+            break;
+        }
+        let is_nobody = ["instrumental", "(instrumental)", "none", "n/a", "\u{2014}", "\u{2013}", "-"].contains(&folded.as_str());
+        if !is_nobody && !writers.contains(&writer) && writer.chars().count() < 60 {
+            writers.push(writer);
+        }
+    }
+}
+
 fn song(listing: &wikitext::Template, number: u32, title: String, disc: u32, offset: u32) -> Song {
     let field = |name: &str| listing.get(&format!("{name}{number}"));
     let mut writers: Vec<String> = Vec::new();
-    for name in ["writer", "lyrics", "music"] {
-        for writer in field(name).map(items).unwrap_or_default() {
-            if !writers.contains(&writer) && writer.chars().count() < 60 {
-                writers.push(writer);
-            }
+    for value in ["writer", "lyrics", "music"].iter().filter_map(|name| field(name)) {
+        add_writers(value, &mut writers);
+    }
+    if writers.is_empty() {
+        for value in ["all_writing", "all_lyrics", "all_music"].iter().filter_map(|name| listing.get(name)) {
+            add_writers(value, &mut writers);
         }
     }
     writers.truncate(8);
@@ -385,6 +407,16 @@ Prior to ''Lost Weekend'', her last solo album was ''[[Punisher]]'', released in
         ]);
         assert!(album.about.starts_with("Lost Weekend is the third studio album"));
         assert_eq!(album.story.iter().map(|part| part.kind).collect::<Vec<_>>(), [StoryKind::Background, StoryKind::Reception]);
+    }
+
+    #[test]
+    fn writers_come_from_the_song_the_whole_list_and_the_people() {
+        let page = "{{Infobox album|name=Loveless|type=studio}}\n{{Track listing\n| all_writing = [[Kevin Shields]], except where noted\n\
+            | title1 = Only Shallow | lyrics1 = [[Bilinda Butcher]]\n| title2 = Touched | lyrics2 = instrumental | music2 = Colm \u{d3} C\u{ed}os\u{f3}ig\n\
+            | title3 = When You Sleep | lyrics3 = Shields\n| title4 = Soon\n}}\n== Personnel ==\n* Kevin Shields \u{2013} guitar\n* Bilinda Butcher \u{2013} vocals\n";
+        let tracks = read(page).unwrap().tracks;
+        let writers: Vec<String> = tracks.iter().map(|song| song.writers.join(", ")).collect();
+        assert_eq!(writers, ["Bilinda Butcher", "Colm \u{d3} C\u{ed}os\u{f3}ig", "Kevin Shields", "Kevin Shields"]);
     }
 
     #[test]

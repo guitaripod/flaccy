@@ -123,8 +123,8 @@ fn rows(catalogue: &Catalog, news: &[(String, Whole)], readers: &Readers, fames:
     part
 }
 
-/// The albums most read about in the last seven days, each with the place it
-/// had a week before.
+/// The albums most read about in the last seven days, the first of each
+/// artist's and each with the place it had a week before.
 fn trending(world: &Catalog, watched: &[Watched], readers: &Readers) -> Vec<Placed> {
     let Some(latest) = readers.latest() else { return Vec::new() };
     let places = world.places();
@@ -141,10 +141,17 @@ fn trending(world: &Catalog, watched: &[Watched], readers: &Readers) -> Vec<Plac
             })
             .collect();
         found.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
-        found.into_iter().map(|(_, place)| place).collect()
+        first_of_each(world, found.into_iter().map(|(_, place)| place))
     };
     let before: HashMap<usize, u32> = ranked(latest - 7).into_iter().take(2 * TRENDING).enumerate().map(|(place, album)| (album, place as u32 + 1)).collect();
     ranked(latest).into_iter().take(TRENDING).map(|album| Placed { album, was: before.get(&album).copied().unwrap_or(0) }).collect()
+}
+
+/// The albums whose artist has none before them, so one artist in the news
+/// does not fill a list.
+fn first_of_each(world: &Catalog, albums: impl Iterator<Item = usize>) -> Vec<usize> {
+    let mut seen = HashSet::new();
+    albums.filter(|place| world.albums[*place].artists.first().is_none_or(|artist| seen.insert(*artist))).collect()
 }
 
 /// An album's readers, no more of them than read about its artist and half as
@@ -163,6 +170,8 @@ fn shards(details: HashMap<String, AlbumDetails>) -> Result<Vec<(String, String)
 
 #[cfg(test)]
 mod tests {
+    use flaccy_shared::discover::album::Album;
+
     use super::*;
 
     #[test]
@@ -171,6 +180,13 @@ mod tests {
         assert_eq!(believable(week(9_000.0), week(1_000.0)).now, 1_500.0);
         assert_eq!(believable(week(900.0), week(1_000.0)).now, 900.0);
         assert_eq!(believable(week(9_000.0), week(0.0)).now, 9_000.0);
+    }
+
+    #[test]
+    fn an_artist_in_the_news_has_one_place() {
+        let by = |artists: Vec<usize>| Album { artists, ..Album::default() };
+        let world = Catalog { albums: vec![by(vec![4]), by(vec![4, 2]), by(vec![2]), by(vec![]), by(vec![])], ..Catalog::default() };
+        assert_eq!(first_of_each(&world, [1, 0, 2, 3, 4].into_iter()), [1, 2, 3, 4]);
     }
 
     #[test]
