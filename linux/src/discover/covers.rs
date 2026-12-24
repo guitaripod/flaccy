@@ -11,7 +11,7 @@ use gtk::prelude::*;
 use image::RgbaImage;
 use std::cell::{Cell, RefCell};
 use std::cmp::Reverse;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::Read;
 use std::rc::{Rc, Weak as RcWeak};
 use std::sync::{Arc, Condvar, Mutex, Weak};
@@ -103,6 +103,26 @@ impl Queue {
     }
 }
 
+/// The covers being brought in ahead right now, by how wide they are wanted.
+#[derive(Clone, Default)]
+struct Ahead(Arc<Mutex<HashSet<(String, u32)>>>);
+
+impl Ahead {
+    /// Takes on those of `arts` nobody is after yet, so that Home opened twice
+    /// in a row does not ask for the same covers twice.
+    fn take_on(&self, mut arts: Vec<String>, pixels: u32) -> Vec<String> {
+        let Ok(mut taken) = self.0.lock() else { return Vec::new() };
+        arts.retain(|art| taken.insert((art.clone(), pixels)));
+        arts
+    }
+
+    fn done(&self, art: String, pixels: u32) {
+        if let Ok(mut taken) = self.0.lock() {
+            taken.remove(&(art, pixels));
+        }
+    }
+}
+
 /// Counts the turns of the main loop in which covers were asked for.
 #[derive(Clone, Copy, Default)]
 struct Turn {
@@ -132,6 +152,7 @@ pub struct Covers {
     turn: Rc<Cell<Turn>>,
     fetches: RefCell<HashMap<Key, Fetch>>,
     queue: Arc<Queue>,
+    ahead: Ahead,
 }
 
 impl Drop for Covers {
@@ -154,6 +175,7 @@ impl Covers {
             turn: Rc::default(),
             fetches: RefCell::default(),
             queue: Arc::new(Queue::default()),
+            ahead: Ahead::default(),
         });
         let (answers, incoming) = async_channel::unbounded::<Answer>();
         for number in 0..WORKERS {
@@ -197,14 +219,22 @@ impl Covers {
     /// Brings covers into the folder for a place `pixels` wide and for their
     /// colours, for a page that is shown when there may be no network.
     pub fn bring(&self, arts: Vec<String>, pixels: u32) {
-        let source = self.source.clone();
-        let _ = std::thread::Builder::new().name("flaccy-discover-ahead".into()).spawn(move || {
-            for art in arts {
+        let arts = self.ahead.take_on(arts, pixels);
+        if arts.is_empty() {
+            return;
+        }
+        let (source, ahead, wanted) = (self.source.clone(), self.ahead.clone(), arts.clone());
+        let started = std::thread::Builder::new().name("flaccy-discover-ahead".into()).spawn(move || {
+            for art in wanted {
                 for size in [pixels, WASH_SOURCE] {
                     source.bytes(&art, size);
                 }
+                ahead.done(art, pixels);
             }
         });
+        if started.is_err() {
+            arts.into_iter().for_each(|art| self.ahead.done(art, pixels));
+        }
     }
 
     fn take(&self, answer: Answer) {
@@ -324,6 +354,16 @@ mod tests {
         let address = address(ART, 300).unwrap();
         assert_eq!(file_name(ART, &address).as_deref(), Some("dd50c790-99ac-d3d0-5ab8-e3891fb8fd52-400x400bb.jpg"));
         assert_eq!(file_name("Music/y2005/m09/d19/h20/mzi.ykiinwgl.jpg", &address).as_deref(), Some("Music-y2005-m09-d19-h20-mzi.ykiinwgl.jpg-400x400bb.jpg"));
+    }
+
+    #[test]
+    fn a_cover_on_its_way_is_not_brought_twice() {
+        let (ahead, arts) = (Ahead::default(), vec!["a".to_string(), "b".to_string()]);
+        assert_eq!(ahead.take_on(arts.clone(), 300), arts);
+        assert!(ahead.take_on(arts.clone(), 300).is_empty());
+        assert_eq!(ahead.take_on(arts.clone(), 600), arts, "a wider one is another");
+        ahead.done("a".into(), 300);
+        assert_eq!(ahead.take_on(arts, 300), ["a"]);
     }
 
     #[test]

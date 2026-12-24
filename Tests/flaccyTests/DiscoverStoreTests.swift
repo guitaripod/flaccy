@@ -108,6 +108,24 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
     }
 
     @MainActor
+    func testACoverOnItsWayIsNotAskedForAgain() async throws {
+        let rig = try await DiscoverRig()
+        defer { rig.clear() }
+        let store = rig.store()
+        let told = expectation(forNotification: DiscoverStore.leafDidChange, object: store)
+        store.stockHome(coversOf: 300)
+        await fulfillment(of: [told], timeout: 5)
+        for _ in 0..<20 {
+            store.stockHome(coversOf: 300)
+            try await Task.sleep(for: .milliseconds(1))
+        }
+        await store.settle()
+        let covers = rig.server.asked.filter { $0.hasSuffix("/400x400bb.jpg") }
+        XCTAssertEqual(covers.count, rig.memory.week.count)
+        XCTAssertEqual(Set(covers).count, covers.count)
+    }
+
+    @MainActor
     func testACatalogueOnLoanStaysUntilNobodyHasItAnyMore() async throws {
         let rig = try await DiscoverRig()
         defer { rig.clear() }

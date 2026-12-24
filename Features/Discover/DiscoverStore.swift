@@ -52,6 +52,8 @@ final class DiscoverStore {
     private var listening: Task<Void, Never>?
     private var looking: Task<Void, Never>?
     private var bringing: Task<Void, Never>?
+    /// The covers `bringing` is after, by the size they are wanted in.
+    private var brought: [String] = []
     private var turning: Task<Void, Never>?
     private var resting: Task<Void, Never>?
     private var finder: Task<Discover.Finder, Never>?
@@ -271,11 +273,17 @@ final class DiscoverStore {
     /// costs by the byte is left alone.
     private func bringCovers() {
         guard let homePixels else { return }
+        let arts = memory.week.map(\.art)
+        let wanted = arts.map { "\($0)@\(homePixels)" }
+        guard wanted != brought else { return }
         bringing?.cancel()
-        bringing = Task { [covers, arts = memory.week.map(\.art)] in
+        brought = wanted
+        bringing = Task { [covers] in
             let missing = await covers.missing(arts, pixels: homePixels)
-            guard !missing.isEmpty, await SampleDownloadPolicy.currentConfirmation() == nil else { return }
-            for art in missing where !Task.isCancelled { _ = await covers.cover(art, pixels: homePixels) }
+            if !missing.isEmpty, await SampleDownloadPolicy.currentConfirmation() == nil {
+                for art in missing where !Task.isCancelled { _ = await covers.cover(art, pixels: homePixels) }
+            }
+            if !Task.isCancelled { brought = [] }
         }
     }
 
