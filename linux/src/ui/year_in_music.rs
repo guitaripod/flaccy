@@ -2,10 +2,13 @@ use crate::db::Db;
 use crate::recap::{self, YearData};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::load_progress::group_digits;
 use gtk::glib;
 use gtk::{gio, pango};
 use std::cell::RefCell;
 use std::rc::Rc;
+
+const TILE_GAP: i32 = 12;
 
 pub fn present(ui: &Rc<Ui>, years: Vec<i32>) {
     if years.is_empty() {
@@ -32,10 +35,10 @@ pub fn present(ui: &Rc<Ui>, years: Vec<i32>) {
     content.append(&dropdown);
     content.append(&summary);
 
-    let export_row = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .halign(gtk::Align::Center)
+    let export_row = adw::WrapBox::builder()
+        .child_spacing(10)
+        .line_spacing(10)
+        .align(0.5)
         .margin_top(6)
         .build();
     let export_story = gtk::Button::with_label("Export Story PNG");
@@ -133,40 +136,35 @@ fn render_summary(summary: &gtk::Box, data: &YearData) {
     hero.add_css_class("title-1");
     summary.append(&hero);
 
-    let tiles = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(12)
-        .homogeneous(true)
-        .build();
-    tiles.append(&tile(&data.total_plays.to_string(), "PLAYS"));
-    tiles.append(&tile(&data.total_minutes.to_string(), "MINUTES"));
-    tiles.append(&tile(&data.longest_streak.to_string(), "DAY STREAK"));
-    tiles.append(&tile(data.persona, "PERSONA"));
+    let tiles = gtk::Box::new(gtk::Orientation::Vertical, TILE_GAP);
+    tiles.append(&pair(
+        &tile(&number(data.total_plays), "PLAYS"),
+        &tile(&number(data.total_minutes), "MINUTES"),
+    ));
+    tiles.append(&pair(
+        &tile(&number(data.longest_streak), "DAY STREAK"),
+        &tile(data.persona, "PERSONA"),
+    ));
     summary.append(&tiles);
 
-    let distinct = gtk::Label::builder()
-        .label(format!(
-            "{} artists · {} albums · {} tracks",
-            data.distinct_artists, data.distinct_albums, data.distinct_tracks
-        ))
-        .xalign(0.0)
-        .build();
-    distinct.add_css_class("dim");
-    summary.append(&distinct);
-
-    let mut facts: Vec<String> = Vec::new();
+    let mut facts = vec![format!(
+        "{} · {} · {}",
+        counted(data.distinct_artists, "artist"),
+        counted(data.distinct_albums, "album"),
+        counted(data.distinct_tracks, "song")
+    )];
     if let Some(day) = data.peak_day {
         facts.push(format!(
-            "Biggest day: {} with {} plays",
+            "Biggest day: {} with {}",
             day.format("%B %-d"),
-            data.peak_day_plays
+            counted(data.peak_day_plays, "play")
         ));
     }
     if let Some(hour) = data.peak_hour {
         facts.push(format!("Peak listening hour: {}", flaccy_shared::listening_hour::label(hour)));
     }
     for fact in facts {
-        let label = gtk::Label::builder().label(&fact).xalign(0.0).build();
+        let label = gtk::Label::builder().label(&fact).xalign(0.0).wrap(true).build();
         label.add_css_class("dim");
         summary.append(&label);
     }
@@ -184,6 +182,30 @@ fn render_summary(summary: &gtk::Box, data: &YearData) {
         .map(|(title, artist, count)| (format!("{title} — {artist}"), *count))
         .collect();
     summary.append(&top_section("TOP TRACKS", &tracks));
+}
+
+fn number(value: impl TryInto<usize>) -> String {
+    group_digits(value.try_into().unwrap_or(0))
+}
+
+fn counted(value: impl TryInto<usize>, noun: &str) -> String {
+    match number(value).as_str() {
+        "1" => format!("1 {noun}"),
+        many => format!("{many} {noun}s"),
+    }
+}
+
+/// Two tiles side by side. Four in one row left a persona's name no room to be
+/// read in, and pushed the page past the edge of a narrow window.
+fn pair(left: &gtk::Widget, right: &gtk::Widget) -> gtk::Box {
+    let row = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(TILE_GAP)
+        .homogeneous(true)
+        .build();
+    row.append(left);
+    row.append(right);
+    row
 }
 
 fn tile(value: &str, caption: &str) -> gtk::Widget {
@@ -227,7 +249,7 @@ fn top_section(title: &str, rows: &[(String, i64)]) -> gtk::Widget {
             .tooltip_text(name)
             .build();
         row.append(&name_label);
-        let count_label = gtk::Label::new(Some(&count.to_string()));
+        let count_label = gtk::Label::new(Some(&number(*count)));
         count_label.add_css_class("duration-label");
         row.append(&count_label);
         section.append(&row);

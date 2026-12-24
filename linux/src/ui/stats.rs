@@ -4,6 +4,8 @@ use crate::db::Db;
 use crate::events::AppEvent;
 use crate::library::Track;
 use crate::recap::{self, HistoryStamp, Period, RecapData};
+use crate::ui::controls::redraw_on_theme_change;
+use crate::ui::press::{named, pressable};
 use crate::ui::Ui;
 use adw::prelude::*;
 use chrono::Datelike;
@@ -18,6 +20,8 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
+/// Between the four figures at the top, beside each other or in two rows.
+const TILE_GAP: i32 = 14;
 const HEATMAP_CELL: f64 = 13.0;
 const HEATMAP_GAP: f64 = 3.0;
 const HEATMAP_TOP: f64 = 18.0;
@@ -126,6 +130,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .margin_bottom(28)
         .margin_start(28)
         .margin_end(28)
+        .css_classes(["stats-page"])
         .build();
 
     let empty = adw::StatusPage::builder()
@@ -163,7 +168,6 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     stack.set_vhomogeneous(false);
     stack.add_named(&loading_page, Some("loading"));
     stack.add_named(&empty, Some("empty"));
-    stack.add_named(&scroll, Some("stats"));
     stack.set_visible_child_name("loading");
 
     let slot = || {
@@ -182,6 +186,16 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         .homogeneous(true)
         .valign(gtk::Align::Start)
         .build();
+    let tiles = gtk::Box::builder()
+        .orientation(gtk::Orientation::Horizontal)
+        .spacing(TILE_GAP)
+        .homogeneous(true)
+        .build();
+    let fitted = adw::BreakpointBin::new();
+    fitted.set_size_request(300, 200);
+    fitted.set_child(Some(&scroll));
+    fitted.add_breakpoint(narrow_page(&tiles, &lists));
+    stack.add_named(&fitted, Some("stats"));
     let page = Rc::new(Page {
         ui: Rc::clone(ui),
         period: Cell::new(DEFAULT_PERIOD),
@@ -198,7 +212,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         toggles,
         busy,
         busy_label,
-        tiles: slot(),
+        tiles,
         import: slot(),
         heatmap: slot(),
         clock: slot(),
@@ -216,6 +230,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     content.append(&page.lists);
     page.sync_toggles();
     demo_chart_share(&page);
+    demo_year_in_music(ui);
 
     let dirty = Rc::new(Cell::new(true));
     let library_dirty = Rc::new(Cell::new(false));
@@ -477,7 +492,7 @@ impl Page {
             return;
         }
         self.stack.set_visible_child_name("stats");
-        replace_child(&self.tiles, &tiles_row(&snapshot, period));
+        fill_tiles(&self.tiles, &snapshot, period);
         let signed_in = self.ui.core.session.borrow().is_some();
         if self.import_signed_in.replace(Some(signed_in)) != Some(signed_in) {
             replace_child(&self.import, &sync_status_row(&self.ui));
@@ -675,15 +690,22 @@ fn usable_list<T>(
     }
 }
 
-fn tiles_row(data: &RecapData, period: Period) -> gtk::Widget {
-    let tiles = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(14)
-        .homogeneous(true)
-        .build();
+/// Two pairs of tiles, which stand below each other on a narrow page.
+fn fill_tiles(slot: &gtk::Box, data: &RecapData, period: Period) {
+    while let Some(old) = slot.first_child() {
+        slot.remove(&old);
+    }
+    let pair = || {
+        gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(TILE_GAP)
+            .homogeneous(true)
+            .build()
+    };
+    let (counts, habits) = (pair(), pair());
     let window = period.previous_label();
     let previous = data.previous;
-    tiles.append(&stat_tile(
+    counts.append(&stat_tile(
         &format_count(data.total_plays),
         "PLAYS",
         delta_chip(
@@ -693,7 +715,7 @@ fn tiles_row(data: &RecapData, period: Period) -> gtk::Widget {
             window.as_deref(),
         ),
     ));
-    tiles.append(&stat_tile(
+    counts.append(&stat_tile(
         &format_count(data.total_minutes),
         "MINUTES",
         delta_chip(
@@ -703,13 +725,29 @@ fn tiles_row(data: &RecapData, period: Period) -> gtk::Widget {
             window.as_deref(),
         ),
     ));
-    tiles.append(&stat_tile(
+    habits.append(&stat_tile(
         &data.streak_days.to_string(),
         "DAY STREAK",
         None,
     ));
-    tiles.append(&stat_tile(data.persona, "PERSONA", None));
-    tiles.upcast()
+    habits.append(&stat_tile(data.persona, "PERSONA", None));
+    slot.append(&counts);
+    slot.append(&habits);
+}
+
+/// A page without room for four tiles and three lists beside each other shows two tiles a row and one list after the other,
+/// instead of cutting the names in them.
+fn narrow_page(tiles: &gtk::Box, lists: &gtk::Box) -> adw::Breakpoint {
+    let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MaxWidth,
+        860.0,
+        adw::LengthUnit::Px,
+    ));
+    for part in [tiles, lists] {
+        narrow.add_setter(part, "orientation", Some(&gtk::Orientation::Vertical.to_value()));
+    }
+    narrow.add_setter(lists, "homogeneous", Some(&false.to_value()));
+    narrow
 }
 
 /// The "▲ 12%" chip beside a tile's caption, with the raw numbers in its
@@ -755,6 +793,15 @@ fn demo_chart_share(page: &Rc<Page>) {
     glib::timeout_add_local_once(Duration::from_secs(8), move || page.present_chart_share(kind));
 }
 
+/// Demo mode helper: FLACCY_DEMO_YEAR=1 opens Year in Music over Stats.
+fn demo_year_in_music(ui: &Rc<Ui>) {
+    if std::env::var_os("FLACCY_DEMO_YEAR").is_none() {
+        return;
+    }
+    let ui = Rc::clone(ui);
+    glib::timeout_add_local_once(Duration::from_secs(2), move || present_year_in_music(&ui));
+}
+
 /// Share-card and Year in Music entry points for the current recap.
 fn actions_row(page: &Rc<Page>) -> gtk::Widget {
     let row = gtk::Box::builder()
@@ -775,29 +822,28 @@ fn actions_row(page: &Rc<Page>) -> gtk::Widget {
 
     let yim = gtk::Button::with_label("Year in Music");
     yim.add_css_class("pill");
-    {
-        let ui = Rc::clone(&ui);
-        yim.connect_clicked(move |_| {
-            let db_path = ui.core.db_path.clone();
-            let (tx, rx) = async_channel::bounded::<Vec<i32>>(1);
-            std::thread::Builder::new()
-                .name("flaccy-yim-years".into())
-                .spawn(move || {
-                    let years = Db::open(&db_path)
-                        .map(|db| recap::dated_years(&db))
-                        .unwrap_or_default();
-                    let _ = tx.send_blocking(years);
-                })
-                .ok();
-            let ui = Rc::clone(&ui);
-            glib::spawn_future_local(async move {
-                let years = rx.recv().await.unwrap_or_default();
-                crate::ui::year_in_music::present(&ui, years);
-            });
-        });
-    }
+    yim.connect_clicked(move |_| present_year_in_music(&ui));
     row.append(&yim);
     row.upcast()
+}
+
+fn present_year_in_music(ui: &Rc<Ui>) {
+    let db_path = ui.core.db_path.clone();
+    let (tx, rx) = async_channel::bounded::<Vec<i32>>(1);
+    std::thread::Builder::new()
+        .name("flaccy-yim-years".into())
+        .spawn(move || {
+            let years = Db::open(&db_path)
+                .map(|db| recap::dated_years(&db))
+                .unwrap_or_default();
+            let _ = tx.send_blocking(years);
+        })
+        .ok();
+    let ui = Rc::clone(ui);
+    glib::spawn_future_local(async move {
+        let years = rx.recv().await.unwrap_or_default();
+        crate::ui::year_in_music::present(&ui, years);
+    });
 }
 
 /// What the empty Stats page offers: connecting Last.fm, or how the history
@@ -918,6 +964,7 @@ fn heatmap_widget(data: &Rc<RecapData>) -> gtk::Widget {
         .content_width(width as i32)
         .content_height(height as i32)
         .halign(gtk::Align::Start)
+        .accessible_role(gtk::AccessibleRole::Presentation)
         .build();
     let max_count = data.heatmap.values().copied().max().unwrap_or(1).max(1);
     {
@@ -994,24 +1041,24 @@ fn heatmap_widget(data: &Rc<RecapData>) -> gtk::Widget {
         .accessible_role(gtk::AccessibleRole::Img)
         .child(&area)
         .build();
-    {
-        let hadj = scroll.hadjustment();
-        glib::idle_add_local_once(move || {
-            hadj.set_value(hadj.upper());
-        });
-    }
+    let active = data.heatmap.values().filter(|plays| **plays > 0).count();
+    named(&scroll, &format!("Listening heatmap, {active} active day{}", if active == 1 { "" } else { "s" }));
+    keep_newest_in_view(&scroll);
     scroll.upcast()
 }
 
-/// Repaints a hand-drawn chart when the light/dark setting or the palette
-/// changes, and lets go of the global dark-mode handler with the chart: the
-/// page redraws its charts on every update, so handlers left behind would pile
-/// up for as long as the app runs.
-fn redraw_on_theme_change(area: &gtk::DrawingArea) {
-    let weak = area.downgrade();
-    let handler = adw::StyleManager::default().connect_dark_notify(move |_| {
-        if let Some(area) = weak.upgrade() {
-            area.queue_draw();
+/// Opens the calendar on its newest weeks and keeps them in view while the window changes its size, until someone scrolls back.
+fn keep_newest_in_view(scroll: &gtk::ScrolledWindow) {
+    let adjustment = scroll.hadjustment();
+    let at_newest = Rc::new(Cell::new(true));
+    let newest = |adjustment: &gtk::Adjustment| (adjustment.upper() - adjustment.page_size()).max(adjustment.lower());
+    {
+        let at_newest = Rc::clone(&at_newest);
+        adjustment.connect_value_changed(move |adjustment| at_newest.set(adjustment.value() >= newest(adjustment) - 1.0));
+    }
+    crate::ui::resize::watch_width(scroll, move |_, _| {
+        if at_newest.get() {
+            adjustment.set_value(newest(&adjustment));
         }
     });
 }
@@ -1041,9 +1088,6 @@ fn draw_month_names(cr: &gtk::cairo::Context, grid: &recap::HeatmapGrid, room: f
             cr.move_to(x, 11.0);
             let _ = cr.show_text(name);
         }
-    });
-    if let Some(controller) = crate::theme::ThemeController::current() {
-        controller.connect_changed_widget(area, |area| area.queue_draw());
     }
 }
 
@@ -1181,45 +1225,48 @@ fn top_list(
     }
     for (position, (name, count)) in rows.iter().enumerate() {
         let row = list_row(position + 1, name, *count);
-        match kind {
-            ChartKind::Artists => {
-                if index.owns_artist(name) {
-                    make_playable(&row);
-                    let artist = name.clone();
-                    let ui_click = Rc::clone(ui);
-                    on_row_click(&row, move || ui_click.core.start_artist_station(&artist));
-                    crate::ui::context::attach_artist_context_menu(&row, name.clone());
-                }
-            }
-            ChartKind::Albums => {
-                if let Some(album) = index.album(name) {
-                    make_playable(&row);
-                    let key = album.key();
-                    let ui_click = Rc::clone(ui);
-                    let play_key = key.clone();
-                    on_row_click(&row, move || ui_click.core.play_album_key(&play_key, false));
-                    crate::ui::context::attach_album_context_menu(&row, &ui.core, key);
-                }
-            }
-            ChartKind::Tracks => {
-                if let Some(track) = index.track(name) {
-                    make_playable(&row);
-                    let ui_click = Rc::clone(ui);
-                    let queue = Rc::clone(&queue);
-                    let rel_path = track.rel_path.clone();
-                    let start_path = rel_path.clone();
-                    on_row_click(&row, move || {
-                        if let Some(start) = queue.iter().position(|t| t.rel_path == start_path) {
-                            ui_click.core.play_tracks(queue.to_vec(), start);
-                        }
-                    });
-                    crate::ui::context::attach_track_context_menu(&row, &ui.core, rel_path);
-                }
+        let pressed = Rc::clone(ui);
+        let playable = match kind {
+            ChartKind::Artists => index.owns_artist(name).then(|| {
+                let artist = name.clone();
+                let row = playable_row(&row, move || pressed.core.start_artist_station(&artist));
+                crate::ui::context::attach_artist_context_menu(&row, name.clone());
+                row
+            }),
+            ChartKind::Albums => index.album(name).map(|album| {
+                let key = album.key();
+                let row = playable_row(&row, move || pressed.core.play_album_key(&key, false));
+                crate::ui::context::attach_album_context_menu(&row, &ui.core, album.key());
+                row
+            }),
+            ChartKind::Tracks => index.track(name).map(|track| {
+                let (queue, start) = (Rc::clone(&queue), track.rel_path.clone());
+                let row = playable_row(&row, move || {
+                    if let Some(start) = queue.iter().position(|track| track.rel_path == start) {
+                        pressed.core.play_tracks(queue.to_vec(), start);
+                    }
+                });
+                crate::ui::context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());
+                row
+            }),
+        };
+        match playable {
+            Some(button) => column.append(&button),
+            None => {
+                row.add_css_class("top-list-row");
+                column.append(&row);
             }
         }
-        column.append(&row);
     }
     column.upcast()
+}
+
+/// A ranked row whose entry the library owns: a press plays it.
+fn playable_row(row: &gtk::Box, play: impl Fn() + 'static) -> gtk::Button {
+    let button = pressable(row);
+    button.add_css_class("top-list-row");
+    button.connect_clicked(move |_| play());
+    button
 }
 
 fn list_header(ui: &Rc<Ui>, title: &str, queue: &Rc<Vec<Track>>, share: Option<Rc<dyn Fn()>>) -> gtk::Widget {
@@ -1264,7 +1311,6 @@ fn list_row(rank_number: usize, name: &str, count: i64) -> gtk::Box {
         .orientation(gtk::Orientation::Horizontal)
         .spacing(10)
         .build();
-    row.add_css_class("top-list-row");
     let rank = gtk::Label::builder()
         .label(format!("{rank_number}"))
         .width_chars(2)
@@ -1284,19 +1330,6 @@ fn list_row(rank_number: usize, name: &str, count: i64) -> gtk::Box {
     count_label.add_css_class("duration-label");
     row.append(&count_label);
     row
-}
-
-fn make_playable(row: &gtk::Box) {
-    row.add_css_class("playable");
-    row.set_cursor_from_name(Some("pointer"));
-}
-
-fn on_row_click(row: &gtk::Box, play: impl Fn() + 'static) {
-    let click = gtk::GestureClick::builder()
-        .button(gtk::gdk::BUTTON_PRIMARY)
-        .build();
-    click.connect_released(move |_, _, _, _| play());
-    row.add_controller(click);
 }
 
 /// Port of the iOS ListeningClockView radial-spoke drawing.
@@ -1347,13 +1380,7 @@ fn draw_listening_clock(
 
     let Some(peak) = listening_hour::peak(buckets) else {
         return;
-    }
-    let peak = buckets
-        .iter()
-        .enumerate()
-        .max_by_key(|(_, count)| **count)
-        .map(|(hour, _)| hour)
-        .unwrap_or(0);
+    };
 
     cr.select_font_face(
         "Cantarell",

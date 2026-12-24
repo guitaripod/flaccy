@@ -562,7 +562,7 @@ menubutton.lyrics-note > button {
   padding: 2px 8px;
 }
 
-.top-list-row.playable:hover {
+button.top-list-row:hover {
   background-color: alpha(@accent_bg_color, 0.14);
 }
 
