@@ -8,6 +8,36 @@ use flaccy_shared::flac_tag::{self, FlacTagError, FlacTagKey};
 use flaccy_shared::remote::remote_path;
 use flaccy_shared::track_info::{Edit, Field, Values};
 use std::path::Path;
+use std::sync::{Condvar, Mutex, PoisonError};
+
+/// How many changes are on their way into the songs' files, and the bell that rings when one has arrived.
+static UNDER_WAY: (Mutex<usize>, Condvar) = (Mutex::new(0), Condvar::new());
+
+/// A change on its way into the songs' files, from the moment it is decided until this is dropped. It travels with the
+/// closure that writes, so a closure that fails or never runs lets go of it as well.
+pub struct Writing(());
+
+impl Writing {
+    pub fn begin() -> Self {
+        *UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner) += 1;
+        Self(())
+    }
+}
+
+impl Drop for Writing {
+    fn drop(&mut self) {
+        *UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner) -= 1;
+        UNDER_WAY.1.notify_all();
+    }
+}
+
+/// Waits until no change is on its way into a file, so that quitting leaves none half done.
+pub fn wait_until_written() {
+    let mut count = UNDER_WAY.0.lock().unwrap_or_else(PoisonError::into_inner);
+    while *count > 0 {
+        count = UNDER_WAY.1.wait(count).unwrap_or_else(PoisonError::into_inner);
+    }
+}
 
 /// One local file whose tags could not be rewritten.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -631,5 +661,29 @@ mod tests {
             .collect();
         assert_eq!(entries, vec!["locked.flac"]);
         assert_eq!(titles(&fixture, &ids), vec!["Edited", "Edited", "Edited"]);
+    }
+
+    #[test]
+    fn quitting_waits_for_the_change_under_way_and_for_no_other() {
+        wait_until_written();
+        let written = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let writing = Writing::begin();
+        let writer = std::thread::spawn({
+            let written = std::sync::Arc::clone(&written);
+            move || {
+                let _writing = writing;
+                std::thread::sleep(std::time::Duration::from_millis(60));
+                written.store(true, Ordering::SeqCst);
+            }
+        });
+        wait_until_written();
+        assert!(written.load(Ordering::SeqCst));
+        writer.join().unwrap();
+        let failed = std::thread::spawn(|| {
+            let _writing = Writing::begin();
+            panic!("a writer that ends early");
+        });
+        assert!(failed.join().is_err());
+        wait_until_written();
     }
 }

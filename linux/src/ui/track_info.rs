@@ -8,10 +8,12 @@
 use crate::library::{Album, Track};
 use crate::ui::Ui;
 use adw::prelude::*;
-use flaccy_library::tag_write::{self, TagWriteFailure};
+use flaccy_library::tag_write::{self, TagWriteFailure, TagWriteOutcome, Writing};
 use flaccy_shared::song_times::SongTimes;
 use flaccy_shared::track_info::{Field, Form, Problem, Values};
-use std::cell::RefCell;
+use gtk::{gio, glib};
+use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 const SONG_TITLE: &str = "Song Info";
@@ -23,10 +25,16 @@ const EDITED_FOOTER: &str =
     "The details you set here stay when the file changes or the library is scanned again.";
 const PLAYBACK_FOOTER: &str =
     "The song starts and stops here every time it plays, on every device. Leave both empty to play it whole.";
+const SIZE: &str = "Size";
 const REVERT: &str = "Revert to Original Details";
 const REVERT_FILE_QUESTION: &str = "Go Back to the File's Details?";
 const REVERT_SERVER_QUESTION: &str = "Go Back to the Server's Details?";
 const REVERT_MESSAGE: &str = "Every detail you set by hand on these songs is undone.";
+const SAVED: &str = "Saved";
+const REVERTED: &str = "Original details restored";
+
+/// How many of the files that took no tags a message names.
+const FILES_NAMED: usize = 2;
 
 /// Opens Get Info for one song, from the library or the queue.
 pub fn present_for_track(ui: &Rc<Ui>, rel_path: &str) {
@@ -70,6 +78,8 @@ struct Sheet {
     save: gtk::Button,
     problem: gtk::Label,
     mixed_marks: RefCell<Vec<(Field, gtk::Label)>>,
+    /// Whether a change is on its way into the songs' files.
+    is_saving: Cell<bool>,
 }
 
 fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool) {
@@ -140,6 +150,7 @@ fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool
         save: save.clone(),
         problem: problem.clone(),
         mixed_marks: RefCell::new(Vec::new()),
+        is_saving: Cell::new(false),
     });
 
     let page = adw::PreferencesPage::new();
@@ -169,7 +180,7 @@ fn present(ui: &Rc<Ui>, tracks: Vec<Track>, album: Option<Album>, is_album: bool
     }
     {
         let sheet = Rc::clone(&sheet);
-        dialog.connect_close_attempt(move |_| sheet.confirm_discard());
+        dialog.connect_close_attempt(move |_| sheet.close_attempted());
     }
     sheet.refresh();
     dialog.present(Some(&ui.window));
@@ -366,10 +377,7 @@ impl Sheet {
         facts.push(("Length", crate::library::format_time(track.duration)));
         let remote = crate::remote::server_of(&track.rel_path);
         if remote.is_none() {
-            let path = track.abs_path(&self.ui.core.music_root());
-            if let Ok(metadata) = std::fs::metadata(&path) {
-                facts.push(("Size", crate::ui::servers::format_bytes(metadata.len())));
-            }
+            facts.push((SIZE, String::new()));
         }
         facts.push(("Plays", track.play_count.to_string()));
         let now = chrono::Utc::now().timestamp();
@@ -398,6 +406,9 @@ impl Sheet {
             label.set_tooltip_text(Some(&value));
             row.add_suffix(&label);
             group.add(&row);
+            if title == SIZE {
+                weigh(track.abs_path(&self.ui.core.music_root()), &row, &label);
+            }
         }
         if remote.is_none() {
             group.add(&location_row(&track.rel_path));
@@ -420,7 +431,7 @@ impl Sheet {
     /// Keeps Save, the problem line, the «Mixed» marks and closing in step with the form.
     fn refresh(&self) {
         let form = self.form.borrow();
-        self.save.set_sensitive(form.can_save());
+        self.save.set_sensitive(form.can_save() && !self.is_saving.get());
         match form.problem() {
             Some(problem) => {
                 self.problem.set_label(problem_text(problem));
@@ -432,6 +443,16 @@ impl Sheet {
             mark.set_visible(form.text(*field).is_empty());
         }
         self.dialog.set_can_close(!form.has_changes());
+    }
+
+    /// Asks before typed changes go. Once they are on their way into the files there is nothing left to ask, and a drive
+    /// that takes its time holds nobody in the dialog.
+    fn close_attempted(self: &Rc<Self>) {
+        if self.is_saving.get() {
+            self.dialog.force_close();
+        } else {
+            self.confirm_discard();
+        }
     }
 
     fn confirm_discard(self: &Rc<Self>) {
@@ -452,6 +473,9 @@ impl Sheet {
     }
 
     fn confirm_revert(self: &Rc<Self>) {
+        if self.is_saving.get() {
+            return;
+        }
         let remote = self
             .tracks
             .iter()
@@ -481,10 +505,10 @@ impl Sheet {
         self.tracks.iter().map(|track| track.id).collect()
     }
 
-    fn save(&self) {
+    fn save(self: &Rc<Self>) {
         let (edit, year, genre, times, song) = {
             let form = self.form.borrow();
-            if !form.can_save() {
+            if !form.can_save() || self.is_saving.get() {
                 return;
             }
             let edit = form.edit();
@@ -531,42 +555,20 @@ impl Sheet {
                 return self.fail(&err.to_string());
             }
         }
-        let tag_outcome = tag_write::apply_save(
-            &snapshots,
-            &edit,
-            year.as_ref().map(|year| year.as_deref()),
-            genre.as_ref().map(|genre| genre.as_deref()),
-            &self.ui.core.music_root(),
-        );
-        for failure in &tag_outcome.failures {
-            crate::logger::error(
-                "library",
-                &format!(
-                    "get info: couldn't update tags in {} \u{2014} {}",
-                    failure.rel_path, failure.reason
-                ),
-            );
-        }
-        crate::logger::info(
-            "library",
-            &format!(
-                "get info: saved fields {} on {} songs, times {}, tag failures {}",
-                edit.fields.0,
-                paths.len(),
-                times.is_some(),
-                tag_outcome.failures.len()
-            ),
-        );
-        self.apply(paths);
-        if tag_outcome.is_ok() {
-            self.ui.core.toast("Saved");
-        } else {
-            self.ui.core.toast(&tag_failure_message("Saved", &tag_outcome.failures));
-        }
-        self.dialog.force_close();
+        let done = format!("saved fields {} on {} songs, times {}", edit.fields.0, paths.len(), times.is_some());
+        let root = self.ui.core.music_root();
+        self.write_files(paths, SAVED, done, move || {
+            tag_write::apply_save(
+                &snapshots,
+                &edit,
+                year.as_ref().map(|year| year.as_deref()),
+                genre.as_ref().map(|genre| genre.as_deref()),
+                &root,
+            )
+        });
     }
 
-    fn revert(&self) {
+    fn revert(self: &Rc<Self>) {
         let ids = self.ids();
         let db = &self.ui.core.db;
         let restores = match db.track_info_restores(&ids) {
@@ -575,36 +577,50 @@ impl Sheet {
         };
         match db.revert_track_info(&ids) {
             Ok(paths) => {
-                let tag_outcome = tag_write::apply_revert(&restores, &self.ui.core.music_root());
-                for failure in &tag_outcome.failures {
-                    crate::logger::error(
-                        "library",
-                        &format!(
-                            "get info: couldn't update tags in {} \u{2014} {}",
-                            failure.rel_path, failure.reason
-                        ),
-                    );
-                }
-                crate::logger::info(
-                    "library",
-                    &format!(
-                        "get info: reverted {} songs, tag failures {}",
-                        paths.len(),
-                        tag_outcome.failures.len()
-                    ),
-                );
-                self.apply(paths);
-                if tag_outcome.is_ok() {
-                    self.ui.core.toast("Original details restored");
-                } else {
-                    self.ui
-                        .core
-                        .toast(&tag_failure_message("Original details restored", &tag_outcome.failures));
-                }
-                self.dialog.force_close();
+                let done = format!("reverted {} songs", paths.len());
+                let root = self.ui.core.music_root();
+                self.write_files(paths, REVERTED, done, move || tag_write::apply_revert(&restores, &root));
             }
             Err(err) => self.fail(&err.to_string()),
         }
+    }
+
+    /// Writes a change the library already holds into the songs' files, off the main thread: a song without room for its
+    /// tags is written anew, and that can be a gigabyte on a slow drive. Then the library shows the change, a message
+    /// says how it went and the dialog closes.
+    fn write_files(
+        self: &Rc<Self>,
+        paths: Vec<String>,
+        said: &'static str,
+        done: String,
+        write: impl FnOnce() -> TagWriteOutcome + Send + 'static,
+    ) {
+        self.is_saving.set(true);
+        self.refresh();
+        let sheet = Rc::clone(self);
+        let writing = Writing::begin();
+        glib::spawn_future_local(async move {
+            let written = gio::spawn_blocking(move || {
+                let _writing = writing;
+                write()
+            });
+            let failures = match written.await {
+                Ok(outcome) => outcome.failures,
+                Err(_) => paths.iter().map(|path| unwritten(path)).collect(),
+            };
+            for failure in &failures {
+                crate::logger::error(
+                    "library",
+                    &format!("get info: couldn't update tags in {} \u{2014} {}", failure.rel_path, failure.reason),
+                );
+            }
+            crate::logger::info("library", &format!("get info: {done}, tag failures {}", failures.len()));
+            sheet.apply(paths);
+            sheet.ui.core.toast(&outcome_message(said, &failures));
+            if sheet.dialog.root().is_some() {
+                sheet.dialog.force_close();
+            }
+        });
     }
 
     /// Reloads the library with the change and redraws the album page showing these songs.
@@ -631,17 +647,56 @@ fn open_failed(reason: &str) -> String {
     format!("Couldn't open Get Info \u{2014} {reason}. Rescan the library in Settings, then try again.")
 }
 
-fn tag_failure_message(restored: &str, failures: &[TagWriteFailure]) -> String {
-    let names: Vec<String> = failures
+/// The song's size on the drive, once the drive has answered; a drive that is asleep or gone takes its time. The row of a
+/// file that can't be asked goes.
+fn weigh(path: PathBuf, row: &adw::ActionRow, label: &gtk::Label) {
+    let (row, label) = (row.downgrade(), label.downgrade());
+    glib::spawn_future_local(async move {
+        let metadata = gio::spawn_blocking(move || std::fs::metadata(path)).await;
+        let (Some(row), Some(label)) = (row.upgrade(), label.upgrade()) else {
+            return;
+        };
+        match metadata {
+            Ok(Ok(metadata)) => {
+                let size = crate::ui::servers::format_bytes(metadata.len());
+                label.set_label(&size);
+                label.set_tooltip_text(Some(&size));
+            }
+            _ => row.set_visible(false),
+        }
+    });
+}
+
+/// A file whose writer ended before it could say why.
+fn unwritten(rel_path: &str) -> TagWriteFailure {
+    TagWriteFailure {
+        rel_path: rel_path.to_owned(),
+        reason: "the file couldn't be written".to_owned(),
+    }
+}
+
+/// What a save or a revert says once it is done. An album on a drive that takes no writing fails as a whole, so only the
+/// first files are named, and each reason once.
+fn outcome_message(said: &str, failures: &[TagWriteFailure]) -> String {
+    if failures.is_empty() {
+        return said.to_owned();
+    }
+    let mut names: Vec<String> = failures
         .iter()
+        .take(FILES_NAMED)
         .map(|failure| file_name(&failure.rel_path))
         .collect();
-    let reasons: Vec<&str> = failures
-        .iter()
-        .map(|failure| failure.reason.as_str())
-        .collect();
+    if failures.len() > names.len() {
+        names.push("\u{2026}".to_owned());
+    }
+    let mut reasons: Vec<&str> = Vec::new();
+    for failure in failures {
+        if !reasons.contains(&failure.reason.as_str()) {
+            reasons.push(&failure.reason);
+        }
+    }
     format!(
-        "{restored}, but couldn't update tags in {} \u{2014} {}. The change is in Flaccy only.",
+        "{said}, but couldn't update tags in {} \u{2014} {}. The change is in Flaccy only.",
         names.join(", "),
         reasons.join("; ")
     )
@@ -711,8 +766,6 @@ mod drill {
     use super::*;
     use crate::events::AppEvent;
     use flaccy_shared::track_info::Edit;
-    use gtk::glib;
-    use std::cell::Cell;
 
     /// Plays the album, renames its first song and moves it to number 99 the
     /// way the dialog saves, then checks the library, the queue's playing song
@@ -950,5 +1003,42 @@ mod drill {
             format!("TRACK INFO DRILL FAILED ({})", failures.get())
         };
         crate::logger::info("library", &verdict);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn failure(rel_path: &str, reason: &str) -> TagWriteFailure {
+        TagWriteFailure { rel_path: rel_path.to_owned(), reason: reason.to_owned() }
+    }
+
+    #[test]
+    fn a_change_every_file_took_says_only_that_it_is_saved() {
+        assert_eq!(outcome_message(SAVED, &[]), "Saved");
+        assert_eq!(outcome_message(REVERTED, &[]), "Original details restored");
+    }
+
+    #[test]
+    fn a_file_that_took_no_tags_is_named_with_the_reason() {
+        assert_eq!(
+            outcome_message(SAVED, &[failure("Album/01 One.flac", "the file's tags are damaged")]),
+            "Saved, but couldn't update tags in 01 One.flac \u{2014} the file's tags are damaged. The change is in Flaccy only."
+        );
+        assert_eq!(
+            outcome_message(REVERTED, &[failure("01.flac", "one"), failure("02.flac", "two")]),
+            "Original details restored, but couldn't update tags in 01.flac, 02.flac \u{2014} one; two. The change is in Flaccy only."
+        );
+    }
+
+    #[test]
+    fn an_album_on_a_drive_that_takes_no_writing_names_its_first_files_and_the_reason_once() {
+        let failures: Vec<TagWriteFailure> =
+            (1..=20).map(|number| unwritten(&format!("Album/{number:02}.flac"))).collect();
+        assert_eq!(
+            outcome_message(SAVED, &failures),
+            "Saved, but couldn't update tags in 01.flac, 02.flac, \u{2026} \u{2014} the file couldn't be written. The change is in Flaccy only."
+        );
     }
 }

@@ -652,7 +652,10 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     register_actions(app, &ui, &search);
     {
         let core = Rc::clone(core);
-        app.connect_shutdown(move |_| core.save_session_now(false));
+        app.connect_shutdown(move |_| {
+            core.save_session_now(false);
+            flaccy_library::tag_write::wait_until_written();
+        });
     }
     {
         let downloads_action = gio::SimpleAction::new("downloads", None);
