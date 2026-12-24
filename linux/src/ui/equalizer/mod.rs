@@ -34,6 +34,8 @@ use std::rc::{Rc, Weak};
 use undo::UndoStack;
 
 const DEFAULT_SELECTION: usize = 5;
+/// The smallest window, width by height, that shows every control whole.
+const SMALLEST: (i32, i32) = (1040, 640);
 const PREAMP_UNDO_DELAY_MS: u64 = 500;
 
 pub struct Screen {
@@ -189,7 +191,7 @@ impl Screen {
         let engine = Rc::clone(&ui.core.eq);
         let (width, height) = {
             let config = ui.core.config.borrow();
-            (config.eq_window_width.max(980), config.eq_window_height.max(640))
+            (config.eq_window_width.max(SMALLEST.0), config.eq_window_height.max(SMALLEST.1))
         };
         let window = adw::Window::builder()
             .title(copy::TITLE)
@@ -200,7 +202,7 @@ impl Screen {
         if let Some(application) = ui.window.application() {
             window.set_application(Some(&application));
         }
-        window.set_size_request(980, 640);
+        window.set_size_request(SMALLEST.0, SMALLEST.1);
         window.add_css_class("flaccy-window");
         window.add_css_class("eq-window");
 

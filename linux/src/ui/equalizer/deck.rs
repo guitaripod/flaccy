@@ -95,21 +95,25 @@ fn more_menu(profile: &EqualizerProfile) -> gtk::MenuButton {
     more
 }
 
+/// A text of the list, which takes a second line before it ends in "…".
+fn two_lines(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .lines(2)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .build()
+}
+
 fn profile_row(profile: &EqualizerProfile, weak: &Weak<Screen>) -> RowParts {
     let names = gtk::Box::new(gtk::Orientation::Vertical, 0);
     names.set_hexpand(true);
     names.set_valign(gtk::Align::Center);
-    let name = gtk::Label::builder()
-        .label(&profile.name)
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .build();
+    let name = two_lines(&profile.name);
     name.add_css_class("eq-preset-name");
-    let note = gtk::Label::builder()
-        .label(subtitle(profile))
-        .xalign(0.0)
-        .ellipsize(gtk::pango::EllipsizeMode::End)
-        .build();
+    let note = two_lines(&subtitle(profile));
     note.add_css_class("eq-preset-note");
     names.append(&name);
     names.append(&note);
@@ -266,7 +270,7 @@ impl Deck {
         let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
         widget.add_css_class("eq-card");
         widget.add_css_class("eq-deck");
-        widget.set_size_request(236, -1);
+        widget.set_size_request(262, -1);
         widget.set_hexpand(false);
         widget.append(&header);
         widget.append(&hint);
