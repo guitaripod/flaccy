@@ -90,6 +90,7 @@ enum DebugDrive {
             }
         }
         DebugEmbeddedServerDrive.runIfRequested()
+        DebugPanelDrive.runIfRequested(window: window)
         DebugShareLibraryDrive.runIfRequested(window: window)
         ServerSyncExercise.runIfRequested()
         ServerSyncReseedExercise.runIfRequested()
