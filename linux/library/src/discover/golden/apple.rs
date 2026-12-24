@@ -26,7 +26,7 @@ fn search() -> Value {
     json!({ "results": [
         { "wrapperType": "collection", "collectionId": 12, "collectionName": "Glass Harbour", "artistName": "Nova Lane", "releaseDate": "2021-05-07T07:00:00Z", "trackCount": 11, "artworkUrl100": cover("ab12cd34-0000") },
         { "wrapperType": "collection", "collectionId": 13, "collectionName": "Tide - Single", "artistName": "Nova Lane", "artworkUrl100": cover("ab12cd35-0000") },
-        { "wrapperType": "collection", "collectionId": 14, "collectionName": "Salt Rivers - EP", "artistName": "Nova Lane", "releaseDate": "2019-01-02T08:00:00Z", "trackCount": 4, "artworkUrl100": cover("ab12cd36-0000") },
+        { "wrapperType": "collection", "collectionId": 14, "collectionName": "Salt Rivers - EP", "artistName": "Nova Lane", "releaseDate": "2019-01-02T08:00:00Z", "trackCount": 4, "artworkUrl100": "https://is1-ssl.mzstatic.com/image/thumb/Music/y2005/m09/d19/h20/a.jpg/100x100bb.jpg" },
         { "wrapperType": "collection", "collectionId": 15, "collectionName": "The Lighthouse (Original Motion Picture Soundtrack)", "artistName": "Ivo Marsh", "artworkUrl100": "https://example.com/none.jpg" },
         { "wrapperType": "artist", "artistName": "Nova Lane" },
     ] })

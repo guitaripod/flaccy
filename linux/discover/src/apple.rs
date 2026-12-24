@@ -146,5 +146,7 @@ mod tests {
         assert_eq!(best(&found, "Nevermind", "Nirvana").map(|c| c.id), Some(2));
         assert_eq!(best(&found[..1], "Nevermind", "Nirvana").map(|c| c.id), Some(1));
         assert_eq!(best(&found, "In Utero", "Nirvana").map(|c| c.id), None);
+        let shouted = [one(4, "THE ALBUM", "BLACKPINK"), one(5, "KILL THIS LOVE - EP", "BLACKPINK")];
+        assert_eq!(best(&shouted, "The Album", "BLACKPINK").map(|c| c.id), Some(4));
     }
 }

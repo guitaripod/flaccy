@@ -3,6 +3,7 @@
 //! page of every project, in the projects' order, so reading stops where the
 //! English Wikipedia does.
 
+use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::io::{BufRead, BufReader};
 
@@ -151,10 +152,22 @@ fn counted(mut lines: impl BufRead, pages: &HashSet<Vec<u8>>) -> Result<HashMap<
         };
         is_there = true;
         let mut fields = rest.split(|byte| *byte == b' ');
-        let Some(page) = fields.next().filter(|page| pages.contains(*page)) else { continue };
+        let Some(page) = fields.next().map(unquoted).filter(|page| pages.contains(page.as_ref())) else { continue };
         let Some(readers) = fields.nth(2).and_then(|count| std::str::from_utf8(count).ok()?.parse::<u32>().ok()) else { continue };
-        *counts.entry(String::from_utf8_lossy(page).replace('_', " ")).or_default() += readers;
+        *counts.entry(String::from_utf8_lossy(&page).replace('_', " ")).or_default() += readers;
     }
+}
+
+/// A page's name as Wikipedia has it. The files put one with quotation marks in
+/// it between two more, each of its own behind a stroke: `"\"Heroes\"_(album)"`.
+fn unquoted(page: &[u8]) -> Cow<'_, [u8]> {
+    let Some(inside) = page.strip_prefix(b"\"").and_then(|page| page.strip_suffix(b"\"")) else { return Cow::Borrowed(page) };
+    let mut plain = Vec::with_capacity(inside.len());
+    let mut bytes = inside.iter();
+    while let Some(byte) = bytes.next() {
+        plain.push(if *byte == b'\\' { *bytes.next().unwrap_or(byte) } else { *byte });
+    }
+    Cow::Owned(plain)
 }
 
 /// Every counted page with the readers of each stored day, the newest first.
@@ -212,6 +225,17 @@ mod tests {
         let file = "de.wikipedia Nevermind 1 desktop 900 A1\nen.wikipedia Nevermind 143294 mobile-web 716 A43\nen.wikipedia Nevermind 143294 mobile-app 36 A5\nen.wikipedia Other 2 desktop 9 A1\nen.wikipedia SOS_(SZA_album) null mobile-app 3 A1\nen.wikiquote Nevermind 1 desktop 7 A1\n";
         let pages = HashSet::from([spelled("Nevermind"), spelled("SOS (SZA album)")]);
         assert_eq!(counted(file.as_bytes(), &pages).unwrap(), HashMap::from([("Nevermind".to_string(), 752), ("SOS (SZA album)".to_string(), 3)]));
+    }
+
+    #[test]
+    fn a_page_with_quotation_marks_in_its_name_is_counted_under_it() {
+        let file = r#"en.wikipedia "\"Heroes\"_(album)" 1261557 desktop 184 A3
+en.wikipedia "\"Heroes\"_(album)" 1261557 mobile-web 215 A14
+en.wikipedia "Music_from_\"The_Elder\"" 7 desktop 9 A1
+en.wikipedia "Heroes" 8 desktop 3 A1
+"#;
+        let pages = HashSet::from([spelled("\"Heroes\" (album)"), spelled("Music from \"The Elder\"")]);
+        assert_eq!(counted(file.as_bytes(), &pages).unwrap(), HashMap::from([("\"Heroes\" (album)".to_string(), 399), ("Music from \"The Elder\"".to_string(), 9)]));
     }
 
     #[test]

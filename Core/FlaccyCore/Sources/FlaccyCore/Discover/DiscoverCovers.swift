@@ -9,22 +9,31 @@ extension Discover {
     /// Where the cover `art` is, square and at least `pixels` wide as far as the sizes go. `nil` when the album has no
     /// cover.
     public static func cover(_ art: String, pixels: Int) -> URL? {
-        let parts = art.split(separator: "/", maxSplits: 2, omittingEmptySubsequences: false)
-        guard parts.count == 3, parts[1].utf8.count >= 6 else { return nil }
-        let id = parts[1]
-        let (a, b, c) = (id.prefix(2), id.dropFirst(2).prefix(2), id.dropFirst(4).prefix(2))
+        let parts = art.split(separator: "/", omittingEmptySubsequences: false)
+        let path: String
+        switch parts.count {
+        case 3 where parts[1].utf8.count >= 6:
+            let id = parts[1]
+            path = "\(parts[0])/v4/\(id.prefix(2))/\(id.dropFirst(2).prefix(2))/\(id.dropFirst(4).prefix(2))/\(id)/\(parts[2])"
+        case 4...: path = art
+        default: return nil
+        }
         let size = coverSizes.first { $0 >= pixels } ?? 1_500
-        return URL(string: "https://is1-ssl.mzstatic.com/image/thumb/\(parts[0])/v4/\(a)/\(b)/\(c)/\(id)/\(parts[2])/\(size)x\(size)bb.jpg")
+        return URL(string: "https://is1-ssl.mzstatic.com/image/thumb/\(path)/\(size)x\(size)bb.jpg")
     }
 
     /// The part of a cover's address that is its own, which `cover` writes out again:
     /// `Music126/dd50c790-…/634904032463.png` for
-    /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`.
+    /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`. The path of an
+    /// album that came to the stores in their first years is kept whole, for nothing in it is said twice:
+    /// `Music/03/c5/d4/mzi.ldvrmhxt.jpg`.
     static func packedCover(_ address: String) -> String? {
         guard let start = address.range(of: "/image/thumb/")?.upperBound else { return nil }
-        let parts = address[start...].split(separator: "/", omittingEmptySubsequences: false)
-        guard parts.count == 8, parts[1] == "v4", parts[5].hasPrefix(parts[2...4].joined()) else { return nil }
-        return "\(parts[0])/\(parts[5])/\(parts[6])"
+        let parts = address[start...].split(separator: "/", omittingEmptySubsequences: false).dropLast()
+        if parts.count == 7, parts[parts.startIndex + 1] == "v4", parts[parts.startIndex + 5].hasPrefix(parts.dropFirst(2).prefix(3).joined()) {
+            return "\(parts[parts.startIndex])/\(parts[parts.startIndex + 5])/\(parts[parts.startIndex + 6])"
+        }
+        return parts.count >= 4 ? parts.joined(separator: "/") : nil
     }
 
     /// How a cover's colours, blurred into a wash, may stand behind words.

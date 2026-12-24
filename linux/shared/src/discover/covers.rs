@@ -10,22 +10,27 @@ const SIZES: [u32; 5] = [200, 400, 600, 1000, 1500];
 /// Where the cover `art` is, square and at least `pixels` wide as far as the
 /// sizes go. `None` when the album has no cover.
 pub fn address(art: &str, pixels: u32) -> Option<String> {
-    let mut parts = art.splitn(3, '/');
-    let (series, id, file) = (parts.next()?, parts.next()?, parts.next()?);
-    let (a, b, c) = (id.get(..2)?, id.get(2..4)?, id.get(4..6)?);
+    let path = match art.split('/').collect::<Vec<_>>().as_slice() {
+        [series, id, file] => format!("{series}/v4/{}/{}/{}/{id}/{file}", id.get(..2)?, id.get(2..4)?, id.get(4..6)?),
+        [_, _, _, _, ..] => art.to_string(),
+        _ => return None,
+    };
     let size = SIZES.into_iter().find(|size| *size >= pixels).unwrap_or(SIZES[SIZES.len() - 1]);
-    Some(format!("https://is1-ssl.mzstatic.com/image/thumb/{series}/v4/{a}/{b}/{c}/{id}/{file}/{size}x{size}bb.jpg"))
+    Some(format!("https://is1-ssl.mzstatic.com/image/thumb/{path}/{size}x{size}bb.jpg"))
 }
 
 /// The part of a cover's address that is its own, which `address` writes out
 /// again: `Music126/dd50c790-…/634904032463.png` for
 /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`.
+/// The path of an album that came to the stores in their first years is kept
+/// whole, for nothing in it is said twice: `Music/03/c5/d4/mzi.ldvrmhxt.jpg`.
 pub fn packed(address: &str) -> Option<String> {
     let path = address.split("/image/thumb/").nth(1)?;
     let (path, _size) = path.rsplit_once('/')?;
     let parts: Vec<&str> = path.split('/').collect();
     match parts.as_slice() {
         [series, "v4", a, b, c, id, file] if id.starts_with(&format!("{a}{b}{c}")) => Some(format!("{series}/{id}/{file}")),
+        [_, _, _, _, ..] => Some(path.to_string()),
         _ => None,
     }
 }
@@ -115,5 +120,15 @@ mod tests {
         let art = "Music126/dd50c790-99ac-d3d0-5ab8-e3891fb8fd52/634904032463.png";
         assert_eq!(address(art, 100).as_deref().and_then(packed).as_deref(), Some(art));
         assert_eq!(packed("https://example.com/a.jpg"), None);
+        assert_eq!(packed("https://is1-ssl.mzstatic.com/image/thumb/a/b.jpg/100x100bb.jpg"), None);
+    }
+
+    #[test]
+    fn v3_the_addresses_of_the_first_years_are_kept_whole() {
+        for art in ["Music/03/c5/d4/mzi.ldvrmhxt.jpg", "Music/y2005/m09/d19/h20/mzi.ykiinwgl.jpg", "Features/3d/33/c8/dj.tbmerqlj.jpg"] {
+            let url = address(art, 600).expect("it has a cover");
+            assert_eq!(url, format!("https://is1-ssl.mzstatic.com/image/thumb/{art}/600x600bb.jpg"));
+            assert_eq!(packed(&url).as_deref(), Some(art));
+        }
     }
 }

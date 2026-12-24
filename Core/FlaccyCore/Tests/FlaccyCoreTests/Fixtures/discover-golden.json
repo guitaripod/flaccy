@@ -144,7 +144,7 @@
   "apple": {
     "albums": [
       "a12 | Glass Harbour | Nova Lane | 2021-05-07 | a | 11 | 12 | Music1/ab12cd34-0000/1.jpg",
-      "a14 | Salt Rivers | Nova Lane | 2019-01-02 | e | 4 | 14 | Music1/ab12cd36-0000/1.jpg",
+      "a14 | Salt Rivers | Nova Lane | 2019-01-02 | e | 4 | 14 | Music/y2005/m09/d19/h20/a.jpg",
       "a15 | The Lighthouse (Original Motion Picture Soundtrack) | Ivo Marsh |  | s | 0 | 15 | "
     ],
     "lookup": "{\"resultCount\":5,\"results\":[{\"artistName\":\"Nova Lane\",\"collectionId\":12,\"collectionName\":\"Glass Harbour\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"discNumber\":1,\"kind\":\"song\",\"previewUrl\":\"https://example.com/2.m4a\",\"trackName\":\"Shore (Remastered 2021)\",\"trackNumber\":2,\"trackTimeMillis\":241600,\"wrapperType\":\"track\"},{\"artistName\":\"Nova Lane & Ivo Marsh\",\"discNumber\":1,\"kind\":\"song\",\"previewUrl\":\"https://example.com/1.m4a\",\"trackName\":\"Tide\",\"trackNumber\":1,\"trackTimeMillis\":199499,\"wrapperType\":\"track\"},{\"discNumber\":1,\"kind\":\"music-video\",\"trackName\":\"Tide\",\"trackNumber\":3,\"wrapperType\":\"track\"},{\"artistName\":\"Nova Lane\",\"discNumber\":2,\"kind\":\"song\",\"trackName\":\"L’été\",\"trackNumber\":1,\"trackTimeMillis\":90000,\"wrapperType\":\"track\"}]}",
@@ -190,7 +190,7 @@
       "1-2 | Shore (Remastered 2021) | Nova Lane | 242 | https://example.com/2.m4a",
       "2-1 | L’été | Nova Lane | 90 | "
     ],
-    "search": "{\"results\":[{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd34-0000/1.jpg/100x100bb.jpg\",\"collectionId\":12,\"collectionName\":\"Glass Harbour\",\"releaseDate\":\"2021-05-07T07:00:00Z\",\"trackCount\":11,\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd35-0000/1.jpg/100x100bb.jpg\",\"collectionId\":13,\"collectionName\":\"Tide - Single\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd36-0000/1.jpg/100x100bb.jpg\",\"collectionId\":14,\"collectionName\":\"Salt Rivers - EP\",\"releaseDate\":\"2019-01-02T08:00:00Z\",\"trackCount\":4,\"wrapperType\":\"collection\"},{\"artistName\":\"Ivo Marsh\",\"artworkUrl100\":\"https://example.com/none.jpg\",\"collectionId\":15,\"collectionName\":\"The Lighthouse (Original Motion Picture Soundtrack)\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"wrapperType\":\"artist\"}]}",
+    "search": "{\"results\":[{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd34-0000/1.jpg/100x100bb.jpg\",\"collectionId\":12,\"collectionName\":\"Glass Harbour\",\"releaseDate\":\"2021-05-07T07:00:00Z\",\"trackCount\":11,\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music1/v4/ab/12/cd/ab12cd35-0000/1.jpg/100x100bb.jpg\",\"collectionId\":13,\"collectionName\":\"Tide - Single\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"artworkUrl100\":\"https://is1-ssl.mzstatic.com/image/thumb/Music/y2005/m09/d19/h20/a.jpg/100x100bb.jpg\",\"collectionId\":14,\"collectionName\":\"Salt Rivers - EP\",\"releaseDate\":\"2019-01-02T08:00:00Z\",\"trackCount\":4,\"wrapperType\":\"collection\"},{\"artistName\":\"Ivo Marsh\",\"artworkUrl100\":\"https://example.com/none.jpg\",\"collectionId\":15,\"collectionName\":\"The Lighthouse (Original Motion Picture Soundtrack)\",\"wrapperType\":\"collection\"},{\"artistName\":\"Nova Lane\",\"wrapperType\":\"artist\"}]}",
     "searchAddress": "https://itunes.apple.com/search?term=sigur%20r%C3%B3s%20%28%20%29&entity=album&limit=25&country=is",
     "songs": [
       "1-1 | Tide | 199",
@@ -2590,6 +2590,21 @@
       "art": "Music126/dd50c790",
       "pixels": 200,
       "url": null
+    },
+    {
+      "art": "Music126/dd50/a.jpg",
+      "pixels": 200,
+      "url": null
+    },
+    {
+      "art": "Music/03/c5/d4/a.jpg",
+      "pixels": 600,
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Music/03/c5/d4/a.jpg/600x600bb.jpg"
+    },
+    {
+      "art": "Music/y2005/m09/d19/h20/a.jpg",
+      "pixels": 200,
+      "url": "https://is1-ssl.mzstatic.com/image/thumb/Music/y2005/m09/d19/h20/a.jpg/200x200bb.jpg"
     }
   ],
   "dates": [
