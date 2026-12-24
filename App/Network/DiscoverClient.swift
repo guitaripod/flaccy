@@ -1,7 +1,8 @@
 import Foundation
 
-/// Reads Discover's files from flaccy-api. The same whole files go to everyone, and an album's details come together with
-/// those of some thirty others, so what is asked for says nothing of the person asking.
+/// Reads Discover's files. The same whole files go to everyone, and an album's details come together with those of some thirty
+/// others, so what is asked for says nothing of the person asking. They come from storage and not from flaccy-api, which has
+/// no part in reading them.
 nonisolated struct DiscoverClient: Sendable {
 
     enum File: Hashable, Sendable {
@@ -44,19 +45,21 @@ nonisolated struct DiscoverClient: Sendable {
         return URLSession(configuration: configuration)
     }()
 
-    private let baseURL: URL?
+    private static let address = URL(string: "https://flaccy-discover.midgarcorp.cc")!
+
+    private let baseURL: URL
     private let covers: URL?
 
-    /// `baseURL` stands in for flaccy-api, and `covers` for where Apple keeps its pictures, in tests and in a debug launch
-    /// with `FLACCY_DISCOVER_URL` and `FLACCY_DISCOVER_COVERS`.
+    /// `baseURL` stands in for where the files lie, and `covers` for where Apple keeps its pictures, in tests and in a debug
+    /// launch with `FLACCY_DISCOVER_URL` and `FLACCY_DISCOVER_COVERS`.
     init(baseURL: URL? = DiscoverClient.standIn, covers: URL? = DiscoverClient.coversStandIn) {
-        self.baseURL = baseURL
+        self.baseURL = baseURL ?? Self.address
         self.covers = covers
     }
 
     /// Asks for `file`, sending the tag of what is kept so an answer that has not changed costs a few bytes.
     func read(_ file: File, tag: String?) async throws(Failure) -> Answer {
-        var request = request(for: file)
+        var request = URLRequest(url: baseURL.appending(path: "\(file.path).bin"))
         if let tag { request.setValue(tag, forHTTPHeaderField: "If-None-Match") }
         guard let (data, response) = try? await Self.session.data(for: request), let http = response as? HTTPURLResponse else { throw .unreachable }
         switch http.statusCode {
@@ -72,13 +75,6 @@ nonisolated struct DiscoverClient: Sendable {
         guard let (data, response) = try? await Self.session.data(from: covers.map { $0.appending(path: address.path()) } ?? address),
               (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
         return data
-    }
-
-    private func request(for file: File) -> URLRequest {
-        let path = "v1/discover/\(file.path)"
-        if let baseURL { return URLRequest(url: baseURL.appending(path: path)) }
-        let api = FlaccyAPIClient()
-        return api.downloadRequest(url: api.url(path: path))
     }
 
     private static let standIn = address(in: "FLACCY_DISCOVER_URL")

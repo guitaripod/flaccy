@@ -15,8 +15,8 @@ use flaccy_shared::discover::taste::{self, Day};
 use flaccy_shared::discover::world::World;
 use rusqlite::{Connection, OpenFlags};
 
-use crate::pack;
-use crate::state::{unpacked, Result};
+use crate::out;
+use crate::state::Result;
 
 /// A library as the trial reads it: its albums, how many songs of each it has,
 /// and its plays.
@@ -48,12 +48,10 @@ fn shelf(database: &Path) -> Result<Shelf> {
 /// it, as an app has them.
 fn laid_over(folder: &Path, country: &str) -> Result<Catalog> {
     let mut catalog = crate::day::read_catalogue(folder)?;
-    if let Some(feed) = std::fs::read(folder.join("feed.gz")).ok().and_then(|feed| Catalog::decoded(&unpacked(&feed))) {
-        catalog.merge(feed);
-    }
-    let charts = std::fs::read(folder.join("charts.pack")).ok().and_then(|charts| pack::read(&charts)).unwrap_or_default();
-    if let Some(chart) = charts.iter().find(|(name, _)| name == country).and_then(|(_, text)| Catalog::decoded(text)) {
-        catalog.merge(chart);
+    for name in [out::FEED.to_string(), format!("{}/{country}", out::CHARTS)] {
+        if let Some(part) = out::read(folder, &name).ok().and_then(|text| Catalog::decoded(&text)) {
+            catalog.merge(part);
+        }
     }
     Ok(catalog)
 }

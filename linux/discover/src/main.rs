@@ -15,8 +15,9 @@ mod inspect;
 mod mb;
 mod near;
 mod news;
-mod pack;
+mod out;
 mod places;
+mod publish;
 mod readers;
 mod scores;
 mod state;
@@ -82,7 +83,7 @@ enum Step {
     Colours,
     /// Reads what each country buys and plays today.
     Charts,
-    /// Puts the catalogue together from what is stored, as `catalog.gz` in a folder.
+    /// Puts the catalogue together from what is stored, in a folder.
     Catalogue {
         #[arg(long, default_value_t = 34_000)]
         most: usize,
@@ -96,6 +97,15 @@ enum Step {
         /// The folder of what is out now.
         #[arg(long)]
         before: Option<PathBuf>,
+    },
+    /// Puts out what a folder has that is not out yet.
+    Publish {
+        folder: PathBuf,
+        /// The folder with a copy of what is out, which is kept up with it.
+        out: PathBuf,
+        /// The file with the key flaccy-api lets files in with.
+        #[arg(long)]
+        key: PathBuf,
     },
     /// Shows the page somebody with a certain library would see.
     Try {
@@ -154,6 +164,10 @@ fn run(step: Step, state: &mut State, http: &mut Http) -> Result<()> {
         Step::Catalogue { most, to } => write_catalogue(state, most, &to, &date),
         Step::Day { folder } => day::write(state, &folder, &date),
         Step::Check { folder, before } => checks::run(&folder, before.as_deref()),
+        Step::Publish { folder, out, key } => {
+            publish::run(&folder, &out, &publish::Door::new(publish::TAKEN_IN, &key)?)?;
+            publish::read_back(&out, publish::READ_AT)
+        }
         Step::Try { folder, library, days, family, country } => trial::show(&folder, library.as_deref(), days, family.as_deref(), &country),
         Step::Inspect { most } => inspect::report(state, most),
     }
@@ -162,8 +176,7 @@ fn run(step: Step, state: &mut State, http: &mut Http) -> Result<()> {
 fn write_catalogue(state: &State, most: usize, folder: &std::path::Path, date: &str) -> Result<()> {
     let albums = catalogue::chosen(inspect::stored(state, usize::MAX)?, &readers::Readers::stored(state)?, &catalogue::winners(state)?, most);
     let catalog = catalogue::built(state, &albums, date)?;
-    let text = catalog.encoded();
-    let packed = state::packed(&text);
-    println!("{} albums, {} artists, {} genres, {} prizes: {} bytes, {} packed", catalog.albums.len(), catalog.artists.len(), catalog.genres.len(), catalog.prizes.len(), text.len(), packed.len());
-    std::fs::create_dir_all(folder).and_then(|()| std::fs::write(folder.join("catalog.gz"), packed)).map_err(|e| e.to_string())
+    let packed = out::write(folder, out::CATALOG, &catalog.encoded())?;
+    println!("{} albums, {} artists, {} genres, {} prizes: {packed} bytes", catalog.albums.len(), catalog.artists.len(), catalog.genres.len(), catalog.prizes.len());
+    Ok(())
 }

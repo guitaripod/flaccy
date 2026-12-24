@@ -119,7 +119,7 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
         store.open()
         await store.settle()
         XCTAssertEqual(store.edition?.country, "us")
-        XCTAssertEqual(rig.server.asked.filter { $0.contains("charts") }, ["/v1/discover/charts/fi", "/v1/discover/charts/us"])
+        XCTAssertEqual(rig.server.asked.filter { $0.contains("charts") }, ["/charts/fi.bin", "/charts/us.bin"])
     }
 
     @MainActor

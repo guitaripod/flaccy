@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Serves a folder of Discover's files the way flaccy-api does, for a debug build to read.
+"""Serves a folder of Discover's files the way their own address does, for a debug build to read.
 
     scripts/discover/serve.py <folder> [--port 8770] [--covers <folder>] [--slow <seconds>] [--fail]
 
-The folder holds what `flaccy-discover catalogue` and `day` write: catalog.gz, feed.gz, charts.pack and albums.pack.
+The folder holds what `flaccy-discover catalogue` and `day` write: catalog.bin, feed.bin, charts/ and albums/.
 A debug build reads it with FLACCY_DISCOVER_URL=http://127.0.0.1:8770. With --covers, pictures come from that folder too
 (FLACCY_DISCOVER_COVERS=http://127.0.0.1:8770/covers): a request for .../<id>/600x600bb.jpg is answered with <id>.jpg.
 --slow holds every answer back and --fail answers 503, to see the page wait and fail.
@@ -11,37 +11,12 @@ A debug build reads it with FLACCY_DISCOVER_URL=http://127.0.0.1:8770. With --co
 import argparse
 import http.server
 import pathlib
-import struct
 import time
 
 
-def parts(pack):
-    """The parts of a pack by name: after "FDP1" and a count, 16 bytes each for name, offset, length and hash."""
-    assert pack[:4] == b"FDP1", "not a pack"
-    count = struct.unpack_from("<I", pack, 4)[0]
-    found = {}
-    for place in range(count):
-        name, offset, length, digest = struct.unpack_from("<4sIII", pack, 8 + 16 * place)
-        found[name.decode().strip()] = (pack[offset : offset + length], "%08x" % digest)
-    return found
+def handler(folder, covers, slow, fails):
+    known = {f"/{file.relative_to(folder).as_posix()}": file for file in folder.rglob("*.bin")}
 
-
-def answers(folder):
-    """Every path the server knows, with its gzip bytes and its tag."""
-    known = {}
-    for name in ("catalog", "feed"):
-        file = folder / f"{name}.gz"
-        if file.exists():
-            known[f"/v1/discover/{name}"] = (file.read_bytes(), str(file.stat().st_mtime_ns))
-    for name in ("charts", "albums"):
-        file = folder / f"{name}.pack"
-        if file.exists():
-            for part, answer in parts(file.read_bytes()).items():
-                known[f"/v1/discover/{name}/{part}"] = answer
-    return known
-
-
-def handler(known, covers, slow, fails):
     class Handler(http.server.BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
@@ -64,16 +39,15 @@ def handler(known, covers, slow, fails):
                 return self.reply(200, file.read_bytes(), [("Content-Type", "image/jpeg")]) if file.exists() else self.reply(404)
             if path not in known:
                 return self.reply(404)
-            body, tag = known[path]
-            tag = f'"{tag}"'
+            tag = f'"{known[path].stat().st_mtime_ns}"'
             if self.headers.get("If-None-Match", "").replace("W/", "", 1) == tag:
                 return self.reply(304, headers=[("ETag", tag)])
-            self.reply(200, body, [("ETag", tag), ("Content-Encoding", "gzip"), ("Content-Type", "text/plain; charset=utf-8")])
+            self.reply(200, known[path].read_bytes(), [("ETag", tag), ("Content-Encoding", "gzip"), ("Content-Type", "text/plain; charset=utf-8")])
 
         def log_message(self, form, *arguments):
             print(form % arguments, flush=True)
 
-    return Handler
+    return known, Handler
 
 
 def main():
@@ -85,9 +59,9 @@ def main():
     parser.add_argument("--slow", type=float, default=0)
     parser.add_argument("--fail", action="store_true")
     options = parser.parse_args()
-    known = answers(options.folder)
-    server = http.server.ThreadingHTTPServer((options.host, options.port), handler(known, options.covers, options.slow, options.fail))
-    print(f"{len(known)} answers on http://{options.host}:{options.port}", flush=True)
+    known, answers = handler(options.folder, options.covers, options.slow, options.fail)
+    server = http.server.ThreadingHTTPServer((options.host, options.port), answers)
+    print(f"{len(known)} files on http://{options.host}:{options.port}", flush=True)
     server.serve_forever()
 
 

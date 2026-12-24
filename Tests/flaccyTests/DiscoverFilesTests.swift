@@ -32,7 +32,7 @@ nonisolated final class DiscoverFilesTests: XCTestCase {
         XCTAssertEqual(fresh, Data(DiscoverFixture.catalog.utf8))
         let again = try await files.renewed(.catalog)
         XCTAssertNil(again, "what is kept still stands")
-        XCTAssertEqual(server.asked, ["/v1/discover/catalog", "/v1/discover/catalog"])
+        XCTAssertEqual(server.asked, ["/catalog.bin", "/catalog.bin"])
         XCTAssertFalse(server.requests[0].lowercased().contains("if-none-match"))
 
         let next = DiscoverFiles(client: client(server), folder: folder)

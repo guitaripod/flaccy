@@ -1,7 +1,7 @@
 //! Mirrors `Core/FlaccyCore/Sources/FlaccyCore/Discover/DiscoverDetails.swift`.
 //!
 //! Everything an album's page shows beyond its card, as the builder writes it
-//! and `GET /v1/discover/albums/<shard>` serves it: the critics publication by
+//! and `albums/<shard>` holds it: the critics publication by
 //! publication, the songs, the people, the charts, the honours, the story and
 //! the places that sell the album. Every field may be missing, and a field
 //! this version does not know is passed over.

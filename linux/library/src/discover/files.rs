@@ -2,7 +2,8 @@
 //! network answers and without one. Each is kept as it came, behind a line with
 //! the tag it is asked for again by. The same whole files go to everyone, and an
 //! album's details come together with those of some thirty others, so what is
-//! asked for says nothing of the person asking.
+//! asked for says nothing of the person asking. They come from storage and not
+//! from a server of Flaccy's, which has no part in reading them.
 //!
 //! Every call blocks, so a page runs them off the main thread. Mirrors
 //! `DiscoverFiles` and `DiscoverClient` of the Apple clients.
@@ -15,7 +16,7 @@ use flaccy_shared::discover::details::{shard, AlbumDetails, Shard};
 use crate::disk_cache::CacheFolder;
 use crate::logger;
 
-pub const ADDRESS: &str = "https://flaccy-api.midgarcorp.cc";
+pub const ADDRESS: &str = "https://flaccy-discover.midgarcorp.cc";
 /// None of Discover's files comes near it; a longer answer is somebody else's.
 const MOST_BYTES: u64 = 64 << 20;
 const PATIENCE: Duration = Duration::from_secs(20);
@@ -84,7 +85,7 @@ impl Files {
     /// kept still stands or there is no such file, as for the charts of a
     /// country Apple keeps none of.
     pub fn renewed(&self, file: &File) -> Result<Option<Vec<u8>>, Failure> {
-        let mut request = self.agent.get(&format!("{}/v1/discover/{}", self.address, file.path()));
+        let mut request = self.agent.get(&format!("{}/{}.bin", self.address, file.path()));
         if let Some(kept) = self.read(file) {
             request = request.set("If-None-Match", &kept.tag);
         }
@@ -137,8 +138,8 @@ pub(super) mod tests {
     use std::path::PathBuf;
     use std::sync::{Arc, Mutex};
 
-    /// A stand-in for flaccy-api: what each path answers with, tagged, and what
-    /// it was asked.
+    /// A stand-in for where the files lie: what each answers with, tagged, and
+    /// what was asked for.
     pub struct Server {
         pub address: String,
         pub files: Arc<Mutex<HashMap<String, (String, Vec<u8>)>>>,
@@ -162,7 +163,7 @@ pub(super) mod tests {
                     let mut reader = BufReader::new(stream.try_clone().unwrap());
                     let mut line = String::new();
                     let _ = reader.read_line(&mut line);
-                    let path = line.split(' ').nth(1).unwrap_or_default().trim_start_matches("/v1/discover/").to_string();
+                    let path = line.split(' ').nth(1).unwrap_or_default().trim_start_matches('/').trim_end_matches(".bin").to_string();
                     let mut tag = String::new();
                     loop {
                         let mut header = String::new();

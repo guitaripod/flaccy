@@ -14,9 +14,9 @@ use crate::catalogue::{fame, row};
 use crate::charts::{self, cut};
 use crate::gather::say;
 use crate::readers::{worth, Readers, Week};
-use crate::state::{packed, Result, State};
+use crate::state::{Result, State};
 use crate::whole::Whole;
-use crate::{genres, inspect, news, pack};
+use crate::{genres, inspect, news, out};
 
 /// How many albums the ranking of what people read about holds.
 const TRENDING: usize = 100;
@@ -32,8 +32,8 @@ struct Watched {
     artist_page: String,
 }
 
-/// Writes `feed.gz`, `charts.pack` and `albums.pack` into `folder` for the
-/// catalogue that is in it.
+/// Writes the feed, the charts and the details into `folder` for the catalogue
+/// that is in it.
 pub fn write(state: &State, folder: &Path, date: &str) -> Result<()> {
     let catalogue = read_catalogue(folder)?;
     let colours = crate::gather::colours(state)?;
@@ -60,29 +60,23 @@ pub fn write(state: &State, folder: &Path, date: &str) -> Result<()> {
     let known = world.places();
     used.extend(news.iter().filter_map(|(id, _)| known.get(id.as_str()).copied()));
     world.lists.insert("trending".into(), trending);
-    let feed = cut(&world, &used).encoded();
-    std::fs::write(folder.join("feed.gz"), packed(&feed)).map_err(|e| e.to_string())?;
+    let feed = out::write(folder, out::FEED, &cut(&world, &used).encoded())?;
 
     world.lists.clear();
     let world = World::new(world, KEYS);
     let charts: Vec<(String, String)> = charts::built(state, &world, &colours)?.into_iter().map(|(country, catalog)| (country.to_string(), catalog.encoded())).collect();
-    let count = charts.len();
-    let charts = pack::written(charts);
-    std::fs::write(folder.join("charts.pack"), &charts).map_err(|e| e.to_string())?;
+    let (countries, charts) = (charts.len(), out::write_all(folder, out::CHARTS, &charts)?);
 
     let mut details: HashMap<String, AlbumDetails> = all.into_iter().map(|album| (format!("Q{}", album.item), album.details)).collect();
     details.extend(news.into_iter().map(|(id, album)| (id, album.details)));
     let albums = details.len();
-    let details = pack::written(shards(details)?);
-    std::fs::write(folder.join("albums.pack"), &details).map_err(|e| e.to_string())?;
-    say(&format!("a feed of {} bytes, {count} countries in {} bytes, the details of {albums} albums in {} bytes", packed(&feed).len(), charts.len(), details.len()));
+    let details = out::write_all(folder, out::ALBUMS, &shards(details)?)?;
+    say(&format!("a feed of {feed} bytes, {countries} countries in {charts} bytes, the details of {albums} albums in {details} bytes"));
     Ok(())
 }
 
 pub fn read_catalogue(folder: &Path) -> Result<Catalog> {
-    let file = folder.join("catalog.gz");
-    let bytes = std::fs::read(&file).map_err(|e| format!("{}: {e}", file.display()))?;
-    Catalog::decoded(&crate::state::unpacked(&bytes)).ok_or(format!("{} is not a catalogue", file.display()))
+    Catalog::decoded(&out::read(folder, out::CATALOG)?).ok_or("the catalogue does not read".into())
 }
 
 /// The lines of the albums that are news, filed under the catalogue's genres

@@ -10,8 +10,8 @@ use flaccy_shared::discover::details::Shard;
 
 use crate::charts;
 use crate::day::read_catalogue;
-use crate::pack;
-use crate::state::{unpacked, Result};
+use crate::out;
+use crate::state::Result;
 
 struct Report {
     broken: Vec<String>,
@@ -41,14 +41,12 @@ pub fn run(folder: &Path, before: Option<&Path>) -> Result<()> {
         let kept: HashSet<&str> = catalogue.albums.iter().map(|album| album.id.as_str()).collect();
         report.share("albums that stay", before.albums.iter().filter(|album| kept.contains(album.id.as_str())).count(), before.albums.len(), 90);
     }
-    let read = |name: &str| std::fs::read(folder.join(name)).map_err(|e| format!("{name}: {e}"));
-    let feed = Catalog::decoded(&unpacked(&read("feed.gz")?)).ok_or("the feed does not read")?;
+    let feed = Catalog::decoded(&out::read(folder, out::FEED)?).ok_or("the feed does not read")?;
     of_feed(&mut report, &feed);
-    let charts = pack::read(&read("charts.pack")?).ok_or("the charts do not read")?;
-    of_charts(&mut report, &charts);
+    of_charts(&mut report, &out::read_all(folder, out::CHARTS)?);
     let mut whole = catalogue.clone();
     whole.merge(feed);
-    of_details(&mut report, &whole, &pack::read(&read("albums.pack")?).ok_or("the details do not read")?);
+    of_details(&mut report, &whole, &out::read_all(folder, out::ALBUMS)?);
     if report.broken.is_empty() { Ok(()) } else { Err(format!("{} things are not as they should be", report.broken.len())) }
 }
 

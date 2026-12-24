@@ -72,9 +72,9 @@ nonisolated enum DiscoverFixture {
     /// alone.
     static func answer(_ path: String) -> LoopbackServer.Answer? {
         switch path {
-        case "/v1/discover/catalog": text(catalog, tag: "\"catalog-1\"")
-        case "/v1/discover/feed": text(feed, tag: "\"feed-1\"")
-        case "/v1/discover/charts/us": text(charts, tag: "\"us-1\"")
+        case "/catalog.bin": text(catalog, tag: "\"catalog-1\"")
+        case "/feed.bin": text(feed, tag: "\"feed-1\"")
+        case "/charts/us.bin": text(charts, tag: "\"us-1\"")
         default: path.hasPrefix("/image/thumb/") ? LoopbackServer.Answer(type: "image/png", body: "", picture: picture) : nil
         }
     }
