@@ -245,6 +245,7 @@ shift 2
 export CARGO_TARGET_DIR="$dir/target"
 export MACOSX_DEPLOYMENT_TARGET=11.0
 cd "$dir/linux"
+ulimit -n 8192
 cargo test --locked --no-fail-fast -p flaccy-server -p flaccy-server-core -p flaccy-library -p flaccy-soak
 for target in "$@"; do
     rustup target list --installed | grep -qx "$target" || rustup target add "$target"
