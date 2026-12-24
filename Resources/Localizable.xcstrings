@@ -177759,7 +177759,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fra Arkiv, et USB-drev, et NAS eller over Wi-Fi fra din computers webbrowser."
+            "value": "Fra Filer, et USB-drev eller en NAS, eller over Wi-Fi fra din computers webbrowser."
           }
         },
         "de": {
@@ -203453,7 +203453,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bibliotek-radio"
+            "value": "Biblioteksradio"
           }
         },
         "de": {
@@ -203513,7 +203513,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bibliotek-radio"
+            "value": "Bibliotekradio"
           }
         },
         "pl": {
@@ -207415,7 +207415,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lyttveiledning"
+            "value": "Lytteveiledning"
           }
         },
         "pl": {
@@ -220970,7 +220970,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mixes og bibliotekradio"
+            "value": "Mixes og biblioteksradio"
           }
         },
         "de": {
@@ -254541,7 +254541,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åpne Lyttveiledning"
+            "value": "Åpne Lytteveiledning"
           }
         },
         "pl": {
@@ -257679,7 +257679,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åpner dette kortet i lyttveiledningen"
+            "value": "Åpner dette kortet i lytteveiledningen"
           }
         },
         "pl": {
@@ -337935,7 +337935,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ستة سمات تغيّر الألوان والخطوط وأشكال الأغلفة، وأربع طرق لعرض ألبوماتك: شبكة أو جدار أو قائمة أو كاروسيل."
+            "value": "ست سمات تغيّر الألوان والخطوط وأشكال الأغلفة، وأربع طرق لعرض ألبوماتك: شبكة أو جدار أو قائمة أو عرض دوّار."
           }
         },
         "da": {
@@ -337995,7 +337995,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "색상, 서체, 커버 모양을 바꾸는 여섯 가지 테마와 앨범을 보는 네 가지 방법: 그리드, 커버 벽, 목록, 캐러셀."
+            "value": "색상, 서체, 커버 모양을 바꾸는 여섯 가지 테마와 앨범을 보는 네 가지 방법: 격자, 벽, 목록, 캐러셀."
           }
         },
         "nb": {
