@@ -148,6 +148,7 @@ final class ChartShareViewController: UIViewController {
         cardView.isAccessibilityElement = true
         cardView.accessibilityTraits = .image
         cardView.translatesAutoresizingMaskIntoConstraints = false
+        cardView.leaveSizeToPage()
         cardShadow.addSubview(cardView)
 
         for direction in [UISwipeGestureRecognizer.Direction.left, .right] {
@@ -167,6 +168,7 @@ final class ChartShareViewController: UIViewController {
         emptyLabel.numberOfLines = 0
         emptyLabel.textAlignment = .center
         emptyLabel.isHidden = true
+        emptyLabel.setContentHuggingPriority(.fittingSizeLevel, for: .horizontal)
         emptyLabel.translatesAutoresizingMaskIntoConstraints = false
         cardShadow.addSubview(emptyLabel)
 
