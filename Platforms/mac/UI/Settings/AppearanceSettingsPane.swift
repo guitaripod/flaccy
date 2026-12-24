@@ -144,7 +144,7 @@ final class AppearanceSettingsPane: SettingsPane {
     }
 
     private func renderScale() {
-        scaleLabel.stringValue = "\(MacInterfaceScale.percent)%"
+        scaleLabel.stringValue = MacInterfaceScale.percent.formatted(.percent)
         scaleStepper.doubleValue = Double(MacInterfaceScale.percent)
     }
 

@@ -9705,6 +9705,266 @@
         }
       }
     },
+    "%@ lossless": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@ بلا فقد"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tabsfrit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ verlustfrei"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ häviötön"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ taplaust"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ロスレス"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 무손실"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tapsfritt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ bezstratnych"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ без потерь"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ förlustfritt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kayıpsız"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 无损"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 無損"
+          }
+        }
+      }
+    },
+    "%@ lossless · %@ kbps average": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‏%@ بلا فقد · متوسط %@ kbps"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tabsfri · %2$@ kbps i gennemsnit"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ verlustfrei · %2$@ kbit/s im Schnitt"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sin pérdida · %2$@ kbps de media"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ häviötöntä · %@ kbps keskimäärin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sans perte · %2$@ kbps en moyenne"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless · rata-rata %@ kbps"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ taplaust · %@ kbps að meðaltali"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lossless · %2$@ kbps di media"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロスレス %1$@ · 平均 %2$@ kbps"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무손실 %1$@ · 평균 %2$@ kbps"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tapsfritt · %2$@ kbps i snitt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ bezstratnie · średnio %2$@ kbps"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sem perdas · média de %2$@ kbps"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ без потерь · в среднем %@ кбит/с"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ förlustfritt · %@ kbps i snitt"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lossless %1$@ · บิตเรตเฉลี่ย %2$@ kbps"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kayıpsız · %@ kbps ortalama"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ lossless · %@ kbps trung bình"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 无损 · 平均 %2$@ kbps"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ 無損 · 平均 %2$@ kbps"
+          }
+        }
+      }
+    },
     "%@ needs a newer Flaccy than this one.": {
       "localizations": {
         "ar": {
@@ -14241,136 +14501,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ — %2$lld 次播放"
-          }
-        }
-      }
-    },
-    "%@%% lossless · %@ kbps average": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏%@%% بلا فقد · متوسط %@ kbps"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% tabsfri · %2$@ kbps i gennemsnit"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %% verlustfrei · %2$@ kbit/s im Schnitt"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% sin pérdida · %2$@ kbps de media"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ %% häviötöntä · %@ kbps keskimäärin"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %% sans perte · %2$@ kbps en moyenne"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% lossless · rata-rata %@ kbps"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% taplaust · %@ kbps að meðaltali"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% lossless · %2$@ kbps di media"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ロスレス %1$@%% · 平均 %2$@ kbps"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "무손실 %1$@%% · 평균 %2$@ kbps"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %% tapsfritt · %2$@ kbps i snitt"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@ %% bezstratnie · średnio %2$@ kbps"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% sem perdas · média de %2$@ kbps"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% без потерь · в среднем %@ кбит/с"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% förlustfritt · %@ kbps i snitt"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "lossless %1$@%% · บิตเรตเฉลี่ย %2$@ kbps"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% kayıpsız · %@ kbps ortalama"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@%% lossless · %@ kbps trung bình"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% 无损 · 平均 %2$@ kbps"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@%% 無損 · 平均 %2$@ kbps"
           }
         }
       }
@@ -63519,136 +63649,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 個 ZIP 壓縮檔未能開啟：請先解壓縮。"
-          }
-        }
-      }
-    },
-    "%lld%% lossless": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% بلا فقد"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% tabsfrit"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld %% verlustfrei"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% häviötön"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% taplaust"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% ロスレス"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% 무손실"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% tapsfritt"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% bezstratnych"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% без потерь"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% förlustfritt"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% kayıpsız"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% lossless"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% 无损"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld%% 無損"
           }
         }
       }
@@ -192631,132 +192631,132 @@
         }
       }
     },
-    "Interface %lld%%": {
+    "Interface %@": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الواجهة %lld%%"
+            "value": "الواجهة %@"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grænseflade %lld%%"
+            "value": "Grænseflade %@"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oberfläche %lld %%"
+            "value": "Oberfläche %@"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interfaz %lld%%"
+            "value": "Interfaz %@"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Käyttöliittymä %lld %%"
+            "value": "Käyttöliittymä %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interface %lld %%"
+            "value": "Interface %@"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Antarmuka %lld%%"
+            "value": "Antarmuka %@"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viðmót %lld%%"
+            "value": "Viðmót %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interfaccia %lld%%"
+            "value": "Interfaccia %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "表示 %lld%%"
+            "value": "表示 %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "화면 %lld%%"
+            "value": "화면 %@"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Grensesnitt %lld %%"
+            "value": "Grensesnitt %@"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interfejs %lld%%"
+            "value": "Interfejs %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Interface %lld%%"
+            "value": "Interface %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Интерфейс %lld%%"
+            "value": "Интерфейс %@"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gränssnitt %lld%%"
+            "value": "Gränssnitt %@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ขนาดอินเทอร์เฟซ %lld%%"
+            "value": "ขนาดอินเทอร์เฟซ %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Arayüz %lld%%"
+            "value": "Arayüz %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giao diện %lld%%"
+            "value": "Giao diện %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "界面 %lld%%"
+            "value": "界面 %@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "介面 %lld%%"
+            "value": "介面 %@"
           }
         }
       }

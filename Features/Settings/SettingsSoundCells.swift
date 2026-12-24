@@ -232,7 +232,7 @@ final class LibraryOverviewCell: UITableViewCell {
 
     private static func tags(for overview: LibraryOverviewSummary) -> [UIView] {
         guard overview.songs > 0 else { return [] }
-        var tags = [Tag(String(localized: "\(overview.losslessPercent)% lossless"), color: QualityBadgeView.losslessDynamicTint)]
+        var tags = [Tag(overview.losslessText, color: QualityBadgeView.losslessDynamicTint)]
         if overview.hiRes > 0 {
             tags.append(Tag(String(localized: "\(overview.hiRes.formatted()) hi-res"), color: .systemPurple))
         }

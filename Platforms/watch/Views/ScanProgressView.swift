@@ -20,7 +20,7 @@ struct ScanProgressView: View {
                     ProgressView().progressViewStyle(.circular)
                 }
                 if progress.isDeterminate {
-                    Text(verbatim: "\(Int((fraction * 100).rounded()))%")
+                    Text(verbatim: Int((fraction * 100).rounded()).formatted(.percent))
                         .font(.caption2)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)

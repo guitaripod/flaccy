@@ -171,11 +171,15 @@ nonisolated struct LibraryOverviewSummary: Hashable {
         return shares
     }
 
+    var losslessText: String {
+        String(localized: "\(losslessPercent.formatted(.percent)) lossless")
+    }
+
     var accessibilitySummary: String {
         let shares = formatShares.map { "\($0.codec) \($0.fraction.formatted(.percent.precision(.fractionLength(0))))" }
         return ([
             String(localized: "\(songs) songs"), String(localized: "\(albums) albums"),
-            String(localized: "\(losslessPercent)% lossless"),
+            losslessText,
         ] + shares).joined(separator: ", ")
     }
 }

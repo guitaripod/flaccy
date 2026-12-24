@@ -79,9 +79,9 @@ nonisolated enum LibraryDebutCopy {
     }
 
     static func qualityLine(losslessPercent: Int, averageBitrate: Int) -> String {
-        let share = LibraryLoadPhaseCopy.number(losslessPercent)
+        let share = losslessPercent.formatted(.percent)
         let bitrate = LibraryLoadPhaseCopy.number(averageBitrate)
-        return String(localized: "\(share)% lossless · \(bitrate) kbps average")
+        return String(localized: "\(share) lossless · \(bitrate) kbps average")
     }
 
     static var paywallLine: String {

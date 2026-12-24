@@ -27,7 +27,7 @@ enum SyncFormat {
     }
 
     static func percent(_ fraction: Double) -> String {
-        "\(Int((min(1, max(0, fraction)) * 100).rounded()))%"
+        Int((min(1, max(0, fraction)) * 100).rounded()).formatted(.percent)
     }
 }
 

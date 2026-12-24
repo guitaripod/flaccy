@@ -102,7 +102,7 @@ final class MainWindowController: NSWindowController {
             window.setFrame(frame, display: true, animate: true)
         }
         window.contentView?.needsLayout = true
-        MacToast.show(String(localized: "Interface \(MacInterfaceScale.percent)%"), in: window)
+        MacToast.show(String(localized: "Interface \(MacInterfaceScale.percent.formatted(.percent))"), in: window)
     }
 
     isolated deinit {

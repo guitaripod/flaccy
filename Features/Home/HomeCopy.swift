@@ -178,8 +178,8 @@ enum HomeCopy {
     static func delta(_ delta: PeriodDelta) -> String? {
         switch delta {
         case .none: nil
-        case .up(let percent): "▲ \(percent)%"
-        case .down(let percent): "▼ \(percent)%"
+        case .up(let percent): "▲ \(percent.formatted(.percent))"
+        case .down(let percent): "▼ \(percent.formatted(.percent))"
         case .even: String(localized: "Even")
         case .new: String(localized: "New")
         }

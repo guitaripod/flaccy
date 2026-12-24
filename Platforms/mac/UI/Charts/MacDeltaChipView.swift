@@ -9,7 +9,7 @@ final class MacDeltaChipView: NSView {
 
     /// Nil for `.none`: a metric with nothing on either side has no chip.
     init?(delta: PeriodDelta, accent: NSColor) {
-        guard let text = Self.text(for: delta) else { return nil }
+        guard let text = HomeCopy.delta(delta) else { return nil }
         color = Self.color(for: delta, accent: accent)
         super.init(frame: .zero)
         wantsLayer = true
@@ -47,16 +47,6 @@ final class MacDeltaChipView: NSView {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             layer?.backgroundColor = color.withAlphaComponent(0.22).cgColor
             label.textColor = color.blended(withFraction: isDark ? 0.55 : 0.4, of: isDark ? .white : .black) ?? color
-        }
-    }
-
-    static func text(for delta: PeriodDelta) -> String? {
-        switch delta {
-        case .none: nil
-        case .up(let percent): "\u{25B2} \(percent)%"
-        case .down(let percent): "\u{25BC} \(percent)%"
-        case .new: String(localized: "New")
-        case .even: String(localized: "Even")
         }
     }
 
