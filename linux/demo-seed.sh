@@ -2,8 +2,21 @@
 set -euo pipefail
 
 ROOT="${1:?usage: demo-seed.sh <music-root>}"
+COVERS="${DEMO_COVERS:-$(cd "$(dirname "$0")" && pwd)/../scripts/discover/demo/covers}"
 command -v ffmpeg >/dev/null || { echo "ffmpeg is required" >&2; exit 1; }
 mkdir -p "$ROOT"
+
+paint_cover() {
+  local album="$1" c0="$2" c1="$3" cover="$4" name
+  name=$(printf '%s' "$album" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-|-$//g')
+  if [ -f "$COVERS/$name.jpg" ]; then
+    ffmpeg -y -v error -i "$COVERS/$name.jpg" "$cover"
+  else
+    ffmpeg -y -v error -f lavfi \
+      -i "gradients=s=600x600:c0=$c0:c1=$c1:x0=60:y0=40:x1=560:y1=580:n=2" \
+      -frames:v 1 "$cover"
+  fi
+}
 
 seed_album() {
   local artist="$1" album="$2" year="$3" c0="$4" c1="$5"
@@ -11,9 +24,7 @@ seed_album() {
   local dir="$ROOT/$artist/$album"
   mkdir -p "$dir"
   local cover="$dir/.cover.png"
-  ffmpeg -y -v error -f lavfi \
-    -i "gradients=s=600x600:c0=$c0:c1=$c1:x0=60:y0=40:x1=560:y1=580:n=2" \
-    -frames:v 1 "$cover"
+  paint_cover "$album" "$c0" "$c1" "$cover"
   local n=0 entry title freq dur num tmp
   for entry in "$@"; do
     n=$((n + 1))
@@ -56,7 +67,7 @@ seed_album "Solveig" "Midnatt" 2023 0x0F172A 0x38BDF8 \
   "Midnatt|208" "Sommarnatt|262" "Frost|330"
 seed_album "The Hollowmen" "Ravine" 2021 0x292524 0x84CC16 \
   "Ravine|175" "Switchback|220" "Riverbed|262" "Cairn|294"
-seed_album "Meridian Wolde" "Vantablack Sun" 2022 0x0B0B12 0xF472B6 \
+seed_album "The Hollowmen" "Vantablack Sun" 2022 0x0B0B12 0xF472B6 \
   "Vantablack Sun|233" "Afterimage|277" "Umbra|311" "Heliopause|349"
 seed_album "Meridian Wolde" "Field Lines" 2020 0x102A43 0x60A5FA \
   "Field Lines|208" "Magnet School|247" "Solenoid|294"
