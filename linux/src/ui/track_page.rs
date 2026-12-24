@@ -514,7 +514,9 @@ impl TrackTable {
             .propagate_natural_height(true)
             .child(&column_view)
             .build();
+        widget.set_overflow(gtk::Overflow::Hidden);
         widget.add_css_class("detail-table");
+        widget.add_css_class("card");
         TrackTable {
             widget,
             column_view,

@@ -728,7 +728,20 @@ button.top-list-row:hover {
   font-weight: 800;
 }
 
+/* ---- song tables -------------------------------------------------------- */
+/* A table stands on its page, whose colour shows through it. Under a page's
+   header it is a card, as an album's songs are. */
+columnview.data-table {
+  background-color: transparent;
+}
+
 /* ---- pill buttons ------------------------------------------------------- */
+/* The buttons under a page's title share a line with the title's menu. */
+.album-detail-header button.pill {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
 button.pill.suggested-action {
   box-shadow: 0 4px 14px alpha(@accent_bg_color, 0.4);
   transition: box-shadow 200ms ease, transform 150ms ease;
