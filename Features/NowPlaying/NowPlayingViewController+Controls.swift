@@ -57,11 +57,8 @@ extension NowPlayingViewController {
     }
 
     func makeVolumeRow() -> UIStackView {
-        let glyphConfig = UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold)
-        let minGlyph = UIImageView(image: UIImage(systemName: "speaker.fill", withConfiguration: glyphConfig))
-        minGlyph.tintColor = .white.withAlphaComponent(0.5)
-        minGlyph.setContentHuggingPriority(.required, for: .horizontal)
-        volumeSlider.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        volume.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        volume.bar.accessibilityIdentifier = "nowplaying.volume"
 
         configureEqualizerButton()
         let capsule = GlassCapsule(hosting: equalizerButton)
@@ -69,8 +66,8 @@ extension NowPlayingViewController {
         capsule.setContentHuggingPriority(.required, for: .horizontal)
         equalizerCapsule = capsule
 
-        let row = UIStackView(arrangedSubviews: [minGlyph, volumeSlider, capsule])
-        row.spacing = 12
+        let row = UIStackView(arrangedSubviews: [volume, capsule])
+        row.spacing = 16
         row.alignment = .center
         return row
     }

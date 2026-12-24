@@ -209,6 +209,7 @@ extension NowPlayingViewController {
             self?.onPaletteChange?(palette, animated)
             self?.equalizerBadge.accent = EqualizerTheme.accent(from: palette)
             self?.songVolumeBadge.accent = EqualizerTheme.accent(from: palette)
+            self?.volume.accent = EqualizerTheme.accent(from: palette)
             self?.behindTheSong.setAccent(EqualizerTheme.accent(from: palette))
         }
     }

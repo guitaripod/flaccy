@@ -76,7 +76,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         ServerSyncExercise.runIfRequested()
         ServerSyncReseedExercise.runIfRequested()
         ServerMoveExercise.runIfRequested()
+        PlayOnExercise.screen = playerContainer
         PlayOnExercise.runIfRequested()
+        VolumeExercise.runIfRequested(player: playerContainer)
         #if targetEnvironment(simulator)
         LocalMusicRemovalExercise.runIfRequested()
         #endif

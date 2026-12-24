@@ -114,7 +114,7 @@ extension NowPlayingViewController {
         guard let hit = view.hitTest(point, with: nil) else { return true }
         var node: UIView? = hit
         while let current = node, current !== view {
-            if current === scrubber || current === volumeSlider {
+            if current === scrubber || current === volume {
                 return false
             }
             if let scroll = current as? UIScrollView,
