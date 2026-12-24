@@ -142090,7 +142090,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regeln bearbeiten…"
+            "value": "Regeln bearbeiten …"
           }
         },
         "es": {
@@ -236086,7 +236086,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kør %@ på computeren med din musik, eller vælg Tilføj en enhed i Flaccy på en Mac. Scan derefter koden, den viser."
+            "value": "Kør %@ på computeren med din musik, eller vælg »Tilføj en enhed« i Flaccy på en Mac. Scan derefter koden, den viser."
           }
         },
         "de": {
@@ -236098,37 +236098,37 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En el ordenador con tu música, ejecuta %@ o elige Añadir un dispositivo en Flaccy en un Mac. Luego escanea el código que muestre."
+            "value": "En el ordenador con tu música, ejecuta %@ o elige “Añadir un dispositivo” en Flaccy en un Mac. Luego escanea el código que muestre."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aja tietokoneella, jossa musiikkisi on, %@, tai valitse Macin Flaccyssä Lisää laite. Skannaa sitten koodi, jonka se näyttää."
+            "value": "Aja tietokoneella, jossa musiikkisi on, %@, tai valitse Macin Flaccyssä ”Lisää laite”. Skannaa sitten koodi, jonka se näyttää."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sur l’ordinateur qui contient votre musique, lancez %@, ou choisissez Ajouter un appareil dans Flaccy sur un Mac. Puis scannez le code affiché."
+            "value": "Sur l’ordinateur qui contient votre musique, lancez %@, ou choisissez « Ajouter un appareil » dans Flaccy sur un Mac. Puis scannez le code affiché."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di komputer tempat musikmu berada, jalankan %@, atau pilih Tambah Perangkat di Flaccy pada Mac. Lalu pindai kode yang ditampilkan."
+            "value": "Di komputer tempat musikmu berada, jalankan %@, atau pilih “Tambah Perangkat” di Flaccy pada Mac. Lalu pindai kode yang ditampilkan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Á tölvunni með tónlistinni þinni skaltu keyra %@ eða velja Bæta við tæki í Flaccy á Mac. Skannaðu síðan kóðann sem birtist."
+            "value": "Á tölvunni með tónlistinni þinni skaltu keyra %@ eða velja „Bæta við tæki“ í Flaccy á Mac. Skannaðu síðan kóðann sem birtist."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sul computer con la tua musica esegui %@, oppure scegli Aggiungi un dispositivo in Flaccy su un Mac. Poi scansiona il codice che mostra."
+            "value": "Sul computer con la tua musica esegui %@, oppure scegli “Aggiungi un dispositivo” in Flaccy su un Mac. Poi scansiona il codice che mostra."
           }
         },
         "ja": {
@@ -236140,25 +236140,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "음악이 있는 컴퓨터에서 %@ 명령을 실행하거나 Mac의 Flaccy에서 기기 추가를 선택하세요. 그런 다음 표시된 코드를 스캔하세요."
+            "value": "음악이 있는 컴퓨터에서 %@ 명령을 실행하거나 Mac의 Flaccy에서 “기기 추가”를 선택하세요. 그런 다음 표시된 코드를 스캔하세요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kjør %@ på datamaskinen med musikken din, eller velg Legg til en enhet i Flaccy på en Mac. Skann deretter koden den viser."
+            "value": "Kjør %@ på datamaskinen med musikken din, eller velg «Legg til en enhet» i Flaccy på en Mac. Skann deretter koden den viser."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Na komputerze z muzyką uruchom %@ albo wybierz Dodaj urządzenie we Flaccy na Macu. Następnie zeskanuj wyświetlony kod."
+            "value": "Na komputerze z muzyką uruchom %@ albo wybierz „Dodaj urządzenie” we Flaccy na Macu. Następnie zeskanuj wyświetlony kod."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "No computador com suas músicas, execute %@ ou escolha Adicionar um dispositivo no Flaccy em um Mac. Depois, escaneie o código exibido."
+            "value": "No computador com suas músicas, execute %@ ou escolha “Adicionar um dispositivo” no Flaccy em um Mac. Depois, escaneie o código exibido."
           }
         },
         "ru": {
@@ -236170,25 +236170,25 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kör %@ på datorn med din musik, eller välj Lägg till en enhet i Flaccy på en Mac. Skanna sedan koden som visas."
+            "value": "Kör %@ på datorn med din musik, eller välj ”Lägg till en enhet” i Flaccy på en Mac. Skanna sedan koden som visas."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "บนคอมพิวเตอร์ที่มีเพลงของคุณ ให้รัน %@ หรือเลือก เพิ่มอุปกรณ์ ใน Flaccy บน Mac จากนั้นสแกนรหัสที่แสดง"
+            "value": "บนคอมพิวเตอร์ที่มีเพลงของคุณ ให้รัน %@ หรือเลือก “เพิ่มอุปกรณ์” ใน Flaccy บน Mac จากนั้นสแกนรหัสที่แสดง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Müziğinin olduğu bilgisayarda %@ komutunu çalıştır ya da bir Mac'teki Flaccy'de Cihaz Ekle'yi seç. Sonra gösterilen kodu tara."
+            "value": "Müziğinizin olduğu bilgisayarda %@ komutunu çalıştırın ya da bir Mac'teki Flaccy'de “Cihaz Ekle”yi seçin. Sonra gösterilen kodu tarayın."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trên máy tính chứa nhạc của bạn, chạy %@, hoặc chọn Thêm thiết bị trong Flaccy trên máy Mac. Sau đó quét mã hiển thị."
+            "value": "Trên máy tính chứa nhạc của bạn, chạy %@, hoặc chọn “Thêm thiết bị” trong Flaccy trên máy Mac. Sau đó quét mã hiển thị."
           }
         },
         "zh-Hans": {
@@ -238952,43 +238952,43 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح Flaccy على Mac، واختر الإعدادات › الخوادم، وشغّل مشاركة مكتبة هذا Mac. لا شيء لتثبيته."
+            "value": "افتح Flaccy على Mac، واختر الإعدادات › الخوادم، وشغّل “مشاركة مكتبة هذا Mac”. لا شيء لتثبيته."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åbn Flaccy på Macen, vælg Indstillinger › Servere, og slå Del denne Macs bibliotek til. Intet at installere."
+            "value": "Åbn Flaccy på Macen, vælg Indstillinger › Servere, og slå »Del denne Macs bibliotek« til. Intet at installere."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öffne Flaccy auf dem Mac, wähle Einstellungen › Server und schalte Mediathek dieses Macs teilen ein. Nichts zu installieren."
+            "value": "Öffne Flaccy auf dem Mac, wähle Einstellungen › Server und schalte „Mediathek dieses Macs teilen“ ein. Nichts zu installieren."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abre Flaccy en el Mac, elige Ajustes › Servidores y activa Compartir la biblioteca de este Mac. No hay nada que instalar."
+            "value": "Abre Flaccy en el Mac, elige Ajustes › Servidores y activa “Compartir la biblioteca de este Mac”. No hay nada que instalar."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avaa Flaccy Macilla, valitse Asetukset › Palvelimet ja kytke Jaa tämän Macin kirjasto päälle. Mitään ei tarvitse asentaa."
+            "value": "Avaa Flaccy Macilla, valitse Asetukset › Palvelimet ja kytke ”Jaa tämän Macin kirjasto” päälle. Mitään ei tarvitse asentaa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrez Flaccy sur le Mac, choisissez Réglages › Serveurs et activez Partager la bibliothèque de ce Mac. Rien à installer."
+            "value": "Ouvrez Flaccy sur le Mac, choisissez Réglages › Serveurs et activez « Partager la bibliothèque de ce Mac ». Rien à installer."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Buka Flaccy di Mac, pilih Pengaturan › Server, lalu nyalakan Bagikan perpustakaan Mac ini. Tidak ada yang perlu dipasang."
+            "value": "Buka Flaccy di Mac, pilih Pengaturan › Server, lalu nyalakan “Bagikan perpustakaan Mac ini”. Tidak ada yang perlu dipasang."
           }
         },
         "is": {
@@ -239000,7 +239000,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apri Flaccy sul Mac, scegli Impostazioni › Server e attiva Condividi la libreria di questo Mac. Niente da installare."
+            "value": "Apri Flaccy sul Mac, scegli Impostazioni › Server e attiva “Condividi la libreria di questo Mac”. Niente da installare."
           }
         },
         "ja": {
@@ -239012,7 +239012,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac에서 Flaccy를 열고 설정 › 서버를 선택한 다음 이 Mac의 보관함 공유를 켜세요. 설치할 것은 없습니다."
+            "value": "Mac에서 Flaccy를 열고 설정 › 서버를 선택한 다음 “이 Mac의 보관함 공유”를 켜세요. 설치할 것은 없습니다."
           }
         },
         "nb": {
@@ -239024,13 +239024,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otwórz Flaccy na Macu, wybierz Ustawienia › Serwery i włącz Udostępnij bibliotekę tego Maca. Niczego nie trzeba instalować."
+            "value": "Otwórz Flaccy na Macu, wybierz Ustawienia › Serwery i włącz „Udostępnij bibliotekę tego Maca”. Niczego nie trzeba instalować."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abra o Flaccy no Mac, escolha Ajustes › Servidores e ative Compartilhar a biblioteca deste Mac. Nada para instalar."
+            "value": "Abra o Flaccy no Mac, escolha Ajustes › Servidores e ative “Compartilhar a biblioteca deste Mac”. Nada para instalar."
           }
         },
         "ru": {
@@ -239042,25 +239042,25 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Öppna Flaccy på Macen, välj Inställningar › Servrar och slå på Dela den här Macens bibliotek. Inget att installera."
+            "value": "Öppna Flaccy på Macen, välj Inställningar › Servrar och slå på ”Dela den här Macens bibliotek”. Inget att installera."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เปิด Flaccy บน Mac เลือกการตั้งค่า › เซิร์ฟเวอร์ แล้วเปิดแชร์คลังของ Mac เครื่องนี้ ไม่ต้องติดตั้งอะไร"
+            "value": "เปิด Flaccy บน Mac เลือกการตั้งค่า › เซิร์ฟเวอร์ แล้วเปิด “แชร์คลังของ Mac เครื่องนี้” ไม่ต้องติดตั้งอะไร"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac'te Flaccy'yi açın, Ayarlar › Sunucular bölümünü seçin ve Bu Mac'in arşivini paylaş seçeneğini açın. Kurulacak bir şey yok."
+            "value": "Mac'te Flaccy'yi açın, Ayarlar › Sunucular bölümünü seçin ve “Bu Mac'in arşivini paylaş” seçeneğini açın. Kurulacak bir şey yok."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở Flaccy trên Mac, chọn Cài đặt › Máy chủ và bật Chia sẻ thư viện của Mac này. Không cần cài gì."
+            "value": "Mở Flaccy trên Mac, chọn Cài đặt › Máy chủ và bật “Chia sẻ thư viện của Mac này”. Không cần cài gì."
           }
         },
         "zh-Hans": {
@@ -254267,7 +254267,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Geräten abspielen ist in Flaccy Pro enthalten, zusammen mit der Synchronisierung zwischen deinen Geräten."
+            "value": "„Auf Geräten abspielen“ ist in Flaccy Pro enthalten, zusammen mit der Synchronisierung zwischen deinen Geräten."
           }
         },
         "es": {
@@ -254397,7 +254397,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auf Geräten abspielen verschiebt die Wiedergabe zwischen deinem iPhone, iPad, Mac und Linux-Computer und bedient jede Steuerung von jedem von ihnen aus. Es läuft über deinen eigenen Flaccy Server."
+            "value": "„Auf Geräten abspielen“ verschiebt die Wiedergabe zwischen deinem iPhone, iPad, Mac und Linux-Computer und bedient jede Steuerung von jedem von ihnen aus. Es läuft über deinen eigenen Flaccy Server."
           }
         },
         "es": {
@@ -309873,7 +309873,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Playlist teilen…"
+            "value": "Playlist teilen …"
           }
         },
         "es": {
@@ -345619,55 +345619,55 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعرض Mac رمزًا فور تشغيل المشاركة. اضغط إضافة جهاز… للحصول على رمز جديد يُدخل iPhone أو iPad واحدًا."
+            "value": "يعرض Mac رمزًا فور تشغيل المشاركة. اضغط “إضافة جهاز…” للحصول على رمز جديد يُدخل iPhone أو iPad واحدًا."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macen viser en kode, så snart delingen er slået til. Tryk på Tilføj en enhed… for en ny, der lukker én iPhone eller iPad ind."
+            "value": "Macen viser en kode, så snart delingen er slået til. Tryk på »Tilføj en enhed…« for en ny, der lukker én iPhone eller iPad ind."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Mac zeigt einen Code, sobald die Freigabe läuft. Drücke Gerät hinzufügen … für einen neuen, der ein iPhone oder iPad hineinlässt."
+            "value": "Der Mac zeigt einen Code, sobald die Freigabe läuft. Drücke „Gerät hinzufügen …“ für einen neuen, der ein iPhone oder iPad hineinlässt."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El Mac muestra un código en cuanto se activa el uso compartido. Pulsa Añadir un dispositivo… para uno nuevo que deje entrar a un iPhone o iPad."
+            "value": "El Mac muestra un código en cuanto se activa el uso compartido. Pulsa “Añadir un dispositivo…” para uno nuevo que deje entrar a un iPhone o iPad."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac näyttää koodin heti, kun jako on päällä. Paina Lisää laite… saadaksesi uuden, joka päästää sisään yhden iPhonen tai iPadin."
+            "value": "Mac näyttää koodin heti, kun jako on päällä. Paina ”Lisää laite…” saadaksesi uuden, joka päästää sisään yhden iPhonen tai iPadin."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le Mac affiche un code dès que le partage est actif. Appuyez sur Ajouter un appareil… pour en obtenir un nouveau qui laisse entrer un iPhone ou un iPad."
+            "value": "Le Mac affiche un code dès que le partage est actif. Appuyez sur « Ajouter un appareil… » pour en obtenir un nouveau qui laisse entrer un iPhone ou un iPad."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac menampilkan kode begitu berbagi menyala. Tekan Tambah Perangkat… untuk kode baru yang memasukkan satu iPhone atau iPad."
+            "value": "Mac menampilkan kode begitu berbagi menyala. Tekan “Tambah Perangkat…” untuk kode baru yang memasukkan satu iPhone atau iPad."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macinn sýnir kóða um leið og deiling er á. Ýttu á Bæta við tæki… til að fá nýjan sem hleypir einum iPhone eða iPad inn."
+            "value": "Macinn sýnir kóða um leið og deiling er á. Ýttu á „Bæta við tæki…“ til að fá nýjan sem hleypir einum iPhone eða iPad inn."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il Mac mostra un codice appena la condivisione è attiva. Premi Aggiungi un dispositivo… per uno nuovo che fa entrare un iPhone o iPad."
+            "value": "Il Mac mostra un codice appena la condivisione è attiva. Premi “Aggiungi un dispositivo…” per uno nuovo che fa entrare un iPhone o iPad."
           }
         },
         "ja": {
@@ -345679,25 +345679,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "공유가 켜지면 Mac에 코드가 표시됩니다. 기기 추가…를 눌러 iPhone 또는 iPad 한 대를 들일 새 코드를 받으세요."
+            "value": "공유가 켜지면 Mac에 코드가 표시됩니다. “기기 추가…”를 눌러 iPhone 또는 iPad 한 대를 들일 새 코드를 받으세요."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macen viser en kode så snart delingen er på. Trykk Legg til en enhet… for en ny som slipper inn én iPhone eller iPad."
+            "value": "Macen viser en kode så snart delingen er på. Trykk «Legg til en enhet…» for en ny som slipper inn én iPhone eller iPad."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac pokazuje kod, gdy tylko udostępnianie jest włączone. Naciśnij Dodaj urządzenie…, aby uzyskać nowy kod wpuszczający jednego iPhone’a lub iPada."
+            "value": "Mac pokazuje kod, gdy tylko udostępnianie jest włączone. Naciśnij „Dodaj urządzenie…”, aby uzyskać nowy kod wpuszczający jednego iPhone’a lub iPada."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O Mac mostra um código assim que o compartilhamento está ativo. Pressione Adicionar um dispositivo… para um novo que deixa entrar um iPhone ou iPad."
+            "value": "O Mac mostra um código assim que o compartilhamento está ativo. Pressione “Adicionar um dispositivo…” para um novo que deixa entrar um iPhone ou iPad."
           }
         },
         "ru": {
@@ -345709,25 +345709,25 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Macen visar en kod så snart delningen är på. Tryck på Lägg till en enhet… för en ny som släpper in en iPhone eller iPad."
+            "value": "Macen visar en kod så snart delningen är på. Tryck på ”Lägg till en enhet…” för en ny som släpper in en iPhone eller iPad."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac จะแสดงรหัสทันทีที่เปิดการแชร์ กดเพิ่มอุปกรณ์… เพื่อรับรหัสใหม่ที่ให้ iPhone หรือ iPad หนึ่งเครื่องเข้าร่วม"
+            "value": "Mac จะแสดงรหัสทันทีที่เปิดการแชร์ กด “เพิ่มอุปกรณ์…” เพื่อรับรหัสใหม่ที่ให้ iPhone หรือ iPad หนึ่งเครื่องเข้าร่วม"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paylaşım açılır açılmaz Mac bir kod gösterir. Tek bir iPhone veya iPad'in girmesini sağlayan yeni bir kod için Cihaz ekle… düğmesine basın."
+            "value": "Paylaşım açılır açılmaz Mac bir kod gösterir. Tek bir iPhone veya iPad'in girmesini sağlayan yeni bir kod için “Cihaz Ekle…” düğmesine basın."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mac hiện mã ngay khi bật chia sẻ. Nhấn Thêm thiết bị… để lấy mã mới cho một iPhone hoặc iPad vào."
+            "value": "Mac hiện mã ngay khi bật chia sẻ. Nhấn “Thêm thiết bị…” để lấy mã mới cho một iPhone hoặc iPad vào."
           }
         },
         "zh-Hans": {
@@ -351890,55 +351890,55 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يطبع الخادم رمز QR ورابط flaccy://‎. على Mac، ينشئ إضافة جهاز… في الإعدادات رمزًا جديدًا."
+            "value": "يطبع الخادم رمز QR ورابط flaccy://‎. على Mac، ينشئ “إضافة جهاز…” في الإعدادات رمزًا جديدًا."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serveren udskriver en QR-kode og et flaccy://-link. På en Mac laver Tilføj en enhed… i Indstillinger en ny."
+            "value": "Serveren udskriver en QR-kode og et flaccy://-link. På en Mac laver »Tilføj en enhed…« i Indstillinger en ny."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server druckt einen QR-Code und einen flaccy://-Link. Auf einem Mac erstellt Gerät hinzufügen … unter Einstellungen einen neuen."
+            "value": "Der Server druckt einen QR-Code und einen flaccy://-Link. Auf einem Mac erstellt „Gerät hinzufügen …“ unter Einstellungen einen neuen."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "El servidor imprime un código QR y un enlace flaccy://. En un Mac, Añadir un dispositivo… en Ajustes crea uno nuevo."
+            "value": "El servidor imprime un código QR y un enlace flaccy://. En un Mac, “Añadir un dispositivo…” en Ajustes crea uno nuevo."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Palvelin tulostaa QR-koodin ja flaccy://-linkin. Macilla Lisää laite… asetuksissa tekee uuden."
+            "value": "Palvelin tulostaa QR-koodin ja flaccy://-linkin. Macilla ”Lisää laite…” asetuksissa tekee uuden."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le serveur imprime un code QR et un lien flaccy://. Sur un Mac, Ajouter un appareil… dans Réglages en crée un nouveau."
+            "value": "Le serveur imprime un code QR et un lien flaccy://. Sur un Mac, « Ajouter un appareil… » dans Réglages en crée un nouveau."
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server mencetak kode QR dan tautan flaccy://. Di Mac, Tambah Perangkat… di Pengaturan membuat kode baru."
+            "value": "Server mencetak kode QR dan tautan flaccy://. Di Mac, “Tambah Perangkat…” di Pengaturan membuat kode baru."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Þjónninn prentar QR-kóða og flaccy:// hlekk. Á Mac býr Bæta við tæki… í Stillingum til nýjan."
+            "value": "Þjónninn prentar QR-kóða og flaccy:// hlekk. Á Mac býr „Bæta við tæki…“ í Stillingum til nýjan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il server stampa un codice QR e un link flaccy://. Su un Mac, Aggiungi un dispositivo… in Impostazioni ne crea uno nuovo."
+            "value": "Il server stampa un codice QR e un link flaccy://. Su un Mac, “Aggiungi un dispositivo…” in Impostazioni ne crea uno nuovo."
           }
         },
         "ja": {
@@ -351950,25 +351950,25 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "서버는 QR 코드와 flaccy:// 링크를 출력합니다. Mac에서는 설정의 기기 추가…로 새 코드를 만들 수 있습니다."
+            "value": "서버는 QR 코드와 flaccy:// 링크를 출력합니다. Mac에서는 설정의 “기기 추가…”로 새 코드를 만들 수 있습니다."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serveren skriver ut en QR-kode og en flaccy://-lenke. På en Mac lager Legg til en enhet… i Innstillinger en ny."
+            "value": "Serveren skriver ut en QR-kode og en flaccy://-lenke. På en Mac lager «Legg til en enhet…» i Innstillinger en ny."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Serwer drukuje kod QR i link flaccy://. Na Macu Dodaj urządzenie… w Ustawieniach tworzy nowy."
+            "value": "Serwer drukuje kod QR i link flaccy://. Na Macu „Dodaj urządzenie…” w Ustawieniach tworzy nowy."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "O servidor imprime um código QR e um link flaccy://. No Mac, Adicionar um dispositivo… nos Ajustes cria um novo."
+            "value": "O servidor imprime um código QR e um link flaccy://. No Mac, “Adicionar um dispositivo…” nos Ajustes cria um novo."
           }
         },
         "ru": {
@@ -351980,25 +351980,25 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Servern skriver ut en QR-kod och en flaccy://-länk. På en Mac skapar Lägg till en enhet… i Inställningar en ny."
+            "value": "Servern skriver ut en QR-kod och en flaccy://-länk. På en Mac skapar ”Lägg till en enhet…” i Inställningar en ny."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เซิร์ฟเวอร์จะพิมพ์คิวอาร์โค้ดและลิงก์ flaccy:// บน Mac การเพิ่มอุปกรณ์… ในการตั้งค่าจะสร้างรหัสใหม่"
+            "value": "เซิร์ฟเวอร์จะพิมพ์คิวอาร์โค้ดและลิงก์ flaccy:// บน Mac “เพิ่มอุปกรณ์…” ในการตั้งค่าจะสร้างรหัสใหม่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sunucu bir QR kodu ve flaccy:// bağlantısı yazdırır. Mac'te Ayarlar'daki Cihaz ekle… yeni bir tane oluşturur."
+            "value": "Sunucu bir QR kodu ve flaccy:// bağlantısı yazdırır. Mac'te Ayarlar'daki “Cihaz Ekle…” yeni bir tane oluşturur."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Máy chủ in một mã QR và liên kết flaccy://. Trên Mac, Thêm thiết bị… trong Cài đặt tạo mã mới."
+            "value": "Máy chủ in một mã QR và liên kết flaccy://. Trên Mac, “Thêm thiết bị…” trong Cài đặt tạo mã mới."
           }
         },
         "zh-Hans": {
