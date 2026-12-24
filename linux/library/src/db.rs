@@ -87,6 +87,7 @@ const FORGET_ADOPTED_COVERS_SQL: &str = "
           AND own.coverArtData = credited.coverArtData
     )";
 
+mod discover;
 mod library_edit_sync;
 pub(crate) use library_edit_sync::{
     apply_synced_album_details, apply_synced_smart_playlist, apply_synced_song_edit, library_edit_import, SourceSongKeyIndex,

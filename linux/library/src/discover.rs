@@ -14,6 +14,14 @@ use crate::hygiene;
 use crate::keys::normalize;
 use crate::library::Album;
 
+pub mod edition;
+pub mod files;
+pub mod listening;
+pub mod memory;
+pub mod region;
+pub mod samples;
+pub mod tracks;
+
 /// How Discover compares names, by the library's own rules.
 pub const KEYS: Keys = Keys { artist, title };
 
