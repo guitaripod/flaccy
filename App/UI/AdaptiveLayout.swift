@@ -50,6 +50,12 @@ enum AdaptiveLayout {
     static let paneQueueMinimumHeight: CGFloat = 150
     static let badgesBesideTitleMinimumWidth: CGFloat = 300
 
+    /// Whether the badges may stand beside a song's title: the line is wide enough to begin with, and once they and its
+    /// buttons have taken their part of it, a third is left to the title.
+    static func badgesFitBesideTitle(line: CGFloat, taken: CGFloat) -> Bool {
+        line >= badgesBesideTitleMinimumWidth && line - taken >= line / 3
+    }
+
     static let homeWideMinimumWidth: CGFloat = 760
     static let homeWideJumpColumns = 3
     static let homeThreeJumpColumnsMinimumWidth: CGFloat = 700

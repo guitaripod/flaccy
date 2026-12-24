@@ -98,6 +98,7 @@ extension NowPlayingViewController {
         equalizerButton.accessibilityValue = isRunning ? String(localized: "On") : String(localized: "Off")
         equalizerCapsule?.setActive(isRunning, animated: hasAppliedInitialState)
         equalizerBadge.isHidden = !isRunning
+        placeBadgeStrip()
     }
 
     func configureSongVolumeBadge() {
@@ -117,6 +118,7 @@ extension NowPlayingViewController {
         let level = AudioPlayer.shared.currentTrack.map { SongVolumeStore.shared.level(for: $0) } ?? 0
         songVolumeBadge.setText(SongVolumeCopy.level(level), accessibilityLabel: SongVolumeCopy.accessibilityLevel(level))
         songVolumeBadge.isHidden = level == 0
+        placeBadgeStrip()
     }
 
     @objc func songVolumeDidChange() {

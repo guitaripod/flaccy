@@ -19,6 +19,12 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertFalse(AdaptiveLayout.usesSplit(size: CGSize(width: 932, height: 430)))
     }
 
+    @MainActor func testBadgesLeaveASongTitleAThirdOfItsLine() {
+        XCTAssertTrue(AdaptiveLayout.badgesFitBesideTitle(line: 320, taken: 200))
+        XCTAssertFalse(AdaptiveLayout.badgesFitBesideTitle(line: 320, taken: 240))
+        XCTAssertFalse(AdaptiveLayout.badgesFitBesideTitle(line: 280, taken: 100))
+    }
+
     @MainActor func testSplitEndsPanesAtTheFold() {
         let fold = CGRect(x: 455.5, y: 0, width: 40, height: 669)
         let geometry = AdaptiveLayout.splitGeometry(width: 951, division: fold)
