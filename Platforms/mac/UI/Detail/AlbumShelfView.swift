@@ -24,7 +24,7 @@ final class AlbumShelfView: NSView {
         stack.alignment = .top
         stack.translatesAutoresizingMaskIntoConstraints = false
 
-        let document = DetailDocumentView()
+        let document = MacPageDocumentView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(stack)
 

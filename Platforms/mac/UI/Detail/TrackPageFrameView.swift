@@ -76,7 +76,7 @@ final class TrackHeroView: NSView {
 final class TrackPageFrameView: NSView {
 
     let scrollView = NSScrollView()
-    private let document = DetailDocumentView()
+    private let document = MacPageDocumentView()
     private let column = NSStackView()
     private let rail = NSView()
     private let hero: TrackHeroView

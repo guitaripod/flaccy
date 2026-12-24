@@ -39,11 +39,6 @@ final class ArtistsViewController: NSViewController {
     override func loadView() {
         view = NSView()
 
-        layout.itemSize = NSSize(width: 150, height: 196)
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 26
-        layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
         collectionView.allowsMultipleSelection = true
@@ -103,6 +98,11 @@ final class ArtistsViewController: NSViewController {
             emptyStateView.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
         ])
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        MacTileGrid(wanted: 150, gap: 22, rowGap: 26, caption: 46).fit(layout, of: collectionView)
     }
 
     override func viewDidLoad() {

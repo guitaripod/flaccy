@@ -342,7 +342,7 @@ final class ArtworkEditorViewController: NSViewController {
         content.spacing = 22
         content.translatesAutoresizingMaskIntoConstraints = false
 
-        let document = DetailDocumentView()
+        let document = MacPageDocumentView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(content)
         scroll.documentView = document

@@ -22,11 +22,6 @@ final class GenresViewController: NSViewController {
     override func loadView() {
         view = NSView()
 
-        layout.itemSize = NSSize(width: 170, height: 216)
-        layout.minimumInteritemSpacing = 22
-        layout.minimumLineSpacing = 26
-        layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
         collectionView.allowsMultipleSelection = false
@@ -84,6 +79,11 @@ final class GenresViewController: NSViewController {
             emptyStateView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             emptyStateView.widthAnchor.constraint(lessThanOrEqualToConstant: 420),
         ])
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        MacTileGrid(wanted: 170, gap: 22, rowGap: 26, caption: 46).fit(layout, of: collectionView)
     }
 
     override func viewDidLoad() {

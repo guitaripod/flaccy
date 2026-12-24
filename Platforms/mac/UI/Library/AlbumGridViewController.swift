@@ -22,6 +22,9 @@ final class AlbumGridViewController: NSViewController {
     private let sortPopUp = NSPopUpButton()
     private let zoomSlider = NSSlider()
     private let viewSwitch = NSSegmentedControl()
+    private let sortLabel = NSTextField(labelWithString: String(localized: "Sort"))
+    private let controls = NSStackView()
+    private lazy var header = MacSplitRow(filling: chipsBar, leastWidth: 260, controls: controls)
     private var zoomControls: [NSView] = []
     private var shownView = WornTheme.look.albums
     private var laidOutWidth: CGFloat = 0
@@ -67,10 +70,6 @@ final class AlbumGridViewController: NSViewController {
     override func loadView() {
         view = NSView()
 
-        layout.minimumInteritemSpacing = 20
-        layout.minimumLineSpacing = 24
-        layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-
         collectionView.collectionViewLayout = layout
         collectionView.isSelectable = true
         collectionView.allowsMultipleSelection = true
@@ -111,9 +110,9 @@ final class AlbumGridViewController: NSViewController {
         scrollView.automaticallyAdjustsContentInsets = true
         scrollView.translatesAutoresizingMaskIntoConstraints = false
 
-        let controls = buildControlsBar()
-        controls.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(controls)
+        buildHeader()
+        header.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(header)
         view.addSubview(scrollView)
 
         emptyStateView.translatesAutoresizingMaskIntoConstraints = false
@@ -121,12 +120,12 @@ final class AlbumGridViewController: NSViewController {
         view.addSubview(emptyStateView)
 
         NSLayoutConstraint.activate([
-            controls.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
-            controls.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 28),
-            controls.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -28),
-            controls.heightAnchor.constraint(equalToConstant: 28),
+            header.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 10),
+            header.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: MacTileGrid.sideMargin),
+            header.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -MacTileGrid.sideMargin),
+            chipsBar.heightAnchor.constraint(equalToConstant: 28),
 
-            scrollView.topAnchor.constraint(equalTo: controls.bottomAnchor, constant: 8),
+            scrollView.topAnchor.constraint(equalTo: header.bottomAnchor, constant: 8),
             scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
@@ -189,7 +188,7 @@ final class AlbumGridViewController: NSViewController {
         chipsBar.configure(filters: viewModel.availableFilters(), selected: viewModel.filter)
     }
 
-    private func buildControlsBar() -> NSView {
+    private func buildHeader() {
         chipsBar.clearChipID = LibraryFilter.all.rawValue
         chipsBar.onSelect = { [weak self] filter in
             self?.viewModel.setFilter(filter)
@@ -204,8 +203,8 @@ final class AlbumGridViewController: NSViewController {
         sortPopUp.target = self
         sortPopUp.action = #selector(sortChanged(_:))
         sortPopUp.toolTip = String(localized: "Sort albums")
+        sortPopUp.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(400), for: .horizontal)
 
-        let sortLabel = NSTextField(labelWithString: String(localized: "Sort"))
         sortLabel.font = .systemFont(ofSize: 11)
         sortLabel.textColor = .secondaryLabelColor
 
@@ -227,17 +226,31 @@ final class AlbumGridViewController: NSViewController {
         zoomSlider.target = self
         zoomSlider.action = #selector(zoomChanged(_:))
         zoomSlider.toolTip = String(localized: "Cover size")
-        zoomSlider.widthAnchor.constraint(equalToConstant: 110).isActive = true
+        let sliderLength = zoomSlider.widthAnchor.constraint(equalToConstant: 110)
+        sliderLength.priority = NSLayoutConstraint.Priority(300)
+        NSLayoutConstraint.activate([sliderLength, zoomSlider.widthAnchor.constraint(greaterThanOrEqualToConstant: 56)])
         zoomControls = [zoomOut, zoomSlider, zoomIn]
         buildViewSwitch()
 
-        let bar = NSStackView(views: [chipsBar, viewSwitch, sortLabel, sortPopUp, zoomOut, zoomSlider, zoomIn])
-        bar.orientation = .horizontal
-        bar.spacing = 8
-        bar.alignment = .centerY
-        bar.setHuggingPriority(.defaultLow, for: .horizontal)
-        chipsBar.setContentHuggingPriority(.init(1), for: .horizontal)
-        return bar
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        for view in [viewSwitch, spacer, sortLabel, sortPopUp, zoomOut, zoomSlider, zoomIn] { controls.addArrangedSubview(view) }
+        controls.orientation = .horizontal
+        controls.alignment = .centerY
+        controls.spacing = 8
+        controls.setCustomSpacing(0, after: spacer)
+    }
+
+    /// Gives the chips and the controls a row each where they do not fit in one. Where even a row of their own is too short for
+    /// the controls, the word before the sorting goes first, then the slider gets shorter.
+    private func fitHeader() {
+        let width = view.bounds.width - MacTileGrid.sideMargin * 2
+        guard width > 0 else { return }
+        let word = sortLabel.isHidden ? sortLabel.fittingSize.width + controls.spacing : 0
+        let needed = controls.fittingSize.width + word
+        header.fit(in: width, controls: needed)
+        let hides = needed > width
+        if sortLabel.isHidden != hides { sortLabel.isHidden = hides }
     }
 
     private func configureDataSource() {
@@ -422,6 +435,7 @@ final class AlbumGridViewController: NSViewController {
         let wanted: NSCollectionViewLayout = carousel ? carouselLayout : layout
         if collectionView.collectionViewLayout !== wanted { collectionView.collectionViewLayout = wanted }
         applyTileSize()
+        fitHeader()
         collectionView.reloadData()
         scrollView.contentView.setBoundsOrigin(NSPoint(x: 0, y: -scrollView.contentInsets.top))
         scrollView.reflectScrolledClipView(scrollView.contentView)
@@ -432,17 +446,19 @@ final class AlbumGridViewController: NSViewController {
         laidOutWidth = width
         switch shownView {
         case .grid:
-            layout.minimumInteritemSpacing = 20
-            layout.minimumLineSpacing = 24
-            layout.sectionInset = NSEdgeInsets(top: 16, left: 28, bottom: 24, right: 28)
-            layout.itemSize = NSSize(width: tileWidth, height: tileWidth + 46)
+            MacTileGrid(wanted: tileWidth, gap: 20, rowGap: 24, caption: 46).fit(layout, of: collectionView)
+            return
         case .wall:
             let columns = max(2, (width / tileWidth).rounded())
             let side = max((width / columns) - 0.01, 1)
-            layout.minimumInteritemSpacing = 0
-            layout.minimumLineSpacing = 0
-            layout.sectionInset = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
-            layout.itemSize = NSSize(width: side, height: side)
+            collectionView.keepingItsPlace {
+                layout.minimumInteritemSpacing = 0
+                layout.minimumLineSpacing = 0
+                layout.sectionInset = NSEdgeInsets(top: 0, left: 0, bottom: 0, right: 0)
+                layout.itemSize = NSSize(width: side, height: side)
+                layout.invalidateLayout()
+            }
+            return
         case .list:
             layout.minimumInteritemSpacing = 0
             layout.minimumLineSpacing = 2
@@ -457,7 +473,8 @@ final class AlbumGridViewController: NSViewController {
 
     override func viewDidLayout() {
         super.viewDidLayout()
-        guard abs(scrollView.contentView.bounds.width - laidOutWidth) > 0.5, shownView != .grid else { return }
+        fitHeader()
+        guard abs(scrollView.contentView.bounds.width - laidOutWidth) > 0.5 else { return }
         applyTileSize()
     }
 
