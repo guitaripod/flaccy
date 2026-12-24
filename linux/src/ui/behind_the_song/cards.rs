@@ -310,8 +310,10 @@ impl YearBars {
                 self.labels.remove(label);
             }
         }
-        self.labels.attach(&self.first, start, 0, slots - start, 1);
-        self.labels.attach(&self.last, 0, 0, slots, 1);
+        if count > 0 {
+            self.labels.attach(&self.first, start, 0, slots - start, 1);
+            self.labels.attach(&self.last, 0, 0, slots, 1);
+        }
     }
 }
 
