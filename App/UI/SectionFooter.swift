@@ -27,7 +27,7 @@ private final class SectionFooterContentView: UIView, UIContentView {
         configuration = content
         super.init(frame: .zero)
         preservesSuperviewLayoutMargins = true
-        let system = UIListContentConfiguration.groupedFooter()
+        let system = UIListContentConfiguration.footer()
         label.font = system.textProperties.font
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
