@@ -426,7 +426,7 @@ final class AppTabBarController: UITabBarController {
         mode = .tabSidebar
         delegate = sidebarModel
         sidebar.delegate = sidebarModel
-        sidebar.bottomBarView = MidgarBugBoard.sidebarFoot()
+        if !StorePicture.isBeingTaken { sidebar.bottomBarView = MidgarBugBoard.sidebarFoot() }
         let homeTab = Self.tab(FlaccySidebarOutline.home) { [homeNavigation] in homeNavigation }
         let discoverTab = Self.tab(FlaccySidebarOutline.discover) { [discoverNavigation] in discoverNavigation }
         let recapTab = Self.tab(FlaccySidebarOutline.recap) { [recapNavigation] in recapNavigation }

@@ -27,6 +27,7 @@ APP = "com.midgarcorp.flaccy"
 SCREENS = {
     "home":         dict(env={"FLACCY_ROUTE": "home"}, wait=14),
     "discover":     dict(env={"FLACCY_ROUTE": "discover"}, wait=16),
+    "discover-wide": dict(env={"FLACCY_ROUTE": "discover", "FLACCY_SIDEBAR": "0"}, wait=18, extra=["-playerColumn.hidden", "1"]),
     "discover-album": dict(env={"FLACCY_ROUTE": "discover-album"}, wait=18),
     "library":      dict(env={"FLACCY_ROUTE": "library"}, wait=14),
     "theme-liner-notes": dict(env={"FLACCY_ROUTE": "library", "FLACCY_THEME": "liner-notes"}, wait=14),
@@ -132,7 +133,7 @@ def main():
         for key, value in {**world, **screen["env"]}.items():
             env["SIMCTL_CHILD_" + key] = value
         launch = ["xcrun", "simctl", "launch", "--terminate-running-process", args.udid, APP,
-                  "--seed-screenshots", "--trial-day", "1", "-AppleLanguages", f"({args.lang})", "-AppleLocale", locale,
+                  "--seed-screenshots", "--trial-day", "1", "--store-picture", "-AppleLanguages", f"({args.lang})", "-AppleLocale", locale,
                   "-albumSort", "title", "-artistDetailAlbumSort", "title"] + screen.get("extra", [])
         logged = len(app_log(args.udid)) if "song_time" in screen else 0
         subprocess.run(launch, env=env, check=True, capture_output=True)

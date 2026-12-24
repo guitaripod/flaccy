@@ -175,7 +175,7 @@ final class FlaccySidebar: NSObject {
         facts.offersServerSetup = FlaccyServerNudge.isVisible(serverCount: serverCount)
         facts.version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         facts.coverColours = coverColours
-        facts.board = MidgarBugBoard.sidebarItem()
+        facts.board = StorePicture.isBeingTaken ? nil : MidgarBugBoard.sidebarItem()
         return facts
     }
 
