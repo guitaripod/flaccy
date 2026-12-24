@@ -352,7 +352,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         case .period(let period):
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: PeriodSelectorCell.reuseID, for: indexPath) as! PeriodSelectorCell
             cell.configure(selected: period)
-            cell.onSelect = { [weak self] selected in self?.periodSelected(selected) }
+            cell.onSelect = { [weak self] selected in self?.showPeriod(selected) }
             return cell
         case .artist(let artist):
             let cell = collectionView.dequeueReusableCell(withReuseIdentifier: ArtistCardCell.reuseID, for: indexPath) as! ArtistCardCell
@@ -704,7 +704,7 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
         dataSource.apply(snapshot, animatingDifferences: false)
     }
 
-    private func periodSelected(_ period: ChartPeriod) {
+    func showPeriod(_ period: ChartPeriod) {
         guard period != viewModel.selectedPeriod else { return }
         wantsSkeletonOnLoad = true
         viewModel.load(period: period)

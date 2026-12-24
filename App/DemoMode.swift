@@ -561,7 +561,9 @@ enum DemoRouter {
         let nav = tabs.libraryNavigation
         tabs.show(destination(for: route))
         switch route {
-        case "home", "home-playing", "home-dayone", "home-empty", "charts": break
+        case "home", "home-playing", "home-dayone", "home-empty": break
+        case "charts":
+            if let period = env["FLACCY_PERIOD"].flatMap(ChartPeriod.init(rawValue:)) { tabs.recapController.showPeriod(period) }
         case "home-edit": tabs.home.presentEditHome()
         case "library", "library-empty":
             tabs.library.select(segment: .albums)
