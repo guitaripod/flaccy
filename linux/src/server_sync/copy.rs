@@ -283,7 +283,16 @@ pub fn device_subtitle(platform: &str, seen: &str) -> String {
 
 /// The line under Devices when the list could not be read.
 pub fn devices_failed(cause: &str) -> String {
-    format!("Couldn't load the device list. {cause}")
+    format!("Couldn't load the device list. {}", sentence(cause))
+}
+
+/// A cause as a sentence of its own, since the library's own errors are fragments such as "no Flaccy Server is
+/// configured".
+fn sentence(cause: &str) -> String {
+    let mut letters = cause.trim().chars();
+    let Some(first) = letters.next() else { return String::new() };
+    let said: String = first.to_uppercase().chain(letters).collect();
+    if said.ends_with(['.', '!', '?', '…']) { said } else { format!("{said}.") }
 }
 
 /// "Can't reach arch"
@@ -350,7 +359,7 @@ pub fn generic_title(name: &str) -> String {
 
 /// The body of a failure with no entry of its own: the cause, then the next step.
 pub fn generic_body(cause: &str) -> String {
-    format!("{cause} Try again, or run `flaccy-server doctor` on the server.")
+    format!("{} Try again, or run `flaccy-server doctor` on the server.", sentence(cause))
 }
 
 /// Shown under the fields when an address answered as a Flaccy Server but no code was typed.
@@ -378,6 +387,18 @@ mod tests {
 
     fn names(values: &[&str]) -> Vec<String> {
         values.iter().map(|value| (*value).to_owned()).collect()
+    }
+
+    #[test]
+    fn a_cause_reads_as_a_sentence_before_the_next_step() {
+        assert_eq!(
+            generic_body("no Flaccy Server is configured"),
+            "No Flaccy Server is configured. Try again, or run `flaccy-server doctor` on the server."
+        );
+        assert_eq!(
+            devices_failed("The server failed with status 500."),
+            "Couldn't load the device list. The server failed with status 500."
+        );
     }
 
     #[test]
