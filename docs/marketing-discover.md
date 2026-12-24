@@ -45,6 +45,7 @@ Every picture shows the invented world (`docs/DISCOVER.md`, section 10). Get It 
 4. `src/data/landing/flaccy.json` gets Discover among its features once 2.5 is live, because the pages for language models and the app list read it without the version gate.
 5. The daily job has run for a week without a gap: `ops-health` lists it as `flaccy-discover`.
 6. What's New ends with Play Here, which reached master after 2.4.1's builds 138 and 76. If a later build of 2.4.1 ships it, take that last paragraph out of all 42 files, and its sentence out of both review notes.
+7. The build for review is made with `midgar ship flaccy --version 2.5.0`. The nightly TestFlight job counts one patch above the newest version in App Store Connect, so its builds of master carry Discover as 2.4.1 until a 2.5.0 can be edited there. A 2.4.1 for the store, should one be needed first, is cut from `6731c958b`, the last commit before Discover.
 
 ## Baseline
 
