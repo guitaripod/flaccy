@@ -18,17 +18,22 @@ struct DiscoverMetrics: Equatable {
     let card: CGFloat
     let header: CGFloat
     let door: CGFloat
+    /// How much of the page is in sight at first on a phone, between the large title and the player.
+    let sight: CGFloat
 
     /// What the bars over and under a page take on an iPad, a large title counted whether or not it is folded away, so a
     /// scroll never lays the page out anew.
     static let bars: CGFloat = 200
+    /// What the bars of a phone take without its own safe area: the large title, the tabs, the player and a little air.
+    private static let phoneBars: CGFloat = 244
     static let gapUnderHeader: CGFloat = 12
     static let gapBetweenCards: CGFloat = 14
     static let pad: CGFloat = 18
     /// Where an iPad's large title stands, which the page lines up with.
     private static let widestMargin: CGFloat = 20
 
-    init(size: CGSize, safeArea: UIEdgeInsets, isReversed: Bool, traits: UITraitCollection) {
+    /// `top` is what the screen itself keeps free at its top.
+    init(size: CGSize, safeArea: UIEdgeInsets, top: CGFloat, isReversed: Bool, traits: UITraitCollection) {
         let content = max(size.width - safeArea.left - safeArea.right, 0)
         front = Discover.Front(width: content, height: max(size.height - Self.bars, 0))
         width = size.width
@@ -42,6 +47,7 @@ struct DiscoverMetrics: Equatable {
         card = DiscoverCardView.height(side: cover, traits: traits)
         header = DiscoverShelfHeader.height(traits)
         door = cover + DiscoverDoorCell.wordsHeight(traits)
+        sight = max(size.height - top - Self.phoneBars, 0)
     }
 
     /// How wide what stands between the margins is.
@@ -60,6 +66,6 @@ struct DiscoverMetrics: Equatable {
     /// stands on a phone.
     func todayHeight(traits: UITraitCollection) -> CGFloat {
         if front.hasStage { return front.stageHeight }
-        return front.lies ? 300 : DiscoverTodayView.standingHeight(width: usable, traits: traits)
+        return front.lies ? 300 : DiscoverTodayView.standingHeight(width: usable, room: sight, traits: traits)
     }
 }

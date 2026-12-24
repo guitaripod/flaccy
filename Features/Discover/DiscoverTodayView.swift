@@ -44,6 +44,7 @@ final class DiscoverTodayView: UIView {
     private static let gapUnderCover: CGFloat = 14
     private static let gapOverButtons: CGFloat = 14
     private static let storyLines: CGFloat = 3
+    private static let fewestStoryLines: CGFloat = 2
     /// The narrowest cover with room for the critics' names beside it.
     private static let leastForVerdicts: CGFloat = 200
 
@@ -114,12 +115,28 @@ final class DiscoverTodayView: UIView {
         min(max(width * 0.48, 140), 230).rounded()
     }
 
-    /// How tall a card `width` wide is where it stands: its cover, a name on two lines and three lines of its story.
-    static func standingHeight(width: CGFloat, traits: UITraitCollection) -> CGFloat {
+    /// How tall a card `width` wide is where it stands: its cover, a name on two lines and three lines of its story. A phone
+    /// with less `room` between its bars gets fewer lines, so the buttons stay in sight, and no story where one line is left.
+    static func standingHeight(width: CGFloat, room: CGFloat, traits: UITraitCollection) -> CGFloat {
         let fonts = Fonts(isLarge: false, traits: traits)
-        let words = fonts.eyebrow.lineHeight + 2 * fonts.title.lineHeight + fonts.artist.lineHeight + fonts.reason.lineHeight + storyLines * fonts.story.lineHeight
+        let words = fonts.eyebrow.lineHeight + 2 * fonts.title.lineHeight + fonts.artist.lineHeight + fonts.reason.lineHeight
         let gaps = gapUnderEyebrow + gapUnderCover + 2 + 8 + 8 + gapOverButtons
-        return (2 * pad + standingCover(in: width) + words + gaps + DiscoverActionRow.height).rounded(.up)
+        let bare = 2 * pad + standingCover(in: width) + words + gaps + DiscoverActionRow.height
+        let lines = min(((room - bare) / fonts.story.lineHeight).rounded(.down), storyLines)
+        return (bare + (lines < fewestStoryLines ? 0 : lines) * fonts.story.lineHeight).rounded(.up)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        storyLabel.superview?.layoutIfNeeded()
+        storyLabel.alpha = storyBreaksOffAtOnce ? 0 : 1
+    }
+
+    /// Whether the story is cut after its first line, which says nothing.
+    private var storyBreaksOffAtOnce: Bool {
+        let size = storyLabel.bounds.size
+        guard size.height < Self.fewestStoryLines * storyLabel.font.lineHeight - 1 else { return false }
+        return storyLabel.sizeThatFits(CGSize(width: size.width, height: .greatestFiniteMagnitude)).height > size.height + 1
     }
 
     private func dressLabels() {

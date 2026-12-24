@@ -82,7 +82,8 @@ final class DiscoverViewController: UIViewController {
     private func measure() {
         guard view.bounds.width > 0 else { return }
         let fresh = DiscoverMetrics(
-            size: view.bounds.size, safeArea: view.safeAreaInsets, isReversed: view.effectiveUserInterfaceLayoutDirection == .rightToLeft, traits: traitCollection
+            size: view.bounds.size, safeArea: view.safeAreaInsets, top: view.window?.safeAreaInsets.top ?? 0,
+            isReversed: view.effectiveUserInterfaceLayoutDirection == .rightToLeft, traits: traitCollection
         )
         guard fresh != metrics else { return }
         metrics = fresh

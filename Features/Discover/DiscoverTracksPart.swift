@@ -95,7 +95,6 @@ private final class DiscoverSongRow: UIControl {
         words.spacing = 1
         if !line.under.isEmpty {
             let detail = DiscoverPart.label(line.under, size: 13, strength: 0.55, style: .footnote)
-            detail.numberOfLines = 1
             words.addArrangedSubview(detail)
         }
         let length = DiscoverPart.label(line.song.seconds > 0 ? DiscoverCopy.clock(line.song.seconds) : "", size: 14, strength: 0.55, style: .footnote)
@@ -132,7 +131,7 @@ private final class DiscoverSongRow: UIControl {
         isAccessibilityElement = true
         isEnabled = line.isOwned || line.clip != nil
         accessibilityTraits = isEnabled ? .button : .staticText
-        accessibilityLabel = [line.song.title, line.song.credit, length.text ?? "", line.isOwned ? DiscoverCopy.inYourLibrary : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        accessibilityLabel = [line.song.title, line.under, length.text ?? "", line.isOwned ? DiscoverCopy.inYourLibrary : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     @available(*, unavailable)
