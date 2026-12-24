@@ -22,6 +22,7 @@ mod readers;
 mod scores;
 mod state;
 mod stores;
+mod tidy;
 mod trial;
 mod whole;
 mod wiki;
@@ -119,6 +120,8 @@ enum Step {
         #[arg(long, default_value = "us")]
         country: String,
     },
+    /// Lets go of what nothing has used for over a year.
+    Tidy,
     /// Says what the readers made of the stored articles.
     Inspect {
         #[arg(long, default_value_t = 46_000)]
@@ -169,6 +172,7 @@ fn run(step: Step, state: &mut State, http: &mut Http) -> Result<()> {
             publish::read_back(&out, publish::READ_AT)
         }
         Step::Try { folder, library, days, family, country } => trial::show(&folder, library.as_deref(), days, family.as_deref(), &country),
+        Step::Tidy => tidy::run(state, &date),
         Step::Inspect { most } => inspect::report(state, most),
     }
 }
