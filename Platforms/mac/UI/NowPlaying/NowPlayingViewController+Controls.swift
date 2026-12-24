@@ -122,7 +122,7 @@ extension NowPlayingViewController {
     func refreshVolume() {
         let volume = player.volume
         volumeSlider.doubleValue = Double(volume)
-        volumeLabel.stringValue = "\(Int((volume * 100).rounded()))%"
+        volumeLabel.stringValue = Double(volume).formatted(.percent.precision(.fractionLength(0)))
         let symbol: String
         if volume == 0 {
             symbol = "speaker.slash.fill"
@@ -149,7 +149,7 @@ extension NowPlayingViewController {
         }
     }
 
-    func buildActionCapsules() -> NSView {
+    func buildActionCapsules() -> NSStackView {
         sleepCapsule = CapsuleButton(symbolName: "moon.zzz", title: String(localized: "Sleep")) { [weak self] button in
             self?.showSleepMenu(from: button)
         }

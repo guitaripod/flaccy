@@ -110,14 +110,10 @@ extension NowPlayingViewController {
     }
 
     func buildHeader() -> NSView {
-        let container = NSView()
-
         let closeButton = TransportButton(
             symbolName: "chevron.down", pointSize: 14, accessibilityLabel: String(localized: "Close Now Playing"),
             target: self, action: #selector(closeTapped)
         )
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(closeButton)
 
         lyricsCapsule = CapsuleButton(symbolName: "quote.bubble", title: String(localized: "Lyrics")) { [weak self] _ in
             self?.togglePanel(.lyrics)
@@ -139,24 +135,7 @@ extension NowPlayingViewController {
         let toggles = NSStackView(views: [lyricsCapsule, notesCapsule, queueCapsule, swapCapsule])
         toggles.orientation = .horizontal
         toggles.spacing = 8
-        toggles.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(toggles)
-
-        let aux = buildActionCapsules()
-        aux.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(aux)
-
-        NSLayoutConstraint.activate([
-            closeButton.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 60),
-            closeButton.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            toggles.centerXAnchor.constraint(equalTo: container.centerXAnchor),
-            toggles.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-            toggles.topAnchor.constraint(equalTo: container.topAnchor),
-            toggles.bottomAnchor.constraint(equalTo: container.bottomAnchor),
-            aux.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            aux.centerYAnchor.constraint(equalTo: container.centerYAnchor),
-        ])
-        return container
+        return NowPlayingHeaderView(close: closeButton, panels: toggles, actions: buildActionCapsules())
     }
 
     func buildTransportDock() -> NSView {
@@ -265,7 +244,7 @@ extension NowPlayingViewController {
         volumeLabel.alignment = .trailing
         volumeLabel.setContentHuggingPriority(.required, for: .horizontal)
         volumeLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
-        volumeLabel.widthAnchor.constraint(equalToConstant: 34).isActive = true
+        volumeLabel.widthAnchor.constraint(equalToConstant: 40).isActive = true
 
         let row = NSStackView(views: [volumeButton, volumeSlider, volumeLabel])
         row.orientation = .horizontal
