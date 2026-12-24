@@ -90,7 +90,7 @@ actor FlaccyServerClient: ServerSyncTransport {
     }
 
     func devices() async throws -> [ServerDevice] {
-        try await decode(ServerDevicesReply.self, from: request("GET", "/devices")).devices
+        try await decode(ServerDevicesReply.self, from: request("GET", "/devices")).listed
     }
 
     func renameDevice(id: String, name: String) async throws {

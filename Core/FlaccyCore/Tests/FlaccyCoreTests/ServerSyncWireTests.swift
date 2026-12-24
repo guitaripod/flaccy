@@ -98,6 +98,11 @@ final class ServerSyncWireTests: XCTestCase {
         XCTAssertFalse(reply.devices[1].current)
     }
 
+    func testARemovedDeviceIsNotInTheListThePersonSees() throws {
+        let reply = try decode(ServerDevicesReply.self, #"{"devices":[{"id":"a","name":"Desk","revokedAt":null},{"id":"b","name":"Old","revokedAt":9}]}"#)
+        XCTAssertEqual(reply.listed.map(\.name), ["Desk"])
+    }
+
     func testTheEnrollReplyNeverPrintsTheToken() {
         let reply = ServerEnrollReply(
             device: "d", token: "SECRET-TOKEN", user: ServerUser(id: "u", name: "n", role: .member), serverTimeMs: 1, incarnation: "i"
