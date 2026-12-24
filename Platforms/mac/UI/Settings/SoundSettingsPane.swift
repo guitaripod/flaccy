@@ -151,7 +151,7 @@ final class SoundSettingsPane: SettingsPane {
         songColumn.width = 380
         let levelColumn = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("level"))
         levelColumn.title = String(localized: "Volume")
-        levelColumn.width = 90
+        levelColumn.width = max(90, levelColumn.headingWidth)
         songVolumesTable.addTableColumn(songColumn)
         songVolumesTable.addTableColumn(levelColumn)
         songVolumesTable.dataSource = self

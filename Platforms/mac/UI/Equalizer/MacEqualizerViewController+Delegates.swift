@@ -120,10 +120,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
             check.tag = row
             return verticallyCentered(check)
         case "type":
-            let popup = NSPopUpButton(frame: .zero, pullsDown: false)
-            popup.controlSize = .small
-            popup.font = .systemFont(ofSize: 12)
-            for type in EqualizerFilterType.allCases { popup.addItem(withTitle: EqualizerCopy.typeName(type)) }
+            let popup = typePopUp()
             popup.selectItem(at: EqualizerFilterType.allCases.firstIndex(of: band.type) ?? 0)
             popup.tag = row
             popup.target = self
@@ -138,6 +135,15 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         default:
             return nil
         }
+    }
+
+    /// A menu of every filter type, as wide as its longest name.
+    func typePopUp() -> NSPopUpButton {
+        let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+        popup.controlSize = .small
+        popup.font = .systemFont(ofSize: 12)
+        for type in EqualizerFilterType.allCases { popup.addItem(withTitle: EqualizerCopy.typeName(type)) }
+        return popup
     }
 
     /// A table cell that holds `control` on the row's vertical centre: row views

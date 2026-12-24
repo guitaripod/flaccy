@@ -71,7 +71,7 @@ extension MacEqualizerViewController {
         let preamp = profile.preamp()
         preampValue.stringValue = EqualizerCopy.level(preamp)
         if !preampSlider.isHighlighted { preampSlider.doubleValue = preamp }
-        autoButton.title = profile.isAutoPreamp ? String(localized: "Auto") : String(localized: "Manual")
+        autoButton.title = preampMode(isAuto: profile.isAutoPreamp)
         autoButton.state = profile.isAutoPreamp ? .on : .off
         preampSlider.trackFillColor = profile.isAutoPreamp ? accent.withAlphaComponent(0.6) : accent
         preampSlider.setAccessibilityValue(EqualizerCopy.level(preamp))
