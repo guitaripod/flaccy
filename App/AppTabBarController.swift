@@ -93,6 +93,14 @@ final class AppTabBarController: UITabBarController {
     /// The pages on screen that are dark in every appearance.
     private let darkPages = NSHashTable<UIViewController>.weakObjects()
 
+    /// The look the bars are given: dark over a page that is dark in every appearance, else the phone's own.
+    private(set) var barsStyle = UIUserInterfaceStyle.unspecified {
+        didSet { if barsStyle != oldValue { onBarsStyleChange?() } }
+    }
+
+    /// Fired when that look changes, for a card that floats over the pages beside the bars.
+    var onBarsStyleChange: (() -> Void)?
+
     /// Whether the system holds a bottom accessory at all, laid out or not.
     var hasBottomAccessory: Bool {
         if #available(iOS 26.0, *) { return bottomAccessory != nil }
@@ -333,6 +341,7 @@ final class AppTabBarController: UITabBarController {
         for bar in bars where bar.overrideUserInterfaceStyle != style {
             bar.overrideUserInterfaceStyle = style
         }
+        barsStyle = style
     }
 
     /// A dark page taken off its stack while its tab was out of sight hears that it appears once the tab is back, and never

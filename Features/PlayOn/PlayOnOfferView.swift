@@ -237,12 +237,20 @@ final class PlayOnOfferDock {
             service.control(device)
         }
         card.onDismiss = { service.declineOffer() }
+        tabs?.onBarsStyleChange = { [weak self] in self?.dress() }
+        dress()
         for name in [PlayOnService.didChange, AudioPlayer.trackDidChange, AudioPlayer.playbackStateDidChange] {
             observers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
                 MainActor.assumeIsolated { self?.refresh() }
             })
         }
         refresh()
+    }
+
+    /// Gives the card the look of the bars it floats over, which are dark over a page that is dark in every appearance: light
+    /// glass over an album's page turned grey, and its words with it.
+    private func dress() {
+        card.overrideUserInterfaceStyle = tabs?.barsStyle ?? .unspecified
     }
 
     private func refresh() {
