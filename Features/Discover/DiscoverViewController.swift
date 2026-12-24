@@ -17,6 +17,8 @@ final class DiscoverViewController: UIViewController {
     private var skeleton: DiscoverSkeletonView?
     /// How far each shelf has been moved.
     private var travelled: [Discover.ShelfKind: CGFloat] = [:]
+    private lazy var wantlistButton = barButton(DiscoverCopy.wantlist, FlaccySidebarOutline.wantlist.symbol) { [weak self] in self?.openWantlist() }
+    private lazy var browseButton = barButton(DiscoverCopy.browseAll, "square.grid.2x2") { [weak self] in self?.browse() }
     private var barFoot: BarFoot?
 
     init() {
@@ -35,7 +37,7 @@ final class DiscoverViewController: UIViewController {
         view.addSubview(backdrop)
         setupCollectionView()
         setupSource()
-        setupBar()
+        placeBarButtons()
         setupSearch()
         model.onChange = { [weak self] in self?.render() }
         model.onTodayChange = { [weak self] in self?.redrawToday() }
@@ -57,6 +59,7 @@ final class DiscoverViewController: UIViewController {
         if barFoot == nil { barFoot = makeBarFoot() }
         barFoot?.read(showsVerticalBar)
         barFoot?.apply(to: navigationController, on: self)
+        placeBarButtons()
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -83,7 +86,7 @@ final class DiscoverViewController: UIViewController {
     private func measure() {
         guard view.bounds.width > 0 else { return }
         let fresh = DiscoverMetrics(
-            size: view.bounds.size, safeArea: view.safeAreaInsets, top: view.window?.safeAreaInsets.top ?? 0,
+            size: view.bounds.size, safeArea: view.safeAreaInsets, top: view.window?.safeAreaInsets.top ?? 0, fold: view.foldFromLeadingEdge,
             isReversed: view.effectiveUserInterfaceLayoutDirection == .rightToLeft, traits: traitCollection
         )
         guard fresh != metrics else { return }
@@ -96,8 +99,8 @@ final class DiscoverViewController: UIViewController {
     }
 
     /// Moves the backdrop with the page, and names the page in its bar once the large name has gone under it. A phone held
-    /// sideways has no large one. An iPad's tabs across the top name the page themselves, and a name between them would be
-    /// given a row of its own below, empty until the page is scrolled.
+    /// sideways has no large one, unless its bars stand at the side. An iPad's tabs across the top name the page themselves,
+    /// and a name between them would be given a row of its own below, empty until the page is scrolled.
     private func followTheScroll() {
         let scrolled = collectionView.contentOffset.y + collectionView.adjustedContentInset.top
         backdrop.frame = CGRect(x: 0, y: -scrolled, width: view.bounds.width, height: HomeBackdropView.fadeHeight)
@@ -105,8 +108,8 @@ final class DiscoverViewController: UIViewController {
             if navigationItem.titleView != nil { navigationItem.titleView = nil }
             return
         }
-        let isSideways = traitCollection.verticalSizeClass == .compact
-        navigationItem.setFittingTitle(DiscoverCopy.discover, visibility: isSideways ? 1 : min(1, max(0, scrolled / 20)))
+        let hasLargeName = traitCollection.verticalSizeClass != .compact || showsVerticalBar
+        navigationItem.setFittingTitle(DiscoverCopy.discover, visibility: hasLargeName ? min(1, max(0, scrolled / 20)) : 1)
     }
 
     private func setupCollectionView() {
@@ -133,12 +136,16 @@ final class DiscoverViewController: UIViewController {
         }
     }
 
-    private func setupBar() {
-        let wantlist = UIBarButtonItem(image: UIImage(systemName: FlaccySidebarOutline.wantlist.symbol), primaryAction: UIAction { [weak self] _ in self?.openWantlist() })
-        wantlist.accessibilityLabel = DiscoverCopy.wantlist
-        let browse = UIBarButtonItem(image: UIImage(systemName: "square.grid.2x2"), primaryAction: UIAction { [weak self] _ in self?.browse() })
-        browse.accessibilityLabel = DiscoverCopy.browseAll
-        navigationItem.rightBarButtonItems = [wantlist, browse]
+    private func barButton(_ name: String, _ symbol: String, action: @escaping () -> Void) -> UIBarButtonItem {
+        let item = UIBarButtonItem(image: UIImage(systemName: symbol), primaryAction: UIAction { _ in action() })
+        item.accessibilityLabel = name
+        return item
+    }
+
+    /// Two buttons at the top of the page. A bar that runs down a side edge has the Wantlist at its foot, under the thumb,
+    /// and only the other one at its top: with nothing there the system would move the foot up into its place.
+    private func placeBarButtons() {
+        navigationItem.rightBarButtonItems = barFoot?.isVertical == true ? [browseButton] : [wantlistButton, browseButton]
     }
 
     private func setupSearch() {
@@ -171,10 +178,12 @@ final class DiscoverViewController: UIViewController {
     /// What the page keeps under the thumb while the bars run down a side edge.
     private func makeBarFoot() -> BarFoot {
         let foot = BarFoot([
-            BarFoot.item(DiscoverCopy.browseAll, "square.grid.2x2") { [weak self] in self?.browse() },
             BarFoot.item(DiscoverCopy.wantlist, FlaccySidebarOutline.wantlist.symbol, rank: .keep) { [weak self] in self?.openWantlist() },
         ])
-        foot.watch(self) { [weak self] in self?.view.setNeedsLayout() }
+        foot.watch(self) { [weak self] in
+            self?.placeBarButtons()
+            self?.view.setNeedsLayout()
+        }
         return foot
     }
 
@@ -316,9 +325,13 @@ private extension DiscoverViewController {
         return section
     }
 
+    private func todayHeight(_ metrics: DiscoverMetrics) -> CGFloat {
+        metrics.todayHeight(of: model.today?.album.title ?? "", traits: traitCollection)
+    }
+
     func height(of line: [DiscoverPageModel.Block], _ metrics: DiscoverMetrics) -> NSCollectionLayoutDimension {
         switch line[0] {
-        case .waiting, .today: .absolute(metrics.todayHeight(traits: traitCollection))
+        case .waiting, .today: .absolute(todayHeight(metrics))
         case .chips: .absolute(DiscoverChipsCell.height)
         case .shelf:
             .absolute(line.map { block in
@@ -435,7 +448,7 @@ private extension DiscoverViewController {
         cell.delegate = actions
         let card = cell.show(DiscoverStageCell.Content(
             album: album, words: words, beside: model.stage(on: metrics.front), world: edition.world, person: model.person, day: model.day,
-            metrics: metrics, height: metrics.todayHeight(traits: traitCollection)
+            metrics: metrics, height: todayHeight(metrics)
         ))
         card.onOpen = { [weak self, weak cell] in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()

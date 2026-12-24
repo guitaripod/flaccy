@@ -11,6 +11,8 @@ extension Discover.ShelfKind {
 struct DiscoverMetrics: Equatable {
 
     let front: Discover.Front
+    /// The iPhone Duo's fold where it runs down a page on its own, from the page's leading edge.
+    let fold: ClosedRange<CGFloat>?
     /// What is left free on both sides, the safe area included.
     let leading: CGFloat
     let trailing: CGFloat
@@ -37,12 +39,17 @@ struct DiscoverMetrics: Equatable {
     static let pad: CGFloat = 18
     /// Where an iPad's large title stands, which the page lines up with.
     private static let widestMargin: CGFloat = 20
+    /// Under how much height between its bars a page is a phone's on its side, and how wide it is at least for today's album
+    /// to lie across it.
+    private static let low: CGFloat = 290
+    private static let leastLying: CGFloat = 480
 
     /// `top` is what the screen itself keeps free at its top.
-    init(size: CGSize, safeArea: UIEdgeInsets, top: CGFloat, isReversed: Bool, traits: UITraitCollection) {
+    init(size: CGSize, safeArea: UIEdgeInsets, top: CGFloat, fold: ClosedRange<CGFloat>?, isReversed: Bool, traits: UITraitCollection) {
         let content = max(size.width - safeArea.left - safeArea.right, 0)
-        front = Discover.Front(width: content, height: max(size.height - Self.bars, 0))
+        front = Self.front(width: content, height: max(size.height - Self.bars, 0))
         width = size.width
+        self.fold = fold
         let margin = min(front.margin, Self.widestMargin)
         leading = margin + (isReversed ? safeArea.right : safeArea.left)
         trailing = margin + (isReversed ? safeArea.left : safeArea.right)
@@ -56,8 +63,22 @@ struct DiscoverMetrics: Equatable {
         sight = max(size.height - top - Self.phoneBars, 0)
     }
 
+    /// The board's front page. On a phone's side, where a standing card would fill the screen before it says its own name,
+    /// today's album lies without its story, so it is in sight whole.
+    private static func front(width: CGFloat, height: CGFloat) -> Discover.Front {
+        var front = Discover.Front(width: width, height: height)
+        if height < low, width >= leastLying { (front.lies, front.lines) = (true, 0) }
+        return front
+    }
+
     /// How wide what stands between the margins is.
     var usable: CGFloat { width - leading - trailing }
+
+    /// Where the fold runs down today's album, from its leading edge.
+    var foldAcrossToday: ClosedRange<CGFloat>? {
+        guard front.lies, !front.hasStage, let fold else { return nil }
+        return DiscoverTodayView.meets(fold.lowerBound - leading...fold.upperBound - leading, in: usable)
+    }
 
     /// How tall a shelf is under words as tall as `header`.
     func height(ofShelf kind: Discover.ShelfKind, under header: CGFloat) -> CGFloat {
@@ -69,11 +90,12 @@ struct DiscoverMetrics: Equatable {
         front.lane(place, of: count, width: width, leading: leading, trailing: trailing)
     }
 
-    /// How tall today's album is: the stage's own height on a big window, a card that lies on a middling one and one that
-    /// stands on a phone.
-    func todayHeight(traits: UITraitCollection) -> CGFloat {
+    /// How tall today's album is, `name` being its own: the stage's height on a big window, a card that lies on a middling one
+    /// and one that stands on a phone.
+    func todayHeight(of name: String, traits: UITraitCollection) -> CGFloat {
         if front.hasStage { return front.stageHeight }
-        if front.lies { return DiscoverTodayView.lyingHeight(width: usable, lines: front.lines, traits: traits) }
+        if foldAcrossToday != nil { return DiscoverTodayView.openHeight(traits: traits) }
+        if front.lies { return DiscoverTodayView.lyingHeight(width: usable, lines: front.lines, name: name, traits: traits) }
         return DiscoverTodayView.standingHeight(width: usable, room: sight, traits: traits)
     }
 }

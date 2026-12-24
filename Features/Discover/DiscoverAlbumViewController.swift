@@ -1,15 +1,18 @@
 import FlaccyCore
 import UIKit
 
-/// An album's page, whether or not the library has it: one page from top to bottom, or on a big window a head that stays
-/// over columns that each scroll on their own.
+/// An album's page, whether or not the library has it: one page from top to bottom, on a big window a head that stays over
+/// columns that each scroll on their own, and on an open iPhone Duo a page on each side of the fold.
 final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
 
     /// The narrowest page whose lists stand in two columns.
     private static let leastForLanes = 660.0
+    /// From how wide on its header lies on a page that is taller than wide.
+    private static let leastLying: CGFloat = 600
 
     let model: DiscoverAlbumModel
     private lazy var actions = DiscoverActions(host: self)
+    private lazy var foot = makeFoot()
     private let backdrop = AmbientPaletteBackdropView()
     private let header = DiscoverAlbumHeader()
     private let status = DiscoverStatusView()
@@ -19,6 +22,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     private lazy var parts = makeParts()
     private var columns: [UIScrollView] = []
     private var sheet: Discover.Sheet?
+    private var fold: ClosedRange<CGFloat>?
     private var accent = UIColor.white
 
     var zoomLanding: UIView { header.cover }
@@ -52,6 +56,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
         super.viewWillAppear(animated)
         setBarsDark(true)
         FlaccyLifestream.opened(.discoverAlbum)
+        foot.stand(on: self)
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -119,6 +124,13 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
         navigationItem.rightBarButtonItem = item
     }
 
+    private func makeFoot() -> DiscoverAlbumFoot {
+        DiscoverAlbumFoot(
+            on: self, get: { [weak self] in self.map { $0.actions.get($0.model.album, from: nil) } },
+            main: { [weak self] in self.map { $0.actions.press($0.model.album, at: $0.model.standing) } }
+        )
+    }
+
     private func menu() -> [UIMenuElement] {
         var children = actions.menu(for: model.album, from: header.cover, isOnItsPage: true).children
         if let url = model.story?.url {
@@ -150,24 +162,29 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
         let room = view.bounds.inset(by: view.safeAreaInsets)
         guard room.width > 0 else { return }
         let fresh = Discover.Sheet(width: room.width, height: view.bounds.height - DiscoverMetrics.bars)
-        guard fresh != sheet else { return }
-        sheet = fresh
+        let fold = fresh.columns.count == 1 ? view.foldFromLeadingEdge : nil
+        guard fresh != sheet || fold != self.fold else { return }
+        (sheet, self.fold) = (fresh, fold)
         columns.forEach { $0.removeFromSuperview() }
         columns = []
-        header.arrange(lies: fresh.columns.count > 1 || room.width >= 700, width: room.width - 2 * fresh.margin)
-        if fresh.columns.count == 1 { layOnePage(fresh) } else { layColumns(fresh) }
+        if let fold {
+            layPages(beside: fold, margin: fresh.margin)
+        } else {
+            header.arrange(lies: fresh.columns.count > 1 || room.width >= Self.leastLying || room.width > room.height, width: room.width - 2 * fresh.margin)
+            if fresh.columns.count == 1 { layOnePage(fresh) } else { layColumns(fresh) }
+        }
         render()
     }
 
     /// A column of parts. On one page a wide one has its lists in two columns, and its shelves reach the page's edges.
-    private func stack(_ column: Discover.Sheet.Column, isRoomy: Bool, margin: CGFloat = 0) -> UIStackView {
-        let parts = column.sections.compactMap { self.parts[$0] }
+    private func stack(_ sections: [Discover.Section], width: CGFloat, isRoomy: Bool, margin: CGFloat = 0) -> UIStackView {
+        let parts = sections.compactMap { self.parts[$0] }
         let stack = UIStackView(arrangedSubviews: parts)
         stack.axis = .vertical
         stack.spacing = 34
         for part in parts {
             part.isRoomy = isRoomy
-            part.lanes = !isRoomy && column.width >= Self.leastForLanes ? 2 : 1
+            part.lanes = !isRoomy && width >= Self.leastForLanes ? 2 : 1
             part.bleed = margin
         }
         return stack
@@ -186,7 +203,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     }
 
     private func layOnePage(_ sheet: Discover.Sheet) {
-        let stack = stack(sheet.columns[0], isRoomy: false, margin: sheet.margin)
+        let stack = stack(sheet.columns[0].sections, width: sheet.columns[0].width, isRoomy: false, margin: sheet.margin)
         stack.insertArrangedSubview(header, at: 0)
         stack.insertArrangedSubview(status, at: 1)
         stack.addArrangedSubview(sources)
@@ -203,6 +220,40 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
             stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -32),
             stack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: sheet.margin),
             stack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -sheet.margin),
+        ])
+    }
+
+    /// An open book: the album and what was said of it on the page before the fold, its songs, its story and its people on
+    /// the one after it, each scrolling on its own.
+    private func layPages(beside fold: ClosedRange<CGFloat>, margin: CGFloat) {
+        let guide = view.safeAreaLayoutGuide
+        let start = view.effectiveUserInterfaceLayoutDirection == .rightToLeft ? view.safeAreaInsets.right : view.safeAreaInsets.left
+        let width = fold.lowerBound - start - margin
+        header.arrange(lies: false, width: width)
+        let spread = Discover.Sheet(width: Discover.Board.stageWidth, height: Discover.Board.stageHeight).columns
+        let (said, told) = (stack(spread[1].sections, width: width, isRoomy: false), stack(spread[0].sections, width: width, isRoomy: false))
+        said.insertArrangedSubview(header, at: 0)
+        said.insertArrangedSubview(status, at: 1)
+        said.setCustomSpacing(26, after: header)
+        told.addArrangedSubview(sources)
+        let (first, second) = (scroll(said), scroll(told))
+        first.delegate = self
+        setContentScrollView(first)
+        nameThePage(visibility: 0)
+        NSLayoutConstraint.activate([first, second].flatMap { page in
+            [page.topAnchor.constraint(equalTo: view.topAnchor), page.bottomAnchor.constraint(equalTo: view.bottomAnchor)]
+        } + zip([said, told], [first, second]).flatMap { stack, page in
+            [
+                stack.topAnchor.constraint(equalTo: page.contentLayoutGuide.topAnchor, constant: 12),
+                stack.bottomAnchor.constraint(equalTo: page.contentLayoutGuide.bottomAnchor, constant: -32),
+            ]
+        } + [
+            first.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            first.trailingAnchor.constraint(equalTo: view.leadingAnchor, constant: fold.lowerBound),
+            second.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: fold.upperBound),
+            second.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            said.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: margin), said.trailingAnchor.constraint(equalTo: first.frameLayoutGuide.trailingAnchor),
+            told.leadingAnchor.constraint(equalTo: second.frameLayoutGuide.leadingAnchor), told.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -margin),
         ])
     }
 
@@ -232,7 +283,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
         ]
         var edge = guide.leadingAnchor
         for (place, column) in sheet.columns.enumerated() {
-            let stack = stack(column, isRoomy: true)
+            let stack = stack(column.sections, width: column.width, isRoomy: true)
             if place == 0 { stack.insertArrangedSubview(status, at: 0) }
             if place == sheet.columns.count - 1 { stack.addArrangedSubview(sources) }
             let scroll = scroll(stack)
@@ -253,6 +304,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
     private func render() {
         guard isViewLoaded, sheet != nil else { return }
         header.show(model, accent: accent)
+        foot.show(model.standing, canGet: model.isToBeBettered)
         parts.values.forEach { $0.show(model) }
         status.show(model)
         sources.attributedText = DiscoverSources.album(article: model.story?.url)
@@ -271,7 +323,7 @@ final class DiscoverAlbumViewController: UIViewController, CoverZoomPage {
 extension DiscoverAlbumViewController: UIScrollViewDelegate {
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        guard sheet?.columns.count == 1 else { return }
+        guard sheet?.columns.count == 1, scrollView === columns.first else { return }
         nameThePage(visibility: titleVisibility(behind: header.heading, in: scrollView))
     }
 }

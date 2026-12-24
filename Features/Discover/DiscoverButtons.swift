@@ -31,7 +31,7 @@ final class DiscoverActionRow: UIView {
         }, for: .touchUpInside)
         preview.addAction(UIAction { [weak self] _ in self?.onPreview?() }, for: .touchUpInside)
         get.configuration?.title = DiscoverCopy.getIt
-        get.configuration?.image = UIImage(systemName: "arrow.down.to.line")
+        get.configuration?.image = UIImage(systemName: Self.getSymbol)
         row.spacing = Self.spacing
         row.translatesAutoresizingMaskIntoConstraints = false
         addSubview(row)
@@ -103,6 +103,15 @@ final class DiscoverActionRow: UIView {
         return button
     }
 
+    static let getSymbol = "arrow.down.to.line"
+
+    /// The main button's word, its symbol and what VoiceOver says for it, wherever the album stands with the person.
+    static func title(at place: Discover.Place) -> String { place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlistButton }
+
+    static func symbol(at place: Discover.Place) -> String { place == .owned ? "play.fill" : place == .wanted ? "checkmark" : "plus" }
+
+    static func spoken(at place: Discover.Place) -> String { place == .owned ? DiscoverCopy.play : DiscoverCopy.want(place == .wanted) }
+
     /// `canGet` keeps Get It beside an album the library has, for a copy that lacks songs or is a lossy one.
     func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool, canGet: Bool = false) {
         let hasNoPreview = !canPreview || place == .owned
@@ -113,10 +122,9 @@ final class DiscoverActionRow: UIView {
         preview.isPlaying = isPreviewing
         guard place != shown?.place || canGet != shown?.canGet else { return }
         shown = (place, canGet)
-        let isWanted = place == .wanted
-        main.configuration?.title = place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlistButton
-        main.configuration?.image = UIImage(systemName: place == .owned ? "play.fill" : isWanted ? "checkmark" : "plus")
-        main.accessibilityLabel = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
+        main.configuration?.title = Self.title(at: place)
+        main.configuration?.image = UIImage(systemName: Self.symbol(at: place))
+        main.accessibilityLabel = Self.spoken(at: place)
         get.isHidden = place == .owned && !canGet
         setNeedsLayout()
     }

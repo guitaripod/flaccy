@@ -245,6 +245,7 @@ targets:
           - ArtistDetail/ArtistPageExercise.swift
           - ArtistDetail/ArtistPageCells.swift
           - Discover/DiscoverActions.swift
+          - Discover/DiscoverAlbumFoot.swift
           - Discover/DiscoverAlbumHeader.swift
           - Discover/DiscoverAlbumParts.swift
           - Discover/DiscoverAlbumViewController.swift
@@ -266,6 +267,7 @@ targets:
           - Discover/DiscoverSkeletonView.swift
           - Discover/DiscoverSources+UIKit.swift
           - Discover/DiscoverStageCell.swift
+          - Discover/DiscoverScoreView.swift
           - Discover/DiscoverTodayView.swift
           - Discover/DiscoverTracksPart.swift
           - Discover/DiscoverViewController.swift

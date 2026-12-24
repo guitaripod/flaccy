@@ -61,7 +61,7 @@ final class DiscoverStageCell: UICollectionViewCell {
             )
         }
         let width = metrics.usable - CGFloat(content.beside.count) * (metrics.front.list + metrics.front.gap)
-        let view = card(DiscoverTodayView.Stance(in: CGSize(width: width, height: content.height), on: metrics.front))
+        let view = card(DiscoverTodayView.Stance(in: CGSize(width: width, height: content.height), on: metrics.front, fold: metrics.foldAcrossToday))
         view.show(content.words, of: content.album)
         return view
     }

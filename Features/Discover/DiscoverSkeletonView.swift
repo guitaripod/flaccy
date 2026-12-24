@@ -24,7 +24,7 @@ final class DiscoverSkeletonView: UIView {
         blocks.forEach { $0.removeFromSuperview() }
         blocks = []
         let front = metrics.front
-        let height = metrics.todayHeight(traits: traits)
+        let height = metrics.todayHeight(of: "", traits: traits)
         var y = safeAreaInsets.top + 8
         add(CGRect(x: metrics.leading, y: y, width: front.hasStage ? front.today : metrics.usable, height: height), radius: 24)
         if front.hasStage {

@@ -152,7 +152,11 @@ Each place of the stage takes the next best shelf when a chip leaves too little 
 
 **Browse** fills the width with covers and keeps the filters in a column of their own from 1,100. **Search** is a plain grid of covers, on a narrow iPhone rows with title, artist and facts on three lines. **Home's card** is a banner whose words, story and score come in as it gets wider (`Banner`).
 
-An iPhone Duo keeps the cover and the words of today's card on either side of the fold. In a narrow Linux window (from 360) the facts wrap between facts and never inside one, and the way back leaves the corner while the page is read on.
+**A phone on its side** has little height. Today's card lies there without its story and is no taller than its words, so its buttons stand clear of the tab bar on every iPhone; from 620 the number of reviews stands beside the score instead of under it.
+
+**An open iPhone Duo on its side** is two pages with nothing playing, and Discover keeps clear of the fold between them: today's card has its cover, its score and its facts on one page and its words and buttons on the other; an album's page becomes two that scroll on their own, the album and what was said of it, then its songs, its story and its people; walls and search put as many covers on one side as on the other. Where the bars run down a side edge, the Wantlist stands at their foot under the thumb, and on an album's page Get It and the Wantlist do.
+
+In a narrow Linux window (from 360) the facts wrap between facts and never inside one, and the way back leaves the corner while the page is read on.
 
 Pointer and keyboard: hovering a card shows its actions, arrows move between cards and columns, Return opens, Escape goes back, a right click opens the menu.
 

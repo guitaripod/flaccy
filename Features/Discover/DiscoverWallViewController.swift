@@ -7,11 +7,15 @@ final class DiscoverWallViewController: UIViewController {
 
     private typealias Source = UICollectionViewDiffableDataSource<Int, Int>
 
+    private static let gapBetweenRows: CGFloat = 22
+
     private let model: DiscoverWallModel
     private lazy var actions = DiscoverActions(host: self)
-    private var collectionView: UICollectionView!
+    private var collectionView: FoldAwareCollectionView!
     private var source: Source!
     private var grid: Discover.Grid?
+    /// How the covers stand on both sides of an iPhone Duo's fold.
+    private var pages: AdaptiveLayout.FoldGrid?
     private var filters: DiscoverFiltersView?
     private var byAlbum: [Int: Discover.Card] = [:]
     private let spinner = UIActivityIndicatorView(style: .medium)
@@ -42,8 +46,9 @@ final class DiscoverWallViewController: UIViewController {
         super.viewDidLayoutSubviews()
         let room = view.bounds.inset(by: view.safeAreaInsets)
         let fresh = Discover.Grid(width: room.width)
-        guard room.width > 0, fresh != grid else { return }
-        grid = fresh
+        let pages = collectionView.foldGrid(leading: fresh.margin, trailing: fresh.margin) { Discover.Grid(within: $0).columns }
+        guard room.width > 0, fresh != grid || pages != self.pages else { return }
+        (grid, self.pages) = (fresh, pages)
         placeFilters(fresh)
         collectionView.collectionViewLayout.invalidateLayout()
         redraw()
@@ -82,7 +87,27 @@ final class DiscoverWallViewController: UIViewController {
 
     private func section(_ environment: NSCollectionLayoutEnvironment) -> NSCollectionLayoutSection? {
         guard let grid else { return nil }
-        let height = NSCollectionLayoutDimension.absolute(DiscoverCardView.height(side: grid.cover, traits: traitCollection))
+        let height = NSCollectionLayoutDimension.absolute(DiscoverCardView.height(side: cover, traits: traitCollection))
+        let section = pages.map { pages in
+            NSCollectionLayoutSection.foldGrid(
+                pages, spacing: grid.gap, rowSpacing: Self.gapBetweenRows, height: height,
+                insets: NSDirectionalEdgeInsets(top: 4, leading: grid.margin, bottom: 32, trailing: grid.margin)
+            )
+        } ?? rows(of: grid, height: height)
+        section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
+            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(40)),
+            elementKind: UICollectionView.elementKindSectionHeader, alignment: .top
+        )]
+        return section
+    }
+
+    /// How wide a cover is: as the grid has it, or as both pages beside a fold have room for.
+    private var cover: CGFloat {
+        guard let grid else { return 0 }
+        return pages.map { $0.tileWidth(spacing: grid.gap) } ?? CGFloat(grid.cover)
+    }
+
+    private func rows(of grid: Discover.Grid, height: NSCollectionLayoutDimension) -> NSCollectionLayoutSection {
         let isReversed = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .absolute(grid.cover), heightDimension: height))
         let group = NSCollectionLayoutGroup.horizontal(
@@ -90,17 +115,13 @@ final class DiscoverWallViewController: UIViewController {
         )
         group.interItemSpacing = .fixed(grid.gap)
         let section = NSCollectionLayoutSection(group: group)
-        section.interGroupSpacing = 22
+        section.interGroupSpacing = Self.gapBetweenRows
         section.contentInsetsReference = .none
         let aside = grid.filters > 0 ? grid.filters + 32 : 0
         section.contentInsets = NSDirectionalEdgeInsets(
             top: 4, leading: grid.margin + aside + (isReversed ? view.safeAreaInsets.right : view.safeAreaInsets.left), bottom: 32,
             trailing: max(grid.margin + (isReversed ? view.safeAreaInsets.left : view.safeAreaInsets.right) - 1, 0)
         )
-        section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
-            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(40)),
-            elementKind: UICollectionView.elementKindSectionHeader, alignment: .top
-        )]
         return section
     }
 
@@ -221,8 +242,8 @@ final class DiscoverWallViewController: UIViewController {
     }
 
     private func show(_ album: Int, in cell: DiscoverCardCell) {
-        guard let world = model.world, let card = byAlbum[album], let grid else { return }
-        cell.card.show(DiscoverCardLook(card, on: model.kind, in: world, model.person, model.day), side: grid.cover)
+        guard let world = model.world, let card = byAlbum[album], grid != nil else { return }
+        cell.card.show(DiscoverCardLook(card, on: model.kind, in: world, model.person, model.day), side: cover)
         cell.card.onCorner = { [weak self] in self?.actions.pressCorner(of: album) }
     }
 }
@@ -248,8 +269,8 @@ extension DiscoverWallViewController: UICollectionViewDelegate, UICollectionView
     }
 
     func collectionView(_ collectionView: UICollectionView, prefetchItemsAt indexPaths: [IndexPath]) {
-        guard let world = model.world, let grid else { return }
-        let pixels = Int((grid.cover * max(traitCollection.displayScale, 1)).rounded(.up))
+        guard let world = model.world, grid != nil else { return }
+        let pixels = Int((cover * max(traitCollection.displayScale, 1)).rounded(.up))
         for album in indexPaths.compactMap(source.itemIdentifier) {
             let art = world.album(album).art
             Task { _ = await DiscoverCovers.shared.cover(art, pixels: pixels) }

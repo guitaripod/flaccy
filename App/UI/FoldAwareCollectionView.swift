@@ -3,7 +3,8 @@ import UIKit
 /// A collection view whose grids are laid out around a fold that runs down
 /// it. The system reports the fold only after a first layout pass, and again
 /// as the window moves between an iPhone Duo's displays, so the layout is
-/// invalidated whenever the fold this view reports changes.
+/// invalidated whenever the fold this view reports changes, and the page
+/// around it is asked for another pass.
 final class FoldAwareCollectionView: UICollectionView {
 
     private(set) var foldSpan: ClosedRange<CGFloat>?
@@ -13,6 +14,7 @@ final class FoldAwareCollectionView: UICollectionView {
         if span != foldSpan {
             foldSpan = span
             collectionViewLayout.invalidateLayout()
+            superview?.setNeedsLayout()
         }
         super.layoutSubviews()
     }
@@ -47,6 +49,25 @@ final class FoldAwareCollectionView: UICollectionView {
     }
 }
 
+extension AdaptiveLayout.FoldGrid {
+
+    /// How wide each tile of a row is with `spacing` between two of them.
+    func tileWidth(spacing: CGFloat) -> CGFloat {
+        let columns = CGFloat(max(columnsPerSide, 1))
+        return max(48, ((sideWidth - spacing * (columns - 1)) / columns).rounded(.down))
+    }
+}
+
+extension UIView {
+
+    /// The fold that runs down this view, counted from its leading edge,
+    /// which is its right one in Arabic.
+    var foldFromLeadingEdge: ClosedRange<CGFloat>? {
+        guard let span = verticalFoldSpan, effectiveUserInterfaceLayoutDirection == .rightToLeft else { return verticalFoldSpan }
+        return bounds.width - span.upperBound...bounds.width - span.lowerBound
+    }
+}
+
 extension NSCollectionLayoutGroup {
 
     /// One row of a fold grid: `grid.columnsPerSide` items on each side of the
@@ -56,10 +77,8 @@ extension NSCollectionLayoutGroup {
     static func foldGridRow(
         _ grid: AdaptiveLayout.FoldGrid, spacing: CGFloat, height: NSCollectionLayoutDimension
     ) -> NSCollectionLayoutGroup {
-        let columns = CGFloat(max(grid.columnsPerSide, 1))
-        let side = max(48, ((grid.sideWidth - spacing * (columns - 1)) / columns).rounded(.down))
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
-            widthDimension: .absolute(side), heightDimension: height
+            widthDimension: .absolute(grid.tileWidth(spacing: spacing)), heightDimension: height
         ))
         let sideSize = NSCollectionLayoutSize(widthDimension: .absolute(grid.sideWidth), heightDimension: height)
         let halves = (0..<2).map { _ -> NSCollectionLayoutGroup in

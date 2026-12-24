@@ -27,7 +27,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
 
     private let model = DiscoverSearchModel()
     private lazy var actions = DiscoverActions(host: self)
-    private var collectionView: UICollectionView!
+    private var collectionView: FoldAwareCollectionView!
     private var source: UICollectionViewDiffableDataSource<Part, Item>!
     /// What was asked when all of its artists were unfolded.
     private var unfolded: String?
@@ -44,7 +44,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         super.viewDidLoad()
         view.backgroundColor = .flaccyBackground
         let layout = UICollectionViewCompositionalLayout { [weak self] index, environment in self?.section(index, environment) }
-        collectionView = UICollectionView(frame: view.bounds, collectionViewLayout: layout)
+        collectionView = FoldAwareCollectionView(frame: view.bounds, collectionViewLayout: layout)
         collectionView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         collectionView.backgroundColor = .clear
         collectionView.keyboardDismissMode = .onDrag
@@ -85,6 +85,18 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         let room = environment.container.effectiveContentSize.width
         let columns = part == .recent ? 1 : Self.columns(in: room)
         let height: NSCollectionLayoutDimension = part == .recent || part == .artists ? .estimated(48) : .absolute(DiscoverRowView.height(traitCollection))
+        let insets = NSDirectionalEdgeInsets(top: 4, leading: Self.margin, bottom: 20, trailing: Self.margin)
+        let pages = columns == 2 ? collectionView.foldGrid(leading: Self.margin, trailing: Self.margin) { _ in 1 } : nil
+        let section = pages.map { NSCollectionLayoutSection.foldGrid($0, spacing: 0, rowSpacing: 0, height: height, insets: insets) }
+            ?? rows(columns, in: room, height: height, insets: insets)
+        section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
+            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(36)),
+            elementKind: HomeSectionHeaderView.kind, alignment: .top
+        )]
+        return section
+    }
+
+    private func rows(_ columns: Int, in room: CGFloat, height: NSCollectionLayoutDimension, insets: NSDirectionalEdgeInsets) -> NSCollectionLayoutSection {
         let width = (room - 2 * Self.margin - Self.gap * CGFloat(columns - 1)) / CGFloat(columns)
         let item = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .absolute(width.rounded(.down)), heightDimension: height))
         let group = NSCollectionLayoutGroup.horizontal(
@@ -92,11 +104,7 @@ final class DiscoverSearchViewController: UIViewController, UISearchResultsUpdat
         )
         group.interItemSpacing = .fixed(Self.gap)
         let section = NSCollectionLayoutSection(group: group)
-        section.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: Self.margin, bottom: 20, trailing: Self.margin)
-        section.boundarySupplementaryItems = [NSCollectionLayoutBoundarySupplementaryItem(
-            layoutSize: NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(36)),
-            elementKind: HomeSectionHeaderView.kind, alignment: .top
-        )]
+        section.contentInsets = insets
         return section
     }
 
