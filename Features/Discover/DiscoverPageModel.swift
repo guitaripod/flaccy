@@ -140,7 +140,7 @@ final class DiscoverPageModel {
         return Prompt(
             title: String(localized: "\(page.personal) albums picked for you"),
             detail: String(localized: "For You, New from Your Artists, Because You Play and Missing from Your Shelves come with Flaccy Pro. Everything else in Discover stays free."),
-            button: String(localized: "See Flaccy Pro"), symbol: "sparkles", covers: edition.map { edition in waiting.prefix(3).map { edition.world.album($0.album) } } ?? []
+            button: String(localized: "See Flaccy Pro"), symbol: "sparkles", covers: edition.map { edition in waiting.prefix(5).map { edition.world.album($0.album) } } ?? []
         )
     }
 

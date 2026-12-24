@@ -256,6 +256,7 @@ targets:
           - Discover/DiscoverBlankCover.swift
           - Discover/DiscoverButtons.swift
           - Discover/DiscoverCardView.swift
+          - Discover/DiscoverCoverFan.swift
           - Discover/DiscoverCoverView.swift
           - Discover/DiscoverDailyView.swift
           - Discover/DiscoverDoorCell.swift

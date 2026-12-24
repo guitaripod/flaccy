@@ -162,11 +162,17 @@ final class MacDiscoverPromptView: NSView {
     private static let side: CGFloat = 92
     private static let pad: CGFloat = 22
     private static let widestWords: CGFloat = 640
+    /// How far each cover stands from the one before it.
+    private static let step: CGFloat = 58
+    /// From here on a card has room for more covers than the fewest.
+    private static let wide: CGFloat = 1_080
+    private static let fewest = 3
 
     private let titleLabel = MacDiscoverText.label(19, .bold, lines: 2)
     private let detailLabel = MacDiscoverText.label(13.5, .regular, .secondaryLabelColor, lines: 5)
     private var button: MacHomeFilledButton?
-    private let covers = (0..<3).map { _ in MacDiscoverCoverView(radius: 8, hasShadow: true) }
+    private let covers = (0..<5).map { _ in MacDiscoverCoverView(radius: 8, hasShadow: true) }
+    private var albums = 0
     private var said = ""
     var onPress: ((MacHomeInteractiveView) -> Void)?
 
@@ -207,23 +213,26 @@ final class MacDiscoverPromptView: NSView {
             addSubview(fresh)
             button = fresh
         }
-        let hasFan = prompt.covers.count >= covers.count
-        for (place, cover) in covers.enumerated() {
-            cover.isHidden = !hasFan
-            if hasFan { cover.show(prompt.covers[place], side: Self.side) }
-        }
+        albums = prompt.covers.count
+        for (cover, album) in zip(covers, prompt.covers) { cover.show(album, side: Self.side) }
         needsLayout = true
     }
 
+    /// How many covers stand beside the words in a card this wide.
+    private func hand(in width: CGFloat) -> Int {
+        albums < Self.fewest ? 0 : min(albums, width < Self.wide ? Self.fewest : covers.count)
+    }
+
     private func words(in width: CGFloat) -> CGFloat {
-        let fan = covers[0].isHidden ? 0 : Self.side + 2 * 58 + 28
+        let hand = hand(in: width)
+        let fan = hand == 0 ? 0 : Self.side + CGFloat(hand - 1) * Self.step + 28
         return min(width - 2 * Self.pad - fan, Self.widestWords)
     }
 
     func height(in width: CGFloat) -> CGFloat {
         let words = words(in: width)
         let text = MacDiscoverText.height(of: titleLabel, in: words) + 5 + MacDiscoverText.height(of: detailLabel, in: words) + 16 + 32
-        return 2 * Self.pad + max(text, covers[0].isHidden ? 0 : Self.side + 10)
+        return 2 * Self.pad + max(text, hand(in: width) == 0 ? 0 : Self.side + 10)
     }
 
     override func layout() {
@@ -241,11 +250,12 @@ final class MacDiscoverPromptView: NSView {
             let size = button.fittingSize
             button.frame = NSRect(x: isReversed ? bounds.width - Self.pad - size.width : Self.pad, y: y, width: size.width, height: size.height)
         }
+        let hand = hand(in: bounds.width)
         for (place, cover) in covers.enumerated() {
-            let start = Self.pad + CGFloat(2 - place) * 58
-            cover.frame = NSRect(
-                x: isReversed ? start : bounds.width - start - Self.side, y: (bounds.height - Self.side) / 2 + (place == 1 ? -3 : 3), width: Self.side, height: Self.side
-            )
+            cover.isHidden = place >= hand
+            let start = Self.pad + CGFloat(hand - 1 - place) * Self.step
+            let y = (bounds.height - Self.side) / 2 + (place.isMultiple(of: 2) ? 3 : -3)
+            cover.frame = NSRect(x: isReversed ? start : bounds.width - start - Self.side, y: y, width: Self.side, height: Self.side)
         }
     }
 }

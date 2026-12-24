@@ -150,12 +150,16 @@ final class DiscoverPromptCell: DiscoverBlockCell {
 
     static let reuseID = "DiscoverPromptCell"
 
-    private static let side: CGFloat = 84
+    /// How wide the card must be for the covers to stand beside the words and leave them lines worth reading.
+    private static let leastBeside: CGFloat = 520
+    /// And how wide for all of them to stand there.
+    private static let leastSpread: CGFloat = 860
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
     private let button = UIButton(configuration: .filled())
-    private let fan = UIView()
-    private let covers = (0..<3).map { _ in DiscoverCoverView(radius: 8) }
+    private let fan = DiscoverCoverFan()
+    private let words = UIStackView()
+    private let row = UIStackView()
     var onPress: (() -> Void)?
 
     override init(frame: CGRect) {
@@ -186,14 +190,12 @@ final class DiscoverPromptCell: DiscoverBlockCell {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             self?.onPress?()
         }, for: .touchUpInside)
-        fanOut()
-        let words = UIStackView(arrangedSubviews: [titleLabel, detailLabel, button])
+        for part in [titleLabel, detailLabel, button] { words.addArrangedSubview(part) }
         words.axis = .vertical
         words.alignment = .leading
         words.spacing = 6
         words.setCustomSpacing(16, after: detailLabel)
-        let row = UIStackView(arrangedSubviews: [words, fan])
-        row.alignment = .center
+        for part in [words, fan] { row.addArrangedSubview(part) }
         row.spacing = 16
         row.translatesAutoresizingMaskIntoConstraints = false
         card.addSubview(row)
@@ -207,23 +209,13 @@ final class DiscoverPromptCell: DiscoverBlockCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    /// Three covers, each a little behind and beside the next.
-    private func fanOut() {
-        fan.alpha = 0.55
-        fan.isUserInteractionEnabled = false
-        for (place, cover) in covers.enumerated().reversed() {
-            cover.translatesAutoresizingMaskIntoConstraints = false
-            fan.addSubview(cover)
-            cover.transform = CGAffineTransform(rotationAngle: CGFloat(place - 1) * 0.12)
-            NSLayoutConstraint.activate([
-                cover.widthAnchor.constraint(equalToConstant: Self.side), cover.heightAnchor.constraint(equalToConstant: Self.side),
-                cover.centerYAnchor.constraint(equalTo: fan.centerYAnchor, constant: place == 1 ? 0 : 5),
-                cover.centerXAnchor.constraint(equalTo: fan.centerXAnchor, constant: CGFloat(place - 1) * 24),
-            ])
-        }
-        NSLayoutConstraint.activate([
-            fan.widthAnchor.constraint(equalToConstant: Self.side + 60), fan.heightAnchor.constraint(equalToConstant: Self.side + 20),
-        ])
+    /// Stands the covers over the words where the card is too narrow for both, and beside them where it is not.
+    private func arrange(_ metrics: DiscoverMetrics, _ albums: [Discover.Album]) {
+        let isStacked = metrics.usable < Self.leastBeside || traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        row.axis = isStacked ? .vertical : .horizontal
+        row.alignment = isStacked ? .fill : .center
+        row.insertArrangedSubview(fan, at: isStacked ? 0 : 1)
+        fan.show(albums, isSpread: isStacked || metrics.usable >= Self.leastSpread)
     }
 
     func show(_ prompt: DiscoverPageModel.Prompt, _ metrics: DiscoverMetrics) {
@@ -232,8 +224,7 @@ final class DiscoverPromptCell: DiscoverBlockCell {
         detailLabel.text = prompt.detail
         button.configuration?.title = prompt.button
         button.configuration?.image = UIImage(systemName: prompt.symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 14, weight: .semibold))
-        fan.isHidden = prompt.covers.count < covers.count || metrics.usable < 340
-        for (cover, album) in zip(covers, prompt.covers) { cover.show(album, side: Self.side) }
+        arrange(metrics, prompt.covers)
     }
 }
 
