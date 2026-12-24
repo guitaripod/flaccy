@@ -7,7 +7,6 @@ enum SmartPlaylistCopy {
 
     static var newSmartPlaylist: String { String(localized: "New Smart Playlist") }
     static var newSmartPlaylistMenu: String { String(localized: "New Smart Playlist…") }
-    static var editTitle: String { String(localized: "Edit Smart Playlist") }
     static var smartPlaylist: String { String(localized: "Smart Playlist") }
     static var create: String { String(localized: "Create") }
     static var save: String { String(localized: "Save") }

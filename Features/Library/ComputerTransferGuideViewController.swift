@@ -40,7 +40,7 @@ final class ComputerTransferGuideViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .flaccyGroupedBackground
-        navigationItem.title = String(localized: "Moving music from a computer")
+        navigationItem.setFittingTitle(String(localized: "Moving music from a computer"))
         navigationItem.largeTitleDisplayMode = .never
         navigationItem.rightBarButtonItem = UIBarButtonItem(
             systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }

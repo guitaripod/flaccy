@@ -163,7 +163,7 @@ extension EqualizerViewController {
         hintLabel.adjustsFontForContentSizeCategory = true
         hintLabel.textColor = UIColor.white.withAlphaComponent(0.42)
         hintLabel.textAlignment = .center
-        hintLabel.numberOfLines = 2
+        hintLabel.numberOfLines = 0
         hintLabel.translatesAutoresizingMaskIntoConstraints = false
         hearingPill.translatesAutoresizingMaskIntoConstraints = false
         curveCard.addSubview(curveView)

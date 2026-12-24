@@ -977,7 +977,7 @@ fn open_editor(
     toolbar.add_bottom_bar(&status);
 
     let dialog = adw::Dialog::builder()
-        .title(if existing.is_some() { "Edit Smart Playlist" } else { "New Smart Playlist" })
+        .title(if existing.is_some() { "Edit Rules" } else { "New Smart Playlist" })
         .content_width(720)
         .content_height(620)
         .child(&toolbar)

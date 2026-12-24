@@ -43,7 +43,7 @@ final class MacSmartPlaylistEditor: NSViewController {
     }
 
     override func loadView() {
-        let title = NSTextField(labelWithString: editingID == nil ? SmartPlaylistCopy.newSmartPlaylist : SmartPlaylistCopy.editTitle)
+        let title = NSTextField(labelWithString: editingID == nil ? SmartPlaylistCopy.newSmartPlaylist : SmartPlaylistCopy.editRules)
         title.font = .systemFont(ofSize: 17, weight: .bold)
 
         nameField.stringValue = form.name

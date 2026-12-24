@@ -36,7 +36,7 @@ final class PlayOnViewController: UIViewController {
     private var service: PlayOnService { .shared }
     private let scroll = UIScrollView()
     private let stack = UIStackView()
-    private let titleLabel = UILabel()
+    private let titleLabel = WholeWordLabel()
     private let promptLabel = UILabel()
     private let thisSection = UILabel()
     private let thisRow = PlayOnDeviceRow()
@@ -83,6 +83,7 @@ final class PlayOnViewController: UIViewController {
         titleLabel.text = PlayOnCopy.title
         titleLabel.font = .scaled(.title2, size: 24, weight: .bold)
         titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
         promptLabel.font = .scaled(.subheadline, size: 15, weight: .regular)
         promptLabel.textColor = .flaccySecondaryLabel

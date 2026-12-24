@@ -62,7 +62,7 @@ final class SmartPlaylistEditorViewController: UITableViewController, UIAdaptive
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.setFittingTitle(editingID == nil ? SmartPlaylistCopy.newSmartPlaylist : SmartPlaylistCopy.editTitle)
+        navigationItem.setFittingTitle(editingID == nil ? SmartPlaylistCopy.newSmartPlaylist : SmartPlaylistCopy.editRules)
         tableView.keyboardDismissMode = .interactive
         tableView.accessibilityIdentifier = "smartPlaylist.editor"
         tableView.register(SmartRuleCell.self, forCellReuseIdentifier: SmartRuleCell.reuseID)
