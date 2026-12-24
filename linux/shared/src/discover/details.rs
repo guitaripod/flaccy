@@ -256,6 +256,16 @@ mod tests {
     }
 
     #[test]
+    fn an_article_is_found_whatever_its_title_is_made_of() {
+        let address = |article: &str| AlbumDetails { article: article.into(), ..Default::default() }.address();
+        assert_eq!(address("OK Computer").as_deref(), Some("https://en.wikipedia.org/wiki/OK_Computer"));
+        assert_eq!(address("Ágætis byrjun").as_deref(), Some("https://en.wikipedia.org/wiki/%C3%81g%C3%A6tis_byrjun"));
+        assert_eq!(address("Is This It?").as_deref(), Some("https://en.wikipedia.org/wiki/Is_This_It%3F"));
+        assert_eq!(address("AC/DC Live").as_deref(), Some("https://en.wikipedia.org/wiki/AC%2FDC_Live"));
+        assert_eq!(address(""), None);
+    }
+
+    #[test]
     fn a_kind_from_the_future_loses_only_itself() {
         let text = r#"{"people":[{"name":"Ada","part":"dreamer"},{"name":"Ivo","part":"desk"},"odd"],"story":[{"kind":"prophecy","text":"It ends."},{"kind":"legacy","text":"It lasted."}]}"#;
         let details: AlbumDetails = serde_json::from_str(text).unwrap();
