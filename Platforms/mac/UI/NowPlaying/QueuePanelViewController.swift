@@ -169,7 +169,11 @@ final class QueuePanelViewController: NSViewController {
     /// Puts the Now Playing heading at the top of the queue viewport, so what is
     /// playing reads first and the history sits just above it, one scroll away.
     /// Merely making the row visible leaves it wherever it happens to land, and
-    /// deep into a queue that is off the bottom of the panel entirely.
+    /// deep into a queue that is off the bottom of the panel entirely. Room is
+    /// left below the last row, so the heading gets there even when little or
+    /// nothing follows. It is measured from the rows: a table shorter than the
+    /// panel is stretched to fill it, and measured from the table the heading
+    /// stopped short, with the edge of the last played cover over it.
     private func pinNowPlayingToTop() {
         guard let anchor = nowPlayingHeadingRow() else {
             pinPending = false
@@ -183,13 +187,10 @@ final class QueuePanelViewController: NSViewController {
             return
         }
         let top = tableView.rect(ofRow: anchor).minY
-        // Room below the last row so the heading can reach the top even when the
-        // current track is the last one in the queue.
-        let below = tableView.bounds.height - top
+        let below = tableView.rect(ofRow: rows.count - 1).maxY - top
         scrollView.contentInsets.bottom = max(0, viewport - below)
         tableView.layoutSubtreeIfNeeded()
-        let ceiling = max(0, tableView.bounds.height + scrollView.contentInsets.bottom - viewport)
-        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: min(top, ceiling)))
+        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: top))
         scrollView.reflectScrolledClipView(clip)
         pinPending = false
     }
