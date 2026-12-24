@@ -4,7 +4,7 @@
 ###     scripts/layout-walk.sh APP_PATH OUT SIMULATOR [LANGUAGE:REGION ...]
 ###
 ### APP_PATH is a Debug build for the simulator, SIMULATOR the UDID of a small iPhone (an iPhone SE), best one made for the
-### walk, since the demo library replaces the one it holds. Without languages it takes all 22, up to nine minutes each.
+### walk, since the demo library replaces the one it holds. Without languages it takes all 22, up to ten minutes each.
 ### OUT gets what tools/layout/check_layout.py writes; the screens that need a launch of their own land in OUT/<launch>.
 ### LAYOUT_ARGS passes more of that tool's options on, such as "--text-size extra-extra-extra-large".
 set -euo pipefail
@@ -69,4 +69,7 @@ walk "$OUT/welcome-back" "$(listed home paywall settings-plan showcase)" --route
 walk "$OUT/ended" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=20 || status=1
 walk "$OUT/second-look" "$(listed home paywall settings-plan)" --router "$ROUTER" --with=--trial-day --with=38 || status=1
 walk "$OUT/empty" "$(listed home-empty library-empty)" || status=1
+for plan in new trial expired owned; do
+  walk "$OUT/sidebar-$plan" home --pause 6 --environment MIDGAR_SIDEBAR=open --environment "FLACCY_SIDEBAR_PLAN=$plan" || status=1
+done
 exit "$status"
