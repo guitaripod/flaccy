@@ -746,13 +746,6 @@ final class ChartsViewController: NSViewController {
     func presentChartShareForCapture(kind: ChartShareKind) {
         presentChartShare(kind: kind)
     }
-
-    func scrollToBottomForCapture() {
-        view.layoutSubtreeIfNeeded()
-        let clip = scrollView.contentView
-        clip.scroll(to: NSPoint(x: 0, y: max(0, documentView.bounds.height - clip.bounds.height)))
-        scrollView.reflectScrolledClipView(clip)
-    }
     #endif
 
     @objc private func periodChanged() {

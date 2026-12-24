@@ -248,6 +248,10 @@ enum DebugDrive {
                 name: .flaccyShowSection, object: nil,
                 userInfo: [SectionNotificationKey.section: section.rawValue]
             )
+            if CommandLine.arguments.contains("--scroll-bottom") {
+                try? await Task.sleep(for: .seconds(3))
+                scrollPageToItsEnd(in: window)
+            }
             name = "flaccy-shot-\(section.title.lowercased().replacingOccurrences(of: " ", with: "-"))"
         case .guideCard(let card):
             ListeningGuideFocus.open(card: card)
@@ -401,7 +405,10 @@ enum DebugDrive {
             )
             let controller = MacEqualizerWindowController.shared
             controller.show()
-            controller.window?.setContentSize(NSSize(width: 1280 * MacInterfaceScale.current, height: 760 * MacInterfaceScale.current))
+            let room = controller.window?.screen?.visibleFrame.size ?? NSSize(width: 1280, height: 760)
+            controller.window?.setContentSize(NSSize(
+                width: min(1280 * MacInterfaceScale.current, room.width), height: min(760 * MacInterfaceScale.current, room.height)
+            ))
             reassertWindowSizeIfRequested(controller.window)
             controller.window?.center()
             if scene == "hover", let screen = controller.contentViewController as? MacEqualizerViewController {
@@ -428,9 +435,8 @@ enum DebugDrive {
                 charts.selectPeriodForCapture(period)
             }
             try? await Task.sleep(for: .seconds(3))
-            if CommandLine.arguments.contains("--scroll-bottom"),
-               let charts: ChartsViewController = findController(in: window?.contentViewController) {
-                charts.scrollToBottomForCapture()
+            if CommandLine.arguments.contains("--scroll-bottom") {
+                scrollPageToItsEnd(in: window)
                 try? await Task.sleep(for: .seconds(1))
             }
             name = "flaccy-shot-stats-\(period.rawValue)"
