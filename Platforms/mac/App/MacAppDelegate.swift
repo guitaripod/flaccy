@@ -204,6 +204,20 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
         mainWindowController?.window
     }
 
+    /// Music picked up from another device through Handoff, or a flaccy.link page opened in the app.
+    func application(
+        _ application: NSApplication, continue userActivity: NSUserActivity,
+        restorationHandler: @escaping ([any NSUserActivityRestoring]) -> Void
+    ) -> Bool {
+        guard userActivity.activityType == PlayOnHandoff.activityType else {
+            guard userActivity.activityType == NSUserActivityTypeBrowsingWeb, let url = userActivity.webpageURL else { return false }
+            LibraryGate.shared.whenOpen { [self] in open(links: [url]) }
+            return true
+        }
+        LibraryGate.shared.whenOpen { PlayOnHandoff.shared.take(userActivity) }
+        return true
+    }
+
     func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
         guard LibraryGate.shared.isOpen else { return nil }
         let menu = NSMenu()
@@ -220,6 +234,10 @@ final class MacAppDelegate: NSObject, NSApplicationDelegate {
             menu.addItem(.separator())
             let love = menu.addItem(withTitle: String(localized: "Love \u{201C}\(track.title)\u{201D}"), action: #selector(toggleLove(_:)), keyEquivalent: "")
             love.target = self
+        }
+        if let playOn = MacPlayOnMenu.item() {
+            menu.addItem(.separator())
+            menu.addItem(playOn)
         }
         return menu
     }

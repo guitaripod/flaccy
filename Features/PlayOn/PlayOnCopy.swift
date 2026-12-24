@@ -12,7 +12,9 @@ enum PlayOnCopy {
     static var thisDeviceSection: String { String(localized: "This Device") }
     static var otherDevicesSection: String { String(localized: "Your Devices") }
     static var controlAction: String { String(localized: "Control Without Moving") }
-    static var bringHereAction: String { String(localized: "Bring Its Music Here") }
+    static var playHere: String { String(localized: "Play Here") }
+    static var control: String { String(localized: "Control") }
+    static var notNow: String { String(localized: "Not Now") }
     static var volume: String { String(localized: "Volume") }
     static var airPlayRow: String { String(localized: "AirPlay & Bluetooth") }
     static var emptyTitle: String { String(localized: "No other devices are online") }
@@ -40,6 +42,10 @@ enum PlayOnCopy {
         String(localized: "Playing on \(device)")
     }
 
+    static func playHere(from device: String) -> String {
+        String(localized: "Play Here from \(device)")
+    }
+
     static func moving(to device: String) -> String {
         String(localized: "Moving to \(device)…")
     }
@@ -61,6 +67,9 @@ enum PlayOnCopy {
         case .other: "hifispeaker"
         }
     }
+
+    static let controlSymbol = "slider.horizontal.3"
+    static let playHereSymbol = "arrow.down.to.line"
 
     /// The symbol of the Play On button and its strip.
     static let buttonSymbol = "laptopcomputer.and.iphone"

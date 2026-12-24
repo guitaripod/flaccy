@@ -82,6 +82,7 @@ enum MainMenu {
         menu.addItem(withTitle: String(localized: "Toggle Shuffle"), action: #selector(MacAppDelegate.toggleShuffle(_:)), keyEquivalent: "")
         menu.addItem(withTitle: String(localized: "Cycle Repeat Mode"), action: #selector(MacAppDelegate.cycleRepeatMode(_:)), keyEquivalent: "")
         menu.addItem(.separator())
+        menu.addItem(MacPlayOnMenu.standingItem())
         let equalizer = menu.addItem(withTitle: String(localized: "Equalizer"), action: #selector(MacAppDelegate.toggleEqualizer(_:)), keyEquivalent: "e")
         equalizer.keyEquivalentModifierMask = [.command, .option]
         menu.addItem(.separator())

@@ -15,6 +15,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     private var movePresenter: ServerMovePresenter?
     private var commandTarget: AppCommandTarget?
     private var sidebar: FlaccySidebar?
+    private var offerDock: PlayOnOfferDock?
     private var audioFileDrop: AudioFileDrop?
     private var openedAudioFiles: OpenedAudioFiles?
     private let folderPoller = LibraryFolderPoller()
@@ -68,6 +69,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         openedAudioFiles = OpenedAudioFiles(library: tabs.library, host: rootVC.view)
         RemoteLaunch.start()
         installPlayOnNotices(in: window)
+        installPlayOnOffer(root: rootVC, tabs: tabs)
         #if DEBUG
         RemoteExercise.runIfRequested()
         RemoteStreamDrill.runIfRequested()
@@ -168,6 +170,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             }
         }
         MidgarBugBoard.handle(connectionOptions)
+        connectionOptions.userActivities.forEach { PlayOnHandoff.shared.take($0) }
     }
 
     /// The one quick action on the app's Home Screen icon opens the bug board.
@@ -202,7 +205,7 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
-        guard userActivity.activityType == NSUserActivityTypeBrowsingWeb,
+        guard !PlayOnHandoff.shared.take(userActivity), userActivity.activityType == NSUserActivityTypeBrowsingWeb,
               let url = userActivity.webpageURL
         else { return }
         route(url)
@@ -270,8 +273,6 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
-    /// The iPhone's sidebar over the first screen of each tab, built a second after the window shows; an iPad has
-    /// `PadSidebar` instead.
     /// Shows what Play On says (music arriving, a move that failed) as a toast over whatever is on screen, sheets included.
     private func installPlayOnNotices(in window: UIWindow) {
         PlayOnService.shared.present = { [weak window] message, style in
@@ -285,6 +286,16 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
     }
 
+    /// The card over the mini player that offers the music another device plays while this one is quiet.
+    private func installPlayOnOffer(root: RootContainerViewController, tabs: AppTabBarController) {
+        let dock = PlayOnOfferDock(root: root, tabs: tabs, player: playerContainer)
+        dock.install()
+        root.onLayout = { [weak dock] in dock?.place() }
+        offerDock = dock
+    }
+
+    /// The iPhone's sidebar over the first screen of each tab, built a second after the window shows; an iPad has
+    /// `PadSidebar` instead.
     private func installSidebar(root: RootContainerViewController, tabs: AppTabBarController) {
         guard tabs.padSidebar == nil else { return }
         let sidebar = FlaccySidebar(root: root, tabs: tabs, player: playerContainer)
@@ -323,8 +334,9 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         playerContainer.externalDockStyle = { [weak tabs] in
             tabs?.accessoryStyle ?? .unspecified
         }
-        tabs.onAccessoryLayoutChange = { [weak playerContainer] in
+        tabs.onAccessoryLayoutChange = { [weak self, weak playerContainer] in
             playerContainer?.refreshExternalDock()
+            self?.offerDock?.place(animated: true)
         }
         playerContainer.onExternalDockPresence = { [weak tabs] presence in
             tabs?.setAccessoryPresence(presence)
@@ -448,6 +460,7 @@ final class RootContainerViewController: UIViewController {
         }
     }
     var onSplitChange: ((Bool) -> Void)?
+    var onLayout: (() -> Void)?
     private var isPlayerFocused = false
     private var isAnimatingColumn = false
     private var resize: (started: CFTimeInterval, target: CGSize)?
@@ -563,6 +576,7 @@ final class RootContainerViewController: UIViewController {
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
         reportResizeIfLaidOut()
+        defer { onLayout?() }
         guard !isAnimatingColumn else { return }
         keepColumnTurnFitting()
         if let geometry = desiredSplitGeometry() {

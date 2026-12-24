@@ -237,6 +237,10 @@ final class RootContainerViewController: NSViewController {
     private let zoomHost = InterfaceZoomHostView(frame: .zero)
     var overlayHost: NSView { zoomHost.content }
     private let statusStrip = MacStatusStripView()
+    private let offerStrip = MacPlayOnOfferStrip()
+    private lazy var statusStripBottom = statusStrip.bottomAnchor.constraint(
+        equalTo: overlayHost.bottomAnchor, constant: -(Self.transportHeight + Self.stripInset)
+    )
     private var surfaceCancellable: AnyCancellable?
     private var syncCancellable: AnyCancellable?
 
@@ -244,6 +248,9 @@ final class RootContainerViewController: NSViewController {
     private static let transportMargin: CGFloat = 12
     private static let stripInset: CGFloat = 20
     private static let stripWidth: CGFloat = 320
+    private static let offerHeight: CGFloat = 56
+    private static let offerWidth: CGFloat = 520
+    private static let offerGap: CGFloat = 8
 
     override func loadView() {
         let container = AudioDropView()
@@ -267,9 +274,7 @@ final class RootContainerViewController: NSViewController {
             statusStrip.trailingAnchor.constraint(
                 equalTo: view.trailingAnchor, constant: -Self.stripInset
             ),
-            statusStrip.bottomAnchor.constraint(
-                equalTo: view.bottomAnchor, constant: -(Self.transportHeight + Self.stripInset)
-            ),
+            statusStripBottom,
             statusStrip.widthAnchor.constraint(equalToConstant: Self.stripWidth),
         ])
 
@@ -296,14 +301,36 @@ final class RootContainerViewController: NSViewController {
                 equalToConstant: Self.transportHeight
             ),
         ])
+        installOfferStrip(in: view)
+        makeRoom(forOffer: false)
+    }
 
+    /// Floats the strip that offers another device's music over the transport, in the middle of the window.
+    private func installOfferStrip(in view: NSView) {
+        view.addSubview(offerStrip, positioned: .above, relativeTo: splitViewController.view)
+        NSLayoutConstraint.activate([
+            offerStrip.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+            offerStrip.bottomAnchor.constraint(
+                equalTo: view.bottomAnchor, constant: -(Self.transportHeight + Self.transportMargin + Self.offerGap)
+            ),
+            offerStrip.heightAnchor.constraint(equalToConstant: Self.offerHeight),
+            offerStrip.widthAnchor.constraint(equalToConstant: Self.offerWidth),
+        ])
+        offerStrip.onShown = { [weak self] shown in self?.makeRoom(forOffer: shown) }
+    }
+
+    /// Keeps the last rows of a page clear of the glass at the bottom, and the status strip over the offer while both show.
+    private func makeRoom(forOffer shown: Bool) {
+        let offer = shown ? Self.offerHeight + Self.offerGap : 0
         splitViewController.view.additionalSafeAreaInsets = NSEdgeInsets(
-            top: 0, left: 0, bottom: Self.transportHeight + Self.transportMargin * 2, right: 0
+            top: 0, left: 0, bottom: Self.transportHeight + Self.transportMargin * 2 + offer, right: 0
         )
+        statusStripBottom.constant = -(Self.transportHeight + Self.stripInset + offer)
     }
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        offerStrip.start()
         surfaceCancellable = MacLibrarySurfaceModel.shared.state
             .removeDuplicates()
             .sink { [weak self] state in

@@ -9,6 +9,34 @@ import AppKit
 
 extension AudioPlayer {
 
+    /// The player the system's own controls show and drive. On a Mac that is the device Play On controls while it controls one,
+    /// so the media keys, Control Center and the AirPods in someone's ears work what the window shows; an iPhone's lock screen
+    /// belongs to the app that makes the sound, so there it is always this device's own.
+    var shownBySystem: AudioPlaying {
+        #if os(macOS)
+        PlayOnService.shared.target == nil ? self : AudioPlayer.shared
+        #else
+        self
+        #endif
+    }
+
+    #if os(macOS)
+    /// Follows the device Play On controls, and hands the system's controls back to this Mac's own music when it lets go.
+    func followControlledDevice() {
+        for name in [PlayOnService.didChange, AudioPlayer.playbackStateDidChange, AudioPlayer.shuffleRepeatDidChange] {
+            NotificationCenter.default.addObserver(self, selector: #selector(controlledDeviceDidChange), name: name, object: nil)
+        }
+    }
+
+    @objc private func controlledDeviceDidChange() {
+        let controls = PlayOnService.shared.target != nil
+        guard controls || systemShowsControlledDevice else { return }
+        systemShowsControlledDevice = controls
+        if let track = shownBySystem.currentTrack { ensureArtworkLoaded(for: track) }
+        updateNowPlayingInfo()
+    }
+    #endif
+
     func artworkCacheKey(for track: Track) -> String {
         "\(track.albumTitle)\u{0}\(track.artist)"
     }
@@ -70,9 +98,10 @@ extension AudioPlayer {
     /// the lock-screen / menu-bar Now Playing widget stale.
     func updateNowPlayingInfo() {
         let center = MPNowPlayingInfoCenter.default()
-        center.playbackState = isPlaying ? .playing : .paused
+        let shown = shownBySystem
+        center.playbackState = shown.isPlaying ? .playing : .paused
 
-        guard let track = currentTrack else {
+        guard let track = shown.currentTrack else {
             nowPlayingArtworkImage = nil
             nowPlayingArtworkKey = nil
             center.nowPlayingInfo = nil
@@ -89,18 +118,18 @@ extension AudioPlayer {
             nowPlayingArtworkImage = resolved
         }
 
-        let reportedDuration = duration > 0 ? duration : track.duration
+        let reportedDuration = shown.duration > 0 ? shown.duration : track.duration
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: track.title,
             MPMediaItemPropertyArtist: track.artist,
             MPMediaItemPropertyAlbumTitle: track.albumTitle,
             MPMediaItemPropertyPlaybackDuration: reportedDuration,
-            MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
-            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
+            MPNowPlayingInfoPropertyElapsedPlaybackTime: shown.currentTime,
+            MPNowPlayingInfoPropertyPlaybackRate: shown.isPlaying ? 1.0 : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: 1.0,
             MPNowPlayingInfoPropertyMediaType: MPNowPlayingInfoMediaType.audio.rawValue,
-            MPNowPlayingInfoPropertyPlaybackQueueIndex: currentIndex,
-            MPNowPlayingInfoPropertyPlaybackQueueCount: queue.count,
+            MPNowPlayingInfoPropertyPlaybackQueueIndex: shown.currentIndex,
+            MPNowPlayingInfoPropertyPlaybackQueueCount: shown.queue.count,
             MPMediaItemPropertyAlbumTrackNumber: track.trackNumber,
         ]
 

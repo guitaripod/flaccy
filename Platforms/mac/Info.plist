@@ -68,6 +68,10 @@
 	<false/>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.music</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>com.midgarcorp.flaccy.playing</string>
+	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>com.guitaripod.embr</string>

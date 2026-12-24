@@ -6,10 +6,11 @@ import FlaccyCore
 extension DebugDrive {
 
     /// Poses a Play On household this Mac controls, opens Play On above the transport and captures the window with the
-    /// popover on it as `flaccy-shot-play-on`; `--shot-play-on now-playing` opens it from Now Playing instead.
+    /// popover on it as `flaccy-shot-play-on`; `--shot-play-on now-playing` opens it from Now Playing instead,
+    /// and `--shot-play-on offer` captures the strip that offers the music another device plays.
     static func shootPlayOn(window: NSWindow?) async {
-        await PlayOnStage.pose()
         let scene = value(after: "--shot-play-on")
+        await PlayOnStage.pose(controlling: scene != "offer")
         if scene == "now-playing" {
             NowPlayingLayout.lyricsShown = false
             NowPlayingLayout.queueShown = false
@@ -31,6 +32,7 @@ extension DebugDrive {
             capture(window: window, popover: nowPlaying.playOnPopoverWindow, name: name)
             return
         }
+        guard scene != "offer" else { return capture(window: window, name: name) }
         guard let transport: TransportBarViewController = findController(in: window?.contentViewController) else {
             MidgarLog.error("DebugDrive: no transport bar to open Play On from", category: .general)
             capture(window: window, name: name)

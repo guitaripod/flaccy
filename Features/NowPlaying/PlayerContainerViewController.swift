@@ -129,6 +129,15 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
     var dockObstruction: (() -> UIEdgeInsets)?
     var onMorphProgress: ((CGFloat) -> Void)?
 
+    /// The height in this view's space above which something may rest: over the mini player, or over the tab bar while there is
+    /// none.
+    var restingFloor: CGFloat {
+        if let accessory = externalDockFrame?(), !accessory.isEmpty { return accessory.minY }
+        let bar = view.bounds.height - view.safeAreaInsets.bottom - (dockObstruction?() ?? .zero).bottom
+        guard dockVisible, !isPaneMode, !usesExternalDock else { return bar }
+        return bar - MorphTuning.dockBottomGap - MorphTuning.dockHeight
+    }
+
     /// What kind of pane the card becomes beside the library: a half that
     /// ends at a fold, rounded on all four corners, or an iPad's column,
     /// rounded only on the window's own.

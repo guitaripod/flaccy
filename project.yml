@@ -173,6 +173,7 @@ targets:
           - Sidebar/FlaccySidebar.swift
           - Sidebar/FlaccySidebarFloorSound.swift
           - Sidebar/FlaccySidebarOutline.swift
+          - Widgets/PlayOnActivityPublisher.swift
           - SceneDelegate.swift
           - DebugLaunch.swift
           - Theme/AppTheme.swift
@@ -374,6 +375,7 @@ targets:
           - NowPlaying/ScrubberView.swift
           - PlayOn/NowPlayingViewController+PlayOn.swift
           - PlayOn/PlayOnDeviceRow.swift
+          - PlayOn/PlayOnOfferView.swift
           - PlayOn/PlayOnRouteButton.swift
           - PlayOn/PlayOnViewController.swift
           - Paywall/PaywallViewController.swift

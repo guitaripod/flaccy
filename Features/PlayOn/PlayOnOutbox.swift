@@ -70,6 +70,7 @@ final class PlayOnOutbox {
             }
             letter.sent?(delivered)
         }
+        guard !Task.isCancelled else { return }
         drain = nil
     }
 }

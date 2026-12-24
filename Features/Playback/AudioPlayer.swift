@@ -110,6 +110,10 @@ final class AudioPlayer: AudioPlaying {
     /// races otherwise blank the lock-screen and Dynamic Island art).
     var nowPlayingArtworkImage: PlatformImage?
     var nowPlayingArtworkKey: String?
+    #if os(macOS)
+    /// True while the system's controls show the device Play On controls instead of this Mac's own music.
+    var systemShowsControlledDevice = false
+    #endif
 
     private init() {
         engine.host = self
@@ -129,6 +133,7 @@ final class AudioPlayer: AudioPlaying {
             self, selector: #selector(handleWillEnterForeground), name: UIApplication.willEnterForegroundNotification, object: nil
         )
         #elseif os(macOS)
+        followControlledDevice()
         NotificationCenter.default.addObserver(
             self, selector: #selector(handleWillResignActive), name: NSApplication.willResignActiveNotification, object: nil
         )

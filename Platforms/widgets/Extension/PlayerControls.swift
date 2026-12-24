@@ -44,6 +44,18 @@ struct NextSongControl: ControlWidget {
     }
 }
 
+struct PlayHereControl: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: WidgetKind.playHereControl) {
+            ControlWidgetButton(action: PlayHereControlIntent()) {
+                Label("Play Here", systemImage: "arrow.down.to.line")
+            }
+        }
+        .displayName("Play Here")
+        .description("Brings the music on another device to this one, at the same place in the song.")
+    }
+}
+
 struct LibraryRadioControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: WidgetKind.libraryRadioControl) {
