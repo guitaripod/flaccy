@@ -1,4 +1,5 @@
 mod chaos;
+mod chosen_covers;
 mod client_surface;
 mod double;
 mod flows;

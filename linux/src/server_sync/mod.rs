@@ -18,7 +18,7 @@ use failure::{failure_for, Failure, Stage};
 use flaccy_library::server_sync::{
     DeviceInfo, Dirty, Engine, MergeReport, ServerIdentity, ServerLink, SyncStatus, TokenStore,
 };
-use flaccy_shared::synced_settings;
+use flaccy_shared::{playlist_cover, synced_settings};
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
@@ -46,6 +46,8 @@ struct Pending {
     song_times: bool,
     playheads: bool,
     plays: usize,
+    /// The names of albums and playlists whose chosen cover another device changed.
+    covers: Vec<(String, String)>,
 }
 
 /// The main-thread side of sync: what the interface asks and what it shows.
@@ -263,6 +265,8 @@ impl Service {
                 .iter()
                 .any(|key| key.starts_with(flaccy_shared::playlist_playhead::SCALAR_PREFIX));
             pending.plays += dirty.listens;
+            pending.covers.extend(dirty.album_covers.iter().cloned());
+            pending.covers.extend(self.playlist_cover_names(&dirty));
             pending.edits |= dirty.scalars.iter().any(|key| {
                 key.starts_with(flaccy_shared::library_edit_sync::SONG_EDIT_PREFIX)
                     || key.starts_with(flaccy_shared::library_edit_sync::ALBUM_DETAILS_PREFIX)
@@ -281,6 +285,18 @@ impl Service {
                 service.refresh_views();
             }
         });
+    }
+
+    /// The names the covers of `dirty`'s playlists are cached under.
+    fn playlist_cover_names(&self, dirty: &Dirty) -> Vec<(String, String)> {
+        let Some(core) = self.core.upgrade().filter(|_| !dirty.playlist_covers.is_empty()) else {
+            return Vec::new();
+        };
+        core.db
+            .playlist_ids_synced_as(&dirty.playlist_covers)
+            .into_iter()
+            .map(|id| (playlist_cover::title_for(id), playlist_cover::ARTIST.to_owned()))
+            .collect()
     }
 
     fn repaint_hearts(&self, files: &[(String, bool)]) {
@@ -325,6 +341,10 @@ impl Service {
             core.reload_library();
         } else if pending.playlists {
             core.hub.emit(&AppEvent::LibraryReloaded);
+        }
+        if !pending.covers.is_empty() {
+            crate::logger::info(LOG, &format!("covers from another device: {} names", pending.covers.len()));
+            core.album_artwork_changed(&pending.covers);
         }
         if pending.playheads {
             core.hub.emit(&AppEvent::PlaylistPlayheadChanged);

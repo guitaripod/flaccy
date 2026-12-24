@@ -24,6 +24,7 @@ pub mod recorder;
 pub mod sink;
 pub mod transport;
 
+mod album_covers;
 mod base;
 mod bell;
 mod covers;
@@ -41,6 +42,7 @@ pub(crate) mod songref;
 mod status;
 mod store;
 
+pub use album_covers::CoverNeed;
 pub use credentials::TokenStore;
 pub use driver::{Backoff, Blocker, Driver, LiveTarget, ServerIdentity, SyncState, SyncStatus};
 pub use engine::{Dirty, Engine, Enrollment, PullOutcome, PullRequest, PushFailure, PushRecovery};

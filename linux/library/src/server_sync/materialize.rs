@@ -1,3 +1,4 @@
+use super::album_covers;
 use super::base;
 use super::engine::Dirty;
 use super::error::Result;
@@ -20,7 +21,7 @@ const LYRICS_PREFIX: &str = "lyr/";
 const SONG_GAIN_PREFIX: &str = "gain/";
 const PLAYHEAD_PREFIX: &str = flaccy_shared::playlist_playhead::SCALAR_PREFIX;
 use flaccy_shared::library_edit_sync::{
-    AlbumDetailsDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_DETAILS_PREFIX, SMART_PLAYLIST_PREFIX,
+    AlbumDetailsDocument, SmartPlaylistDocument, SongEditDocument, ALBUM_COVER_PREFIX, ALBUM_DETAILS_PREFIX, SMART_PLAYLIST_PREFIX,
     SONG_EDIT_PREFIX,
 };
 
@@ -30,10 +31,10 @@ pub(crate) struct ScalarChange {
     pub value: Option<Value>,
 }
 
-/// Recomputes the visible value of each dirty entity (its base with the live pending mutations folded over it) and writes it to the app tables.
+/// Recomputes the visible value of each dirty entity (its base with the live pending mutations folded over it) and writes it to the app tables. The covers that changed on the way are added to `dirty`.
 pub(crate) fn refresh(
     conn: &Connection,
-    dirty: &Dirty,
+    dirty: &mut Dirty,
     caller: &Caller,
 ) -> Result<Vec<ScalarChange>> {
     if dirty.is_empty() {
@@ -46,6 +47,12 @@ pub(crate) fn refresh(
         let doc = base::doc(conn, id)?;
         let visible = fold_playlist(id, doc.as_ref(), caller, index.for_key(&playlist_key(id)));
         sync_playlist(conn, id, visible.as_ref(), &resolver)?;
+        let cover = visible.as_ref().filter(|doc| doc.playlist.alive).map(|doc| doc.playlist.cover_blob.as_deref());
+        if let Some(cover) = cover {
+            if album_covers::settle_playlist(conn, id, cover)? {
+                dirty.playlist_covers.insert(id.clone());
+            }
+        }
     }
     for song_key in &dirty.loves {
         let love = base::love(conn, song_key)?;
@@ -73,6 +80,10 @@ pub(crate) fn refresh(
             if let Some(scalar) = &visible {
                 write_song_gain(conn, song_key, visible_song_gain(scalar))?;
             }
+            continue;
+        }
+        if key.starts_with(ALBUM_COVER_PREFIX) {
+            dirty.album_covers.extend(album_covers::settle_album(conn, key, visible.as_ref())?);
             continue;
         }
         let value = visible
@@ -332,7 +343,7 @@ fn base_ids(conn: &Connection, kind: &str) -> Result<Vec<String>> {
     Ok(rows.collect::<std::result::Result<_, _>>()?)
 }
 
-/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets, Get Info edits and album details to lyrics and songs that arrived since. Does nothing while the library is unchanged.
+/// Call after a library scan. Re-resolves every synced playlist against the library as it now is, so an entry hidden for want of its file appears when the file does, and reapplies synced lyrics offsets, Get Info edits, album details and chosen covers to lyrics and songs that arrived since. Does nothing while the library is unchanged.
 pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
     let conn = db.connection();
     let Some(caller) = caller(conn)? else {
@@ -353,9 +364,10 @@ pub fn resolve_ghosts(db: &Db) -> Result<Dirty> {
                     key.starts_with(LYRICS_PREFIX)
                         || key.starts_with(SONG_EDIT_PREFIX)
                         || key.starts_with(ALBUM_DETAILS_PREFIX)
+                        || key.starts_with(ALBUM_COVER_PREFIX)
                 }),
         );
-        refresh(conn, &dirty, &caller)?;
+        refresh(conn, &mut dirty, &caller)?;
         meta::set(conn, meta::TRACKS_SIGNATURE, &signature)?;
         Ok(dirty)
     })

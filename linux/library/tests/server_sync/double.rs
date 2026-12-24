@@ -148,6 +148,9 @@ pub struct DoubleState {
     pub blobs: HashMap<String, Vec<u8>>,
     pub reseeds: Vec<(usize, usize)>,
     pub forget_next_blob: bool,
+    pub refuse_blobs: bool,
+    pub blob_reads: u32,
+    pub features: Vec<String>,
     pub chaos: crate::chaos::Chaos,
 }
 
@@ -216,7 +219,7 @@ async fn hello(State(shared): State<Shared>) -> Response {
             version: "0".into(),
             schema: 1,
         },
-        features: vec!["sync".into(), "live".into()],
+        features: state.features.clone(),
         mode: "easy".into(),
         server_time_ms: now_ms(),
         incarnation: state.model.incarnation.clone(),
@@ -415,6 +418,9 @@ impl Double {
             blobs: HashMap::new(),
             reseeds: Vec::new(),
             forget_next_blob: false,
+            refuse_blobs: false,
+            blob_reads: 0,
+            features: vec!["sync".into(), "live".into(), "album.covers".into()],
             chaos: crate::chaos::Chaos::default(),
         }));
         let router = Router::new()
@@ -425,7 +431,7 @@ impl Double {
                 patch(rename_device).delete(revoke_device),
             )
             .route("/flaccy/v1/sync/push", post(push))
-            .route("/flaccy/v1/blobs/{sha256}", axum::routing::put(put_blob))
+            .route("/flaccy/v1/blobs/{sha256}", get(get_blob).put(put_blob))
             .route("/flaccy/v1/sync/pull", get(pull))
             .route("/flaccy/v1/listens", get(listens))
             .layer(axum::middleware::from_fn_with_state(
@@ -562,6 +568,9 @@ async fn put_blob(
     if hex::encode(Sha256::digest(&body)) != hash {
         return error(StatusCode::BAD_REQUEST, "bad_hash", json!({}));
     }
+    if state.refuse_blobs {
+        return error(StatusCode::PAYLOAD_TOO_LARGE, "too_large", json!({}));
+    }
     if std::mem::take(&mut state.forget_next_blob) {
         return (StatusCode::CREATED, Json(json!({ "hash": hash }))).into_response();
     }
@@ -571,4 +580,20 @@ async fn put_blob(
         Json(json!({ "hash": hash, "size": body.len() })),
     )
         .into_response()
+}
+
+async fn get_blob(
+    State(shared): State<Shared>,
+    headers: HeaderMap,
+    axum::extract::Path(hash): axum::extract::Path<String>,
+) -> Response {
+    let mut state = shared.lock().unwrap();
+    if let Err(response) = caller(&state, &headers) {
+        return *response;
+    }
+    state.blob_reads += 1;
+    match state.blobs.get(&hash) {
+        Some(bytes) => bytes.clone().into_response(),
+        None => error(StatusCode::NOT_FOUND, "not_found", json!({})),
+    }
 }

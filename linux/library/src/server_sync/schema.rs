@@ -37,6 +37,12 @@ const TABLES: &str = "
         songKey TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS sync_song_keys_on_songKey ON sync_song_keys(songKey);
+    CREATE TABLE IF NOT EXISTS sync_covers (
+        owner TEXT PRIMARY KEY,
+        blob TEXT NOT NULL,
+        names_json TEXT NOT NULL
+    ) WITHOUT ROWID;
+    CREATE INDEX IF NOT EXISTS sync_covers_on_blob ON sync_covers(blob);
     CREATE UNIQUE INDEX IF NOT EXISTS playlists_on_syncId
         ON playlists(syncId) WHERE syncId IS NOT NULL;
     CREATE UNIQUE INDEX IF NOT EXISTS playlistTracks_on_syncId

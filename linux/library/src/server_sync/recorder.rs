@@ -1,3 +1,4 @@
+use super::album_covers;
 use super::error::Result;
 use super::ids::new_uuid_v7;
 use super::meta;
@@ -92,6 +93,38 @@ impl<'c> Recorder<'c> {
             json!({ "id": id, "visibility": visibility }),
             vec![playlist_key(&id)],
         )
+    }
+
+    /// The person chose a picture for a playlist.
+    pub fn playlist_cover_set(&self, local_id: i64, bytes: &[u8]) -> Result<()> {
+        match self.playlist_sync_id(local_id)? {
+            Some(id) => album_covers::record_playlist(self.conn, &id, bytes),
+            None => Ok(()),
+        }
+    }
+
+    /// The person went back to a playlist's automatic cover.
+    pub fn playlist_cover_cleared(&self, local_id: i64) -> Result<()> {
+        match self.playlist_sync_id(local_id)? {
+            Some(id) => album_covers::record_playlist_cleared(self.conn, &id),
+            None => Ok(()),
+        }
+    }
+
+    /// The person chose a picture for the album shown as `names[0]`, whose songs carry the other names.
+    pub fn album_cover_set(&self, names: &[(String, String)], bytes: &[u8]) -> Result<()> {
+        if !self.enabled {
+            return Ok(());
+        }
+        album_covers::record_album(self.conn, names, bytes)
+    }
+
+    /// The person went back to the original artwork of the album shown as `names[0]`.
+    pub fn album_cover_cleared(&self, names: &[(String, String)]) -> Result<()> {
+        if !self.enabled {
+            return Ok(());
+        }
+        album_covers::record_album_cleared(self.conn, names)
     }
 
     /// Rows were appended to a playlist: gives each its sync id and queues the inserts, 500 to a mutation.

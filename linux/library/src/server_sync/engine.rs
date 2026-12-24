@@ -1,3 +1,4 @@
+use super::album_covers::{self, Applied, CoverNeed};
 use super::base;
 use super::covers;
 use super::error::{Result, SyncError};
@@ -34,6 +35,10 @@ pub struct Dirty {
     pub scalars: BTreeSet<String>,
     /// Plays written or corrected in the history.
     pub listens: usize,
+    /// The names of albums whose chosen cover changed.
+    pub album_covers: BTreeSet<(String, String)>,
+    /// Sync ids of playlists whose chosen cover changed.
+    pub playlist_covers: BTreeSet<String>,
 }
 
 impl Dirty {
@@ -44,7 +49,7 @@ impl Dirty {
 
     /// True when anything at all changed, plays included.
     pub fn changed(&self) -> bool {
-        !self.is_empty() || self.listens > 0
+        !self.is_empty() || self.listens > 0 || !self.album_covers.is_empty() || !self.playlist_covers.is_empty()
     }
 
     pub(crate) fn add_key(&mut self, key: &str) {
@@ -61,6 +66,8 @@ impl Dirty {
         self.loves.extend(other.loves);
         self.scalars.extend(other.scalars);
         self.listens += other.listens;
+        self.album_covers.extend(other.album_covers);
+        self.playlist_covers.extend(other.playlist_covers);
     }
 }
 
@@ -203,6 +210,16 @@ impl Engine {
         atomically(conn, || wipe(conn))
     }
 
+    /// Queues the covers chosen before this link, or before the server could keep them, once. Call it after a pull and before the
+    /// pictures of a push are uploaded.
+    pub fn offer_earlier_covers(&self, db: &Db) -> Result<()> {
+        let conn = db.connection();
+        if meta::link(conn)?.is_none() {
+            return Ok(());
+        }
+        atomically(conn, || import::import_covers(conn))
+    }
+
     /// The next push: the oldest unacknowledged mutations that fit one request, or `None` when there are none. A computer linked
     /// before Get Info edits and smart playlists synced queues them first, once.
     pub fn next_push(&self, db: &Db) -> Result<Option<PushRequest>> {
@@ -240,7 +257,7 @@ impl Engine {
             for key in pending::mark_results(conn, &response.results)? {
                 dirty.add_key(&key);
             }
-            let changes = refresh(conn, &dirty)?;
+            let changes = refresh(conn, &mut dirty)?;
             Ok((dirty, changes))
         })?;
         self.deliver(changes);
@@ -348,7 +365,31 @@ impl Engine {
         reset::after_instance_conflict(db.connection())
     }
 
-    /// The playlist covers named by reseeds that no push has carried yet.
+    /// Remembers what the connected server can keep, from the features its `/hello` lists.
+    pub fn note_features(&self, db: &Db, features: &[String]) -> Result<()> {
+        album_covers::note_server(db.connection(), features.iter().any(|feature| feature == album_covers::FEATURE))
+    }
+
+    /// The covers the server names for albums and playlists of this library that this computer does not hold yet.
+    pub fn missing_covers(&self, db: &Db) -> Result<Vec<CoverNeed>> {
+        album_covers::missing(db.connection())
+    }
+
+    /// Stores a fetched cover and answers what it changed.
+    pub fn on_cover(&self, db: &Db, need: &CoverNeed, bytes: &[u8]) -> Result<Dirty> {
+        let conn = db.connection();
+        let mut dirty = Dirty::default();
+        match atomically(conn, || album_covers::apply(conn, need, bytes))? {
+            Applied::Nothing => {}
+            Applied::Playlist(id) => {
+                dirty.playlist_covers.insert(id);
+            }
+            Applied::Albums(names) => dirty.album_covers.extend(names),
+        }
+        Ok(dirty)
+    }
+
+    /// The covers named by changes that no push has carried yet.
     pub fn unsent_cover_hashes(&self, db: &Db) -> Result<Vec<String>> {
         covers::unsent_cover_hashes(db.connection())
     }
@@ -358,9 +399,10 @@ impl Engine {
         Ok(covers::local_blob(db.connection(), hash)?.map(|blob| (blob.mime, blob.bytes)))
     }
 
-    /// Drops a cover this device cannot upload from the reseeds not yet sent.
+    /// Drops a cover this device cannot upload from the changes not yet sent.
     pub fn drop_cover(&self, db: &Db, hash: &str) -> Result<()> {
-        covers::strip_cover(db.connection(), hash)
+        let conn = db.connection();
+        atomically(conn, || covers::strip_cover(conn, hash))
     }
 
     /// Reseeds the server refused that named covers, as `(mutation id, argument hash, blob hashes)`.
@@ -437,7 +479,7 @@ impl Engine {
     }
 }
 
-fn refresh(conn: &Connection, dirty: &Dirty) -> Result<Vec<ScalarChange>> {
+fn refresh(conn: &Connection, dirty: &mut Dirty) -> Result<Vec<ScalarChange>> {
     match materialize::caller(conn)? {
         Some(caller) => materialize::refresh(conn, dirty, &caller),
         None => Ok(Vec::new()),
@@ -464,7 +506,7 @@ fn apply_page(conn: &Connection, response: &PullResponse) -> Result<(Dirty, Vec<
             if index == last {
                 finish_page(conn, response, &mut chunk_dirty)?;
             }
-            let changes = refresh(conn, &chunk_dirty)?;
+            let changes = refresh(conn, &mut chunk_dirty)?;
             Ok((chunk_dirty, changes))
         })?;
         dirty.merge(chunk_dirty);
@@ -490,7 +532,7 @@ fn finish_page(conn: &Connection, response: &PullResponse, dirty: &mut Dirty) ->
 }
 
 fn wipe(conn: &Connection) -> Result<()> {
-    for table in ["sync_pending", "sync_base", "sync_ghosts", "sync_meta"] {
+    for table in ["sync_pending", "sync_base", "sync_ghosts", "sync_covers", "sync_meta"] {
         conn.execute(&format!("DELETE FROM {table}"), [])?;
     }
     conn.execute("UPDATE playlists SET syncId = NULL", [])?;

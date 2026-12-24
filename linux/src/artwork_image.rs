@@ -13,7 +13,9 @@ pub const DECODE_LIMIT: u32 = 3200;
 /// The side of the square a saved cover is rendered at, at most.
 pub const OUTPUT_LIMIT: u32 = 1600;
 
-const JPEG_QUALITY: u8 = 90;
+/// The qualities a cover is saved at, the best first, until one fits the size Flaccy Server stores.
+const JPEG_QUALITIES: [u8; 4] = [90, 80, 70, 55];
+const MAX_JPEG_BYTES: usize = 2 * 1024 * 1024;
 
 /// Decodes `bytes`, upright and no larger than `limit` on the long edge. None
 /// when the bytes are not an image the build can read.
@@ -84,11 +86,17 @@ fn crop_visible(source: &RgbaImage, framing: &ArtworkFraming) -> Option<RgbaImag
 
 fn encode_jpeg(image: &RgbaImage) -> Option<Vec<u8>> {
     let flattened = flatten_onto_black(image);
-    let mut out = Vec::new();
-    JpegEncoder::new_with_quality(&mut out, JPEG_QUALITY)
-        .encode_image(&flattened)
-        .ok()?;
-    Some(out)
+    let mut smallest = None;
+    for quality in JPEG_QUALITIES {
+        let mut out = Vec::new();
+        JpegEncoder::new_with_quality(&mut out, quality).encode_image(&flattened).ok()?;
+        let fits = out.len() <= MAX_JPEG_BYTES;
+        smallest = Some(out);
+        if fits {
+            break;
+        }
+    }
+    smallest
 }
 
 fn flatten_onto_black(image: &RgbaImage) -> DynamicImage {
@@ -206,6 +214,19 @@ mod tests {
         let jpeg = render_jpeg(&source, &framing).expect("renders");
         let back = image::load_from_memory(&jpeg).expect("reads back");
         assert_eq!(back.dimensions(), (900, 900));
+    }
+
+    #[test]
+    fn a_picture_full_of_noise_is_saved_small_enough_for_a_server_to_keep() {
+        let mut seed = 1u32;
+        let noise = RgbaImage::from_fn(1700, 1700, |_, _| {
+            seed = seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let [red, green, blue, _] = seed.to_be_bytes();
+            Rgba([red, green, blue, 255])
+        });
+        let framing = ArtworkFraming::new(1700.0, 1700.0, 400.0).expect("framing");
+        let jpeg = render_jpeg(&noise, &framing).expect("renders");
+        assert!(jpeg.len() <= MAX_JPEG_BYTES, "{} bytes", jpeg.len());
     }
 
     #[test]

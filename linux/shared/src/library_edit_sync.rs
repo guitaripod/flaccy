@@ -8,11 +8,16 @@
 //! - `pref/album/<key>`: an album's year and genre, keyed by the song key of
 //!   the album's title and artist as the album page shows them; the document
 //!   names the album because a key cannot be read back.
+//! - `pref/cover/<key>`: the picture the person chose for an album, keyed like
+//!   its year and genre. The document names the picture by the SHA-256 it is
+//!   stored under on the server and lists the names the album's songs carry; a
+//!   cleared scalar means the original artwork is back.
 //! - `pref/smart/<sync id>`: a smart playlist's name, rules and creation time;
 //!   the rules travel as their stored JSON text so a seed above `i64::MAX`
 //!   survives every JSON reader. A cleared scalar means it was deleted.
 //!
-//! Every Flaccy Server release accepts all three. Mirrors
+//! Every Flaccy Server release accepts all four, but only one that lists
+//! `album.covers` in `/hello` keeps the pictures. Mirrors
 //! `Core/FlaccyCore/Sources/FlaccyCore/ServerSync/LibraryEditDocuments.swift`;
 //! the tests assert the same cases.
 
@@ -22,7 +27,12 @@ use serde_json::{json, Map, Value};
 
 pub const SONG_EDIT_PREFIX: &str = "meta/";
 pub const ALBUM_DETAILS_PREFIX: &str = "pref/album/";
+pub const ALBUM_COVER_PREFIX: &str = "pref/cover/";
 pub const SMART_PLAYLIST_PREFIX: &str = "pref/smart/";
+
+/// How many bytes of names a cover document lists, which keeps it well under
+/// the 4 KiB a server takes for a `pref/` value.
+const COVER_NAMES_BUDGET: usize = 2_400;
 
 /// A song's Get Info edit as Flaccy Server carries it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -175,6 +185,76 @@ impl AlbumDetailsDocument {
     }
 }
 
+/// The picture the person chose for an album, as Flaccy Server carries it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AlbumCoverDocument {
+    pub title: String,
+    pub artist: String,
+    /// The album title and performer pairs the album's songs carry, as many as fit.
+    pub names: Vec<(String, String)>,
+    /// The SHA-256 of the picture, or `None` when the device could not upload it.
+    pub blob: Option<String>,
+}
+
+impl AlbumCoverDocument {
+    /// `names` begins with the title and artist the album page shows. `None`
+    /// when there is no name to file the picture under.
+    pub fn new(names: &[(String, String)], blob: &str) -> Option<Self> {
+        let (title, artist) = names.first().filter(|(title, _)| !title.is_empty())?;
+        let mut room = COVER_NAMES_BUDGET;
+        let listed = names[1..]
+            .iter()
+            .take_while(|(title, artist)| {
+                let size = title.len() + artist.len() + 6;
+                let fits = size <= room;
+                room = room.saturating_sub(size);
+                fits
+            })
+            .cloned()
+            .collect();
+        Some(Self {
+            title: title.clone(),
+            artist: artist.clone(),
+            names: listed,
+            blob: Some(blob.to_owned()),
+        })
+    }
+
+    pub fn scalar_key(album_key: &str) -> String {
+        format!("{ALBUM_COVER_PREFIX}{album_key}")
+    }
+
+    pub fn to_json(&self) -> Value {
+        json!({
+            "v": 1,
+            "title": self.title,
+            "artist": self.artist,
+            "names": self.names.iter().map(|(title, artist)| json!([title, artist])).collect::<Vec<_>>(),
+            "blob": self.blob,
+        })
+    }
+
+    pub fn from_json(value: &Value) -> Option<Self> {
+        let title = value.get("title")?.as_str().filter(|title| !title.is_empty())?;
+        let artist = value.get("artist")?.as_str()?;
+        let names = value.get("names").and_then(Value::as_array).into_iter().flatten().filter_map(|pair| {
+            let title = pair.get(0)?.as_str().filter(|title| !title.is_empty())?;
+            Some((title.to_owned(), pair.get(1)?.as_str()?.to_owned()))
+        });
+        Some(Self {
+            title: title.to_owned(),
+            artist: artist.to_owned(),
+            names: names.collect(),
+            blob: value.get("blob").and_then(Value::as_str).filter(|blob| is_blob_hash(blob)).map(str::to_owned),
+        })
+    }
+}
+
+/// True for the 64 lowercase hex characters a stored picture is named by.
+fn is_blob_hash(text: &str) -> bool {
+    text.len() == 64 && text.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+}
+
 /// A smart playlist as Flaccy Server carries it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SmartPlaylistDocument {
@@ -277,6 +357,42 @@ mod tests {
         assert_eq!(cleared.to_json()["genre"], "");
         assert_eq!(AlbumDetailsDocument::from_json(&cleared.to_json()), Some(cleared));
         assert_eq!(AlbumDetailsDocument::from_json(&json!({"artist": "A"})), None);
+    }
+
+    #[test]
+    fn an_album_cover_names_its_picture_and_the_songs_it_covers() {
+        let blob = "ab".repeat(32);
+        let names = [("Album", "Artist"), ("Album", "Artist feat. Guest"), ("Album (Disc 2)", "Artist")]
+            .map(|(title, artist)| (title.to_owned(), artist.to_owned()));
+        let document = AlbumCoverDocument::new(&names, &blob).unwrap();
+        let json = document.to_json();
+        assert_eq!(
+            json,
+            json!({"v": 1, "title": "Album", "artist": "Artist", "blob": blob,
+                   "names": [["Album", "Artist feat. Guest"], ["Album (Disc 2)", "Artist"]]})
+        );
+        assert_eq!(AlbumCoverDocument::from_json(&json), Some(document));
+        assert_eq!(AlbumCoverDocument::scalar_key("ab"), "pref/cover/ab");
+        assert_eq!(AlbumCoverDocument::new(&[], &blob), None);
+        assert_eq!(AlbumCoverDocument::new(&[(String::new(), "Artist".into())], &blob), None);
+    }
+
+    #[test]
+    fn an_album_cover_without_a_usable_picture_names_none() {
+        for blob in [json!(null), json!("../secret"), json!("AB".repeat(32)), json!(7)] {
+            let document = AlbumCoverDocument::from_json(&json!({"title": "A", "artist": "B", "blob": blob})).unwrap();
+            assert_eq!((document.blob, document.names), (None, Vec::new()));
+        }
+        assert_eq!(AlbumCoverDocument::from_json(&json!({"title": "", "artist": "B"})), None);
+    }
+
+    #[test]
+    fn a_compilation_of_many_performers_stays_under_the_servers_limit() {
+        let names: Vec<(String, String)> =
+            (0..500).map(|n| ("A \"Quoted\" Compilation".to_owned(), format!("Performer \"{n}\""))).collect();
+        let document = AlbumCoverDocument::new(&names, &"0".repeat(64)).unwrap();
+        assert!(document.names.len() > 40);
+        assert!(document.to_json().to_string().len() < 4_096);
     }
 
     #[test]

@@ -1532,29 +1532,31 @@ impl Db {
         keys: &[(String, String)],
         data: &[u8],
     ) -> Result<(), rusqlite::Error> {
-        let tx = self.conn.unchecked_transaction()?;
-        for (title, artist) in keys {
-            tx.execute(
-                "INSERT INTO albumInfo (title, artist, customCoverData) VALUES (?1, ?2, ?3)
-                 ON CONFLICT(title, artist) DO UPDATE SET customCoverData = excluded.customCoverData",
-                params![title, artist, data],
-            )?;
-        }
-        tx.commit()
+        crate::server_sync::record(&self.conn, |recorder| {
+            for (title, artist) in keys {
+                self.conn.execute(
+                    "INSERT INTO albumInfo (title, artist, customCoverData) VALUES (?1, ?2, ?3)
+                     ON CONFLICT(title, artist) DO UPDATE SET customCoverData = excluded.customCoverData",
+                    params![title, artist, data],
+                )?;
+            }
+            recorder.album_cover_set(keys, data)
+        })
     }
 
     /// Takes the person's cover away from every key, so the original artwork
     /// shows again. Rows the editor created stay: they are ordinary empty
     /// `albumInfo` rows, the same thing enrichment leaves behind.
     pub fn clear_custom_cover(&self, keys: &[(String, String)]) -> Result<(), rusqlite::Error> {
-        let tx = self.conn.unchecked_transaction()?;
-        for (title, artist) in keys {
-            tx.execute(
-                "UPDATE albumInfo SET customCoverData = NULL WHERE title = ?1 AND artist = ?2",
-                params![title, artist],
-            )?;
-        }
-        tx.commit()
+        crate::server_sync::record(&self.conn, |recorder| {
+            for (title, artist) in keys {
+                self.conn.execute(
+                    "UPDATE albumInfo SET customCoverData = NULL WHERE title = ?1 AND artist = ?2",
+                    params![title, artist],
+                )?;
+            }
+            recorder.album_cover_cleared(keys)
+        })
     }
 
     pub fn has_custom_cover(&self, keys: &[(String, String)]) -> bool {
@@ -1589,19 +1591,34 @@ impl Db {
     }
 
     pub fn set_playlist_cover(&self, playlist_id: i64, data: &[u8]) -> Result<(), rusqlite::Error> {
-        self.conn.execute(
-            "UPDATE playlists SET customCoverData = ?1 WHERE id = ?2",
-            params![data, playlist_id],
-        )?;
-        Ok(())
+        crate::server_sync::record(&self.conn, |recorder| {
+            self.conn.execute(
+                "UPDATE playlists SET customCoverData = ?1 WHERE id = ?2",
+                params![data, playlist_id],
+            )?;
+            recorder.playlist_cover_set(playlist_id, data)
+        })
     }
 
     pub fn clear_playlist_cover(&self, playlist_id: i64) -> Result<(), rusqlite::Error> {
-        self.conn.execute(
-            "UPDATE playlists SET customCoverData = NULL WHERE id = ?1",
-            params![playlist_id],
-        )?;
-        Ok(())
+        crate::server_sync::record(&self.conn, |recorder| {
+            self.conn.execute(
+                "UPDATE playlists SET customCoverData = NULL WHERE id = ?1",
+                params![playlist_id],
+            )?;
+            recorder.playlist_cover_cleared(playlist_id)
+        })
+    }
+
+    /// The playlists here that are known to the server under these ids.
+    pub fn playlist_ids_synced_as(&self, sync_ids: &std::collections::BTreeSet<String>) -> Vec<i64> {
+        let Ok(mut stmt) = self.conn.prepare_cached("SELECT id FROM playlists WHERE syncId = ?1") else {
+            return Vec::new();
+        };
+        sync_ids
+            .iter()
+            .filter_map(|id| stmt.query_row(params![id], |row| row.get(0)).ok())
+            .collect()
     }
 
     pub fn has_playlist_cover(&self, playlist_id: i64) -> bool {
@@ -2385,6 +2402,9 @@ impl Db {
                 "UPDATE playlists SET customCoverData = (SELECT customCoverData FROM playlists WHERE id = ?1) WHERE id = ?2",
                 params![id, copy],
             )?;
+            if let Some(cover) = self.playlist_cover(copy) {
+                recorder.playlist_cover_set(copy, &cover)?;
+            }
             Ok(copy)
         })
     }
