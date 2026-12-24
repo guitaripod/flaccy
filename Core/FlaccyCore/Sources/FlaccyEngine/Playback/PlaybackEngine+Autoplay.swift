@@ -7,7 +7,7 @@ extension PlaybackEngine {
     /// Extends the queue ahead of exhaustion so the KVO advance path always has a
     /// next item to preload, keeping continuation gapless.
     func scheduleAutoplayContinuationIfNeeded() {
-        guard autoplaySimilarWhenQueueEnds, !autoplayContinuationInFlight, repeatMode == .off else { return }
+        guard autoplaySimilarWhenQueueEnds, !autoplayContinuationInFlight, repeatMode == .off, restOfMovedQueue == nil else { return }
         guard !queue.isEmpty, currentIndex >= queue.count - Self.autoplayContinuationLookahead else { return }
         buildAutoplayContinuation(then: nil)
     }

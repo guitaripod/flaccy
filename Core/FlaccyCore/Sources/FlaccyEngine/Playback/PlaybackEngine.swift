@@ -83,6 +83,8 @@ public final class PlaybackEngine {
     /// exhaustion fallback only runs once the audio has already stopped.
     static let autoplayContinuationLookahead = 3
     var pendingQueueExhaustion = false
+    /// Runs while the rest of a moved queue is on its way, and gives up on it after a while.
+    var restOfMovedQueue: Task<Void, Never>?
 
     public weak var host: (any PlaybackEngineHost)?
 

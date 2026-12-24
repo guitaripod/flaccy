@@ -6,7 +6,7 @@ import XCTest
 
 /// Songs that cannot play, with real files and a real player: a damaged song is left for the next one, a queue without a
 /// playable song stops instead of going round, and nothing ever starts by itself while the music is paused or another
-/// app has the sound.
+/// app has the sound. A queue that moves here from another device gets no similar songs before the rest of it is in.
 nonisolated final class PlaybackFailureTests: XCTestCase {
 
     private var folder: URL!
@@ -178,6 +178,25 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
         engine.seek(to: 60)
 
         XCTAssertEqual(engine.currentTime, 60)
+    }
+
+    @MainActor func testSimilarSongsWaitForTheRestOfAMovedQueue() async throws {
+        let first = try song("First"), second = try song("Second"), similar = try song("Similar")
+        let autoplayed = engine.autoplaySimilarWhenQueueEnds
+        engine.autoplaySimilarWhenQueueEnds = true
+        defer { engine.autoplaySimilarWhenQueueEnds = autoplayed }
+        engine.continuationBuilder = { _ in [similar] }
+
+        try engine.adoptQueue(
+            [first], startingAt: 0, position: 0, play: true, shuffle: false, repeatMode: .off, context: nil, restFollows: true
+        )
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(engine.queue.map(\.title), ["First"], "nothing slips in before the rest")
+
+        engine.appendAdopted([second], isLast: true)
+        XCTAssertEqual(engine.queue.map(\.title), ["First", "Second"])
+        await wait { self.engine.queue.count == 3 }
+        XCTAssertEqual(engine.queue.map(\.title), ["First", "Second", "Similar"], "similar songs follow the whole queue")
     }
 
     @MainActor private func settle() async {

@@ -166,9 +166,12 @@ impl PlayOn {
             Effect::Send(_) => {}
             Effect::Obey(command) => obey(&core, command),
             Effect::Adopt(adoption) => self.adopt(&core, adoption),
-            Effect::Append { tracks, queue_id } => {
+            Effect::Append { tracks, queue_id, more } => {
                 if core.player.queue_identity().0 == queue_id {
                     core.player.append_tracks(tracks);
+                }
+                if !more {
+                    core.rest_of_moved_queue_arrived();
                 }
             }
             Effect::Enqueue { tracks, place } | Effect::QueueHere { tracks, place } => enqueue(&core, tracks, place),
@@ -195,6 +198,7 @@ impl PlayOn {
             adoption.shuffle,
             mode_of(adoption.repeat),
             context,
+            adoption.rest_follows,
         );
         let result = taken.ok_or_else(|| "failed".to_owned());
         self.send(Input::Adopted { transfer: adoption.transfer, result });

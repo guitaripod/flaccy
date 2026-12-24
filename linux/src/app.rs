@@ -77,6 +77,8 @@ pub struct AppCore {
     pub sleep_remaining: Cell<Option<i64>>,
     pub sleep_end_of_track: Cell<bool>,
     pub autoplay_in_flight: Cell<bool>,
+    /// Runs while the rest of a moved queue is on its way, and gives up on it after a while.
+    rest_of_moved_queue: RefCell<Option<glib::SourceId>>,
     pub wantlist_in_flight: Cell<bool>,
     pub downloads: crate::downloads::DownloadHandle,
     pub music_video: crate::musicvideo::MusicVideoHandle,
@@ -180,6 +182,8 @@ const SESSION_TRAILING_TRACKS: usize = 100;
 /// How often playback progress is written while a song plays, in seconds.
 const SESSION_PROGRESS_INTERVAL: f64 = 15.0;
 const PLAYHEAD_PROGRESS_INTERVAL: f64 = 10.0;
+/// How long similar songs wait for the rest of a moved queue once the device that sends it has gone quiet.
+const REST_OF_QUEUE_PATIENCE: Duration = Duration::from_secs(10);
 /// How long queue and track changes wait to be written as one session.
 const SESSION_SAVE_DELAY: Duration = Duration::from_millis(300);
 /// How long a settled change waits before it is written to the config file, so
@@ -246,6 +250,7 @@ impl AppCore {
             sleep_remaining: Cell::new(None),
             sleep_end_of_track: Cell::new(false),
             autoplay_in_flight: Cell::new(false),
+            rest_of_moved_queue: RefCell::new(None),
             wantlist_in_flight: Cell::new(false),
             downloads: crate::downloads::DownloadHandle::new(),
             music_video: crate::musicvideo::MusicVideoHandle::new(),
@@ -1138,7 +1143,8 @@ impl AppCore {
     }
 
     /// Plays a queue another device moved here, in its order and from its place, under the name it came with or the one its
-    /// songs give it. The queue's new name, `None` when the player could not take it.
+    /// songs give it. With `rest_follows` more songs are on their way, and no similar ones are added before they are in. The
+    /// queue's new name, `None` when the player could not take it.
     #[allow(clippy::too_many_arguments)]
     pub fn adopt_moved_queue(
         self: &Rc<Self>,
@@ -1149,13 +1155,42 @@ impl AppCore {
         shuffle: bool,
         repeat: RepeatMode,
         context: Option<PlaybackContext>,
+        rest_follows: bool,
     ) -> Option<String> {
         if tracks.is_empty() {
             return None;
         }
         crate::scrobbler::checkpoint_skip(self);
         *self.context.borrow_mut() = context.unwrap_or_else(|| self.context_for(&tracks));
-        self.player.adopt_queue(tracks, start, elapsed, play, shuffle, repeat)
+        self.wait_for_the_rest(rest_follows);
+        let name = self.player.adopt_queue(tracks, start, elapsed, play, shuffle, repeat);
+        if name.is_none() {
+            self.wait_for_the_rest(false);
+        }
+        name
+    }
+
+    /// Holds similar songs back until the rest of a moved queue is in, or the device that sends it has gone quiet.
+    fn wait_for_the_rest(self: &Rc<Self>, rest_follows: bool) {
+        if let Some(earlier) = self.rest_of_moved_queue.take() {
+            earlier.remove();
+        }
+        if !rest_follows {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        let wait = glib::timeout_add_local_once(REST_OF_QUEUE_PATIENCE, move || {
+            let Some(core) = weak.upgrade() else { return };
+            core.rest_of_moved_queue.take();
+            core.maybe_schedule_autoplay();
+        });
+        self.rest_of_moved_queue.replace(Some(wait));
+    }
+
+    /// The last part of a moved queue is in, so similar songs may follow it.
+    pub fn rest_of_moved_queue_arrived(self: &Rc<Self>) {
+        self.wait_for_the_rest(false);
+        self.maybe_schedule_autoplay();
     }
 
     /// An album when every song belongs to one library album, else whatever the
@@ -2234,7 +2269,7 @@ impl AppCore {
         if !self.config.borrow().autoplay_continuation {
             return;
         }
-        if self.autoplay_in_flight.get() {
+        if self.autoplay_in_flight.get() || self.rest_of_moved_queue.borrow().is_some() {
             return;
         }
         if self.player.repeat_mode() != crate::player::RepeatMode::Off {

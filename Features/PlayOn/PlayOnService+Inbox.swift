@@ -142,7 +142,7 @@ extension PlayOnService {
         do {
             try engine.adoptQueue(
                 kept, startingAt: start, position: TimeInterval(positionMs) / 1000, play: load.play, shuffle: load.shuffle,
-                repeatMode: load.repeatMode.mode, context: load.context?.playbackContext
+                repeatMode: load.repeatMode.mode, context: load.context?.playbackContext, restFollows: load.more
             )
         } catch {
             incoming[load.transfer] = nil
@@ -178,7 +178,7 @@ extension PlayOnService {
                 self.incoming[transfer] = nil
                 return
             }
-            engine.appendAdopted(engine.tracks(from: records).compactMap(\.self))
+            engine.appendAdopted(engine.tracks(from: records).compactMap(\.self), isLast: !more)
             self.incoming[transfer]?.appending = false
             if more { self.appendWaiting(transfer) } else { self.incoming[transfer] = nil }
         }
