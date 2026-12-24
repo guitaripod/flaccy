@@ -158,7 +158,6 @@ final class DiscoverTodayView: UIView {
         storyLabel.setContentCompressionResistancePriority(.fittingSizeLevel, for: .vertical)
         storyLabel.setContentHuggingPriority(.defaultHigh, for: .vertical)
         reasonIcon.tintColor = .white
-        reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(font: fonts.reason, scale: .small)
         reasonIcon.setContentHuggingPriority(.required, for: .horizontal)
         reasonIcon.setContentCompressionResistancePriority(.required, for: .horizontal)
         for label in [titleLabel, artistLabel] { label.setContentCompressionResistancePriority(.required, for: .vertical) }
@@ -285,6 +284,7 @@ final class DiscoverTodayView: UIView {
 
     /// Says why in fewer words where the sentence would end in dots.
     private func fitReason() {
+        reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(beside: reasonLabel.font)
         reasonLabel.text = reasons.whole
         reasonLabel.superview?.superview?.layoutIfNeeded()
         let font = reasonLabel.font.withSize(reasonLabel.font.pointSize * Self.smallest)
@@ -302,6 +302,14 @@ final class DiscoverTodayView: UIView {
         let lines = max(0, Int(room / factsLabel.font.lineHeight))
         let fitting = facts.prefix(lines).joined(separator: "\n")
         if factsLabel.text != fitting { factsLabel.text = fitting }
+    }
+}
+
+extension UIImage.SymbolConfiguration {
+
+    /// As large as the words in `font` beside it. Made from the font itself, a symbol grows with the text size a second time.
+    convenience init(beside font: UIFont) {
+        self.init(pointSize: font.pointSize, weight: .semibold, scale: .small)
     }
 }
 
@@ -344,12 +352,14 @@ final class DiscoverScoreView: UIStackView {
         axis = .vertical
         spacing = 0
         alignment = .leading
-        numberLabel.font = UIFontMetrics(forTextStyle: .title1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 34, weight: .bold), maximumPointSize: 46)
-        reviewsLabel.font = .scaled(.footnote, size: 13, weight: .medium, maxSize: 19)
+        numberLabel.font = Self.numberFont()
+        reviewsLabel.font = Self.reviewsFont()
         reviewsLabel.textColor = .flaccySecondaryLabel
+        reviewsLabel.adjustsFontSizeToFitWidth = true
+        reviewsLabel.minimumScaleFactor = 0.6
         for label in [numberLabel, reviewsLabel] {
             label.adjustsFontForContentSizeCategory = true
-            label.setContentCompressionResistancePriority(.required, for: .horizontal)
+            label.setContentCompressionResistancePriority(.almostRequired, for: .horizontal)
             addArrangedSubview(label)
         }
     }
@@ -375,6 +385,19 @@ final class DiscoverVerdictsView: UIStackView {
 
     static let lineHeight: CGFloat = 23
     private var shown: [DiscoverTodayWords.Verdict] = []
+
+    private static func numberFont(_ traits: UITraitCollection? = nil) -> UIFont {
+        UIFontMetrics(forTextStyle: .title1).scaledFont(for: .monospacedDigitSystemFont(ofSize: 34, weight: .bold), maximumPointSize: 46, compatibleWith: traits)
+    }
+
+    private static func reviewsFont(_ traits: UITraitCollection? = nil) -> UIFont {
+        .scaled(.footnote, size: 13, weight: .medium, maxSize: 19, for: traits)
+    }
+
+    /// How tall it is with a line for the number of reviews under the score.
+    static func height(_ traits: UITraitCollection) -> CGFloat {
+        numberFont(traits).lineHeight + reviewsFont(traits).lineHeight
+    }
 
     init() {
         super.init(frame: .zero)

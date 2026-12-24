@@ -132,7 +132,7 @@ final class DiscoverDailyView: UIView {
         factsLabel.font = fonts.facts
         storyLabel.font = fonts.story
         reasonLabel.numberOfLines = isFlat ? 1 : 3
-        reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(font: fonts.reason, scale: .small)
+        reasonIcon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(beside: fonts.reason)
     }
 
     /// Lays the card out `width` wide, giving each part its frame counted from the leading edge, and answers how tall it is.
