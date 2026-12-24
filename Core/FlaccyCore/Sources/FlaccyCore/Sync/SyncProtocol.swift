@@ -45,6 +45,10 @@ public enum SyncKeys {
     /// `ThemeWatchLook` (phone -> watch, via updateApplicationContext).
     public static let theme = "theme"
 
+    /// What the watch shows of Discover, as an encoded `Discover.Wrist`
+    /// (phone -> watch, via updateApplicationContext).
+    public static let discover = "discover"
+
     /// User-info command (phone -> watch).
     public static let command = "command"
     public static let removePaths = "removePaths"
@@ -58,6 +62,11 @@ public enum SyncKeys {
     public static let commandRemoved = "removed"
     public static let commandPlays = "plays"
     public static let plays = "plays"
+
+    /// User-info command (watch -> phone): an album was put on the Wantlist
+    /// there or taken off it (`wish`, an encoded `Discover.Wish`).
+    public static let commandWish = "wish"
+    public static let wish = "wish"
 }
 
 /// The file-transfer metadata of the phone's `WatchCatalog`, and how a transfer is told to carry one.

@@ -6,8 +6,9 @@ import SwiftUI
 /// `--shot-stage` only reports storage, `--shot-storage`, `--shot-artists`, `--shot-genres`, `--shot-genre` (the first
 /// genre), `--shot-playlists` and `--shot-playlist`
 /// (the first playlist; the phone's catalog must be in place) open those screens with a believable
-/// storage figure, and `--shot-empty` draws the empty library without touching
-/// the data. Marketing frames use only the seeded fictional catalog.
+/// storage figure, `--shot-discover` and `--shot-discovered` (the first of the trending albums) open Discover's (what the
+/// paired phone sent must be in place), `--shot-want` then puts that album on the Wantlist and `--shot-unwant` takes it off,
+/// and `--shot-empty` draws the empty library without touching the data. Marketing frames use only the seeded fictional catalog.
 enum LibraryShots {
 
     static var forcesEmptyLibrary: Bool { has("--shot-empty") }
@@ -38,8 +39,9 @@ enum LibraryShots {
     /// `--shot-scroll <landmark>[:<y>]` names a row to scroll to and,
     /// optionally, how far down the screen (0 top, 1 bottom) it should land, so
     /// a landmark can clear the navigation bar's blur. Landmarks: `albums`,
-    /// `end`, `upnext` (the queue's heading), `tracks` (an album's first song)
-    /// and `firstalbum`.
+    /// `end`, `upnext` (the queue's heading), `tracks` (an album's first song),
+    /// `firstalbum`, `today` (the album of the day), `trending` and `album` (one
+    /// of the trending albums on its page).
     static func landmark(for target: String) -> (id: String, anchor: UnitPoint?) {
         let parts = target.split(separator: ":", maxSplits: 1).map(String.init)
         let fraction = parts.count == 2 ? Double(parts[1]) : nil
@@ -77,6 +79,12 @@ enum LibraryShots {
         if has("--shot-storage") { path.wrappedValue.append(Route.storage) }
         if has("--shot-playlists") || has("--shot-playlist") { path.wrappedValue.append(Route.playlists) }
         if has("--shot-playlist"), let first = store.playlists.first { path.wrappedValue.append(Route.playlist(first.id)) }
+        if has("--shot-discover") || has("--shot-discovered") { path.wrappedValue.append(Route.discover) }
+        if has("--shot-discovered"), let first = WatchDiscoverStore.shared.trending.first {
+            path.wrappedValue.append(Route.discovered(first))
+            try? await Task.sleep(for: .seconds(2))
+            if has("--shot-want") || has("--shot-unwant") { WatchDiscoverStore.shared.want(first, has("--shot-want")) }
+        }
         await keepStaged(status)
         #endif
     }
@@ -85,7 +93,7 @@ enum LibraryShots {
     private static var stagesAnything: Bool {
         [
             "--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-genres", "--shot-genre",
-            "--shot-stage", "--shot-playlists", "--shot-playlist",
+            "--shot-stage", "--shot-playlists", "--shot-playlist", "--shot-discover", "--shot-discovered",
         ]
             .contains(where: has)
     }

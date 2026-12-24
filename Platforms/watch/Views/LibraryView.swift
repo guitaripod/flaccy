@@ -8,6 +8,7 @@ struct LibraryView: View {
     @Environment(WatchSyncStatus.self) private var syncStatus
 
     @Environment(PendingRemovals.self) private var pending
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.isLuminanceReduced) private var isDimmed
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -132,6 +133,13 @@ struct LibraryView: View {
                         )
                     }
                     .buttonStyle(.plain)
+                }
+            }
+
+            if let today = WatchDiscoverStore.shared.today {
+                Section {
+                    TodaysAlbumRow(album: today) { onOpen(.discover) }
+                        .id("today")
                 }
             }
 

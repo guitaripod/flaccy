@@ -41,6 +41,7 @@ final class WatchSyncService: NSObject {
     var ledger: WatchSyncLedger
     let transcoder: WatchTranscoder
     let metrics = WatchSyncMetrics()
+    let discover = WatchDiscover()
 
     private(set) var profile: WatchAudioProfile
     private(set) var watchUsedBytes: Int64 = 0
@@ -90,6 +91,7 @@ final class WatchSyncService: NSObject {
         observeServerMoves()
         observeRevisions()
         observeAccent()
+        discover.follow { [weak self] in self?.scheduleContextPublish() }
         ContinuedWork.watchSync.onExpiration = { [weak self] _ in self?.suspendPreparation() }
     }
 

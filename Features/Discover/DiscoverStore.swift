@@ -79,6 +79,9 @@ final class DiscoverStore {
     /// The album of the day as Home shows it, which asks no catalogue.
     var leaf: Discover.Leaf? { memory.leaf(of: Self.day(at: now()).number) }
 
+    /// The albums picked for the days from the last one on which any were, for the watch to show each on its own.
+    var week: [Discover.Leaf] { memory.week }
+
     /// Brings Discover up to date: what is kept at once, then whatever is newer. Called when a screen of it comes on, and
     /// with `anew` when the person asks.
     func open(anew: Bool = false) {
@@ -302,10 +305,17 @@ final class DiscoverStore {
     /// Where an album stands with the person, one the catalogue in hand does not hold included, which is then known by its
     /// name.
     func standing(of album: Discover.Album) -> Discover.Place {
-        if let world = edition?.world, let place = world.place(album.id) { return person.place(world, place) }
-        if named(album) != nil { return .owned }
-        let key = WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)
-        return WantlistService.shared.wantedItems().contains { $0.normKey == key } ? .wanted : .none
+        standings(of: [album])[0]
+    }
+
+    /// The same for several of them.
+    func standings(of albums: [Discover.Album]) -> [Discover.Place] {
+        lazy var wanted = Set(WantlistService.shared.wantedItems().map(\.normKey))
+        return albums.map { album in
+            if let world = edition?.world, let place = world.place(album.id) { return person.place(world, place) }
+            if named(album) != nil { return .owned }
+            return wanted.contains(WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)) ? .wanted : .none
+        }
     }
 
     /// The library's own copy of an album, the fullest when it has several.

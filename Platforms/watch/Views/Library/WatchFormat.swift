@@ -45,6 +45,15 @@ enum WatchFormat {
         count == 1 ? String(localized: "1 playlist") : String(localized: "\(count) playlists")
     }
 
+    static func reviews(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 review") : String(localized: "\(count) reviews")
+    }
+
+    /// The Wantlist on a button beside a plus or a checkmark, where a language whose name for it is long has a shorter word.
+    static var wantlist: String {
+        String(localized: "discover.button.wantlist", defaultValue: "Wantlist", comment: "On a narrow button beside a plus or a checkmark: puts an album on the Wantlist")
+    }
+
     static func runtime(_ interval: TimeInterval) -> String {
         let minutes = max(1, (interval / 60).rounded())
         return runtimeFormatter.string(from: minutes * 60) ?? ""

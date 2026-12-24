@@ -10,6 +10,8 @@ enum Route: Hashable {
     case playlists
     case playlist(String)
     case storage
+    case discover
+    case discovered(Discover.Leaf)
     case nowPlaying
 }
 
@@ -87,6 +89,10 @@ struct RootView: View {
             PlaylistDetailView(id: id, onShowNowPlaying: { path.append(Route.nowPlaying) })
         case .storage:
             StorageView(onRemovedAll: popToLibrary)
+        case .discover:
+            DiscoverView(onOpen: { path.append($0) })
+        case .discovered(let album):
+            DiscoveredAlbumView(album: album)
         case .nowPlaying:
             NowPlayingView()
         }

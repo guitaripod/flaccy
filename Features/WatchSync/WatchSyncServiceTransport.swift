@@ -170,10 +170,10 @@ extension WatchSyncService {
     }
 
     /// Mirrors the phone's side of the story onto the wrist in one application
-    /// context: the enrichment job, the run being sent and the accent. The
-    /// context replaces the previous one wholesale, so it always carries all
-    /// three, and a payload that says nothing new is never sent because every
-    /// update costs the radio.
+    /// context: the enrichment job, the run being sent, the accent and the
+    /// albums of Discover. The context replaces the previous one wholesale, so
+    /// it always carries all of them, and a payload that says nothing new is
+    /// never sent because every update costs the radio.
     private func flushContext() {
         guard let wcSession, wcSession.activationState == .activated, wcSession.isWatchAppInstalled else { return }
         var context: [String: Data] = [:]
@@ -185,6 +185,7 @@ extension WatchSyncService {
         }
         context[SyncKeys.accent] = Data(AppAccent.current.rawValue.utf8)
         context[SyncKeys.theme] = ThemeWatchLook(look: AppTheme.shared.look).encoded
+        context[SyncKeys.discover] = discover.wrist?.encoded
         guard context != lastSentContext else { return }
         do {
             try wcSession.updateApplicationContext(context)
@@ -208,6 +209,10 @@ extension WatchSyncService {
         case SyncKeys.commandPlays:
             let entries = (payload[SyncKeys.plays] as? [[String: Any]] ?? []).compactMap { WatchPlayEntry(dictionary: $0) }
             WatchPlayIngestor.ingest(entries, service: self)
+        case SyncKeys.commandWish:
+            guard let wish = Discover.Wish(encoded: payload[SyncKeys.wish] as? Data) else { return }
+            MidgarLog.info("Watch \(wish.isWanted ? "wants" : "no longer wants") \(wish.album.title) by \(wish.album.credit)", category: .connectivity)
+            discover.fulfil(wish)
         default:
             break
         }

@@ -295,6 +295,19 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
         ])
     }
 
+    /// Sends the phone what was wished for of Discover. A wish still waiting to
+    /// be delivered is not sent twice.
+    func tellPhone(_ wishes: [Discover.Wish]) {
+        guard let wcSession, wcSession.activationState == .activated else {
+            MidgarLog.notice("Wishes not sent to the phone yet: session not active", category: .connectivity)
+            return
+        }
+        let waiting = Set(wcSession.outstandingUserInfoTransfers.compactMap { $0.userInfo[SyncKeys.wish] as? Data })
+        for payload in wishes.compactMap(\.encoded) where !waiting.contains(payload) {
+            wcSession.transferUserInfo([SyncKeys.command: SyncKeys.commandWish, SyncKeys.wish: payload])
+        }
+    }
+
     /// Reads the phone's half of the application context. An absent key means
     /// the phone has nothing to say about it right now, which is not the same as
     /// an idle job or an empty run — the last state stands until the phone
@@ -305,6 +318,9 @@ nonisolated final class WatchSyncReceiver: NSObject, @unchecked Sendable {
         }
         if let look = ThemeWatchLook(encoded: context[SyncKeys.theme] as? Data) {
             DispatchQueue.main.async { WatchAccent.shared.adopt(look: look) }
+        }
+        if let wrist = Discover.Wrist(encoded: context[SyncKeys.discover] as? Data) {
+            DispatchQueue.main.async { WatchDiscoverStore.shared.take(wrist) }
         }
         let progress = EnrichmentJobTransfer.decode(context[SyncKeys.enrichmentJob])
         let batch = SyncBatchTransfer.decode(context[SyncKeys.syncBatch])
@@ -468,6 +484,7 @@ nonisolated extension WatchSyncReceiver: WCSessionDelegate {
             self.sendHeartbeatNow()
         }
         WatchPlayLog.shared.sessionDidActivate()
+        Task { @MainActor in WatchDiscoverStore.shared.tellThePhone() }
         deliveryDidFinish()
     }
 
