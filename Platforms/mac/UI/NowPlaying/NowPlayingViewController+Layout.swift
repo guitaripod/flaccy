@@ -102,7 +102,7 @@ extension NowPlayingViewController {
     func applyBackdropTone() {
         let dark = view.effectiveAppearance.isDark
         let base: NSColor = dark ? .black : .white
-        let alphas: [CGFloat] = dark ? [0.62, 0.34, 0.68] : [0.74, 0.6, 0.78]
+        let alphas: [CGFloat] = dark ? [0.62, 0.34, 0.68] : [0.4, 0.15, 0.4]
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         scrim.colors = alphas.map { base.withAlphaComponent($0).cgColor }

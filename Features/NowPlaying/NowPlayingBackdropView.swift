@@ -11,7 +11,8 @@ final class NowPlayingBackdropView: UIView {
         )
         var time: Float
         var fade: Float
-        var padding: SIMD2<Float>
+        var light: Float = 0
+        var padding: Float = 0
     }
 
     private var mtkView: MTKView?
@@ -287,8 +288,7 @@ extension NowPlayingBackdropView: MTKViewDelegate {
                 colorsTo[0], colorsTo[1], colorsTo[2], colorsTo[3]
             ),
             time: motionTime(at: CACurrentMediaTime()),
-            fade: fadeStartTime == nil ? 0 : fade,
-            padding: .zero
+            fade: fadeStartTime == nil ? 0 : fade
         )
         encoder.setRenderPipelineState(pipelineState)
         encoder.setFragmentBytes(&uniforms, length: MemoryLayout<Uniforms>.stride, index: 0)
