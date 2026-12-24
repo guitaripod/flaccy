@@ -3,6 +3,8 @@ use crate::library::Track;
 use crate::lyrics::{Lyrics, LyricsResult, Pace};
 use crate::ui::lyric_captions::CaptionStrip;
 use crate::ui::lyric_line::LyricLine;
+use crate::ui::lyrics_fade::LyricsFade;
+use crate::ui::lyrics_plain::PlainPage;
 use crate::ui::screen::is_watched;
 use crate::ui::{press, Ui};
 use adw::prelude::*;
@@ -154,19 +156,6 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         .build();
     list.add_css_class("lyrics-list");
 
-    let plain_view = gtk::Label::builder()
-        .xalign(0.0)
-        .wrap(true)
-        .wrap_mode(pango::WrapMode::WordChar)
-        .margin_top(8)
-        .margin_bottom(24)
-        .margin_start(16)
-        .margin_end(16)
-        .selectable(true)
-        .build();
-    plain_view.add_css_class("lyric-line");
-    plain_view.add_css_class("lyric-line-current");
-
     let idle = idle_status();
     let status = adw::StatusPage::builder()
         .icon_name("flaccy-lyrics-symbolic")
@@ -183,11 +172,6 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     let synced_scroll = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .child(&list)
-        .vexpand(true)
-        .build();
-    let plain_scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .child(&plain_view)
         .vexpand(true)
         .build();
 
@@ -243,12 +227,13 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         plain_share.upcast_ref(),
         plain_note.button.upcast_ref(),
     ]);
+    let plain_page = PlainPage::new(&plain_corner);
     let synced_overlay = gtk::Overlay::new();
-    synced_overlay.set_child(Some(&synced_scroll));
+    synced_overlay.set_child(Some(&LyricsFade::new(&synced_scroll, &synced_corner)));
     synced_overlay.add_overlay(&resume_reveal);
     synced_overlay.add_overlay(&synced_corner);
     let plain_overlay = gtk::Overlay::new();
-    plain_overlay.set_child(Some(&plain_scroll));
+    plain_overlay.set_child(Some(&LyricsFade::new(&plain_page.scroll, &plain_corner)));
     plain_overlay.add_overlay(&plain_corner);
 
     let captions = Rc::new(CaptionStrip::new());
@@ -502,7 +487,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
         let list = list.clone();
         let show_content = Rc::clone(&show_content);
         let captions = Rc::clone(&captions);
-        let plain_view = plain_view.clone();
+        let plain_page = Rc::clone(&plain_page);
         let status = status.clone();
         let retry = retry.clone();
         let state = Rc::clone(&state);
@@ -586,8 +571,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
                 synced_meaning.set_visible(!sung_lines(document).is_empty());
                 show_content(Content::Synced);
             } else if let Some(plain) = document.plain.as_deref() {
-                plain_view.set_label(plain);
-                plain_view.set_attributes(crate::korean_lines::whole_words(plain).as_ref());
+                plain_page.show(plain);
                 plain_note.show(timing_note(document));
                 plain_meaning.set_visible(!sung_lines(document).is_empty());
                 show_content(Content::Plain);
@@ -756,6 +740,7 @@ pub fn build(ui: &Rc<Ui>, opts: LyricsOptions) -> LyricsPanel {
     let set_insets: Rc<dyn Fn(i32, i32)> = Rc::new(move |top, bottom| {
         synced_corner.set_margin_top(CORNER_MARGIN + top);
         plain_corner.set_margin_top(CORNER_MARGIN + top);
+        plain_page.keep_clear_of_dock(bottom);
         resume_reveal.set_margin_bottom(bottom);
     });
 

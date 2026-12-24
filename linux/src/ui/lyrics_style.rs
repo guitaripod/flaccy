@@ -26,7 +26,7 @@ pub fn apply(size: i32) {
     let scale = crate::ui::ui_scale::current();
     let size = ((size as f64) * scale).round() as i32;
     let css = format!(
-        ".lyric-line, .lyric-text {{ font-size: {size}px; }}\n\
+        ".lyric-line, .lyric-text, .lyric-plain {{ font-size: {size}px; }}\n\
          .lyric-line-backing {{ font-size: {backing}px; }}\n\
          .lyrics-spacer {{ min-height: {spacer}px; }}\n",
         size = size,

@@ -84,9 +84,12 @@ final class LyricCell: UITableViewCell {
         }
     }
 
+    /// Lays the label out before asking how wide it is: until then a new line shrinks toward its middle and stands further in
+    /// than the sung one.
     override func layoutSubviews() {
         super.layoutSubviews()
         if !isCurrentLine, lyricLabel.transform != .identity {
+            contentView.layoutIfNeeded()
             lyricLabel.transform = dimmedTransform()
         }
     }

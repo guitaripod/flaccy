@@ -5,23 +5,44 @@ use std::ops::Range;
 
 use flaccy_shared::lyrics::korean_words;
 use gtk::pango;
+use gtk::prelude::*;
 
-/// The most letters a word may have for a label to keep it whole. A label asks
-/// for the width of the widest piece it cannot break, so a line typed without
-/// spaces would push the panel around it wider.
-const LONGEST_IN_A_LABEL: usize = 8;
+/// The most letters a word may have for a page of text to keep it whole. A line
+/// typed without spaces would run out of a narrow page.
+const LONGEST_ON_A_PAGE: usize = 8;
+const WHOLE_WORD: &str = "whole-word";
 
-/// What stops a label from ending a line inside a Korean word of `text`, or
-/// `None` when it holds no such word.
-pub fn whole_words(text: &str) -> Option<pango::AttrList> {
-    let mut words = korean_words(text);
-    words.retain(|word| text[word.clone()].chars().count() <= LONGEST_IN_A_LABEL);
+/// Keeps the Korean words of a page of text whole where its rows end.
+pub fn keep_words_whole_in(buffer: &gtk::TextBuffer) {
+    let text = buffer.text(&buffer.start_iter(), &buffer.end_iter(), true);
+    let words = words_of_a_page(&text);
     if words.is_empty() {
-        return None;
+        return;
     }
-    let attributes = pango::AttrList::new();
-    keep_together(&words, &attributes);
-    Some(attributes)
+    let tags = buffer.tag_table();
+    let whole = tags.lookup(WHOLE_WORD).unwrap_or_else(|| {
+        let whole = gtk::TextTag::builder().name(WHOLE_WORD).allow_breaks(false).build();
+        tags.add(&whole);
+        whole
+    });
+    for (start, end) in words {
+        buffer.apply_tag(&whole, &buffer.iter_at_offset(start), &buffer.iter_at_offset(end));
+    }
+}
+
+/// Where the words to keep whole begin and end, counted in letters.
+fn words_of_a_page(text: &str) -> Vec<(i32, i32)> {
+    let (mut byte, mut letters) = (0, 0);
+    let mut letters_before = |place: usize| {
+        letters += text[byte..place].chars().count();
+        byte = place;
+        letters as i32
+    };
+    korean_words(text)
+        .into_iter()
+        .map(|word| (letters_before(word.start), letters_before(word.end)))
+        .filter(|(start, end)| (end - start) as usize <= LONGEST_ON_A_PAGE)
+        .collect()
 }
 
 /// Keeps every Korean word of `layout` whole at the width it wraps at now,
@@ -56,7 +77,6 @@ fn keep_together(words: &[Range<usize>], attributes: &pango::AttrList) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gtk::pango::prelude::*;
 
     const TEXT: &str = "나는 오늘도 너를 기다리고 있어요 바람이 불어오는 이곳에서";
 
@@ -127,10 +147,18 @@ mod tests {
     }
 
     #[test]
-    fn a_label_never_has_to_be_as_wide_as_a_line_typed_without_spaces() {
-        let attributes = whole_words("오늘도 사랑했지만그대를사랑했지만 기다리고있었어요").expect("two short words");
-        assert_eq!(attributes.attributes().len(), 2);
-        assert!(whole_words("사랑했지만그대를사랑했지만").is_none());
+    fn a_page_breaks_a_line_typed_without_spaces_and_no_other_word() {
+        assert_eq!(words_of_a_page("오늘도 사랑했지만그대를사랑했지만 기다리고있었어요"), [(0, 3), (18, 26)]);
+        assert_eq!(words_of_a_page("사랑했지만그대를사랑했지만"), []);
+    }
+
+    #[test]
+    fn a_page_counts_its_words_in_letters_past_other_scripts() {
+        let text = "Déjà vu\n너를 기다리고";
+        let letters: Vec<char> = text.chars().collect();
+        let kept: Vec<String> =
+            words_of_a_page(text).iter().map(|(start, end)| letters[*start as usize..*end as usize].iter().collect()).collect();
+        assert_eq!(kept, ["너를", "기다리고"]);
     }
 
     #[test]
@@ -150,7 +178,7 @@ mod tests {
 
     #[test]
     fn a_text_without_korean_words_is_left_alone() {
-        assert!(whole_words("Only passing through").is_none());
+        assert_eq!(words_of_a_page("Only passing through"), []);
         let layout = layout("夜空中最安静的那颗星");
         keep_words_whole(&layout);
         assert!(layout.attributes().is_none());

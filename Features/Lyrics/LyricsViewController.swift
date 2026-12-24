@@ -22,8 +22,11 @@ final class LyricsViewController: UIViewController {
     static let offsetStepMs = 100
     static let offsetLimitMs = 10_000
 
+    /// What fades at the page's edges: the lines, timed or not, but none of the buttons over them.
+    private let words = UIView()
+    private let edgeFade = LyricsEdgeFadeMask()
     var tableView: UITableView!
-    var plainTextView: UITextView!
+    private let untimedWords = UntimedLyricsView()
     var statusLabel: UILabel!
     var spinner: UIActivityIndicatorView!
     var document = LyricsDocument()
@@ -96,6 +99,7 @@ final class LyricsViewController: UIViewController {
     /// reach the anchor instead of being pinned to an edge.
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        edgeFade.fit(words.bounds.size, around: words.convert(timingControls.bounds, from: timingControls))
         guard !document.lines.isEmpty, view.bounds.height > 1 else { return }
         tableView.contentInset = UIEdgeInsets(
             top: view.bounds.height * Self.activeLineAnchor,
@@ -143,7 +147,7 @@ final class LyricsViewController: UIViewController {
         litLines = []
         tableView.isHidden = true
         tableView.reloadData()
-        plainTextView.isHidden = true
+        untimedWords.isHidden = true
         statusLabel.isHidden = true
     }
 
@@ -175,6 +179,10 @@ final class LyricsViewController: UIViewController {
             statusLabel.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -40),
         ])
 
+        words.layer.mask = edgeFade.layer
+        words.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(words)
+
         tableView = UITableView(frame: .zero, style: .plain)
         tableView.backgroundColor = .clear
         tableView.separatorStyle = .none
@@ -185,29 +193,28 @@ final class LyricsViewController: UIViewController {
         tableView.register(InterludeCell.self, forCellReuseIdentifier: InterludeCell.reuseID)
         tableView.isHidden = true
         tableView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(tableView)
+        words.addSubview(tableView)
 
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.topAnchor),
-            tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            words.topAnchor.constraint(equalTo: view.topAnchor),
+            words.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            words.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            words.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            tableView.topAnchor.constraint(equalTo: words.topAnchor),
+            tableView.leadingAnchor.constraint(equalTo: words.leadingAnchor),
+            tableView.trailingAnchor.constraint(equalTo: words.trailingAnchor),
+            tableView.bottomAnchor.constraint(equalTo: words.bottomAnchor),
         ])
 
-        plainTextView = UITextView()
-        plainTextView.backgroundColor = .clear
-        plainTextView.isEditable = false
-        plainTextView.textContainerInset = UIEdgeInsets(top: 64, left: 28, bottom: 48, right: 28)
-        plainTextView.isHidden = true
-        plainTextView.showsVerticalScrollIndicator = false
-        plainTextView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(plainTextView)
+        untimedWords.isHidden = true
+        untimedWords.translatesAutoresizingMaskIntoConstraints = false
+        words.addSubview(untimedWords)
 
         NSLayoutConstraint.activate([
-            plainTextView.topAnchor.constraint(equalTo: view.topAnchor),
-            plainTextView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            plainTextView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            plainTextView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+            untimedWords.topAnchor.constraint(equalTo: words.topAnchor),
+            untimedWords.leadingAnchor.constraint(equalTo: words.leadingAnchor),
+            untimedWords.trailingAnchor.constraint(equalTo: words.trailingAnchor),
+            untimedWords.bottomAnchor.constraint(equalTo: words.bottomAnchor),
         ])
 
         view.bringSubviewToFront(timingControls)
@@ -369,19 +376,9 @@ final class LyricsViewController: UIViewController {
     }
 
     func showPlainLyrics(_ text: String) {
-        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
-        paragraph.lineSpacing = 9
-        paragraph.paragraphSpacing = 14
-        plainTextView.attributedText = NSAttributedString(
-            string: text,
-            attributes: [
-                .font: UIFont.scaled(.title3, size: 21, weight: .medium),
-                .foregroundColor: UIColor.white.withAlphaComponent(0.85),
-                .paragraphStyle: paragraph,
-            ]
-        )
-        plainTextView.isHidden = false
-        animateContentAppearance(plainTextView)
+        untimedWords.show(text)
+        untimedWords.isHidden = false
+        animateContentAppearance(untimedWords)
     }
 
     /// Springs freshly-loaded lyric content in with a short fade-and-rise,

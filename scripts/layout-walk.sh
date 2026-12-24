@@ -25,7 +25,7 @@ SETTINGS=(settings settings-plan settings-appearance settings-notifications sett
   watch-sync watch-help watch-help-pair song-volumes remove-local-music merge-summary server-detail server-move
   server-moving server-moved paywall)
 PLAYER=(now-playing song-volume equalizer equalizer-advanced equalizer-presets equalizer-outputs equalizer-import
-  equalizer-describe behind-the-song queue lyrics lyric-share play-on)
+  equalizer-describe behind-the-song queue lyrics lyric-share play-on lyrics-untimed lyrics-sheet)
 ALL_LANGUAGES=(ar:ar_SA da:da_DK de:de_DE en:en_US es:es_ES fi:fi_FI fr:fr_FR id:id_ID is:is_IS it:it_IT ja:ja_JP ko:ko_KR
   nb:nb_NO pl:pl_PL pt-BR:pt_BR ru:ru_RU sv:sv_SE th:th_TH tr:tr_TR vi:vi_VN zh-Hans:zh_CN zh-Hant:zh_TW)
 
