@@ -228,11 +228,21 @@ impl Demo {
     /// Writes the window into a picture, anything over it included.
     async fn shoot(&self, name: &str) {
         let Some(folder) = &self.folder else { return };
+        for _ in 0..PATIENCE {
+            if let Some(picture) = self.picture() {
+                let written = picture.save_to_png(folder.join(format!("{name}.png")));
+                return logger::info("discover", &format!("picture {name}: {written:?}"));
+            }
+            wait(50).await;
+        }
+        logger::error("discover", &format!("no picture of {name}"));
+    }
+
+    /// What the window shows, `None` between two frames, when it is waiting to be laid out again.
+    fn picture(&self) -> Option<gtk::gdk::Texture> {
         let window = &self.ui().window;
         let (paintable, snapshot) = (gtk::WidgetPaintable::new(Some(window)), gtk::Snapshot::new());
         paintable.snapshot(&snapshot, f64::from(window.width()), f64::from(window.height()));
-        let picture = snapshot.to_node().zip(window.native().and_then(|native| native.renderer())).map(|(node, renderer)| renderer.render_texture(&node, None));
-        let written = picture.map(|picture| picture.save_to_png(folder.join(format!("{name}.png"))));
-        logger::info("discover", &format!("picture {name}: {written:?}"));
+        Some(window.native()?.renderer()?.render_texture(snapshot.to_node()?, None))
     }
 }
