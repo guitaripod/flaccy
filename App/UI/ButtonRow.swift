@@ -1,14 +1,14 @@
 import UIKit
 
-/// Buttons side by side, each as wide as the next. At the accessibility text sizes they stand one under the other, since
-/// a third of a small phone's width holds hardly a word there.
+/// Buttons side by side, each as wide as the next unless told otherwise. At the accessibility text sizes they stand one
+/// under the other, since a third of a small phone's width holds hardly a word there.
 final class ButtonRow: UIStackView {
 
-    init(_ buttons: [UIView], spacing: CGFloat) {
+    init(_ buttons: [UIView], spacing: CGFloat, distribution: UIStackView.Distribution = .fillEqually) {
         super.init(frame: .zero)
         buttons.forEach(addArrangedSubview)
         self.spacing = spacing
-        distribution = .fillEqually
+        self.distribution = distribution
         applySizeCategory()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             self.applySizeCategory()

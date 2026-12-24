@@ -295,13 +295,13 @@ final class PaywallViewController: UIViewController {
         contentStack.addArrangedSubview(makeLegalLinksRow())
     }
 
+    /// The two legal pages in one centered row, or one under the other at the accessibility text sizes, where half a small
+    /// phone's width breaks "Datenschutzrichtlinie" in two.
     private func makeLegalLinksRow() -> UIView {
-        let row = UIStackView(arrangedSubviews: [
+        let row = ButtonRow([
             makeLegalLinkButton(title: String(localized: "Privacy Policy"), url: LegalLinks.privacyURL),
             makeLegalLinkButton(title: String(localized: "Terms of Use"), url: LegalLinks.termsURL),
-        ])
-        row.axis = .horizontal
-        row.spacing = 12
+        ], spacing: 12, distribution: .fill)
         row.alignment = .center
 
         let container = UIStackView(arrangedSubviews: [row])
