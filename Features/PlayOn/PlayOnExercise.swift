@@ -147,14 +147,18 @@ enum PlayOnExercise {
     }
 
     private static func movesTheMusic(_ tracks: [Track], to peer: PlayOnPeer, selfID: String) async throws -> PlayOn.Load {
-        try await Task.sleep(for: .seconds(2))
+        let engine = AudioPlayer.local.engine
+        try await waitFor("this device is heard past 1.5 s") { engine.currentTime >= 1.5 }
         try expect(service.choice(for: peer.id) == .move, "choosing the other device while playing moves the music")
+        let heardMs = Int64(engine.currentTime * 1000)
         service.choose(peer.id)
         let load = try await peer.command(from: selfID) { if case .load = $0 { true } else { false } }
         guard case .load(let moved) = load else { throw Failure(step: "a load arrived") }
         try expect(moved.songs.map(\.title) == tracks.map(\.title), "the whole queue went in order")
         try expect(moved.index == 1 && moved.play && !moved.more, "the load starts the playing song, playing")
-        try expect(moved.positionMs >= 1_500, "the load carries where the song was (\(moved.positionMs) ms)")
+        try expect(
+            abs(moved.positionMs - heardMs) <= 400, "the load carries where the song was (\(moved.positionMs) ms, heard to \(heardMs) ms)"
+        )
         try expect(AudioPlayer.local.engine.isPlaying, "this device keeps playing until the answer")
         await peer.send(.ack(PlayOn.Ack(transfer: moved.transfer, ok: true, reason: nil, missing: 0)), to: selfID)
         try await waitFor("this device pauses and controls the other") {
