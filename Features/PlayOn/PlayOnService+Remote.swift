@@ -229,7 +229,8 @@ extension PlayOnService {
         }
     }
 
-    /// Sets the level of the device this one controls, at most four times a second while a slider moves.
+    /// Sets the level of the device this one controls: the first change goes at once, the rest at most four times a second
+    /// while a slider moves, and the last one always.
     func setRemoteVolume(_ value: Double) {
         guard let target else { return }
         let level = min(max(value, 0), 1)
@@ -238,14 +239,14 @@ extension PlayOnService {
         pendingVolume = level
         guard volumeSend == nil else { return }
         volumeSend = Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(250))
-            guard let self else { return }
-            self.volumeSend = nil
-            guard let level = self.pendingVolume, self.target == target else { return }
-            self.pendingVolume = nil
-            self.hold(.volume(level))
-            self.outbox.send(.volume(level), to: target)
-            self.settleLater()
+            while let self, let level = self.pendingVolume, self.target == target {
+                self.pendingVolume = nil
+                self.hold(.volume(level))
+                self.outbox.send(.volume(level), to: target)
+                self.settleLater()
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            self?.volumeSend = nil
         }
     }
 

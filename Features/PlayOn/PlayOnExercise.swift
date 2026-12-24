@@ -1,8 +1,12 @@
 #if DEBUG
+import AVFoundation
 import FlaccyCore
 import FlaccyEngine
 import Foundation
 import MidgarCore
+#if os(iOS)
+import UIKit
+#endif
 
 /// Drives Play On end to end against a real Flaccy Server and logs `PLAY ON EXERCISE PASSED` or `PLAY ON EXERCISE FAILED: <step>`.
 /// Launch with `--exercise-play-on` and `FLACCY_PLAY_ON_SERVERS="<link> <link>"`, two `flaccy://server` links from
@@ -23,6 +27,11 @@ enum PlayOnExercise {
     private struct Failure: Error {
         let step: String
     }
+
+    #if os(iOS)
+    /// The player, whose volume bar is worked as a finger works it.
+    static weak var screen: PlayerContainerViewController?
+    #endif
 
     static func runIfRequested() {
         guard CommandLine.arguments.contains(launchArgument) else { return }
@@ -223,6 +232,8 @@ enum PlayOnExercise {
         #if os(macOS)
         player.volume = 0.3
         try await peer.expect(.volume(0.3), from: selfID)
+        #else
+        try await dragsTheOtherDevicesVolume(peer: peer, selfID: selfID)
         #endif
         peer.shuffle = true
         await peer.presence(state: .playing, song: peer.queue[1], positionMs: 42_000, now: peer.now())
@@ -230,6 +241,28 @@ enum PlayOnExercise {
         try expect(peer.errors.isEmpty, "the server refused nothing (\(peer.errors))")
         step("every control reached the other device")
     }
+
+    #if os(iOS)
+    /// Works the volume bar of the player, not the sheet's, and checks that the other device is asked and this one is left alone.
+    private static func dragsTheOtherDevicesVolume(peer: PlayOnPeer, selfID: String) async throws {
+        let screen = try require(screen, "the player")
+        screen.expand()
+        try await Task.sleep(for: .seconds(1))
+        let bar = screen.debugNowPlayingController.volume.bar
+        try expect(bar.window != nil && bar.isEnabled && bar.bounds.width > 0, "the player's volume bar can be worked")
+        try expect(abs(bar.level - 0.5) < 0.001, "the player's volume bar shows the other device's level (\(bar.level))")
+        let own = AVAudioSession.sharedInstance().outputVolume
+        let width = bar.bounds.width
+        bar.beginDrag(at: width * 0.9)
+        bar.drag(to: width * 0.7)
+        bar.endDrag()
+        try expect(abs(bar.level - 0.3) < 0.001, "the bar follows the finger by as far as it moved (\(bar.level))")
+        _ = try await peer.command(from: selfID) { if case .volume(let level) = $0 { abs(level - 0.3) < 0.001 } else { false } }
+        try expect(AVAudioSession.sharedInstance().outputVolume == own, "this device's own volume stays where it was")
+        step("the player's volume bar works the other device")
+        screen.collapse()
+    }
+    #endif
 
     private static func playsChosenMusicThere(_ tracks: [Track], peer: PlayOnPeer) async throws {
         let selfID = service.selfID ?? ""

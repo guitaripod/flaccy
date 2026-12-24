@@ -36,7 +36,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let playPauseIconView = UIImageView()
     let nextButton = UIButton(type: .system)
     let skipForwardButton = UIButton(type: .system)
-    let volumeSlider = SystemVolumeSlider()
+    let volume = VolumeControl(place: .player)
     let shuffleButton = UIButton(type: .system)
     let repeatButton = UIButton(type: .system)
     let airplayButton = PlayOnRouteButton()
@@ -506,7 +506,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         elements += [
             scrubber, currentTimeLabel, remainingTimeLabel,
             skipBackButton, previousButton, playPauseButton, nextButton, skipForwardButton,
-            volumeSlider, equalizerButton,
+            volume, equalizerButton,
         ]
         elements += actionRowEditor?.orderedControls ?? [
             shuffleButton, repeatButton, airplayButton, sleepTimerButton,

@@ -1555,8 +1555,18 @@ impl AppCore {
     /// Applies a volume at once and persists it a moment later, so a drag
     /// across the slider writes the config file once instead of per frame.
     pub fn set_volume_here(self: &Rc<Self>, volume: f64) {
-        let volume = volume.clamp(0.0, 1.0);
         self.player.set_volume(volume);
+        self.keep_volume(volume);
+    }
+
+    /// Applies a volume another device sent: shown and kept at once, reached by the sound over a glide.
+    pub fn glide_volume_here(self: &Rc<Self>, volume: f64) {
+        self.player.glide_volume(volume);
+        self.keep_volume(volume);
+    }
+
+    fn keep_volume(self: &Rc<Self>, volume: f64) {
+        let volume = volume.clamp(0.0, 1.0);
         self.config.borrow_mut().volume = volume;
         self.save_config_soon();
         self.hub.emit(&AppEvent::VolumeChanged(volume));

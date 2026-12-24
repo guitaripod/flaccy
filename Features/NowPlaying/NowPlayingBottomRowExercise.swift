@@ -6,7 +6,7 @@ import UIKit
 /// Proves every control in the player's bottom stack wins the hit test at its own
 /// centre, as a touch does: the action row (whose capsules carry a long-press
 /// editor and a glass background above the buttons), the transport, the volume
-/// slider's thumb, the equalizer capsule and the scrubber. A control that loses
+/// bar, the equalizer capsule and the scrubber. A control that loses
 /// names the view that took the touch instead. The whole check runs twice: as
 /// the player opens, and again after the phone has been turned on its side and
 /// back, where the row used to be left outside the safe area and below the home
@@ -346,7 +346,7 @@ extension NowPlayingViewController {
     private func bottomRowHitTargets() -> [UIView] {
         let actionCapsules = PlayerAction.allCases.compactMap { capsule(for: $0) }
         let transport = [skipBackButton, previousButton, playPauseButton, nextButton, skipForwardButton]
-        let extras = [equalizerCapsule, scrubber].compactMap { $0 }
+        let extras = [volume.bar, equalizerCapsule, scrubber].compactMap { $0 }
         return actionCapsules + transport + extras
     }
 
@@ -368,6 +368,7 @@ extension NowPlayingViewController {
         }
         if target === equalizerCapsule { return "equalizer" }
         if target === scrubber { return "scrubber" }
+        if target === volume.bar { return "volume" }
         if let button = target as? UIButton, let identifier = button.accessibilityIdentifier {
             return identifier
         }

@@ -34,7 +34,7 @@ final class PlayOnViewController: UIViewController {
     }
 
     private var service: PlayOnService { .shared }
-    private let scroll = UIScrollView()
+    private let scroll = DeviceListScrollView()
     private let stack = UIStackView()
     private let titleLabel = WholeWordLabel()
     private let promptLabel = UILabel()
@@ -45,7 +45,7 @@ final class PlayOnViewController: UIViewController {
     private let othersStack = UIStackView()
     private var otherRows: [String: PlayOnDeviceRow] = [:]
     private let volumeCard = UIView()
-    private let volumeSlider = UISlider()
+    private let volume = VolumeControl(place: .playOnCard)
     private let message = PlayOnMessageView()
     private let footer = UILabel()
     private var observers: [NSObjectProtocol] = []
@@ -146,34 +146,14 @@ final class PlayOnViewController: UIViewController {
         volumeCard.backgroundColor = .flaccySecondaryGroupedBackground
         volumeCard.layer.cornerRadius = 18
         volumeCard.layer.cornerCurve = .continuous
-        let quiet = UIImageView(image: UIImage(systemName: "speaker.fill"))
-        let loud = UIImageView(image: UIImage(systemName: "speaker.wave.3.fill"))
-        for icon in [quiet, loud] {
-            icon.tintColor = .flaccySecondaryLabel
-            icon.setContentHuggingPriority(.required, for: .horizontal)
-        }
-        volumeSlider.minimumValue = 0
-        volumeSlider.maximumValue = 1
-        volumeSlider.minimumTrackTintColor = .tintColor
-        volumeSlider.accessibilityLabel = PlayOnCopy.volume
-        volumeSlider.accessibilityIdentifier = "playOn.volume"
-        volumeSlider.addAction(UIAction { [weak self] _ in
-            guard let self else { return }
-            self.service.setRemoteVolume(Double(self.volumeSlider.value))
-        }, for: .valueChanged)
-        volumeSlider.addAction(UIAction { _ in
-            UISelectionFeedbackGenerator().selectionChanged()
-        }, for: [.touchUpInside, .touchUpOutside])
-        let row = UIStackView(arrangedSubviews: [quiet, volumeSlider, loud])
-        row.spacing = 12
-        row.alignment = .center
-        row.translatesAutoresizingMaskIntoConstraints = false
-        volumeCard.addSubview(row)
+        volume.bar.accessibilityIdentifier = "playOn.volume"
+        volume.translatesAutoresizingMaskIntoConstraints = false
+        volumeCard.addSubview(volume)
         NSLayoutConstraint.activate([
-            row.leadingAnchor.constraint(equalTo: volumeCard.leadingAnchor, constant: 16),
-            row.trailingAnchor.constraint(equalTo: volumeCard.trailingAnchor, constant: -16),
-            row.topAnchor.constraint(equalTo: volumeCard.topAnchor, constant: 14),
-            row.bottomAnchor.constraint(equalTo: volumeCard.bottomAnchor, constant: -14),
+            volume.leadingAnchor.constraint(equalTo: volumeCard.leadingAnchor, constant: 16),
+            volume.trailingAnchor.constraint(equalTo: volumeCard.trailingAnchor, constant: -16),
+            volume.topAnchor.constraint(equalTo: volumeCard.topAnchor, constant: 4),
+            volume.bottomAnchor.constraint(equalTo: volumeCard.bottomAnchor, constant: -4),
         ])
     }
 
@@ -284,12 +264,7 @@ final class PlayOnViewController: UIViewController {
     }
 
     private func renderVolume() {
-        guard service.target != nil, let level = service.remoteVolume else {
-            volumeCard.isHidden = true
-            return
-        }
-        volumeCard.isHidden = false
-        if !volumeSlider.isTracking { volumeSlider.setValue(Float(level), animated: true) }
+        volumeCard.isHidden = service.target == nil || service.remoteVolume == nil
     }
 
     private func renderMessage(_ situation: Situation) {
@@ -512,5 +487,22 @@ final class PlayOnAirPlayRow: UIView {
         statusLabel.text = output
         statusLabel.isHidden = output == nil
         picker.accessibilityValue = output
+    }
+}
+
+/// Hands a touch to the volume bar the moment it lands, where a scroll view first waits to see whether the finger scrolls.
+/// Anywhere else a drag still scrolls, even one that starts on a device.
+private final class DeviceListScrollView: UIScrollView {
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        delaysContentTouches = false
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        !(view is VolumeBar)
     }
 }

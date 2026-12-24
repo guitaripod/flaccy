@@ -705,6 +705,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         miniPlayer.isUserInteractionEnabled = !landedFull
         view.accessibilityViewIsModal = landedFull
         npc.setBackdropActive(landedFull)
+        npc.volume.isShown = landedFull
         updateOverlayCapture()
         if terminal != sessionStartTerminal {
             lockInGenerator.impactOccurred(intensity: 1)
@@ -733,6 +734,7 @@ final class PlayerContainerViewController: UIViewController, PlayerMorphContaini
         miniPlayer.isUserInteractionEnabled = !landedFull
         view.accessibilityViewIsModal = landedFull
         npc.setBackdropActive(landedFull)
+        npc.volume.isShown = landedFull
         updateOverlayCapture()
     }
 

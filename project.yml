@@ -221,11 +221,14 @@ targets:
           - UI/SectionIndexView.swift
           - UI/SidewaysRow.swift
           - UI/SourceChipsView.swift
-          - UI/SystemVolumeSlider.swift
+          - UI/SystemVolume.swift
           - UI/ToastView.swift
           - UI/TrackContextMenu.swift
           - UI/TrackGridCell.swift
           - UI/VerticalBar.swift
+          - UI/VolumeBar.swift
+          - UI/VolumeControl.swift
+          - UI/VolumeMotion.swift
           - UI/WholeWordButton.swift
           - UI/WholeWordLabel.swift
           - UI/WrappingRow.swift

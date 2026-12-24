@@ -125,6 +125,7 @@ pub struct Engine {
     lost_touch: Option<(String, i64)>,
     pub(super) seek_due: Option<(i64, i64)>,
     pub(super) volume_due: Option<(f64, i64)>,
+    pub(super) volume_sent: Option<i64>,
     pub(super) outbox: Outbox,
     pub(super) publisher: Publisher,
     pub(super) local: Local,
@@ -157,6 +158,7 @@ impl Engine {
             lost_touch: None,
             seek_due: None,
             volume_due: None,
+            volume_sent: None,
             outbox: Outbox::default(),
             publisher: Publisher::default(),
             local: Local::default(),
@@ -431,6 +433,7 @@ impl Engine {
         self.lost_touch = None;
         self.seek_due = None;
         self.volume_due = None;
+        self.volume_sent = None;
         if let Some(device) = device {
             logger::info(LOG, &format!("controls {}", self.name_of(&device)));
             self.outbox.push(&device, Command::Refresh, None);

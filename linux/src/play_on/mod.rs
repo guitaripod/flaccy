@@ -427,7 +427,7 @@ fn obey(core: &Rc<AppCore>, command: Command) {
                 player.seek((position + ms as f64 / 1000.0).max(0.0));
             }
         }
-        Command::Volume { value } => core.set_volume_here(value),
+        Command::Volume { value } => core.glide_volume_here(value),
         Command::Shuffle { on } => {
             if player.shuffle_enabled() != on {
                 player.toggle_shuffle();
