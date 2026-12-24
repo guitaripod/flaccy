@@ -8,6 +8,8 @@ import UniformTypeIdentifiers
 /// StoryCardRenderer and are cached per year/theme/format/slide.
 final class YearInMusicViewController: NSViewController {
 
+    private static let sidebarWidth: CGFloat = 240
+
     private let backdrop = AmbientBackdropView()
 
     private let yearPopUp = NSPopUpButton()
@@ -71,9 +73,9 @@ final class YearInMusicViewController: NSViewController {
             backdrop.trailingAnchor.constraint(equalTo: root.trailingAnchor),
             backdrop.bottomAnchor.constraint(equalTo: root.bottomAnchor),
 
-            sidebarScroll.topAnchor.constraint(equalTo: root.topAnchor, constant: 28),
+            sidebarScroll.topAnchor.constraint(equalTo: root.topAnchor),
             sidebarScroll.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 28),
-            sidebarScroll.widthAnchor.constraint(equalToConstant: 240),
+            sidebarScroll.widthAnchor.constraint(equalToConstant: Self.sidebarWidth),
             sidebarScroll.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -28),
 
             previewImageView.topAnchor.constraint(equalTo: root.safeAreaLayoutGuide.topAnchor, constant: 12),
@@ -149,10 +151,9 @@ final class YearInMusicViewController: NSViewController {
         shareButton.target = self
         shareButton.action = #selector(shareTapped)
 
-        let actions = NSStackView(views: [exportButton, copyButton, shareButton])
-        actions.orientation = .vertical
-        actions.alignment = .leading
-        actions.spacing = 6
+        let actions = MacWrapView()
+        actions.rowSpacing = 6
+        actions.set([exportButton, copyButton, shareButton])
 
         sidebar.orientation = .vertical
         sidebar.alignment = .leading
@@ -163,6 +164,7 @@ final class YearInMusicViewController: NSViewController {
         sidebar.addArrangedSubview(labeled(String(localized: "THEME"), swatchRow))
         sidebar.addArrangedSubview(labeled(String(localized: "FORMAT"), formatControl))
         sidebar.addArrangedSubview(actions)
+        actions.widthAnchor.constraint(equalToConstant: Self.sidebarWidth).isActive = true
     }
 
     /// Hosts the controls column in a scroll view so a zoomed, short window
@@ -181,7 +183,7 @@ final class YearInMusicViewController: NSViewController {
             document.topAnchor.constraint(equalTo: clip.topAnchor),
             document.leadingAnchor.constraint(equalTo: clip.leadingAnchor),
             document.widthAnchor.constraint(equalTo: clip.widthAnchor),
-            sidebar.topAnchor.constraint(equalTo: document.topAnchor),
+            sidebar.topAnchor.constraint(equalTo: document.topAnchor, constant: 16),
             sidebar.leadingAnchor.constraint(equalTo: document.leadingAnchor),
             sidebar.trailingAnchor.constraint(lessThanOrEqualTo: document.trailingAnchor),
             sidebar.bottomAnchor.constraint(equalTo: document.bottomAnchor),

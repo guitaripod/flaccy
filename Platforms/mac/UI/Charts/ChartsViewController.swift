@@ -16,7 +16,7 @@ final class ChartsViewController: NSViewController {
     private let backdrop = AmbientBackdropView()
     private let scrollView = NSScrollView()
     private let contentStack = NSStackView()
-    private let documentView = FlippedView()
+    private let documentView = MacPageDocumentView()
 
     private let periodPicker = NSSegmentedControl()
     private let profileLabel = NSTextField(labelWithString: "")
@@ -27,9 +27,13 @@ final class ChartsViewController: NSViewController {
     private let syncLabel = NSTextField(labelWithString: "")
     private let syncSpinner = NSProgressIndicator()
 
-    private let statsRow = NSStackView()
+    private let headerControls = NSStackView()
+    private var header: MacSplitRow?
+    /// How wide the Share button is with its word.
+    private lazy var shareWidth = shareButton.fittingSize.width
+    private let statsGrid = MacEvenGridView(spacing: 12)
     private let artistsList = NSStackView()
-    private let albumsGrid = NSStackView()
+    private let albumsGrid = MacEvenGridView(spacing: 14)
     private let tracksList = NSStackView()
     private let clockView = MacListeningClockView()
     private let heatmapView = MacHeatmapView()
@@ -42,6 +46,7 @@ final class ChartsViewController: NSViewController {
     private let emptyState = NSStackView()
 
     private var sectionViews: [NSView] = []
+    private var statTiles: [MacStatTile] = []
     private var accent: NSColor = .systemIndigo
 
     private enum ChartList: CaseIterable {
@@ -59,7 +64,10 @@ final class ChartsViewController: NSViewController {
     private var playQueues: [ChartList: [Track]] = [:]
     private var renderGeneration = 0
     private var hasShownData = false
-    private var listActions: [ChartList: NSView] = [:]
+    private var listActions: [ChartList: [GlassCapsuleButton]] = [:]
+
+    private static let cardInset: CGFloat = 14
+    private static let leastAlbumWidth: CGFloat = 96
 
     override func loadView() {
         let root = AppearanceObservingView()
@@ -73,6 +81,7 @@ final class ChartsViewController: NSViewController {
         contentStack.translatesAutoresizingMaskIntoConstraints = false
         documentView.addSubview(contentStack)
         documentView.translatesAutoresizingMaskIntoConstraints = false
+        documentView.onWidthChange = { [weak self] _ in self?.fitContent() }
         scrollView.documentView = documentView
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
@@ -145,6 +154,19 @@ final class ChartsViewController: NSViewController {
         viewModel.setOnScreen(true)
     }
 
+    /// Arranges what stands side by side for the width the page has now: a window beside an open queue leaves half of it.
+    private func fitContent() {
+        let width = contentStack.bounds.width
+        guard width > 0 else { return }
+        let word: NSControl.ImagePosition = periodPicker.fittingSize.width + headerControls.spacing + shareWidth <= width ? .imageLeading : .imageOnly
+        if shareButton.imagePosition != word { shareButton.imagePosition = word }
+        header?.fit(in: width)
+        albumsGrid.fit(in: width - Self.cardInset * 2)
+        heatmapView.fit(in: width - Self.cardInset * 2)
+        let tileWidth = statsGrid.fit(in: width)
+        statTiles.forEach { $0.fit(in: tileWidth) }
+    }
+
     override func viewDidDisappear() {
         super.viewDidDisappear()
         viewModel.setOnScreen(false)
@@ -170,10 +192,13 @@ final class ChartsViewController: NSViewController {
         shareButton.controlSize = .regular
         shareButton.image = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: String(localized: "Share Chart"))
         shareButton.imagePosition = .imageLeading
+        shareButton.toolTip = String(localized: "Share Chart")
         shareButton.target = self
         shareButton.action = #selector(shareTapped)
 
-        let titleColumn = NSStackView(views: [title, profileLabel])
+        let titleRow = NSStackView(views: [title, loadingSpinner])
+        titleRow.spacing = 10
+        let titleColumn = NSStackView(views: [titleRow, profileLabel])
         titleColumn.orientation = .vertical
         titleColumn.alignment = .leading
         titleColumn.spacing = 2
@@ -192,22 +217,24 @@ final class ChartsViewController: NSViewController {
         loadingSpinner.controlSize = .small
         loadingSpinner.isDisplayedWhenStopped = false
 
-        let header = NSStackView(views: [titleColumn, NSView(), loadingSpinner, periodPicker, shareButton])
-        header.orientation = .horizontal
-        header.alignment = .centerY
-        header.spacing = 12
+        headerControls.addArrangedSubview(periodPicker)
+        headerControls.addArrangedSubview(shareButton)
+        headerControls.orientation = .horizontal
+        headerControls.alignment = .centerY
+        headerControls.spacing = 12
+        let header = MacSplitRow(title: titleColumn, controls: headerControls)
+        self.header = header
         contentStack.addArrangedSubview(header)
         header.widthAnchor.constraint(equalTo: contentStack.widthAnchor).isActive = true
 
         buildSyncBanner()
-        buildStatsRow()
         buildSkeleton()
         buildEmptyState()
 
         sectionViews = [
-            statsRow,
+            statsGrid,
             sectionCard(title: String(localized: "Top Artists"), content: hostedList(artistsList), actions: listActionsView(for: .artists)),
-            sectionCard(title: String(localized: "Top Albums"), content: hostedList(albumsGrid), actions: listActionsView(for: .albums)),
+            sectionCard(title: String(localized: "Top Albums"), content: hostedAlbums(), actions: listActionsView(for: .albums)),
             sectionCard(title: String(localized: "Top Tracks"), content: hostedList(tracksList), actions: listActionsView(for: .tracks)),
             sectionCard(title: String(localized: "Listening Clock"), content: clockCardContent()),
             sectionCard(title: String(localized: "Your Streak"), content: heatmapCardContent()),
@@ -260,12 +287,6 @@ final class ChartsViewController: NSViewController {
         contentStack.addArrangedSubview(syncBanner)
         syncBanner.widthAnchor.constraint(equalTo: contentStack.widthAnchor).isActive = true
         syncBanner.isHidden = true
-    }
-
-    private func buildStatsRow() {
-        statsRow.orientation = .horizontal
-        statsRow.distribution = .fillEqually
-        statsRow.spacing = 12
     }
 
     private func buildSkeleton() {
@@ -338,12 +359,9 @@ final class ChartsViewController: NSViewController {
         play.onClick = { [weak self] in self?.play(list, shuffled: false) }
         let shuffle = GlassCapsuleButton(title: String(localized: "Shuffle"), symbolName: "shuffle")
         shuffle.onClick = { [weak self] in self?.play(list, shuffled: true) }
-        let actions = MacLiquidGlass.buttonGroup([play, shuffle])
-        actions.isHidden = true
-        listActions[list] = actions
-        let row = NSStackView(views: [MacLiquidGlass.buttonGroup([share]), actions])
-        row.spacing = 8
-        return row
+        for button in [play, shuffle] { button.isHidden = true }
+        listActions[list] = [play, shuffle]
+        return MacLiquidGlass.buttonGroup([share, play, shuffle])
     }
 
     /// The owned songs behind each top list, matched off the main thread.
@@ -361,7 +379,8 @@ final class ChartsViewController: NSViewController {
     private func refreshPlayQueues(_ queues: (artists: [Track], albums: [Track], tracks: [Track])) {
         playQueues = [.artists: queues.artists, .albums: queues.albums, .tracks: queues.tracks]
         for list in ChartList.allCases {
-            listActions[list]?.isHidden = playQueues[list]?.isEmpty != false
+            let nothingToPlay = playQueues[list]?.isEmpty != false
+            listActions[list]?.forEach { $0.isHidden = nothingToPlay }
         }
     }
 
@@ -372,14 +391,24 @@ final class ChartsViewController: NSViewController {
     }
 
     private func hostedList(_ list: NSStackView) -> NSView {
-        list.orientation = list === albumsGrid ? .horizontal : .vertical
-        list.alignment = list === albumsGrid ? .top : .leading
-        list.spacing = list === albumsGrid ? 14 : 4
-        if list === albumsGrid {
-            list.distribution = .fillEqually
-        }
-        list.edgeInsets = NSEdgeInsets(top: 12, left: 14, bottom: 12, right: 14)
+        list.orientation = .vertical
+        list.alignment = .leading
+        list.spacing = 4
+        list.edgeInsets = NSEdgeInsets(top: 12, left: Self.cardInset, bottom: 12, right: Self.cardInset)
         return RecapCard.host(list)
+    }
+
+    private func hostedAlbums() -> NSView {
+        let card = RecapCard.make()
+        albumsGrid.translatesAutoresizingMaskIntoConstraints = false
+        card.addSubview(albumsGrid)
+        NSLayoutConstraint.activate([
+            albumsGrid.topAnchor.constraint(equalTo: card.topAnchor, constant: 12),
+            albumsGrid.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: Self.cardInset),
+            albumsGrid.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -Self.cardInset),
+            albumsGrid.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -12),
+        ])
+        return card
     }
 
     private func clockCardContent() -> NSView {
@@ -500,8 +529,7 @@ final class ChartsViewController: NSViewController {
     }
 
     private func renderStats(_ data: RecapData) {
-        statsRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        let tiles: [(String, String, String, NSView?)] = [
+        let headlines: [(String, String, String, NSView?)] = [
             (
                 RecapFormat.count(data.totalPlays), String(localized: "PLAYS"), "play.circle.fill",
                 deltaChip(
@@ -519,9 +547,11 @@ final class ChartsViewController: NSViewController {
             (data.streak.formatted(), String(localized: "DAY STREAK"), "flame.fill", nil),
             (RecapPersona.title(for: data.persona), String(localized: "PERSONA"), RecapPersona.symbol(for: data.persona), nil),
         ]
-        for (value, caption, symbol, chip) in tiles {
-            statsRow.addArrangedSubview(statTile(value: value, caption: caption, symbol: symbol, chip: chip))
+        statTiles = headlines.map { value, caption, symbol, chip in
+            MacStatTile(value: value, caption: caption, symbol: symbol, chip: chip, accent: accent)
         }
+        statsGrid.set(statTiles, leastItemWidth: statTiles.map(\.leastWidth).max() ?? 0)
+        fitContent()
     }
 
     /// The comparison pill for a tile, absent for All Time (nothing precedes
@@ -533,29 +563,6 @@ final class ChartsViewController: NSViewController {
         let chip = MacDeltaChipView(delta: PeriodDelta.compare(current: current, previous: previous), accent: accent)
         chip?.toolTip = tooltip(current, previous, spanDays)
         return chip
-    }
-
-    private func statTile(value: String, caption: String, symbol: String, chip: NSView?) -> NSView {
-        let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil) ?? NSImage())
-        icon.symbolConfiguration = .init(pointSize: 13, weight: .semibold)
-        icon.contentTintColor = accent
-        let valueLabel = NSTextField(labelWithString: value)
-        valueLabel.font = .systemFont(ofSize: 24, weight: .heavy)
-        valueLabel.textColor = MacColors.primaryLabel
-        valueLabel.lineBreakMode = .byTruncatingTail
-        let captionLabel = NSTextField(labelWithString: caption)
-        captionLabel.font = .systemFont(ofSize: 10, weight: .bold)
-        captionLabel.textColor = MacColors.secondaryLabel
-        let valueRow = NSStackView(views: [valueLabel] + (chip.map { [$0] } ?? []))
-        valueRow.orientation = .horizontal
-        valueRow.alignment = .centerY
-        valueRow.spacing = 8
-        let stack = NSStackView(views: [icon, valueRow, captionLabel])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 3
-        stack.edgeInsets = NSEdgeInsets(top: 14, left: 14, bottom: 14, right: 14)
-        return RecapCard.host(stack, cornerRadius: 16)
     }
 
     private func renderArtists(_ data: RecapData, index: RecapLibraryIndex) {
@@ -593,12 +600,11 @@ final class ChartsViewController: NSViewController {
     }
 
     private func renderAlbums(_ data: RecapData, index: RecapLibraryIndex) {
-        albumsGrid.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for album in data.topAlbums.prefix(6) {
-            let local = index.album(name: album.name, artist: album.artistName)
-            let tile = albumTile(album: album, local: local)
-            albumsGrid.addArrangedSubview(tile)
+        let tiles = data.topAlbums.prefix(6).map { album in
+            albumTile(album: album, local: index.album(name: album.name, artist: album.artistName))
         }
+        albumsGrid.set(tiles, leastItemWidth: Self.leastAlbumWidth)
+        fitContent()
     }
 
     private func albumTile(album: ChartAlbum, local: Album?) -> NSView {
@@ -619,7 +625,7 @@ final class ChartsViewController: NSViewController {
         let detail = NSTextField(labelWithString: PlaysCopy.short(album.playCount, by: album.artistName))
         detail.font = .systemFont(ofSize: 10)
         detail.textColor = MacColors.secondaryLabel
-        detail.lineBreakMode = .byTruncatingTail
+        detail.wrap(atMost: 2)
 
         let stack = ClickableStackView(views: [artwork, name, detail])
         stack.orientation = .vertical
