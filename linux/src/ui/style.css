@@ -1707,6 +1707,14 @@ textview.eq-import-text {
   color: #d98a1f;
 }
 
+.artwork-shelf {
+  margin: 0 -4px;
+}
+
+.artwork-shelf > flowboxchild {
+  padding: 0;
+}
+
 .artwork-tile {
   padding: 4px;
   border-radius: 12px;
@@ -1738,7 +1746,7 @@ textview.eq-import-text {
   transition: opacity 160ms ease;
 }
 
-.album-cover-host:hover .artwork-pencil,
+.artwork-pencil-host:hover .artwork-pencil,
 .artwork-pencil:focus,
 .artwork-pencil:focus-visible {
   opacity: 1;

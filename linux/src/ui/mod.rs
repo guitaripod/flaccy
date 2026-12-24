@@ -12,6 +12,7 @@ pub mod cleanup;
 pub mod chart_share;
 pub mod comments_panel;
 pub mod context;
+pub mod cover_shelf;
 pub mod controls;
 pub mod cut_labels;
 pub mod debut;
@@ -262,27 +263,41 @@ pub fn goto_album_named(ui: &Rc<Ui>, album: &str, artist: &str) {
 /// Opens the album detail page for the album containing `rel_path`, falling
 /// back to the song's names for one whose copy was folded into a better one.
 pub fn goto_album_of_track(ui: &Rc<Ui>, rel_path: &str) {
-    let album = {
-        let library = ui.core.library.borrow();
-        library
-            .albums
-            .iter()
-            .find(|album| album.tracks.iter().any(|track| track.rel_path == rel_path))
-            .cloned()
-            .or_else(|| {
-                library
-                    .track_by_rel_path(rel_path)
-                    .and_then(|track| library.album_named(&track.album, &[track.credit(), &track.artist]))
-                    .cloned()
-            })
-    };
-    match album {
+    match album_of_track(ui, rel_path) {
         Some(album) => {
             leave_now_playing(ui);
             albums::push_album_detail(ui, &album);
         }
-        None => ui.core.toast(
-            "No album found for that song — its file is no longer in the library. Rescan to refresh the list.",
-        ),
+        None => ui.core.toast(NO_ALBUM_FOR_SONG),
+    }
+}
+
+const NO_ALBUM_FOR_SONG: &str =
+    "No album found for that song — its file is no longer in the library. Rescan to refresh the list.";
+
+pub fn album_of_track(ui: &Rc<Ui>, rel_path: &str) -> Option<crate::library::Album> {
+    let library = ui.core.library.borrow();
+    library
+        .albums
+        .iter()
+        .find(|album| album.tracks.iter().any(|track| track.rel_path == rel_path))
+        .or_else(|| {
+            library
+                .track_by_rel_path(rel_path)
+                .and_then(|track| library.album_named(&track.album, &[track.credit(), &track.artist]))
+        })
+        .cloned()
+}
+
+/// The album of the song playing on this computer.
+pub fn playing_album(ui: &Rc<Ui>) -> Option<crate::library::Album> {
+    album_of_track(ui, &ui.core.player.current_track()?.rel_path)
+}
+
+/// Opens the artwork editor for the album a song is on, over whatever page asked.
+pub fn edit_artwork_of_track(ui: &Rc<Ui>, rel_path: &str) {
+    match album_of_track(ui, rel_path) {
+        Some(album) => drop(artwork_editor::present(ui, &album, None)),
+        None => ui.core.toast(NO_ALBUM_FOR_SONG),
     }
 }

@@ -984,27 +984,17 @@ fn cover_host_with_pencil(ui: &Rc<Ui>, album: &Album, picture: &gtk::Picture) ->
     host.add_overlay(picture);
     host.set_halign(gtk::Align::Start);
     host.set_valign(gtk::Align::Start);
-    host.add_css_class("album-cover-host");
-    let pencil = gtk::Button::from_icon_name("flaccy-edit-symbolic");
-    pencil.add_css_class("osd");
-    pencil.add_css_class("circular");
-    pencil.add_css_class("artwork-pencil");
-    pencil.set_halign(gtk::Align::End);
-    pencil.set_valign(gtk::Align::End);
-    pencil.set_tooltip_text(Some("Edit Artwork"));
-    pencil.update_property(&[gtk::accessible::Property::Label("Edit Artwork")]);
     let key = album.key();
     {
         let ui = Rc::clone(ui);
         let key = key.clone();
         let fallback = album.clone();
-        pencil.connect_clicked(move |_| {
+        context::artwork_pencil(&host, move || {
             let library = ui.core.library.borrow().clone();
             let album = library.album_by_key(&key).cloned().unwrap_or_else(|| fallback.clone());
             crate::ui::artwork_editor::present(&ui, &album, None);
         });
     }
-    host.add_overlay(&pencil);
     context::attach_album_context_menu(&host, &ui.core, key.clone());
     {
         let ui_for_drop = Rc::clone(ui);

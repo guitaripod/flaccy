@@ -32,6 +32,7 @@ pub fn track_menu(rel_path: &str, loved: bool, has_previous: bool) -> gio::Menu 
     actions_section.append_item(&item(love_label, "win.track-love", rel_path));
     actions_section.append_item(&item("Add to Playlist…", "win.playlist-choose", rel_path));
     actions_section.append_item(&item("Get Info", "win.track-info", rel_path));
+    actions_section.append_item(&item("Edit Artwork…", "win.track-artwork", rel_path));
     actions_section.append_item(&item("Song Volume…", "win.track-song-volume", rel_path));
     actions_section.append_item(&item(
         "Choose Preferred Version…",
@@ -242,6 +243,41 @@ pub fn attach_track_context_menu(
         popup_menu_at(&target, &menu, x, y);
     });
     widget.add_controller(gesture);
+}
+
+/// The song's own menu on what stands for the song playing, whichever that is
+/// when it is asked for. Nothing opens while `is_elsewhere` says that another
+/// device plays.
+pub fn attach_playing_context_menu(
+    widget: &impl IsA<gtk::Widget>,
+    core: &Rc<AppCore>,
+    is_elsewhere: impl Fn() -> bool + 'static,
+) {
+    let gesture = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+    let core = Rc::clone(core);
+    let target = widget.clone().upcast::<gtk::Widget>();
+    gesture.connect_pressed(move |_, _, x, y| {
+        let Some(track) = core.player.current_track().filter(|_| !is_elsewhere()) else { return };
+        let menu = track_menu(&track.rel_path, track.loved, core.has_previous_version(&track.rel_path));
+        popup_menu_at(&target, &menu, x, y);
+    });
+    widget.add_controller(gesture);
+}
+
+/// A round pencil in a cover's lower corner that shows while the pointer is over
+/// `host` or the pencil has the keyboard.
+pub fn artwork_pencil(host: &gtk::Overlay, edit: impl Fn() + 'static) {
+    let pencil = gtk::Button::from_icon_name("flaccy-edit-symbolic");
+    pencil.add_css_class("osd");
+    pencil.add_css_class("circular");
+    pencil.add_css_class("artwork-pencil");
+    pencil.set_halign(gtk::Align::End);
+    pencil.set_valign(gtk::Align::End);
+    pencil.set_tooltip_text(Some("Edit Artwork"));
+    pencil.update_property(&[gtk::accessible::Property::Label("Edit Artwork")]);
+    pencil.connect_clicked(move |_| edit());
+    host.add_css_class("artwork-pencil-host");
+    host.add_overlay(&pencil);
 }
 
 pub fn attach_artist_context_menu(widget: &impl IsA<gtk::Widget>, artist: String) {

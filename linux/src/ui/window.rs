@@ -1246,6 +1246,7 @@ fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEnt
     add_string_action(ui, "track-info", |ui, rel| {
         ui::track_info::present_for_track(ui, rel);
     });
+    add_string_action(ui, "track-artwork", ui::edit_artwork_of_track);
     add_string_action(ui, "track-song-volume", |ui, rel| {
         let track = ui.core.library.borrow().track_by_rel_path(rel).cloned();
         if let Some(track) = track.or_else(|| ui.core.player.current_track().filter(|track| track.rel_path == rel)) {

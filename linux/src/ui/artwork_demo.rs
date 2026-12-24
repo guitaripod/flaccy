@@ -45,7 +45,7 @@ pub fn open(ui: &Rc<Ui>, spec: &str) {
     }
     let editor = artwork_editor::present(ui, &album, preload);
     if let Ok(query) = std::env::var("FLACCY_DEMO_ARTWORK_QUERY") {
-        editor.search_for(&query);
+        editor.online().search_for(&query);
     }
 }
 
@@ -110,7 +110,7 @@ impl Drive {
         self.check("the current artwork loads", loaded, &editor.info_text());
         if loaded {
             if let Ok(query) = std::env::var("FLACCY_DEMO_ARTWORK_QUERY") {
-                editor.search_for(&query);
+                editor.online().search_for(&query);
             }
             self.framing_checks(&editor).await;
             self.shelf_checks(&editor).await;
@@ -274,15 +274,16 @@ impl Drive {
             &format!("{} tiles", editor.files_tile_count()),
         );
         let settled = self
-            .until(|| editor.online_tile_count() > 0 || editor.online_status_text().is_some())
+            .until(|| editor.online().count() > 0 || (editor.online().has_settled() && editor.online().status_text().is_some()))
             .await;
         let detail = format!(
-            "{} tiles, status {:?}",
-            editor.online_tile_count(),
-            editor.online_status_text()
+            "{} tiles, status {:?}: {}",
+            editor.online().count(),
+            editor.online().status_text(),
+            editor.online().captions().join(" | ")
         );
         self.check("the Find Online shelf answers", settled, &detail);
-        let clickable = self.online && self.until(|| editor.click_first_online_tile()).await;
+        let clickable = self.online && self.until(|| editor.online().click_first()).await;
         if clickable {
             let adopted = self
                 .until(|| !editor.info_text().starts_with("Loading") && editor.selected_tile_id().is_some())

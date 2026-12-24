@@ -52,6 +52,10 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     cover.set_tooltip_text(Some("Now Playing (Ctrl+Shift+F)"));
     cover.update_property(&[gtk::accessible::Property::Label("Now Playing")]);
     cover.set_visible(false);
+    {
+        let elsewhere = Rc::clone(ui);
+        crate::ui::context::attach_playing_context_menu(&cover, &ui.core, move || controls_another(&elsewhere));
+    }
     let play_on_button = crate::play_on::popover::button(ui);
     {
         let ui = Rc::clone(ui);

@@ -1,20 +1,22 @@
 use crate::hygiene::artist_key;
 use crate::wantlist::album_base_title;
-use flaccy_library::pacing::MUSICBRAINZ;
+use flaccy_library::cover_search::{self, catalog_title, Answer};
+use flaccy_library::pacing::{self, MUSICBRAINZ};
+use flaccy_shared::enrichment_job::Failure;
 use serde::Deserialize;
 use std::collections::HashSet;
 use std::io::Read;
+use std::sync::mpsc;
 use std::time::Duration;
 
 pub const MAXIMUM_BODY_BYTES: u64 = 25 * 1024 * 1024;
-const MAXIMUM_CANDIDATES: usize = 18;
-const CONFIDENT_SCORE: f64 = 0.5;
-const CONFIDENT_COUNT: usize = 3;
+/// What an exact title is worth over one that only matches without its edition.
+const EXACT_TITLE_BONUS: f64 = 0.05;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const TOTAL_TIMEOUT: Duration = Duration::from_secs(30);
 const MAXIMUM_REDIRECTS: usize = 4;
 /// How long a search waits for MusicBrainz once that asked to be left alone.
-const MUSICBRAINZ_PATIENCE: Duration = Duration::from_secs(10);
+const MUSICBRAINZ_PATIENCE: Duration = Duration::from_secs(5);
 const USER_AGENT: &str = "flaccy/1.0 (https://github.com/guitaripod/flaccy)";
 const VARIOUS_ARTISTS: &str = "Various Artists";
 
@@ -26,28 +28,26 @@ pub struct Candidate {
     pub artist: String,
     pub thumbnail_url: String,
     pub full_url: String,
+    /// A smaller copy to load when the server does not have `full_url`.
+    pub fallback_url: Option<String>,
     pub score: f64,
 }
 
+/// What the catalogs have said so far, best first.
 #[derive(Debug, Default)]
-pub struct SearchOutcome {
+pub struct Findings {
     pub candidates: Vec<Candidate>,
-    pub providers_failed: usize,
-    pub providers_asked: usize,
-}
-
-impl SearchOutcome {
-    /// Every catalog failed to answer: the person is offline rather than out
+    pub every_catalog_answered: bool,
+    /// Not one catalog could be asked: the person is offline rather than out
     /// of luck.
-    pub fn unreachable(&self) -> bool {
-        self.providers_asked > 0 && self.providers_failed == self.providers_asked
-    }
+    pub unreachable: bool,
 }
 
 #[derive(Debug)]
 pub enum FetchError {
     Insecure,
     TooLarge,
+    Unreadable,
     Status(u16),
     Transport(String),
 }
@@ -57,17 +57,19 @@ impl std::fmt::Display for FetchError {
         match self {
             FetchError::Insecure => write!(f, "only https links are fetched"),
             FetchError::TooLarge => write!(f, "the image is larger than 25 MB"),
+            FetchError::Unreadable => write!(f, "the answer is not a picture"),
             FetchError::Status(code) => write!(f, "the server answered {code}"),
             FetchError::Transport(message) => write!(f, "{message}"),
         }
     }
 }
 
-/// The search box's starting text: "<artist> <title>", with no artist when the
-/// release is credited to Various Artists, which no catalog files anything under.
+/// The search box's starting text: "<artist> <title>", the title without its
+/// edition, and with no artist when the release is credited to Various Artists,
+/// which no catalog files anything under.
 pub fn default_query(title: &str, artist: &str) -> String {
     let credit = catalog_credit(artist);
-    format!("{credit} {title}").trim().to_string()
+    format!("{credit} {}", catalog_title(title)).trim().to_string()
 }
 
 fn catalog_credit(artist: &str) -> &str {
@@ -80,7 +82,8 @@ fn catalog_credit(artist: &str) -> &str {
 
 /// Title carries most of the weight: an exact edition-folded match is worth far
 /// more than a substring, and the artist breaks ties between different records
-/// that share a name. Identical to `OnlineArtworkSearch.score`.
+/// that share a name. The same edition leads the others. Identical to
+/// `OnlineArtworkSearch.score`.
 pub fn score(candidate_title: &str, candidate_artist: &str, title: &str, artist: &str) -> f64 {
     let wanted = album_base_title(title);
     let found = album_base_title(candidate_title);
@@ -94,6 +97,7 @@ pub fn score(candidate_title: &str, candidate_artist: &str, title: &str, artist:
     } else {
         0.0
     };
+    let is_exact = !wanted.is_empty() && candidate_title.trim().to_lowercase() == title.trim().to_lowercase();
     let artist_score = if artist.is_empty() {
         0.15
     } else if artist_key(candidate_artist) == artist_key(artist) {
@@ -101,28 +105,28 @@ pub fn score(candidate_title: &str, candidate_artist: &str, title: &str, artist:
     } else {
         0.0
     };
-    title_score + artist_score
+    title_score + artist_score + if is_exact { EXACT_TITLE_BONUS } else { 0.0 }
 }
 
-/// Merges the providers' answers: unique by full URL, best score first; unless
-/// the person searched for something of their own, only confident matches when
-/// there are enough of them, never more than eighteen.
-pub fn rank(merged: Vec<Candidate>, confident_filter: bool) -> Vec<Candidate> {
+/// Merges the catalogs' answers, one list for each in its own order, as
+/// `cover_search::shown` puts them. No picture is listed twice. `words` is what
+/// the person typed, None for the search the album itself makes.
+pub fn rank(catalogs: &[Vec<Candidate>], words: Option<&str>, every_catalog_answered: bool) -> Vec<Candidate> {
     let mut seen = HashSet::new();
-    let mut unique: Vec<Candidate> = merged
-        .into_iter()
-        .filter(|candidate| seen.insert(candidate.full_url.clone()))
-        .collect();
-    unique.sort_by(|a, b| b.score.total_cmp(&a.score));
-    let confident = unique
+    let (answers, candidates): (Vec<Answer>, Vec<&Candidate>) = catalogs
         .iter()
-        .filter(|candidate| candidate.score >= CONFIDENT_SCORE)
-        .count();
-    if confident_filter && confident >= CONFIDENT_COUNT {
-        unique.retain(|candidate| candidate.score >= CONFIDENT_SCORE);
-    }
-    unique.truncate(MAXIMUM_CANDIDATES);
-    unique
+        .enumerate()
+        .flat_map(|(catalog, list)| list.iter().enumerate().map(move |(place, candidate)| (catalog, place, candidate)))
+        .filter(|(_, _, candidate)| seen.insert(&candidate.full_url) & seen.insert(&candidate.id))
+        .map(|(catalog, place, candidate)| {
+            let (title, artist) = (candidate.title.clone(), candidate.artist.clone());
+            (Answer { catalog, place, title, artist, score: candidate.score }, candidate)
+        })
+        .unzip();
+    cover_search::shown(&answers, words, every_catalog_answered)
+        .into_iter()
+        .map(|at| candidates[at].clone())
+        .collect()
 }
 
 #[derive(Deserialize)]
@@ -166,6 +170,7 @@ pub fn parse_apple(json: &str, title: &str, artist: &str) -> Vec<Candidate> {
                 artist: credit,
                 thumbnail_url: small.replace("100x100bb", "360x360bb"),
                 full_url: small.replace("100x100bb", "3000x3000bb"),
+                fallback_url: None,
             })
         })
         .collect()
@@ -191,6 +196,13 @@ struct DeezerArtist {
     name: String,
 }
 
+/// Deezer lists its covers at 1000 pixels, and its picture server holds the same
+/// file at up to 1900.
+fn largest_deezer_cover(listed: &str) -> Option<String> {
+    let larger = listed.replace("/1000x1000-000000-80-0-0.", "/1900x1900-000000-90-0-0.");
+    (larger != listed).then_some(larger)
+}
+
 pub fn parse_deezer(json: &str, title: &str, artist: &str) -> Vec<Candidate> {
     let Ok(response) = serde_json::from_str::<DeezerResponse>(json) else {
         return Vec::new();
@@ -205,6 +217,7 @@ pub fn parse_deezer(json: &str, title: &str, artist: &str) -> Vec<Candidate> {
                 .or(item.cover_big)
                 .filter(|url| url.starts_with("https://"))?;
             let credit = item.artist.map(|artist| artist.name).unwrap_or_default();
+            let larger = largest_deezer_cover(&full);
             Some(Candidate {
                 id: format!("deezer-{}", item.id),
                 source: "Deezer",
@@ -212,7 +225,8 @@ pub fn parse_deezer(json: &str, title: &str, artist: &str) -> Vec<Candidate> {
                 title: item.title,
                 artist: credit,
                 thumbnail_url: thumbnail,
-                full_url: full,
+                fallback_url: larger.is_some().then(|| full.clone()),
+                full_url: larger.unwrap_or(full),
             })
         })
         .collect()
@@ -241,7 +255,7 @@ struct ArtistCredit {
 
 /// Cover Art Archive keys its art by MusicBrainz release group. Many groups
 /// have none, which shows up as a thumbnail that answers 404 and is dropped by
-/// whoever shows it.
+/// whoever shows it. An old upload may lack the 1200-pixel copy, never itself.
 pub fn parse_musicbrainz(json: &str, title: &str, artist: &str) -> Vec<Candidate> {
     let Ok(response) = serde_json::from_str::<MusicBrainzResponse>(json) else {
         return Vec::new();
@@ -270,6 +284,7 @@ pub fn parse_musicbrainz(json: &str, title: &str, artist: &str) -> Vec<Candidate
                     "https://coverartarchive.org/release-group/{}/front-1200",
                     group.id
                 ),
+                fallback_url: Some(format!("https://coverartarchive.org/release-group/{}/front", group.id)),
             }
         })
         .collect()
@@ -302,6 +317,11 @@ impl Request {
         }
     }
 
+    /// The words a person typed, None for the search the album itself makes.
+    fn words(&self) -> Option<&str> {
+        self.edited.then_some(self.query.as_str())
+    }
+
     fn deezer_query(&self) -> String {
         if self.edited || self.artist.is_empty() {
             self.query.clone()
@@ -309,7 +329,7 @@ impl Request {
             format!(
                 "artist:\"{}\" album:\"{}\"",
                 strip_quotes(&self.artist),
-                strip_quotes(&self.title)
+                strip_quotes(&catalog_title(&self.title))
             )
         }
     }
@@ -318,11 +338,11 @@ impl Request {
         if self.edited {
             lucene_phrases(&self.query)
         } else if self.artist.is_empty() {
-            format!("releasegroup:\"{}\"", strip_quotes(&self.title))
+            format!("releasegroup:\"{}\"", strip_quotes(&catalog_title(&self.title)))
         } else {
             format!(
                 "releasegroup:\"{}\" AND artist:\"{}\"",
-                strip_quotes(&self.title),
+                strip_quotes(&catalog_title(&self.title)),
                 strip_quotes(&self.artist)
             )
         }
@@ -347,34 +367,42 @@ fn lucene_phrases(query: &str) -> String {
         .join(" ")
 }
 
-/// Asks the three catalogs at once and ranks what they say. Blocking: call it
-/// from a worker thread.
-pub fn search(request: &Request) -> SearchOutcome {
-    let (apple, deezer, musicbrainz) = std::thread::scope(|scope| {
-        let apple = scope.spawn(|| apple_candidates(request));
-        let deezer = scope.spawn(|| deezer_candidates(request));
-        let musicbrainz = scope.spawn(|| musicbrainz_candidates(request));
-        (
-            apple.join().unwrap_or_else(|_| Err("panicked".into())),
-            deezer.join().unwrap_or_else(|_| Err("panicked".into())),
-            musicbrainz.join().unwrap_or_else(|_| Err("panicked".into())),
-        )
-    });
-    let mut merged = Vec::new();
-    let mut failed = 0;
-    for answer in [apple, deezer, musicbrainz] {
+/// Asks the three catalogs at once and hands `each` what they have said every
+/// time one more has answered; MusicBrainz is often several seconds behind the
+/// other two. `each` says whether to go on. Blocking: call it from a worker
+/// thread.
+pub fn search(request: &Request, mut each: impl FnMut(Findings) -> bool) {
+    let catalogs: [fn(&Request) -> Result<Vec<Candidate>, String>; 3] =
+        [apple_candidates, deezer_candidates, musicbrainz_candidates];
+    let (said, answers) = mpsc::channel();
+    for (catalog, ask) in catalogs.into_iter().enumerate() {
+        let (said, request) = (said.clone(), request.clone());
+        std::thread::Builder::new()
+            .name("flaccy-artwork-catalog".into())
+            .spawn(move || said.send((catalog, ask(&request))))
+            .ok();
+    }
+    drop(said);
+    let mut found = vec![Vec::new(); catalogs.len()];
+    let (mut answered, mut failed) = (0, 0);
+    while let Ok((catalog, answer)) = answers.recv() {
+        answered += 1;
         match answer {
-            Ok(mut candidates) => merged.append(&mut candidates),
+            Ok(candidates) => found[catalog] = candidates,
             Err(message) => {
                 failed += 1;
                 crate::logger::warn("artwork", &format!("catalog search failed: {message}"));
             }
         }
-    }
-    SearchOutcome {
-        candidates: rank(merged, !request.edited),
-        providers_failed: failed,
-        providers_asked: 3,
+        let every_catalog_answered = answered == catalogs.len();
+        let findings = Findings {
+            candidates: rank(&found, request.words(), every_catalog_answered),
+            every_catalog_answered,
+            unreachable: failed == catalogs.len(),
+        };
+        if !each(findings) {
+            return;
+        }
     }
 }
 
@@ -387,22 +415,39 @@ fn apple_candidates(request: &Request) -> Result<Vec<Candidate>, String> {
     Ok(parse_apple(&body, &request.title, &request.artist))
 }
 
+/// Deezer finds nothing by title and credit when it spells either another way,
+/// and then answers the same words put freely.
 fn deezer_candidates(request: &Request) -> Result<Vec<Candidate>, String> {
-    let url = format!(
-        "https://api.deezer.com/search/album?q={}&limit=12",
-        percent_encode(&request.deezer_query())
-    );
+    let fielded = request.deezer_query();
+    let found = deezer_answers(request, &fielded)?;
+    if found.is_empty() && fielded != request.query {
+        return deezer_answers(request, &request.query);
+    }
+    Ok(found)
+}
+
+fn deezer_answers(request: &Request, query: &str) -> Result<Vec<Candidate>, String> {
+    let url = format!("https://api.deezer.com/search/album?q={}&limit=12", percent_encode(query));
     let body = fetch_text(&url)?;
     Ok(parse_deezer(&body, &request.title, &request.artist))
 }
 
+/// MusicBrainz turns many requests away when it is busy, so it is asked again.
 fn musicbrainz_candidates(request: &Request) -> Result<Vec<Candidate>, String> {
     let url = format!(
         "https://musicbrainz.org/ws/2/release-group/?query={}&fmt=json&limit=8",
         percent_encode(&request.musicbrainz_query())
     );
-    MUSICBRAINZ.wait_turn(MUSICBRAINZ_PATIENCE).map_err(|_| "MusicBrainz asked to be left alone".to_string())?;
-    let body = fetch_text(&url)?;
+    let body = pacing::ask(
+        &MUSICBRAINZ,
+        MUSICBRAINZ_PATIENCE,
+        || agent().get(&url).call(),
+        |response| {
+            let body = read_capped(response, 4 * 1024 * 1024).map_err(|_| Failure::Transport)?;
+            String::from_utf8(body).map_err(|_| Failure::Transport)
+        },
+    )
+    .map_err(|failure| format!("MusicBrainz: {failure:?}"))?;
     Ok(parse_musicbrainz(&body, &request.title, &request.artist))
 }
 
@@ -431,6 +476,18 @@ fn agent() -> ureq::Agent {
         .redirects(0)
         .user_agent(USER_AGENT)
         .build()
+}
+
+/// A catalog's cover at its largest, or the smaller copy when the server does
+/// not have that one.
+pub fn fetch_cover(full_url: &str, fallback_url: Option<&str>) -> Result<Vec<u8>, FetchError> {
+    let largest = fetch_bytes(full_url, false, MAXIMUM_BODY_BYTES);
+    match (largest, fallback_url) {
+        (Err(FetchError::Status(_) | FetchError::TooLarge), Some(smaller)) => {
+            fetch_bytes(smaller, false, MAXIMUM_BODY_BYTES)
+        }
+        (largest, _) => largest,
+    }
 }
 
 /// Reads a URL's body, at most `limit` bytes, following up to four redirects
@@ -541,7 +598,7 @@ mod tests {
             title,
             artist,
         );
-        assert!((exact - 1.0).abs() < 1e-9);
+        assert!((exact - 1.05).abs() < 1e-9, "the same edition leads: {exact}");
         assert!((remaster - 1.0).abs() < 1e-9, "decoration folds away: {remaster}");
     }
 
@@ -550,7 +607,7 @@ mod tests {
         let substring = score("Music Has the Right to Children Live", "Boards of Canada", "Music Has the Right to Children", "Boards of Canada");
         assert!((substring - 0.7).abs() < 1e-9, "0.4 title + 0.3 artist: {substring}");
         let stranger = score("Music Has the Right to Children", "Cover Band", "Music Has the Right to Children", "Boards of Canada");
-        assert!((stranger - 0.7).abs() < 1e-9, "title only");
+        assert!((stranger - 0.75).abs() < 1e-9, "title only");
         let unrelated = score("Other", "Cover Band", "Music Has the Right to Children", "Boards of Canada");
         assert!(unrelated.abs() < 1e-9);
     }
@@ -564,7 +621,7 @@ mod tests {
 
     #[test]
     fn an_empty_artist_earns_the_flat_artist_share() {
-        assert!((score("Score", "Anyone", "Score", "") - 0.85).abs() < 1e-9);
+        assert!((score("Score", "Anyone", "Score", "") - 0.9).abs() < 1e-9);
         assert!((score("Other", "Anyone", "Score", "") - 0.15).abs() < 1e-9);
     }
 
@@ -583,7 +640,7 @@ mod tests {
             found[0].full_url,
             "https://is1-ssl.mzstatic.com/image/thumb/Music/aa/3000x3000bb.jpg"
         );
-        assert!((found[0].score - 1.0).abs() < 1e-9);
+        assert!((found[0].score - 1.05).abs() < 1e-9);
     }
 
     #[test]
@@ -591,7 +648,9 @@ mod tests {
         let (title, artist) = wanted();
         let found = parse_deezer(DEEZER, title, artist);
         assert_eq!(found.len(), 2, "the plain-http item is dropped");
-        assert!(found[0].full_url.contains("1000x1000"));
+        assert!(found[0].full_url.ends_with("/1900x1900-000000-90-0-0.jpg"), "the largest copy: {}", found[0].full_url);
+        assert!(found[0].fallback_url.as_ref().is_some_and(|url| url.contains("1000x1000")));
+        assert_eq!(found[1].fallback_url, None);
         assert!(found[1].full_url.contains("500x500"), "cover_big is the fallback");
         assert!(found[0].thumbnail_url.contains("250x250"));
     }
@@ -628,51 +687,39 @@ mod tests {
             artist: String::new(),
             thumbnail_url: String::new(),
             full_url: url.into(),
+            fallback_url: None,
             score,
         }
     }
 
-    #[test]
-    fn ranking_dedupes_by_full_url_and_leads_with_the_best_score() {
-        let ranked = rank(
-            vec![
-                candidate("a", "https://x/1", 0.4),
-                candidate("b", "https://x/2", 0.9),
-                candidate("c", "https://x/1", 0.95),
-            ],
-            true,
-        );
-        let ids: Vec<&str> = ranked.iter().map(|c| c.id.as_str()).collect();
-        assert_eq!(ids, vec!["b", "a"], "the first sighting of a URL stands");
+    fn ids(ranked: &[Candidate]) -> Vec<&str> {
+        ranked.iter().map(|candidate| candidate.id.as_str()).collect()
     }
 
     #[test]
-    fn three_confident_matches_hide_the_weak_ones_unless_the_query_was_edited() {
-        let mixed = || {
-            vec![
-                candidate("a", "https://x/1", 1.0),
-                candidate("b", "https://x/2", 0.85),
-                candidate("c", "https://x/3", 0.7),
-                candidate("d", "https://x/4", 0.3),
-                candidate("e", "https://x/5", 0.0),
-            ]
-        };
-        assert_eq!(rank(mixed(), true).len(), 3);
-        assert_eq!(rank(mixed(), false).len(), 5, "an edited query is not filtered");
-        let two_good = vec![
-            candidate("a", "https://x/1", 1.0),
-            candidate("b", "https://x/2", 0.85),
-            candidate("d", "https://x/4", 0.3),
+    fn ranking_lists_a_picture_once_and_leads_with_the_best_score() {
+        let catalogs = [
+            vec![candidate("a", "https://x/1", 0.6), candidate("b", "https://x/2", 0.9)],
+            vec![candidate("c", "https://x/1", 0.95), candidate("b", "https://x/3", 0.95)],
         ];
-        assert_eq!(rank(two_good, true).len(), 3, "fewer than three confident keeps everything");
+        assert_eq!(ids(&rank(&catalogs, None, true)), ["b", "a"], "the first sighting stands");
     }
 
     #[test]
-    fn ranking_is_capped_at_eighteen() {
-        let many: Vec<Candidate> = (0..40)
-            .map(|index| candidate(&index.to_string(), &format!("https://x/{index}"), 0.6))
-            .collect();
-        assert_eq!(rank(many, true).len(), 18);
+    fn a_weak_match_waits_until_every_catalog_has_answered() {
+        let catalogs = [vec![candidate("a", "https://x/1", 1.0), candidate("b", "https://x/2", 0.3)]];
+        assert_eq!(ids(&rank(&catalogs, None, false)), ["a"]);
+        assert_eq!(ids(&rank(&catalogs, None, true)), ["a", "b"]);
+        assert_eq!(ids(&rank(&catalogs, Some("anything"), false)), ["a", "b"], "typed words are not filtered");
+    }
+
+    #[test]
+    fn an_edition_is_left_out_of_what_the_catalogs_are_asked() {
+        assert_eq!(default_query("Rumours (Super Deluxe Edition)", "Fleetwood Mac"), "Fleetwood Mac Rumours");
+        let request = Request::new("Fleetwood Mac Rumours", "Rumours (Super Deluxe Edition)", "Fleetwood Mac");
+        assert!(!request.edited);
+        assert_eq!(request.deezer_query(), "artist:\"Fleetwood Mac\" album:\"Rumours\"");
+        assert_eq!(request.musicbrainz_query(), "releasegroup:\"Rumours\" AND artist:\"Fleetwood Mac\"");
     }
 
     #[test]

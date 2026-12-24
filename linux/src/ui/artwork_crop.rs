@@ -71,6 +71,13 @@ impl ArtworkSource {
         let _ = cr.restore();
     }
 
+    /// Paints the picture into a `side` × `side` square, filled and centred.
+    pub fn paint_filled(&self, cr: &cairo::Context, side: f64, device_scale: f64) {
+        if let Some(framing) = ArtworkFraming::new(self.width as f64, self.height as f64, side) {
+            self.paint(cr, &framing, device_scale);
+        }
+    }
+
     /// The image blown up past the window as a soft wash: its smallest level,
     /// scaled to cover, so it costs nothing and blurs by itself.
     pub fn paint_backdrop(&self, cr: &cairo::Context, width: f64, height: f64) {
@@ -141,6 +148,7 @@ pub struct CropView {
     pinch_origin: Cell<Option<ArtworkFraming>>,
     pointer: Cell<(f64, f64)>,
     loading: Cell<bool>,
+    preview: RefCell<Option<Rc<ArtworkSource>>>,
     guide_alpha: Rc<Cell<f64>>,
     guide_until: Rc<Cell<Option<Instant>>>,
     guide_ticker: Rc<Cell<bool>>,
@@ -173,6 +181,7 @@ impl CropView {
             pinch_origin: Cell::new(None),
             pointer: Cell::new((0.0, 0.0)),
             loading: Cell::new(false),
+            preview: RefCell::new(None),
             guide_alpha: Rc::new(Cell::new(0.0)),
             guide_until: Rc::new(Cell::new(None)),
             guide_ticker: Rc::new(Cell::new(false)),
@@ -229,11 +238,20 @@ impl CropView {
             .and_then(|source| ArtworkFraming::new(source.width as f64, source.height as f64, self.side()));
         *self.source.borrow_mut() = source;
         self.framing.set(framing);
+        *self.preview.borrow_mut() = None;
         self.notify();
     }
 
     pub fn set_loading(&self, loading: bool) {
         self.loading.set(loading);
+        *self.preview.borrow_mut() = None;
+        self.area.queue_draw();
+    }
+
+    /// Shows a small copy of the picture on its way over the one in the frame,
+    /// which stays there should the new one never come.
+    pub fn set_preview(&self, preview: Option<Rc<ArtworkSource>>) {
+        *self.preview.borrow_mut() = preview;
         self.area.queue_draw();
     }
 
@@ -429,8 +447,12 @@ impl CropView {
         if let (Some(source), Some(framing)) = (self.source(), self.framing.get()) {
             source.paint(cr, &framing, area.scale_factor() as f64);
         }
+        let preview = self.preview.borrow().clone();
+        if let Some(preview) = &preview {
+            preview.paint_filled(cr, side, area.scale_factor() as f64);
+        }
         if self.loading.get() {
-            cr.set_source_rgba(0.0, 0.0, 0.0, 0.45);
+            cr.set_source_rgba(0.0, 0.0, 0.0, if preview.is_some() { 0.2 } else { 0.45 });
             let _ = cr.paint();
         }
         self.draw_guides(cr, side);
@@ -637,9 +659,7 @@ impl ThumbArea {
             let Some(source) = shown.borrow().clone() else {
                 return;
             };
-            if let Some(framing) = ArtworkFraming::new(source.width as f64, source.height as f64, side) {
-                source.paint(cr, &framing, area.scale_factor() as f64);
-            }
+            source.paint_filled(cr, side, area.scale_factor() as f64);
         });
         Self { area, source }
     }
@@ -649,7 +669,11 @@ impl ThumbArea {
     }
 
     pub fn set_image(&self, image: RgbaImage) {
-        *self.source.borrow_mut() = Some(ArtworkSource::new(MipChain::new(image)));
+        self.set_source(ArtworkSource::new(MipChain::new(image)));
+    }
+
+    pub fn set_source(&self, source: Rc<ArtworkSource>) {
+        *self.source.borrow_mut() = Some(source);
         self.area.queue_draw();
     }
 }

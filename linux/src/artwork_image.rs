@@ -1,3 +1,4 @@
+use flaccy_library::cover_search::Fingerprint;
 use flaccy_shared::artwork_framing::ArtworkFraming;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::{self, FilterType};
@@ -41,6 +42,13 @@ pub fn dimensions(bytes: &[u8]) -> Option<(u32, u32)> {
 /// A shelf thumbnail: decoded, upright and fitted inside `side` × `side`.
 pub fn thumbnail(bytes: &[u8], side: u32) -> Option<RgbaImage> {
     decode(bytes, side)
+}
+
+/// What tells the cover from other pictures; see `cover_search::Fingerprint`.
+pub fn fingerprint(image: &RgbaImage) -> Option<Fingerprint> {
+    let side = Fingerprint::SIDE as u32;
+    let small = imageops::resize(image, side, side, FilterType::Triangle);
+    Fingerprint::new(&DynamicImage::ImageRgba8(small).to_rgb8())
 }
 
 fn reduced(image: DynamicImage, limit: u32) -> DynamicImage {
