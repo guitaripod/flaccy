@@ -15,9 +15,11 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     let backdropView = AmbientPaletteBackdropView()
     let artworkCard = UIView()
     let artworkView = CoverImageView()
-    let titleMarquee = MarqueeLabel()
+    let titleLabel = WholeWordLabel()
     var accentColor: UIColor = .white
-    let genreChipsHolder = UIView()
+    let chipsStack = UIStackView()
+    var chipsRow: SidewaysRow!
+    var shownGenre: String?
     let infoStack = UIStackView()
     var actionRow = UIView()
     let headerColumn = UIScrollView()
@@ -29,6 +31,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
     var tableColumnLeading: NSLayoutConstraint!
     let playCountLabel = UILabel()
     let metaLabel = UILabel()
+    let sizeLabel = UILabel()
     var enrichmentTask: Task<Void, Never>?
     var metadataTask: Task<Void, Never>?
     var playCountTask: Task<Void, Never>?
@@ -122,7 +125,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
             }
         }
         var sections: [UIMenuElement] = [UIMenu(options: .displayInline, children: [getInfoAction(), editArtworkAction()])]
-        if let download = RemoteDownloadActions.action(for: album.tracks, in: self) {
+        if let download = RemoteDownloadActions.standingEntry(for: album.tracks, in: self) {
             sections.append(UIMenu(options: .displayInline, children: [download]))
         }
         if !localTracks.isEmpty { sections.append(UIMenu(options: .displayInline, children: [delete])) }
@@ -253,9 +256,10 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         tableView.indicatorStyle = .white
         tableView.sectionHeaderHeight = UITableView.automaticDimension
         tableView.estimatedSectionHeaderHeight = 44
+        tableView.sectionHeaderTopPadding = 0
         tableView.register(AlbumTrackCell.self, forCellReuseIdentifier: AlbumTrackCell.reuseID)
         buildHeaderComponents()
-        tableView.tableFooterView = buildFooterView()
+        tableView.tableFooterView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 32))
         view.addSubview(tableView)
 
         tableLeading = tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor)
@@ -322,7 +326,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
 
     /// The navigation bar names the album once its big title has scrolled away. Beside the tracks the big one stays where it is.
     func updateBarTitle() {
-        let hidden = appliedHeaderStyle == .sideBySide ? 0 : titleVisibility(behind: titleMarquee, in: tableView)
+        let hidden = appliedHeaderStyle == .sideBySide ? 0 : titleVisibility(behind: titleLabel, in: tableView)
         navigationItem.setFittingTitle(album.title, visibility: hidden)
     }
 

@@ -4,46 +4,54 @@ import UIKit
 extension AlbumDetailViewController {
 
     func sizeHeaderToFit() {
-        for wrapper in [tableView.tableHeaderView, tableView.tableFooterView] {
-            guard let wrapper else { continue }
-            let size = wrapper.systemLayoutSizeFitting(
-                CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
-                withHorizontalFittingPriority: .required,
-                verticalFittingPriority: .fittingSizeLevel
-            )
-            if wrapper.frame.size.height != size.height {
-                wrapper.frame.size.height = size.height
-                if wrapper === tableView.tableHeaderView {
-                    tableView.tableHeaderView = wrapper
-                } else {
-                    tableView.tableFooterView = wrapper
-                }
-            }
-        }
+        guard let header = tableView.tableHeaderView else { return }
+        let size = header.systemLayoutSizeFitting(
+            CGSize(width: tableView.bounds.width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        )
+        guard header.frame.size.height != size.height else { return }
+        header.frame.size.height = size.height
+        tableView.tableHeaderView = header
     }
 
-    /// Builds the three header pieces once; `applyHeaderStyle()` decides where
-    /// they live (above the rows, as a banner, or as a column beside them).
+    /// The space the header and the song rows keep from the page's edges.
+    static let margin: CGFloat = 20
+
+    /// Builds the header's pieces once; `applyHeaderStyle()` decides where they live: beside the cover over the rows, or
+    /// as a column beside them.
     func buildHeaderComponents() {
         setupArtworkCard()
 
-        titleMarquee.text = album.title
-        titleMarquee.font = .scaled(.title2, size: 24, weight: .bold)
-        titleMarquee.textColor = .white
+        titleLabel.text = album.title
+        titleLabel.font = .scaled(.title2, size: 24, weight: .bold)
+        titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.textColor = .white
+        titleLabel.numberOfLines = 3
+        titleLabel.accessibilityTraits = .header
 
-        let artistButton = UIButton(type: .system)
-        artistButton.setTitle(album.artist, for: .normal)
-        artistButton.titleLabel?.font = .scaled(.callout, size: 16, weight: .semibold)
-        artistButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        artistButton.setTitleColor(.white.withAlphaComponent(0.85), for: .normal)
+        var artist = UIButton.Configuration.plain()
+        artist.title = album.artist
+        artist.baseForegroundColor = .white.withAlphaComponent(0.85)
+        artist.contentInsets = NSDirectionalEdgeInsets(top: 3, leading: 0, bottom: 3, trailing: 0)
+        artist.titleLineBreakMode = .byTruncatingTail
+        artist.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .scaled(.callout, size: 16, weight: .semibold)
+            return outgoing
+        }
+        let artistButton = UIButton(configuration: artist, primaryAction: UIAction { [weak self] _ in self?.artistTapped() })
         artistButton.contentHorizontalAlignment = .leading
         artistButton.accessibilityHint = String(localized: "Shows the artist's albums")
-        artistButton.addAction(UIAction { [weak self] _ in self?.artistTapped() }, for: .touchUpInside)
 
-        metaLabel.font = .scaled(.footnote, size: 13, weight: .regular)
-        metaLabel.adjustsFontForContentSizeCategory = true
-        metaLabel.textColor = .white.withAlphaComponent(0.55)
+        for label in [metaLabel, sizeLabel] {
+            label.font = .scaled(.footnote, size: 13, weight: .regular)
+            label.adjustsFontForContentSizeCategory = true
+            label.textColor = .white.withAlphaComponent(0.6)
+            label.numberOfLines = 0
+        }
         renderMetaLine(year: album.year, genre: album.genre)
+        sizeLabel.text = sizeLine()
 
         playCountLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         playCountLabel.adjustsFontForContentSizeCategory = true
@@ -51,48 +59,53 @@ extension AlbumDetailViewController {
         playCountLabel.numberOfLines = 0
         playCountLabel.isHidden = true
 
-        genreChipsHolder.isHidden = true
-
-        let qualityBadgeRow = buildQualityBadgeRow()
-
-        infoStack.addArrangedSubview(titleMarquee)
-        infoStack.addArrangedSubview(artistButton)
-        infoStack.addArrangedSubview(metaLabel)
-        infoStack.addArrangedSubview(playCountLabel)
+        for line in [titleLabel, artistButton, metaLabel, sizeLabel, playCountLabel] { infoStack.addArrangedSubview(line) }
         infoStack.axis = .vertical
-        infoStack.spacing = 2
+        infoStack.spacing = 3
         infoStack.alignment = .leading
-        if let qualityBadgeRow {
-            infoStack.addArrangedSubview(qualityBadgeRow)
-            infoStack.setCustomSpacing(10, after: metaLabel)
-        }
-        infoStack.addArrangedSubview(genreChipsHolder)
-        infoStack.setCustomSpacing(10, after: qualityBadgeRow ?? metaLabel)
-        infoStack.setCustomSpacing(10, after: playCountLabel)
-        genreChipsHolder.widthAnchor.constraint(equalTo: infoStack.widthAnchor).isActive = true
-        titleMarquee.widthAnchor.constraint(equalTo: infoStack.widthAnchor).isActive = true
+
+        chipsRow = SidewaysRow(chipsStack, inset: Self.margin)
+        chipsStack.axis = .horizontal
+        chipsStack.spacing = 8
+        chipsRow.heightAnchor.constraint(equalToConstant: 30).isActive = true
+        chipsRow.accessibilityIdentifier = "album.chips"
+        showChips(tags: [])
 
         actionRow = buildActionRow()
     }
 
-    /// Arranges the header for the room this page was given. Stacked is the
-    /// phone column; the banner puts a modest cover beside the title so rows
-    /// start high on a wider page; side by side pins the cover and details in
-    /// a column and gives the whole other half to the tracks. The banner and
-    /// the column size their cover from the room, so they are rebuilt when it
-    /// changes: a page pushed while the phone turned kept a cover sized for the
-    /// taller screen and hid the title and Play under the tab bar. A fold
-    /// running down the page, reported only after a first layout pass, moves
+    /// The quality of the songs, then the tags listeners give the artist, on one row that runs from edge to edge. The
+    /// genre the page already names is not said twice.
+    func showChips(tags: [String]) {
+        chipsStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        if let summary = DetailChip.albumQualitySummary(tracks: album.tracks) {
+            chipsStack.addArrangedSubview(DetailChip.pill(
+                text: summary, systemImage: "waveform", accessibilityPrefix: String(localized: "Audio quality")
+            ))
+        }
+        for tag in tags where !isNamedInMetaLine(tag) { chipsStack.addArrangedSubview(DetailChip.genre(tag)) }
+        chipsRow.isHidden = chipsStack.arrangedSubviews.isEmpty
+    }
+
+    private func isNamedInMetaLine(_ tag: String) -> Bool {
+        shownGenre?.compare(tag, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame
+    }
+
+    /// Arranges the header for the room this page was given: the cover beside the title over the rows, or the cover and
+    /// details in a column that leaves the whole other half to the tracks. Text at an accessibility size has no room
+    /// beside a cover, so there everything stands under it. Each size works its cover out from the room, so the header is
+    /// rebuilt when that changes: a page pushed while the phone turned kept a cover sized for the taller screen and hid
+    /// the title and Play under the tab bar. A fold running down the page, reported only after a first layout pass, moves
     /// the column's edge to the fold, so it is rebuilt when that changes too.
     func applyHeaderStyle() {
         let usable = view.safeAreaLayoutGuide.layoutFrame.size
         guard usable.width > 1 else { return }
         let style = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
             ? .stacked
-            : AdaptiveLayout.detailHeaderStyle(forSize: usable)
+            : AdaptiveLayout.albumHeaderStyle(forSize: usable)
         let resized = abs(usable.width - appliedHeaderSize.width) > 1 || abs(usable.height - appliedHeaderSize.height) > 1
         let fold = view.verticalFoldSpan
-        guard style != appliedHeaderStyle || (style != .stacked && (resized || fold != appliedHeaderFold)) else { return }
+        guard style != appliedHeaderStyle || resized || fold != appliedHeaderFold else { return }
         appliedHeaderStyle = style
         appliedHeaderSize = usable
         appliedHeaderFold = fold
@@ -100,16 +113,104 @@ extension AlbumDetailViewController {
         headerLayoutConstraints = []
         headerColumn.removeFromSuperview()
         tableView.tableHeaderView = nil
-        for piece in [artworkCard, infoStack, actionRow] { piece.removeFromSuperview() }
+        for piece in [artworkCard, infoStack, chipsRow, actionRow] as [UIView] { piece.removeFromSuperview() }
 
         switch style {
         case .stacked: installStackedHeader()
-        case .banner: installBannerHeader()
+        case .banner: usable.width >= Self.wideBannerWidth ? installWideBannerHeader() : installBannerHeader()
         case .sideBySide: installColumnHeader()
         }
         tableLeading.isActive = style != .sideBySide
         tableColumnLeading.isActive = style == .sideBySide
         view.setNeedsLayout()
+    }
+
+    /// From this width on, the tags and the buttons fit beside the cover too.
+    static let wideBannerWidth: CGFloat = 600
+
+    /// Puts `piece` in a view of its own that keeps the page's margin on both sides, so that it can stand in one column
+    /// with the row of tags, which runs from edge to edge.
+    private func withMargins(_ piece: UIView, centered: Bool = false) -> UIView {
+        let host = UIView()
+        piece.translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(piece)
+        var constraints = [
+            piece.topAnchor.constraint(equalTo: host.topAnchor),
+            piece.bottomAnchor.constraint(equalTo: host.bottomAnchor),
+        ]
+        if centered {
+            constraints.append(piece.centerXAnchor.constraint(equalTo: host.centerXAnchor))
+        } else {
+            constraints += [
+                piece.leadingAnchor.constraint(equalTo: host.leadingAnchor, constant: Self.margin),
+                piece.trailingAnchor.constraint(equalTo: host.trailingAnchor, constant: -Self.margin),
+            ]
+        }
+        NSLayoutConstraint.activate(constraints)
+        return host
+    }
+
+    /// Hangs a finished column over the rows.
+    private func hangOverRows(_ column: UIStackView, _ more: [NSLayoutConstraint]) {
+        let container = UIView()
+        column.translatesAutoresizingMaskIntoConstraints = false
+        container.addSubview(column)
+        let guide = container.safeAreaLayoutGuide
+        let leading = column.leadingAnchor.constraint(equalTo: guide.leadingAnchor)
+        let trailing = column.trailingAnchor.constraint(equalTo: guide.trailingAnchor)
+        let bottom = column.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -10)
+        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
+        bottom.priority = .defaultHigh
+        let constraints = [column.topAnchor.constraint(equalTo: container.topAnchor, constant: 6), leading, trailing, bottom] + more
+        NSLayoutConstraint.activate(constraints)
+        headerLayoutConstraints = constraints
+        tableView.tableHeaderView = container
+    }
+
+    private func column(_ pieces: [UIView], spacing: CGFloat) -> UIStackView {
+        let column = UIStackView(arrangedSubviews: pieces)
+        column.axis = .vertical
+        column.spacing = spacing
+        return column
+    }
+
+    func installStackedHeader() {
+        let side = min(view.safeAreaLayoutGuide.layoutFrame.width * 0.6, 340)
+        hangOverRows(
+            column([withMargins(artworkCard, centered: true), withMargins(infoStack), chipsRow, withMargins(actionRow)], spacing: 16),
+            [artworkCard.widthAnchor.constraint(equalToConstant: side)]
+        )
+    }
+
+    /// The phone's header: a cover two fifths of the page wide with everything known about the album beside it, then the
+    /// tags and the buttons across the page.
+    func installBannerHeader() {
+        let side = min(max(view.safeAreaLayoutGuide.layoutFrame.width * 0.4, 120), 240)
+        let top = UIStackView(arrangedSubviews: [artworkCard, infoStack])
+        top.spacing = 16
+        top.alignment = .center
+        hangOverRows(
+            column([withMargins(top), chipsRow, withMargins(actionRow)], spacing: 14),
+            [artworkCard.widthAnchor.constraint(equalToConstant: side)]
+        )
+    }
+
+    /// The header of a page wide enough to put the tags and the buttons beside the cover as well.
+    func installWideBannerHeader() {
+        let side = min(view.safeAreaLayoutGuide.layoutFrame.width * 0.34, 260)
+        let details = column([withMargins(infoStack), chipsRow, withMargins(actionRow)], spacing: 14)
+        let cover = UIView()
+        artworkCard.translatesAutoresizingMaskIntoConstraints = false
+        cover.addSubview(artworkCard)
+        let row = UIStackView(arrangedSubviews: [cover, details])
+        row.alignment = .center
+        hangOverRows(row, [
+            artworkCard.widthAnchor.constraint(equalToConstant: side),
+            artworkCard.topAnchor.constraint(equalTo: cover.topAnchor),
+            artworkCard.bottomAnchor.constraint(equalTo: cover.bottomAnchor),
+            artworkCard.leadingAnchor.constraint(equalTo: cover.leadingAnchor, constant: Self.margin),
+            artworkCard.trailingAnchor.constraint(equalTo: cover.trailingAnchor),
+        ])
     }
 
     /// Where the header column ends and the tracks begin when a fold runs
@@ -121,61 +222,6 @@ extension AlbumDetailViewController {
             content: insets.left...(view.bounds.width - insets.right), fold: view.verticalFoldSpan,
             leadingMinimum: Self.headerColumnMinimumWidth, trailingMinimum: Self.headerColumnMinimumWidth
         )
-    }
-
-    func installStackedHeader() {
-        let container = UIView()
-        let mainStack = UIStackView(arrangedSubviews: [artworkCard, infoStack, actionRow])
-        mainStack.axis = .vertical
-        mainStack.spacing = 18
-        mainStack.setCustomSpacing(22, after: artworkCard)
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(mainStack)
-        let guide = container.safeAreaLayoutGuide
-        let leading = mainStack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24)
-        let trailing = mainStack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
-        let bottom = mainStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -20)
-        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
-        bottom.priority = .defaultHigh
-        let cardWidth = artworkCard.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.8)
-        cardWidth.priority = .defaultHigh
-        let cardCap = artworkCard.widthAnchor.constraint(lessThanOrEqualToConstant: 340)
-        let constraints = [
-            mainStack.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            artworkCard.centerXAnchor.constraint(equalTo: mainStack.centerXAnchor),
-            leading, trailing, bottom, cardWidth, cardCap,
-        ]
-        NSLayoutConstraint.activate(constraints)
-        headerLayoutConstraints = constraints
-        tableView.tableHeaderView = container
-    }
-
-    func installBannerHeader() {
-        let container = UIView()
-        let artworkSide = min(max(view.safeAreaLayoutGuide.layoutFrame.width * 0.36, 120), 260)
-        let topRow = UIStackView(arrangedSubviews: [artworkCard, infoStack])
-        topRow.axis = .horizontal
-        topRow.spacing = 18
-        topRow.alignment = .center
-        let mainStack = UIStackView(arrangedSubviews: [topRow, actionRow])
-        mainStack.axis = .vertical
-        mainStack.spacing = 16
-        mainStack.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(mainStack)
-        let guide = container.safeAreaLayoutGuide
-        let leading = mainStack.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24)
-        let trailing = mainStack.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24)
-        let bottom = mainStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -16)
-        for constraint in [leading, trailing] { constraint.priority = .almostRequired }
-        bottom.priority = .defaultHigh
-        let constraints = [
-            mainStack.topAnchor.constraint(equalTo: container.topAnchor, constant: 12),
-            artworkCard.widthAnchor.constraint(equalToConstant: artworkSide),
-            leading, trailing, bottom,
-        ]
-        NSLayoutConstraint.activate(constraints)
-        headerLayoutConstraints = constraints
-        tableView.tableHeaderView = container
     }
 
     /// Wide enough for Play and Shuffle to keep their labels beside the queue and share buttons.
@@ -191,8 +237,8 @@ extension AlbumDetailViewController {
         let fold = short ? nil : headerColumnFold
         let artworkSide = short
             ? min(usable.height * 0.3, 110)
-            : min((fold?.leading ?? max(usable.width * 0.4, 240)) - 40, usable.height * 0.42, 340)
-        let columnWidth = fold?.leading ?? max(short ? 0 : artworkSide + 40, Self.headerColumnMinimumWidth)
+            : min((fold?.leading ?? max(usable.width * 0.4, 240)) - 2 * Self.margin, usable.height * 0.46, 380)
+        let columnWidth = fold?.leading ?? max(short ? 0 : artworkSide + 2 * Self.margin, Self.headerColumnMinimumWidth)
         tableColumnLeading.constant = fold?.gap ?? 0
         headerColumn.translatesAutoresizingMaskIntoConstraints = false
         headerColumn.showsVerticalScrollIndicator = false
@@ -202,34 +248,29 @@ extension AlbumDetailViewController {
         let lead: UIView
         if short {
             let row = UIStackView(arrangedSubviews: [artworkCard, infoStack])
-            row.axis = .horizontal
             row.spacing = 14
             row.alignment = .center
-            lead = row
+            lead = withMargins(row)
         } else {
-            lead = artworkCard
+            lead = column([withMargins(artworkCard, centered: true), withMargins(infoStack)], spacing: 16)
         }
-        let mainStack = UIStackView(arrangedSubviews: short ? [lead, actionRow] : [artworkCard, infoStack, actionRow])
-        mainStack.axis = .vertical
-        mainStack.alignment = .leading
-        mainStack.spacing = 16
+        let mainStack = column([lead, chipsRow, withMargins(actionRow)], spacing: 14)
         mainStack.translatesAutoresizingMaskIntoConstraints = false
         headerColumn.addSubview(mainStack)
         let guide = view.safeAreaLayoutGuide
+        let side = artworkCard.widthAnchor.constraint(equalToConstant: artworkSide)
+        side.priority = .defaultHigh
         let constraints = [
-            (short ? lead : infoStack).widthAnchor.constraint(equalTo: mainStack.widthAnchor),
-            actionRow.widthAnchor.constraint(equalTo: mainStack.widthAnchor),
             headerColumn.topAnchor.constraint(equalTo: view.topAnchor),
             headerColumn.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             headerColumn.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
             headerColumn.widthAnchor.constraint(equalToConstant: columnWidth),
-            mainStack.topAnchor.constraint(equalTo: headerColumn.contentLayoutGuide.topAnchor, constant: 12),
+            mainStack.topAnchor.constraint(equalTo: headerColumn.contentLayoutGuide.topAnchor, constant: 6),
             mainStack.bottomAnchor.constraint(equalTo: headerColumn.contentLayoutGuide.bottomAnchor, constant: -24),
-            mainStack.leadingAnchor.constraint(equalTo: headerColumn.frameLayoutGuide.leadingAnchor, constant: 24),
-            mainStack.trailingAnchor.constraint(equalTo: headerColumn.frameLayoutGuide.trailingAnchor, constant: -16),
-            artworkCard.widthAnchor.constraint(equalToConstant: artworkSide),
+            mainStack.leadingAnchor.constraint(equalTo: headerColumn.frameLayoutGuide.leadingAnchor),
+            mainStack.trailingAnchor.constraint(equalTo: headerColumn.frameLayoutGuide.trailingAnchor),
+            side,
         ]
-        constraints.last?.priority = .defaultHigh
         NSLayoutConstraint.activate(constraints)
         headerLayoutConstraints = constraints
     }
@@ -315,110 +356,99 @@ extension AlbumDetailViewController {
         card.addMotionEffect(group)
     }
 
-    /// A left-aligned glass pill summarizing the album's peak audio quality,
-    /// or nil when no track carries codec/quality metadata.
-    func buildQualityBadgeRow() -> UIView? {
-        guard let summary = DetailChip.albumQualitySummary(tracks: album.tracks) else { return nil }
-        let pill = DetailChip.pill(text: summary, systemImage: "waveform", accessibilityPrefix: String(localized: "Audio quality"))
-        let row = UIStackView(arrangedSubviews: [pill, UIView()])
-        row.axis = .horizontal
-        row.alignment = .center
-        return row
-    }
-
+    /// Play and Shuffle by name, then the buttons that need no more than their symbol: Download for an album with songs on
+    /// a server, Add to Queue and Share.
     func buildActionRow() -> UIView {
+        let playTitle = String(localized: "Play")
+        let shuffleTitle = String(localized: "Shuffle")
         let play = LiquidGlass.actionCapsule(
-            title: String(localized: "Play"), systemImage: "play.fill", maximumPointSize: 22
+            title: playTitle, systemImage: "play.fill", maximumPointSize: AlbumActionRow.largestTitle, symbolYields: true
         ) { [weak self] in
             self?.playTapped()
         }
         let shuffle = LiquidGlass.actionCapsule(
-            title: String(localized: "Shuffle"), systemImage: "shuffle", maximumPointSize: 22
+            title: shuffleTitle, systemImage: "shuffle", maximumPointSize: AlbumActionRow.largestTitle, symbolYields: true
         ) { [weak self] in
             self?.shuffleTapped()
         }
-        let queue = LiquidGlass.actionCapsule(
-            title: String(localized: "Add to Queue"),
-            systemImage: "text.append",
-            accessibilityLabel: String(localized: "Add album to queue"),
-            maximumPointSize: 22
+        let queue = LiquidGlass.iconCapsule(
+            systemImage: "text.append", accessibilityLabel: String(localized: "Add album to queue"),
+            width: AlbumActionRow.iconWidth
         ) { [weak self] in
             self?.addAlbumToQueue()
         }
-        let share = LiquidGlass.actionCapsule(
-            title: String(localized: "Share"),
-            systemImage: "square.and.arrow.up",
-            accessibilityLabel: String(localized: "Share album"),
-            maximumPointSize: 22
+        let share = LiquidGlass.iconCapsule(
+            systemImage: "square.and.arrow.up", accessibilityLabel: String(localized: "Share album"),
+            width: AlbumActionRow.iconWidth
         ) { [weak self] in
             guard let self else { return }
             self.shareAlbumViaSonglink(self.album, from: self.view)
         }
-        return LiquidGlass.grouping(AlbumActionGrid(play: play, shuffle: shuffle, queue: queue, share: share))
+        let button = DownloadButton(style: .icon, host: self)
+        let download = LiquidGlass.capsule(hosting: button, height: 48)
+        download.widthAnchor.constraint(equalToConstant: AlbumActionRow.iconWidth).isActive = true
+        let remote = album.tracks.compactMap { $0.remoteSong?.path }
+        download.isHidden = remote.isEmpty
+        button.follow(remote)
+        let row = AlbumActionRow(named: [(playTitle, play), (shuffleTitle, shuffle)], symbols: [download, queue, share])
+        row.onRowsChange = { [weak self] in self?.view.setNeedsLayout() }
+        return LiquidGlass.grouping(row)
     }
 
-    func buildFooterView() -> UIView {
-        let container = UIView()
-        let label = UILabel()
-        label.font = .scaled(.footnote, size: 13, weight: .regular)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .white.withAlphaComponent(0.45)
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.text = footerText()
-        label.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: container.topAnchor, constant: 16),
-            label.leadingAnchor.constraint(equalTo: container.leadingAnchor, constant: 24),
-            label.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -32),
-        ])
-        let trailing = label.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -24)
-        trailing.priority = .defaultHigh
-        trailing.isActive = true
-        return container
-    }
-
-    func footerText() -> String {
+    /// How many songs the album has and how long they play.
+    func sizeLine() -> String {
+        let seconds = album.tracks.reduce(0) { $0 + Int($1.duration) }
         let count = album.tracks.count
-        let totalSeconds = album.tracks.reduce(0) { $0 + Int($1.duration) }
-        let duration = LengthCopy.length(minutes: max(1, totalSeconds / 60))
-        return String(localized: "\(count) tracks \u{00B7} \(duration)")
+        return String(localized: "\(count) tracks \u{00B7} \(LengthCopy.length(minutes: max(1, seconds / 60)))").dotsKept
     }
 }
 
-/// The album page's four actions in as many columns as the page has room for:
-/// one row on a wide page, two by two on a phone, and one per row at
-/// accessibility text sizes, so no pill is ever squeezed under its own label.
-/// `LiquidGlass.grouping` keeps the four glass capsules merging as one group.
-final class AlbumActionGrid: UIView {
+/// The album page's actions on one row: the named ones share what the symbols leave. Where a name does not fit into its
+/// share, as Play does in Russian on a small iPhone, the names get a row of their own above the symbols, and at
+/// accessibility text sizes a row each, so none is ever cut or broken inside a word. `LiquidGlass.grouping` keeps the
+/// glass capsules merging as one group.
+final class AlbumActionRow: UIView {
 
-    private enum Mode {
-        case row
-        case grid
-        case column
+    static let iconWidth: CGFloat = 50
+    static let largestTitle: CGFloat = 22
+    private static let spacing: CGFloat = 8
+    /// What a capsule keeps free around its title, and a little that rounding may take.
+    private static let titleInsets: CGFloat = 18
+
+    /// Called when the actions took another number of rows, which changes the height of the header they stand in.
+    var onRowsChange: (() -> Void)?
+
+    private enum Rows {
+        case one
+        case two
+        case oneForEach
     }
 
-    static let singleRowMinimumWidth: CGFloat = 560
+    private let titles: [String]
+    private let icons: UIStackView
+    private let named: UIStackView
+    private let whole: UIStackView
+    private lazy var namedWidth = named.widthAnchor.constraint(equalTo: whole.widthAnchor)
+    private var rows = Rows.one
 
-    private let actions: [UIView]
-    private let rows = UIStackView()
-    private var mode: Mode = .grid
-
-    init(play: UIView, shuffle: UIView, queue: UIView, share: UIView) {
-        actions = [play, shuffle, queue, share]
+    init(named names: [(title: String, view: UIView)], symbols: [UIView]) {
+        titles = names.map(\.title)
+        named = UIStackView(arrangedSubviews: names.map(\.view))
+        icons = UIStackView(arrangedSubviews: symbols)
+        whole = UIStackView(arrangedSubviews: [named, icons])
         super.init(frame: .zero)
-        rows.axis = .vertical
-        rows.spacing = 8
-        rows.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(rows)
+        named.distribution = .fillEqually
+        for stack in [named, icons, whole] { stack.spacing = Self.spacing }
+        whole.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(whole)
         NSLayoutConstraint.activate([
-            rows.topAnchor.constraint(equalTo: topAnchor),
-            rows.leadingAnchor.constraint(equalTo: leadingAnchor),
-            rows.trailingAnchor.constraint(equalTo: trailingAnchor),
-            rows.bottomAnchor.constraint(equalTo: bottomAnchor),
+            whole.topAnchor.constraint(equalTo: topAnchor),
+            whole.leadingAnchor.constraint(equalTo: leadingAnchor),
+            whole.trailingAnchor.constraint(equalTo: trailingAnchor),
+            whole.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
-        apply(.grid)
+        arrange()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.setNeedsLayout() }
     }
 
     @available(*, unavailable)
@@ -426,38 +456,28 @@ final class AlbumActionGrid: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        apply(preferredMode)
+        guard bounds.width > 0 else { return }
+        let fitting = fittingRows
+        guard fitting != rows else { return }
+        rows = fitting
+        arrange()
+        onRowsChange?()
     }
 
-    private var preferredMode: Mode {
-        guard !traitCollection.preferredContentSizeCategory.isAccessibilityCategory else { return .column }
-        return bounds.width >= Self.singleRowMinimumWidth ? .row : .grid
+    private var fittingRows: Rows {
+        if traitCollection.preferredContentSizeCategory.isAccessibilityCategory { return .oneForEach }
+        let font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: Self.largestTitle)
+        let widest = titles.map { ($0 as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let symbols = CGFloat(icons.arrangedSubviews.count { !$0.isHidden }) * (Self.iconWidth + Self.spacing)
+        let gaps = CGFloat(titles.count - 1) * Self.spacing
+        let share = (bounds.width - symbols - gaps) / CGFloat(max(titles.count, 1))
+        return widest + Self.titleInsets <= share ? .one : .two
     }
 
-    private func apply(_ newMode: Mode) {
-        guard newMode != mode || rows.arrangedSubviews.isEmpty else { return }
-        mode = newMode
-        for row in rows.arrangedSubviews {
-            row.removeFromSuperview()
-        }
-        for group in groupedActions(newMode) {
-            rows.addArrangedSubview(makeRow(group))
-        }
-    }
-
-    private func groupedActions(_ mode: Mode) -> [[UIView]] {
-        switch mode {
-        case .row: [actions]
-        case .grid: [Array(actions[0...1]), Array(actions[2...3])]
-        case .column: actions.map { [$0] }
-        }
-    }
-
-    private func makeRow(_ views: [UIView]) -> UIStackView {
-        let row = UIStackView(arrangedSubviews: views)
-        row.axis = .horizontal
-        row.spacing = 8
-        row.distribution = .fillEqually
-        return row
+    private func arrange() {
+        named.axis = rows == .oneForEach ? .vertical : .horizontal
+        whole.axis = rows == .one ? .horizontal : .vertical
+        whole.alignment = rows == .one ? .fill : .leading
+        namedWidth.isActive = rows != .one
     }
 }
