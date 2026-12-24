@@ -30,6 +30,8 @@ final class DiscoverAlbumModel {
     /// The other albums of its artists, the newest first, and those heard with it.
     private(set) var others: [Int] = []
     private(set) var near: [Int] = []
+    /// Whether the library's copy lacks songs or is a lossy one, so Get It stays beside it.
+    private(set) var isToBeBettered = false
     private var samples: [Discover.Sample] = []
     private var ownTitles: Set<String> = []
     private var reading: Task<Void, Never>?
@@ -135,6 +137,7 @@ final class DiscoverAlbumModel {
 
     private func stand() {
         ownTitles = Set(shelved?.tracks.map { ListenHistory.titleKey($0.title) } ?? [])
+        isToBeBettered = store.isToBeBettered(album)
         guard let world, let place else { return }
         album = world.album(place)
         others = Discover.Taste.others(world, place)

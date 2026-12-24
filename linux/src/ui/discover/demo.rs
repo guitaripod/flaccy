@@ -1,8 +1,10 @@
 //! Walks Discover's screens for pictures of them. `FLACCY_DEMO_DISCOVER` names
 //! them, with a semicolon between two: `page[:family]`, `album[:title]`,
 //! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]`, `home` for
-//! the day's album there and `artist:<name>` for what the library lacks of
-//! theirs, each with `@0.5` after it to stand halfway down.
+//! the day's album there, `artist:<name>` for what the library lacks of theirs,
+//! `wantlist[:<number>]`, which opens that line of it, and `find:<page> <words>`
+//! for a search typed on another page, each with `@0.5` after it to stand
+//! halfway down.
 //! A wall is `everything`, `decade 1970`, `prize 3`, `artist Portishead` or the
 //! key of a shelf.
 //! `FLACCY_DEMO_DISCOVER_SIZES=1000x700,1440x900` shows them all at each size,
@@ -10,7 +12,6 @@
 
 use super::deeds::Deeds;
 use crate::config;
-use crate::events::AppEvent;
 use crate::logger;
 use crate::ui::{artist_page, Ui};
 use adw::prelude::*;
@@ -18,6 +19,7 @@ use flaccy_shared::discover::album::{Album, Family};
 use flaccy_shared::discover::shelves::Page;
 use flaccy_shared::discover::wall::Wall;
 use gtk::glib;
+use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
@@ -86,7 +88,12 @@ impl Demo {
             dialog.force_close();
         }
         self.ui().nav.pop_to_tag("root");
-        let page = if kind == "home" { "home" } else { "discover" };
+        let (page, words) = match kind {
+            "home" | "wantlist" => (kind, ""),
+            "find" => value.split_once(' ').unwrap_or((value, "")),
+            "search" => ("discover", value),
+            _ => ("discover", ""),
+        };
         let _ = WidgetExt::activate_action(&self.ui().window, "win.show-page", Some(&page.to_variant()));
         (self.narrow)(Family::from_key(if kind == "page" { value } else { "" }));
         wait(700).await;
@@ -103,9 +110,15 @@ impl Demo {
                 let Some(wall) = self.wall(value) else { return logger::error("discover", &format!("no wall for {screen}")) };
                 self.deeds.open_wall(wall);
             }
-            "search" => {
-                self.search_for(value);
-                wait(1_500).await;
+            "search" | "find" => {
+                self.search_for(words);
+                wait(1_800).await;
+            }
+            "wantlist" => {
+                if let Ok(number) = value.parse::<usize>() {
+                    self.open_line(number);
+                    wait(1_800).await;
+                }
             }
             "artist" => {
                 artist_page::push_artist_page(self.ui(), value);
@@ -149,9 +162,26 @@ impl Demo {
         });
     }
 
+    /// Presses one of the lines in front that lead somewhere.
+    fn open_line(&self, number: usize) {
+        let lines = RefCell::new(Vec::new());
+        self.each(&self.sight(), &|widget| {
+            if let Some(row) = widget.downcast_ref::<gtk::ListBoxRow>().filter(|row| row.is_activatable()) {
+                lines.borrow_mut().push(row.clone());
+            }
+        });
+        if let Some(row) = lines.take().get(number) {
+            row.activate();
+        }
+    }
+
+    /// Types words into the search box.
     fn search_for(&self, words: &str) {
-        *self.ui().query.borrow_mut() = words.to_string();
-        self.ui().core.hub.emit(&AppEvent::SearchChanged(words.to_string()));
+        self.each(self.ui().window.upcast_ref(), &|widget| {
+            if let Some(entry) = widget.downcast_ref::<gtk::SearchEntry>().filter(|entry| entry.has_css_class("flaccy-search")) {
+                entry.set_text(words);
+            }
+        });
     }
 
     /// The page in front.

@@ -147,6 +147,6 @@ final class DiscoverAlbumHeader: UIView {
         standingLabel.isHidden = standing == nil
         let reviews = max(details?.critics?.count ?? 0, album.reviews)
         score.show(album.score, reviews: reviews > 0 ? DiscoverCopy.reviews(reviews) : "")
-        actions.show(model.standing, canPreview: !model.clips.isEmpty, isPreviewing: model.isPlaying)
+        actions.show(model.standing, canPreview: !model.clips.isEmpty, isPreviewing: model.isPlaying, canGet: model.isToBeBettered)
     }
 }

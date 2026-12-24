@@ -117,8 +117,10 @@ final class ArtistCardCell: UICollectionViewCell {
     }
 }
 
-final class AlbumCoverCell: UICollectionViewCell {
+final class AlbumCoverCell: UICollectionViewCell, CoverZoomSource {
     static let reuseID = "AlbumCoverCell"
+
+    var zoomCover: UIView? { cover.shownCover }
 
     let cover = AsyncImageView()
     let nameLabel = UILabel()

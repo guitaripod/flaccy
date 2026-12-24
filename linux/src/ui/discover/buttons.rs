@@ -79,14 +79,15 @@ impl Actions {
     }
 
     /// Offers what can be done with an album: to play one the library has, and
-    /// to want, get or hear one it has not.
-    pub fn show(&self, album: &Rc<Album>, place: Place, is_heard: bool) {
+    /// to want, get or hear one it has not. `can_get` keeps Get It beside one
+    /// it has, for a copy that lacks songs or is a lossy one.
+    pub fn show(&self, album: &Rc<Album>, place: Place, is_heard: bool, can_get: bool) {
         *self.album.borrow_mut() = Some(Rc::clone(album));
         let job = Job::from(place);
         say(&self.main, if job == Job::Play { copy::PLAY } else { copy::WANTLIST }, job.icon());
         self.main.set_tooltip_text(Some(job.words()));
         self.main.update_property(&[gtk::accessible::Property::Label(job.words())]);
-        self.get.set_visible(place != Place::Owned);
+        self.get.set_visible(place != Place::Owned || can_get);
         self.ring.button.set_visible(place != Place::Owned && album.apple > 0);
         self.main.set_height_request(px(HEIGHT));
         self.ring.button.set_size_request(px(HEIGHT), px(HEIGHT));

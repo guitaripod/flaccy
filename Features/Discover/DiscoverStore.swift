@@ -314,6 +314,24 @@ final class DiscoverStore {
         return person.owned[place] == nil ? nil : DiscoverListening.shelved(place, in: world, library: library)
     }
 
+    /// Whether the library has an album in a copy the Wantlist would have completed, or replaced by a lossless one.
+    func isToBeBettered(_ album: Discover.Album) -> Bool {
+        guard let own = shelved(album) else { return false }
+        let key = WantlistService.normKey(kind: .album, title: own.title, artist: own.artist)
+        return WantlistService.shared.wantedItems().contains { $0.normKey == key }
+    }
+
+    /// The album of the catalogue in hand that a title and a credit name, as a line of the Wantlist has them.
+    func album(titled title: String, by credit: String) -> Discover.Album? {
+        guard let world = edition?.world else { return nil }
+        return DiscoverLibrary.find(world, title: title, credit: credit).map(world.album)
+    }
+
+    /// Where the catalogue in hand has the artist who goes by a name.
+    func artist(named name: String) -> Int? {
+        edition.flatMap { DiscoverLibrary.artist($0.world, named: name, id: nil) }
+    }
+
     /// The library's album of the same title and credit.
     private func named(_ album: Discover.Album) -> Album? {
         watchTheLibrary()
@@ -359,5 +377,13 @@ final class DiscoverStore {
 
     private func changed() {
         NotificationCenter.default.post(name: Self.didChange, object: self)
+    }
+}
+
+/// Discover's catalogue on loan to a page that is not one of its own, for as long as the page keeps this.
+final class DiscoverLoan {
+
+    init() {
+        Task { _ = await DiscoverStore.shared.lend(to: self) }
     }
 }

@@ -231,4 +231,38 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
         XCTAssertEqual(store.standing(of: Discover.Album(id: "a1", title: "First Heron", credit: "Heron")), .owned, "one only Apple's stores name")
         XCTAssertEqual(store.shelved(owned)?.tracks.count, 10)
     }
+
+    @MainActor
+    func testALineOfTheWantlistFindsItsAlbumAndItsArtist() async throws {
+        let rig = try await DiscoverRig()
+        defer { rig.clear() }
+        let store = rig.store()
+        XCTAssertNil(store.album(titled: "Second Rook", by: "Rook"), "there is no catalogue yet")
+        XCTAssertNil(store.artist(named: "Rook"))
+
+        store.open()
+        await store.settle()
+        XCTAssertEqual(store.album(titled: "SECOND ROOK (Deluxe Edition)", by: "Rook")?.id, "Q12")
+        XCTAssertNil(store.album(titled: "Tenth Rook", by: "Rook"))
+        XCTAssertEqual(store.artist(named: "heron").map { store.edition?.world.catalog.artists[$0].id }, "artist-1")
+        XCTAssertNil(store.artist(named: "Nobody At All"))
+    }
+
+    @MainActor
+    func testACopyTheWantlistWouldHaveCompletedIsToBeBettered() async throws {
+        let rig = try await DiscoverRig()
+        defer { rig.clear() }
+        let store = rig.store()
+        store.open()
+        await store.settle()
+        let world = try XCTUnwrap(store.edition?.world)
+        let (owned, other) = (world.album(try XCTUnwrap(world.place("Q11"))), world.album(try XCTUnwrap(world.place("Q12"))))
+        XCTAssertFalse(store.isToBeBettered(owned))
+
+        for album in [owned, other] { WantlistService.shared.addManual(kind: .album, title: album.title, artist: album.credit, imageURL: nil) }
+        XCTAssertTrue(store.isToBeBettered(owned))
+        XCTAssertFalse(store.isToBeBettered(other), "one the library has not is wanted, not to be bettered")
+        for album in [owned, other] { WantlistService.shared.setState(.dismissed, normKey: WantlistService.normKey(kind: .album, title: album.title, artist: album.credit)) }
+        XCTAssertFalse(store.isToBeBettered(owned))
+    }
 }

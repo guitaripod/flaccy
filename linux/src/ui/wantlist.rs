@@ -1,7 +1,9 @@
 use crate::db::{NewReleaseRow, WantlistItemRow};
 use crate::events::AppEvent;
+use crate::ui::discover::{Deeds, Leads};
 use crate::ui::Ui;
 use adw::prelude::*;
+use flaccy_shared::discover::wall::Wall;
 use gtk::glib;
 use gtk::pango;
 use std::cell::{Cell, RefCell};
@@ -63,12 +65,13 @@ fn section_for(item: &WantlistItemRow) -> Section {
     }
 }
 
-/// Digest of everything the page draws: the chip that is on, the wanted rows
-/// and the new releases. A page whose digest has not moved is already showing
-/// the right thing.
-fn page_digest(active: Filter, wanted: &[WantlistItemRow], releases: &[NewReleaseRow]) -> u64 {
+/// Digest of everything the page draws: the chip that is on, the wanted rows,
+/// the new releases and the day of the catalogue their pages are in. A page
+/// whose digest has not moved is already showing the right thing.
+fn page_digest(active: Filter, wanted: &[WantlistItemRow], releases: &[NewReleaseRow], catalogue: Option<&str>) -> u64 {
     let mut hasher = DefaultHasher::new();
     active.hash(&mut hasher);
+    catalogue.hash(&mut hasher);
     for item in wanted {
         item.norm_key.hash(&mut hasher);
         item.kind.hash(&mut hasher);
@@ -127,8 +130,10 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     stack.add_named(&scroll, Some("list"));
 
     let rebuild: Rc<RefCell<Option<Rc<dyn Fn()>>>> = Rc::new(RefCell::new(None));
+    let deeds = Deeds::new(ui);
     let render: Rc<dyn Fn()> = {
         let ui = Rc::clone(ui);
+        let deeds = Rc::clone(&deeds);
         let filter = Rc::clone(&filter);
         let content = content.clone();
         let stack = stack.clone();
@@ -144,7 +149,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 .into_iter()
                 .filter(|r| r.release_unix > now - 120 * 24 * 3600)
                 .collect();
-            let digest = page_digest(filter.get(), &wanted, &releases);
+            let edition = deeds.discover.store.edition();
+            let digest = page_digest(filter.get(), &wanted, &releases, edition.as_ref().map(|edition| edition.date()));
             if drawn.replace(Some(digest)) == Some(digest) {
                 return;
             }
@@ -161,10 +167,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             let active = filter.get();
             if (active == Filter::All || active == Filter::New) && !releases.is_empty() {
                 content.append(&section_title("New Releases"));
-                let list = section_list();
-                for release in &releases {
-                    list.append(&release_row(&ui, &images, release));
-                }
+                let list = section_list(&deeds, releases.iter().map(|release| (Named::release(release), release_row(&ui, &images, release))));
                 content.append(&list);
             }
 
@@ -184,10 +187,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             }
             for (title, items) in grouped {
                 content.append(&section_title(title));
-                let list = section_list();
-                for item in items {
-                    list.append(&wantlist_row(&ui, &images, item));
-                }
+                let list = section_list(&deeds, items.iter().map(|item| (Named::item(item), wantlist_row(&ui, &images, item))));
                 content.append(&list);
             }
         })
@@ -199,7 +199,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
         let render = Rc::clone(&render);
         let dirty = Rc::clone(&dirty);
         ui.core.hub.subscribe_widget(&stack, move |stack, event| {
-            if !matches!(event, AppEvent::WantlistChanged | AppEvent::LibraryReloaded) {
+            if !matches!(event, AppEvent::WantlistChanged | AppEvent::LibraryReloaded | AppEvent::DiscoverChanged) {
                 return;
             }
             if stack.is_mapped() {
@@ -208,6 +208,11 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
                 dirty.set(true);
             }
         });
+    }
+    let loan = Rc::new(RefCell::new(None));
+    {
+        let loan = Rc::clone(&loan);
+        stack.connect_unmap(move |_| drop(loan.take()));
     }
     {
         let ui = Rc::clone(ui);
@@ -219,6 +224,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             if ui.warming.get() {
                 return;
             }
+            loan.replace(Some(deeds.discover.store.lend()));
             let _ = ui.core.db.acknowledge_wantlist();
             ui.core.hub.emit(&AppEvent::WantlistSeen);
             if !refreshed_once.replace(true) {
@@ -286,18 +292,66 @@ fn section_title(text: &str) -> gtk::Widget {
     label.upcast()
 }
 
-fn section_list() -> gtk::ListBox {
+/// What a line of the list names, which Discover may have a page of.
+enum Named {
+    Album(String, String),
+    Artist(String),
+    Song,
+}
+
+impl Named {
+    fn item(item: &WantlistItemRow) -> Self {
+        match item.kind.as_str() {
+            "album" => Self::Album(item.title.clone(), item.artist.clone()),
+            "artist" => Self::Artist(item.artist.clone()),
+            _ => Self::Song,
+        }
+    }
+
+    fn release(release: &NewReleaseRow) -> Self {
+        Self::Album(release.album.clone(), release.artist.clone())
+    }
+
+    /// The page Discover has of an album or the wall of an artist, as far as
+    /// the catalogue in hand knows them.
+    fn leads(&self, deeds: &Deeds) -> Option<Leads> {
+        let store = &deeds.discover.store;
+        match self {
+            Self::Album(title, credit) => store.album_titled(title, credit).map(Leads::Album),
+            Self::Artist(name) => store.artist_named(name).map(|place| Leads::Wall(Wall::Artist(place))),
+            Self::Song => None,
+        }
+    }
+}
+
+/// A list of rows, of which those Discover has a page of open it.
+fn section_list(deeds: &Rc<Deeds>, rows: impl Iterator<Item = (Named, gtk::ListBoxRow)>) -> gtk::ListBox {
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");
+    let names: Vec<Named> = rows
+        .map(|(named, row)| {
+            let is_known = named.leads(deeds).is_some();
+            row.set_activatable(is_known);
+            row.set_cursor_from_name(is_known.then_some("pointer"));
+            list.append(&row);
+            named
+        })
+        .collect();
+    let deeds = Rc::clone(deeds);
+    list.connect_row_activated(move |_, row| {
+        if let Some(leads) = names.get(row.index().max(0) as usize).and_then(|named| named.leads(&deeds)) {
+            deeds.follow(&leads);
+        }
+    });
     list
 }
 
+/// The cover of a line, over a square that gives it its size, so a picture that
+/// comes in later is as large as the stand-in was.
 fn artwork_widget(images: &Rc<RemoteImages>, image_url: Option<&str>, seed: &str) -> gtk::Widget {
     let picture = gtk::Picture::builder()
-        .width_request(48)
-        .height_request(48)
         .content_fit(gtk::ContentFit::Cover)
         .build();
     picture.set_overflow(gtk::Overflow::Hidden);
@@ -311,7 +365,10 @@ fn artwork_widget(images: &Rc<RemoteImages>, image_url: Option<&str>, seed: &str
             }
         });
     }
-    picture.upcast()
+    let square = gtk::Box::builder().width_request(48).height_request(48).build();
+    let cover = gtk::Overlay::builder().child(&square).valign(gtk::Align::Center).build();
+    cover.add_overlay(&picture);
+    cover.upcast()
 }
 
 fn row_shell(
@@ -423,10 +480,7 @@ fn wantlist_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, item: &WantlistItemRow) 
     }
     actions.append(&open);
 
-    gtk::ListBoxRow::builder()
-        .child(&row_box)
-        .activatable(false)
-        .build()
+    gtk::ListBoxRow::builder().child(&row_box).build()
 }
 
 fn release_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, release: &NewReleaseRow) -> gtk::ListBoxRow {
@@ -474,10 +528,7 @@ fn release_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, release: &NewReleaseRow) 
         });
     }
     actions.append(&want);
-    gtk::ListBoxRow::builder()
-        .child(&row_box)
-        .activatable(false)
-        .build()
+    gtk::ListBoxRow::builder().child(&row_box).build()
 }
 
 fn prompt_manual_add(ui: &Rc<Ui>) {
@@ -701,12 +752,13 @@ mod tests {
     #[test]
     fn the_digest_moves_with_the_chip_and_with_every_row() {
         let rows = vec![item("a", 1.0), item("b", 2.0)];
-        let base = page_digest(Filter::All, &rows, &[]);
-        assert_eq!(base, page_digest(Filter::All, &rows.clone(), &[]));
-        assert_ne!(base, page_digest(Filter::Albums, &rows, &[]));
-        assert_ne!(base, page_digest(Filter::All, &rows[..1], &[]));
+        let base = page_digest(Filter::All, &rows, &[], None);
+        assert_eq!(base, page_digest(Filter::All, &rows.clone(), &[], None));
+        assert_ne!(base, page_digest(Filter::Albums, &rows, &[], None));
+        assert_ne!(base, page_digest(Filter::All, &rows[..1], &[], None));
+        assert_ne!(base, page_digest(Filter::All, &rows, &[], Some("2026-12-24")));
         let rescored = vec![item("a", 1.0), item("b", 3.0)];
-        assert_ne!(base, page_digest(Filter::All, &rescored, &[]));
+        assert_ne!(base, page_digest(Filter::All, &rescored, &[], None));
         let release = NewReleaseRow {
             artist: "A".to_string(),
             album: "B".to_string(),
@@ -714,6 +766,6 @@ mod tests {
             image_url: None,
             store_url: None,
         };
-        assert_ne!(base, page_digest(Filter::All, &rows, &[release]));
+        assert_ne!(base, page_digest(Filter::All, &rows, &[release], None));
     }
 }

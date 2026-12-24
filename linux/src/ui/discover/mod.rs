@@ -38,6 +38,7 @@ mod wall;
 mod wash;
 
 pub use daily::{show, stock, Daily};
+pub use deeds::{Deeds, Leads};
 pub use front::build;
 pub use lacking::Lacking;
 

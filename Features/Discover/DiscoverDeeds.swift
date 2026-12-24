@@ -63,6 +63,7 @@ final class DiscoverDeeds {
         var first: [Deed] = []
         if place == .owned {
             first = [.play, .openShelved]
+            if !isOnItsPage, store.isToBeBettered(album) { first.append(.get) }
         } else if !isOnItsPage {
             first = [.want(place != .wanted), .get]
         }

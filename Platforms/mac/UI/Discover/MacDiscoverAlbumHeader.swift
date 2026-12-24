@@ -65,7 +65,7 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
         standing.textColor = accent
         let reviews = max(details?.critics?.count ?? 0, album.reviews)
         score.show(album.score, reviews: reviews > 0 ? DiscoverCopy.reviews(reviews) : "")
-        actions.show(place, canPreview: !model.clips.isEmpty, isPreviewing: model.isPlaying)
+        actions.show(place, canPreview: !model.clips.isEmpty, isPreviewing: model.isPlaying, canGet: model.isToBeBettered)
         for label in [facts, genres, standing] { label.isHidden = label.stringValue.isEmpty }
     }
 

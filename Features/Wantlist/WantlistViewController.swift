@@ -5,8 +5,10 @@ import UIKit
 /// A wantlist row with artwork, title, artist, and the reason the item is
 /// listed — the persuasive line ("34 plays · you own 3 of its tracks") that
 /// makes the list feel curated instead of scraped.
-final class WantlistRowCell: UICollectionViewCell {
+final class WantlistRowCell: UICollectionViewCell, CoverZoomSource {
     static let reuseID = "WantlistRowCell"
+
+    var zoomCover: UIView? { artwork.shownCover }
 
     private let artwork = AsyncImageView()
     private let titleLabel = UILabel()
@@ -91,6 +93,8 @@ final class WantlistViewController: UIViewController {
     private var currentData: WantlistData?
     private var currentTint = UIColor.systemTeal
     private var cancellables = Set<AnyCancellable>()
+    /// Keeps Discover's catalogue at hand, for a line of the list to open the page it has there.
+    private var loan: DiscoverLoan?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -120,12 +124,18 @@ final class WantlistViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         setNavigationBarDark(true)
+        loan = DiscoverLoan()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         setNavigationBarDark(false)
         PreviewPlayer.shared.stop()
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        loan = nil
     }
 
     private func setupBackdrop() {
@@ -461,7 +471,23 @@ extension WantlistViewController: UICollectionViewDelegate {
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let item = dataSource.itemIdentifier(for: indexPath) else { return }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        presentActions(for: item)
+        if !openInDiscover(item) { presentActions(for: item) }
+    }
+
+    /// Opens the page Discover has of an item: an album's own, or the wall of an artist's. Says whether it has one.
+    private func openInDiscover(_ item: WantlistItem) -> Bool {
+        switch item {
+        case .album(let album, _):
+            guard let found = DiscoverStore.shared.album(titled: album.name, by: album.artist) else { return false }
+            navigationController?.push(DiscoverAlbumViewController(found)) { [weak self] in
+                self?.collectionView.zoomCover(at: self?.dataSource.indexPath(for: item))
+            }
+        case .artist(let artist, _):
+            guard let place = DiscoverStore.shared.artist(named: artist.name) else { return false }
+            navigationController?.pushViewController(DiscoverWallViewController(.artist(place)), animated: true)
+        case .track: return false
+        }
+        return true
     }
 
     func collectionView(

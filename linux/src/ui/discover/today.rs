@@ -222,7 +222,7 @@ impl TodayCard {
             imp.shade.set(covers::shade(covers::light([[red, green, blue]])) as f32);
         }
         if let (Some(deeds), Some(actions)) = (imp.deeds.get(), imp.actions.get()) {
-            actions.show(album, place, deeds.is_heard(album));
+            actions.show(album, place, deeds.is_heard(album), false);
         }
         *imp.words.borrow_mut() = Some(Rc::new(words));
         self.queue_resize();
@@ -231,7 +231,7 @@ impl TodayCard {
     pub fn follow_preview(&self, place: Place) {
         self.with_album(|deeds, album| {
             if let Some(actions) = self.imp().actions.get() {
-                actions.show(album, place, deeds.is_heard(album));
+                actions.show(album, place, deeds.is_heard(album), false);
             }
         });
     }

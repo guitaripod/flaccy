@@ -11,7 +11,7 @@ final class DiscoverActionRow: UIView {
     private let main = DiscoverActionRow.button(isMain: true)
     private let get = DiscoverActionRow.button(isMain: false)
     private let preview = DiscoverPreviewButton()
-    private var place: Discover.Place?
+    private var shown: (place: Discover.Place, canGet: Bool)?
     var onMain: (() -> Void)?
     var onGet: ((UIView) -> Void)?
     var onPreview: (() -> Void)?
@@ -64,16 +64,17 @@ final class DiscoverActionRow: UIView {
         return button
     }
 
-    func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool) {
+    /// `canGet` keeps Get It beside an album the library has, for a copy that lacks songs or is a lossy one.
+    func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool, canGet: Bool = false) {
         preview.isHidden = !canPreview || place == .owned
         preview.isPlaying = isPreviewing
-        guard place != self.place else { return }
-        self.place = place
+        guard place != shown?.place || canGet != shown?.canGet else { return }
+        shown = (place, canGet)
         let isWanted = place == .wanted
         main.configuration?.title = place == .owned ? DiscoverCopy.play : DiscoverCopy.wantlist
         main.configuration?.image = UIImage(systemName: place == .owned ? "play.fill" : isWanted ? "checkmark" : "plus")
         main.accessibilityLabel = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
-        get.isHidden = place == .owned
+        get.isHidden = place == .owned && !canGet
     }
 }
 

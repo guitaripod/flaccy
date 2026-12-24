@@ -97,7 +97,7 @@ impl Header {
 
     pub fn follow_preview(&self, place: Place) {
         let album = self.art.album();
-        self.actions.show(album, place, self.deeds.is_heard(album));
+        self.actions.show(album, place, self.deeds.is_heard(album), self.deeds.discover.store.is_to_be_bettered(album));
     }
 
     /// Stands the head for a page `width` points wide: the smaller the page,

@@ -7,10 +7,11 @@ extension DebugDrive {
 
     /// Walks Discover's screens and captures each as `flaccy-shot-discover-<size>-<screen>`. `screens` is a list with
     /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
-    /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home and `artist:<name>` for what the
-    /// library lacks of theirs. `--shot-discover-sizes 1000x640,1440x900` captures them all at each size, and
-    /// `--shot-discover-look light` or `dark` in that look. A window wider than its display is captured as far as the
-    /// display goes and drawn whole beside it.
+    /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home, `artist:<name>` for what the
+    /// library lacks of theirs, `find:<words>` for a search of the albums, `find-discover:<words>` for the same words taken
+    /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `--shot-discover-sizes 1000x640,1440x900`
+    /// captures them all at each size, and `--shot-discover-look light` or `dark` in that look. A window wider than its
+    /// display is captured as far as the display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
         if let look = value(after: "--shot-discover-look") { NSApp.appearance = NSAppearance(named: look == "light" ? .aqua : .darkAqua) }
         show(.discover)
@@ -51,9 +52,15 @@ extension DebugDrive {
     private static func showDiscover(_ screen: String, in window: NSWindow?) async -> Bool {
         let (what, share) = parted(screen, at: "@")
         let (kind, value) = parted(what, at: ":")
-        if kind == "artist" { return await showLacking(of: value, in: window) }
-        show(kind == "home" ? .home : .discover)
-        if kind == "home" { return await showHome(in: window) }
+        switch kind {
+        case "artist": return await showLacking(of: value, in: window)
+        case "find", "find-discover": return await find(value, inDiscover: kind == "find-discover", in: window)
+        case "wantlist": return await showWantlist(value, in: window)
+        case "home":
+            show(.home)
+            return await showHome(in: window)
+        default: show(.discover)
+        }
         guard let stack = findStack(window: window), let page = stack.stack.first as? MacDiscoverViewController else { return false }
         LibrarySearchState.requestClear()
         stack.popToRoot()
@@ -115,6 +122,36 @@ extension DebugDrive {
         return false
     }
 
+    /// Types into the search field on Albums and, with `inDiscover`, turns the switch beside it.
+    private static func find(_ words: String, inDiscover: Bool, in window: NSWindow?) async -> Bool {
+        show(.albums)
+        try? await Task.sleep(for: .seconds(1))
+        let field = window?.toolbar?.items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first?.searchField
+        field?.stringValue = words
+        LibrarySearchState.update(words)
+        try? await Task.sleep(for: .seconds(1))
+        if inDiscover { LibraryNavigator.search(in: .discover) }
+        try? await Task.sleep(for: .seconds(2.5))
+        return false
+    }
+
+    private static func showWantlist(_ title: String, in window: NSWindow?) async -> Bool {
+        show(.wantlist)
+        try? await Task.sleep(for: .seconds(3))
+        guard !title.isEmpty else { return false }
+        guard let page: WantlistViewController = findController(in: window?.contentViewController), let line = line(naming: title, in: page.view) else {
+            return miss("wantlist:\(title)")
+        }
+        line.clickAction?()
+        try? await Task.sleep(for: .seconds(3))
+        return false
+    }
+
+    private static func line(naming title: String, in view: NSView) -> ClickableStackView? {
+        if let line = view as? ClickableStackView, line.firstLabel(saying: title) != nil { return line }
+        return view.subviews.lazy.compactMap { line(naming: title, in: $0) }.first
+    }
+
     private static func scrollDiscover(_ screen: NSViewController?, to share: Double) {
         (screen as? MacDiscoverViewController)?.demoScroll(to: share)
         (screen as? MacDiscoverAlbumViewController)?.demoScroll(to: share)
@@ -129,6 +166,14 @@ extension DebugDrive {
     private static func parted(_ text: String, at mark: Character) -> (String, String) {
         let parts = text.split(separator: mark, maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         return (parts[0], parts.count > 1 ? parts[1] : "")
+    }
+}
+
+private extension NSView {
+
+    func firstLabel(saying text: String) -> NSTextField? {
+        if let label = self as? NSTextField, label.stringValue == text { return label }
+        return subviews.lazy.compactMap { $0.firstLabel(saying: text) }.first
     }
 }
 #endif

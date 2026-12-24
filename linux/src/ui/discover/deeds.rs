@@ -168,6 +168,9 @@ impl Deeds {
         if place == Place::Owned {
             first.push(row(copy::PLAY, |deeds, album| deeds.play(album)));
             first.push(row(copy::GO_TO_ALBUM, |deeds, album| deeds.open_shelved(album)));
+            if !is_on_its_page && self.discover.store.is_to_be_bettered(album) {
+                first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));
+            }
         } else if !is_on_its_page {
             first.push(row(copy::want(place == Place::Wanted), |deeds, album| deeds.press(album)));
             first.push(row(copy::GET_IT, |deeds, album| deeds.get(album)));

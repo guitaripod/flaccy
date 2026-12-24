@@ -520,6 +520,26 @@ impl Store {
         listening::shelved(&edition.world, place, &library).cloned()
     }
 
+    /// Whether the library has an album in a copy the Wantlist would have
+    /// completed, or replaced by a lossless one.
+    pub fn is_to_be_bettered(&self, album: &Album) -> bool {
+        let (Some(own), Some(core)) = (self.shelved(album), self.core.upgrade()) else { return false };
+        let key = crate::wantlist::norm_key("album", &own.title, &own.artist);
+        core.db.fetch_wanted_items().iter().any(|item| item.norm_key == key)
+    }
+
+    /// The album of the catalogue in hand that a title and a credit name, as a
+    /// line of the Wantlist has them.
+    pub fn album_titled(&self, title: &str, credit: &str) -> Option<Rc<Album>> {
+        let edition = self.edition()?;
+        flaccy_library::discover::find(&edition.world, title, credit, 0).map(|place| Rc::new(edition.world.album(place).clone()))
+    }
+
+    /// Where the catalogue in hand has the artist who goes by a name.
+    pub fn artist_named(&self, name: &str) -> Option<usize> {
+        flaccy_library::discover::artist_named(&self.edition()?.world, name, None)
+    }
+
     /// Search over the catalogue in hand, made ready the first time it is
     /// asked for.
     pub fn finder(self: &Rc<Self>, then: impl FnOnce(Arc<Edition>, Arc<Finder>) + 'static) {

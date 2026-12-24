@@ -26,6 +26,8 @@ final class WantlistViewController: NSViewController {
     private var selectedFilter: WantlistFilter = .all
     private var chipButtons: [NSButton] = []
     private let previewController = WantlistPreviewController()
+    /// Keeps Discover's catalogue at hand, for an album or an artist of the list to open the page it has there.
+    private var loan: DiscoverLoan?
 
     override func loadView() {
         let root = NSView()
@@ -108,6 +110,11 @@ final class WantlistViewController: NSViewController {
         viewModel.refresh()
     }
 
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        loan = DiscoverLoan()
+    }
+
     override func viewDidAppear() {
         super.viewDidAppear()
         WantlistService.shared.markAllSeen()
@@ -116,6 +123,11 @@ final class WantlistViewController: NSViewController {
     override func viewWillDisappear() {
         super.viewWillDisappear()
         previewController.stop()
+    }
+
+    override func viewDidDisappear() {
+        super.viewDidDisappear()
+        loan = nil
     }
 
     deinit {
@@ -284,6 +296,7 @@ final class WantlistViewController: NSViewController {
         name.font = .systemFont(ofSize: 12, weight: .semibold)
         name.textColor = MacColors.primaryLabel
         name.lineBreakMode = .byTruncatingTail
+        name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let artist = NSTextField(labelWithString: album.artist)
         artist.font = .systemFont(ofSize: 10)
         artist.textColor = MacColors.secondaryLabel
@@ -300,11 +313,7 @@ final class WantlistViewController: NSViewController {
         artwork.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true
         stack.toolTip = "\(album.name) — \(album.artist)\n\(meta.reason)"
         stack.menu = itemMenu(title: album.name, artist: album.artist, meta: meta, isTrack: false)
-        stack.clickAction = { [weak self, weak stack] in
-            guard let stack else { return }
-            stack.menu?.popUp(positioning: nil, at: NSPoint(x: 8, y: 8), in: stack)
-            _ = self
-        }
+        stack.clickAction = { [weak self, weak stack] in stack.map { self?.open(item, from: $0) } }
         return stack
     }
 
@@ -382,14 +391,27 @@ final class WantlistViewController: NSViewController {
         }
         trailing.append(dismissButton)
 
-        let row = NSStackView(views: [artwork, text, NSView()] + trailing)
+        let row = ClickableStackView(views: [artwork, text, NSView()] + trailing)
         row.orientation = .horizontal
         row.alignment = .centerY
         row.spacing = 8
         row.edgeInsets = NSEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
         row.keepInsetsAcross()
         row.menu = itemMenu(title: itemTitle, artist: itemArtist, meta: meta, isTrack: isTrack)
+        if !isTrack { row.clickAction = { [weak self, weak row] in row.map { self?.open(item, from: $0) } } }
         return row
+    }
+
+    /// Opens the page Discover has of an item, an album's own or the wall of an artist's, and shows what else can be done with
+    /// one it does not know.
+    private func open(_ item: WantlistItem, from view: NSView) {
+        let page: LibraryNavigator.Discovered? = switch item {
+        case .album(let album, _): DiscoverStore.shared.album(titled: album.name, by: album.artist).map { .album($0) }
+        case .artist(let artist, _): DiscoverStore.shared.artist(named: artist.name).map { .wall(.artist($0)) }
+        case .track: nil
+        }
+        if let page { return LibraryNavigator.reveal(page) }
+        view.menu?.popUp(positioning: nil, at: NSPoint(x: 8, y: 8), in: view)
     }
 
     private func itemIdentity(_ item: WantlistItem) -> (artist: String, title: String) {

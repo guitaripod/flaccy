@@ -229,8 +229,9 @@ final class MacDiscoverActionRow: NSView {
     func demoGet() { get.onClick?() }
     #endif
 
-    /// Offers what can be done with an album: to play one the library has, and to want, get or hear one it has not.
-    func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool) {
+    /// Offers what can be done with an album: to play one the library has, and to want, get or hear one it has not. `canGet`
+    /// keeps Get It beside one it has, for a copy that lacks songs or is a lossy one.
+    func show(_ place: Discover.Place, canPreview: Bool, isPreviewing: Bool, canGet: Bool = false) {
         let isWanted = place == .wanted
         if place == .owned {
             main.show(DiscoverCopy.play, "play.fill")
@@ -238,7 +239,7 @@ final class MacDiscoverActionRow: NSView {
             main.show(DiscoverCopy.wantlist, isWanted ? "checkmark" : "plus", spoken: DiscoverCopy.want(isWanted))
         }
         main.toolTip = place == .owned ? DiscoverCopy.play : DiscoverCopy.want(isWanted)
-        get.isHidden = place == .owned
+        get.isHidden = place == .owned && !canGet
         preview.isHidden = !canPreview || place == .owned
         preview.isPlaying = isPreviewing
         needsLayout = true
