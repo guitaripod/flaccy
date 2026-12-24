@@ -91081,7 +91081,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bell"
+            "value": "Dzwon"
           }
         },
         "pt-BR": {
@@ -91105,13 +91105,13 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กระดิ่ง"
+            "value": "เบลล์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bell"
+            "value": "Çan"
           }
         },
         "vi": {
@@ -151919,7 +151919,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Szukaj w playliście"
+            "value": "Szukaj na playliście"
           }
         },
         "pt-BR": {
@@ -173153,7 +173153,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hátt hillufilter"
+            "value": "Há hilla"
           }
         },
         "it": {
@@ -173183,7 +173183,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "High shelf"
+            "value": "Górna półka"
           }
         },
         "pt-BR": {
@@ -173201,13 +173201,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Högt hyllfilter"
+            "value": "Hög hylla"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ชั้นสูง"
+            "value": "ไฮเชลฟ์"
           }
         },
         "tr": {
@@ -173219,7 +173219,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Shelf cao"
+            "value": "Kệ tần cao"
           }
         },
         "zh-Hans": {
@@ -173241,7 +173241,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمرير عالٍ"
+            "value": "تمرير الترددات العالية"
           }
         },
         "da": {
@@ -173307,7 +173307,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Høypassfilter"
+            "value": "Høypass"
           }
         },
         "pl": {
@@ -173325,7 +173325,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "ВЧ-фильтр"
+            "value": "Фильтр верхних частот"
           }
         },
         "sv": {
@@ -199640,7 +199640,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lav shelf"
+            "value": "Lavshelf"
           }
         },
         "de": {
@@ -199658,7 +199658,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Matala hylly"
+            "value": "Alahylly"
           }
         },
         "fr": {
@@ -199670,7 +199670,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low shelf"
+            "value": "Shelf rendah"
           }
         },
         "is": {
@@ -199706,7 +199706,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low shelf"
+            "value": "Dolna półka"
           }
         },
         "pt-BR": {
@@ -199718,19 +199718,19 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Низкочастотная полка"
+            "value": "Нижняя полка"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lågshelf"
+            "value": "Låg hylla"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low shelf"
+            "value": "โลว์เชลฟ์"
           }
         },
         "tr": {
@@ -199800,13 +199800,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low-pass"
+            "value": "Lolos rendah"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lágsía"
+            "value": "Lághleypisía"
           }
         },
         "it": {
@@ -199848,7 +199848,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Фильтр низких частот"
+            "value": "Фильтр нижних частот"
           }
         },
         "sv": {
@@ -199860,7 +199860,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Low-pass"
+            "value": "โลว์พาส"
           }
         },
         "tr": {
@@ -260564,7 +260564,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kolejność w playliście"
+            "value": "Kolejność na playliście"
           }
         },
         "pt-BR": {
@@ -293903,7 +293903,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wraca do kolejności w playliście"
+            "value": "Wraca do kolejności na playliście"
           }
         },
         "pt-BR": {
@@ -317581,7 +317581,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproducir álbum aleatorio"
+            "value": "Álbum en aleatorio"
           }
         },
         "fi": {
@@ -317635,13 +317635,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Losowo album"
+            "value": "Losowo z albumu"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Álbum aleatório"
+            "value": "Álbum em ordem aleatória"
           }
         },
         "ru": {
@@ -317711,7 +317711,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproducir todo aleatorio"
+            "value": "Reproducir todo en aleatorio"
           }
         },
         "fi": {
@@ -317841,7 +317841,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reproducir biblioteca aleatoria"
+            "value": "Biblioteca en aleatorio"
           }
         },
         "fi": {
@@ -317895,13 +317895,13 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Losowo biblioteka"
+            "value": "Losowo z biblioteki"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Biblioteca aleatória"
+            "value": "Biblioteca em ordem aleatória"
           }
         },
         "ru": {
