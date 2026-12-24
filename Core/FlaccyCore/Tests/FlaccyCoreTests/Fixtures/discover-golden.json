@@ -2558,51 +2558,61 @@
   "covers": [
     {
       "art": "Music126/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png",
+      "name": "dd50c790-99ac-d3d0-5ab8-000036db0ff0",
       "pixels": 1,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png/200x200bb.jpg"
     },
     {
       "art": "Music126/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png",
+      "name": "dd50c790-99ac-d3d0-5ab8-000036db0ff0",
       "pixels": 201,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png/400x400bb.jpg"
     },
     {
       "art": "Music126/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png",
+      "name": "dd50c790-99ac-d3d0-5ab8-000036db0ff0",
       "pixels": 900,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png/1000x1000bb.jpg"
     },
     {
       "art": "Music126/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png",
+      "name": "dd50c790-99ac-d3d0-5ab8-000036db0ff0",
       "pixels": 4000,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-99ac-d3d0-5ab8-000036db0ff0/2.png/1500x1500bb.jpg"
     },
     {
       "art": "",
+      "name": "",
       "pixels": 200,
       "url": null
     },
     {
       "art": "Music126/dd",
+      "name": "Music126-dd",
       "pixels": 200,
       "url": null
     },
     {
       "art": "Music126/dd50c790",
+      "name": "Music126-dd50c790",
       "pixels": 200,
       "url": null
     },
     {
       "art": "Music126/dd50/a.jpg",
+      "name": "dd50",
       "pixels": 200,
       "url": null
     },
     {
       "art": "Music/03/c5/d4/a.jpg",
+      "name": "Music-03-c5-d4-a.jpg",
       "pixels": 600,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music/03/c5/d4/a.jpg/600x600bb.jpg"
     },
     {
       "art": "Music/y2005/m09/d19/h20/a.jpg",
+      "name": "Music-y2005-m09-d19-h20-a.jpg",
       "pixels": 200,
       "url": "https://is1-ssl.mzstatic.com/image/thumb/Music/y2005/m09/d19/h20/a.jpg/200x200bb.jpg"
     }

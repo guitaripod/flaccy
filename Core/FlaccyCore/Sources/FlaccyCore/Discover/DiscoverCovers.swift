@@ -22,6 +22,13 @@ extension Discover {
         return URL(string: "https://is1-ssl.mzstatic.com/image/thumb/\(path)/\(size)x\(size)bb.jpg")
     }
 
+    /// What the cover `art` is kept under, which no other is: its own id, or the whole path of one from Apple's first years,
+    /// which has none.
+    public static func coverName(_ art: String) -> String {
+        let parts = art.split(separator: "/", omittingEmptySubsequences: false)
+        return parts.count == 3 ? String(parts[1]) : parts.joined(separator: "-")
+    }
+
     /// The part of a cover's address that is its own, which `cover` writes out again:
     /// `Music126/dd50c790-…/634904032463.png` for
     /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`. The path of an

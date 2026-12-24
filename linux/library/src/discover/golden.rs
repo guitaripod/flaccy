@@ -395,7 +395,7 @@ fn credits() -> Vec<Value> {
 fn addresses(art: &str) -> Vec<Value> {
     [(art, 1), (art, 201), (art, 900), (art, 4000), ("", 200), ("Music126/dd", 200), ("Music126/dd50c790", 200), ("Music126/dd50/a.jpg", 200), ("Music/03/c5/d4/a.jpg", 600), ("Music/y2005/m09/d19/h20/a.jpg", 200)]
         .into_iter()
-        .map(|(art, pixels)| json!({ "art": art, "pixels": pixels, "url": covers::address(art, pixels) }))
+        .map(|(art, pixels)| json!({ "art": art, "pixels": pixels, "url": covers::address(art, pixels), "name": covers::name(art) }))
         .collect()
 }
 

@@ -5,7 +5,7 @@
 //! fetched. Mirrors `DiscoverCovers` of the Apple clients.
 
 use flaccy_library::disk_cache::CacheFolder;
-use flaccy_shared::discover::covers::address;
+use flaccy_shared::discover::covers::{address, name};
 use gtk::{gdk, glib};
 use gtk::prelude::*;
 use image::RgbaImage;
@@ -308,10 +308,9 @@ impl Source {
     }
 }
 
-/// "dd50c790-…-600x600bb.jpg": the cover's own id, which no other has, and its
-/// size.
+/// "dd50c790-…-600x600bb.jpg": the cover's own name and its size.
 fn file_name(art: &str, address: &str) -> Option<String> {
-    Some(format!("{}-{}", art.split('/').nth(1)?, address.rsplit('/').next()?))
+    Some(format!("{}-{}", name(art), address.rsplit('/').next()?))
 }
 
 #[cfg(test)]
@@ -324,6 +323,7 @@ mod tests {
     fn a_cover_is_kept_under_its_own_id_and_its_size() {
         let address = address(ART, 300).unwrap();
         assert_eq!(file_name(ART, &address).as_deref(), Some("dd50c790-99ac-d3d0-5ab8-e3891fb8fd52-400x400bb.jpg"));
+        assert_eq!(file_name("Music/y2005/m09/d19/h20/mzi.ykiinwgl.jpg", &address).as_deref(), Some("Music-y2005-m09-d19-h20-mzi.ykiinwgl.jpg-400x400bb.jpg"));
     }
 
     #[test]

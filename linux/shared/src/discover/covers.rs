@@ -19,6 +19,15 @@ pub fn address(art: &str, pixels: u32) -> Option<String> {
     Some(format!("https://is1-ssl.mzstatic.com/image/thumb/{path}/{size}x{size}bb.jpg"))
 }
 
+/// What the cover `art` is kept under, which no other is: its own id, or the
+/// whole path of one from Apple's first years, which has none.
+pub fn name(art: &str) -> String {
+    match art.split('/').collect::<Vec<_>>().as_slice() {
+        [_, id, _] => (*id).to_string(),
+        parts => parts.join("-"),
+    }
+}
+
 /// The part of a cover's address that is its own, which `address` writes out
 /// again: `Music126/dd50c790-…/634904032463.png` for
 /// `https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/50/c7/dd50c790-…/634904032463.png/100x100bb.jpg`.

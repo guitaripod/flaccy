@@ -86,10 +86,10 @@ actor DiscoverCovers {
         return image
     }
 
-    /// Where a cover is fetched and where it is kept: "dd50c790-…-600x600bb.jpg", its own id, which no other has, and its size.
+    /// Where a cover is fetched and where it is kept: "dd50c790-…-600x600bb.jpg", its own name and its size.
     private static func file(_ art: String, pixels: Int, in folder: URL) -> (address: URL, kept: URL)? {
         Discover.cover(art, pixels: pixels).map { address in
-            (address, folder.appending(path: "\(art.split(separator: "/")[1])-\(address.lastPathComponent)", directoryHint: .notDirectory))
+            (address, folder.appending(path: "\(Discover.coverName(art))-\(address.lastPathComponent)", directoryHint: .notDirectory))
         }
     }
 

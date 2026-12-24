@@ -23,7 +23,7 @@ final class DiscoverGoldenTests: XCTestCase {
         }
         struct Find: Decodable { var title: String, credit: String, year: Int, id: String? }
         struct Board: Decodable { var width: Double, height: Double, front: String, sheet: String, grid: String, banners: [String] }
-        struct Cover: Decodable { var art: String, pixels: Int, url: String? }
+        struct Cover: Decodable { var art: String, pixels: Int, url: String?, name: String }
         struct Date: Decodable { var date: String, day: String, ahead: Int? }
         struct Shard: Decodable { var id: String, shard: String }
         struct Apple: Decodable {
@@ -196,7 +196,10 @@ final class DiscoverGoldenTests: XCTestCase {
     }
 
     func testAddressesDatesAndShardsAreTheSame() {
-        for item in golden.covers { XCTAssertEqual(Discover.cover(item.art, pixels: item.pixels)?.absoluteString, item.url, "\(item.art) \(item.pixels)") }
+        for item in golden.covers {
+            XCTAssertEqual(Discover.cover(item.art, pixels: item.pixels)?.absoluteString, item.url, "\(item.art) \(item.pixels)")
+            XCTAssertEqual(Discover.coverName(item.art), item.name, item.art)
+        }
         for item in golden.dates { XCTAssertEqual(Discover.Dates.ahead(item.date, of: item.day), item.ahead, item.date) }
         for item in golden.shards { XCTAssertEqual(Discover.shard(item.id), item.shard, item.id) }
     }
