@@ -50,6 +50,7 @@ pub mod playlist_suggestions;
 pub mod playlists;
 pub mod smart_playlists;
 pub mod prefs;
+pub mod press;
 pub mod prefs_appearance;
 pub mod prefs_sound;
 pub mod queue_panel;

@@ -523,10 +523,11 @@ fn caption(shelf: &Rc<Shelf>, flow: &CoverFlow) -> (gtk::Box, Rc<Caption>) {
     title.add_css_class("flow-title");
     let artist = gtk::Label::builder()
         .ellipsize(pango::EllipsizeMode::End)
-        .halign(gtk::Align::Center)
         .build();
     artist.add_css_class("title-4");
     artist.add_css_class("dim");
+    let artist_link = crate::ui::press::link(&artist, "Go to Artist");
+    artist_link.set_halign(gtk::Align::Center);
     let facts = gtk::Label::builder()
         .ellipsize(pango::EllipsizeMode::End)
         .build();
@@ -573,7 +574,7 @@ fn caption(shelf: &Rc<Shelf>, flow: &CoverFlow) -> (gtk::Box, Rc<Caption>) {
         .build();
     widget.add_css_class("flow-caption");
     widget.append(&title);
-    widget.append(&artist);
+    widget.append(&artist_link);
     widget.append(&facts);
     widget.append(&actions);
     widget.append(&rail);
@@ -616,20 +617,12 @@ fn caption(shelf: &Rc<Shelf>, flow: &CoverFlow) -> (gtk::Box, Rc<Caption>) {
         });
     }
     {
-        let (weak, shelf) = (Rc::downgrade(&caption), Rc::clone(shelf));
-        crate::ui::controls::attach_label_nav(
-            &shelf.ui,
-            &caption.artist,
-            "Go to Artist",
-            move |ui| {
-                if let Some(caption) = weak.upgrade() {
-                    let artist = caption.artist.label();
-                    if !artist.is_empty() {
-                        crate::ui::goto_artist(ui, &artist);
-                    }
-                }
-            },
-        );
+        let weak = Rc::downgrade(&caption);
+        artist_link.connect_clicked(move |_| {
+            if let Some(caption) = weak.upgrade() {
+                crate::ui::goto_artist(&caption.shelf.ui, &caption.artist.label());
+            }
+        });
     }
     (widget, caption)
 }

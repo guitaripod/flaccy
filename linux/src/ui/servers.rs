@@ -439,6 +439,7 @@ fn on_click(form: &Rc<AddForm>, button: &gtk::Button, act: impl Fn(&Rc<AddForm>)
 
 fn present_rename(ui: &Rc<Ui>, server: &Server) {
     let entry = gtk::Entry::builder().text(&server.name).activates_default(true).build();
+    crate::ui::press::named(&entry, "Server name");
     let dialog = adw::AlertDialog::builder()
         .heading("Rename Server")
         .body("The name shows in the Songs filter and in messages. Its songs stay where they are.")

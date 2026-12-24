@@ -1345,6 +1345,7 @@ pub fn present_add_to_playlist(ui: &Rc<Ui>, rel_path: &str) {
         let search = gtk::SearchEntry::builder()
             .placeholder_text("Find a playlist")
             .build();
+        crate::ui::press::named(&search, "Find a playlist");
         {
             let list = list.clone();
             let query = Rc::clone(&query);
@@ -1398,6 +1399,7 @@ pub(crate) fn prompt_new_playlist_in_folder(
         .placeholder_text("Playlist name")
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();
@@ -1452,6 +1454,7 @@ pub fn prompt_save_tracks(ui: &Rc<Ui>, default_name: &str, rel_paths: Vec<String
         .text(default_name)
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();
@@ -2236,7 +2239,7 @@ impl DetailView {
         handle.set_tooltip_text(Some("Drag to reorder"));
         row_box.append(&handle);
 
-        let row = gtk::ListBoxRow::builder().child(&row_box).build();
+        let row = crate::ui::press::row(&row_box);
         attach_playlist_row_menu(ui, &row, self.playlist_id, row_id, track);
         self.attach_reorder_dnd(&row);
         crate::ui::controls::attach_now_playing_row(
@@ -3083,6 +3086,7 @@ pub fn prompt_rename_playlist(ui: &Rc<Ui>, playlist_id: i64) {
         .text(&current)
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Playlist name");
     dialog.set_extra_child(Some(&entry));
 
     let window = ui.window.clone();

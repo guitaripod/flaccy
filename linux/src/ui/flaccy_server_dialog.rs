@@ -70,6 +70,7 @@ impl Dialog {
         let expander = adw::ExpanderRow::builder()
             .title(copy::TYPE_INSTEAD)
             .build();
+        crate::ui::press::named_by_title(&expander);
         expander.add_row(&address_row);
         expander.add_row(&code_row);
         let fields = adw::PreferencesGroup::builder().description(copy::DIALOG_LEAD).build();

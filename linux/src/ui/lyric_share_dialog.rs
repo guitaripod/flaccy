@@ -349,7 +349,8 @@ fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
         content.set_margin_end(12);
         content.append(&label);
         content.append(&check);
-        let row = gtk::ListBoxRow::builder().child(&content).activatable(state.is_pickable(index)).build();
+        let row = crate::ui::press::row(&content);
+        row.set_activatable(state.is_pickable(index));
         row.set_sensitive(state.is_pickable(index));
         line_list.append(&row);
         rows.push((row, label, check));

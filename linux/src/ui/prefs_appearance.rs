@@ -1,7 +1,7 @@
 use crate::events::AppEvent;
 use crate::theme::pack::{CORNERS_SHARP, CORNERS_STANDARD, COVER_SIZE_MAX, COVER_SIZE_MIN};
 use crate::theme::{AlbumsView, Appearance, CoverShape, Look, Pack, ThemeController};
-use crate::ui::{look as own, theme_preview, Ui};
+use crate::ui::{look as own, press, theme_preview, Ui};
 use adw::prelude::*;
 use gtk::{gio, glib, pango};
 use std::cell::{Cell, RefCell};
@@ -56,10 +56,12 @@ struct Page {
 }
 
 fn combo(title: &str, items: &[&str]) -> adw::ComboRow {
-    adw::ComboRow::builder()
+    let row = adw::ComboRow::builder()
         .title(title)
         .model(&gtk::StringList::new(items))
-        .build()
+        .build();
+    press::say_choice(&row);
+    row
 }
 
 fn with_themes_choice(titles: &[&str]) -> Vec<String> {
@@ -231,6 +233,7 @@ impl Page {
         let variant = combo("Variant", &[]);
         let mode = combo("Mode", &["System", "Light", "Dark"]);
         let theme_problems = adw::ExpanderRow::builder().visible(false).build();
+        press::named_by_title(&theme_problems);
         let problems_icon = gtk::Image::from_icon_name("flaccy-warning-symbolic");
         problems_icon.add_css_class("warning");
         theme_problems.add_prefix(&problems_icon);
@@ -246,6 +249,7 @@ impl Page {
         cover_size.set_width_request(220);
         cover_size.set_valign(gtk::Align::Center);
         cover_size.set_draw_value(false);
+        press::named(&cover_size, "Cover Size");
         let cover_size_row = adw::ActionRow::builder().title("Cover Size").build();
         cover_size_row.add_suffix(&cover_size);
         let shape_titles: Vec<&str> = CoverShape::ALL.iter().map(|shape| shape.title()).collect();
@@ -257,6 +261,7 @@ impl Page {
         ));
         font_button.set_level(gtk::FontLevel::Family);
         font_button.set_valign(gtk::Align::Center);
+        press::named(&font_button, "Interface Font");
         let font_clear = gtk::Button::from_icon_name("flaccy-undo-symbolic");
         font_clear.add_css_class("flat");
         font_clear.set_valign(gtk::Align::Center);

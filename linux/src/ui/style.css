@@ -90,6 +90,17 @@
   box-shadow: 0 2px 8px alpha(@accent_bg_color, 0.45);
 }
 
+/* A name, a row or a picture that is a button without a button's look. Ahead
+   of the rules that give each of them its own. */
+.pressable {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-weight: inherit;
+}
+
 /* ---- transport bar ------------------------------------------------------ */
 .transport {
   padding: 8px 16px 10px 16px;
@@ -792,10 +803,21 @@ button.pill.suggested-action:active {
   box-shadow: 0 2px 10px alpha(@accent_bg_color, 0.4);
 }
 
-/* Clickable metadata labels (artist/album/stats names) that navigate to a
-   library page: quiet at rest, underline on hover. */
-.nav-link:hover {
+/* Names that lead to a page (an artist, an album): the text alone at rest, a
+   line under it below the pointer and a ring around it for the keyboard. */
+.nav-link {
+  margin: 0 -4px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.nav-link:hover > label {
   text-decoration: underline;
+}
+
+.nav-link:disabled {
+  opacity: 1;
+  filter: none;
 }
 
 /* Persistent transport dock — a frosted bar; the ToolbarView reserves its

@@ -778,14 +778,12 @@ pub fn push_album_detail(ui: &Rc<Ui>, album: &Album) {
         .build();
     artist.add_css_class("title-4");
     artist.add_css_class("dim");
-    artist.set_halign(gtk::Align::Start);
-    {
-        let album_artist = album.artist.clone();
-        crate::ui::controls::attach_label_nav(ui, &artist, "Go to Artist", move |ui| {
-            crate::ui::goto_artist(ui, &album_artist);
-        });
-    }
-    meta.append(&artist);
+    let artist_link = crate::ui::press::link(&artist, "Go to Artist");
+    artist_link.connect_clicked({
+        let (ui, album_artist) = (Rc::clone(ui), album.artist.clone());
+        move |_| crate::ui::goto_artist(&ui, &album_artist)
+    });
+    meta.append(&artist_link);
 
     let info = gtk::Label::builder()
         .label(album_info_text(album, album.year.as_ref(), album.genre.as_ref()))

@@ -215,6 +215,7 @@ fn make_chip(filter: LibraryFilter) -> Chip {
     content.append(&label);
     content.append(&cross);
     let button = gtk::ToggleButton::builder().child(&content).build();
+    crate::ui::press::named_by_content(&button);
     button.add_css_class("pill");
     button.add_css_class("chip");
     Chip {

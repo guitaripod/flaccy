@@ -211,14 +211,16 @@ impl ControlBar {
             .build();
         widget.add_css_class("track-controls");
 
+        let filtered = match kind {
+            PageKind::Album => "Filter this album",
+            PageKind::Playlist => "Filter this playlist",
+        };
         let filter = gtk::SearchEntry::builder()
-            .placeholder_text(match kind {
-                PageKind::Album => "Filter this album",
-                PageKind::Playlist => "Filter this playlist",
-            })
+            .placeholder_text(filtered)
             .hexpand(true)
             .visible(false)
             .build();
+        crate::ui::press::named(&filter, filtered);
         let status = gtk::Label::builder().visible(false).build();
         status.add_css_class("dim");
         status.add_css_class("caption");

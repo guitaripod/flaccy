@@ -423,10 +423,9 @@ fn wantlist_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, item: &WantlistItemRow) 
     }
     actions.append(&open);
 
-    gtk::ListBoxRow::builder()
-        .child(&row_box)
-        .activatable(false)
-        .build()
+    let row = crate::ui::press::row(&row_box);
+    row.set_activatable(false);
+    row
 }
 
 fn release_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, release: &NewReleaseRow) -> gtk::ListBoxRow {
@@ -474,10 +473,9 @@ fn release_row(ui: &Rc<Ui>, images: &Rc<RemoteImages>, release: &NewReleaseRow) 
         });
     }
     actions.append(&want);
-    gtk::ListBoxRow::builder()
-        .child(&row_box)
-        .activatable(false)
-        .build()
+    let row = crate::ui::press::row(&row_box);
+    row.set_activatable(false);
+    row
 }
 
 fn prompt_manual_add(ui: &Rc<Ui>) {
@@ -488,6 +486,8 @@ fn prompt_manual_add(ui: &Rc<Ui>) {
     let form = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let title_entry = gtk::Entry::builder().placeholder_text("Title").build();
     let artist_entry = gtk::Entry::builder().placeholder_text("Artist").build();
+    crate::ui::press::named(&title_entry, "Title");
+    crate::ui::press::named(&artist_entry, "Artist");
     let kind_model = gtk::StringList::new(&["Album", "Song"]);
     let kind = gtk::DropDown::builder().model(&kind_model).build();
     form.append(&title_entry);

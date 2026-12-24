@@ -2,9 +2,10 @@ use crate::events::AppEvent;
 use crate::musicvideo::playback::StageState;
 use crate::ui::comments_panel;
 use crate::ui::controls::{
-    apply_repeat, attach_label_nav, build_volume_control, set_love_appearance,
+    apply_repeat, build_volume_control, set_love_appearance,
 };
 use crate::ui::lyrics_panel::{self, LyricsOptions, Presentation};
+use crate::ui::press::link;
 use crate::ui::queue_panel::{self, QueueOptions};
 use crate::ui::seek_bar;
 use crate::ui::slider::SliderMetrics;
@@ -630,14 +631,23 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
         .ellipsize(pango::EllipsizeMode::End)
         .build();
     meta.add_css_class("np-card-meta");
-    attach_label_nav(ui, &artist, "Go to Artist", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_artist(ui, &track.artist);
+    let artist_link = link(&artist, "Go to Artist");
+    artist_link.set_halign(gtk::Align::Fill);
+    artist_link.connect_clicked({
+        let ui = Rc::clone(ui);
+        move |_| {
+            if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_artist(&ui, &track.artist);
+            }
         }
     });
-    attach_label_nav(ui, &meta, "Go to Album", |ui| {
-        if let Some(track) = ui.core.player.current_track() {
-            crate::ui::goto_album_of_track(ui, &track.rel_path);
+    let album_link = link(&meta, "Go to Album");
+    album_link.connect_clicked({
+        let ui = Rc::clone(ui);
+        move |_| {
+            if let Some(track) = ui.core.player.current_track() {
+                crate::ui::goto_album_of_track(&ui, &track.rel_path);
+            }
         }
     });
     let mix = VersionBadge::new();
@@ -648,9 +658,9 @@ fn title_card(ui: &Rc<Ui>) -> TitleCard {
     title_row.append(&mix.chip);
     let body = gtk::Box::new(gtk::Orientation::Vertical, 2);
     body.add_css_class("np-card");
-    body.append(&artist);
+    body.append(&artist_link);
     body.append(&title_row);
-    body.append(&meta);
+    body.append(&album_link);
     body.append(&mix.exported);
     let widget = gtk::Revealer::builder()
         .transition_type(gtk::RevealerTransitionType::Crossfade)

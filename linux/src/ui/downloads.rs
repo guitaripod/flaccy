@@ -69,11 +69,12 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     content.append(&intro);
 
     let entry = gtk::Entry::builder()
-        .placeholder_text("https://youtube.com/watch?v=…")
+        .placeholder_text("youtube.com/…")
         .hexpand(true)
         .secondary_icon_name("flaccy-paste-symbolic")
         .secondary_icon_tooltip_text("Paste link")
         .build();
+    crate::ui::press::named(&entry, "Link to download");
     let download_button = gtk::Button::builder().label("Download").build();
     download_button.add_css_class("suggested-action");
     download_button.add_css_class("pill");
@@ -597,10 +598,9 @@ fn queue_row(
     }
     outer.append(&actions);
 
-    gtk::ListBoxRow::builder()
-        .child(&outer)
-        .activatable(false)
-        .build()
+    let row = crate::ui::press::row(&outer);
+    row.set_activatable(false);
+    row
 }
 
 fn subtitle_text(row: &DownloadRow) -> String {

@@ -143,11 +143,11 @@ impl Pane {
         title.add_css_class("title-2");
         let artist = gtk::Label::builder()
             .xalign(0.0)
-            .halign(gtk::Align::Start)
             .ellipsize(pango::EllipsizeMode::End)
             .build();
         artist.add_css_class("title-4");
         artist.add_css_class("dim");
+        let artist_link = crate::ui::press::link(&artist, "Go to Artist");
         let facts = gtk::Label::builder()
             .xalign(0.0)
             .ellipsize(pango::EllipsizeMode::End)
@@ -185,7 +185,7 @@ impl Pane {
             .build();
         content.append(&cover_host);
         content.append(&title);
-        content.append(&artist);
+        content.append(&artist_link);
         content.append(&facts);
         content.append(&actions);
         content.append(&songs);
@@ -259,22 +259,13 @@ impl Pane {
         }
         {
             let weak = Rc::downgrade(&pane);
-            crate::ui::controls::attach_label_nav(
-                &shelf.ui,
-                &pane.artist,
-                "Go to Artist",
-                move |ui| {
-                    let artist = weak.upgrade().and_then(|pane| {
-                        pane.showing
-                            .borrow()
-                            .as_ref()
-                            .map(|album| album.artist.clone())
-                    });
-                    if let Some(artist) = artist {
-                        crate::ui::goto_artist(ui, &artist);
-                    }
-                },
-            );
+            artist_link.connect_clicked(move |_| {
+                let Some(pane) = weak.upgrade() else { return };
+                let artist = pane.showing.borrow().as_ref().map(|album| album.artist.clone());
+                if let Some(artist) = artist {
+                    crate::ui::goto_artist(&pane.shelf.ui, &artist);
+                }
+            });
         }
         pane
     }
@@ -300,7 +291,7 @@ impl Pane {
         line.append(&index);
         line.append(&name);
         line.append(&time);
-        gtk::ListBoxRow::builder().child(&line).build()
+        crate::ui::press::row(&line)
     }
 
     /// Fills the pane for the album at `position`, or empties it when the

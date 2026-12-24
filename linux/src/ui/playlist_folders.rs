@@ -120,6 +120,7 @@ pub(crate) fn prompt_new_folder(ui: &Rc<Ui>, move_playlist: Option<i64>) {
         .placeholder_text("Folder name")
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Folder name");
     dialog.set_extra_child(Some(&entry));
     let window = ui.window.clone();
     let ui = Rc::clone(ui);
@@ -177,6 +178,7 @@ pub(crate) fn prompt_rename_folder(ui: &Rc<Ui>, folder_id: i64) {
         .text(&current.name)
         .activates_default(true)
         .build();
+    crate::ui::press::named(&entry, "Folder name");
     dialog.set_extra_child(Some(&entry));
     let window = ui.window.clone();
     let ui = Rc::clone(ui);

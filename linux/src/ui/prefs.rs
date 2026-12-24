@@ -4,7 +4,7 @@ use crate::history_sync::group_thousands;
 use crate::lastfm::{self, LastFmClient, SessionRefusal};
 use crate::meaning;
 use crate::musicvideo;
-use crate::ui::{ui_scale, Ui};
+use crate::ui::{press, ui_scale, Ui};
 use adw::prelude::*;
 use flaccy_shared::enrichment_job::{copy as job_copy, Activity, JobProgress, Scope};
 use flaccy_shared::library_debut::copy as debut_copy;
@@ -208,7 +208,7 @@ fn sidebar_row(section: &Section) -> gtk::ListBoxRow {
     tile.add_css_class("prefs-tile");
     row_box.append(&tile);
     row_box.append(&gtk::Label::builder().label(section.title).xalign(0.0).build());
-    gtk::ListBoxRow::builder().child(&row_box).build()
+    crate::ui::press::row(&row_box)
 }
 
 /// A page of Preferences under a header bar that names it, ready to be the
@@ -277,6 +277,7 @@ pub fn present(ui: &Rc<Ui>) {
         .margin_end(10)
         .margin_bottom(6)
         .build();
+    crate::ui::press::named(&search, "Search Preferences");
     let query = Rc::new(RefCell::new(flaccy_shared::library_search::Query::default()));
     {
         let (texts, query) = (Rc::clone(&texts), Rc::clone(&query));
@@ -568,6 +569,7 @@ fn startup_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .model(&model)
         .build();
     row.set_selected(if ui.core.config.borrow().opens_on_home() { 0 } else { 1 });
+    press::say_choice(&row);
     {
         let ui = Rc::clone(ui);
         row.connect_selected_notify(move |row| {
@@ -680,6 +682,7 @@ fn add_meaning_rows(ui: &Rc<Ui>, group: &adw::PreferencesGroup) {
         server: RefCell::new(String::new()),
         filling: Cell::new(false),
     });
+    press::say_choice(&picker.row);
     {
         let ui = Rc::clone(ui);
         let picker = Rc::clone(&picker);
@@ -823,6 +826,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
                 .collect::<Vec<_>>(),
         ))
         .build();
+    press::say_choice(&quality);
     let configured = ui.core.config.borrow().music_video_quality;
     quality.set_selected(
         musicvideo::QUALITY_HEIGHTS
@@ -882,6 +886,7 @@ fn music_video_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
         .sensitive(auto.is_active())
         .build();
     group.add(&model);
+    press::say_choice(&model);
     let ollama = Rc::new(Cell::new(false));
     probe_models(ui, &judge, &model, &ollama);
 
@@ -1298,6 +1303,7 @@ fn metadata_group(ui: &Rc<Ui>) -> adw::PreferencesGroup {
     let gave_up = adw::ExpanderRow::builder()
         .title(job_copy::GAVE_UP_LIST)
         .build();
+    press::named_by_title(&gave_up);
     let listed: Rc<RefCell<Vec<adw::ActionRow>>> = Rc::new(RefCell::new(Vec::new()));
     group.add(&gave_up);
     fill_gave_up(ui, &gave_up, &listed);

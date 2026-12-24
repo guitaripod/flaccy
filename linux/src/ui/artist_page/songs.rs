@@ -383,7 +383,7 @@ fn song_row(ui: &Rc<Ui>, track: &Track, rank: usize, plays: i64) -> gtk::ListBox
     duration.add_css_class("duration-label");
     row_box.append(&duration);
 
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    let row = crate::ui::press::row(&row_box);
     row.add_css_class("artist-song");
     controls::attach_now_playing_row(ui, &row, &cell, &title, track.rel_path.clone());
     context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());

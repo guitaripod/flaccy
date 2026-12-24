@@ -161,23 +161,6 @@ pub fn apply_repeat(repeat: &gtk::Button, mode: RepeatMode) {
     }
 }
 
-/// Turns a metadata label into a click-to-navigate affordance: pointer cursor,
-/// hover underline, and a destination tooltip.
-pub fn attach_label_nav(
-    ui: &Rc<Ui>,
-    label: &gtk::Label,
-    tooltip: &str,
-    go: impl Fn(&Rc<Ui>) + 'static,
-) {
-    label.add_css_class("nav-link");
-    label.set_cursor_from_name(Some("pointer"));
-    label.set_tooltip_text(Some(tooltip));
-    let click = gtk::GestureClick::new();
-    let ui = Rc::clone(ui);
-    click.connect_released(move |_, _, _, _| go(&ui));
-    label.add_controller(click);
-}
-
 pub fn volume_icon_name(volume: f64) -> &'static str {
     if volume <= 0.001 {
         "flaccy-volume-muted-symbolic"
@@ -401,7 +384,9 @@ pub fn build_equalizer_indicator() -> gtk::DrawingArea {
     let area = gtk::DrawingArea::builder()
         .content_width(15)
         .content_height(14)
+        .accessible_role(gtk::AccessibleRole::Img)
         .build();
+    area.update_property(&[gtk::accessible::Property::Label("Now playing")]);
     area.add_css_class("eq-indicator");
     area.set_draw_func(draw_equalizer);
     area.connect_map(|area| {

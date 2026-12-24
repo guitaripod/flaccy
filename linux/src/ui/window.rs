@@ -312,6 +312,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         .hexpand(true)
         .build();
     search.add_css_class("flaccy-search");
+    ui::press::named(&search, "Search");
     // Cap search growth so a wide window still leaves room for the title/menu;
     // min width is intentionally soft so narrow windows can reclaim the bar.
     let search_clamp = adw::Clamp::builder()
@@ -1131,7 +1132,7 @@ fn sidebar_row(icon: &str, label: &str) -> gtk::ListBoxRow {
         .build();
     row_box.append(&gtk::Image::from_icon_name(icon));
     row_box.append(&gtk::Label::new(Some(label)));
-    gtk::ListBoxRow::builder().child(&row_box).build()
+    ui::press::row(&row_box)
 }
 
 fn register_actions(app: &adw::Application, ui: &Rc<Ui>, search: &gtk::SearchEntry) {

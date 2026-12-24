@@ -450,7 +450,7 @@ fn song_row(ui: &Rc<Ui>, track: &Track) -> gtk::ListBoxRow {
     duration.add_css_class("duration-label");
     row_box.append(&duration);
 
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    let row = crate::ui::press::row(&row_box);
     row.set_cursor(gdk::Cursor::from_name("pointer", None).as_ref());
     context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());
     row

@@ -97,6 +97,7 @@ fn name_dialog(heading: &str, body: &str, confirm: &str, initial: &str) -> (adw:
         .activates_default(true)
         .placeholder_text("Name")
         .build();
+    crate::ui::press::named(&entry, "Preset name");
     dialog.set_extra_child(Some(&entry));
     (dialog, entry)
 }

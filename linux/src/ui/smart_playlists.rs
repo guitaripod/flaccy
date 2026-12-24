@@ -707,6 +707,7 @@ impl Editor {
         let labels: Vec<&str> = operators.iter().map(|op| operator_label(*op)).collect();
         let op = gtk::DropDown::from_strings(&labels);
         op.set_selected(operators.iter().position(|o| *o == row.op).unwrap_or(0) as u32);
+        op.set_tooltip_text(Some("How the rule compares"));
         {
             let editor = Rc::downgrade(self);
             let operators = operators.to_vec();
@@ -738,6 +739,7 @@ impl Editor {
         match row.shows() {
             Shows::Text => {
                 let value = entry(&row.text, 14, "Text");
+                crate::ui::press::named(&value, field_label(row.field));
                 let editor = Rc::downgrade(self);
                 value.connect_changed(move |entry| {
                     if let Some(editor) = editor.upgrade() {
@@ -749,6 +751,7 @@ impl Editor {
             }
             Shows::Number | Shows::Range | Shows::Period => {
                 let value = entry(&row.number, 6, "0");
+                crate::ui::press::named(&value, field_label(row.field));
                 value.set_input_purpose(gtk::InputPurpose::Digits);
                 {
                     let editor = Rc::downgrade(self);
@@ -765,6 +768,7 @@ impl Editor {
                     to.add_css_class("dim");
                     line.append(&to);
                     let upper = entry(&row.upper, 6, "0");
+                    crate::ui::press::named(&upper, &format!("{}, at most", field_label(row.field)));
                     upper.set_input_purpose(gtk::InputPurpose::Digits);
                     let editor = Rc::downgrade(self);
                     upper.connect_changed(move |entry| {
@@ -905,6 +909,7 @@ fn open_editor(
         .enable_expansion(form.limited)
         .expanded(form.limited)
         .build();
+    crate::ui::press::named_by_title(&limit);
     let count = gtk::Entry::builder()
         .text(&form.limit_count)
         .width_chars(5)
@@ -912,6 +917,7 @@ fn open_editor(
         .valign(gtk::Align::Center)
         .input_purpose(gtk::InputPurpose::Digits)
         .build();
+    crate::ui::press::named(&count, "How much to keep");
     let limit_units: Vec<&str> = SmartLimitUnit::ALL.iter().map(|unit| limit_unit_label(*unit)).collect();
     let unit = gtk::DropDown::from_strings(&limit_units);
     unit.set_valign(gtk::Align::Center);

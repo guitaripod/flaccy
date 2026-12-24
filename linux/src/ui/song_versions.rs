@@ -103,6 +103,7 @@ fn present_mode(ui: &Rc<Ui>, mode: Mode) {
         let search = gtk::SearchEntry::builder()
             .placeholder_text("Search songs, albums or artists")
             .build();
+        crate::ui::press::named(&search, "Search songs, albums or artists");
         content.append(&search);
         {
             let list = list.clone();
@@ -261,11 +262,10 @@ fn work_row(ui: &Rc<Ui>, work: &SongWork) -> gtk::ListBoxRow {
         card.append(&row);
     }
 
-    gtk::ListBoxRow::builder()
-        .child(&card)
-        .activatable(false)
-        .selectable(false)
-        .build()
+    let row = crate::ui::press::row(&card);
+    row.set_activatable(false);
+    row.set_selectable(false);
+    row
 }
 
 fn version_row(

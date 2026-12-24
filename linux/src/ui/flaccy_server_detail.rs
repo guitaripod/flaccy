@@ -308,6 +308,7 @@ impl Page {
             .text(&device.name)
             .activates_default(true)
             .build();
+        crate::ui::press::named(&entry, "Device name");
         let alert = adw::AlertDialog::builder()
             .heading(copy::RENAME_TITLE)
             .body(copy::rename_body(&self.service.name()))

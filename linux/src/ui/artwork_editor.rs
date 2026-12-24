@@ -764,6 +764,7 @@ impl Editor {
         let section = gtk::Box::new(gtk::Orientation::Vertical, 8);
         section.append(&section_header("Find Online", Some(&self.online_spinner)));
         let search_row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        crate::ui::press::named(&self.search_entry, "Search for artwork");
         self.search_entry.set_text(&self.subject.default_query());
         self.search_entry
             .set_placeholder_text(Some(self.subject.search_placeholder()));

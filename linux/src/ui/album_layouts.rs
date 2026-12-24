@@ -632,7 +632,7 @@ fn append_track_rows(
         duration.add_css_class("duration-label");
         row_box.append(&duration);
 
-        let row = gtk::ListBoxRow::builder().child(&row_box).build();
+        let row = crate::ui::press::row(&row_box);
         context::attach_track_context_menu(&row, &ui.core, track.rel_path.clone());
         crate::ui::controls::attach_now_playing_row(
             ui,
