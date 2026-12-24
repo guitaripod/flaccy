@@ -144,6 +144,8 @@ enum ScreenshotSeeder {
         insertLyrics(db: db)
         #if os(iOS)
         DemoMode.seedSupplements(db: db)
+        #else
+        WantlistDemo.seed(db: db)
         #endif
         MidgarLog.info("Screenshot seed complete: \(catalog.count) albums", category: .content)
     }
