@@ -514,6 +514,7 @@ impl Page {
             return;
         };
         *self.mbid.borrow_mut() = Some(found.mbid.clone());
+        self.lacking.know(&found.mbid);
         self.hero.set_profile(
             &eyebrow(&found),
             life_line(&found, today()).as_deref(),

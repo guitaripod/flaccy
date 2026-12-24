@@ -40,6 +40,9 @@ const STANDS_FOR: Duration = Duration::from_secs(3 * 60 * 60);
 const SETTLING: Duration = Duration::from_millis(800);
 /// How long Home waits before it has the network asked for its albums again.
 const HOME_ASKS_EVERY: Duration = Duration::from_secs(60 * 60);
+/// How often a catalogue on loan is looked after, which is how long it stays in
+/// hand for the next page like the last.
+const LOOKS_AFTER_LOANS_EVERY: Duration = Duration::from_secs(3 * 60);
 
 /// The person's own date and listening day, held so a page can be made for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -59,6 +62,10 @@ impl Today {
         Day { date: &self.date, number: self.number }
     }
 }
+
+/// Keeps the catalogue in hand for a page outside of Discover for as long as
+/// the page holds it.
+pub struct Loan;
 
 /// What the reading thread hands over.
 enum News {
@@ -88,6 +95,8 @@ pub struct Store {
     /// Whether a page of Discover has been open, which then keeps the
     /// catalogue in hand.
     is_wanted: Cell<bool>,
+    loans: RefCell<Vec<Weak<Loan>>>,
+    looks_after_loans: Cell<bool>,
     stocked_at: Cell<Option<Instant>>,
     /// How many pixels wide Home shows a cover, once it has said so.
     home_pixels: Cell<Option<u32>>,
@@ -118,6 +127,8 @@ impl Store {
             hearing: Cell::new(0),
             looking: Cell::new(0),
             is_wanted: Cell::new(false),
+            loans: RefCell::default(),
+            looks_after_loans: Cell::new(false),
             stocked_at: Cell::new(None),
             home_pixels: Cell::new(None),
             refused: RefCell::default(),
@@ -197,6 +208,42 @@ impl Store {
         }
     }
 
+    /// Has the catalogue read for a page outside of Discover that shows albums
+    /// of it, from what is kept and without asking the network. The page hears
+    /// of it as Discover's own do. It stays in hand for as long as the loan is
+    /// held, and some minutes more for the next.
+    pub fn lend(self: &Rc<Self>) -> Rc<Loan> {
+        let loan = Rc::new(Loan);
+        self.loans.borrow_mut().push(Rc::downgrade(&loan));
+        if !self.has_all() {
+            self.read(false, false);
+        }
+        self.look_after_loans();
+        loan
+    }
+
+    fn look_after_loans(self: &Rc<Self>) {
+        if self.looks_after_loans.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        glib::timeout_add_local(LOOKS_AFTER_LOANS_EVERY, move || {
+            let Some(store) = weak.upgrade() else { return glib::ControlFlow::Break };
+            if store.is_on_loan() || store.is_reading.get() {
+                return glib::ControlFlow::Continue;
+            }
+            store.looks_after_loans.set(false);
+            store.rest();
+            glib::ControlFlow::Break
+        });
+    }
+
+    fn is_on_loan(&self) -> bool {
+        let mut loans = self.loans.borrow_mut();
+        loans.retain(|loan| loan.strong_count() > 0);
+        !loans.is_empty()
+    }
+
     /// Whether the whole catalogue is in hand.
     fn has_all(&self) -> bool {
         self.edition.borrow().as_ref().is_some_and(|edition| edition.is_whole)
@@ -270,9 +317,10 @@ impl Store {
         self.changed();
     }
 
-    /// Lets go of a catalogue that no page of Discover wants.
+    /// Lets go of a catalogue that no page of Discover wants and that nobody
+    /// has on loan.
     fn rest(&self) {
-        if !self.is_wanted.get() {
+        if !self.is_wanted.get() && !self.is_on_loan() {
             self.edition.take();
             self.finder.take();
             self.pick.set(None);

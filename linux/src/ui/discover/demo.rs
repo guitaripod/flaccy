@@ -1,7 +1,8 @@
 //! Walks Discover's screens for pictures of them. `FLACCY_DEMO_DISCOVER` names
 //! them, with a semicolon between two: `page[:family]`, `album[:title]`,
-//! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]` and `home` for
-//! the day's album there, each with `@0.5` after it to stand halfway down.
+//! `wall:<wall>`, `filters:<wall>`, `search:<words>`, `get[:title]`, `home` for
+//! the day's album there and `artist:<name>` for what the library lacks of
+//! theirs, each with `@0.5` after it to stand halfway down.
 //! A wall is `everything`, `decade 1970`, `prize 3`, `artist Portishead` or the
 //! key of a shelf.
 //! `FLACCY_DEMO_DISCOVER_SIZES=1000x700,1440x900` shows them all at each size,
@@ -11,7 +12,7 @@ use super::deeds::Deeds;
 use crate::config;
 use crate::events::AppEvent;
 use crate::logger;
-use crate::ui::Ui;
+use crate::ui::{artist_page, Ui};
 use adw::prelude::*;
 use flaccy_shared::discover::album::{Album, Family};
 use flaccy_shared::discover::shelves::Page;
@@ -106,6 +107,11 @@ impl Demo {
                 self.search_for(value);
                 wait(1_500).await;
             }
+            "artist" => {
+                artist_page::push_artist_page(self.ui(), value);
+                wait(4_000).await;
+                self.show_lacking();
+            }
             _ => {}
         }
         wait(1_200).await;
@@ -127,6 +133,20 @@ impl Demo {
         }
         wait(1_500).await;
         logger::info("discover", &format!("demo shows {screen}"));
+    }
+
+    /// Scrolls an artist's page to the shelf of what the library lacks.
+    fn show_lacking(&self) {
+        self.each(&self.sight(), &|widget| {
+            if !widget.has_css_class("discover-shelf") {
+                return;
+            }
+            let Some(scroll) = widget.ancestor(gtk::ScrolledWindow::static_type()).and_downcast::<gtk::ScrolledWindow>() else { return };
+            if let Some(bounds) = widget.compute_bounds(&scroll) {
+                let adjustment = scroll.vadjustment();
+                adjustment.set_value(adjustment.value() + f64::from(bounds.y()) - (adjustment.page_size() - f64::from(bounds.height())) / 2.0);
+            }
+        });
     }
 
     fn search_for(&self, words: &str) {

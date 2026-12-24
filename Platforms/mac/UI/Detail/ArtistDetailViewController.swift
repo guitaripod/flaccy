@@ -12,6 +12,8 @@ final class ArtistDetailViewController: NSViewController {
     var onSelectArtist: ((String) -> Void)?
     /// Opens another artist with the MusicBrainz id that names them, so a member shares no page with a namesake.
     var onSelectArtistWithID: ((String, String?) -> Void)?
+    /// Discover's pages on the stack this one stands on, for the records the library does not have.
+    var discoverPages: MacDiscoverPages?
 
     static let bodyMaxWidth: CGFloat = 1180
     static let bodyInset: CGFloat = 40
@@ -61,6 +63,7 @@ final class ArtistDetailViewController: NSViewController {
     private let discographyGrid = MacFlowGridView()
     private let appearsHeading = MacArtistHeading()
     private let appearsGrid = MacFlowGridView()
+    private lazy var lacking = MacArtistLackingView(artist: artistName, mbid: { [weak self] in self?.profile?.mbid ?? self?.seedMBID }, host: self, pages: discoverPages)
     private let railsSlot = NSStackView()
     private let similarHeading = MacArtistHeading()
     private let similarGrid = MacFlowGridView()
@@ -204,7 +207,7 @@ final class ArtistDetailViewController: NSViewController {
         let sections: [NSView] = [
             actions, band, listeningSlot,
             Self.section(discographyHeading, discographyGrid), Self.section(appearsHeading, appearsGrid),
-            railsSlot, Self.section(similarHeading, similarGrid),
+            lacking, railsSlot, Self.section(similarHeading, similarGrid),
             Self.section(aboutHeading, story, factsGrid, linksRow), footer,
         ]
         for section in sections {
@@ -236,6 +239,7 @@ final class ArtistDetailViewController: NSViewController {
         loadPhoto()
         renderAll()
         load()
+        lacking.open()
         MidgarLog.info("Artist detail opened: \(artistName)", category: .ui)
     }
 
@@ -249,6 +253,7 @@ final class ArtistDetailViewController: NSViewController {
     override func viewDidDisappear() {
         super.viewDidDisappear()
         NotificationCenter.default.removeObserver(self, name: AudioPlayer.trackDidChange, object: nil)
+        PreviewPlayer.shared.stop()
     }
 
     override func viewDidLayout() {
@@ -329,6 +334,7 @@ final class ArtistDetailViewController: NSViewController {
             renderRails()
             renderAbout()
             loadPortraits()
+            lacking.open()
         }
     }
 
@@ -687,6 +693,15 @@ final class ArtistDetailViewController: NSViewController {
         clip.scroll(to: NSPoint(x: 0, y: min(bottom, clip.bounds.origin.y + clip.bounds.height * 0.85)))
         scrollView.reflectScrolledClipView(clip)
         return true
+    }
+
+    /// Puts the shelf of what the library lacks into the middle of the window.
+    func demoShowLacking() {
+        view.layoutSubtreeIfNeeded()
+        guard let document = scrollView.documentView, !lacking.isHidden else { return }
+        let (clip, frame) = (scrollView.contentView, lacking.convert(lacking.bounds, to: document))
+        clip.scroll(to: NSPoint(x: 0, y: min(max(frame.midY - clip.bounds.height / 2, 0), document.frame.height - clip.bounds.height)))
+        scrollView.reflectScrolledClipView(clip)
     }
 
     func debugScrollToTop() {

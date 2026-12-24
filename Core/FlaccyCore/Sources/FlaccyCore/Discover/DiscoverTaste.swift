@@ -179,6 +179,15 @@ extension Discover {
             return bestFirst(found.values.map(\.pick)).prefix(most).compactMap { found[$0.album] }
         }
 
+        /// An artist's own records that are not in the person's library, the best first, without those they said no to.
+        public static func lacking(_ world: World, _ person: Person, of artist: Int) -> [Int] {
+            let records = world.albums(of: artist).filter { place in
+                let album = world.album(place)
+                return album.kind.isAWork && album.artists[0] == artist && person.owned[place] == nil && !person.dismissed.contains(place)
+            }
+            return rated(world, records).map(\.album)
+        }
+
         /// The other albums of an album's artists, the newest first.
         public static func others(_ world: World, _ album: Int) -> [Int] {
             let found = Set(world.album(album).artists.flatMap(world.albums(of:))).subtracting([album])

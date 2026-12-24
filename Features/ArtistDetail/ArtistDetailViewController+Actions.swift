@@ -29,14 +29,14 @@ extension ArtistDetailViewController: UICollectionViewDelegate {
         case .link(let kind):
             guard let link = profile?.links.first(where: { $0.kind == kind }), let url = URL(string: link.url) else { return }
             open(url)
-        case .hero, .actions, .listening, .story, .fact, .footer:
+        case .hero, .actions, .listening, .lacking, .story, .fact, .footer:
             break
         }
     }
 
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
         switch dataSource.itemIdentifier(for: indexPath) {
-        case .hero?, .actions?, .listening?, .story?, .fact?, .footer?, nil: false
+        case .hero?, .actions?, .listening?, .lacking?, .story?, .fact?, .footer?, nil: false
         default: true
         }
     }

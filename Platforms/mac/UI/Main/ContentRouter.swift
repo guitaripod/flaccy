@@ -286,6 +286,7 @@ final class ContentRouter: NSViewController {
 
     func makeArtistDetail(_ name: String, mbid: String? = nil, in stack: ContentStackController) -> ArtistDetailViewController {
         let detail = ArtistDetailViewController(artist: name, mbid: mbid)
+        detail.discoverPages = discoverPages { [weak stack] in stack }
         detail.onOpenAlbum = { [weak self, weak stack] album in
             guard let self, let stack else { return }
             stack.push(self.makeAlbumDetail(album, in: stack))

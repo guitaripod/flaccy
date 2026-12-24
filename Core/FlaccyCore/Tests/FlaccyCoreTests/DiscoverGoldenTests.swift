@@ -31,10 +31,11 @@ final class DiscoverGoldenTests: XCTestCase {
             var lookup: String, search: String, lookupAddress: String, searchAddress: String, samples: [String], songs: [String], albums: [String], matches: [Match]
         }
         struct Around: Decodable { var id: String, others: [String], heardWith: [String] }
+        struct Lacked: Decodable { var artist: String, name: String, named: String?, albums: [String] }
         struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
 
         var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], pages: [Page],
-            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], around: [Around], apple: Apple, answer: String,
+            shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], around: [Around], lacked: [Lacked], apple: Apple, answer: String,
             details: [String: [String]]
     }
 
@@ -157,6 +158,16 @@ final class DiscoverGoldenTests: XCTestCase {
             XCTAssertEqual(Discover.Taste.others(world, album).map(id), item.others, item.id)
             XCTAssertEqual(Discover.Taste.heardWith(world, world.album(album).artists, day, most: 12).map(id), item.heardWith, item.id)
         }
+    }
+
+    func testWhatAnArtistsPageOffersIsTheSame() throws {
+        for item in golden.lacked {
+            let artist = try XCTUnwrap(DiscoverLibrary.artist(world, named: "Nobody at All", id: item.artist))
+            XCTAssertEqual(world.catalog.artists[artist].id, item.artist)
+            XCTAssertEqual(DiscoverLibrary.artist(world, named: item.name.uppercased(), id: nil).map { world.catalog.artists[$0].id }, item.named, item.name)
+            XCTAssertEqual(Discover.Taste.lacking(world, Self.person, of: artist).map(id), item.albums, item.artist)
+        }
+        XCTAssertTrue(golden.lacked.contains { $0.albums.count > 2 })
     }
 
     func testBoardsStandTheSame() {

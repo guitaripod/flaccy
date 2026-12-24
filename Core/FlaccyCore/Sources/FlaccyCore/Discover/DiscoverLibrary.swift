@@ -71,4 +71,9 @@ public enum DiscoverLibrary {
         let title = LibraryHygiene.consolidationBaseTitle(title)
         return names(credit).lazy.compactMap { world.find(artist: $0, title: title, year: year) }.first ?? world.find(artist: nil, title: title, year: year)
     }
+
+    /// Where the catalogue has an artist: by their MusicBrainz id when it is known, or else by their whole name.
+    public static func artist(_ world: Discover.World, named name: String, id: String?) -> Int? {
+        id.flatMap(world.artist(id:)) ?? world.artist(Discover.LibraryKeys.artist(name))
+    }
 }

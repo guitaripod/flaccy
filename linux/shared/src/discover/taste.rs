@@ -202,6 +202,19 @@ pub fn missing(world: &World, person: &Person, day: &Day, most: usize) -> Vec<(P
     found
 }
 
+/// An artist's own records that are not in the person's library, the best
+/// first, without those they said no to.
+pub fn lacking(world: &World, person: &Person, artist: usize) -> Vec<usize> {
+    let mut found: Vec<usize> = world
+        .albums_of(artist)
+        .iter()
+        .copied()
+        .filter(|album| world.album(*album).kind.is_a_work() && world.album(*album).artists[0] == artist && !person.owned.contains_key(album) && !person.dismissed.contains(album))
+        .collect();
+    found.sort_by(|a, b| quality(world.album(*b)).total_cmp(&quality(world.album(*a))).then(a.cmp(b)));
+    found
+}
+
 /// The other albums of an album's artists, the newest first.
 pub fn others(world: &World, album: usize) -> Vec<usize> {
     let mut found: Vec<usize> = world.album(album).artists.iter().flat_map(|artist| world.albums_of(*artist)).copied().filter(|other| *other != album).collect();

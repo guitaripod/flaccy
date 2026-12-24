@@ -27,6 +27,7 @@ pub const WANTLIST: &str = "Wantlist";
 pub const PLAY: &str = "Play";
 pub const NOT_INTERESTED: &str = "Not Interested";
 pub const IN_YOUR_LIBRARY: &str = "In Your Library";
+pub const NOT_IN_YOUR_LIBRARY: &str = "Not in Your Library";
 pub const ON_YOUR_WANTLIST: &str = "On Your Wantlist";
 pub const SEARCH_PROMPT: &str = "Albums and artists";
 pub const GO_TO_ALBUM: &str = "Go to Album";

@@ -16,6 +16,7 @@ mod songs;
 
 use crate::events::AppEvent;
 use crate::library::{format_total_duration, Library, Track};
+use crate::ui::discover::Lacking;
 use crate::ui::{context, Ui};
 use adw::prelude::*;
 use flaccy_library::artist_listening::ArtistListening;
@@ -144,6 +145,7 @@ struct Page {
     sticky: gtk::Overlay,
     sticky_tint: gtk::DrawingArea,
     scroll: gtk::ScrolledWindow,
+    lacking: Rc<Lacking>,
 }
 
 pub fn push_artist_page(ui: &Rc<Ui>, artist: &str) {
@@ -201,6 +203,9 @@ pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String
     if let Some(section) = discography::appears_on(ui, &library, &appears_on) {
         body.append(&section);
     }
+    let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).build();
+    let lacking = Lacking::new(ui, artist, mbid.borrow().clone(), f64::from(discography::TILE_SIDE), &scroll);
+    body.append(lacking.widget());
     let rails_slot = gtk::Box::new(gtk::Orientation::Vertical, 0);
     rails_slot.set_visible(false);
     body.append(&rails_slot);
@@ -232,10 +237,7 @@ pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String
     content.append(&hero.widget);
     content.append(&clamp);
 
-    let scroll = gtk::ScrolledWindow::builder()
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .child(&content)
-        .build();
+    scroll.set_child(Some(&content));
     ui.register_scroller(&scroll);
 
     let (sticky, sticky_tint) = sticky_bar(artist, &dominant);
@@ -274,6 +276,7 @@ pub fn push_artist_page_with_mbid(ui: &Rc<Ui>, artist: &str, mbid: Option<String
         sticky,
         sticky_tint,
         scroll,
+        lacking,
     });
 
     {

@@ -18,6 +18,7 @@ mod front;
 mod header;
 mod hung;
 mod ink;
+mod lacking;
 mod list;
 mod marks;
 mod offers;
@@ -38,6 +39,7 @@ mod wash;
 
 pub use daily::{show, stock, Daily};
 pub use front::build;
+pub use lacking::Lacking;
 
 use crate::app::AppCore;
 use crate::ui::toasts;

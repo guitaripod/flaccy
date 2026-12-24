@@ -34,12 +34,15 @@ final class DiscoverStore {
     private let library: LibraryProviding
     private let country: String
     private let now: () -> Date
+    private let looksAfterLoansEvery: Duration
     private var askedAt: Date?
     private var stockedAt: Date?
     /// How many pixels wide Home shows a cover, once it has said so.
     private var homePixels: Int?
     /// Whether a screen of Discover has been open, which then keeps the catalogue in hand.
     private var isWanted = false
+    /// The pages outside of Discover that have the catalogue on loan.
+    private let borrowers = NSHashTable<AnyObject>.weakObjects()
     /// The day's album when it was said no to, for it to come back if that is taken back.
     private var refused: Discover.Leaf?
     /// The library's albums by title and credit, for an album the catalogue in hand does not hold.
@@ -50,12 +53,15 @@ final class DiscoverStore {
     private var looking: Task<Void, Never>?
     private var bringing: Task<Void, Never>?
     private var turning: Task<Void, Never>?
+    private var resting: Task<Void, Never>?
     private var finder: Task<Discover.Finder, Never>?
     private var observers: [NSObjectProtocol] = []
 
+    /// A catalogue on loan is looked after every so often, which is how long it stays in hand for the next page like the last.
     init(
         files: DiscoverFiles = .shared, covers: DiscoverCovers = .shared, memory: DiscoverMemory = DiscoverMemory(),
-        library: LibraryProviding = Library.shared, country: String? = nil, now: @escaping () -> Date = { Date() }
+        library: LibraryProviding = Library.shared, country: String? = nil, now: @escaping () -> Date = { Date() },
+        looksAfterLoansEvery: Duration = .seconds(3 * 60)
     ) {
         self.files = files
         self.covers = covers
@@ -63,6 +69,7 @@ final class DiscoverStore {
         self.library = library
         self.country = country ?? Locale.current.region?.identifier.lowercased() ?? DiscoverEdition.otherCountry
         self.now = now
+        self.looksAfterLoansEvery = looksAfterLoansEvery
         day = Self.day(at: now())
     }
 
@@ -92,6 +99,27 @@ final class DiscoverStore {
         stocking = Task { read(asks: await SampleDownloadPolicy.currentConfirmation() == nil) }
     }
 
+    /// The catalogue for a page outside of Discover that shows albums of it, read from what is kept and without asking the
+    /// network. It stays in hand for as long as `borrower` is around, and some minutes more for the next.
+    func lend(to borrower: AnyObject) async -> DiscoverEdition? {
+        borrowers.add(borrower)
+        if edition?.isWhole != true {
+            read(asks: false)
+            await reading?.value
+        }
+        lookAfterLoans()
+        return edition
+    }
+
+    private func lookAfterLoans() {
+        guard resting == nil else { return }
+        resting = Task { [weak self, looksAfterLoansEvery] in
+            repeat { try? await Task.sleep(for: looksAfterLoansEvery) } while self?.borrowers.anyObject != nil
+            self?.resting = nil
+            self?.rest()
+        }
+    }
+
     /// Waits for what `open` or `stockHome` began.
     func settle() async {
         await stocking?.value
@@ -118,9 +146,9 @@ final class DiscoverStore {
         }
     }
 
-    /// Lets go of a catalogue that no screen of Discover wants.
+    /// Lets go of a catalogue that no screen of Discover wants and that nobody has on loan.
     private func rest() {
-        guard !isWanted, reading == nil else { return }
+        guard !isWanted, reading == nil, borrowers.anyObject == nil else { return }
         (edition, finder, pick, person) = (nil, nil, nil, Discover.Person())
     }
 

@@ -17,6 +17,7 @@ nonisolated enum DiscoverCopy {
     static var play: String { String(localized: "Play") }
     static var notInterested: String { String(localized: "Not Interested") }
     static var inYourLibrary: String { String(localized: "In Your Library") }
+    static var notInYourLibrary: String { String(localized: "Not in Your Library") }
     static var onYourWantlist: String { String(localized: "On Your Wantlist") }
     static var searchPrompt: String { String(localized: "Albums and artists") }
 

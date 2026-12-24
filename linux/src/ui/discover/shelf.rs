@@ -15,6 +15,9 @@ use std::rc::Rc;
 /// The least there is between two covers, in points.
 pub const GAP: f64 = 18.0;
 const ARROW: f64 = 36.0;
+/// How near to the window a shelf has to be for its albums to be made, in
+/// windows.
+const NEAR: f64 = 1.5;
 const TURN_MS: u32 = 380;
 
 /// What a shelf shows.
@@ -115,6 +118,15 @@ impl Shelf {
             arrow.set_margin_end(edge);
         }
         self.fill();
+    }
+
+    /// Makes the shelf's first tiles once `page` is about to scroll it into
+    /// sight.
+    pub fn come_near_in(&self, page: &gtk::ScrolledWindow) {
+        let near = f64::from(page.height().max(400)) * NEAR;
+        if self.root.compute_bounds(page).is_some_and(|bounds| f64::from(bounds.y()) < near && f64::from(bounds.y() + bounds.height()) > -near) {
+            self.come_near();
+        }
     }
 
     /// Makes the shelf's first tiles, now that it is about to be scrolled into

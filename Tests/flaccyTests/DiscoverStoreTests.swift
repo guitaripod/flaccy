@@ -27,13 +27,13 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
             try XCTUnwrap(Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 12, day: 24, hour: hour, minute: minute)))
         }
 
-        func store(country: String = "us") -> DiscoverStore {
+        func store(country: String = "us", looksAfterLoansEvery: Duration = .seconds(60)) -> DiscoverStore {
             let address = URL(string: "http://127.0.0.1:\(server.port)")
             let client = DiscoverClient(baseURL: address, covers: address)
             return DiscoverStore(
                 files: DiscoverFiles(client: client, folder: folder.appending(path: "files")),
                 covers: DiscoverCovers(client: client, folder: folder.appending(path: "covers")),
-                memory: memory, library: library, country: country, now: { [weak self] in self?.now ?? Date() }
+                memory: memory, library: library, country: country, now: { [weak self] in self?.now ?? Date() }, looksAfterLoansEvery: looksAfterLoansEvery
             )
         }
 
@@ -144,6 +144,52 @@ nonisolated final class DiscoverStoreTests: XCTestCase {
         store.stockHome(coversOf: 300)
         await store.settle()
         XCTAssertEqual(rig.server.asked.count, asked, "there is an album for tomorrow")
+    }
+
+    @MainActor
+    func testACatalogueOnLoanStaysUntilNobodyHasItAnyMore() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let first = rig.store()
+        first.open()
+        await first.settle()
+        let asked = rig.server.asked.count
+
+        let store = rig.store(looksAfterLoansEvery: .milliseconds(20))
+        var page: NSObject? = NSObject()
+        let lent = await store.lend(to: try XCTUnwrap(page))
+        XCTAssertEqual(lent?.isWhole, true)
+        XCTAssertEqual(rig.server.asked.count, asked, "what is kept is enough")
+        XCTAssertEqual(store.person.owned.count, 4)
+        try await Task.sleep(for: .milliseconds(120))
+        XCTAssertNotNil(store.edition, "the page still shows it")
+        page = nil
+        for _ in 0..<100 where store.edition != nil { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertNil(store.edition)
+        XCTAssertEqual(store.person, Discover.Person())
+    }
+
+    @MainActor
+    func testAnArtistsPageOffersWhatTheLibraryLacks() async throws {
+        let rig = try await Rig()
+        defer { rig.clear() }
+        let first = rig.store()
+        first.open()
+        await first.settle()
+
+        let store = rig.store()
+        let (page, stranger) = (DiscoverLacking(artist: "ROOK", mbid: { nil }, store: store), DiscoverLacking(artist: "Rook", mbid: { "artist-3" }, store: store))
+        page.open()
+        stranger.open()
+        for _ in 0..<100 where page.shelf == nil || stranger.shelf == nil { try await Task.sleep(for: .milliseconds(20)) }
+        let ids = { (page: DiscoverLacking) in page.shelf.map { shelf in shelf.albums.map { shelf.world.album($0).id } } }
+        XCTAssertEqual(ids(page), ["Q99", "Q13", "Q12"], "the best first, without the one that is owned")
+        XCTAssertEqual(ids(stranger), ["Q43", "Q42"], "an id says more than a name")
+
+        store.dismiss("Q13", true)
+        XCTAssertEqual(ids(page), ["Q99", "Q12"])
+        store.dismiss("Q13", false)
+        XCTAssertEqual(ids(page), ["Q99", "Q13", "Q12"])
     }
 
     @MainActor

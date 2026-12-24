@@ -36,9 +36,6 @@ use std::sync::Arc;
 
 /// The most lists that stand beside today's album.
 const MOST_LISTS: usize = 4;
-/// How near to the window a shelf has to be for its albums to be made, in
-/// windows.
-const NEAR: f64 = 1.5;
 
 /// The page as it is in hand: what it was made of and what stands on it.
 struct Made {
@@ -493,13 +490,7 @@ impl State {
     /// Fades the wash with the page and makes the shelves that come near.
     fn scrolled(&self) {
         self.wash.scrolled(self.scroll.vadjustment().value());
-        let near = f64::from(self.scroll.height().max(400)) * NEAR;
-        for shelf in self.shelves.borrow().values() {
-            let is_near = shelf.widget().compute_bounds(&self.scroll).is_some_and(|bounds| f64::from(bounds.y()) < near && f64::from(bounds.y() + bounds.height()) > -near);
-            if is_near {
-                shelf.come_near();
-            }
-        }
+        self.shelves.borrow().values().for_each(|shelf| shelf.come_near_in(&self.scroll));
     }
 
     /// The same once the page has been laid out, which where a shelf stands

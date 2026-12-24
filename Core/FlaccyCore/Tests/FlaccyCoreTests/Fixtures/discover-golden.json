@@ -4581,6 +4581,175 @@
       "year": 0
     }
   ],
+  "lacked": [
+    {
+      "albums": [
+        "Q213",
+        "Q190",
+        "Q152",
+        "Q473",
+        "Q180",
+        "Q484"
+      ],
+      "artist": "artist-00",
+      "name": "Copper Meridian",
+      "named": "artist-00"
+    },
+    {
+      "albums": [
+        "Q196",
+        "Q911",
+        "Q252",
+        "Q914",
+        "Q338"
+      ],
+      "artist": "artist-05",
+      "name": "Distant Meridian",
+      "named": "artist-05"
+    },
+    {
+      "albums": [
+        "Q147",
+        "Q352",
+        "Q131",
+        "Q315",
+        "Q317",
+        "Q374",
+        "Q437",
+        "Q158",
+        "Q369"
+      ],
+      "artist": "artist-10",
+      "name": "Marble Atlas",
+      "named": "artist-10"
+    },
+    {
+      "albums": [
+        "Q389",
+        "Q129",
+        "Q361",
+        "Q228",
+        "Q242",
+        "Q469",
+        "Q489",
+        "Q475"
+      ],
+      "artist": "artist-15",
+      "name": "Salt Monument",
+      "named": "artist-15"
+    },
+    {
+      "albums": [
+        "Q462",
+        "Q112",
+        "Q421",
+        "Q310"
+      ],
+      "artist": "artist-20",
+      "name": "Velvet Tides",
+      "named": "artist-20"
+    },
+    {
+      "albums": [
+        "Q269",
+        "Q209",
+        "Q273"
+      ],
+      "artist": "artist-25",
+      "name": "Distant Gardens",
+      "named": "artist-53"
+    },
+    {
+      "albums": [
+        "Q235",
+        "Q251",
+        "Q117"
+      ],
+      "artist": "artist-30",
+      "name": "Silver Orchard",
+      "named": "artist-30"
+    },
+    {
+      "albums": [
+        "Q114",
+        "Q149",
+        "Q237",
+        "Q300",
+        "Q366",
+        "Q460",
+        "Q299",
+        "Q244",
+        "Q404",
+        "Q383"
+      ],
+      "artist": "artist-35",
+      "name": "Hollow Mirrors",
+      "named": "artist-35"
+    },
+    {
+      "albums": [
+        "Q332",
+        "Q461",
+        "Q102",
+        "Q142",
+        "Q105",
+        "Q385",
+        "Q274",
+        "Q330",
+        "Q321",
+        "Q333"
+      ],
+      "artist": "artist-40",
+      "name": "Paper Monument",
+      "named": "artist-40"
+    },
+    {
+      "albums": [
+        "Q433",
+        "Q146",
+        "Q215"
+      ],
+      "artist": "artist-45",
+      "name": "Silver Engines",
+      "named": "artist-45"
+    },
+    {
+      "albums": [
+        "Q497",
+        "Q381"
+      ],
+      "artist": "artist-50",
+      "name": "Northern Weather",
+      "named": "artist-50"
+    },
+    {
+      "albums": [
+        "Q108",
+        "Q139",
+        "Q211",
+        "Q318",
+        "Q230",
+        "Q446"
+      ],
+      "artist": "artist-55",
+      "name": "Velvet Tides",
+      "named": "artist-20"
+    },
+    {
+      "albums": [
+        "Q118",
+        "Q917",
+        "Q145",
+        "Q921",
+        "Q909",
+        "Q918",
+        "Q908"
+      ],
+      "artist": "artist-90",
+      "name": "Newest Signal",
+      "named": "artist-90"
+    }
+  ],
   "library": [
     {
       "artist": "Velvet Engines",

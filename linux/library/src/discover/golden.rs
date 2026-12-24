@@ -20,11 +20,11 @@ use flaccy_shared::discover::leaf::{self, Leaf};
 use flaccy_shared::discover::person::{Person, Place};
 use flaccy_shared::discover::shelves::{shelf, Card, Door, Leads, Move, Page, Shelf, ShelfKind, IN_ALL};
 use flaccy_shared::discover::stores::{offers, Gives};
-use flaccy_shared::discover::taste::{heard_with, others, today, Day, Pick};
+use flaccy_shared::discover::taste::{heard_with, lacking, others, today, Day, Pick};
 use flaccy_shared::discover::world::World;
 use flaccy_shared::discover::{covers, dates};
 
-use super::{find, known, names, Plays, Shelved, KEYS};
+use super::{artist_named, find, known, names, Plays, Shelved, KEYS};
 
 mod apple;
 mod made_up;
@@ -272,6 +272,22 @@ fn around(world: &World) -> Vec<Value> {
         .collect()
 }
 
+/// What every fifth artist's page offers of theirs, and whom its name alone
+/// would have found.
+fn lacked(world: &World, person: &Person) -> Vec<Value> {
+    let artists = &world.catalog.artists;
+    (0..artists.len())
+        .step_by(5)
+        .map(|place| {
+            let artist = &artists[place];
+            assert_eq!(artist_named(world, "Nobody at All", Some(&artist.id)), Some(place));
+            let named = artist_named(world, &artist.name.to_uppercase(), None).map(|found| artists[found].id.clone());
+            let albums: Vec<&str> = lacking(world, person, place).into_iter().map(|album| id(world, album)).collect();
+            json!({ "artist": artist.id, "name": artist.name, "named": named, "albums": albums })
+        })
+        .collect()
+}
+
 fn describe_banner(banner: &Banner) -> String {
     let span = |span: Span| format!("{:.2}+{:.2}", span.start, span.width);
     let parts = [Some(banner.words), banner.story, banner.score].map(|part| part.map_or("-".into(), span));
@@ -424,6 +440,7 @@ fn golden() -> Value {
         "filters": filters(&world, &person),
         "finds": finds(&world),
         "around": around(&world),
+        "lacked": lacked(&world, &person),
         "boards": boards(),
         "covers": addresses(&world.album(2).art),
         "dates": days(),

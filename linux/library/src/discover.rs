@@ -43,6 +43,13 @@ pub fn find(world: &World, title: &str, credit: &str, year: i32) -> Option<usize
     names(credit).iter().find_map(|name| world.find(Some(name), &title, year)).or_else(|| world.find(None, &title, year))
 }
 
+/// Where the catalogue has an artist: by their MusicBrainz id when it is known,
+/// or else by their whole name.
+pub fn artist_named(world: &World, name: &str, id: Option<&str>) -> Option<usize> {
+    let by_id = id.filter(|id| !id.is_empty()).and_then(|id| world.catalog.artists.iter().position(|artist| artist.id == id));
+    by_id.or_else(|| world.artist(&(KEYS.artist)(name)))
+}
+
 /// The keys the artist of a credit may be known by, the fullest first: "Simon
 /// & Garfunkel" is looked for before "Simon", and "deadmau5 & Kaskade", whom
 /// nobody lists together, is found as deadmau5.

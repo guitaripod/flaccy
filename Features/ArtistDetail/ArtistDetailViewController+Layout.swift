@@ -9,6 +9,7 @@ nonisolated enum ArtistPageSection: Hashable, Sendable {
     case listening
     case discography
     case appearsOn
+    case lacking
     case rail(Int)
     case similar
     case story
@@ -30,6 +31,7 @@ nonisolated enum ArtistPageItem: Hashable, Sendable {
     case listening
     case release(String)
     case appearance(String)
+    case lacking
     case member(rail: Int, mbid: String)
     case similar(String)
     case story
@@ -48,7 +50,7 @@ nonisolated enum ArtistPageItem: Hashable, Sendable {
     /// Items whose words change in place as answers land, redrawn on every snapshot.
     var changesInPlace: Bool {
         switch self {
-        case .hero, .actions, .listening, .story, .footer, .song: true
+        case .hero, .actions, .listening, .lacking, .story, .footer, .song: true
         default: false
         }
     }
@@ -129,6 +131,10 @@ extension ArtistDetailViewController {
             let layoutSection = Self.grid(columns: AdaptiveLayout.shelfColumns(forWidth: width), height: .estimated(240), spacing: 12, rowSpacing: 16)
             layoutSection.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: 16, bottom: 28, trailing: 16)
             layoutSection.boundarySupplementaryItems = [header]
+            return layoutSection
+        case .lacking:
+            let layoutSection = Self.list(height: .absolute(lackingSize.height), spacing: 0)
+            layoutSection.contentInsets.bottom = 28
             return layoutSection
         case .rail, .similar:
             let size = NSCollectionLayoutSize(widthDimension: .absolute(ArtistPortraitCell.side + 16), heightDimension: .estimated(196))
@@ -249,6 +255,11 @@ extension ArtistDetailViewController {
             default: break
             }
         }
+        let lackingShelf = UICollectionView.CellRegistration<DiscoverShelfCell, ArtistPageItem> { [weak self] cell, _, _ in
+            guard let self, let content = self.lackingContent else { return }
+            cell.shelf.delegate = self.discover
+            cell.show(content, isShared: false)
+        }
         let portrait = UICollectionView.CellRegistration<ArtistPortraitCell, ArtistPageItem> { [weak self] cell, _, item in
             guard let self else { return }
             switch item {
@@ -287,6 +298,7 @@ extension ArtistDetailViewController {
             case .feature: collectionView.dequeueConfiguredReusableCell(using: feature, for: indexPath, item: item)
             case .listening: collectionView.dequeueConfiguredReusableCell(using: listeningCell, for: indexPath, item: item)
             case .release, .appearance: collectionView.dequeueConfiguredReusableCell(using: release, for: indexPath, item: item)
+            case .lacking: collectionView.dequeueConfiguredReusableCell(using: lackingShelf, for: indexPath, item: item)
             case .member, .similar: collectionView.dequeueConfiguredReusableCell(using: portrait, for: indexPath, item: item)
             case .story: collectionView.dequeueConfiguredReusableCell(using: story, for: indexPath, item: item)
             case .fact: collectionView.dequeueConfiguredReusableCell(using: fact, for: indexPath, item: item)
@@ -364,6 +376,7 @@ extension ArtistDetailViewController {
         if let listening, listening.plays > 0 { add(.listening, [.listening]) }
         add(.discography, albums.filter { shelf.holds(library.kind(of: $0)) }.map { .release($0.id) })
         add(.appearsOn, appearsOn.map { .appearance($0.id) })
+        if lackingContent != nil { add(.lacking, [.lacking]) }
         for (index, rail) in rails.enumerated() {
             add(.rail(index), rail.members.map { .member(rail: index, mbid: $0.mbid) })
         }
@@ -410,6 +423,26 @@ extension ArtistDetailViewController {
 
     var rails: [(title: String, members: [ArtistMember])] {
         ArtistPageCopy.memberRails(profile)
+    }
+
+    /// How big the shelf of what the library lacks is, in line with the rest of the page.
+    private var lackingSize: DiscoverShelfView.Size {
+        let cover: CGFloat = 148
+        return DiscoverShelfView.Size(
+            cover: cover, card: DiscoverCardView.height(side: cover, traits: traitCollection), header: DiscoverShelfHeader.height(traitCollection),
+            leading: Self.sideInset, trailing: Self.sideInset
+        )
+    }
+
+    /// The artist's records that the library does not have, `nil` when Discover knows of none.
+    private var lackingContent: DiscoverShelfView.Content? {
+        lacking.shelf.flatMap { shelf in
+            shelf.albums.isEmpty ? nil : DiscoverShelfView.Content(
+                title: DiscoverCopy.notInYourLibrary, subtitle: DiscoverCopy.albums(shelf.albums.count),
+                cards: shelf.albums.prefix(Discover.Page.onShelf).map { Discover.Card(album: $0) }, doors: [], kind: nil, wall: .artist(shelf.artist),
+                world: shelf.world, person: shelf.person, day: shelf.day, size: lackingSize
+            )
+        }
     }
 
     func rail(at index: Int) -> (title: String, members: [ArtistMember])? {

@@ -10,8 +10,8 @@ import UIKit
 ///
 /// Launch with `--exercise-library-walk` after copying a library into Documents. `FLACCY_LANDSCAPE=1`
 /// walks in landscape. `FLACCY_WALK_END` leaves the app on one screen for a capture: `home`,
-/// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given),
-/// `home:today`, `search:<query>`, `recap`, `settings`,
+/// `albums`, `songs`, `artists`, `album:<title>`, `artist:<name>` (the first one when no name is given; `artist-lacking:<name>`
+/// stands at the records of theirs the library does not have), `home:today`, `search:<query>`, `recap`, `settings`,
 /// `equalizer`, `paywall`, `player` and `queue` (the full player over whatever is queued, playing nothing),
 /// `now-playing:<album title>`, which plays that album and opens the full player, or one of `DiscoverRoutes`.
 ///
@@ -139,10 +139,12 @@ enum LibraryWalkExercise {
             tabs.show(.library)
             guard let album = Library.shared.albums.first(where: { $0.title == value }) ?? Library.shared.albums.first else { return }
             navigation.pushViewController(AlbumDetailViewController(album: album), animated: false)
-        case "artist":
+        case "artist", "artist-lacking":
             tabs.show(.library)
             guard let name = value.isEmpty ? tabs.library.viewModel.artists.first?.name : value else { return }
-            navigation.pushViewController(ArtistDetailViewController(artist: name), animated: false)
+            let page = ArtistDetailViewController(artist: name)
+            navigation.pushViewController(page, animated: false)
+            if kind == "artist-lacking" { await page.demoShowLacking() }
         case "search":
             tabs.show(.search)
             tabs.search.demoSearch(query: value)

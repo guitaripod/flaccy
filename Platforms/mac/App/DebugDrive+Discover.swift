@@ -7,7 +7,8 @@ extension DebugDrive {
 
     /// Walks Discover's screens and captures each as `flaccy-shot-discover-<size>-<screen>`. `screens` is a list with
     /// semicolons: `page[:family]`, `album[:title]`, `wall:<wall>`, `filters:<wall>`, `search:<words>` and `get[:title]`,
-    /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home. `--shot-discover-sizes 1000x640,1440x900` captures them all at each size, and
+    /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home and `artist:<name>` for what the
+    /// library lacks of theirs. `--shot-discover-sizes 1000x640,1440x900` captures them all at each size, and
     /// `--shot-discover-look light` or `dark` in that look. A window wider than its display is captured as far as the
     /// display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
@@ -50,6 +51,7 @@ extension DebugDrive {
     private static func showDiscover(_ screen: String, in window: NSWindow?) async -> Bool {
         let (what, share) = parted(screen, at: "@")
         let (kind, value) = parted(what, at: ":")
+        if kind == "artist" { return await showLacking(of: value, in: window) }
         show(kind == "home" ? .home : .discover)
         if kind == "home" { return await showHome(in: window) }
         guard let stack = findStack(window: window), let page = stack.stack.first as? MacDiscoverViewController else { return false }
@@ -100,6 +102,16 @@ extension DebugDrive {
         guard let home: MacHomeViewController = findController(in: window?.contentViewController) else { return miss("home") }
         home.demoShowTodaysAlbum()
         try? await Task.sleep(for: .seconds(1.5))
+        return false
+    }
+
+    /// Opens an artist's page and scrolls it to the shelf of what the library lacks.
+    private static func showLacking(of artist: String, in window: NSWindow?) async -> Bool {
+        LibraryNavigator.revealArtist(artist)
+        try? await Task.sleep(for: .seconds(5))
+        guard let page = findStack(window: window)?.topViewController as? ArtistDetailViewController else { return miss("artist:\(artist)") }
+        page.demoShowLacking()
+        try? await Task.sleep(for: .seconds(2.5))
         return false
     }
 

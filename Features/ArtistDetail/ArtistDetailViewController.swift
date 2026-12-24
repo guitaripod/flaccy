@@ -35,6 +35,8 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     let impactLight = UIImpactFeedbackGenerator(style: .light)
     let impactMedium = UIImpactFeedbackGenerator(style: .medium)
     var barFoot: BarFoot?
+    lazy var lacking = DiscoverLacking(artist: artistName) { [weak self] in self?.profile?.mbid ?? self?.seedMBID }
+    lazy var discover = DiscoverActions(host: self)
 
     var albums: [Album] { library.credited }
     var appearsOn: [Album] { library.appearsOn }
@@ -74,6 +76,11 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         applySnapshot()
         fetchPhoto()
         load()
+        lacking.onChange = { [weak self] in self?.showArrivalsOnce() }
+        lacking.open()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (page: ArtistDetailViewController, _) in
+            page.reconfigure(where: { $0 == .lacking })
+        }
         NotificationCenter.default.addObserver(self, selector: #selector(artworkChanged(_:)), name: AlbumArtworkCache.didChangeNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(trackInfoChanged(_:)), name: TrackInfoService.didChange, object: nil)
     }
@@ -87,6 +94,11 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         setNavigationBarDark(false)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        if navigationController?.topViewController === self || navigationController == nil { PreviewPlayer.shared.stop() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -182,6 +194,7 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         case .profile(let answer):
             record = answer
             loadPortraits()
+            lacking.open()
         }
         showArrivalsOnce()
     }
@@ -261,4 +274,16 @@ final class ArtistDetailViewController: UIViewController, SonglinkShareable {
         impactMedium.impactOccurred()
         AudioPlayer.shared.startStation(seedArtist: artistName)
     }
+
+    #if DEBUG
+    /// Puts the shelf of what the library lacks into the middle of the screen for a capture, once the page has settled.
+    func demoShowLacking() async {
+        loadViewIfNeeded()
+        for _ in 0..<60 where dataSource.indexPath(for: .lacking) == nil || record == nil { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .seconds(1))
+        guard let place = dataSource.indexPath(for: .lacking) else { return }
+        view.layoutIfNeeded()
+        collectionView.scrollToItem(at: place, at: .centeredVertically, animated: false)
+    }
+    #endif
 }
