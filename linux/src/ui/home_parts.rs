@@ -735,7 +735,9 @@ pub struct TileWords<'a> {
 }
 
 /// A square cover over a title and subtitle: clicking opens, the round button
-/// that appears on hover or focus plays.
+/// that appears on hover or focus plays. The tile is as wide as its cover
+/// whatever its words ask for, and a shelf, which asks how high it is before
+/// giving it any width, hears the height its words need at that width.
 pub fn tile(
     ui: &Rc<Ui>,
     cover_model: &Cover,
@@ -772,7 +774,12 @@ pub fn tile(
     content.append(&title_label);
     content.append(&fitted_over(subtitle_lines, subtitle, &["dim", "caption"]));
 
-    let open_button = gtk::Button::builder().child(&content).build();
+    let as_wide_as_its_cover = adw::Clamp::builder()
+        .maximum_size(side)
+        .tightening_threshold(side)
+        .child(&content)
+        .build();
+    let open_button = gtk::Button::builder().child(&as_wide_as_its_cover).build();
     open_button.add_css_class("flat");
     open_button.add_css_class("home-tile");
     open_button.update_property(&[gtk::accessible::Property::Label(title)]);

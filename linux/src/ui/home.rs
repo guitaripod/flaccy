@@ -684,7 +684,7 @@ impl Slot {
     }
 
     /// Cards sit in equal columns: up to three across when wide, two when
-    /// regular, wrapping to one at phone width.
+    /// regular, wrapping to one at phone width. A card alone takes the row.
     fn into_widget(self, mode: PageMode) -> gtk::Widget {
         if let Some(widget) = self.widget {
             return widget;
@@ -695,7 +695,7 @@ impl Slot {
             .min_children_per_line(1)
             .max_children_per_line(match mode {
                 PageMode::Wide => self.cards.len().clamp(1, 3) as u32,
-                PageMode::Regular => 2,
+                PageMode::Regular => self.cards.len().clamp(1, 2) as u32,
                 PageMode::Compact => 1,
             })
             .column_spacing(12)

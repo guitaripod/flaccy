@@ -1,6 +1,6 @@
 //! A debug look for what does not fit on screen, the Linux side of `tools/layout`: with FLACCY_DEMO_CUT=1 the log names every
-//! label that ends in "…", every widget narrower or lower than it can be, every one wider than its window and every one that
-//! answers the mouse alone, once each, in every window that is open.
+//! label that ends in "…", every widget narrower or lower than it can be, every one wider than its window, every row that
+//! goes on below its edge and every widget that answers the mouse alone, once each, in every window that is open.
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -32,7 +32,10 @@ fn look(widget: &gtk::Widget, window: i32, found: &mut HashSet<String>) {
     if !widget.is_mapped() {
         return;
     }
-    let layout = cut(widget).or_else(|| squeezed(widget)).or_else(|| hanging_out(widget, window));
+    let layout = cut(widget)
+        .or_else(|| squeezed(widget))
+        .or_else(|| hanging_out(widget, window))
+        .or_else(|| below_the_edge(widget));
     found.extend(layout.into_iter().chain(mouse_only(widget)));
     for child in children(widget) {
         look(&child, window, found);
@@ -91,7 +94,8 @@ fn hanging_out(widget: &gtk::Widget, window: i32) -> Option<String> {
 }
 
 /// A widget that was handed less room than it can shrink to draws over its neighbours or loses an edge. What scrolls is
-/// smaller than what it shows on purpose, and so is what is just sliding in or out.
+/// smaller than what it shows on purpose, and so is what is just sliding in or out. A folded widget with a negative margin
+/// has less than no width, which counts as none given.
 fn squeezed(widget: &gtk::Widget) -> Option<String> {
     if widget.is::<gtk::Scrollable>() || is_sliding(widget) {
         return None;
@@ -101,7 +105,7 @@ fn squeezed(widget: &gtk::Widget) -> Option<String> {
     let width = own.width().ceil() as i32 + widget.margin_start() + widget.margin_end() + i32::from(styled.left() + styled.right());
     let height = own.height().ceil() as i32 + widget.margin_top() + widget.margin_bottom() + i32::from(styled.top() + styled.bottom());
     let short = |orientation, room: i32, across| {
-        let (least, ..) = widget.measure(orientation, across);
+        let (least, ..) = widget.measure(orientation, i32::max(across, -1));
         (room > 0 && room < least).then_some((room, least))
     };
     if let Some((room, least)) = short(gtk::Orientation::Horizontal, width, -1) {
@@ -109,6 +113,17 @@ fn squeezed(widget: &gtk::Widget) -> Option<String> {
     }
     let (room, least) = short(gtk::Orientation::Vertical, height, width)?;
     Some(format!("squeezed: {room} px high, needs {least}, in {}", place(widget)))
+}
+
+/// A row that scrolls sideways alone asks for the height its content has when nobody limits its width. Words that wrap at
+/// the width they get then go on below the row's edge, where neither the wheel nor a scroll bar reaches them.
+fn below_the_edge(widget: &gtk::Widget) -> Option<String> {
+    let row = widget
+        .downcast_ref::<gtk::ScrolledWindow>()
+        .filter(|row| row.vscrollbar_policy() == gtk::PolicyType::Never)?;
+    let height = row.vadjustment();
+    let hidden = (height.upper() - height.page_size()).round() as i32;
+    (hidden > 0).then(|| format!("below the edge: {hidden} px, in {}", place(widget)))
 }
 
 fn is_sliding(widget: &gtk::Widget) -> bool {
