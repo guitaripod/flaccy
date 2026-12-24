@@ -186,8 +186,9 @@ class World:
         if album.get("score"):
             reviews = []
             for by in chance.sample(WORDS["critics"], chance.randint(6, 9)):
-                score = max(40, min(100, album["score"] + chance.randint(-9, 8)))
-                verdict = chance.choice([f"{score / 10:.1f}/10", f"{round(score / 20 * 2) / 2:g}/5", f"{score}/100"])
+                given = max(40, min(100, album["score"] + chance.randint(-9, 8)))
+                stars = round(given / 10) / 2
+                verdict, score = chance.choice([(f"{given / 10:.1f}/10", given), (f"{stars:g}/5", int(stars * 20)), (f"{given}/100", given)])
                 reviews.append({"by": by, "score": score, "verdict": verdict, "url": "https://example.com/review"})
             found["critics"] = {"score": album["score"], "count": self.reviews(album), "reviews": reviews}
         if album["known"] >= 60 and album.get("kind", "a") != "s":
