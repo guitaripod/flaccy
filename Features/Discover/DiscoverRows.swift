@@ -111,7 +111,7 @@ final class DiscoverRowView: UIView {
     func show(_ look: DiscoverCardLook, lead kind: Lead) {
         cover.show(look.album, side: Self.side)
         titleLabel.text = look.words.title
-        artistLabel.text = kind == .nothing && !look.words.line.isEmpty ? "\(look.words.artist) \u{00B7} \(look.words.line)" : look.words.artist
+        artistLabel.text = kind == .nothing && !look.words.line.isEmpty ? [look.words.artist, look.words.line].joinedByDots() : look.words.artist
         badge.show(look.album.score)
         corner.job = DiscoverCornerButton.Job(look.place)
         lead.isHidden = kind == .nothing

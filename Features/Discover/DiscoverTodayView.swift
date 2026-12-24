@@ -245,9 +245,7 @@ final class DiscoverTodayView: UIView {
         storyLabel.text = words.story
         score.show(words.score, reviews: words.reviews)
         verdicts.show(words.verdicts, most: stance.cover < Self.leastForVerdicts ? 0 : Int((stance.cover - 150) / DiscoverVerdictsView.lineHeight))
-        factsLabel.text = [words.facts.replacingOccurrences(of: " \u{00B7} ", with: "\n"), words.length.replacingOccurrences(of: " \u{00B7} ", with: "\n")]
-            .filter { !$0.isEmpty }.joined(separator: "\n")
-        if stance.lies { factsLabel.text = [words.facts, words.length].filter { !$0.isEmpty }.joined(separator: "\n") }
+        factsLabel.text = stance.lies ? words.twoLines : (words.facts + words.length).joined(separator: "\n")
         actions.show(words.place, canPreview: words.canPreview, isPreviewing: words.isPreviewing)
         face.accessibilityLabel = words.spoken
         accessibilityElements = [face] + actions.buttons

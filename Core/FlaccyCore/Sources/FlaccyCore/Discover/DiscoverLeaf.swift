@@ -62,10 +62,10 @@ extension Discover {
             Album(id: id, title: title, credit: credit, date: date, score: score, reviews: reviews, apple: apple, art: art, colour: colour)
         }
 
-        /// "2007 · Art Rock", as much of it as is known.
-        public var facts: String {
+        /// "2007" and "Art Rock", as much of it as is known.
+        public var facts: [String] {
             let year = album.year
-            return [year > 0 ? String(year) : "", genre].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+            return [year > 0 ? year.asYear() : "", genre].filter { !$0.isEmpty }
         }
 
         /// The albums of the week from `day` on, `pick` being the one of `day` itself. None of them comes twice, and none is

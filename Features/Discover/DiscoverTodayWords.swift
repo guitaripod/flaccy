@@ -16,10 +16,10 @@ struct DiscoverTodayWords: Equatable {
     let reason: String
     /// Whether the person's own music led to it.
     let isTheirs: Bool
-    /// "2007 · Art Rock".
-    let facts: String
-    /// "10 songs · 42 min", as much of it as is known.
-    let length: String
+    /// "2007" and "Art Rock", as much of it as is known.
+    let facts: [String]
+    /// "10 songs" and "42 min", as much of it as is known.
+    let length: [String]
     /// How its story begins.
     let story: String
     let score: Int
@@ -47,7 +47,7 @@ struct DiscoverTodayWords: Equatable {
     }
 
     private init(
-        _ album: Discover.Album, facts: String, because name: String, details: Discover.AlbumDetails?, story: String, place: Discover.Place, canPreview: Bool, isPreviewing: Bool
+        _ album: Discover.Album, facts: [String], because name: String, details: Discover.AlbumDetails?, story: String, place: Discover.Place, canPreview: Bool, isPreviewing: Bool
     ) {
         title = album.title
         artist = album.credit
@@ -65,10 +65,15 @@ struct DiscoverTodayWords: Equatable {
         self.isPreviewing = isPreviewing
     }
 
+    /// The facts and the length, each on a line: "2007 · Art Rock" over "10 songs · 42 min".
+    var twoLines: String {
+        [facts, length].filter { !$0.isEmpty }.map { $0.joinedByDots() }.joined(separator: "\n")
+    }
+
     /// The whole card in one sentence, for VoiceOver.
     var spoken: String {
         var parts = [DiscoverCopy.todaysAlbum, String(localized: "\(title) by \(artist)"), reason]
-        if !facts.isEmpty { parts.append(facts) }
+        if !facts.isEmpty { parts.append(facts.joinedByDots()) }
         if score > 0 { parts.append(String(localized: "critics \(score) out of 100")) }
         if case .wanted = place { parts.append(DiscoverCopy.onYourWantlist) }
         if !story.isEmpty { parts.append(story) }

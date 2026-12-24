@@ -28,8 +28,8 @@ nonisolated extension DiscoverCopy {
     /// "12 October 2007 · Album · 10 songs · 42 min".
     static func facts(_ album: Discover.Album, _ details: Discover.AlbumDetails?) -> String {
         let count = details.map(\.tracks.count).flatMap { $0 > 0 ? $0 : nil } ?? album.songs
-        return [album.date.isEmpty ? "" : date(album.date), kind(album.kind), length(songs: count, seconds: details?.seconds ?? 0)]
-            .filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+        return ([album.date.isEmpty ? "" : date(album.date), kind(album.kind)] + length(songs: count, seconds: details?.seconds ?? 0))
+            .filter { !$0.isEmpty }.joinedByDots()
     }
 
     /// Where the album stands with the person: "In Your Library", "You have 4 of 10 songs", "On Your Wantlist".
@@ -47,7 +47,7 @@ nonisolated extension DiscoverCopy {
         [
             standing.plays > 0 ? ArtistPageCopy.plays(standing.plays) : nil,
             works > 0 ? String(localized: "\(owned) of \(works) albums in your library") : nil,
-        ].compactMap(\.self).joined(separator: " \u{00B7} ")
+        ].compactMap(\.self).joinedByDots()
     }
 
     /// What stands under a song's title: who guests on it, or who wrote it.
@@ -97,8 +97,8 @@ nonisolated extension DiscoverCopy {
     /// "The 200 Best Albums of the 2000s · No. 4 · 2009".
     static func line(of honour: Discover.Honour) -> String {
         [
-            honour.what, honour.place > 0 ? String(localized: "No. \(honour.place)") : "", honour.what.contains(honour.year) ? "" : honour.year,
-        ].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ")
+            honour.what, honour.place > 0 ? String(localized: "No. \(honour.place)") : "", honour.what.contains(honour.year) ? "" : Int(honour.year)?.asYear() ?? honour.year,
+        ].filter { !$0.isEmpty }.joinedByDots()
     }
 
     static func facts(of album: Discover.Album, _ details: Discover.AlbumDetails, in world: Discover.World?) -> [Fact] {

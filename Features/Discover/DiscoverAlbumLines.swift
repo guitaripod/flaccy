@@ -37,7 +37,7 @@ enum DiscoverAlbumLines {
         return countries.map { country in
             let said = [peaks[country].map { String(localized: "No. \($0)") }, awards[country]].compactMap(\.self)
             let flag = DiscoverCopy.flag(country)
-            return Line(name: (flag.isEmpty ? "" : "\(flag) ") + DiscoverCopy.name(ofCountry: country), value: said.joined(separator: " \u{00B7} "))
+            return Line(name: (flag.isEmpty ? "" : "\(flag) ") + DiscoverCopy.name(ofCountry: country), value: said.joinedByDots())
         }
     }
 

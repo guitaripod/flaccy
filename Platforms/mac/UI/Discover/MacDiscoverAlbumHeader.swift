@@ -59,7 +59,7 @@ final class MacDiscoverAlbumHeader: MacDiscoverPart {
         title.stringValue = album.title
         artist.show(album.credit, colour: accent)
         facts.stringValue = DiscoverCopy.facts(album, details)
-        genres.stringValue = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joined(separator: " \u{00B7} ") } ?? ""
+        genres.stringValue = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joinedByDots() } ?? ""
         let place = model.standing
         standing.stringValue = DiscoverCopy.standing(place, of: album.songs) ?? ""
         standing.textColor = accent

@@ -95,10 +95,10 @@ final class MacDiscoverWallViewController: NSViewController {
     private func render() {
         heading.stringValue = model.title
         let about = model.kind.map { DiscoverCopy.subtitle(of: $0, country: DiscoverStore.shared.edition?.country ?? "") }
-        detail.stringValue = [about, model.isHung ? model.summary : nil].compactMap(\.self).joined(separator: " \u{00B7} ")
+        detail.stringValue = [about, model.isHung ? model.summary : nil].compactMap(\.self).joinedByDots()
         sort.selectItem(at: Discover.Sort.allCases.firstIndex(of: model.sort) ?? 0)
         let count = model.filter.count
-        filterButton.title = count > 0 ? "\(String(localized: "Filters")) \u{00B7} \(count.formatted())" : String(localized: "Filters")
+        filterButton.title = [String(localized: "Filters"), count > 0 ? count.formatted() : nil].compactMap(\.self).joinedByDots()
         if model.isHung { spinner.stopAnimation(nil) } else { spinner.startAnimation(nil) }
         nothing.isHidden = !model.isHung || !model.cards.isEmpty
         filters.show(model)

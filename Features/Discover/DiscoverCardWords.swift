@@ -27,7 +27,7 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
     init(unlisted album: Discover.Album, at place: Discover.Place) {
         title = album.title
         artist = album.credit
-        line = Self.facts(album, in: nil)
+        line = Self.facts(album, in: nil).joinedByDots()
         isAboutThem = false
         spoken = Self.spoken(Discover.Card(album: -1), album, line: line, isWanted: place == .wanted)
     }
@@ -41,13 +41,13 @@ nonisolated struct DiscoverCardWords: Hashable, Sendable {
         if let shelf = card.shelf { return DiscoverCopy.ownedOf(shelf.have, shelf.of) }
         if album.isComing(day.date) { return DiscoverCopy.soon(album.date, on: day) }
         if kind == .forYou, let artist = card.because { return String(localized: "Like \(world.catalog.artists[artist].name)") }
-        return facts(album, in: world)
+        return facts(album, in: world).joinedByDots()
     }
 
-    /// "2007 · Art Rock".
-    static func facts(_ album: Discover.Album, in world: Discover.World?) -> String {
+    /// "2007" and "Art Rock", as much of it as is known.
+    static func facts(_ album: Discover.Album, in world: Discover.World?) -> [String] {
         let genre = world.flatMap { world in album.genres.first.map { world.catalog.genres[$0].name } }
-        return [album.year > 0 ? String(album.year) : nil, genre].compactMap(\.self).joined(separator: " \u{00B7} ")
+        return [album.year > 0 ? album.year.asYear() : nil, genre].compactMap(\.self)
     }
 
     private static func spoken(_ card: Discover.Card, _ album: Discover.Album, line: String, isWanted: Bool) -> String {

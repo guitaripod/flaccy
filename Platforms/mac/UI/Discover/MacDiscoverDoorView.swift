@@ -59,7 +59,7 @@ final class MacDiscoverDoorView: MacDiscoverTile {
         for (view, album) in zip(covers, door.covers + Array(door.covers.prefix(4 - door.covers.count))) { view.show(world.album(album), side: bounds.width / 2) }
         let title = DiscoverCopy.title(of: door.leads, in: world)
         if case .decade(let decade) = door.leads {
-            yearsLabel.stringValue = String(decade)
+            yearsLabel.stringValue = decade.asYear()
             yearsLabel.font = .systemFont(ofSize: (bounds.width * 0.25).rounded(), weight: .heavy)
             shade.isHidden = false
         } else {

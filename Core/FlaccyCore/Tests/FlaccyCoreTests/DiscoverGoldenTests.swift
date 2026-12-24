@@ -275,7 +275,7 @@ extension DiscoverGoldenTests {
 
     private func describe(_ leaf: Discover.Leaf) -> String {
         let because = leaf.because.isEmpty ? "nobody" : "\(leaf.becauseID) \(leaf.because)"
-        let album = [leaf.title, leaf.credit, leaf.facts, "\(leaf.score)/\(leaf.reviews)", "\(leaf.apple)", leaf.art, String(format: "%06x", leaf.colour)].joined(separator: " | ")
+        let album = [leaf.title, leaf.credit, leaf.facts.joinedByDots(), "\(leaf.score)/\(leaf.reviews)", "\(leaf.apple)", leaf.art, String(format: "%06x", leaf.colour)].joined(separator: " | ")
         return "\(leaf.day) \(leaf.id) | \(album) < \(because)"
     }
 

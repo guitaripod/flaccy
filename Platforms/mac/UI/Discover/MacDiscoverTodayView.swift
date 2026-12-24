@@ -205,7 +205,7 @@ final class MacDiscoverTodayView: MacDiscoverTile {
         artistLabel.stringValue = words.artist
         reasonLabel.stringValue = words.reason
         reasonIcon.image = MacSymbolImage.configured(words.isTheirs ? "headphones" : "chart.line.uptrend.xyaxis", pointSize: 13, weight: .semibold)
-        factsLabel.stringValue = [words.facts, words.length].filter { !$0.isEmpty }.joined(separator: "\n")
+        factsLabel.stringValue = words.twoLines
         storyLabel.stringValue = words.story
         score.show(words.score, reviews: words.reviews)
         setAccessibilityLabel(words.spoken)

@@ -139,7 +139,7 @@ final class DiscoverAlbumHeader: UIView {
         artistButton.configuration?.baseForegroundColor = accent
         artistButton.accessibilityHint = String(localized: "Go to Artist")
         factsLabel.text = DiscoverCopy.facts(album, details)
-        genresLabel.text = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joined(separator: " \u{00B7} ") }
+        genresLabel.text = model.world.map { world in album.genres.map { world.catalog.genres[$0].name }.joinedByDots() }
         genresLabel.isHidden = genresLabel.text?.isEmpty != false
         let standing = DiscoverCopy.standing(model.standing, of: album.songs)
         standingLabel.text = standing

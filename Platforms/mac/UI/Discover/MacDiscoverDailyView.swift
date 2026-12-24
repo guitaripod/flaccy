@@ -78,7 +78,7 @@ final class MacDiscoverDailyView: MacDiscoverTile {
         artistLabel.stringValue = words.artist
         reasonLabel.stringValue = words.reason
         reasonIcon.image = MacSymbolImage.configured(words.isTheirs ? "headphones" : "chart.line.uptrend.xyaxis", pointSize: 13, weight: .semibold)
-        factsLabel.stringValue = words.facts
+        factsLabel.stringValue = words.facts.joinedByDots()
         storyLabel.stringValue = words.story
         badge.score = words.score
         score.show(words.score, reviews: words.reviews)

@@ -91,7 +91,7 @@ final class DiscoverDoorCell: UICollectionViewCell {
         for (view, album) in zip(covers, door.covers + Array(door.covers.prefix(4 - door.covers.count))) { view.show(world.album(album), side: side / 2) }
         let title = DiscoverCopy.title(of: door.leads, in: world)
         if case .decade(let decade) = door.leads {
-            yearsLabel.text = String(decade)
+            yearsLabel.text = decade.asYear()
             shade.isHidden = false
         } else {
             yearsLabel.text = nil

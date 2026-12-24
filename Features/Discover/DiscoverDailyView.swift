@@ -94,7 +94,7 @@ final class DiscoverDailyView: UIView {
         artistLabel.text = words.artist
         reasonLabel.text = words.reason
         reasonIcon.image = UIImage(systemName: words.isTheirs ? "headphones" : "chart.line.uptrend.xyaxis")
-        factsLabel.text = words.facts
+        factsLabel.text = words.facts.joinedByDots()
         storyLabel.text = words.story
         score.show(words.score, reviews: words.reviews)
         badge.show(words.score)

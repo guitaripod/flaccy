@@ -82,7 +82,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
         self.lead = lead
         cover.show(look.album, side: Self.side)
         titleLabel.stringValue = look.words.title
-        artistLabel.stringValue = lead == .nothing && !look.words.line.isEmpty ? "\(look.words.artist) \u{00B7} \(look.words.line)" : look.words.artist
+        artistLabel.stringValue = lead == .nothing && !look.words.line.isEmpty ? [look.words.artist, look.words.line].joinedByDots() : look.words.artist
         badge.score = look.album.score
         corner.job = MacDiscoverCornerButton.Job(look.place)
         canHear = look.album.apple > 0 && look.place != .owned

@@ -82,7 +82,7 @@ nonisolated enum DiscoverCopy {
 
     /// "The 1970s".
     static func decade(_ decade: Int) -> String {
-        String(localized: "The \(String(decade))s")
+        String(localized: "The \(decade.asYear())s")
     }
 
     static func albums(_ count: Int) -> String {
@@ -97,9 +97,9 @@ nonisolated enum DiscoverCopy {
         count == 1 ? String(localized: "1 review") : String(localized: "\(count) reviews")
     }
 
-    /// "10 songs · 42 min", as much of it as is known.
-    static func length(songs count: Int, seconds: Int) -> String {
-        [count > 0 ? songs(count) : nil, seconds > 0 ? ArtistPageCopy.duration(TimeInterval(seconds)) : nil].compactMap(\.self).joined(separator: " \u{00B7} ")
+    /// "10 songs" and "42 min", as much of it as is known.
+    static func length(songs count: Int, seconds: Int) -> [String] {
+        [count > 0 ? songs(count) : nil, seconds > 0 ? ArtistPageCopy.duration(TimeInterval(seconds)) : nil].compactMap(\.self)
     }
 
     static func ownedOf(_ have: Int, _ of: Int) -> String {
@@ -129,7 +129,7 @@ nonisolated extension DiscoverCopy {
 
     /// "Lossless files", and that the way there is a search when no page of the album's own is known.
     static func line(of offer: Discover.Offer) -> String {
-        offer.isExact ? gives(offer.store.gives) : "\(gives(offer.store.gives)) \u{00B7} \(String(localized: "Search"))"
+        offer.isExact ? gives(offer.store.gives) : [gives(offer.store.gives), String(localized: "Search")].joinedByDots()
     }
 
     static var offersNote: String {
@@ -147,7 +147,7 @@ nonisolated extension DiscoverCopy {
         case .trending: String(localized: "Trending This Week")
         case .notable: String(localized: "New and Notable")
         case .because(let artist): String(localized: "Because You Play \(world.catalog.artists[artist].name)")
-        case .critics(let year): String(localized: "Critics' Choice \(String(year))")
+        case .critics(let year): String(localized: "Critics' Choice \(year.asYear())")
         case .soon: String(localized: "Coming Soon")
         case .missing: String(localized: "Missing from Your Shelves")
         case .bestSellers: String(localized: "Best Sellers")
@@ -169,8 +169,8 @@ nonisolated extension DiscoverCopy {
         case .critics: String(localized: "The best-reviewed albums of the year")
         case .soon: String(localized: "Announced albums, the next one first")
         case .missing: String(localized: "The best you don't have by artists you do")
-        case .bestSellers: "iTunes Store \u{00B7} \(name(ofCountry: country))"
-        case .mostPlayed: "Apple Music \u{00B7} \(name(ofCountry: country))"
+        case .bestSellers: ["iTunes Store", name(ofCountry: country)].joinedByDots()
+        case .mostPlayed: ["Apple Music", name(ofCountry: country)].joinedByDots()
         case .prizes: String(localized: "Every winner, the newest first")
         case .onThisDay: String(localized: "Round birthdays this week")
         case .gems: String(localized: "Loved by critics, heard by few")
@@ -204,7 +204,7 @@ nonisolated extension DiscoverCopy {
         switch written.utf8.count {
         case 10: return date.formatted(style.day().month(.wide).year())
         case 7: return date.formatted(style.month(.wide).year())
-        default: return String(written.prefix(4))
+        default: return date.formatted(style.year())
         }
     }
 
