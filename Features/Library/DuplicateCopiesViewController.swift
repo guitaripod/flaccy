@@ -37,6 +37,7 @@ final class DuplicateCopiesViewController: UITableViewController {
             systemItem: .done, primaryAction: UIAction { [weak self] _ in self?.dismiss(animated: true) }
         )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "copy")
+        tableView.backgroundColor = .flaccyGroupedBackground
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -61,6 +62,7 @@ final class DuplicateCopiesViewController: UITableViewController {
         content.secondaryTextProperties.font = .scaled(.footnote, size: 13, weight: .regular)
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         cell.contentConfiguration = content
+        cell.backgroundColor = .flaccySecondaryGroupedBackground
         if track.fileURL == shownURL {
             let label = UILabel()
             label.text = String(localized: "Shown")
