@@ -1,5 +1,7 @@
 //! Every word the person reads about Flaccy Server, from `docs/server/UX.md`. Nothing outside this module spells a user-visible string of the feature, so a translation later changes one file.
 
+use flaccy_shared::load_progress::group_digits;
+
 pub const GROUP_TITLE: &str = "Flaccy Server";
 pub const NOT_CONNECTED: &str = "Not connected";
 pub const NOT_CONNECTED_DETAIL: &str = "Add one to keep playlists, loves and history in sync.";
@@ -70,7 +72,7 @@ pub const LYRICS_TITLE: &str = "Lyrics";
 
 /// "598 of 612"
 pub fn found_of(found: usize, total: usize) -> String {
-    format!("{} of {}", grouped(found), grouped(total))
+    format!("{} of {}", group_digits(found), group_digits(total))
 }
 
 /// The line under "Looked up for you": what the server does for every device, or how to have it start.
@@ -82,7 +84,7 @@ pub fn lookups_line(name: &str, lookups: Option<&flaccy_library::remote::client:
         ),
         Some(lookups) if lookups.waiting() > 0 => format!(
             "{name} is finding covers, artist photos and lyrics for {} more…",
-            grouped(lookups.waiting())
+            group_digits(lookups.waiting())
         ),
         Some(_) => format!("{name} looked these up once for all your devices."),
     }
@@ -99,20 +101,7 @@ pub fn show_music_title(name: &str) -> String {
 /// "7,412 songs"
 pub fn songs_text(count: usize) -> String {
     let noun = if count == 1 { "song" } else { "songs" };
-    format!("{} {noun}", grouped(count))
-}
-
-/// "7,412"
-pub fn grouped(count: usize) -> String {
-    let digits = count.to_string();
-    let mut grouped = String::new();
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
-            grouped.push(',');
-        }
-        grouped.push(digit);
-    }
-    grouped
+    format!("{} {noun}", group_digits(count))
 }
 
 /// Why the server's music cannot be fetched right now.

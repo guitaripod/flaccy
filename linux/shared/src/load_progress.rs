@@ -173,16 +173,15 @@ pub fn of_line(completed: usize, total: usize, unit: &str) -> String {
     )
 }
 
-/// Thin-space grouped digits; large counts are the whole point of the line, so
-/// they should be readable at a glance. The Apple clients use a locale-aware
-/// `NumberFormatter` instead — the one deliberate copy divergence, recorded in
-/// the spec's copy deck, and identical output below 1000.
+/// "1,234": a count with its digits in groups of three, so that a large one reads
+/// at a glance. Every number the Linux client and the server show goes through
+/// here; the Apple clients group by the reader's language instead.
 pub fn group_digits(value: usize) -> String {
     let digits = value.to_string();
     let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);
     for (index, ch) in digits.chars().enumerate() {
         if index > 0 && (digits.len() - index) % 3 == 0 {
-            grouped.push('\u{202f}');
+            grouped.push(',');
         }
         grouped.push(ch);
     }
@@ -286,7 +285,7 @@ mod tests {
             total: 1204,
             ..LoadProgress::default()
         };
-        assert_eq!(reading.detail(), "312 of 1\u{202f}204 files");
+        assert_eq!(reading.detail(), "312 of 1,204 files");
 
         let finding = LoadProgress {
             phase: LoadPhase::FindingFiles,
@@ -300,7 +299,7 @@ mod tests {
     fn digits_group_in_thousands() {
         assert_eq!(group_digits(1), "1");
         assert_eq!(group_digits(999), "999");
-        assert_eq!(group_digits(1234), "1\u{202f}234");
-        assert_eq!(group_digits(1234567), "1\u{202f}234\u{202f}567");
+        assert_eq!(group_digits(1234), "1,234");
+        assert_eq!(group_digits(1234567), "1,234,567");
     }
 }

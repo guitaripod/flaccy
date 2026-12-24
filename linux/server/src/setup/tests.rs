@@ -68,11 +68,7 @@ async fn free_port() -> u16 {
 }
 
 #[test]
-fn numbers_group_by_thousands() {
-    assert_eq!(grouped(0), "0");
-    assert_eq!(grouped(612), "612");
-    assert_eq!(grouped(7412), "7,412");
-    assert_eq!(grouped(1_234_567), "1,234,567");
+fn a_count_agrees_with_its_noun() {
     assert_eq!(counted(1, "song", "songs"), "1 song");
     assert_eq!(counted(7412, "song", "songs"), "7,412 songs");
 }

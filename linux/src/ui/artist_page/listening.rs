@@ -536,9 +536,9 @@ mod tests {
             rank: Some(2),
             ..ArtistListening::default()
         };
-        assert_eq!(hero_line(&listening).as_deref(), Some("Your #2 artist  ·  8\u{202f}719 plays"));
+        assert_eq!(hero_line(&listening).as_deref(), Some("Your #2 artist  ·  8,719 plays"));
         listening.rank = Some(1);
-        assert_eq!(hero_line(&listening).as_deref(), Some("Your most played artist  ·  8\u{202f}719 plays"));
+        assert_eq!(hero_line(&listening).as_deref(), Some("Your most played artist  ·  8,719 plays"));
         listening.rank = Some(450);
         listening.plays = 1;
         assert_eq!(hero_line(&listening).as_deref(), Some("1 play"));
@@ -551,7 +551,7 @@ mod tests {
         assert_eq!(listened_text(59), "1 min");
         assert_eq!(listened_text(45 * 60), "45 min");
         assert_eq!(listened_text(1_843_200), "512 hr");
-        assert_eq!(listened_text(3600 * 12_345), "12\u{202f}345 hr");
+        assert_eq!(listened_text(3600 * 12_345), "12,345 hr");
     }
 
     #[test]

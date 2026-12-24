@@ -283,7 +283,7 @@ mod tests {
     fn the_line_settings_keeps_leaves_out_a_cleanup_that_never_ran() {
         assert_eq!(
             copy::settings_permanent_line("22 Dec", 1402, 0),
-            "Library built 22 Dec · 1\u{202f}402 tracks"
+            "Library built 22 Dec · 1,402 tracks"
         );
         assert_eq!(
             copy::settings_permanent_line("22 Dec", 1, 1),

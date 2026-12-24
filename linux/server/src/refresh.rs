@@ -10,9 +10,10 @@ use flaccy_library::db::Db;
 use flaccy_library::folder_watch::{self, Due, Pace, Reports};
 use flaccy_library::logger;
 use flaccy_library::scanner::{spawn_scan, ScanEvent, ScanOptions};
+use flaccy_shared::load_progress::group_digits;
 
 use crate::scan_progress::ScanReporter;
-use crate::setup::{counted, grouped};
+use crate::setup::counted;
 use crate::state::AppState;
 
 /// How long one background scan may spend hashing the audio of files that have no MD5 of their own, before it
@@ -89,7 +90,7 @@ impl ScanSummary {
                 counted(songs, "song", "songs"),
                 match self.backlog {
                     0 => String::new(),
-                    left => format!("; {} still being fingerprinted in the background", grouped(left)),
+                    left => format!("; {} still being fingerprinted in the background", group_digits(left)),
                 },
                 self.unread.as_ref().map(|said| format!(". {said}")).unwrap_or_default(),
             ),

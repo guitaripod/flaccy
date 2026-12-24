@@ -483,6 +483,6 @@ mod tests {
     #[test]
     fn the_show_all_link_counts_what_matched() {
         assert_eq!(show_all_text(13), "Show All 13");
-        assert_eq!(show_all_text(1204), "Show All 1\u{202f}204");
+        assert_eq!(show_all_text(1204), "Show All 1,204");
     }
 }

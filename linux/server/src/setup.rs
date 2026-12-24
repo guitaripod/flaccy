@@ -13,6 +13,7 @@ use std::time::Duration;
 
 use clap::Args;
 use flaccy_library::logger;
+use flaccy_shared::load_progress::group_digits;
 
 use crate::admin::enrollment_link;
 use crate::command::qr_text;
@@ -462,19 +463,7 @@ fn report_library(terminal: &mut dyn Terminal, library: Library) {
 }
 
 pub(crate) fn counted(number: usize, one: &str, many: &str) -> String {
-    format!("{} {}", grouped(number), if number == 1 { one } else { many })
-}
-
-pub(crate) fn grouped(number: usize) -> String {
-    let digits = number.to_string();
-    let mut text = String::new();
-    for (index, digit) in digits.chars().enumerate() {
-        if index > 0 && (digits.len() - index) % 3 == 0 {
-            text.push(',');
-        }
-        text.push(digit);
-    }
-    text
+    format!("{} {}", group_digits(number), if number == 1 { one } else { many })
 }
 
 async fn choose_owner(config: &Config, terminal: &mut dyn Terminal, args: &SetupArgs) -> Result<(security::Store, User), String> {

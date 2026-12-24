@@ -2501,7 +2501,7 @@ mod tests {
 
     #[test]
     fn a_scan_says_only_what_changed() {
-        assert_eq!(said(1_500, 0).as_deref(), Some("1\u{202f}500 songs added"));
+        assert_eq!(said(1_500, 0).as_deref(), Some("1,500 songs added"));
         assert_eq!(said(0, 1).as_deref(), Some("1 song removed"));
         assert_eq!(said(12, 3).as_deref(), Some("12 songs added · 3 removed"));
         assert_eq!(said(0, 0).as_deref(), Some("Library up to date"));
