@@ -44,6 +44,7 @@ nonisolated final class PlaybackEngineRemoteQueueTests: XCTestCase {
         XCTAssertEqual(UserDefaults.standard.stringArray(forKey: "flaccy.queue.paths"), expectedPaths)
         XCTAssertEqual(UserDefaults.standard.string(forKey: "flaccy.queue.currentPath"), expectedPaths[2])
         XCTAssertEqual(UserDefaults.standard.integer(forKey: "flaccy.queue.index"), 2)
+        UserDefaults.standard.set(42.5, forKey: "flaccy.queue.elapsed")
 
         let restoring = PlaybackEngine()
         restoring.host = host
@@ -56,6 +57,7 @@ nonisolated final class PlaybackEngineRemoteQueueTests: XCTestCase {
         XCTAssertEqual(restoring.currentTrack?.fileURL, remoteLast.fileURL)
         XCTAssertEqual(restoring.currentTrack?.remoteSong, RemoteTrackPath(serverID: Self.serverID, songID: "two"))
         XCTAssertNil(restoring.queue[1].remoteSong)
+        XCTAssertEqual(host.putBack, ["Remote Two 42.5"], "the host hears where the song stood")
     }
 
     @MainActor func testAShuffledQueueKeepsTheOriginalOrderOfServerSongsToo() async throws {
@@ -173,6 +175,8 @@ nonisolated final class PlaybackEngineRemoteQueueTests: XCTestCase {
         func playFeedback(_ kind: PlaybackFeedbackKind) {}
         func playbackStateDidUpdate() {}
         func trackDidStart(_ track: Track) {}
+        private(set) var putBack: [String] = []
+        func trackWasPutBack(_ track: Track, at position: TimeInterval) { putBack.append("\(track.title) \(position)") }
         func trackWillBeSkipped() {}
         func trackDidFinishNaturally() {}
         func playbackDidProgress() {}

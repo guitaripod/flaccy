@@ -49,6 +49,7 @@ extension PlaybackEngine {
         } else {
             postOnMain(PlaybackEngine.playbackStateDidChange)
         }
+        if let track = currentTrack { host?.trackWasPutBack(track, at: position) }
         MidgarLog.info(
             "Took a moved queue of \(tracks.count) songs at \(index), \(Int(position)) s in, \(play ? "playing" : "paused")",
             category: .playback

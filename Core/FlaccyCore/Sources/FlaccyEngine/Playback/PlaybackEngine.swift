@@ -186,6 +186,7 @@ public final class PlaybackEngine {
         play(tracks, startingAt: index, stationSeed: nil, context: context)
         guard offset > 0, queue.indices.contains(index) else { return }
         seek(to: offset)
+        if let track = currentTrack { host?.trackWasPutBack(track, at: offset) }
     }
 
     /// Every queue replacement flows through here so the autoplay-continuation

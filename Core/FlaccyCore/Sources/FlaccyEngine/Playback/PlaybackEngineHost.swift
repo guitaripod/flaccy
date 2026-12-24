@@ -49,6 +49,8 @@ public protocol PlaybackEngineHost: AnyObject {
     func playFeedback(_ kind: PlaybackFeedbackKind)
     func playbackStateDidUpdate()
     func trackDidStart(_ track: Track)
+    /// `track` goes on from `position`, where it had stopped here or on another device, instead of from its beginning.
+    func trackWasPutBack(_ track: Track, at position: TimeInterval)
     func trackWillBeSkipped()
     func trackDidFinishNaturally()
     func playbackDidProgress()
@@ -63,6 +65,8 @@ public protocol PlaybackEngineHost: AnyObject {
 }
 
 extension PlaybackEngineHost {
+
+    public func trackWasPutBack(_ track: Track, at position: TimeInterval) {}
 
     public func songTimes(for track: Track) -> SongTimes? { nil }
 

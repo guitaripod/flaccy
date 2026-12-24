@@ -83,7 +83,10 @@ extension PlaybackEngine {
         }
         MidgarLog.notice("Stopped at index \(currentIndex) after \(run.count) songs in a row could not play", category: .playback)
         rebuildPlayerPaused(at: position)
-        if let track = currentTrack { host?.artworkIsNeeded(for: track) }
+        if let track = currentTrack {
+            host?.trackWasPutBack(track, at: position)
+            host?.artworkIsNeeded(for: track)
+        }
         postOnMain(PlaybackEngine.trackDidChange)
         postOnMain(PlaybackEngine.playbackStateDidChange)
     }

@@ -199,6 +199,34 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
         XCTAssertEqual(engine.queue.map(\.title), ["First", "Second", "Similar"], "similar songs follow the whole queue")
     }
 
+    @MainActor func testAMovedQueueSaysWhereItsSongStood() throws {
+        try engine.adoptQueue(
+            [try song("Moved")], startingAt: 0, position: 3, play: false, shuffle: false, repeatMode: .off, context: nil
+        )
+        XCTAssertEqual(host.started, [])
+        try engine.adoptQueue(
+            [try song("Carried On")], startingAt: 0, position: 2, play: true, shuffle: false, repeatMode: .off, context: nil
+        )
+        XCTAssertEqual(host.putBack, ["Moved 3", "Carried On 2"])
+        XCTAssertEqual(host.lastWord, "Carried On 2", "the start of the song comes first, since it forgets where it stood")
+    }
+
+    @MainActor func testAPlaylistTakenUpWhereItWasLeftSaysWhereItsSongStood() throws {
+        engine.play([try song("First"), try song("Second")], startingAt: 1, offset: 2, context: nil)
+        XCTAssertEqual(host.started, ["Second"])
+        XCTAssertEqual(host.lastWord, "Second 2")
+    }
+
+    @MainActor func testASongThatFailedAfterItWasHeardSaysWhereItStood() async throws {
+        engine.setQueueForExercise([track("Gone")], currentIndex: 0)
+        engine.rebuildPlayerPaused(at: 60)
+        await settle()
+        engine.togglePlayPause()
+        await wait { !self.host.putBack.isEmpty }
+        XCTAssertEqual(host.putBack, ["Gone 60"])
+        XCTAssertFalse(engine.isPlaying)
+    }
+
     @MainActor private func settle() async {
         await wait { self.engine.playingItemHasFailed }
         try? await Task.sleep(for: .milliseconds(400))
@@ -247,7 +275,10 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
     private final class RecordingHost: PlaybackEngineHost {
         let libraryRoot: URL
         var started: [String] = []
+        var putBack: [String] = []
         var failures: [String] = []
+        /// What the engine said last of a song that starts or goes on.
+        var lastWord = ""
 
         init(libraryRoot: URL) { self.libraryRoot = libraryRoot }
 
@@ -259,7 +290,14 @@ nonisolated final class PlaybackFailureTests: XCTestCase {
         func interruptionDidBegin() {}
         func playFeedback(_ kind: PlaybackFeedbackKind) {}
         func playbackStateDidUpdate() {}
-        func trackDidStart(_ track: Track) { started.append(track.title) }
+        func trackDidStart(_ track: Track) {
+            started.append(track.title)
+            lastWord = track.title
+        }
+        func trackWasPutBack(_ track: Track, at position: TimeInterval) {
+            lastWord = "\(track.title) \(Int(position))"
+            putBack.append(lastWord)
+        }
         func trackWillBeSkipped() {}
         func trackDidFinishNaturally() {}
         func playbackDidProgress() {}

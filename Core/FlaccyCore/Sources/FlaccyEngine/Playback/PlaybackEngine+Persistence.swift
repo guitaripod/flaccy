@@ -143,6 +143,7 @@ extension PlaybackEngine {
 
         rebuildPlayerPaused(at: resumeElapsed)
         if let track = currentTrack {
+            host.trackWasPutBack(track, at: resumeElapsed)
             host.artworkIsNeeded(for: track)
         }
 

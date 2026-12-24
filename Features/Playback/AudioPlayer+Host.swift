@@ -109,6 +109,13 @@ extension AudioPlayer: PlaybackEngineHost {
         PurchaseManager.shared.noteTrackStarted(track)
     }
 
+    /// A song counted as heard when it passed the point that makes a play, so one put back beyond that point is not counted
+    /// again: every launch over a song left paused past its middle added a play of it to Recap and to Last.fm.
+    func trackWasPutBack(_ track: Track, at position: TimeInterval) {
+        hasScrobbled = meetsScrobbleCriteria(elapsed: position, trackDuration: track.duration)
+        if !isPlaying { trackStartTime = nil }
+    }
+
     func trackWillBeSkipped() {
         checkScrobbleOnSkip()
     }
