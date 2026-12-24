@@ -16,6 +16,7 @@ pub mod controls;
 pub mod debut;
 pub mod delete;
 pub mod downloads;
+pub mod edge_fade;
 pub mod equalizer;
 pub mod filter_chips;
 pub mod frame_look;

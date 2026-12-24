@@ -4,7 +4,7 @@ use crate::library::{Album, Library};
 use crate::theme::{AlbumsView, ThemeController};
 use crate::ui::album_layouts::AlbumBody;
 use crate::ui::album_views::{self, AlbumCard, AlbumView, Shelf};
-use crate::ui::filter_chips::ChipBar;
+use crate::ui::filter_chips::{self, ChipBar};
 use crate::ui::track_page::PageMode;
 use crate::ui::{context, debut, Ui};
 use flaccy_library::keys::sort_key as sort_key_of;
@@ -347,6 +347,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
 
     let header_row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     header_row.append(&sort_controls);
+    filter_chips::make_way(&header_row, &sort_controls);
     let grid_content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     grid_content.append(&header_row);
     grid_content.append(&crate::ui::no_matches::overlay(ui, &host.widget, &shelf.albums, "Albums"));
@@ -463,13 +464,8 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
             on_filter,
             |_| {},
         );
-        let scroller = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::External)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .hexpand(true)
-            .margin_start(12)
-            .child(&chips.widget)
-            .build();
+        let scroller = chips.scroller();
+        scroller.set_margin_start(12);
         header_row.prepend(&scroller);
         chips.set_offered(LibraryFilter::Offline, crate::remote::has_servers());
         ui.core.hub.subscribe_widget(&scroller, move |_, event| {

@@ -4,7 +4,7 @@ use crate::filters::{self, LibraryFilter};
 use crate::hygiene;
 use crate::library::{format_last_played, format_time, format_total_duration, Track};
 use crate::recap::Period;
-use crate::ui::filter_chips::{ChipBar, SourceBar};
+use crate::ui::filter_chips::{self, ChipBar, SourceBar};
 use crate::ui::{context, controls, Ui};
 use adw::prelude::*;
 use flaccy_shared::load_progress::group_digits;
@@ -548,12 +548,7 @@ impl View {
                 move |range| view.set_range(range)
             },
         );
-        let scroller = gtk::ScrolledWindow::builder()
-            .hscrollbar_policy(gtk::PolicyType::External)
-            .vscrollbar_policy(gtk::PolicyType::Never)
-            .hexpand(true)
-            .child(&chips.widget)
-            .build();
+        let scroller = chips.scroller();
         let sources = SourceBar::new({
             let view = Rc::downgrade(self);
             move |source| {
@@ -607,6 +602,7 @@ impl View {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         row.append(&scroller);
         row.append(&actions);
+        filter_chips::make_way(&row, &actions);
         let header = gtk::Box::new(gtk::Orientation::Vertical, 0);
         header.append(&row);
         header.append(&self.source_row());
