@@ -526,6 +526,13 @@ extension DatabaseManager {
             try db.execute(sql: EnrichmentPolicy.markGenresAskedSQL)
         }
 
+        migrator.registerMigration("v43") { db in
+            try db.create(table: "downloadQueue") { t in
+                t.autoIncrementedPrimaryKey("position")
+                t.column("fileURL", .text).notNull().unique()
+            }
+        }
+
         return migrator
     }
 }

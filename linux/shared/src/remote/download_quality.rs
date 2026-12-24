@@ -45,6 +45,16 @@ impl DownloadQuality {
         }
     }
 
+    /// What a song is expected to take on the device in this quality: the size
+    /// of its file, or less where the conversion is smaller than the file. A
+    /// song of unknown size counts for what its conversion takes.
+    pub fn expected_bytes(self, size: Option<u64>, duration: f64) -> u64 {
+        let file = size.unwrap_or(0);
+        let Some(kbps) = self.kbps() else { return file };
+        let converted = (duration.max(0.0) * f64::from(kbps) * 125.0).round() as u64;
+        if file > 0 && converted > 0 { file.min(converted) } else { file.max(converted) }
+    }
+
     /// The `stream` parameters that ask a server for this quality, `None` for
     /// the original file. A Flaccy Server sends a whole m4a, whose edit list
     /// keeps songs gapless; other servers are asked for `aac`.
@@ -92,6 +102,15 @@ mod tests {
     fn the_original_asks_for_no_conversion() {
         assert_eq!(DownloadQuality::Original.stream_parameters(Some("flaccy-server")), None);
         assert_eq!(DownloadQuality::Original.kbps(), None);
+    }
+
+    #[test]
+    fn a_conversion_counts_for_what_it_takes() {
+        assert_eq!(DownloadQuality::Original.expected_bytes(Some(30_000_000), 240.0), 30_000_000);
+        assert_eq!(DownloadQuality::Aac256.expected_bytes(Some(30_000_000), 240.0), 7_680_000);
+        assert_eq!(DownloadQuality::Aac128.expected_bytes(None, 240.0), 3_840_000);
+        assert_eq!(DownloadQuality::Aac256.expected_bytes(Some(5_000_000), 240.0), 5_000_000);
+        assert_eq!(DownloadQuality::Aac256.expected_bytes(Some(5_000_000), 0.0), 5_000_000);
     }
 
     #[test]
