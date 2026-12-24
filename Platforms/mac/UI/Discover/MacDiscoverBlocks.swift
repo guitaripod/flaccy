@@ -24,13 +24,18 @@ final class MacDiscoverStageView: NSView {
 
     /// Shows what stands beside today's album. The card itself is shown by whoever knows its words.
     func show(_ beside: [Discover.Shelf], on front: Discover.Front, in world: Discover.World, _ person: Discover.Person, _ day: Discover.Day) {
-        self.front = front
-        today.isLarge = front.hasStage
+        fit(front)
         while lists.count < beside.count { addList() }
         for (place, list) in lists.enumerated() {
             list.isHidden = place >= beside.count
             if place < beside.count { list.show(beside[place], most: front.places, in: world, person, day) }
         }
+    }
+
+    /// Gives what stands here already the room it has on this page.
+    func fit(_ front: Discover.Front) {
+        self.front = front
+        today.isLarge = front.hasStage
         needsLayout = true
     }
 

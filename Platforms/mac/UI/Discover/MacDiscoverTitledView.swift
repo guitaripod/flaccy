@@ -79,6 +79,7 @@ final class MacDiscoverTiledView: NSView {
         self.content = content
         title.show(title: content.title, subtitle: content.subtitle, onSeeAll: content.wall.map { wall in { [weak self] in self?.delegate?.open(wall) } })
         tiles.setAccessibilityLabel(content.title)
+        tiles.expire()
     }
 
     /// Puts as many lines of albums as fit in `tall` into `width`, two at least, and answers how tall they are.

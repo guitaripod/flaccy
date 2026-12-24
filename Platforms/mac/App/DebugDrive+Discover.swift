@@ -10,8 +10,11 @@ extension DebugDrive {
     /// each with `@0.5` after it to stand halfway down, `home` for Today's Album on Home, `artist:<name>` for what the
     /// library lacks of theirs, `find:<words>` for a search of the albums, `find-discover:<words>` for the same words taken
     /// to Discover, and `wantlist[:<title>]`, which presses the line of that name. `section:<albums|songs|…>` goes to
-    /// another section, and `keys:<key> <key> …` presses keys on the screen before it, `down`, `return`, `tab`, `back-tab`,
-    /// `cmd-f`, a letter and their like, and logs what had them after each. `--shot-discover-sizes 1000x640,1440x900` captures
+    /// another section, `offer` has another device play from there on, so the strip with Play Here stands under every screen
+    /// after it, `hover` puts the pointer over the second album of every shelf and line of every list on the screen before
+    /// it, and `keys:<key> <key> …` presses keys on the screen before it, `down`, `return`, `tab`, `back-tab`,
+    /// `cmd-f`, a letter and their like, and logs what had them after each. `drag:<W>x<H>` pulls the window's corner to that
+    /// size and back and logs what its frames cost. `--shot-discover-sizes 1000x640,1440x900` captures
     /// them all at each size, and `--shot-discover-look light` or `dark` in that look. A window wider than its display is
     /// captured as far as the display goes and drawn whole beside it.
     static func shootDiscover(_ screens: String, window: NSWindow?) async {
@@ -61,6 +64,17 @@ extension DebugDrive {
         case "find", "find-discover": return await find(value, inDiscover: kind == "find-discover", in: window)
         case "wantlist": return await showWantlist(value, in: window)
         case "keys": return await press(value, in: window)
+        case "hover":
+            hover(in: window?.contentView)
+            try? await Task.sleep(for: .seconds(1))
+            return false
+        case "drag":
+            await drag(window, to: value)
+            return false
+        case "offer":
+            await PlayOnStage.pose(controlling: false)
+            try? await Task.sleep(for: .seconds(1))
+            return false
         case "section":
             SidebarSection.allCases.first { String(describing: $0) == value }.map(show)
             try? await Task.sleep(for: .seconds(2))
@@ -142,6 +156,47 @@ extension DebugDrive {
         guard let responder else { return "nothing" }
         let words = (responder as? NSView)?.accessibilityLabel() ?? ""
         return words.isEmpty ? "\(type(of: responder))" : "\(type(of: responder)) “\(words.prefix(60))”"
+    }
+
+    /// Has every shelf, wall and list show what it shows under the pointer.
+    private static func hover(in view: NSView?) {
+        guard let view, !view.isHiddenOrHasHiddenAncestor else { return }
+        (view as? MacDiscoverShelfView)?.demoHover()
+        let tiles = view.subviews.compactMap { $0 as? MacDiscoverTile }.filter { !$0.isHidden }
+        if tiles.count > 1 { tiles[1].setHovered(true) }
+        for part in view.subviews { hover(in: part) }
+    }
+
+    /// Pulls the window's corner to `size` and back in steps of a frame, as a hand does, and logs how many instructions the
+    /// app ran to lay the window out and draw it at each. That number stays the same however busy the Mac is.
+    private static func drag(_ window: NSWindow?, to size: String) async {
+        let goal = size.split(separator: "x").compactMap { Double($0) }
+        guard let window, goal.count == 2 else { return }
+        let start = window.frame
+        let steps = 40
+        var spent: [Double] = []
+        for step in 1...steps * 2 {
+            let share = 1 - abs(Double(steps - step)) / Double(steps)
+            let height = start.height + (goal[1] - start.height) * share
+            let width = start.width + (goal[0] - start.width) * share
+            let before = instructions
+            window.setFrame(NSRect(x: start.minX, y: start.maxY - height, width: width, height: height), display: true)
+            CATransaction.flush()
+            spent.append(Double(instructions - before) / 1_000_000)
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+        let ranked = spent.sorted().map { Int($0) }
+        MidgarLog.info(
+            "DebugDrive: drag to \(size) ran \(ranked[ranked.count / 2]) million instructions a frame, \(ranked[ranked.count - 1]) at most",
+            category: .general)
+    }
+
+    private static var instructions: UInt64 {
+        var usage = rusage_info_v4()
+        withUnsafeMutablePointer(to: &usage) { usage in
+            _ = usage.withMemoryRebound(to: rusage_info_t?.self, capacity: 1) { proc_pid_rusage(getpid(), RUSAGE_INFO_V4, $0) }
+        }
+        return usage.ri_instructions
     }
 
     private static func show(_ section: SidebarSection) {

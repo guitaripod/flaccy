@@ -83,6 +83,7 @@ final class MacDiscoverSearchView: NSView {
         let isEmpty = model.found.isEmpty && !model.text.isEmpty
         nothing.isHidden = !isEmpty || model.isAsking
         if isEmpty, model.isAsking { spinner.startAnimation(nil) } else { spinner.stopAnimation(nil) }
+        for tiles in [albums, elsewhere] { tiles.expire() }
         needsLayout = true
     }
 

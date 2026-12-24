@@ -88,6 +88,8 @@ final class MacDiscoverTiles: MacKeyGroup, MacKeyTarget {
     private var shown: [Int: MacDiscoverTile] = [:]
     private var spare: [MacDiscoverTile] = []
     private var lit = 0..<0
+    /// Whether what the tiles show has changed since they were filled.
+    private var isStale = true
     /// The one that has the keys or had them last.
     private var keyed: Int?
     /// Whether the keys wait here for a tile that is out of sight.
@@ -129,18 +131,22 @@ final class MacDiscoverTiles: MacKeyGroup, MacKeyTarget {
         return NSRect(x: isReversed ? bounds.width - x - plan.tile.width : x, y: y, width: plan.tile.width, height: plan.tile.height)
     }
 
-    /// Shows `count` tiles as `plan` has them. What is in sight is filled anew.
+    /// Has every tile filled anew when the tiles are next shown, since what they show is another now.
+    func expire() { isStale = true }
+
+    /// Shows `count` tiles as `plan` has them. A tile already there is only moved, unless what it shows has expired.
     func show(_ count: Int, _ plan: Plan) {
         self.count = count
         self.plan = plan
         for (index, tile) in shown {
             if index < count {
                 tile.frame = frame(of: index)
-                fill(tile, index)
+                if isStale { fill(tile, index) }
             } else {
                 putAway(tile, at: index)
             }
         }
+        isStale = false
         lit = 0..<0
         update()
     }

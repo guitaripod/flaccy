@@ -4,7 +4,9 @@ import AppKit
 /// stack of detail controllers pushed over it, with a floating glass back
 /// button and a slide transition (crossfade under Reduce Motion). The keys go
 /// along to a page opened from the keyboard, so Escape leads back from it, and
-/// return to what had them.
+/// return to what had them. A page under another keeps the size it had until it
+/// is back, so a window that changes its own lays out one page and not every one
+/// on the way back.
 final class ContentStackController: NSViewController {
 
     /// A view that had the keys on a page another was opened over.
@@ -12,6 +14,13 @@ final class ContentStackController: NSViewController {
         weak var view: NSView?
     }
 
+    /// What gives a page its size: the stack's own edges while it can be seen, the size it had once another covers it.
+    private struct Fit {
+        let stretched: [NSLayoutConstraint]
+        let kept: [NSLayoutConstraint]
+    }
+
+    private var fits: [NSView: Fit] = [:]
     private(set) var stack: [NSViewController] = []
     /// One for each page under the top one.
     private var keepers: [Keeper] = []
@@ -67,11 +76,10 @@ final class ContentStackController: NSViewController {
         let outgoing = stack.removeLast()
         let keeper = keepers.popLast()
         guard let incoming = stack.last else { return }
-        incoming.view.isHidden = false
+        cover(incoming, false)
         if keys(on: [outgoing]) != nil { giveKeys(to: incoming, keeper) }
         transition(from: outgoing, to: incoming, forward: false) { [weak self] in
-            outgoing.view.removeFromSuperview()
-            outgoing.removeFromParent()
+            self?.takeAway(outgoing)
             self?.updateBackButton()
         }
         updateBackButton()
@@ -82,11 +90,9 @@ final class ContentStackController: NSViewController {
         let keeper = keepers.first
         keepers = []
         while stack.count > 1 {
-            let outgoing = stack.removeLast()
-            outgoing.view.removeFromSuperview()
-            outgoing.removeFromParent()
+            takeAway(stack.removeLast())
         }
-        stack.first?.view.isHidden = false
+        stack.first.map { cover($0, false) }
         if hadKeys, let root = stack.first { giveKeys(to: root, keeper) }
         updateBackButton()
     }
@@ -121,10 +127,10 @@ final class ContentStackController: NSViewController {
         forward: Bool,
         completion: (@MainActor () -> Void)? = nil
     ) {
-        incoming.view.isHidden = false
+        cover(incoming, false)
         let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         if reduceMotion {
-            outgoing.view.isHidden = true
+            cover(outgoing, true)
             completion?()
             settleTopViewController()
             return
@@ -144,7 +150,7 @@ final class ContentStackController: NSViewController {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 if let outgoing, outgoing !== self.stack.last {
-                    outgoing.view.isHidden = true
+                    self.cover(outgoing, true)
                     outgoing.view.alphaValue = 1
                 }
                 completion?()
@@ -158,17 +164,35 @@ final class ContentStackController: NSViewController {
     /// forcing the top view visible makes those completions harmless.
     private func settleTopViewController() {
         guard let top = stack.last else { return }
-        top.view.isHidden = false
+        cover(top, false)
         top.view.alphaValue = 1
         top.view.layer?.transform = CATransform3DIdentity
     }
 
     private func pin(_ subview: NSView) {
+        let fit = Fit(
+            stretched: [subview.trailingAnchor.constraint(equalTo: view.trailingAnchor), subview.bottomAnchor.constraint(equalTo: view.bottomAnchor)],
+            kept: [subview.widthAnchor.constraint(equalToConstant: 0), subview.heightAnchor.constraint(equalToConstant: 0)]
+        )
+        fits[subview] = fit
         NSLayoutConstraint.activate([
             subview.topAnchor.constraint(equalTo: view.topAnchor),
             subview.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            subview.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            subview.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-        ])
+        ] + fit.stretched)
+    }
+
+    /// Hides a page that another covers and keeps it at its size, once it has one, or shows it again at the stack's.
+    private func cover(_ page: NSViewController, _ isCovered: Bool) {
+        page.view.isHidden = isCovered
+        guard let fit = fits[page.view], fit.stretched[0].isActive == isCovered, !(isCovered && page.view.frame.isEmpty) else { return }
+        for (kept, size) in zip(fit.kept, [page.view.frame.width, page.view.frame.height]) { kept.constant = size }
+        NSLayoutConstraint.deactivate(isCovered ? fit.stretched : fit.kept)
+        NSLayoutConstraint.activate(isCovered ? fit.kept : fit.stretched)
+    }
+
+    private func takeAway(_ page: NSViewController) {
+        fits[page.view] = nil
+        page.view.removeFromSuperview()
+        page.removeFromParent()
     }
 }

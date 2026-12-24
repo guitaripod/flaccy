@@ -450,7 +450,7 @@ final class MacDiscoverOthersPart: MacDiscoverPart {
         let cards = found.albums.prefix(Discover.Page.onShelf).map { Discover.Card(album: $0) }
         shelf.show(MacDiscoverShelfView.Content(
             title: title, subtitle: subtitle, cards: cards, doors: [], kind: nil, wall: found.wall,
-            world: world, person: model.person, day: model.day, cover: Self.cover, sides: (bleed, bleed)
+            world: world, person: model.person, day: model.day, fit: MacDiscoverShelfView.Fit(cover: Self.cover, sides: (bleed, bleed))
         ))
         grid.show(MacDiscoverTiledView.Content(title: title, subtitle: subtitle, cards: cards, wall: found.wall, world: world, person: model.person, day: model.day))
     }

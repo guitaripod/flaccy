@@ -14,8 +14,8 @@ final class MacDiscoverCardView: MacDiscoverTile {
     private let badge = MacDiscoverScoreBadge()
     private var corner: MacDiscoverCornerButton?
     private var hear: MacDiscoverCornerButton?
-    private let rankLabel = MacDiscoverText.label(20, .bold)
-    private let moveLabel = MacDiscoverText.label(10.5, .semibold)
+    /// Its place in a ranking and how it moved, made where there is one: every label is two views.
+    private var ranking: (rank: NSTextField, move: NSTextField)?
     private let titleLabel = MacDiscoverText.label(13, .semibold)
     private let artistLabel = MacDiscoverText.label(12, .regular, .secondaryLabelColor)
     private let lineLabel = MacDiscoverText.label(12, .regular, .secondaryLabelColor)
@@ -31,12 +31,20 @@ final class MacDiscoverCardView: MacDiscoverTile {
         wantsLayer = true
         lifted.wantsLayer = true
         addSubview(lifted)
-        rankLabel.font = .monospacedDigitSystemFont(ofSize: 20, weight: .bold)
-        rankLabel.alignment = .center
-        moveLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .semibold)
-        moveLabel.alignment = .center
-        for view in [cover, badge, rankLabel, moveLabel, titleLabel, artistLabel, lineLabel] { lifted.addSubview(view) }
+        for view in [cover, badge, titleLabel, artistLabel, lineLabel] { lifted.addSubview(view) }
         cover.cast(0)
+    }
+
+    private func makeRanking() -> (rank: NSTextField, move: NSTextField) {
+        let (rank, move) = (MacDiscoverText.label(20, .bold), MacDiscoverText.label(10.5, .semibold))
+        rank.font = .monospacedDigitSystemFont(ofSize: 20, weight: .bold)
+        move.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .semibold)
+        for label in [rank, move] {
+            label.alignment = .center
+            lifted.addSubview(label)
+        }
+        ranking = (rank, move)
+        return (rank, move)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -73,20 +81,20 @@ final class MacDiscoverCardView: MacDiscoverTile {
     }
 
     private func layoutWords() {
-        let isRanked = !rankLabel.isHidden
-        let rank = isRanked ? min(max(MacDiscoverText.width(of: rankLabel), MacDiscoverText.width(of: moveLabel), 20), bounds.width * 0.26) : 0
-        let start = isRanked ? rank + 8 : 0
+        let ranking = ranking.flatMap { $0.rank.isHidden ? nil : $0 }
+        let rank = ranking.map { min(max(MacDiscoverText.width(of: $0.rank), MacDiscoverText.width(of: $0.move), 20), bounds.width * 0.26) } ?? 0
+        let start = ranking == nil ? 0 : rank + 8
         var y = cover.frame.minY - Self.gapUnderCover
         for (label, height) in zip([titleLabel, artistLabel, lineLabel], Self.lineHeights) {
             y -= height
             label.place(x: isReversed ? 0 : start, y: y, width: bounds.width - start, height: height)
             y -= 1
         }
-        guard isRanked else { return }
+        guard let ranking else { return }
         let x = isReversed ? bounds.width - rank : 0
-        let tall = MacDiscoverText.height(rankLabel.font)
-        rankLabel.place(x: x, y: cover.frame.minY - Self.gapUnderCover - tall + 4, width: rank, height: tall)
-        moveLabel.place(x: x, y: rankLabel.frame.minY - MacDiscoverText.height(moveLabel.font) + 1, width: rank, height: MacDiscoverText.height(moveLabel.font))
+        let (tall, low) = (MacDiscoverText.height(ranking.rank.font), MacDiscoverText.height(ranking.move.font))
+        ranking.rank.place(x: x, y: cover.frame.minY - Self.gapUnderCover - tall + 4, width: rank, height: tall)
+        ranking.move.place(x: x, y: ranking.rank.frame.minY - low + 1, width: rank, height: low)
     }
 
     func show(_ look: DiscoverCardLook) {
@@ -98,13 +106,23 @@ final class MacDiscoverCardView: MacDiscoverTile {
         artistLabel.stringValue = look.words.artist
         lineLabel.stringValue = look.words.line
         lineLabel.textColor = look.words.isAboutThem ? .flaccyAccent : .secondaryLabelColor
-        rankLabel.isHidden = look.card.rank == 0
-        rankLabel.stringValue = look.card.rank.formatted()
-        if look.card.rank == 0 { moveLabel.isHidden = true } else { moveLabel.show(look.card.moved) }
+        showRank(of: look.card)
         toolTip = "\(look.words.title)\n\(look.words.artist)"
         dressButtons()
         needsLayout = true
         speak(look, canHear: canHear, corner: { [weak self] in self?.onCorner?() }, hear: { [weak self] in self?.onHear?() })
+    }
+
+    private func showRank(of card: Discover.Card) {
+        guard card.rank > 0 else {
+            ranking?.rank.isHidden = true
+            ranking?.move.isHidden = true
+            return
+        }
+        let ranking = ranking ?? makeRanking()
+        ranking.rank.isHidden = false
+        ranking.rank.stringValue = card.rank.formatted()
+        ranking.move.show(card.moved)
     }
 
     /// Whether half a minute of this album is on.

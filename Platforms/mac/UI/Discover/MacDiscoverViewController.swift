@@ -29,6 +29,8 @@ final class MacDiscoverViewController: NSViewController {
     private var skeleton: MacDiscoverSkeletonView?
     private var shelves: [Discover.ShelfKind: MacDiscoverShelfView] = [:]
     private var lines: [[DiscoverPageModel.Block]] = []
+    /// What stands beside today's album, and how many of each.
+    private var beside: (kinds: [Discover.ShelfKind], places: Int) = ([], 0)
     private var front: Discover.Front?
     private var room = CGSize.zero
     private var families: [Discover.Family]?
@@ -139,10 +141,11 @@ extension MacDiscoverViewController {
         let (size, safe) = (view.bounds.size, view.safeAreaInsets)
         guard size.width > 0 else { return }
         clear.frame = view.bounds
+        results.frame = CGRect(x: 0, y: safe.top, width: size.width, height: max(size.height - safe.top, 0))
+        guard results.isHidden else { return }
         let top = safe.top + Self.bar.top
         let below = top + Self.bar.height + Self.bar.gap
         scroll.frame = CGRect(x: 0, y: below, width: size.width, height: max(size.height - below, 0))
-        results.frame = CGRect(x: 0, y: safe.top, width: size.width, height: max(size.height - safe.top, 0))
         trouble.frame = CGRect(x: 0, y: safe.top, width: size.width, height: max(size.height - safe.top - safe.bottom, 0))
         skeleton?.frame = scroll.frame
         scrolled()
@@ -151,7 +154,40 @@ extension MacDiscoverViewController {
         room = fresh
         front = Discover.Front(width: room.width, height: room.height)
         layBar(at: top)
-        render()
+        if !fit() { render() }
+    }
+
+    /// Gives what stands on the page the room it has now, and answers whether that was all: in a window of another size the
+    /// same albums stand elsewhere, and only where another shelf or another list comes in is anything filled.
+    private func fit() -> Bool {
+        guard let front, model.state == .ready, !lines.isEmpty, lines(on: front) == lines, beside == standing(beside: front) else { return false }
+        stage.fit(front)
+        for (kind, lane) in lanes(on: front) { shelves[kind]?.fit(fit(on: front, in: lane)) }
+        place()
+        return true
+    }
+
+    private func lines(on front: Discover.Front) -> [[DiscoverPageModel.Block]] {
+        model.lines(on: front).map { $0.filter { $0 != .chips } }.filter { !$0.isEmpty }
+    }
+
+    private func standing(beside front: Discover.Front) -> (kinds: [Discover.ShelfKind], places: Int) {
+        (model.stage(on: front).map(\.kind), front.places)
+    }
+
+    /// Every shelf on the page with the part of a line it stands in.
+    private func lanes(on front: Discover.Front) -> [(kind: Discover.ShelfKind, lane: Discover.Front.Lane)] {
+        lines.flatMap { line in
+            line.enumerated().compactMap { place, block in
+                guard case .shelf(let kind) = block else { return nil }
+                return (kind, lane(place, of: line.count, on: front))
+            }
+        }
+    }
+
+    private func fit(on front: Discover.Front, in lane: Discover.Front.Lane) -> MacDiscoverShelfView.Fit {
+        let (cover, gap) = front.shelf(between: MacDiscoverShelfView.gap)
+        return MacDiscoverShelfView.Fit(cover: cover, gap: gap, sides: (lane.leading, lane.trailing))
     }
 
     private func layBar(at top: CGFloat) {
@@ -170,7 +206,8 @@ extension MacDiscoverViewController {
         showState()
         guard model.state == .ready, let edition = model.edition else { return }
         showChips()
-        lines = model.lines(on: front).map { $0.filter { $0 != .chips } }.filter { !$0.isEmpty }
+        lines = lines(on: front)
+        beside = standing(beside: front)
         let blocks = Set(lines.joined())
         notice.isHidden = !blocks.contains(.notice)
         waiting.isHidden = !blocks.contains(.waiting)
@@ -205,21 +242,16 @@ extension MacDiscoverViewController {
 
     private func showShelves(_ edition: DiscoverEdition) {
         guard let front else { return }
-        let (cover, gap) = front.shelf(between: MacDiscoverShelfView.gap)
         var kept: [Discover.ShelfKind: MacDiscoverShelfView] = [:]
-        for line in lines {
-            for (place, block) in line.enumerated() {
-                guard case .shelf(let kind) = block, let shelf = model.shelf(kind) else { continue }
-                let view = shelves[kind] ?? makeShelf(kind)
-                kept[kind] = view
-                let lane = lane(place, of: line.count, on: front)
-                view.show(MacDiscoverShelfView.Content(
-                    title: DiscoverCopy.title(of: kind, in: edition.world), subtitle: DiscoverCopy.subtitle(of: kind, country: edition.country),
-                    cards: shelf.cards, doors: shelf.doors, kind: kind, wall: shelf.doors.isEmpty ? .shelf(kind) : nil,
-                    world: edition.world, person: model.person, day: model.day, cover: cover, gap: gap,
-                    sides: (lane.leading, lane.trailing)
-                ))
-            }
+        for (kind, lane) in lanes(on: front) {
+            guard let shelf = model.shelf(kind) else { continue }
+            let view = shelves[kind] ?? makeShelf(kind)
+            kept[kind] = view
+            view.show(MacDiscoverShelfView.Content(
+                title: DiscoverCopy.title(of: kind, in: edition.world), subtitle: DiscoverCopy.subtitle(of: kind, country: edition.country),
+                cards: shelf.cards, doors: shelf.doors, kind: kind, wall: shelf.doors.isEmpty ? .shelf(kind) : nil,
+                world: edition.world, person: model.person, day: model.day, fit: fit(on: front, in: lane)
+            ))
         }
         for (kind, view) in shelves where kept[kind] == nil { view.removeFromSuperview() }
         shelves = kept
@@ -332,6 +364,7 @@ extension MacDiscoverViewController {
         results.search(words)
         guard results.isHidden != words.isEmpty else { return }
         results.isHidden = words.isEmpty
+        view.needsLayout = true
         if !words.isEmpty, let stack = parent as? ContentStackController, stack.topViewController !== self { stack.popToRoot() }
         showState()
     }

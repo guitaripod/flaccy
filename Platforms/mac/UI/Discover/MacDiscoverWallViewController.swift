@@ -103,10 +103,11 @@ final class MacDiscoverWallViewController: NSViewController {
         filters.show(model)
         (popover?.contentViewController as? MacDiscoverFiltersViewController)?.render()
         grid = nil
+        tiles.expire()
         place()
     }
 
-    /// Lays the wall out for the room it has. The covers are filled again only when that or what hangs there changed.
+    /// Lays the wall out for the room it has.
     private func place() {
         let (size, safe) = (view.bounds.size, view.safeAreaInsets)
         guard size.width > 0 else { return }

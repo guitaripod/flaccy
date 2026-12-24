@@ -45,7 +45,8 @@ final class MacArtistLackingView: NSView {
         shelf.show(MacDiscoverShelfView.Content(
             title: DiscoverCopy.notInYourLibrary, subtitle: DiscoverCopy.albums(found.albums.count),
             cards: found.albums.prefix(Discover.Page.onShelf).map { Discover.Card(album: $0) }, doors: [], kind: nil, wall: .artist(found.artist),
-            world: found.world, person: found.person, day: found.day, cover: ArtistDetailViewController.recordWidth, sides: (0, 0)
+            world: found.world, person: found.person, day: found.day,
+            fit: MacDiscoverShelfView.Fit(cover: ArtistDetailViewController.recordWidth, sides: (0, 0))
         ))
     }
 }

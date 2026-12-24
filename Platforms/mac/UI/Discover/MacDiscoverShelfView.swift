@@ -27,11 +27,15 @@ final class MacDiscoverShelfView: NSView {
         let world: Discover.World
         let person: Discover.Person
         let day: Discover.Day
-        let cover: CGFloat
-        /// What is between two covers.
+        var fit: Fit
+    }
+
+    /// How large the covers are, what is between two of them, and what the row leaves free before its first album and after
+    /// its last, which it scrolls through.
+    struct Fit {
+        var cover: CGFloat
         var gap = MacDiscoverShelfView.gap
-        /// What the row leaves free before its first album and after its last, which it scrolls through.
-        let sides: (leading: CGFloat, trailing: CGFloat)
+        var sides: (leading: CGFloat, trailing: CGFloat)
     }
 
     /// The least there is between two covers.
@@ -42,8 +46,8 @@ final class MacDiscoverShelfView: NSView {
 
     private let title = MacDiscoverTitledView()
     private let scroll = MacHomeShelfScrollView()
-    private let back = MacHomeCircleButton(symbol: "chevron.backward", label: String(localized: "Previous"), style: .glass, diameter: arrowSide, pointSize: 14)
-    private let on = MacHomeCircleButton(symbol: "chevron.forward", label: String(localized: "Next"), style: .glass, diameter: arrowSide, pointSize: 14)
+    /// Made when the pointer first comes: glass is a dozen views and a drawing engine of its own, thirty times over on a page.
+    private var arrows: (back: MacHomeCircleButton, on: MacHomeCircleButton)?
     private lazy var tiles = MacDiscoverTiles(make: { [weak self] in self?.make() ?? MacDiscoverTile() }, fill: { [weak self] in self?.fill($0, $1) })
     private var content: Content?
     private var holdsDoors = false
@@ -62,14 +66,7 @@ final class MacDiscoverShelfView: NSView {
         scroll.verticalScrollElasticity = .none
         scroll.automaticallyAdjustsContentInsets = false
         scroll.contentInsets = NSEdgeInsetsZero
-        for view in [title, scroll, back, on] { addSubview(view) }
-        for arrow in [back, on] {
-            arrow.translatesAutoresizingMaskIntoConstraints = true
-            arrow.alphaValue = 0
-            arrow.setAccessibilityElement(false)
-        }
-        back.onClick = { [weak self] in self?.page(by: -1) }
-        on.onClick = { [weak self] in self?.page(by: 1) }
+        for view in [title, scroll] { addSubview(view) }
         tiles.scene = self
         scroll.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(moved), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
@@ -88,18 +85,38 @@ final class MacDiscoverShelfView: NSView {
     override func layout() {
         super.layout()
         guard let content else { return }
-        let (leading, trailing) = content.sides
+        let (leading, trailing) = content.fit.sides
         title.frame = NSRect(x: isReversed ? trailing : leading, y: 0, width: bounds.width - leading - trailing, height: MacDiscoverTitledView.height)
         scroll.frame = NSRect(x: 0, y: Self.headerHeight, width: bounds.width, height: bounds.height - Self.headerHeight)
         let offset = isPlaced ? distance : 0
         tiles.setFrameSize(tiles.size(in: scroll.contentView.bounds.width))
         scrollTo(offset)
         isPlaced = true
-        let y = Self.headerHeight + Self.ends.top + (content.cover - Self.arrowSide) / 2
-        let edges = [max(leading - Self.arrowSide / 2, 4), bounds.width - max(trailing - Self.arrowSide / 2, 4) - Self.arrowSide]
-        back.frame = NSRect(x: isReversed ? edges[1] : edges[0], y: y, width: Self.arrowSide, height: Self.arrowSide)
-        on.frame = NSRect(x: isReversed ? edges[0] : edges[1], y: y, width: Self.arrowSide, height: Self.arrowSide)
+        placeArrows()
         showArrows()
+    }
+
+    private func makeArrows() {
+        func arrow(_ symbol: String, _ label: String, by direction: CGFloat) -> MacHomeCircleButton {
+            let arrow = MacHomeCircleButton(symbol: symbol, label: label, style: .glass, diameter: Self.arrowSide, pointSize: 14)
+            arrow.translatesAutoresizingMaskIntoConstraints = true
+            arrow.alphaValue = 0
+            arrow.setAccessibilityElement(false)
+            arrow.onClick = { [weak self] in self?.page(by: direction) }
+            addSubview(arrow)
+            return arrow
+        }
+        arrows = (arrow("chevron.backward", String(localized: "Previous"), by: -1), arrow("chevron.forward", String(localized: "Next"), by: 1))
+        placeArrows()
+    }
+
+    private func placeArrows() {
+        guard let arrows, let content else { return }
+        let y = Self.headerHeight + Self.ends.top + (content.fit.cover - Self.arrowSide) / 2
+        let sides = content.fit.sides
+        let edges = [max(sides.leading - Self.arrowSide / 2, 4), bounds.width - max(sides.trailing - Self.arrowSide / 2, 4) - Self.arrowSide]
+        arrows.back.frame = NSRect(x: isReversed ? edges[1] : edges[0], y: y, width: Self.arrowSide, height: Self.arrowSide)
+        arrows.on.frame = NSRect(x: isReversed ? edges[0] : edges[1], y: y, width: Self.arrowSide, height: Self.arrowSide)
     }
 
     override func updateTrackingAreas() {
@@ -108,10 +125,17 @@ final class MacDiscoverShelfView: NSView {
         addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self, userInfo: nil))
     }
 
-    override func mouseEntered(with event: NSEvent) {
+    override func mouseEntered(with event: NSEvent) { pointerCame() }
+
+    private func pointerCame() {
         hasPointer = true
+        if arrows == nil { makeArrows() }
         showArrows()
     }
+
+    #if DEBUG
+    func demoHover() { pointerCame() }
+    #endif
 
     override func mouseExited(with event: NSEvent) {
         hasPointer = false
@@ -139,22 +163,23 @@ final class MacDiscoverShelfView: NSView {
     }
 
     private func showArrows() {
-        back.isHidden = distance < 2
-        on.isHidden = distance > farthest - 2
+        guard let arrows else { return }
+        arrows.back.isHidden = distance < 2
+        arrows.on.isHidden = distance > farthest - 2
         let strength: CGFloat = hasPointer ? 1 : 0
-        guard back.alphaValue != strength else { return }
+        guard arrows.back.alphaValue != strength else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0.16
-            back.animator().alphaValue = strength
-            on.animator().alphaValue = strength
+            arrows.back.animator().alphaValue = strength
+            arrows.on.animator().alphaValue = strength
         }
     }
 
     /// Moves on by as many albums as are in sight, to where one begins.
     private func page(by direction: CGFloat) {
-        guard let content else { return }
-        let step = content.cover + content.gap
-        let room = scroll.contentView.bounds.width - content.sides.leading - content.sides.trailing
+        guard let fit = content?.fit else { return }
+        let step = fit.cover + fit.gap
+        let room = scroll.contentView.bounds.width - fit.sides.leading - fit.sides.trailing
         let whole = max((room / step).rounded(.down), 1) * step
         let target = origin(at: ((distance + direction * whole) / step).rounded() * step)
         tiles.destination = NSRect(origin: target, size: scroll.contentView.bounds.size)
@@ -181,9 +206,18 @@ final class MacDiscoverShelfView: NSView {
         title.show(title: content.title, subtitle: content.subtitle, onSeeAll: content.wall.map { wall in { [weak self] in self?.delegate?.open(wall) } })
         if isAnother { isPlaced = false }
         tiles.setAccessibilityLabel(content.title)
-        let height = holdsDoors ? MacDiscoverDoorView.height(side: content.cover) : MacDiscoverCardView.height(side: content.cover)
+        tiles.expire()
+        fit(content.fit)
+    }
+
+    /// Gives the same albums another size and other room, for a window whose own is changing.
+    func fit(_ fit: Fit) {
+        guard var content else { return }
+        content.fit = fit
+        self.content = content
+        let height = holdsDoors ? MacDiscoverDoorView.height(side: fit.cover) : MacDiscoverCardView.height(side: fit.cover)
         tiles.show(holdsDoors ? content.doors.count : content.cards.count, MacDiscoverTiles.Plan(
-            columns: 0, tile: CGSize(width: content.cover, height: height), gap: content.gap, lineGap: 0, sides: content.sides, ends: Self.ends
+            columns: 0, tile: CGSize(width: fit.cover, height: height), gap: fit.gap, lineGap: 0, sides: fit.sides, ends: Self.ends
         ))
         needsLayout = true
     }

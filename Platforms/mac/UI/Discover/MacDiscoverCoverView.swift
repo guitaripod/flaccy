@@ -9,6 +9,7 @@ final class MacDiscoverCoverView: NSView {
     private let clip = CALayer()
     private var blank: MacDiscoverBlankCover?
     private var loading: Task<Void, Never>?
+    private var album: Discover.Album?
     private var shown: String?
     private var shownPixels = 0
 
@@ -48,6 +49,7 @@ final class MacDiscoverCoverView: NSView {
         }
         blank?.frame = bounds
         CATransaction.commit()
+        if let album, bounds.width > 0 { show(album, side: bounds.width) }
     }
 
     /// How deep the cover's shadow falls: 0 at rest and 1 lifted under the pointer.
@@ -57,15 +59,15 @@ final class MacDiscoverCoverView: NSView {
         layer?.shadowOffset = CGSize(width: 0, height: -3 - 5 * depth)
     }
 
-    /// Shows the cover of `album` where it is `side` points wide. While a window is resized the picture it has stands, and a
-    /// sharper one is asked for only once it is needed.
+    /// Shows the cover of `album` where it is `side` points wide. As the cover grows the picture it has stands, and a sharper
+    /// one is asked for only once it is needed.
     func show(_ album: Discover.Album, side: CGFloat) {
         let pixels = Int((side * (window?.backingScaleFactor ?? NSScreen.main?.backingScaleFactor ?? 2)).rounded(.up))
         let wanted = album.art.isEmpty ? album.id : album.art
         let isSame = wanted == shown
-        if isSame, !album.art.isEmpty, pixels * 10 <= shownPixels * 11, shownPixels * 5 <= pixels * 9 { return }
+        if isSame, album.art.isEmpty ? pixels == shownPixels : pixels * 10 <= shownPixels * 11 && shownPixels * 5 <= pixels * 9 { return }
         if isSame { loading?.cancel() } else { reset() }
-        (shown, shownPixels) = (wanted, pixels)
+        (self.album, shown, shownPixels) = (album, wanted, pixels)
         clip.backgroundColor = album.colour == 0 ? MacColors.fill(0.12).cgColor : NSColor(cover: album.colour).cgColor
         guard !album.art.isEmpty else { return showBlank(album, side: side) }
         blank?.isHidden = true
@@ -106,6 +108,7 @@ final class MacDiscoverCoverView: NSView {
     func reset() {
         loading?.cancel()
         loading = nil
+        album = nil
         shown = nil
         picture = nil
         CATransaction.begin()
