@@ -72,7 +72,7 @@ enum PaywallCopy {
     static func lifetimeCaption(lifetime: PurchaseOffer?, yearly: PurchaseOffer?, welcomeBackEnds: Date?) -> String {
         var lines: [String] = []
         if let lifetime, lifetime.isWelcomeBack, let welcomeBackEnds {
-            lines.append(String(localized: "Welcome-back price, available until \(welcomeBackEnds.formatted(.dateTime.day().month()))."))
+            lines.append(String(localized: "Welcome-back price, available until \(welcomeBackEnds.formatted(.dateTime.day().month(.wide)))."))
             if let regular = lifetime.regularPrice {
                 lines.append(String(localized: "Usually \(regular)."))
             }

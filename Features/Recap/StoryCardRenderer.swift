@@ -24,8 +24,8 @@ nonisolated enum StoryCardRenderer {
 
     private static func draw(slide: StorySlide, data: YearInMusicData, artwork: StoryArtwork, format: StoryFormat, on canvas: StoryCanvas) {
         canvas.drawBackground(backdrop: artwork.backdrop)
-        canvas.drawWatermark(yearText(data.year), fontSize: format == .post ? 104 : 150)
-        canvas.drawChrome(corner: yearText(data.year), footer: String(localized: "YEAR IN MUSIC"))
+        canvas.drawWatermark(data.year.asYear(), fontSize: format == .post ? 104 : 150)
+        canvas.drawChrome(corner: data.year.asYear(), footer: String(localized: "YEAR IN MUSIC"))
 
         var cursor: CGFloat = format == .post ? 62 : 74
         switch slide {
@@ -58,7 +58,7 @@ nonisolated enum StoryCardRenderer {
 
     private static func drawOverview(_ canvas: StoryCanvas, data: YearInMusicData, artwork: StoryArtwork, cursor: inout CGFloat) {
         cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
-        cursor = canvas.display(yearText(data.year), size: 96, color: .white, at: cursor) + 16
+        cursor = canvas.display(data.year.asYear(), size: 96, color: .white, at: cursor) + 16
 
         let collageSide: CGFloat = 148
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: collageSide, x: margin, y: cursor)
@@ -176,7 +176,7 @@ nonisolated enum StoryCardRenderer {
         if !compact {
             cursor = canvas.text(String(localized: "MY YEAR IN MUSIC"), style: .caption, at: cursor) + 2
         }
-        cursor = canvas.display(yearText(data.year), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
+        cursor = canvas.display(data.year.asYear(), size: compact ? 40 : 52, color: .white, at: cursor) + (compact ? 10 : 14)
 
         let side: CGFloat = compact ? 86 : 104
         canvas.drawCollage(artwork: artwork, albums: data.topAlbums, side: side, x: margin, y: cursor)
@@ -226,11 +226,6 @@ nonisolated enum StoryCardRenderer {
             cursor += 7
             canvas.drawPersonaPill(data.persona, x: margin, topY: cursor)
         }
-    }
-
-    /// The year in the digits the card's other numbers wear, which in Arabic are not the Latin ones.
-    private static func yearText(_ year: Int) -> String {
-        year.formatted(.number.grouping(.never))
     }
 
     /// The year's listening time in days, to one decimal place below ten days and whole above it.

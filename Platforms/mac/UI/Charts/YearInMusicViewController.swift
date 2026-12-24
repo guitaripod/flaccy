@@ -256,7 +256,7 @@ final class YearInMusicViewController: NSViewController {
         }
         years = available.sorted(by: >)
         yearPopUp.removeAllItems()
-        yearPopUp.addItems(withTitles: years.map(String.init))
+        yearPopUp.addItems(withTitles: years.map { $0.asYear() })
         if let index = years.firstIndex(of: selectedYear) {
             yearPopUp.selectItem(at: index)
         } else {

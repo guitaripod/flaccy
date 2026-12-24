@@ -41,7 +41,7 @@ nonisolated enum ListenHistoryStatus: Hashable, Sendable {
     /// "2 min. ago" in the person's language.
     static func relative(_ date: Date, now: Date = Date()) -> String {
         let formatter = RelativeDateTimeFormatter()
-        formatter.unitsStyle = .abbreviated
+        formatter.unitsStyle = .short
         return formatter.localizedString(for: date, relativeTo: now)
     }
 }

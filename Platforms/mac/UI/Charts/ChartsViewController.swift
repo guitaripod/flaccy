@@ -497,13 +497,7 @@ final class ChartsViewController: NSViewController {
         guard !isEmpty else { return }
 
         if let info = data.userInfo {
-            var pieces = [info.name]
-            if info.registeredUts > 0 {
-                let formatter = DateFormatter()
-                formatter.setLocalizedDateFormatFromTemplate("yyyy")
-                pieces.append(String(localized: "scrobbling since \(formatter.string(from: Date(timeIntervalSince1970: TimeInterval(info.registeredUts))))"))
-            }
-            profileLabel.stringValue = pieces.joined(separator: " · ")
+            profileLabel.stringValue = [info.name, info.since].compactMap(\.self).joinedByDots()
         } else {
             profileLabel.stringValue = String(localized: "Local listening history")
         }

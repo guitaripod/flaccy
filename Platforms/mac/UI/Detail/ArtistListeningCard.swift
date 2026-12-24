@@ -189,14 +189,14 @@ final class MacYearChartView: NSView {
             (lit ? accent : MacColors.fill(year.plays > 0 ? 0.32 : 0.12, light: year.plays > 0 ? 0.25 : 0.1)).setFill()
             NSBezierPath(roundedRect: rect, xRadius: min(4, bars.width / 2), yRadius: min(4, bars.width / 2)).fill()
             if index == 0 || index == years.count - 1 || index % labelEvery == 0 || year.year == peak {
-                let text = NSAttributedString(string: "'" + String(String(year.year).suffix(2)), attributes: attributes)
+                let text = NSAttributedString(string: "'" + String(year.year.asYear().suffix(2)), attributes: attributes)
                 let size = text.size()
                 text.draw(at: NSPoint(x: x + (bars.width - size.width) / 2, y: area.maxY + 4))
             }
         }
         if let hovered, years.indices.contains(hovered) {
             let year = years[hovered]
-            let text = NSAttributedString(string: "\(String(year.year)) \u{00B7} \(ArtistPageCopy.plays(year.plays))", attributes: [
+            let text = NSAttributedString(string: [year.year.asYear(), ArtistPageCopy.plays(year.plays)].joinedByDots(), attributes: [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: 11.5, weight: .semibold),
                 .foregroundColor: MacColors.primaryLabel,
             ])

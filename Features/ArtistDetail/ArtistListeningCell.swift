@@ -272,7 +272,7 @@ final class ArtistYearChartView: UIView {
             path.fill()
             let isEdge = index == 0 || index == years.count - 1
             if isEdge || index % labelEvery == 0 || isPeak {
-                let text = NSAttributedString(string: "'" + String(String(year.year).suffix(2)), attributes: labelAttributes)
+                let text = NSAttributedString(string: "'" + String(year.year.asYear().suffix(2)), attributes: labelAttributes)
                 let size = text.size()
                 text.draw(at: CGPoint(x: x + (layout.width - size.width) / 2, y: area.maxY + 4))
             }
@@ -295,7 +295,7 @@ final class ArtistYearChartView: UIView {
         selected = index
         UISelectionFeedbackGenerator().selectionChanged()
         let year = years[index]
-        callout.text = "\(String(year.year)) \u{00B7} \(ArtistPageCopy.plays(year.plays))"
+        callout.text = [year.year.asYear(), ArtistPageCopy.plays(year.plays)].joinedByDots()
         callout.sizeToFit()
         let layout = barLayout()
         let center = edge(of: index, in: layout) + layout.width / 2

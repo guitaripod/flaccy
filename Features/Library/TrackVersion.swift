@@ -34,7 +34,7 @@ nonisolated struct TrackVersion: Sendable, Equatable {
     /// `Exported 25 Oct 2026 at 14:02`, in the person's language and calendar.
     var exportedLine: String? {
         guard let exportedAt else { return nil }
-        return String(localized: "Exported \(Self.exportedFormatter.string(from: exportedAt))")
+        return String(localized: "version.exportedAt", defaultValue: "Exported \(Self.exportedFormatter.string(from: exportedAt))")
     }
 
     private static let exportedFormatter: DateFormatter = {

@@ -14,6 +14,12 @@ nonisolated enum RecapTeaser {
         return body(leader: leader, fallback: fallback)
     }
 
+    /// The title of the notice on the first of December. The year goes in as words: as a number it takes the thousands
+    /// separator, and the notice said "Your 2,026 Year in Music is here".
+    static func yearlyTitle(_ year: Int) -> String {
+        String(localized: "Your \(year.asYear()) Year in Music is here ✨")
+    }
+
     static func body(leader: ChartArtist?, fallback: String) -> String {
         guard let leader, leader.playCount >= leastPlays else { return fallback }
         return String(localized: "\(leader.name) has been on repeat — \(leader.playCount) plays and counting. See your recap.")

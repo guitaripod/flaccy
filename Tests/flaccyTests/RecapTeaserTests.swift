@@ -21,6 +21,10 @@ nonisolated final class RecapTeaserTests: XCTestCase {
         XCTAssertEqual(RecapTeaser.body(leader: leader(plays: 2), fallback: general), general)
     }
 
+    func testTheYearIsNotGroupedLikeANumber() {
+        XCTAssertEqual(RecapTeaser.yearlyTitle(2026), "Your 2026 Year in Music is here \u{2728}")
+    }
+
     func testAQuietWeekSaysSomethingGeneral() {
         XCTAssertEqual(RecapTeaser.body(leader: nil, fallback: general), general)
     }

@@ -16328,7 +16328,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, batas harian AI tercapai, dilanjutkan pada %@"
+            "value": "%@, batas harian AI tercapai, dilanjutkan pukul %@"
           }
         },
         "is": {
@@ -74618,7 +74618,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Willkommen-zurück-Preis für Lifetime ist bis %@ verfügbar."
+            "value": "Ein Willkommen-zurück-Preis für Lifetime ist bis zum %@ verfügbar."
           }
         },
         "es": {
@@ -74720,13 +74720,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久版的欢迎回归价截至 %@ 有效。"
+            "value": "永久版的欢迎回归价有效期至 %@。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "永久版的歡迎回歸價截至 %@ 有效。"
+            "value": "永久版的歡迎回歸價有效期至 %@。"
           }
         }
       }
@@ -96801,7 +96801,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 時点"
+            "value": "%@時点"
           }
         },
         "ko": {
@@ -101373,19 +101373,19 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fæddur"
+            "value": "Fæðing"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nato"
+            "value": "Nascita"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "生年"
+            "value": "生年月日"
           }
         },
         "ko": {
@@ -101403,7 +101403,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Urodzony"
+            "value": "Data urodzenia"
           }
         },
         "pt-BR": {
@@ -101415,7 +101415,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Родился"
+            "value": "Дата рождения"
           }
         },
         "sv": {
@@ -101461,7 +101461,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وُلد في %@"
+            "value": "تاريخ الميلاد: %@"
           }
         },
         "da": {
@@ -101479,7 +101479,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nacido el %@"
+            "value": "Nacimiento: %@"
           }
         },
         "fi": {
@@ -101491,7 +101491,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Né le %@"
+            "value": "Naissance : %@"
           }
         },
         "id": {
@@ -101503,13 +101503,13 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fæddur %@"
+            "value": "Fæðing: %@"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nato il %@"
+            "value": "Nascita: %@"
           }
         },
         "ja": {
@@ -101533,19 +101533,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Urodzony %@"
+            "value": "Data urodzenia: %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nascido em %@"
+            "value": "Nascimento: %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Родился %@"
+            "value": "Дата рождения: %@"
           }
         },
         "sv": {
@@ -101569,7 +101569,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sinh %@"
+            "value": "Sinh: %@"
           }
         },
         "zh-Hans": {
@@ -125190,7 +125190,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke forklare dette, fordi dagens AI-kvote er opbrugt. Den kommer tilbage ved %@."
+            "value": "Kan ikke forklare dette, fordi dagens AI-kvote er opbrugt. Den kommer tilbage kl. %@."
           }
         },
         "de": {
@@ -125208,7 +125208,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tätä ei voitu selittää, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu %@."
+            "value": "Tätä ei voitu selittää, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu klo %@."
           }
         },
         "fr": {
@@ -125220,7 +125220,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak dapat menjelaskan ini karena jatah AI hari ini sudah habis. Jatah akan kembali pada %@."
+            "value": "Tidak dapat menjelaskan ini karena jatah AI hari ini sudah habis. Jatah akan kembali pukul %@."
           }
         },
         "is": {
@@ -125250,7 +125250,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke forklare dette fordi dagens KI-kvote er brukt opp. Den fornyes %@."
+            "value": "Kunne ikke forklare dette fordi dagens KI-kvote er brukt opp. Den fornyes kl. %@."
           }
         },
         "pl": {
@@ -126626,7 +126626,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke lave playlisten, fordi dagens AI-kvote er opbrugt. Den kommer tilbage ved %@."
+            "value": "Kan ikke lave playlisten, fordi dagens AI-kvote er opbrugt. Den kommer tilbage kl. %@."
           }
         },
         "de": {
@@ -126644,7 +126644,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Soittolistaa ei voitu tehdä, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu %@."
+            "value": "Soittolistaa ei voitu tehdä, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu klo %@."
           }
         },
         "fr": {
@@ -126656,7 +126656,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak dapat membuat daftar putar karena jatah AI hari ini sudah habis. Jatah akan kembali pada %@."
+            "value": "Tidak dapat membuat daftar putar karena jatah AI hari ini sudah habis. Jatah akan kembali pukul %@."
           }
         },
         "is": {
@@ -126686,7 +126686,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke lage spillelisten fordi dagens KI-kvote er brukt opp. Den fornyes %@."
+            "value": "Kunne ikke lage spillelisten fordi dagens KI-kvote er brukt opp. Den fornyes kl. %@."
           }
         },
         "pl": {
@@ -132872,7 +132872,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kan ikke forme kurven, fordi dagens AI-kvote er opbrugt. Den kommer tilbage ved %@."
+            "value": "Kan ikke forme kurven, fordi dagens AI-kvote er opbrugt. Den kommer tilbage kl. %@."
           }
         },
         "de": {
@@ -132890,7 +132890,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Käyrää ei voitu luoda, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu %@."
+            "value": "Käyrää ei voitu luoda, koska tämän päivän tekoälykäyttö on käytetty loppuun. Se palautuu klo %@."
           }
         },
         "fr": {
@@ -132902,7 +132902,7 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kurva tidak dapat dibuat karena jatah AI hari ini sudah habis. Jatah itu kembali pada %@."
+            "value": "Kurva tidak dapat dibuat karena jatah AI hari ini sudah habis. Jatah itu kembali pukul %@."
           }
         },
         "is": {
@@ -132932,7 +132932,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kunne ikke forme kurven fordi dagens KI-kvote er brukt opp. Den fornyes %@."
+            "value": "Kunne ikke forme kurven fordi dagens KI-kvote er brukt opp. Den fornyes kl. %@."
           }
         },
         "pl": {
@@ -143041,19 +143041,19 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dáinn"
+            "value": "Andlát"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Morto"
+            "value": "Morte"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "没年"
+            "value": "没年月日"
           }
         },
         "ko": {
@@ -143071,7 +143071,7 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zmarł"
+            "value": "Data śmierci"
           }
         },
         "pt-BR": {
@@ -143083,7 +143083,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Умер"
+            "value": "Дата смерти"
           }
         },
         "sv": {
@@ -143159,7 +143159,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dissoute"
+            "value": "Dissous"
           }
         },
         "id": {
@@ -164302,7 +164302,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أول تشغيل %@"
+            "value": "أول تشغيل: %@"
           }
         },
         "da": {
@@ -164350,19 +164350,19 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prima riproduzione %@"
+            "value": "Prima riproduzione: %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "初回再生 %@"
+            "value": "初回再生: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "처음 재생 %@"
+            "value": "처음 재생: %@"
           }
         },
         "nb": {
@@ -164416,13 +164416,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "首次播放于 %@"
+            "value": "首次播放：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "首次播放於 %@"
+            "value": "首次播放：%@"
           }
         }
       }
@@ -164534,7 +164534,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” ilk kez %@ içinde dinlendi"
+            "value": "“%1$@” ilk kez dinlendi: %2$@"
           }
         },
         "vi": {
@@ -164546,13 +164546,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "首次播放《%@》于%@"
+            "value": "%2$@首次播放《%1$@》"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "首次播放《%@》於%@"
+            "value": "%2$@首次播放《%1$@》"
           }
         }
       }
@@ -173944,7 +173944,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأسس في %@"
+            "value": "سنة التأسيس: %@"
           }
         },
         "da": {
@@ -173962,7 +173962,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fundado el %@"
+            "value": "Se formó en %@"
           }
         },
         "fi": {
@@ -173974,7 +173974,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formé le %@"
+            "value": "Formé en %@"
           }
         },
         "id": {
@@ -173992,7 +173992,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formato il %@"
+            "value": "Anno di formazione: %@"
           }
         },
         "ja": {
@@ -174016,19 +174016,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Powstał %@"
+            "value": "Rok powstania: %@"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Formado em %@"
+            "value": "Formação: %@"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Основан %@"
+            "value": "Год основания: %@"
           }
         },
         "sv": {
@@ -174040,7 +174040,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ก่อตั้งเมื่อ %@"
+            "value": "ก่อตั้งเมื่อปี %@"
           }
         },
         "tr": {
@@ -174052,7 +174052,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Thành lập %@"
+            "value": "Thành lập năm %@"
           }
         },
         "zh-Hans": {
@@ -197809,19 +197809,19 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ultimo ascolto %@"
+            "value": "Ultimo ascolto: %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最後に再生 %@"
+            "value": "最後の再生: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막 재생 %@"
+            "value": "마지막 재생: %@"
           }
         },
         "nb": {
@@ -197857,7 +197857,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เล่นล่าสุด %@"
+            "value": "เล่นล่าสุดเมื่อ %@"
           }
         },
         "tr": {
@@ -197875,13 +197875,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近播放于 %@"
+            "value": "最近播放：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最近播放於 %@"
+            "value": "最近播放：%@"
           }
         }
       }
@@ -197951,13 +197951,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "最終確認 %@"
+            "value": "最終確認: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막 확인 %@"
+            "value": "마지막 확인: %@"
           }
         },
         "nb": {
@@ -198011,13 +198011,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上次在线 %@"
+            "value": "上次在线：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上次上線 %@"
+            "value": "上次上線：%@"
           }
         }
       }
@@ -198027,7 +198027,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "آخر مزامنة %@"
+            "value": "آخر مزامنة: %@"
           }
         },
         "da": {
@@ -198087,13 +198087,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "前回の同期 %@"
+            "value": "前回の同期: %@"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "마지막 동기화 %@"
+            "value": "마지막 동기화: %@"
           }
         },
         "nb": {
@@ -198147,13 +198147,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "上次同步 %@"
+            "value": "上次同步：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "上次同步 %@"
+            "value": "上次同步：%@"
           }
         }
       }
@@ -271408,7 +271408,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Am meisten gespielt in %@"
+            "value": "Am meisten gespielt im Jahr %@"
           }
         },
         "es": {
@@ -291675,7 +291675,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدر في %@"
+            "value": "صدر %@"
           }
         },
         "da": {
@@ -291693,7 +291693,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Publicado en %@"
+            "value": "Publicado %@"
           }
         },
         "fi": {
@@ -291705,7 +291705,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sorti en %@"
+            "value": "Sorti %@"
           }
         },
         "id": {
@@ -291723,13 +291723,13 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uscito nel %@"
+            "value": "Uscito %@"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@リリース"
+            "value": "%@にリリース"
           }
         },
         "ko": {
@@ -291753,7 +291753,7 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lançado em %@"
+            "value": "Lançado %@"
           }
         },
         "ru": {
@@ -291771,7 +291771,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "วางจำหน่าย %@"
+            "value": "วางจำหน่ายเมื่อ %@"
           }
         },
         "tr": {
@@ -291789,13 +291789,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "发行于 %@"
+            "value": "%@发行"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "發行於 %@"
+            "value": "%@發行"
           }
         }
       }
@@ -307636,7 +307636,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "จะเล่นต่อที่ %@"
+            "value": "จะทำงานต่อเวลา %@"
           }
         },
         "tr": {
@@ -334847,19 +334847,19 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Từ %@"
+            "value": "Từ năm %@"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自 %@"
+            "value": "%@年起"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "自 %@"
+            "value": "%@年起"
           }
         }
       }
@@ -353797,7 +353797,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت مزامنة %@"
+            "value": "تمت المزامنة %@"
           }
         },
         "da": {
@@ -353851,7 +353851,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ に同期済み"
+            "value": "%@に同期済み"
           }
         },
         "ko": {
@@ -353893,7 +353893,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ซิงค์ %@ แล้ว"
+            "value": "ซิงค์เมื่อ %@"
           }
         },
         "tr": {
@@ -353911,13 +353911,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已同步 %@"
+            "value": "%@同步"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已同步 %@"
+            "value": "%@同步"
           }
         }
       }
@@ -353927,7 +353927,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت مزامنة %1$@ · التشغيلات: %2$lld"
+            "value": "تمت المزامنة %@ · التشغيلات: %lld"
           }
         },
         "da": {
@@ -354305,7 +354305,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ซิงค์ %1$@ แล้ว · เล่น %2$lld ครั้ง"
+            "value": "ซิงค์เมื่อ %@ · เล่น %lld ครั้ง"
           }
         },
         "tr": {
@@ -396584,7 +396584,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommen-zurück-Preis, verfügbar bis %@."
+            "value": "Willkommen-zurück-Preis, verfügbar bis zum %@."
           }
         },
         "es": {
@@ -396686,13 +396686,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "欢迎回归价，截至 %@ 有效。"
+            "value": "欢迎回归价，有效期至 %@。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "歡迎回歸價，截至 %@ 有效。"
+            "value": "歡迎回歸價，有效期至 %@。"
           }
         }
       }
@@ -403573,132 +403573,132 @@
         }
       }
     },
-    "Your %lld Year in Music is here ✨": {
+    "Your %@ Year in Music is here ✨": {
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "وصل حصاد موسيقاك لعام %lld ✨"
+            "value": "وصل حصاد موسيقاك لعام %@ ✨"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dit %lld musikår er her ✨"
+            "value": "Året i musik %@ er her ✨"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Musikjahr %lld ist da ✨"
+            "value": "Dein Musikjahr %@ ist da ✨"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu Año en música %lld ya está aquí ✨"
+            "value": "Tu Año en música %@ ya está aquí ✨"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musiikkivuotesi %lld on täällä ✨"
+            "value": "Vuosi musiikissa %@ on täällä ✨"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre Année en musique %lld est arrivée ✨"
+            "value": "Votre Année en musique %@ est arrivée ✨"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tahun dalam Musik %lld Anda sudah tiba ✨"
+            "value": "Tahun dalam Musik %@ Anda sudah tiba ✨"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tónlistarárið þitt %lld er komið ✨"
+            "value": "Árið í tónlist %@ er komið ✨"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo Anno in musica %lld è arrivato ✨"
+            "value": "Il tuo Anno in musica %@ è arrivato ✨"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld年の音楽の1年が届きました ✨"
+            "value": "%@年の音楽の1年が届きました ✨"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld년 음악 결산이 도착했습니다 ✨"
+            "value": "%@년 음악 결산이 도착했습니다 ✨"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt musikkår %lld er her ✨"
+            "value": "Året i musikk %@ er her ✨"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Twój %lld Rok w muzyce jest już tutaj ✨"
+            "value": "Twój %@ Rok w muzyce jest już tutaj ✨"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seu Ano em música %lld chegou ✨"
+            "value": "Seu Ano em música %@ chegou ✨"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ваш год в музыке %lld уже здесь ✨"
+            "value": "Ваш год в музыке %@ уже здесь ✨"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ditt musikår %lld är här ✨"
+            "value": "Årets musik %@ är här ✨"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ปีแห่งดนตรี %lld ของคุณมาถึงแล้ว ✨"
+            "value": "ปีแห่งดนตรี %@ ของคุณมาถึงแล้ว ✨"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Müzik Yılınız hazır ✨"
+            "value": "%@ Müzik Yılınız hazır ✨"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Năm âm nhạc %lld của bạn đã sẵn sàng ✨"
+            "value": "Năm âm nhạc %@ của bạn đã sẵn sàng ✨"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的 %lld 年度音乐来了 ✨"
+            "value": "你的 %@ 年度音乐来了 ✨"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的 %lld 年度音樂來了 ✨"
+            "value": "你的 %@ 年度音樂來了 ✨"
           }
         }
       }
@@ -419544,7 +419544,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "scrobblaa %@ alkaen"
+            "value": "scrobblaa vuodesta %@ alkaen"
           }
         },
         "fr": {
@@ -419634,143 +419634,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "自 %@ 起 Scrobble"
+            "value": "自%@起 Scrobble"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "自 %@ 起 Scrobble"
-          }
-        }
-      }
-    },
-    "scrobbling since %lld": {
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‏scrobble منذ %lld"
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobbler siden %lld"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobbelt seit %lld"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobbleando desde %lld"
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobblaa vuodesta %lld"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobble depuis %lld"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "di-scrobble sejak %lld"
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobblar síðan %lld"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobbling dal %lld"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld年からスクロブル中"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld년부터 스크로블"
-          }
-        },
-        "nb": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobbler siden %lld"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobblowanie od %lld"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobblando desde %lld"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "скробблинг с %lld"
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobblar sedan %lld"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "กำลัง scrobble ตั้งแต่ปี %lld"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "scrobble başlangıcı: %lld"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "đang scrobble từ %lld"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自 %lld 年起 Scrobble"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自 %lld 年起 Scrobble"
+            "value": "自%@起 Scrobble"
           }
         }
       }
@@ -420681,6 +420551,143 @@
           "stringUnit": {
             "state": "translated",
             "value": "未知"
+          }
+        }
+      }
+    },
+    "version.exportedAt": {
+      "comment": "Under a song's version: when that file was exported. The argument is a date and time, e.g. \"Exported Oct 25, 2026 at 2:02 PM\".",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تاريخ التصدير: %@"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksporteret %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportiert am %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exported %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportado el %@"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Viety %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporté le %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diekspor %@"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flutt út %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esportato il %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "書き出し日時: %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보낸 날짜: %@"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eksportert %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wyeksportowano %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportado em %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Экспортировано: %@"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporterad %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ส่งออกเมื่อ %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dışa aktarma: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày xuất: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出时间：%@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "輸出時間：%@"
           }
         }
       }

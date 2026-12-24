@@ -71,7 +71,7 @@ nonisolated enum BehindTheSongCopy {
     }
 
     static func peakYear(_ year: ArtistYearPlays) -> String {
-        String(localized: "Played most in \(String(year.year))")
+        String(localized: "Played most in \(year.year.asYear())")
     }
 
     static func artistStanding(_ notes: BehindTheSongArtist) -> String? {
@@ -87,8 +87,8 @@ nonisolated enum BehindTheSongCopy {
         var parts: [String] = []
         if notes.songs > 0 { parts.append(String(localized: "\(notes.songs) songs")) }
         if notes.albums > 0 { parts.append(String(localized: "\(notes.albums) albums")) }
-        if let year = notes.firstYear { parts.append(String(localized: "Since \(String(year))")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " \u{00B7} ")
+        if let year = notes.firstYear { parts.append(String(localized: "Since \(year.asYear())")) }
+        return parts.isEmpty ? nil : parts.joinedByDots()
     }
 
     static var openArtist: String { String(localized: "Open Artist") }
@@ -121,7 +121,7 @@ nonisolated enum BehindTheSongCopy {
         case .text(let text): return text
         case .position(let number, let total?): return String(localized: "\(number) of \(total)")
         case .position(let number, nil): return number.formatted()
-        case .year(let year): return String(year)
+        case .year(let year): return year.asYear()
         case let .file(codec, bitDepth, sampleRate, channels):
             var parts = [codec]
             if let bitDepth { parts.append(String(localized: "\(bitDepth)-bit")) }

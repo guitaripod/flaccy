@@ -165,7 +165,7 @@ final class MacRecapNotificationScheduler {
         guard let fireDate = nextYearlyDeliveryDate() else { return }
         let year = Calendar.listening.component(.year, from: fireDate)
         let content = UNMutableNotificationContent()
-        content.title = String(localized: "Your \(year) Year in Music is here ✨")
+        content.title = RecapTeaser.yearlyTitle(year)
         content.body = String(localized: "Minutes, top artists, obsessions — your whole year, ready to share.")
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]

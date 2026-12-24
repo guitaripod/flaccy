@@ -20,7 +20,9 @@ also lists catalog entries no compiled code asks for any more.
 
 It also names the Arabic texts that would be set in the wrong order: the system
 takes a line's direction from its first letter, so one that begins with a Latin
-word or with an argument needs a right-to-left mark (U+200F) in front.
+word or with an argument needs a right-to-left mark (U+200F) in front. And it
+names the sentences that count a year: a number takes the thousands separator,
+so the notice in December once said "Your 2,026 Year in Music is here".
 
 Usage: python3 scripts/check-strings.py [--strict] [--unused] [--watch | --widgets] build/dd-ios build/dd-mac
 """
@@ -54,6 +56,10 @@ WIDGETS_TARGET = "flaccyWidgets.build"
 ARGUMENT = re.compile(r"%(?:\d+\$)?(?:(@)|arg|[\d.]*l*[dfu])")
 SUBSTITUTION = re.compile(r"%(?:\d+\$)?#@(\w+)@")
 SAVED_NAMES = ("%@ (Advanced)", "%@ (Simple)")
+SPECIFIER = re.compile(r"(%(?:\d+\$)?(?:@|l*[dfu]))")
+INTERPOLATION = re.compile(r"\\\(((?:[^()]|\([^()]*\))*)\)")
+LITERAL = re.compile(r'localized: *"((?:\\\((?:[^()]|\([^()]*\))*\)|\\.|[^"\\\n])*)"')
+YEAR = re.compile(r"(?:^|\.)\w*year$", re.I)
 
 
 def extracted_keys(build_dirs, source_dirs=SOURCE_DIRS, target=None):
@@ -115,6 +121,23 @@ def reads_backwards(text):
     return "AL" in strong and strong[0] == "L"
 
 
+def counted_years(keys):
+    """The compiled sentences that put a year in as a number, found by laying each key beside the literal it came from."""
+    literals = {}
+    counted = set()
+    for key, sources in keys.items():
+        parts = SPECIFIER.split(key)
+        for source in sources if "%lld" in key else ():
+            if source not in literals:
+                literals[source] = LITERAL.findall((ROOT / source).read_text(encoding="utf-8"))
+            for spelled in map(INTERPOLATION.split, literals[source]):
+                if spelled[::2] == parts[::2] and any(
+                    specifier.endswith("lld") and YEAR.search(name) for name, specifier in zip(spelled[1::2], parts[1::2])
+                ):
+                    counted.add(key)
+    return sorted(counted)
+
+
 def main():
     flags = {a for a in sys.argv[1:] if a.startswith("--")}
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -149,20 +172,23 @@ def main():
         k for k, entry in catalog.items()
         if k not in SAVED_NAMES and any(map(reads_backwards, texts(entry.get("localizations", {}).get("ar", {}))))
     )
+    years = counted_years(keys)
     unused = sorted(k for k in catalog if k not in keys)
     print(f"check-strings: {len(keys)} keys compiled, {len(missing)} missing from the catalog, "
           f"{len(incomplete)} not translated into every locale ({', '.join(locales)}), "
-          f"{len(backwards)} read in the wrong order in Arabic, {len(unused)} catalog entries unused")
+          f"{len(backwards)} read in the wrong order in Arabic, {len(years)} count a year, {len(unused)} catalog entries unused")
     for key in missing:
         print(f"  MISSING    {key!r}  ({', '.join(sorted(keys[key]))})")
     for key, gaps in incomplete.items():
         print(f"  INCOMPLETE {key!r}  lacks {', '.join(gaps)}")
     for key in backwards:
         print(f"  ORDER      {key!r}  needs U+200F in front in ar")
+    for key in years:
+        print(f"  YEAR       {key!r}  takes year.asYear(), a number would read 2,026")
     if "--unused" in flags:
         for key in unused:
             print(f"  UNUSED     {key!r}")
-    if strict and (missing or incomplete or backwards):
+    if strict and (missing or incomplete or backwards or years):
         sys.exit(1)
 
 

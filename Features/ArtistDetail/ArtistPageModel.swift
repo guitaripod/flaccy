@@ -259,7 +259,7 @@ nonisolated enum ArtistPageCopy {
         guard let profile else { return nil }
         switch profile.life(today: today) {
         case let .person(born, died, hasDied, _, age):
-            if let born, hasDied, let died { return "\(born.year)\u{2013}\(died.year)" }
+            if let born, hasDied, let died { return "\(born.year.asYear())\u{2013}\(died.year.asYear())" }
             guard let born else { return nil }
             let line = String(localized: "Born \(format(born))")
             guard let age, !hasDied else { return line }
@@ -267,11 +267,11 @@ nonisolated enum ArtistPageCopy {
         case let .group(formed, disbanded, hasDisbanded, _):
             guard let formed else { return nil }
             if hasDisbanded {
-                if let disbanded { return "\(formed.year)\u{2013}\(disbanded.year)" }
-                return String(localized: "Formed \(String(formed.year))") + " \u{00B7} " + String(localized: "Disbanded")
+                if let disbanded { return "\(formed.year.asYear())\u{2013}\(disbanded.year.asYear())" }
+                return String(localized: "Formed \(year(formed))") + " \u{00B7} " + String(localized: "Disbanded")
             }
             let members = profile.currentMemberCount
-            let line = String(localized: "Formed \(String(formed.year))")
+            let line = String(localized: "Formed \(year(formed))")
             return members > 1 ? line + " \u{00B7} " + String(localized: "\(members) members") : line
         }
     }
@@ -338,7 +338,7 @@ nonisolated enum ArtistPageCopy {
             parts.append(String(localized: "First played \u{201C}\(first.title)\u{201D} in \(month)"))
         }
         if listening.years.count > 1, let peak = listening.peakYear {
-            parts.append(String(localized: "Peak year \(String(peak.year)) with \(plays(peak.plays))"))
+            parts.append(String(localized: "Peak year \(peak.year.asYear()) with \(plays(peak.plays))"))
         }
         return parts.isEmpty ? nil : parts.joinedByDots()
     }
@@ -366,7 +366,7 @@ nonisolated enum ArtistPageCopy {
     /// "2016 · Album".
     static func releaseSubtitle(_ album: Album, kind: ReleaseKind) -> String {
         guard let year = ArtistDiscography.year(of: album.year) else { return releaseKind(kind) }
-        return "\(year) \u{00B7} " + releaseKind(kind)
+        return year.asYear() + " \u{00B7} " + releaseKind(kind)
     }
 
     static func role(_ key: String) -> String {
@@ -473,10 +473,15 @@ nonisolated enum ArtistPageCopy {
         components.year = date.year
         components.month = date.month ?? 1
         components.day = date.day ?? 1
-        guard let day = Calendar(identifier: .gregorian).date(from: components) else { return String(date.year) }
+        guard let day = Calendar(identifier: .gregorian).date(from: components) else { return date.year.asYear() }
         if date.day != nil, date.month != nil { return day.formatted(date: .long, time: .omitted) }
         if date.month != nil { return day.formatted(.dateTime.month(.wide).year()) }
-        return String(date.year)
+        return day.formatted(.dateTime.year())
+    }
+
+    /// The year alone, written as the language writes one: "1994", in Japanese "1994年".
+    static func year(_ date: PartialDate) -> String {
+        format(PartialDate(year: date.year))
     }
 
     static func todayDate(_ now: Date = Date()) -> PartialDate {

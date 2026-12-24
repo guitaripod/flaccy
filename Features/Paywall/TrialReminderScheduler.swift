@@ -157,7 +157,7 @@ final class TrialReminderScheduler {
         case .ended:
             String(localized: "Everything you set up is still here.")
         case .welcomeBack:
-            String(localized: "A welcome-back price on Lifetime is available until \(welcomeBackEnds.formatted(.dateTime.day().month())).")
+            String(localized: "A welcome-back price on Lifetime is available until \(welcomeBackEnds.formatted(.dateTime.day().month(.wide))).")
         case .secondLook:
             PaywallCopy.secondLookLine
         }

@@ -149,7 +149,7 @@ enum HomeCopy {
 
     static func onThisDayHeadline(_ pick: OnThisDayPick) -> String {
         switch pick.kind {
-        case .sameDay: String(localized: "On this day in \(String(pick.year))")
+        case .sameDay: String(localized: "On this day in \(pick.year.asYear())")
         case .yearAgoThisWeek: String(localized: "A year ago this week")
         }
     }
@@ -161,7 +161,7 @@ enum HomeCopy {
     /// The iPhone card's detail under the album title.
     static func onThisDayDetail(_ pick: OnThisDayPick) -> String {
         switch pick.kind {
-        case .sameDay: String(localized: "\(pick.plays) plays in \(String(pick.year))")
+        case .sameDay: String(localized: "\(pick.plays) plays in \(pick.year.asYear())")
         case .yearAgoThisWeek: String(localized: "A year ago this week")
         }
     }

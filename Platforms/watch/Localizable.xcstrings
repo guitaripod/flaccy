@@ -2547,13 +2547,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "‏%@، بلغ الحد اليومي للذكاء الاصطناعي، ويُستأنف عند %@"
+            "value": "‏%@، تم بلوغ الحد اليومي للذكاء الاصطناعي، يُستأنف عند %@"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, den daglige AI-grænse er nået, fortsættes kl. %@"
+            "value": "%@, den daglige AI-grænse er nået, og den fortsætter kl. %@"
           }
         },
         "de": {
@@ -2571,7 +2571,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, päivittäinen tekoälyraja saavutettu, jatkuu klo %@"
+            "value": "%@, päivittäinen tekoälyraja on saavutettu, jatkuu klo %@"
           }
         },
         "fr": {
@@ -2589,7 +2589,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, dagleg mörk gervigreindar náð, heldur áfram klukkan %@"
+            "value": "%@, dagleg gervigreindarnotkun er á þrotum, heldur áfram kl. %@"
           }
         },
         "it": {
@@ -2613,7 +2613,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, daglig AI-grense nådd, fortsetter %@"
+            "value": "%1$@, daglig KI-grense nådd, fortsetter kl. %2$@"
           }
         },
         "pl": {
@@ -2637,25 +2637,25 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@, daglig AI-gräns nådd, återupptas kl. %2$@"
+            "value": "%@, den dagliga AI-gränsen är nådd, fortsätter kl. %@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, ถึงขีดจำกัด AI ประจำวันแล้ว จะกลับมาใช้ได้ที่ %@"
+            "value": "%@, ถึงขีดจำกัด AI ต่อวันแล้ว จะกลับมาใช้ได้อีกครั้งเวลา %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, günlük yapay zekâ sınırına ulaşıldı, %@ itibarıyla yeniden başlar"
+            "value": "%@, günlük yapay zekâ sınırına ulaşıldı, %@ saatinde yeniden başlar"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, đã đạt giới hạn AI hằng ngày, tiếp tục lúc %@"
+            "value": "%@, đã đạt giới hạn AI hằng ngày, sẽ tiếp tục vào lúc %@"
           }
         },
         "zh-Hans": {
@@ -20970,7 +20970,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fortsættes kl. %@"
+            "value": "Genoptages kl. %@"
           }
         },
         "de": {
@@ -21000,13 +21000,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dilanjutkan pada %@"
+            "value": "Akan dilanjutkan pukul %@"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Heldur áfram klukkan %@"
+            "value": "Heldur áfram kl. %@"
           }
         },
         "it": {
@@ -21030,7 +21030,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fortsetter %@"
+            "value": "Fortsetter kl. %@"
           }
         },
         "pl": {
@@ -21054,19 +21054,19 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Återupptas kl. %@"
+            "value": "Fortsätter kl. %@"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "จะเล่นต่อที่ %@"
+            "value": "จะทำงานต่อเวลา %@"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu noktadan devam eder: %@"
+            "value": "Şu saatte devam eder: %@"
           }
         },
         "vi": {
