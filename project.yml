@@ -223,6 +223,7 @@ targets:
           - UI/VerticalBar.swift
           - UI/WholeWordButton.swift
           - UI/WholeWordLabel.swift
+          - UI/WordsButton.swift
           - UI/WrappingRow.swift
           - Network/WiFiAddressMonitor.swift
           - Network/WiFiTransferServer.swift

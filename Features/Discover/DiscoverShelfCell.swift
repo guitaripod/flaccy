@@ -64,8 +64,7 @@ final class DiscoverShelfHeader: UIView {
             label.numberOfLines = 0
             label.setContentCompressionResistancePriority(.required, for: .vertical)
         }
-        var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 0)
+        var configuration = UIButton.Configuration.words(top: 8, leading: 8, bottom: 8)
         configuration.title = DiscoverCopy.seeAll
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes

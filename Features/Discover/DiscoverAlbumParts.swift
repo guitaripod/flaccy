@@ -47,10 +47,9 @@ class DiscoverPart: UIStackView {
     }
 
     static func button(_ title: String) -> UIButton {
-        var configuration = UIButton.Configuration.plain()
+        var configuration = UIButton.Configuration.words(top: 10, bottom: 10)
         configuration.title = title
         configuration.baseForegroundColor = .white
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 0, bottom: 10, trailing: 0)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 23)

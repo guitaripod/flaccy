@@ -17,10 +17,7 @@ final class HomeSectionHeaderView: UICollectionReusableView {
         titleLabel.accessibilityTraits = .header
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = .zero
-        configuration.cornerStyle = .fixed
-        configuration.background.cornerRadius = 0
+        var configuration = UIButton.Configuration.words()
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)

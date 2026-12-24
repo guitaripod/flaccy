@@ -182,8 +182,7 @@ final class DiscoverListView: UIView {
         titleLabel.adjustsFontSizeToFitWidth = true
         titleLabel.minimumScaleFactor = 0.8
         titleLabel.accessibilityTraits = .header
-        var configuration = UIButton.Configuration.plain()
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 0)
+        var configuration = UIButton.Configuration.words(top: 8, leading: 8, bottom: 8)
         configuration.title = DiscoverCopy.seeAll
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
