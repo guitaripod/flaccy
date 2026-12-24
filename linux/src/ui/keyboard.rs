@@ -44,6 +44,19 @@ pub fn attach_space(ui: &Rc<Ui>) {
     }
 }
 
+/// Down in the search box goes into the page below it, to the first thing found. Left to itself the arrow takes whatever
+/// lies nearest under the box, which with a few results is a button of the player, and Enter then skips a song.
+pub fn attach_search_down(search: &gtk::SearchEntry, pages: &adw::NavigationView) {
+    let keys = gtk::EventControllerKey::new();
+    let pages = pages.clone();
+    keys.connect_key_pressed(move |_, key, _, _| {
+        let down = matches!(key, gdk::Key::Down | gdk::Key::KP_Down);
+        let entered = down && pages.visible_page().is_some_and(|page| page.child_focus(gtk::DirectionType::TabForward));
+        if entered { glib::Propagation::Stop } else { glib::Propagation::Proceed }
+    });
+    search.add_controller(keys);
+}
+
 /// Whether the keyboard is typing into a text field, where every key belongs
 /// to the text rather than to playback or navigation.
 pub fn is_editing(ui: &Ui) -> bool {

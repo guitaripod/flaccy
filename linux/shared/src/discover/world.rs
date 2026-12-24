@@ -141,6 +141,11 @@ impl World {
     pub fn is_in(&self, album: usize, family: Option<Family>) -> bool {
         family.is_none_or(|family| self.album(album).genres.iter().any(|genre| self.catalog.genres[*genre].family == Some(family)))
     }
+
+    /// How many albums there are of a family, or of all without one.
+    pub fn count(&self, family: Option<Family>) -> usize {
+        (0..self.catalog.albums.len()).filter(|album| self.is_in(*album, family)).count()
+    }
 }
 
 fn add(places: &mut HashMap<String, Vec<usize>>, key: String, place: usize) {
@@ -203,6 +208,8 @@ pub mod sample {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::discover::filter::Filter;
+    use crate::discover::person::{Library, Person};
 
     #[test]
     fn w1_an_album_is_found_by_its_artist_and_title_whatever_the_edition() {
@@ -244,6 +251,18 @@ mod tests {
             assert_eq!(world.find(Some(artist), &(world.keys.title)(title), 0), Some(place), "{title}");
         }
         assert_eq!(world.artist("thecastle"), Some(0));
+    }
+
+    #[test]
+    fn w8_a_family_counts_the_albums_a_wall_narrowed_to_it_holds() {
+        let world = sample::world();
+        let all: Vec<usize> = (0..world.catalog.albums.len()).collect();
+        assert_eq!(world.count(None), all.len());
+        let families = Filter::default().families(&world, &Person::new(&world, &Library::default()), &all);
+        assert!(families.len() > 1);
+        for (family, count) in families {
+            assert_eq!(world.count(Some(family)), count, "{family:?}");
+        }
     }
 
     #[test]

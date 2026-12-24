@@ -157,6 +157,16 @@ final class DiscoverGoldenTests: XCTestCase {
         }
     }
 
+    func testAFamilyCountsTheAlbumsAWallNarrowedToItHolds() {
+        let all = Array(world.catalog.albums.indices)
+        XCTAssertEqual(world.count(in: nil), all.count)
+        let families = Discover.Filter().families(world, Self.person, all)
+        XCTAssertGreaterThan(families.count, 1)
+        for (family, count) in families {
+            XCTAssertEqual(world.count(in: family), count, family.rawValue)
+        }
+    }
+
     func testAnAlbumIsFoundByItsNameTheSame() {
         for item in golden.finds { XCTAssertEqual(DiscoverLibrary.find(world, title: item.title, credit: item.credit, year: item.year).map(id), item.id, item.title) }
     }

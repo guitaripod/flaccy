@@ -307,7 +307,7 @@ impl State {
         };
         self.chips.show(&made.page.families, made.family);
         self.unknown.show(made.scene.person.artists.len());
-        self.show_foot(&made.scene);
+        self.show_foot(&made.scene, made.family);
         self.stand_stage(&shown, &front, &made.scene);
         let lines: Vec<Vec<Block>> = shown.lines(&front).into_iter().filter(|line| line[0] != Block::Chips).collect();
         self.stand_shelves(&lines, &shown, &front, &made.scene);
@@ -376,8 +376,10 @@ impl State {
         });
     }
 
-    fn show_foot(&self, scene: &Scene) {
-        self.foot.set_label(&format!("Browse All {}", copy::albums(scene.world().catalog.albums.len()).replacen("albums", "Albums", 1)));
+    /// Counts what the button leads to: a wall opened from a page of one family is narrowed to that family.
+    fn show_foot(&self, scene: &Scene, family: Option<Family>) {
+        let count = scene.world().count(family);
+        self.foot.set_label(&format!("Browse All {}", copy::albums(count).replacen("album", "Album", 1)));
     }
 
     fn stand_shelves(self: &Rc<Self>, lines: &[Vec<Block>], page: &FrontPage, front: &Front, scene: &Scene) {

@@ -707,6 +707,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     }
     ui::keyboard::attach_space(&ui);
     ui::keyboard::attach_menu_key(&ui);
+    ui::keyboard::attach_search_down(&search, &nav);
     attach_playback_keys(&ui);
     attach_list_navigation(&ui);
     attach_search_reset(&ui, &search);

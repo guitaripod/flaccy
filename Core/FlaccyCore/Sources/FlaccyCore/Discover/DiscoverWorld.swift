@@ -120,5 +120,10 @@ extension Discover {
             guard let family else { return true }
             return catalog.albums[place].genres.contains { catalog.genres[$0].family == family }
         }
+
+        /// How many albums there are of a family, or of all without one.
+        public func count(in family: Family?) -> Int {
+            catalog.albums.indices.count { isIn($0, family) }
+        }
     }
 }

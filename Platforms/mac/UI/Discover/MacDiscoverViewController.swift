@@ -181,7 +181,7 @@ extension MacDiscoverViewController {
         if !prompt.isHidden { prompt.show(blocks.contains(.locked) ? model.lockedPrompt : model.unknownPrompt) }
         stage.show(model.stage(on: front), on: front, in: edition.world, model.person, model.day)
         showToday()
-        foot.title = String(localized: "Browse All \(edition.world.catalog.albums.count) Albums")
+        foot.title = String(localized: "Browse All \(edition.world.count(in: model.family)) Albums")
         sources.show(DiscoverSources.page, colour: .tertiaryLabelColor, link: .secondaryLabelColor)
         showShelves(edition)
         place()

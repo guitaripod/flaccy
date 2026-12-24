@@ -401,7 +401,7 @@ private extension DiscoverViewController {
             return cell
         case .browse:
             let cell: DiscoverBrowseCell = dequeue(DiscoverBrowseCell.reuseID)
-            cell.show(edition.world.catalog.albums.count, metrics)
+            cell.show(edition.world.count(in: model.family), metrics)
             cell.onPress = { [weak self] in self?.browse() }
             return cell
         case .sources:
