@@ -94,7 +94,7 @@
     },
     "library": {
       "kicker": "Biblioteca",
-      "headline": "Toda tu biblioteca, *en la palma de la mano.*",
+      "headline": "Toda tu biblioteca,\n*en la palma de la mano.*",
       "maxLines": 2
     },
     "landscape": {
@@ -198,7 +198,7 @@
     },
     "library": {
       "kicker": "Libreria",
-      "headline": "Tutta la libreria, *in una mano.*",
+      "headline": "Tutta la libreria,\n*in una mano.*",
       "maxLines": 2
     },
     "landscape": {
@@ -354,7 +354,7 @@
     },
     "library": {
       "kicker": "Biblioteka",
-      "headline": "Cała biblioteka, *w jednej dłoni.*",
+      "headline": "Cała biblioteka,\n*w jednej dłoni.*",
       "maxLines": 2
     },
     "landscape": {
@@ -562,7 +562,7 @@
     },
     "library": {
       "kicker": "Bibliotek",
-      "headline": "Hela biblioteket, *i ena handen.*",
+      "headline": "Hela biblioteket,\n*i ena handen.*",
       "maxLines": 2
     },
     "landscape": {
@@ -614,7 +614,7 @@
     },
     "library": {
       "kicker": "Bibliotek",
-      "headline": "Hele dit bibliotek, *i én hånd.*",
+      "headline": "Hele dit bibliotek,\n*i én hånd.*",
       "maxLines": 2
     },
     "landscape": {
@@ -666,7 +666,7 @@
     },
     "library": {
       "kicker": "Bibliotek",
-      "headline": "Hele biblioteket, *i én hånd.*",
+      "headline": "Hele biblioteket,\n*i én hånd.*",
       "maxLines": 2
     },
     "landscape": {

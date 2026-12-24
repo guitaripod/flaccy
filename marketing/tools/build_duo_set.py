@@ -13,6 +13,8 @@ import json
 import os
 import sys
 
+from PIL import Image, ImageDraw, ImageFilter
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import compose as c  # noqa: E402
 from build_iphone_set import parse_markers  # noqa: E402
@@ -29,8 +31,27 @@ SLIDES = [
     dict(id="tracks", raw="discover-album-nq__inner-landscape", accent=c.TEAL, secondary=c.BLUE),
     dict(id="closed", raw="now-playing__outer-portrait", accent=c.CORAL, secondary=c.AMBER),
     dict(id="library", raw="library__outer-portrait", accent=c.VIOLET, secondary=c.TEAL),
-    dict(id="landscape", raw="now-playing__outer-landscape", accent=c.ROSE, secondary=c.BLUE),
+    dict(id="landscape", raw="now-playing__outer-landscape", accent=c.ROSE, secondary=c.BLUE, card=True),
 ]
+CORNER = 260
+
+
+def without_page_behind(raw, folder):
+    """A simulator's picture has square corners, so past the round ones of the player's card the page behind it shows at the
+    foot, where the phone has no screen. The foot's corners are painted black in the shape of the top left one."""
+    image = Image.open(raw).convert("RGB")
+    corner = image.crop((0, 0, CORNER, CORNER))
+    ImageDraw.floodfill(corner, (0, 0), (0, 255, 0), thresh=8)
+    outside = Image.new("L", corner.size)
+    outside.putdata([255 if pixel == (0, 255, 0) else 0 for pixel in corner.getdata()])
+    outside = outside.filter(ImageFilter.MaxFilter(3))
+    foot = image.height - CORNER
+    image.paste((0, 0, 0), (0, foot), outside.transpose(Image.FLIP_TOP_BOTTOM))
+    image.paste((0, 0, 0), (image.width - CORNER, foot), outside.transpose(Image.ROTATE_180))
+    os.makedirs(folder, exist_ok=True)
+    clean = os.path.join(folder, os.path.basename(raw))
+    image.save(clean)
+    return clean
 
 
 def main():
@@ -59,7 +80,10 @@ def main():
                 continue
             copy = parse_markers(deck[locale][slide["id"]])
             target = os.path.join(out_dir, f"{index + 1:02d}-{slide['id']}.png")
-            c.compose_duo(slide, copy, locale, raw, target, index, SLIDES, os.path.join(args.out, ".work", locale))
+            work = os.path.join(args.out, ".work", locale)
+            if slide.get("card"):
+                raw = without_page_behind(raw, os.path.join(work, "raw"))
+            c.compose_duo(slide, copy, locale, raw, target, index, SLIDES, work)
             print("wrote", target, flush=True)
 
 
