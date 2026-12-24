@@ -158,6 +158,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     queue_header.append(&clear_button);
     queue_section.append(&queue_header);
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

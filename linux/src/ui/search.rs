@@ -381,6 +381,7 @@ fn playlist_tile(ui: &Rc<Ui>, card: &PlaylistCard) -> gtk::Widget {
 /// the rest of the results follow as the queue.
 fn song_list(ui: &Rc<Ui>, songs: &[Track]) -> gtk::ListBox {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

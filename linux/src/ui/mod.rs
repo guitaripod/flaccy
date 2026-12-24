@@ -32,6 +32,7 @@ pub mod home_customize;
 pub mod home_parts;
 pub mod home_wait;
 pub mod behind_the_song;
+pub mod keyboard;
 pub mod look;
 pub mod lyric_captions;
 pub mod lyric_share_dialog;

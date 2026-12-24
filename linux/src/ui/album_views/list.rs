@@ -168,6 +168,7 @@ impl Pane {
         actions.append(&open);
 
         let songs = gtk::ListBox::builder()
+            .tab_behavior(gtk::ListTabBehavior::Item)
             .selection_mode(gtk::SelectionMode::None)
             .build();
         songs.add_css_class("album-pane-songs");
@@ -450,6 +451,7 @@ pub fn build(shelf: &Rc<Shelf>) -> List {
         .can_unselect(false)
         .build();
     let view = gtk::ListView::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .model(&selection)
         .factory(&factory(shelf, &covers))
         .build();

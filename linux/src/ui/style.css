@@ -494,7 +494,8 @@ menubutton.lyrics-note > button {
   color: @error_color;
 }
 
-.lyrics-list > row {
+.lyrics-list > row,
+.lyrics-list > row:selected {
   background: none;
   border-radius: 10px;
   padding: 6px 4px;
@@ -649,6 +650,11 @@ menubutton.lyrics-note > button {
   background-image: linear-gradient(120deg, alpha(@accent_bg_color, 0.20), alpha(@accent_bg_color, 0.08));
   box-shadow: inset 0 0 0 1px alpha(@accent_bg_color, 0.24);
   border-radius: 12px;
+}
+
+/* What plays is selected for the keyboard's sake alone, see press::enter_at. */
+.queue-current-row:selected {
+  background-color: @card_bg_color;
 }
 
 /* ---- now-playing track rows --------------------------------------------- */

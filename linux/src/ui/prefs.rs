@@ -251,6 +251,7 @@ pub fn present(ui: &Rc<Ui>) {
     let sections = sections(ui, &handle);
 
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::Single)
         .build();
     list.add_css_class("navigation-sidebar");

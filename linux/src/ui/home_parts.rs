@@ -616,6 +616,7 @@ pub fn jump_list(
     on_expand: Rc<dyn Fn()>,
 ) -> gtk::Widget {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

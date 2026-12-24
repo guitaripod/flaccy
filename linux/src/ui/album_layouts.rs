@@ -548,6 +548,7 @@ fn build_track_list(
     len: usize,
 ) -> (gtk::ListBox, Rc<Cell<usize>>) {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

@@ -288,6 +288,7 @@ fn section_title(text: &str) -> gtk::Widget {
 
 fn section_list() -> gtk::ListBox {
     let list = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::None)
         .build();
     list.add_css_class("boxed-list");

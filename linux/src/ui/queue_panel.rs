@@ -1,6 +1,6 @@
 use crate::events::AppEvent;
 use crate::library::{format_time, Track};
-use crate::ui::Ui;
+use crate::ui::{press, Ui};
 use adw::prelude::*;
 use gtk::gdk;
 use gtk::glib;
@@ -103,7 +103,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
     root.append(&summary);
 
     let list = gtk::ListBox::builder()
-        .selection_mode(gtk::SelectionMode::None)
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .margin_top(10)
         .margin_bottom(opts.bottom_margin)
         .margin_start(10)
@@ -157,6 +157,9 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
             } else if !pinner.is_pinning() {
                 pinner.aim(Goal::HoldOffset(scroll.vadjustment().value()));
             }
+            let entered = press::entered_row(&list)
+                .and_then(|row| indices.borrow().get(row.index().max(0) as usize).copied())
+                .filter(|index| *index != usize::MAX);
             while let Some(child) = list.first_child() {
                 list.remove(&child);
             }
@@ -187,6 +190,7 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
 
             let mut collected = Vec::new();
             let mut now_playing_anchor: Option<gtk::ListBoxRow> = None;
+            let mut still_entered: Option<gtk::ListBoxRow> = None;
             if current > 0 {
                 if history_start > 0 {
                     list.append(&info_row(&format!("{} earlier", history_start)));
@@ -211,6 +215,12 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
                     attach_reorder(&ui, &row, index);
                 }
                 list.append(&row);
+                if index == current {
+                    press::enter_at(&list, &row);
+                }
+                if entered.is_some_and(|entered| entered.min(queue_len - 1) == index) {
+                    still_entered = Some(row);
+                }
                 collected.push(index);
             }
             if up_next_end < queue_len {
@@ -222,6 +232,9 @@ pub fn build(ui: &Rc<Ui>, opts: QueueOptions) -> QueuePanel {
             }
             list.append(pinner.spacer());
             *indices.borrow_mut() = collected;
+            if let Some(row) = still_entered {
+                row.grab_focus();
+            }
 
             pinner.set_anchor(now_playing_anchor);
             pinner.drive();
@@ -374,11 +387,7 @@ enum Goal {
 
 impl Pinner {
     fn new(scroll: &gtk::ScrolledWindow, list: &gtk::ListBox) -> Rc<Self> {
-        let spacer = gtk::ListBoxRow::builder()
-            .child(&gtk::Box::new(gtk::Orientation::Vertical, 0))
-            .activatable(false)
-            .selectable(false)
-            .build();
+        let spacer = press::room(&gtk::Box::new(gtk::Orientation::Vertical, 0));
         spacer.add_css_class("queue-tail-spacer");
         Rc::new(Self {
             scroll: scroll.clone(),
@@ -588,7 +597,8 @@ fn queue_row(ui: &Rc<Ui>, track: &Track, index: usize, current: usize) -> gtk::L
         row_box.append(&indicator);
     }
 
-    let row = gtk::ListBoxRow::builder().child(&row_box).build();
+    let row = press::row(&row_box);
+    row.set_selectable(false);
     if index < current {
         row.add_css_class("queue-history-row");
     } else if index == current {

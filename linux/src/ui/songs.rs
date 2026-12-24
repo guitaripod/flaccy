@@ -231,6 +231,7 @@ pub fn build(ui: &Rc<Ui>) -> gtk::Widget {
     let filter_model = gtk::FilterListModel::new(Some(store.clone()), Some(filter.clone()));
 
     let column_view = gtk::ColumnView::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .reorderable(true)
         .show_row_separators(false)
         .build();

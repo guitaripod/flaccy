@@ -259,6 +259,7 @@ pub fn build(shelf: &Rc<Shelf>, cover: i32, wall: bool) -> Grid {
 
     let margin = if wall { 0 } else { GRID_MARGIN };
     let grid = gtk::GridView::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .model(&gtk::NoSelection::new(Some(shelf.albums.clone())))
         .factory(&factory)
         .min_columns(1)

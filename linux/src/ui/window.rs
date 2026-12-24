@@ -302,7 +302,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     menu.append(Some("Quit"), Some("app.quit"));
     let menu_button = gtk::MenuButton::builder()
         .icon_name("flaccy-menu-symbolic")
+        .tooltip_text("Main Menu (F10)")
         .menu_model(&menu)
+        .primary(true)
         .build();
     header.pack_end(&menu_button);
 
@@ -413,6 +415,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     stack.add_named(&ui::search::build(&ui), Some(ui::search::PAGE));
 
     let sidebar = gtk::ListBox::builder()
+        .tab_behavior(gtk::ListTabBehavior::Item)
         .selection_mode(gtk::SelectionMode::Single)
         .build();
     sidebar.add_css_class("navigation-sidebar");
@@ -681,7 +684,8 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         app.add_action(&locate_action);
         app.set_accels_for_action("app.locate-current", &["<Control>j"]);
     }
-    attach_space_handler(&ui);
+    ui::keyboard::attach_space(&ui);
+    ui::keyboard::attach_menu_key(&ui);
     attach_playback_keys(&ui);
     attach_list_navigation(&ui);
     attach_search_reset(&ui, &search);
@@ -1088,10 +1092,7 @@ fn attach_paste_to_download(ui: &Rc<Ui>, sidebar: &gtk::ListBox) {
         if key != gdk::Key::v || !modifiers.contains(gdk::ModifierType::CONTROL_MASK) {
             return glib::Propagation::Proceed;
         }
-        let editing = gtk::prelude::GtkWindowExt::focus(&ui.window)
-            .map(|widget| widget.is::<gtk::Text>() || widget.is::<gtk::Entry>())
-            .unwrap_or(false);
-        if editing || ui.window.visible_dialog().is_some() {
+        if ui::keyboard::is_editing(&ui) || ui.window.visible_dialog().is_some() {
             return glib::Propagation::Proceed;
         }
         let ui = Rc::clone(&ui);
@@ -1836,6 +1837,8 @@ fn present_shortcuts(window: &adw::ApplicationWindow) {
                 ("J / K", "Scroll the list"),
                 ("G G", "Jump to top"),
                 ("Shift+G", "Jump to bottom"),
+                ("Shift+F10", "Open the menu of the selected row"),
+                ("F10", "Open the main menu"),
             ],
         ),
         (
@@ -1959,7 +1962,7 @@ fn attach_list_navigation(ui: &Rc<Ui>) {
         {
             return glib::Propagation::Proceed;
         }
-        if key_ui.window.visible_dialog().is_some() || is_editing(&key_ui) {
+        if key_ui.window.visible_dialog().is_some() || ui::keyboard::is_editing(&key_ui) {
             return glib::Propagation::Proceed;
         }
         if modifiers.intersects(
@@ -2033,27 +2036,6 @@ fn handle_vim_navigation(
     true
 }
 
-fn attach_space_handler(ui: &Rc<Ui>) {
-    let controller = gtk::EventControllerKey::new();
-    let ui_ref = Rc::clone(ui);
-    controller.connect_key_pressed(move |_, key, _, _| {
-        if key == gdk::Key::space && !is_editing(&ui_ref) && ui_ref.window.visible_dialog().is_none() {
-            ui_ref.core.toggle_play_pause();
-            return glib::Propagation::Stop;
-        }
-        glib::Propagation::Proceed
-    });
-    ui.window.add_controller(controller);
-}
-
-/// Whether the keyboard is typing into a text field, where every key belongs
-/// to the text rather than to playback or navigation.
-fn is_editing(ui: &Ui) -> bool {
-    gtk::prelude::GtkWindowExt::focus(&ui.window)
-        .map(|widget| widget.is::<gtk::Text>() || widget.is::<gtk::Entry>())
-        .unwrap_or(false)
-}
-
 /// Ctrl+↑/↓ move the volume by a sixteenth, as ⌘↑/↓ do on the Mac.
 const VOLUME_KEY_STEP: f64 = 1.0 / 16.0;
 /// Ctrl+Shift+↑/↓ move the playing song's own volume by half a decibel.
@@ -2109,7 +2091,7 @@ fn attach_playback_keys(ui: &Rc<Ui>) {
         let Some(action) = playback_key(key, modifiers) else {
             return glib::Propagation::Proceed;
         };
-        if key_ui.window.visible_dialog().is_some() || is_editing(&key_ui) {
+        if key_ui.window.visible_dialog().is_some() || ui::keyboard::is_editing(&key_ui) {
             return glib::Propagation::Proceed;
         }
         match action {
