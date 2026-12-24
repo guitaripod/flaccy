@@ -98,6 +98,18 @@ extension DemoRouter {
             guard let track = albums.lazy.flatMap(\.tracks).first(where: { $0.title == ScreenshotSeeder.heroTrack }) else { return }
             TrackContextMenu.presentLyrics(for: track, in: tabs)
         case "song-volumes": presentSettings(pushing: SongVolumesViewController(), from: tabs)
+        case "home-today":
+            tabs.show(.home)
+            Task { await tabs.home.demoShowTodaysAlbum() }
+        case "artist-lacking":
+            let page = ArtistDetailViewController(artist: ScreenshotSeeder.heroArtist)
+            tabs.libraryNavigation.pushViewController(page, animated: false)
+            Task { await page.demoShowLacking() }
+        case "search-discover":
+            tabs.show(.search)
+            Task { await tabs.search.demoType("night", in: .discover) }
+        case let screen where DiscoverRoutes.isRoute(screen):
+            Task { await DiscoverRoutes.show(screen, "", in: tabs) }
         case "share-cards": Task { await saveShareCards() }
         default:
             MidgarLog.error("Demo: no screen is called \(route)", category: .ui)

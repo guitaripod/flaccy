@@ -14,9 +14,11 @@ windows on a page. The findings are printed by place, over all languages, and th
 
 The app leaves its pictures in a folder of the walk's own (FLACCY_SHOTS), apart from those of any other Flaccy somebody is
 photographing on the Mac. Only one walk runs at a time all the same, since they share one domain of settings. The app comes
-to the front for each picture, so nobody can work on the Mac meanwhile.
+to the front for each picture, so nobody can work on the Mac meanwhile. Discover shows the invented world of
+scripts/discover/demo, which the walk serves to the app itself.
 """
 import argparse
+import contextlib
 import fcntl
 import json
 import os
@@ -36,6 +38,9 @@ PATIENCE = 90
 QUIET = 3
 STEP = 0.5
 OPEN_QUEUE = "flaccy.mac.toggleQueue"
+DISCOVER_PORT = "8779"
+DISCOVER_AT = f"http://127.0.0.1:{DISCOVER_PORT}"
+DISCOVER = {"FLACCY_DISCOVER_URL": DISCOVER_AT, "FLACCY_DISCOVER_COVERS": f"{DISCOVER_AT}/covers", "FLACCY_DISCOVER_APPLE": f"{DISCOVER_AT}/apple"}
 SETTINGS = "flaccy.layout-walk"
 LANGUAGES = ("ar:ar_SA da:da_DK de:de_DE en:en_US es:es_ES fi:fi_FI fr:fr_FR id:id_ID is:is_IS it:it_IT ja:ja_JP ko:ko_KR "
              "nb:nb_NO pl:pl_PL pt-BR:pt_BR ru:ru_RU sv:sv_SE th:th_TH tr:tr_TR vi:vi_VN zh-Hans:zh_CN zh-Hant:zh_TW").split()
@@ -59,6 +64,18 @@ SCREENS = {
     "artists": ["--shot-section", "artists"],
     "genres": ["--shot-section", "genres"],
     "playlists": ["--shot-section", "playlists"],
+    "home-today": ["--shot-discover", "home"],
+    "discover": ["--shot-discover", "page"],
+    "discover-low": ["--shot-discover", "page@0.4"],
+    "discover-end": ["--shot-discover", "page@1"],
+    "discover-album": ["--shot-discover", "album"],
+    "discover-album-end": ["--shot-discover", "album@1"],
+    "discover-wall": ["--shot-discover", "wall:everything"],
+    "discover-filters": ["--shot-discover", "filters:everything"],
+    "discover-search": ["--shot-discover", "search:night"],
+    "discover-get-it": ["--shot-discover", "get"],
+    "search-discover": ["--shot-discover", "find-discover:night"],
+    "artist-lacking": ["--shot-discover", "artist:Meridian Wolde"],
     "wantlist": ["--shot-section", "wantlist"],
     "wantlist-end": ["--shot-section", "wantlist", "--scroll-bottom"],
     "charts": ["--shot-stats", "7day", "--seed-recent-scrobbles"],
@@ -112,6 +129,18 @@ def compile_helper(out):
     return library
 
 
+@contextlib.contextmanager
+def invented_records():
+    """The server Discover reads from while the walk is on."""
+    server = subprocess.Popen([sys.executable, HERE / "discover/serve.py", "--demo", "--port", DISCOVER_PORT],
+                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        yield
+    finally:
+        server.terminate()
+        server.wait()
+
+
 def make_home(folder):
     """A home in which Flaccy has never run and has nothing to take over from the Mac app sold before it."""
     support = folder / "Library/Application Support/flaccy"
@@ -146,7 +175,7 @@ def look(a, library, home, language, region, screen):
         old.unlink()
     asked = WITHOUT_MUSIC.get(screen) or DEMO + SCREENS[screen]
     told = {"DYLD_INSERT_LIBRARIES": library, "CFFIXED_USER_HOME": home, "LAYOUT_OUT": result, "LAYOUT_SCREEN": screen,
-            "LAYOUT_POST": OPEN_QUEUE if a.queue else "", "LAYOUT_DEFAULTS": SETTINGS, "FLACCY_SHOTS": shots}
+            "LAYOUT_POST": OPEN_QUEUE if a.queue else "", "LAYOUT_DEFAULTS": SETTINGS, "FLACCY_SHOTS": shots, **DISCOVER}
     process = subprocess.Popen(
         [a.app / "Contents/MacOS/Flaccy", "--skip-keychain", "--window-size", a.size, "-AppleLanguages", f"({language})",
          "-AppleLocale", region, *MIRRORED.get(language, []), *(LIGHT if a.light else []),
@@ -205,9 +234,10 @@ def main():
     with open(temporary / "flaccy-mac-layout-walk.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         library, findings = compile_helper(a.out), {}
-        for pair in a.languages or LANGUAGES:
-            language, region = pair.split(":")
-            findings[language] = walk(a, library, language, region)
+        with invented_records():
+            for pair in a.languages or LANGUAGES:
+                language, region = pair.split(":")
+                findings[language] = walk(a, library, language, region)
         subprocess.run(["defaults", "delete", SETTINGS], capture_output=True)
     sys.exit(1 if summary(findings) else 0)
 
