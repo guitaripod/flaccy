@@ -148,10 +148,10 @@ final class MacRecapNotificationScheduler {
         switch frequency {
         case .monthly:
             content.title = String(localized: "Your Monthly Recap 🎧")
-            content.body = await teaserBody(period: .month, fallback: String(localized: "A whole month of listening, wrapped up and ready."))
+            content.body = await RecapTeaser.body(for: .month, fallback: String(localized: "A whole month of listening, wrapped up and ready."))
         case .weekly, .off:
             content.title = String(localized: "Your Weekly Recap 🎧")
-            content.body = await teaserBody(period: .week, fallback: String(localized: "Seven days of listening, wrapped up and ready."))
+            content.body = await RecapTeaser.body(for: .week, fallback: String(localized: "Seven days of listening, wrapped up and ready."))
         }
         content.sound = .default
         content.userInfo = [Self.destinationUserInfoKey: Self.yearInMusicDestination]
@@ -187,19 +187,6 @@ final class MacRecapNotificationScheduler {
             fireDate = next
         }
         return fireDate
-    }
-
-    private func teaserBody(period: ChartPeriod, fallback: String) async -> String {
-        let cutoff = period.cutoffDate
-        let now = Date()
-        let topArtist = await Task.detached(priority: .utility) {
-            let rows = (try? DatabaseManager.shared.fetchScrobbleRows(from: cutoff, to: now)) ?? []
-            var counts: [String: Int] = [:]
-            for row in rows { counts[row.artist, default: 0] += 1 }
-            return (counts.max(by: { $0.value < $1.value })?.key, rows.count)
-        }.value
-        guard let artist = topArtist.0 else { return fallback }
-        return String(localized: "\(artist) has been on repeat — \(RecapFormat.count(topArtist.1)) plays and counting. See your recap.")
     }
 
     /// Renders the shared story card once per refresh, off the main actor; the
