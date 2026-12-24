@@ -339,25 +339,34 @@ pub fn present(ui: &Rc<Ui>) {
         .tag("now-playing")
         .child(&overlay)
         .build();
-    page.insert_action_group("np", Some(&toggle_actions(&notes_toggle)));
+    page.insert_action_group(
+        "np",
+        Some(&toggle_actions(&[
+            ("lyrics", &lyrics_toggle),
+            ("queue", &queue_toggle),
+            ("behind-the-song", &notes_toggle),
+        ])),
+    );
     ui.shell.push(&page);
 }
 
 /// Writes whether a side panel is open into the config.
 type Remember = fn(&mut crate::config::Config, bool);
 
-/// The view's own actions: `np.behind-the-song` shows or hides the Behind the Song
-/// column, which is what the window's shortcut does while the view is open.
-fn toggle_actions(notes_toggle: &gtk::ToggleButton) -> gio::SimpleActionGroup {
+/// The view's own actions: `np.lyrics`, `np.queue` and `np.behind-the-song` show or hide their column, which is what the
+/// window's shortcuts do while the view is open.
+fn toggle_actions(toggles: &[(&str, &gtk::ToggleButton)]) -> gio::SimpleActionGroup {
     let group = gio::SimpleActionGroup::new();
-    let behind_the_song = gio::SimpleAction::new("behind-the-song", None);
-    let toggle = notes_toggle.downgrade();
-    behind_the_song.connect_activate(move |_, _| {
-        if let Some(toggle) = toggle.upgrade() {
-            toggle.set_active(!toggle.is_active());
-        }
-    });
-    group.add_action(&behind_the_song);
+    for (name, toggle) in toggles {
+        let action = gio::SimpleAction::new(name, None);
+        let toggle = toggle.downgrade();
+        action.connect_activate(move |_, _| {
+            if let Some(toggle) = toggle.upgrade() {
+                toggle.set_active(!toggle.is_active());
+            }
+        });
+        group.add_action(&action);
+    }
     group
 }
 

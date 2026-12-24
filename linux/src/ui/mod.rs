@@ -58,6 +58,7 @@ pub mod resize;
 pub mod screen;
 pub mod search;
 pub mod seek_bar;
+pub mod side_panel;
 pub mod servers;
 pub mod slider;
 pub mod song_volume;

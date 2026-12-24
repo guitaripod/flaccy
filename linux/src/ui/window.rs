@@ -265,9 +265,8 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         warming: Cell::new(false),
     });
 
-    let header = adw::HeaderBar::builder()
-        .title_widget(&adw::WindowTitle::new("Flaccy", ""))
-        .build();
+    let title = adw::WindowTitle::new("Flaccy", "");
+    let header = adw::HeaderBar::builder().title_widget(&title).build();
 
     let sidebar_toggle = gtk::ToggleButton::builder()
         .icon_name("flaccy-sidebar-symbolic")
@@ -309,6 +308,7 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
 
     let search = gtk::SearchEntry::builder()
         .placeholder_text("Search")
+        .width_chars(3)
         .hexpand(true)
         .build();
     search.add_css_class("flaccy-search");
@@ -568,37 +568,11 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
         .sidebar_position(gtk::PackType::End)
         .show_sidebar(false)
         .max_sidebar_width(360.0)
-        .min_sidebar_width(260.0)
         .build();
-    {
-        let side_stack = side_stack.clone();
-        let hub = Rc::clone(&core.hub);
-        let core = Rc::clone(core);
-        core.hub
-            .clone()
-            .subscribe_widget(&panel_split, move |split, event| {
-                let Some((name, show)) = side_panel_toggle(event) else {
-                    return;
-                };
-                if show {
-                    let replaced = side_stack
-                        .visible_child_name()
-                        .filter(|open| open.as_str() != name && split.shows_sidebar());
-                    side_stack.set_visible_child_name(name);
-                    split.set_show_sidebar(true);
-                    if let Some(closed) = replaced.and_then(|open| side_panel_event(&open, false)) {
-                        hub.emit(&closed);
-                    }
-                } else if side_stack.visible_child_name().as_deref() == Some(name) {
-                    split.set_show_sidebar(false);
-                }
-                remember_side_panel(&core, split, &side_stack);
-            });
-    }
-    follow_panel_visibility(&panel_split, &side_stack, "queue", queue_panel.set_active);
-    follow_panel_visibility(&panel_split, &side_stack, "notes", notes_panel.set_active);
-    install_behind_the_song_action(app, &ui, &panel_split, &side_stack);
-    restore_side_panel(core);
+    let side_panel = ui::side_panel::SidePanel::install(core, &panel_split, &side_stack, &window, &library_split);
+    side_panel.follow("queue", queue_panel.set_active);
+    side_panel.follow("notes", notes_panel.set_active);
+    install_view_actions(app, &ui, &side_panel);
     {
         let core = Rc::clone(core);
         core.hub
@@ -623,10 +597,9 @@ pub fn build(app: &adw::Application, core: &Rc<AppCore>) -> adw::ApplicationWind
     install_shell_breakpoints(
         &window,
         &library_split,
-        &panel_split,
         &sidebar_toggle,
         &search_clamp,
-        &search,
+        &[rescan_button.clone().upcast(), title.upcast()],
         &sidebar_sync,
     );
 
@@ -760,7 +733,8 @@ fn close_secondary_windows(player: &adw::ApplicationWindow) {
 /// because while the job runs this is the only place it is visible, so it also
 /// has to be the way in to the two things a reader can do about it. There is
 /// deliberately no bar and no percentage — the work is unbounded network work,
-/// so it is quoted as what is left.
+/// so it is quoted as what is left. A narrow window has no room for the words:
+/// there the spinner stands for them while the job runs.
 fn build_job_status(ui: &Rc<Ui>) -> gtk::Revealer {
     let spinner = gtk::Spinner::new();
     let label = gtk::Label::new(None);
@@ -828,20 +802,35 @@ fn build_job_status(ui: &Rc<Ui>) -> gtk::Revealer {
 
     let revealer = gtk::Revealer::builder()
         .child(&button)
-        .transition_type(gtk::RevealerTransitionType::SlideRight)
+        .transition_type(gtk::RevealerTransitionType::Crossfade)
         .build();
+    let running: Rc<Cell<Option<bool>>> = Rc::new(Cell::new(None));
+    let arrange = {
+        let (label, revealer, running) = (label.clone(), revealer.clone(), Rc::clone(&running));
+        Rc::new(move |width: i32| {
+            let has_room = width >= STATUS_WORDS_WIDTH;
+            label.set_visible(has_room);
+            revealer.set_reveal_child(running.get().is_some_and(|running| running || has_room));
+        })
+    };
+    {
+        let arrange = Rc::clone(&arrange);
+        crate::ui::resize::watch_width(&ui.window, move |width, _| arrange(width));
+    }
     {
         let button = button.clone();
+        let window = ui.window.clone();
         ui.core
             .hub
-            .subscribe_widget(&revealer, move |revealer, event| {
+            .subscribe_widget(&revealer, move |_, event| {
                 let AppEvent::EnrichmentProgress(job) = event else {
                     return;
                 };
                 summary.set_label(&job_copy::settled(job.remaining, job.exhausted));
                 let Some(line) = job_copy::ambient(job) else {
                     spinner.stop();
-                    revealer.set_reveal_child(false);
+                    running.set(None);
+                    arrange(window.width());
                     return;
                 };
                 label.set_label(&line);
@@ -853,14 +842,13 @@ fn build_job_status(ui: &Rc<Ui>) -> gtk::Revealer {
                 } else {
                     spinner.stop();
                 }
-                revealer.set_reveal_child(true);
+                running.set(Some(job.activity == Activity::Running));
+                arrange(window.width());
             });
     }
     revealer
 }
 
-/// Tells everything that animates on a timer when the window is suspended or
-/// brought back, and wakes the shared equalizer metronome on resume.
 /// Keeps the window's own buttons, and every dialog it presents, in Flaccy's
 /// glyphs: when the window first shows, when maximizing rebuilds its buttons,
 /// and when a dialog opens (once more a moment later, for the pages a dialog
@@ -882,6 +870,8 @@ fn adopt_toolkit_icons(window: &adw::ApplicationWindow) {
     });
 }
 
+/// Tells everything that animates on a timer when the window is suspended or
+/// brought back, and wakes the shared equalizer metronome on resume.
 fn announce_suspension(window: &adw::ApplicationWindow, hub: &Rc<crate::events::EventHub>) {
     let announcer = Rc::clone(hub);
     window.connect_suspended_notify(move |window| {
@@ -897,6 +887,13 @@ fn announce_suspension(window: &adw::ApplicationWindow, hub: &Rc<crate::events::
 }
 
 const SHELL_COLLAPSE_WIDTH: f64 = 820.0;
+
+/// At this width and below the title bar keeps only what has no other place: Rescan is in the menu too, and the name is
+/// the window's own.
+const NARROW_WIDTH: f64 = 520.0;
+
+/// From this width on, the job's words fit into the title bar beside the name, which stands in its middle.
+const STATUS_WORDS_WIDTH: i32 = 760;
 
 /// If layout thrashing uncollapses the library while the window is still
 /// phone-narrow, forces drawer mode again so the sidebar never gets stuck
@@ -922,10 +919,9 @@ fn force_compact_when_narrow(
 fn install_shell_breakpoints(
     window: &adw::ApplicationWindow,
     library_split: &adw::OverlaySplitView,
-    panel_split: &adw::OverlaySplitView,
     sidebar_toggle: &gtk::ToggleButton,
     search_clamp: &adw::Clamp,
-    search: &gtk::SearchEntry,
+    left_out_when_narrow: &[gtk::Widget],
     sidebar_sync: &Rc<Cell<bool>>,
 ) {
     let enter_compact = {
@@ -980,31 +976,25 @@ fn install_shell_breakpoints(
 
     let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
         adw::BreakpointConditionLengthType::MaxWidth,
-        520.0,
+        NARROW_WIDTH,
         adw::LengthUnit::Px,
     ));
     {
         let window = window.clone();
-        let panel_split = panel_split.clone();
         let search_clamp = search_clamp.clone();
-        let search = search.clone();
+        let left_out = left_out_when_narrow.to_vec();
         narrow.connect_apply(move |_| {
-            panel_split.set_min_sidebar_width(200.0);
-            panel_split.set_max_sidebar_width(260.0);
+            left_out.iter().for_each(|widget| widget.set_visible(false));
             search_clamp.set_maximum_size(120);
-            search.set_placeholder_text(Some(""));
             window.add_css_class("flaccy-narrow");
         });
     }
     {
         let window = window.clone();
-        let panel_split = panel_split.clone();
         let search_clamp = search_clamp.clone();
-        let search = search.clone();
+        let left_out = left_out_when_narrow.to_vec();
         narrow.connect_unapply(move |_| {
-            panel_split.set_min_sidebar_width(260.0);
-            panel_split.set_max_sidebar_width(360.0);
-            search.set_placeholder_text(Some("Search"));
+            left_out.iter().for_each(|widget| widget.set_visible(true));
             if (window.width() as f64) > SHELL_COLLAPSE_WIDTH {
                 search_clamp.set_maximum_size(260);
             } else {
@@ -1854,6 +1844,9 @@ fn present_shortcuts(window: &adw::ApplicationWindow) {
                 ("Ctrl++", "Zoom in"),
                 ("Ctrl+-", "Zoom out"),
                 ("Ctrl+0", "Actual size"),
+                ("Ctrl+Shift+F", "Open or close Now Playing"),
+                ("Ctrl+K", "Show or hide the queue"),
+                ("Ctrl+Shift+L", "Show or hide the lyrics"),
                 ("Ctrl+Shift+N", "Show or hide Behind the Song"),
             ],
         ),
@@ -2144,110 +2137,43 @@ fn prepare_icons() {
     ui::icons::name_window_icon(&theme);
 }
 
-/// Records which side panel the shell is showing so the next launch reopens it.
-fn remember_side_panel(core: &Rc<AppCore>, split: &adw::OverlaySplitView, side_stack: &gtk::Stack) {
-    let panel = if split.shows_sidebar() {
-        side_stack.visible_child_name().map(|name| name.to_string())
-    } else {
-        None
-    };
-    let panel = panel.unwrap_or_default();
-    if core.config.borrow().side_panel == panel {
-        return;
-    }
-    core.config.borrow_mut().side_panel = panel;
-    core.save_config();
-}
+/// The panels the keys show and hide, by the action's name and the panel's. The Mac has the same ones with Command.
+const PANEL_KEYS: [(&str, &str, &str); 3] = [
+    ("queue", "queue", "<Control>k"),
+    ("lyrics", "lyrics", "<Control><Shift>l"),
+    ("behind-the-song", "notes", "<Control><Shift>n"),
+];
 
-/// Keeps a side panel live only while it is the one showing, so a closed
-/// queue or Behind the Song (the default) never rebuild on track changes; opening
-/// one reads once.
-fn follow_panel_visibility(
-    split: &adw::OverlaySplitView,
-    side_stack: &gtk::Stack,
-    name: &'static str,
-    set_active: Rc<dyn Fn(bool)>,
-) {
-    let shown = Rc::new(Cell::new(false));
-    let sync = {
-        let split = split.clone();
-        let side_stack = side_stack.clone();
-        Rc::new(move || {
-            let visible = split.shows_sidebar()
-                && side_stack.visible_child_name().as_deref() == Some(name);
-            if shown.replace(visible) != visible {
-                set_active(visible);
+/// Shows or hides the queue, the lyrics and Behind the Song from the keyboard: Now Playing's own column while that view is
+/// open, else the side panel. Ctrl+Shift+F opens and closes Now Playing itself.
+fn install_view_actions(app: &adw::Application, ui: &Rc<Ui>, side_panel: &Rc<ui::side_panel::SidePanel>) {
+    for (name, panel, keys) in PANEL_KEYS {
+        let action = gio::SimpleAction::new(name, None);
+        let (ui_ref, side_panel) = (Rc::clone(ui), Rc::clone(side_panel));
+        action.connect_activate(move |_, _| match now_playing_page(&ui_ref) {
+            Some(page) => {
+                let _ = page.activate_action(&format!("np.{name}"), None);
             }
-        })
-    };
-    {
-        let sync = Rc::clone(&sync);
-        split.connect_show_sidebar_notify(move |_| sync());
+            None => ui_ref.core.hub.emit(&ui::side_panel::event_for(panel, !side_panel.shows(panel))),
+        });
+        ui.window.add_action(&action);
+        app.set_accels_for_action(&format!("win.{name}"), &[keys]);
     }
-    side_stack.connect_visible_child_name_notify(move |_| sync());
-}
-
-/// Ctrl+Shift+N shows or hides Behind the Song: Now Playing's own column
-/// while that view is open, else the side panel.
-fn install_behind_the_song_action(
-    app: &adw::Application,
-    ui: &Rc<Ui>,
-    split: &adw::OverlaySplitView,
-    side_stack: &gtk::Stack,
-) {
-    let action = gio::SimpleAction::new("behind-the-song", None);
-    let shell = ui.shell.clone();
-    let split = split.clone();
-    let side_stack = side_stack.clone();
-    let hub = Rc::clone(&ui.core.hub);
-    action.connect_activate(move |_, _| {
-        let now_playing = shell
-            .visible_page()
-            .filter(|page| page.tag().as_deref() == Some("now-playing"));
-        if let Some(page) = now_playing {
-            let _ = page.activate_action("np.behind-the-song", None);
-            return;
-        }
-        let shown = split.shows_sidebar() && side_stack.visible_child_name().as_deref() == Some("notes");
-        hub.emit(&AppEvent::BehindTheSongToggled(!shown));
-    });
-    ui.window.add_action(&action);
-    app.set_accels_for_action("win.behind-the-song", &["<Control><Shift>n"]);
-}
-
-/// The side panel an event shows or hides, by its name in the side stack.
-fn side_panel_toggle(event: &AppEvent) -> Option<(&'static str, bool)> {
-    match event {
-        AppEvent::LyricsToggled(show) => Some(("lyrics", *show)),
-        AppEvent::QueueToggled(show) => Some(("queue", *show)),
-        AppEvent::BehindTheSongToggled(show) => Some(("notes", *show)),
-        _ => None,
-    }
-}
-
-/// The event that shows or hides the side panel called `name`.
-fn side_panel_event(name: &str, show: bool) -> Option<AppEvent> {
-    match name {
-        "lyrics" => Some(AppEvent::LyricsToggled(show)),
-        "queue" => Some(AppEvent::QueueToggled(show)),
-        "notes" => Some(AppEvent::BehindTheSongToggled(show)),
-        _ => None,
-    }
-}
-
-/// Reopens the side panel the shell was left on. Deferred so the panels are
-/// realized (and the shell breakpoints have run) before one slides in.
-fn restore_side_panel(core: &Rc<AppCore>) {
-    let panel = core.config.borrow().side_panel.clone();
-    if panel.is_empty() {
-        return;
-    }
-    let hub = Rc::clone(&core.hub);
-    glib::timeout_add_local_once(std::time::Duration::from_millis(150), move || {
-        if let Some(event) = side_panel_event(&panel, true) {
-            hub.emit(&event);
+    let now_playing = gio::SimpleAction::new("now-playing", None);
+    let ui_ref = Rc::clone(ui);
+    now_playing.connect_activate(move |_, _| {
+        if now_playing_page(&ui_ref).is_some() {
+            ui::leave_now_playing(&ui_ref);
+        } else if ui_ref.core.player.current_track().is_some() {
+            ui::now_playing::present(&ui_ref);
         }
     });
+    ui.window.add_action(&now_playing);
+    app.set_accels_for_action("win.now-playing", &["<Control><Shift>f"]);
+}
+
+fn now_playing_page(ui: &Ui) -> Option<adw::NavigationPage> {
+    ui.shell.visible_page().filter(|page| page.tag().as_deref() == Some("now-playing"))
 }
 
 /// Demo mode helper: FLACCY_DEMO_SEARCH types its value into the search box

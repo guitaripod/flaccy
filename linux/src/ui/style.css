@@ -158,8 +158,38 @@
 }
 
 /* Soften header/search/grid when the shell is phone-narrow. */
-.flaccy-narrow .album-grid {
-  margin: 12px;
+.flaccy-narrow .album-grid:not(.album-wall) {
+  margin: -12px;
+}
+
+.flaccy-narrow .album-grid:not(.album-wall) > child {
+  padding: 12px 4px;
+}
+
+.flaccy-narrow .artist-release {
+  padding: 0;
+}
+
+.flaccy-narrow .artist-release .home-tile {
+  padding: 4px;
+}
+
+.flaccy-narrow .stats-page {
+  margin: 0 -12px;
+}
+
+toggle-group.share-choices > toggle {
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.flaccy-narrow .stats-page > box > .linked > button {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.flaccy-narrow .stat-value {
+  font-size: 24px;
 }
 
 .flaccy-narrow .flaccy-search {

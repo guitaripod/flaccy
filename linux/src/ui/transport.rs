@@ -218,53 +218,21 @@ pub fn build(ui: &Rc<Ui>, bubble_host: &gtk::Overlay) -> gtk::Widget {
     quality.add_css_class("transport-wide-only");
     quality.set_visible(false);
 
-    let lyrics_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-lyrics-symbolic")
-        .tooltip_text("Lyrics")
-        .build();
-    lyrics_toggle.add_css_class("flat");
+    let lyrics_toggle = panel_toggle(ui, "flaccy-lyrics-symbolic", "Lyrics", "Ctrl+Shift+L", AppEvent::LyricsToggled);
     lyrics_toggle.add_css_class("transport-extra");
-    {
-        let ui = Rc::clone(ui);
-        lyrics_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::LyricsToggled(button.is_active()));
-        });
-    }
-
-    let notes_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-behind-the-song-symbolic")
-        .tooltip_text("Behind the Song")
-        .build();
-    notes_toggle.add_css_class("flat");
+    let notes_toggle = panel_toggle(
+        ui,
+        "flaccy-behind-the-song-symbolic",
+        "Behind the Song",
+        "Ctrl+Shift+N",
+        AppEvent::BehindTheSongToggled,
+    );
     notes_toggle.add_css_class("transport-extra");
     lyrics_toggle
         .bind_property("visible", &notes_toggle, "visible")
         .sync_create()
         .build();
-    {
-        let ui = Rc::clone(ui);
-        notes_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::BehindTheSongToggled(button.is_active()));
-        });
-    }
-
-    let queue_toggle = gtk::ToggleButton::builder()
-        .icon_name("flaccy-queue-symbolic")
-        .tooltip_text("Queue")
-        .build();
-    queue_toggle.add_css_class("flat");
-    {
-        let ui = Rc::clone(ui);
-        queue_toggle.connect_toggled(move |button| {
-            ui.core
-                .hub
-                .emit(&AppEvent::QueueToggled(button.is_active()));
-        });
-    }
+    let queue_toggle = panel_toggle(ui, "flaccy-queue-symbolic", "Queue", "Ctrl+K", AppEvent::QueueToggled);
 
     let sleep_menu = gio::Menu::new();
     for minutes in [15, 30, 45, 60, 90] {
@@ -560,6 +528,19 @@ fn is_local_playback(event: &AppEvent) -> bool {
             | AppEvent::SleepTimerChanged { .. }
             | AppEvent::AlbumArtworkChanged { .. }
     )
+}
+
+/// One of the bar's buttons for the panel at the window's end, pressed while that panel is open.
+fn panel_toggle(ui: &Rc<Ui>, icon: &str, name: &str, keys: &str, toggled: fn(bool) -> AppEvent) -> gtk::ToggleButton {
+    let toggle = gtk::ToggleButton::builder()
+        .icon_name(icon)
+        .tooltip_text(format!("{name} ({keys})"))
+        .build();
+    toggle.update_property(&[gtk::accessible::Property::Label(name)]);
+    toggle.add_css_class("flat");
+    let hub = Rc::clone(&ui.core.hub);
+    toggle.connect_toggled(move |button| hub.emit(&toggled(button.is_active())));
+    toggle
 }
 
 /// What the transport needs to draw the device Play On controls over its own handlers.
