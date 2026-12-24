@@ -518,6 +518,8 @@ pub fn mix_hero(ui: &Rc<Ui>, hero: &MixHero, mode: PageMode, on_color: OnColor) 
     let mut body: Vec<gtk::Widget> = Vec::new();
     if let Some(starts) = &hero.starts_with {
         let starts = text(starts, &["dim", "caption"]);
+        starts.set_wrap(true);
+        starts.set_lines(2);
         starts.set_margin_top(if compact { 0 } else { 6 });
         body.push(starts.upcast());
     }
