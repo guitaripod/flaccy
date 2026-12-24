@@ -74996,13 +74996,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يُجدول إصدار ملخص السنة في الموسيقى دائمًا في الأول من ديسمبر ما دامت الإشعارات مفعّلة."
+            "value": "يُجدول “حصاد الموسيقى” دائمًا في الأول من ديسمبر ما دامت الإشعارات مفعّلة."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "En årlig udgivelse af Årets musik er altid planlagt til 1. december, så længe notifikationer er slået til."
+            "value": "Året i musik er altid planlagt til 1. december, så længe notifikationer er slået til."
           }
         },
         "de": {
@@ -75020,7 +75020,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vuosittainen Vuosi musiikissa -julkaisu on aina ajastettu joulukuun 1. päivälle, kun ilmoitukset ovat päällä."
+            "value": "Vuosi musiikissa on aina ajastettu joulukuun 1. päivälle, kun ilmoitukset ovat päällä."
           }
         },
         "fr": {
@@ -75038,7 +75038,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tónlistarárið þitt kemur alltaf 1. desember á meðan tilkynningar eru kveiktar."
+            "value": "Árið í tónlist kemur alltaf 1. desember á meðan tilkynningar eru kveiktar."
           }
         },
         "it": {
@@ -75062,7 +75062,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Så lenge varsler er på, er Musikkåret alltid planlagt til 1. desember."
+            "value": "Så lenge varsler er på, er Året i musikk alltid planlagt til 1. desember."
           }
         },
         "pl": {
@@ -75086,13 +75086,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "En årlig Year in Music-leverans schemaläggs alltid den 1 december när notiser är på."
+            "value": "Årets musik är alltid schemalagt till den 1 december när notiser är på."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "สรุปดนตรีประจำปีจะส่งทุกวันที่ 1 ธันวาคมเสมอ ขณะเปิดการแจ้งเตือน"
+            "value": "ปีแห่งดนตรีจะส่งทุกวันที่ 1 ธันวาคมเสมอ ขณะเปิดการแจ้งเตือน"
           }
         },
         "tr": {
@@ -82559,7 +82559,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أضف أغانٍ من تطبيق الملفات أو من NAS أو من جهاز الكمبيوتر، أو ابدأ بألبوم تجريبي مجاني."
+            "value": "أضف أغانٍ من تطبيق الملفات أو من NAS أو من جهاز الكمبيوتر، أو ابدأ بألبوم عيّنة مجاني."
           }
         },
         "da": {
@@ -109088,7 +109088,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختر مجلدًا للموسيقى على هذا Mac، أو استورد ملفات، أو ابدأ بألبوم تجريبي مجاني."
+            "value": "اختر مجلدًا للموسيقى على هذا Mac، أو استورد ملفات، أو ابدأ بألبوم عيّنة مجاني."
           }
         },
         "da": {
@@ -146658,7 +146658,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تنزيل ألبوم تجريبي"
+            "value": "تنزيل ألبوم العيّنة"
           }
         },
         "da": {
@@ -149278,7 +149278,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "جارٍ تنزيل ألبوم تجريبي… %@"
+            "value": "جارٍ تنزيل ألبوم العيّنة… %@"
           }
         },
         "da": {
@@ -184466,7 +184466,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скрыть предлагаемые песни"
+            "value": "Скрыть рекомендуемые песни"
           }
         },
         "sv": {
@@ -194220,7 +194220,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "متابعة الاستماع"
+            "value": "العودة إلى الاستماع"
           }
         },
         "da": {
@@ -194328,7 +194328,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiếp tục nghe"
+            "value": "Nghe lại"
           }
         },
         "zh-Hans": {
@@ -194480,7 +194480,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مجرد تصفّح؟ شغّل ألبوم العينة المجاني"
+            "value": "مجرد تصفّح؟ شغّل ألبوم العيّنة المجاني"
           }
         },
         "da": {
@@ -201633,7 +201633,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bibliotekradio"
+            "value": "Biblioteksradio"
           }
         },
         "th": {
@@ -203969,7 +203969,7 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Aygıtı Jellyfin’de Bağla"
+            "value": "Bu Cihazı Jellyfin’de Bağla"
           }
         },
         "vi": {
@@ -219150,13 +219150,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mixer och bibliotekets radio"
+            "value": "Mixar och Biblioteksradio"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "มิกซ์และวิทยุคลังเพลง"
+            "value": "มิกซ์และวิทยุจากคลัง"
           }
         },
         "tr": {
@@ -219168,7 +219168,7 @@
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mix và Radio thư viện"
+            "value": "Mix và Đài thư viện"
           }
         },
         "zh-Hans": {
@@ -220326,7 +220326,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fler mixer visas när du lyssnar"
+            "value": "Fler mixar visas när du lyssnar"
           }
         },
         "th": {
@@ -237479,7 +237479,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kappaleet eivät täsmää kohteeseen ”%@” juuri nyt"
+            "value": "Mikään kappale ei vastaa hakua ”%@” juuri nyt"
           }
         },
         "fr": {
@@ -237521,7 +237521,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ingen sanger samsvarer «%@» akkurat nå"
+            "value": "Ingen sanger passer til «%@» akkurat nå"
           }
         },
         "pl": {
@@ -252395,7 +252395,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открыть путеводитель по прослушиванию"
+            "value": "Открыть гид по прослушиванию"
           }
         },
         "sv": {
@@ -254669,7 +254669,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Åbner afspilningsskærmen"
+            "value": "Åbner Afspilles nu"
           }
         },
         "de": {
@@ -255533,7 +255533,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открывает эту карточку путеводителя по прослушиванию"
+            "value": "Открывает эту карточку гида по прослушиванию"
           }
         },
         "sv": {
@@ -269830,13 +269830,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "شغّل بعض الموسيقى وستُبنى “سنتك في الموسيقى” تلقائيًا. أو اختر سنة أخرى من الأعلى."
+            "value": "شغّل بعض الموسيقى وسيُبنى “حصاد الموسيقى” تلقائيًا. أو اختر سنة أخرى من الأعلى."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Afspil noget musik, så bygger Årets musik sig selv. Eller vælg et andet år ovenfor."
+            "value": "Afspil noget musik, så bygger Året i musik sig selv. Eller vælg et andet år ovenfor."
           }
         },
         "de": {
@@ -269854,7 +269854,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toista musiikkia, niin Vuoden musiikki rakentuu itsestään. Tai valitse yllä toinen vuosi."
+            "value": "Toista musiikkia, niin Vuosi musiikissa rakentuu itsestään. Tai valitse yllä toinen vuosi."
           }
         },
         "fr": {
@@ -269872,7 +269872,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spilaðu tónlist og tónlistarárið þitt byggist upp af sjálfu sér. Eða veldu annað ár hér fyrir ofan."
+            "value": "Spilaðu tónlist og „Árið í tónlist“ byggist upp af sjálfu sér. Eða veldu annað ár hér fyrir ofan."
           }
         },
         "it": {
@@ -269896,7 +269896,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spill litt musikk, så bygger Årets musikk seg selv. Eller velg et annet år over."
+            "value": "Spill litt musikk, så bygger Året i musikk seg selv. Eller velg et annet år over."
           }
         },
         "pl": {
@@ -269920,13 +269920,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spela lite musik så byggs din årssammanställning av sig själv. Eller välj ett annat år ovan."
+            "value": "Spela lite musik så byggs Årets musik av sig själv. Eller välj ett annat år ovan."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เล่นเพลงสักหน่อย แล้วสรุปปีด้วยเพลงของคุณจะสร้างขึ้นเอง หรือเลือกปีอื่นด้านบน"
+            "value": "เล่นเพลงสักหน่อย แล้วปีแห่งดนตรีของคุณจะสร้างขึ้นเอง หรือเลือกปีอื่นด้านบน"
           }
         },
         "tr": {
@@ -270090,7 +270090,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشغيل ألبوم العينة"
+            "value": "تشغيل ألبوم العيّنة"
           }
         },
         "da": {
@@ -285044,7 +285044,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "QR-kode, der tilføjer en enhed til dette Macs bibliotek"
+            "value": "QR-kode, der tilføjer en enhed til denne Macs bibliotek"
           }
         },
         "de": {
@@ -297677,7 +297677,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إزالة من “متابعة الاستماع”"
+            "value": "إزالة من “العودة إلى الاستماع”"
           }
         },
         "da": {
@@ -297701,13 +297701,13 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poista osiosta ”Palaa takaisin”"
+            "value": "Poista osiosta ”Jatka siitä, mihin jäit”"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retirer de Reprendre"
+            "value": "Retirer de « Reprendre l’écoute »"
           }
         },
         "id": {
@@ -297719,13 +297719,13 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fjarlægja úr „Halda áfram“"
+            "value": "Fjarlægja úr „Hlusta aftur“"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimuovi da Riprendi"
+            "value": "Rimuovi da “Torna ad ascoltare”"
           }
         },
         "ja": {
@@ -297755,13 +297755,13 @@
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remover de Retomar"
+            "value": "Remover de “Voltar a ouvir”"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить из «Продолжить»"
+            "value": "Удалить из «Вернуться к музыке»"
           }
         },
         "sv": {
@@ -297773,19 +297773,19 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบออกจาก “ฟังต่อ”"
+            "value": "ลบออกจาก “กลับมาฟังต่อ”"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaldığın Yerden Devam Et Bölümünden Kaldır"
+            "value": "“Dinlemeye Dön” Bölümünden Kaldır"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa khỏi Nghe tiếp"
+            "value": "Xóa khỏi Nghe lại"
           }
         },
         "zh-Hans": {
@@ -311004,7 +311004,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت إضافة ألبوم تجريبي — Open Goldberg Variations (CC0)"
+            "value": "تمت إضافة ألبوم العيّنة — Open Goldberg Variations (CC0)"
           }
         },
         "da": {
@@ -311134,7 +311134,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "فشل تنزيل العينة — تحقّق من اتصالك"
+            "value": "فشل تنزيل ألبوم العيّنة — تحقّق من اتصالك"
           }
         },
         "da": {
@@ -311264,7 +311264,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "توقّف تنزيل العينة"
+            "value": "توقّف تنزيل ألبوم العيّنة"
           }
         },
         "da": {
@@ -326279,7 +326279,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Del dette Macs bibliotek med din iPhone og iPad, med playlister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
+            "value": "Del denne Macs bibliotek med din iPhone og iPad, med playlister, likede sange, afspilninger og lydstyrke pr. sang synkroniseret."
           }
         },
         "de": {
@@ -330542,7 +330542,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "แสดงเพลงที่แนะนำ"
+            "value": "แสดงเพลงแนะนำ"
           }
         },
         "tr": {
@@ -343926,13 +343926,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "تحت الأضواء"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Rampelys"
           }
         },
         "de": {
@@ -343950,7 +343950,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Valokeila"
           }
         },
         "fr": {
@@ -343962,13 +343962,13 @@
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Sorotan"
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Sviðsljós"
           }
         },
         "it": {
@@ -343992,7 +343992,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Rampelys"
           }
         },
         "pl": {
@@ -344010,31 +344010,31 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Прожектор"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Rampljus"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "สปอตไลต์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Spot Işığı"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Spotlight"
+            "value": "Tiêu điểm"
           }
         },
         "zh-Hans": {
@@ -367699,7 +367699,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انقطع تنزيل ألبوم العينة. حاول مرة أخرى لمتابعة التنزيل من حيث توقف."
+            "value": "انقطع تنزيل ألبوم العيّنة. حاول مرة أخرى لمتابعة التنزيل من حيث توقف."
           }
         },
         "da": {
@@ -367829,7 +367829,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ألبوم العينة بحجم نحو 130 ميغابايت، وقد يكون لهذا الاتصال حد للبيانات. يُفضَّل تنزيله عبر Wi-Fi."
+            "value": "ألبوم العيّنة بحجم نحو 130 ميغابايت، وقد يكون لهذا الاتصال حد للبيانات. يُفضَّل تنزيله عبر Wi-Fi."
           }
         },
         "da": {
@@ -367959,7 +367959,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "ألبوم العينة بحجم نحو 130 ميغابايت، ووضع البيانات المنخفضة يطلب من التطبيقات استخدام بيانات أقل."
+            "value": "ألبوم العيّنة بحجم نحو 130 ميغابايت، ووضع البيانات المنخفضة يطلب من التطبيقات استخدام بيانات أقل."
           }
         },
         "da": {
@@ -407618,13 +407618,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تصدر الطبعة الخاصة من “سنتك في الموسيقى” دائمًا في 1 ديسمبر. سيصل إشعار الاختبار خلال ثوانٍ، أقفل الشاشة أو انتقل إلى الرئيسية لرؤية البطاقة كاملة."
+            "value": "تصدر الطبعة الخاصة من “حصاد الموسيقى” دائمًا في 1 ديسمبر. سيصل إشعار الاختبار خلال ثوانٍ، أقفل الشاشة أو انتقل إلى الرئيسية لرؤية البطاقة كاملة."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din særudgave af musikåret kommer altid 1. december. Testnotifikationen kommer om få sekunder – lås skærmen, eller stryg til hjemmeskærmen for at se hele kortet."
+            "value": "Særudgaven af Året i musik kommer altid 1. december. Testnotifikationen kommer om få sekunder – lås skærmen, eller stryg til hjemmeskærmen for at se hele kortet."
           }
         },
         "de": {
@@ -407642,7 +407642,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musiikkivuoden erikoisjulkaisu ilmestyy aina 1. joulukuuta. Testi-ilmoitus saapuu muutaman sekunnin kuluttua. Lukitse näyttö tai siirry Koti-valikkoon nähdäksesi koko kortin."
+            "value": "Vuosi musiikissa -erikoisjulkaisu ilmestyy aina 1. joulukuuta. Testi-ilmoitus saapuu muutaman sekunnin kuluttua. Lukitse näyttö tai siirry Koti-valikkoon nähdäksesi koko kortin."
           }
         },
         "fr": {
@@ -407660,7 +407660,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sérútgáfa af Tónlistarárinu þínu kemur alltaf 1. desember. Prófunartilkynningin birtist eftir nokkrar sekúndur: læstu skjánum eða strjúktu yfir á heimaskjáinn til að sjá allt spjaldið."
+            "value": "Sérútgáfan af „Árið í tónlist“ kemur alltaf 1. desember. Prófunartilkynningin birtist eftir nokkrar sekúndur: læstu skjánum eða strjúktu yfir á heimaskjáinn til að sjá allt spjaldið."
           }
         },
         "it": {
@@ -407684,7 +407684,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Musikkårets spesialutgave kommer alltid 1. desember. Testvarselet kommer om noen sekunder – lås skjermen eller sveip til Hjem-skjermen for å se hele kortet."
+            "value": "Spesialutgaven av Året i musikk kommer alltid 1. desember. Testvarselet kommer om noen sekunder – lås skjermen eller sveip til Hjem-skjermen for å se hele kortet."
           }
         },
         "pl": {
@@ -407708,13 +407708,13 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Specialutgåvan av ditt musikår kommer alltid den 1 december. Testnotisen kommer inom några sekunder. Lås skärmen eller svep till hemskärmen för att se hela kortet."
+            "value": "Specialutgåvan av Årets musik kommer alltid den 1 december. Testnotisen kommer inom några sekunder. Lås skärmen eller svep till hemskärmen för att se hela kortet."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ฉบับพิเศษสรุปปีด้วยเพลงของคุณจะมาถึงทุกวันที่ 1 ธันวาคม การแจ้งเตือนทดสอบจะมาถึงในไม่กี่วินาที — ล็อกหน้าจอหรือปัดไปหน้าหลักเพื่อดูการ์ดทั้งใบ"
+            "value": "ฉบับพิเศษของปีแห่งดนตรีจะมาถึงทุกวันที่ 1 ธันวาคม การแจ้งเตือนทดสอบจะมาถึงในไม่กี่วินาที — ล็อกหน้าจอหรือปัดไปหน้าหลักเพื่อดูการ์ดทั้งใบ"
           }
         },
         "tr": {
