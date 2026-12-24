@@ -40,6 +40,9 @@ enum SyncMeta {
     static let role = "role"
     static let recording = "recording"
     static let reseedCoverRetry = "reseed_cover_retry"
+    static let albumCovers = "album_covers"
+    static let albumCoversImported = "album_covers_imported"
+    static let playlistCoversImported = "playlist_covers_imported"
 
     static func get(_ db: Database, _ key: String) throws -> String? {
         let fetch = try db.cachedStatement(sql: "SELECT value FROM sync_meta WHERE key = ?")

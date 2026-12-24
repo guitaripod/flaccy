@@ -276,6 +276,9 @@ extension DatabaseManager {
                     ON CONFLICT(title, artist) DO UPDATE SET customCoverData = excluded.customCoverData
                     """, arguments: [key.title, key.artist, data])
             }
+            try ServerSyncRecorder(db, gate: serverSyncGate)?.albumCoverSet(
+                names: keys.map { AlbumCoverName(title: $0.title, artist: $0.artist) }, data: data
+            )
         }
     }
 
@@ -287,6 +290,9 @@ extension DatabaseManager {
                     arguments: [key.title, key.artist]
                 )
             }
+            try ServerSyncRecorder(db, gate: serverSyncGate)?.albumCoverCleared(
+                names: keys.map { AlbumCoverName(title: $0.title, artist: $0.artist) }
+            )
         }
     }
 

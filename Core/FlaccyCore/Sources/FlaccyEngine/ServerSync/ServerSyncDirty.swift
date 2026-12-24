@@ -33,6 +33,12 @@ public struct ServerCoverNeed: Sendable, Equatable, Hashable {
     public var hash: String
 }
 
+/// A picture the server names for an album of this library that this device does not have yet.
+struct AlbumCoverNeed: Sendable, Equatable {
+    var key: String
+    var hash: String
+}
+
 /// What changed in the app tables, so the screens repaint only that.
 public struct ServerSyncChanges: Sendable, Equatable {
     public var playlists = false
@@ -49,12 +55,17 @@ public struct ServerSyncChanges: Sendable, Equatable {
     public var smartPlaylists = false
     /// A song's start or stop time that another device set.
     public var songTimes = false
+    /// The names of albums whose chosen cover another device changed.
+    public var albumCovers: Set<AlbumCoverName> = []
+    /// Playlists whose chosen cover another device changed, by their id here.
+    public var playlistCovers: Set<Int64> = []
 
     public init() {}
 
     public var isEmpty: Bool {
         !playlists && !loves && !lyricsOffsets && !songGains && !playheads && listens == 0 && scalarKeys.isEmpty
             && editedTrackIDs.isEmpty && !albumDetails && !smartPlaylists && !songTimes
+            && albumCovers.isEmpty && playlistCovers.isEmpty
     }
 
     mutating func merge(_ other: ServerSyncChanges) {
@@ -69,6 +80,8 @@ public struct ServerSyncChanges: Sendable, Equatable {
         albumDetails = albumDetails || other.albumDetails
         smartPlaylists = smartPlaylists || other.smartPlaylists
         songTimes = songTimes || other.songTimes
+        albumCovers.formUnion(other.albumCovers)
+        playlistCovers.formUnion(other.playlistCovers)
     }
 }
 

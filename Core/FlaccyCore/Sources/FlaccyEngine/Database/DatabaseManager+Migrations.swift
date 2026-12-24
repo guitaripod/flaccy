@@ -533,6 +533,10 @@ extension DatabaseManager {
             }
         }
 
+        migrator.registerMigration("v44") { db in
+            try ServerSyncSchema.createCovers(db)
+        }
+
         return migrator
     }
 }

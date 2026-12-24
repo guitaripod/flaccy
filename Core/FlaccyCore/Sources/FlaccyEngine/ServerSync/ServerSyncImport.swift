@@ -39,8 +39,8 @@ final class NormalizedPlaylistNames: @unchecked Sendable {
 }
 
 /// The first connect (PROTOCOL.md section 13): what a database that already holds playlists, loves, song volumes and plays hands to a
-/// server it has just enrolled with. Playlists and entries get ids every device derives identically, loves, song volumes and covers go
-/// out at the import floor stamp so any real action wins over them, and plays go out as migrated listens in batches of 500.
+/// server it has just enrolled with. Playlists and entries get ids every device derives identically, loves and song volumes go
+/// out at the import floor stamp so any real action wins over them, covers follow the first pull, and plays go out as migrated listens in batches of 500.
 ///
 /// The work is cut into steps that each commit in a few milliseconds, so the person's own writes never wait on it, and it is
 /// resumable: its place is kept in `sync_meta` as cursors over row ids. Writes made while it runs are recorded as usual; a row
@@ -53,7 +53,6 @@ enum SyncImport {
     static let loveChunk = 400
     static let songGainChunk = 400
     static let listenChunk = 300
-    static let maxCoverBytes = 2 * 1024 * 1024
 
     static let playlistFloor = "import_playlist_floor"
     static let playlistCursor = "import_playlist_cursor"
@@ -170,15 +169,43 @@ enum SyncImport {
         let touches = [SyncPending.playlistKey(id)]
         batch.append(NewMutation("playlist.create", ["id": .string(id), "name": .string(name)], touches: touches))
         report.playlists += 1
-        if let cover: Data = row["customCoverData"], !cover.isEmpty, cover.count <= maxCoverBytes {
+        if let cover: Data = row["customCoverData"], AlbumCovers.fits(cover) { report.covers += 1 }
+        return id
+    }
+
+    /// Offers the covers chosen before this link, or before the server could keep them, once and after the first pull, so a cover
+    /// another device already put there wins.
+    static func importCoversIfNeeded(_ db: Database, nowMs: Int64) throws {
+        if try SyncMeta.get(db, SyncMeta.playlistCoversImported) == nil {
+            try importPlaylistCovers(db, nowMs: nowMs)
+            try SyncMeta.set(db, SyncMeta.playlistCoversImported, "1")
+        }
+        if try SyncMeta.get(db, SyncMeta.albumCovers) != nil, try SyncMeta.get(db, SyncMeta.albumCoversImported) == nil {
+            try SyncPending.appendAll(db, try AlbumCovers.offers(db, stamp: floorStamp), nowMs: nowMs)
+            try SyncMeta.set(db, SyncMeta.albumCoversImported, "1")
+        }
+    }
+
+    /// A playlist's creation stamps its cover too, so an offer stamped any earlier would lose to an empty cover nobody chose. It is
+    /// stamped now instead, and only where no device has chosen or removed a cover.
+    private static func importPlaylistCovers(_ db: Database, nowMs: Int64) throws {
+        let ids = try String.fetchAll(
+            db, sql: "SELECT syncId FROM playlists WHERE syncId IS NOT NULL AND customCoverData IS NOT NULL ORDER BY id"
+        )
+        for id in ids {
+            let touch = SyncPending.playlistKey(id)
+            let base = try SyncBase.head(db, playlistID: id)
+            let untouched = base.map { $0.coverBlob == nil && ($0.stamps.cover >> 16) / 1000 <= $0.createdAt } ?? true
+            guard untouched, try !SyncPending.isWaiting(db, touching: touch, names: ["playlist.setCover", "playlist.clearCover"]),
+                  let cover = try Data.fetchOne(db, sql: "SELECT customCoverData FROM playlists WHERE syncId = ?", arguments: [id]),
+                  AlbumCovers.fits(cover)
+            else { continue }
             let hash = SyncMaterializer.hexDigest(cover)
             try db.execute(sql: "INSERT OR IGNORE INTO sync_blobs (hash, data) VALUES (?, ?)", arguments: [hash, cover])
-            batch.append(NewMutation(
-                "playlist.setCover", ["id": .string(id), "blob": .string(hash)], touches: touches, stamp: floorStamp
-            ))
-            report.covers += 1
+            try SyncPending.append(
+                db, NewMutation("playlist.setCover", ["id": .string(id), "blob": .string(hash)], touches: [touch]), nowMs: nowMs
+            )
         }
-        return id
     }
 
     /// True when no playlist created before this one, or created with it and stored earlier, carries the same normalized name.

@@ -82,6 +82,11 @@ enum SyncBase {
         return CorePlaylistDoc(playlist: head, entries: entries)
     }
 
+    /// A playlist without its entries.
+    static func head(_ db: Database, playlistID: String) throws -> CorePlaylist? {
+        try value(db, kind: playlist, id: playlistID)
+    }
+
     static func love(_ db: Database, songKey: String) throws -> CoreLove? {
         try value(db, kind: love, id: songKey)
     }

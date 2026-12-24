@@ -46,6 +46,39 @@ final class LibraryEditDocumentsTests: XCTestCase {
         XCTAssertNil(AlbumDetailsDocument(json: .object(["artist": .string("A")])))
     }
 
+    func testAnAlbumCoverNamesItsPictureAndTheSongsItCovers() throws {
+        let blob = String(repeating: "ab", count: 32)
+        let names = [("Album", "Artist"), ("Album", "Artist feat. Guest"), ("Album (Disc 2)", "Artist")]
+            .map { AlbumCoverName(title: $0.0, artist: $0.1) }
+        let document = try XCTUnwrap(AlbumCoverDocument(names: names, blob: blob))
+        XCTAssertEqual(document.json, .object([
+            "v": .int(1), "title": .string("Album"), "artist": .string("Artist"), "blob": .string(blob),
+            "names": .array([
+                .array([.string("Album"), .string("Artist feat. Guest")]), .array([.string("Album (Disc 2)"), .string("Artist")]),
+            ]),
+        ]))
+        XCTAssertEqual(AlbumCoverDocument(json: try roundTrip(document.json)), document)
+        XCTAssertEqual(AlbumCoverDocument.scalarKey(albumKey: "ab"), "pref/cover/ab")
+        XCTAssertNil(AlbumCoverDocument(names: [], blob: blob))
+        XCTAssertNil(AlbumCoverDocument(names: [AlbumCoverName(title: "", artist: "Artist")], blob: blob))
+    }
+
+    func testAnAlbumCoverWithoutAUsablePictureNamesNone() throws {
+        for blob: ServerJSON in [.null, .string("../secret"), .string(String(repeating: "AB", count: 32)), .int(7)] {
+            let document = try XCTUnwrap(AlbumCoverDocument(json: .object(["title": .string("A"), "artist": .string("B"), "blob": blob])))
+            XCTAssertNil(document.blob)
+            XCTAssertTrue(document.names.isEmpty)
+        }
+        XCTAssertNil(AlbumCoverDocument(json: .object(["title": .string(""), "artist": .string("B")])))
+    }
+
+    func testACompilationOfManyPerformersStaysUnderTheServersLimit() throws {
+        let names = (0..<500).map { AlbumCoverName(title: "A \"Quoted\" Compilation", artist: "Performer \"\($0)\"") }
+        let document = try XCTUnwrap(AlbumCoverDocument(names: names, blob: String(repeating: "0", count: 64)))
+        XCTAssertGreaterThan(document.names.count, 40)
+        XCTAssertLessThan(try XCTUnwrap(document.json.text).utf8.count, 4_096)
+    }
+
     func testSmartRulesTravelAsTextSoAFullRangeSeedSurvives() throws {
         let rules = SmartPlaylistRules(conditions: [SmartCondition(field: .loved, op: .isTrue)], seed: UInt64.max - 1)
         let document = SmartPlaylistDocument(name: "Loved", rules: rules, createdAtMs: 1_700_000_000_000)

@@ -157,6 +157,23 @@ final class ServerSyncStore: Sendable {
         }
     }
 
+    /// Remembers what the connected server can keep, from the features its `/hello` lists.
+    func noteFeatures(_ features: [String]) throws {
+        let keeps = features.contains(AlbumCovers.feature)
+        guard keeps != (try meta(SyncMeta.albumCovers) != nil) else { return }
+        try setMeta(SyncMeta.albumCovers, keeps ? "1" : nil)
+    }
+
+    /// Queues the covers chosen before this link, or before the server could keep them, once. Call it after a pull.
+    func offerEarlierCovers() throws {
+        let offered = try database.dbQueue.read { db in
+            try SyncMeta.get(db, SyncMeta.playlistCoversImported) != nil
+                && (SyncMeta.get(db, SyncMeta.albumCovers) == nil || SyncMeta.get(db, SyncMeta.albumCoversImported) != nil)
+        }
+        guard !offered else { return }
+        try database.dbQueue.write { try SyncImport.importCoversIfNeeded($0, nowMs: nowMs) }
+    }
+
     func isStructureImported() throws -> Bool {
         try database.dbQueue.read { try SyncImport.isStructureDone($0) }
     }
@@ -183,11 +200,26 @@ final class ServerSyncStore: Sendable {
     func blobs(for mutations: [ServerMutation]) throws -> [(hash: String, data: Data?)] {
         var hashes = mutations.filter { $0.name == "playlist.setCover" }.compactMap { $0.args["blob"]?.string }
         hashes.append(contentsOf: mutations.flatMap(ReseedCovers.hashes(in:)))
+        hashes.append(contentsOf: mutations.flatMap(AlbumCovers.hashes(in:)))
         var seen = Set<String>()
         return try database.dbQueue.read { db in
             try hashes.filter { seen.insert($0).inserted }.map { hash in
-                (hash, try Data.fetchOne(db, sql: "SELECT data FROM sync_blobs WHERE hash = ?", arguments: [hash]))
+                (hash, try Data.fetchOne(db, sql: "SELECT data FROM sync_blobs WHERE hash = ?", arguments: [hash])
+                    ?? AlbumCovers.data(db, hash: hash))
             }
+        }
+    }
+
+    /// The server would not take these pictures: they stay on this device alone, nothing the server says clears them, and the
+    /// album covers not yet sent stop naming them, so no other device waits for one.
+    func dropCovers(_ hashes: Set<String>) throws {
+        guard !hashes.isEmpty else { return }
+        try database.dbQueue.write { db in
+            for hash in hashes {
+                try db.execute(sql: "DELETE FROM sync_blobs WHERE hash = ?", arguments: [hash])
+                try db.execute(sql: "DELETE FROM sync_covers WHERE blob = ?", arguments: [hash])
+            }
+            try AlbumCovers.strip(db, hashes)
         }
     }
 
@@ -484,7 +516,16 @@ final class ServerSyncStore: Sendable {
         }
     }
 
-    func applyCover(_ need: ServerCoverNeed, data: Data) throws -> Bool {
+    func missingAlbumCovers() throws -> [AlbumCoverNeed] {
+        try database.dbQueue.read { try AlbumCovers.missing($0) }
+    }
+
+    func applyAlbumCover(_ need: AlbumCoverNeed, data: Data) throws -> Set<AlbumCoverName> {
+        try database.dbQueue.write { try AlbumCovers.apply($0, need: need, data: data) }
+    }
+
+    /// Stores a fetched playlist cover and answers the playlist's id here.
+    func applyCover(_ need: ServerCoverNeed, data: Data) throws -> Int64? {
         try database.dbQueue.write {
             try SyncMaterializer.applyCover($0, playlistSyncID: need.playlistSyncID, hash: need.hash, data: data)
         }

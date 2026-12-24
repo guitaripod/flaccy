@@ -19,7 +19,9 @@ nonisolated enum AlbumArtworkEditor {
 
     static let outputPixelSize: CGFloat = 1600
     static let maximumSourcePixels: CGFloat = 3200
-    private static let jpegQuality: CGFloat = 0.9
+    /// The qualities a cover is saved at, the best first, until one fits the size Flaccy Server stores.
+    private static let jpegQualities: [CGFloat] = [0.9, 0.8, 0.7, 0.55]
+    private static let maximumJPEGBytes = 2 * 1024 * 1024
 
     static func keys(for album: Album) -> [(title: String, artist: String)] {
         var seen = Set<String>()
@@ -44,7 +46,7 @@ nonisolated enum AlbumArtworkEditor {
     }
 
     static func encode(_ image: PlatformImage) -> Data? {
-        image.jpegData(compressionQuality: jpegQuality)
+        smallEnough { image.jpegData(compressionQuality: $0) }
     }
 
     /// Decodes picked or downloaded bytes at no more than the source ceiling,
@@ -86,13 +88,28 @@ nonisolated enum AlbumArtworkEditor {
         )
     }
 
+    /// The first of the qualities whose JPEG a server would keep, or the smallest there is.
+    private static func smallEnough(_ encoded: (CGFloat) -> Data?) -> Data? {
+        var smallest: Data?
+        for quality in jpegQualities {
+            guard let data = encoded(quality) else { break }
+            smallest = data
+            if data.count <= maximumJPEGBytes { break }
+        }
+        return smallest
+    }
+
     private static func jpegData(from image: CGImage) -> Data? {
+        smallEnough { jpegData(from: image, quality: $0) }
+    }
+
+    private static func jpegData(from image: CGImage, quality: CGFloat) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(
             data, UTType.jpeg.identifier as CFString, 1, nil
         ) else { return nil }
         CGImageDestinationAddImage(destination, image, [
-            kCGImageDestinationLossyCompressionQuality: jpegQuality,
+            kCGImageDestinationLossyCompressionQuality: quality,
         ] as CFDictionary)
         return CGImageDestinationFinalize(destination) ? data as Data : nil
     }

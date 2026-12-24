@@ -105,6 +105,19 @@ enum SyncPending {
         try append(db, NewMutation(listenRecord, ["listens": [listen]]), nowMs: nowMs)
     }
 
+    /// True while a change that touches `key` is queued, or sent and not yet confirmed by a pull. With `names`, only those changes count.
+    static func isWaiting(_ db: Database, touching key: String, names: Set<String>? = nil) throws -> Bool {
+        let found = try String.fetchAll(
+            db,
+            sql: """
+                SELECT p.name FROM sync_pending_keys k JOIN sync_pending p ON p.mutation_id = k.mutation_id
+                WHERE k.key = ? AND p.failed = 0
+                """,
+            arguments: [key]
+        )
+        return found.contains { names?.contains($0) ?? true }
+    }
+
     /// Gives each recorded play in a queued `listen.record` that no push was answered for the id `newID` makes from its old one.
     static func reassignUnacknowledgedListens(_ db: Database, to newID: (_ old: String) throws -> String) throws {
         let rows = try Row.fetchAll(
