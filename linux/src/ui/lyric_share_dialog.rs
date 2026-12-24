@@ -32,6 +32,13 @@ const RELOAD_DELAY: Duration = Duration::from_millis(250);
 const COVER_SIZE: u32 = 600;
 /// How wide the preview column is.
 const PREVIEW_WIDTH: i32 = 380;
+/// How much room the choices need for the names in them.
+const CHOICES_WIDTH: i32 = 360;
+/// The widest dialog that has no room for the choices beside the preview, and
+/// how high the preview then stands above them.
+const STACKED_WIDTH: f64 = 760.0;
+const STACKED_PREVIEW_HEIGHT: i32 = 300;
+const SIDE_INSET: i32 = 18;
 
 struct State {
     track: Track,
@@ -222,10 +229,47 @@ fn section(title: &str, child: &impl IsA<gtk::Widget>) -> gtk::Box {
 fn toggle_group<T: Copy + 'static>(items: &[T], key: fn(T) -> &'static str, label: fn(T) -> &'static str) -> adw::ToggleGroup {
     let group = adw::ToggleGroup::new();
     group.set_homogeneous(true);
+    group.add_css_class("share-choices");
     for &item in items {
         group.add(adw::Toggle::builder().name(key(item)).label(label(item)).build());
     }
     group
+}
+
+/// The templates, each with its picture above its name: beside it "Spotlight" and "Poster" lose their ends.
+fn template_group() -> adw::ToggleGroup {
+    let group = adw::ToggleGroup::new();
+    group.set_homogeneous(true);
+    for template in Template::ALL {
+        let name = gtk::Label::new(Some(copy::template(template)));
+        name.add_css_class("caption");
+        let face = gtk::Box::builder()
+            .orientation(gtk::Orientation::Vertical)
+            .spacing(4)
+            .margin_top(6)
+            .margin_bottom(6)
+            .build();
+        face.append(&gtk::Image::from_icon_name(copy::template_icon(template)));
+        face.append(&name);
+        group.add(adw::Toggle::builder().name(template.key()).tooltip(copy::template_hint(template)).child(&face).build());
+    }
+    group
+}
+
+/// Where the card and its choices have no room side by side, the card stays in
+/// view above them and only the choices scroll.
+fn one_above_the_other(body: &gtk::Box, preview: &gtk::Box) -> adw::Breakpoint {
+    let narrow = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
+        adw::BreakpointConditionLengthType::MaxWidth,
+        STACKED_WIDTH,
+        adw::LengthUnit::Sp,
+    ));
+    narrow.add_setter(body, "orientation", Some(&gtk::Orientation::Vertical.to_value()));
+    narrow.add_setter(preview, "width-request", Some(&(-1).to_value()));
+    narrow.add_setter(preview, "height-request", Some(&STACKED_PREVIEW_HEIGHT.to_value()));
+    narrow.add_setter(preview, "margin-end", Some(&SIDE_INSET.to_value()));
+    narrow.add_setter(preview, "vexpand", Some(&false.to_value()));
+    narrow
 }
 
 fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
@@ -236,6 +280,7 @@ fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
         .build();
 
     let preview = gtk::DrawingArea::new();
+    preview.add_css_class("share-preview");
     preview.set_size_request(160, 160);
     preview.set_hexpand(true);
     preview.set_vexpand(true);
@@ -268,19 +313,13 @@ fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
     note.add_css_class("caption");
     let preview_column = gtk::Box::new(gtk::Orientation::Vertical, 8);
     preview_column.set_size_request(PREVIEW_WIDTH, -1);
-    preview_column.set_margin_start(18);
+    preview_column.set_margin_start(SIDE_INSET);
     preview_column.set_margin_top(6);
     preview_column.set_margin_bottom(12);
     preview_column.append(&aspect);
     preview_column.append(&note);
 
-    let template = toggle_group(&Template::ALL, Template::key, copy::template);
-    for (index, item) in Template::ALL.into_iter().enumerate() {
-        if let Some(toggle) = template.toggle(index as u32) {
-            toggle.set_icon_name(Some(copy::template_icon(item)));
-            toggle.set_tooltip(copy::template_hint(item));
-        }
-    }
+    let template = template_group();
     let format = toggle_group(&Format::ALL, Format::key, copy::format);
     let typeface = toggle_group(&Typeface::ALL, Typeface::key, copy::typeface);
 
@@ -371,6 +410,7 @@ fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
     let scroller = gtk::ScrolledWindow::builder()
         .hscrollbar_policy(gtk::PolicyType::Never)
         .child(&controls)
+        .width_request(CHOICES_WIDTH)
         .hexpand(true)
         .vexpand(true)
         .build();
@@ -378,6 +418,7 @@ fn build(ui: &Rc<Ui>, state: State) -> Rc<Dialog> {
     let body = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     body.append(&preview_column);
     body.append(&scroller);
+    dialog.add_breakpoint(one_above_the_other(&body, &preview_column));
 
     let save_image = gtk::Button::with_label(copy::SAVE_IMAGE);
     save_image.add_css_class("pill");

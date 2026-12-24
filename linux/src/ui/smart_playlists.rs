@@ -375,6 +375,8 @@ struct Page {
     table: RefCell<Option<Rc<TrackTable>>>,
     stack: gtk::Stack,
     shown: RefCell<Vec<String>>,
+    /// The hero follows the window for as long as somebody holds this.
+    _frame: Rc<Frame>,
 }
 
 impl Page {
@@ -517,11 +519,7 @@ pub fn push_detail(ui: &Rc<Ui>, id: i64) {
         .menu_model(&menu(id))
         .build();
     more.add_css_class("circular");
-    let buttons = gtk::Box::builder()
-        .orientation(gtk::Orientation::Horizontal)
-        .spacing(10)
-        .margin_top(12)
-        .build();
+    let buttons = adw::WrapBox::builder().child_spacing(10).line_spacing(10).margin_top(12).build();
     buttons.append(&play);
     buttons.append(&shuffle);
     buttons.append(&edit);
@@ -598,6 +596,7 @@ pub fn push_detail(ui: &Rc<Ui>, id: i64) {
         table: RefCell::new(None),
         stack,
         shown: RefCell::new(Vec::new()),
+        _frame: frame,
     });
     *state.borrow_mut() = Some(Rc::downgrade(&page));
     page.refresh();
@@ -678,14 +677,7 @@ impl Editor {
 
     fn rule_row(self: &Rc<Self>, row: &flaccy_shared::smart_playlist::Row, removable: bool) -> gtk::ListBoxRow {
         let id = row.id;
-        let line = gtk::Box::builder()
-            .orientation(gtk::Orientation::Horizontal)
-            .spacing(8)
-            .margin_top(8)
-            .margin_bottom(8)
-            .margin_start(10)
-            .margin_end(8)
-            .build();
+        let line = adw::WrapBox::builder().child_spacing(8).line_spacing(8).hexpand(true).build();
 
         let fields: Vec<&str> = SmartField::ALL.iter().map(|field| field_label(*field)).collect();
         let field = gtk::DropDown::from_strings(&fields);
@@ -802,8 +794,6 @@ impl Editor {
             Shows::Nothing => {}
         }
 
-        let spacer = gtk::Box::builder().hexpand(true).build();
-        line.append(&spacer);
         let remove = gtk::Button::from_icon_name("flaccy-remove-symbolic");
         remove.add_css_class("flat");
         remove.add_css_class("circular");
@@ -819,9 +809,19 @@ impl Editor {
                 glib::idle_add_local_once(move || editor.rebuild());
             });
         }
-        line.append(&remove);
+        let content = gtk::Box::builder()
+            .orientation(gtk::Orientation::Horizontal)
+            .spacing(8)
+            .margin_top(8)
+            .margin_bottom(8)
+            .margin_start(10)
+            .margin_end(8)
+            .build();
+        content.append(&line);
+        content.append(&remove);
 
-        let list_row = gtk::ListBoxRow::builder().activatable(false).selectable(false).child(&line).build();
+        let list_row =
+            gtk::ListBoxRow::builder().activatable(false).selectable(false).focusable(false).child(&content).build();
         list_row.add_css_class("smart-rule");
         list_row
     }

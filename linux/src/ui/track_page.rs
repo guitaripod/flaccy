@@ -50,10 +50,12 @@ pub fn matches_text(text: &str, needle: &str) -> bool {
     FILTER_NEEDLE.with(|filter| filter.matches_haystack(needle, text))
 }
 
-/// The page shell both song pages share: a hero, a scrolling body, and — in a
-/// wide window — the hero moved into a rail of its own beside the body.
+/// The page shell the song pages share: a hero, a scrolling body, and — in a
+/// wide window — the hero moved into a rail of its own beside the body. The
+/// root asks for no width of its own, so the arrangement follows the room there
+/// is and not what the last one asked for.
 pub struct Frame {
-    pub root: gtk::Box,
+    pub root: gtk::Overlay,
     pub scroll: gtk::ScrolledWindow,
     pub body: gtk::Box,
     content: gtk::Box,
@@ -119,9 +121,12 @@ impl Frame {
             .child(&rail_box)
             .build();
 
-        let root = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        root.append(&rail);
-        root.append(&scroll);
+        let sides = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        sides.append(&rail);
+        sides.append(&scroll);
+        let root = gtk::Overlay::new();
+        root.set_child(Some(&gtk::Box::new(gtk::Orientation::Horizontal, 0)));
+        root.add_overlay(&sides);
 
         let frame = Rc::new(Frame {
             root: root.clone(),

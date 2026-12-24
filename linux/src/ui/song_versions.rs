@@ -59,7 +59,7 @@ fn present_mode(ui: &Rc<Ui>, mode: Mode) {
         Mode::All => "Song Versions".to_string(),
         Mode::One(_) => "Preferred Version".to_string(),
     };
-    let subtitle = match &mode {
+    let explanation = match &mode {
         Mode::All => {
             let count = works.len();
             format!(
@@ -82,7 +82,7 @@ fn present_mode(ui: &Rc<Ui>, mode: Mode) {
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(
         &adw::HeaderBar::builder()
-            .title_widget(&adw::WindowTitle::new(&title, &subtitle))
+            .title_widget(&adw::WindowTitle::new(&title, ""))
             .build(),
     );
 
@@ -91,6 +91,13 @@ fn present_mode(ui: &Rc<Ui>, mode: Mode) {
     content.set_margin_end(18);
     content.set_margin_top(6);
     content.set_margin_bottom(18);
+    let explanation = gtk::Label::builder()
+        .label(&explanation)
+        .wrap(true)
+        .justify(gtk::Justification::Center)
+        .build();
+    explanation.add_css_class("dim");
+    content.append(&explanation);
 
     let haystacks: Rc<RefCell<Vec<String>>> = Rc::new(RefCell::new(Vec::new()));
     let list = gtk::ListBox::builder()
@@ -221,15 +228,13 @@ fn work_row(ui: &Rc<Ui>, work: &SongWork) -> gtk::ListBoxRow {
         .build();
     title.add_css_class("title-4");
     words.append(&title);
-    let preferred = work.preferred_version();
     let detail = format!(
-        "{} · {} · {}",
+        "{} · {}",
         work.artist,
-        preferred.album,
         if work.user_chosen {
             "your pick"
         } else {
-            "automatic"
+            "picked automatically"
         }
     );
     let subtitle = gtk::Label::builder()
@@ -305,18 +310,9 @@ fn version_row(
         album.push_str(" · ");
         album.push_str(year);
     }
-    let album_label = gtk::Label::builder()
-        .label(&album)
-        .xalign(0.0)
-        .ellipsize(pango::EllipsizeMode::End)
-        .build();
+    let album_label = two_lines(&album);
     words.append(&album_label);
-    let details = version_details(version);
-    let detail = gtk::Label::builder()
-        .label(&details)
-        .xalign(0.0)
-        .ellipsize(pango::EllipsizeMode::End)
-        .build();
+    let detail = two_lines(&version_details(version));
     detail.add_css_class("caption");
     detail.add_css_class("dim");
     words.append(&detail);
@@ -342,6 +338,16 @@ fn version_row(
     gesture.connect_released(move |_, _, _, _| check.set_active(true));
     row.add_controller(gesture);
     row
+}
+
+fn two_lines(text: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .label(text)
+        .xalign(0.0)
+        .wrap(true)
+        .lines(2)
+        .ellipsize(pango::EllipsizeMode::End)
+        .build()
 }
 
 fn version_details(version: &SongVersion) -> String {
