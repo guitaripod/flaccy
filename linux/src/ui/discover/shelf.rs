@@ -125,10 +125,14 @@ impl Shelf {
     }
 
     /// Makes the shelf's first tiles once `page` is about to scroll it into
-    /// sight.
+    /// sight. Where it stands is read on the sheet that scrolls there and held
+    /// against how far that has been scrolled: a page that has just jumped to
+    /// its end still has everything where it was.
     pub fn come_near_in(&self, page: &gtk::ScrolledWindow) {
-        let near = f64::from(page.height().max(400)) * NEAR;
-        if self.root.compute_bounds(page).is_some_and(|bounds| f64::from(bounds.y()) < near && f64::from(bounds.y() + bounds.height()) > -near) {
+        let sheet = page.child().map(|child| child.downcast_ref::<gtk::Viewport>().and_then(gtk::Viewport::child).unwrap_or(child));
+        let Some(bounds) = sheet.and_then(|sheet| self.root.compute_bounds(&sheet)) else { return };
+        let (near, top) = (f64::from(page.height().max(400)) * NEAR, f64::from(bounds.y()) - page.vadjustment().value());
+        if top < near && top + f64::from(bounds.height()) > -near {
             self.come_near();
         }
     }
@@ -229,6 +233,19 @@ impl Shelf {
         turning.play();
         *self.turning.borrow_mut() = Some(turning);
     }
+}
+
+/// Does `act` once what has just changed in `page` has been laid out. A frame's
+/// tick comes before its layout, so it is the next one's that sees it.
+pub fn once_laid_out(page: &gtk::ScrolledWindow, act: impl Fn() + 'static) {
+    let is_next = Cell::new(false);
+    page.add_tick_callback(move |_, _| {
+        if !is_next.replace(true) {
+            return glib::ControlFlow::Continue;
+        }
+        act();
+        glib::ControlFlow::Break
+    });
 }
 
 /// A line of a heading, which takes the width it is given and ends in "…". The

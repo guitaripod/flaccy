@@ -7,7 +7,7 @@ use super::deeds::{Deeds, Leads};
 use super::faces::CardFace;
 use super::ink::px;
 use super::scene::Scene;
-use super::shelf::{Content, Shelf, GAP};
+use super::shelf::{once_laid_out, Content, Shelf, GAP};
 use super::strip::Lay;
 use super::tile::Face;
 use crate::discover::Loan;
@@ -18,7 +18,6 @@ use flaccy_shared::discover::copy;
 use flaccy_shared::discover::shelves::{Card, ON_SHELF};
 use flaccy_shared::discover::taste;
 use flaccy_shared::discover::wall::Wall;
-use gtk::glib;
 use gtk::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -83,6 +82,12 @@ impl Lacking {
                 lacking.shelf.come_near_in(&lacking.page);
             }
         });
+        let lacking = Rc::downgrade(self);
+        self.page.vadjustment().connect_changed(move |_| {
+            if let Some(lacking) = lacking.upgrade() {
+                lacking.come_near_soon();
+            }
+        });
     }
 
     fn stand(&self) {
@@ -108,11 +113,10 @@ impl Lacking {
     /// page, once the page has been laid out with it.
     fn come_near_soon(self: &Rc<Self>) {
         let lacking = Rc::downgrade(self);
-        self.page.add_tick_callback(move |_, _| {
+        once_laid_out(&self.page, move || {
             if let Some(lacking) = lacking.upgrade() {
                 lacking.shelf.come_near_in(&lacking.page);
             }
-            glib::ControlFlow::Break
         });
     }
 }

@@ -10,7 +10,7 @@ use super::ink::px;
 use super::list::List;
 use super::scene::Scene;
 use super::search::Search;
-use super::shelf::{Content, Shelf, GAP};
+use super::shelf::{once_laid_out, Content, Shelf, GAP};
 use super::states::{self, Notice, Skeleton, Trouble, Unknown};
 use super::strip::Lay;
 use super::tile::Face;
@@ -70,6 +70,8 @@ struct State {
     /// Counts the pages asked for, so an answer that was overtaken is dropped.
     making: Cell<u64>,
     lines: RefCell<Vec<Vec<Block>>>,
+    /// Whether the shelves wait for the end of the layout to be looked for.
+    is_waiting: Cell<bool>,
     details: RefCell<Option<(String, AlbumDetails)>>,
     /// The album whose colours the wash has, and what is asked for them.
     washed: RefCell<Option<(String, Ask)>>,
@@ -148,6 +150,7 @@ impl State {
                 made: RefCell::default(),
                 making: Cell::new(0),
                 lines: RefCell::default(),
+                is_waiting: Cell::new(false),
                 details: RefCell::default(),
                 washed: RefCell::default(),
             }
@@ -185,6 +188,12 @@ impl State {
         self.scroll.vadjustment().connect_value_changed(move |_| {
             if let Some(state) = state.upgrade() {
                 state.scrolled();
+            }
+        });
+        let state = Rc::downgrade(self);
+        self.scroll.vadjustment().connect_changed(move |_| {
+            if let Some(state) = state.upgrade() {
+                state.scrolled_soon();
             }
         });
         let state = Rc::downgrade(self);
@@ -496,12 +505,15 @@ impl State {
     /// The same once the page has been laid out, which where a shelf stands
     /// is only known after.
     fn scrolled_soon(self: &Rc<Self>) {
+        if self.is_waiting.replace(true) {
+            return;
+        }
         let state = Rc::downgrade(self);
-        self.scroll.add_tick_callback(move |_, _| {
+        once_laid_out(&self.scroll, move || {
             if let Some(state) = state.upgrade() {
+                state.is_waiting.set(false);
                 state.scrolled();
             }
-            glib::ControlFlow::Break
         });
     }
 
