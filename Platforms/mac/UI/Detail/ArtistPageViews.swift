@@ -20,6 +20,17 @@ final class MacArtistHeroView: NSView {
 
     var onPhotoClick: (() -> Void)?
 
+    /// Lies over the photo without taking its clicks, so that VoiceOver finds the picture and can open it.
+    private let photoButton = MacPressView()
+
+    /// Below this width the page keeps smaller margins and the hero a smaller sleeve, so that the name has room.
+    static let narrowWidth: CGFloat = 720
+    static let narrowInset: CGFloat = 28
+
+    private static let nameSizes: [CGFloat] = [56, 52, 48, 44, 40, 36, 32, 28]
+    private static let textBottom: CGFloat = 32
+    private static let backButtonBottom: CGFloat = 104
+
     private let fieldLayer = CAGradientLayer()
     private let imageLayer = CALayer()
     private let blurLayer = CALayer()
@@ -32,6 +43,9 @@ final class MacArtistHeroView: NSView {
     private let standingLabel = NSTextField(labelWithString: "")
     private var heightConstraint: NSLayoutConstraint!
     private var tileSide: NSLayoutConstraint!
+    private var tileTrailing: NSLayoutConstraint!
+    private var textLeading: NSLayoutConstraint!
+    private var textTrailing: NSLayoutConstraint!
     private var hasPhoto = false
     private var offset: CGFloat = 0
 
@@ -63,6 +77,13 @@ final class MacArtistHeroView: NSView {
         layer?.addSublayer(imageLayer)
         layer?.addSublayer(scrim)
 
+        photoButton.speak(as: .button, String(localized: "Artist photo"))
+        photoButton.onPress = { [weak self] in self?.onPhotoClick?() }
+        photoButton.autoresizingMask = [.width, .height]
+        photoButton.frame = bounds
+        photoButton.isHidden = true
+        addSubview(photoButton)
+
         sleeveTile.cornerRadius = 12
         sleeveTile.translatesAutoresizingMaskIntoConstraints = false
         sleeveTile.isHidden = true
@@ -76,6 +97,7 @@ final class MacArtistHeroView: NSView {
             label.font = .systemFont(ofSize: 14, weight: .medium)
             label.textColor = NSColor.white.withAlphaComponent(0.85)
         }
+        for label in [eyebrowLabel, lifeLabel, metaLabel, standingLabel] { label.wrap(atMost: 2) }
         standingLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         standingLabel.textColor = NSColor.white.withAlphaComponent(0.7)
         let text = NSStackView(views: [eyebrowLabel, nameLabel, lifeLabel, metaLabel, standingLabel])
@@ -83,20 +105,20 @@ final class MacArtistHeroView: NSView {
         text.alignment = .leading
         text.spacing = 4
         text.setCustomSpacing(8, after: nameLabel)
+        text.keepInsetsAcross()
         text.translatesAutoresizingMaskIntoConstraints = false
         addSubview(text)
 
         heightConstraint = heightAnchor.constraint(equalToConstant: 420)
         tileSide = sleeveTile.widthAnchor.constraint(equalToConstant: 260)
+        tileTrailing = trailingAnchor.constraint(equalTo: sleeveTile.trailingAnchor, constant: 56)
+        textLeading = text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 48)
+        textTrailing = trailingAnchor.constraint(greaterThanOrEqualTo: text.trailingAnchor, constant: 48)
         NSLayoutConstraint.activate([
-            heightConstraint,
-            tileSide,
+            heightConstraint, tileSide, tileTrailing, textLeading, textTrailing,
             sleeveTile.heightAnchor.constraint(equalTo: sleeveTile.widthAnchor),
-            sleeveTile.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -56),
             sleeveTile.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -40),
-            text.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 48),
-            text.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -32),
-            text.trailingAnchor.constraint(lessThanOrEqualTo: sleeveTile.leadingAnchor, constant: -32),
+            text.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Self.textBottom),
             nameLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 900),
         ])
     }
@@ -106,9 +128,8 @@ final class MacArtistHeroView: NSView {
     override func layout() {
         super.layout()
         let height = min(560, max(340, bounds.width * 0.42))
-        if abs(heightConstraint.constant - height) > 0.5 { heightConstraint.constant = height }
-        let side = Self.tileSide(heroHeight: height)
-        if abs(tileSide.constant - side) > 0.5 { tileSide.constant = side }
+        Self.set(heightConstraint, to: height)
+        arrangeWords(heroHeight: height)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         fieldLayer.frame = bounds
@@ -116,6 +137,47 @@ final class MacArtistHeroView: NSView {
         scrim.frame = bounds
         placeImage()
         CATransaction.commit()
+    }
+
+    /// Shares the hero's width out between the words and the sleeve, and gives the name the largest size at which no word
+    /// of it is cut in two and the lines stay clear of the Back button above them.
+    private func arrangeWords(heroHeight: CGFloat) {
+        let narrow = bounds.width < Self.narrowWidth
+        let leading = narrow ? Self.narrowInset : 48
+        let trailing = narrow ? Self.narrowInset : 56
+        let side = narrow ? min(Self.tileSide(heroHeight: heroHeight), bounds.width * 0.3).rounded(.down) : Self.tileSide(heroHeight: heroHeight)
+        let besideTile = sleeveTile.isHidden ? 0 : side + (narrow ? 20 : 32)
+        Self.set(tileSide, to: side)
+        Self.set(tileTrailing, to: trailing)
+        Self.set(textLeading, to: leading)
+        Self.set(textTrailing, to: trailing + besideTile)
+        let size = nameSize(in: min(bounds.width - leading - trailing - besideTile, 900), heroHeight: heroHeight)
+        if nameLabel.font?.pointSize != size { nameLabel.font = Self.nameFont(size) }
+    }
+
+    private func nameSize(in width: CGFloat, heroHeight: CGFloat) -> CGFloat {
+        let others = [eyebrowLabel, lifeLabel, metaLabel, standingLabel].filter { !$0.isHidden }
+        let taken = others.reduce(8) { $0 + Self.height(of: $1, in: width) + 4 }
+        let room = heroHeight - Self.textBottom - Self.backButtonBottom - taken
+        let fitting = Self.nameSizes.first { size in
+            let name = NSAttributedString(string: nameLabel.stringValue, attributes: [.font: Self.nameFont(size)])
+            let lines = name.boundingRect(with: NSSize(width: width - 4, height: .greatestFiniteMagnitude), options: .usesLineFragmentOrigin)
+            let row = name.size().height
+            return WholeWords.widestPiece(of: name) <= width - 4 && lines.height <= max(min(room, row * 2), row) + 1
+        }
+        return fitting ?? Self.nameSizes[Self.nameSizes.count - 1]
+    }
+
+    private static func nameFont(_ size: CGFloat) -> NSFont {
+        .systemFont(ofSize: size, weight: .heavy)
+    }
+
+    private static func height(of label: NSTextField, in width: CGFloat) -> CGFloat {
+        label.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: width, height: 1000)).height ?? 0
+    }
+
+    private static func set(_ constraint: NSLayoutConstraint, to value: CGFloat) {
+        if abs(constraint.constant - value) > 0.5 { constraint.constant = value }
     }
 
     /// The sleeve tile keeps clear of the toolbar that floats over the hero's top edge.
@@ -152,6 +214,7 @@ final class MacArtistHeroView: NSView {
         hasPhoto = content.photo != nil
         imageLayer.contents = content.photo
         imageLayer.isHidden = !hasPhoto
+        photoButton.isHidden = !hasPhoto
         blurLayer.contents = hasPhoto ? nil : content.sleeve
         sleeveTile.isHidden = hasPhoto || content.sleeve == nil
         if let sleeve = content.sleeve, !hasPhoto { sleeveTile.showImage(sleeve) }
@@ -261,21 +324,21 @@ final class MacArtistHeading: NSView {
 
     private let titleLabel = NSTextField(labelWithString: "")
     private let trailingButton = NSButton(title: "", target: nil, action: nil)
-    private let chips = NSStackView()
+    private let chips = MacWrapView()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         titleLabel.font = .systemFont(ofSize: 22, weight: .bold)
         titleLabel.textColor = MacColors.primaryLabel
         titleLabel.setAccessibilityRole(.staticText)
+        titleLabel.wrap(atMost: 2)
+        titleLabel.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(740), for: .horizontal)
         trailingButton.isBordered = false
         trailingButton.font = .systemFont(ofSize: 13, weight: .semibold)
         trailingButton.contentTintColor = MacColors.secondaryLabel
         trailingButton.target = self
         trailingButton.action = #selector(trailingClicked)
         trailingButton.isHidden = true
-        chips.orientation = .horizontal
-        chips.spacing = 8
         let titleRow = NSStackView(views: [titleLabel, NSView(), trailingButton])
         titleRow.orientation = .horizontal
         titleRow.alignment = .firstBaseline
@@ -287,6 +350,7 @@ final class MacArtistHeading: NSView {
         addSubview(column)
         NSLayoutConstraint.activate([
             titleRow.widthAnchor.constraint(equalTo: column.widthAnchor),
+            chips.widthAnchor.constraint(equalTo: column.widthAnchor),
             column.topAnchor.constraint(equalTo: topAnchor),
             column.bottomAnchor.constraint(equalTo: bottomAnchor),
             column.leadingAnchor.constraint(equalTo: leadingAnchor),
@@ -300,14 +364,13 @@ final class MacArtistHeading: NSView {
         titleLabel.stringValue = title
         trailingButton.title = trailing ?? ""
         trailingButton.isHidden = trailing == nil
-        chips.arrangedSubviews.forEach { $0.removeFromSuperview() }
         chips.isHidden = titles.count < 2
-        for (index, chipTitle) in titles.enumerated() {
+        chips.set(titles.enumerated().map { index, chipTitle in
             let chip = MacChoiceChip(title: chipTitle)
             chip.set(selected: index == selected, accent: accent)
             chip.onClick = { [weak self] in self?.onChip?(index) }
-            chips.addArrangedSubview(chip)
-        }
+            return chip
+        })
     }
 
     @objc private func trailingClicked() {
@@ -341,6 +404,7 @@ final class MacFlowGridView: NSView {
 
     override func layout() {
         super.layout()
+        let fromTheRight = userInterfaceLayoutDirection == .rightToLeft
         let columns = max(1, Int((bounds.width + spacing) / (itemWidth + spacing)))
         var y: CGFloat = 0
         var index = 0
@@ -348,7 +412,8 @@ final class MacFlowGridView: NSView {
             let row = subviews[index..<min(index + columns, subviews.count)]
             let rowHeight = row.map { $0.fittingSize.height }.max() ?? 0
             for (column, view) in row.enumerated() {
-                view.frame = NSRect(x: CGFloat(column) * (itemWidth + spacing), y: y, width: itemWidth, height: rowHeight)
+                let start = CGFloat(column) * (itemWidth + spacing)
+                view.frame = NSRect(x: fromTheRight ? bounds.width - start - itemWidth : start, y: y, width: itemWidth, height: rowHeight)
             }
             y += rowHeight + rowSpacing
             index += columns

@@ -8,22 +8,16 @@ final class MacArtistListeningCard: NSView {
     var onPlayUnheard: (() -> Void)?
 
     private let body = NSStackView()
+    private let grid: NSGridView
 
     init(artist: String, facts: ArtistListeningFacts, listening: ArtistListening, unheard: Int, accent: NSColor) {
-        super.init(frame: .zero)
-        wantsLayer = true
-        layer?.cornerRadius = 20
-        let title = NSTextField(wrappingLabelWithString: String(localized: "You & \(artist)"))
-        title.font = .systemFont(ofSize: 20, weight: .bold)
-        title.textColor = MacColors.primaryLabel
-
         var tiles: [(String, String)] = [
             (facts.plays.formatted(), String(localized: "Plays")),
             (ArtistPageCopy.listened(facts.seconds), String(localized: "Listened")),
         ]
         if let rank = facts.rank { tiles.append(("#\(rank.formatted())", String(localized: "Of Your Artists"))) }
         if facts.owned > 0 { tiles.append(("\(facts.heard.formatted()) / \(facts.owned.formatted())", String(localized: "Of Their Songs Heard"))) }
-        let grid = NSGridView(views: stride(from: 0, to: tiles.count, by: 2).map { start in
+        grid = NSGridView(views: stride(from: 0, to: tiles.count, by: 2).map { start in
             tiles[start..<min(start + 2, tiles.count)].map { Self.tile(value: $0.0, caption: $0.1) } + (tiles.count - start == 1 ? [NSGridCell.emptyContentView] : [])
         })
         super.init(frame: .zero)
@@ -35,7 +29,7 @@ final class MacArtistListeningCard: NSView {
         title.textColor = MacColors.primaryLabel
 
         grid.rowSpacing = 16
-        grid.columnSpacing = 36
+        grid.columnSpacing = Self.columnSpacing(wide: true)
         grid.setContentHuggingPriority(.required, for: .vertical)
         grid.setContentHuggingPriority(.required, for: .horizontal)
 
@@ -65,6 +59,7 @@ final class MacArtistListeningCard: NSView {
         stack.alignment = .leading
         stack.spacing = 18
         stack.edgeInsets = NSEdgeInsets(top: 22, left: 24, bottom: 22, right: 24)
+        stack.keepInsetsAcross()
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
         NSLayoutConstraint.activate([
@@ -88,7 +83,12 @@ final class MacArtistListeningCard: NSView {
         if body.orientation != orientation {
             body.orientation = orientation
             body.alignment = wide ? .centerY : .leading
+            grid.columnSpacing = Self.columnSpacing(wide: wide)
         }
+    }
+
+    private static func columnSpacing(wide: Bool) -> CGFloat {
+        wide ? 36 : 24
     }
 
     private func refreshFill() {
@@ -112,6 +112,8 @@ final class MacArtistListeningCard: NSView {
             string: caption.localizedUppercase,
             attributes: [.kern: 0.8, .foregroundColor: MacColors.secondaryLabel, .font: NSFont.systemFont(ofSize: 10.5, weight: .semibold)]
         )
+        captionLabel.wrap(atMost: 2)
+        captionLabel.setContentCompressionResistancePriority(NSLayoutConstraint.Priority(490), for: .horizontal)
         let stack = NSStackView(views: [valueLabel, captionLabel])
         stack.orientation = .vertical
         stack.alignment = .leading

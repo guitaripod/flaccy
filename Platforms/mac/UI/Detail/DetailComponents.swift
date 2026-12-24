@@ -462,8 +462,3 @@ private final class ArtistBubbleView: NSView {
         addCursorRect(bounds, cursor: .pointingHand)
     }
 }
-
-/// Flipped document view so scroll content lays out top-down.
-final class DetailDocumentView: NSView {
-    override var isFlipped: Bool { true }
-}
