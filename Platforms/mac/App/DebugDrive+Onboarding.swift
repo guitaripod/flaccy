@@ -210,14 +210,14 @@ extension DebugDrive {
     }
 
     /// Plays the hero song, Slow Machine, almost silently from `seconds` in, so a shot lands on a known lyric.
-    static func startHeroPlayback(at seconds: TimeInterval = 58) {
+    static func startHeroPlayback(of song: String = ScreenshotSeeder.heroTrack, at seconds: TimeInterval = 58) {
         let hero = Library.shared.albums.first { $0.title == "Parallax Hours" } ?? Library.shared.albums.first
         guard let hero, !hero.tracks.isEmpty else {
             MidgarLog.error("DebugDrive: no album available for hero playback", category: .general)
             return
         }
         AudioPlayer.shared.volume = 0.02
-        let index = hero.tracks.firstIndex { $0.title == "Slow Machine" } ?? 0
+        let index = hero.tracks.firstIndex { $0.title == song } ?? 0
         AudioPlayer.shared.play(hero.tracks, startingAt: index)
         AudioPlayer.shared.seek(to: seconds)
     }

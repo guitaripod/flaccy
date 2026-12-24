@@ -74,6 +74,7 @@ SCREENS = {
     "smart-editor": ["--shot-smart-playlist", "editor"],
     "now-playing": ["--shot-nowplaying"],
     "lyrics": ["--shot-nowplaying-lyrics"],
+    "lyrics-untimed": ["--shot-nowplaying-lyrics", "untimed"],
     "lyric-share": ["--shot-lyric-share"],
     "behind": ["--shot-behind-the-song"],
     "behind-end": ["--shot-behind-the-song", "end"],

@@ -12,7 +12,7 @@ enum DemoWalk {
 
     private static weak var window: UIWindow?
     private static weak var tabs: AppTabBarController?
-    private static weak var player: PlayerContainerViewController?
+    fileprivate static weak var player: PlayerContainerViewController?
     /// How long the player takes to go down before the next screen may ask for it again.
     private static let playerGoesDown: TimeInterval = 0.9
 
@@ -88,6 +88,15 @@ extension DemoRouter {
             guard let playlist = ((try? DatabaseManager.shared.fetchAllPlaylists()) ?? []).first, let id = playlist.id else { return }
             let picker = PlaylistAddSongsViewController(playlistId: id, playlistName: playlist.name)
             tabs.present(UINavigationController(rootViewController: picker), animated: false)
+        case "lyrics-untimed":
+            guard let album = albums.first(where: { $0.title == ScreenshotSeeder.heroAlbum }),
+                  let index = album.tracks.firstIndex(where: { $0.title == ScreenshotSeeder.untimedTrack })
+            else { return }
+            AudioPlayer.shared.play(album.tracks, startingAt: index)
+            DemoWalk.player?.expandShowingLyrics()
+        case "lyrics-sheet":
+            guard let track = albums.lazy.flatMap(\.tracks).first(where: { $0.title == ScreenshotSeeder.heroTrack }) else { return }
+            TrackContextMenu.presentLyrics(for: track, in: tabs)
         case "song-volumes": presentSettings(pushing: SongVolumesViewController(), from: tabs)
         case "share-cards": Task { await saveShareCards() }
         default:

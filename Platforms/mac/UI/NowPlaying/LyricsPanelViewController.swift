@@ -26,6 +26,9 @@ final class LyricsPanelViewController: NSViewController {
 
     private let player: AudioPlaying = AudioPlayer.shared
 
+    /// What fades at the panel's edges: the lines, timed or not, but none of the buttons over them.
+    private let words = FlippedView()
+    private let edgeFade = LyricsEdgeFadeMask()
     private let scrollView = NSScrollView()
     private let linesStack = NSStackView()
     private let documentView = FlippedView()
@@ -35,6 +38,7 @@ final class LyricsPanelViewController: NSViewController {
     private let stateIcon = NSImageView()
     private let spinner = NSProgressIndicator()
     private let retryButton = NSButton(title: "", target: nil, action: nil)
+    private let timingControls = NSStackView()
     private let timingButton = NSButton()
     private let shareButton = NSButton()
     private let meaningButton = NSButton()
@@ -76,9 +80,8 @@ final class LyricsPanelViewController: NSViewController {
         linesStack.edgeInsets = NSEdgeInsets(top: 24, left: 20, bottom: 200, right: 20)
         linesStack.translatesAutoresizingMaskIntoConstraints = false
 
-        plainTextView.font = .systemFont(ofSize: 15, weight: .medium)
-        plainTextView.textColor = .labelColor
         plainTextView.isSelectable = true
+        plainTextView.allowsEditingTextAttributes = true
         plainTextView.translatesAutoresizingMaskIntoConstraints = false
 
         documentView.addSubview(linesStack)
@@ -99,7 +102,11 @@ final class LyricsPanelViewController: NSViewController {
         scrollView.hasVerticalScroller = true
         scrollView.drawsBackground = false
         scrollView.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(scrollView)
+        words.wantsLayer = true
+        words.layer?.mask = edgeFade.layer
+        words.translatesAutoresizingMaskIntoConstraints = false
+        words.addSubview(scrollView)
+        view.addSubview(words)
 
         stateIcon.symbolConfiguration = .init(pointSize: 28, weight: .light)
         stateIcon.contentTintColor = .flaccyTertiaryLabel
@@ -163,7 +170,7 @@ final class LyricsPanelViewController: NSViewController {
             self, selector: #selector(modelRegionDidChange), name: FlaccyModelRegion.didChangeNotification, object: nil
         )
 
-        let timingControls = NSStackView(views: [meaningButton, shareButton, timingNoteChip, timingButton])
+        [meaningButton, shareButton, timingNoteChip, timingButton].forEach(timingControls.addArrangedSubview)
         timingControls.orientation = .horizontal
         timingControls.alignment = .centerY
         timingControls.spacing = 6
@@ -178,10 +185,14 @@ final class LyricsPanelViewController: NSViewController {
         view.addSubview(stateStack)
 
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
-            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            scrollView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            words.topAnchor.constraint(equalTo: view.topAnchor),
+            words.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            words.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            words.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            scrollView.topAnchor.constraint(equalTo: words.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: words.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: words.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: words.bottomAnchor),
             documentView.topAnchor.constraint(equalTo: scrollView.contentView.topAnchor),
             documentView.leadingAnchor.constraint(equalTo: scrollView.contentView.leadingAnchor),
             documentView.widthAnchor.constraint(equalTo: scrollView.contentView.widthAnchor),
@@ -229,6 +240,7 @@ final class LyricsPanelViewController: NSViewController {
     /// reach the anchor instead of being pinned to an edge.
     override func viewDidLayout() {
         super.viewDidLayout()
+        edgeFade.fit(words.bounds.size, around: words.convert(timingControls.bounds, from: timingControls))
         let viewport = scrollView.contentView.bounds.height
         guard viewport > 1 else { return }
         linesStack.edgeInsets = NSEdgeInsets(
@@ -422,7 +434,7 @@ final class LyricsPanelViewController: NSViewController {
         }
         if let plain = found.document.plain, !plain.isEmpty {
             hideState()
-            plainTextView.stringValue = plain
+            plainTextView.attributedStringValue = Self.untimedWords(plain)
             plainTextView.isHidden = false
             shareableLyrics = found
             shareButton.isHidden = false
@@ -624,6 +636,18 @@ final class LyricsPanelViewController: NSViewController {
 
     private var maxScrollOffset: CGFloat {
         max(0, documentView.bounds.height - scrollView.contentView.bounds.height)
+    }
+
+    /// Words nobody timed, with every line set apart from the wrapped rest of the one before.
+    private static func untimedWords(_ words: String) -> NSAttributedString {
+        let paragraph = NSParagraphStyle.endingLinesLikeALabel()
+        paragraph.lineSpacing = 3
+        paragraph.paragraphSpacing = 11
+        return NSAttributedString(string: words, attributes: [
+            .font: NSFont.systemFont(ofSize: 15, weight: .medium),
+            .foregroundColor: NSColor.labelColor,
+            .paragraphStyle: paragraph,
+        ])
     }
 
     private func scrollToTop() {

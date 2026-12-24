@@ -271,7 +271,7 @@ enum TrackContextMenu {
         ]
     }
 
-    private static func presentLyrics(for track: Track, in host: UIViewController) {
+    static func presentLyrics(for track: Track, in host: UIViewController) {
         let lyrics = LyricsViewController(track: track.title, artist: track.artist, album: track.albumTitle)
         let container = UINavigationController(rootViewController: lyrics)
         lyrics.view.backgroundColor = .black

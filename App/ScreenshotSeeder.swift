@@ -185,11 +185,13 @@ enum ScreenshotSeeder {
     static let heroArtist = "Meridian Wolde"
     static let heroAlbum = "Parallax Hours"
     static let heroTrack = "Slow Machine"
+    /// The song of the same album whose words nobody timed.
+    static let untimedTrack = "Ghost Harbor"
 
     static let catalog: [DemoAlbum] = [
         DemoAlbum(artist: heroArtist, title: heroAlbum, year: "2023", genre: "Progressive",
                   bitDepth: 24, sampleRate: 96000, top: rgb(0x2B1A46), bottom: rgb(0x0C0714), accent: rgb(0xFF6B9D), motif: 0,
-                  tracks: [track(1, "Cirrus", 224), track(2, heroTrack, 372, loved: true), track(3, "Ghost Harbor", 287),
+                  tracks: [track(1, "Cirrus", 224), track(2, heroTrack, 372, loved: true), track(3, untimedTrack, 287),
                            track(4, "The Long Way Down", 341), track(5, "Undertow", 259, loved: true), track(6, "Parallax", 405),
                            track(7, "Perihelion Waltz", 201), track(8, "Low Orbit", 163), track(9, "Afterlight", 176)]),
         DemoAlbum(artist: "Kestrel Vale", title: "Aurorae", year: "2024", genre: "Ambient",
@@ -438,7 +440,38 @@ enum ScreenshotSeeder {
             revision: LyricsResolution.revision
         )
         try? db.saveLyrics(record)
+        try? db.saveLyrics(LyricsRecord(
+            trackTitle: untimedTrack, artist: heroArtist, syncedLyrics: nil, plainLyrics: untimedWords,
+            instrumental: false, fetchedAt: Date(), revision: LyricsResolution.revision
+        ))
     }
+
+    private static let untimedWords = """
+        Nobody told the harbor it was winter, so it carried on and carried us
+        Every lamp along the water had a name we never learned
+        You said the fog was only someone breathing
+        I said it sounded like the engines coming home
+
+        Ghost harbor, leave a window open
+        Ghost harbor, leave a rope along the pier
+        We were only ever passing through the weather
+        With a paper map and nothing left to steer
+
+        There's a ledger in the office by the breakwater
+        With a line for every boat that didn't wait
+        And the ink has run to something like a coastline
+        And the coastline runs to something like a gate
+
+        Ghost harbor, leave a window open
+        Ghost harbor, let the radio talk low
+        We were only ever counting down the hours
+        Till the tide remembered which way it should go
+
+        So the gulls hold up the morning by the corners
+        And the cranes let down the evening on a line
+        If you find the light still burning in the kitchen
+        It was yours before it ever looked like mine
+        """
 
     static func makeWAV(frequency: Double, seconds: Double, sampleRate: Double = 1_000) -> Data {
         let frameCount = Int(seconds * sampleRate)

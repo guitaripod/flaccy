@@ -329,7 +329,12 @@ enum DebugDrive {
             NowPlayingLayout.lyricsShown = false
             NowPlayingLayout.queueShown = false
             NowPlayingLayout.swapSides = CommandLine.arguments.contains("--swap")
-            if CommandLine.arguments.contains("--deep") { startDeepPlayback() } else { startHeroPlayback() }
+            if CommandLine.arguments.contains("--deep") {
+                startDeepPlayback()
+            } else {
+                let untimed = value(after: "--shot-nowplaying-lyrics") == "untimed"
+                startHeroPlayback(of: untimed ? ScreenshotSeeder.untimedTrack : ScreenshotSeeder.heroTrack)
+            }
             try? await Task.sleep(for: .seconds(2))
             NotificationCenter.default.post(name: .flaccyToggleNowPlaying, object: nil)
             try? await Task.sleep(for: .seconds(2))

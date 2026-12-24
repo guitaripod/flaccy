@@ -444,6 +444,14 @@ overlay-split-view > .sidebar-pane:backdrop {
   font-weight: 500;
 }
 
+/* Words nobody timed: a page to read at one's own pace, so no line is lit. */
+textview.lyric-plain,
+textview.lyric-plain text {
+  background: none;
+  color: alpha(@window_fg_color, 0.9);
+  font-weight: 500;
+}
+
 .lyric-beats {
   padding: 10px 4px;
   opacity: 0.55;
@@ -1000,6 +1008,11 @@ button.pill.suggested-action:active {
 .np-stage .np-stage-lyrics .lyric-line,
 .np-stage .np-stage-lyrics .lyric-text {
   opacity: 0.68;
+}
+
+.np-stage .np-stage-lyrics .lyric-plain,
+.np-stage .np-stage-lyrics .lyric-plain text {
+  color: alpha(#fff, 0.9);
 }
 
 .np-stage .np-stage-lyrics .lyric-line-near {

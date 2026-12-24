@@ -357,6 +357,7 @@ targets:
           - Lyrics/LyricsViewController+Timing.swift
           - Lyrics/LyricsViewController.swift
           - Lyrics/TimingNoteViews.swift
+          - Lyrics/UntimedLyricsView.swift
           - LyricsMeaning/LyricsMeaningViewController.swift
           - PlaylistImport/LibraryViewController+PlaylistImport.swift
           - PlaylistMaker/PlaylistMakerViewController.swift
