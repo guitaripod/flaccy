@@ -24,12 +24,12 @@ final class WantlistRowCell: UICollectionViewCell {
         titleLabel.font = .scaled(.subheadline, size: 14, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
 
         reasonLabel.font = .scaled(.caption1, size: 12, weight: .regular)
         reasonLabel.adjustsFontForContentSizeCategory = true
         reasonLabel.textColor = UIColor.white.withAlphaComponent(0.55)
-        reasonLabel.numberOfLines = 2
+        reasonLabel.setLines(2, large: 4)
 
         let text = UIStackView(arrangedSubviews: [titleLabel, reasonLabel])
         text.axis = .vertical
@@ -270,7 +270,9 @@ final class WantlistViewController: UIViewController {
                     insets: NSDirectionalEdgeInsets(top: 4, leading: 21, bottom: 12, trailing: 21)
                 ))
             }
-            let columns = AdaptiveLayout.gridColumns(forWidth: environment.container.effectiveContentSize.width)
+            let columns = AdaptiveLayout.captionedGridColumns(
+                forWidth: environment.container.effectiveContentSize.width, traits: environment.traitCollection
+            )
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0 / CGFloat(columns)), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
             item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 5)
@@ -284,7 +286,8 @@ final class WantlistViewController: UIViewController {
             let group = NSCollectionLayoutGroup.vertical(layoutSize: itemSize, subitems: [item])
             result = NSCollectionLayoutSection(group: group)
         case .discoverArtists:
-            let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(96), heightDimension: .estimated(150))
+            let large = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+            let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(large ? 140 : 96), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitems: [item])
             result = NSCollectionLayoutSection(group: group)

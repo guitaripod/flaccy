@@ -46,10 +46,12 @@ final class PlaylistTrackCell: UITableViewCell {
 
         titleLabel.font = .preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontForContentSizeCategory = true
+        titleLabel.setLines()
 
         subtitleLabel.font = .preferredFont(forTextStyle: .subheadline)
         subtitleLabel.adjustsFontForContentSizeCategory = true
         subtitleLabel.textColor = .flaccySecondaryLabel
+        subtitleLabel.setLines()
 
         durationLabel.font = UIFontMetrics(forTextStyle: .footnote)
             .scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular))

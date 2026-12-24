@@ -134,10 +134,8 @@ extension EqualizerViewController {
         outputButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         outputButton.setContentHuggingPriority(.required, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [status, UIView(), outputButton])
-        row.alignment = .center
-        row.spacing = 10
-        return row
+        let output = UIStackView(arrangedSubviews: [UIView(), outputButton])
+        return IconTextRow(icon: status, text: output, spacing: 10, alignment: .center)
     }
 
     func makeModeControl() -> UIView {

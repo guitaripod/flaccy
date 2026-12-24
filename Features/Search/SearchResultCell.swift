@@ -25,6 +25,8 @@ final class SearchResultCell: UICollectionViewCell, CoverZoomSource {
         detailLabel.font = .scaled(.footnote, size: 13, weight: .regular)
         detailLabel.adjustsFontForContentSizeCategory = true
         detailLabel.textColor = .flaccySecondaryLabel
+        titleLabel.setLines()
+        detailLabel.setLines()
 
         let text = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
         text.axis = .vertical

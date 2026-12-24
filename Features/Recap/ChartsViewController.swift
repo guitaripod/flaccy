@@ -226,7 +226,8 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
             let group = NSCollectionLayoutGroup.vertical(layoutSize: size, subitems: [item])
             result = NSCollectionLayoutSection(group: group)
         case .artists:
-            let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(96), heightDimension: .estimated(150))
+            let large = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+            let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(large ? 140 : 96), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitems: [item])
             let s = NSCollectionLayoutSection(group: group)
@@ -240,7 +241,9 @@ final class ChartsViewController: UIViewController, SonglinkShareable {
                     insets: NSDirectionalEdgeInsets(top: 4, leading: sideInset + 5, bottom: 12, trailing: sideInset + 5)
                 ), for: section)
             }
-            let columns = AdaptiveLayout.gridColumns(forWidth: environment.container.effectiveContentSize.width)
+            let columns = AdaptiveLayout.captionedGridColumns(
+                forWidth: environment.container.effectiveContentSize.width, traits: environment.traitCollection
+            )
             let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1.0 / CGFloat(columns)), heightDimension: .estimated(150))
             let item = NSCollectionLayoutItem(layoutSize: itemSize)
             item.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 5, bottom: 0, trailing: 5)

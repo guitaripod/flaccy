@@ -69,7 +69,7 @@ final class AlbumDetailViewController: UIViewController, SonglinkShareable, Cove
         applySnapshot()
         setupOverflowMenu()
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
-            self.applyHeaderStyle()
+            self.view.setNeedsLayout()
         }
 
         NotificationCenter.default.addObserver(self, selector: #selector(playbackChanged), name: AudioPlayer.trackDidChange, object: nil)

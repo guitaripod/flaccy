@@ -156,7 +156,8 @@ final class YearInMusicViewController: UIViewController {
         yearConfig.baseForegroundColor = .white
         yearConfig.imagePlacement = .trailing
         yearConfig.imagePadding = 4
-        yearConfig.image = UIImage(systemName: "chevron.down", withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .bold))
+        yearConfig.image = UIImage(systemName: "chevron.down")
+        yearConfig.setWords(.headline, size: 17, weight: .bold, symbol: 11)
         yearButton.configuration = yearConfig
         yearButton.showsMenuAsPrimaryAction = true
         yearButton.accessibilityLabel = String(localized: "Change year")
@@ -269,7 +270,7 @@ final class YearInMusicViewController: UIViewController {
     private func makeActionButton(title: String, systemImage: String, prominent: Bool, action: @escaping () -> Void) -> UIButton {
         var config = prominent ? UIButton.Configuration.filled() : UIButton.Configuration.gray()
         config.title = title
-        config.image = UIImage(systemName: systemImage, withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+        config.image = UIImage(systemName: systemImage)
         config.imagePadding = 8
         config.cornerStyle = .capsule
         if prominent {
@@ -280,6 +281,7 @@ final class YearInMusicViewController: UIViewController {
             config.baseForegroundColor = .white
         }
         let button = WholeWordButton(configuration: config)
+        button.setActionWords()
         button.addAction(UIAction { _ in action() }, for: .touchUpInside)
         return button
     }
@@ -287,12 +289,13 @@ final class YearInMusicViewController: UIViewController {
     private func makeShareMenuButton() -> UIButton {
         var config = UIButton.Configuration.gray()
         config.title = String(localized: "Share")
-        config.image = UIImage(systemName: "square.and.arrow.up", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+        config.image = UIImage(systemName: "square.and.arrow.up")
         config.imagePadding = 8
         config.cornerStyle = .capsule
         config.baseBackgroundColor = UIColor.white.withAlphaComponent(0.14)
         config.baseForegroundColor = .white
         let button = WholeWordButton(configuration: config)
+        button.setActionWords()
         button.showsMenuAsPrimaryAction = true
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { [weak self] completion in
@@ -328,10 +331,7 @@ final class YearInMusicViewController: UIViewController {
         themes = StoryTheme.all(for: data, artwork: artwork)
         selectedThemeIndex = min(selectedThemeIndex, themes.count - 1)
 
-        yearButton.configuration?.attributedTitle = AttributedString(
-            year.asYear(),
-            attributes: AttributeContainer([.font: UIFont.scaled(.headline, size: 17, weight: .bold)])
-        )
+        yearButton.configuration?.title = year.asYear()
         yearButton.menu = makeYearMenu()
 
         let hasContent = data.hasContent
@@ -438,6 +438,7 @@ final class YearInMusicViewController: UIViewController {
             imageView.layer.cornerCurve = .continuous
             imageView.clipsToBounds = true
             imageView.backgroundColor = UIColor.white.withAlphaComponent(0.06)
+            imageView.leaveSizeToPage()
             pagesStack.addArrangedSubview(imageView)
             imageView.widthAnchor.constraint(equalTo: pagesScrollView.frameLayoutGuide.widthAnchor).isActive = true
             return imageView
@@ -581,5 +582,14 @@ extension YearInMusicViewController: UIScrollViewDelegate {
 
     func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
         updateSlideTitle()
+    }
+}
+
+private extension WholeWordButton {
+
+    /// The words and the symbol of a button under the cards grow together, as far as the button's height allows.
+    func setActionWords() {
+        titleFont = { .scaled(.body, size: 17, weight: .regular, maxSize: 26) }
+        keepSymbolInStep(.body, size: 15, weight: .semibold, maxSize: 23)
     }
 }

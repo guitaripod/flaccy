@@ -238,6 +238,18 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         XCTAssertEqual(AdaptiveLayout.gridColumns(forWidth: 951), 6)
     }
 
+    @MainActor func testAGridWithNamesHasFewerColumnsAtTheAccessibilityTextSizes() {
+        let usual = UITraitCollection(preferredContentSizeCategory: .extraExtraExtraLarge)
+        let large = UITraitCollection(preferredContentSizeCategory: .accessibilityMedium)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 393, traits: usual), 3)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 393, traits: large), 2)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 951, traits: usual), 6)
+        XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: 951, traits: large), 4)
+        for width in stride(from: CGFloat(500), through: 1400, by: 7) {
+            XCTAssertEqual(AdaptiveLayout.captionedGridColumns(forWidth: width, traits: large) % 2, 0, "width \(width)")
+        }
+    }
+
     @MainActor func testArtistShelvesAreEvenAndStartAtTwo() {
         XCTAssertEqual(AdaptiveLayout.shelfColumns(forWidth: 300), 2)
         XCTAssertEqual(AdaptiveLayout.shelfColumns(forWidth: 382), 2)

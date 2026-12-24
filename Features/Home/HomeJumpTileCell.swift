@@ -2,11 +2,14 @@ import FlaccyCore
 import MidgarUI
 import UIKit
 
-/// One entry of Jump Back In: a 56 pt cover beside a two-line title.
+/// One entry of Jump Back In: a cover as tall as the tile beside a two-line title.
 final class HomeJumpTileCell: UICollectionViewCell, CoverZoomSource {
 
     static let reuseID = "HomeJumpTileCell"
-    static let height: CGFloat = 56
+    /// The tile stands higher at the accessibility text sizes, so that both lines of a title stay inside it.
+    static func height(for traits: UITraitCollection) -> CGFloat {
+        traits.preferredContentSizeCategory.isAccessibilityCategory ? 84 : 56
+    }
 
     private let art = HomeArtView(cornerRadius: 0)
     private let titleLabel = WholeWordLabel()
@@ -20,25 +23,29 @@ final class HomeJumpTileCell: UICollectionViewCell, CoverZoomSource {
         contentView.clipsToBounds = true
 
         art.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = .scaled(.subheadline, size: 14, weight: .semibold)
+        titleLabel.font = .scaled(.subheadline, size: 14, weight: .semibold, maxSize: 32)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.numberOfLines = 2
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(art)
         contentView.addSubview(titleLabel)
 
+        let height = art.heightAnchor.constraint(equalToConstant: Self.height(for: traitCollection))
         NSLayoutConstraint.activate([
             art.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             art.topAnchor.constraint(equalTo: contentView.topAnchor),
             art.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
-            art.widthAnchor.constraint(equalToConstant: Self.height),
-            art.heightAnchor.constraint(equalToConstant: Self.height),
+            art.widthAnchor.constraint(equalTo: art.heightAnchor),
+            height,
             titleLabel.leadingAnchor.constraint(equalTo: art.trailingAnchor, constant: 10),
             titleLabel.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -8),
             titleLabel.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
         ])
         isAccessibilityElement = true
         accessibilityTraits = .button
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: HomeJumpTileCell, _) in
+            height.constant = Self.height(for: cell.traitCollection)
+        }
     }
 
     @available(*, unavailable)

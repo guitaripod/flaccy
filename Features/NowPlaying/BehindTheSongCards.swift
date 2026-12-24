@@ -24,12 +24,14 @@ class BehindTheSongCardView: UIView {
         layer.borderColor = UIColor.white.withAlphaComponent(0.12).cgColor
         accessibilityIdentifier = "behindTheSong.\(card.rawValue)"
 
-        glyph.image = UIImage(systemName: BehindTheSongCopy.symbol(card), withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .bold))
+        glyph.image = UIImage(systemName: BehindTheSongCopy.symbol(card))
+        glyph.keepSymbolInStep(.caption1, size: 12, weight: .bold, maxSize: 30)
         glyph.tintColor = UIColor.white.withAlphaComponent(0.6)
         glyph.keepOwnWidth()
         heading.text = BehindTheSongCopy.title(card).localizedUppercase
         heading.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12, weight: .bold))
         heading.adjustsFontForContentSizeCategory = true
+        heading.setLines()
         heading.textColor = UIColor.white.withAlphaComponent(0.6)
         heading.accessibilityTraits = .header
         let headingRow = UIStackView(arrangedSubviews: [glyph, heading])
@@ -92,7 +94,7 @@ class BehindTheSongCardView: UIView {
     func accentDidChange() {}
 
     static func label(size: CGFloat, weight: UIFont.Weight, alpha: CGFloat = 1, style: UIFont.TextStyle = .body, lines: Int = 0) -> UILabel {
-        let label = UILabel()
+        let label = WholeWordLabel()
         label.font = UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight))
         label.adjustsFontForContentSizeCategory = true
         label.textColor = UIColor.white.withAlphaComponent(alpha)
@@ -114,7 +116,7 @@ final class BehindTheSongLyricsCard: BehindTheSongCardView {
         content.spacing = 6
         for _ in 0..<4 {
             let line = Self.label(size: 22, weight: .bold, style: .title2)
-            line.numberOfLines = 2
+            line.setLines(2, large: 0)
             lines.append(line)
             content.addArrangedSubview(line)
         }
@@ -227,6 +229,7 @@ final class BehindTheSongYearBars: UIView {
     override init(frame: CGRect) {
         super.init(frame: frame)
         for label in [firstLabel, lastLabel] {
+            label.font = .scaled(.caption2, size: 11, weight: .semibold, maxSize: 16)
             label.translatesAutoresizingMaskIntoConstraints = false
             addSubview(label)
         }

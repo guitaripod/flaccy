@@ -24,7 +24,7 @@ final class DuplicateCopiesViewController: UITableViewController {
         navigation.modalPresentationStyle = .formSheet
         if let sheet = navigation.sheetPresentationController {
             let standsInTheMiddle = presenter.traitCollection.horizontalSizeClass == .regular
-            sheet.detents = standsInTheMiddle ? [.large()] : [.medium(), .large()]
+            if standsInTheMiddle { sheet.detents = [.large()] } else { sheet.opensAtHalf() }
             sheet.prefersGrabberVisible = true
         }
         presenter.present(navigation, animated: true)

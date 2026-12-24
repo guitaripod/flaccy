@@ -158,7 +158,7 @@ final class StreamingLinksViewController: UIViewController {
         title.font = .preferredFont(forTextStyle: .title2).withWeight(.bold)
         title.textColor = .white
         title.textAlignment = .center
-        title.numberOfLines = 2
+        title.setLines(2, large: 4)
         title.adjustsFontForContentSizeCategory = true
 
         let artist = UILabel()
@@ -166,7 +166,7 @@ final class StreamingLinksViewController: UIViewController {
         artist.font = .preferredFont(forTextStyle: .subheadline)
         artist.textColor = UIColor.white.withAlphaComponent(0.82)
         artist.textAlignment = .center
-        artist.numberOfLines = 2
+        artist.setLines(2, large: 4)
         artist.adjustsFontForContentSizeCategory = true
 
         let labels = UIStackView(arrangedSubviews: [title, artist])
@@ -180,7 +180,7 @@ final class StreamingLinksViewController: UIViewController {
             facts.font = .preferredFont(forTextStyle: .caption1)
             facts.textColor = UIColor.white.withAlphaComponent(0.6)
             facts.textAlignment = .center
-            facts.numberOfLines = 2
+            facts.setLines(2, large: 4)
             facts.adjustsFontForContentSizeCategory = true
             labels.addArrangedSubview(facts)
             labels.setCustomSpacing(8, after: artist)
@@ -321,6 +321,7 @@ final class StreamingLinksViewController: UIViewController {
         label.font = .preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .flaccySecondaryLabel
+        label.numberOfLines = 0
         label.accessibilityTraits = .header
 
         let container = UIStackView(arrangedSubviews: [label])
@@ -586,6 +587,7 @@ private final class LinkCardButton: UIButton {
         configuration.baseForegroundColor = .flaccyLabel
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
         self.configuration = configuration
+        keepSymbolInStep(.body, size: 17, weight: .regular, maxSize: 21)
         self.accessibilityLabel = accessibilityLabel
         addAction(UIAction { _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -701,7 +703,7 @@ private final class GlassRow: UIControl {
         titleLabel.text = title
         titleLabel.font = .preferredFont(forTextStyle: .body)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
 
         let textStack = UIStackView(arrangedSubviews: [titleLabel])
         textStack.axis = .vertical

@@ -25,6 +25,9 @@ extension HomeViewController {
         return collectionView.bounds.width - insets.left - insets.right
     }
 
+    /// Whether the reader's text is so large that a column half a phone wide holds hardly a word.
+    private var readsLarge: Bool { collectionView.traitCollection.preferredContentSizeCategory.isAccessibilityCategory }
+
     private func inset(for width: CGFloat) -> CGFloat {
         AdaptiveLayout.homeIsWide(contentWidth: width) ? Self.wideInset : Self.compactInset
     }
@@ -42,13 +45,15 @@ extension HomeViewController {
             return heroWithJumpSection(itemCount: count, pageInset: pageInset)
         case .jumpBackIn:
             let columns = wide ? AdaptiveLayout.homeWideJumpColumns : AdaptiveLayout.homeJumpColumns(contentWidth: width)
-            return jumpSection(columns: columns, pageInset: pageInset)
+            return jumpSection(columns: readsLarge ? columns - 1 : columns, pageInset: pageInset)
         case .madeForYou:
-            return shelfSection(width: HomeMixCardCell.artSide, height: HomeMixCardCell.artSide + 66, pageInset: pageInset)
+            let side = readsLarge ? HomeMixCardCell.largeTextArtSide : HomeMixCardCell.artSide
+            return shelfSection(width: side, height: side + HomeMixCardCell.wordsHeight, pageInset: pageInset)
         case .recentlyAdded:
-            return shelfSection(width: HomeAlbumCardCell.artSide, height: HomeAlbumCardCell.artSide + 56, pageInset: pageInset)
+            let side = readsLarge ? HomeAlbumCardCell.largeTextArtSide : HomeAlbumCardCell.artSide
+            return shelfSection(width: side, height: side + HomeAlbumCardCell.wordsHeight, pageInset: pageInset)
         case .onThisDay, .thisWeek: return glanceSection(columns: 1, pageInset: pageInset)
-        case .pair: return glanceSection(columns: 2, pageInset: pageInset)
+        case .pair: return glanceSection(columns: readsLarge && !wide ? 1 : 2, pageInset: pageInset)
         case .footer: return footerSection(pageInset: pageInset)
         }
     }
@@ -127,7 +132,8 @@ extension HomeViewController {
     private static let foldHalfMinimum: CGFloat = 300
 
     /// The wide arrangement's first row: the hero on the leading half, Jump
-    /// Back In (its title and two columns of tiles) on the trailing half. With
+    /// Back In (its title and two columns of tiles, one at the accessibility
+    /// text sizes) on the trailing half. With
     /// a fold running down the page the hero ends where it begins and Jump
     /// Back In starts where it ends.
     private func heroWithJumpSection(itemCount: Int, pageInset: CGFloat) -> NSCollectionLayoutSection {
@@ -139,19 +145,21 @@ extension HomeViewController {
         heroItem.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: halves == nil ? half : 0)
 
         let tileCount = max(itemCount - 2, 0)
-        let rows = (tileCount + 1) / 2
+        let across = readsLarge ? 1 : 2
+        let rows = (tileCount + across - 1) / across
         let titleHeight: CGFloat = 40
-        let columnHeight = titleHeight + CGFloat(rows) * (HomeJumpTileCell.height + Self.gridSpacing)
+        let tileHeight = HomeJumpTileCell.height(for: collectionView.traitCollection)
+        let columnHeight = titleHeight + CGFloat(rows) * (tileHeight + Self.gridSpacing)
 
         let titleItem = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
             widthDimension: .fractionalWidth(1), heightDimension: .absolute(titleHeight)
         ))
         let tile = NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(0.5), heightDimension: .absolute(HomeJumpTileCell.height)
+            widthDimension: .fractionalWidth(1 / CGFloat(across)), heightDimension: .absolute(tileHeight)
         ))
-        let rowSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(HomeJumpTileCell.height))
+        let rowSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(tileHeight))
         let rowGroups = (0..<rows).map { _ -> NSCollectionLayoutGroup in
-            let row = NSCollectionLayoutGroup.horizontal(layoutSize: rowSize, repeatingSubitem: tile, count: 2)
+            let row = NSCollectionLayoutGroup.horizontal(layoutSize: rowSize, repeatingSubitem: tile, count: across)
             row.interItemSpacing = .fixed(Self.gridSpacing)
             return row
         }
@@ -180,13 +188,10 @@ extension HomeViewController {
     }
 
     private func jumpSection(columns: Int, pageInset: CGFloat) -> NSCollectionLayoutSection {
-        let itemSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: .estimated(HomeJumpTileCell.height)
-        )
+        let height = NSCollectionLayoutDimension.estimated(HomeJumpTileCell.height(for: collectionView.traitCollection))
+        let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: height)
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let groupSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1), heightDimension: .estimated(HomeJumpTileCell.height)
-        )
+        let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: height)
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: columns)
         group.interItemSpacing = .fixed(Self.gridSpacing)
         let section = NSCollectionLayoutSection(group: group)
@@ -207,13 +212,15 @@ extension HomeViewController {
         return section
     }
 
-    /// One or two glance cards across the page; a pair beside a fold puts
-    /// one card on each side of it.
+    /// One or two glance cards across the page, a pair as high as the one with
+    /// more to say; beside a fold one card stands on each side of it.
     private func glanceSection(columns: Int, pageInset: CGFloat) -> NSCollectionLayoutSection {
+        let cardHeight = NSCollectionLayoutDimension.uniformAcrossSiblings(estimate: HomeGlanceCardCell.height)
+        let rowHeight = NSCollectionLayoutDimension.estimated(HomeGlanceCardCell.height)
         if columns == 2, let halves = foldHalves(pageInset: pageInset) {
-            let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(180))
+            let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: rowHeight)
             let cards = [halves.leading, halves.trailing].map {
-                NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .absolute($0), heightDimension: .fractionalHeight(1)))
+                NSCollectionLayoutItem(layoutSize: NSCollectionLayoutSize(widthDimension: .absolute($0), heightDimension: cardHeight))
             }
             let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, subitems: cards)
             group.interItemSpacing = .fixed(halves.gap)
@@ -221,14 +228,13 @@ extension HomeViewController {
             section.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: pageInset, bottom: 20, trailing: pageInset)
             return section
         }
-        let itemSize = NSCollectionLayoutSize(
-            widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: .fractionalHeight(1)
-        )
+        let itemSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1 / CGFloat(columns)), heightDimension: cardHeight)
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
-        let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(180))
+        let groupSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: rowHeight)
         let group = NSCollectionLayoutGroup.horizontal(layoutSize: groupSize, repeatingSubitem: item, count: columns)
         group.interItemSpacing = .fixed(12)
         let section = NSCollectionLayoutSection(group: group)
+        section.interGroupSpacing = 12
         section.contentInsets = NSDirectionalEdgeInsets(top: 4, leading: pageInset, bottom: 20, trailing: pageInset)
         return section
     }

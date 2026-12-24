@@ -52,7 +52,7 @@ final class AlbumCell: UICollectionViewCell, CoverZoomSource {
 
         titleLabel.font = .scaled(.footnote, size: 14, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
         titleLabel.lineBreakMode = .byTruncatingTail
 
         artistLabel.font = .scaled(.caption1, size: 12, weight: .regular)

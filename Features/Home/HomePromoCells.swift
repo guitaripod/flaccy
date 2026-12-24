@@ -75,12 +75,7 @@ class HomePromoCardCell: UICollectionViewCell {
         configuration.cornerStyle = .capsule
         configuration.baseBackgroundColor = .flaccyLabel
         configuration.baseForegroundColor = .flaccyBackground
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.body, size: 17, weight: .semibold, maxSize: 22)
-            attributes.foregroundColor = UIColor.flaccyBackground
-            return attributes
-        }
+        configuration.setWords(.body, size: 17, weight: .semibold, maxSize: 22, color: .flaccyBackground)
         return button(configuration: configuration, title: title, action: action)
     }
 
@@ -96,11 +91,7 @@ class HomePromoCardCell: UICollectionViewCell {
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 18, bottom: 8, trailing: 18)
         configuration.background.backgroundColor = UIColor.flaccyLabel.withAlphaComponent(0.12)
         configuration.background.cornerRadius = Self.buttonHeight / 2
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.body, size: 17, weight: .semibold, maxSize: 22)
-            return attributes
-        }
+        configuration.setWords(.body, size: 17, weight: .semibold, maxSize: 22)
         configuration.subtitleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
             attributes.font = UIFont.scaled(.caption1, size: 12, weight: .regular, maxSize: 16)
@@ -115,12 +106,8 @@ class HomePromoCardCell: UICollectionViewCell {
         configuration.title = title
         configuration.image = symbol.flatMap { UIImage(systemName: $0) }
         configuration.imagePadding = 6
-        configuration.contentInsets = NSDirectionalEdgeInsets(top: 8, leading: 0, bottom: 8, trailing: 0)
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 21)
-            return attributes
-        }
+        configuration.sitFlush(vertical: 8)
+        configuration.setWords(.subheadline, size: 15, weight: .semibold, maxSize: 21)
         return button(configuration: configuration, title: title, action: action)
     }
 

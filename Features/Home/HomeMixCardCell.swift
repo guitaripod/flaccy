@@ -8,6 +8,8 @@ final class HomeMixCardCell: UICollectionViewCell {
 
     static let reuseID = "HomeMixCardCell"
     static let artSide: CGFloat = 160
+    static let largeTextArtSide: CGFloat = 232
+    static let wordsHeight: CGFloat = 66
     private static let playSide: CGFloat = 34
 
     var onPlay: (() -> Void)?
@@ -45,10 +47,10 @@ final class HomeMixCardCell: UICollectionViewCell {
         contentView.addSubview(playButton)
 
         titleLabel.font = .scaled(.subheadline, size: 15, weight: .semibold)
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
         subtitleLabel.font = .scaled(.footnote, size: 13, weight: .regular)
         subtitleLabel.textColor = .flaccySecondaryLabel
-        subtitleLabel.numberOfLines = 2
+        subtitleLabel.setLines(2, large: 3)
         subtitleLabel.adjustsFontSizeToFitWidth = true
         subtitleLabel.minimumScaleFactor = 0.8
         titleLabel.adjustsFontForContentSizeCategory = true
@@ -75,8 +77,9 @@ final class HomeMixCardCell: UICollectionViewCell {
         NSLayoutConstraint.activate([
             art.topAnchor.constraint(equalTo: contentView.topAnchor),
             art.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
-            art.widthAnchor.constraint(equalToConstant: Self.artSide),
-            art.heightAnchor.constraint(equalToConstant: Self.artSide),
+            art.widthAnchor.constraint(equalTo: contentView.widthAnchor),
+            art.heightAnchor.constraint(equalTo: art.widthAnchor),
+            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.artSide + Self.wordsHeight),
             dashed.topAnchor.constraint(equalTo: art.topAnchor),
             dashed.leadingAnchor.constraint(equalTo: art.leadingAnchor),
             dashed.trailingAnchor.constraint(equalTo: art.trailingAnchor),
@@ -88,6 +91,7 @@ final class HomeMixCardCell: UICollectionViewCell {
             textStack.topAnchor.constraint(equalTo: art.bottomAnchor, constant: 8),
             textStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
             textStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
+            textStack.bottomAnchor.constraint(lessThanOrEqualTo: contentView.bottomAnchor),
             placeholderLabel.centerXAnchor.constraint(equalTo: art.centerXAnchor),
             placeholderLabel.centerYAnchor.constraint(equalTo: art.centerYAnchor),
             placeholderLabel.leadingAnchor.constraint(equalTo: art.leadingAnchor, constant: 18),

@@ -10,6 +10,9 @@ final class ArtistSongCell: UICollectionViewCell {
     private let titleLabel = UILabel()
     private let albumLabel = UILabel()
     private let playsLabel = UILabel()
+    private let words = UIStackView()
+    private let row = UIStackView()
+    private lazy var playsLimit = playsLabel.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor, multiplier: 0.34)
     private lazy var cover = CoverFeed { [weak self] image in self?.artworkView.image = image }
 
     override init(frame: CGRect) {
@@ -29,10 +32,12 @@ final class ArtistSongCell: UICollectionViewCell {
         titleLabel.font = .scaled(.body, size: 16, weight: .medium)
         titleLabel.adjustsFontForContentSizeCategory = true
         titleLabel.textColor = .white
+        titleLabel.setLines()
         albumLabel.font = .scaled(.footnote, size: 13, weight: .regular)
         albumLabel.adjustsFontForContentSizeCategory = true
         albumLabel.textColor = .white.withAlphaComponent(0.5)
-        let words = UIStackView(arrangedSubviews: [titleLabel, albumLabel])
+        albumLabel.setLines()
+        for label in [titleLabel, albumLabel] { words.addArrangedSubview(label) }
         words.axis = .vertical
         words.spacing = 2
         words.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -45,16 +50,17 @@ final class ArtistSongCell: UICollectionViewCell {
         playsLabel.setContentHuggingPriority(.required, for: .horizontal)
         playsLabel.setContentCompressionResistancePriority(.almostRequired, for: .horizontal)
 
-        let row = UIStackView(arrangedSubviews: [rankLabel, artworkView, words, playsLabel])
+        for view in [rankLabel, artworkView, words] { row.addArrangedSubview(view) }
         row.spacing = 12
         row.alignment = .center
         row.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(row)
+        placePlays()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: Self, _) in cell.placePlays() }
         NSLayoutConstraint.activate([
             rankLabel.widthAnchor.constraint(equalToConstant: 22),
             artworkView.widthAnchor.constraint(equalToConstant: 44),
             artworkView.heightAnchor.constraint(equalToConstant: 44),
-            playsLabel.widthAnchor.constraint(lessThanOrEqualTo: row.widthAnchor, multiplier: 0.34),
             row.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 7),
             row.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -7),
             row.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 4),
@@ -69,6 +75,15 @@ final class ArtistSongCell: UICollectionViewCell {
 
     override var isHighlighted: Bool {
         didSet { contentView.midgarShowsPress(isHighlighted) }
+    }
+
+    /// The plays stand at the end of the row, and at the accessibility text sizes under the song's names, which beside
+    /// them had room for seven letters a line.
+    private func placePlays() {
+        let isBelow = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        playsLimit.isActive = false
+        (isBelow ? words : row).takeIn(playsLabel)
+        playsLimit.isActive = !isBelow
     }
 
     override func prepareForReuse() {
@@ -307,6 +322,7 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         var config = UIButton.Configuration.plain()
         config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 0)
         config.baseForegroundColor = .white.withAlphaComponent(0.7)
+        config.setWords(.subheadline, size: 15, weight: .semibold)
         trailingButton.configuration = config
         trailingButton.titleLabel?.adjustsFontForContentSizeCategory = true
         trailingButton.setContentHuggingPriority(.required, for: .horizontal)
@@ -352,9 +368,7 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         titleLabel.text = title
         self.onTrailing = onTrailing
         trailingButton.isHidden = trailing == nil
-        trailingButton.configuration?.attributedTitle = trailing.map {
-            AttributedString($0, attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .semibold)]))
-        }
+        trailingButton.configuration?.title = trailing
         chipRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         chipScroller.isHidden = chips.count < 2
         for (index, chip) in chips.enumerated() {
@@ -371,7 +385,8 @@ final class ArtistSectionHeaderView: UICollectionReusableView {
         config.baseBackgroundColor = on ? accent : .white.withAlphaComponent(0.1)
         config.baseForegroundColor = on ? .black : .white
         config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 14, bottom: 7, trailing: 14)
-        config.attributedTitle = AttributedString(title, attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 14, weight: .semibold, maxSize: 22)]))
+        config.title = title
+        config.setWords(.subheadline, size: 14, weight: .semibold, maxSize: 22)
         config.titleLineBreakMode = .byTruncatingTail
         let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
         button.accessibilityTraits = on ? [.button, .selected] : .button
@@ -404,6 +419,7 @@ final class ArtistStoryCell: UICollectionViewCell {
         var more = UIButton.Configuration.plain()
         more.sitFlush()
         more.baseForegroundColor = .white
+        more.setWords(.subheadline, size: 15, weight: .semibold)
         moreButton.configuration = more
         moreButton.addAction(UIAction { [weak self] _ in
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -445,10 +461,7 @@ final class ArtistStoryCell: UICollectionViewCell {
         bodyLabel.numberOfLines = expanded ? 0 : Self.collapsedLines
         let long = text.count > 360 || text.contains("\n\n")
         moreButton.isHidden = !long
-        moreButton.configuration?.attributedTitle = AttributedString(
-            expanded ? String(localized: "Show Less") : String(localized: "Read More"),
-            attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .semibold)])
-        )
+        moreButton.configuration?.title = expanded ? String(localized: "Show Less") : String(localized: "Read More")
         guard links != self.links else { return }
         self.links = links
         linksStack.arrangedSubviews.forEach { $0.removeFromSuperview() }
@@ -461,15 +474,14 @@ final class ArtistStoryCell: UICollectionViewCell {
         var configuration = UIButton.Configuration.plain()
         configuration.sitFlush(vertical: 6)
         configuration.baseForegroundColor = .white.withAlphaComponent(0.6)
-        configuration.attributedTitle = AttributedString(
-            link.label, attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .medium)])
-        )
+        configuration.title = link.label
+        configuration.setWords(.footnote, size: 13, weight: .medium, symbol: 10)
         if let mark = link.mark {
             configuration.image = UIImage.brandMark(mark, side: 16)
             configuration.imagePlacement = .leading
             configuration.imagePadding = 5
         } else {
-            configuration.image = UIImage(systemName: "arrow.up.forward", withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .semibold))
+            configuration.image = UIImage(systemName: "arrow.up.forward")
             configuration.imagePlacement = .trailing
             configuration.imagePadding = 4
         }

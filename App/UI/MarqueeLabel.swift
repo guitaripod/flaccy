@@ -58,6 +58,7 @@ final class MarqueeLabel: UIView {
             name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil
         )
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (label: MarqueeLabel, _) in
+            label.invalidateIntrinsicContentSize()
             label.restartIfNeeded()
         }
     }

@@ -51,13 +51,13 @@ final class TrackGridCell: UICollectionViewCell {
 
         titleLabel.font = .scaled(.footnote, size: 14, weight: .semibold)
         titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.numberOfLines = 1
+        titleLabel.setLines()
         titleLabel.lineBreakMode = .byTruncatingTail
 
         artistLabel.font = .scaled(.caption1, size: 12, weight: .regular)
         artistLabel.adjustsFontForContentSizeCategory = true
         artistLabel.textColor = .flaccySecondaryLabel
-        artistLabel.numberOfLines = 1
+        artistLabel.setLines()
         artistLabel.lineBreakMode = .byTruncatingTail
 
         artistLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

@@ -6,13 +6,17 @@ import UIKit
 /// while the slider moves; the level is saved when it rests, and on close.
 final class SongVolumeViewController: UIViewController {
 
-    private static let sheetHeight: CGFloat = 380
+    private static let leastHeight: CGFloat = 380
+    private static let topInset: CGFloat = 28
+    private static let bottomInset: CGFloat = 16
 
     static func makePresented(for track: Track) -> SongVolumeViewController {
         let controller = SongVolumeViewController(track: track)
         controller.modalPresentationStyle = .pageSheet
         if let sheet = controller.sheetPresentationController {
-            sheet.detents = [.custom(identifier: .init("songVolume")) { _ in sheetHeight }, .large()]
+            sheet.detents = [.custom(identifier: .init("songVolume")) { [weak controller] context in
+                min(controller?.fittedHeight() ?? leastHeight, context.maximumDetentValue)
+            }, .large()]
             sheet.prefersGrabberVisible = true
             sheet.preferredCornerRadius = 38
         }
@@ -20,6 +24,7 @@ final class SongVolumeViewController: UIViewController {
     }
 
     private let track: Track
+    private let stack = UIStackView()
     private lazy var session = SongVolumeEditSession(track: track) { [weak self] message in
         guard let view = self?.presentingViewController?.view ?? self?.view else { return }
         ToastView.show(message, in: view, style: .error)
@@ -113,7 +118,7 @@ final class SongVolumeViewController: UIViewController {
         for tenths in [-SongGain.maxTenths, 0, SongGain.maxTenths] {
             let mark = UILabel()
             mark.text = SongVolumeCopy.level(tenths)
-            mark.font = .scaled(.caption2, size: 11, weight: .medium)
+            mark.font = .scaled(.caption2, size: 11, weight: .medium, maxSize: 15)
             mark.textColor = .flaccySecondaryLabel
             mark.isAccessibilityElement = false
             scaleRow.addArrangedSubview(mark)
@@ -160,7 +165,7 @@ final class SongVolumeViewController: UIViewController {
         controls.alignment = .center
         controls.spacing = 14
 
-        let stack = UIStackView(arrangedSubviews: [heading, readout, controls, explanation, resetButton])
+        for part in [heading, readout, controls, explanation, resetButton] { stack.addArrangedSubview(part) }
         stack.axis = .vertical
         stack.alignment = .fill
         stack.spacing = 18
@@ -169,11 +174,22 @@ final class SongVolumeViewController: UIViewController {
         resetButton.setContentHuggingPriority(.required, for: .vertical)
         view.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 28),
+            stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: Self.topInset),
             stack.leadingAnchor.constraint(equalTo: view.readableContentGuide.leadingAnchor, constant: 8),
             stack.trailingAnchor.constraint(equalTo: view.readableContentGuide.trailingAnchor, constant: -8),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -16),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -Self.bottomInset),
         ])
+    }
+
+    /// As high as the sheet's words need at the reader's text size.
+    private func fittedHeight() -> CGFloat {
+        let width = stack.bounds.width > 0 ? stack.bounds.width : view.readableContentGuide.layoutFrame.width - 16
+        guard width > 0 else { return Self.leastHeight }
+        let words = stack.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel
+        )
+        return max(Self.leastHeight, words.height.rounded(.up) + Self.topInset + Self.bottomInset)
     }
 
     private func sliderMoved() {

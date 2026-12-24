@@ -5,6 +5,8 @@ import UIKit
 /// The surface shared by the two small cards of the pair row.
 class HomeGlanceCardCell: UICollectionViewCell {
 
+    static let height: CGFloat = 180
+
     let kickerLabel = UILabel()
     let kickerIcon = UIImageView()
     let body = UIStackView()
@@ -37,6 +39,7 @@ class HomeGlanceCardCell: UICollectionViewCell {
         column.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(column)
         NSLayoutConstraint.activate([
+            contentView.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.height),
             column.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 14),
             column.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 14),
             column.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -14),

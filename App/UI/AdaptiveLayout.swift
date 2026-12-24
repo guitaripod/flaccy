@@ -231,6 +231,15 @@ enum AdaptiveLayout {
         return fitted + fitted % 2
     }
 
+    /// The column count of a cover grid with names under its covers, for a reader with `traits`. At the accessibility text
+    /// sizes a column is half as wide again, two on a phone: under a cover a third of its width a name is three letters.
+    static func captionedGridColumns(forWidth width: CGFloat, traits: UITraitCollection) -> Int {
+        guard traits.preferredContentSizeCategory.isAccessibilityCategory else { return gridColumns(forWidth: width) }
+        guard width >= evenColumnsFromWidth else { return 2 }
+        let fitted = max(2, Int((width / (gridTargetTileWidth * 1.5)).rounded(.down)))
+        return fitted + fitted % 2
+    }
+
     /// A grid a vertical fold divides: one column count on each side and one
     /// tile width on both, with the fold itself as the gap between the two
     /// middle columns, so in the book pose no tile lies across the hinge.

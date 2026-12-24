@@ -358,14 +358,9 @@ final class ListeningGuideViewController: UIViewController {
         config.sitFlush()
         config.imagePadding = 5
         config.imagePlacement = .trailing
-        config.image = UIImage(
-            systemName: "arrow.up.right",
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: 10, weight: .bold)
-        )
-        config.attributedTitle = AttributedString(
-            label,
-            attributes: AttributeContainer([.font: UIFont.scaled(.footnote, size: 13, weight: .semibold)])
-        )
+        config.image = UIImage(systemName: "arrow.up.right")
+        config.title = label
+        config.setWords(.footnote, size: 13, weight: .semibold, symbol: 10)
         config.baseForegroundColor = Self.accent
 
         let button = UIButton(configuration: config)

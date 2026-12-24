@@ -27,6 +27,20 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(name.bounds.height, name.font.lineHeight.rounded(.down))
     }
 
+    /// The paywall may be open while the reader changes the text size. The price moves under the name for the large ones
+    /// and has to come all the way back.
+    @MainActor func testACardIsLaidOutAsBeforeOnceTheTextSizeIsBack() throws {
+        let picker = picker(price: "$34.99", width: 327)
+        let window = try XCTUnwrap(picker.window)
+        window.isHidden = false
+        window.layoutIfNeeded()
+        let before = picker.frames()
+        window.show(at: .accessibilityLarge)
+        XCTAssertNotEqual(picker.frames(), before)
+        window.show(at: .large)
+        XCTAssertEqual(picker.frames(), before)
+    }
+
     /// The frames of the lifetime plan's name and badge, both in the row they share.
     @MainActor private func lifetimeCard(price: String, width: CGFloat) throws -> (name: CGRect, badge: CGRect) {
         let picker = picker(price: price, width: width)
@@ -56,5 +70,19 @@ nonisolated final class PlanPickerViewTests: XCTestCase {
     func first<View: UIView>(_ kind: View.Type) -> View? {
         if let view = self as? View { return view }
         return subviews.lazy.compactMap { $0.first(kind) }.first
+    }
+
+    /// Every view in it with its class and its frame, in the order they are drawn.
+    func frames() -> [String] {
+        ["\(type(of: self)) \(frame.integral)"] + subviews.flatMap { $0.frames() }
+    }
+}
+
+@MainActor private extension UIWindow {
+    /// Gives the window another text size and time to hand it on to everything in it.
+    func show(at size: UIContentSizeCategory) {
+        traitOverrides.preferredContentSizeCategory = size
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        layoutIfNeeded()
     }
 }

@@ -180,7 +180,8 @@ final class WelcomeChoiceButton: UIButton {
         configuration.titlePadding = 4
         configuration.titleLineBreakMode = .byWordWrapping
         configuration.subtitleLineBreakMode = .byWordWrapping
-        configuration.cornerStyle = .large
+        configuration.cornerStyle = .fixed
+        configuration.background.cornerRadius = 26
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 18, bottom: 16, trailing: 18)
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes

@@ -372,7 +372,8 @@ final class AddServerViewController: UITableViewController {
     }
 }
 
-/// A form row with a caption and a text field beside it.
+/// A form row with a caption and a text field beside it, or under it at the accessibility text sizes, where the two leave
+/// each other no room.
 final class FormFieldCell: UITableViewCell, UITextFieldDelegate {
 
     static let reuseID = "FormFieldCell"
@@ -383,6 +384,7 @@ final class FormFieldCell: UITableViewCell, UITextFieldDelegate {
     var onReturn: (() -> Void)?
 
     private let captionLabel = UILabel()
+    private let row = UIStackView()
 
     var isEditingField: Bool { field.isFirstResponder }
 
@@ -397,17 +399,17 @@ final class FormFieldCell: UITableViewCell, UITextFieldDelegate {
         field.adjustsFontForContentSizeCategory = true
         field.adjustsFontSizeToFitWidth = true
         field.minimumFontSize = 11
-        field.textAlignment = .trailing
         field.clearButtonMode = .whileEditing
         field.returnKeyType = .next
         field.delegate = self
         field.addAction(UIAction { [weak self] _ in self?.onChange?(self?.field.text ?? "") }, for: .editingChanged)
         field.addAction(UIAction { [weak self] _ in self?.onEnd?() }, for: .editingDidEnd)
 
-        let row = UIStackView(arrangedSubviews: [captionLabel, field])
-        row.spacing = 12
-        row.alignment = .center
+        row.addArrangedSubview(captionLabel)
+        row.addArrangedSubview(field)
         row.translatesAutoresizingMaskIntoConstraints = false
+        arrange()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: FormFieldCell, _) in cell.arrange() }
         contentView.addSubview(row)
         NSLayoutConstraint.activate([
             captionLabel.widthAnchor.constraint(greaterThanOrEqualToConstant: 80),
@@ -421,6 +423,14 @@ final class FormFieldCell: UITableViewCell, UITextFieldDelegate {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
+
+    private func arrange() {
+        let stacked = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        row.axis = stacked ? .vertical : .horizontal
+        row.alignment = stacked ? .fill : .center
+        row.spacing = stacked ? 4 : 12
+        field.textAlignment = stacked ? .natural : .trailing
+    }
 
     func reset() {
         field.isSecureTextEntry = false

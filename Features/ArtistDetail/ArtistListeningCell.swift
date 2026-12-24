@@ -135,7 +135,7 @@ final class ArtistListeningCell: UICollectionViewCell {
         captionLabel.font = .scaled(.caption2, size: 11, weight: .semibold, maxSize: 18)
         captionLabel.adjustsFontForContentSizeCategory = true
         captionLabel.textColor = .white.withAlphaComponent(0.5)
-        captionLabel.numberOfLines = 2
+        captionLabel.setLines(2, large: 3)
         let stack = UIStackView(arrangedSubviews: [valueLabel, captionLabel])
         stack.axis = .vertical
         stack.spacing = 2

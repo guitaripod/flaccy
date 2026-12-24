@@ -43,6 +43,9 @@ final class FilterChipsView: UIView {
             scrollView.trailingAnchor.constraint(equalTo: trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: bottomAnchor),
         ])
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.applySelection(animated: false)
+        }
     }
 
     override func layoutSubviews() {
@@ -89,7 +92,7 @@ final class FilterChipsView: UIView {
         config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 14, bottom: 7, trailing: 14)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
-            outgoing.font = .scaled(.subheadline, size: 13, weight: .semibold)
+            outgoing.font = .scaled(.subheadline, size: 13, weight: .semibold, maxSize: 20)
             return outgoing
         }
 
@@ -124,7 +127,9 @@ final class FilterChipsView: UIView {
         guard var config = button.configuration else { return }
         config.image = UIImage(
             systemName: clears ? "xmark" : filter.icon,
-            withConfiguration: UIImage.SymbolConfiguration(pointSize: clears ? 10 : 11, weight: clears ? .bold : .semibold)
+            withConfiguration: UIImage.SymbolConfiguration.scaled(
+                .subheadline, size: clears ? 10 : 11, weight: clears ? .bold : .semibold, maxSize: 17
+            )
         )
         config.imagePlacement = clears ? .trailing : .leading
         config.baseForegroundColor = isOn ? .tintColor : .flaccyLabel

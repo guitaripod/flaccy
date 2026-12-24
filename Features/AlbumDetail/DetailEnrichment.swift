@@ -20,7 +20,7 @@ enum DetailChip {
     static func pill(text: String, systemImage: String?, accessibilityPrefix: String) -> UIView {
         let label = UILabel()
         label.text = text
-        label.font = .scaled(.caption1, size: 12, weight: .semibold)
+        label.font = .scaled(.caption1, size: 12, weight: .semibold, maxSize: 20)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
         label.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -53,7 +53,7 @@ enum DetailChip {
             content.trailingAnchor.constraint(equalTo: container.trailingAnchor, constant: -12),
             content.topAnchor.constraint(equalTo: container.topAnchor, constant: 6),
             content.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -6),
-            host.heightAnchor.constraint(equalToConstant: 30),
+            host.heightAnchor.constraint(greaterThanOrEqualToConstant: 30),
         ])
         host.isAccessibilityElement = true
         host.accessibilityLabel = "\(accessibilityPrefix): \(text)"

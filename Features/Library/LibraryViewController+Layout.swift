@@ -39,7 +39,7 @@ extension LibraryViewController {
         let spacing: CGFloat = 10
         let insets = NSDirectionalEdgeInsets(top: topInset, leading: 20, bottom: 24, trailing: 12)
         let available = environment.container.effectiveContentSize.width
-        let columns = AdaptiveLayout.gridColumns(forWidth: available)
+        let columns = AdaptiveLayout.captionedGridColumns(forWidth: available, traits: environment.traitCollection)
         let side = max(48, ((available - insets.leading - insets.trailing - spacing * CGFloat(columns - 1)) / CGFloat(columns)).rounded(.down))
         let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(side), heightDimension: .estimated(180))
         let item = NSCollectionLayoutItem(layoutSize: itemSize)
@@ -130,7 +130,8 @@ extension LibraryViewController {
                     guard let self else { return nil }
                     let hasRecent = self.dataSource.snapshot().numberOfSections > 1
                     if sectionIndex == 0 && hasRecent {
-                        let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(110), heightDimension: .estimated(160))
+                        let large = environment.traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+                        let itemSize = NSCollectionLayoutSize(widthDimension: .absolute(large ? 150 : 110), heightDimension: .estimated(160))
                         let item = NSCollectionLayoutItem(layoutSize: itemSize)
                         let group = NSCollectionLayoutGroup.horizontal(layoutSize: itemSize, subitems: [item])
                         let section = NSCollectionLayoutSection(group: group)

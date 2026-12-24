@@ -41,7 +41,7 @@ final class LyricsMeaningViewController: UIViewController {
         let meaning = LyricsMeaningViewController(load: load)
         let navigation = UINavigationController(rootViewController: meaning)
         if let sheet = navigation.sheetPresentationController {
-            sheet.detents = [.medium(), .large()]
+            sheet.opensAtHalf()
             sheet.prefersGrabberVisible = true
             sheet.prefersScrollingExpandsWhenScrolledToEdge = true
         }

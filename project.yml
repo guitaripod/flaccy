@@ -187,6 +187,7 @@ targets:
           - UI/AsyncImageView.swift
           - UI/ButtonRow.swift
           - UI/LargeText.swift
+          - UI/TextSizeFollower.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
           - UI/CoverImageView.swift
@@ -348,6 +349,7 @@ targets:
           - NowPlaying/NowPlayingViewController+BehindTheSong.swift
           - NowPlaying/MiniPlayerView.swift
           - NowPlaying/MorphSpring.swift
+          - NowPlaying/NameLine.swift
           - NowPlaying/NowPlayingBackdropView.swift
           - NowPlaying/NowPlayingVersionRow.swift
           - NowPlaying/NowPlayingViewController+Appearance.swift

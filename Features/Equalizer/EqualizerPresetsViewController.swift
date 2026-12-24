@@ -58,6 +58,7 @@ final class EqualizerPresetsViewController: UIViewController {
             fallbackSeed: AudioPlayer.shared.currentTrack.map { "\($0.title)\($0.artist)" } ?? "flaccy"
         ) { [weak self] palette in self?.backdrop.apply(palette, animated: false) }
         reload()
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in self.reload() }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -408,8 +409,11 @@ final class EqualizerPresetsViewController: UIViewController {
         button.configuration = configuration
         button.showsMenuAsPrimaryAction = true
         button.menu = profileMenu(includeForget: true) { [weak self] choice in self?.applyChoice(choice, toOutput: output.id) }
-        let row = UIStackView(arrangedSubviews: [nameLabel, UIView(), button])
-        row.alignment = .center
+        let readsLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let row = UIStackView(arrangedSubviews: readsLarge ? [nameLabel, button] : [nameLabel, UIView(), button])
+        row.stand(sideBySide: !readsLarge, apart: 0)
+        row.isLayoutMarginsRelativeArrangement = readsLarge
+        row.layoutMargins = UIEdgeInsets(top: 10, left: 0, bottom: 10, right: 0)
         row.heightAnchor.constraint(greaterThanOrEqualToConstant: 52).isActive = true
         return row
     }

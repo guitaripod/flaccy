@@ -24,6 +24,7 @@ final class SmartRuleCell: UITableViewCell {
     private let numberField = SmartRuleCell.numberField(text: "", label: "")
     private let upperField = SmartRuleCell.numberField(text: "", label: "")
     private let toLabel = UILabel()
+    private lazy var equalEnds = numberField.widthAnchor.constraint(equalTo: upperField.widthAnchor)
     private var fieldButton = UIButton()
     private var operatorButton = UIButton()
     private var unitButton = UIButton()
@@ -82,7 +83,8 @@ final class SmartRuleCell: UITableViewCell {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError() }
 
-    /// A box for a whole number, sized for six digits.
+    /// A box for a whole number, sized for six digits. It asks for the width of its placeholder and gives that up before
+    /// the menu beside it has to cut its word.
     static func numberField(text: String, label: String) -> UITextField {
         let field = UITextField()
         field.text = text
@@ -94,6 +96,7 @@ final class SmartRuleCell: UITableViewCell {
         field.placeholder = SmartPlaylistCopy.numberPlaceholder
         field.accessibilityLabel = label
         field.setContentHuggingPriority(.required, for: .horizontal)
+        field.setContentCompressionResistancePriority(.init(UILayoutPriority.defaultLow.rawValue - 1), for: .horizontal)
         field.widthAnchor.constraint(greaterThanOrEqualToConstant: 84).isActive = true
         return field
     }
@@ -119,7 +122,7 @@ final class SmartRuleCell: UITableViewCell {
             options: SmartDateUnit.allCases.map { unit in
                 (SmartPlaylistCopy.unit(unit), unit == row.unit, { [weak self] in self?.onUnit?(unit) })
             },
-            style: .gray()
+            style: .gray(), oneWord: true
         )
         let rule = position + 1
         fieldButton.accessibilityIdentifier = "smartPlaylist.rule\(rule).field"
@@ -132,6 +135,7 @@ final class SmartRuleCell: UITableViewCell {
         numberField.accessibilityLabel = SmartPlaylistCopy.field(row.field)
         upperField.accessibilityLabel = SmartPlaylistCopy.field(row.field)
 
+        equalEnds.isActive = false
         for view in topRow.arrangedSubviews + menus.arrangedSubviews + valueRow.arrangedSubviews { view.removeFromSuperview() }
         menus.addArrangedSubview(fieldButton)
         menus.addArrangedSubview(operatorButton)
@@ -153,6 +157,7 @@ final class SmartRuleCell: UITableViewCell {
             valueRow.addArrangedSubview(toLabel)
             valueRow.addArrangedSubview(upperField)
             valueRow.addArrangedSubview(UIView())
+            equalEnds.isActive = true
         case .period:
             valueRow.addArrangedSubview(numberField)
             valueRow.addArrangedSubview(unitButton)
@@ -163,14 +168,16 @@ final class SmartRuleCell: UITableViewCell {
         valueRow.isHidden = row.shows == .nothing
     }
 
-    /// The two menus go below one another where the words of both are too long for one line.
+    /// The two menus go below one another where the words of both are too long for one line, and always at the
+    /// accessibility text sizes, where a title that may wrap says it is content with half a word's width.
     override func systemLayoutSizeFitting(
         _ targetSize: CGSize, withHorizontalFittingPriority horizontal: UILayoutPriority, verticalFittingPriority vertical: UILayoutPriority
     ) -> CGSize {
         let margins = contentView.layoutMargins
         let room = targetSize.width - margins.left - margins.right - (removeButton.superview == nil ? 0 : 32 + topRow.spacing)
         let wanted = fieldButton.intrinsicContentSize.width + operatorButton.intrinsicContentSize.width
-        menus.stand(sideBySide: wanted + 18 <= room, apart: 8)
+        let readsLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        menus.stand(sideBySide: !readsLarge && wanted + 18 <= room, apart: 8)
         return super.systemLayoutSizeFitting(targetSize, withHorizontalFittingPriority: horizontal, verticalFittingPriority: vertical)
     }
 

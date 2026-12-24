@@ -255,11 +255,12 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
 
     /// A song row: its cover, title, artist and album, the bars while it plays and its length.
     private static func configure(_ cell: ListArtworkCell, with track: Track) {
+        let lines = cell.traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 2 : 1
         var content = UIListContentConfiguration.subtitleCell()
         content.text = track.title
         content.secondaryText = [track.artist, track.albumTitle].joinedByDots()
-        content.textProperties.numberOfLines = 1
-        content.secondaryTextProperties.numberOfLines = 1
+        content.textProperties.numberOfLines = lines
+        content.secondaryTextProperties.numberOfLines = lines
         content.secondaryTextProperties.color = .flaccySecondaryLabel
         content.imageProperties.cornerRadius = ThemeShape.coverRadius(4, side: 44)
         cell.show(content, coverOf: (track.albumTitle, track.artist), standIn: "music.note")
@@ -431,9 +432,7 @@ final class GenreHeaderCell: UICollectionViewCell {
         play.accessibilityIdentifier = "genre.play"
         let shuffle = Self.button(title: String(localized: "Shuffle"), systemImage: "shuffle") { [weak self] in self?.onShuffle?() }
         shuffle.accessibilityIdentifier = "genre.shuffle"
-        let buttons = UIStackView(arrangedSubviews: [GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)])
-        buttons.spacing = 12
-        buttons.distribution = .fillEqually
+        let buttons = ButtonRow([GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)], spacing: 12)
 
         let main = UIStackView(arrangedSubviews: [mosaicView, info, buttons])
         main.axis = .vertical

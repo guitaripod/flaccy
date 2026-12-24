@@ -29,7 +29,7 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
     private let nameLabel = UILabel()
     private let rulesLabel = UILabel()
     private let sizeLabel = UILabel()
-    private let buttonStack = UIStackView()
+    private let buttonStack = ButtonRow([], spacing: 12)
     private let emptyLabel = UILabel()
 
     init(playlistID: Int64, name: String) {
@@ -55,6 +55,9 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.didUpdateNotification, object: nil)
         center.addObserver(self, selector: #selector(libraryChanged), name: Library.tracksRevised, object: nil)
         artworkObserver = ArtworkChangeObserver { [weak self] in self?.coverChanged($0) }
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+            self.view.setNeedsLayout()
+        }
     }
 
     deinit {
@@ -217,8 +220,6 @@ final class SmartPlaylistViewController: UIViewController, UITableViewDelegate, 
         for capsule in [GlassCapsule(hosting: play, height: 48), GlassCapsule(hosting: shuffle, height: 48)] {
             buttonStack.addArrangedSubview(capsule)
         }
-        buttonStack.spacing = 12
-        buttonStack.distribution = .fillEqually
 
         emptyLabel.text = SmartPlaylistCopy.noSongsMessage
         emptyLabel.font = .preferredFont(forTextStyle: .subheadline)

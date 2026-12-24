@@ -49,6 +49,7 @@ final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
     private var isNarrow = false
 
     private static let narrowWidth: CGFloat = 340
+    private static let narrowWidthForLargeText: CGFloat = 480
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -72,7 +73,7 @@ final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
 
         kickerLabel.font = .scaled(.footnote, size: 13, weight: .semibold)
         kickerLabel.textColor = .flaccySecondaryLabel
-        kickerLabel.numberOfLines = 2
+        kickerLabel.setLines(2, large: 3)
         titleLabel.font = .scaled(.title2, size: 26, weight: .heavy, maxSize: 34)
         titleLabel.numberOfLines = 3
         titleLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
@@ -160,9 +161,12 @@ final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
     private static let badgeHolderTag = 91
 
     /// In half a wide window the card is too narrow for a cover beside the
-    /// words, so the words move under it.
+    /// words, so the words move under it. At the accessibility text sizes a
+    /// phone's whole width is: "Warteschlange" stood beside the cover without
+    /// its last letter.
     override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
-        let narrow = layoutAttributes.size.width < Self.narrowWidth
+        let readsLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let narrow = layoutAttributes.size.width < (readsLarge ? Self.narrowWidthForLargeText : Self.narrowWidth)
         if narrow != isNarrow {
             isNarrow = narrow
             topRow.axis = narrow ? .vertical : .horizontal
@@ -183,6 +187,9 @@ final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
     }
 
     func configure(with model: HomeScreenModel, now: Date = Date()) {
+        let readsLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        infoRow.axis = readsLarge ? .vertical : .horizontal
+        remainingLabel.textAlignment = readsLarge ? .natural : .trailing
         let feed = model.feed
         switch feed.hero {
         case .resume: if let resume = feed.resume { configureResume(resume, now: now) }
@@ -276,12 +283,7 @@ final class HomeHeroCell: UICollectionViewCell, CoverZoomSource {
         configuration.cornerStyle = .capsule
         configuration.baseBackgroundColor = .flaccyLabel
         configuration.baseForegroundColor = .flaccyBackground
-        configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
-            var attributes = attributes
-            attributes.font = UIFont.scaled(.body, size: 17, weight: .semibold, maxSize: 22)
-            attributes.foregroundColor = UIColor.flaccyBackground
-            return attributes
-        }
+        configuration.setWords(.body, size: 17, weight: .semibold, maxSize: 22, color: .flaccyBackground)
         primaryButton.configuration = configuration
         primaryButton.accessibilityLabel = title
         primaryButton.removeTarget(nil, action: nil, for: .allEvents)

@@ -288,9 +288,8 @@ final class SettingsPlanViewController: UIViewController {
         plans.baseBackgroundColor = .white
         plans.baseForegroundColor = .black
         plans.contentInsets = NSDirectionalEdgeInsets(top: 16, leading: 24, bottom: 16, trailing: 24)
-        plans.attributedTitle = AttributedString(
-            HomeCopy.seePlans, attributes: AttributeContainer([.font: UIFont.scaled(.headline, size: 17, weight: .bold, maxSize: 26)])
-        )
+        plans.title = HomeCopy.seePlans
+        plans.setWords(.headline, size: 17, weight: .bold, maxSize: 26)
         seePlansButton.configuration = plans
         seePlansButton.accessibilityIdentifier = "settings.plan.seePlans"
         seePlansButton.addAction(UIAction { [weak self] _ in
@@ -310,9 +309,8 @@ final class SettingsPlanViewController: UIViewController {
 
     private func configureQuiet(_ button: UIButton, title: String, identifier: String, action: @escaping () -> Void) {
         var config = UIButton.Configuration.plain()
-        config.attributedTitle = AttributedString(
-            title, attributes: AttributeContainer([.font: UIFont.scaled(.subheadline, size: 15, weight: .semibold, maxSize: 22)])
-        )
+        config.title = title
+        config.setWords(.subheadline, size: 15, weight: .semibold, maxSize: 22)
         config.baseForegroundColor = UIColor.white.withAlphaComponent(0.78)
         config.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 12, bottom: 10, trailing: 12)
         button.configuration = config

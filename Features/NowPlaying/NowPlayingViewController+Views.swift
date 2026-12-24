@@ -387,6 +387,24 @@ extension NowPlayingViewController {
         }
     }
 
+    /// Shares the line under the title between the artist and the album, whose names a stack cuts as it likes: at a
+    /// large text size it left three dots of the artist beside the whole album. The dash stands only between two names.
+    func shareNameLine() {
+        let avatar: CGFloat = artistAvatarButton.isHidden ? 0 : 29
+        let line = infoBlock.bounds.width - avatar
+        guard line > 1 else { return }
+        let hasBoth = !(albumLabel.text ?? "").isEmpty && !(artistButton.title(for: .normal) ?? "").isEmpty
+        let share = hasBoth ? NameLine.share(
+            line, dash: dashLabel.intrinsicContentSize.width, artist: artistButton.intrinsicContentSize.width,
+            album: albumLabel.intrinsicContentSize.width,
+            artistFirst: traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        ) : NameLine(artist: line, showsAlbum: true)
+        artistLimit.constant = share.artist.rounded(.up)
+        artistLimit.isActive = true
+        dashLabel.isHidden = !hasBoth || !share.showsAlbum
+        albumLabel.isHidden = !share.showsAlbum
+    }
+
     func toggleLove() {
         guard let track = AudioPlayer.shared.currentTrack else { return }
         let newValue = !LovedTracksService.shared.isLoved(track: track)
@@ -417,8 +435,10 @@ extension NowPlayingViewController {
         loveButton.setLoved(loved, animated: false)
     }
 
+    /// The line of the artist and the album. The empty view at its end takes the room the names leave: without it an
+    /// artist standing alone, whose button is never wider than its name, would pull the whole player down to that width.
     func makeArtistAlbumRow() -> UIStackView {
-        let row = UIStackView(arrangedSubviews: [artistAvatarButton, artistButton, dashLabel, albumLabel])
+        let row = UIStackView(arrangedSubviews: [artistAvatarButton, artistButton, dashLabel, albumLabel, UIView()])
         row.spacing = 0
         row.setCustomSpacing(7, after: artistAvatarButton)
         row.alignment = .center

@@ -565,7 +565,7 @@ final class WatchSyncViewController: UITableViewController {
         }
         sheet.modalPresentationStyle = .pageSheet
         if let presentation = sheet.sheetPresentationController {
-            presentation.detents = [.medium(), .large()]
+            presentation.opensAtHalf()
             presentation.prefersGrabberVisible = true
             presentation.prefersScrollingExpandsWhenScrolledToEdge = false
             if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {

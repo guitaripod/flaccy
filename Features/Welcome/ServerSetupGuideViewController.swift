@@ -126,9 +126,7 @@ final class ServerSetupGuideViewController: UIViewController {
             attributes.font = UIFont.scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
             return attributes
         }
-        scan.configuration?.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(
-            font: .scaled(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
-        )
+        scan.keepSymbolInStep(.headline, size: 17, weight: .semibold, maxSize: Self.footerMaxSize)
         scan.accessibilityIdentifier = "welcome.guide.scan"
         scan.addAction(UIAction { [weak self] _ in self?.openAddServer(scanning: true) }, for: .touchUpInside)
 

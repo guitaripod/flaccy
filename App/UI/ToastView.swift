@@ -15,9 +15,28 @@ extension UIFont {
         return scaled(style, size: preferredFont(forTextStyle: style, compatibleWith: usual).pointSize, weight: weight)
     }
 
-    /// Same as `scaled(_:size:weight:)` but capped at a maximum point size for space-constrained UI.
-    nonisolated static func scaled(_ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat) -> UIFont {
-        UIFontMetrics(forTextStyle: style).scaledFont(for: .systemFont(ofSize: size, weight: weight), maximumPointSize: maxSize)
+    /// Same as `scaled(_:size:weight:)` but capped at a maximum point size for space-constrained UI. The text size is the
+    /// one in Settings, or that of `traits`.
+    nonisolated static func scaled(
+        _ style: UIFont.TextStyle, size: CGFloat, weight: UIFont.Weight, maxSize: CGFloat,
+        compatibleWith traits: UITraitCollection? = nil
+    ) -> UIFont {
+        UIFontMetrics(forTextStyle: style).scaledFont(
+            for: .systemFont(ofSize: size, weight: weight), maximumPointSize: maxSize, compatibleWith: traits
+        )
+    }
+}
+
+extension UIImage.SymbolConfiguration {
+
+    /// A symbol as large as the words beside it, which stop growing at `maxSize`. A configuration made from the words'
+    /// font grows with the reader's text size too, but forgets where that font stops, so the symbol runs out of its row.
+    nonisolated static func scaled(
+        _ style: UIFont.TextStyle, size: CGFloat, weight: UIImage.SymbolWeight, maxSize: CGFloat,
+        compatibleWith traits: UITraitCollection? = nil
+    ) -> UIImage.SymbolConfiguration {
+        let words = UIFont.scaled(style, size: size, weight: .regular, maxSize: maxSize, compatibleWith: traits)
+        return UIImage.SymbolConfiguration(pointSize: words.pointSize, weight: weight)
     }
 }
 

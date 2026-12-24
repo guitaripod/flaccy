@@ -31,6 +31,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
         UNUserNotificationCenter.current().delegate = self
         AppCommands.configureMainMenu()
+        TextSizeFollower.shared.start()
         EqualizerEngine.shared.start()
         SoundCheckStore.shared.start()
         InterruptionResumeWatcher.shared.start()

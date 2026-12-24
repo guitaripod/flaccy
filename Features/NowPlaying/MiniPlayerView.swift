@@ -256,7 +256,7 @@ final class MiniPlayerView: UIView {
         }
         let name = service.name(of: device)
         let line = NSMutableAttributedString()
-        let configuration = UIImage.SymbolConfiguration(font: artistLabel.font, scale: .small)
+        let configuration = UIImage.SymbolConfiguration(pointSize: artistLabel.font.pointSize, weight: .medium, scale: .small)
         let symbol = PlayOnCopy.symbol(for: service.kind(of: device))
         if let image = UIImage(systemName: symbol, withConfiguration: configuration)?.withTintColor(tintColor, renderingMode: .alwaysOriginal) {
             line.append(NSAttributedString(attachment: NSTextAttachment(image: image)))

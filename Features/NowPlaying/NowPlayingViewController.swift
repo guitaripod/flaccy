@@ -22,6 +22,7 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
     let artistAvatarButton = UIButton(type: .custom)
     let artistButton = UIButton(type: .system)
     let dashLabel = UILabel()
+    lazy var artistLimit = artistButton.widthAnchor.constraint(lessThanOrEqualToConstant: 0)
     let albumLabel = UILabel()
     let playingFromLabel = UILabel()
     let scrubber = ScrubberView()
@@ -212,6 +213,10 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
             self.relayoutActionRow()
+            DispatchQueue.main.async { [weak self] in
+                self?.placeBadgeStrip()
+                self?.shareNameLine()
+            }
         }
 
         NotificationCenter.default.addObserver(
@@ -323,7 +328,10 @@ final class NowPlayingViewController: UIViewController, SonglinkShareable {
         setupTransport()
 
         let infoStack = infoBlock
-        infoStack.onWidthChange = { [weak self] _ in self?.placeBadgeStrip() }
+        infoStack.onWidthChange = { [weak self] _ in
+            self?.placeBadgeStrip()
+            self?.shareNameLine()
+        }
         for row in [makeTitleRow(), versionRow, makeArtistAlbumRow(), playingFromLabel] { infoStack.addArrangedSubview(row) }
         infoStack.axis = .vertical
         infoStack.spacing = 4

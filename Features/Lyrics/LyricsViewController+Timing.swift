@@ -18,8 +18,8 @@ extension LyricsViewController {
         config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 9, bottom: 9, trailing: 9)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
-            attributes.font = UIFont.monospacedDigitSystemFont(
-                ofSize: UIFontMetrics(forTextStyle: .footnote).scaledValue(for: 13), weight: .semibold)
+            attributes.font = UIFontMetrics(forTextStyle: .footnote)
+                .scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .semibold), maximumPointSize: 19)
             return attributes
         }
         let button = UIButton(configuration: config)
@@ -75,12 +75,14 @@ extension LyricsViewController {
 
     /// The row in the top corner holding the timing note chip and, right of it,
     /// the timing button. Hidden members collapse, so the button keeps its
-    /// corner while the chip comes and goes.
+    /// corner while the chip comes and goes. It stops growing with the
+    /// reader's text size before it covers the first line.
     func makeTimingControls() -> UIStackView {
         let stack = UIStackView(arrangedSubviews: [meaningButton, shareButton, timingNoteChip, timingButton])
         stack.axis = .horizontal
         stack.alignment = .center
         stack.spacing = 6
+        stack.maximumContentSizeCategory = .extraExtraExtraLarge
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -156,7 +158,7 @@ extension LyricsViewController {
         config.contentInsets = NSDirectionalEdgeInsets(top: 9, leading: 12, bottom: 9, trailing: 12)
         config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
             var attributes = attributes
-            attributes.font = UIFont.scaled(.footnote, size: 13, weight: .semibold)
+            attributes.font = UIFont.scaled(.footnote, size: 13, weight: .semibold, maxSize: 19)
             return attributes
         }
         let button = TimingNoteChipButton(configuration: config, primaryAction: UIAction { [weak self] _ in

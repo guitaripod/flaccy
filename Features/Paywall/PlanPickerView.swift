@@ -158,9 +158,9 @@ private final class PlanCardControl: UIControl {
     /// beside it the two would share a line that holds neither.
     private func placePrice() {
         if traitCollection.preferredContentSizeCategory.isAccessibilityCategory {
-            words.insertArrangedSubview(priceLabel, at: 1)
+            words.takeIn(priceLabel, at: 1)
         } else {
-            row.addArrangedSubview(priceLabel)
+            row.takeIn(priceLabel)
         }
         nameRow.setNeedsLayout()
     }
