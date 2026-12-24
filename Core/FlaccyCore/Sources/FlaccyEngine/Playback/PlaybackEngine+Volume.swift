@@ -17,11 +17,30 @@ extension PlaybackEngine {
             return min(1, max(0, UserDefaults.standard.float(forKey: Self.volumeDefaultsKey)))
         }
         set {
-            let clamped = min(1, max(0, newValue))
-            UserDefaults.standard.set(clamped, forKey: Self.volumeDefaultsKey)
-            player?.volume = clamped
-            postOnMain(Self.volumeDidChange)
+            keepVolume(newValue)
+            player?.volume = volume
         }
+    }
+
+    /// Sets the volume at once for everyone who reads it, and lets the sound get there over a glide, for the levels
+    /// another device sends.
+    public func glideVolume(to level: Float) {
+        keepVolume(level)
+        guard let start = player?.volume else { return }
+        let end = volume
+        volumeGlide = Task { [weak self] in
+            for step in 1...PlayOnVolumeGlide.steps {
+                try? await Task.sleep(for: PlayOnVolumeGlide.stepLength)
+                guard !Task.isCancelled else { return }
+                self?.player?.volume = PlayOnVolumeGlide.level(from: start, to: end, step: step)
+            }
+        }
+    }
+
+    private func keepVolume(_ level: Float) {
+        volumeGlide?.cancel()
+        UserDefaults.standard.set(min(1, max(0, level)), forKey: Self.volumeDefaultsKey)
+        postOnMain(Self.volumeDidChange)
     }
     #endif
 }

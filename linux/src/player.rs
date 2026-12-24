@@ -9,6 +9,7 @@ use crate::library::Track;
 use failures::Failures;
 use pipeline::Pipeline;
 use flaccy_library::server_sync::song_key_of;
+use flaccy_shared::play_on::volume_glide;
 use flaccy_shared::song_times::SongTimes;
 use std::collections::{HashMap, VecDeque};
 use gst::prelude::*;
@@ -234,6 +235,7 @@ fn resolve_handed_over(shared: &Shared, after: usize, track: &Track) -> Option<u
 pub struct Player {
     pipeline: Pipeline,
     volume: Cell<f64>,
+    volume_glide: RefCell<Option<glib::SourceId>>,
     shared: Arc<Mutex<Shared>>,
     song_levels: Arc<EqShared>,
     playing: Cell<bool>,
@@ -373,6 +375,7 @@ impl Player {
         let player = Rc::new_cyclic(|weak_self| Self {
             pipeline,
             volume: Cell::new(1.0),
+            volume_glide: RefCell::new(None),
             shared,
             song_levels,
             playing: Cell::new(false),
@@ -1642,8 +1645,37 @@ impl Player {
 
     pub fn set_volume(&self, volume: f64) {
         let volume = volume.clamp(0.0, 1.0);
+        self.stop_volume_glide();
         self.volume.set(volume);
         self.pipeline.playbin().set_property("volume", volume);
+    }
+
+    /// Lets the sound reach a level over a fifth of a second, for the levels another device sends.
+    pub fn glide_volume(&self, volume: f64) {
+        let end = volume.clamp(0.0, 1.0);
+        self.stop_volume_glide();
+        self.volume.set(end);
+        let start = self.pipeline.playbin().property::<f64>("volume");
+        let weak = self.weak_self.clone();
+        let step = Cell::new(0);
+        self.volume_glide.replace(Some(glib::timeout_add_local(volume_glide::STEP_LENGTH, move || {
+            let Some(player) = weak.upgrade() else {
+                return glib::ControlFlow::Break;
+            };
+            step.set(step.get() + 1);
+            player.pipeline.playbin().set_property("volume", volume_glide::level(start, end, step.get()));
+            if step.get() < volume_glide::STEPS {
+                return glib::ControlFlow::Continue;
+            }
+            player.volume_glide.take();
+            glib::ControlFlow::Break
+        })));
+    }
+
+    fn stop_volume_glide(&self) {
+        if let Some(glide) = self.volume_glide.take() {
+            glide.remove();
+        }
     }
 
     /// Where playback is, or is about to be: while a seek is queued or still
@@ -1869,6 +1901,38 @@ impl Player {
     pub fn gst_state_is_playing(&self) -> bool {
         let (_, state, _) = self.pipeline.playbin().state(gst::ClockTime::from_mseconds(50));
         state == gst::State::Playing
+    }
+}
+
+#[cfg(test)]
+mod glide_tests {
+    use super::{rig::Rig, volume_glide};
+    use gst::prelude::*;
+    use std::cell::RefCell;
+
+    #[test]
+    fn a_level_from_another_device_is_reached_in_small_steps_and_a_hand_here_ends_it() {
+        Rig::run("glide", |rig| {
+            let sounds = || rig.player.pipeline.playbin().property::<f64>("volume");
+            rig.player.set_volume(1.0);
+            rig.player.play_queue(vec![rig.song("Here", 20.0)], 0);
+            rig.wait("the song", |rig| rig.plays("Here"));
+            rig.player.glide_volume(0.3);
+            assert!((sounds() - 1.0).abs() < 1e-6, "nothing jumps");
+            let heard = RefCell::new(vec![sounds()]);
+            rig.wait("the glide", |_| {
+                heard.borrow_mut().push(sounds());
+                rig.player.volume_glide.borrow().is_none()
+            });
+            let largest = heard.borrow().windows(2).map(|pair| (pair[0] - pair[1]).abs()).fold(0.0, f64::max);
+            assert!(largest <= 2.5 * 0.7 / f64::from(volume_glide::STEPS), "a step of {largest}");
+            assert!((sounds() - 0.3).abs() < 1e-6);
+
+            rig.player.glide_volume(0.9);
+            rig.player.set_volume(0.5);
+            rig.settle();
+            assert!((sounds() - 0.5).abs() < 1e-6, "the glide went on over the hand on the slider");
+        });
     }
 }
 

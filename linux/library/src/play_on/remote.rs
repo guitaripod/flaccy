@@ -202,14 +202,15 @@ impl Engine {
         self.changed = true;
     }
 
-    /// Sets the level of the device this one controls, at most four times a second while a slider moves.
+    /// Sets the level of the device this one controls: the first change goes at once, the rest at most four times a second
+    /// while a slider moves, and the last one always.
     pub fn set_remote_volume(&mut self, level: f64) {
         if self.target.is_none() {
             return;
         }
         let level = level.clamp(0.0, 1.0);
         self.hold(&Command::Volume { value: level });
-        let at = self.volume_due.map_or(self.now() + VOLUME_SPACING_MS, |(_, at)| at);
+        let at = self.volume_sent.map_or(self.now(), |sent| self.now().max(sent + VOLUME_SPACING_MS));
         self.volume_due = Some((level, at));
         self.changed = true;
     }
@@ -223,6 +224,7 @@ impl Engine {
         }
         if let Some((value, _)) = self.volume_due.filter(|(_, at)| now >= *at) {
             self.volume_due = None;
+            self.volume_sent = Some(now);
             self.hold(&Command::Volume { value });
             self.outbox.push(&target, Command::Volume { value }, None);
         }

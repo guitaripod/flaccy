@@ -551,6 +551,34 @@ fn songs_the_other_device_lacks_are_left_out_and_named() {
 }
 
 #[test]
+fn a_volume_drag_is_heard_at_once_and_at_most_four_times_a_second() {
+    let songs = library(3);
+    let mut relay = Relay::new(&[("a", "Studio", &songs), ("b", "Kitchen", &songs)]);
+    relay.play("b", &songs, 0);
+    relay.wait(1_000);
+    relay.device("a").engine.control(Some("b"));
+    relay.wait(2_000);
+    let began = relay.now();
+    relay.device("a").engine.set_remote_volume(0.7);
+    relay.settle();
+    assert_eq!(relay.devices[1].player.volume, 0.7, "the first level waits for nothing");
+    for step in 1..=60 {
+        relay.wait(16);
+        relay.device("a").engine.set_remote_volume(0.7 - f64::from(step) * 0.01);
+    }
+    relay.wait(300);
+    assert!((relay.devices[1].player.volume - 0.1).abs() < 1e-9, "the last level always arrives");
+    let sent: Vec<i64> = relay.devices[0]
+        .sent_commands
+        .iter()
+        .filter(|(at, name)| name == "playon.volume" && *at >= began)
+        .map(|(at, _)| *at)
+        .collect();
+    assert!((4..=6).contains(&sent.len()), "a second of dragging sent {} levels", sent.len());
+    assert!(sent.windows(2).all(|pair| pair[1] - pair[0] >= 250), "levels too close together: {sent:?}");
+}
+
+#[test]
 fn every_control_reaches_the_device_and_shows_at_once() {
     let songs = library(6);
     let mut relay = Relay::new(&[("a", "Studio", &songs), ("b", "Kitchen", &songs)]);

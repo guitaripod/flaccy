@@ -11,6 +11,7 @@ mod playback;
 pub mod presence;
 pub mod roster;
 pub mod song;
+pub mod volume_glide;
 pub mod window;
 
 pub use command::{Ack, Command, Load, Place, Received, SleepRequest};

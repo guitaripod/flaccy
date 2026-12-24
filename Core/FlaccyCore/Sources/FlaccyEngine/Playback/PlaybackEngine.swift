@@ -21,6 +21,7 @@ public final class PlaybackEngine {
     public static let queueRestoreDidFinish = Notification.Name("com.midgarcorp.flaccy.QueueRestoreDidFinish")
 
     var player: AVQueuePlayer?
+    var volumeGlide: Task<Void, Never>?
     var timeObserver: Any?
     var timeControlObservation: NSKeyValueObservation?
     var currentItemObservation: NSKeyValueObservation?

@@ -90,7 +90,7 @@ extension PlayOnService {
 
     private func setOwnVolume(_ value: Double) {
         #if os(macOS)
-        AudioPlayer.local.volume = Float(min(max(value, 0), 1))
+        AudioPlayer.local.engine.glideVolume(to: Float(min(max(value, 0), 1)))
         #endif
     }
 

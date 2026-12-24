@@ -250,7 +250,7 @@ A device's position now is `positionMs + (serverNow − at)` while it plays, cap
 
 **Choosing a device.** A list of devices is driven by one of them: the device itself, or the one it controls. Choosing another device moves the driven device's music there when it plays, or when it is paused and the chosen device has nothing loaded; otherwise the person takes control of the chosen device as it is, and neither device's music changes (`Choice` in both models). A device that loads moved music stops controlling another.
 
-Rate: a client sends seeks when a scrub ends, volume at most four times a second, and nothing while a slider is held.
+Rate: a client sends seeks when a scrub ends, volume at once and then at most four times a second, the last level always (a computer reaches a level it is sent over a fifth of a second, so it is not heard as steps), and nothing while a slider is held.
 
 ## 10. Storage
 
