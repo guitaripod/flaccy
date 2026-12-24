@@ -92,6 +92,7 @@ final class SearchViewController: UIViewController, SonglinkShareable {
     private func setupCollectionView() {
         var configuration = UICollectionLayoutListConfiguration(appearance: .plain)
         configuration.showsSeparators = false
+        configuration.backgroundColor = .clear
         configuration.headerMode = .supplementary
         let layout = UICollectionViewCompositionalLayout { _, environment in
             let section = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
