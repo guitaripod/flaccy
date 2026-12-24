@@ -49,8 +49,10 @@ final class AppearanceCell: UITableViewCell {
 
 /// The Midgar portal doorway as the first row of Settings: transparent, with no
 /// separator or highlight of its own, so the card reads as a card rather than a
-/// list row. The cell steps out of the accessibility tree so VoiceOver reaches
-/// the card itself.
+/// list row. It is clear through its background color alone: a background
+/// configuration empties that property, and the page then takes the row for one
+/// that wants the theme's card color. The cell steps out of the accessibility
+/// tree so VoiceOver reaches the card itself.
 final class MidgarEntryCell: UITableViewCell {
 
     static let reuseID = "MidgarEntryCell"
@@ -59,7 +61,6 @@ final class MidgarEntryCell: UITableViewCell {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         selectionStyle = .none
         backgroundColor = .clear
-        backgroundConfiguration = .clear()
         separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
         isAccessibilityElement = false
         let entry = MidgarEntryView(config: FlaccyMidgar.shared.portalConfig)
