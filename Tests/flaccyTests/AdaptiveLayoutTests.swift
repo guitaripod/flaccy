@@ -259,6 +259,15 @@ nonisolated final class AdaptiveLayoutTests: XCTestCase {
         }
     }
 
+    @MainActor func testTheCoverOverAPagesNameLeavesRoomForItsButtons() {
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 375, height: 453)), 213)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 393, height: 594)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 440, height: 695)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 1024, height: 1200)), 280)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 320, height: 1200)), 256)
+        XCTAssertEqual(AdaptiveLayout.stackedCoverSide(in: CGSize(width: 667, height: 200)), 120)
+    }
+
     @MainActor func testDetailHeaderStyles() {
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 402, height: 780)), .stacked)
         XCTAssertEqual(AdaptiveLayout.detailHeaderStyle(forSize: CGSize(width: 382, height: 644)), .banner)

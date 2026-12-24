@@ -23,6 +23,9 @@ enum AdaptiveLayout {
     static let detailBannerWideMinimumWidth: CGFloat = 560
     static let detailBannerMinimumWidth: CGFloat = 340
     static let detailStackedMinimumHeight: CGFloat = 760
+    static let stackedCoverMaximumSide: CGFloat = 280
+    static let stackedCoverMinimumSide: CGFloat = 120
+    static let stackedCoverNeedsBelow: CGFloat = 240
 
     /// The width a detail page needs before its cover column can stand beside
     /// its songs: the column itself, the page's margins and enough for a title,
@@ -325,6 +328,13 @@ enum AdaptiveLayout {
     /// where the page is wide enough for both.
     static func albumHeaderStyle(forSize size: CGSize) -> DetailHeaderStyle {
         detailHeaderStyle(forSize: size) == .sideBySide ? .sideBySide : .banner
+    }
+
+    /// The side of the cover that stands over the name of a playlist or a genre, on a page with this much room. It leaves
+    /// the page the height of the name, a few lines about it and its buttons, so Play is in view on the smallest iPhone.
+    static func stackedCoverSide(in room: CGSize) -> CGFloat {
+        let side = min(stackedCoverMaximumSide, room.width * 0.8, room.height - stackedCoverNeedsBelow)
+        return max(stackedCoverMinimumSide, side).rounded(.down)
     }
 
     static let mediaClearanceGap: CGFloat = 12

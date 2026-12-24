@@ -38,6 +38,8 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
     private var artworkObserver: ArtworkChangeObserver?
     private var coverGeneration = 0
     private var covers: [UIImage] = []
+    private var restingRoom = RestingRoom()
+    private var coverSide = AdaptiveLayout.stackedCoverMinimumSide
     private let impactLight = UIImpactFeedbackGenerator(style: .light)
 
     init(genreKey: String, name: String) {
@@ -89,14 +91,19 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
         loadCovers(genre.item.covers)
     }
 
+    private var header: GenreHeaderCell? {
+        collectionView.cellForItem(at: IndexPath(item: 0, section: 0)) as? GenreHeaderCell
+    }
+
     /// The navigation bar names the genre once its big name has scrolled away.
     private func updateBarTitle() {
-        let header = collectionView.cellForItem(at: IndexPath(item: 0, section: 0)) as? GenreHeaderCell
         navigationItem.setFittingTitle(name, visibility: titleVisibility(behind: header?.nameLabel, in: collectionView))
     }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        coverSide = AdaptiveLayout.stackedCoverSide(in: restingRoom.room(of: view))
+        header?.coverSide = coverSide
         updateBarTitle()
     }
 
@@ -217,6 +224,7 @@ final class GenreDetailViewController: UIViewController, SonglinkShareable {
                 size: GenreCopy.size(albums: self.albums.count, songs: self.tracks.count),
                 covers: self.covers
             )
+            cell.coverSide = self.coverSide
             cell.onPlay = { [weak self] in self?.play(shuffled: false) }
             cell.onShuffle = { [weak self] in self?.play(shuffled: true) }
         }
@@ -396,7 +404,18 @@ final class GenreHeaderCell: UICollectionViewCell {
 
     let nameLabel = UILabel()
     private let mosaicView = StackedArtworkMosaicView()
+    private lazy var mosaicSide = mosaicView.widthAnchor.constraint(equalToConstant: AdaptiveLayout.stackedCoverMinimumSide)
     private let sizeLabel = UILabel()
+
+    /// How large the mosaic is, which the page knows. The cell is measured again when it changes.
+    var coverSide: CGFloat {
+        get { mosaicSide.constant }
+        set {
+            guard mosaicSide.constant != newValue else { return }
+            mosaicSide.constant = newValue
+            invalidateIntrinsicContentSize()
+        }
+    }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -445,14 +464,12 @@ final class GenreHeaderCell: UICollectionViewCell {
         let column = main.widthAnchor.constraint(lessThanOrEqualToConstant: 560)
         let fill = main.widthAnchor.constraint(equalTo: contentView.widthAnchor)
         fill.priority = .almostRequired
-        let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: main.widthAnchor, multiplier: 0.62)
-        mosaicWidth.priority = .defaultHigh
+        mosaicSide.priority = .almostRequired
         NSLayoutConstraint.activate([
             main.topAnchor.constraint(equalTo: contentView.topAnchor),
             main.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             main.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-            column, fill, mosaicWidth,
-            mosaicView.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
+            column, fill, mosaicSide,
             mosaicView.heightAnchor.constraint(equalTo: mosaicView.widthAnchor),
             info.widthAnchor.constraint(equalTo: main.widthAnchor),
             buttons.widthAnchor.constraint(equalTo: main.widthAnchor),

@@ -64,6 +64,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     let infoStack = UIStackView()
     let buttonStack = UIStackView()
     private let headerColumn = UIScrollView()
+    private lazy var mosaicSide = mosaicView.widthAnchor.constraint(equalToConstant: AdaptiveLayout.stackedCoverMinimumSide)
+    private var restingRoom = RestingRoom()
     private var headerLayoutConstraints: [NSLayoutConstraint] = []
     private var appliedHeaderStyle: AdaptiveLayout.DetailHeaderStyle?
     private var appliedHeaderFold: ClosedRange<CGFloat>?
@@ -474,11 +476,18 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
     /// name and play buttons so rows start high on a wider page. Side by side
     /// pins the cover, name and buttons in a column and gives the other half
     /// to the songs; with a fold running down the page the column ends where
-    /// it begins.
+    /// it begins. At the accessibility text sizes it is always stacked, one
+    /// button below the other, as on an album's page.
     private func applyHeaderStyle() {
         let usable = view.safeAreaLayoutGuide.layoutFrame.size
         guard usable.width > 1 else { return }
-        let style = AdaptiveLayout.detailHeaderStyle(forSize: usable)
+        let room = restingRoom.room(of: view)
+        let readsLarge = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        let style = readsLarge ? .stacked : AdaptiveLayout.detailHeaderStyle(forSize: room)
+        buttonStack.axis = style == .stacked && !readsLarge ? .horizontal : .vertical
+        mosaicSide.constant = style == .stacked
+            ? AdaptiveLayout.stackedCoverSide(in: room)
+            : min(max(room.width * 0.3, 120), 200)
         let fold = view.verticalFoldSpan
         guard style != appliedHeaderStyle || (style == .sideBySide && fold != appliedHeaderFold) else { return }
         appliedHeaderStyle = style
@@ -488,7 +497,6 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         headerColumn.removeFromSuperview()
         tableView.tableHeaderView = nil
         for view in [mosaicView, infoStack, buttonStack] { view.removeFromSuperview() }
-        buttonStack.axis = style == .stacked ? .horizontal : .vertical
         let centered = style == .stacked
         infoStack.alignment = centered ? .center : .leading
         summaryLabel.textAlignment = centered ? .center : .natural
@@ -497,7 +505,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
 
         switch style {
         case .stacked: installStackedHeader()
-        case .banner: installBannerHeader(width: usable.width)
+        case .banner: installBannerHeader()
         case .sideBySide: installColumnHeader(size: usable)
         }
         tableLeading.isActive = style != .sideBySide
@@ -520,13 +528,11 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         let bottom = mainStack.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -16)
         let buttonWidth = buttonStack.widthAnchor.constraint(equalTo: mainStack.widthAnchor)
         let infoWidth = infoStack.widthAnchor.constraint(equalTo: mainStack.widthAnchor)
-        let mosaicWidth = mosaicView.widthAnchor.constraint(equalTo: mainStack.widthAnchor, multiplier: 0.62)
         for constraint in [leading, trailing, buttonWidth, infoWidth] { constraint.priority = .almostRequired }
-        for constraint in [bottom, mosaicWidth] { constraint.priority = .defaultHigh }
+        bottom.priority = .defaultHigh
         let constraints = [
             mainStack.topAnchor.constraint(equalTo: container.topAnchor, constant: 20),
-            leading, trailing, bottom, buttonWidth, infoWidth, mosaicWidth,
-            mosaicView.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
+            leading, trailing, bottom, buttonWidth, infoWidth, mosaicSide,
             mosaicView.heightAnchor.constraint(equalTo: mosaicView.widthAnchor),
         ]
         NSLayoutConstraint.activate(constraints)
@@ -534,9 +540,8 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
         tableView.tableHeaderView = container
     }
 
-    private func installBannerHeader(width: CGFloat) {
+    private func installBannerHeader() {
         let container = UIView()
-        let side = min(max(width * 0.3, 120), 200)
         let details = UIStackView(arrangedSubviews: [infoStack, buttonStack])
         details.axis = .vertical
         details.spacing = 16
@@ -553,7 +558,7 @@ final class PlaylistDetailViewController: UIViewController, SonglinkShareable, C
             row.leadingAnchor.constraint(equalTo: guide.leadingAnchor, constant: 24),
             row.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -24),
             row.bottomAnchor.constraint(equalTo: container.bottomAnchor, constant: -16),
-            mosaicView.widthAnchor.constraint(equalToConstant: side),
+            mosaicSide,
             mosaicView.heightAnchor.constraint(equalTo: mosaicView.widthAnchor),
         ]
         NSLayoutConstraint.activate(constraints)

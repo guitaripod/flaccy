@@ -187,6 +187,7 @@ targets:
           - UI/AsyncImageView.swift
           - UI/ButtonRow.swift
           - UI/LargeText.swift
+          - UI/RestingRoom.swift
           - UI/TextSizeFollower.swift
           - UI/CenteredPageView.swift
           - UI/CollapsingHeaderView.swift
