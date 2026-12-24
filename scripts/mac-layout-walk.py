@@ -99,6 +99,7 @@ SCREENS = {
     "paywall-back": ["--shot-paywall", "--trial-day", "9"],
     "paywall-ended": ["--shot-paywall", "--trial-day", "20"],
     "paywall-second": ["--shot-paywall", "--trial-day", "38"],
+    "paywall-cancel": ["--shot-paywall", "--paywall-cancel-drill"],
     "showcase": ["--show-showcase", "--shot-showcase"],
 }
 WITHOUT_MUSIC = {

@@ -281,12 +281,11 @@ final class PaywallViewController: NSViewController {
 
     private func buildFooter() -> NSView {
         purchaseButton.bezelStyle = .rounded
-        purchaseButton.controlSize = .large
+        purchaseButton.controlSize = .extraLarge
         purchaseButton.keyEquivalent = "\r"
         purchaseButton.target = self
         purchaseButton.action = #selector(purchaseTapped)
         purchaseButton.font = .systemFont(ofSize: 15, weight: .bold)
-        purchaseButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 260).isActive = true
 
         spinner.style = .spinning
         spinner.controlSize = .small
@@ -294,16 +293,13 @@ final class PaywallViewController: NSViewController {
 
         purchaseSubline.font = .systemFont(ofSize: 11, weight: .medium)
         purchaseSubline.textColor = MacColors.secondaryLabel
+        purchaseSubline.alignment = .center
 
         restoreButton.isBordered = false
         restoreButton.contentTintColor = NSColor.flaccySecondaryLabel
         restoreButton.font = .systemFont(ofSize: 12, weight: .medium)
         restoreButton.target = self
         restoreButton.action = #selector(restoreTapped)
-
-        let buyRow = NSStackView(views: [purchaseButton, spinner])
-        buyRow.orientation = .horizontal
-        buyRow.spacing = 8
 
         #if LEGACY_MAC_HANDOFF
         let buyViews: [NSView] = [
@@ -319,15 +315,19 @@ final class PaywallViewController: NSViewController {
         #else
         cheaperPlanLabel.font = .systemFont(ofSize: 13, weight: .semibold)
         cheaperPlanLabel.textColor = MacColors.primaryLabel
+        cheaperPlanLabel.alignment = .center
         cheaperPlanLabel.isHidden = true
         cheaperPlanLabel.setAccessibilityIdentifier("paywall.cheaperPlan")
         cheaperPlanLabel.preferredMaxLayoutWidth = Metrics.width - 2 * Metrics.inset
-        let buyViews: [NSView] = [cheaperPlanLabel, buyRow, purchaseSubline]
+        let buyViews: [NSView] = [cheaperPlanLabel, buyRow(), purchaseSubline]
         #endif
         let stack = NSStackView(views: buyViews + [restoreButton])
         stack.orientation = .vertical
-        stack.alignment = .leading
+        stack.alignment = .centerX
         stack.spacing = 4
+        for full in buyViews {
+            full.widthAnchor.constraint(equalToConstant: Metrics.width - 2 * Metrics.inset).isActive = true
+        }
         stack.setCustomSpacing(8, after: cheaperPlanLabel)
         if let last = buyViews.last {
             stack.setCustomSpacing(8, after: last)
@@ -355,6 +355,25 @@ final class PaywallViewController: NSViewController {
             stack.bottomAnchor.constraint(equalTo: footer.bottomAnchor),
         ])
         return footer
+    }
+
+    /// The button as wide as the plans above it, with the spinner inside its end while Apple is asked, so nothing
+    /// beside it moves when a purchase starts.
+    private func buyRow() -> NSView {
+        let row = NSView()
+        for part in [purchaseButton, spinner] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            row.addSubview(part)
+        }
+        NSLayoutConstraint.activate([
+            purchaseButton.topAnchor.constraint(equalTo: row.topAnchor),
+            purchaseButton.leadingAnchor.constraint(equalTo: row.leadingAnchor),
+            purchaseButton.trailingAnchor.constraint(equalTo: row.trailingAnchor),
+            purchaseButton.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+            spinner.centerYAnchor.constraint(equalTo: row.centerYAnchor),
+            spinner.trailingAnchor.constraint(equalTo: row.trailingAnchor, constant: -14),
+        ])
+        return row
     }
 
     private func buildFeatureCard() -> NSView {
