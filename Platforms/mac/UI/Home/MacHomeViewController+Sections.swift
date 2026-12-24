@@ -201,14 +201,14 @@ extension MacHomeViewController {
         return menu
     }
 
+    /// Opens the album or playlist the song in hand comes from, or the player when it comes from neither.
     private func goToContext(_ context: PlaybackContext, album: Album?) {
-        switch context.kind {
-        case .album:
-            if let album { LibraryNavigator.revealAlbum(title: album.title, artist: album.artist) }
-        case .playlist:
-            if let id = Int64(context.id) { LibraryNavigator.revealPlaylist(id: id) }
-        default:
-            break
+        if context.kind == .album, let album {
+            LibraryNavigator.revealAlbum(title: album.title, artist: album.artist)
+        } else if context.kind == .playlist, let id = Int64(context.id) {
+            LibraryNavigator.revealPlaylist(id: id)
+        } else {
+            NotificationCenter.default.post(name: .flaccyToggleNowPlaying, object: nil)
         }
     }
 
@@ -267,6 +267,11 @@ extension MacHomeViewController {
             title: HomeCopy.dayOneTitle,
             lines: lines
         )
+        model.onCoverClick = {
+            NotificationCenter.default.post(
+                name: .flaccyShowSection, object: nil, userInfo: [SectionNotificationKey.section: SidebarSection.albums.rawValue]
+            )
+        }
         model.actions = [
             .init(kind: .primary(title: HomeCopy.shuffleLibrary, symbol: "shuffle"), run: { MacHomeActions.shuffleLibrary() }),
             .init(kind: .secondary(title: HomeCopy.radio, symbol: "dot.radiowaves.left.and.right"), run: {

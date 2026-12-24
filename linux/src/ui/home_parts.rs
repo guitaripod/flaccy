@@ -347,6 +347,34 @@ fn track_time_line(left: &str, right: &str) -> gtk::Box {
     line
 }
 
+/// The big cover as something to press. `tooltip` says what a click on it does.
+fn cover_button(cover: &gtk::Widget, tooltip: &str, act: impl Fn() + 'static) -> gtk::Widget {
+    let button = press::pressable(cover);
+    button.set_halign(gtk::Align::Start);
+    button.set_valign(gtk::Align::Start);
+    button.set_tooltip_text(Some(tooltip));
+    button.connect_clicked(move |_| act());
+    button.upcast()
+}
+
+/// The cover of the song in hand opens the album or playlist it comes from, or the player when it comes from neither.
+fn resume_cover(ui: &Rc<Ui>, cover: &gtk::Widget, target: &Target) -> gtk::Widget {
+    let ui = Rc::clone(ui);
+    match target {
+        Target::Album(album) => {
+            let album = album.clone();
+            cover_button(cover, "Go to Album", move || albums::push_album_detail(&ui, &album))
+        }
+        Target::Playlist(id) => {
+            let id = *id;
+            cover_button(cover, "Go to Playlist", move || playlists::push_playlist_detail(&ui, id))
+        }
+        Target::Mix { .. } | Target::Radio(_) => cover_button(cover, "Now Playing (Ctrl+Shift+F)", move || {
+            let _ = gtk::prelude::WidgetExt::activate_action(&ui.window, "win.now-playing", None);
+        }),
+    }
+}
+
 fn cover_side(mode: PageMode) -> i32 {
     match mode {
         PageMode::Wide => HERO_COVER_WIDE,
@@ -447,7 +475,7 @@ pub fn resume_hero(
         buttons.append(&more);
     }
     arrange_hero(
-        cover,
+        resume_cover(ui, &cover, &hero.target),
         text_column,
         vec![bar.upcast(), line.upcast(), buttons.upcast()],
         mode,
@@ -496,16 +524,15 @@ pub fn mix_hero(ui: &Rc<Ui>, hero: &MixHero, mode: PageMode, on_color: OnColor) 
     buttons.set_margin_top(if compact { 0 } else { 10 });
     let play = pill(Some("flaccy-play-symbolic"), home_copy::PLAY, true);
     play.set_hexpand(compact);
-    {
+    let play_it: Rc<dyn Fn()> = {
         let ui = Rc::clone(ui);
         let tracks = hero.tracks.clone();
         let id = hero.id.clone();
         let context = context.clone();
-        play.connect_clicked(move |_| {
-            ui.core
-                .play_list_in(tracks.clone(), false, &id, Some(context.clone()));
-        });
-    }
+        Rc::new(move || ui.core.play_list_in(tracks.clone(), false, &id, Some(context.clone())))
+    };
+    let from_the_button = Rc::clone(&play_it);
+    play.connect_clicked(move |_| from_the_button());
     buttons.append(&play);
     let next = icon_button("flaccy-add-symbolic", home_copy::PLAY_NEXT_TOOLTIP);
     {
@@ -530,7 +557,7 @@ pub fn mix_hero(ui: &Rc<Ui>, hero: &MixHero, mode: PageMode, on_color: OnColor) 
     }
     buttons.append(&shuffle);
     body.push(buttons.upcast());
-    arrange_hero(cover, text_column, body, mode)
+    arrange_hero(cover_button(&cover, home_copy::PLAY, move || play_it()), text_column, body, mode)
 }
 
 pub fn mix_context(id: &str, title: &str, subtitle: &str) -> PlaybackContext {
@@ -584,7 +611,7 @@ pub fn day_one_hero(
         radio.connect_clicked(move |_| ui.core.start_library_radio());
     }
     buttons.append(&radio);
-    arrange_hero(cover, text_column, vec![buttons.upcast()], mode)
+    arrange_hero(cover_button(&cover, "Albums", show_page(ui, "albums")), text_column, vec![buttons.upcast()], mode)
 }
 
 /// A heading's optional link: its label and what it does.
