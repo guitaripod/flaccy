@@ -58,6 +58,12 @@ public enum SyncKeys {
     public static let commandRemoved = "removed"
     public static let commandPlays = "plays"
     public static let plays = "plays"
+
+    /// Message (watch -> phone, answered at once): an encoded `WristRemote.Request`, answered by a `WristRemote.State` under
+    /// the same key.
+    public static let wristRemote = "wristRemote"
+    /// Present in the phone's context while the person's other devices can be controlled through it.
+    public static let hasDevices = "hasDevices"
 }
 
 /// The file-transfer metadata of the phone's `WatchCatalog`, and how a transfer is told to carry one.

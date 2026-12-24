@@ -39,6 +39,11 @@ extension PlayOnService {
         body()
     }
 
+    /// Works this device's own player for a hand that is on the person's watch.
+    func workOwnPlayer(_ command: PlayOn.Command) {
+        quietly { obey(command) }
+    }
+
     private func obey(_ command: PlayOn.Command) {
         let player = AudioPlayer.local
         let engine = player.engine

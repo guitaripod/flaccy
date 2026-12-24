@@ -148,15 +148,18 @@ enum PlayOnRemote {
         guard await service.waitForMove() else { throw IntentLibrary.fail(.didNotMove(service.name(of: source))) }
     }
 
-    static func move(to device: String) async throws {
+    /// Moves the music to `device` from `source`, or from whichever device the person listens on.
+    static func move(from source: String? = nil, to device: String) async throws {
         IntentLibrary.note("Play on Device")
         try await reach()
-        guard service.roster[device] != nil else { throw IntentLibrary.fail(.deviceOffline(service.name(of: device))) }
+        guard device == service.selfID || service.roster[device] != nil else {
+            throw IntentLibrary.fail(.deviceOffline(service.name(of: device)))
+        }
         await IntentLibrary.restoreSavedQueue()
         let playing = service.otherDevices.first { $0.state == .playing && $0.id != device }?.id
-        let source = service.target ?? (service.localState == .playing ? nil : playing)
-        guard source != device else { return }
-        if let source {
+        let source = source ?? service.target ?? (service.localState == .playing ? nil : playing)
+        guard source != device, service.move == nil else { return }
+        if let source, source != service.selfID {
             try requireMusic(on: source)
             service.askToMove(from: source, to: device)
         } else {
@@ -190,7 +193,7 @@ enum PlayOnRemote {
         }
     }
 
-    private static func requireMusic(on device: String) throws {
+    static func requireMusic(on device: String) throws {
         guard let found = service.roster[device] else { throw IntentLibrary.fail(.deviceOffline(service.name(of: device))) }
         guard found.state == .playing || found.state == .paused else { throw IntentLibrary.fail(.nothingElsewhere) }
     }

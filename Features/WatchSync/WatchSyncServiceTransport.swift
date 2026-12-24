@@ -170,9 +170,9 @@ extension WatchSyncService {
     }
 
     /// Mirrors the phone's side of the story onto the wrist in one application
-    /// context: the enrichment job, the run being sent and the accent. The
-    /// context replaces the previous one wholesale, so it always carries all
-    /// three, and a payload that says nothing new is never sent because every
+    /// context: the enrichment job, the run being sent, the look and whether the
+    /// person's other devices can be controlled from here. The context replaces
+    /// the previous one wholesale, so it always carries them all, and a payload that says nothing new is never sent because every
     /// update costs the radio.
     private func flushContext() {
         guard let wcSession, wcSession.activationState == .activated, wcSession.isWatchAppInstalled else { return }
@@ -185,6 +185,7 @@ extension WatchSyncService {
         }
         context[SyncKeys.accent] = Data(AppAccent.current.rawValue.utf8)
         context[SyncKeys.theme] = ThemeWatchLook(look: AppTheme.shared.look).encoded
+        if WatchPlayOnBridge.isOffered { context[SyncKeys.hasDevices] = Data([1]) }
         guard context != lastSentContext else { return }
         do {
             try wcSession.updateApplicationContext(context)
@@ -275,6 +276,16 @@ extension WatchSyncService: WCSessionDelegate {
         let payload = SyncPayload(userInfo)
         DispatchQueue.main.async {
             MainActor.assumeIsolated { WatchSyncService.shared.handleWatchCommand(payload.values) }
+        }
+    }
+
+    nonisolated func session(
+        _ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void
+    ) {
+        let payload = SyncPayload(message)
+        let reply = WatchReply(send: replyHandler)
+        Task { @MainActor in
+            reply.send(await WatchPlayOnBridge.answer(payload.values))
         }
     }
 

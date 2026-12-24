@@ -6,7 +6,8 @@ import SwiftUI
 /// `--shot-stage` only reports storage, `--shot-storage`, `--shot-artists`, `--shot-genres`, `--shot-genre` (the first
 /// genre), `--shot-playlists` and `--shot-playlist`
 /// (the first playlist; the phone's catalog must be in place) open those screens with a believable
-/// storage figure, and `--shot-empty` draws the empty library without touching
+/// storage figure, `--shot-devices` and `--shot-device` (the first that plays) pose a household for the remote, with
+/// `--shot-devices-away` for an iPhone out of reach, and `--shot-empty` draws the empty library without touching
 /// the data. Marketing frames use only the seeded fictional catalog.
 enum LibraryShots {
 
@@ -75,6 +76,11 @@ enum LibraryShots {
             path.wrappedValue.append(Route.genre(first.key))
         }
         if has("--shot-storage") { path.wrappedValue.append(Route.storage) }
+        if has("--shot-devices") || has("--shot-device") {
+            WatchDeviceRemote.shared.pose(away: has("--shot-devices-away"))
+            path.wrappedValue.append(Route.devices)
+        }
+        if has("--shot-device") { path.wrappedValue.append(Route.device("mac")) }
         if has("--shot-playlists") || has("--shot-playlist") { path.wrappedValue.append(Route.playlists) }
         if has("--shot-playlist"), let first = store.playlists.first { path.wrappedValue.append(Route.playlist(first.id)) }
         await keepStaged(status)
@@ -85,7 +91,7 @@ enum LibraryShots {
     private static var stagesAnything: Bool {
         [
             "--shot-receiving", "--shot-preparing", "--shot-storage", "--shot-artists", "--shot-genres", "--shot-genre",
-            "--shot-stage", "--shot-playlists", "--shot-playlist",
+            "--shot-stage", "--shot-playlists", "--shot-playlist", "--shot-devices", "--shot-device",
         ]
             .contains(where: has)
     }
@@ -105,6 +111,7 @@ enum LibraryShots {
     /// screenshots quote.
     @MainActor
     private static func stage(_ status: WatchSyncStatus) {
+        if has("--shot-devices") || has("--shot-device") || has("--shot-has-devices") { status.apply(hasDevices: true) }
         if has("--shot-receiving") { status.apply(batch: SyncBatch(total: 12, remaining: 9, preparing: false)) }
         if has("--shot-preparing") { status.apply(batch: SyncBatch(total: 12, remaining: 12, preparing: true)) }
         status.apply(storage: WatchStorage(usedBytes: 2_400_000_000, freeBytes: 18_000_000_000, totalBytes: 32_000_000_000))

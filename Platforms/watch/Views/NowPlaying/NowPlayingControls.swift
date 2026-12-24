@@ -35,24 +35,40 @@ extension View {
 
 struct TransportRow: View {
     @Environment(WatchAudioPlayer.self) private var player
-    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
     let metrics: NowPlayingMetrics
 
     var body: some View {
+        TransportButtons(
+            metrics: metrics, isPlaying: player.isPlaying, onPrevious: player.previous, onPlayPause: player.togglePlayPause,
+            onNext: player.next
+        )
+    }
+}
+
+/// Previous, play or pause, and next, for the music on this watch and for the music on another device alike.
+struct TransportButtons: View {
+    @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+    let metrics: NowPlayingMetrics
+    let isPlaying: Bool
+    let onPrevious: () -> Void
+    let onPlayPause: () -> Void
+    let onNext: () -> Void
+
+    var body: some View {
         HStack(spacing: 0) {
-            skipButton("backward.fill", label: "Previous", action: player.previous)
+            skipButton("backward.fill", label: "Previous", action: onPrevious)
             Spacer(minLength: 0)
             playPauseButton
             Spacer(minLength: 0)
-            skipButton("forward.fill", label: "Next", action: player.next)
+            skipButton("forward.fill", label: "Next", action: onNext)
         }
         .padding(.horizontal, 6)
         .playbackOrder()
     }
 
     private var playPauseButton: some View {
-        Button(action: player.togglePlayPause) {
-            Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+        Button(action: onPlayPause) {
+            Image(systemName: isPlaying ? "pause.fill" : "play.fill")
                 .font(.system(size: metrics.playButton * 0.42, weight: .bold))
                 .foregroundStyle(isLuminanceReduced ? Color.white.opacity(0.85) : Color.black.opacity(0.85))
                 .frame(width: metrics.playButton + 14, height: metrics.playButton)
@@ -63,7 +79,7 @@ struct TransportRow: View {
         }
         .buttonStyle(PressScaleButtonStyle())
         .handGestureShortcut(.primaryAction)
-        .accessibilityLabel(player.isPlaying ? "Pause" : "Play")
+        .accessibilityLabel(isPlaying ? "Pause" : "Play")
     }
 
     private func skipButton(_ symbol: String, label: LocalizedStringKey, action: @escaping () -> Void) -> some View {

@@ -23,6 +23,7 @@ struct BrowseRow: View {
                 Text(title)
                     .font(.headline)
                     .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+                    .minimumScaleFactor(0.75)
                 Text(detail)
                     .font(.caption2)
                     .foregroundStyle(.secondary)

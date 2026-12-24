@@ -444,6 +444,7 @@ targets:
           - Wantlist/WantlistViewController.swift
           - WatchSync/WatchCatalogPublisher.swift
           - WatchSync/WatchPlayIngestor.swift
+          - WatchSync/WatchPlayOnBridge.swift
           - WatchSync/WatchSyncCells.swift
           - WatchSync/WatchSyncCopy.swift
           - WatchSync/WatchRemoteExercise.swift
