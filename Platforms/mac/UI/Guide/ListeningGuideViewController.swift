@@ -150,17 +150,21 @@ final class ListeningGuideViewController: NSViewController {
             systemSymbolName: card.symbolName, accessibilityDescription: nil
         ) ?? NSImage())
         icon.symbolConfiguration = .init(pointSize: 16, weight: .semibold)
-        icon.contentTintColor = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
+        icon.contentTintColor = MacColors.lossless
 
         let title = NSTextField(labelWithString: card.title)
         title.font = .systemFont(ofSize: 17, weight: .bold)
         title.textColor = MacColors.primaryLabel
+        title.wrap(atMost: 3)
 
+        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
+        icon.setContentHuggingPriority(.required, for: .horizontal)
         let header = NSStackView(views: [icon, title])
         header.orientation = .horizontal
         header.spacing = 10
         header.alignment = .centerY
         stack.addArrangedSubview(header)
+        header.widthAnchor.constraint(lessThanOrEqualTo: stack.widthAnchor, constant: -36).isActive = true
 
         let body = NSTextField(wrappingLabelWithString: card.body)
         body.font = .systemFont(ofSize: 13)
@@ -187,7 +191,7 @@ final class ListeningGuideViewController: NSViewController {
             }
             let takeawayLabel = NSTextField(wrappingLabelWithString: takeaway)
             takeawayLabel.font = .systemFont(ofSize: 13, weight: .semibold)
-            takeawayLabel.textColor = NSColor(red: 0.45, green: 0.86, blue: 0.92, alpha: 1)
+            takeawayLabel.textColor = MacColors.lossless
             stack.addArrangedSubview(takeawayLabel)
             takeawayLabel.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -36).isActive = true
         }
@@ -207,7 +211,7 @@ final class ListeningGuideViewController: NSViewController {
     private func captionLabel(_ text: String) -> NSTextField {
         let label = NSTextField(labelWithString: text.localizedUppercase)
         label.font = .systemFont(ofSize: 10, weight: .bold)
-        label.textColor = MacColors.tertiaryLabel
+        label.textColor = MacColors.secondaryLabel
         return label
     }
 
