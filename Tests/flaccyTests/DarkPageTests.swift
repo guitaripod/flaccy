@@ -92,12 +92,83 @@ nonisolated final class DarkPageTests: XCTestCase {
         let window = try window(holding: tabs)
         defer { window.isHidden = true }
         let pages = [UIViewController(), UIViewController()]
+        let stacks = pages.map(UINavigationController.init(rootViewController:))
+        defer { withExtendedLifetime(stacks) {} }
         tabs.keepBarsDark(true, for: pages[0])
         tabs.keepBarsDark(true, for: pages[1])
         tabs.keepBarsDark(false, for: pages[0])
         XCTAssertTrue(isHeldDark(tabs.tabBar, within: tabs.view))
         tabs.keepBarsDark(false, for: pages[1])
         XCTAssertFalse(isHeldDark(tabs.tabBar, within: tabs.view))
+    }
+
+    @MainActor func testThePlaceChosenInTheSidebarIsNotLeftDarkByThePageThatStoodThere() throws {
+        let tabs = AppTabBarController()
+        let window = try window(holding: tabs)
+        defer { window.isHidden = true }
+        try openADarkPage(in: tabs, window: window)
+        tabs.show(.home)
+        settle(window)
+        try assertTheLibraryIsLight(in: tabs, "Another place was chosen")
+
+        tabs.showLibrary(.songs)
+        settle(window)
+        try assertTheLibraryIsLight(in: tabs, "The Library was opened at its top again")
+    }
+
+    @MainActor func testAPagePoppedAsItsTabGoesLeavesNothingDarkForTheWayBack() throws {
+        let tabs = AppTabBarController()
+        let window = try window(holding: tabs)
+        defer { window.isHidden = true }
+        try openADarkPage(in: tabs, window: window)
+        tabs.libraryNavigation.popToRootViewController(animated: false)
+        tabs.show(.search)
+        settle(window)
+        tabs.show(.library)
+        settle(window)
+        try assertTheLibraryIsLight(in: tabs, "Popped, then left")
+
+        try openADarkPage(in: tabs, window: window)
+        tabs.show(.search)
+        tabs.libraryNavigation.popToRootViewController(animated: false)
+        settle(window)
+        tabs.show(.library)
+        settle(window)
+        try assertTheLibraryIsLight(in: tabs, "Left, then popped")
+    }
+
+    @MainActor func testADarkPageInThePlaceOfAnotherKeepsTheBarsDark() throws {
+        let tabs = AppTabBarController()
+        let window = try window(holding: tabs)
+        defer { window.isHidden = true }
+        try openADarkPage(in: tabs, window: window)
+        tabs.show(.home)
+        settle(window)
+        tabs.show(.library)
+        tabs.libraryNavigation.popToRootViewController(animated: false)
+        tabs.libraryNavigation.pushViewController(DarkPage(), animated: false)
+        settle(window)
+        XCTAssertEqual(tabs.libraryNavigation.navigationBar.overrideUserInterfaceStyle, .dark)
+        if #available(iOS 26.0, *) { XCTAssertTrue(isHeldDark(tabs.tabBar, within: tabs.view)) }
+    }
+
+    @MainActor private func openADarkPage(in tabs: AppTabBarController, window: UIWindow) throws {
+        tabs.show(.library)
+        tabs.libraryNavigation.popToRootViewController(animated: false)
+        settle(window)
+        tabs.libraryNavigation.pushViewController(DarkPage(), animated: false)
+        settle(window)
+        XCTAssertEqual(tabs.libraryNavigation.navigationBar.overrideUserInterfaceStyle, .dark)
+    }
+
+    @MainActor private func assertTheLibraryIsLight(in tabs: AppTabBarController, _ moment: String) throws {
+        XCTAssertEqual(tabs.libraryNavigation.navigationBar.overrideUserInterfaceStyle, .unspecified, moment)
+        if #available(iOS 26.0, *) { XCTAssertFalse(isHeldDark(tabs.tabBar, within: tabs.view), moment) }
+    }
+
+    @MainActor private func settle(_ window: UIWindow) {
+        window.layoutIfNeeded()
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
     }
 
     @MainActor func testTheBarsAreAllThatLiesBesideThePagesButTheSidebar() {

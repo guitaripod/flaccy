@@ -311,6 +311,7 @@ final class AppTabBarController: UITabBarController {
     /// Gives the bars the look the pages on screen ask for. The system builds them anew when the sidebar comes or goes and
     /// when the window changes, so this is asked again on every layout pass.
     func dressBars() {
+        letGoOfPagesTakenAway()
         guard #available(iOS 26.0, *) else { return }
         let pages = [selectedViewController, homeNavigation, libraryNavigation, recapNavigation, searchNavigation]
         let style: UIUserInterfaceStyle = darkPages.allObjects.isEmpty ? .unspecified : .dark
@@ -318,6 +319,12 @@ final class AppTabBarController: UITabBarController {
         for bar in bars where bar.overrideUserInterfaceStyle != style {
             bar.overrideUserInterfaceStyle = style
         }
+    }
+
+    /// A dark page taken off its stack while its tab was out of sight hears that it appears once the tab is back, and never
+    /// that it goes: the light page in its place would keep white buttons on white.
+    private func letGoOfPagesTakenAway() {
+        for page in darkPages.allObjects where !page.isOnTopOfItsStack { page.setBarsDark(false) }
     }
 
     /// What the glass of the bars takes its style from: the system's own views beside the pages, and nothing as long as no
