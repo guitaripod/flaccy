@@ -1,7 +1,7 @@
 //! The steps that read the sources into the builder's state. Each picks up
 //! where it stopped, so a run that is cut short loses nothing it was told.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 use rusqlite::params;
@@ -150,6 +150,41 @@ pub fn near(state: &mut State, http: &mut Http, most: usize) -> Result<()> {
         }
     }
     Ok(())
+}
+
+/// Asks what the articles are called on those artists of the best-known albums
+/// who sign one with another name than MusicBrainz has, once every sixty days
+/// for each.
+pub fn pages_of_artists(state: &mut State, http: &mut Http, most: usize) -> Result<()> {
+    let fresh: HashSet<String> = {
+        let mut read = state.db.prepare("SELECT mbid FROM called WHERE checked > ?1").map_err(|e| e.to_string())?;
+        let rows = read.query_map([now() - 60 * DAY], |row| row.get(0)).map_err(|e| e.to_string())?;
+        rows.collect::<rusqlite::Result<_>>().map_err(|e| e.to_string())?
+    };
+    let signs_otherwise = |album: &MbAlbum| matches!(album.artists.as_slice(), [artist] if !album.credit.is_empty() && artist.name != album.credit);
+    let artists: BTreeSet<String> = candidates(state, most)?.into_iter().filter(|(_, album)| signs_otherwise(album)).filter_map(|(_, album)| album.artists.into_iter().next()).map(|artist| artist.id).filter(|id| !fresh.contains(id)).collect();
+    let artists: Vec<String> = artists.into_iter().collect();
+    let mut found = 0;
+    for batch in artists.chunks(wiki::ARTISTS) {
+        let pages = wiki::artist_pages(http, batch)?;
+        found += pages.len();
+        let change = state.db.transaction().map_err(|e| e.to_string())?;
+        for artist in batch {
+            change
+                .execute("INSERT OR REPLACE INTO called VALUES (?1, ?2, ?3)", params![artist, pages.get(artist).map_or("", String::as_str), now()])
+                .map_err(|e| e.to_string())?;
+        }
+        change.commit().map_err(|e| e.to_string())?;
+    }
+    say(&format!("{found} of {} artists with several names have an article", artists.len()));
+    Ok(())
+}
+
+/// What the article on each artist is called, for those it was asked for.
+pub fn called(state: &State) -> Result<HashMap<String, String>> {
+    let mut read = state.db.prepare("SELECT mbid, page FROM called WHERE page != ''").map_err(|e| e.to_string())?;
+    let rows = read.query_map([], |row| Ok((row.get(0)?, row.get(1)?))).map_err(|e| e.to_string())?;
+    rows.collect::<rusqlite::Result<_>>().map_err(|e| e.to_string())
 }
 
 /// Finds each of the best-known albums in Apple's stores: by the ids

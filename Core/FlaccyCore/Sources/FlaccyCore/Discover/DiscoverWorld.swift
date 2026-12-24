@@ -10,19 +10,21 @@ extension Discover {
         /// Albums by nobody in particular, by title.
         private let unsigned: [String: [Int]]
         private let byID: [String: Int]
+        /// What the titles asked about are compared by. A library asks about those of its artists again and again.
+        private let bases = SpellingAnswers(Names.base)
 
         public init(_ catalog: Catalog) {
             var byArtist = [[Int]](repeating: [], count: catalog.artists.count)
             var unsigned: [String: [Int]] = [:]
             for (place, album) in catalog.albums.enumerated() {
                 for artist in album.artists { byArtist[artist].append(place) }
-                if album.artists.isEmpty { unsigned[LibraryKeys.title(album.title), default: []].append(place) }
+                guard album.artists.isEmpty else { continue }
+                for name in Set(album.names.map(Names.base)) { unsigned[name, default: []].append(place) }
             }
             var named: [String: [Int]] = [:]
             named.reserveCapacity(catalog.artists.count)
             for (place, artist) in catalog.artists.enumerated() {
-                named[LibraryKeys.artist(artist.name), default: []].append(place)
-                if !artist.also.isEmpty { named[LibraryKeys.artist(artist.also), default: []].append(place) }
+                for name in Set(artist.names.map(Names.artist)) { named[name, default: []].append(place) }
             }
             self.catalog = catalog
             self.byArtist = byArtist
@@ -45,7 +47,7 @@ extension Discover {
             byArtist[artist]
         }
 
-        /// The artists whose name has a key; several acts can share a name.
+        /// The artists a name with this key may mean; several acts can share one.
         func named(_ key: String) -> [Int] {
             named[key] ?? []
         }
@@ -65,29 +67,50 @@ extension Discover {
             named(key).max { (popularity($0), $1) < (popularity($1), $0) }
         }
 
-        /// The album an artist's key and a title's key name, told from others of the same name by its year when the year
-        /// is known. `nil` for an artist is an album by nobody in particular.
-        public func find(artist: String?, title: String, year: Int) -> Int? {
-            let found: [Int] = if let artist {
-                named(artist).flatMap(albums(of:)).filter { isCalled($0, title) }
-            } else {
-                unsigned[title] ?? []
-            }
-            return found.min { rank($0, year: year) < rank($1, year: year) }
+        /// The album an artist's key and a title name, told from others the title may mean by how it is spelled and by its
+        /// year when the year is known. `nil` for an artist is an album by nobody in particular.
+        public func find(artist: String?, title: Title, year: Int) -> Int? {
+            let among = artist.map { named($0).flatMap(albums(of:)) } ?? unsigned[title.base] ?? []
+            return among.compactMap { rank($0, title, year) }.min(by: <)?.4
         }
 
-        /// What tells the album meant from others of its name: how far its year is off, whether it is the album itself
-        /// and not a live tape or a single, and how well known it is.
-        private func rank(_ place: Int, year: Int) -> (Int, Int, Int, Int) {
+        /// Whether a title may name the album at `place`, whoever it is by.
+        func isCalled(_ place: Int, _ title: Title) -> Bool {
+            match(catalog.albums[place], title) != nil
+        }
+
+        /// What tells the album meant from others the title may mean: how the title names it, how far its year is off,
+        /// whether it is the album itself and not a live tape or a single, and how well known it is.
+        private func rank(_ place: Int, _ title: Title, _ year: Int) -> (Match, Int, Int, Int, Int)? {
             let known = catalog.albums[place]
-            let apart = year > 0 && known.year > 0 ? abs(known.year - year) : 0
-            return (apart, known.kind == .album ? 0 : 1, -known.popularity, place)
+            guard let match = match(known, title) else { return nil }
+            return (match, year > 0 && known.year > 0 ? abs(known.year - year) : 0, known.kind == .album ? 0 : 1, -known.popularity, place)
         }
 
-        private func isCalled(_ place: Int, _ title: String) -> Bool {
-            let album = catalog.albums[place]
-            return LibraryKeys.title(album.title) == title || (!album.also.isEmpty && LibraryKeys.title(album.also) == title)
+        /// How a title names an album: by its own name, by another, by the two together as in "Weezer (The Blue Album)", or
+        /// by one half of a double title.
+        private func match(_ album: Album, _ title: Title) -> Match? {
+            func read(_ name: String, alike: Match, otherwise: Match) -> Match? {
+                guard bases(name) == title.base else { return nil }
+                return Names.exact(name) == title.exact ? alike : otherwise
+            }
+            let own = read(album.title, alike: .exact, otherwise: .base)
+            let others = album.also.flatMap { [$0, "\(album.title) \($0)"] }.map { read($0, alike: .exactOther, otherwise: .baseOther) }
+            if let match = ([own] + others).compactMap(\.self).min() { return match }
+            let halves = album.title.split(separator: "/", maxSplits: 1).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            return halves.count == 2 && halves.contains { $0.unicodeScalars.count >= Self.half && bases($0) == title.base } ? .half : nil
         }
+
+        /// How a title names an album, the surest first: spelled alike, by its own name or another of its names, as another
+        /// edition or another way to write one of them, or as one half of a double title, as "The Love Below" is.
+        private enum Match: Int, Comparable {
+            case exact, exactOther, base, baseOther, half
+
+            static func < (one: Match, other: Match) -> Bool { one.rawValue < other.rawValue }
+        }
+
+        /// The fewest letters a half of a double title has to name the album: "39" is no name for "39/Smooth".
+        private static let half = 4
 
         public func families(_ place: Int) -> [Family] {
             catalog.families(catalog.albums[place])
@@ -96,21 +119,6 @@ extension Discover {
         public func isIn(_ place: Int, _ family: Family?) -> Bool {
             guard let family else { return true }
             return catalog.albums[place].genres.contains { catalog.genres[$0].family == family }
-        }
-    }
-
-    /// How names are compared, by the library's own rules, so an album here and the same one there meet whatever their
-    /// spelling. Uncached: the catalogue would push the library's own spellings out of the caches it shares.
-    enum LibraryKeys {
-
-        /// What an artist's whole name is compared by; a name of signs alone ("!!!") by the signs.
-        static func artist(_ name: String) -> String {
-            let key = LibraryHygiene.normalize(name)
-            return key.isEmpty ? "\u{1}" + name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() : key
-        }
-
-        static func title(_ title: String) -> String {
-            LibraryHygiene.albumBaseTitle(title, keywords: LibraryHygiene.consolidationKeywords)
         }
     }
 }

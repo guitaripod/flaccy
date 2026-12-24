@@ -285,7 +285,7 @@ public enum LibraryHygiene {
     }
 
     /// The lowercased title without the words that tell one edition from another.
-    private static func withoutEdition(_ raw: String, keywords: Set<String>) -> String {
+    static func withoutEdition(_ raw: String, keywords: Set<String>) -> String {
         let lowered = raw.lowercased()
         guard mayCarryEdition(lowered) else { return lowered }
         var title = stripDecoratedBrackets(from: lowered, keywords: keywords)

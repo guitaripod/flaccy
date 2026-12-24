@@ -24,6 +24,7 @@ use flaccy_shared::discover::taste::{heard_with, lacking, others, today, Day, Pi
 use flaccy_shared::discover::world::World;
 use flaccy_shared::discover::{covers, dates};
 
+use super::names::cases;
 use super::{artist_named, find, known, names, Plays, Shelved, KEYS};
 
 mod apple;
@@ -49,7 +50,7 @@ fn describe_album(world: &World, album: &Album) -> String {
         "{} | {} | {} | {} | {} | {} | {} | {} | {}/{} {:.3} | {} | {} | {} | {} | {:06x}",
         album.id,
         album.title,
-        album.also,
+        album.also.join(" / "),
         album.credit,
         artists.join(" "),
         album.date,
@@ -206,7 +207,7 @@ fn whole_shelves(world: &World, person: &Person) -> Vec<Value> {
 
 fn searches(world: &World) -> Vec<Value> {
     let finder = Finder::new(world);
-    ["glass", "GLASS har", "simon", "bjorn", "\u{30c8}\u{30e0}", "\u{590f}", "!!!", "  ", "signals quiet", "newest", "zzz", "friends winter"]
+    ["glass", "GLASS har", "simon", "bjorn", "\u{30c8}\u{30e0}", "tomcats", "\u{590f}", "quiet album", "!!!", "  ", "signals quiet", "newest", "zzz", "friends winter"]
         .into_iter()
         .map(|text| {
             let found = finder.found(world, text, 4, 12);
@@ -252,6 +253,7 @@ fn finds(world: &World) -> Vec<Value> {
     asked.push((format!("{} [Remastered]", world.album(5).title), world.album(5).credit.to_uppercase(), 0));
     asked.push(("\u{590f}\u{306e}\u{65e5}".into(), "Nobody".into(), 0));
     asked.push((world.album(9).title.clone(), "Somebody Else".into(), 0));
+    asked.extend(world.catalog.albums.iter().filter(|album| !album.also.is_empty()).take(6).map(|album| (album.also[1].replace("The ", ""), album.credit.clone(), 0)));
     asked
         .into_iter()
         .map(|(title, credit, year)| {
@@ -392,6 +394,12 @@ fn credits() -> Vec<Value> {
         .collect()
 }
 
+/// Which titles mean one album and which names one artist.
+fn meets() -> Value {
+    let said = |cases: &[(&str, &str, bool)]| cases.iter().map(|(one, other, is_same)| json!({ "one": one, "other": other, "same": is_same })).collect::<Vec<_>>();
+    json!({ "titles": said(cases::TITLES), "artists": said(cases::ARTISTS) })
+}
+
 fn addresses(art: &str) -> Vec<Value> {
     [(art, 1), (art, 201), (art, 900), (art, 4000), ("", 200), ("Music126/dd", 200), ("Music126/dd50c790", 200), ("Music126/dd50/a.jpg", 200), ("Music/03/c5/d4/a.jpg", 600), ("Music/y2005/m09/d19/h20/a.jpg", 200)]
         .into_iter()
@@ -434,6 +442,7 @@ fn golden() -> Value {
         "dismissed": dismissed,
         "person": describe_person(&world, &person),
         "names": credits(),
+        "meets": meets(),
         "pages": pages(&world, &[("known", &person), ("unknown", &Person::default())]),
         "shelves": whole_shelves(&world, &person),
         "searches": searches(&world),

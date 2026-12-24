@@ -47,6 +47,7 @@ impl State {
              CREATE TABLE IF NOT EXISTS filled_in (page TEXT PRIMARY KEY);
              CREATE TABLE IF NOT EXISTS artist (page TEXT PRIMARY KEY, mbid TEXT NOT NULL, checked INTEGER NOT NULL);
              CREATE TABLE IF NOT EXISTS chart (country TEXT NOT NULL, list TEXT NOT NULL, day INTEGER NOT NULL, albums TEXT NOT NULL, PRIMARY KEY (country, list, day));
+             CREATE TABLE IF NOT EXISTS called (mbid TEXT PRIMARY KEY, page TEXT NOT NULL, checked INTEGER NOT NULL);
              CREATE TABLE IF NOT EXISTS near (mbid TEXT PRIMARY KEY, checked INTEGER NOT NULL, artists TEXT NOT NULL);
              CREATE TABLE IF NOT EXISTS apple (id TEXT PRIMARY KEY, album INTEGER NOT NULL, art TEXT NOT NULL, checked INTEGER NOT NULL);
              CREATE TABLE IF NOT EXISTS colour (art TEXT PRIMARY KEY, hex TEXT NOT NULL);

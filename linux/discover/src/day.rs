@@ -94,6 +94,7 @@ fn rows(catalogue: &Catalog, news: &[(String, Whole)], readers: &Readers, fames:
     catalogue.albums.iter().flat_map(|album| &album.genres).for_each(|genre| *common.entry(catalogue.genres[*genre].name.clone()).or_default() += 1);
     common.values_mut().for_each(|count| *count = (*count).max(genres::FEWEST));
     let usual = usual_names(catalogue);
+    let known: HashMap<&str, &Artist> = catalogue.artists.iter().map(|artist| (artist.id.as_str(), artist)).collect();
     let mut part = Catalog::default();
     let mut filed: HashMap<String, usize> = HashMap::new();
     let mut artists: HashMap<String, usize> = HashMap::new();
@@ -115,7 +116,10 @@ fn rows(catalogue: &Catalog, news: &[(String, Whole)], readers: &Readers, fames:
             .iter()
             .map(|artist| {
                 *artists.entry(artist.id.clone()).or_insert_with(|| {
-                    part.artists.push(Artist { id: artist.id.clone(), name: artist.name.clone(), ..Artist::default() });
+                    part.artists.push(match known.get(artist.id.as_str()) {
+                        Some(known) => Artist { near: Vec::new(), ..(*known).clone() },
+                        None => Artist { id: artist.id.clone(), name: artist.name.clone(), ..Artist::default() },
+                    });
                     part.artists.len() - 1
                 })
             })

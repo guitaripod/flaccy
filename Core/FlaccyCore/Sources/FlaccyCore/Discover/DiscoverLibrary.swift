@@ -40,8 +40,8 @@ public enum DiscoverLibrary {
     /// "Simon", and "deadmau5 & Kaskade", whom nobody lists together, is found as deadmau5.
     public static func names(_ credit: String) -> [String] {
         let act = ArtistNames.act(credit)
-        let whole = Discover.LibraryKeys.artist(act)
-        let lead = Discover.LibraryKeys.artist(LibraryHygiene.primaryArtist(act))
+        let whole = Discover.Names.artist(act)
+        let lead = Discover.Names.artist(LibraryHygiene.primaryArtist(act))
         return lead == whole ? [whole] : [whole, lead]
     }
 
@@ -54,7 +54,7 @@ public enum DiscoverLibrary {
         for album in albums {
             let names = names(album.artist)
             heard[names, default: Discover.Heard(names: names)].songs += album.songs
-            owned.append(Discover.Owned(names: names, title: LibraryHygiene.consolidationBaseTitle(album.title), year: album.year.flatMap { Int($0.prefix(4)) } ?? 0, songs: album.songs))
+            owned.append(Discover.Owned(names: names, title: Discover.Names.title(album.title), year: album.year.flatMap { Int($0.prefix(4)) } ?? 0, songs: album.songs))
         }
         for played in plays {
             let names = names(played.credit)
@@ -68,12 +68,17 @@ public enum DiscoverLibrary {
 
     /// Where the catalogue has the album a title and a credit name, as a Wantlist line or an artist's page has them.
     public static func find(_ world: Discover.World, title: String, credit: String, year: Int = 0) -> Int? {
-        let title = LibraryHygiene.consolidationBaseTitle(title)
+        let title = Discover.Names.title(title)
         return names(credit).lazy.compactMap { world.find(artist: $0, title: title, year: year) }.first ?? world.find(artist: nil, title: title, year: year)
+    }
+
+    /// Whether a title and a credit name the album at `place`. Most titles are told apart without looking for them.
+    public static func names(_ world: Discover.World, _ place: Int, title: String, credit: String, year: Int) -> Bool {
+        world.isCalled(place, Discover.Names.title(title)) && find(world, title: title, credit: credit, year: year) == place
     }
 
     /// Where the catalogue has an artist: by their MusicBrainz id when it is known, or else by their whole name.
     public static func artist(_ world: Discover.World, named name: String, id: String?) -> Int? {
-        id.flatMap(world.artist(id:)) ?? world.artist(Discover.LibraryKeys.artist(name))
+        id.flatMap(world.artist(id:)) ?? world.artist(Discover.Names.artist(name))
     }
 }

@@ -22,6 +22,7 @@ Each reads what the ones before it left in `<folder>/state.sqlite`, so any of th
 | `articles [--changed]` | reads the articles' wikitext, 50 at a time; `--changed` asks which have a new revision first | |
 | `prizes` | reads who won 22 prizes from Wikipedia's lists | 3 min |
 | `near` | asks ListenBrainz who is heard with whom | 8 min |
+| `names` | asks Wikidata for the English article of every artist who signs albums with more than one name | 10 s |
 | `news` | reads Wikipedia's lists of this year's and next year's albums, their articles and artists | 12 min |
 | `readers` | reads Wikimedia's counts of readers, one file a day: the last 14 days and one day of each of the six weeks before | 50 s a day |
 | `covers [--news] [--searches N]` | finds the covers in Apple's stores by id and barcode, then by name, one search every 3 s | 98 min for 1,500 searches |
@@ -44,6 +45,7 @@ Nothing is asked of a source that was asked before unless it has changed or enou
 - **Manners.** One request at a time to each source, a refusal is waited out as long as it asks, and `DISCOVER_USER_AGENT` names the client (nothing about the person who runs it).
 - **A changed reader needs no fetching.** The state keeps the articles whole: run `catalogue`, `day` and `check` again.
 - **The format is shared.** A field added in `linux/shared/src/discover` goes into `Core/FlaccyCore/Sources/FlaccyCore/Discover` with it, and the golden file is written again: `FLACCY_WRITE_DISCOVER_GOLDEN=1 cargo test -p flaccy-library discover`. An app that is out already must still read the file: a line of a sort it does not know is passed over, and a field may only be added at the end of a line.
+- **One name for an artist.** An artist goes by the name of their English article where they sign albums with it (Kanye West, Jay-Z), else by MusicBrainz's (The Chicks, MARINA). Their other names, what an article's opening sets in bold ("The White Album") and MusicBrainz's title where it differs go into the file as other names, by which an album in somebody's library and a search find it. No client shows them.
 - **An album in two articles.** A soundtrack that shares its film's article is read from its own section and counts one in a hundred of the readers.
 - **A genre nobody named** is filled in from what the artist mostly makes.
 

@@ -16,13 +16,13 @@ extension Discover {
         }
 
         public init(_ world: World) {
-            albums = world.catalog.albums.map { LibrarySearch.haystack([$0.title, $0.credit, $0.also]) }
-            artists = world.catalog.artists.map { LibrarySearch.haystack([$0.name, $0.also]) }
+            albums = world.catalog.albums.map { LibrarySearch.haystack([$0.title, $0.credit] + $0.also) }
+            artists = world.catalog.artists.map { LibrarySearch.haystack([$0.name] + $0.also) }
         }
 
         /// Up to `artists` artists who have albums here and `albums` albums that answer `text`. An album answers as well as
-        /// its title or its artist does, whichever answers better, and the better known comes first: an artist's name finds
-        /// their best known albums before a box set that carries the name.
+        /// the best of its names or its artist does, and the better known comes first: an artist's name finds their best
+        /// known albums before a box set that carries the name.
         public func found(_ world: World, _ text: String, artists mostArtists: Int, albums mostAlbums: Int) -> Found {
             let query = LibrarySearch.Query(text)
             guard !query.isEmpty else { return Found() }
@@ -30,14 +30,19 @@ extension Discover {
             found.artists = best(artists, query, most: mostArtists) { place in
                 guard !world.albums(of: place).isEmpty else { return nil }
                 let artist = world.catalog.artists[place]
-                return query.rank(name: artist.name, other: [artist.also]).map { ($0, world.popularity(place)) }
+                return best(query, artist.name, artist.also).map { ($0, world.popularity(place)) }
             }
             found.albums = best(albums, query, most: mostAlbums) { place in
                 let album = world.album(place)
-                let ranks = [query.rank(name: album.title, other: [album.credit, album.also]), query.rank(name: album.credit)]
+                let ranks = [best(query, album.title, album.also, credit: album.credit), query.rank(name: album.credit)]
                 return ranks.compactMap(\.self).min().map { ($0, album.popularity) }
             }
             return found
+        }
+
+        /// How well what is called `name`, and `also` otherwise, answers by whichever of its names answers best.
+        private func best(_ query: LibrarySearch.Query, _ name: String, _ also: [String], credit: String = "") -> LibrarySearch.Rank? {
+            ([query.rank(name: name, other: [credit] + also)] + also.map { query.rank(name: $0, other: [credit]) }).compactMap(\.self).min()
         }
 
         private func best(_ rows: [String], _ query: LibrarySearch.Query, most: Int, rank: (Int) -> (LibrarySearch.Rank, Int)?) -> [Int] {

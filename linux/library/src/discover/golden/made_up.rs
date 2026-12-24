@@ -59,7 +59,7 @@ fn artists(draw: &mut Draw) -> Vec<Artist> {
     }
     artists[7].name = "Simon & Garfield".into();
     artists[8].name = "Simon".into();
-    artists[9].also = "\u{30c8}\u{30e0}".into();
+    artists[9].also = vec!["\u{30c8}\u{30e0}".into(), "The Tomcats".into()];
     artists[10].name = artists[11].name.clone();
     artists[12].name = "!!!".into();
     artists[13].name = "Bj\u{f6}rn's".into();
@@ -102,7 +102,7 @@ fn albums(draw: &mut Draw, artists: &[Artist], first: usize, count: usize) -> Ve
         found.push(Album {
             id: format!("Q{}", first + place),
             title: if draw.below(15) == 0 { format!("{} (Live)", draw.name()) } else { draw.name() },
-            also: if draw.below(30) == 0 { "\u{590f}\u{306e}\u{65e5}".into() } else { String::new() },
+            also: if draw.below(30) == 0 { vec!["\u{590f}\u{306e}\u{65e5}".into(), format!("The {} Album", FIRST[place % 16])] } else { Vec::new() },
             credit: if by.is_empty() { "Various artists".into() } else if draw.below(20) == 0 { format!("{joined} and Friends") } else { joined },
             artists: by,
             date: date(draw),

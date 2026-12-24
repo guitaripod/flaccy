@@ -43,7 +43,7 @@ nonisolated struct DiscoverListening: Sendable {
     @MainActor
     static func shelved(_ place: Int, in world: Discover.World, library: LibraryProviding) -> Album? {
         library.albums.filter { album in
-            DiscoverLibrary.find(world, title: album.title, credit: album.artist, year: album.year.flatMap { Int($0.prefix(4)) } ?? 0) == place
+            DiscoverLibrary.names(world, place, title: album.title, credit: album.artist, year: album.year.flatMap { Int($0.prefix(4)) } ?? 0)
         }.max { $0.tracks.count < $1.tracks.count }
     }
 }

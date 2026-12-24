@@ -134,7 +134,7 @@ mod tests {
         let pick = taste::today(&world, &person, &DAY, &HashSet::new()).unwrap();
         let leaf = Leaf::new(&world, pick, DAY.number);
         let album = world.album(pick.album);
-        assert_eq!(leaf.as_album(), Album { also: String::new(), artists: vec![], genres: vec![], kind: Default::default(), popularity: 0, songs: 0, ..album.clone() });
+        assert_eq!(leaf.as_album(), Album { also: vec![], artists: vec![], genres: vec![], kind: Default::default(), popularity: 0, songs: 0, ..album.clone() });
         assert_eq!(leaf.because, pick.because.map(|artist| world.catalog.artists[artist].name.clone()).unwrap_or_default());
         assert_eq!(Leaf { date: "2007-10-10".into(), genre: "Art Rock".into(), ..Leaf::default() }.facts(), "2007\u{a0}\u{00B7} Art Rock");
         assert_eq!(Leaf { genre: "Jazz".into(), ..Leaf::default() }.facts(), "Jazz");

@@ -51,7 +51,7 @@ extension Discover {
                 case UInt8(ascii: "a"):
                     guard line.count > 3 else { return false }
                     artists.append(Artist(
-                        id: line.text(1), name: line.text(2), also: line.text(4), near: line.pairs(3).map { Neighbour(artist: $0, closeness: $1) }
+                        id: line.text(1), name: line.text(2), also: line.names(4), near: line.pairs(3).map { Neighbour(artist: $0, closeness: $1) }
                     ))
                 case UInt8(ascii: "r"):
                     guard let album = album(line) else { return false }
@@ -79,7 +79,7 @@ extension Discover {
             return Album(
                 id: line.text(1),
                 title: line.text(2),
-                also: line.text(15),
+                also: line.names(15),
                 credit: line.isEmpty(3) ? joined(artists) : line.text(3),
                 artists: artists,
                 date: line.text(5),
@@ -199,6 +199,12 @@ private struct Line {
     func text(_ field: Int) -> String {
         guard field < fields.count else { return "" }
         return String(decoding: UnsafeBufferPointer(rebasing: bytes[fields[field]]), as: UTF8.self)
+    }
+
+    /// The other names of an album or an artist, one sign between them that no name has.
+    func names(_ field: Int) -> [String] {
+        guard !isEmpty(field) else { return [] }
+        return bytes[fields[field]].split(separator: 0x1f).map { String(decoding: $0, as: UTF8.self) }
     }
 
     func number(_ field: Int) -> Int {

@@ -384,7 +384,7 @@ pub fn base_title_with(raw: &str, keywords: &[&str]) -> String {
 }
 
 /// The lowercased title without the words that tell one edition from another.
-fn without_edition(raw: &str, keywords: &[&str]) -> String {
+pub(crate) fn without_edition(raw: &str, keywords: &[&str]) -> String {
     let mut title = strip_decorated_brackets(&raw.to_lowercase(), keywords);
     for separator in [" - ", ": ", " – "] {
         if let Some(index) = title.find(separator) {

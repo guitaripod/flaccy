@@ -26,13 +26,13 @@ extension Discover {
     public struct Owned: Sendable, Hashable {
         /// The keys of its artist, the fullest first.
         public var names: [String]
-        /// The key of its title.
-        public var title: String
+        /// What its title is compared by.
+        public var title: Title
         /// The year its files give, 0 when they give none.
         public var year: Int
         public var songs: Int
 
-        public init(names: [String], title: String, year: Int, songs: Int) {
+        public init(names: [String], title: Title, year: Int, songs: Int) {
             self.names = names
             self.title = title
             self.year = year
@@ -98,12 +98,7 @@ extension Discover {
         public init() {}
 
         public init(_ world: World, _ library: Library) {
-            for album in library.owned {
-                let named = album.names.lazy.compactMap { world.find(artist: $0, title: album.title, year: album.year) }.first
-                if let place = named ?? world.find(artist: nil, title: album.title, year: album.year) {
-                    owned[place] = max(owned[place] ?? 0, album.songs)
-                }
-            }
+            owned = Self.songsOfEach(world, library.owned)
             for heard in library.heard {
                 guard let artist = artist(world, heard.names) else { continue }
                 artists[artist, default: Standing()].recent += heard.recent
@@ -114,6 +109,19 @@ extension Discover {
             wanted = Set(library.wanted.compactMap(world.place))
             dismissed = Set(library.dismissed.compactMap(world.place))
             families = ranked(world)
+        }
+
+        /// How many songs of each album the library has: as many as the fullest edition there, and those of both halves where
+        /// a double album is filed as two.
+        private static func songsOfEach(_ world: World, _ shelf: [Owned]) -> [Int: Int] {
+            struct Name: Hashable { let place: Int, base: String }
+            var byName: [Name: Int] = [:]
+            for album in shelf {
+                let named = album.names.lazy.compactMap { world.find(artist: $0, title: album.title, year: album.year) }.first
+                guard let place = named ?? world.find(artist: nil, title: album.title, year: album.year) else { continue }
+                byName[Name(place: place, base: album.title.base), default: 0] = max(byName[Name(place: place, base: album.title.base)] ?? 0, album.songs)
+            }
+            return Dictionary(byName.map { ($0.key.place, $0.value) }, uniquingKeysWith: +)
         }
 
         /// The artist the first known of these names means to this person: of several who share one, the one whose

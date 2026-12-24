@@ -1,17 +1,34 @@
 //! Writes markup out as the words a reader sees.
 
+use std::sync::LazyLock;
+
+use regex::Regex;
+
 use super::{find_ignoring_case, parse_template, template_end, without_comments, without_references, Template};
+
+static BOLD: LazyLock<Regex> = LazyLock::new(|| Regex::new("'''(.+?)'''").unwrap());
 
 /// The words of a value as a reader sees them: links by their label, list and
 /// language templates written out, everything else that is markup gone, and
 /// whitespace run together. Items of a list and broken lines stay on lines of
 /// their own.
 pub fn plain(value: &str) -> String {
+    tidy(&with_quotes(value).replace("'''", "").replace("''", ""))
+}
+
+/// What a value sets in bold, in order.
+pub fn bold(value: &str) -> Vec<String> {
+    BOLD.captures_iter(&with_quotes(value)).map(|found| tidy(&found[1].replace("''", ""))).filter(|words| !words.is_empty()).collect()
+}
+
+/// The words of a value with the quotes still in it that make them bold and
+/// slanted.
+fn with_quotes(value: &str) -> String {
     let without = without_references(&without_comments(value));
     let spoken = speak(&without, 0);
     let linked = links(&spoken);
     let untagged = tags(&linked);
-    tidy(&entities(&untagged).replace("'''", "").replace("''", ""))
+    entities(&untagged)
 }
 
 /// `plain` on one line.

@@ -18,8 +18,9 @@
 //! ```
 //!
 //! An album's credit is left empty when it is its artists' names joined with
-//! an ampersand. An artist and an album called something else as well, in the
-//! letters of their own language, end their line with it.
+//! an ampersand. An artist and an album called something else as well, by an
+//! older name or in the letters of their own language, end their line with
+//! those names, one sign between them that no name has.
 //!
 //! The day's feed and a country's charts are the same text with a few hundred
 //! albums and the lists (`l`) that rank them, each album with the place it had
@@ -31,6 +32,8 @@ use super::album::{Album, Artist, Family, Genre, Kind, Prize};
 
 const FORMAT: &str = "flaccy-discover";
 const VERSION: &str = "1";
+/// What stands between the other names of one album or artist.
+const BETWEEN_NAMES: &str = "\u{1f}";
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Catalog {
@@ -72,7 +75,7 @@ impl Catalog {
                     id: (*fields.get(1)?).into(),
                     name: (*fields.get(2)?).into(),
                     near: near(fields.get(3)?),
-                    also: fields.get(4).copied().unwrap_or_default().into(),
+                    also: other_names(fields.get(4)),
                 }),
                 "r" => {
                     let album = catalog.album(&fields)?;
@@ -119,7 +122,7 @@ impl Catalog {
             apple: fields.get(12)?.parse().unwrap_or(0),
             art: (*fields.get(13)?).into(),
             colour: u32::from_str_radix(fields.get(14)?, 16).unwrap_or(0),
-            also: fields.get(15).copied().unwrap_or_default().into(),
+            also: other_names(fields.get(15)),
         })
     }
 
@@ -132,7 +135,7 @@ impl Catalog {
         let clean = |text: &str| text.replace(['\t', '\n', '\r'], " ");
         let list = |places: &[usize]| places.iter().map(usize::to_string).collect::<Vec<_>>().join(" ");
         let family = |family: Option<Family>| family.map_or("", Family::key);
-        let also = |name: &str| if name.is_empty() { String::new() } else { format!("\t{}", clean(name)) };
+        let also = |names: &[String]| if names.is_empty() { String::new() } else { format!("\t{}", names.iter().map(|name| clean(name)).collect::<Vec<_>>().join(BETWEEN_NAMES)) };
         let mut out = format!("{FORMAT}\t{VERSION}\t{}\n", self.date);
         for genre in &self.genres {
             out += &format!("g\t{}\t{}\n", family(genre.family), clean(&genre.name));
@@ -232,6 +235,10 @@ fn places(text: &str, known: usize) -> Vec<usize> {
     text.split(' ').filter_map(|place| place.parse().ok()).filter(|place| *place < known).collect()
 }
 
+fn other_names(field: Option<&&str>) -> Vec<String> {
+    field.map_or(vec![], |names| names.split(BETWEEN_NAMES).filter(|name| !name.is_empty()).map(String::from).collect())
+}
+
 fn near(text: &str) -> Vec<(usize, u32)> {
     text.split(' ')
         .filter_map(|pair| {
@@ -249,7 +256,7 @@ mod tests {
         g\talternative\tAlternative rock\n\
         g\t\tComedy\n\
         a\ta74b1b7f\tRadiohead\t1:99 7:50\n\
-        a\tb11b1b7f\tThom Yorke\t0:88\tトム・ヨーク\n\
+        a\tb11b1b7f\tThom Yorke\t0:88\tトム・ヨーク\u{1f}Tchocky\n\
         x\tsomething newer\n\
         r\tQ46529\tIn Rainbows\t\t0\t2007-10-10\ta\t0\t88\t42\t97\t10\t1109714933\tMusic126/dd50c790/634904032463.png\td3581f\tイン・レインボウズ\n\
         r\tQ2\tTogether\tThom Yorke with Radiohead\t1 0 9\t\te\t\t0\t0\t3\t0\t0\t\t000000\n\
@@ -261,7 +268,8 @@ mod tests {
         let catalog = Catalog::decoded(TEXT).unwrap();
         assert_eq!((catalog.date.as_str(), catalog.genres.len(), catalog.artists.len(), catalog.albums.len()), ("2026-12-23", 2, 2, 2));
         assert_eq!(catalog.artists[0].near, [(1, 99)]);
-        assert_eq!((catalog.artists[1].also.as_str(), catalog.albums[0].also.as_str(), catalog.albums[1].also.as_str()), ("トム・ヨーク", "イン・レインボウズ", ""));
+        assert_eq!((catalog.artists[0].also.len(), catalog.artists[1].also.as_slice()), (0, &["トム・ヨーク".to_string(), "Tchocky".to_string()][..]));
+        assert_eq!((catalog.albums[0].names().collect::<Vec<_>>(), catalog.albums[1].also.len()), (vec!["In Rainbows", "イン・レインボウズ"], 0));
         let album = &catalog.albums[0];
         assert_eq!((album.credit.as_str(), album.score, album.reviews, album.popularity, album.songs), ("Radiohead", 88, 42, 97, 10));
         assert_eq!((album.apple, album.colour, album.kind), (1109714933, 0xd3581f, Kind::Album));

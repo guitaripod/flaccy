@@ -69,6 +69,11 @@ enum Step {
         #[arg(long, default_value_t = 46_000)]
         most: usize,
     },
+    /// Reads what the articles call the artists who go by several names.
+    Names {
+        #[arg(long, default_value_t = 46_000)]
+        most: usize,
+    },
     /// Finds the covers in Apple's stores.
     Covers {
         #[arg(long, default_value_t = 46_000)]
@@ -156,6 +161,7 @@ fn run(step: Step, state: &mut State, http: &mut Http) -> Result<()> {
             readers::read(state, day, &artists)
         }
         Step::Near { most } => gather::near(state, http, most),
+        Step::Names { most } => gather::pages_of_artists(state, http, most),
         Step::Covers { news: true, .. } => news::covers(state, http, &date),
         Step::Covers { most, searches, .. } => gather::covers(state, http, most, searches),
         Step::Colours => {

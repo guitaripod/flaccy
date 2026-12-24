@@ -7,34 +7,20 @@
 use std::collections::{HashMap, HashSet};
 
 use flaccy_shared::discover::person::{Heard, Library as Known, Owned};
-use flaccy_shared::discover::world::{Keys, World};
+use flaccy_shared::discover::world::World;
 
-use crate::artist_names;
-use crate::hygiene;
-use crate::keys::normalize;
 use crate::library::Album;
 
 pub mod edition;
 pub mod files;
 pub mod listening;
 pub mod memory;
+pub mod names;
 pub mod region;
 pub mod samples;
 pub mod tracks;
 
-/// How Discover compares names, by the library's own rules.
-pub const KEYS: Keys = Keys { artist, title };
-
-/// What an artist's whole name is compared by; a name of signs alone ("!!!")
-/// by the signs.
-fn artist(name: &str) -> String {
-    let key = normalize(name);
-    if key.is_empty() { format!("\u{1}{}", name.trim().to_lowercase()) } else { key }
-}
-
-fn title(title: &str) -> String {
-    hygiene::consolidation_base_title(title)
-}
+pub use names::{names, KEYS};
 
 /// Where the catalogue has the album a title and a credit name, as a Wantlist
 /// line or an artist's page has them. `year` is 0 when it is not known.
@@ -48,19 +34,6 @@ pub fn find(world: &World, title: &str, credit: &str, year: i32) -> Option<usize
 pub fn artist_named(world: &World, name: &str, id: Option<&str>) -> Option<usize> {
     let by_id = id.filter(|id| !id.is_empty()).and_then(|id| world.catalog.artists.iter().position(|artist| artist.id == id));
     by_id.or_else(|| world.artist(&(KEYS.artist)(name)))
-}
-
-/// The keys the artist of a credit may be known by, the fullest first: "Simon
-/// & Garfunkel" is looked for before "Simon", and "deadmau5 & Kaskade", whom
-/// nobody lists together, is found as deadmau5.
-pub fn names(credit: &str) -> Vec<String> {
-    let act = artist_names::act(credit);
-    let mut names = vec![artist(act)];
-    let lead = artist(hygiene::primary_artist_slice(act));
-    if lead != names[0] {
-        names.push(lead);
-    }
-    names
 }
 
 /// How often somebody played what is credited one way.
@@ -98,7 +71,7 @@ pub fn known<'a>(albums: impl IntoIterator<Item: Into<Shelved<'a>>>, plays: &[Pl
         let names = names(album.artist);
         heard.entry(names.clone()).or_default().songs += album.songs;
         let year = album.year.and_then(|year| year.get(..4)?.parse().ok()).unwrap_or(0);
-        owned.push(Owned { names, title: title(album.title), year, songs: album.songs });
+        owned.push(Owned { names, title: (KEYS.title)(album.title), year, songs: album.songs });
     }
     for played in plays {
         let known = heard.entry(names(&played.credit)).or_default();
@@ -116,15 +89,6 @@ mod golden;
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_credit_is_looked_for_whole_and_then_by_its_lead() {
-        assert_eq!(names("Simon & Garfunkel"), ["simongarfunkel", "simon"]);
-        assert_eq!(names("Radiohead"), ["radiohead"]);
-        assert_eq!(names("Pitbull feat. Ne-Yo"), ["pitbull"]);
-        assert_eq!(names("!!!"), ["\u{1}!!!"]);
-        assert_eq!((KEYS.title)("In Rainbows (Deluxe Edition)"), (KEYS.title)("In Rainbows"));
-    }
 
     #[test]
     fn songs_and_plays_of_one_artist_are_one_line() {

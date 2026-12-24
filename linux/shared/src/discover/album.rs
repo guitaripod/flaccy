@@ -128,9 +128,9 @@ pub struct Album {
     /// Apple's stores name.
     pub id: String,
     pub title: String,
-    /// What else it is called, such as its title in the letters of its own
-    /// language; empty when it has one name.
-    pub also: String,
+    /// What else it is called: its title in the letters of its own language,
+    /// "The White Album", the name it has in another country.
+    pub also: Vec<String>,
     /// Who it is by, as the record words it.
     pub credit: String,
     pub artists: Vec<usize>,
@@ -159,6 +159,11 @@ impl Album {
     /// Whether only Apple's store has it, and not the catalogue.
     pub fn is_only_apples(&self) -> bool {
         self.id.starts_with('a')
+    }
+
+    /// Its title and everything else it is called.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        std::iter::once(self.title.as_str()).chain(self.also.iter().map(String::as_str))
     }
 
     /// The year it came out, 0 when nobody knows.
@@ -202,8 +207,9 @@ pub struct Artist {
     /// The MusicBrainz id.
     pub id: String,
     pub name: String,
-    /// What else they are called; empty for one name.
-    pub also: String,
+    /// What else they are or were called: "Snoop Lion", a name in other
+    /// letters.
+    pub also: Vec<String>,
     /// Who is heard with them, by place in the catalogue's list, with how
     /// closely out of 99; the closest first.
     pub near: Vec<(usize, u32)>,

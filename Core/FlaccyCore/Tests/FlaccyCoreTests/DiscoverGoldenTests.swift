@@ -11,6 +11,10 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Album: Decodable { var title: String, artist: String, year: String?, songs: Int }
         struct Plays: Decodable { var credit: String, all: Int, recent: Int }
         struct Names: Decodable { var credit: String, names: [String] }
+        struct Meets: Decodable {
+            struct Pair: Decodable { var one: String, other: String, same: Bool }
+            var titles: [Pair], artists: [Pair]
+        }
         struct Page: Decodable {
             var who: String, date: String, number: Int64, family: String?, today: String, past: [String], instead: String, week: [String], families: [String], personal: Int, front: [String],
                 shelves: [String]
@@ -34,7 +38,7 @@ final class DiscoverGoldenTests: XCTestCase {
         struct Lacked: Decodable { var artist: String, name: String, named: String?, albums: [String] }
         struct Offers: Decodable { var title: String, credit: String, apple: Int64, country: String, pages: [[String]], offers: [String] }
 
-        var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], pages: [Page],
+        var catalog: String, feed: String, albums: [String], library: [Album], plays: [Plays], wanted: [String], dismissed: [String], person: [String], names: [Names], meets: Meets, pages: [Page],
             shelves: [Shelf], searches: [Search], filters: [Filter], finds: [Find], boards: [Board], covers: [Cover], dates: [Date], shards: [Shard], offers: [Offers], around: [Around], lacked: [Lacked], apple: Apple, answer: String,
             details: [String: [String]]
     }
@@ -75,6 +79,12 @@ final class DiscoverGoldenTests: XCTestCase {
 
     func testCreditsAreLookedForTheSameWay() {
         for item in golden.names { XCTAssertEqual(DiscoverLibrary.names(item.credit), item.names, item.credit) }
+    }
+
+    func testNamesThatMeanTheSameMeet() {
+        for (pairs, key) in [(golden.meets.titles, Discover.Names.base), (golden.meets.artists, Discover.Names.artist)] {
+            for pair in pairs { XCTAssertEqual(key(pair.one) == key(pair.other), pair.same, "\(pair.one) \(key(pair.one)) | \(pair.other) \(key(pair.other))") }
+        }
     }
 
     func testTheLibraryIsKnownTheSame() {
@@ -264,7 +274,7 @@ extension DiscoverGoldenTests {
     private func describe(_ album: Discover.Album) -> String {
         let catalog = world.catalog
         let parts: [String] = [
-            album.id, album.title, album.also, album.credit, album.artists.map { catalog.artists[$0].id }.joined(separator: " "), album.date, album.kind.rawValue,
+            album.id, album.title, album.also.joined(separator: " / "), album.credit, album.artists.map { catalog.artists[$0].id }.joined(separator: " "), album.date, album.kind.rawValue,
             album.genres.map { catalog.genres[$0].name }.joined(separator: ", "), "\(album.score)/\(album.reviews) \(String(format: "%.3f", album.standing))", "\(album.popularity)",
             "\(album.songs)", "\(album.apple)", album.art, String(format: "%06x", album.colour),
         ]

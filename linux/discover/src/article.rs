@@ -29,6 +29,9 @@ pub struct Article {
     /// The infobox's type in lower case: "studio", "ep", "live", "soundtrack".
     pub kind: String,
     pub title: String,
+    /// What the opening sets in bold: the title and the other names of the
+    /// album, "The White Album", "1987".
+    pub names: Vec<String>,
     pub artist: String,
     /// The page the artist's name leads to.
     pub artist_page: String,
@@ -66,6 +69,7 @@ pub fn read(wikitext: &str) -> Option<Article> {
     Some(Article {
         kind: infobox.get("type").map(|kind| plain_line(kind).to_lowercase()).unwrap_or_default(),
         title: infobox.get("name").map(plain_line).unwrap_or_default(),
+        names: sections.first().map(|lead| wikitext::bold(lead.text)).unwrap_or_default(),
         artist: plain_line(artist),
         artist_page: wikitext::link_target(artist).unwrap_or_default(),
         released: infobox.get("released").and_then(date).unwrap_or_default(),

@@ -19,6 +19,8 @@ const SPARQL: &str = "https://query.wikidata.org/sparql";
 const WIKIDATA: &str = "https://www.wikidata.org/w/api.php";
 /// How many titles one request may name.
 pub const TITLES: usize = 50;
+/// How many artists one question to Wikidata names.
+pub const ARTISTS: usize = 400;
 
 /// Every album-like item Wikidata ties to both a MusicBrainz release group and
 /// an English article, asked for in slices by how many Wikipedias have it so
@@ -48,9 +50,31 @@ fn known_row(line: &str) -> Option<Known> {
     let item = cells.next()?.trim_end_matches('>').rsplit('Q').next()?.parse().ok()?;
     let group = cells.next()?.trim_matches('"').to_lowercase();
     let links = cells.next()?.trim_matches('"').split('"').next()?.parse().ok()?;
-    let title = cells.next()?.strip_prefix('"')?;
-    let title = title[..title.rfind('"')?].replace("\\\"", "\"").replace("\\\\", "\\");
+    let title = literal(cells.next()?)?;
     (group.len() == 36).then_some(Known { item, group, links, title })
+}
+
+/// The English article on each of the artists with these MusicBrainz ids, by
+/// the id. Those without one are left out.
+pub fn artist_pages(http: &mut Http, ids: &[String]) -> Result<HashMap<String, String>> {
+    let named: Vec<String> = ids.iter().map(|id| format!("\"{id}\"")).collect();
+    let query = format!(
+        "SELECT ?mbid ?name WHERE {{ VALUES ?mbid {{ {} }} ?artist wdt:P434 ?mbid . ?page schema:about ?artist ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?name . }}",
+        named.join(" ")
+    );
+    let answer = http.post_form_text(SPARQL, &[("query", &query)], "text/tab-separated-values")?;
+    Ok(answer.lines().skip(1).filter_map(artist_row).collect())
+}
+
+fn artist_row(line: &str) -> Option<(String, String)> {
+    let (id, page) = line.split_once('\t')?;
+    Some((id.trim_matches('"').to_string(), literal(page)?))
+}
+
+/// The words of a value in quotes, `"In Rainbows"@en`, as the service writes it.
+fn literal(cell: &str) -> Option<String> {
+    let words = cell.strip_prefix('"')?;
+    Some(words[..words.rfind('"')?].replace("\\\"", "\"").replace("\\\\", "\\"))
 }
 
 /// One article as Wikipedia answers it.
@@ -394,6 +418,9 @@ mod tests {
         let row = "<http://www.wikidata.org/entity/Q100320758>\t\"cebdd792-f8ac-4191-ab86-5574d9c99d62\"\t2\t\"House of \\\"Miracles\\\" (album)\"@en";
         assert_eq!(known_row(row), Some(Known { item: 100320758, group: "cebdd792-f8ac-4191-ab86-5574d9c99d62".into(), links: 2, title: "House of \"Miracles\" (album)".into() }));
         assert_eq!(known_row("junk"), None);
+        let artist = "\"164f0d73-1234-4e2c-8743-d77bf2191051\"\t\"Ye (musician)\"@en";
+        assert_eq!(artist_row(artist), Some(("164f0d73-1234-4e2c-8743-d77bf2191051".into(), "Ye (musician)".into())));
+        assert_eq!(artist_row("junk"), None);
     }
 
     #[test]

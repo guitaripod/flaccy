@@ -9,7 +9,7 @@ use flaccy_library::discover::{known, Plays, KEYS};
 use flaccy_library::library::Album as Shelved;
 use flaccy_shared::discover::album::Family;
 use flaccy_shared::discover::catalog::Catalog;
-use flaccy_shared::discover::person::Person;
+use flaccy_shared::discover::person::{Heard, Library, Owned, Person};
 use flaccy_shared::discover::shelves::{Card, Leads, Move, Page, ShelfKind};
 use flaccy_shared::discover::taste::{self, Day};
 use flaccy_shared::discover::world::World;
@@ -17,6 +17,9 @@ use rusqlite::{Connection, OpenFlags};
 
 use crate::out;
 use crate::state::Result;
+
+/// How many of what is not found are named.
+const UNKNOWN: usize = 60;
 
 /// A library as the trial reads it: its albums, how many songs of each it has,
 /// and its plays.
@@ -70,6 +73,7 @@ pub fn show(folder: &Path, database: Option<&Path>, days: i64, family: Option<&s
             let started = std::time::Instant::now();
             let person = Person::new(&world, &library);
             println!("{} albums and {} artists held against it in {:.0?}: {} albums and {} artists known", library.owned.len(), library.heard.len(), started.elapsed(), person.owned.len(), person.artists.len());
+            unknown(&world, &shelf, &library);
             person
         }
         None => Person::default(),
@@ -110,6 +114,21 @@ pub fn show(folder: &Path, database: Option<&Path>, days: i64, family: Option<&s
         }
     }
     Ok(())
+}
+
+/// Names what of the library is not found: the albums of artists the catalogue
+/// has and the artists it has not, those with the most songs first. What
+/// stands there and is in the catalogue under another name is a rule to mend.
+fn unknown(world: &World, shelf: &Shelf, library: &Library) {
+    let is_named = |names: &[String]| names.iter().any(|name| world.artist(name).is_some());
+    let lost = |owned: &Owned| !owned.names.iter().any(|name| world.find(Some(name), &owned.title, owned.year).is_some()) && world.find(None, &owned.title, owned.year).is_none();
+    let mut albums: Vec<(&Shelved, u32)> = library.owned.iter().zip(&shelf.albums).filter(|(owned, _)| is_named(&owned.names) && lost(owned)).map(|(owned, album)| (album, owned.songs)).collect();
+    albums.sort_by_key(|(_, songs)| std::cmp::Reverse(*songs));
+    println!("{} albums of artists it knows are not found:", albums.len());
+    albums.iter().take(UNKNOWN).for_each(|(album, songs)| println!("   {songs:>3} {} \u{2014} {}", album.artist, album.title));
+    let mut artists: Vec<&Heard> = library.heard.iter().filter(|heard| !is_named(&heard.names)).collect();
+    artists.sort_by_key(|heard| std::cmp::Reverse((heard.songs, heard.plays)));
+    println!("{} artists are not found: {}", artists.len(), artists.iter().take(UNKNOWN).map(|heard| format!("{} {}", heard.names[0], heard.songs)).collect::<Vec<_>>().join(", "));
 }
 
 fn line(world: &World, card: &Card) -> String {

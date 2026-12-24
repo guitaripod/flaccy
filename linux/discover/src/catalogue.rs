@@ -4,6 +4,7 @@
 use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use flaccy_library::discover::KEYS;
 use flaccy_library::keys::normalize;
 use flaccy_shared::discover::album::{Album, Artist, Genre, Prize};
 use flaccy_shared::discover::catalog::Catalog;
@@ -19,6 +20,8 @@ use crate::wiki::PRIZES;
 const NEAR: usize = 24;
 /// How many genres an album is filed under.
 const GENRES: usize = 4;
+/// How many other names an artist keeps.
+const OTHER_NAMES: usize = 6;
 
 /// How many of a film's readers count as readers of its soundtrack, when both
 /// share an article.
@@ -96,7 +99,8 @@ pub fn usual_genres(catalog: &Catalog) -> HashMap<usize, Vec<usize>> {
 /// An album's line of the catalogue.
 pub fn row(album: &Whole, artists: Vec<usize>, names: &[Artist], genres: Vec<usize>, popularity: u32, colours: &HashMap<String, u32>) -> Album {
     let critics = album.details.critics.as_ref();
-    let is_renamed = artists.iter().any(|artist| !names[*artist].also.is_empty());
+    let is_in_other_letters = !is_latin(&album.credit) || album.artists.iter().any(|artist| !is_latin(&artist.name));
+    let is_renamed = is_in_other_letters && artists.iter().any(|artist| is_latin(&names[*artist].name));
     let credit = if is_renamed { artists.iter().map(|artist| names[*artist].name.as_str()).collect::<Vec<_>>().join(" & ") } else { album.credit.clone() };
     Album {
         id: format!("Q{}", album.item),
@@ -135,24 +139,65 @@ pub fn filed<'a>(albums: impl Iterator<Item = &'a Whole> + Clone, list: &mut Vec
 /// Everyone the albums are by, the best known first, each with those they are
 /// heard with, and where each stands by their MusicBrainz id.
 fn artists(state: &State, albums: &[(Whole, f64)], list: &mut Vec<Artist>) -> Result<HashMap<String, usize>> {
-    let latin = latin_names(albums);
+    let (latin, signed, pages) = (latin_names(albums), signatures(albums), crate::gather::called(state)?);
     let mut places: HashMap<String, usize> = HashMap::new();
-    for artist in albums.iter().flat_map(|(album, _)| &album.artists) {
+    for artist in albums.iter().flat_map(|(album, _)| &album.artists).filter(|artist| !is_a_stand_in(&artist.name)) {
         if places.contains_key(&artist.id) {
             continue;
         }
         places.insert(artist.id.clone(), list.len());
-        let name = artist.name.replace('\u{2010}', "-");
-        list.push(match latin.get(&artist.id) {
-            Some(known) => Artist { id: artist.id.clone(), name: known.clone(), also: name, near: Vec::new() },
-            None => Artist { id: artist.id.clone(), name, ..Artist::default() },
-        });
+        let id = artist.id.as_str();
+        let (name, also) = naming(&artist.name, latin.get(id).map(String::as_str), pages.get(id).map(String::as_str), signed.get(id).map_or(&[], Vec::as_slice));
+        list.push(Artist { id: artist.id.clone(), name, also, near: Vec::new() });
     }
     let heard = together(&crate::gather::neighbours(state)?, &places);
     for (artist, near) in list.iter_mut().zip(heard) {
         artist.near = near;
     }
     Ok(places)
+}
+
+/// Whether MusicBrainz has a name only to stand where no artist does, as
+/// "[Disney]".
+fn is_a_stand_in(name: &str) -> bool {
+    name.starts_with('[')
+}
+
+/// The names each artist signs the albums with that are theirs alone, the most
+/// used first.
+fn signatures(albums: &[(Whole, f64)]) -> HashMap<&str, Vec<&str>> {
+    let mut times: HashMap<&str, BTreeMap<&str, usize>> = HashMap::new();
+    for (album, _) in albums.iter().filter(|(album, _)| !album.credit.is_empty()) {
+        if let [artist] = album.artists.as_slice() {
+            *times.entry(&artist.id).or_default().entry(&album.credit).or_default() += 1;
+        }
+    }
+    times.into_iter().map(|(id, names)| (id, most_used(names))).collect()
+}
+
+fn most_used(names: BTreeMap<&str, usize>) -> Vec<&str> {
+    let mut names: Vec<(&str, usize)> = names.into_iter().collect();
+    names.sort_by_key(|(_, times)| Reverse(*times));
+    names.into_iter().map(|(name, _)| name).collect()
+}
+
+/// What the catalogue calls an artist and what else they are called. It is the
+/// name of the article on them where they sign albums with it, spelled as most
+/// of those are: whoever has "The College Dropout" looks for Kanye West and
+/// not for Ye, while The Chicks have the name they took. Else it is
+/// MusicBrainz's.
+fn naming(name: &str, latin: Option<&str>, page: Option<&str>, signed: &[&str]) -> (String, Vec<String>) {
+    let key = KEYS.artist;
+    let page = page.map(|page| page.split(" (").next().unwrap_or(page));
+    let usual = page.map(key).and_then(|page| signed.iter().find(|name| key(name) == page)).copied();
+    let mut names: Vec<String> = Vec::new();
+    for name in latin.or(usual).into_iter().chain([name]).chain(signed.iter().copied()).chain(page) {
+        if !names.iter().any(|known| key(known) == key(name)) {
+            names.push(name.replace('\u{2010}', "-"));
+        }
+    }
+    let also = names.split_off(1).into_iter().take(OTHER_NAMES).collect();
+    (names.remove(0), also)
 }
 
 /// What English calls the artists whose own name is in other letters, as most
@@ -251,6 +296,21 @@ mod tests {
         let usual = usual_genres(&catalog);
         assert_eq!(usual[&0], [4, 1]);
         assert!(!usual.contains_key(&1));
+    }
+
+    #[test]
+    fn an_artist_goes_by_the_name_of_their_article_where_they_sign_with_it() {
+        let told = |name: &str, page: Option<&str>, signed: &[&str]| {
+            let (name, also) = naming(name, None, page, signed);
+            (name, also.join(", "))
+        };
+        assert_eq!(told("Ye", Some("Kanye West"), &["Kanye West", "Ye"]), ("Kanye West".into(), "Ye".into()));
+        assert_eq!(told("JA\u{178}-Z", Some("Jay-Z"), &["Jay-Z", "JAY-Z"]), ("Jay-Z".into(), "".into()));
+        assert_eq!(told("The Chicks", Some("The Chicks"), &["Dixie Chicks", "The Chicks"]), ("The Chicks".into(), "Dixie Chicks".into()));
+        assert_eq!(told("2Pac", Some("Tupac Shakur"), &["2Pac", "Tupac"]), ("2Pac".into(), "Tupac, Tupac Shakur".into()));
+        assert_eq!(told("Too $hort", Some("Too Short"), &["Too $hort", "Too Short"]), ("Too $hort".into(), "".into()));
+        assert_eq!(told("Radiohead", None, &[]), ("Radiohead".into(), "".into()));
+        assert_eq!(naming("\u{690e}\u{540d}\u{6797}\u{6a8e}", Some("Ringo Sheena"), None, &["\u{690e}\u{540d}\u{6797}\u{6a8e}"]), ("Ringo Sheena".into(), vec!["\u{690e}\u{540d}\u{6797}\u{6a8e}".into()]));
     }
 
     #[test]

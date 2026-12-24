@@ -22,16 +22,15 @@ pub struct Found {
 impl Finder {
     pub fn new(world: &World) -> Self {
         Self {
-            albums: world.catalog.albums.iter().map(|album| haystack(&[&album.title, &album.credit, &album.also])).collect(),
-            artists: world.catalog.artists.iter().map(|artist| haystack(&[&artist.name, &artist.also])).collect(),
+            albums: world.catalog.albums.iter().map(|album| haystack(&with(&album.also, &[&album.title, &album.credit]))).collect(),
+            artists: world.catalog.artists.iter().map(|artist| haystack(&with(&artist.also, &[&artist.name]))).collect(),
         }
     }
 
     /// Up to `artists` artists who have albums here and `albums` albums that
-    /// answer `text`. An album answers as well as its title or its artist
-    /// does, whichever answers better, and the better known comes first: an
-    /// artist's name finds their best known albums before a box set that
-    /// carries the name.
+    /// answer `text`. An album answers as well as the best of its names or its
+    /// artist does, and the better known comes first: an artist's name finds
+    /// their best known albums before a box set that carries the name.
     pub fn found(&self, world: &World, text: &str, artists: usize, albums: usize) -> Found {
         let query = Query::new(text);
         if query.is_empty() {
@@ -41,20 +40,30 @@ impl Finder {
             .filter(|place| !world.albums_of(*place).is_empty())
             .filter_map(|place| {
                 let artist = &world.catalog.artists[place];
-                Some((query.rank(&artist.name, &[&artist.also])?, std::cmp::Reverse(world.popularity(place)), place))
+                Some((best(&query, &artist.name, &artist.also, "")?, std::cmp::Reverse(world.popularity(place)), place))
             })
             .collect();
         named.sort_unstable();
         let mut titled: Vec<(Rank, std::cmp::Reverse<u32>, usize)> = matching(&self.albums, &query)
             .filter_map(|place| {
                 let album = world.album(place);
-                let ranks = [query.rank(&album.title, &[&album.credit, &album.also]), query.rank(&album.credit, &[])];
-                Some((ranks.into_iter().flatten().min()?, std::cmp::Reverse(album.popularity), place))
+                let rank = best(&query, &album.title, &album.also, &album.credit).into_iter().chain(query.rank(&album.credit, &[])).min()?;
+                Some((rank, std::cmp::Reverse(album.popularity), place))
             })
             .collect();
         titled.sort_unstable();
         Found { artists: named.into_iter().take(artists).map(|(_, _, place)| place).collect(), albums: titled.into_iter().take(albums).map(|(_, _, place)| place).collect() }
     }
+}
+
+/// How well what is called `name`, and `also` otherwise, answers by whichever
+/// of its names answers best.
+fn best(query: &Query, name: &str, also: &[String], credit: &str) -> Option<Rank> {
+    query.rank(name, &with(also, &[credit])).into_iter().chain(also.iter().filter_map(|other| query.rank(other, &[credit]))).min()
+}
+
+fn with<'a>(names: &'a [String], more: &[&'a str]) -> Vec<&'a str> {
+    more.iter().copied().chain(names.iter().map(String::as_str)).collect()
 }
 
 fn matching<'a>(rows: &'a [String], query: &'a Query) -> impl Iterator<Item = usize> + 'a {
@@ -78,6 +87,19 @@ mod tests {
         assert_eq!(ids("nothing"), Vec::<String>::new());
         assert_eq!(finder.found(&world, "e", 9, 0).artists, [5, 1, 2, 7]);
         assert_eq!(finder.found(&world, "ye", 9, 0).artists, [7]);
+    }
+
+    #[test]
+    fn n3_another_name_answers_as_well_as_the_title() {
+        let mut catalog = world().catalog;
+        let place = catalog.albums.iter().position(|album| album.id == "Q83").unwrap();
+        catalog.albums[place].also = vec!["Yewtopia".into(), "The Grey Album".into()];
+        catalog.artists[7].also = vec!["The Evergreens".into()];
+        let world = World::new(catalog, KEYS);
+        let finder = Finder::new(&world);
+        let ids = |text: &str| finder.found(&world, text, 5, 2).albums.into_iter().map(|place| world.album(place).id.clone()).collect::<Vec<_>>();
+        assert_eq!((ids("grey album"), ids("yew grey"), ids("yewtopia")), (vec!["Q83".into()], vec!["Q83".into()], vec!["Q83".into()]));
+        assert_eq!(finder.found(&world, "evergreens", 5, 0).artists, [7]);
     }
 
     #[test]

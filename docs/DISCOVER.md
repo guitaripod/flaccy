@@ -45,6 +45,8 @@ The first three are one text format (`linux/shared/src/discover/catalog.rs` desc
 
 **Everything else is worked out on the device** (`FlaccyCore/Discover`, mirrored in `linux/shared/src/discover`, both replaying `Fixtures/discover-golden.json`): the library and its plays are held against the catalog there, and the result never leaves it. The shelves that say nothing about the person (Critics' Choice, New and Notable, Coming Soon, the prizes, On This Day, Hidden Gems, the decades) are drawn from the same catalog in the same place, so a chip narrows them at once and without a network. What does go out: covers and half minutes are asked of Apple, the story in the person's language of Wikipedia.
 
+**The library is recognized by names**, since few files carry an id. An artist is known by every name they sign albums with (Kanye West and Ye), an album by its other names too ("The White Album", its title in its own letters) and a double album by either half. Articles, "&" and "and", apostrophes, signs that stand for letters (Ke$ha), editions, "Vol. One" and "Volume 1", and a film's "Original Motion Picture Soundtrack" make no difference. Where two records of one artist then read alike, the one spelled like the files is meant, then the one of the same year. These rules (`DiscoverNames.swift`, `linux/library/src/discover/names.rs`) are looser than the library's own, which decide what is grouped on a page and stay as they are. What they miss is mostly what the catalog does not hold: box sets, best-ofs, remixes, game scores.
+
 An album's id is `Q…` for one with a Wikidata item, `x…` for one a release list names before it has an article, and `a…` for one only Apple's stores name.
 
 ## 3. The page

@@ -3,6 +3,7 @@
 
 use std::collections::HashMap;
 
+use flaccy_library::discover::KEYS;
 use flaccy_shared::discover::album::Kind;
 use flaccy_shared::discover::details::{AlbumDetails, Song};
 use rusqlite::params_from_iter;
@@ -11,6 +12,10 @@ use crate::article::{self, Article};
 use crate::mb::{MbAlbum, MbArtist};
 use crate::state::{unpacked, Result, State};
 
+/// How many other names an album keeps, and how long one may be.
+const OTHER_NAMES: usize = 4;
+const LONGEST_NAME: usize = 80;
+
 /// One album with all there is on it.
 #[derive(Clone, Debug, Default)]
 pub struct Whole {
@@ -18,8 +23,8 @@ pub struct Whole {
     /// The title of its English article.
     pub page: String,
     pub title: String,
-    /// The name MusicBrainz has for it when that is another one.
-    pub also: String,
+    /// What else it is called, by MusicBrainz and in its article.
+    pub also: Vec<String>,
     pub credit: String,
     /// Who the article says it is by.
     pub credited: String,
@@ -103,11 +108,12 @@ fn put_together(source: &Source, article: Article, apple: u64, art: String) -> W
     let tracks = songs(&mb.songs, &article.tracks);
     let kind = kind(&article.kind, &mb);
     let seconds = if article.seconds > 0 { article.seconds } else { tracks.iter().map(|song| song.seconds).sum() };
+    let title = title(&source.page, &article, &mb);
     Whole {
         item: source.item,
         page: source.page.clone(),
-        also: also(&title(&source.page, &article, &mb), &mb.title),
-        title: title(&source.page, &article, &mb),
+        also: also(&title, std::iter::once(&mb.title).chain(&article.names)),
+        title,
         credited: article.artist.clone(),
         credit: if mb.credit.is_empty() { article.artist.clone() } else { mb.credit.replace('\u{2010}', "-") },
         artists: mb.artists,
@@ -143,16 +149,37 @@ fn put_together(source: &Source, article: Article, apple: u64, art: String) -> W
 }
 
 /// The name the article gives the album, else MusicBrainz's, else its page's
-/// without what tells it from other pages.
+/// without what tells it from other pages. An album without a title goes by
+/// the name everybody uses, which MusicBrainz has in square brackets.
 fn title(page: &str, article: &Article, mb: &MbAlbum) -> String {
-    [&article.title, &mb.title].into_iter().find(|title| !title.is_empty()).cloned().unwrap_or_else(|| page.split(" (").next().unwrap_or(page).into()).replace('\u{2010}', "-")
+    let is_untitled = |title: &str| title.trim_matches(['(', ')', '[', ']']).eq_ignore_ascii_case("untitled");
+    let usual = Some(bare(&mb.title)).filter(|usual| *usual != mb.title && !is_untitled(usual) && (article.title.is_empty() || is_untitled(&article.title)));
+    let title = usual.into_iter().chain([article.title.as_str(), bare(&mb.title)]).find(|title| !title.is_empty());
+    title.unwrap_or_else(|| page.split(" (").next().unwrap_or(page)).replace('\u{2010}', "-")
 }
 
-/// `other` when it is another name than `title` and not one spelled out more.
-fn also(title: &str, other: &str) -> String {
-    use flaccy_library::keys::normalize;
-    let (a, b) = (normalize(title), normalize(other));
-    if b.is_empty() || a.contains(&b) || b.contains(&a) && !a.is_empty() { String::new() } else { other.into() }
+/// What MusicBrainz calls something that has no name of its own, "[Led
+/// Zeppelin IV]", without the brackets that say so.
+fn bare(title: &str) -> &str {
+    title.strip_prefix('[').and_then(|title| title.strip_suffix(']')).unwrap_or(title)
+}
+
+/// Those of `names` that are neither the title nor each other written another
+/// way.
+fn also<'a>(title: &str, names: impl Iterator<Item = &'a String>) -> Vec<String> {
+    let key = |name: &str| (KEYS.title)(name).base;
+    let mut told = vec![key(title)];
+    let mut also = Vec::new();
+    for name in names.map(|name| bare(name).replace('\u{2010}', "-")) {
+        let key = key(&name);
+        if name.is_empty() || name.chars().count() > LONGEST_NAME || told.contains(&key) {
+            continue;
+        }
+        told.push(key);
+        also.push(name);
+    }
+    also.truncate(OTHER_NAMES);
+    also
 }
 
 /// The article's date where the two differ by more than how far they go: it is
@@ -253,10 +280,21 @@ mod tests {
     }
 
     #[test]
-    fn another_name_is_kept_and_a_longer_one_is_not() {
-        assert_eq!(also("Shouso Strip", "勝訴ストリップ"), "勝訴ストリップ");
-        assert_eq!(also("Nevermind", "Nevermind (Deluxe)"), "");
-        assert_eq!(also("Pornography", ""), "");
+    fn another_name_is_kept_and_another_way_to_write_it_is_not() {
+        let others = |title: &str, names: &[&str]| also(title, names.iter().map(|name| name.to_string()).collect::<Vec<_>>().iter());
+        assert_eq!(others("Shouso Strip", &["勝訴ストリップ", "Shouso Strip"]), ["勝訴ストリップ"]);
+        assert_eq!(others("The Beatles", &["The Beatles", "The Beatles", "The White Album", "White Album"]), ["The White Album"]);
+        assert_eq!(others("Nevermind", &["Nevermind (Deluxe)", ""]), Vec::<String>::new());
+    }
+
+    #[test]
+    fn an_album_without_a_title_goes_by_the_name_everybody_uses() {
+        let named = |article: &str, mb: &str| title("A page (album)", &Article { title: article.into(), ..Article::default() }, &MbAlbum { title: mb.into(), ..MbAlbum::default() });
+        assert_eq!(named("Untitled", "[Led Zeppelin IV]"), "Led Zeppelin IV");
+        assert_eq!(named("(Untitled)", "[untitled]"), "(Untitled)");
+        assert_eq!(named("Untitled", "Untitled"), "Untitled");
+        assert_eq!(named("", "[Rammstein]"), "Rammstein");
+        assert_eq!(named("", ""), "A page");
     }
 
     #[test]

@@ -12,7 +12,7 @@ mod words;
 use std::collections::HashMap;
 
 pub use tables::tables;
-pub use words::{items, link_target, link_targets, plain, plain_line};
+pub use words::{bold, items, link_target, link_targets, plain, plain_line};
 
 /// A template as written: its name in lower case with single spaces, and its
 /// values in order. A numbered value has the key "1", "2" and so on.
@@ -428,6 +428,12 @@ mod tests {
         assert_eq!(plain_line("{{lang|fr|Déjà vu}} {{unknown thing|x}}"), "Déjà vu");
         assert_eq!(plain_line("[https://a.example Label here] A&nbsp;B &#233;"), "Label here A B é");
         assert_eq!(plain_line("broken {{template"), "broken template");
+    }
+
+    #[test]
+    fn what_a_text_sets_in_bold() {
+        let text = "{{Infobox album|name='''In the box'''}}\n'''''The Beatles''''', known as the '''White Album''',<ref>'''a note'''</ref> is ''their'' ninth, '''''[[Kid A|Kid]] &amp; Co'''''";
+        assert_eq!(bold(text), ["The Beatles", "White Album", "Kid & Co"]);
     }
 
     #[test]

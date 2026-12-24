@@ -6,7 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::album::{Album, Family};
-use super::world::World;
+use super::world::{Title, World};
 
 /// An artist as the person's own music and listening know them.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -27,8 +27,8 @@ pub struct Heard {
 pub struct Owned {
     /// The keys of its artist, the fullest first.
     pub names: Vec<String>,
-    /// The key of its title.
-    pub title: String,
+    /// What its title is compared by.
+    pub title: Title,
     /// The year its files give, 0 when they give none.
     pub year: i32,
     pub songs: u32,
@@ -81,14 +81,7 @@ pub const FEWEST_ARTISTS: usize = 3;
 
 impl Person {
     pub fn new(world: &World, library: &Library) -> Self {
-        let mut person = Self::default();
-        for album in &library.owned {
-            let found = album.names.iter().find_map(|name| world.find(Some(name), &album.title, album.year)).or_else(|| world.find(None, &album.title, album.year));
-            if let Some(place) = found {
-                let songs = person.owned.entry(place).or_default();
-                *songs = (*songs).max(album.songs);
-            }
-        }
+        let mut person = Self { owned: songs_of_each(world, &library.owned), ..Self::default() };
         for heard in &library.heard {
             let Some(artist) = heard.names.iter().find_map(|name| person.artist(world, name)) else { continue };
             let known = person.artists.entry(artist).or_default();
@@ -158,6 +151,22 @@ impl Person {
     }
 }
 
+/// How many songs of each album the library has: as many as the fullest edition
+/// there, and those of both halves where a double album is filed as two.
+fn songs_of_each(world: &World, shelf: &[Owned]) -> HashMap<usize, u32> {
+    let mut by_name: HashMap<(usize, &str), u32> = HashMap::new();
+    for album in shelf {
+        let found = album.names.iter().find_map(|name| world.find(Some(name), &album.title, album.year)).or_else(|| world.find(None, &album.title, album.year));
+        if let Some(place) = found {
+            let songs = by_name.entry((place, &album.title.base)).or_default();
+            *songs = (*songs).max(album.songs);
+        }
+    }
+    let mut owned: HashMap<usize, u32> = HashMap::new();
+    by_name.into_iter().for_each(|((place, _), songs)| *owned.entry(place).or_default() += songs);
+    owned
+}
+
 /// Whether the library has so little of an album that it is a few songs of it
 /// and not the album: under two thirds, since editions differ by a few.
 fn is_part(songs: u32, album: &Album) -> bool {
@@ -173,13 +182,14 @@ fn weight(known: &Standing) -> f64 {
 #[cfg(test)]
 pub mod sample {
     use super::*;
+    use crate::discover::world::sample::KEYS;
 
     pub fn heard(name: &str, songs: u32, plays: u32, recent: u32) -> Heard {
         Heard { names: vec![name.into()], songs, plays, recent }
     }
 
     pub fn owned(artist: &str, title: &str, songs: u32) -> Owned {
-        Owned { names: vec![artist.into()], title: title.into(), year: 0, songs }
+        Owned { names: vec![artist.into()], title: (KEYS.title)(title), year: 0, songs }
     }
 
     /// Someone who plays Rook the most, has two of Heron's albums and one of
@@ -187,7 +197,7 @@ pub mod sample {
     pub fn library() -> Library {
         Library {
             heard: vec![heard("rook", 10, 200, 40), heard("heron", 20, 60, 0), heard("oak", 10, 5, 0), heard("wren", 4, 1, 1), heard("nobody", 3, 9, 9)],
-            owned: vec![owned("rook", "firstrook", 10), owned("heron", "firstheron", 10), owned("heron", "secondheron", 12), owned("oak", "firstoak", 9), owned("wren", "firstwren", 4)],
+            owned: vec![owned("rook", "First Rook", 10), owned("heron", "First Heron", 10), owned("heron", "Second Heron", 12), owned("oak", "First Oak", 9), owned("wren", "First Wren", 4)],
             ..Library::default()
         }
     }
@@ -196,7 +206,7 @@ pub mod sample {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::discover::world::sample::world;
+    use crate::discover::world::sample::{world, KEYS};
 
     #[test]
     fn p1_a_library_is_held_against_the_catalogue() {
@@ -221,6 +231,17 @@ mod tests {
         let weight = |artist: usize| person.artists[&artist].weight;
         assert!((weight(0) - ((321.0f64).ln() + 0.6 * (11.0f64).ln())).abs() < 1e-12);
         assert!(weight(0) > weight(1) && weight(1) > weight(4) && weight(4) > weight(2));
+    }
+
+    #[test]
+    fn p4_editions_are_one_album_and_halves_add_up() {
+        let mut catalog = world().catalog;
+        catalog.albums.push(Album { id: "double".into(), title: "Feathers/The Long Flight".into(), artists: vec![0], songs: 20, popularity: 40, ..Album::default() });
+        let world = World::new(catalog, KEYS);
+        let place = |owned: Vec<Owned>, id: &str| Person::new(&world, &Library { owned, ..Library::default() }).place(&world, world.place(id).unwrap());
+        assert_eq!(place(vec![sample::owned("rook", "First Rook", 4), sample::owned("rook", "The First Rook", 5)], "Q11"), Place::Part(5));
+        assert_eq!(place(vec![sample::owned("rook", "Feathers", 9)], "double"), Place::Part(9));
+        assert_eq!(place(vec![sample::owned("rook", "Feathers", 9), sample::owned("rook", "The Long Flight", 11)], "double"), Place::Owned);
     }
 
     #[test]

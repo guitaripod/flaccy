@@ -46,8 +46,9 @@ extension Discover {
         /// "Q46529" for one with a Wikidata item, "a1109714933" for one only Apple's stores name.
         public var id: String
         public var title: String
-        /// What else it is called, such as its title in the letters of its own language; empty when it has one name.
-        public var also: String
+        /// What else it is called: its title in the letters of its own language, "The White Album", the name it has in
+        /// another country.
+        public var also: [String]
         /// Who it is by, as the record words it.
         public var credit: String
         public var artists: [Int]
@@ -71,7 +72,7 @@ extension Discover {
         public var colour: UInt32
 
         public init(
-            id: String = "", title: String = "", also: String = "", credit: String = "", artists: [Int] = [], date: String = "", kind: Kind = .album,
+            id: String = "", title: String = "", also: [String] = [], credit: String = "", artists: [Int] = [], date: String = "", kind: Kind = .album,
             genres: [Int] = [], score: Int = 0, reviews: Int = 0, popularity: Int = 0, songs: Int = 0, apple: Int64 = 0, art: String = "", colour: UInt32 = 0
         ) {
             self.id = id
@@ -93,6 +94,9 @@ extension Discover {
 
         /// Whether only Apple's store has it, and not the catalogue.
         public var isOnlyApples: Bool { id.hasPrefix("a") }
+
+        /// Its title and everything else it is called.
+        public var names: [String] { [title] + also }
 
         /// The year it came out, 0 when nobody knows.
         public var year: Int {
@@ -141,17 +145,20 @@ extension Discover {
         /// The MusicBrainz id.
         public var id: String
         public var name: String
-        /// What else they are called; empty for one name.
-        public var also: String
+        /// What else they are or were called: "Snoop Lion", a name in other letters.
+        public var also: [String]
         /// Who is heard with them, the closest first.
         public var near: [Neighbour]
 
-        public init(id: String = "", name: String = "", also: String = "", near: [Neighbour] = []) {
+        public init(id: String = "", name: String = "", also: [String] = [], near: [Neighbour] = []) {
             self.id = id
             self.name = name
             self.also = also
             self.near = near
         }
+
+        /// Their name and everything else they are called.
+        public var names: [String] { [name] + also }
     }
 
     public struct Genre: Sendable, Hashable {
