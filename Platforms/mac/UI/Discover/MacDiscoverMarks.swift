@@ -41,6 +41,15 @@ extension NSTextField {
         frame = NSRect(x: x - MacDiscoverText.inset, y: y, width: max(width, 0) + 2 * MacDiscoverText.inset, height: max(height, 0))
     }
 
+    /// Draws one line of words at `size`, or as much smaller, down to four fifths of it, as `width` needs to hold them whole.
+    /// The label itself is measured, since a theme draws it in a face of its own.
+    func fit(_ width: CGFloat, size: CGFloat, weight: NSFont.Weight) {
+        for smaller in stride(from: size, through: size * 0.8, by: -0.5) {
+            font = .systemFont(ofSize: smaller, weight: weight)
+            if intrinsicContentSize.width <= width + 2 * MacDiscoverText.inset { return }
+        }
+    }
+
     /// Says how an album moved in a ranking: places won in green, places lost in red, and a dot for a new one.
     func show(_ move: Discover.Move) {
         isHidden = move == .unsaid
@@ -172,7 +181,7 @@ final class MacDiscoverCornerButton: MacHomeInteractiveView {
         icon.imageScaling = .scaleNone
         icon.frame = bounds
         addSubview(icon)
-        setAccessibilityElement(false)
+        for part in [self, icon] { part.setAccessibilityElement(false) }
         dress()
     }
 

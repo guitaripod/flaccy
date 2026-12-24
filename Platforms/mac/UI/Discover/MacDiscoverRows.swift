@@ -41,10 +41,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
         underLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .semibold)
         for label in [leadLabel, underLabel] { label.alignment = .center }
         for view in [wash, cover, leadLabel, underLabel, titleLabel, artistLabel, badge, corner] { addSubview(view) }
-        for label in [leadLabel, underLabel, titleLabel, artistLabel] { label.setAccessibilityElement(false) }
         corner.onClick = { [weak self] in self?.onCorner?() }
-        setAccessibilityElement(true)
-        setAccessibilityRole(.button)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -98,11 +95,7 @@ final class MacDiscoverRowView: MacDiscoverTile {
         toolTip = "\(look.words.title)\n\(look.words.artist)"
         dressHear()
         needsLayout = true
-        setAccessibilityLabel(look.words.spoken)
-        setAccessibilityCustomActions([NSAccessibilityCustomAction(name: DiscoverCopy.corner(look.place)) { [weak self] in
-            self?.onCorner?()
-            return true
-        }])
+        speak(look, canHear: canHear, corner: { [weak self] in self?.onCorner?() }, hear: { [weak self] in self?.onHear?() })
     }
 
     private func showLeaf(_ date: String) {
@@ -156,11 +149,13 @@ final class MacDiscoverRowView: MacDiscoverTile {
 final class MacDiscoverListView: NSView {
 
     static let headingHeight: CGFloat = 44
+    private static let titleSize: CGFloat = 20
 
-    private let titleLabel = MacDiscoverText.label(20, .bold)
+    private let titleLabel = MacDiscoverText.label(titleSize, .bold)
     private let seeAll = MacHomeLinkButton(title: DiscoverCopy.seeAll)
     private var rows: [MacDiscoverRowView] = []
     private var shelf: Discover.Shelf?
+    private var fitted: [String] = []
     weak var delegate: MacDiscoverShelfDelegate?
 
     override init(frame frameRect: NSRect) {
@@ -181,13 +176,24 @@ final class MacDiscoverListView: NSView {
         super.layout()
         let isReversed = userInterfaceLayoutDirection == .rightToLeft
         let link = seeAll.fittingSize
-        let tall = MacDiscoverText.height(titleLabel.font)
+        let tall = MacDiscoverText.height(.systemFont(ofSize: Self.titleSize, weight: .bold))
         let words = bounds.width - link.width - 12
-        titleLabel.place(x: isReversed ? link.width + 12 : 0, y: 6, width: words, height: tall)
+        fitTitle(in: words)
+        let line = MacDiscoverText.height(titleLabel.font)
+        titleLabel.place(x: isReversed ? link.width + 12 : 0, y: 6 + (tall - line) * 0.8, width: words, height: line)
         seeAll.frame = NSRect(x: isReversed ? 0 : bounds.width - link.width, y: 6 + tall - link.height + 1, width: link.width, height: link.height)
         for (place, row) in rows.enumerated() {
             row.frame = NSRect(x: 0, y: Self.headingHeight + CGFloat(place) * MacDiscoverRowView.height, width: bounds.width, height: MacDiscoverRowView.height)
         }
+    }
+
+    /// Lets a long name stand whole beside See All. A font set anew asks for another layout, so it is set only for other
+    /// words, another width or another typeface.
+    private func fitTitle(in width: CGFloat) {
+        let place = [titleLabel.stringValue, titleLabel.font?.familyName ?? "", width.formatted()]
+        guard place != fitted else { return }
+        titleLabel.fit(width, size: Self.titleSize, weight: .bold)
+        fitted = place
     }
 
     /// Shows the first `most` albums of a shelf.

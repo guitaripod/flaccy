@@ -36,10 +36,7 @@ final class MacDiscoverCardView: MacDiscoverTile {
         moveLabel.font = .monospacedDigitSystemFont(ofSize: 10.5, weight: .semibold)
         moveLabel.alignment = .center
         for view in [cover, badge, rankLabel, moveLabel, titleLabel, artistLabel, lineLabel] { lifted.addSubview(view) }
-        for label in [rankLabel, moveLabel, titleLabel, artistLabel, lineLabel] { label.setAccessibilityElement(false) }
         cover.cast(0)
-        setAccessibilityElement(true)
-        setAccessibilityRole(.button)
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
@@ -106,18 +103,7 @@ final class MacDiscoverCardView: MacDiscoverTile {
         toolTip = "\(look.words.title)\n\(look.words.artist)"
         dressButtons()
         needsLayout = true
-        setAccessibilityLabel(look.words.spoken)
-        var actions = [NSAccessibilityCustomAction(name: DiscoverCopy.corner(place)) { [weak self] in
-            self?.onCorner?()
-            return true
-        }]
-        if canHear {
-            actions.append(NSAccessibilityCustomAction(name: MacDiscoverCornerButton.Job.hear.words) { [weak self] in
-                self?.onHear?()
-                return true
-            })
-        }
-        setAccessibilityCustomActions(actions)
+        speak(look, canHear: canHear, corner: { [weak self] in self?.onCorner?() }, hear: { [weak self] in self?.onHear?() })
     }
 
     /// Whether half a minute of this album is on.

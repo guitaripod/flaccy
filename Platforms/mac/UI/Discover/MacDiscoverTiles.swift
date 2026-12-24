@@ -64,6 +64,20 @@ class MacDiscoverTile: MacHomeInteractiveView {
         }
     }
 
+    /// Says the album, and offers what the pointer finds in its corner and over its cover: VoiceOver takes the tile for one
+    /// button and passes over the round ones inside it.
+    func speak(_ look: DiscoverCardLook, canHear: Bool, corner: @escaping () -> Void, hear: @escaping () -> Void) {
+        speak(as: .button, look.words.spoken)
+        var offers = [(DiscoverCopy.corner(look.place), corner)]
+        if canHear { offers.append((MacDiscoverCornerButton.Job.hear.words, hear)) }
+        setAccessibilityCustomActions(offers.map { name, action in
+            NSAccessibilityCustomAction(name: name) {
+                action()
+                return true
+            }
+        })
+    }
+
     override func accessibilityPerformPress() -> Bool {
         guard onClick != nil else { return false }
         onClick?()
