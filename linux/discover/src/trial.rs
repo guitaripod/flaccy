@@ -97,6 +97,10 @@ pub fn show(folder: &Path, database: Option<&Path>, days: i64, family: Option<&s
         }
         let page = Page::new(&world, &person, &day, family, pick);
         println!("page in {:.0?}", started.elapsed());
+        if ahead == 0 {
+            let lacking = taste::missing(&world, &person, &day, usize::MAX);
+            println!("{} of their artists are there without their best album", lacking.len());
+        }
         for shelf in page.shelves.iter().filter(|shelf| ahead == 0 || shelf.kind == ShelfKind::ForYou) {
             let name = match shelf.kind {
                 ShelfKind::Because(artist) => format!("because you play {}", world.catalog.artists[artist].name),
