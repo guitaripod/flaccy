@@ -234,28 +234,5 @@ impl Demo {
         let picture = snapshot.to_node().zip(window.native().and_then(|native| native.renderer())).map(|(node, renderer)| renderer.render_texture(&node, None));
         let written = picture.map(|picture| picture.save_to_png(folder.join(format!("{name}.png"))));
         logger::info("discover", &format!("picture {name}: {written:?}"));
-        self.look_for_what_sticks_out(name);
-    }
-
-    /// Names what asks for more width than the window has, which would cut the
-    /// window's trailing edge off.
-    fn look_for_what_sticks_out(&self, name: &str) {
-        let window = &self.ui().window;
-        let least = |widget: &gtk::Widget| widget.measure(gtk::Orientation::Horizontal, -1).0;
-        let (room, mut path) = (window.width(), Vec::new());
-        let mut widest = window.content();
-        while let Some(widget) = widest.filter(|widget| least(widget) > room) {
-            path.push(format!("{}.{} {}", widget.css_name(), widget.css_classes().join("."), least(&widget)));
-            let mut children = Vec::new();
-            let mut child = widget.first_child();
-            while let Some(here) = child {
-                child = here.next_sibling();
-                children.push(here);
-            }
-            widest = children.into_iter().filter(|child| child.is_visible()).max_by_key(least);
-        }
-        if !path.is_empty() {
-            logger::warn("discover", &format!("{name} sticks out of {room}: {}", path.join(" > ")));
-        }
     }
 }

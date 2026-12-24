@@ -21,6 +21,10 @@ pub struct Titled {
 impl Titled {
     pub fn new(deeds: &Rc<Deeds>) -> Self {
         let (title, subtitle) = (heading("discover-title"), heading("discover-subtitle"));
+        for line in [&title, &subtitle] {
+            line.set_wrap(true);
+            line.set_lines(2);
+        }
         let names = gtk::Box::builder().orientation(gtk::Orientation::Vertical).hexpand(true).spacing(1).build();
         names.append(&title);
         names.append(&subtitle);

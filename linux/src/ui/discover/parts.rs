@@ -198,17 +198,20 @@ impl Part {
         let can_fold = !room.is_own && (!parts.is_empty() || opening.chars().count() >= LONG);
         let is_whole = !can_fold || self.is_open.get();
         let story = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(10.0)).build();
-        let first = telling("discover-story", opening);
+        let first = paragraph("discover-story");
+        first.set_label(opening);
         if !is_whole {
             first.set_lines(OPENING);
             first.set_ellipsize(gtk::pango::EllipsizeMode::End);
         }
         story.append(&first);
         for part in parts.iter().filter(|_| is_whole) {
-            let name = telling("discover-chapter", copy::story_part(part.kind));
+            let (name, words) = (paragraph("discover-chapter"), paragraph("discover-telling"));
+            name.set_label(copy::story_part(part.kind));
             name.set_margin_top(px(6.0));
+            words.set_label(&part.text);
             story.append(&name);
-            story.append(&telling("discover-telling", &part.text));
+            story.append(&words);
         }
         self.body.append(&adw::Clamp::builder().maximum_size(px(STORY_WIDTH)).tightening_threshold(px(STORY_WIDTH)).halign(gtk::Align::Start).child(&story).build());
         let links = gtk::Box::builder().spacing(px(20.0)).build();
@@ -235,15 +238,6 @@ pub fn headed() -> (gtk::Box, gtk::Label, gtk::Box) {
     root.append(&heading);
     root.append(&body);
     (root, heading, body)
-}
-
-/// Words of the story, which can be selected and copied.
-fn telling(class: &str, words: &str) -> gtk::Label {
-    let label = paragraph(class);
-    label.set_label(words);
-    label.set_selectable(true);
-    label.set_focusable(false);
-    label
 }
 
 pub fn link(words: &str, icon: Option<&str>) -> gtk::Button {

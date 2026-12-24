@@ -9,6 +9,7 @@ use super::titled::Titled;
 use crate::ui::{controls, Ui};
 use adw::prelude::*;
 use flaccy_shared::discover::wall::Wall;
+use gtk::glib;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
@@ -42,6 +43,8 @@ pub struct Shelf {
     on: gtk::Button,
     lay: Cell<Lay>,
     is_near: Cell<bool>,
+    /// Whether the row waits for the end of the layout to look where it stands.
+    is_waiting: Cell<bool>,
     turning: RefCell<Option<adw::TimedAnimation>>,
 }
 
@@ -73,6 +76,7 @@ impl Shelf {
             on,
             lay: Cell::default(),
             is_near: Cell::new(false),
+            is_waiting: Cell::new(false),
             turning: RefCell::default(),
         });
         shelf.listen();
@@ -162,6 +166,23 @@ impl Shelf {
         });
         adjustment.connect_changed(move |_| {
             if let Some(shelf) = shelf.upgrade() {
+                shelf.moved_soon();
+            }
+        });
+    }
+
+    /// Looks where the row stands once the layout is done. The scroller says
+    /// that it has other room while it is being laid out, right after the row
+    /// got its own, and a tile that is added then leaves the row marked as one
+    /// that has already asked for a new size: what it asks for next goes unheard.
+    fn moved_soon(self: &Rc<Self>) {
+        if self.is_waiting.replace(true) {
+            return;
+        }
+        let shelf = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(shelf) = shelf.upgrade() {
+                shelf.is_waiting.set(false);
                 shelf.moved();
             }
         });
@@ -210,9 +231,15 @@ impl Shelf {
     }
 }
 
-/// A line of a heading, which takes the width it is given and ends in "…".
+/// A line of a heading, which takes the width it is given and ends in "…". The
+/// pointer that waits on one that is cut is told all of it.
 pub fn heading(class: &str) -> gtk::Label {
-    gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes([class]).build()
+    let line = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).css_classes([class]).has_tooltip(true).build();
+    line.connect_query_tooltip(|line, _, _, _, tooltip| {
+        tooltip.set_text(Some(&line.text()));
+        line.layout().is_ellipsized()
+    });
+    line
 }
 
 /// The way back to where a page or a row was read from, which is on the left

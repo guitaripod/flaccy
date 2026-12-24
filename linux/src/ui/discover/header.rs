@@ -142,7 +142,7 @@ impl Header {
 
 /// Who made the album, as the way to their page.
 fn artist_link(deeds: &Rc<Deeds>, album: &Rc<Album>) -> gtk::Button {
-    let name = gtk::Label::builder().label(&album.credit).xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
+    let name = gtk::Label::builder().label(&album.credit).xalign(0.0).wrap(true).lines(2).ellipsize(gtk::pango::EllipsizeMode::End).build();
     let link = gtk::Button::builder().child(&name).halign(gtk::Align::Start).tooltip_text(copy::GO_TO_ARTIST).css_classes(["flat", "discover-artist"]).build();
     let (deeds, album) = (Rc::clone(deeds), Rc::clone(album));
     link.connect_clicked(move |_| deeds.open_artist(&album));

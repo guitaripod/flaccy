@@ -105,7 +105,7 @@ impl Hanging {
         let head = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(px(8.0)).css_classes(["discover-head"]).build();
         head.append(&first);
         head.append(&second);
-        let (cards, grid) = (Cards::default(), gtk::GridView::builder().css_classes(["discover-wall"]).build());
+        let (cards, grid) = (Cards::default(), gtk::GridView::builder().tab_behavior(gtk::ListTabBehavior::Item).css_classes(["discover-wall"]).build());
         grid.set_model(Some(&gtk::NoSelection::new(Some(cards.clone()))));
         let scroll = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).hexpand(true).vexpand(true).child(&grid).build();
         ui.register_scroller(&scroll);

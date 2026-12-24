@@ -80,6 +80,7 @@ fn moves_focus(key: gdk::Key, modifiers: gdk::ModifierType) -> bool {
 fn keeps_space(ui: &Ui, by_keyboard: bool) -> bool {
     let Some(widget) = focused(ui) else { return false };
     let pressed_by_space = widget.is::<gtk::Button>()
+        || widget.accessible_role() == gtk::AccessibleRole::Button
         || widget.is::<gtk::CheckButton>()
         || widget.is::<gtk::Switch>()
         || widget.is::<gtk::DropDown>()
