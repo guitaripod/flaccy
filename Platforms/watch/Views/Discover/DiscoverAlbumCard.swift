@@ -137,6 +137,7 @@ struct TodaysAlbumRow: View {
                             .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                             .minimumScaleFactor(0.85)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.vertical, 2)
