@@ -132,7 +132,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         case "frequency":
             return verticallyCentered(field(text: EqualizerCopy.hertz(band.frequency), row: row, kind: .frequency, enabled: true))
         case "gain":
-            return verticallyCentered(field(text: band.type.hasGain ? "\(EqualizerCopy.decibels(band.gain)) dB" : "—", row: row, kind: .gain, enabled: band.type.hasGain))
+            return verticallyCentered(field(text: band.type.hasGain ? EqualizerCopy.level(band.gain) : "—", row: row, kind: .gain, enabled: band.type.hasGain))
         case "q":
             return verticallyCentered(field(text: EqualizerCopy.q(band.q), row: row, kind: .q, enabled: true))
         default:

@@ -43,7 +43,7 @@ enum EqualizerDescribeCopy {
     /// "Low shelf · 90 Hz · +3.0 dB", the name of one band of a made curve.
     static func bandTitle(_ band: EqualizerBand) -> String {
         var parts = [EqualizerCopy.typeName(band.type), EqualizerCopy.hertz(band.frequency)]
-        if band.type.hasGain { parts.append("\(EqualizerCopy.decibels(band.gain)) dB") }
+        if band.type.hasGain { parts.append(EqualizerCopy.level(band.gain)) }
         return parts.joinedByDots()
     }
 

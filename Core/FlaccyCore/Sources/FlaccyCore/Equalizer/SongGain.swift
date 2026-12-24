@@ -74,6 +74,11 @@ public enum SongGain {
     /// The level as people read it: "+3.5 dB", "−2 dB", "0 dB", with the
     /// locale's decimal separator and a true minus sign.
     public static func label(_ tenths: Int, locale: Locale = .current) -> String {
+        "\(number(tenths, locale: locale)) dB"
+    }
+
+    /// The level without its unit, for a text that brings the unit its own language writes.
+    public static func number(_ tenths: Int, locale: Locale = .current) -> String {
         let level = clamped(tenths)
         let formatter = NumberFormatter()
         formatter.locale = locale
@@ -82,7 +87,7 @@ public enum SongGain {
         formatter.maximumFractionDigits = 1
         let magnitude = formatter.string(from: NSNumber(value: Double(abs(level)) / 10)) ?? "\(Double(abs(level)) / 10)"
         let sign = level > 0 ? "+" : (level < 0 ? "\u{2212}" : "")
-        return "\(sign)\(magnitude) dB"
+        return sign + magnitude
     }
 
     private static func floorDivided(_ value: Int, by divisor: Int) -> Int {

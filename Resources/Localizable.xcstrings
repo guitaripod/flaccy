@@ -3547,6 +3547,136 @@
         }
       }
     },
+    "%@ dB": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ дБ"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ dB"
+          }
+        }
+      }
+    },
     "%@ decibels": {
       "localizations": {
         "ar": {
@@ -9014,7 +9144,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ kHz"
+            "value": "%@ кГц"
           }
         },
         "sv": {
@@ -18225,7 +18355,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld Hz"
+            "value": "%lld Гц"
           }
         },
         "sv": {
@@ -88964,7 +89094,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "AirPods Max (USB-C) поддерживают аудио без потерь 24 бит/48 kHz по кабелю USB-C — эта возможность появилась после обновления прошивки в марте 2025 года."
+            "value": "AirPods Max (USB-C) поддерживают аудио без потерь 24 бит/48 кГц по кабелю USB-C — эта возможность появилась после обновления прошивки в марте 2025 года."
           }
         },
         "sv": {
@@ -172644,7 +172774,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسطّح · مطابقة تامة للبت"
+            "value": "مسطّح · مطابق للبت"
           }
         },
         "da": {
@@ -172728,7 +172858,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Плоский · bit-perfect"
+            "value": "Плоский · побитово точно"
           }
         },
         "sv": {
@@ -173378,7 +173508,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для настоящего звука без потерь на iPad подключайтесь проводом: адаптер Apple для наушников выдаёт до 24-bit/48 kHz, а внешний ЦАП USB-C открывает Hi-Res без потерь до 24-bit/192 kHz. FLAC также раскроется на домашней или настольной системе, где ЦАП подключён проводом."
+            "value": "Для настоящего звука без потерь на iPad подключайтесь проводом: адаптер Apple для наушников выдаёт до 24 бит/48 кГц, а внешний ЦАП USB-C открывает Hi-Res без потерь до 24 бит/192 кГц. FLAC также раскроется на домашней или настольной системе, где ЦАП подключён проводом."
           }
         },
         "sv": {
@@ -173508,7 +173638,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для настоящего звука без потерь на iPhone подключайтесь проводом: адаптер Apple для наушников выдаёт до 24-bit/48 kHz, а внешний ЦАП USB-C открывает Hi-Res без потерь до 24-bit/192 kHz. FLAC также раскроется на домашней или настольной системе, где ЦАП подключён проводом."
+            "value": "Для настоящего звука без потерь на iPhone подключайтесь проводом: адаптер Apple для наушников выдаёт до 24 бит/48 кГц, а внешний ЦАП USB-C открывает Hi-Res без потерь до 24 бит/192 кГц. FLAC также раскроется на домашней или настольной системе, где ЦАП подключён проводом."
           }
         },
         "sv": {
@@ -209966,7 +210096,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Громче на 0,5 dB"
+            "value": "Громче на 0,5 дБ"
           }
         },
         "sv": {
@@ -212055,7 +212185,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уменьшить на 0,5 dB"
+            "value": "Уменьшить на 0,5 дБ"
           }
         },
         "sv": {
@@ -236187,7 +236317,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "بدون معالجة، مطابقة كاملة للبت"
+            "value": "بدون معالجة، مطابق للبت"
           }
         },
         "da": {
@@ -236271,7 +236401,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Без обработки, bit-perfect"
+            "value": "Без обработки, побитово точно"
           }
         },
         "sv": {
@@ -246155,7 +246285,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إيقاف · مطابقة كاملة للبت"
+            "value": "إيقاف · مطابق للبت"
           }
         },
         "da": {
@@ -246239,7 +246369,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выкл. · bit-perfect"
+            "value": "Выкл. · побитово точно"
           }
         },
         "sv": {
@@ -286298,7 +286428,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тише на 0,5 dB"
+            "value": "Тише на 0,5 дБ"
           }
         },
         "sv": {
@@ -286949,7 +287079,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поднять на 0,5 dB"
+            "value": "Поднять на 0,5 дБ"
           }
         },
         "sv": {
@@ -306193,7 +306323,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить до 0 dB"
+            "value": "Сбросить до 0 дБ"
           }
         },
         "sv": {
@@ -423108,7 +423238,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → elegir banda · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 restablecer · ⌘Z deshacer · ⌥⌘E mostrar u ocultar"
+            "value": "← → elegir banda · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 restablecer · ⌘Z deshacer · ⌥⌘E mostrar u ocultar"
           }
         },
         "fi": {
@@ -423120,13 +423250,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → choisir une bande · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 réinitialiser · ⌘Z annuler · ⌥⌘E afficher ou masquer"
+            "value": "← → choisir une bande · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 réinitialiser · ⌘Z annuler · ⌥⌘E afficher ou masquer"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → pilih pita · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 atur ulang · ⌘Z urungkan · ⌥⌘E tampilkan atau sembunyikan"
+            "value": "← → pilih pita · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 atur ulang · ⌘Z urungkan · ⌥⌘E tampilkan atau sembunyikan"
           }
         },
         "is": {
@@ -423138,7 +423268,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → seleziona banda · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 ripristina · ⌘Z annulla · ⌥⌘E mostra o nascondi"
+            "value": "← → seleziona banda · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 ripristina · ⌘Z annulla · ⌥⌘E mostra o nascondi"
           }
         },
         "ja": {
@@ -423162,19 +423292,19 @@
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → wybierz pasmo · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 resetuj · ⌘Z cofnij · ⌥⌘E pokaż lub ukryj"
+            "value": "← → wybierz pasmo · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 resetuj · ⌘Z cofnij · ⌥⌘E pokaż lub ukryj"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → selecionar banda · ↑ ↓ ±0.5 dB · ⇧ ±2 · ⌥ ±0.1 · 0 redefinir · ⌘Z desfazer · ⌥⌘E mostrar ou ocultar"
+            "value": "← → selecionar banda · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 redefinir · ⌘Z desfazer · ⌥⌘E mostrar ou ocultar"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "← → выбрать полосу · ↑ ↓ ±0,5 dB · ⇧ ±2 · ⌥ ±0,1 · 0 сброс · ⌘Z отменить · ⌥⌘E показать или скрыть"
+            "value": "← → выбрать полосу · ↑ ↓ ±0,5 дБ · ⇧ ±2 · ⌥ ±0,1 · 0 сброс · ⌘Z отменить · ⌥⌘E показать или скрыть"
           }
         },
         "sv": {

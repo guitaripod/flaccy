@@ -57,10 +57,10 @@ nonisolated struct SignalPathSummary: Hashable {
             parts.append(String(localized: "Equalizer: \(EqualizerCopy.name(of: profile))"))
         }
         if tenths != 0 {
-            parts.append(String(localized: "Song volume \(SongGain.label(tenths))"))
+            parts.append(String(localized: "Song volume \(SongVolumeCopy.level(tenths))"))
         }
         if soundCheck != 0 {
-            parts.append(String(localized: "Sound Check \(SongGain.label(soundCheck))"))
+            parts.append(String(localized: "Sound Check \(SongVolumeCopy.level(soundCheck))"))
         }
         return parts.isEmpty ? nil : parts.joinedByDots()
     }

@@ -104,6 +104,16 @@ enum EqualizerCopy {
         return value == 0 ? digits : (value > 0 ? "+" : "\u{2212}") + digits
     }
 
+    /// A level with the unit the reader's language writes: "+3.5 dB", in Russian "+3,5 дБ".
+    static func level(_ value: Double) -> String {
+        String(localized: "\(decibels(value)) dB")
+    }
+
+    /// An end of the plot's scale with its unit, such as "+12 dB".
+    static func wholeLevel(_ value: Double) -> String {
+        String(localized: "\(wholeDecibels(value)) dB")
+    }
+
     static func hertz(_ value: Double) -> String {
         if value >= 1000 {
             let kilo = value / 1000

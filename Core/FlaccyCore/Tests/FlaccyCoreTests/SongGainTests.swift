@@ -55,6 +55,8 @@ final class SongGainTests: XCTestCase {
         XCTAssertEqual(SongGain.label(0, locale: english), "0 dB")
         XCTAssertEqual(SongGain.label(120, locale: english), "+12 dB")
         XCTAssertEqual(SongGain.label(35, locale: Locale(identifier: "de_DE")), "+3,5 dB")
+        XCTAssertEqual(SongGain.number(35, locale: Locale(identifier: "ru_RU")), "+3,5")
+        XCTAssertEqual(SongGain.number(-20, locale: english), "\u{2212}2")
     }
 
     func testARaisedSongComesUpByItsLevelInTheKernel() {

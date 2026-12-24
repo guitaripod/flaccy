@@ -256,11 +256,11 @@ enum EqualizerPlotRenderer {
         let text: String
         switch model.content.mode {
         case .simple:
-            text = "\(EqualizerCopy.decibels(model.displayTargets[index])) dB"
+            text = EqualizerCopy.level(model.displayTargets[index])
         case .advanced:
             let band = model.content.bands[index]
             text = band.type.hasGain
-                ? "\(EqualizerCopy.hertz(band.frequency))  \(EqualizerCopy.decibels(band.gain)) dB"
+                ? "\(EqualizerCopy.hertz(band.frequency))  \(EqualizerCopy.level(band.gain))"
                 : EqualizerCopy.hertz(band.frequency)
         }
         let width = textWidth(text, size: 13, weight: .bold) + 22

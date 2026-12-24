@@ -69,13 +69,13 @@ extension EqualizerViewController {
             view.accessibilityLabel = String(localized: "Band \(index + 1), \(EqualizerCopy.hertz(profile.bands[index].frequency))")
         }
         freqValue.text = EqualizerCopy.hertz(band.frequency)
-        gainValue.text = band.type.hasGain ? "\(EqualizerCopy.decibels(band.gain)) dB" : "\u{2014}"
+        gainValue.text = band.type.hasGain ? EqualizerCopy.level(band.gain) : "\u{2014}"
         qValue.text = EqualizerCopy.q(band.q)
         gainColumn.alpha = band.type.hasGain ? 1 : 0.35
         gainRuler.isUserInteractionEnabled = band.type.hasGain
         for ruler in [freqRuler, gainRuler, qRuler] { ruler.pointerColor = bandColor }
         freqRuler.accessibilityValue = EqualizerCopy.hertz(band.frequency)
-        gainRuler.accessibilityValue = "\(EqualizerCopy.decibels(band.gain)) dB"
+        gainRuler.accessibilityValue = EqualizerCopy.level(band.gain)
         qRuler.accessibilityValue = EqualizerCopy.q(band.q)
     }
 
