@@ -1,4 +1,5 @@
 import AppKit
+import FlaccyCore
 
 /// Everything the hero shows for one of its three faces, prepared by the page
 /// so the view only lays it out.
@@ -46,10 +47,18 @@ final class MacHomeHeroView: NSView {
     static let coverSide: CGFloat = 260
     static let textWidth: CGFloat = 360
     static let spacing: CGFloat = 28
+    private static let smallestCoverSide: CGFloat = 150
+    private static let titleSizes: [CGFloat] = [36, 32, 28, 24]
+    private static let titleLines = 2
 
     private let cover = MacHomeCoverView(cornerRadius: 12, tier: .large, shadow: true)
     private let coverButton = MacHomeInteractiveView()
     private let column = NSStackView()
+    private var buttons: MacCapsuleRow?
+    private var title = NSTextField()
+    private var widestTitleWord: CGFloat = 0
+    private lazy var coverWidth = coverButton.widthAnchor.constraint(equalToConstant: Self.coverSide)
+    private lazy var columnWidth = column.widthAnchor.constraint(equalToConstant: Self.textWidth)
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -64,8 +73,11 @@ final class MacHomeHeroView: NSView {
         column.translatesAutoresizingMaskIntoConstraints = false
         addSubview(column)
 
-        let preferredWidth = column.widthAnchor.constraint(equalToConstant: Self.textWidth)
-        preferredWidth.priority = NSLayoutConstraint.Priority(749)
+        columnWidth.priority = NSLayoutConstraint.Priority(749)
+        let columnBesideCover = column.centerYAnchor.constraint(equalTo: coverButton.centerYAnchor)
+        columnBesideCover.priority = .defaultLow
+        let asHighAsCover = heightAnchor.constraint(equalTo: coverButton.heightAnchor)
+        asHighAsCover.priority = NSLayoutConstraint.Priority(260)
         NSLayoutConstraint.activate([
             cover.topAnchor.constraint(equalTo: coverButton.topAnchor),
             cover.leadingAnchor.constraint(equalTo: coverButton.leadingAnchor),
@@ -73,15 +85,14 @@ final class MacHomeHeroView: NSView {
             cover.bottomAnchor.constraint(equalTo: coverButton.bottomAnchor),
             coverButton.topAnchor.constraint(equalTo: topAnchor),
             coverButton.leadingAnchor.constraint(equalTo: leadingAnchor),
-            coverButton.bottomAnchor.constraint(equalTo: bottomAnchor),
-            coverButton.widthAnchor.constraint(equalToConstant: Self.coverSide),
-            coverButton.heightAnchor.constraint(equalToConstant: Self.coverSide),
+            coverButton.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
+            coverWidth,
+            coverButton.heightAnchor.constraint(equalTo: coverButton.widthAnchor),
             column.leadingAnchor.constraint(equalTo: coverButton.trailingAnchor, constant: Self.spacing),
             column.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
-            column.centerYAnchor.constraint(equalTo: coverButton.centerYAnchor),
             column.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
             column.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
-            preferredWidth,
+            columnBesideCover, asHighAsCover, columnWidth,
         ])
     }
 
@@ -90,6 +101,28 @@ final class MacHomeHeroView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? {
         let hit = super.hitTest(point)
         return hit === self ? nil : hit
+    }
+
+    /// Shares `room` points out. The cover gives way first, so that the buttons keep their words and no word of the title
+    /// is cut in two, and the words get everything the cover leaves.
+    func fit(in room: CGFloat) {
+        let beside = room - Self.spacing
+        let wanted = max(buttons?.fullWidth ?? 0, widestTitleWord)
+        let side = min(Self.coverSide, max(Self.smallestCoverSide, (beside - max(wanted, Self.textWidth / 2)).rounded(.down)))
+        coverWidth.constant = side
+        columnWidth.constant = min(max(wanted, Self.textWidth), max(beside - side, 0))
+        fitTitle()
+    }
+
+    /// Writes the title as large as lets all of it stand in its two lines.
+    private func fitTitle() {
+        let words = title.stringValue, room = NSSize(width: columnWidth.constant, height: .greatestFiniteMagnitude)
+        let sizes = Self.titleSizes.map { Self.title(words, size: $0) }
+        let fitting = sizes.first { text in
+            let lines = text.boundingRect(with: room, options: [.usesLineFragmentOrigin, .usesFontLeading]).height / Self.lineHeight(of: text)
+            return lines < CGFloat(Self.titleLines) + 0.5 && WholeWords.widestPiece(of: text) <= room.width
+        }
+        title.attributedStringValue = fitting ?? sizes[sizes.count - 1]
     }
 
     func configure(_ model: MacHomeHeroModel) {
@@ -120,12 +153,14 @@ final class MacHomeHeroView: NSView {
         }
         if !model.actions.isEmpty {
             let row = buttonRow(model.actions)
+            buttons = row
             column.addArrangedSubview(row)
             if let previous = column.arrangedSubviews.dropLast().last {
                 column.setCustomSpacing(18, after: previous)
             }
         }
         if let link = model.link { addLink(link) }
+        fitTitle()
     }
 
     private func addLink(_ link: MacHomeHeroModel.Link) {
@@ -151,20 +186,32 @@ final class MacHomeHeroView: NSView {
     }
 
     private func titleLabel(_ text: String) -> NSTextField {
-        let style = NSParagraphStyle.endingLinesLikeALabel()
-        style.minimumLineHeight = 42
-        style.maximumLineHeight = 42
         let field = NSTextField(wrappingLabelWithString: "")
-        field.wrap(atMost: 2)
-        field.attributedStringValue = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: 36, weight: .heavy),
+        field.wrap(atMost: Self.titleLines)
+        let largest = Self.title(text, size: Self.titleSizes[0])
+        field.attributedStringValue = largest
+        widestTitleWord = WholeWords.widestPiece(of: largest).rounded(.up) + 1
+        field.isSelectable = false
+        field.setAccessibilityRole(.staticText)
+        title = field
+        return field
+    }
+
+    private static func title(_ text: String, size: CGFloat) -> NSAttributedString {
+        let style = NSParagraphStyle.endingLinesLikeALabel()
+        style.minimumLineHeight = (size * 7 / 6).rounded()
+        style.maximumLineHeight = style.minimumLineHeight
+        return NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: size, weight: .heavy),
             .foregroundColor: NSColor.labelColor,
             .paragraphStyle: style,
             .baselineOffset: 0,
         ])
-        field.isSelectable = false
-        field.setAccessibilityRole(.staticText)
-        return field
+    }
+
+    private static func lineHeight(of title: NSAttributedString) -> CGFloat {
+        guard title.length > 0 else { return 1 }
+        return (title.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle)?.minimumLineHeight ?? 1
     }
 
     private func addSubtitle(_ text: String, onClick: (() -> Void)?) {
@@ -212,7 +259,7 @@ final class MacHomeHeroView: NSView {
         addFull(row)
     }
 
-    private func buttonRow(_ actions: [MacHomeHeroModel.Action]) -> NSView {
+    private func buttonRow(_ actions: [MacHomeHeroModel.Action]) -> MacCapsuleRow {
         var views: [NSView] = []
         for action in actions {
             switch action.kind {
@@ -234,11 +281,7 @@ final class MacHomeHeroView: NSView {
                 views.append(button)
             }
         }
-        let row = NSStackView(views: views)
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 10
-        return MacLiquidGlass.grouping(row, spacing: 10)
+        return MacCapsuleRow(views, spacing: 10)
     }
 }
 

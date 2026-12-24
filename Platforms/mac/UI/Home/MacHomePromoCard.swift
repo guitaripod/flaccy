@@ -67,7 +67,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         sampleButton = sample
         observeSample()
         refreshSample()
-        column.addArrangedSubview(buttonRow([add, sample]))
+        addButtons([add, sample])
         if let footnote = content.footnote {
             column.setCustomSpacing(14, after: column.arrangedSubviews.last ?? title)
             addFull(label(footnote, size: 11, weight: .regular, color: .secondaryLabelColor))
@@ -81,7 +81,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         let title = titleLabel(content.title)
         addFull(title)
         for line in content.proofLines {
-            column.addArrangedSubview(checkRow(line))
+            addFull(checkRow(line))
         }
         column.setCustomSpacing(18, after: column.arrangedSubviews.last ?? title)
 
@@ -89,7 +89,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         primary.onClick = { [weak self] in self?.onAction?(.getLifetime) }
         let plans = GlassCapsuleButton(title: HomeCopy.seePlans, symbolName: nil)
         plans.onClick = { [weak self] in self?.onAction?(.seePlans) }
-        column.addArrangedSubview(buttonRow([primary, plans]))
+        addButtons([primary, plans])
         if let caption = content.caption {
             column.setCustomSpacing(12, after: column.arrangedSubviews.last ?? title)
             addFull(label(caption, size: 12, weight: .regular, color: .secondaryLabelColor))
@@ -112,7 +112,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         addFull(label(content.body, size: 13, weight: .regular, color: .secondaryLabelColor))
         column.setCustomSpacing(14, after: column.arrangedSubviews.last ?? title)
         for line in content.highlights {
-            column.addArrangedSubview(checkRow(line))
+            addFull(checkRow(line))
         }
         column.setCustomSpacing(18, after: column.arrangedSubviews.last ?? title)
 
@@ -120,7 +120,7 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         play.onClick = { [weak self] in self?.onAction?(.playMyMusic) }
         let plans = GlassCapsuleButton(title: HomeCopy.seePlans, symbolName: nil)
         plans.onClick = { [weak self] in self?.onAction?(.seePlans) }
-        column.addArrangedSubview(buttonRow([play, plans]))
+        addButtons([play, plans])
         setAccessibilityRole(.group)
         setAccessibilityLabel("\(content.title) \(content.body)")
     }
@@ -156,9 +156,19 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         sampleButton.setAccessibilityLabel(state.title)
     }
 
+    /// The width the card's words have, between its insets.
+    private var sideInsets: CGFloat { column.edgeInsets.left + column.edgeInsets.right }
+
     private func addFull(_ view: NSView) {
         column.addArrangedSubview(view)
-        view.widthAnchor.constraint(equalTo: column.widthAnchor, constant: -(column.edgeInsets.left + column.edgeInsets.right)).isActive = true
+        view.widthAnchor.constraint(equalTo: column.widthAnchor, constant: -sideInsets).isActive = true
+    }
+
+    /// Adds the buttons, as wide as their words ask for and never past the card's words.
+    private func addButtons(_ buttons: [NSView]) {
+        let row = MacCapsuleRow(buttons, spacing: 10)
+        column.addArrangedSubview(row)
+        row.widthAnchor.constraint(lessThanOrEqualTo: column.widthAnchor, constant: -sideInsets).isActive = true
     }
 
     private func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor) -> NSTextField {
@@ -187,14 +197,6 @@ final class MacHomePromoCard: MacHomeSurfaceView {
         row.alignment = .firstBaseline
         row.spacing = 8
         return row
-    }
-
-    private func buttonRow(_ buttons: [NSView]) -> NSView {
-        let row = NSStackView(views: buttons)
-        row.orientation = .horizontal
-        row.alignment = .centerY
-        row.spacing = 10
-        return MacLiquidGlass.grouping(row, spacing: 10)
     }
 }
 

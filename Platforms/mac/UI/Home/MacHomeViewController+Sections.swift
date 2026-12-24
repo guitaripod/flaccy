@@ -30,7 +30,10 @@ final class MacHomeTopRow: NSView {
         addSubview(view)
     }
 
-    func setWide(_ wide: Bool) {
+    /// Arranges the row for a page `width` points wide between its margins.
+    func fit(in width: CGFloat, wide: Bool) {
+        let panelRoom = wide && panel != nil ? MacHomeJumpBackInPanel.width + Self.gap : 0
+        (hero as? MacHomeHeroView)?.fit(in: width - panelRoom)
         guard wide != isWide else { return }
         isWide = wide
         NSLayoutConstraint.deactivate(modeConstraints)
@@ -288,7 +291,7 @@ extension MacHomeViewController {
         return panel
     }
 
-    func memoryCard(_ feed: HomeFeed) -> NSView? {
+    func memoryCard(_ feed: HomeFeed) -> MacHomeStripCard? {
         guard let memory = feed.onThisDay else { return nil }
         let album = memory.album
         return MacHomeMemoryCard(
@@ -298,7 +301,7 @@ extension MacHomeViewController {
         )
     }
 
-    func weekCard(_ feed: HomeFeed) -> NSView? {
+    func weekCard(_ feed: HomeFeed) -> MacHomeStripCard? {
         guard let week = feed.week else { return nil }
         return MacHomeWeekCard(week: week, onOpenRecap: { MacHomeActions.openRecap() })
     }
@@ -313,7 +316,7 @@ extension MacHomeViewController {
             let card = MacHomeCard(
                 side: 164, cornerRadius: 10,
                 subject: .init(albums: index.albums(for: mix.tracks), seed: mix.id, playlistID: nil),
-                title: mix.title, subtitle: mix.subtitle, subtitleLines: 2, hasMenu: true
+                title: mix.title, subtitle: mix.subtitle, subtitleLines: 3, hasMenu: true
             )
             card.onClick = { MacHomeActions.play(mix, shuffled: false) }
             card.menuProvider = { [weak self] in self?.mixMenu(mix, window: window) }
