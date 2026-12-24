@@ -110,9 +110,7 @@ final class MacSmartPlaylistEditor: NSViewController {
         saveButton.target = self
         saveButton.action = #selector(saveClicked)
         saveButton.setAccessibilityIdentifier("smartPlaylist.save")
-        let spacer = NSView()
-        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let footer = row([statusLabel, spacer, cancel, saveButton])
+        let footer = row([statusLabel, spareRoom(), cancel, saveButton])
 
         let rulesTitle = label(SmartPlaylistCopy.rules)
         rulesTitle.font = .systemFont(ofSize: 13, weight: .semibold)
@@ -129,7 +127,7 @@ final class MacSmartPlaylistEditor: NSViewController {
         content.setCustomSpacing(18, after: footnote)
         content.edgeInsets = NSEdgeInsets(top: 20, left: 22, bottom: 18, right: 22)
         content.translatesAutoresizingMaskIntoConstraints = false
-        for view in [footer, footnote, nameRow] {
+        for view in [footer, footnote, nameRow, rulesStack] {
             view.widthAnchor.constraint(equalTo: content.widthAnchor, constant: -44).isActive = true
         }
         view = NSView()
@@ -159,11 +157,14 @@ final class MacSmartPlaylistEditor: NSViewController {
     private func rebuildRules() {
         matchRow.isHidden = form.rows.count < 2
         rulesStack.setViews(form.rows.enumerated().map { position, row in ruleRow(row, position: position) }, in: .top)
+        rulesStack.arrangedSubviews.forEach { $0.widthAnchor.constraint(equalTo: rulesStack.widthAnchor).isActive = true }
         limitCount.isEnabled = form.limited
         limitUnit.isEnabled = form.limited
         limitBy.isEnabled = form.limited
     }
 
+    /// One rule across the sheet's whole width: a text takes the room that is left, and numbers leave it empty, so the remove
+    /// buttons of all rules stand under each other.
     private func ruleRow(_ rule: SmartPlaylistForm.Row, position: Int) -> NSView {
         let id = rule.id
         let number = position + 1
@@ -183,7 +184,9 @@ final class MacSmartPlaylistEditor: NSViewController {
             let text = MacEditorTextField()
             text.stringValue = rule.text
             text.placeholderString = SmartPlaylistCopy.textPlaceholder
-            text.widthAnchor.constraint(equalToConstant: 220).isActive = true
+            text.setContentHuggingPriority(.init(1), for: .horizontal)
+            text.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            text.widthAnchor.constraint(greaterThanOrEqualToConstant: 120).isActive = true
             text.setAccessibilityIdentifier("smartPlaylist.rule\(number).text")
             text.onChange = { [weak self] value in
                 self?.form.setText(value, row: id)
@@ -212,6 +215,7 @@ final class MacSmartPlaylistEditor: NSViewController {
         case .nothing:
             break
         }
+        if rule.shows != .text { views.append(spareRoom()) }
         if form.canRemoveRows {
             let remove = MacEditorButton(symbol: "minus.circle.fill", label: SmartPlaylistCopy.removeRule) { [weak self] in
                 self?.reshape { $0.removeRow(id: id) }
@@ -291,6 +295,13 @@ final class MacSmartPlaylistEditor: NSViewController {
         let label = NSTextField(labelWithString: text)
         label.setContentHuggingPriority(.required, for: .horizontal)
         return label
+    }
+
+    /// An empty view that takes whatever room a row has left.
+    private func spareRoom() -> NSView {
+        let view = NSView()
+        view.setContentHuggingPriority(.init(1), for: .horizontal)
+        return view
     }
 
     private func row(_ views: [NSView]) -> NSStackView {
