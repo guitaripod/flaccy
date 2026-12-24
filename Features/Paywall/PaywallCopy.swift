@@ -319,7 +319,7 @@ extension PaywallCopy {
     /// What Flaccy does, Flaccy Server first because it reaches every other device the person owns. The iPhone and iPad list
     /// the AI features where the models are offered and the watch; the Mac lists its menu bar player instead.
     static var features: [PaywallFeature] {
-        var list = [server, lossless, sound]
+        var list = [server, lossless, sound, discover]
         #if os(iOS)
         list += [cleanup, playlistMaker]
         #endif
@@ -359,6 +359,14 @@ extension PaywallCopy {
         )
     }
 
+    private static var discover: PaywallFeature {
+        PaywallFeature(
+            symbolName: "sparkles",
+            title: String(localized: "Discover, picked for you"),
+            detail: String(localized: "Albums to own next from the music you play, with what is new from your artists and missing from your shelves.")
+        )
+    }
+
     private static var cleanup: PaywallFeature {
         PaywallFeature(
             symbolName: "wand.and.stars",
@@ -395,7 +403,7 @@ extension PaywallCopy {
 
     private static var yearInMusic: PaywallFeature {
         PaywallFeature(
-            symbolName: "sparkles",
+            symbolName: "calendar.badge.clock",
             title: String(localized: "Year in Music"),
             detail: String(localized: "A shareable recap built from your local play history.")
         )
