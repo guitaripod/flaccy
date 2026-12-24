@@ -52,6 +52,8 @@ Every picture shows the invented world (`docs/DISCOVER.md`, section 10). Get It 
    >
    > **A page for every album.** Its reviews, its songs with half a minute of each, who made it, its story and its charts. Get It shows who sells the files, and the Wantlist keeps what you want until it is in your library.
 
+9. The server inside Flaccy for Mac is compiled again first. `midgar ship` takes `Core/FlaccyServerEmbed/Artifacts` from `~/Dev/midgar` as it finds it, and the copy there is from 20 December 2026 (server 1.6.0), while the source is at 1.8.0. Run `scripts/server-core/build-embed.sh` there and `swift test` in `Core/FlaccyServerEmbed`, then turn on Share this Mac's library once in the Mac build. Discover itself does not need it.
+
 ## Baseline
 
 Read on 2026-12-24 from Libra (`libra app flaccy --markdown`), 28 report days through 2026-12-22. 2.4.0 had been live for two days on the Mac and was waiting for review on iPhone and iPad, so part of what follows 2.5 belongs to 2.4.
