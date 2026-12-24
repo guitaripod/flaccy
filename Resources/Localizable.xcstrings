@@ -30123,7 +30123,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld dage tilbage i din gratis prøveperiode"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -30207,7 +30207,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld päivää jäljellä ilmaisessa kokeilussasi"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -30489,7 +30489,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld dagar kvar i din gratis provperiod"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -31219,7 +31219,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld dage tilbage · %@, én betaling"
+            "value": "%1$#@days@ · %2$@, én betaling"
           },
           "substitutions": {
             "days": {
@@ -31304,28 +31304,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld pv jäljellä · %@, kertamaksu"
-          },
-          "substitutions": {
-            "days": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg päivä jäljellä"
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "%arg päivää jäljellä"
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "fr": {
@@ -31585,7 +31563,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld dagar kvar · %@, en betalning"
+            "value": "%1$#@days@ · %2$@, en betalning"
           },
           "substitutions": {
             "days": {
@@ -43593,7 +43571,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sange er på uret"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -43677,7 +43655,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld kappaletta on kellossasi"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -43991,7 +43969,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld låtar finns på klockan"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -46278,7 +46256,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld sange er sat i kø. De sendes, når uret er i nærheden."
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -46362,7 +46340,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld kappaletta jonossa. Ne lähetetään, kun kello on lähellä."
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -46676,7 +46654,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld låtar väntar i kön. De skickas när klockan är i närheten"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -248672,28 +248650,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Betal én gang, brug den resten af livet. Mindre end %lld år af et årligt abonnement."
-          },
-          "substitutions": {
-            "years": {
-              "argNum": 1,
-              "formatSpecifier": "lld",
-              "variations": {
-                "plural": {
-                  "one": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Betal én gang, brug den resten af livet. Mindre end %arg år af et årligt abonnement."
-                    }
-                  },
-                  "other": {
-                    "stringUnit": {
-                      "state": "translated",
-                      "value": "Betal én gang, brug den resten af livet. Mindre end %arg år af et årligt abonnement."
-                    }
-                  }
-                }
-              }
-            }
           }
         },
         "de": {
@@ -293193,7 +293149,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prøver igen med %lld sange"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -293355,7 +293311,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ný tilraun fyrir %lld lög"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -293455,7 +293411,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prøver igjen med %lld titler"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -293591,7 +293547,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Försöker igen med %lld låtar"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -304000,7 +303956,7 @@
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender %lld sange til din Apple Watch"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -304162,7 +304118,7 @@
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sendir %lld lög í úrið þitt"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -304262,7 +304218,7 @@
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sender %lld titler til Apple Watch"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
@@ -304398,7 +304354,7 @@
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Skickar %lld låtar till din klocka"
+            "value": "%1$#@arg1@"
           },
           "substitutions": {
             "arg1": {
