@@ -161,7 +161,7 @@ final class ToastView {
 
         let stack = UIStackView(arrangedSubviews: [icon, label])
         if let action {
-            stack.addArrangedSubview(actionButton(title: action.title, action: action.action))
+            stack.addArrangedSubview(holder(of: actionButton(title: action.title, action: action.action)))
         }
         stack.spacing = 8
         stack.alignment = .center
@@ -193,6 +193,19 @@ final class ToastView {
 
     /// The widest a toast gets, so that its lines are easy to read however wide the window.
     private static let readableWidth: CGFloat = 540
+
+    /// Holds the button in a plain view. A stack that finds two texts side by side gives neither more than half its width,
+    /// which kept a notice with a button to a column 80 points wide on every screen.
+    private static func holder(of button: UIButton) -> UIView {
+        let holder = UIView()
+        button.translatesAutoresizingMaskIntoConstraints = false
+        holder.addSubview(button)
+        NSLayoutConstraint.activate([
+            button.topAnchor.constraint(equalTo: holder.topAnchor), button.bottomAnchor.constraint(equalTo: holder.bottomAnchor),
+            button.leadingAnchor.constraint(equalTo: holder.leadingAnchor), button.trailingAnchor.constraint(equalTo: holder.trailingAnchor),
+        ])
+        return holder
+    }
 
     private static func actionButton(title: String, action: UIAction) -> UIButton {
         var config = UIButton.Configuration.plain()
