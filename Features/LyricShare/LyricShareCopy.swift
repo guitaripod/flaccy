@@ -34,7 +34,7 @@ nonisolated enum LyricShareCopy {
     }
 
     static func saveFailure(_ name: String, reason: String) -> String {
-        String(localized: "Couldn't save “\(name)” (\(reason)). Choose another folder and try again.")
+        String(localized: "Couldn't save “\(name)” (\(reason.withoutFullStop)). Choose another folder and try again.")
     }
 
     static func template(_ template: LyricShareTemplate) -> String {

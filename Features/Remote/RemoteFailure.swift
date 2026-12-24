@@ -111,7 +111,7 @@ extension RemoteFailure: LocalizedError {
         case .httpStatus(let code, let host):
             String(localized: "\(host) answered with an HTTP \(code) error. A proxy in front of the server, or the server itself, is failing. Try again in a moment, or check the server\u{2019}s log.")
         case .server(let code, let message):
-            String(localized: "The server reported error \(code): \(message). Check its settings and try again.")
+            String(localized: "The server reported error \(code): \(message.withoutFullStop). Check its settings and try again.")
         case .storage:
             String(localized: "Flaccy couldn\u{2019}t save the song on this device. Free some space and try again.")
         case .songMissing:

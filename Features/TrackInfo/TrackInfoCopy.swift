@@ -99,11 +99,11 @@ enum TrackInfoCopy {
     }
 
     static func saveFailed(_ reason: String) -> String {
-        String(localized: "Couldn't save the details \u{2014} \(reason). Nothing was changed; try again.")
+        String(localized: "Couldn't save the details \u{2014} \(reason.withoutFullStop). Nothing was changed; try again.")
     }
 
     static func openFailed(_ reason: String) -> String {
-        String(localized: "Couldn't open Get Info \u{2014} \(reason). Rescan the library in Settings, then try again.")
+        String(localized: "Couldn't open Get Info \u{2014} \(reason.withoutFullStop). Rescan the library in Settings, then try again.")
     }
 
     static func problem(_ problem: TrackInfoForm.Problem) -> String {

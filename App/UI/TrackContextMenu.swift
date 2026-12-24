@@ -1,5 +1,6 @@
-import UIKit
+import FlaccyCore
 import MidgarCore
+import UIKit
 
 /// Shared context-menu builder so every place a track appears — library,
 /// album, playlist, queue, now playing — offers the same rich set of actions.
@@ -116,7 +117,7 @@ enum TrackContextMenu {
                 case .failure(let error):
                     UINotificationFeedbackGenerator().notificationOccurred(.error)
                     ToastView.show(
-                        String(localized: "Couldn't restore the previous mix of \u{201C}\(track.title)\u{201D} — \(error.localizedDescription). Nothing was changed; try again."),
+                        String(localized: "Couldn't restore the previous mix of \u{201C}\(track.title)\u{201D} — \(error.localizedDescription.withoutFullStop). Nothing was changed; try again."),
                         in: host.view, style: .error
                     )
                 }
