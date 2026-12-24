@@ -110,7 +110,7 @@ extension MacEqualizerViewController: NSTableViewDataSource, NSTableViewDelegate
         let band = profile.bands[row]
         switch identifier {
         case "index":
-            let label = NSTextField(labelWithString: "  \(row + 1)")
+            let label = NSTextField(labelWithString: "  " + (row + 1).formatted())
             label.font = .monospacedDigitSystemFont(ofSize: 12.5, weight: .bold)
             label.textColor = EqualizerTheme.bandColor(row)
             return verticallyCentered(label)

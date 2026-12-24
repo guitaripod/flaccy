@@ -527,7 +527,7 @@ extension SongsTableViewController: NSTableViewDelegate {
         case .title, .loved: ""
         case .artist: row.track.artist
         case .album: row.track.albumTitle
-        case .trackNumber: row.track.trackNumber > 0 ? "\(row.track.trackNumber)" : "—"
+        case .trackNumber: row.track.trackNumber > 0 ? row.track.trackNumber.formatted(.number.grouping(.never)) : "—"
         case .duration: PlaybackFormat.duration(row.track.duration)
         case .codec: row.track.codec ?? "—"
         case .quality: qualityDetail(row.track)

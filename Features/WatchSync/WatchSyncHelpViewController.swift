@@ -244,7 +244,7 @@ private final class StepRow: UIView {
     init(number: Int, text: String, symbol: String) {
         super.init(frame: .zero)
         let badge = UILabel()
-        badge.text = "\(number)"
+        badge.text = number.formatted()
         badge.font = UIFont.monospacedDigitSystemFont(ofSize: 15, weight: .bold)
         badge.textColor = .white
         badge.textAlignment = .center

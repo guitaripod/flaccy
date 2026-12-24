@@ -188,7 +188,7 @@ final class WiFiTransferViewController: UIViewController {
         let steps = [WiFiTransferCopy.stepNetwork, WiFiTransferCopy.stepBrowser, WiFiTransferCopy.stepDrop]
         let rows = steps.enumerated().map { index, text -> UIView in
             let number = UILabel()
-            number.text = "\(index + 1)"
+            number.text = (index + 1).formatted()
             number.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 15, weight: .bold))
             number.adjustsFontForContentSizeCategory = true
             number.textColor = .tintColor

@@ -20,7 +20,7 @@ extension EqualizerViewController {
             let button = UIButton(type: .custom)
             button.translatesAutoresizingMaskIntoConstraints = false
             let color = EqualizerTheme.bandColor(index)
-            button.setTitle("\(index + 1)", for: .normal)
+            button.setTitle((index + 1).formatted(), for: .normal)
             button.titleLabel?.font = .equalizerRounded(.callout, size: 14, weight: .heavy)
             button.setTitleColor(.white, for: .normal)
             button.backgroundColor = color.withAlphaComponent(index == selected ? 0.38 : 0.18)

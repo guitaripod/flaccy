@@ -157,7 +157,7 @@ nonisolated enum PlaylistShareCard {
         )
         var y: CGFloat = 250
         for (index, entry) in entries.prefix(songsShown).enumerated() {
-            let line = "\(index + 1). \(entry.title) — \(entry.artist)"
+            let line = "\((index + 1).formatted()). \(entry.title) — \(entry.artist)"
             drawText(context, line, in: CGRect(x: 72, y: y, width: 936, height: 40), size: 28, color: dim, weight: "HelveticaNeue")
             y -= 38
         }

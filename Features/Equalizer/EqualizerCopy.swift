@@ -98,6 +98,12 @@ enum EqualizerCopy {
         return (rounded > 0 ? "+" : "\u{2212}") + digits
     }
 
+    /// A level on the plot's scale, such as "+12", "0" or "−6".
+    static func wholeDecibels(_ value: Double) -> String {
+        let digits = Int(abs(value).rounded()).formatted()
+        return value == 0 ? digits : (value > 0 ? "+" : "\u{2212}") + digits
+    }
+
     static func hertz(_ value: Double) -> String {
         if value >= 1000 {
             let kilo = value / 1000
@@ -111,7 +117,7 @@ enum EqualizerCopy {
             let kilo = value / 1000
             return kilohertz(kilo) + "k"
         }
-        return String(Int(value.rounded()))
+        return Int(value.rounded()).formatted(.number.grouping(.never))
     }
 
     static func q(_ value: Double) -> String {
@@ -121,7 +127,7 @@ enum EqualizerCopy {
     /// Kilohertz as a whole number from 10 kHz up or when it is one, otherwise with one decimal in
     /// the reader's own notation ("2.5" in English, "2,5" in German).
     private static func kilohertz(_ kilo: Double) -> String {
-        if kilo >= 10 || abs(kilo - kilo.rounded()) < 0.05 { return String(Int(kilo.rounded())) }
+        if kilo >= 10 || abs(kilo - kilo.rounded()) < 0.05 { return Int(kilo.rounded()).formatted(.number.grouping(.never)) }
         return kilo.formatted(.number.precision(.fractionLength(1)))
     }
 

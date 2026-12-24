@@ -13711,7 +13711,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تشغيل"
+                      "value": "تشغيل واحد"
                     }
                   },
                   "other": {
@@ -13723,7 +13723,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تشغيلان"
+                      "value": "تشغيلان"
                     }
                   },
                   "zero": {
@@ -18350,7 +18350,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -18362,7 +18362,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -19214,7 +19214,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -19226,7 +19226,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -19258,7 +19258,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -19270,7 +19270,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -20166,7 +20166,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -20178,7 +20178,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -20210,7 +20210,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -20222,7 +20222,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -21118,7 +21118,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -21130,7 +21130,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -21162,7 +21162,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مسار"
+                      "value": "مسار واحد"
                     }
                   },
                   "other": {
@@ -21174,7 +21174,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مساران"
+                      "value": "مساران"
                     }
                   },
                   "zero": {
@@ -22070,7 +22070,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -22082,7 +22082,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -22114,7 +22114,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مسار"
+                      "value": "مسار واحد"
                     }
                   },
                   "other": {
@@ -22126,7 +22126,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مساران"
+                      "value": "مساران"
                     }
                   },
                   "zero": {
@@ -23412,7 +23412,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قناة"
+                      "value": "قناة واحدة"
                     }
                   },
                   "other": {
@@ -23424,7 +23424,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قناتان"
+                      "value": "قناتان"
                     }
                   }
                 }
@@ -25052,7 +25052,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم"
+                      "value": "يوم واحد"
                     }
                   },
                   "other": {
@@ -25064,7 +25064,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان"
+                      "value": "يومان"
                     }
                   },
                   "zero": {
@@ -25678,7 +25678,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متتالٍ ومستمر"
+                      "value": "يوم واحد متتالٍ ومستمر"
                     }
                   },
                   "other": {
@@ -25690,7 +25690,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متتاليان ومستمران"
+                      "value": "يومان متتاليان ومستمران"
                     }
                   },
                   "zero": {
@@ -26240,7 +26240,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "يوم واحد متبقٍ"
                     }
                   },
                   "other": {
@@ -26252,7 +26252,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان"
+                      "value": "يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -26802,7 +26802,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ في فترتك التجريبية المجانية"
+                      "value": "يوم واحد متبقٍ في فترتك التجريبية المجانية"
                     }
                   },
                   "other": {
@@ -26814,7 +26814,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان في فترتك التجريبية المجانية"
+                      "value": "يومان متبقيان في فترتك التجريبية المجانية"
                     }
                   },
                   "zero": {
@@ -27336,7 +27336,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ في فترتك التجريبية"
+                      "value": "يوم واحد متبقٍ في فترتك التجريبية"
                     }
                   },
                   "other": {
@@ -27348,7 +27348,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان في فترتك التجريبية"
+                      "value": "يومان متبقيان في فترتك التجريبية"
                     }
                   },
                   "zero": {
@@ -27898,7 +27898,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "يوم واحد متبقٍ"
                     }
                   },
                   "other": {
@@ -27910,7 +27910,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان"
+                      "value": "يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -28884,7 +28884,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg فلتر"
+                      "value": "فلتر واحد"
                     }
                   },
                   "other": {
@@ -28896,7 +28896,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg فلترين"
+                      "value": "فلترين"
                     }
                   },
                   "zero": {
@@ -29510,7 +29510,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم"
+                      "value": "يوم واحد"
                     }
                   },
                   "other": {
@@ -29522,7 +29522,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومين"
+                      "value": "يومين"
                     }
                   },
                   "zero": {
@@ -29686,7 +29686,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية من الخوادم"
+                      "value": "أغنية واحدة من الخوادم"
                     }
                   },
                   "other": {
@@ -29698,7 +29698,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان من الخوادم"
+                      "value": "أغنيتان من الخوادم"
                     }
                   },
                   "zero": {
@@ -30638,7 +30638,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ساعة"
+                      "value": "ساعة واحدة"
                     }
                   },
                   "other": {
@@ -30650,7 +30650,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ساعتان"
+                      "value": "ساعتان"
                     }
                   },
                   "zero": {
@@ -31716,7 +31716,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصر"
+                      "value": "عنصر واحد"
                     }
                   },
                   "other": {
@@ -31728,7 +31728,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصرين"
+                      "value": "عنصرين"
                     }
                   },
                   "zero": {
@@ -31914,7 +31914,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصر"
+                      "value": "عنصر واحد"
                     }
                   },
                   "other": {
@@ -31926,7 +31926,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصرين"
+                      "value": "عنصرين"
                     }
                   },
                   "zero": {
@@ -32298,7 +32298,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عضو"
+                      "value": "عضو واحد"
                     }
                   },
                   "other": {
@@ -32310,7 +32310,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عضوان"
+                      "value": "عضوان"
                     }
                   },
                   "zero": {
@@ -33918,7 +33918,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg شهر"
+                      "value": "شهر واحد"
                     }
                   },
                   "other": {
@@ -33930,7 +33930,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg شهران"
+                      "value": "شهران"
                     }
                   },
                   "zero": {
@@ -34544,7 +34544,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم"
+                      "value": "يوم واحد"
                     }
                   },
                   "other": {
@@ -34556,7 +34556,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومين"
+                      "value": "يومين"
                     }
                   },
                   "zero": {
@@ -34720,7 +34720,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية أخرى"
+                      "value": "أغنية واحدة أخرى"
                     }
                   },
                   "other": {
@@ -34732,7 +34732,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان أخريان"
+                      "value": "أغنيتان أخريان"
                     }
                   },
                   "zero": {
@@ -35346,7 +35346,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg اقتراح جديد"
+                      "value": "اقتراح واحد جديد"
                     }
                   },
                   "other": {
@@ -35358,7 +35358,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg اقتراحان جديدان"
+                      "value": "اقتراحان جديدان"
                     }
                   },
                   "zero": {
@@ -37858,7 +37858,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عملية scrobble معلّقة"
+                      "value": "عملية scrobble معلّقة واحدة"
                     }
                   },
                   "other": {
@@ -37870,7 +37870,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عمليتا scrobble معلّقتان"
+                      "value": "عمليتا scrobble معلّقتان"
                     }
                   },
                   "zero": {
@@ -38420,7 +38420,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قائمة تشغيل"
+                      "value": "قائمة تشغيل واحدة"
                     }
                   },
                   "other": {
@@ -38432,7 +38432,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قائمتا تشغيل"
+                      "value": "قائمتا تشغيل"
                     }
                   },
                   "zero": {
@@ -42622,7 +42622,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg إصدار"
+                      "value": "إصدار واحد"
                     }
                   },
                   "other": {
@@ -42634,7 +42634,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg إصداران"
+                      "value": "إصداران"
                     }
                   },
                   "zero": {
@@ -43248,7 +43248,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عملية scrobble"
+                      "value": "عملية scrobble واحدة"
                     }
                   },
                   "other": {
@@ -43260,7 +43260,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عمليتا scrobble"
+                      "value": "عمليتا scrobble"
                     }
                   },
                   "zero": {
@@ -43788,7 +43788,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عملية scrobble"
+                      "value": "عملية scrobble واحدة"
                     }
                   },
                   "other": {
@@ -43800,7 +43800,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عمليتا scrobble"
+                      "value": "عمليتا scrobble"
                     }
                   },
                   "zero": {
@@ -44480,7 +44480,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قسم"
+                      "value": "قسم واحد"
                     }
                   },
                   "other": {
@@ -44492,7 +44492,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg قسمان"
+                      "value": "قسمان"
                     }
                   },
                   "zero": {
@@ -45480,7 +45480,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية من الخوادم محفوظة"
+                      "value": "أغنية واحدة من الخوادم محفوظة"
                     }
                   },
                   "other": {
@@ -45492,7 +45492,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان من الخوادم محفوظتان"
+                      "value": "أغنيتان من الخوادم محفوظتان"
                     }
                   },
                   "zero": {
@@ -45766,7 +45766,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -45778,7 +45778,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -46486,7 +46486,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية على ساعتك"
+                      "value": "أغنية واحدة على ساعتك"
                     }
                   },
                   "other": {
@@ -46498,7 +46498,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان على ساعتك"
+                      "value": "أغنيتان على ساعتك"
                     }
                   },
                   "zero": {
@@ -47084,7 +47084,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية موجودة"
+                      "value": "أغنية واحدة موجودة"
                     }
                   },
                   "other": {
@@ -47096,7 +47096,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان موجودتان"
+                      "value": "أغنيتان موجودتان"
                     }
                   },
                   "zero": {
@@ -47478,7 +47478,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية موجودة"
+                      "value": "أغنية واحدة موجودة"
                     }
                   },
                   "other": {
@@ -47490,7 +47490,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان موجودتان"
+                      "value": "أغنيتان موجودتان"
                     }
                   },
                   "zero": {
@@ -47872,7 +47872,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية موجودة"
+                      "value": "أغنية واحدة موجودة"
                     }
                   },
                   "other": {
@@ -47884,7 +47884,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان موجودتان"
+                      "value": "أغنيتان موجودتان"
                     }
                   },
                   "zero": {
@@ -48241,42 +48241,96 @@
     "%lld songs aren't on %@, so they were left out.": {
       "localizations": {
         "ar": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أغانٍ ليست على %@، لذلك استُبعدت."
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$#@songs@ على %2$@، لذلك %1$#@left@."
+          },
+          "substitutions": {
+            "left": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدت"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدت"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدت"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدت"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدتا"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "استُبعدت"
+                    }
+                  }
                 }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أغنية ليست على %@، لذلك استُبعدت."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أغنية ليست على %@، لذلك استُبعدت."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أغنية ليست على %@، لذلك استُبعدت."
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld أغنيتان ليستا على %@، لذلك استُبعدتا."
-                }
-              },
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld من الأغاني ليست على %@، لذلك استُبعدت."
+              }
+            },
+            "songs": {
+              "argNum": 1,
+              "formatSpecifier": "lld",
+              "variations": {
+                "plural": {
+                  "few": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغانٍ ليست"
+                    }
+                  },
+                  "many": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية ليست"
+                    }
+                  },
+                  "one": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنية واحدة ليست"
+                    }
+                  },
+                  "other": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية ليست"
+                    }
+                  },
+                  "two": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "أغنيتان ليستا"
+                    }
+                  },
+                  "zero": {
+                    "stringUnit": {
+                      "state": "translated",
+                      "value": "%arg أغنية ليست"
+                    }
+                  }
                 }
               }
             }
@@ -48673,7 +48727,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية ليست"
+                      "value": "أغنية واحدة ليست"
                     }
                   },
                   "other": {
@@ -48685,7 +48739,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان ليستا"
+                      "value": "أغنيتان ليستا"
                     }
                   },
                   "zero": {
@@ -49403,7 +49457,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -49415,7 +49469,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -49873,7 +49927,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية لها مستوى صوت خاص بها"
+                      "value": "أغنية واحدة لها مستوى صوت خاص بها"
                     }
                   },
                   "other": {
@@ -49885,7 +49939,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان لهما مستوى صوت خاص بهما"
+                      "value": "أغنيتان لهما مستوى صوت خاص بهما"
                     }
                   },
                   "zero": {
@@ -50435,7 +50489,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية في قائمة التشغيل هذه لم تعد في مكتبتك."
+                      "value": "أغنية واحدة في قائمة التشغيل هذه لم تعد في مكتبتك."
                     }
                   },
                   "other": {
@@ -50447,7 +50501,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان في قائمة التشغيل هذه لم تعودا في مكتبتك."
+                      "value": "أغنيتان في قائمة التشغيل هذه لم تعودا في مكتبتك."
                     }
                   },
                   "zero": {
@@ -51061,7 +51115,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -51073,7 +51127,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -52327,7 +52381,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية في قائمة الانتظار. تُرسل عندما تكون ساعتك قريبة"
+                      "value": "أغنية واحدة في قائمة الانتظار. تُرسل عندما تكون ساعتك قريبة"
                     }
                   },
                   "other": {
@@ -52339,7 +52393,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان في قائمة الانتظار. تُرسلان عندما تكون ساعتك قريبة"
+                      "value": "أغنيتان في قائمة الانتظار. تُرسلان عندما تكون ساعتك قريبة"
                     }
                   },
                   "zero": {
@@ -52917,7 +52971,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld أغنية استُلمت"
+                  "value": "أغنية واحدة استُلمت"
                 }
               },
               "other": {
@@ -52929,7 +52983,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld أغنيتان استُلمتا"
+                  "value": "أغنيتان استُلمتا"
                 }
               },
               "zero": {
@@ -53331,7 +53385,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية استُبدلت بنسخة أحدث"
+                      "value": "أغنية واحدة استُبدلت بنسخة أحدث"
                     }
                   },
                   "other": {
@@ -53343,7 +53397,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان استُبدلتا بنسخ أحدث"
+                      "value": "أغنيتان استُبدلتا بنسخ أحدث"
                     }
                   },
                   "zero": {
@@ -54305,7 +54359,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية مخزّنة"
+                      "value": "أغنية واحدة مخزّنة"
                     }
                   },
                   "other": {
@@ -54317,7 +54371,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان مخزّنتان"
+                      "value": "أغنيتان مخزّنتان"
                     }
                   },
                   "zero": {
@@ -54763,7 +54817,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية مخزّنة"
+                      "value": "أغنية واحدة مخزّنة"
                     }
                   },
                   "other": {
@@ -54775,7 +54829,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان مخزّنتان"
+                      "value": "أغنيتان مخزّنتان"
                     }
                   },
                   "zero": {
@@ -55221,7 +55275,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية مخزّنة"
+                      "value": "أغنية واحدة مخزّنة"
                     }
                   },
                   "other": {
@@ -55233,7 +55287,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان مخزّنتان"
+                      "value": "أغنيتان مخزّنتان"
                     }
                   },
                   "zero": {
@@ -56813,7 +56867,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -56825,7 +56879,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -57375,7 +57429,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -57387,7 +57441,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -58717,7 +58771,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية لم تتسع"
+                      "value": "أغنية واحدة لم تتسع"
                     }
                   },
                   "other": {
@@ -58729,7 +58783,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان لم تتسعا"
+                      "value": "أغنيتان لم تتسعا"
                     }
                   },
                   "zero": {
@@ -59279,7 +59333,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية متبقية"
+                      "value": "أغنية واحدة متبقية"
                     }
                   },
                   "other": {
@@ -59291,7 +59345,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان متبقيتان"
+                      "value": "أغنيتان متبقيتان"
                     }
                   },
                   "zero": {
@@ -59841,7 +59895,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -59853,7 +59907,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -60589,7 +60643,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية تمت مزامنتها"
+                      "value": "أغنية واحدة تمت مزامنتها"
                     }
                   },
                   "other": {
@@ -60601,7 +60655,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان تمت مزامنتهما"
+                      "value": "أغنيتان تمت مزامنتهما"
                     }
                   },
                   "zero": {
@@ -61541,7 +61595,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية تُنقل"
+                      "value": "أغنية واحدة تُنقل"
                     }
                   },
                   "other": {
@@ -61553,7 +61607,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان تُنقلان"
+                      "value": "أغنيتان تُنقلان"
                     }
                   },
                   "zero": {
@@ -62103,7 +62157,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -62115,7 +62169,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -62665,7 +62719,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أسبوع"
+                      "value": "أسبوع واحد"
                     }
                   },
                   "other": {
@@ -62677,7 +62731,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أسبوعان"
+                      "value": "أسبوعان"
                     }
                   },
                   "zero": {
@@ -63268,7 +63322,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر فتح %lld من أرشيفات ZIP: فكّها أولًا."
+            "value": "تعذّر فتح %lld من أرشيفات ZIP: فكّ ضغطها أولًا."
           }
         },
         "da": {
@@ -64384,7 +64438,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم تتم إضافة 1 ملف %@: لا تستطيع Flaccy تشغيله."
+            "value": "لم يُضَف ملف %@ واحد: لا يستطيع Flaccy تشغيله."
           }
         },
         "da": {
@@ -65034,7 +65088,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية تعذّر الاحتفاظ بها منزّلة، لذا تُبَثّ من %@. نزّلها مجددًا لتشغيلها بلا اتصال."
+            "value": "أغنية واحدة تعذّر الاحتفاظ بها منزّلة، لذا تُبَثّ من %@. نزّلها مجددًا لتشغيلها بلا اتصال."
           }
         },
         "da": {
@@ -65820,7 +65874,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 متبقٍ"
+            "value": "متبقٍ واحد"
           }
         },
         "da": {
@@ -65950,7 +66004,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية بلا فقد"
+            "value": "أغنية واحدة بلا فقد"
           }
         },
         "da": {
@@ -66470,7 +66524,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 تشغيل تم scrobble إلى Last.fm"
+            "value": "عملية scrobble واحدة على Last.fm"
           }
         },
         "da": {
@@ -67250,7 +67304,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية أُضيفت الآن إلى المفضلة هنا، من أجهزتك الأخرى."
+            "value": "أغنية واحدة أُضيفت الآن إلى المفضلة هنا، من أجهزتك الأخرى."
           }
         },
         "da": {
@@ -67386,7 +67440,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية على ساعتك"
+            "value": "أغنية واحدة على ساعتك"
           }
         },
         "da": {
@@ -67906,7 +67960,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية ليست على %@، لذا تبقى هنا."
+            "value": "أغنية واحدة ليست على %@، لذا تبقى هنا."
           }
         },
         "da": {
@@ -68036,7 +68090,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية تُشغَّل الآن من %@."
+            "value": "أغنية واحدة تُشغَّل الآن من %@."
           }
         },
         "da": {
@@ -68166,7 +68220,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية على هذا Mac موجودة أيضًا في %@."
+            "value": "أغنية واحدة على هذا Mac موجودة أيضًا في %@."
           }
         },
         "da": {
@@ -68296,7 +68350,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية على هذا iPad موجودة أيضًا في %@."
+            "value": "أغنية واحدة على هذا iPad موجودة أيضًا في %@."
           }
         },
         "da": {
@@ -68426,7 +68480,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية على هذا iPhone موجودة أيضًا في %@."
+            "value": "أغنية واحدة على هذا iPhone موجودة أيضًا في %@."
           }
         },
         "da": {
@@ -68556,7 +68610,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية في قائمة الانتظار. تُرسل عندما تكون ساعتك قريبة"
+            "value": "أغنية واحدة في قائمة الانتظار. تُرسل عندما تكون ساعتك قريبة"
           }
         },
         "da": {
@@ -69076,7 +69130,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية بكلمات متزامنة"
+            "value": "أغنية واحدة بكلمات متزامنة"
           }
         },
         "da": {
@@ -69206,7 +69260,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية · %@"
+            "value": "أغنية واحدة · %@"
           }
         },
         "da": {
@@ -69336,7 +69390,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية · %lld د"
+            "value": "أغنية واحدة · %lld د"
           }
         },
         "da": {
@@ -69466,7 +69520,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية، %@"
+            "value": "أغنية واحدة، %@"
           }
         },
         "da": {
@@ -69596,7 +69650,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية تبقى منزّلة للاستماع بلا اتصال."
+            "value": "أغنية واحدة تبقى منزّلة للاستماع بلا اتصال."
           }
         },
         "da": {
@@ -69726,7 +69780,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 أغنية راجعها الذكاء الاصطناعي"
+            "value": "أغنية واحدة راجعها الذكاء الاصطناعي"
           }
         },
         "da": {
@@ -69856,7 +69910,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعذّر فتح 1 من أرشيف ZIP: فكّه أولًا."
+            "value": "تعذّر فتح أرشيف ZIP واحد: فكّ ضغطه أولًا."
           }
         },
         "da": {
@@ -70117,7 +70171,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 شهر"
+            "value": "شهر"
           }
         },
         "da": {
@@ -70247,7 +70301,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "1 سنة"
+            "value": "سنة"
           }
         },
         "da": {
@@ -84321,7 +84375,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -84333,7 +84387,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -86239,7 +86293,7 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "جارٍ إضافة %lld أغنية إلى مكتبتك…"
+                  "value": "جارٍ إضافة أغنية واحدة إلى مكتبتك…"
                 }
               },
               "other": {
@@ -86251,7 +86305,7 @@
               "two": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "جارٍ إضافة %lld أغنيتين إلى مكتبتك…"
+                  "value": "جارٍ إضافة أغنيتين إلى مكتبتك…"
                 }
               },
               "zero": {
@@ -87183,7 +87237,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg نطاق"
+                      "value": "نطاق واحد"
                     }
                   },
                   "other": {
@@ -87195,7 +87249,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg نطاقان"
+                      "value": "نطاقان"
                     }
                   },
                   "zero": {
@@ -94439,7 +94493,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -94451,7 +94505,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومين"
+                      "value": "ألبومين"
                     }
                   },
                   "zero": {
@@ -127370,7 +127424,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "تعذّر تشغيل %arg أغنية."
+                      "value": "تعذّر تشغيل أغنية واحدة."
                     }
                   },
                   "other": {
@@ -127382,7 +127436,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "تعذّر تشغيل %arg أغنيتين."
+                      "value": "تعذّر تشغيل أغنيتين."
                     }
                   },
                   "zero": {
@@ -147147,7 +147201,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -147159,7 +147213,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -147679,7 +147733,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -147691,7 +147745,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -148149,7 +148203,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -148161,7 +148215,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -148755,7 +148809,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -148767,7 +148821,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -188920,7 +188974,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصر"
+                      "value": "عنصر واحد"
                     }
                   },
                   "other": {
@@ -188932,7 +188986,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg عنصرين"
+                      "value": "عنصرين"
                     }
                   },
                   "zero": {
@@ -191581,7 +191635,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -191593,7 +191647,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -201642,7 +201696,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -201654,7 +201708,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -202078,7 +202132,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -202090,7 +202144,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -217154,7 +217208,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg إصدار ألبوم"
+                      "value": "إصدار ألبوم واحد"
                     }
                   },
                   "other": {
@@ -217166,7 +217220,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg إصداري ألبوم"
+                      "value": "إصداري ألبوم"
                     }
                   },
                   "zero": {
@@ -246650,7 +246704,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تغيير"
+                      "value": "تغيير واحد"
                     }
                   },
                   "other": {
@@ -246662,7 +246716,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تغييران"
+                      "value": "تغييران"
                     }
                   },
                   "zero": {
@@ -261535,7 +261589,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "ادفع مرة واحدة واستخدمه مدى الحياة. أقل من %arg سنة من الاشتراك السنوي."
+                      "value": "ادفع مرة واحدة واستخدمه مدى الحياة. أقل من سنة واحدة من الاشتراك السنوي."
                     }
                   },
                   "other": {
@@ -261547,7 +261601,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "ادفع مرة واحدة واستخدمه مدى الحياة. أقل من %arg سنتين من الاشتراك السنوي."
+                      "value": "ادفع مرة واحدة واستخدمه مدى الحياة. أقل من سنتين من الاشتراك السنوي."
                     }
                   },
                   "zero": {
@@ -265659,7 +265713,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية لم تُسمع"
+                      "value": "أغنية واحدة لم تُسمع"
                     }
                   },
                   "other": {
@@ -265671,7 +265725,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين لم تُسمعا"
+                      "value": "أغنيتين لم تُسمعا"
                     }
                   },
                   "zero": {
@@ -272016,7 +272070,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ تشغيل %arg أغنية لم تُسمع"
+                      "value": "جارٍ تشغيل أغنية واحدة لم تُسمع"
                     }
                   },
                   "other": {
@@ -272028,7 +272082,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ تشغيل %arg أغنيتين لم تُسمعا"
+                      "value": "جارٍ تشغيل أغنيتين لم تُسمعا"
                     }
                   },
                   "zero": {
@@ -273954,7 +274008,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg غلاف ألبوم"
+                      "value": "غلاف ألبوم واحد"
                     }
                   },
                   "other": {
@@ -273966,7 +274020,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg غلافا ألبومين"
+                      "value": "غلافا ألبومين"
                     }
                   },
                   "zero": {
@@ -274776,7 +274830,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -274788,7 +274842,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -283211,7 +283265,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مرشّح"
+                      "value": "مرشّح واحد"
                     }
                   },
                   "other": {
@@ -283223,7 +283277,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مرشّحان"
+                      "value": "مرشّحان"
                     }
                   },
                   "zero": {
@@ -293606,7 +293660,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية مفقودة"
+                      "value": "أغنية واحدة مفقودة"
                     }
                   },
                   "other": {
@@ -293618,7 +293672,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين مفقودتين"
+                      "value": "أغنيتين مفقودتين"
                     }
                   },
                   "zero": {
@@ -294232,7 +294286,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -294244,7 +294298,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -294464,7 +294518,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -294476,7 +294530,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -295026,7 +295080,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ملف مكرر"
+                      "value": "ملف مكرر واحد"
                     }
                   },
                   "other": {
@@ -295038,7 +295092,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ملفين مكررين"
+                      "value": "ملفين مكررين"
                     }
                   },
                   "zero": {
@@ -295588,7 +295642,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -295600,7 +295654,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -299036,7 +299090,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -299048,7 +299102,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -299662,7 +299716,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -299674,7 +299728,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -300132,7 +300186,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -300144,7 +300198,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -300624,7 +300678,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -300636,7 +300690,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتان"
+                      "value": "أغنيتان"
                     }
                   },
                   "zero": {
@@ -301122,7 +301176,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -301134,7 +301188,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -303956,7 +304010,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "استبدال %arg أغنية بنسخة أحدث؟"
+                      "value": "استبدال أغنية واحدة بنسخة أحدث؟"
                     }
                   },
                   "other": {
@@ -303968,7 +304022,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "استبدال %arg أغنيتين بنسختين أحدث؟"
+                      "value": "استبدال أغنيتين بنسختين أحدث؟"
                     }
                   },
                   "zero": {
@@ -308159,7 +308213,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إعادة المحاولة لـ%arg أغنية"
+                      "value": "جارٍ إعادة المحاولة لأغنية واحدة"
                     }
                   },
                   "other": {
@@ -308171,7 +308225,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إعادة المحاولة لـ%arg أغنيتين"
+                      "value": "جارٍ إعادة المحاولة لأغنيتين"
                     }
                   },
                   "zero": {
@@ -318966,7 +319020,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إرسال %arg أغنية إلى Watch"
+                      "value": "جارٍ إرسال أغنية واحدة إلى Watch"
                     }
                   },
                   "other": {
@@ -318978,7 +319032,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إرسال %arg أغنيتين إلى Watch"
+                      "value": "جارٍ إرسال أغنيتين إلى Watch"
                     }
                   },
                   "zero": {
@@ -319564,7 +319618,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إرسال %arg أغنية…"
+                      "value": "جارٍ إرسال أغنية واحدة…"
                     }
                   },
                   "other": {
@@ -319576,7 +319630,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "جارٍ إرسال %arg أغنيتين…"
+                      "value": "جارٍ إرسال أغنيتين…"
                     }
                   },
                   "zero": {
@@ -327288,7 +327342,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -327300,7 +327354,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -354964,7 +355018,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تغيير"
+                      "value": "تغيير واحد"
                     }
                   },
                   "other": {
@@ -354976,7 +355030,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg تغييرين"
+                      "value": "تغييرين"
                     }
                   },
                   "zero": {
@@ -355474,7 +355528,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -355486,7 +355540,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -376338,7 +376392,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنية"
+                      "value": "أغنية واحدة"
                     }
                   },
                   "other": {
@@ -376350,7 +376404,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg أغنيتين"
+                      "value": "أغنيتين"
                     }
                   },
                   "zero": {
@@ -382439,7 +382493,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "يوم واحد متبقٍ"
                     }
                   },
                   "other": {
@@ -382451,7 +382505,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان"
+                      "value": "يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -383001,7 +383055,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم متبقٍ"
+                      "value": "يوم واحد متبقٍ"
                     }
                   },
                   "other": {
@@ -383013,7 +383067,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومان متبقيان"
+                      "value": "يومان متبقيان"
                     }
                   },
                   "zero": {
@@ -402595,7 +402649,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مرة"
+                      "value": "مرة واحدة"
                     }
                   },
                   "other": {
@@ -402607,7 +402661,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg مرتين"
+                      "value": "مرتين"
                     }
                   },
                   "zero": {
@@ -403677,7 +403731,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبوم"
+                      "value": "ألبوم واحد"
                     }
                   },
                   "other": {
@@ -403689,7 +403743,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg ألبومان"
+                      "value": "ألبومان"
                     }
                   },
                   "zero": {
@@ -404243,7 +404297,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم"
+                      "value": "يوم واحد"
                     }
                   },
                   "other": {
@@ -404255,7 +404309,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومين"
+                      "value": "يومين"
                     }
                   },
                   "zero": {
@@ -404419,7 +404473,7 @@
                   "one": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يوم"
+                      "value": "يوم واحد"
                     }
                   },
                   "other": {
@@ -404431,7 +404485,7 @@
                   "two": {
                     "stringUnit": {
                       "state": "translated",
-                      "value": "%arg يومين"
+                      "value": "يومين"
                     }
                   },
                   "zero": {
